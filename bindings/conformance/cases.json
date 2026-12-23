@@ -117,6 +117,10 @@
       "id": "identity.a-wrapper-keeps-the-class-of-the-interface-that-returned-it",
       "area": "identity",
       "summary": "An object returned as a Node is a Node wrapper, not an Element wrapper, even when the object is an element.",
+      "notApplicable": {
+        "python": "an object comes as its most specific class, as in a page: a Node that is an element is an Element (tests/test_dom.py, test_downcast)",
+        "bun": "an object comes as its most specific class, as in a page: a Node that is an element is an Element (test/web.test.mjs)"
+      },
       "steps": [
         {"op": "Document.new", "as": "$doc"},
         {"op": "Document.createElement", "on": "$doc", "args": ["span"], "as": "$element"},
@@ -368,6 +372,7 @@
       "area": "optional",
       "summary": "A value that is none of the union's types is refused with a TypeError before the library is called.",
       "notApplicable": {
+        "bun": "JavaScript converts the value, as WebIDL says and browsers do: any other value is a boolean for this union (test/web.test.mjs)",
         "go": "the argument has the Go interface type of the union; another type does not compile",
         "csharp": "the argument has the C# type of the union; another type does not compile",
         "swift": "the argument has the Swift enum of the union; another type does not compile",

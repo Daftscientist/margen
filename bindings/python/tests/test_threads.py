@@ -91,7 +91,7 @@ class Callbacks(Common):
         document = margen.Window().document
         target = document.create_element("div")
         heard = []
-        target.add_event_listener("ping", margen.EventListener(lambda event: heard.append(threading.get_ident())))
+        target.add_event_listener("ping", lambda event: heard.append(threading.get_ident()))
 
         def work(index):
             target.dispatch_event(margen.Event("ping"))
@@ -114,7 +114,7 @@ class Callbacks(Common):
             counter.append(1)
             tokens.add(f"heard{len(counter)}")   # a call from inside a callback, on the calling thread
 
-        target.add_event_listener("ping", margen.EventListener(on_ping))
+        target.add_event_listener("ping", on_ping)
         in_threads(4, lambda index: [target.dispatch_event(margen.Event("ping")) for _ in range(10)])
         self.assertEqual(len(counter), 40)
         self.assertEqual(tokens.length, 40)
@@ -179,7 +179,7 @@ class Finalizers(Common):
             with lock:
                 pass
 
-        target.add_event_listener("ping", margen.EventListener(listener))
+        target.add_event_listener("ping", listener)
         dispatcher = threading.Thread(target=lambda: target.dispatch_event(margen.Event("ping")), daemon=True)
 
         def collect_while_holding_the_lock():
@@ -323,7 +323,7 @@ class AsyncVariants(Common):
             def listener(event):
                 seen["listener"] = threading.get_ident()
 
-            target.add_event_listener("ping", margen.EventListener(listener))
+            target.add_event_listener("ping", listener)
             seen["worker"] = await margen.run_async(threading.get_ident)
             self.assertTrue(await target.dispatch_event_async(margen.Event("ping")))
             count = await margen.run_async(lambda: [target.class_list.add(f"c{n}") for n in range(100)] and target.class_list.length)

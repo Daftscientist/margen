@@ -14,7 +14,7 @@ import threading
 
 import margen
 
-from common import expect
+from common import expect, open_page
 
 
 def run_on_another_thread(function):
@@ -26,24 +26,26 @@ def run_on_another_thread(function):
     return result[0]
 
 
-window = margen.Window()
-document = window.document
-card = document.create_element("article")
-card.set_attribute("data-title", "Ada Lovelace")
-document.append_child(card)
+window = open_page()
+card = window.document.query_selector(".card")
 
-# A listener runs synchronously, inside the call that dispatches the event, on the thread that made that call.
+# A listener runs synchronously, inside the call that dispatches the event, on the thread that made that call. What it
+# raises goes to `sys.unraisablehook`, which prints it, and the other listeners still run.
 ran_on = []
-listener = margen.EventListener(lambda event: ran_on.append(threading.get_ident()))
-card.add_event_listener("profile-viewed", listener)
+card.add_event_listener("profile-viewed", lambda event: ran_on.append(threading.get_ident()))
 assert ran_on == [], "nothing has happened yet"
 card.dispatch_event(margen.Event("profile-viewed"))
 # `dispatch_event` has returned, and the listener has already run.
 expect("the listener ran inside dispatch_event, on the thread that dispatched", str(ran_on == [threading.get_ident()]).lower(), "true")
 
+
+def count_words():
+    card.set_attribute("data-words", str(len(card.query_selector("h1").text_content.split())))
+
+
 # Another thread uses the same document. Nothing needs a lock.
-run_on_another_thread(lambda: card.set_attribute("data-words", str(len(card.get_attribute("data-title").split()))))
-expect("another thread counted the words in the title and wrote them in", card.get_attribute("data-words"), "2")
+run_on_another_thread(count_words)
+expect("another thread counted the words in the heading and wrote them in", card.get_attribute("data-words"), "2")
 
 
 def dispatch():
@@ -59,7 +61,7 @@ expect("a listener dispatched by another thread ran on that thread", str(run_on_
 def make_a_window():
     try:
         margen.Window()
-    except margen.DomException as error:
+    except margen.DOMException as error:
         return error.name
     return "allowed"
 

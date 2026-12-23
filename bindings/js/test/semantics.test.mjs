@@ -69,13 +69,16 @@ await check('a wrapper is weakly held: the collector may take it once nothing re
   assert.equal(weak.deref(), undefined);
 });
 
-await check('two wrappers of one object are different values that compare equal with equals()', async () => {
+await check('one object of the engine is one JavaScript object, as in a page', async () => {
   const document = new margen.Window().document;
   const element = document.createElement('div');
   const node = document.appendChild(element);
-  assert.notStrictEqual(node, element);
+  assert.strictEqual(node, element);
+  assert.strictEqual(document.firstChild, element);
   assert.ok(node.equals(element));
-  assert.ok(!node.equals(document.createElement('div')));
+  const other = document.createElement('div');
+  assert.notStrictEqual(node, other);
+  assert.ok(!node.equals(other));
 });
 
 await check('an object outlives the window that made it', async () => {
@@ -90,14 +93,14 @@ await check('an object outlives the window that made it', async () => {
   assert.ok(document.hasChildNodes());
 });
 
-await check('errors are Errors, and DomExceptions with the web name and code', async () => {
+await check('errors are Errors, and DOMExceptions with the web name and code', async () => {
   const document = new margen.Window().document;
   try {
     document.createElement('two words');
     assert.fail('did not throw');
   } catch (error) {
     assert.ok(error instanceof Error);
-    assert.ok(error instanceof margen.DomException);
+    assert.ok(error instanceof margen.DOMException);
     assert.equal(error.name, 'InvalidCharacterError');
     assert.equal(typeof error.stack, 'string');
   }

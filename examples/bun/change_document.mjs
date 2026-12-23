@@ -1,40 +1,51 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
-// Change the document through the web API, and see the result.
+// Change the document and its styles through the web API, and see the result.
 //
-// The window starts without content: the document is empty, and the program builds it with createElement,
-// setAttribute, classList and appendChild.
-//
-// The Bun package binds a first part of the DOM so far (docs/EXAMPLES.md, "What the examples cannot do yet"): there is
-// no textContent, querySelector or getComputedStyle yet, so this example builds a card from nothing instead of
-// changing the page the Rust, C and C++ examples read, and cannot show a style following a change.
+// The document is live. A computed style you hold follows every change to the document, so reading it again shows
+// what the change did to the cascade, without asking the window anything.
 //
 // Run it with `sh examples/bun/run.sh LIBRARY`.
 
-import { Element, Window } from "margen";
-import { expect } from "./common.mjs";
+import assert from "node:assert/strict";
+import { Style } from "margen/cssstyle";
+import { childTags, expect, openPage } from "./common.mjs";
 
-const window = new Window();
-const document = window.document;
-expect("a document with no content", document.hasChildNodes(), false);
+const window = openPage({ engines: [new Style()] });
+const { document } = window;
+const card = document.querySelector(".card");
 
-// Create elements. A document made by new Window() is an HTML document, so tag names read back in upper case.
-const card = document.createElement("article");
-card.id = "profile";
-card.classList.add("card");
-card.setAttribute("data-state", "new");
-const heading = document.createElement("h1");
-heading.id = "name";
+// Take the card's computed style once. It is live, so it shows the card as it is whenever it is read.
+const style = window.getComputedStyle(card);
+const state = () => `class=${card.className} color=${style.color}`;
+expect("before", state(), "class=card color=rgb(102, 51, 153)");
 
-// Change the document: a node is appended to a parent, and a class is added to the list already there.
-document.appendChild(card);
-card.appendChild(heading);
-card.classList.add("active", "wide");
-card.setAttribute("data-state", "ready");
+// Change the document: a class turns on the .card.active rule.
+card.classList.add("active");
+expect("after class_list.add", state(), "class=card active color=rgb(255, 99, 71)");
 
-expect("card", `<${card.tagName}> id=${card.id} class=${card.classList.value}`, "<ARTICLE> id=profile class=card active wide");
-expect("data-state, set twice", card.getAttribute("data-state"), "ready");
-expect("the document's first node", document.firstChild.nodeName, "ARTICLE");
-expect("the card's first child", card.firstChild.nodeName, "H1");
-expect("the heading's id", Element.downcast(card.firstChild).id, "name");
+// Change a style: an element's style is a CSSStyleDeclaration over its style attribute, and an inline style beats the
+// style sheet's rules. Removing the property gives the sheet's rule back. `card.style.color = "teal"` does the same.
+card.style.setProperty("color", "teal");
+expect("after style.set_property", state(), "class=card active color=rgb(0, 128, 128)");
+card.style.removeProperty("color");
+expect("after style.remove_property", state(), "class=card active color=rgb(255, 99, 71)");
+
+// Change text.
+const heading = card.querySelector("h1");
+heading.textContent = "Ada, Countess of Lovelace";
+expect("heading", heading.textContent, "Ada, Countess of Lovelace");
+
+// Add an element: create it, give it text and a style, and append it to the card.
+const note = document.createElement("p");
+note.textContent = "Wrote the first program.";
+note.style.fontWeight = "bold";
+card.appendChild(note);
+expect("children after appending", childTags(card), "H1, P, A, P");
+expect("new paragraph font-weight", window.getComputedStyle(note).fontWeight, "700");
+
+// Remove an element: it leaves the document and querySelector no longer finds it.
+card.querySelector("a").remove();
+expect("children after removing the link", childTags(card), "H1, P, P");
+assert.equal(card.querySelector("a"), null, "the link is gone");

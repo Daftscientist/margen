@@ -3,7 +3,7 @@
 
 They check that
   - the checked-in generated files are exactly what the templates produce (nobody edited them by hand);
-  - sample-dom.json is exactly what sample_spec.py writes;
+  - the CSS property names of Python and JavaScript are exactly the engine's (css_properties.py);
   - every C function the templates and the hand-written runtime layers call is declared by the C headers, so a template
     cannot name a function that does not exist;
   - the renderer refuses a spec that uses something the templates cannot handle, instead of writing broken code.
@@ -21,8 +21,10 @@ HERE = Path(__file__).resolve().parent
 BINDINGS = HERE.parent
 sys.path.insert(0, str(HERE))
 import render  # noqa: E402
+import subset  # noqa: E402
 
-HEADERS = sorted((BINDINGS / "testdouble" / "include" / "margen").glob("*.h"))
+# Python and Bun bind the engine's whole API, so the names their runtime layers use are looked up in its headers too.
+HEADERS = sorted((BINDINGS / "testdouble" / "include" / "margen").glob("*.h")) + sorted(BINDINGS.parent.glob("crates/*/webapi/margen/*.h"))
 NAME = re.compile(r"\bmargen_[a-z0-9_]+\b")
 # Names the runtime layers define themselves (margen_js_check, margen_arena_free, ...): not part of the C ABI.
 # The Go bridge also defines <c>_go_set_<field> helpers for union members.
@@ -32,7 +34,9 @@ OWN = re.compile(r"^margen_(js|go|py|arena|thread)(_|$)|.*_go_set_")
 RUNTIME_SOURCES = [
     "python/src/margen/_runtime.py",
     "js/addon/node_runtime.c",
-    "js/lib/backends/bun.js",
+    "js/lib/bun/library.js",
+    "js/lib/bun/runtime.js",
+    "js/lib/bun/window.js",
     "js/addon/addon.c",
     "go/margen/runtime.go",
     "go/margen/runtime_bridge.c",
@@ -44,7 +48,8 @@ RUNTIME_SOURCES = [
 
 def declared_names():
     names = set()
-    for header in HEADERS:
+    # Bun has the whole API: its runtime also calls what only the real window.h declares.
+    for header in [*HEADERS, BINDINGS.parent / "crates/margen/include/margen/window.h"]:
         names.update(NAME.findall(header.read_text()))
     return names
 
@@ -66,8 +71,8 @@ class RenderedFiles(unittest.TestCase):
         result = subprocess.run([sys.executable, str(HERE / "render.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_sample_spec_matches_its_script(self):
-        result = subprocess.run([sys.executable, str(HERE / "sample_spec.py"), "--check"], capture_output=True, text=True)
+    def test_the_css_properties_match_the_engines_list(self):
+        result = subprocess.run([sys.executable, str(HERE / "css_properties.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
@@ -125,11 +130,24 @@ class WrappersOutliveTheirCalls(unittest.TestCase):
             self.assertGreater(calls, 10, f"{language}: the check found too few calls to mean anything")
 
 
+class Subset(unittest.TestCase):
+    def test_every_web_function_of_the_test_double_is_bound(self):
+        """The subset is worked out, so a kind the templates stop supporting would drop members silently."""
+        spec = render.binding_spec()
+        bound = {m["c_name"] for i in spec["interfaces"] for m in i["members"]}
+        bound |= {i["constructor"]["c_name"] for i in spec["interfaces"] if i["constructor"]}
+        api = json.loads(subset.API.read_text(encoding="utf-8"))
+        double = set(re.findall(r"^MARGEN_API [^(]*?(margen_\w+)\(", subset.DOUBLE_HEADER.read_text(encoding="utf-8"), re.M))
+        wanted = {f["c"] for i in api["interfaces"] for f in i["functions"]} & double
+        self.assertEqual(wanted - bound, set())
+        self.assertGreater(len(bound), 15)
+
+
 class SpecChecks(unittest.TestCase):
     def setUp(self):
-        self.spec = json.loads((HERE / "sample-dom.json").read_text())
+        self.spec = render.binding_spec()
 
-    def test_the_sample_spec_is_accepted(self):
+    def test_the_spec_is_accepted(self):
         self.assertEqual(render.validate(self.spec), [])
 
     def test_an_unsupported_parameter_type_is_refused(self):
@@ -141,7 +159,7 @@ class SpecChecks(unittest.TestCase):
                     problems = render.validate(spec)
                     self.assertTrue(any("f64_sequence" in p for p in problems), problems)
                     return
-        self.fail("the sample spec has no member with a parameter")
+        self.fail("the spec has no member with a parameter")
 
     def test_a_missing_key_is_refused(self):
         spec = copy.deepcopy(self.spec)
