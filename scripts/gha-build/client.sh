@@ -16,7 +16,7 @@
 #   3. .github/workflows/remote-build.yml is dispatched (gh workflow run) on main, given the commit and the request. It runs
 #      on main so that every run reads and writes the same compiler caches: a GitHub Actions cache written by a run on
 #      another ref is visible to that ref only.
-#   4. The run is found by its name, which is the request's unique name, and watched (gh run watch) until it ends or the
+#   4. The run is found by its name, which is the request's unique name, and asked about until it ends or the
 #      time limit passes, when it is cancelled. When watching fails (a network or API error), the run goes on and is
 #      watched again.
 #   5. Its artifact is downloaded (gh run download) into the output directory, and the ref is deleted, also when the run
@@ -33,7 +33,7 @@
 #   MARGEN_GHA_WORKFLOW_REF   the branch whose remote-build.yml runs (default: main). Another branch runs that branch's
 #                             version of the workflow, for testing a change to it; its runs share caches with each other only.
 #   MARGEN_GHA_TIMEOUT        minutes to wait for the run, queueing included (default: 360 for crates, 400 for the engine)
-#   MARGEN_GHA_POLL           seconds between progress checks (default: 30)
+#   MARGEN_GHA_POLL           seconds between progress checks (default: 60)
 #   MARGEN_GHA_CACHE          the name of the set of caches the run uses (default: shared). Another name starts with
 #                             empty caches and keeps its own: for measuring a cold build, or trying a change to the build
 #                             without filling the shared caches with its objects. Letters, digits, dots and dashes.
@@ -140,29 +140,38 @@ _gha_wait() {
   return "$rc"
 }
 
-# _gha_completed RUN: whether GitHub says that the run has ended. Not when it cannot be asked.
-_gha_completed() { [ "$(gh run view "$1" -R "$_gha_repo" --json status -q .status 2>/dev/null)" = completed ]; }
+# _gha_status RUN: prints how GitHub says the run stands. One API call; prints nothing and fails when it cannot be asked.
+_gha_status() { gh api "repos/$_gha_repo/actions/runs/$1" -q .status 2> "$_gha_tmp/error"; }
+
+# _gha_wait_completed RUN SECONDS POLL: waits until the run has ended; fails when it has not within SECONDS. It does not use
+# `gh run watch`, which makes several API calls at each check: an account has 5,000 an hour for all its builds together. When
+# GitHub cannot say how the run stands (a network error, or that limit), the run counts as still going, and is asked about
+# again after a pause that grows to five minutes.
+_gha_wait_completed() {
+  local run=$1 poll=$3 pause=$3 left status
+  local deadline=$((SECONDS + $2))
+  while :; do
+    if status=$(_gha_status "$run"); then
+      [ "$status" = completed ] && return
+      pause=$poll
+    else
+      pause=$((pause * 2)); [ "$pause" -le 300 ] || pause=300
+      echo "could not ask how the run stands ($(grep . "$_gha_tmp/error" | tail -1 | cut -c1-200)); asking again in $pause s"
+    fi
+    left=$((deadline - SECONDS)); [ "$left" -gt 0 ] || return 1
+    _gha_wait sleep "$((pause < left ? pause : left))"
+  done
+}
 
 # _gha_watch TOOL RUN MINUTES POLL: waits until the run has ended, or cancels it after MINUTES. Nothing but the time limit
-# cancels it: when `gh run watch` fails (it gives up at the first network or API error), or GitHub cannot say how the run
-# stands, the run counts as still going and is watched again, after a pause that grows to five minutes.
+# cancels it.
 _gha_watch() {
-  local tool=$1 run=$2 minutes=$3 poll=$4 pause=$4 left rc
-  local deadline=$((SECONDS + minutes * 60))
-  while left=$((deadline - SECONDS)); [ "$left" -gt 0 ]; do
-    _gha_wait timeout "$left" gh run watch "$run" -R "$_gha_repo" -i "$poll"; rc=$?
-    [ "$rc" = 0 ] && return
-    [ "$rc" = 124 ] && break
-    _gha_completed "$run" && return
-    echo "watching the run failed (exit $rc: $(grep . "$_gha_tmp/error" | tail -1)); it goes on, watching again in $pause s"
-    _gha_wait sleep "$pause"
-    pause=$((pause * 2)); [ "$pause" -le 300 ] || pause=300
-  done
-  _gha_completed "$run" && return
+  local tool=$1 run=$2 minutes=$3 poll=$4
+  _gha_wait_completed "$run" "$((minutes * 60))" "$poll" && return
   _gha_tell "$tool: the run did not finish within $minutes minutes; cancelling it"
   gh run cancel "$run" -R "$_gha_repo" 2>&1
   # A cancelled run still uploads the results it had, which takes it a moment.
-  _gha_wait timeout 300 gh run watch "$run" -R "$_gha_repo" -i "$poll"
+  _gha_wait_completed "$run" 300 "$poll"
 }
 
 # _gha_download RUN ARTIFACT DEST: the artifact's files into DEST. Tried again after a network or API error, so that one
@@ -225,7 +234,7 @@ gha_run() {
   [ -n "$_gha_repo" ] || { echo "$tool: cannot tell the GitHub repository of remote '$_gha_remote'; set MARGEN_GHA_REPO"; return 1; }
   [[ "${MARGEN_GHA_CACHE:-shared}" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "$tool: MARGEN_GHA_CACHE: letters, digits, dots and dashes only"; return 1; }
   local workflow_ref=${MARGEN_GHA_WORKFLOW_REF:-main}
-  local poll=${MARGEN_GHA_POLL:-30}
+  local poll=${MARGEN_GHA_POLL:-60}
   local limit=${MARGEN_GHA_TIMEOUT:-$([ "$mode" = engine ] && echo 400 || echo 360)}
   local name id request tree commit f run="" i
   name=$(basename "$root" | tr -c 'A-Za-z0-9._\n-' '-' | cut -c1-40)

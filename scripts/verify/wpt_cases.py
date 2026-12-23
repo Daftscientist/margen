@@ -3,8 +3,8 @@
 """The web-platform-tests cases that margen_wpt runs, read from a WPT checkout without running any JavaScript.
 
 Each case is a dict with an "id" (the test file, " | ", and the subtest name as WPT names it, or as close as the data
-allows), an "area" (the README's results table) and the fields margen_wpt reads for its "kind"
-(webkit/Source/Margen/wpt.cpp describes them). tests/wpt/README.md explains what is read from where.
+allows) and the fields margen_wpt reads for its "kind" (webkit/Source/Margen/wpt.cpp describes them).
+tests/wpt/README.md explains what is read from where.
 """
 import json
 import os
@@ -18,18 +18,11 @@ QSA_TEST = "dom/nodes/ParentNode-querySelector-All.html"
 QSA_CONTENT = "dom/nodes/ParentNode-querySelector-All-content.html"
 SELECTORS_PARSING_DIR = "css/selectors/parsing"
 
-# The README's name for the animation area: the parsing tests of the two animation modules, the tests of
-# web-animations and the reftests of all three directories are counted under it, not under CSSOM and computed style.
-ANIMATIONS_AREA = "Animations and transitions"
-ANIMATION_MODULES = ["css-animations", "css-transitions"]
-
-# The README's name for the SVG area: the reftests of svg/ and the parsing and computed-value tests of SVG's own
-# properties (fill, stroke, the geometry properties, markers, gradients, text) in its subdirectories.
-SVG_AREA = "SVG"
+# The parsing and computed-value tests of SVG's own properties (fill, stroke, the geometry properties, markers, gradients, text).
 SVG_PARSING_DIRS = ["svg/geometry/parsing", "svg/interact/parsing", "svg/painting/parsing", "svg/path/parsing",
                     "svg/pservers/parsing", "svg/text/parsing"]
 
-# The CSS modules whose parsing/ tests are read for the CSSOM (specified values) and computed-style areas.
+# The CSS modules whose parsing/ tests are read: specified values and computed values.
 CSS_PARSING_MODULES = [
     "CSS2", "css-align", "css-animations", "css-backgrounds", "css-box", "css-cascade", "css-color", "css-conditional",
     "css-display",
@@ -114,7 +107,7 @@ def html5lib_cases(wpt):
             if subtest in seen:
                 continue
             seen.add(subtest)
-            case = {"id": "%s | %s" % (path, subtest), "area": "HTML parsing", "input": entry["data"],
+            case = {"id": "%s | %s" % (path, subtest), "input": entry["data"],
                     "expected": "#document\n" + entry["document"]}
             if entry["fragment"] is not None:
                 case.update(kind="fragment", context=entry["fragment"])
@@ -139,14 +132,14 @@ def qsa_cases(wpt):
               ("element", "In-document Element")]
     for scope, label in scopes + [("empty", "Empty Element")]:
         for s in invalid:
-            cases.append({"id": "%s | %s: %s: %s" % (QSA_TEST, label, s["name"], s["selector"]), "area": "DOM",
+            cases.append({"id": "%s | %s: %s: %s" % (QSA_TEST, label, s["name"], s["selector"]),
                           "kind": "qsa-invalid", "page": QSA_CONTENT, "scope": scope, "selector": s["selector"]})
     for scope, label in scopes:
         for s in valid:
             exclude = s.get("exclude") or []
             if scope in exclude or "html" in exclude or not (int(s.get("testType", 0)) & constants["TEST_QSA"]):
                 continue
-            cases.append({"id": "%s | %s: %s: %s" % (QSA_TEST, label, s["name"], s["selector"]), "area": "DOM",
+            cases.append({"id": "%s | %s: %s: %s" % (QSA_TEST, label, s["name"], s["selector"]),
                           "kind": "qsa", "page": QSA_CONTENT, "scope": scope, "selector": s["selector"],
                           "expect": s["expect"]})
     return _unique(cases)
@@ -171,6 +164,8 @@ def _dashed(prop):
     return "-" + dashed if dashed.startswith(("webkit-", "moz-")) else dashed
 
 
+# A call with one literal argument; a font list with escapes or quotes in it is left alone.
+FONTS_LOAD = re.compile(r"""\bdocument\.fonts\.load\(\s*["']([^"'\\]*)["']\s*\)""")
 HELPER_CALL = re.compile(r"\b(test_valid_value|test_invalid_value|test_computed_value|test_valid_selector|"
                          r"test_invalid_selector|test_valid_forgiving_selector)\s*\(")
 
@@ -212,10 +207,16 @@ def strip_js_comments(text):
     return "".join(out)
 
 
-def _helper_cases(path, text, area_for):
+def _loaded_fonts(text):
+    """The fonts a test page loads with a literal document.fonts.load("...") call, in the order of the calls."""
+    return [json.loads('"%s"' % font) for font in FONTS_LOAD.findall(text)]
+
+
+def _helper_cases(path, text):
     """Cases for each call of a parsing or computed-value helper with literal arguments in the test file at path."""
     cases, skipped = [], 0
     text = strip_js_comments(text)
+    fonts = _loaded_fonts(text)
     for m in HELPER_CALL.finditer(text):
         # The definitions of the helpers themselves (a test file may define its own) are not calls.
         if re.search(r"function\s*$", text[max(0, m.start() - 20):m.start()]):
@@ -230,7 +231,8 @@ def _helper_cases(path, text, area_for):
         if case is None:
             skipped += 1
             continue
-        case["area"] = area_for(case["kind"])
+        if fonts:
+            case["fonts"] = fonts
         cases.append(case)
     return cases, skipped
 
@@ -284,24 +286,19 @@ def css_helper_cases(wpt):
             return []
         return sorted(os.path.join(directory, f) for f in os.listdir(full) if f.endswith((".html", ".htm", ".svg")))
 
-    property_area = lambda kind: "Cascade and computed style" if kind == "computed" else "CSSOM"
-    animation_area = lambda kind: ANIMATIONS_AREA
-    directories = [("css/%s/parsing" % module, animation_area if module in ANIMATION_MODULES else property_area)
-                   for module in CSS_PARSING_MODULES]
-    directories += [(directory, lambda kind: SVG_AREA) for directory in SVG_PARSING_DIRS]
-    for directory, area_for in directories:
+    for directory in ["css/%s/parsing" % module for module in CSS_PARSING_MODULES] + SVG_PARSING_DIRS:
         for path in files(directory):
             text = open(os.path.join(wpt, path), encoding="utf-8", errors="replace").read()
             if "/css/support/parsing-testcommon.js" not in text and "/css/support/computed-testcommon.js" not in text:
                 continue
-            found, left = _helper_cases(path, text, area_for)
+            found, left = _helper_cases(path, text)
             cases += [c for c in found if c["kind"] in ("valid", "invalid", "computed")]
             skipped += left
     for path in files(SELECTORS_PARSING_DIR):
         text = open(os.path.join(wpt, path), encoding="utf-8", errors="replace").read()
         if "/css/support/parsing-testcommon.js" not in text:
             continue
-        found, left = _helper_cases(path, text, lambda kind: "Selectors")
+        found, left = _helper_cases(path, text)
         cases += [c for c in found if c["kind"].startswith("selector")]
         skipped += left
     return _unique(cases), skipped
@@ -343,10 +340,17 @@ def _selftest():
         "test_valid_value('content', '\"/* not a comment */\"');",
         '</script>',
     ])
-    cases, skipped = _helper_cases("t.html", page, lambda kind: "CSSOM")
+    cases, skipped = _helper_cases("t.html", page)
     got = [(c["property"], c["value"]) for c in cases]
     want = [("float", "left"), ("float", "right"), ("content", "'//' attr(a)"), ("content", '"/* not a comment */"')]
     assert got == want and skipped == 0, "read %r (%d left out), expected %r" % (got, skipped, want)
+    page = """<script>
+      // await document.fonts.load("10px commented-out");
+      await document.fonts.load("20px a-font");
+      test_computed_value("float", "left");
+    </script>"""
+    cases, _ = _helper_cases("t.html", page)
+    assert [c["fonts"] for c in cases] == [["20px a-font"]], repr(cases)
     text = "a // b\n/* c\nd */ e 'f // g' \"h /* i */\"\n"
     stripped = strip_js_comments(text)
     assert len(stripped) == len(text) and stripped.count("\n") == text.count("\n"), "offsets and lines must be kept"

@@ -115,6 +115,8 @@ public:
     bool isColumnOrRowReverse() const;
     static bool isWrapReverse(const RenderFlexibleBox&);
     static bool isMultiline(const RenderFlexibleBox&);
+    // Whether the item is only a strut for the cross size of its line, because of its own `visibility: collapse`.
+    static bool isCollapsedFlexItem(const RenderFlexibleBox&, const RenderBox& flexItem);
     bool isLeftToRightFlow() const;
     static bool mainAxisIsFlexItemInlineAxis(const RenderFlexibleBox&, const RenderBox& flexItem);
     static Style::FlexBasis flexBasisForFlexItem(const RenderFlexibleBox&, const RenderBox& flexItem);

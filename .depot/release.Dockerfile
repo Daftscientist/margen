@@ -1,8 +1,11 @@
 # syntax=docker/dockerfile:1.10
-# A release, built and tried on a Depot builder (distribution/dry-run, and the release workflow): builds libmargen from the
-# crates, packs everything a release publishes (distribution/package.py), then installs each artifact the way a user does, in
+# A release, built and tried: builds libmargen from the crates, packs everything a release publishes
+# (scripts/gha-build/release.sh holds the steps, distribution/package.py the packing), then installs each artifact the way a user does, in
 # an image that has nothing of Margen's and none of the libraries the engine needs (one image per language, distribution/smoke.py),
 # and runs the shared conformance suite through it. Nothing is published from here; the files are the output.
+#
+# On Depot, distribution/dry-run builds all of it. The release workflow runs the build stage's steps in a container of the
+# toolchain stage on a GitHub-hosted runner, and builds the smoke stages with its result in place of the build stage.
 #
 # Output:  release/     every file a release publishes (SDK archive, wheel, npm tarballs, crates, SHA256SUMS)
 #          crates/      the two crates as they are published, sources and tests
@@ -29,33 +32,17 @@ RUN curl -fsSL https://github.com/mozilla/sccache/releases/download/${SCCACHE_VE
 FROM toolchain AS build
 WORKDIR /src
 COPY . .
+# The steps, shared with the release workflow; distribution/dry-run passes scripts/gha-build as the "steps" build context.
+COPY --from=steps release.sh /usr/local/bin/margen-release
 ARG TAG
 ARG COMMIT
 ARG DEPOT_ORG
 ARG JOBS=
 ARG CACHEBUST
-ENV SDK_TARGET=x86_64-unknown-linux-gnu
 RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     --mount=type=cache,target=/root/.cargo/registry \
-    export SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG RUSTC_WRAPPER=sccache CARGO_INCREMENTAL=0; \
-    mkdir -p /out/release /out/crates; sccache --start-server >/dev/null; j=${JOBS:-$(nproc)}; \
-    step() { name=$1; shift; s=$(date +%s); if "$@" > /out/$name.log 2>&1; then r=OK; else r=FAIL; fi; \
-             echo "$name=$r $(( $(date +%s)-s ))s" | tee -a /out/summary.txt; [ $r = OK ]; }; \
-    version=${TAG#test-}; version=${version#v}; p=distribution/package.py; t=$SDK_TARGET; \
-    step plan python3 $p plan --tag "$TAG" \
- && step build cargo build --release -j $j -p margen \
- && step notices python3 distribution/notices.py --check \
- && step sdk python3 $p sdk --target $t --version $version --library target/release/libmargen.so --output /out/release \
- && step wheel python3 $p wheel --target $t --version $version --sdk-dir /out/release/margen-$version-$t --output /out/release \
- && step npm-native python3 $p npm-native --target $t --version $version --wheel /out/release/margen_engine-$version-py3-none-manylinux_2_38_x86_64.whl --output /out/release \
- && step npm python3 $p npm --version $version --output /out/release \
- && step crates sh -c " \
-      abi=\$(find target/release/build -path '*/margen-abi/*/out/ffi.rs' | head -1); window=\$(find target/release/build -path '*/margen/*/out/ffi.rs' | head -1); \
-      python3 $p rust --tag $TAG --commit $COMMIT --version $version --archives /out/release --ffi-abi \$abi --ffi-window \$window --output /out/crates \
-      && cp /out/crates/target/package/*.crate /out/release/ && rm -rf /out/crates/target /out/crates/Cargo.lock" \
- && step sums python3 $p sums --folder /out/release \
- && step smoke-source python3 distribution/smoke.py rust --scenario fallback --release /out/release --crates /out/crates --tag $TAG --source /src \
- ; sccache --show-stats > /out/sccache.txt 2>&1; ls -la /out/release > /out/release.txt; true
+    SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG \
+    TAG="$TAG" COMMIT="$COMMIT" JOBS="$JOBS" OUT=/out margen-release steps
 
 # Each artifact, installed in a machine that has none of Margen's tools and (for the wheel and npm package, which carry theirs) none of the
 # libraries the engine needs. A failing step is recorded, not raised: the summary says which.

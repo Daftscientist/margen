@@ -98,6 +98,16 @@ void ConcatenateCTM::dump(TextStream& ts, OptionSet<AsTextFlag>) const
     ts.dumpProperty("ctm"_s, transform());
 }
 
+void ConcatenateProjection::apply(GraphicsContext& context) const
+{
+    context.concatProjection(m_transform);
+}
+
+void ConcatenateProjection::dump(TextStream& ts, OptionSet<AsTextFlag>) const
+{
+    ts.dumpProperty("transform"_s, transform());
+}
+
 void SetInlineFillColor::apply(GraphicsContext& context) const
 {
     context.setFillColor(color());

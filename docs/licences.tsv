@@ -7630,6 +7630,7 @@ crates/paintcompose/native/Source/WebCore/paint/g5/e/RenderViewTransitionCapture
 crates/paintcompose/native/Source/WebCore/paint/g5/e/RenderWidgetPaint.cpp	LGPL-2.0-or-later	copyleft	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/f/RenderFlexibleBoxPaint.cpp	BSD-3-Clause	permissive	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/g/RenderGridPaint.cpp	BSD-2-Clause	permissive	header	webkit	paintcompose
+crates/paintcompose/native/Source/WebCore/paint/g5/h/DepthSortedPlanes.h	BSD-2-Clause	permissive	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerCompositing.cpp	LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only	copyleft	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerPaint.cpp	LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only	copyleft	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerSVGAdditionsPaint.cpp	LGPL-2.1-or-later	copyleft	header	webkit	paintcompose
@@ -9677,7 +9678,13 @@ examples/html-to-png/tests/fonts/Poppins_700Bold.ttf	OFL-1.1	permissive	rule	thi
 scripts/g4-p8-report.py	LGPL-2.1-or-later	copyleft	tag	own	-
 scripts/upstream-sync.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/fonts/check.py	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/fonts/extra/NotoSans-Bold.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSansGrantha-Regular.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSansMono-Bold.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSerif-Bold.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSerifAhom-Regular.ttf	OFL-1.1	permissive	rule	third-party	-
 tests/fonts/fonts.conf	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/layouttests/fonts.conf	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/reftests/test_reftest_manifest.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/reftests/test_run_reftests.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/samples/resources/Ahem.ttf	CC0-1.0	permissive	rule	third-party	-

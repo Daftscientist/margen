@@ -1,0 +1,5 @@
+# Expected results of the script tests in css/css-forced-color-adjust/ (scripts/verify/wpt_script_baseline.py has the format).
+inheritance.html	0/2	fUCCp4ur
+parsing/forced-color-adjust-computed.html	0/3	Iz0YX4y3uj6M
+parsing/forced-color-adjust-invalid.html	6/6	3JHeGKZeTLCSkVVUqEYEv2MQ
+parsing/forced-color-adjust-valid.html	0/3	K5a7OaWIVV9q

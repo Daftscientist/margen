@@ -189,8 +189,10 @@ int main(int argc, char** argv)
         if (wantMatch) {
             long fuzzy[4];
             if (fields[4] != "-" && std::sscanf(fields[4].c_str(), "%ld,%ld,%ld,%ld", &fuzzy[0], &fuzzy[1], &fuzzy[2], &fuzzy[3]) == 4)
-                pass = difference.maxChannelDifference >= fuzzy[0] && difference.maxChannelDifference <= fuzzy[1]
-                    && difference.differingPixels >= fuzzy[2] && difference.differingPixels <= fuzzy[3];
+                // As in wptrunner: equal images also pass where the range of the pixel count starts at 0.
+                pass = (!difference.differingPixels && (!fuzzy[2] || !fuzzy[0]))
+                    || (difference.maxChannelDifference >= fuzzy[0] && difference.maxChannelDifference <= fuzzy[1]
+                    && difference.differingPixels >= fuzzy[2] && difference.differingPixels <= fuzzy[3]);
             else
                 pass = !difference.differingPixels;
         } else

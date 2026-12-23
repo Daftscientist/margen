@@ -1,0 +1,9 @@
+# Reference tests that are left out of the subset because an event handler written in the page (onload="...") decides what they
+# show. No script runs, so the page would be compared in its first state with a reference that shows the last one.
+# test <TAB> what the handler does. Sorted. A test is listed for what its handler does, never because it fails; a test whose
+# handler does not change what it shows stays in the subset. The tests of tests/reftests/needs-script.tsv are left out too.
+css/css-overflow/margin-block-end-scroll-area-001.html	onload scrolls a box that shows red until it is scrolled
+css/css-sizing/aspect-ratio/replaced-element-dynamic-aspect-ratio.html	onload adds the class that sets aspect-ratio on the image
+css/css-text-decor/text-shadow/dynamic-blur.html	onload sets the text-shadow that the reference has from the start
+css/cssom-view/window-scrollBy-display-change.html	onload scrolls the page to the green square that the reference shows
+html/semantics/grouping-content/the-li-element/grouping-li-reftest-003.html	onload removes the value attribute of the list item

@@ -1,0 +1,6 @@
+wpt-reftest	css/css-multicol/balance-break-avoidance-001.html
+wpt-reftest	css/css-multicol/balance-break-avoidance-002.html
+wpt-reftest	css/css-multicol/balance-orphans-widows-000.html
+wpt-reftest	css/css-multicol/moz-multicol3-column-balancing-break-inside-avoid-1.html
+wpt-reftest	css/css-multicol/multicol-nested-015.html
+wpt-reftest	css/css-multicol/multicol-nested-016.html

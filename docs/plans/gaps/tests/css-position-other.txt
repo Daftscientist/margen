@@ -1,0 +1,5 @@
+wpt-reftest	css/css-position/position-absolute-center-001.html
+wpt-reftest	css/css-position/position-absolute-center-002.html
+wpt-reftest	css/css-position/position-absolute-center-006.html
+wpt-reftest	css/css-position/sticky/position-sticky-rtl.html
+wpt-reftest	css/css-position/sticky/position-sticky-table-pixel-rounding.html

@@ -54,7 +54,8 @@ public:
     unsigned end;
 };
 
-class RenderTableSection final : public RenderBox {
+// A block so that it can be the containing block of positioned descendants, like RenderTableRow.
+class RenderTableSection final : public RenderBlock {
     WTF_MAKE_TZONE_ALLOCATED(RenderTableSection);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderTableSection);
 public:

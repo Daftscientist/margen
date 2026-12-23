@@ -15,7 +15,8 @@
 #   FUZZ_SECONDS    time per target (default 60); the targets run side by side
 #   FUZZ_SANITIZER  address (default) or undefined
 #   FUZZ_PROFILE    release (default, built with NDEBUG like the shipped crates) or debug (WebKit's ASSERTs active)
-# Setup is that of margen-build (CONTRIBUTING.md): Depot CLI, `depot login`, `depot init`.
+# Setup is that of margen-build (CONTRIBUTING.md): Depot CLI, `depot login`, `depot init`. The steps are those of
+# scripts/gha-build/security.sh, which the security workflow runs on GitHub's runners.
 #
 # Output (in ./.margen-fuzz/): results.txt, logs/<target>.log, corpus/<target>/ (inputs found in this run that reach new code),
 # merged/<target>/ (the smallest set of the committed and the new inputs with the same coverage), artifacts/ (an input that
@@ -65,20 +66,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/depot-env.sh"
 mkdir -p .margen-fuzz.lock.d && exec 9>.margen-fuzz.lock.d/lock && flock 9
 
 out="$root/.margen-fuzz"; rm -rf "$out"; mkdir -p "$out"
-depot_run .depot/fuzz.Dockerfile --build-arg TARGETS="${targets[*]}" --build-arg SECONDS_PER_TARGET="${FUZZ_SECONDS:-60}" \
+depot_run .depot/fuzz.Dockerfile --build-context steps=scripts/gha-build --build-arg TARGETS="${targets[*]}" --build-arg SECONDS_PER_TARGET="${FUZZ_SECONDS:-60}" \
   --build-arg SANITIZER="${FUZZ_SANITIZER:-address}" --build-arg PROFILE="${FUZZ_PROFILE:-release}" \
   --build-arg MODE="$([ $reproduce = 1 ] && echo reproduce || echo fuzz)"
 rc=$?
-if [ ! -f "$out/results.txt" ]; then
+if [ ! -d "$out/logs" ]; then
   echo "margen-fuzz: the remote build did not finish (exit $rc). End of $out/depot.log:"
   tail -30 "$out/depot.log"; exit 1
 fi
-cat "$out/results.txt"
-status=0
-while read -r target ex _ _ artifacts _; do
-  if [ "$ex" != exit=0 ] || [ "$artifacts" != artifacts=0 ]; then
-    status=1; echo "--- $target: failed (end of log; inputs in $out/artifacts)"
-    grep -m1 -B2 -A25 -E "ERROR: |runtime error:|SUMMARY|deadly signal|timeout|panicked" "$out/logs/$target.log" || tail -15 "$out/logs/$target.log"
-  fi
-done < "$out/results.txt"
-exit $status
+scripts/gha-build/security.sh report fuzz "$out" "${targets[@]}"

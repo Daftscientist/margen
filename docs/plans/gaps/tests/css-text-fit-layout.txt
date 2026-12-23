@@ -1,0 +1,9 @@
+wpt-reftest	css/css-text/text-fit/grow-consistent.html
+wpt-reftest	css/css-text/text-fit/grow-per-line-all-line-height.html
+wpt-reftest	css/css-text/text-fit/grow-per-line-all.html
+wpt-reftest	css/css-text/text-fit/grow-per-line.html
+wpt-reftest	css/css-text/text-fit/shrink-consistent.html
+wpt-reftest	css/css-text/text-fit/shrink-per-line-all.html
+wpt-reftest	css/css-text/text-fit/spacing.html
+wpt-reftest	css/css-text/text-fit/text-align.html
+wpt-reftest	css/css-text/text-fit/writing-mode.html

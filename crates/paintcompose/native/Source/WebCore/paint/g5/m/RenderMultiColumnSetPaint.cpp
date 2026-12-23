@@ -76,35 +76,40 @@ void RenderMultiColumnSet::paintColumnRulesImplementation(PaintInfo& paintInfo, 
 
     if (fragmentedFlow->progressionIsInline()) {
         bool isLogicalLeftInlineStart = writingMode().isLogicalLeftInlineStart() ^ fragmentedFlow->progressionIsReversed();
-        LayoutUnit currLogicalLeftOffset = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
         LayoutUnit ruleAdd = logicalLeftOffsetForContent();
-        LayoutUnit ruleLogicalLeft = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
         LayoutUnit inlineDirectionSize = computedColumnWidth();
         BoxSide boxSide = isHorizontalWritingMode()
             ? isLogicalLeftInlineStart ? BoxSide::Left : BoxSide::Right
             : isLogicalLeftInlineStart ? BoxSide::Top : BoxSide::Bottom;
 
-        for (unsigned i = 0; i < colCount; i++) {
-            // Move to the next position.
-            if (isLogicalLeftInlineStart) {
-                ruleLogicalLeft += inlineDirectionSize + colGap / 2;
-                currLogicalLeftOffset += inlineDirectionSize + colGap;
-            } else {
-                ruleLogicalLeft -= (inlineDirectionSize + colGap / 2);
-                currLogicalLeftOffset -= (inlineDirectionSize + colGap);
-            }
+        for (auto rowRange : columnRangesOfRows()) {
+            LayoutUnit currLogicalLeftOffset = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
+            LayoutUnit ruleLogicalLeft = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
+            auto row = columnGeometry(rowRange.first);
+            auto rowLogicalHeight = rowRange.second < colCount ? row.logicalHeight : logicalHeightOfLastColumnRules();
+            auto rowLogicalTop = writingMode().isBlockFlipped() ? contentBoxLogicalHeight() - row.rowLogicalTop - rowLogicalHeight : row.rowLogicalTop;
+            for (unsigned i = rowRange.first; i < rowRange.second; i++) {
+                // Move to the next position.
+                if (isLogicalLeftInlineStart) {
+                    ruleLogicalLeft += inlineDirectionSize + colGap / 2;
+                    currLogicalLeftOffset += inlineDirectionSize + colGap;
+                } else {
+                    ruleLogicalLeft -= (inlineDirectionSize + colGap / 2);
+                    currLogicalLeftOffset -= (inlineDirectionSize + colGap);
+                }
 
-            // Now paint the column rule.
-            if (i < colCount - 1) {
-                LayoutUnit ruleLeft = isHorizontalWritingMode() ? paintOffset.x() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd : paintOffset.x() + borderLeft() + paddingLeft();
-                LayoutUnit ruleRight = isHorizontalWritingMode() ? ruleLeft + ruleThickness : ruleLeft + contentBoxWidth();
-                LayoutUnit ruleTop = isHorizontalWritingMode() ? paintOffset.y() + borderTop() + paddingTop() : paintOffset.y() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd;
-                LayoutUnit ruleBottom = isHorizontalWritingMode() ? ruleTop + contentBoxHeight() : ruleTop + ruleThickness;
-                IntRect pixelSnappedRuleRect = snappedIntRect(ruleLeft, ruleTop, ruleRight - ruleLeft, ruleBottom - ruleTop);
-                BorderPainter::drawLineForBoxSide(paintInfo.context(), protect(document()), pixelSnappedRuleRect, boxSide, ruleColor, ruleStyle, 0, 0, antialias);
-            }
+                // Now paint the column rule.
+                if (i < rowRange.second - 1) {
+                    LayoutUnit ruleLeft = isHorizontalWritingMode() ? paintOffset.x() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd : paintOffset.x() + borderLeft() + paddingLeft() + rowLogicalTop;
+                    LayoutUnit ruleRight = isHorizontalWritingMode() ? ruleLeft + ruleThickness : ruleLeft + rowLogicalHeight;
+                    LayoutUnit ruleTop = isHorizontalWritingMode() ? paintOffset.y() + borderTop() + paddingTop() + rowLogicalTop : paintOffset.y() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd;
+                    LayoutUnit ruleBottom = isHorizontalWritingMode() ? ruleTop + rowLogicalHeight : ruleTop + ruleThickness;
+                    IntRect pixelSnappedRuleRect = snappedIntRect(ruleLeft, ruleTop, ruleRight - ruleLeft, ruleBottom - ruleTop);
+                    BorderPainter::drawLineForBoxSide(paintInfo.context(), protect(document()), pixelSnappedRuleRect, boxSide, ruleColor, ruleStyle, 0, 0, antialias);
+                }
             
-            ruleLogicalLeft = currLogicalLeftOffset;
+                ruleLogicalLeft = currLogicalLeftOffset;
+            }
         }
     } else {
         bool topToBottom = !writingMode().isBlockFlipped() ^ fragmentedFlow->progressionIsReversed();

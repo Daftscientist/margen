@@ -67,29 +67,29 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(done)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
 | 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) **(done: 2 pass; 4 contradict their own test file and stay failing)** | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontvalues, boxlayout | checked |
-| 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
+| 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) **(done: 9 pass)** | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, fontcore, fontvalues | checked |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
 | 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | checked |
-| 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) **(0 of 14 pass)** | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | checked |
+| 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) **(3 of 14 pass)** | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | checked |
 | 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) **(done: 8 pass)** | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
 | 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) **(done: 5 pass; the cause was the runner)** | 5 | 5 |  |  | 1 | 5.0 | style | none (WPT runner) | checked |
 | 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) **(done: 4 pass, 5 moved to group 101)** | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
-| 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
+| 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) **(4 of 12 pass)** | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
 | 51 | [cross-fade() images](gaps/css-cross-fade.md) **(done: 8 pass)** | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
 | 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | harness issue | - | checked |
 | 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) **(done: 2 pass)** | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
 | 54 | [Floats: negative margins and image floats](gaps/lt-floats-legacy.md) **(6 of 7 pass)** | 7 |  |  | 7 | 2 | 3.5 | layout | boxlayout | checked |
 | 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) **(7 of 12 pass)** | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | checked |
 | 56 | [text-overflow with a string value](gaps/css-text-overflow-string.md) | 6 | 6 |  |  | 2 | 3.0 | style | cssparse, cssstyle, boxlayout | checked |
-| 57 | [min-width and max-width on table-column-group](gaps/wpt-ref-table-column-width.md) | 6 |  | 6 |  | 2 | 3.0 | layout | boxlayout | probable |
-| 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
-| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | unconfirmed |
+| 57 | [min-width and max-width on table-column-group](gaps/wpt-ref-table-column-width.md) **(done: 6 pass)** | 6 |  | 6 |  | 2 | 3.0 | layout | boxlayout | probable |
+| 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) **(4 of 8 pass; 3 tests added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
+| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) **(2 of 8 pass; 1 test added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | unconfirmed |
 | 60 | [inline-block with vertical-align: bottom and a bottom margin](gaps/wpt-ref-inline-block-valign-margin.md) **(0 of 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | layout | boxlayout | checked |
 | 61 | [:nth-last-child(An+B of S) matches nothing](gaps/wpt-ref-nth-child-of.md) **(done: 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | document | cssparse, domtree | probable |
-| 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) **(3 of 10 pass)** | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | checked |
+| 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) **(4 of 10 pass)** | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | checked |
 | 63 | [counter-reset: reversed() counters](gaps/css-counter-reversed.md) | 5 | 5 |  |  | 2 | 2.5 | style | cssparse, cssstyle, boxlayout | checked |
 | 64 | [accent-color on form controls](gaps/lt-accent-color.md) | 5 |  |  | 5 | 2 | 2.5 | paint | cssstyle, boxpaint | probable |
 | 65 | [Outlines and focus rings on inlines, with radius and offset](gaps/lt-outline-painting.md) | 7 |  |  | 7 | 3 | 2.3 | paint | boxpaint | probable |
@@ -103,12 +103,12 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 73 | [Clearance: when a cleared block gets no clearance](gaps/wpt-ref-clearance.md) **(3 of 4 pass)** | 4 |  | 4 |  | 2 | 2.0 | layout | boxlayout | checked |
 | 74 | [Paint order of floats against overflow scrollers and positioned boxes](gaps/wpt-ref-float-paint-order.md) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | unconfirmed |
 | 75 | [width: -webkit-fill-available and height: fill-available](gaps/lt-fill-available.md) | 3 |  |  | 3 | 1.5 | 2.0 | layout | cssparse, boxlayout | unconfirmed |
-| 76 | [Kana voiced sound marks and Vietnamese NFD](gaps/lt-text-normalization.md) | 3 |  |  | 3 | 1.5 | 2.0 | paint | textshape | unconfirmed |
+| 76 | [Kana voiced sound marks and Vietnamese NFD](gaps/lt-text-normalization.md) **(done: 3 pass)** | 3 |  |  | 3 | 1.5 | 2.0 | paint | textshape | unconfirmed |
 | 77 | [em and percentage lengths inherited as computed values](gaps/wpt-ref-inherited-em-lengths.md) | 3 |  | 3 |  | 1.5 | 2.0 | style | cssstyle | checked |
 | 78 | [Reftests that need script to reach their final state](gaps/wpt-ref-needs-script.md) | 2 |  | 2 |  | 1 | 2.0 | harness issue | - | checked |
 | 79 | [Block and inline layout singletons](gaps/lt-block-inline-layout-edge-cases.md) **(3 of 5 pass)** | 5 |  |  | 5 | 3 | 1.7 | layout | boxlayout | checked |
 | 80 | [text-box-edge and text-box-trim](gaps/lt-text-box-trim.md) **(0 of 4 pass)** | 4 |  |  | 4 | 2.5 | 1.6 | layout | boxlayout | checked |
-| 81 | [Inline box decorations: box-decoration-break: clone, background-clip: text](gaps/lt-inline-decoration-painting.md) | 3 |  |  | 3 | 2 | 1.5 | paint | boxpaint | unconfirmed |
+| 81 | [Inline box decorations: box-decoration-break: clone, background-clip: text](gaps/lt-inline-decoration-painting.md) **(1 of 3 passes)** | 3 |  |  | 3 | 2 | 1.5 | paint | boxpaint | unconfirmed |
 | 82 | [white-space: mixed collapse and preserve in one block](gaps/wpt-ref-white-space-mixed.md) **(2 of 3 pass)** | 3 |  | 3 |  | 2 | 1.5 | layout | boxlayout | checked |
 | 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) **(2 of 4 pass)** | 4 |  | 4 |  | 3 | 1.3 | paint | paintcompose | checked |
 | 84 | [Paint singletons](gaps/lt-paint-edge-cases.md) | 2 |  |  | 2 | 1.5 | 1.3 | paint | boxpaint | unconfirmed |
@@ -121,22 +121,56 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) **(done: 8 pass)** (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
-| 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
+| 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) **(done: 3 pass)** (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | checked |
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) **(done: 12 pass, 2 moved to group 114)** (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
-| 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
+| 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) **(1 of 4 passes)** (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | harness issue | - | checked |
 | 100 | [fit-content() and stretch(): the argument in layout](gaps/fit-content-function-layout.md) (opened 2026-12-22) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout, svgdom | checked |
 | 101 | [Values one WPT test requires and another forbids: cursor with gradients, opacity: auto](gaps/wpt-contradicting-value-tests.md) (opened 2026-12-22) | 5 | 5 |  |  | 0.5 | 10.0 | harness issue | - | checked |
 | 102 | [text-autospace and text-spacing-trim: the initial value normal](gaps/css-text-spacing-initial-values.md) (opened 2026-12-22) | 2 | 2 |  |  | 3 | 0.7 | layout | cssparse, fontvalues, fontcore, boxlayout | checked |
+| 103 | [Columns: a box that cannot be split goes past the end of the column](gaps/css-multicol-unsplittable-boxes.md) (opened 2026-12-22) | 20 |  | 20 |  | 8 | 2.5 | layout | rendertree, boxlayout | checked |
+| 104 | [Columns: which break to take when every break is one to avoid](gaps/css-multicol-break-priorities.md) (opened 2026-12-22) | 6 |  | 6 |  | 5 | 1.2 | layout | rendertree, boxlayout | checked |
+| 105 | [Columns: spanners that move, overlap or leave a box with a height](gaps/css-multicol-nested-spanners.md) (opened 2026-12-22) | 15 |  | 15 |  | 7 | 2.1 | layout | rendertree, boxlayout | checked |
+| 106 | [columns: the column height in the shorthand](gaps/css-multicol-columns-shorthand-height.md) (opened 2026-12-22) | 2 |  | 2 |  | 1 | 2.0 | style | cssparse, cssstyle | checked |
+| 107 | [box-decoration-break: clone on a box that is split between columns](gaps/css-multicol-decoration-clone.md) (opened 2026-12-22) | 3 |  | 3 |  | 3 | 1.0 | layout | rendertree, boxpaint | checked |
+| 108 | [Multi-column: seven separate causes](gaps/css-multicol-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 6 | 1.2 | layout | rendertree, boxlayout, cssparse | checked |
+| 109 | [Sticky positioning tests that scroll from a script](gaps/css-position-sticky-scripted-scroll.md) (opened 2026-12-22) | 9 |  | 9 |  | 0.5 | 18.0 | harness issue | - | checked |
 | 110 | [Baseline content alignment in grid items: align-content: baseline](gaps/grid-baseline-content-alignment.md) (opened 2026-12-22) | 12 |  | 12 |  | 4 | 3.0 | layout | rendertree, boxlayout | checked |
-| 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
+| 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) **(7 pass, 2 left)** | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
 | 112 | [Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 6 |  | 6 |  | 2 | 3.0 | style | cssstyle | checked |
 | 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
 | 114 | [Grid tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 25 | 2 | 23 |  | 1 | 25.0 | harness issue | - | checked |
+| 115 | [Tables: collapsed borders of spanning cells and groups](gaps/css-tables-collapsed-borders.md) (opened 2026-12-22) | 4 |  | 4 |  | 3 | 1.3 | layout | rendertree, boxpaint | checked |
+| 116 | [Tables: white space, collapsed tracks and overflow](gaps/css-tables-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 4 | 1.8 | layout | rendertree | checked |
+| 117 | [Flexbox: aspect ratios, form controls and intrinsic sizes of items](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md) (opened 2026-12-22) | 12 |  | 12 |  | 6 | 2.0 | layout | boxlayout, rendertree | checked |
+| 118 | [Flexbox: safe alignment, paint order, vertical -webkit-box and text at fractions of a pixel](gaps/css-flexbox-other.md) (opened 2026-12-22) | 9 |  | 9 |  | 4 | 2.2 | layout | boxlayout, boxpaint | checked |
+| 119 | [Two tests that a render tree dump of WebKit contradicts](gaps/wpt-against-render-tree-dumps.md) (opened 2026-12-22) | 2 |  | 2 |  | 0.5 | 4.0 | layout | - | checked |
+| 120 | [flex-wrap: balance and flex-line-count](gaps/css-flex-wrap-balance.md) (opened 2026-12-22) | 29 |  | 29 |  | 4 | 7.2 | style | cssparse, svgdom, boxlayout | checked |
+| 121 | [Static position in text that runs in the other direction](gaps/css-position-static-position-rtl.md) (opened 2026-12-22) | 19 |  | 19 |  | 3 | 6.3 | layout | boxlayout, rendertree | checked |
+| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) (opened 2026-12-22) | 10 |  | 10 |  | 3 | 3.3 | layout | rendertree | checked |
+| 123 | [Relative positioning of table rows with a percentage](gaps/css-position-relative-table-parts.md) (opened 2026-12-22) | 3 |  | 3 |  | 1 | 3.0 | layout | rendertree | checked |
+| 124 | [Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers](gaps/css-position-other.md) (opened 2026-12-22) | 5 |  | 5 |  | 3 | 1.7 | layout | rendertree, boxpaint | checked |
+| 125 | [Tables: background images of rows and columns behind cells that span](gaps/css-tables-track-backgrounds.md) (opened 2026-12-22) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | checked |
+| 126 | [3D transforms: perspective, preserve-3d, depth order and hidden back faces](gaps/paint-3d-rendering-contexts.md) **(80 of 82 pass)** (opened 2026-12-22) | 82 |  | 82 |  | 4 | 20.5 | paint | paintcompose, paintlist, pixpaint | checked |
+| 127 | [Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment](gaps/paint-background-images.md) **(29 of 36 pass)** (opened 2026-12-22) | 36 |  | 36 |  | 2 | 18.0 | paint | paintcompose, rendertree | checked |
+| 128 | [Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment](gaps/paint-mask-layers.md) **(4 of 9 pass)** (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | paint | paintcompose, cssstyle | checked |
+| 129 | [Masks, clip paths, reference boxes and 3D transforms of SVG elements](gaps/svg-mask-and-clip-path.md) (opened 2026-12-22) | 40 |  | 39 | 1 | 6 | 6.7 | paint | paintcompose, rendertree, svgdom | checked |
+| 130 | [clip-path on inlines and with reference boxes](gaps/paint-clip-path-boxes.md) **(3 of 17 pass)** (opened 2026-12-22) | 17 |  | 17 |  | 2 | 8.5 | paint | paintcompose, rendertree | checked |
+| 131 | [border-shape (CSS Borders 4)](gaps/css-border-shape.md) (opened 2026-12-22) | 35 |  | 35 |  | 8 | 4.4 | style | cssparse, cssstyle, rendertree, paintcompose | checked |
+| 132 | [corner-shape (CSS Borders 4)](gaps/css-corner-shape.md) **(24 of 56 pass)** (opened 2026-12-22) | 56 |  | 56 |  | 4 | 14.0 | paint | rendertree, paintcompose, paintlist | checked |
+| 133 | [Equal images fail where a test's fuzzy range starts above zero for one of its two numbers](gaps/wpt-fuzzy-zero-range.md) **(done: 8 of 8 pass)** (opened 2026-12-22) | 8 |  | 8 |  | 0.2 | 40.0 | harness issue | - | checked |
+| 134 | [Gradients: wide colours, none components, hue interpolation, a single stop](gaps/paint-gradients.md) **(12 of 14 pass)** (opened 2026-12-22) | 14 |  | 14 |  | 2 | 7.0 | paint | pixpaint | checked |
+| 135 | [Newer CSS values that painting tests use](gaps/css-values-in-painting-tests.md) (opened 2026-12-22) | 28 |  | 28 |  | 9 | 3.1 | style | cssparse, cssstyle | checked |
+| 136 | [Colours: rec2020 with gamma 2.4, and Lab colours as light as white](gaps/gfx-colour-conversions.md) **(done: 18 of 18 pass)** (opened 2026-12-22) | 18 |  | 18 |  | 0.5 | 36.0 | paint | gfxtypes | checked |
+| 137 | [image-orientation on backgrounds and borders, and in PNG files](gaps/paint-image-orientation.md) **(8 of 10 pass)** (opened 2026-12-22) | 10 |  | 10 |  | 1.5 | 6.7 | paint | paintcompose, pixpaint, imgcodec | checked |
+| 138 | [background-clip: text and border-area](gaps/paint-background-clip-text.md) **(3 of 9 pass)** (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | paint | paintcompose, pixpaint | checked |
+| 139 | [Shadows, rounded corners and border images: spread radii, fragments, whole tiles](gaps/paint-shadows-and-borders.md) **(6 of 14 pass)** (opened 2026-12-22) | 14 |  | 14 |  | 3 | 4.7 | paint | paintcompose, paintlist, rendertree | checked |
+| 140 | [Pages that differ from their reference by rounding or edge antialiasing](gaps/paint-rounding-differences.md) (opened 2026-12-22) | 17 |  | 17 |  | 4 | 4.2 | paint | pixpaint | checked |
+| 141 | [Painting tests that fail before painting: style, layout and SVG images](gaps/style-and-layout-in-painting-tests.md) (opened 2026-12-22) | 9 |  | 9 |  | 4 | 2.2 | layout | rendertree, cssstyle | probable |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals. Groups 103 to 109 and 115 to 125 hold the 166 reftests of `css/css-multicol`, `css/css-flexbox`, `css/css-tables` and `css/css-position` that still fail after the package `gap-flex-table-columns`, with its patch to files outside its paths applied; these areas were enrolled after the first triage, so they are not in the totals. Two more failures of `css/css-flexbox` are group 100.
 
 ## Progress
 
@@ -204,6 +238,19 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Done. 8 of 8 pass. |
 | 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
 | 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
+| 57. min-width and max-width on table-column-group | `gap-flex-table-columns` (2026-12-22) | Done. 6 of 6 pass. |
+| Multi-column, flexbox, tables and positioning (enrolled after the first triage) | `gap-flex-table-columns` (2026-12-22) | Of 315 failing reftests, 147 pass. Tests of other areas pass too: seven of `css/css-grid` (group 111) and group 57. The rest is in group 100 (2) and the groups 103 to 109 and 115 to 125 (166), each with a checked cause. The layout of `column-height` and `column-wrap` works (group 28 made them parse). |
+| 126. 3D transforms: perspective, preserve-3d, depth order and hidden back faces | `gap-paint` (2026-12-22) | Partly done. 80 of 82 pass with the package's changes outside its paths, 77 without them; the causes of the other 2 are in the [brief](gaps/paint-3d-rendering-contexts.md). |
+| 127. Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment | `gap-paint` (2026-12-22) | Partly done. 29 of 36 pass; the causes of the other 7 are in the [brief](gaps/paint-background-images.md). |
+| 128. Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment | `gap-paint` (2026-12-22) | Partly done. 4 of 9 pass; the causes of the other 5 are in the [brief](gaps/paint-mask-layers.md). |
+| 130. clip-path on inlines and with reference boxes | `gap-paint` (2026-12-22) | Partly done. 3 of 17 pass; the causes of the other 14 are in the [brief](gaps/paint-clip-path-boxes.md). |
+| 132. corner-shape (CSS Borders 4) | `gap-paint` (2026-12-22) | Partly done. 24 of 56 pass with the package's changes outside its paths, 0 without them; the causes of the other 32 are in the [brief](gaps/css-corner-shape.md). |
+| 133. Equal images fail where a test's fuzzy range starts above zero for one of its two numbers | `gap-paint` (2026-12-22) | Done. 8 of 8 pass with the package's changes outside its paths, 0 without them. |
+| 134. Gradients: wide colours, none components, hue interpolation, a single stop | `gap-paint` (2026-12-22) | Partly done. 12 of 14 pass; the causes of the other 2 are in the [brief](gaps/paint-gradients.md). |
+| 136. Colours: rec2020 with gamma 2.4, and Lab colours as light as white | `gap-paint` (2026-12-22) | Done. 18 of 18 pass with the package's changes outside its paths, 0 without them. |
+| 137. image-orientation on backgrounds and borders, and in PNG files | `gap-paint` (2026-12-22) | Partly done. 8 of 10 pass with the package's changes outside its paths, 5 without them; the causes of the other 2 are in the [brief](gaps/paint-image-orientation.md). |
+| 138. background-clip: text and border-area | `gap-paint` (2026-12-22) | Partly done. 3 of 9 pass; the causes of the other 6 are in the [brief](gaps/paint-background-clip-text.md). |
+| 139. Shadows, rounded corners and border images: spread radii, fragments, whole tiles | `gap-paint` (2026-12-22) | Partly done. 6 of 14 pass with the package's changes outside its paths, 5 without them; the causes of the other 8 are in the [brief](gaps/paint-shadows-and-borders.md). |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -218,6 +265,8 @@ Together `gap-css-c` made 275 more tests pass together with its changes outside 
 Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platform-tests and 3 LayoutTests, with no regression in either baseline. Its changes outside its paths added 15 more: 4 web-platform-tests and 11 LayoutTests, 9 of the 15 in these groups. The counts of the groups above are those of the first triage.
 
 `gap-grid-lanes`, with its changes outside its paths, made 494 more web-platform-tests pass (292 without them), 17,937 to 18,443 of 19,302 in the engine job; the other 12 of the difference are list tests that merges after the last baseline update had fixed. LayoutTests are unchanged at 1,201 of 1,385 and 1,031 of 1,060 render tree dumps, with no regression in either baseline. 471 of them are in `css/css-grid`, where 2,540 of 2,601 pass now: grid lanes (CSS Grid 3) placement, stacking-axis alignment, track sizing, baselines, subgrids and `grid-lanes-direction`, the static position of absolutely positioned boxes in a grid, and intrinsic auto repeats. The other 23 are in `css/css-flexbox`: 21 files start with a byte order mark, which was read as text. With `main` at #197 merged, the engine job passes 20,669 of 21,756 web-platform-tests and 1,440 of 1,682 LayoutTests.
+
+`gap-paint` made 138 reftests of the painting area pass that failed when the area was enrolled, and 195 with its changes outside its paths, with no regression in the web-platform-tests and one in the LayoutTests (`svg/compositing/svg-poster-circle.html`, group 129). It also sorted the 206 that remain by cause: most need a property that is not parsed yet, the shapes of `BorderShape`, or the SVG renderer.
 
 ## By stage
 
@@ -845,10 +894,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/text-styles/-webkit-control.html`
   - LayoutTest: `fast/text/text-styles/icon.html`
   - LayoutTest: `fast/text/text-styles/status-bar.html`
-- **Cause:** The engine has no system font database: font: caption and the other keywords resolve to the default serif instead of one sans-serif size, so the glyphs and the width differ from the reference.
-- **Crates:** `textshape`, `cssstyle`
-- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/platform/graphics/`
-- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** unconfirmed.
+- **Cause:** With no desktop font set, the font of these keywords was the standard family at 16px: the default serif. Each page checks that its text differs from text in the default font.
+- **Crates:** `textshape`, `fontcore`, `fontvalues`
+- **Files:** `crates/support/fontcore/native/Source/WebCore/platform/graphics/glib/SystemFontDatabaseGLib.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/SystemFontDatabase.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontSet.cpp`
+- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** checked. **Status:** done (`gap-test-fonts`, 2026-12-22): 9 of 9 pass. The keywords answer `system-ui`, which is Noto Sans in the bundle. All have one size, 16px. See [DECISIONS.md](../DECISIONS.md#2026-12-22-the-reference-tests-use-the-bundled-fonts-and-the-system-font-is-sans-serif).
 - **Also fails in WebKit:** 0 of 9 LayoutTests.
 - **Brief:** [gaps/lt-system-font-keywords.md](gaps/lt-system-font-keywords.md)
 
@@ -995,6 +1044,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
 - **Stage:** paint. **Effort:** 3 days; 4.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 9 of 12 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `cursive-zh`, `fallback-language-han` and `font-cursive-italic-cjk` pass: the pages now find Chinese and Japanese fonts. With one that passed before, 8 are left.
 - **Brief:** [gaps/lt-locale-fonts.md](gaps/lt-locale-fonts.md)
 
 ### 51. cross-fade() images
@@ -1109,6 +1159,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `crates/support/textshape/native/Source/WebCore/platform/text/`
 - **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 4 of 8 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `emoji-gender`, `emoji-single-parent-family-2`, `emoji-style` and `emoji-synthesis` pass: the pages now find a colour emoji font. `emoji-gender-5`, `-8` and `-9` are new here: they passed only while both pages were blank. 7 are left.
 - **Brief:** [gaps/lt-emoji.md](gaps/lt-emoji.md)
 
 ### 59. Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType
@@ -1123,6 +1174,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
 - **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 4 of 8 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `ch-unit-synthetic-bold` and `postscript-bold` pass. `international/synthesized-italic-vertical` is new here: it passed only while both pages were blank. 7 are left.
 - **Brief:** [gaps/lt-font-features-and-synthesis.md](gaps/lt-font-features-and-synthesis.md)
 
 ### 60. inline-block with vertical-align: bottom and a bottom margin
@@ -1163,7 +1215,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/image-alt-text-bidi.html`
   - LayoutTest: `fast/text/word-break-keep-all.html`
 - **Cause:** Checked: glyphs and widths of fonts the machine does not have or that differ from the ones the tests were made with, and one difference of paint. None is in the inline layout code.
-- **Status:** 3 of 10 pass (`gap-inline-floats`, 2026-12-22). The [brief](gaps/lt-text-layout-edge-cases.md#result) names the cause of every test that fails.
+- **Status:** 4 of 10 pass: 3 since `gap-inline-floats`, and `space-width` since the runner uses the test fonts (2026-12-22). The [brief](gaps/lt-text-layout-edge-cases.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`, `textshape`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
 - **Stage:** layout. **Effort:** 4 days; 2.5 tests per day. **Cause is:** checked.
@@ -1370,6 +1422,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
 - **Stage:** paint. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 0 of 3 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** all 3 pass. The CI image had no font for the text, so the engine needed no change.
 - **Brief:** [gaps/lt-text-normalization.md](gaps/lt-text-normalization.md)
 
 ### 77. em and percentage lengths inherited as computed values
@@ -1441,6 +1494,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/boxpaint/native/Source/WebCore/rendering/`
 - **Stage:** paint. **Effort:** 2 days; 1.5 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 1 of 3 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `decorating-box-style-with-anon-block-container` passes.
 - **Brief:** [gaps/lt-inline-decoration-painting.md](gaps/lt-inline-decoration-painting.md)
 
 ### 82. white-space: mixed collapse and preserve in one block
@@ -1604,7 +1658,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The test declares a web font (`ahem-ex-500.otf`, ex-height and cap-height 0.5em) and expects `from-font` to compute to its metrics. `margen_wpt` starts no font load, so the default font answers: "0.536" where the test expects "0.5", "cap-height 0.714" where it expects "cap-height 0.5". The engine's resolution of `from-font` is right.
 - **Crates:** none (the test runner or the test lists)
 - **Files:** `webkit/Source/Margen/wpt.cpp`; `scripts/verify/wpt_cases.py`
-- **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** probable.
+- **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** checked. **Status:** done (`gap-test-fonts`, 2026-12-22): 3 of 3 pass. The runner loads the fonts a page asks for with `document.fonts.load()` before it checks anything.
 - **Brief:** [gaps/wpt-web-font-in-runner.md](gaps/wpt-web-font-in-runner.md)
 
 ### 94. Grid lanes: how many times an intrinsic auto repeat repeats
@@ -1651,10 +1705,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - LayoutTest: `fast/text/system-font-fallback.html`
   - LayoutTest: `fast/multicol/multicol-intrusive-float-orphan.html`
-- **Cause:** Three tests name macOS fonts and fall back to the default font; they pass only when its vertical metrics equal those of the sans-serif or Arabic font on the same page. The fourth has a line break written into its reference that needs the text widths of Times.
-- **Crates:** `textshape`
-- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/`
-- **Stage:** layout. **Effort:** 1 day; 4.0 tests per day. **Cause is:** checked.
+- **Cause:** Three tests name macOS fonts and fell back to the default font. The fourth has a line break written into its reference that needs the text widths of Times.
+- **Crates:** none (the test fonts)
+- **Files:** `tests/layouttests/fonts.conf`; `tests/fonts/fonts.conf`
+- **Stage:** harness issue. **Effort:** 1 day; 4.0 tests per day. **Cause is:** checked. **Status:** 1 of 4 passes (`gap-test-fonts`, 2026-12-22): `system-font-fallback`. WebKit's own Linux ports fail `complex-small-caps-non-bmp-capitalize` and `combining-character-sequence-vertical`; `multicol-intrusive-float-orphan` needs a default font as narrow as Times. The brief says why for each. The list also holds `css/css-flexbox/css-flexbox-test1.html`, which the bundled fonts moved here.
 - **Brief:** [gaps/lt-default-font-metrics.md](gaps/lt-default-font-metrics.md)
 
 ### 100. fit-content() and stretch(): the argument in layout
@@ -1693,6 +1747,90 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** layout. **Effort:** 3 days; 0.7 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/css-text-spacing-initial-values.md](gaps/css-text-spacing-initial-values.md)
 
+### 103. Columns: a box that cannot be split goes past the end of the column
+
+- **Tests:** 20 (20 WPT reftests). List: [gaps/tests/css-multicol-unsplittable-boxes.txt](gaps/tests/css-multicol-unsplittable-boxes.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/column-height-023.html`
+  - WPT reftest: `css/css-multicol/multicol-fill-balance-032.html`
+- **Cause:** WebKit lays the content of the columns out in one long flow and shows a piece of it in each column. A box that cannot be split (`contain: size`, a scroller, a line, `break-inside: avoid` content) and is taller than the column is cut at the end of the column and goes on in the next one. The specification lets it overflow the column in one piece, and what comes after it goes on in the next column. For floats there is a second cause: `RenderBlockFlow::adjustForUnsplittableChild` reports the height of a block that cannot be split to the balancing (`updateMinimumPageHeight`), and the path that places a float in columns does not, so the balanced columns are shorter than the float (`multicol-fill-balance-034` to `-036`), or they count margins of the float that end at a break (`-038`, `-039`).
+- **Crates:** `rendertree`, `boxlayout`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/RenderMultiColumnSet.*`; `webkit/Source/WebCore/layout/algorithms/g5/m/`; `webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`
+- **Stage:** layout. **Effort:** 8 days; 2.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-multicol-unsplittable-boxes.md](gaps/css-multicol-unsplittable-boxes.md)
+
+### 104. Columns: which break to take when every break is one to avoid
+
+- **Tests:** 6 (6 WPT reftests). List: [gaps/tests/css-multicol-break-priorities.txt](gaps/tests/css-multicol-break-priorities.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/balance-break-avoidance-001.html`
+  - WPT reftest: `css/css-multicol/balance-break-avoidance-002.html`
+- **Cause:** CSS Fragmentation says in which order the rules for breaks are given up (`orphans`, `widows`, `break-inside: avoid`, `break-before: avoid`) when the content has no better place to break. WebKit decides each break alone, at the box that does not fit, and never goes back to an earlier place. The balancing also takes such a break as one that can be made, so it stops at a column height with which a rule is broken, where a taller column keeps all rules.
+- **Crates:** `rendertree`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp`; `webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`; `webkit/Source/WebCore/layout/integration/inline/LayoutIntegrationPagination.cpp`
+- **Stage:** layout. **Effort:** 5 days; 1.2 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-multicol-break-priorities.md](gaps/css-multicol-break-priorities.md)
+
+### 105. Columns: spanners that move, overlap or leave a box with a height
+
+- **Tests:** 15 (15 WPT reftests). List: [gaps/tests/css-multicol-nested-spanners.txt](gaps/tests/css-multicol-nested-spanners.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/multicol-nested-017.html`
+  - WPT reftest: `css/css-multicol/multicol-span-all-014.html`
+- **Cause:** WebKit takes a spanner out of its parent and lays it out between two sets of columns. The parent is not split there: its height, margins, opacity and forced breaks belong to the flow in the columns. So the content after a spanner does not count the height that the parent already used (`multicol-span-all-children-height-*`, `spanner-in-child-after-parallel-flow-004`), margins do not collapse through the parent (`multicol-span-all-margin-*`), a negative margin does not reach back over the spanner (`multicol-span-all-014`, `-015`), an opacity on the parent does not apply (`spanner-in-opacity`), and `break-before: column` on a spanner does nothing in enclosing columns (`spanner-fragmentation-009`, `-011`).
+- **Crates:** `rendertree`, `boxlayout`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/RenderMultiColumn*`; `crates/rendertree/native/Source/WebCore/rendering/updating/RenderTreeBuilderMultiColumn.cpp`; `webkit/Source/WebCore/layout/algorithms/g5/m/`; `webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`
+- **Stage:** layout. **Effort:** 7 days; 2.1 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-multicol-nested-spanners.md](gaps/css-multicol-nested-spanners.md)
+
+### 106. columns: the column height in the shorthand
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/css-multicol-columns-shorthand-height.txt](gaps/tests/css-multicol-columns-shorthand-height.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/column-height-021.html`
+  - WPT reftest: `css/css-multicol/column-height-022.html`
+- **Cause:** CSS Multicol 2 lets the shorthand set the height of the columns (`columns: 2 / 0`) and resets `column-height` and `column-wrap` with it. The entry of `columns` in `CSSProperties.json` still has only `column-width` and `column-count`, so the declaration is dropped. The layout of rows of columns is built, so the tests should pass once the value parses.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/`; `crates/cssstyle/`
+- **Stage:** style. **Effort:** 1 days; 2.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-multicol-columns-shorthand-height.md](gaps/css-multicol-columns-shorthand-height.md)
+
+### 107. box-decoration-break: clone on a box that is split between columns
+
+- **Tests:** 3 (3 WPT reftests). List: [gaps/tests/css-multicol-decoration-clone.txt](gaps/tests/css-multicol-decoration-clone.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/multicol-breaking-004.html`
+  - WPT reftest: `css/css-multicol/multicol-breaking-nobackground-004.html`
+- **Cause:** `box-decoration-break: clone` is only used for inline boxes (`InlineLineBuilder.cpp`, `InlineBoxPainter.cpp`). A block that is split between columns always has its borders and padding cut at the break, as with `slice`.
+- **Crates:** `rendertree`, `boxpaint`
+- **Files:** `webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`; `webkit/Source/WebCore/paint/g5/b3/`
+- **Stage:** layout. **Effort:** 3 days; 1.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-multicol-decoration-clone.md](gaps/css-multicol-decoration-clone.md)
+
+### 108. Multi-column: seven separate causes
+
+- **Tests:** 7 (7 WPT reftests). List: [gaps/tests/css-multicol-other.txt](gaps/tests/css-multicol-other.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/column-pseudo-background-color.html`
+  - WPT reftest: `css/css-multicol/fixed-in-multicol-with-transform-container.html`
+- **Cause:** Each test has its own cause; the brief names it for each test.
+- **Crates:** `rendertree`, `boxlayout`, `cssparse`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/RenderMultiColumn*`; `webkit/Source/WebCore/layout/algorithms/g5/m/`; `crates/rendertree/native/Source/WebCore/rendering/PositionedLayoutConstraints.cpp`
+- **Stage:** layout. **Effort:** 6 days; 1.2 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-multicol-other.md](gaps/css-multicol-other.md)
+
+### 109. Sticky positioning tests that scroll from a script
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/css-position-sticky-scripted-scroll.txt](gaps/tests/css-position-sticky-scripted-scroll.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-position/sticky/position-sticky-bottom-002.html`
+  - WPT reftest: `css/css-position/sticky/position-sticky-bottom-003.html`
+- **Cause:** The pages set `scrollTop` or `scrollLeft` in an `onload` handler. The engine runs no scripts, so the page stays at the start. The layout at the start is right, and the sticky tests that do not scroll pass. This is the same cause as [group 78](gaps/wpt-ref-needs-script.md).
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `tests/reftests/needs-script.tsv`, `tests/reftests/excluded.tsv`, `tests/wpt/baseline.tsv`
+- **Stage:** harness issue. **Effort:** 0.5 days; 18.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-position-sticky-scripted-scroll.md](gaps/css-position-sticky-scripted-scroll.md)
+
 ### 110. Baseline content alignment in grid items: align-content: baseline
 
 - **Tests:** 12 (12 WPT reftests). List: [gaps/tests/grid-baseline-content-alignment.txt](gaps/tests/grid-baseline-content-alignment.txt). Opened 2026-12-22 by `gap-grid-lanes`.
@@ -1708,9 +1846,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 ### 111. The baselines and heights of multi-column containers
 
 - **Tests:** 9 (9 WPT reftests). List: [gaps/tests/multicol-container-baselines.txt](gaps/tests/multicol-container-baselines.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Status:** 7 of 9 pass (`gap-flex-table-columns`, 2026-12-22). The list holds the 2 that are left.
 - **Examples:**
   - WPT reftest: `css/css-grid/grid-lanes/alignment/grid-lanes-align-content-001.html`
-  - WPT reftest: `css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-001a.html`
+  - WPT reftest: `css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-008.html`
 - **Cause:** The references of these grid lanes tests are multi-column containers, and ours get the baseline and the breaks between columns wrong. The grid lanes pages look as they should.
 - **Crates:** `boxlayout`
 - **Files:** `webkit/Source/WebCore/layout/algorithms/g5/m/`; `RenderBlockFlow`, where the baselines of a block container are read
@@ -1752,3 +1891,338 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `tests/wpt/`
 - **Stage:** harness issue. **Effort:** 1 days; 25.0 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/grid-tests-against-reference.md](gaps/grid-tests-against-reference.md)
+
+### 115. Tables: collapsed borders of spanning cells and groups
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/css-tables-collapsed-borders.txt](gaps/tests/css-tables-collapsed-borders.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-tables/collapsed-border-background-inset-spanning-and-missing-cells.html`
+  - WPT reftest: `css/css-tables/collapsed-border-large-rowgroup-001.html`
+- **Cause:** Collapsed borders are computed per cell: each edge of a cell gets one border, chosen from the neighbour at its first row or column. A cell that spans has several neighbours at one edge, so part of the edge gets the wrong width or colour. A `rowspan` that goes past the last row also counts a row that is not there, and a missing cell at the end of a row does not get the border of the group (`rules-groups`).
+- **Crates:** `rendertree`, `boxpaint`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/RenderTable*`; `webkit/Source/WebCore/layout/algorithms/g5/t/`; `webkit/Source/WebCore/paint/g5/t/`
+- **Stage:** layout. **Effort:** 3 days; 1.3 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-tables-collapsed-borders.md](gaps/css-tables-collapsed-borders.md)
+
+### 116. Tables: white space, collapsed tracks and overflow
+
+- **Tests:** 7 (7 WPT reftests). List: [gaps/tests/css-tables-other.txt](gaps/tests/css-tables-other.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-tables/absolute-tables-011.tentative.html`
+  - WPT reftest: `css/css-tables/anonymous-table-ws-001.html`
+- **Cause:** Four causes; the brief names it for each test.
+- **Crates:** `rendertree`
+- **Files:** the render tree updater in `crates/rendertree/`; `crates/rendertree/native/Source/WebCore/rendering/RenderTable*`; `webkit/Source/WebCore/layout/algorithms/g5/t/`
+- **Stage:** layout. **Effort:** 4 days; 1.8 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-tables-other.md](gaps/css-tables-other.md)
+
+### 117. Flexbox: aspect ratios, form controls and intrinsic sizes of items
+
+- **Tests:** 12 (12 WPT reftests). List: [gaps/tests/css-flexbox-form-controls-and-intrinsic-sizes.txt](gaps/tests/css-flexbox-form-controls-and-intrinsic-sizes.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-flexbox/align-self-016.html`
+  - WPT reftest: `css/css-flexbox/aspect-ratio-intrinsic-size-009.html`
+- **Cause:** The size of a flex item comes from a width or height that is not the one of the specification; the brief names it for each test.
+- **Crates:** `boxlayout`, `rendertree`
+- **Files:** `webkit/Source/WebCore/layout/formattingContexts/flex/`; `webkit/Source/WebCore/layout/algorithms/g5/f/`; `crates/rendertree/native/Source/WebCore/rendering/RenderFlexibleBox*`
+- **Stage:** layout. **Effort:** 6 days; 2.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-flexbox-form-controls-and-intrinsic-sizes.md](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md)
+
+### 118. Flexbox: safe alignment, paint order, vertical -webkit-box and text at fractions of a pixel
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/css-flexbox-other.txt](gaps/tests/css-flexbox-other.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-001.tentative.html`
+  - WPT reftest: `css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-002.tentative.html`
+- **Cause:** Four causes; the brief names it for each test.
+- **Crates:** `boxlayout`, `boxpaint`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/PositionedLayoutConstraints.cpp`; `crates/rendertree/native/Source/WebCore/rendering/RenderLayer.cpp`
+- **Stage:** layout. **Effort:** 4 days; 2.2 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-flexbox-other.md](gaps/css-flexbox-other.md)
+
+### 119. Two tests that a render tree dump of WebKit contradicts
+
+- **Tests:** 2 (2 WPT reftests). List: [gaps/tests/wpt-against-render-tree-dumps.txt](gaps/tests/wpt-against-render-tree-dumps.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-multicol/column-break-ink-overflow-after-spanner-001.html`
+  - WPT reftest: `css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html`
+- **Cause:** For each test the change was built and run. It makes the web-platform-test pass, and a dump test of `tests/layouttests/dumps/pass.txt` that passes today would fail; the brief names it for each test.
+- **Crates:** none (the test runner or the test lists)
+- **Files:** `webkit/Source/WebCore/rendering/FixedTableLayout.*`; `tests/layouttests/dumps/`
+- **Stage:** layout. **Effort:** 0.5 days; 4.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/wpt-against-render-tree-dumps.md](gaps/wpt-against-render-tree-dumps.md)
+
+### 120. flex-wrap: balance and flex-line-count
+
+- **Tests:** 29 (29 WPT reftests). List: [gaps/tests/css-flex-wrap-balance.txt](gaps/tests/css-flex-wrap-balance.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-flexbox/balance/balance-001.html`
+  - WPT reftest: `css/css-flexbox/balance/balance-002.html`
+- **Cause:** `flex-wrap: balance` and `flex-line-count` (CSS Flexbox 2) do not parse, so the containers wrap as with `flex-wrap: nowrap` or their declaration is dropped. The property table has no `balance` keyword and no `flex-line-count`, and the flex layout has no step that chooses the line breaks.
+- **Crates:** `cssparse`, `svgdom`, `boxlayout`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`, `crates/cssparse/`, `crates/svgdom/` (the style members); `webkit/Source/WebCore/layout/formattingContexts/flex/`; `webkit/Source/WebCore/layout/algorithms/g5/f/`
+- **Stage:** style. **Effort:** 4 days; 7.2 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-flex-wrap-balance.md](gaps/css-flex-wrap-balance.md)
+
+### 121. Static position in text that runs in the other direction
+
+- **Tests:** 19 (19 WPT reftests). List: [gaps/tests/css-position-static-position-rtl.txt](gaps/tests/css-position-static-position-rtl.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-position/multicol/static-position/vlr-ltr-rtl-in-multicol.tentative.html`
+  - WPT reftest: `css/css-position/multicol/static-position/vlr-rtl-ltr-in-multicol.tentative.html`
+- **Cause:** An absolutely positioned box without `left` and `right` goes where it would have been in the text. In these tests the text around it and its container have different directions. The inline layout gives the position of the box at the edge of the line that belongs to the direction of the container, without the direction of the run that the box is in. The tests are the same nine cases alone, in columns and in nested columns, so one change should fix all. In browsers only Chrome passes them, and most are marked tentative.
+- **Crates:** `boxlayout`, `rendertree`
+- **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/display/`; `crates/rendertree/native/Source/WebCore/rendering/PositionedLayoutConstraints.cpp`
+- **Stage:** layout. **Effort:** 3 days; 6.3 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-position-static-position-rtl.md](gaps/css-position-static-position-rtl.md)
+
+### 122. Absolute positioning in an inline box that is split over lines
+
+- **Tests:** 10 (10 WPT reftests). List: [gaps/tests/css-position-inline-containing-block.txt](gaps/tests/css-position-inline-containing-block.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-position/position-absolute-in-inline-005.html`
+  - WPT reftest: `css/css-position/position-absolute-in-inline-006.html`
+- **Cause:** The containing block of an absolutely positioned box in a relatively positioned inline goes from the start of its first line box to the end of its last one. WebKit uses the box around all lines, so the edges are wrong when the inline is split over lines, in right-to-left text, or over columns.
+- **Crates:** `rendertree`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/PositionedLayoutConstraints.cpp`; `crates/rendertree/native/Source/WebCore/rendering/RenderInline.*`
+- **Stage:** layout. **Effort:** 3 days; 3.3 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-position-inline-containing-block.md](gaps/css-position-inline-containing-block.md)
+
+### 123. Relative positioning of table rows with a percentage
+
+- **Tests:** 3 (3 WPT reftests). List: [gaps/tests/css-position-relative-table-parts.txt](gaps/tests/css-position-relative-table-parts.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-position/position-relative-011.html`
+  - WPT reftest: `css/css-position/position-relative-012.html`
+- **Cause:** A percentage in `top` or `bottom` of a relatively positioned box counts only when the height of the containing block is specified. For a table row, a row group or a cell, `RenderBoxModelObject::relativePositionOffset` resolves it against the height that the table gave them.
+- **Crates:** `rendertree`
+- **Files:** the implementation of `relativePositionOffset` in `webkit/Source/WebCore/layout/algorithms/g5/`
+- **Stage:** layout. **Effort:** 1 days; 3.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-position-relative-table-parts.md](gaps/css-position-relative-table-parts.md)
+
+### 124. Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers
+
+- **Tests:** 5 (5 WPT reftests). List: [gaps/tests/css-position-other.txt](gaps/tests/css-position-other.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-position/position-absolute-center-001.html`
+  - WPT reftest: `css/css-position/position-absolute-center-002.html`
+- **Cause:** Three causes; the brief names it for each test.
+- **Crates:** `rendertree`, `boxpaint`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/PositionedLayoutConstraints.cpp`; `crates/rendertree/native/Source/WebCore/rendering/RenderBoxModelObject.cpp`
+- **Stage:** layout. **Effort:** 3 days; 1.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-position-other.md](gaps/css-position-other.md)
+
+### 125. Tables: background images of rows and columns behind cells that span
+
+- **Tests:** 4 (4 WPT reftests). List: [gaps/tests/css-tables-track-backgrounds.txt](gaps/tests/css-tables-track-backgrounds.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Examples:**
+  - WPT reftest: `css/css-tables/tentative/paint/background-image-column-collapsed.html`
+  - WPT reftest: `css/css-tables/tentative/paint/background-image-column.html`
+- **Cause:** The background of a row or a column is painted cell by cell (`RenderTableCell::paintBackgroundsBehindCell`), clipped to the area of each cell. A cell that spans gets only the background of the row and the column where it starts, positioned as if that track were as large as the cell.
+- **Crates:** `boxpaint`
+- **Files:** `webkit/Source/WebCore/paint/g5/t/RenderTableSectionPaint.cpp`, `RenderTableCellPaint.cpp`, `RenderTableRowPaint.cpp`
+- **Stage:** paint. **Effort:** 2 days; 2.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-tables-track-backgrounds.md](gaps/css-tables-track-backgrounds.md)
+
+### 126. 3D transforms: perspective, preserve-3d, depth order and hidden back faces
+
+- **Tests:** 82 (82 WPT reftests). List: [gaps/tests/paint-3d-rendering-contexts.txt](gaps/tests/paint-3d-rendering-contexts.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-blended-with-transform-and-perspective.html`
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-sibling-with-3D-transform.html`
+- **Cause:** WebKit draws 3D scenes in its compositor, which the engine does not have, and its software painter flattens every transform to a 2D one: no perspective, no shared space, no depth order, and back faces that stay visible. The backgrounds of transformed root elements were also transformed.
+- **Status:** Partly done. 80 of 82 pass with the package's changes outside its paths, 77 without them; the causes of the other 2 are in the [brief](gaps/paint-3d-rendering-contexts.md).
+- **Crates:** `paintcompose`, `paintlist`, `pixpaint`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerPaint.cpp`; `DepthSortedPlanes.h`; `GraphicsContext::concatProjection`
+- **Stage:** paint. **Effort:** 4 days; 20.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-3d-rendering-contexts.md](gaps/paint-3d-rendering-contexts.md)
+
+### 127. Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment
+
+- **Tests:** 36 (36 WPT reftests). List: [gaps/tests/paint-background-images.txt](gaps/tests/paint-background-images.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-attachment-fixed-inside-transform-1.html`
+  - WPT reftest: `css/css-backgrounds/background-attachment-local-hidden.html`
+- **Cause:** The size of an image that has only a width, only a height or an extreme ratio was computed with a made-up ratio, tiles could become smaller than a pixel, and the background that the root element gives to the canvas started at the canvas and not at the element.
+- **Status:** Partly done. 29 of 36 pass; the causes of the other 7 are in the [brief](gaps/paint-background-images.md).
+- **Crates:** `paintcompose`, `rendertree`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp`
+- **Stage:** paint. **Effort:** 2 days; 18.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-background-images.md](gaps/paint-background-images.md)
+
+### 128. Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/paint-mask-layers.txt](gaps/tests/paint-mask-layers.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html`
+  - WPT reftest: `css/css-masking/mask-image/mask-clip-1.html`
+- **Cause:** A mask layer that refers to a `<mask>` element was drawn like an image, shape by shape and always by its luminance; a mask with `no-clip` was still cut at the border box.
+- **Status:** Partly done. 4 of 9 pass; the causes of the other 5 are in the [brief](gaps/paint-mask-layers.md).
+- **Crates:** `paintcompose`, `cssstyle`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp` (`paintMaskElement`); `LegacyRenderSVGResourceMaskerPaint.cpp`
+- **Stage:** paint. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-mask-layers.md](gaps/paint-mask-layers.md)
+
+### 129. Masks, clip paths, reference boxes and 3D transforms of SVG elements
+
+- **Tests:** 40 (39 WPT reftests and 1 LayoutTest). List: [gaps/tests/svg-mask-and-clip-path.txt](gaps/tests/svg-mask-and-clip-path.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-masking/clip-path-svg-content/clip-path-shape-circle-003.svg`
+  - WPT reftest: `css/css-masking/clip-path-svg-content/clip-path-shape-circle-004.svg`
+- **Cause:** WebKit's default SVG engine takes only the first mask layer, and only when it is a `<mask>` element: images, `mask-repeat`, `mask-position`, `mask-clip` and `mask-composite` have no effect on SVG elements. The basic shapes of `clip-path` ignore the transform and the `viewBox` of the element they clip, and 3D transforms are drawn flat.
+- **Crates:** `paintcompose`, `rendertree`, `svgdom`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/svg/SVGRenderSupport.cpp`; `crates/paintcompose/native/Source/WebCore/paint/g5/svg-geo/`
+- **Stage:** paint. **Effort:** 6 days; 6.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/svg-mask-and-clip-path.md](gaps/svg-mask-and-clip-path.md)
+
+### 130. clip-path on inlines and with reference boxes
+
+- **Tests:** 17 (17 WPT reftests). List: [gaps/tests/paint-clip-path-boxes.txt](gaps/tests/paint-clip-path-boxes.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-masking/clip-path/clip-path-element-userSpaceOnUse-003.html`
+  - WPT reftest: `css/css-masking/clip-path/clip-path-element-userSpaceOnUse-004.html`
+- **Cause:** `clip-path` did nothing on an inline element, and a reference box without a shape ignored the corners of the box.
+- **Status:** Partly done. 3 of 17 pass; the causes of the other 14 are in the [brief](gaps/paint-clip-path-boxes.md).
+- **Crates:** `paintcompose`, `rendertree`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerPaint.cpp` (`clipPathReferenceShape`, `setupClipPath`)
+- **Stage:** paint. **Effort:** 2 days; 8.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-clip-path-boxes.md](gaps/paint-clip-path-boxes.md)
+
+### 131. border-shape (CSS Borders 4)
+
+- **Tests:** 35 (35 WPT reftests). List: [gaps/tests/css-border-shape.txt](gaps/tests/css-border-shape.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-border-shape-table-part-background.html`
+  - WPT reftest: `css/css-borders/border-shape-absolute-coords-shape.tentative.html`
+- **Cause:** The property is not in WebKit 2.54.3: it is not parsed, so the boxes keep their rectangular borders.
+- **Crates:** `cssparse`, `cssstyle`, `rendertree`, `paintcompose`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/rendertree/native/Source/WebCore/rendering/BorderShape.cpp`
+- **Stage:** style. **Effort:** 8 days; 4.4 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-border-shape.md](gaps/css-border-shape.md)
+
+### 132. corner-shape (CSS Borders 4)
+
+- **Tests:** 56 (56 WPT reftests). List: [gaps/tests/css-corner-shape.txt](gaps/tests/css-corner-shape.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-borders/corner-shape/corner-shape-backdrop-filter-overflow.html`
+  - WPT reftest: `css/css-borders/corner-shape/corner-shape-backdrop-filter.html`
+- **Cause:** The property was behind a setting that is off. With the setting on, the shapes of shadows, outlines and inner edges are not those of the current draft.
+- **Status:** Partly done. 24 of 56 pass with the package's changes outside its paths, 0 without them; the causes of the other 32 are in the [brief](gaps/css-corner-shape.md).
+- **Crates:** `rendertree`, `paintcompose`, `paintlist`
+- **Files:** `webkit/Source/Margen/Engine.cpp`; `crates/rendertree/native/Source/WebCore/rendering/BorderShape.cpp`; `CornerShapeUtilities.cpp`
+- **Stage:** paint. **Effort:** 4 days; 14.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-corner-shape.md](gaps/css-corner-shape.md)
+
+### 133. Equal images fail where a test's fuzzy range starts above zero for one of its two numbers
+
+- **Tests:** 8 (8 WPT reftests). List: [gaps/tests/wpt-fuzzy-zero-range.txt](gaps/tests/wpt-fuzzy-zero-range.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-images/gradient/gradient-eval-001.html`
+  - WPT reftest: `css/css-images/gradient/gradient-eval-002.html`
+- **Cause:** The tests allow, for example, 0 to 1 levels of difference on 100 to 1,000 pixels. The runner asks for both ranges, so a page that equals its reference exactly fails.
+- **Status:** Done. 8 of 8 pass with the package's changes outside its paths, 0 without them.
+- **Crates:** none (the test runner)
+- **Files:** `webkit/Source/Margen/reftest.cpp`
+- **Stage:** harness issue. **Effort:** 0.2 days; 40.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/wpt-fuzzy-zero-range.md](gaps/wpt-fuzzy-zero-range.md)
+
+### 134. Gradients: wide colours, none components, hue interpolation, a single stop
+
+- **Tests:** 14 (14 WPT reftests). List: [gaps/tests/paint-gradients.txt](gaps/tests/paint-gradients.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-images/gradient/display-p3-linear-gradient.html`
+  - WPT reftest: `css/css-images/gradient/gradient-decreasing-hue-lch.html`
+- **Cause:** Stops outside of sRGB were clipped before they were interpolated, `none` counted as 0, and gradients that are linear in Display P3 were interpolated in another space.
+- **Status:** Partly done. 12 of 14 pass; the causes of the other 2 are in the [brief](gaps/paint-gradients.md).
+- **Crates:** `pixpaint`
+- **Files:** `crates/pixpaint/native/Source/WebCore/platform/graphics/skia/GradientSkia.cpp`
+- **Stage:** paint. **Effort:** 2 days; 7.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-gradients.md](gaps/paint-gradients.md)
+
+### 135. Newer CSS values that painting tests use
+
+- **Tests:** 28 (28 WPT reftests). List: [gaps/tests/css-values-in-painting-tests.txt](gaps/tests/css-values-in-painting-tests.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-border-area-text.html`
+  - WPT reftest: `css/css-borders/tentative/border-radius-side-shorthands/border-radius-side-shorthands-001.html`
+- **Cause:** The declarations are not parsed, or their computed value is the old one, so the pages are painted without them.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/`; `crates/cssstyle/`; `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 9 days; 3.1 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-values-in-painting-tests.md](gaps/css-values-in-painting-tests.md)
+
+### 136. Colours: rec2020 with gamma 2.4, and Lab colours as light as white
+
+- **Tests:** 18 (18 WPT reftests). List: [gaps/tests/gfx-colour-conversions.txt](gaps/tests/gfx-colour-conversions.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-color/lch-009.html`
+  - WPT reftest: `css/css-color/lch-010.html`
+- **Cause:** CSS Color 4 changed the transfer function of `rec2020` to a plain gamma of 2.4, and a Lab, LCH, Oklab or Oklch colour with a lightness of 100% or more is white, whatever its hue.
+- **Status:** Done. 18 of 18 pass with the package's changes outside its paths, 0 without them.
+- **Crates:** `gfxtypes`
+- **Files:** `crates/internal/gfxtypes/native/Source/WebCore/platform/graphics/ColorTransferFunctions.h`; `ColorConversion.h`
+- **Stage:** paint. **Effort:** 0.5 days; 36.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/gfx-colour-conversions.md](gaps/gfx-colour-conversions.md)
+
+### 137. image-orientation on backgrounds and borders, and in PNG files
+
+- **Tests:** 10 (10 WPT reftests). List: [gaps/tests/paint-image-orientation.txt](gaps/tests/paint-image-orientation.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-images/image-orientation/image-orientation-background-position.html`
+  - WPT reftest: `css/css-images/image-orientation/image-orientation-border-image.html`
+- **Cause:** Backgrounds, border images and scaled content images used the size and the source rectangle of the unrotated image, and Exif data was read from JPEG files only.
+- **Status:** Partly done. 8 of 10 pass with the package's changes outside its paths, 5 without them; the causes of the other 2 are in the [brief](gaps/paint-image-orientation.md).
+- **Crates:** `paintcompose`, `pixpaint`, `imgcodec`
+- **Files:** `BackgroundPainter::orientedImageSize`; `BitmapImage.cpp`; `GraphicsContextSkia.cpp`; `crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.cpp`
+- **Stage:** paint. **Effort:** 1.5 days; 6.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-image-orientation.md](gaps/paint-image-orientation.md)
+
+### 138. background-clip: text and border-area
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/paint-background-clip-text.txt](gaps/tests/paint-background-clip-text.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-border-area-complex-color.html`
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-text-blend-mode.html`
+- **Cause:** The text of descendants that have a layer of their own (positioned, translucent or transformed ones) was missing from the mask that `background-clip: text` makes.
+- **Status:** Partly done. 3 of 9 pass; the causes of the other 6 are in the [brief](gaps/paint-background-clip-text.md).
+- **Crates:** `paintcompose`, `pixpaint`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/b2/RenderBoxModelPaint.cpp` (`paintTextOfDescendantLayers`)
+- **Stage:** paint. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-background-clip-text.md](gaps/paint-background-clip-text.md)
+
+### 139. Shadows, rounded corners and border images: spread radii, fragments, whole tiles
+
+- **Tests:** 14 (14 WPT reftests). List: [gaps/tests/paint-shadows-and-borders.txt](gaps/tests/paint-shadows-and-borders.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/box-shadow-radius-000.html`
+  - WPT reftest: `css/css-backgrounds/box-shadow-radius-001.html`
+- **Cause:** A shadow with spread had corners that were too round, an inset shadow that fills its box painted over the border, a fragment of an inline shrank its corners for the ones it does not have, and `border-image-repeat: round` rounded the number of tiles up.
+- **Status:** Partly done. 6 of 14 pass with the package's changes outside its paths, 5 without them; the causes of the other 8 are in the [brief](gaps/paint-shadows-and-borders.md).
+- **Crates:** `paintcompose`, `paintlist`, `rendertree`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp`; `crates/paintlist/native/Source/WebCore/platform/graphics/Image.cpp`; `crates/rendertree/native/Source/WebCore/rendering/BorderShape.cpp`
+- **Stage:** paint. **Effort:** 3 days; 4.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-shadows-and-borders.md](gaps/paint-shadows-and-borders.md)
+
+### 140. Pages that differ from their reference by rounding or edge antialiasing
+
+- **Tests:** 17 (17 WPT reftests). List: [gaps/tests/paint-rounding-differences.txt](gaps/tests/paint-rounding-differences.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-blended-element-overflow-hidden-and-border-radius.html`
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-filter.html`
+- **Cause:** The page and its reference reach the same picture in two ways, and 8-bit layers or antialiased edges round differently: most differ by one or two levels.
+- **Crates:** `pixpaint`
+- **Files:** `crates/pixpaint/native/Source/WebCore/platform/graphics/skia/`
+- **Stage:** paint. **Effort:** 4 days; 4.2 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-rounding-differences.md](gaps/paint-rounding-differences.md)
+
+### 141. Painting tests that fail before painting: style, layout and SVG images
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/style-and-layout-in-painting-tests.txt](gaps/tests/style-and-layout-in-painting-tests.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/compositing/svg/mix-blend-mode-in-svg-image.html`
+  - WPT reftest: `css/css-backgrounds/first-letter-space-not-selected.html`
+- **Cause:** Singletons whose cause is in style, layout or the document of an SVG image.
+- **Crates:** `rendertree`, `cssstyle`
+- **Files:** `crates/rendertree/native/`; `crates/cssstyle/native/`; `webkit/Source/WebCore/svg/graphics/SVGImage.cpp`
+- **Stage:** layout. **Effort:** 4 days; 2.2 tests per day. **Cause is:** probable.
+- **Brief:** [gaps/style-and-layout-in-painting-tests.md](gaps/style-and-layout-in-painting-tests.md)

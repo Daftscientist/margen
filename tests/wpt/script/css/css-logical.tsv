@@ -1,0 +1,207 @@
+# Expected results of the script tests in css/css-logical/ (scripts/verify/wpt_script_baseline.py has the format).
+animation-001.html	0/24	11H88bde9Dio9rWCAp_QC_lmDS1aIhKOJbbTN824OxSCRMlhRs1LSx0pYJIvbyw8iYHZjsvTktNYpWD1rTxpsTctuVKVyJbs
+animation-002.html	0/16	47DE7H42Ap_QD4jzOxSCQlzQRJgSRMlhRs1LSx0pVGUbYJIvaUASiYHZnpUiuVKV
+animation-003.tentative.html	0/1	r8Jp
+animation-004.html	2/17	gM1OmYkD
+	T	
+	F	Declaration order is res…ation blocks~XzcH
+	F	Declaration order is res…individually~VGUb
+	T	Filling transitions upda…e is changed~2cdw
+	F	Logical properties can be transitioned
+	F	Logical properties in tr…he direction~l1f8
+	F	Logical properties in tr…writing-mode~9fPl
+	F	Physical properties and …can be mixed~Rs1L
+	F	The number of interpolat…e is changed~D4jz
+	F	The number of interpolat…e is changed~RJgS
+	F	Transitions from logical…n is changed~D1j8
+	F	Transitions from physica…n is changed~o8CS
+	F	Transitions update when …CSS variable~305z
+	F	Transitions update when …e is changed~SVWv
+	F	Transitions update when …n is changed~cNjG
+animations/caption-side-no-interpolation.html	25/42	0WCB2aU44sPL5Sol7Xma8SMNFBjJGTc5GxbrI4nGKiKfLTtOQ0VJRsCH_75phMwUi4EziXhclBHjpjILrTy5rvz3xJ6Jy7pvzW5U
+	F	CSS Animations: property… be [bottom]~0sHW
+	F	CSS Animations: property… be [bottom]~EsBW
+	F	CSS Animations: property… be [bottom]~_kWD
+	F	CSS Animations: property… be [bottom]~zPpf
+	F	CSS Transitions with tra…be [initial]~0B4j
+	F	CSS Transitions with tra…be [initial]~752G
+	F	CSS Transitions with tra…be [initial]~EmBC
+	F	CSS Transitions with tra…be [initial]~M3vB
+	F	CSS Transitions with tra…be [initial]~bC_x
+	F	CSS Transitions with tra…be [initial]~pGP2
+	F	Web Animations: property… be [bottom]~2xl3
+	F	Web Animations: property… be [bottom]~CGIl
+	F	Web Animations: property… be [bottom]~XeZr
+	F	Web Animations: property… be [bottom]~zCsh
+	F	Web Animations: property…be [initial]~RSW_
+	F	Web Animations: property…be [initial]~XdMi
+	F	Web Animations: property…be [initial]~tLA3
+animations/float-interpolation.html	22/42	2CNZ2DrC57re9PDLCBgAEaogGmrVIuisMIIiMbVIQwetRjgQRrbEbu0hcW-4ddmUexhDkty-psVouVI1wP9mxwNj
+	F	CSS Animations: property…d be [right]~5HUD
+	F	CSS Animations: property…d be [right]~7Sp4
+	F	CSS Animations: property…d be [right]~SU0n
+	F	CSS Animations: property…d be [right]~Zahv
+	F	CSS Animations: property…ld be [left]~2668
+	F	CSS Animations: property…ld be [left]~huqS
+	F	CSS Animations: property…ld be [left]~nBtw
+	F	CSS Transitions with tra…ld be [left]~B9jU
+	F	CSS Transitions with tra…ld be [left]~UuBc
+	F	CSS Transitions with tra…ld be [left]~WdRk
+	F	CSS Transitions with tra…ld be [left]~favR
+	F	CSS Transitions with tra…ld be [left]~uuTS
+	F	CSS Transitions with tra…ld be [left]~x66i
+	F	Web Animations: property…d be [right]~6658
+	F	Web Animations: property…d be [right]~BRli
+	F	Web Animations: property…d be [right]~eBEQ
+	F	Web Animations: property…d be [right]~k3Ud
+	F	Web Animations: property…ld be [left]~57hU
+	F	Web Animations: property…ld be [left]~Sbye
+	F	Web Animations: property…ld be [left]~pdZM
+animations/logical-shorthand-relative-prioritization-by-number-of-components.tentative.html	0/1	3sEE
+animations/margin-block-interpolation.html	2/24	M4L1ZTI3
+	F	CSS Animations: property…ld be [10px]~FTMr
+	F	CSS Animations: property…ld be [13px]~OqLz
+	F	CSS Animations: property…ld be [16px]~sJl6
+	F	CSS Animations: property…ld be [20px]~iuKJ
+	F	CSS Animations: property…ld be [25px]~O1n9
+	F	CSS Animations: property…uld be [7px]~koJ8
+	F	CSS Transitions with tra…ld be [10px]~EjT0
+	F	CSS Transitions with tra…ld be [13px]~oOVk
+	F	CSS Transitions with tra…ld be [16px]~V4Em
+	F	CSS Transitions with tra…ld be [25px]~I_NY
+	F	CSS Transitions with tra…uld be [7px]~Ongv
+	F	CSS Transitions: propert…ld be [10px]~n6Jb
+	F	CSS Transitions: propert…ld be [13px]~d_UJ
+	F	CSS Transitions: propert…ld be [16px]~YSPJ
+	F	CSS Transitions: propert…ld be [25px]~QiQd
+	F	CSS Transitions: propert…uld be [7px]~Wo0_
+	F	Web Animations: property…ld be [10px]~C7H9
+	F	Web Animations: property…ld be [13px]~P7Nv
+	F	Web Animations: property…ld be [16px]~0ovX
+	F	Web Animations: property…ld be [20px]~Z4Fh
+	F	Web Animations: property…ld be [25px]~drS6
+	F	Web Animations: property…uld be [7px]~ZnRp
+animations/margin-inline-interpolation.html	2/24	D7ZmOtgQ
+	F	CSS Animations: property…ld be [10px]~Ffxk
+	F	CSS Animations: property…ld be [13px]~8Vsu
+	F	CSS Animations: property…ld be [16px]~t234
+	F	CSS Animations: property…ld be [20px]~RnZZ
+	F	CSS Animations: property…ld be [25px]~RdBa
+	F	CSS Animations: property…uld be [7px]~rfRr
+	F	CSS Transitions with tra…ld be [10px]~YnTs
+	F	CSS Transitions with tra…ld be [13px]~qJK-
+	F	CSS Transitions with tra…ld be [16px]~1-UA
+	F	CSS Transitions with tra…ld be [25px]~8yfJ
+	F	CSS Transitions with tra…uld be [7px]~Twyz
+	F	CSS Transitions: propert…ld be [10px]~kI0W
+	F	CSS Transitions: propert…ld be [13px]~6eW9
+	F	CSS Transitions: propert…ld be [16px]~-mPb
+	F	CSS Transitions: propert…ld be [25px]~aGLQ
+	F	CSS Transitions: propert…uld be [7px]~1kex
+	F	Web Animations: property…ld be [10px]~jzkS
+	F	Web Animations: property…ld be [13px]~8KMz
+	F	Web Animations: property…ld be [16px]~0X8H
+	F	Web Animations: property…ld be [20px]~CZk2
+	F	Web Animations: property…ld be [25px]~dvDs
+	F	Web Animations: property…uld be [7px]~mIrG
+animations/padding-block-interpolation.html	2/24	1EMOH0V8
+	F	CSS Animations: property…ld be [10px]~-Sin
+	F	CSS Animations: property…ld be [13px]~QOll
+	F	CSS Animations: property…ld be [16px]~zan1
+	F	CSS Animations: property…ld be [20px]~F5--
+	F	CSS Animations: property…ld be [25px]~cq9u
+	F	CSS Animations: property…uld be [7px]~Vx0r
+	F	CSS Transitions with tra…ld be [10px]~V0D2
+	F	CSS Transitions with tra…ld be [13px]~KZxe
+	F	CSS Transitions with tra…ld be [16px]~9ZA1
+	F	CSS Transitions with tra…ld be [25px]~XPwt
+	F	CSS Transitions with tra…uld be [7px]~whcQ
+	F	CSS Transitions: propert…ld be [10px]~LshK
+	F	CSS Transitions: propert…ld be [13px]~uvZT
+	F	CSS Transitions: propert…ld be [16px]~aZ0R
+	F	CSS Transitions: propert…ld be [25px]~5mQr
+	F	CSS Transitions: propert…uld be [7px]~b-cd
+	F	Web Animations: property…ld be [10px]~pyEQ
+	F	Web Animations: property…ld be [13px]~tuzM
+	F	Web Animations: property…ld be [16px]~e105
+	F	Web Animations: property…ld be [20px]~YOy2
+	F	Web Animations: property…ld be [25px]~Itjp
+	F	Web Animations: property…uld be [7px]~zeLB
+animations/padding-inline-interpolation.html	2/24	H1zmhH9A
+	F	CSS Animations: property…ld be [10px]~9Gq1
+	F	CSS Animations: property…ld be [13px]~JdIc
+	F	CSS Animations: property…ld be [16px]~5qio
+	F	CSS Animations: property…ld be [20px]~l-xI
+	F	CSS Animations: property…ld be [25px]~D8wm
+	F	CSS Animations: property…uld be [7px]~z0ZQ
+	F	CSS Transitions with tra…ld be [10px]~tZuy
+	F	CSS Transitions with tra…ld be [13px]~yw_2
+	F	CSS Transitions with tra…ld be [16px]~3PxK
+	F	CSS Transitions with tra…ld be [25px]~BmVu
+	F	CSS Transitions with tra…uld be [7px]~uvp8
+	F	CSS Transitions: propert…ld be [10px]~pkz_
+	F	CSS Transitions: propert…ld be [13px]~0Obs
+	F	CSS Transitions: propert…ld be [16px]~dLY4
+	F	CSS Transitions: propert…ld be [25px]~lacE
+	F	CSS Transitions: propert…uld be [7px]~b_zJ
+	F	Web Animations: property…ld be [10px]~2VkT
+	F	Web Animations: property…ld be [13px]~Tr9A
+	F	Web Animations: property…ld be [16px]~qEu0
+	F	Web Animations: property…ld be [20px]~2KLI
+	F	Web Animations: property…ld be [25px]~rk-f
+	F	Web Animations: property…uld be [7px]~4aSL
+getComputedStyle-listing.html	0/30	1aL12SC73IdC3TN45Pvk67QCAurFC-GsCHPKCz33Df57E8YlExptHYHmIZQXK1utKbBaLYsZM-uKOx7lQ68NTO2yaTa-e8LDgo4ShO5tk3OgrhBCwzt5xMfq
+inheritance.html	65/68	
+	+	-gvL
+	+	3YwFaGtofM
+	+	47Y6MmpgCIkVopojt1Y
+	+	5F6P
+	+	7de3
+	+	8UzO
+	+	BSpF
+	+	DUu4
+	+	FrsM
+	+	GPiiugo
+	+	HLyPc94
+	+	KXvmZevvbz
+	+	MrlKxQZ
+	+	NcGO
+	+	VU8x
+	+	WDnL
+	+	_hN1
+	+	a0Jc
+	+	b3eo
+	+	cD5tJiS
+	+	d15xB3WO7K
+	+	e-wC
+	+	f04l
+	+	g4siEQu
+	+	hmsG
+	+	i_e_
+	+	l4Jtd3R
+	+	m6kDdiY
+	+	pF3kFUBUlB
+	+	quJ6
+	+	rdBA
+	+	s2tG
+	+	u7bE
+	+	vqMH
+	+	wNk9hWW
+	+	x9aXQUxkdCldn
+	+	y-XVHaIfRC
+	+	z8fNQTt
+	F	Property block-size has initial value 0px
+	F	Property min-block-size …al value 0px~YUkr
+	F	Property min-inline-size…al value 0px~w8YI
+logicalprops-block-size-vlr.html	0/8	6MYj9QQjGkz9J2iFTlOmVZFbgnRix5e8
+logicalprops-block-size.html	0/8	6MYj9QQjGkz9J2iFTlOmVZFbgnRix5e8
+logicalprops-inline-size-vlr.html	0/8	6MYj9QQjGkz9J2iFTlOmVZFbgnRix5e8
+logicalprops-inline-size.html	0/8	6MYj9QQjGkz9J2iFTlOmVZFbgnRix5e8
+logicalprops-quirklength.html	10/10	3qiCHqjJJV7SJhkDORGsXvwjrsOevAIPzC1UzpaI
+logicalprops-with-deferred-writing-mode.html	6/6	DmOYG9XgJjJqXOn4f9J9xZSg
+logicalprops-with-variables-revert.html	6/6	243-C5zXD4FAg3TWqtokw6L8
+logicalprops-with-variables.html	12/12	1Np_F1_lIY7JYv3wZLpvfKN_ghPohNfsj8cGqbDXwBHOxRud
+parsing/inset-block-inline-shorthand.html	12/12	8ostA7LwC3o1HsDhP3UXRrJLVwcJbZ7GipHmjd7ZuF4Tvhaf
+parsing/inset-shorthand.html	20/20	6NDU6dA6CUGTGtQVOZEmROyKYD1VZ1DKZZFce7Vngd0vi1ocj_Mql1BOlk11n4Y_qsZjtoNauL4jy6Si
+parsing/margin-block-inline-shorthand.html	12/12	0U978aH2Ik9nJN70N0CqR0idSFJ5SvSBcoiwkmegrEROrOXz
+parsing/padding-block-inline-shorthand.html	12/12	06ns8S-a8WxR8nFLBj1WGBozG_o_SqmpTLVNVYu6XeDBupKC

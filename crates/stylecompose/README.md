@@ -41,7 +41,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 | Style and layout are interleaved for size containers and anchored boxes; root changes (writing mode) reach the view | `margen_g4_p11_plumbing` |
 | `getComputedStyle()` returns used values for boxes: percentages, grid tracks, transforms, logical shorthands | `margen_g4_p5_plumbing` |
 | A style change starts CSS transitions and CSS animations, on elements and on pseudo-elements | `margen_g4_p9_plumbing` |
-| The boxes of generated content (`::before`, `::after`, counters, quotes), of the other pseudo-elements and of list markers, and the values of `display`, render as their references do | The web-platform-tests area "Generated content and the box tree" (394 of 598 pass) and WebKit's own `fast/css-generated-content` and `fast/lists` (23 of 34 pass); a test that passes and stops passing fails the run |
+| The boxes of generated content (`::before`, `::after`, counters, quotes), of the other pseudo-elements and of list markers, and the values of `display`, render as their references do | The web-platform-tests of `css/css-content`, `css/css-pseudo`, `css/css-lists`, `css/css-display`, `css/CSS2/generated-content` and `css/CSS2/lists`, and WebKit's own `fast/css-generated-content` and `fast/lists` (23 of 34 pass); a test that passes and stops passing fails the run |
 | Pages render the same as before | The feature tests, the web-platform-tests subset and the LayoutTests reference tests, all of which build their render trees through this code |
 
 ¹ This crate's own engine test, [native/Source/Margen/stylecompose_plumbing.cpp](native/Source/Margen/stylecompose_plumbing.cpp).

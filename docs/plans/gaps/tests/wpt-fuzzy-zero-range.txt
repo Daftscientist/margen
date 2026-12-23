@@ -1,0 +1,8 @@
+wpt-reftest	css/css-images/gradient/gradient-eval-001.html
+wpt-reftest	css/css-images/gradient/gradient-eval-002.html
+wpt-reftest	css/css-images/gradient/gradient-eval-004.html
+wpt-reftest	css/css-images/gradient/gradient-eval-005.html
+wpt-reftest	css/css-images/gradient/gradient-eval-006.html
+wpt-reftest	css/css-images/gradient/gradient-eval-007.html
+wpt-reftest	css/css-images/gradient/gradient-eval-008.html
+wpt-reftest	css/css-images/gradient/gradient-eval-009.html

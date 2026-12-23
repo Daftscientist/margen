@@ -19,6 +19,19 @@ def read_excluded():
         return dict(line.rstrip("\n").split("\t", 1) for line in f if line.strip())
 
 
+class ScanDirectoriesTest(unittest.TestCase):
+    def test_a_css_module_is_scanned_only_when_named(self):
+        # The checkout has more of css/ than the reftests use (scripts/fetch-wpt.sh).
+        self.assertNotIn("css", manifest.SCAN_DIRS)
+        self.assertNotIn("css/css-view-transitions", manifest.SCAN_DIRS)
+
+    def test_the_committed_lists_are_of_the_scanned_directories(self):
+        with open(os.path.join(ROOT, "tests", "reftests", "quick.txt")) as f:
+            tests = [line.strip() for line in f if line.strip()] + list(read_excluded())
+        prefixes = tuple(d + "/" for d in manifest.SCAN_DIRS)
+        self.assertEqual([t for t in tests if not t.startswith(prefixes)], [])
+
+
 class NeedsScriptListTest(unittest.TestCase):
     def test_the_two_tests_of_the_gap_are_listed(self):
         listed = manifest.load_needs_script()

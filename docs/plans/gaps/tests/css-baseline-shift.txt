@@ -1,0 +1,10 @@
+wpt-reftest	css/css-inline/alignment-baseline/alignment-baseline-nested-001.html
+wpt-reftest	css/css-inline/alignment-baseline/alignment-baseline-nested-002.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-bottom-svg.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-bottom.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-center-svg.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-center.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-length-percentage-svg.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-length-percentage.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-top-svg.html
+wpt-reftest	css/css-inline/baseline-shift/baseline-shift-top.html
