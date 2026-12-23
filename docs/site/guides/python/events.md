@@ -14,6 +14,8 @@ Margen has no mouse. Your program says what happened by making an {{Event}} and 
 
 Your function runs inside that call. When it returns, every listener has finished.
 
+A method works too: `EventListener(self.on_click)`.
+
 ## Let an event rise
 
 {{program bubble}}

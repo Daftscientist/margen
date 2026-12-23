@@ -6,6 +6,8 @@ summary: Open a page, change it and read its style.
 short: A small program that opens a page, changes it and prints the colour that wins.
 ---
 
+First, [build Margen once](install.md).
+
 Put this in `src/main.rs` and run `cargo run`.
 
 {{program quickstart}}
@@ -19,9 +21,3 @@ Put this in `src/main.rs` and run `cargo run`.
 - `get_computed_style` told you the colour that won.
 
 The page lives in memory. Nothing opens on your screen.
-
-## Next
-
-- [Find elements](find.md)
-- [Measure a page](measure.md)
-- [Make a picture](pictures.md)

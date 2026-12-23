@@ -19,9 +19,3 @@ Save this as `quickstart.cpp` next to your `CMakeLists.txt`. [Install](install.m
 - `get_computed_style` told you the colour that won.
 
 The page lives in memory. Nothing opens on your screen, and nothing needs freeing.
-
-## Next
-
-- [Find elements](find.md)
-- [Change a page](change.md)
-- [Read styles](style.md)

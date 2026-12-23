@@ -4,6 +4,7 @@ group: Start
 order: 1
 summary: Get Margen running with C.
 short: Margen is not published yet, so build it once from source. Then collect it into one folder and give that folder to your compiler.
+search: gcc, clang, pkg-config, linker, package, download
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, a C11 compiler and [Rust](https://rustup.rs) for the build.

@@ -26,7 +26,7 @@ Keep what {{Node.appendChild}} gives you. You cannot get to a later item from th
 
 {{program attributes}}
 
-An attribute without a value, such as `disabled`, is an empty string.
+An attribute without a value, such as `disabled`, is an empty string. Python's `True` is not a string, so write `""`.
 
 ## Classes
 

@@ -4,6 +4,7 @@ group: Tasks
 order: 1
 summary: Take names, attributes and classes out of HTML.
 short: Open the page in a window. Walk to an element and ask it for what you need.
+search: body, text, selector, find, beautifulsoup, parse
 ---
 
 {{program read}}
@@ -26,7 +27,7 @@ Until then, open your markup [as XML](#xml-too): there the first step leads to y
 ## Read it
 
 - {{Element.tagName}} is its name, in capitals. In XML it is as you wrote it.
-- {{Element.getAttribute}} gives an attribute, or `None` when it is not there.
+- {{Element.getAttribute}} gives an attribute, or `None` when it is not there. Test with `is None`: an empty attribute is `""`, which is false too.
 - {{Element.classList}} holds its classes.
 
 ## From a file

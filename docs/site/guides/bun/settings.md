@@ -25,4 +25,4 @@ short: Pass an object with the settings you want. What you leave out has a sensi
 
 {{program settings-error}}
 
-The window is not opened, and an error is thrown at once.
+The window is not opened, and `new Window` throws a `TypeError`.

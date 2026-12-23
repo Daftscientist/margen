@@ -123,6 +123,12 @@ pub fn standalone_crates(status: &str, root: &Path) -> BTreeSet<String> {
     out
 }
 
+/// "First part", for a language that does fewer than half of the jobs yet; its first page shows it beside the title.
+pub fn part(docs: &Docs, lang: Lang) -> Option<&'static str> {
+    let can = JOBS.iter().filter(|(_, proof, _)| proof.holds(docs, lang)).count();
+    (can * 2 < JOBS.len()).then_some("First part")
+}
+
 /// The page "Use one part" lists exactly the crates that work on their own.
 pub fn check_crates(docs: &Docs) -> Vec<String> {
     let listed: BTreeSet<String> = docs.crates.iter().map(|(name, _)| name.clone()).collect();
@@ -174,7 +180,7 @@ fn crate_free(text: &str) -> String {
 fn jobs(docs: &Docs) -> Piece {
     let id = "what-works-in-each-language";
     let title = "What works in each language";
-    let mut html = format!("<h2 id=\"{id}\">{title}</h2><div class=\"table\"><table class=\"jobs\"><thead><tr><th scope=\"col\">Job</th>");
+    let mut html = format!("{}<div class=\"table\"><table class=\"jobs\"><thead><tr><th scope=\"col\">Job</th>", markdown::heading(2, id, title));
     let mut md = format!("## {title}\n\n| Job |");
     for lang in Lang::SHOWN {
         write!(html, "<th scope=\"col\"><img src=\"assets/logos/{}.svg\" alt=\"\"><span>{}</span></th>", lang.slug(), lang.title()).unwrap();
@@ -232,7 +238,7 @@ fn waiting(docs: &Docs) -> Piece {
         }
     }
     let text = "The reference marks each of them with a badge. The rest ran before these docs were built.";
-    let mut html = format!("<h2 id=\"{id}\">{title}</h2><p>{text}</p>");
+    let mut html = format!("{}<p>{text}</p>", markdown::heading(2, id, title));
     let mut md = format!("## {title}\n\n{text}\n");
     for (badge, names) in &by_badge {
         let list: String = names.iter().map(|n| format!("<code>{}</code> ", refpages::breakable(n))).collect();
@@ -251,7 +257,7 @@ fn packages(docs: &Docs) -> String {
 fn tests(docs: &Docs) -> Piece {
     let (id, title) = ("how-close-to-a-browser", "How close to a browser");
     let all = docs.facts.tests.iter().find(|r| r[0] == "All");
-    let mut html = format!("<h2 id=\"{id}\">{title}</h2>");
+    let mut html = markdown::heading(2, id, title);
     let mut md = format!("## {title}\n\n");
     if let Some([_, passing, enrolled, share, coverage]) = all {
         let text = format!("Browsers share a big set of tests, the web platform tests. Margen passes **{share}** of the {enrolled} it runs, which is {passing}. Those come from {coverage} of the test files that matter to it.");

@@ -4,6 +4,7 @@ group: Tasks
 order: 1
 summary: Find elements with CSS selectors and read them.
 short: Ask the document for what matches a CSS selector. The result comes back through the last argument.
+search: read, text, query
 ---
 
 {{program find}}

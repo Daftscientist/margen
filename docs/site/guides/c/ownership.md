@@ -4,6 +4,7 @@ group: C and Margen
 order: 1
 summary: The rules for releasing objects and freeing strings.
 short: What a function gives you is yours. What you pass in stays yours.
+search: memory, free, release, leak
 ---
 
 {{program ownership}}

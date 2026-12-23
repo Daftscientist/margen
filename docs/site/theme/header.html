@@ -1,4 +1,4 @@
-<a class="skip" href="#content">Skip to the page</a>
+<a class="skip" href="#page-content">Skip to the page</a>
 <header class="top"><nav class="wide" aria-label="Main">
   <a class="home" href="{{root}}index.html"><svg viewBox="0 0 160 100" aria-hidden="true"><path d="M0 100V35C0 15.67 15.67 0 35 0H125C144.33 0 160 15.67 160 35V100H136V44C136 32.95 127.05 24 116 24H44C32.95 24 24 32.95 24 44V100Z"/><path d="M37 100V44C37 40.13 40.13 37 44 37H109L124 52V100H103V58H58V100Z"/></svg> margen</a>
   <a class="main" href="{{root}}learn/index.html">Learn</a>
@@ -8,7 +8,8 @@
   <button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   <a class="github" href="{{repository}}" aria-label="Margen on GitHub"><img src="{{root}}assets/logos/github.svg" alt=""></a>
 </nav></header>
-<dialog id="search" aria-label="Search">
-  <form method="dialog"><input type="search" placeholder="Search guides and API" aria-label="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="hits"><button aria-label="Close the search">Close</button></form>
-  <div class="hits" id="hits" role="listbox" aria-label="Results"></div>
+<dialog id="site-search" aria-label="Search">
+  <form method="dialog"><input type="search" placeholder="Search guides and API" aria-label="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-hits"><button aria-label="Close the search">Close</button></form>
+  <p class="said" role="status"></p>
+  <div class="hits" id="search-hits" role="listbox" aria-label="Results"></div>
 </dialog>

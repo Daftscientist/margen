@@ -25,4 +25,4 @@ short: Pass settings by name when you open the window. What you leave out has a 
 
 {{program settings-error}}
 
-The window is not opened, and Python raises an error at once.
+The window is not opened. The error is a `TypeError`, so `except TypeError` catches it.

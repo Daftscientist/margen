@@ -22,6 +22,7 @@ pub mod guides;
 pub mod highlight;
 pub mod home;
 pub mod lang;
+pub mod library;
 pub mod limits;
 pub mod llms;
 pub mod markdown;
@@ -83,6 +84,8 @@ pub struct Docs {
     pub api: api::Api,
     pub reference: reference::Reference,
     pub words: words::Words,
+    /// C only: the strings and errors that every call uses.
+    pub library: library::Library,
     pub surface: surface::Surface,
     pub guides: Vec<guides::Guide>,
     pub programs: programs::Programs,
@@ -120,6 +123,7 @@ pub fn read(inputs: &Inputs) -> Result<Docs, String> {
     let surface = surface::Surface::read(&inputs.root)?;
     api.cpp_names = surface.names_with_arguments(lang::Lang::Cpp);
     let words = words::Words::load(&inputs.reference)?;
+    let library = library::Library::load(&inputs.reference, &inputs.root)?;
     let guides = guides::load(&inputs.site.join("guides"))?;
     let programs = programs::Programs::load(&inputs.site.join("programs"))?;
     let readme = inputs.root.join("README.md");
@@ -130,7 +134,7 @@ pub fn read(inputs: &Inputs) -> Result<Docs, String> {
     let diagrams = diagrams(&inputs.site.join("diagrams"))?;
     let examples = results::Results::load(&programs);
     let trials = trials::Sources::load(&inputs.reference)?;
-    Ok(Docs { trials, api, reference, words, surface, guides, programs, examples, facts, crates, standalone, diagrams })
+    Ok(Docs { trials, api, reference, words, library, surface, guides, programs, examples, facts, crates, standalone, diagrams })
 }
 
 /// The drawings: each file starts with a comment that says in words what it shows.

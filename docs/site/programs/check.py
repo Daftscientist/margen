@@ -90,7 +90,8 @@ def main(arguments):
     for problem in problems:
         print(problem)
     if problems:
-        print("\nRun docs/site/programs/remote.sh --record, look at what changed, and commit it.")
+        print("\nRecord the new results, look at what changed, and commit it: docs/site/programs/README.md says how, with an engine of "
+              "your own or from the program-results of a Docs run.")
         return 1
     print(f"{len(expected_results())} recorded results match their programs")
     return 0

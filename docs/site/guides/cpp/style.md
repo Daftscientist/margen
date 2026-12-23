@@ -8,6 +8,10 @@ short: Open the window with the style engine. Then ask for the computed style of
 
 {{program style}}
 
+## The style is yours
+
+You get a value, not a pointer into the page. It frees itself at the end of its scope, and you may copy it or return it. See [objects and lifetimes](lifetimes.md).
+
 ## Computed values
 
 You get final values. `50vw` in a window 800 wide is `400px`, and `teal` is `rgb(0, 128, 128)`.
@@ -18,7 +22,7 @@ Media queries see the window's settings, so the dark window gets the gold rule.
 
 {{program live-style}}
 
-Ask once and keep it. The style follows every change of the page.
+Ask once and keep it. The same object gives the new values after every change of the page.
 
 ## Without the engine
 

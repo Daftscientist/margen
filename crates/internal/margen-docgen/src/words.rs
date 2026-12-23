@@ -23,7 +23,7 @@ pub struct Words {
     members: BTreeMap<String, String>,
     /// `params.tsv`: `Interface.member.argument` or `argument`, then a few words.
     params: BTreeMap<String, String>,
-    /// `groups.tsv`: the task, then patterns of member names.
+    /// `groups.tsv`: the task, then patterns of member names, or `Interface.member` for one interface's member.
     groups: Vec<(String, Vec<String>)>,
 }
 
@@ -69,15 +69,16 @@ impl Words {
         self.params.get(&format!("{interface}.{member}.{argument}")).or_else(|| self.params.get(argument)).map(String::as_str)
     }
 
-    /// Where a member stands on its page: the group's place, its place in the group, and the group's name.
-    pub fn place(&self, member: &str) -> (usize, usize, &str) {
-        for (g, (title, names)) in self.groups.iter().enumerate() {
-            let at = names.iter().position(|n| n == member || n.strip_suffix('*').is_some_and(|start| member.starts_with(start)));
-            if let Some(at) = at {
-                // "More" comes before the old names and the constants, which few readers want.
-                let late = matches!(title.as_str(), "Accessibility" | "Old names" | "Constants");
-                return (if late { g + 100 } else { g }, at, title);
-            }
+    /// Where a member stands on its page: the group's place, its place in the group, and the group's name. A line that
+    /// names the member with its interface wins over one that names it alone.
+    pub fn place(&self, interface: &str, member: &str) -> (usize, usize, &str) {
+        let full = format!("{interface}.{member}");
+        let find = |wanted: &dyn Fn(&str) -> bool| self.groups.iter().enumerate().find_map(|(g, (title, names))| Some((g, names.iter().position(|n| wanted(n))?, title.as_str())));
+        let found = find(&|n| n == full).or_else(|| find(&|n| n == member || n.strip_suffix('*').is_some_and(|start| member.starts_with(start))));
+        if let Some((g, at, title)) = found {
+            // "More" comes before the old names and the constants, which few readers want.
+            let late = matches!(title, "Accessibility" | "Old names" | "Constants");
+            return (if late { g + 100 } else { g }, at, title);
         }
         // `ELEMENT_NODE`: the web writes its constants in capitals.
         if member.contains('_') && !member.contains(|c: char| c.is_ascii_lowercase()) {
@@ -102,4 +103,18 @@ pub(crate) fn rows<const N: usize>(path: &Path) -> Result<Vec<[String; N]>, Stri
         out.push(cells.try_into().map_err(|_| format!("{}:{}: needs {N} columns with tabs between them", path.display(), n + 1))?);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_for_one_interface_wins() {
+        let line = |title: &str, names: &str| (title.to_string(), names.split(' ').map(String::from).collect());
+        let words = Words { groups: vec![line("Classes", "add remove"), line("Tree", "append Element.remove")], ..Words::default() };
+        assert_eq!(words.place("DOMTokenList", "remove"), (0, 1, "Classes"));
+        assert_eq!(words.place("Element", "remove"), (1, 1, "Tree"));
+        assert_eq!(words.place("Element", "id").2, OTHER);
+    }
 }

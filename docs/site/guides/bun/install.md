@@ -4,6 +4,7 @@ group: Start
 order: 1
 summary: Get Margen running with Bun.
 short: Margen is not published yet, so build it once from source. Then link the package into your project.
+search: npm, bun add, node_modules, Cannot find package margen, package
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, Bun 1.1 or newer, and [Rust](https://rustup.rs).

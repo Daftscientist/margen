@@ -42,13 +42,32 @@ await visit("the menu opens under the thumb, shows where you are, and closes wit
   assert.equal(await tab.run("document.activeElement.getAttribute('aria-current')"), "page");
   assert.ok(await tab.run("!!document.querySelector('.drawer .find').checkVisibility()"), "the search is in the menu");
   await tab.key("Escape", "Escape", 27);
-  await tab.until("!document.querySelector('.drawer').open && !!document.querySelector('.columns > #menu')");
+  await tab.until("!document.querySelector('.drawer').open && !!document.querySelector('.columns > #site-menu')");
+});
+
+await visit("the cross closes the menu, and so does the page you are on, which stays as it is", PHONE, "python/change.html", async (tab) => {
+  await tab.run("window.same = true");
+  for (const way of [".drawer .close", ".drawer .pages [aria-current]", ".drawer .languages [aria-current]"]) {
+    await tab.click(".thumb [data-open=menu]");
+    await tab.until("document.querySelector('.drawer').open");
+    await tab.click(way);
+    await tab.until("!document.querySelector('.drawer').open");
+  }
+  assert.ok(await tab.run("window.same"), "the page was not loaded again");
+});
+
+await visit("the languages open as a low sheet at the bottom edge", PHONE, "python/change.html", async (tab) => {
+  assert.equal(await tab.run("document.querySelector('.thumb [data-open=languages]').ariaLabel"), "Language: Python");
+  await tab.click(".thumb [data-open=languages]");
+  await tab.until("document.querySelector('.drawer').open");
+  const { height, bottom } = await tab.run("(({ height, bottom }) => ({ height, bottom }))(document.querySelector('.drawer').getBoundingClientRect())");
+  assert.ok(height < 160 && Math.abs(bottom - PHONE[1]) < 1, `${height} high, ending at ${bottom}`);
 });
 
 await visit("the search in the menu opens the search", PHONE, "c/index.html", async (tab) => {
   await tab.click(".thumb [data-open=menu]");
   await tab.click(".drawer .find");
-  await tab.until("document.querySelector('#search').open && !document.querySelector('.drawer').open");
+  await tab.until("document.querySelector('#site-search').open && !document.querySelector('.drawer').open");
 });
 
 await visit("another language is two taps away and keeps the member", PHONE, "rust/reference/Element.html#getAttribute", async (tab) => {
@@ -58,30 +77,72 @@ await visit("another language is two taps away and keeps the member", PHONE, "ru
   assert.equal(await tab.run("location.hash"), "#getAttribute");
 });
 
+await visit("another language keeps the place you scrolled to", DESK, "rust/reference/Element.html", async (tab) => {
+  await tab.run("document.getElementById('setAttribute').scrollIntoView()");
+  await tab.click(".languages [data-lang=cpp]");
+  await at(tab, "/cpp/reference/Element.html");
+  assert.equal(await tab.run("location.hash"), "#setAttribute");
+});
+
+await visit("a member that the other language lacks is named, with the way to the status page", PHONE, "python/reference/Element.html#innerHTML", async (tab) => {
+  assert.equal(await tab.run("document.querySelector('.lacks').textContent"), "innerHTML is not in Python yet.");
+  assert.equal(await tab.run("location.hash"), "");
+  await tab.click(".lacks a");
+  await at(tab, "/status.html");
+});
+
 await visit("a page the other language lacks leads to its home", DESK, "rust/measure.html", async (tab) => {
+  assert.ok(await tab.run("document.querySelector('.languages [data-lang=python]').matches('.away')"), "its tile says so");
   await tab.click(".languages [data-lang=python]");
   await at(tab, "/python/index.html");
 });
 
-for (const [language, query, address] of [["python", "get_attribute", "getAttribute"], ["python", "getAttribute", "getAttribute"], ["c", "margen_element_get_attribute", "getAttribute"], ["cpp", "querySelector", "querySelector"], ["bun", "classList", "classList"], ["rust", "query selector all", "querySelectorAll"]]) {
+for (const [language, query, address] of [["python", "get_attribute", "getAttribute"], ["python", "getAttribute", "getAttribute"], ["c", "margen_element_get_attribute", "getAttribute"], ["cpp", "querySelector", "querySelector"], ["bun", "classList", "classList"], ["rust", "query selector all", "querySelectorAll"], ["rust", "Element.id", "id"], ["cpp", "DOMTokenList::remove", "remove"]]) {
   await visit(`the ${language} search finds ${query}`, DESK, `${language}/index.html`, async (tab) => {
     await tab.key("/", "Slash", 191);
-    await tab.until("document.querySelector('#hits a')");
+    await tab.until("document.querySelector('#search-hits a')");
     await type(tab, query);
-    await tab.until(`document.querySelector('#hits a').hash === "#${address}"`);
+    await tab.until(`document.querySelector('#search-hits a').hash === "#${address}"`);
     await tab.key("Enter", "Enter", 13);
     await tab.until(`location.hash === "#${address}"`);
     assert.ok(await tab.run(`location.pathname.includes("/${language}/reference/")`));
   });
 }
 
+for (const [language, query, title] of [["python", "ModuleNotFoundError", "Install"], ["cpp", "find_package", "CMake"], ["rust", "getBoundingClientRect", "Measure a page"], ["c", "margen_str", "margen_str"], ["c", "margen_last_error_message", "margen_last_error_message"], ["bun", "compile", "One file to ship"]]) {
+  await visit(`the ${language} search leads from ${query} to ${title}`, PHONE, `${language}/index.html`, async (tab) => {
+    await tab.click(".top .find");
+    await tab.until("document.querySelector('#search-hits a')");
+    await type(tab, query);
+    await tab.until(`document.querySelector('#search-hits a b')?.textContent === ${JSON.stringify(title)}`);
+  });
+}
+
+await visit("the search says what a language does not have yet", DESK, "python/index.html", async (tab) => {
+  await tab.key("/", "Slash", 191);
+  await tab.until("document.querySelector('#search-hits a')");
+  await type(tab, "querySelector");
+  await tab.until("document.querySelector('#search-hits a span')?.textContent === 'Not in Python yet'");
+  await tab.key("Enter", "Enter", 13);
+  await at(tab, "/status.html");
+});
+
+await visit("the search tries again after the connection failed", DESK, "python/index.html", async (tab) => {
+  await tab.run("window.real = window.fetch; window.fetch = () => Promise.reject(new Error('offline'))");
+  await tab.key("/", "Slash", 191);
+  await tab.until("document.querySelector('.said').textContent.startsWith('Search could not load')");
+  await tab.run("window.fetch = window.real");
+  await type(tab, "classList");
+  await tab.until("document.querySelector('#search-hits a')?.hash === '#classList'");
+});
+
 await visit("the search says when there is nothing, and Escape and Back work", DESK, "learn/index.html", async (tab) => {
   await tab.key("/", "Slash", 191);
-  await tab.until("document.querySelector('#hits a')");
+  await tab.until("document.querySelector('#search-hits a')");
   await type(tab, "zzzz");
-  await tab.until("document.querySelector('#hits p')?.textContent.startsWith('Nothing')");
+  await tab.until("document.querySelector('.said').textContent.startsWith('Nothing')");
   await tab.key("Escape", "Escape", 27);
-  await tab.until("!document.querySelector('#search').open");
+  await tab.until("!document.querySelector('#site-search').open");
   await tab.click(".pages li:nth-child(2) a");
   await at(tab, "/learn/pipeline.html");
   await tab.run("history.back()");
@@ -123,10 +184,22 @@ for (const [where, size] of [["on a phone", PHONE], ["at a desk", DESK]]) {
 
 await visit("a language chosen at home changes the code and every link, and is remembered", PHONE, "index.html", async (tab) => {
   await tab.click(".langs [data-lang=rust]");
-  assert.equal(await tab.run("document.querySelector('.tab .file').textContent"), "demo.rs");
-  assert.ok(await tab.run("document.querySelector('.go .g1').href.endsWith('/rust/quickstart.html')"));
+  assert.equal(await tab.run("[...document.querySelectorAll('.tab .file')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.textContent).join()"), "demo.rs");
+  assert.ok(await tab.run("document.querySelector('.g1 h3 a').href.endsWith('/rust/quickstart.html')"));
+  assert.ok(await tab.run("document.querySelector('.im a:last-child').href.endsWith('/c/quickstart.html')"), "each logo has its own quickstart");
   await tab.go(`${site.url}index.html`);
-  assert.equal(await tab.run("document.querySelector('.tab .file').textContent"), "demo.rs");
+  assert.equal(await tab.run("[...document.querySelectorAll('.tab .file')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.textContent).join()"), "demo.rs");
+});
+
+await visit("the slider moves with its words and its keys, and gives way to the search", DESK, "index.html", async (tab) => {
+  const open = "Number(getComputedStyle(document.querySelector('.sheet')).getPropertyValue('--open'))";
+  await tab.click(".pull [data-to='0']");
+  await tab.until(`${open} === 0 && document.querySelector('.pull input').value === "0"`);
+  await tab.run("document.querySelector('.pull input').focus()");
+  await tab.key("ArrowRight", "ArrowRight", 39);
+  assert.equal(await tab.run(open), 0.1);
+  await tab.key("/", "Slash", 191);
+  await tab.until("document.querySelector('#site-search').open");
 });
 
 await visit("the keyboard reaches the page and shows where it is", DESK, "cpp/find.html", async (tab) => {

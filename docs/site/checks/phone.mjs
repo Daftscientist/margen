@@ -5,7 +5,7 @@
 //
 //     node docs/site/checks/phone.mjs target/margen-docs [width...]
 //
-// Fails if a page is wider than the screen, if something sticks out of it, if a page asks for a file that is not there or
+// Fails if a page or an open dialog is wider than its room, if something sticks out of it, if a page asks for a file that is not there or
 // throws an error, or, up to 960 pixels, where the menu is a drawer, if a button or a link of the menu is too small for a
 // thumb. The default width is 390 pixels.
 
@@ -35,6 +35,16 @@ function look(thumb) {
   return problems;
 }
 
+/** Runs in the page: what is wrong with a dialog that is open. */
+function lookInside() {
+  const dialog = document.querySelector("dialog[open]");
+  const box = dialog.getBoundingClientRect();
+  const problems = [];
+  if (dialog.scrollWidth > dialog.clientWidth) problems.push(`the open ${dialog.ariaLabel} is ${dialog.scrollWidth} pixels wide in a box of ${dialog.clientWidth}`);
+  if (box.left < 0 || box.right > innerWidth) problems.push(`the open ${dialog.ariaLabel} sticks out of the screen`);
+  return problems;
+}
+
 const pages = (await readdir(folder, { recursive: true })).filter((p) => p.endsWith(".html")).sort();
 const site = await serve(folder);
 const browser = await openBrowser();
@@ -55,6 +65,26 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     }
   }
 }));
+// The search and the menu, each open, in every language, also on the smallest phones.
+const tab = await browser.openTab();
+await tab.prefer({ "prefers-reduced-motion": "reduce" });
+for (const width of new Set([...widths, 320, 360, 390].filter((w) => w <= 960))) {
+  for (const page of ["index", "python/index", "bun/index", "rust/index", "cpp/index", "c/index"]) {
+    await tab.size(width, 844);
+    await tab.go(`${site.url}${page}.html`);
+    const problems = [];
+    await tab.click(".top .find");
+    await tab.until("document.querySelector('.hits a')");
+    problems.push(...await tab.run(`(${lookInside})()`));
+    await tab.run("document.querySelector('#site-search').close()");
+    for (const what of page === "index" ? [] : ["menu", "languages"]) {
+      await tab.click(`.thumb [data-open=${what}]`);
+      problems.push(...await tab.run(`(${lookInside})()`));
+      await tab.run("document.querySelector('.drawer').close()");
+    }
+    if (problems.length) { failed += 1; console.log(`${page}.html at ${width} pixels:\n  ${problems.join("\n  ")}`); }
+  }
+}
 await browser.close();
 site.close();
 for (const path of new Set(site.missing.filter((p) => !p.endsWith("favicon.ico")))) { failed += 1; console.log(`a page asks for ${path}, which is not there`); }

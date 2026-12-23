@@ -4,6 +4,7 @@ group: Start
 order: 1
 summary: Get Margen running with Python.
 short: Margen is not published yet, so build it once from source. Then tell Python where it is.
+search: pip, venv, ModuleNotFoundError: No module named margen, wheel, package
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, Python 3.9 or newer, and [Rust](https://rustup.rs).

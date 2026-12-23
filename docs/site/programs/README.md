@@ -18,16 +18,26 @@ python3 docs/site/programs/check.py     # no engine needed: is every result up t
 ```
 
 After `--record`, look at what changed before you commit it. The [docs workflow](../../../.github/workflows/docs.yml)
-runs the last line on every push. For a pull request and on `main` it also runs every program (`ci.sh`), and fails when
+runs `check.py` on every push. For a pull request and on `main` it also runs every program (`ci.sh`), and fails when
 one prints something else than the site shows.
 
 With an engine of your own, `run.sh LIBRARY HTML_TO_PNG OUTPUT_DIR` does the same work without Depot.
+
+## Record from CI
+
+Without Depot and without an engine, let the Docs workflow run the programs. Its job "Every program on the real engine"
+runs for a pull request, and keeps what they printed even when it differs:
+
+```sh
+gh run download RUN_ID --name program-results --dir target/program-results
+python3 docs/site/programs/check.py --record target/program-results/recorded
+```
 
 ## Add a program
 
 1. Write a short file in each language that can do the job. It starts with the licence header, which readers do not see.
 2. Print something, so that there is a result to compare.
-3. Run `remote.sh --record`.
+3. Record its result: `remote.sh --record`, or [from CI](#record-from-ci).
 4. Name it in a guide, on a line of its own: `{{program read}}`.
 
 The examples of the reference are the program `reference` of each language. For Rust, C++ and C, `margen-docgen programs`

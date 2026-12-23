@@ -8,6 +8,7 @@
 //! the signature it really has, and names in a description are turned into the language's names.
 
 use crate::api::MemberKind;
+use crate::highlight;
 use crate::lang::{self, Lang};
 use crate::markdown::{self, escape, Heading};
 use crate::page::{self, Page, Piece, Section};
@@ -74,7 +75,7 @@ pub fn members(docs: &Docs, lang: Lang, interface: &str) -> Vec<MemberDoc> {
     let Some(declared) = docs.surface.members(lang, interface) else { return Vec::new() };
     let mut out: Vec<MemberDoc> = declared.iter().map(|(web, d)| member_doc(docs, lang, interface, web, d)).collect();
     out.sort_by_key(|m| {
-        let (group, at, _) = docs.words.place(&m.web);
+        let (group, at, _) = docs.words.place(interface, &m.web);
         (group, at, m.name.clone())
     });
     out
@@ -130,7 +131,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
     MemberDoc {
         web: web.to_string(),
         name: first.name.clone(),
-        group: docs.words.place(web).2.to_string(),
+        group: docs.words.place(interface, web).2.to_string(),
         signatures: declarations.iter().filter(|d| !d.signature.is_empty()).map(|d| d.signature.clone()).collect(),
         awaitable: docs.surface.awaitable(lang, interface, web).map(String::from),
         sentence,
@@ -255,6 +256,7 @@ pub fn localize(docs: &Docs, lang: Lang, interface: &str, text: &str) -> (String
             write!(out, "`{part}`").unwrap();
             continue;
         }
+        let start = out.len();
         let call = part.ends_with("()");
         let name = part.trim_end_matches("()");
         let word = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
@@ -266,8 +268,26 @@ pub fn localize(docs: &Docs, lang: Lang, interface: &str, text: &str) -> (String
                 write!(out, "`{part}`").unwrap();
             }
         }
+        if out[start..].trim_matches('`') != part {
+            fit_article(&mut out, start);
+        }
     }
     (out, known)
+}
+
+/// "an `Attr`" is "a `margen_attr`" in C: the article before the name at `start` follows the name as the language has it.
+fn fit_article(text: &mut String, start: usize) {
+    let name = text[start..].trim_start_matches('`').to_ascii_lowercase();
+    let before = &text[..start];
+    let word = before.trim_end().rsplit([' ', '\n']).next().unwrap_or_default();
+    // How a name with `u` is said depends on the word, so its article stays.
+    if !before.ends_with([' ', '\n']) || !matches!(word, "a" | "an" | "A" | "An") || name.starts_with('u') {
+        return;
+    }
+    let fits = if name.starts_with(['a', 'e', 'i', 'o']) || name.starts_with("html") { "n" } else { "" };
+    let at = before.trim_end().len() - word.len();
+    let article = format!("{}{fits}", &word[..1]);
+    text.replace_range(at..at + word.len(), &article);
 }
 
 /// A call or an access in a description, such as `getAttribute("href")` or `link.href`, with the language's names.
@@ -381,7 +401,7 @@ pub fn interface_page(docs: &Docs, lang: Lang, interface: &str) -> Page {
         if member.group != group {
             group = &member.group;
             let id = format!("group-{}", markdown::slug(group));
-            pieces.push(Piece::Html { html: format!("<h2 id=\"{id}\">{}</h2>", escape(group)), markdown: format!("## {group}"), headings: vec![Heading { level: 2, id, text: group.to_string() }] });
+            pieces.push(Piece::Html { html: markdown::heading(2, &id, &escape(group)), markdown: format!("## {group}"), headings: vec![Heading { level: 2, id, text: group.to_string() }] });
         }
         pieces.push(member_piece(lang, member, members.len() > LONG_PAGE, &page::root_of(&format!("{}/reference/{interface}", lang.slug()))));
     }
@@ -421,22 +441,26 @@ fn overview(members: &[MemberDoc]) -> Piece {
 
 /// A name that may break after `_` or before a capital letter, so that long names fit a phone.
 pub fn breakable(name: &str) -> String {
-    let mut out = String::new();
-    let mut previous = ' ';
-    for c in name.chars() {
-        if c.is_ascii_uppercase() && previous.is_ascii_lowercase() {
-            out.push_str("<wbr>");
+    markdown::breakable(&escape(name))
+}
+
+/// A signature in colour. A long one wraps: the name keeps its bracket and breaks only between its words, and an arrow
+/// stays whole.
+fn signature_html(lang: Lang, code: &str) -> String {
+    const NAME: &str = "<span class=\"f\">";
+    let coloured = highlight::highlight(lang.code(), code).replace("-&gt;", "<span class=\"to\">-&gt;</span>");
+    let mut parts = coloured.split(NAME);
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        match part.split_once("</span>(") {
+            Some((name, after)) if !name.contains('<') => write!(out, "<span class=\"call\">{NAME}{}</span>(</span><wbr>{after}", markdown::breakable(name)).unwrap(),
+            _ => write!(out, "{NAME}{part}").unwrap(),
         }
-        out.push_str(&escape(&c.to_string()));
-        if c == '_' {
-            out.push_str("<wbr>");
-        }
-        previous = c;
     }
     out
 }
 
-fn member_piece(lang: Lang, m: &MemberDoc, folded: bool, root: &str) -> Piece {
+pub fn member_piece(lang: Lang, m: &MemberDoc, folded: bool, root: &str) -> Piece {
     let mut html = String::new();
     let mut md = String::new();
     let line = |html: &mut String, md: &mut String, label: &str, text: &str| {
@@ -453,7 +477,7 @@ fn member_piece(lang: Lang, m: &MemberDoc, folded: bool, root: &str) -> Piece {
     writeln!(md, "{}\n", m.sentence).unwrap();
     if !m.signatures.is_empty() {
         let code = m.signatures.join("\n");
-        write!(html, "<pre class=\"sig\" tabindex=\"0\"><code>{}</code></pre>", crate::highlight::highlight(lang.code(), &code)).unwrap();
+        write!(html, "<pre class=\"sig\" tabindex=\"0\"><code>{}</code></pre>", signature_html(lang, &code)).unwrap();
         writeln!(md, "```{}\n{code}\n```\n", lang.code()).unwrap();
     }
     if folded {
@@ -542,7 +566,7 @@ pub fn index_page(docs: &Docs, lang: Lang) -> Page {
                 html.push_str("</ul>");
             }
             let id = markdown::slug(group);
-            write!(html, "<h2 id=\"{id}\">{}</h2><ul class=\"cards\">", escape(group)).unwrap();
+            write!(html, "{}<ul class=\"cards\">", markdown::heading(2, &id, &escape(group))).unwrap();
             writeln!(md, "\n## {group}\n").unwrap();
             headings.push(Heading { level: 2, id, text: group.to_string() });
             section = group;
@@ -551,7 +575,14 @@ pub fn index_page(docs: &Docs, lang: Lang) -> Page {
         write!(html, "<li><a href=\"{name}.html\"><code>{}</code><span>{}</span></a></li>", breakable(&shown), markdown::inline(sentence)).unwrap();
         writeln!(md, "- [`{shown}`]({name}.md): {sentence}").unwrap();
     }
-    html.push_str("</ul><p>What does not work yet is on the <a href=\"../../status.html\">status page</a>.</p>");
+    html.push_str("</ul>");
+    if lang == Lang::C && !docs.library.is_empty() {
+        let (title, sentence) = (crate::library::TITLE, crate::library::SENTENCE);
+        write!(html, "<h2 id=\"library\"><a href=\"#library\">Under all of it</a></h2><ul class=\"cards\"><li><a href=\"{0}.html\"><b>{title}</b><span>{sentence}</span></a></li></ul>", crate::library::SLUG).unwrap();
+        writeln!(md, "\n## Under all of it {{#library}}\n\n- [{title}]({}.md): {sentence}", crate::library::SLUG).unwrap();
+        headings.push(Heading { level: 2, id: "library".into(), text: "Under all of it".into() });
+    }
+    html.push_str("<p>What does not work yet is on the <a href=\"../../status.html\">status page</a>.</p>");
     md.push_str("\nWhat does not work yet is on the [status page](../../status.md).\n");
     let short = format!("Everything you can call from {}: {count} calls on {} kinds of object.", lang.title(), list.len());
     Page {

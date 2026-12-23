@@ -28,6 +28,8 @@ pub struct Guide {
     pub order: i32,
     pub summary: String,
     pub short: String,
+    /// Words that lead a search here and are not on the page, such as the message of the error it solves.
+    pub search: String,
     pub body: String,
 }
 
@@ -73,7 +75,7 @@ pub fn load(dir: &Path) -> Result<Vec<Guide>, String> {
 
 /// Parses one guide.
 pub fn parse(lang: Option<Lang>, slug: &str, text: &str) -> Result<Guide, String> {
-    let mut guide = Guide { lang, slug: slug.into(), title: String::new(), group: String::new(), order: 0, summary: String::new(), short: String::new(), body: String::new() };
+    let mut guide = Guide { lang, slug: slug.into(), title: String::new(), group: String::new(), order: 0, summary: String::new(), short: String::new(), search: String::new(), body: String::new() };
     let source = guide.source();
     let (front, body) = text.strip_prefix("---\n").and_then(|t| t.split_once("\n---\n")).ok_or_else(|| format!("{source}: a guide starts with a front matter block between --- lines"))?;
     for line in front.lines() {
@@ -86,7 +88,8 @@ pub fn parse(lang: Option<Lang>, slug: &str, text: &str) -> Result<Guide, String
             "order" => guide.order = value.parse().map_err(|_| format!("{source}: order is a number"))?,
             "summary" => guide.summary = value,
             "short" => guide.short = value,
-            other => return Err(format!("{source}: unknown front matter key {other:?} (title, group, order, summary, short)")),
+            "search" => guide.search = value,
+            other => return Err(format!("{source}: unknown front matter key {other:?} (title, group, order, summary, short, search)")),
         }
     }
     for (key, value) in [("title", &guide.title), ("summary", &guide.summary), ("short", &guide.short)] {
@@ -257,7 +260,7 @@ pub fn program_piece(lang: Lang, program: &Program) -> Piece {
 
 /// Links to the guide of the same subject in every language that has one: the first of `slugs` that exists.
 fn in_your_language(docs: &Docs, guide: &Guide, slugs: &str) -> Result<Piece, String> {
-    let mut html = String::from("<nav class=\"your-language\" aria-label=\"In your language\"><h2 id=\"in-your-language\">In your language</h2><div>");
+    let mut html = String::from("<nav class=\"your-language\" aria-label=\"In your language\"><h2 id=\"in-your-language\"><a href=\"#in-your-language\">In your language</a></h2><div>");
     let mut markdown = String::from("## In your language\n\n");
     let mut found = 0;
     for lang in Lang::SHOWN {

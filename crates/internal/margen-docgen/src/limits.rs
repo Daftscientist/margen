@@ -93,13 +93,15 @@ fn paragraphs(body: &str) -> Vec<String> {
 }
 
 /// The words of the finished home page between its header and its footer: the text a visitor reads. Code does not count,
-/// and neither do the words inside a drawing (between `<!-- drawing -->` and `<!-- /drawing -->`).
+/// and neither do the words inside a drawing (between `<!-- drawing -->` and `<!-- /drawing -->`) or those that stand
+/// hidden behind the chosen language (`<!-- other languages -->`).
 pub fn home_words(page: &str) -> usize {
-    let mut kept = page.split("<!-- drawing -->");
-    let mut page = kept.next().unwrap_or_default().to_string();
-    for part in kept {
-        page.push_str(part.split_once("<!-- /drawing -->").map_or(part, |(_, after)| after));
-    }
+    let page = ["drawing", "other languages"].iter().fold(page.to_string(), |page, part| {
+        let (open, close) = (format!("<!-- {part} -->"), format!("<!-- /{part} -->"));
+        let mut kept = page.split(&open);
+        let first = kept.next().unwrap_or_default().to_string();
+        kept.fold(first, |out, text| out + text.split_once(&close).map_or(text, |(_, after)| after))
+    });
     let main = page.split("<main").nth(1).and_then(|t| t.split("</main>").next()).unwrap_or(&page);
     let mut text = String::new();
     let mut rest = main.split_once('>').map_or(main, |(_, r)| r);
@@ -136,6 +138,7 @@ mod tests {
     fn only_the_text_of_the_home_page_counts() {
         assert_eq!(home_words("<p>no</p><main id=\"m\"><h1>Two words</h1><svg><text>no</text></svg><code>a.b()</code> end</main> no"), 3);
         assert_eq!(home_words("<main>One <!-- drawing --><b>no no</b><!-- /drawing --> two</main>"), 2);
+        assert_eq!(home_words("<main>One<!-- other languages --><b>no no</b><!-- /other languages --> two</main>"), 2);
     }
 
     #[test]

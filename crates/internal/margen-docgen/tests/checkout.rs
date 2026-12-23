@@ -106,6 +106,58 @@ fn every_link_leads_somewhere() {
 }
 
 #[test]
+fn no_id_is_on_a_page_twice() {
+    // A theme's own ids must not meet those of members such as `content` and `search`.
+    let files: Vec<site::File> = files().clone().into_iter().collect();
+    assert_eq!(site::double_ids(&files), Vec::<String>::new());
+}
+
+#[test]
+fn a_member_stands_with_the_task_it_does_on_that_object() {
+    // `remove` takes a class away in one interface and an element in another.
+    let group = |interface: &str| margen_docgen::refpages::members(common::checkout(), Lang::Rust, interface).into_iter().find(|m| m.web == "remove").unwrap().group;
+    assert_eq!(group("Element"), "Change the tree");
+    assert_eq!(group("CharacterData"), "Change the tree");
+    assert_eq!(group("DOMTokenList"), "Attributes and classes");
+}
+
+#[test]
+fn an_article_fits_the_name_as_the_language_has_it() {
+    let (c, rust) = (text("c/reference/Document.md"), text("rust/reference/Document.md"));
+    assert!(c.contains("Makes a `margen_attr` node") && !c.contains("an `margen_"), "{c}");
+    assert!(rust.contains("Makes an `Attr` node"), "{rust}");
+}
+
+#[test]
+fn the_c_reference_has_its_strings_and_errors() {
+    let page = text("c/reference/strings-and-errors.md");
+    for part in ["margen_str margen_str_from_cstr(const char* s);", "typedef struct margen_string {", "margen_string margen_last_error_message(void);", "| `MARGEN_SYNTAX_ERR` | 12 |"] {
+        assert!(page.contains(part), "{part:?} is on the page: {page}");
+    }
+    let search = text("c/search.json");
+    for name in ["margen_str", "margen_string_free", "margen_status", "MARGEN_SYNTAX_ERR"] {
+        assert!(search.contains(&format!("[\"{name}\",\"c/reference/strings-and-errors.html#")), "{name} is found");
+    }
+}
+
+#[test]
+fn search_finds_types_errors_and_what_is_not_there_yet() {
+    let python = text("python/search.json");
+    assert!(python.contains("[\"querySelector\",\"status.html#what-works-in-each-language\",\"Not in Python yet\",\"\",\"\"]"));
+    assert!(python.contains("ModuleNotFoundError"), "the words of an error lead to its guide");
+    let rust = text("rust/search.json");
+    assert!(rust.contains("[\"EventInit\",\"rust/reference/") && rust.contains("downcast"));
+    assert!(!rust.contains("[\"querySelector\",\"status.html"));
+}
+
+#[test]
+fn a_language_with_few_jobs_says_so() {
+    for (lang, part) in [("python", true), ("bun", true), ("rust", false), ("cpp", false), ("c", false)] {
+        assert_eq!(text(&format!("{lang}/index.html")).contains(">First part</span></a>"), part, "{lang}");
+    }
+}
+
+#[test]
 fn a_cookbook_has_six_programs() {
     for l in Lang::ALL {
         let cookbook = text(&format!("{}/cookbook.md", l.slug()));
@@ -159,7 +211,7 @@ fn nearly_every_member_that_works_has_an_example_that_ran() {
 #[test]
 fn the_theme_has_search_light_and_dark_and_its_fonts() {
     let page = text("rust/reference/Element.html");
-    assert!(page.contains("id=\"search\""), "the search");
+    assert!(page.contains("id=\"site-search\""), "the search");
     assert!(page.contains("prefers-color-scheme") || text("assets/site.css").contains("prefers-color-scheme: dark"), "the page follows the system's theme");
     assert!(text("assets/site.js").contains("search.json"), "the script loads the search index");
     assert!(text("assets/site.css").contains("[data-theme=dark]"), "a dark theme can be chosen");

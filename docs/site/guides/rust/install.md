@@ -4,6 +4,7 @@ group: Start
 order: 1
 summary: Add Margen to a Rust project.
 short: Margen is not on crates.io yet, so clone it and add it to your project by path.
+search: cargo add, Cargo.toml, crate, package
 ---
 
 You need Linux on a 64-bit Intel or AMD computer and [Rust](https://rustup.rs).

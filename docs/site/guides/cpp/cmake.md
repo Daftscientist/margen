@@ -4,6 +4,7 @@ group: C++ and Margen
 order: 2
 summary: Add Margen to a CMake project.
 short: Find the package, then link one target. It brings the headers and the library.
+search: find_package, target_link_libraries
 ---
 
 {{file cmake/CMakeLists.txt}}

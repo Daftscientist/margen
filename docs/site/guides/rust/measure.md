@@ -4,6 +4,7 @@ group: Tasks
 order: 4
 summary: Find where every box is and how big it is.
 short: The `boxlayout` crate lays a page out. Ask it for the box of any element.
+search: getBoundingClientRect, offsetWidth, size, position, layout
 ---
 
 {{program measure}}

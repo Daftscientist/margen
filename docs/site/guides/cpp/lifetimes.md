@@ -4,6 +4,7 @@ group: C++ and Margen
 order: 1
 summary: What owns what, and when it goes away.
 short: Every object frees itself. Copy, move and return them like any value.
+search: ownership, memory, raii, destructor, free, leak
 ---
 
 {{program raii}}

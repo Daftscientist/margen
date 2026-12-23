@@ -12,7 +12,7 @@ short: Add any function as a listener. Fire events yourself with `dispatchEvent`
 
 Margen has no mouse. Your program says what happened by making an {{Event}} and calling {{EventTarget.dispatchEvent}}.
 
-Your function runs inside that call. When it returns, every listener has finished.
+Your function runs inside that call, not in a later turn of the event loop. Margen does not wait for the promise of an `async` listener.
 
 ## Let an event rise
 

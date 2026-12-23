@@ -15,6 +15,7 @@ Nothing on the site is typed in twice. A page that would be wrong fails the buil
 | Which calls a language has, and their signatures | The committed bindings: `bindings/`, `crates/margen`, the C headers |
 | Whether a call works | The recorded run of its example on the real engine (`docs/site/programs/output/`) |
 | Code and its output | [`docs/site/programs/`](../../../docs/site/programs/README.md) |
+| The strings and status codes of C | `crates/internal/margen-abi/include/margen/abi.h` |
 | What a call does | [`docs/reference/`](../../../docs/reference/README.md) |
 | The status page | The bindings, [`docs/STATUS.md`](../../../docs/STATUS.md) and the tables of the [README](../../../README.md) |
 | The guides, the look | [`docs/site/`](../../../docs/site/README.md) |
@@ -23,7 +24,7 @@ Nothing on the site is typed in twice. A page that would be wrong fails the buil
 
 | Command | Does |
 |---|---|
-| `check` | Checks everything and prints the calls and words counted: names, links, limits on length, examples that ran |
+| `check` | Checks everything and prints the calls and words counted: names, links, ids, limits on length, examples that ran |
 | `site [--out DIR] [--base /margen/]` | Writes the site, by default to `target/margen-docs`. `--base` is the path it will be served at |
 | `programs` | Writes the examples of the reference as programs for Rust, C++ and C, in `docs/site/programs` |
 | `editor [--check]` | Writes [`generated/editor/`](generated/editor); with `--check`, only says whether it is up to date |
@@ -63,7 +64,7 @@ on the remote builder (`scripts/margen-build margen-docgen`), which receives not
 - `tests/site.rs`: pages, menus, links, search, and that a page shows only what its language has.
 - `tests/markdown.rs`: the Markdown renderer.
 - `tests/checkout.rs`: the real site: every link leads somewhere, every cookbook has six programs, no page speaks of
-  another language, and every call that works has an example that ran.
+  another language, no id is on a page twice, and every call that works has an example that ran.
 
 A browser checks the rest: [`docs/site/checks/`](../../../docs/site/checks/README.md).
 
@@ -77,6 +78,7 @@ A browser checks the rest: [`docs/site/checks/`](../../../docs/site/checks/READM
 | `programs`, `results`, `trials` | The programs, what they printed, and the examples of the reference as programs |
 | `example` | Examples written once, in each language |
 | `refpages`, `pages`, `words` | The pages of the reference |
+| `library` | "Strings and errors", the part of C under every call |
 | `guides`, `limits` | The guides, and the rules on their length |
 | `home`, `status` | The home page and the status page |
 | `page`, `site`, `llms` | A page as HTML and Markdown, the whole site, the files for agents |

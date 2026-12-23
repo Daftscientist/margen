@@ -18,9 +18,3 @@ Save this as `quickstart.c`. [Install](install.md) has the commands that build a
 - The last lines gave back what the program owned.
 
 The page lives in memory. Nothing opens on your screen.
-
-## Next
-
-- [Five small helpers](helpers.md) that make programs shorter
-- [Who owns what](ownership.md)
-- [Find elements](find.md)

@@ -149,7 +149,9 @@ fn switching_the_language_keeps_the_page() {
         }
     }
     // A page the other language does not have leads to that language's home.
-    assert!(text("c/memory.html").contains("href=\"../rust/index.html\" data-lang=\"rust\""));
+    assert!(text("c/memory.html").contains("href=\"../rust/index.html\" data-lang=\"rust\" class=\"away\""));
+    // The button at the thumb says which language you are in; "Learn Margen" is in none.
+    assert!(text("c/memory.html").contains("aria-label=\"Language: C\"") && text("learn/threads.html").contains("</svg>Language</a>"));
 }
 
 #[test]
@@ -158,7 +160,10 @@ fn search_finds_a_member_by_its_own_name_and_by_its_web_name() {
     assert!(c.contains("[\"margen_element_get_attribute\",\"c/reference/Element.html#getAttribute\",\"margen_element\",\"Reads an attribute.\",\"getAttribute\"]"), "{c}");
     let python = text("python/search.json");
     assert!(python.contains("\"python/read.html#set-it\"") && python.contains("\"learn/threads.html\""), "sections and Learn Margen are found: {python}");
-    assert!(!python.contains("margen_element") && !python.contains("\"contains\""), "nothing of another language is: {python}");
+    assert!(!python.contains("margen_element"), "nothing of another language is: {python}");
+    // The Python excerpt has no `contains`, and the search says so.
+    assert_eq!(python.matches("\"contains\"").count(), 1);
+    assert!(python.contains("[\"contains\",\"status.html#what-works-in-each-language\",\"Not in Python yet\",\"\",\"\"]"), "{python}");
 }
 
 #[test]
@@ -188,11 +193,31 @@ fn the_status_page_says_what_works_in_each_language() {
 #[test]
 fn the_home_page_shows_the_programs_that_ran() {
     let home = text("index.html");
-    assert!(home.contains("<code>open()</code>") && home.contains("data-step=\"tap\""), "{home}");
-    assert!(home.contains("\"rust\":{\"name\":\"Rust\",\"file\":\"demo.rs\""), "{home}");
+    assert!(home.contains("<code data-for=\"python\"><u>open</u>()</code>") && home.contains("data-step=\"tap\""), "{home}");
+    // Every language is there from the start, with its file, its code and the way to its pages.
+    for lang in Lang::ALL {
+        let slug = lang.slug();
+        assert_eq!(home.matches(&format!("<code data-for=\"{slug}\">")).count(), 4, "{slug}: {home}");
+        assert!(home.contains(&format!("<a class=\"read\" href=\"{slug}/index.html\">Start with {}</a>", lang.title())), "{home}");
+    }
+    assert!(home.contains("<span class=\"file\">demo.rs</span>"), "{home}");
     assert!(home.contains("1 by 2"), "the size that a program measured");
     // The badges of the tiles: no excerpt takes input from a pointer, the README says "Simple pages" of painting.
     assert!(home.contains("<p><span class=\"badge\">In progress</span></p><p><span class=\"badge\">Simple pages</span></p>"), "{home}");
+}
+
+#[test]
+fn an_id_used_twice_is_found() {
+    let page = |html: &str| vec![("a.html".to_string(), html.as_bytes().to_vec())];
+    assert_eq!(site::double_ids(&page("<p id=\"a\"></p><p>&lt;i id=\"a\"&gt;</p><b id=\"b\"></b>")), Vec::<String>::new());
+    assert_eq!(site::double_ids(&page("<p id=\"a\"></p><b class=\"x\" id=\"a\"></b>")), ["a.html: the id \"a\" is there twice"]);
+}
+
+#[test]
+fn a_long_signature_breaks_between_words() {
+    let page = text("c/reference/Element.html");
+    assert!(page.contains("<span class=\"call\"><span class=\"f\">margen_<wbr>element_<wbr>get_<wbr>attribute</span>(</span><wbr>"), "{page}");
+    assert!(text("python/reference/Element.html").contains("<span class=\"to\">-&gt;</span>"));
 }
 
 #[test]

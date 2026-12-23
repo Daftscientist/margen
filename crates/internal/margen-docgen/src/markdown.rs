@@ -53,6 +53,48 @@ pub fn slug(text: &str) -> String {
     s
 }
 
+/// A heading whose text is its own link, so that its address is easy to copy. `html` is the text as HTML; a heading that
+/// already holds a link stays as it is.
+pub fn heading(level: usize, id: &str, html: &str) -> String {
+    let id = escape(id);
+    let text = if level > 1 && !html.contains("<a ") { format!("<a href=\"#{id}\">{html}</a>") } else { html.to_string() };
+    format!("<h{level} id=\"{id}\">{text}</h{level}>")
+}
+
+/// A name, already as HTML, that may break after `_` or before a capital letter, so that long names fit a phone.
+pub fn breakable(html: &str) -> String {
+    let mut out = String::new();
+    let mut previous = ' ';
+    for c in html.chars() {
+        if c.is_ascii_uppercase() && previous.is_ascii_lowercase() {
+            out.push_str("<wbr>");
+        }
+        out.push(c);
+        if c == '_' {
+            out.push_str("<wbr>");
+        }
+        previous = c;
+    }
+    out
+}
+
+/// The cell of a table. Columns are narrow on a phone, so the names in it may break where their words do.
+fn cell(tag: &str, text: &str) -> String {
+    let mut parts = inline(text);
+    let mut out = String::new();
+    while let Some((before, rest)) = parts.split_once("<code>") {
+        let (code, after) = rest.split_once("</code>").unwrap_or((rest, ""));
+        out.push_str(&format!("{before}<code>{}</code>", breakable(code)));
+        parts = after.to_string();
+    }
+    format!("<{tag}>{out}{parts}</{tag}>")
+}
+
+/// Whether a cell holds nothing but names in code spans.
+fn only_code(cell: &str) -> bool {
+    cell.starts_with('`') && cell.split('`').step_by(2).all(|between| between.trim().is_empty())
+}
+
 /// `.md` links to `.html`, keeping the fragment; other links unchanged.
 fn rewrite_link(url: &str) -> String {
     if url.contains("://") || url.starts_with('#') || url.starts_with("mailto:") {
@@ -347,7 +389,7 @@ pub fn render(md: &str) -> Rendered {
             i += 1;
             let code = code.join("\n");
             let label = if lang.is_empty() { String::new() } else { format!(" data-lang=\"{}\"", escape(&lang)) };
-            o.push_str(&format!("<div class=\"code\"{label}><button class=\"copy\" type=\"button\" aria-label=\"Copy code\">Copy</button><pre><code class=\"language-{}\">{}</code></pre></div>\n", escape(&lang), highlight::highlight(&lang, &code)));
+            o.push_str(&format!("<div class=\"code\"{label}><button class=\"copy\" type=\"button\" aria-label=\"Copy code\">Copy</button><pre tabindex=\"0\"><code class=\"language-{}\">{}</code></pre></div>\n", escape(&lang), highlight::highlight(&lang, &code)));
             continue;
         }
         if t.starts_with('#') {
@@ -371,8 +413,8 @@ pub fn render(md: &str) -> Rendered {
                 }
                 used_ids.push(id.clone());
                 headings.push(Heading { level: level as u8, id: id.clone(), text: plain(&text) });
-                let anchor = if level > 1 { format!("<a class=\"anchor\" href=\"#{}\" aria-label=\"Link to this section\">#</a>", escape(&id)) } else { String::new() };
-                o.push_str(&format!("<h{level} id=\"{}\">{}{anchor}</h{level}>\n", escape(&id), inline(&text)));
+                o.push_str(&heading(level, &id, &inline(&text)));
+                o.push('\n');
                 i += 1;
                 continue;
             }
@@ -384,16 +426,19 @@ pub fn render(md: &str) -> Rendered {
         }
         if t.starts_with('|') && i + 1 < lines.len() && is_table_sep(lines[i + 1]) {
             let head = split_row(t);
-            o.push_str("<div class=\"table\"><table>\n<thead><tr>");
+            // A table of names shows each on a line of its own.
+            let names = lines[i + 2..].iter().take_while(|l| l.trim().starts_with('|')).all(|l| split_row(l).iter().all(|c| only_code(c)));
+            o.push_str(if names { "<div class=\"table names\"><table>\n<thead><tr>" } else { "<div class=\"table\"><table>\n<thead><tr>" });
             for h in &head {
-                o.push_str(&format!("<th>{}</th>", inline(h)));
+                o.push_str(&cell("th", h));
             }
             o.push_str("</tr></thead>\n<tbody>\n");
             i += 2;
             while i < lines.len() && lines[i].trim().starts_with('|') {
                 o.push_str("<tr>");
-                for c in split_row(lines[i]) {
-                    o.push_str(&format!("<td>{}</td>", inline(&c)));
+                for (n, c) in split_row(lines[i]).iter().enumerate() {
+                    // The first column says what a row is about, so its name stays whole.
+                    o.push_str(&if n == 0 { format!("<td>{}</td>", inline(c)) } else { cell("td", c) });
                 }
                 o.push_str("</tr>\n");
                 i += 1;

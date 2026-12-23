@@ -22,8 +22,8 @@
 use crate::lang::Lang;
 use crate::markdown::{self, escape, Heading};
 use crate::page::{self, relative, Page, Piece, Section};
-use crate::{guides, home, llms, refpages, status, Docs};
-use std::collections::BTreeMap;
+use crate::{guides, home, library, llms, refpages, status, Docs};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::path::Path;
 
@@ -94,6 +94,9 @@ pub fn pages(docs: &Docs) -> Result<Vec<Page>, String> {
             out.push(page);
         }
         out.push(refpages::index_page(docs, lang));
+        if lang == Lang::C && !docs.library.is_empty() {
+            out.push(library::page(docs));
+        }
         for (_, interface, _) in refpages::interfaces(docs, lang) {
             out.push(refpages::interface_page(docs, lang, interface));
         }
@@ -116,7 +119,7 @@ fn language_home(docs: &Docs, lang: Lang) -> Piece {
             group = &guide.group;
             let title = if group == "Tasks" { "What do you want to do?" } else { group };
             let id = markdown::slug(title);
-            write!(html, "<h2 id=\"{id}\">{}</h2><ul class=\"cards\">", escape(title)).unwrap();
+            write!(html, "{}<ul class=\"cards\">", markdown::heading(2, &id, &escape(title))).unwrap();
             writeln!(md, "\n## {title}\n").unwrap();
             headings.push(Heading { level: 2, id, text: title.into() });
         }
@@ -127,7 +130,7 @@ fn language_home(docs: &Docs, lang: Lang) -> Piece {
     Piece::Html { html: html.replace("<ul class=\"cards\"></ul>", ""), markdown: md, headings }
 }
 
-/// The links to this page in every language, or to the language's home where it has no such page.
+/// The links to this page in every language, or to the language's home (`class="away"`) where it has no such page.
 fn languages(paths: &[String], page: &Page) -> String {
     let rest = page.section.lang().and_then(|_| page.path.split_once('/')).map(|(_, r)| r);
     // The first tasks have one name where a language can search and another where it cannot.
@@ -140,14 +143,23 @@ fn languages(paths: &[String], page: &Page) -> String {
     };
     let mut out = String::new();
     for lang in Lang::SHOWN {
-        let target = rest
-            .and_then(|r| [r.to_string(), twins(r)].into_iter().map(|r| format!("{}/{r}", lang.slug())).find(|p| paths.contains(p)))
-            .unwrap_or_else(|| format!("{}/index", lang.slug()));
+        let same = rest.and_then(|r| [r.to_string(), twins(r)].into_iter().map(|r| format!("{}/{r}", lang.slug())).find(|p| paths.contains(p)));
+        let away = if rest.is_some() && same.is_none() { " class=\"away\"" } else { "" };
+        let target = same.unwrap_or_else(|| format!("{}/index", lang.slug()));
         let current = if page.section.lang() == Some(lang) { " aria-current=\"true\"" } else { "" };
         let root = page::root_of(&page.path);
-        write!(out, "<a href=\"{}.html\" data-lang=\"{1}\"{current}><img src=\"{root}assets/logos/{1}.svg\" alt=\"\">{2}</a>", relative(&page.path, &target), lang.slug(), lang.title()).unwrap();
+        write!(out, "<a href=\"{}.html\" data-lang=\"{1}\"{current}{away}><img src=\"{root}assets/logos/{1}.svg\" alt=\"\">{2}</a>", relative(&page.path, &target), lang.slug(), lang.title()).unwrap();
     }
     out
+}
+
+/// The button of the bar at the thumb that opens the languages. In a language's pages it says which one you are in.
+fn language_button(page: &Page) -> String {
+    let (label, inside) = match page.section.lang() {
+        Some(l) => (format!(" aria-label=\"Language: {}\"", l.title()), format!("<img src=\"{}assets/logos/{}.svg\" alt=\"\">{}", page::root_of(&page.path), l.slug(), l.title())),
+        None => (String::new(), "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 7-5 5 5 5M15 7l5 5-5 5\"/></svg>Language".into()),
+    };
+    format!("<a href=\"#site-languages\" data-open=\"languages\"{label}>{inside}</a>")
 }
 
 /// The menu of the part of the site a page is in.
@@ -171,7 +183,8 @@ fn menu(docs: &Docs, page: &Page) -> String {
     }
     out.push_str("</ul>");
     if let Some(lang) = lang {
-        write!(out, "<h2>Reference</h2><ul>{}</ul>", link(&format!("{}/reference/index", lang.slug()), "All of it")).unwrap();
+        let library = if lang == Lang::C && !docs.library.is_empty() { link(&library::path(), library::TITLE) } else { String::new() };
+        write!(out, "<h2>Reference</h2><ul>{}{library}</ul>", link(&format!("{}/reference/index", lang.slug()), "All of it")).unwrap();
         let mut section = "";
         for (group, interface, _) in refpages::interfaces(docs, lang) {
             if group != section {
@@ -239,9 +252,11 @@ pub fn html_page(docs: &Docs, theme: &Theme, paths: &[String], page: &Page, root
         Some(l) => format!("{} in {}", page.title, l.title()),
         None => page.title.clone(),
     };
-    let is_code = page.path.contains("/reference/") && !page.path.ends_with("/index");
+    let is_code = page.path.contains("/reference/") && !page.path.ends_with("/index") && !page.title.contains(' ');
     let heading = if is_code { format!("<code>{}</code>", refpages::breakable(&page.title)) } else { escape(&page.title) };
     let short = page.short.as_ref().map(|s| format!("<p class=\"short\"><b>In short</b> {}</p>", markdown::inline(s))).unwrap_or_default();
+    let part = lang.filter(|_| page.path.ends_with("/index") && !page.path.contains("/reference/")).and_then(|l| status::part(docs, l));
+    let badge = part.map(|words| format!("<a class=\"part\" href=\"{root}status.html\"><span class=\"badge\">{words}</span></a>")).unwrap_or_default();
     let kind = match page.path.as_str() {
         p if p.contains("/reference/") => "reference",
         p if p.ends_with("/index") && lang.is_some() => "language",
@@ -253,6 +268,8 @@ pub fn html_page(docs: &Docs, theme: &Theme, paths: &[String], page: &Page, root
         .template("page")
         .replace("{{kind}}", kind)
         .replace("{{heading}}", &heading)
+        .replace("{{badge}}", &badge)
+        .replace("{{language-button}}", &language_button(page))
         .replace("{{short}}", &short)
         .replace("{{languages}}", &languages(paths, page))
         .replace("{{menu}}", &menu(docs, page))
@@ -277,18 +294,28 @@ pub fn json_string(s: &str) -> String {
     o
 }
 
-/// A language's search index: `[title, address, kind, sentence, other name]` for each guide, section and member.
-/// The addresses are relative to the site's root; the other name is the web's, so that a search for either finds it.
+/// A language's search index: `[title, address, kind, sentence, other name]` for each guide, section, member and type.
+/// The addresses are relative to the site's root; the other name is the web's, so that a search for either finds it, or
+/// the words that lead to a guide. A name of the web that the language does not have yet leads to the status page.
 pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
     let mut entries: Vec<String> = Vec::new();
     let mut push = |fields: [&str; 5]| entries.push(format!("[{}]", fields.map(json_string).join(",")));
+    let search: BTreeMap<String, &str> = docs.guides.iter().map(|g| (g.path(), g.search.as_str())).collect();
     let mine = |p: &&Page| p.section.lang().is_none_or(|l| l == lang) && !p.path.contains("/reference/");
     for page in pages.iter().filter(mine) {
         let kind = if page.section.lang().is_some() { "Guide" } else { "Learn" };
-        push([&page.title, &format!("{}.html", page.path), kind, &markdown::plain(&page.summary), ""]);
+        // A guide is also found by the name of its file and by the words in its front matter.
+        let file = page.path.rsplit('/').next().unwrap_or_default().replace('-', " ");
+        let words = format!("{file} {}", search.get(&page.path).unwrap_or(&""));
+        push([&page.title, &format!("{}.html", page.path), kind, &markdown::plain(&page.summary), words.trim()]);
         for h in page.html().headings.iter().filter(|h| h.level == 2 && h.id != "in-your-language") {
             push([&h.text, &format!("{}.html#{}", page.path, h.id), &page.title, "", ""]);
         }
+    }
+    // The names that have a row of their own.
+    let mut names: BTreeSet<String> = refpages::interfaces(docs, lang).iter().map(|(_, i, _)| refpages::title(lang, i)).collect();
+    if lang == Lang::C {
+        names.extend(docs.library.entries.iter().map(|e| e.name.clone()).chain(docs.library.codes.iter().map(|(code, _)| code.clone())));
     }
     for (_, interface, sentence) in refpages::interfaces(docs, lang) {
         let name = refpages::title(lang, interface);
@@ -297,9 +324,74 @@ pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
         for m in refpages::members(docs, lang, interface) {
             let web = if m.web == m.name { String::new() } else { m.web.clone() };
             push([&m.name, &format!("{path}#{}", m.web), &name, &markdown::plain(&m.sentence), &web]);
+            // The types that only signatures name lead to the first member that takes or gives them.
+            for named in m.signatures.iter().flat_map(|s| types_in(lang, s)).filter(|t| !names.contains(t)).collect::<BTreeSet<_>>() {
+                push([&named, &format!("{path}#{}", m.web), "Type", &format!("{} uses it.", m.name), ""]);
+                names.insert(named);
+            }
+            for error in m.errors.iter().flat_map(|e| errors_in(lang, e)) {
+                if names.insert(error.clone()) {
+                    push([&error, &format!("{}/errors.html", lang.slug()), "Error", &format!("{} can fail with it.", m.name), ""]);
+                }
+            }
         }
     }
+    if lang == Lang::C {
+        let path = format!("{}.html", library::path());
+        for entry in &docs.library.entries {
+            push([&entry.name, &format!("{path}#{}", entry.name), library::TITLE, &markdown::plain(&entry.sentence), ""]);
+        }
+        for (code, number) in &docs.library.codes {
+            push([code, &format!("{path}#status-codes"), library::TITLE, &format!("Status {number}."), ""]);
+        }
+    }
+    // What the web has, C has already and this language does not.
+    let missing = format!("Not in {} yet", lang.title());
+    let mut shown: BTreeSet<&str> = BTreeSet::new();
+    for (_, interface, _) in refpages::interfaces(docs, Lang::C) {
+        if docs.surface.members(lang, interface).is_none() {
+            shown.insert(interface);
+        }
+        shown.extend(docs.surface.members(Lang::C, interface).into_iter().flat_map(|m| m.keys()).map(String::as_str).filter(|m| *m != "constructor" && docs.surface.find(lang, m).is_none()));
+    }
+    for name in shown {
+        push([name, "status.html#what-works-in-each-language", &missing, "", ""]);
+    }
     format!("[\n{}\n]\n", entries.join(",\n"))
+}
+
+/// The names of types in a signature: `EventInit`, or `margen_event_init` in C.
+fn types_in(lang: Lang, signature: &str) -> Vec<String> {
+    let words = signature.split(|c: char| !c.is_ascii_alphanumeric() && c != '_');
+    let is_type = |w: &&str| match lang {
+        // A function ends in its bracket; everything else that starts so is a type.
+        Lang::C => w.starts_with("margen_") && !signature.contains(&format!("{w}(")),
+        _ => w.len() > 4 && w.starts_with(|c: char| c.is_ascii_uppercase()) && w.contains(|c: char| c.is_ascii_lowercase()) && w[1..].contains(|c: char| c.is_ascii_uppercase()),
+    };
+    words.filter(is_type).map(String::from).collect()
+}
+
+/// The errors a sentence names: `InvalidCharacterError`, or `MARGEN_INVALID_CHARACTER_ERR` in C.
+fn errors_in(lang: Lang, text: &str) -> Vec<String> {
+    let words = text.split('`').skip(1).step_by(2).map(|c| c.rsplit('.').next().unwrap_or(c));
+    let is_error = |w: &&str| if lang == Lang::C { w.starts_with("MARGEN_") } else { w.trim_end_matches('_').ends_with("Error") && !w.contains(':') };
+    words.filter(is_error).map(String::from).collect()
+}
+
+/// Ids that a page has twice, where a link could only lead to the first.
+pub fn double_ids(files: &[File]) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (path, bytes) in files.iter().filter(|(p, _)| p.ends_with(".html")) {
+        let text = String::from_utf8_lossy(bytes);
+        let mut seen = BTreeSet::new();
+        // Only inside tags: a page may show HTML as text.
+        for id in text.split('<').filter_map(|t| t.split('>').next()?.split(" id=\"").nth(1)?.split('"').next()) {
+            if !seen.insert(id) {
+                problems.push(format!("{path}: the id {id:?} is there twice"));
+            }
+        }
+    }
+    problems
 }
 
 /// Builds the whole site. `brand` is the brand pack directory, whose icons are copied into `assets/`.
@@ -326,8 +418,8 @@ pub fn build(docs: &Docs, theme: &Theme, brand: Option<&Path>, options: &Options
         section: Section::Site,
         title: "There is no page here".into(),
         summary: "This address leads nowhere.".into(),
-        short: Some("The page may have moved. Search for it, or start again from the home page.".into()),
-        pieces: vec![Piece::Html { html: "<div class=\"start\"><a class=\"go-first\" href=\"index.html\"><b>Home</b><span>Start again</span></a><a class=\"go-first two\" href=\"learn/index.html\"><b>Learn</b><span>What Margen is</span></a><a class=\"go-first three\" href=\"status.html\"><b>Status</b><span>What works today</span></a></div>".into(), markdown: String::new(), headings: Vec::new() }],
+        short: None,
+        pieces: vec![Piece::Html { html: "<p class=\"short\">The page may have moved. <a href=\"index.html\" data-open=\"search\">Search for it</a>, or start again from the <a href=\"index.html\">home page</a>.</p><div class=\"start\"><a class=\"go-first\" href=\"index.html\"><b>Home</b><span>Start again</span></a><a class=\"go-first two\" href=\"learn/index.html\"><b>Learn</b><span>What Margen is</span></a><a class=\"go-first three\" href=\"status.html\"><b>Status</b><span>What works today</span></a></div>".into(), markdown: String::new(), headings: Vec::new() }],
     };
     let html = html_page(docs, theme, &paths, &missing, &options.base);
     // It is the one page without a Markdown twin: the links to it go.
@@ -344,7 +436,10 @@ pub fn build(docs: &Docs, theme: &Theme, brand: Option<&Path>, options: &Options
         }
     }
     files.sort_by(|a, b| a.0.cmp(&b.0));
-    Ok(files)
+    match double_ids(&files) {
+        problems if problems.is_empty() => Ok(files),
+        problems => Err(format!("{} id(s) used twice:\n  {}", problems.len(), problems.join("\n  "))),
+    }
 }
 
 /// The page without its `<a>` and `<link>` elements that lead to `target`.

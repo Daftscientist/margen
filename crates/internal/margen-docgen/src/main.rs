@@ -97,6 +97,8 @@ fn run() -> Result<(), String> {
     let docs = margen_docgen::load(&inputs)?;
     match cmd.as_str() {
         "check" => {
+            // Building it finds what only shows in a whole page, such as an id used twice.
+            site::build(&docs, &site::Theme::load(&inputs.site.join("theme"))?, Some(&inputs.brand), &options)?;
             for lang in Lang::SHOWN {
                 println!("{}: {} calls work, {} have an example that ran (the others are constants)", lang.title(), margen_docgen::status::calls(&docs, lang), docs.examples.count(lang));
                 for (member, result) in docs.examples.failed(lang) {

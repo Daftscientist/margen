@@ -144,7 +144,8 @@ jobs:
 
   deploy:
     name: Publish to GitHub Pages
-    needs: build
+    # Nothing is published while a program prints something else than the site says.
+    needs: [build, programs]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

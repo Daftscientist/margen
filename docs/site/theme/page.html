@@ -3,14 +3,14 @@
 <body class="doc {{kind}}">
 {{header}}
 <div class="wide columns">
-  <aside id="menu" class="menu" aria-label="Menu">
-    <button class="find" type="button" data-open="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>Search</button>
-    <nav id="languages" class="languages" aria-label="Language">{{languages}}</nav>
+  <aside id="site-menu" class="menu" aria-label="Menu">
+    <div class="first"><button class="find" type="button" data-open="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>Search</button><button class="close" type="button" aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <nav id="site-languages" class="languages" aria-label="Language">{{languages}}</nav>
     <nav class="pages" aria-label="Pages">{{menu}}</nav>
   </aside>
-  <main id="content" tabindex="-1">
+  <main id="page-content" tabindex="-1">
     <article>
-      <h1>{{heading}}</h1>
+      <h1>{{heading}}</h1>{{badge}}
       {{short}}
       {{content}}
     </article>
@@ -19,8 +19,8 @@
   {{contents}}
 </div>
 <nav class="thumb" aria-label="Quick">
-  <a href="#menu" data-open="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Menu</a>
-  <a href="#languages" data-open="languages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg>Language</a>
+  <a href="#site-menu" data-open="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Menu</a>
+  {{language-button}}
   <button type="button" data-open="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>Search</button>
 </nav>
 {{footer}}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root="{{root}}" data-lang="{{lang}}">
+<html lang="en" data-root="{{root}}" data-lang="{{lang}}" data-chosen="{{shown-lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,8 +13,14 @@
 <link rel="preload" href="{{root}}assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}assets/site.css">
 <script>
-  // Before the page is drawn: the saved theme, and a mark that scripts run (some controls need them).
+  // Before the page is drawn: a mark that scripts run (some controls need them), the saved theme and the saved language.
   document.documentElement.classList.add("js");
-  try { const theme = localStorage.getItem("margen-theme"); if (theme) document.documentElement.dataset.theme = theme; } catch {}
+  try {
+    const { dataset } = document.documentElement;
+    const theme = localStorage.getItem("margen-theme");
+    const language = localStorage.getItem("margen-language");
+    if (theme) dataset.theme = theme;
+    if (!dataset.lang && /^(python|bun|rust|cpp|c)$/.test(language)) dataset.chosen = language;
+  } catch { /* private windows may refuse */ }
 </script>
 <script src="{{root}}assets/site.js" defer></script>
