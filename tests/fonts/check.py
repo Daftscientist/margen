@@ -6,14 +6,17 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
-import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / "crates/support/margen-fonts/fonts"
+EXTRA = ROOT / "tests/fonts/extra"
+sys.path.insert(0, str(ROOT / "tests/fonts"))
+import runner_fonts  # noqa: E402
 
 
 class Bundle(unittest.TestCase):
@@ -47,57 +50,59 @@ class Bundle(unittest.TestCase):
         self.assertIn(f"{size:,} bytes", (ROOT / "docs/FONTS.md").read_text())
 
     def test_reference_config(self):
-        # Model both runners. The suite can install named test faces alongside
-        # the bundle, but the worker must never see the machine's catalogue.
+        # The configuration the test runners write. A suite adds its own faces,
+        # but the worker must never see the machine's catalogue.
         with tempfile.TemporaryDirectory() as temp:
             out = Path(temp)
-            extra = out / "suite"
-            extra.mkdir()
-            conf = out / "fonts.conf"
-            root = ET.Element("fontconfig")
-            ET.SubElement(root, "include").text = str(ROOT / "tests/fonts/fonts.conf")
-            ET.SubElement(root, "dir").text = str(extra)
-            ET.SubElement(root, "cachedir").text = str(out / "cache")
-            ET.ElementTree(root).write(conf, encoding="utf-8")
-            env = dict(os.environ, FONTCONFIG_FILE=str(conf), LC_ALL="C.UTF-8")
+            suite = out / "suite"
+            suite.mkdir()
+            env = runner_fonts.environment(out / "fonts.conf", out / "cache", [suite])
+
+            def fontconfig(program, form, *pattern):
+                return subprocess.check_output([program, "-f", form, *pattern], env=env, text=True)
 
             def catalogue():
-                files = subprocess.check_output(
-                    ["fc-list", "-f", "%{file}\\n"], env=env, text=True
-                )
+                files = fontconfig("fc-list", "%{file}\\n")
                 return {Path(name).resolve() for name in files.splitlines()}
 
             def match(pattern):
-                return subprocess.check_output(
-                    ["fc-match", "-f", "%{family}", pattern], env=env, text=True
-                )
+                return fontconfig("fc-match", "%{family}", pattern)
 
-            self.assertEqual(catalogue(), set(FONTS.iterdir()))
-            self.assertEqual(match("Inter"), "Noto Sans")
-            inter = extra / "Inter.ttf"
+            test_faces = {*FONTS.iterdir(), *EXTRA.glob("*.ttf")}
+            self.assertEqual(catalogue(), test_faces)
+            inter = suite / "Inter.ttf"
             shutil.copyfile(
                 ROOT / "crates/support/webleaf/tests/data/fonts/Inter.var.subset.ttf", inter
             )
             # Use a fresh cache, even on filesystems with coarse timestamps.
-            root.find("cachedir").text = str(out / "suite-cache")
-            ET.ElementTree(root).write(conf, encoding="utf-8")
-            self.assertEqual(catalogue(), {*FONTS.iterdir(), inter.resolve()})
+            env = runner_fonts.environment(out / "fonts.conf", out / "suite-cache", [suite])
+            self.assertEqual(catalogue(), {*test_faces, inter.resolve()})
+            # A hyphen in a family name is escaped: fontconfig reads the text after it as a size.
             for pattern, family in {
                 "Inter": "Inter",
                 "Ahem": "Ahem",
                 "Poppins:style=Bold": "Poppins",
                 "serif": "Noto Serif",
-                "sans-serif": "Noto Sans",
+                "sans\\-serif": "Noto Sans",
+                "sans": "Noto Sans",
+                "system\\-ui": "Noto Sans",
                 "monospace": "Noto Sans Mono",
-                "system-ui": "Noto Sans",
-                "sans-serif:charset=634": "Noto Sans Arabic",
-                "sans-serif:charset=5e9": "Noto Sans Hebrew",
-                "sans-serif:charset=915": "Noto Sans Devanagari",
-                "sans-serif:charset=6f22": "Noto Sans CJK SC",
-                "sans-serif:charset=1f600": "Noto Emoji",
+                # Fallback: the engine names a character and no family.
+                ":charset=41": "Noto Sans",
+                ":charset=634": "Noto Sans Arabic",
+                ":charset=5e9": "Noto Sans Hebrew",
+                ":charset=915": "Noto Sans Devanagari",
+                ":charset=6f22": "Noto Sans CJK SC",
+                ":charset=1f600": "Noto Emoji",
             }.items():
                 with self.subTest(pattern=pattern):
                     self.assertEqual(match(pattern), family)
+            # A family that is not installed stays alone in the pattern, or the engine takes the
+            # substitute for the family and never tries the rest of the page's list.
+            families = subprocess.check_output(
+                ["fc-pattern", "-c", "-f", "%{family}", "No Such Family"], env=env, text=True
+            )
+            self.assertEqual(set(families.split(",")), {"No Such Family"})
 
 
 if __name__ == "__main__":

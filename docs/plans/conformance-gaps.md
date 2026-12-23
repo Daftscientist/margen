@@ -67,17 +67,17 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(done)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
 | 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) **(done: 2 pass; 4 contradict their own test file and stay failing)** | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontvalues, boxlayout | checked |
-| 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
+| 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) **(done: 9 pass)** | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, fontcore, fontvalues | checked |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
 | 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | checked |
-| 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) **(0 of 14 pass)** | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | checked |
+| 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) **(3 of 14 pass)** | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | checked |
 | 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) **(done: 8 pass)** | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
 | 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) **(done: 5 pass; the cause was the runner)** | 5 | 5 |  |  | 1 | 5.0 | style | none (WPT runner) | checked |
 | 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) **(done: 4 pass, 5 moved to group 101)** | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
-| 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
+| 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) **(4 of 12 pass)** | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
 | 51 | [cross-fade() images](gaps/css-cross-fade.md) **(done: 8 pass)** | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
 | 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | harness issue | - | checked |
 | 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) **(done: 2 pass)** | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
@@ -85,11 +85,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) **(7 of 12 pass)** | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | checked |
 | 56 | [text-overflow with a string value](gaps/css-text-overflow-string.md) | 6 | 6 |  |  | 2 | 3.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 57 | [min-width and max-width on table-column-group](gaps/wpt-ref-table-column-width.md) | 6 |  | 6 |  | 2 | 3.0 | layout | boxlayout | probable |
-| 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
-| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | unconfirmed |
+| 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) **(4 of 8 pass; 3 tests added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
+| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) **(2 of 8 pass; 1 test added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | unconfirmed |
 | 60 | [inline-block with vertical-align: bottom and a bottom margin](gaps/wpt-ref-inline-block-valign-margin.md) **(0 of 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | layout | boxlayout | checked |
 | 61 | [:nth-last-child(An+B of S) matches nothing](gaps/wpt-ref-nth-child-of.md) **(done: 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | document | cssparse, domtree | probable |
-| 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) **(3 of 10 pass)** | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | checked |
+| 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) **(4 of 10 pass)** | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | checked |
 | 63 | [counter-reset: reversed() counters](gaps/css-counter-reversed.md) | 5 | 5 |  |  | 2 | 2.5 | style | cssparse, cssstyle, boxlayout | checked |
 | 64 | [accent-color on form controls](gaps/lt-accent-color.md) | 5 |  |  | 5 | 2 | 2.5 | paint | cssstyle, boxpaint | probable |
 | 65 | [Outlines and focus rings on inlines, with radius and offset](gaps/lt-outline-painting.md) | 7 |  |  | 7 | 3 | 2.3 | paint | boxpaint | probable |
@@ -103,12 +103,12 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 73 | [Clearance: when a cleared block gets no clearance](gaps/wpt-ref-clearance.md) **(3 of 4 pass)** | 4 |  | 4 |  | 2 | 2.0 | layout | boxlayout | checked |
 | 74 | [Paint order of floats against overflow scrollers and positioned boxes](gaps/wpt-ref-float-paint-order.md) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | unconfirmed |
 | 75 | [width: -webkit-fill-available and height: fill-available](gaps/lt-fill-available.md) | 3 |  |  | 3 | 1.5 | 2.0 | layout | cssparse, boxlayout | unconfirmed |
-| 76 | [Kana voiced sound marks and Vietnamese NFD](gaps/lt-text-normalization.md) | 3 |  |  | 3 | 1.5 | 2.0 | paint | textshape | unconfirmed |
+| 76 | [Kana voiced sound marks and Vietnamese NFD](gaps/lt-text-normalization.md) **(done: 3 pass)** | 3 |  |  | 3 | 1.5 | 2.0 | paint | textshape | unconfirmed |
 | 77 | [em and percentage lengths inherited as computed values](gaps/wpt-ref-inherited-em-lengths.md) | 3 |  | 3 |  | 1.5 | 2.0 | style | cssstyle | checked |
 | 78 | [Reftests that need script to reach their final state](gaps/wpt-ref-needs-script.md) | 2 |  | 2 |  | 1 | 2.0 | harness issue | - | checked |
 | 79 | [Block and inline layout singletons](gaps/lt-block-inline-layout-edge-cases.md) **(3 of 5 pass)** | 5 |  |  | 5 | 3 | 1.7 | layout | boxlayout | checked |
 | 80 | [text-box-edge and text-box-trim](gaps/lt-text-box-trim.md) **(0 of 4 pass)** | 4 |  |  | 4 | 2.5 | 1.6 | layout | boxlayout | checked |
-| 81 | [Inline box decorations: box-decoration-break: clone, background-clip: text](gaps/lt-inline-decoration-painting.md) | 3 |  |  | 3 | 2 | 1.5 | paint | boxpaint | unconfirmed |
+| 81 | [Inline box decorations: box-decoration-break: clone, background-clip: text](gaps/lt-inline-decoration-painting.md) **(1 of 3 passes)** | 3 |  |  | 3 | 2 | 1.5 | paint | boxpaint | unconfirmed |
 | 82 | [white-space: mixed collapse and preserve in one block](gaps/wpt-ref-white-space-mixed.md) **(2 of 3 pass)** | 3 |  | 3 |  | 2 | 1.5 | layout | boxlayout | checked |
 | 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) **(2 of 4 pass)** | 4 |  | 4 |  | 3 | 1.3 | paint | paintcompose | checked |
 | 84 | [Paint singletons](gaps/lt-paint-edge-cases.md) | 2 |  |  | 2 | 1.5 | 1.3 | paint | boxpaint | unconfirmed |
@@ -121,11 +121,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) **(done: 8 pass)** (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
-| 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
+| 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) **(done: 3 pass)** (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | checked |
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) **(done: 12 pass, 2 moved to group 114)** (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
-| 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
+| 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) **(1 of 4 passes)** (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | harness issue | - | checked |
 | 100 | [fit-content() and stretch(): the argument in layout](gaps/fit-content-function-layout.md) (opened 2026-12-22) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout, svgdom | checked |
 | 101 | [Values one WPT test requires and another forbids: cursor with gradients, opacity: auto](gaps/wpt-contradicting-value-tests.md) (opened 2026-12-22) | 5 | 5 |  |  | 0.5 | 10.0 | harness issue | - | checked |
 | 102 | [text-autospace and text-spacing-trim: the initial value normal](gaps/css-text-spacing-initial-values.md) (opened 2026-12-22) | 2 | 2 |  |  | 3 | 0.7 | layout | cssparse, fontvalues, fontcore, boxlayout | checked |
@@ -845,10 +845,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/text-styles/-webkit-control.html`
   - LayoutTest: `fast/text/text-styles/icon.html`
   - LayoutTest: `fast/text/text-styles/status-bar.html`
-- **Cause:** The engine has no system font database: font: caption and the other keywords resolve to the default serif instead of one sans-serif size, so the glyphs and the width differ from the reference.
-- **Crates:** `textshape`, `cssstyle`
-- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/platform/graphics/`
-- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** unconfirmed.
+- **Cause:** With no desktop font set, the font of these keywords was the standard family at 16px: the default serif. Each page checks that its text differs from text in the default font.
+- **Crates:** `textshape`, `fontcore`, `fontvalues`
+- **Files:** `crates/support/fontcore/native/Source/WebCore/platform/graphics/glib/SystemFontDatabaseGLib.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/SystemFontDatabase.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontSet.cpp`
+- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** checked. **Status:** done (`gap-test-fonts`, 2026-12-22): 9 of 9 pass. The keywords answer `system-ui`, which is Noto Sans in the bundle. All have one size, 16px. See [DECISIONS.md](../DECISIONS.md#2026-12-22-the-reference-tests-use-the-bundled-fonts-and-the-system-font-is-sans-serif).
 - **Also fails in WebKit:** 0 of 9 LayoutTests.
 - **Brief:** [gaps/lt-system-font-keywords.md](gaps/lt-system-font-keywords.md)
 
@@ -995,6 +995,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
 - **Stage:** paint. **Effort:** 3 days; 4.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 9 of 12 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `cursive-zh`, `fallback-language-han` and `font-cursive-italic-cjk` pass: the pages now find Chinese and Japanese fonts. With one that passed before, 8 are left.
 - **Brief:** [gaps/lt-locale-fonts.md](gaps/lt-locale-fonts.md)
 
 ### 51. cross-fade() images
@@ -1109,6 +1110,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `crates/support/textshape/native/Source/WebCore/platform/text/`
 - **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 4 of 8 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `emoji-gender`, `emoji-single-parent-family-2`, `emoji-style` and `emoji-synthesis` pass: the pages now find a colour emoji font. `emoji-gender-5`, `-8` and `-9` are new here: they passed only while both pages were blank. 7 are left.
 - **Brief:** [gaps/lt-emoji.md](gaps/lt-emoji.md)
 
 ### 59. Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType
@@ -1123,6 +1125,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
 - **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 4 of 8 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `ch-unit-synthetic-bold` and `postscript-bold` pass. `international/synthesized-italic-vertical` is new here: it passed only while both pages were blank. 7 are left.
 - **Brief:** [gaps/lt-font-features-and-synthesis.md](gaps/lt-font-features-and-synthesis.md)
 
 ### 60. inline-block with vertical-align: bottom and a bottom margin
@@ -1163,7 +1166,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/image-alt-text-bidi.html`
   - LayoutTest: `fast/text/word-break-keep-all.html`
 - **Cause:** Checked: glyphs and widths of fonts the machine does not have or that differ from the ones the tests were made with, and one difference of paint. None is in the inline layout code.
-- **Status:** 3 of 10 pass (`gap-inline-floats`, 2026-12-22). The [brief](gaps/lt-text-layout-edge-cases.md#result) names the cause of every test that fails.
+- **Status:** 4 of 10 pass: 3 since `gap-inline-floats`, and `space-width` since the runner uses the test fonts (2026-12-22). The [brief](gaps/lt-text-layout-edge-cases.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`, `textshape`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
 - **Stage:** layout. **Effort:** 4 days; 2.5 tests per day. **Cause is:** checked.
@@ -1370,6 +1373,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
 - **Stage:** paint. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 0 of 3 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** all 3 pass. The CI image had no font for the text, so the engine needed no change.
 - **Brief:** [gaps/lt-text-normalization.md](gaps/lt-text-normalization.md)
 
 ### 77. em and percentage lengths inherited as computed values
@@ -1441,6 +1445,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/boxpaint/native/Source/WebCore/rendering/`
 - **Stage:** paint. **Effort:** 2 days; 1.5 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 1 of 3 LayoutTests.
+- **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `decorating-box-style-with-anon-block-container` passes.
 - **Brief:** [gaps/lt-inline-decoration-painting.md](gaps/lt-inline-decoration-painting.md)
 
 ### 82. white-space: mixed collapse and preserve in one block
@@ -1604,7 +1609,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The test declares a web font (`ahem-ex-500.otf`, ex-height and cap-height 0.5em) and expects `from-font` to compute to its metrics. `margen_wpt` starts no font load, so the default font answers: "0.536" where the test expects "0.5", "cap-height 0.714" where it expects "cap-height 0.5". The engine's resolution of `from-font` is right.
 - **Crates:** none (the test runner or the test lists)
 - **Files:** `webkit/Source/Margen/wpt.cpp`; `scripts/verify/wpt_cases.py`
-- **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** probable.
+- **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** checked. **Status:** done (`gap-test-fonts`, 2026-12-22): 3 of 3 pass. The runner loads the fonts a page asks for with `document.fonts.load()` before it checks anything.
 - **Brief:** [gaps/wpt-web-font-in-runner.md](gaps/wpt-web-font-in-runner.md)
 
 ### 94. Grid lanes: how many times an intrinsic auto repeat repeats
@@ -1651,10 +1656,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - LayoutTest: `fast/text/system-font-fallback.html`
   - LayoutTest: `fast/multicol/multicol-intrusive-float-orphan.html`
-- **Cause:** Three tests name macOS fonts and fall back to the default font; they pass only when its vertical metrics equal those of the sans-serif or Arabic font on the same page. The fourth has a line break written into its reference that needs the text widths of Times.
-- **Crates:** `textshape`
-- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/`
-- **Stage:** layout. **Effort:** 1 day; 4.0 tests per day. **Cause is:** checked.
+- **Cause:** Three tests name macOS fonts and fell back to the default font. The fourth has a line break written into its reference that needs the text widths of Times.
+- **Crates:** none (the test fonts)
+- **Files:** `tests/layouttests/fonts.conf`; `tests/fonts/fonts.conf`
+- **Stage:** harness issue. **Effort:** 1 day; 4.0 tests per day. **Cause is:** checked. **Status:** 1 of 4 passes (`gap-test-fonts`, 2026-12-22): `system-font-fallback`. WebKit's own Linux ports fail `complex-small-caps-non-bmp-capitalize` and `combining-character-sequence-vertical`; `multicol-intrusive-float-orphan` needs a default font as narrow as Times. The brief says why for each. The list also holds `css/css-flexbox/css-flexbox-test1.html`, which the bundled fonts moved here.
 - **Brief:** [gaps/lt-default-font-metrics.md](gaps/lt-default-font-metrics.md)
 
 ### 100. fit-content() and stretch(): the argument in layout

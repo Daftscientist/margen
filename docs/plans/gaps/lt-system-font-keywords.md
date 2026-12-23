@@ -6,13 +6,20 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 |---|---|
 | Tests in this group | 9 (9 LayoutTests); the list is [tests/lt-system-font-keywords.txt](tests/lt-system-font-keywords.txt) |
 | First goal (stage) | style |
-| Crates | `textshape`, `cssstyle` |
+| Crates | `textshape`, `fontcore`, `fontvalues` |
 | Effort estimate | 1.5 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked |
+| Status | done (`gap-test-fonts`, 2026-12-22): 9 of 9 pass |
 
 ### Cause
 
-The engine has no system font database: font: caption and the other keywords resolve to the default serif instead of one sans-serif size, so the glyphs and the width differ from the reference.
+Each page draws "Hello, World" in one of the keywords and must look different from the same text in the default font. The engine asks the font backend for the desktop's font. With no desktop font set, the answer was WebKit's standard family at 16px, which is the default serif, so the two pages were identical. WebKit's WPE port has no desktop font either and lists the nine tests as failing for that reason (webkit.org/b/213507). The first guess, that the engine has no system font database, was wrong.
+
+### Result
+
+- With no desktop font set, the keywords answer `system-ui` at 16px and normal weight (`SystemFontDatabaseGLib.cpp` in `fontcore`, and `SystemFontDatabase.cpp` in `fontvalues` for a program with no font backend). No crate asks the operating system for anything new.
+- `system-ui` itself did not work in the crates. The font cache asks the font set for "sans" in its place, a name the set did not know, so the next family of the page was used. The set now answers it with Noto Sans (`SkiaFontSet.cpp` in `textshape`, with a test).
+- Not done: every keyword has the same size, so `small-caption` and `-webkit-mini-control` are not smaller than `caption`. WebKit's GTK port does the same.
 
 ### Brief
 
