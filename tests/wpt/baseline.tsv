@@ -13302,7 +13302,7 @@ css/css-fonts/font-family-name-023.xht	PASS
 css/css-fonts/font-family-name-024.xht	PASS
 css/css-fonts/font-family-name-025.html	PASS
 css/css-fonts/font-feature-resolution-001.html	PASS
-css/css-fonts/font-feature-resolution-002.html	FAIL
+css/css-fonts/font-feature-resolution-002.html	PASS
 css/css-fonts/font-feature-settings-descriptor-01.html	PASS
 css/css-fonts/font-feature-settings-descriptor-02.html	PASS
 css/css-fonts/font-feature-settings-descriptor-binary.html	PASS

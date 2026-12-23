@@ -1248,6 +1248,7 @@ fast/text/font-face-fall-off-end.html
 fast/text/font-face-local-system.html
 fast/text/font-fallback.html
 fast/text/font-feature-settings-case-sensitive.html
+fast/text/font-kerning.html
 fast/text/font-selection-font-variant.html
 fast/text/font-size-zero-complex.html
 fast/text/font-stretch-shorthand.html

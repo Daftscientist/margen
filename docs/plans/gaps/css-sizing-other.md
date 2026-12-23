@@ -17,6 +17,8 @@ Separate causes: `min-content` and `max-content` as a block size are computed wi
 
 Examples: `css/css-sizing/aspect-ratio/flex-aspect-ratio-038.html`, `css/css-sizing/replaced-max-width-with-height-min-content.html`.
 
+Found 2026-12-23 by the package `gap-text-fonts-g`: `grid-aspect-ratio-017`, `intrinsic-size-014` and `intrinsic-size-015` fail for one reason. `RenderBlock::computeIntrinsicLogicalWidthContributions` takes the width of the content for a box with `width: min-content` before it looks at the aspect ratio, so an empty box with a height and a ratio adds nothing to the width of its parent. The three passed until 2026-12-22.
+
 ### Brief
 
 1. Sort the tests by cause; each is about four tests.

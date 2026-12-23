@@ -17,6 +17,8 @@ The line breaker reads the limits before and after a hyphen, and not the shortes
 
 Examples: `css/css-text/hyphens/hyphenate-character-002.html`, `css/css-text/hyphens/i18n/hyphens-i18n-auto-001.html`.
 
+Found 2026-12-23 by the package `gap-text-fonts-g`: `hyphens-auto-control` breaks a word that has a soft hyphen at another place. A word with soft hyphens may break only at those. `InlineContentBreaker` asks for the breaks of the patterns without looking at the rest of the word.
+
 ### Brief
 
 1. Read the first value of `hyphenate-limit-chars`.
