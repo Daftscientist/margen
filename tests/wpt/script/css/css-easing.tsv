@@ -1,0 +1,24 @@
+# Expected results of the script tests in css/css-easing/ (scripts/verify/wpt_script_baseline.py has the format).
+cubic-bezier-timing-functions-output.html	0/4	3TU4NpNbt59Qt_z3
+linear-timing-functions-output.html	0/5	JQn8KCguNoPCTBUfapCo
+linear-timing-functions-syntax-percentage-first.html	3/11	IwEUpb9vuXZc
+	F	Property animation-timin… 0, 100% 1)'~-frF
+	F	Property animation-timin…0% 0% 0, 1)'~l9oa
+	F	Property animation-timin…25% 0.5, 1)'~-cmh
+	F	Property animation-timin…50% 100% 1)'~-O1H
+	F	Property animation-timin…50% 100% 1)'~eKMv
+	F	e.style['animation-timin…operty value~B6VD
+	F	e.style['animation-timin…operty value~SjSe
+	F	e.style['animation-timin…operty value~zNwJ
+linear-timing-functions-syntax.html	34/35	2C_45-Tr6xqG7No1AAW3Ajv1BMCWDX0PEku9GrKSKNppM-KKNzc9P_lXPwU1UuZvZ55m_-M5_Y1badC7bx7Xd9iddZpZeuy5gjY-kk-Nl7KKlTP9myzxtIuRul0BwW4JyaSxyj9n
+	F	e.style['animation-timin…operty value~uzbh
+step-jump-both.html	0/7	2__M7OU0LcLNXNlo_V9whrcEw8MQ
+step-jump-end.html	0/7	2__M7OU0LcLNXNlo_V9whrcEw8MQ
+step-jump-none.html	0/7	2__M7OU0LcLNXNlo_V9whrcEw8MQ
+step-jump-start.html	0/7	2__M7OU0LcLNXNlo_V9whrcEw8MQ
+step-timing-functions-output.html	0/13	-SkX0pVU5gE36g988FBMBAVPCARBFFOaNJRCaGi2ktYFvI5lxQuR
+step-timing-functions-syntax.html	14/15	-uGq0pKM4oME7XBh8pRdCtloDCM-H9FvNb3WQw3bVzifX0P3aswtham_
+	F	e.style['animation-timin…operty value~Qder
+timing-functions-syntax-computed.html	21/21	1Ugi29Bk6tAB9WyXDwfbEv5KLj5dNESXZ2Yv_AOBbHLDbk5Fe0Kfexj-iPG-pzJsrBUDtAuptT5EuiK8wSLs
+timing-functions-syntax-invalid.html	13/13	1V5C5IVDCqtZDCM-JmVNPacJeujnfKgiham_saxEtIxavZ20yENX
+timing-functions-syntax-valid.html	22/22	2l6J5NLRGWgPHHNFOkMUP6AVU7xCVzifWhVfZV7f_4ZZa4uAdr6meI1Yeg-GqmRZtQlLuD4YwGgAxZrPySSuyzxF

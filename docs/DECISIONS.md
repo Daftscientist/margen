@@ -1188,7 +1188,8 @@ Two of WebKit's render tree dumps stopped matching when the inline layout work (
 Owner asked for two separate numbers; decided by the hub.
 
 - **Conformance** is the share of enrolled tests that pass; **coverage** is the share of applicable WPT test files that are enrolled. Applicable means the in-scope directories of `tests/wpt/scope.tsv` (in, later, out, each with a reason); coverage counts files on both sides, because a testharness file does not say how many checks it holds until it runs. Both are in the README, computed by `scripts/verify/wpt-readme.py` and checked in CI. First measurement: conformance 89.6% (13,594 of 15,175), coverage 7.9% (3,239 of 41,030 files).
-- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. This also exercises the Bun bindings on thousands of real tests. It starts when the bindings run on the real engine (package bindings-engine).
+- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. It starts when the bindings run on the real engine (package bindings-engine).
+- **The pages run through a layer of their own, not the `margen` package for Bun** (changed when it was built). That package covers a sample of the API, so few pages would run through it. `scripts/verify/wpt-bun/runtime.js` instead builds the web's classes over the whole C interface from the same headers. The Bun package is therefore not tested by these pages, only by the conformance suite and its own tests.
 
 ## 2026-12-22: cssstyle: the live CSSOM without a render tree
 
@@ -2095,6 +2096,25 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Bold faces in the bundle itself. Not decided here: it would make every program larger.
 
 **Cost.** 2.1 MB of fonts in the repository. The reference tests draw bold text with a real bold face, and a program with only the bundle draws a synthetic one. One web-platform-test of the subset no longer passes; its old pass compared missing-glyph boxes. Each changed result is in [tests/fonts/README.md](../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts).
+
+## 2026-12-22: two web-platform-tests results, not one
+
+**Problem.** Running the script tests under Bun added 322,804 tests to the 22,821 that the engine job runs. In one percentage, 94.6% became 66.0%, although no test had stopped passing. The two groups test different things. The engine tests (reftests, and tests whose data is read without running a script) run on the whole engine. The script tests run on the `Window` of `libmargen`, which has no layout and no running animations yet.
+
+**Decision.**
+
+- **Two results, never added together.** Conformance stays the engine tests' result, and stays the headline. The script tests have a result of their own, with its own count and percentage, beside it: in the README's badges, in its per-area table and in the docs. Each says what it measures.
+- **The README says why script tests fail**, from the measured groups in `tests/wpt/script-causes.tsv`. It does not say how many need something Margen leaves out for good, because that is not measured.
+- **Coverage stays one figure.** It counts applicable test files, and a file enrolled in either kind counts once.
+- **The script tests' expected results are compact files of their own**, `tests/wpt/script/`, one per directory of the scope: 4 MB, where one row per case took 44. They hold a four-character key for each passing case, and names only for the cases that do not pass. The names of passing cases are what this gives up; a lost pass, a case that is gone and a page that is gone still fail a run.
+- **A run of every page is compared with every listed page.** Before, a page that was no longer selected was not missed.
+- **The applicable count includes reference tests that write `<h:link rel="match">`.** The counting rule missed the namespace prefix, which SVG files use, so SVG had more files enrolled than applicable. The corrected count of the pinned revision is 41,488 files, where it was 41,030. Every coverage figure published before was therefore slightly too high.
+
+**Alternatives.**
+
+- One blended percentage. Rejected: with about 14 times as many script tests, it would mostly follow the `Window`, and a loss in the engine would hardly show.
+- Only a count and one hash per page. Rejected: smaller, but a page that gains a case could not be told from one that loses one.
+- The full results outside the repository. Rejected: a pull request has to show what it changes, and the check has to work from a checkout.
 
 ## 2026-12-22: multi-column, flexbox, tables and positioning: rows of columns, and what stays WebKit's way
 

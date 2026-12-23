@@ -1,0 +1,128 @@
+# Expected results of the script tests in html/webappapis/dynamic-markup-insertion/ (scripts/verify/wpt_script_baseline.py has the format).
+closing-the-input-stream/document.close-01.xhtml	1/1	7yKW
+closing-the-input-stream/load-event-after-location-set-during-write.window.js	0/1	wawF
+document-write/001.html	1/1	L2YB
+document-write/002.html	1/1	L2YB
+document-write/003.html	1/1	L2YB
+document-write/004.html	1/1	L2YB
+document-write/005.html	1/1	L2YB
+document-write/006.html	1/1	L2YB
+document-write/007.html	1/1	L2YB
+document-write/008.html	1/1	L2YB
+document-write/009.html	1/1	L2YB
+document-write/010.html	1/1	L2YB
+document-write/011.html	1/1	L2YB
+document-write/012.html	1/1	L2YB
+document-write/013.html	1/1	L2YB
+document-write/014.html	1/1	L2YB
+document-write/015.html	1/1	L2YB
+document-write/016.html	1/1	L2YB
+document-write/017.html	1/1	L2YB
+document-write/018.html	1/1	L2YB
+document-write/019.html	0/1	L2YB
+document-write/020.html	0/1	L2YB
+document-write/021.html	0/1	L2YB
+document-write/022.html	0/1	L2YB
+document-write/023.html	0/1	L2YB
+document-write/024.html	0/1	L2YB
+document-write/025.html	0/1	L2YB
+document-write/026.html	0/1	L2YB
+document-write/027.html	0/1	L2YB
+document-write/028.html	0/1	L2YB
+document-write/029.html	0/1	L2YB
+document-write/030.html	0/1	L2YB
+document-write/031.html	0/1	L2YB
+document-write/032.html	1/1	L2YB
+document-write/033.html	1/1	L2YB
+document-write/034.html	1/1	L2YB
+document-write/035.html	0/1	L2YB
+document-write/036.html	1/1	L2YB
+document-write/037.html	0/1	L2YB
+document-write/038.html	0/1	L2YB
+document-write/039.html	0/1	L2YB
+document-write/040.html	1/1	GkbQ
+document-write/041.html	1/1	GkbQ
+document-write/042.html	0/1	GkbQ
+document-write/043.html	0/1	GkbQ
+document-write/044.html	1/1	L2YB
+document-write/045.html	1/1	L2YB
+document-write/046.html	0/1	L2YB
+document-write/049.html	0/1	FHTY
+document-write/050.html	0/1	FHTY
+document-write/051.html	0/1	mhHZ
+document-write/document.write-01.xhtml	1/1	P_dn
+document-write/document.write-02.html	1/3	5VVz
+	F	document.write(null)
+	F	document.write(undefined)
+document-write/iframe_001.html	0/1	_-WB
+document-write/iframe_002.html	0/1	_-WB
+document-write/iframe_003.html	0/1	37AG
+document-write/iframe_004.html	0/1	1kma
+document-write/iframe_005.html	0/1	rp07
+document-write/iframe_006.html	0/1	rp07
+document-write/iframe_007.html	0/1	49Qb
+document-write/iframe_008.html	0/1	SI0s
+document-write/iframe_009.html	0/1	SI0s
+document-write/iframe_010.html	0/1	FHTY
+document-write/script_002.html	0/1	fxWr
+document-write/script_004.html	0/1	h81x
+document-write/script_005.html	0/1	2Oak
+document-write/script_006.html	0/1	zNc8
+document-write/script_007.html	0/1	72wG
+document-write/script_008.html	0/1	mw8k
+document-write/script_009.html	0/1	pNmo
+document-write/script_010.html	0/1	TFmG
+document-write/script_011.html	0/1	mw8k
+document-write/script_012.html	0/1	TFmG
+document-write/script_013.html	0/1	L2YB
+document-writeln/document.writeln-01.xhtml	1/1	2AEE
+document-writeln/document.writeln-02.html	1/3	-9Me
+	F	document.writeln(null)
+	F	document.writeln(undefined)
+document-writeln/document.writeln-03.html	0/1	v_mO
+html-unsafe-methods/Element-setHTMLUnsafe-04.html	1/1	vQt3
+html-unsafe-methods/setHTMLUnsafe-runScripts.html	6/29	0UTZ0wcuAH-kfCaHiAybyrAv
+	T	
+	F	Element: runScripts is i…" (setHTML).~gNV_
+	F	Element: runScripts is i…eHTMLUnsafe.~O58M
+	F	Element: runScripts orde…nt callbacks~TZZp
+	N	Element: setHTMLUnsafe s…diate state.~lGI_
+	N	Element: setHTMLUnsafe s…diate style.~1Sfk
+	N	Element: setHTMLUnsafe s…rom running.~nYRa
+	F	Element: setHTMLUnsafe w… shadow DOM.~215q
+	N	Element: setHTMLUnsafe w…efer script.~Oh_h
+	F	Element: setHTMLUnsafe w…o shadowdom.~9vgL
+	T	Element: setHTMLUnsafe w…rnal script.~fEaU
+	N	Element: setHTMLUnsafe w…sync script.~Oaam
+	F	ShadowRoot: runScripts i…" (setHTML).~sQPT
+	F	ShadowRoot: runScripts i…eHTMLUnsafe.~-hOb
+	F	ShadowRoot: runScripts o…nt callbacks~hmta
+	F	ShadowRoot: setHTMLUnsaf… shadow DOM.~P-t9
+	N	ShadowRoot: setHTMLUnsaf…diate state.~A0nz
+	N	ShadowRoot: setHTMLUnsaf…diate style.~kMwG
+	N	ShadowRoot: setHTMLUnsaf…efer script.~yh5c
+	F	ShadowRoot: setHTMLUnsaf…o shadowdom.~NNZ7
+	N	ShadowRoot: setHTMLUnsaf…rnal script.~91IV
+	N	ShadowRoot: setHTMLUnsaf…rom running.~CE7p
+	N	ShadowRoot: setHTMLUnsaf…sync script.~9bA0
+html-unsafe-methods/setHTMLUnsafe-xml.html	2/2	NKKTt5D4
+html-unsafe-methods/setHTMLUnsafe.html	5/5	A0mGGDO6c3kqfVN_v5nk
+opening-the-input-stream/002.html	0/1	3tWs
+opening-the-input-stream/004.html	0/1	v5al
+opening-the-input-stream/006.html	0/1	Hk-U
+opening-the-input-stream/abort-while-navigating.window.js	0/10	3Hni47DE4tCe9Ox7AJipJnKdQMd-ZvBxtLOExQSW
+opening-the-input-stream/active.window.js	0/8	2CYX47DERFDPS56oSA-raeLGiF97ifk3
+opening-the-input-stream/document-open-cancels-javascript-url-navigation.html	0/1	ohAk
+opening-the-input-stream/event-listeners.window.js	0/19	1xSa47DE5Wmc9D8YMGOaP-q0PCZaSbE0U2ctViche3bQg79RmJ0FoegQrfCOsT3ewvoiwzx5xZjT
+opening-the-input-stream/mutation-observer.window.js	0/1	t08h
+opening-the-input-stream/origin-check-in-document-open-basic.html	0/2	aA2AxnNY
+opening-the-input-stream/quirks.window.js	0/5	47DE91HwiHtAui7IwlGY
+opening-the-input-stream/reload.window.js	0/1	FUdj
+opening-the-input-stream/remove-initial-about-blankness.window.js	0/2	-77tI8Ig
+opening-the-input-stream/type-argument.window.js	0/8	EiXZI4p5P4m2VmS5WyJJd2rRuDtBxVnN
+opening-the-input-stream/url-fragment.window.js	0/3	47DEGn55xoot
+opening-the-input-stream/url.window.js	0/6	47DEIf7nQeWjsXrXvAmcwkPy
+the-innerhtml-property/annotation-xml-fragment-parsing.html	2/2	JeUEPX0P
+the-innerhtml-property/innerhtml-and-xml-namespaces.svg	14/14	2r6IDVrBESfBGiOgJusKRmvN_QimarEFbY_5ep7Yl2i7mcgInVJ1oE1U
+the-outerhtml-property/outerhtml-documentfragment.html	1/1	oMkM
+the-outerhtml-property/outerhtml-no-parent.html	1/1	N8dq
