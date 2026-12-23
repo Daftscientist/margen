@@ -32,7 +32,7 @@ What works today, part by part. The [README](../README.md) has the short version
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](plans/stage1-link.md) and in each crate's README.
 
-**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](../.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 2,133 of WebKit's own reference tests, of which 1,842 pass ([docs/TESTING.md](TESTING.md)). A test that passed and stops passing fails the run. The workflow runs on every pull request; the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
+**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](../.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 2,133 of WebKit's own reference tests, of which 1,879 pass ([docs/TESTING.md](TESTING.md)). A test that passed and stops passing fails the run. The workflow runs on every pull request; the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
 
 ## Web-platform-tests
 
@@ -40,7 +40,7 @@ Two results, measured on 2026-12-22. They test different things on different bui
 
 | Tests | Passing | What they say |
 |---|---:|---|
-| Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 21,760 of 22,820 (95.4%) | How well Margen renders and computes styles |
+| Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 21,958 of 22,820 (96.2%) | How well Margen renders and computes styles |
 | Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 206,498 of 322,804 (64.0%) | How much of the web API works for a program today. Of those that do not pass, 40% need running animations and 19% layout, which the engine has and the `Window` does not reach yet; 18% need an interface that is not in the C interface yet; and in 18% the engine gave another answer ([all groups](TESTING.md#running-a-page-under-bun)) |
 
 Together they enroll 20,078 of 41,488 applicable test files (48.4% coverage).

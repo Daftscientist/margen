@@ -1,0 +1,14 @@
+wpt-reftest	css/css-images/gradient/display-p3-linear-gradient.html
+wpt-reftest	css/css-images/gradient/gradient-decreasing-hue-lch.html
+wpt-reftest	css/css-images/gradient/gradient-increasing-hue-lch.html
+wpt-reftest	css/css-images/gradient/gradient-infinity-003.html
+wpt-reftest	css/css-images/gradient/gradient-longer-hue-lch-001.html
+wpt-reftest	css/css-images/gradient/gradient-longer-hue-lch-002.html
+wpt-reftest	css/css-images/gradient/gradient-longer-hue-lch-003.html
+wpt-reftest	css/css-images/gradient/gradient-longer-hue-lch-004.html
+wpt-reftest	css/css-images/gradient/gradient-longer-hue-lch-005.html
+wpt-reftest	css/css-images/gradient/gradient-longer-hue-lch-006.html
+wpt-reftest	css/css-images/gradient/gradient-longer-hue-lch-007.html
+wpt-reftest	css/css-images/gradient/gradient-none-interpolation.html
+wpt-reftest	css/css-images/gradient/gradient-single-stop-none-interpolation.html
+wpt-reftest	css/css-images/infinite-radial-gradient-refcrash.html

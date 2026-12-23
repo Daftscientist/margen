@@ -156,7 +156,7 @@ ImageDrawResult Image::drawTiled(GraphicsContext& ctxt, const FloatRect& destRec
 
     ASSERT_IMPLIES(isBitmapImage(), !hasSolidColor());
 
-    FloatSize intrinsicTileSize = size();
+    FloatSize intrinsicTileSize = size(options.orientation());
     if (hasRelativeWidth())
         intrinsicTileSize.setWidth(scaledTileSize.width());
     if (hasRelativeHeight())
@@ -259,7 +259,8 @@ ImageDrawResult Image::drawTiled(GraphicsContext& ctxt, const FloatRect& dstRect
     switch (hRule) {
     case RoundTile: {
         float scaledSourceWidth = srcRect.width() * tileScale.width();
-        int numItems = std::max<int>(floorf(dstRect.width() / scaledSourceWidth), 1);
+        // As for a background (CSS Backgrounds 3, 5.5): the nearest number of tiles, not the number that fits.
+        int numItems = std::max<int>(roundf(dstRect.width() / scaledSourceWidth), 1);
         tileScale.setWidth(dstRect.width() / (srcRect.width() * numItems));
         break;
     }
@@ -280,7 +281,7 @@ ImageDrawResult Image::drawTiled(GraphicsContext& ctxt, const FloatRect& dstRect
     switch (vRule) {
     case RoundTile: {
         float scaledSourceHeight = srcRect.height() * tileScale.height();
-        int numItems = std::max<int>(floorf(dstRect.height() / scaledSourceHeight), 1);
+        int numItems = std::max<int>(roundf(dstRect.height() / scaledSourceHeight), 1);
         tileScale.setHeight(dstRect.height() / (srcRect.height() * numItems));
         break;
     }

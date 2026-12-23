@@ -907,3 +907,16 @@ What the engine does in another way than the specification. Every failing web-pl
 | `flex-wrap: balance`, `flex-line-count` | Do not parse. Removed by [group 120](plans/gaps/css-flex-wrap-balance.md). |
 | `columns` with a column height (`columns: 2 / 10em`) | Does not parse; `column-height` alone does. Removed by [group 106](plans/gaps/css-multicol-columns-shorthand-height.md). |
 | Static position of an absolutely positioned box in text of the other direction | At the edge that belongs to the direction of the container. Removed by [group 121](plans/gaps/css-position-static-position-rtl.md). |
+
+## Painting gaps (2026-12-22)
+
+What the package `gap-paint` left out. The full list, test by test, is groups 126 to 141 of the [conformance gap list](plans/conformance-gaps.md).
+
+| What | Status |
+|---|---|
+| 3D transforms inside SVG drawings | WebKit's default SVG engine draws SVG flat; its layer-based engine, which is off by default, knows layers. HTML is drawn in space since this package, so the LayoutTest `svg/compositing/svg-poster-circle.html`, which compares an SVG scene with the same scene in HTML and asks for the layer-based engine, no longer passes: it passed while both were flat. Removed when SVG elements have 3D transforms (group 129). The test runner ignores the engine a test asks for; whether the layer-based engine passes this test has not been tried. |
+| 3D scenes in columns, in reflected elements and in region collection | Content that is split into columns, an element with `-webkit-box-reflect`, and the pass that collects event regions use the flat code: each layer is painted in CSS order with its transform flattened. For reflections this is also what WebKit's compositor does. |
+| `corner-shape` | On. 24 of the 56 tests of group 132 pass. The others need shapes that `rendertree`'s `BorderShape` does not make yet, for example for outlines, spread shadows and corners that meet inside the box. |
+| `border-shape` | Not parsed, so not painted. Needs `cssparse`, `cssstyle` and `rendertree` first (group 131). |
+| `clip-path` on an inline that is broken over several lines | Measured by the rectangle around all its boxes, as WebKit does and its LayoutTest asks. Four web-platform-tests expect the first line's box (group 130). |
+| Masks and clip paths on SVG elements | They take a reference to a `<mask>` or `<clipPath>` only in part: mask images, `mask-mode`, `mask-clip` and the transforms of the clipped element are not followed (group 129). |
