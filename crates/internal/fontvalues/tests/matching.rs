@@ -78,8 +78,9 @@ fn a_face_is_slanted_for_every_slope_it_does_not_have() {
     // An italic face is not slanted further, and a face that has the angle not at all.
     assert!(!needs_synthetic_oblique(45.0, (ITALIC_SLOPE, ITALIC_SLOPE)));
     assert!(!needs_synthetic_oblique(10.0, (0.0, 12.0)));
-    // A face that leans right is no substitute for one that leans left.
-    assert!(needs_synthetic_oblique(-20.0, (ITALIC_SLOPE, ITALIC_SLOPE)));
+    // A face that leans right is not slanted to the left.
+    assert!(!needs_synthetic_oblique(-10.0, (0.0, 10.0)));
+    assert!(!needs_synthetic_oblique(-20.0, (ITALIC_SLOPE, ITALIC_SLOPE)));
 }
 
 #[test]
