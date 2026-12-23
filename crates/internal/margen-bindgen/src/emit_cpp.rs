@@ -439,24 +439,6 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
             let _ = writeln!(o, "    if (!({cond})) {{\n        {release}\n        return settingOff(\"{what}\");\n    }}");
         }
     }
-    if let Some(geometry) = f.geometry {
-        // Which window the document belongs to, and whether its layout can answer (see LayoutForCall in MargenGlue.h). No
-        // member that needs geometry takes a callback, so there is no user data to release.
-        assert!(release.is_empty(), "{} takes a callback and needs geometry", f.c_name);
-        let doc = if f.explicit_document { "documentImpl" } else { document_of(m, &f.iface) };
-        match geometry {
-            Geometry::Layout => {
-                let _ = writeln!(o, "    LayoutForCall layout {{ {doc}, \"{}\"_s }};", member_name(f));
-                let _ = writeln!(o, "    if (auto s = layout.status())\n        return s;");
-            }
-            Geometry::RenderTree(reason) => {
-                let _ = writeln!(o, "    if (auto s = needsRenderTree({doc}, \"{}\"_s, \"{reason}\"_s))\n        return s;", member_name(f));
-            }
-            Geometry::HitTest => {
-                let _ = writeln!(o, "    if (auto s = needsHitTest({doc}, \"{}\"_s, x, y))\n        return s;", member_name(f));
-            }
-        }
-    }
     // Callbacks first, so that their user data is released if a later argument is rejected.
     let mut conv = Conv::new(m);
     let mut order: Vec<usize> = (0..f.params.len()).collect();
@@ -489,6 +471,25 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
     }
     for l in conv.out {
         let _ = writeln!(o, "    {l}");
+    }
+    // After the arguments: a wrong one is reported first, as on the web.
+    if let Some(geometry) = f.geometry {
+        // Which window the document belongs to, and whether its layout can answer (see LayoutForCall in MargenGlue.h). No
+        // member that needs geometry takes a callback, so there is no user data to release.
+        assert!(release.is_empty(), "{} takes a callback and needs geometry", f.c_name);
+        let doc = if f.explicit_document { "documentImpl" } else { document_of(m, &f.iface) };
+        match geometry {
+            Geometry::Layout => {
+                let _ = writeln!(o, "    LayoutForCall layout {{ {doc}, \"{}\"_s }};", member_name(f));
+                let _ = writeln!(o, "    if (auto s = layout.status())\n        return s;");
+            }
+            Geometry::RenderTree(reason) => {
+                let _ = writeln!(o, "    if (auto s = needsRenderTree({doc}, \"{}\"_s, \"{reason}\"_s))\n        return s;", member_name(f));
+            }
+            Geometry::HitTest => {
+                let _ = writeln!(o, "    if (auto s = needsHitTest({doc}, \"{}\"_s, x, y))\n        return s;", member_name(f));
+            }
+        }
     }
     // The call.
     let mut args: Vec<String> = Vec::new();

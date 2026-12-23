@@ -246,6 +246,11 @@ fn nothing_is_at_a_point_outside_the_viewport() {
             assert_eq!(document.element_from_point(x, y).err().unwrap().name, "NotSupportedError", "{x}, {y}");
             assert_eq!(document.elements_from_point(x, y).err().unwrap().name, "NotSupportedError", "{x}, {y}");
         }
+        // A wrong argument is reported before anything else.
+        for (x, y) in [(f64::NAN, 5.0), (5.0, f64::INFINITY)] {
+            assert_eq!(document.element_from_point(x, y).err().unwrap().name, "TypeError", "{x}, {y}");
+            assert_eq!(document.elements_from_point(x, y).err().unwrap().name, "TypeError", "{x}, {y}");
+        }
     }
 }
 

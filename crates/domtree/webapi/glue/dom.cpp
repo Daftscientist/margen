@@ -1918,12 +1918,12 @@ MARGEN_API margen_status margen_document_element_from_point(margen_document* sel
     MARGEN_ON_DOCUMENT_THREAD(margen_document_element_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_document>(self);
-    if (auto s = needsHitTest(impl, "Document.elementFromPoint"_s, x, y))
-        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl, "Document.elementFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element*>([&]() -> decltype(auto) { return impl.elementFromPoint(v_1, v_2); }, result);
@@ -1934,12 +1934,12 @@ MARGEN_API margen_status margen_document_elements_from_point(margen_document* se
     MARGEN_ON_DOCUMENT_THREAD(margen_document_elements_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_document>(self);
-    if (auto s = needsHitTest(impl, "Document.elementsFromPoint"_s, x, y))
-        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl, "Document.elementsFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element_array>([&]() -> decltype(auto) { return impl.elementsFromPoint(v_1, v_2); }, result);
@@ -4632,12 +4632,12 @@ MARGEN_API margen_status margen_shadow_root_element_from_point(margen_shadow_roo
     MARGEN_ON_DOCUMENT_THREAD(margen_shadow_root_element_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_shadow_root>(self);
-    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementFromPoint"_s, x, y))
-        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element*>([&]() -> decltype(auto) { return impl.elementFromPoint(v_1, v_2); }, result);
@@ -4648,12 +4648,12 @@ MARGEN_API margen_status margen_shadow_root_elements_from_point(margen_shadow_ro
     MARGEN_ON_DOCUMENT_THREAD(margen_shadow_root_elements_from_point, self, x, y, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_shadow_root>(self);
-    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementsFromPoint"_s, x, y))
-        return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementsFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element_array>([&]() -> decltype(auto) { return impl.elementsFromPoint(v_1, v_2); }, result);
