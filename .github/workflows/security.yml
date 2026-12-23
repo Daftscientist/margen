@@ -10,8 +10,9 @@
 # Not on other pull requests or on pushes to main: the runs are long.
 #
 # A job fails unless every crate or target ran and passed. Each job keeps its compiler cache in the GitHub Actions cache. From an
-# empty cache a build takes hours: it then stops after five hours, fails, and saves what it compiled, and the next run goes on
-# from there.
+# empty cache, or after a change to a header that most files include, a build takes hours. The tests of engine-tests have a job
+# of their own because they compile the engine a second time, and the two together do not fit in one job. A build that is not
+# finished after five hours stops, fails, and saves what it compiled, and the next run goes on from there.
 name: Security
 
 on:
@@ -52,13 +53,12 @@ env:
   CACHE_NAME: shared
   # Five hours: a job may take six, and needs the rest to fetch its tools and to save its compiler cache.
   TIME_BUDGET: 18000
-  # The most each of the three compiler caches may hold; the repository has 10 GB for all of its caches.
-  SCCACHE_CACHE_SIZE: 1G
 
 jobs:
   check:
     name: >-
       ${{ matrix.check == 'sanitizers' && 'Crate tests under AddressSanitizer and UndefinedBehaviorSanitizer'
+      || matrix.check == 'engine-tests' && 'Whole-engine tests under AddressSanitizer and UndefinedBehaviorSanitizer'
       || matrix.check == 'fuzz-address' && 'Fuzzers under AddressSanitizer' || 'Fuzzers under UndefinedBehaviorSanitizer' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 355
@@ -71,11 +71,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # engine-tests is left out when the crates are chosen, by hand or for a pull request (it can be one of the chosen).
         check: >-
-          ${{ fromJSON(inputs.run == 'sanitizers' && '["sanitizers"]' || inputs.run == 'fuzzers' && '["fuzz-address", "fuzz-undefined"]'
-          || '["sanitizers", "fuzz-address", "fuzz-undefined"]') }}
+          ${{ fromJSON(inputs.run == 'fuzzers' && '["fuzz-address", "fuzz-undefined"]' || format('["sanitizers"{0}{1}]',
+          github.event_name != 'pull_request' && !inputs.crates && ', "engine-tests"' || '',
+          inputs.run != 'sanitizers' && ', "fuzz-address", "fuzz-undefined"' || '')) }}
     env:
       CACHE_KEY: security-${{ matrix.check }}-shared-
+      # The most the job's compiler cache may hold, which is more than one whole build puts in it. The repository has
+      # 10 GB for all of its caches.
+      SCCACHE_CACHE_SIZE: ${{ matrix.check == 'sanitizers' && '1G' || '512M' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,7 +93,7 @@ jobs:
       - name: Get the toolchain image
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: scripts/gha-build/runner.sh image ${{ matrix.check == 'sanitizers' && 'sanitize' || 'fuzz' }}
+        run: scripts/gha-build/runner.sh image ${{ startsWith(matrix.check, 'fuzz-') && 'fuzz' || 'sanitize' }}
 
       - name: Restore the compiler cache
         uses: actions/cache/restore@v4
@@ -105,7 +110,10 @@ jobs:
           FUZZ_SECONDS: ${{ github.event_name == 'pull_request' && '60' || inputs.fuzz_seconds || '900' }}
         run: |
           case "$CHECK" in
-            sanitizers) scripts/gha-build/security.sh sanitize $CRATES ;;
+            sanitizers)
+              [ -n "$CRATES" ] || CRATES=$(scripts/gha-build/security.sh crates | grep -vx engine-tests)
+              scripts/gha-build/security.sh sanitize $CRATES ;;
+            engine-tests) scripts/gha-build/security.sh sanitize engine-tests ;;
             fuzz-*) FUZZ_SANITIZER=${CHECK#fuzz-} scripts/gha-build/security.sh fuzz ;;
           esac
 

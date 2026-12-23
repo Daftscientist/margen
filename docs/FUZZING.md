@@ -17,7 +17,7 @@ The engine's C++ is what the sanitizers instrument (clang's `-fsanitize`), becau
 
 ### On GitHub: the Security workflow
 
-[`security.yml`](../.github/workflows/security.yml) builds the engine's C++ with the sanitizers on GitHub's own runners and needs no secret. It has three jobs: the crates' tests, the fuzzers under AddressSanitizer, and the fuzzers under UndefinedBehaviorSanitizer. The steps are in [`scripts/gha-build/security.sh`](../scripts/gha-build/security.sh).
+[`security.yml`](../.github/workflows/security.yml) builds the engine's C++ with the sanitizers on GitHub's own runners and needs no secret. It has four jobs: the crates' tests, the tests of the whole engine (`engine-tests`), the fuzzers under AddressSanitizer, and the fuzzers under UndefinedBehaviorSanitizer. The steps are in [`scripts/gha-build/security.sh`](../scripts/gha-build/security.sh).
 
 | When | Crates' tests | Fuzzers |
 |---|---|---|
@@ -35,7 +35,7 @@ gh workflow run security.yml --ref <branch> -f run=fuzzers -f fuzz_seconds=60
 
 A job fails unless every crate or target it was asked for ran and passed, so a green job means that the work was done. The log shows the first report of each failure; the logs, and the inputs that crashed a fuzzer, are the run's artifacts.
 
-Each job keeps what it compiled in the GitHub Actions cache. Without that cache (the first run, or one that comes after a week without runs) it compiles everything, which takes hours. A build that is not finished after five hours stops, saves what it has and fails; run it again and it goes on from there.
+Each job keeps what it compiled in the GitHub Actions cache. Without that cache (the first run, or one that comes after a week without runs), or after a change to a header that most files include, it compiles nearly everything, which takes hours. A build that is not finished after five hours stops, saves what it has and fails; run it again and it goes on from there.
 
 ### What the first runs found (2026-12-21)
 
