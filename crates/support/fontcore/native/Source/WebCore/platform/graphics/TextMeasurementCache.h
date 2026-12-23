@@ -253,7 +253,7 @@ private:
     int m_countdown;
     SingleCharMap m_singleCharMap;
     Map m_map;
-    bool m_hasSeenIdeograph;
+    bool m_hasSeenIdeograph { false };
 };
 
 } // namespace WebCore
