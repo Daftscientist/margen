@@ -5,7 +5,9 @@
     check.py --adapters                    every language's runner mentions every operation the cases use
     check.py LANGUAGE REPORT               REPORT, written by LANGUAGE's runner, covers every case
     check.py --all DIRECTORY               DIRECTORY/<language>.txt covers every case, for every language
-    check.py --engine DIRECTORY            the same for every language that runs the suite against the real engine
+    check.py --engine DIRECTORY            the same for every language that runs the suite against the real engine, and
+                                           DIRECTORY/<language>-web.txt covers every case of the web suite
+    check.py --web LANGUAGE REPORT         REPORT covers every case of the web suite (web-cases.json)
     check.py --self-test
 
 `languages` in the case file are the languages that run the suite against the C test double; `engineLanguages` are
@@ -21,6 +23,8 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+
+import web_cases
 
 HERE = Path(__file__).resolve().parent
 BINDINGS = HERE.parent
@@ -52,6 +56,10 @@ ERROR_KEYS = {"kind", "name", "code", "message"}
 ERROR_KINDS = {"DomException", "TypeError"}
 # Operations whose argument is the name of a variable, not its value.
 NAMES_A_VARIABLE = {"release", "dropOnOtherThread"}
+
+
+def load_web_cases():
+    return json.loads((HERE / "web-cases.json").read_text(encoding="utf-8"))
 
 
 def load_cases(path=None):
@@ -292,11 +300,14 @@ def main(argv):
     if argv == ["--self-test"]:
         self_test()
         return 0
+    if len(argv) == 2 and argv[0].endswith("-web"):   # the name of a report, as in DIRECTORY/<language>-web.txt
+        argv = ["--web", argv[0].removesuffix("-web"), argv[1]]
     spec = load_cases()
     if argv == ["--validate"]:
-        problems = validate(spec)
+        web = load_web_cases()
+        problems = validate(spec) + web_cases.validate(web)
         if not problems:
-            print(f"{len(spec['cases'])} cases, {len(spec['ops'])} operations: well formed")
+            print(f"{len(spec['cases'])} cases, {len(spec['ops'])} operations, and {len(web['cases'])} cases of the web suite: well formed")
     elif argv == ["--adapters"]:
         problems = check_adapters(spec)
         if not problems:
@@ -310,10 +321,22 @@ def main(argv):
                 problems.append(f"{language} left no report at {path}")
             else:
                 problems += check_report(spec, language, path.read_text(encoding="utf-8"))
+        if argv[0] == "--engine":
+            web = load_web_cases()
+            for language in web["languages"]:
+                path = Path(argv[1]) / f"{language}-web.txt"
+                if not path.is_file():
+                    problems.append(f"{language} left no report of the web suite at {path}")
+                else:
+                    problems += check_report(web, language, path.read_text(encoding="utf-8"))
+            if not problems:
+                print(f"every language reported all {len(web['cases'])} cases of the web suite: {', '.join(web['languages'])}")
         if not problems:
             against = "the test double" if argv[0] == "--all" else "the engine"
             print(f"every language reported all {len(spec['cases'])} cases against {against}: {', '.join(languages)}")
-    elif len(argv) == 2 and not argv[0].startswith("-"):
+    elif len(argv) == 2 and not argv[0].startswith("-") or len(argv) == 3 and argv[0] == "--web":
+        if argv[0] == "--web":
+            spec, argv = load_web_cases(), argv[1:]
         problems = check_report(spec, argv[0], Path(argv[1]).read_text(encoding="utf-8"))
         if not problems:
             results, _ = parse_report(Path(argv[1]).read_text(encoding="utf-8"))

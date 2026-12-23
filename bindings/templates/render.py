@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Reference renderer for the language-binding templates.
 
-    render.py [--check] [--spec FILE] [LANGUAGE ...]
+    render.py [--check] [LANGUAGE ...]
 
-Reads an interface description (the "binding spec", see README.md in this directory) and fills the templates of each
-language, writing the generated source file into that language's package. With --check it writes nothing and fails
-when a generated file on disk differs from what the templates produce: that is how the tests make sure the checked-in
-generated files are never edited by hand.
+Works out what these languages bind (the "binding spec", subset.py) from margen-bindgen's description of the API, and
+fills the templates of each language, writing the generated source file into that language's package. With --check it
+writes nothing and fails when a generated file on disk differs from what the templates produce: that is how the tests make
+sure the checked-in generated files are never edited by hand.
 
-The generator (margen-bindgen) is expected to produce the same spec from WebIDL and to use these templates; this
-script is the reference for what the templates mean. It needs only Python 3.9 or newer, no packages.
+Python and Bun are not here: margen-bindgen writes their whole API itself. Needs only Python 3.9 or newer, no packages.
 
 Template syntax, a small subset of Mustache:
 
@@ -29,20 +28,19 @@ A name that is not found in the current object is looked up in the enclosing one
 """
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BINDINGS = HERE.parent
+sys.path.insert(0, str(HERE))
+import subset  # noqa: E402
 
 # One entry per output file: (language, output key, path of the generated file relative to bindings/).
 OUTPUTS = [
-    ("python", "module", "python/src/margen/dom.py"),
-    ("node", "module", "js/lib/dom.js"),
+    ("node", "module", "js/lib/node/dom.js"),
     ("node", "addon", "js/addon/dom_addon.c"),
-    ("bun", "ffi", "js/lib/backends/dom_ffi.js"),
     ("go", "module", "go/margen/dom.go"),
     ("go", "bridge", "go/margen/dom_bridge.c"),
     ("go", "bridgeh", "go/margen/dom_bridge.h"),
@@ -227,13 +225,18 @@ def render_output(language, key, spec):
     return "".join(out)
 
 
-# What the templates can express. The generator must stay inside these sets; anything else is reported with the place
-# it was found, instead of silently producing code that does not call the C function correctly.
+# What the templates can express. subset.py leaves out every member outside these sets; validate() reports
+# one that is still there, instead of silently producing code that does not call the C function correctly.
 PARAMETER_KINDS = {"string", "nullable_string", "str_slice", "bool", "u32", "handle", "nullable_handle", "dict", "union"}
 RETURN_KINDS = {"string", "nullable_string", "bool", "u32", "handle", "nullable_handle"}
 DICTIONARY_FIELD_KINDS = {"bool"}
 UNION_MEMBER_KINDS = {"bool", "dict"}
 CALLBACK_PARAMETER_KINDS = {"handle"}
+
+
+def binding_spec():
+    """What the templates are filled with."""
+    return subset.build(PARAMETER_KINDS, RETURN_KINDS, UNION_MEMBER_KINDS)
 
 
 def validate(spec):
@@ -296,13 +299,12 @@ def tidy(text):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--spec", default=str(HERE / "sample-dom.json"), help="the binding spec (default: the sample)")
     parser.add_argument("--check", action="store_true", help="write nothing; fail if a file on disk is out of date")
     parser.add_argument("--out", help="write under this directory instead of bindings/ (the layout below it is the same)")
-    parser.add_argument("languages", nargs="*", help="python node bun go csharp swift (default: all)")
+    parser.add_argument("languages", nargs="*", help="node go csharp swift (default: all)")
     args = parser.parse_args(argv)
 
-    spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    spec = binding_spec()
     pair_accessors(spec)
     problems = validate(spec)
     if problems:

@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """Fails when a binding's struct layout differs from the C header's.
 
-Python (ctypes) and Bun (bun:ffi) declare the C structs of dictionaries and unions themselves, from the generated code
-(`python/src/margen/dom.py`, `js/lib/backends/dom_ffi.js`) and, for `margen_window_init`, by hand. A struct that is
-smaller than the engine's makes the engine's `margen_*_default` write past the buffer (memory corruption that shows
-only under another allocator), so every one of them is compared with what a C compiler says:
+Python (ctypes) and Bun (bun:ffi) declare the C structs themselves: margen-bindgen writes those of the dictionaries, unions
+and callbacks (`python/src/margen/_web_abi.py`, `js/lib/bun/abi.js`), and the strings, lists and `margen_window_init` are
+written by hand. A struct that is smaller than the engine's makes the engine's `margen_*_default` write past the buffer
+(memory corruption that shows only under another allocator), so every one of them is compared with what a C compiler says:
 
   - the C reference: this script writes a C program that prints `sizeof` and `offsetof` of every member, and compiles it
-    against the real headers (crates/*/webapi/margen, crates/margen/include) and against the test double's
-    (bindings/testdouble/include), which must agree with them;
-  - Python: `ctypes.sizeof` and the field offsets of the generated `_<Name>C` classes;
-  - Bun: `js/test/layout.js`, which loads the generated `dom_ffi.js` with the backend's own layout code.
+    against the real headers (crates/*/webapi/margen, crates/margen/include); the test double's headers
+    (bindings/testdouble/include) must agree for the structs they declare;
+  - Python: `ctypes.sizeof` and the field offsets;
+  - Bun: `js/test/layout.js`, which computes the offsets with the backend's own code.
 
-The struct list is the binding spec's (`templates/sample-dom.json`, written from the header by `templates/sample_spec.py`),
-plus margen_window_init and the string structs (Python only: Bun passes strings as two words). Usage: check.py [--languages python,js] [--require-bun]
+The list of structs is margen-bindgen's description of the API (crates/margen/webapi/api.json), so a new one is compared
+without anyone adding it here. Usage: check.py [--languages python,js] [--require-bun]
 """
 
 import argparse
 import ctypes
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -34,32 +35,42 @@ REAL_INCLUDES = [ROOT / "crates" / part for part in (
     "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "internal/margen-abi/include")]
 DOUBLE_INCLUDES = [BINDINGS / "testdouble" / "include"]
 
-# Structs that are not in the spec. The Python class that declares each, and the members of the C struct to compare.
+API = ROOT / "crates" / "margen" / "webapi" / "api.json"
 WINDOW_INIT = ["struct_size", "html", "content_type", "base_url", "width", "height", "device_pixel_ratio", "media_type",
                "color_scheme", "engines", "engine_count"]
 
 
 def wanted():
-    """`{c_name: {"members": [names], "python": (module, class), "js": key}}` for every struct to compare."""
-    spec = json.loads((BINDINGS / "templates" / "sample-dom.json").read_text(encoding="utf-8"))
+    """`{c_name: {"members": [names], "python": (module, class)}}` for every struct to compare."""
+    api = json.loads(API.read_text(encoding="utf-8"))
     out = {}
-    for d in spec["dictionaries"]:
-        out[d["c"]] = {"members": [m["c_field"] for m in d["layout"]], "python": ("dom", f"_{d['name']['idl']}C"),
-                       "js": d["c"]}
-    for u in spec["unions"]:
-        out[u["c"]] = {"members": ["tag", "value"], "python": ("dom", f"_{u['name']['idl']}C"), "js": u["name"]["idl"]}
-    for c, cls, members in (("margen_str", "Str", ["data", "len"]), ("margen_string", "OwnedString", ["data", "len"]),
-                            ("margen_str_slice", "StrSlice", ["items", "len"])):
-        out[c] = {"members": members, "python": ("_runtime", cls), "js": None}
-    out["margen_window_init"] = {"members": WINDOW_INIT, "python": ("window", "_WindowInitC"), "js": "margen_window_init",
-                                 "header": "margen/window.h"}
+    for d in api["dictionaries"]:
+        members = ["struct_size"]
+        for field in d["fields"]:
+            members += [field["flag"]] if field["flag"] else []
+            members.append(field["c"])
+        out[d["c"]] = {"members": members, "python": ("_web_abi", None)}
+    for u in api["unions"]:
+        for name, used in ((u["c"], u["input"]), (u["c"] + "_result", u["output"])):
+            if used:
+                out[name] = {"members": ["tag", "value"], "python": ("_web_abi", None)}
+    for c in api["callbacks"]:
+        out[c["c"]] = {"members": ["invoke", "user_data", "free_user_data"], "python": ("_web_abi", None)}
+    for c, cls, members in (
+        ("margen_str", "Str", ["data", "len"]), ("margen_string", "OwnedString", ["data", "len"]),
+        ("margen_str_slice", "Slice", ["items", "len"]), ("margen_node_or_string_slice", "Slice", ["items", "len"]),
+        ("margen_string_array", "Array", ["items", "len"]), ("margen_element_array", "Array", ["items", "len"]),
+        ("margen_optional_u32", "OptionalU32", ["has_value", "value"]),
+        ("margen_optional_bool", "OptionalBool", ["has_value", "value"]),
+    ):
+        out[c] = {"members": members, "python": ("_runtime", cls)}
+    out["margen_window_init"] = {"members": WINDOW_INIT, "python": ("window", "_WindowInitC")}
     return out
 
 
-def c_reference(structs, includes):
+def c_reference(structs, includes, headers):
     """Compiles and runs a program printing the layout of every struct with the compiler of these headers."""
-    lines = ["#include <stddef.h>", "#include <stdio.h>", "#include <margen/dom.h>", "#include <margen/window.h>",
-             "int main(void) {"]
+    lines = ["#include <stddef.h>", "#include <stdio.h>", *(f"#include <{h}>" for h in headers), "int main(void) {"]
     for name, info in structs.items():
         lines.append(f'  printf("{name} %zu", sizeof({name}));')
         for member in info["members"]:
@@ -86,7 +97,11 @@ def python_layouts(structs):
     result = {}
     for name, info in structs.items():
         module, cls = info["python"]
-        c = getattr(importlib.import_module(f"margen.{module}"), cls)
+        module = importlib.import_module(f"margen.{module}")
+        c = getattr(module, cls) if cls else module.STRUCTS.get(name)
+        if c is None:
+            result[name] = {"size": 0, "offsets": {}, "error": "is not declared"}
+            continue
         offsets = {m: getattr(c, m).offset for m in info["members"] if hasattr(c, m)}
         result[name] = {"size": ctypes.sizeof(c), "offsets": offsets}
         declared = [f[0] for f in c._fields_]
@@ -104,13 +119,18 @@ def js_layouts(structs, require_bun):
     out = subprocess.run([runtime, str(BINDINGS / "js" / "test" / "layout.js")], check=True, capture_output=True,
                          text=True).stdout
     raw = json.loads(out)
-    return {name: raw.get(info["js"]) for name, info in structs.items() if info["js"]}, os.path.basename(runtime)
+    return {name: raw[name] for name in structs if name in raw}, os.path.basename(runtime)
+
+
+GENERATED = {name for name, info in wanted().items() if info["python"][0] == "_web_abi"}
 
 
 def compare(label, reference, actual, problems):
     for name, expected in reference.items():
         if name not in actual and label.startswith("js"):
-            continue   # a struct Bun does not declare (strings are passed as two words)
+            if name in GENERATED:
+                problems.append(f"{label}: {name} is not declared")
+            continue   # a struct Bun does not declare (strings and lists are passed as two words)
         got = actual.get(name)
         if got is None:
             problems.append(f"{label}: no layout for {name}")
@@ -133,9 +153,12 @@ def main(argv):
     structs = wanted()
     problems = []
 
-    real = c_reference(structs, [str(p) for p in REAL_INCLUDES])
-    double = c_reference(structs, [str(p) for p in DOUBLE_INCLUDES])
-    compare("test double header", real, double, problems)
+    web = json.loads(API.read_text(encoding="utf-8"))["headers"]
+    real = c_reference(structs, [str(p) for p in REAL_INCLUDES], [*web, "margen/window.h"])
+    declared = "".join(p.read_text(encoding="utf-8") for p in DOUBLE_INCLUDES[0].rglob("*.h"))
+    shared = {name: info for name, info in structs.items() if re.search(rf"}} {name};|struct {name} {{", declared)}
+    double = c_reference(shared, [str(p) for p in DOUBLE_INCLUDES], ["margen/dom.h", "margen/window.h"])
+    compare("test double header", {name: real[name] for name in shared}, double, problems)
     checked = ["the test double's headers"]
     if "python" in languages:
         compare("python", real, python_layouts(structs), problems)

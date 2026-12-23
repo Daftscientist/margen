@@ -85,7 +85,12 @@ fn committed_output_is_current() {
         if name.starts_with("glue/glue/") {
             continue;
         }
-        let path = root.join(margen_bindgen::groups::output_path(name));
+        let relative = margen_bindgen::groups::output_path(name);
+        // The language packages are outside `crates/`, which is all that a remote build of one crate is given.
+        if relative.starts_with("bindings/") && !root.join("bindings").is_dir() {
+            continue;
+        }
+        let path = root.join(relative);
         if std::fs::read_to_string(&path).ok().as_deref() != Some(text.as_str()) {
             stale.push(name.clone());
         }

@@ -2180,6 +2180,32 @@ Package stylecompose-2; decided by the worker.
 
 **What belongs together.** `RenderTableSection` as a block needs the changes to `RenderBoxModelObject` and `RenderBox`: without them sticky table headers stop sticking and `overflow` clips row groups.
 
+## 2026-12-22: Python and Bun get the whole API
+
+**Problem.** Rust, C and C++ had all of the web API that `margen-bindgen` generates. Python and Bun had about 20 members of 7 interfaces, written by templates from a description kept by hand (`sample-dom.json`), and one of its structs was smaller than the engine's.
+
+**Decision.**
+
+- **`margen-bindgen` writes both packages,** from the plan it writes the C headers from, and the hand-kept description is gone. A name, a default or a struct can no longer differ from the C API. The generator also writes `api.json`, a description of the whole API, which the checks and the templates of Node, Go, C# and Swift read.
+- **Python stays on `ctypes` for now.** All of the API first, speed next: the CPython extension that meets the target of 30 to 40 ns will be another back end over the same description, with the same names.
+- **A check compares the languages.** `bindings/parity/check.py` reads the files that a user of each language gets (the headers, the Rust modules, `web.pyi`, `web.d.ts` and the code behind the last two) and fails on a member that is missing without a reason in `bindings/parity/reasons.json`. The file is empty today.
+- **A second conformance suite runs on the engine.** The first, `cases.json`, asks how a binding behaves (ownership, strings, errors) and runs on the test double too. `web-cases.json` asks for the web's results. Its operations are the API's own names: Python and Bun look them up, and for Rust, C and C++ it is written out as a program, so that a member with another shape does not compile.
+- **One object per engine object.** `card.parent_node is article` in Python and `===` in JavaScript are true, as in a browser, and an object is always of its own class (`HTMLAnchorElement`), so nothing needs a downcast.
+- **JavaScript converts arguments as WebIDL says,** as a browser does: a number given for a string becomes text, and an object of the wrong interface is a `TypeError`. Python does not convert: a wrong type is a `TypeError`.
+- **An options dictionary at the end of a call is keyword arguments in Python** (`observer.observe(node, child_list=True)`), because that is how Python spells options. In a union, where it could be another type, it is a `dict`.
+- **The document comes first** in constructors and static functions that need one (`Range(document)`, `CSS.supports(document, ...)`), as in C. The alternative, the window made last, gives a program with two windows an object of the wrong one without a sound.
+- **Listeners are told apart by identity,** as on the web, also in Python, where objects can define equality: two equal objects are two listeners, and a listener that changes its hash is still found. A bound method is known by its object and its function, because `obj.method` is a new object each time it is read.
+- **Assigning to an attribute with `[PutForwards]` works in Python and JavaScript** (`element.style = "color: red"`). The two packages write the assignment themselves, so the C interface did not have to grow.
+- **Properties by name are left out,** except on `dataset`: `form.elements.namedItem('q')`, not `form.elements.q`. A name from the page would hide a member of the collection, and the type of `form.elements.q` would be unknown.
+- **The error class is `DOMException`** in Python and JavaScript, the web's name; Rust and C++ keep `DomException`.
+- **Python makes every call of a replayed web-platform-tests page, by its public API.** A trace holds what each C function received. A required dictionary member that the page left out arrived there as the empty value, and Python refuses a call without it, so the replayer passes that value by name. The alternative, a package that lets required members be left out, would hide a mistake that every browser reports. A `TypeError` that the package raises itself counts as the engine's `TypeError`: a program cannot tell them apart.
+
+**Alternatives.**
+
+- Filling the old templates from the full description. Rejected: the templates cannot say what a union, a dictionary or an overload needs in each language without becoming a programming language. They remain for the four languages that are not supported yet.
+- The Python extension at once. Rejected for this step: it needs one build per Python version and platform, and the names, the types and the tests can be settled without it.
+- Adding only the members that the examples use. Rejected: every next program would find the next gap.
+
 ## 2026-12-22: painting 3D transforms without a compositor, and what the painting tests settled (gap-paint)
 
 **Problem.** WebKit draws 3D scenes in its compositor. The engine has none, and WebKit's software painter flattens every transform: no perspective, no shared space, no depth order, no hidden back faces. Other painting tests failed for smaller reasons, and some of them ask for something that WebKit's own tests contradict.

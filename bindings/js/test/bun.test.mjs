@@ -1,4 +1,4 @@
-// Checks of what is particular to the Bun backend, under Bun: bun test/bun.test.mjs (with MARGEN_LIBRARY set).
+// Checks of what is particular to Bun: bun test/bun.test.mjs (with MARGEN_LIBRARY set).
 // The behaviour every language shares is in conformance.mjs; this file is about how the package loads.
 
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ function check(name, body) {
   console.log(`ok ${name}`);
 }
 
-check('Bun picks the bun:ffi backend by itself', () => {
+check('Bun calls the library through bun:ffi by itself', () => {
   const margen = require('../lib');
   assert.equal(margen.backend(), 'bun');
   const document = new margen.Window().document;
@@ -36,8 +36,7 @@ check('Bun picks the bun:ffi backend by itself', () => {
   assert.equal(div.tagName, 'DIV');
 });
 
-check('the generated classes are the ones Node uses', () => {
-  // dom.js is one file for both backends; only the table under backends/ differs.
+check('a document is a node is an event target', () => {
   const margen = require('../lib');
   const document = new margen.Window().document;
   assert.ok(document instanceof margen.Node);
@@ -47,7 +46,7 @@ check('the generated classes are the ones Node uses', () => {
 check('a failing call throws the web platform error', () => {
   const margen = require('../lib');
   const document = new margen.Window().document;
-  assert.throws(() => document.createElement('not a name'), (error) => error instanceof margen.DomException && error.name === 'InvalidCharacterError');
+  assert.throws(() => document.createElement('not a name'), (error) => error instanceof margen.DOMException && error.name === 'InvalidCharacterError');
 });
 
 check('a program using the package still works after bun build --compile', () => {
@@ -63,7 +62,8 @@ check('a program using the package still works after bun build --compile', () =>
       console.log(margen.backend() + ' ' + p.tagName + ' ' + p.id);
     `);
     const executable = path.join(directory, process.platform === 'win32' ? 'app.exe' : 'app');
-    const built = Bun.spawnSync([process.execPath, 'build', '--compile', entry, '--outfile', executable]);
+    // In the program's folder: Bun writes the executable to the current one and renames it, which fails between file systems.
+    const built = Bun.spawnSync([process.execPath, 'build', '--compile', entry, '--outfile', executable], { cwd: directory });
     assert.equal(built.exitCode, 0, built.stderr.toString());
     const ran = Bun.spawnSync([executable], { env: { ...process.env, MARGEN_LIBRARY: library } });
     assert.equal(ran.exitCode, 0, ran.stderr.toString());

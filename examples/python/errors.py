@@ -3,55 +3,62 @@
 
 """Handle errors.
 
-A failing call raises the web's error: `margen.DomException` is the base class, with a subclass per name
+A failing call raises the web's error: `margen.DOMException` is the base class, with a subclass per name
 (`margen.InvalidCharacterError`), the legacy `code`, the web's `name` and a `message` that says what went wrong. The
 web's `TypeError` is also Python's `TypeError`, so `except TypeError` catches it. Nothing that is merely absent is an
-error: an attribute that is not there is `None`.
+error: a selector with no match gives `None`.
 
 Run it with `sh examples/python/run.sh LIBRARY`.
 """
 
 import margen
+from margen.boxlayout import Layout
+from margen.cssstyle import Style
 
-from common import expect
+from common import expect, open_page
 
 
 def error_name(call):
     """The name of the error a call raises; a call that does not fail is a mistake in this example."""
     try:
         call()
-    except margen.DomException as error:
+    except margen.DOMException as error:
         return error.name
     raise AssertionError("the call was expected to fail")
 
 
-window = margen.Window()
+window = open_page()   # no engines: no computed styles
 document = window.document
-card = document.create_element("article")
-heading = document.create_element("h1")
-card.append_child(heading)
+card = document.query_selector(".card")
+heading = card.query_selector("h1")
 
 # Absent is not an error.
-expect("get_attribute(\"missing\")", card.get_attribute("missing"), None)
+expect('query_selector(".missing")', "no match, no error" if document.query_selector(".missing") is None else "found", "no match, no error")
 
 # These are errors, each with the name a browser gives it.
-expect("create_element(\"not a name\")", error_name(lambda: document.create_element("not a name")), "InvalidCharacterError")
+expect('query_selector("!!")', error_name(lambda: document.query_selector("!!")), "SyntaxError")
+expect('create_element("not a name")', error_name(lambda: document.create_element("not a name")), "InvalidCharacterError")
 expect("appending the card to its own heading", error_name(lambda: heading.append_child(card)), "HierarchyRequestError")
 
-# The subclass can be caught on its own, and the base class catches all of them.
+# A subclass can be caught on its own.
 try:
     document.create_element("not a name")
 except margen.InvalidCharacterError as error:
-    expect("an InvalidCharacterError has the legacy code", str(error.code), "5")
+    assert error.code == 5, "the legacy code of DOMException"
+
+# The window's engines are checked too. This window runs none, so it has no computed styles; the error names what to add.
+try:
+    window.get_computed_style(card)
+    raise AssertionError("a window without the Style engine has no computed styles")
+except margen.NotSupportedError as error:
+    expect("get_computed_style without the Style engine", error.name, "NotSupportedError")
+    print(f"  the message says: {error.message}")
+    assert "MARGEN_ENGINE_STYLE" in error.message, "the message names the engine to add"
 
 # A setting the window refuses is refused when it is made, with the error of the web for it.
-expect("a colour scheme of \"sepia\"", error_name(lambda: margen.Window(color_scheme="sepia")), "TypeError")
 try:
     margen.Window(color_scheme="sepia")
-except TypeError as error:
-    expect("Python's own TypeError catches it, and it is still a DomException", str(isinstance(error, margen.DomException)).lower(), "true")
-expect(
-    "the Layout engine, which is not built yet",
-    error_name(lambda: margen.Window(engines=[margen.Style(), margen.Layout()])),
-    "NotSupportedError",
-)
+    raise AssertionError("there is no such colour scheme")
+except TypeError as error:   # Python's own, and still a DOMException
+    expect('a colour scheme of "sepia"', error.name, "TypeError")
+expect("the Layout engine, which is not built yet", error_name(lambda: margen.Window(engines=[Style(), Layout()])), "NotSupportedError")
