@@ -24,7 +24,8 @@ if [ $# -gt 0 ]; then
     python3 "$here/../conformance/web_cases.py" cpp "$build/web.cpp"
     ${CXX:-c++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic \
         -I"$root/crates/margen/include" -I"$root/crates/margen/webapi" -I"$root/crates/domtree/webapi" \
-        -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/internal/margen-abi/include" \
+        -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" \
+        -I"$root/crates/internal/margen-abi/include" \
         -o "$build/web" "$build/web.cpp" "$library" -Wl,-rpath,"$(dirname "$library")"
     MARGEN_WEB_CONFORMANCE_REPORT=$build/web-conformance.txt "$build/web"
     python3 "$here/../conformance/check.py" --web cpp "$build/web-conformance.txt"
