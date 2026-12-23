@@ -58,7 +58,7 @@ Style and layout are brought up to date before painting, so a list always shows 
 - **Replacing `boxpaint`.** [`examples/html-to-png`](../../examples/html-to-png/README.md) paints with `boxpaint` because it lays out with `boxlayout` and no render tree. When this crate links, the example paints with it, and `boxpaint` is retired with its tests kept.
 - **The rest of painting that is still outside the crate**: the form control drawing of `RenderTheme`, custom scrollbars, and the compositor (layer backings, tiles, accelerated animations), which is for hosts that composite on a GPU.
 
-**Not painted yet, or not as the specifications ask:** `border-shape`, parts of `corner-shape` (24 of its 56 tests pass), 3D transforms inside SVG drawings, and parts of `mask` and `clip-path` on SVG elements. The causes, test by test, are groups 120 to 135 of the [conformance gap list](../../docs/plans/conformance-gaps.md).
+**Not painted yet, or not as the specifications ask:** `border-shape`, parts of `corner-shape` (24 of its 56 tests pass), 3D transforms inside SVG drawings, and parts of `mask` and `clip-path` on SVG elements. The causes, test by test, are groups 126 to 141 of the [conformance gap list](../../docs/plans/conformance-gaps.md).
 
 The precise limits are in [docs/STUBS.md](../../docs/STUBS.md) ("paintcompose" and "Painting gaps"); the plan is in [docs/plans/paintcompose.md](../../docs/plans/paintcompose.md).
 
