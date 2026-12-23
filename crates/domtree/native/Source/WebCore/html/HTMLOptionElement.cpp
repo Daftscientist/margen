@@ -434,6 +434,9 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
         break;
     }
     case AttributeNames::valueAttr:
+        // Whether the first option is a placeholder, and with it the validity of the select, depends on the value.
+        if (RefPtr select = ownerSelectElement())
+            select->optionElementChildrenChanged();
         for (Ref dataList : ancestorsOfType<HTMLDataListElement>(*this))
             dataList->optionElementChildrenChanged();
         break;

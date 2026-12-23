@@ -1580,8 +1580,13 @@ void Element::parserNotifyAttributeAdded(const QualifiedName& name, const AtomSt
 
 void Element::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason reason)
 {
-    if (oldValue == newValue)
+    if (oldValue == newValue) {
+        // Setting the attribute again, even to the same text, takes back an element that was set through the property that
+        // reflects it: such an element leaves the attribute empty.
+        if (auto* map = explicitlySetAttrElementsMapIfExists())
+            map->remove(name);
         return;
+    }
 
     switch (name.nodeName()) {
     case AttributeNames::classAttr:

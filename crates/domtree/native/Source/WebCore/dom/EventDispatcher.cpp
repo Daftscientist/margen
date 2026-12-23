@@ -32,6 +32,7 @@
 #include "EventNames.h"
 #include "EventPath.h"
 #include "HTMLInputElement.h"
+#include "HTMLLabelElement.h"
 #include "InputEvent.h"
 #include "KeyboardEvent.h"
 #include "Logging.h"
@@ -57,6 +58,21 @@ void EventDispatcher::dispatchScopedEvent(Node& node, Event& event)
     ScopedEventQueue::singleton().enqueueEvent({ event, *target });
 }
 
+// Whether the path of a click goes through interactive content (a button, say) before it reaches the label at this index. The
+// label then does nothing (https://html.spec.whatwg.org/#the-label-element). The path is what counts: a listener may have
+// taken the button out of the label since, and then the label cannot find it any more.
+static bool clickReachedLabelThroughInteractiveContent(const Event& event, const EventPath& path, size_t labelIndex)
+{
+    if (!isAnyClick(event) || !is<HTMLLabelElement>(*path.contextAt(labelIndex).node()))
+        return false;
+    for (size_t i = 0; i < labelIndex; ++i) {
+        RefPtr element = dynamicDowncast<HTMLElement>(*path.contextAt(i).node());
+        if (element && element->isInteractiveContent())
+            return true;
+    }
+    return false;
+}
+
 static void callDefaultEventHandlersInBubblingOrder(Event& event, const EventPath& path)
 {
     if (path.isEmpty())
@@ -72,7 +88,10 @@ static void callDefaultEventHandlersInBubblingOrder(Event& event, const EventPat
     size_t size = path.size();
     for (size_t i = 1; i < size; ++i) {
         Ref currentNode { *path.contextAt(i).node() };
-        currentNode->defaultEventHandler(event);
+        if (clickReachedLabelThroughInteractiveContent(event, path, i))
+            currentNode->Node::defaultEventHandler(event);
+        else
+            currentNode->defaultEventHandler(event);
         if (event.defaultPrevented() || event.defaultHandled())
             return;
     }
