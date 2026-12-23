@@ -19,7 +19,7 @@
 #   <crate>.build.log, <crate>.test.log   cargo's output (no test log when the build failed)
 #   results.txt                           one line per crate: "<crate> build=OK|FAIL <s>s test=OK|FAIL|SKIP|NONE <s>s tests_passed=<n>"
 #                                         (SKIP: the build failed; NONE: a build for TARGET)
-#   sizes.tsv                             each built crate's library, or stripped program, and its size in bytes
+#   sizes.tsv                             each built crate's library (for html-to-png, the stripped program) and its size in bytes
 #   sccache.txt                           the compiler cache statistics of the run
 # Exit status: 0. A failing crate is recorded in results.txt, which the caller reads.
 set -u
@@ -45,13 +45,16 @@ objects_are_for_target() {
   [ -n "$found" ] && ! grep -qv " $format\$" <<< "$found" || { echo "error: $1 has objects that are not $format"; return 1; }
 }
 
-# The size of what the crate builds: its library, or the stripped program of a crate that is one.
+# The size of what the crate builds: its library. For html-to-png it is the stripped program, the one in the workspace that
+# shows how much of the libraries ends up in an application (docs/SIZE.md). A package with neither has no size.
 size() {
   local dir=target/${TARGET:+$TARGET/}release file
-  file=$dir/lib${1//-/_}.rlib
-  if [ ! -f "$file" ]; then
-    file=$dir/$1
-    [ -f "$file" ] && strip -o "$OUT/.stripped" "$file" && file=$OUT/.stripped || return 0
+  if [ "$1" = html-to-png ]; then
+    file=$OUT/.stripped
+    strip -o "$file" "$dir/$1" || return 0
+  else
+    file=$dir/lib${1//-/_}.rlib
+    [ -f "$file" ] || return 0
   fi
   printf '%s\t%s\n' "$1" "$(wc -c < "$file" | tr -d ' ')" >> "$OUT/sizes.tsv"
   rm -f "$OUT/.stripped"
