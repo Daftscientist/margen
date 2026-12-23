@@ -8024,7 +8024,13 @@ void Document::processMetaHttpEquiv(const String& equiv, const AtomString& conte
         break;
 
     case HTTPHeaderName::ContentLanguage:
-        setContentLanguage(content);
+        // The first word, unless it is a list (https://html.spec.whatwg.org/#attr-meta-http-equiv-content-language).
+        if (content.contains(','))
+            setContentLanguage(content);
+        else {
+            auto trimmed = StringView { content }.trim(isASCIIWhitespace<char16_t>);
+            setContentLanguage(trimmed.left(std::min<size_t>(trimmed.length(), trimmed.find(isASCIIWhitespace<char16_t>))).toAtomString());
+        }
         break;
 
     case HTTPHeaderName::XFrameOptions:
