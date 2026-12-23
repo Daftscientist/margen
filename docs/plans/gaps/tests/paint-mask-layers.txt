@@ -1,0 +1,9 @@
+wpt-reftest	css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html
+wpt-reftest	css/css-masking/mask-image/mask-clip-1.html
+wpt-reftest	css/css-masking/mask-image/mask-clip-3.html
+wpt-reftest	css/css-masking/mask-image/mask-clip-7.html
+wpt-reftest	css/css-masking/mask-image/mask-clip-8.html
+wpt-reftest	css/css-masking/mask-image/mask-composite-2c.html
+wpt-reftest	css/css-masking/mask-image/mask-image-ib-split-2.html
+wpt-reftest	css/css-masking/mask-image/mask-image-ib-split.html
+wpt-reftest	css/css-masking/mask-image/mask-mode-to-mask-type.html

@@ -107,6 +107,7 @@ public:
     using GraphicsContext::scale;
     void scale(const FloatSize&) final;
     void concatCTM(const AffineTransform&) final;
+    void concatProjection(const TransformationMatrix&) final;
     void setCTM(const AffineTransform&) final;
     AffineTransform getCTM(GraphicsContext::IncludeDeviceScale) const final;
 
@@ -176,7 +177,16 @@ private:
         sk_sp<SkShader> shader;
     };
 
+    // What the canvas matrix does after the CTM, for drawing on a plane seen in perspective (concatProjection()):
+    // canvas matrix = projection * CTM.
+    struct Projection {
+        SkMatrix matrix;
+        SkMatrix inverse;
+    };
+
     struct SkiaState {
+        std::optional<Projection> projection;
+
         // Stroke properties (saved/restored across all frames).
         struct {
             SkScalar miter { SkFloatToScalar(4) };
@@ -205,6 +215,7 @@ private:
     RenderingPurpose m_renderingPurpose { RenderingPurpose::Unspecified };
     CompletionHandler<void()> m_destroyNotify;
     SkiaState m_skiaState;
+    std::optional<Projection> m_projection;
     Vector<SkiaState, 1> m_skiaStateStack;
     sk_sp<GrContextThreadSafeProxy> m_threadSafeGrContext;
 #if USE(MARGEN_GPU)

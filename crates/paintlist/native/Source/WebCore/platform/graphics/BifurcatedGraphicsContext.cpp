@@ -481,6 +481,12 @@ void BifurcatedGraphicsContext::translate(float x, float y)
     VERIFY_STATE_SYNCHRONIZATION();
 }
 
+void BifurcatedGraphicsContext::concatProjection(const TransformationMatrix& transform)
+{
+    m_primaryContext.concatProjection(transform);
+    m_secondaryContext.concatProjection(transform);
+}
+
 void BifurcatedGraphicsContext::concatCTM(const AffineTransform& transform)
 {
     m_primaryContext.concatCTM(transform);

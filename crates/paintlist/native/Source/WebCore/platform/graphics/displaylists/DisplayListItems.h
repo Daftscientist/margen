@@ -40,6 +40,7 @@
 #include <WebCore/NativeImage.h>
 #include <WebCore/SharedBuffer.h>
 #include <WebCore/SystemImage.h>
+#include <WebCore/TransformationMatrix.h>
 #include <wtf/Box.h>
 #include <wtf/TypeCasts.h>
 
@@ -162,6 +163,24 @@ public:
 
 private:
     AffineTransform m_transform;
+};
+
+class ConcatenateProjection {
+public:
+    static constexpr char name[] = "concatenate-projection";
+
+    ConcatenateProjection(const TransformationMatrix& transform)
+        : m_transform(transform)
+    {
+    }
+
+    const TransformationMatrix& transform() const LIFETIME_BOUND { return m_transform; }
+
+    WEBCORE_EXPORT void apply(GraphicsContext&) const;
+    void dump(TextStream&, OptionSet<AsTextFlag>) const;
+
+private:
+    TransformationMatrix m_transform;
 };
 
 class SetInlineFillColor {
