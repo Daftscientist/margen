@@ -1,0 +1,20 @@
+# Expected results of the script tests in html/obsolete/ (scripts/verify/wpt_script_baseline.py has the format).
+requirements-for-implementations/other-elements-attributes-and-apis/document-applets.html	1/1	QKEa
+requirements-for-implementations/other-elements-attributes-and-apis/document-color-01.html	3/6	Btw3GlXm_wFw
+	F	document color attribute…ent (iframe)~Sk3o
+	F	getting document color a…s a frameset~C3Kh
+	F	setting document color a…s a frameset~hNCz
+requirements-for-implementations/other-elements-attributes-and-apis/document-color-02.html	7/7	HeJXQKaYRwmlSQc1bBFSqUa3tBd5
+requirements-for-implementations/other-elements-attributes-and-apis/document-color-03.html	7/7	HeJXQKaYRwmlSQc1bBFSqUa3tBd5
+requirements-for-implementations/other-elements-attributes-and-apis/document-color-04.html	6/6	HeJXQKaYRwmlbBFSqUa3tBd5
+requirements-for-implementations/other-elements-attributes-and-apis/heading-obsolete-attributes-01.html	1/1	fC_T
+requirements-for-implementations/other-elements-attributes-and-apis/nothing.html	3/5	82aM_1gDkv6w
+	F	window.captureEvents
+	F	window.releaseEvents
+requirements-for-implementations/other-elements-attributes-and-apis/script-IDL-event-htmlfor.html	5/5	3AcRNyPIQgt_niXFpxsi
+requirements-for-implementations/the-marquee-element-0/marquee-events-historical.html	1/2	8JaP
+	F	Event handler IDL attrib… implemented~Oqc5
+requirements-for-implementations/the-marquee-element-0/marquee-loop.html	0/3	BAieClt1oduE
+requirements-for-implementations/the-marquee-element-0/marquee-overflow.html	1/1	IjvY
+requirements-for-implementations/the-marquee-element-0/marquee-scrollamount.html	0/3	MwJFZWIdhhnE
+requirements-for-implementations/the-marquee-element-0/marquee-scrolldelay.html	0/4	Gh0Bw1SjypNCz1s6

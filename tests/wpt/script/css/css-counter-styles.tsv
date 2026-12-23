@@ -1,0 +1,29 @@
+# Expected results of the script tests in css/css-counter-styles/ (scripts/verify/wpt_script_baseline.py has the format).
+counter-style-at-rule/additive-symbols-syntax.html	8/8	2EA7Ils7VxbmZ9iLcHZBe1HciVJblhBw
+counter-style-at-rule/fallback.html	7/7	J8dPLIk3LXipOqq9R4QQS7qbY1Y3
+counter-style-at-rule/name-syntax.html	17/17	-b3307rI8Fse8TK88qaQFe-IKy-OLb-2MniYPPdYS3oUY2Ctbe8odegFfVLJi4JIuopF
+counter-style-at-rule/negative-syntax.html	3/3	DJdfbb7IuzvD
+counter-style-at-rule/pad-syntax.html	9/9	2ob49aIDDZfiOezTPqq1S6HgkQjZowzxvg-K
+counter-style-at-rule/prefix-suffix-syntax.html	20/26	-Qzt7AspBt_YCv9zFxciJT6qKWY0MQhxX0JAbOExc_epd-c6fwkwiaS-irVYlePelekxnva2srhBz-3R
+	F	@counter-style 'prefix: …")' is valid~yVLi
+	F	@counter-style 'prefix: …e)' is valid~toPR
+	F	@counter-style 'prefix: …g)' is valid~n2vE
+	F	@counter-style 'suffix: …")' is valid~sR8u
+	F	@counter-style 'suffix: …e)' is valid~iGO7
+	F	@counter-style 'suffix: …g)' is valid~3ZzO
+counter-style-at-rule/range-syntax.html	8/8	-Zhs6XOg9XQETx05ZXY3kh93ktR3qga9
+counter-style-at-rule/speak-as-syntax.html	5/12	5ZdgBSsYD5SCIRilzCu9
+	F	@counter-style 'speak-as: auto' is valid
+	F	@counter-style 'speak-as: bar' is valid
+	F	@counter-style 'speak-as: words' is valid
+	F	@counter-style 'speak-as…rs' is valid~f_3-
+	F	@counter-style 'speak-as…ts' is valid~c6kp
+	F	@counter-style 'speak-as…ut' is valid~SRC1
+	F	@counter-style 'speak-as…ut' is valid~Zn6y
+counter-style-at-rule/symbols-syntax.html	10/11	0tS32SsC9TkkBtssSCj_YHDmgst-k7aYlLLbsF13
+	F	@counter-style 'symbols:…")' is valid~pYI6
+counter-style-at-rule/system-syntax.html	16/16	4aAu5EFT8maNAZrKDuveEqkVNtclPdLoR7cHaVPLflgSpvfIqHQSsRUFsvJmvFOi
+cssom/cssom-name-setter-getter.html	1/4	LTIk
+	F	Setting name is reflected in cssText
+	F	Setting name is reflecte… name getter~8ezF
+	F	Setting name repeatedly … name getter~bIfl

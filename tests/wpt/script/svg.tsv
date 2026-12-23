@@ -1,0 +1,981 @@
+# Expected results of the script tests in svg/ (scripts/verify/wpt_script_baseline.py has the format).
+coordinate-systems/SVGTransformList.consolidate-01.html	0/3	7CGX9scksPky
+coordinate-systems/SVGTransformList.list-01.html	0/14	7lkl8FQW8P3_BR9mEUpkEVIPFMR_RJacbGUWgAgZgRUVkP6dpQ4zqh7K
+coordinate-systems/SVGTransformList.list-02.html	0/4	37oGWS0hdZm4lnXG
+coordinate-systems/outer-svg-intrinsic-size-001.html	0/15	0I8q4z426Qe-7QHZN5_1OyEuZClLZonlb_-3cksxnXXqp6kXuYvgwhSbznz1
+coordinate-systems/outer-svg-transform-attribute-computed-style.html	2/13	DQWhhzvs
+	F	The transform property o… svg element~_gTd
+	F	transform="matrix(1, 2, … 3, 4, 5, 6)~e0H7
+	F	transform="rotate(45)" o…otate(45deg)~cl5d
+	F	transform="rotate(45, 10…10px, -20px)~vUKi
+	F	transform="scale(2)" on … 0, 2, 0, 0)~eHzs
+	F	transform="scale(2, 3)" … 0, 3, 0, 0)~1Btb
+	F	transform="skewX(30)" on…skewX(30deg)~chdV
+	F	transform="skewY(30)" on…skewY(30deg)~xfqv
+	F	transform="translate(10)…0, 1, 10, 0)~bt23
+	F	transform="translate(10,…, 1, 10, 20)~VlmN
+	F	transform="translate(10,…otate(90deg)~jal0
+coordinate-systems/outer-svg-transform-attribute-scrollable-overflow.html	0/1	rXVL
+coordinate-systems/svgtransformlist-replaceitem.html	0/1	vgfo
+coordinate-systems/transform-translate-single-parameter.html	0/1	kzgo
+coordinate-systems/viewBox-invalid-attribute-baseval.tentative.html	0/1	Wsgq
+embedded/attr-image-fetchpriority.optional.html	0/2	qjqQyg61
+embedded/image-referrerpolicy-reflection.html	0/12	420y5nAXA6GlQdTdSYr2TUfZb-ZDdyoOk1HOlRSvp1eywuxI
+extensibility/foreignObject/containing-block.html	0/1	WkUk
+extensibility/foreignObject/getboundingclientrect.html	0/1	aCFj
+extensibility/foreignObject/properties.svg	3/4	30MzPCESvuqQ
+	F	width and height default…es to "0px")~k6lM
+extensibility/interfaces/foreignObject-graphics.svg	0/1	SKCH
+fonts/zero-font-size-adjust-no-glyphs-font.html	0/1	ZvQ5
+fonts/zero-font-size-adjust-no-glyphs-zero-height-font.html	0/1	mOea
+fonts/zero-font-size-adjust.html	0/1	vUps
+geometry/animations/cx-composition.html	0/30	33d93Fcj5Xbr7PkQ7sn3BMxOCZKqDv7sEhd8G008K21bKMfgL-n1Qg8YSO4cS_z7TqiFUGhlZQxxZlbSbGTndR1JdYfzhNZfkvEJnHgUqIEUqKa1rArurr7a
+geometry/animations/cy-composition.html	0/30	-UE51LY41lHU28PP2SFb4Koe4xPo6E697MMEDKLwDvLaFEUZGMNZIxmrOWt_PPRCSD2F_8oEa_xecEfMcsW5euuefS03mKxin0wonBdzofGzsS5vtPoBtt4g
+geometry/animations/r-composition.html	0/30	-RS81Vqe1za48FNP98Y3ATznCfWzEjg8H-MgO3zUPzJxQittXuD1ZY75_2nw_42m_yYYaqMqbJJRiw70j1xcjhTbmpManEmSqGuSqmi8sEDLtUliw-Cnwh3i
+geometry/animations/rx-composition.html	0/30	-ULB2bJJ2b_k4oL87UXm8lKd9JdCAj-CCpK4GtluIZ_wJYwdJlZHJxoNOBJQPukhS_fkZKQMfDOmhQc1kIzDpBclqyoYrYcnswpQvBobwYz8xKLizv-fzvmr
+geometry/animations/ry-composition.html	0/30	-2YS-CsT0mPA2CYz2Yxy8xYYBNHCBNlnBXN3EYcwGW7VHSOLQgf4ROEARaaDShMbV_Wba_Rxb9Dye-Qze0g-nRUyocn2pkJ1pnGLqbkvth0Mv-rVwfmKxuF4
+geometry/animations/x-composition.html	0/30	19g47R8G84449Tz2C6YAF1TxHfD5M4lkMck8NF0ANcdxP7IzPje0S5EYUbhJZaeXaVxMb7zkbC9ldKh3fV1iiOtDm1kjmRXspSq5rSFetcnuuDiLwaaSwj8b
+geometry/animations/y-composition.html	0/30	53Ii7Nvm84_qCaV4CqUEFm6oNH6iNZ-eQT5yQkOrROhxRg2nTAbWV2J6XZuaYGBdZ-ad_LJia2CkajTSbAU3cFJ9cKOdf_U3hXfOigkRkRQpo3eSyhCxzS2z
+geometry/inheritance.svg	0/14	5PGJBtGdGPd6I2n_KNBVMMJ5P0vZQFrWRpT0Sw3Hab1Acw5dpOcUzkDQ
+geometry/parsing/cx-attribute-invalid.svg	0/4	3CWXgp6HiiFWypdK
+geometry/parsing/cx-attribute-valid.svg	0/6	EEvdIBUwSbA1TKmzVSUgbqBl
+geometry/parsing/cy-attribute-invalid.svg	0/4	5wrSPiV3RseGqZYP
+geometry/parsing/cy-attribute-valid.svg	0/6	GB3FNew7cSElf9rMjfS_xYLk
+geometry/parsing/ellipse-rx-attribute-invalid.svg	0/6	3OOrGGGOQfKcaWZqbsZdjSRX
+geometry/parsing/ellipse-rx-attribute-valid.svg	0/5	5QeX_hydogq8p7jbsdr8
+geometry/parsing/ellipse-ry-attribute-invalid.svg	0/6	1W1UQKKSgJsSiJ8vqW8Fr0Zp
+geometry/parsing/ellipse-ry-attribute-valid.svg	0/5	6MK1MkgveWnmp589q5yI
+geometry/parsing/height-attribute-invalid.svg	0/7	3oJ57kqoKjB_S6b0gZyYhQNXsdI_
+geometry/parsing/height-attribute-valid.svg	0/4	-CIp6oRM8j6YFob6
+geometry/parsing/height-computed.svg	25/34	3oFg7fde90P3C66HDcngKJuXMOqpOPg_PdwXRA7dUNbIUXAFVK1AaifJbPUgbRT6erxPf60tfDzAhJ3olananOWdpqIWwLZRwMf3
+	F	SVG Geometry Properties:…(percentage)~Artg
+	F	SVG Geometry Properties:…(percentage)~PPAd
+	F	SVG Geometry Properties:…(percentage)~xmI-
+	F	SVG Geometry Properties:…age> initial~207w
+	F	SVG Geometry Properties:…ect> initial~54rN
+	F	SVG Geometry Properties:…ect> initial~Pkrt
+	F	SVG Geometry Properties:…style (auto)~1ApJ
+	F	SVG Geometry Properties:…style (auto)~AoY8
+	F	SVG Geometry Properties:…style (auto)~_IKs
+geometry/parsing/negative-presentation-attribute-computed.svg	4/4	9FAaVMqXZW_dj890
+geometry/parsing/r-attribute-invalid.svg	0/6	5f4G8d5cIjZAPXb4ntXvs9U2
+geometry/parsing/r-attribute-valid.svg	0/4	EOGFRUZHcgaqeLkQ
+geometry/parsing/rx-attribute-invalid.svg	0/6	3OOrGGGOQfKcaWZqbsZdjSRX
+geometry/parsing/rx-attribute-valid.svg	0/5	5QeX_hydogq8p7jbsdr8
+geometry/parsing/ry-attribute-invalid.svg	0/6	1W1UQKKSgJsSiJ8vqW8Fr0Zp
+geometry/parsing/ry-attribute-valid.svg	0/5	6MK1MkgveWnmp589q5yI
+geometry/parsing/width-attribute-invalid.svg	0/7	9J_1EXlHRKtdaQwDzGYDzpM2zvHd
+geometry/parsing/width-attribute-valid.svg	0/4	0w4KLjxfjp4qpgNK
+geometry/parsing/width-computed.svg	25/34	0YGU7XqeANxqDSxqEyrVGopKH8ZmHgmoOKW-SC6gT_bZU38SZ_DD_Bmzd0RGdMowdPi5dlmfer-Bgxjihx7UjhEolZcgmreKsxEj
+	F	SVG Geometry Properties:…(percentage)~3nGD
+	F	SVG Geometry Properties:…(percentage)~ZpU4
+	F	SVG Geometry Properties:…(percentage)~pI8R
+	F	SVG Geometry Properties:…age> initial~h0z4
+	F	SVG Geometry Properties:…ect> initial~9mQt
+	F	SVG Geometry Properties:…ect> initial~Cw-4
+	F	SVG Geometry Properties:…style (auto)~BnF0
+	F	SVG Geometry Properties:…style (auto)~UHWq
+	F	SVG Geometry Properties:…style (auto)~utFT
+geometry/parsing/x-attribute-invalid.svg	0/4	6d5-ObCjn58lqtgd
+geometry/parsing/x-attribute-valid.svg	0/6	2-Qf2sWJaGsWgGrrjVrHvixh
+geometry/parsing/y-attribute-invalid.svg	0/4	2snb4RNUejyBhb1V
+geometry/parsing/y-attribute-valid.svg	0/6	BgDzMwnCT1UHUzg2W8lHz9IB
+geometry/svg-baseval-in-display-none.html	0/3	V5etlInJuWea
+geometry/svg-geometry-apis-in-non-rendered-elements.html	0/36	0Z5_5dbz6voW8Nsc97aI9DoYAiy6Ce0PD4ZyGLxqJrqkNZIsPVhIQCffQl_8QuBLUizxXCTfYj1l_Yuj_utBacdJaviUc12_cNw_dmJsnCZ8nhlhpN6QpkDzqgdduHK5uKTWy3wfy7HKzhF3
+geometry/svg-get-bounding-client-rect-in-non-rendered-elements.html	0/1	w0pG
+geometry/svg-image-intrinsic-size-with-cssstyle-auto-dynamic-image-change.html	0/1	AtIh
+geometry/svg-image-intrinsic-size-with-cssstyle-auto.html	0/32	-boL17Gd4KUh68Pb8gtDAS8FEpI2GSvLH0hDJSNHN4rXNV_INgBrOWFdPjZ6V0FUZtQW_5h5aPrqbiztcmhNcnY0dK-sexEZfaSchZj7teYDv2R0v9XEwCDhxJIlyyxU
+interact/focus-inside-hidden-svg-containers-01.html	0/1	xg70
+interact/focus-inside-hidden-svg-containers-02.html	0/1	xg70
+interact/focus-inside-hidden-svg-containers-03.html	0/1	xg70
+interact/focus-inside-hidden-svg-containers-04.html	0/8	B0WxBIdMO_ZTWDTBmY8ztikzuPeUxjcm
+interact/inheritance.svg	0/2	uHtFwx5S
+interact/script-common.html	1/1	Fin_
+interact/scripted/async-04.html	0/1	6_4e
+interact/scripted/composed.window.svg	0/1	AL0x
+interact/scripted/focus-tabindex-default-value.svg	0/2	HofvVGpE
+interact/scripted/focus-tabindex-invalid-value.svg	0/48	-BoR06_y0WMh5EIb6TxJ9IVh9nrADBk6E-UYF-YRHHGxKFePKOGfLWFQLo5YOYZ_PzGxR0hmTnsMUtB6VtcqYBPXYgPuZ944_pljaQOMaijbcQCed-oUf51Ag-b8hwqbiE6liSbujpDQkGablIJlneBxqMVLrD9-rHsorSoMrSqHuEdAv2nLvvnxws2VzLOI
+interact/scripted/non-scaling-stroke-ancestor-transform-change-hittest.html	0/4	ECb9HOs-O187kWBH
+interact/scripted/non-scaling-stroke-transform-change-hittest.html	0/2	UTlAbVOQ
+interact/scripted/pointer-events-getBoundingClientRect.html	0/72	
+	+	0FXWQAH
+	+	2KB9nNg
+	+	3LzX
+	+	41cz
+	+	5kSYldB
+	+	78peWWczmQ
+	+	80ya1HimFtn82
+	+	9xzu
+	+	Aek3n6zw3J
+	+	C_Y9lBj
+	+	D2Mz69edOQ
+	+	EXaV
+	+	FL_0
+	+	GWwzcoDuoq
+	+	HGQz
+	+	J2W1ESY
+	+	Lyo0
+	+	M01B0wBhy-
+	+	NGKHfDG
+	+	OrKP
+	+	QcWz
+	+	Rvo2
+	+	Sh06zgk
+	+	U8E9MXNlajmBY
+	+	W8M-CPNFGz
+	+	X1lwwYj
+	+	YTxB
+	+	_rSM
+	+	aalp
+	+	b9fp
+	+	cJGm
+	+	f4YU
+	+	gMn4
+	+	i_gD
+	+	j1UG9_U
+	+	mFRX
+	+	nNzyPZx
+	+	rtce
+	+	s1okm3s
+	+	tNhtz71
+	+	v9Of
+	+	y4Om
+interact/scripted/script-crossorigin-reflection.html	0/8	1BXmAD-3bk7XcPuSe7A9hX9AhfKgj5N4
+interact/scripted/script-referrerpolicy-idl.html	0/1	6ekz
+interact/scripted/svg-pointer-events-bbox.html	8/31	7B6eCSjrEyMjHE7lJeVecPrtjN1WmHRz
+	F	bbox of circle2 contains…t (438, 103)~nhTB
+	F	bbox of circle2 contains…t (450, 200)~djR6
+	F	bbox of text1 contains point at (115, 46)
+	F	bbox of text1 contains point at (435, 32)
+	F	bbox of text2 contains point at (295, 214)
+	F	bbox of text2 contains point at (444, 222)
+	F	circle1 contains point at (36, 60)
+	F	circle1 contains point at (42, 67)
+	F	circle2 contains point at (361, 122)
+	F	circle2 contains point at (400, 150)
+	F	circle2 contains point at (432, 182)
+	F	group1 contains point at (100, 100)
+	F	group1 contains point at (137, 84)
+	F	group1 contains point at (51, 156)
+	F	group1 contains point at (70, 120)
+	F	image1 contains point at (19, 215)
+	F	image1 contains point at (45, 225)
+	F	text1 contains point at (134, 16)
+	F	text2 contains point at (178, 146)
+	F	text3 contains point at (198, 291)
+	F	text3 contains point at (286, 301)
+	F	tspan1 contains point at (579, 46)
+	F	tspan2 contains point at (568, 283)
+interact/scripted/svg-root-border-radius.html	0/1	6JZX
+interact/scripted/svg-small-big-path.html	2/5	4ZxbgnwA
+	F	Hit-test on a path whose… at (5, 104)~R3GI
+	F	Hit-test on a path whose… at (5, 107)~KhQU
+	F	Hit-test on a path whose… at (5, 110)~82Lo
+interact/scripted/tabindex-focus-flag.svg	0/39	-jQS3SjJ5x--6nAa7yyHDL09FjCXGxHPHiGPHpdbJeeuKImCLUMALo51N1lbNmF9PX2bQFWUQtSXS2OXTNnDTpxTZK4EejI1ep1zf5PPhRgGhZbMi0dPmnGCo0Ztshc3tSDRvEniwSj6wh-zwqquy0hQzHXs
+interact/scripted/text-hittest-001.html	0/1	fZAk
+interact/scripted/text-hittest-002.html	0/1	X5YE
+interact/scripted/text-hittest-003.html	0/1	3h4m
+linking/scripted/a-hyperlinkutils-getter-setter.html	0/45	-8BB-PTL-rtt0MpA0V6v3YE63bLq3rXk6sL_7IxAA-MWAXmDChtFD-LzENyZFas1J77CJhavMp8qMzE7Ni4SSq1QUyeiWfQqWj6oYTFS_5LDbJPDdYtFeAb1ec72eyYqfuHmiO90iWzgiZxKik5vmHdlnIQDnOKfqVLouwa5wby3x-erzas4
+linking/scripted/a-hyperlinkutils-getter.html	0/30	-FGe1afX5qii9lDiC4eiJ2XnKeqZLs2OMdLzOA1rQXrgRwTtSIbDW4NtX2tsX7ojZf61_Ysybzwpfrj6gHQin1Pon6GcoeGWoxCutinavAZlvRTzy3lnz5WQ
+linking/scripted/a-referrerpolicy-reflection.html	0/11	5nAXA6GlQdTdSYr2TUfZb-ZDdyoOk1HOlRSvp1eywuxI
+linking/scripted/a.hreflang-getter-01.svg	1/2	bxhN
+	F	Test anchor's hreflang getter
+linking/scripted/a.hreflang-setter-01.svg	0/1	g2ZY
+linking/scripted/a.hyperlink-getter-01.svg	0/3	In8lKekiL03U
+linking/scripted/a.ping-functionality.html	0/3	G5OsiNpzxr1R
+linking/scripted/a.referrer-invalid-value.html	0/1	T8uR
+linking/scripted/a.rel-getter-01.svg	1/2	Mi_t
+	F	Test anchor's rel getter
+linking/scripted/a.rel-noopener-policy.html	0/8	1_ZkCibxRtnUTnDjc2UioPGpvCOKvwAJ
+linking/scripted/a.rel-setter-01.svg	2/2	N25mjFQw
+linking/scripted/a.target-dynamic-update.html	0/4	-YbXAfm0PQuQSxJd
+linking/scripted/a.type-getter-01.svg	1/2	HhMB
+	F	Test anchor's type gette…bute missing~ZxvO
+linking/scripted/a.type-getter-02.svg	1/2	HhMB
+	F	Test anchor's type getter
+linking/scripted/a.type-setter-01.svg	0/1	BU2o
+linking/scripted/href-animate-element.html	0/4	2EwW7mprW3LFuJy7
+linking/scripted/href-mpath-element.html	0/4	47DEB-mVIdjtLH2p
+linking/scripted/href-script-element-markup.html	0/1	NApo
+linking/scripted/href-script-element.html	0/3	5LHBErNVMfm0
+linking/scripted/rellist-feature-detection.svg	0/1	xrO-
+linking/scripted/xlink-href-compat.html	0/12	49xHBG1iIimjR4-1ScFKV9X9VDtMX9mbY04iZUc0h0sUyDki
+painting/animations/stroke-dashoffset-composition.html	0/30	086s34ON5TqX6WDn7Y928_8h8_tqB5PID_CoJO6qL48RLGyfLSnYPRUcQ3BBRoPcUUGfUVloXvJTbltWcuvue8WQeFmpfTFJget1ikNKm62FmMWpqeS8tbk-
+painting/animations/stroke-width-composition.html	0/30	3h-P3teT6El36RaK6hDOAmIeB7aCBY4xCiVYGmulIRoxIc4HKnPTOH5BOV-JUDRIURgdV6hvXictYS0nZCPv_m7Z_u1ra9YWdrWchFPdhQYDpPBOx0wlxipX
+painting/color-interpolation-animation.html	25/42	-0vE-lhX4XmM7x5oA82ZByMOCU1GD1dAHXowMBBtQDNeSioBVG98WoDrbuB9dvBgffMQgs-_h_jNhoAfi9mClObBl_d7pV_vqZTJ
+	F	CSS Animations: property…ld be [auto]~EkLR
+	F	CSS Animations: property…ld be [auto]~Fj6V
+	F	CSS Animations: property…ld be [auto]~UGoE
+	F	CSS Animations: property…ld be [auto]~swo7
+	F	CSS Transitions with tra…be [initial]~AkHp
+	F	CSS Transitions with tra…be [initial]~Gpxt
+	F	CSS Transitions with tra…be [initial]~R5oF
+	F	CSS Transitions with tra…be [initial]~Zoqh
+	F	CSS Transitions with tra…be [initial]~q9Ue
+	F	CSS Transitions with tra…be [initial]~w2Au
+	F	Web Animations: property…be [initial]~LDPi
+	F	Web Animations: property…be [initial]~MOlv
+	F	Web Animations: property…be [initial]~XyzD
+	F	Web Animations: property…ld be [auto]~AyOh
+	F	Web Animations: property…ld be [auto]~W42e
+	F	Web Animations: property…ld be [auto]~ZB1T
+	F	Web Animations: property…ld be [auto]~_q-L
+painting/fill-rule-no-interpolation.html	25/42	-0pk3n1l7PsMA4TwC0JNF3IwGosRKfqeOIbISlQLU7lVWzSYWzwGYq-eZPBRcUy9fnmThUOwkZTDmA6Lr7j9rqkUvcKZx_OLyi55
+	F	CSS Animations: property…be [evenodd]~J88p
+	F	CSS Animations: property…be [evenodd]~X1ly
+	F	CSS Animations: property…be [evenodd]~rmsd
+	F	CSS Animations: property…be [evenodd]~xXIx
+	F	CSS Transitions with tra…be [initial]~2fMs
+	F	CSS Transitions with tra…be [initial]~CZ_j
+	F	CSS Transitions with tra…be [initial]~DtvX
+	F	CSS Transitions with tra…be [initial]~OFX7
+	F	CSS Transitions with tra…be [initial]~duFQ
+	F	CSS Transitions with tra…be [initial]~pTH0
+	F	Web Animations: property…be [evenodd]~IItw
+	F	Web Animations: property…be [evenodd]~XQls
+	F	Web Animations: property…be [evenodd]~Yy88
+	F	Web Animations: property…be [evenodd]~xdLR
+	F	Web Animations: property…be [initial]~6Ztv
+	F	Web Animations: property…be [initial]~Reeo
+	F	Web Animations: property…be [initial]~yF6m
+painting/inheritance.svg	0/38	08rL2zqX6Cm96Yej6hbD7RSd812n9zGzBMoaCnG3DcwdLFVzLShAMGhJMo4ANAkdQMNbQcmnUnPKZv_Ac4b6fWGWh1g-i1PDiOWdiZrjjhF-mFGWnAYgpbkkr9a9t5optl3Utn-otuUPvklTwDyHyAan
+painting/paint-stroke.html	0/9	3X6047DE56JBAsfxEzRjFunOY6U5cChHw9jC
+painting/parsing/marker-shorthand.svg	0/8	31KVCribKUOTTWo4XLcDi1hOsl22zpBw
+painting/reftests/paint-context-005.svg	1/1	7vge
+painting/scripted/SVGMarkerElement-orientType-synchronization.html	0/3	Gi0zmMZ5q5n2
+painting/scripted/paint-order-computed-value-01.svg	44/44	1DHV1sBX2_rr3swX4GBt6wjfA48BH9ojHULmIqRFJkjFKD16Kd8yKddTMBCWOMqgORxbQVbXS4VDT6SwUBvTVGxmXrh2Y5Y3_3ISbbTpdW8KeHgPgU0KhxpPiuMVj7lamxJIn_J1oK6upwoYqGEfqQthrGbkrysosz3-xHLsyjDhzhhz
+path/animations/path-length-interpolation.tentative.html	0/32	-WIm-mso0iR70yzU3V3h3dg66O0S6wdg7LBkEsP6HeIKLk70NdyfPE3GQ-tTU994VtAAWa6zXJeRXY7AXmcCZ5D5cH-dcj4Df1bxohB0qY6hsQ6ZuF9-wIw_wc-gxkhd
+path/error-handling/bounding.svg	0/1	4zE3
+path/error-handling/path-data-error-geometry.html	1/6	xoQj
+	F	A path data command with…ined segment~vU0V
+	F	A path with no d attribute renders nothing
+	F	Path data that is empty …ders nothing~W_ui
+	F	Path data whose first co…ders nothing~6Nxr
+	F	Path data with an error …ontaining it~JaWA
+path/interfaces/SVGAnimatedPathData-removed.svg	0/1	cLog
+path/interfaces/SVGPathSegment.svg	0/8	3OkB5GgJKW9GiISdkPxWl811rm7TwwQf
+path/interfaces/getPathData-css-d-vs-attribute.html	0/2	BIcSSsp0
+path/interfaces/getPathData-detached-element.html	0/1	dbfd
+path/interfaces/getPathData-during-smil-animation.html	0/1	uObg
+path/interfaces/getPathData-during-web-animation.html	0/1	2Bnk
+path/interfaces/getPathData-empty-or-missing-d.html	0/2	L432huuv
+path/interfaces/getPathData-malformed-d.html	0/2	Z7Whb___
+path/interfaces/getPathData-normalize.html	0/6	1CdWBnfhEkesdHp9hR2Esk-s
+path/interfaces/getPathData-segments.html	0/8	0kIg2j0eJ3R1LYY9MG3xMaPYPZcQWnGr
+path/interfaces/getPathSegmentAtLength-boundaries.html	0/3	SnA9ZCXF_yvJ
+path/interfaces/getPathSegmentAtLength-clamping.html	0/2	qldSuOju
+path/interfaces/getPathSegmentAtLength-detached-element.html	0/1	dLGT
+path/interfaces/getPathSegmentAtLength-during-animation.html	0/1	cZM4
+path/interfaces/getPathSegmentAtLength-invalid.html	3/5	FFyMJJzIaNNp
+	F	a path with an empty d returns null
+	F	a path with no d returns null
+path/interfaces/getPathSegmentAtLength-segments.html	0/9	2WKREM4qF-mTOt2zTSyfnevMpGWewQtYxc3w
+path/interfaces/setPathData-css-d.tentative.html	0/2	o7GNtaLR
+path/interfaces/setPathData-during-animation.html	0/1	61se
+path/interfaces/setPathData-malformed.html	0/22	-whQ0ig93sqF5_pOAOeeDv2vEKdZMtxyOSfEOn1IPZOaYO3uZ8XkfPfYixrLj4LIjhqpmMcEtURbvwuOwpT5xwUK
+path/interfaces/setPathData-mutation-observer.html	0/2	lA33soVd
+path/interfaces/setPathData-overrides-d.html	0/3	0qF__vXZgYa-
+path/interfaces/setPathData-plain-object.html	0/4	RE5ja4cOdogJwvTT
+path/interfaces/setPathData-segment-types.html	0/11	2Oyi2rOi7NIm7kAYGTqHKYlcOYvIQmBX_746mD_PouFY
+path/parsing/arc-commands.html	0/12	-YgiAOWhD9wHEvnLJHOMJoMrPtwDZoeC_j-6n5W0o2wPzyJq
+path/parsing/curveto-commands.html	0/11	8TtqCVwACvajEg2gJSV6NjKjTAelXd4dZ2XyZX9VxNnc
+path/parsing/error-handling.html	0/12	0x4rEQ_aWdrzcEaLeAClhNnUiKgzlJCdoptqtRSwvP67wXDd
+path/parsing/lineto-commands.html	0/13	01LN4GRL7MXYGT4sJGSlQf-TT7YRjkA1kYe8kuclmu1so3CKrvTe
+path/parsing/moveto-absolute.html	0/9	Ge92HQX8L7OETXBseJdGge6Mj6UQmermroP6
+path/parsing/moveto-relative.html	0/7	FClkOdQMQP4VQyXTYArch7VhkgrG
+path/parsing/number-edge-case-consecutive.html	0/4	4eEfDlagsyguwP7P
+path/parsing/number-edge-case-decimal.html	0/6	ICf-_m0sbTKLo85Pq2bRwNsn
+path/parsing/number-error-trailing-decimal.html	0/5	-Y3_8qW_J00FZsFbknYH
+path/parsing/number-exponent.html	0/9	5asWB44GPm68UeSNan5BbjBXejArmZNTxfQq
+path/parsing/quadratic-bezier-commands.html	0/14	07T70cNy9-00BzlKDMH2IXYrKaXYMxJYRkZMcIOngqLEkK9oof3tox8U
+path/parsing/whitespace-basic.html	0/14	--cR4hKRB00ZBrAQFEjZHe9vNTAkaqjwav9BsBhbvjjSwAWKxUJGyVgd
+path/property/d-interpolation-discrete.svg	0/28	-J3v-wfp2vbs5lEf5svN5u-i71LB7gEyCzs3EIIRLBNJNKwDNN9YO_aPOokUT-gMV7drVhXWWD8gbGAhdHb7dY2miP20kNXSoUmarbjluIvdzT4H
+path/property/d-interpolation-relative-absolute.svg	0/56	0Do50b8b0fK23aJk4z4c66f284kx8avKAGniATD4B6b1C2dlCZbWCljmDv-tEu5iF5h6IMzBJtlVKAGCL4xFODkvP-arPTgrQ8BnQJd9QPwFRgX0V8wOVyuJWksgYX8JZhJcaTWHa_pqckZKd6LRf18Xh2y2hrP6iHF1jV0JnY00nnq0ohiZpOHvs2sWs5wat052t6hJuOQquQViureIvGZgwy4SzreP
+path/property/d-interpolation-single.svg	0/126	
+	+	-s-Y
+	+	03nAB29e6t
+	+	14sWAxQfQt
+	+	2drD
+	+	40el3lZp_9
+	+	56iOEQQRGCb-d
+	+	6XLJbKPoi5
+	+	7XOV_H6psL
+	+	8OYWbzR
+	+	9-LCDQxWiP
+	+	BP5C
+	+	C7CPZ5rkcu
+	+	DjWp
+	+	ECmQY1AiKK
+	+	Fd6D
+	+	G0GT1aDOahVxqod2
+	+	HrYP
+	+	I-nrQm7
+	+	JfSi
+	+	KF7ISkt_bQstZzpb
+	+	LqDe
+	+	M0Y_Ov2V8Jwgw
+	+	NMkn
+	+	O1C3ek6h0l
+	+	PEH-t32
+	+	Qw6p
+	+	R8Ekb6lu5y
+	+	Sfq1i91
+	+	THx1KRcQp8XbcZGc
+	+	UKxF
+	+	WMwqf6w
+	+	XNtLpDHrZ4s6d
+	+	YHbtY1j
+	+	Zq-Bsl5
+	+	_xUUyJ9
+	+	bRBVro5
+	+	c5VtRVrRbExau
+	+	dai6
+	+	epKZ
+	+	gHChHNE
+	+	hk-G
+	+	j0Xuv89
+	+	m34aezu
+	+	n2j4JzTyLL
+	+	oHyzLEQX64
+	+	pw6Ux49
+	+	q9LoDETidC
+	+	raFOmTA
+	+	sHGlsAs
+	+	u6gv
+	+	v1UQGfUKxMUghsdi
+	+	wIsbeC2
+	+	xMz3lK4
+	+	yDJM
+	+	zvYP
+path/property/getComputedStyle.svg	0/8	0ami80i0GPC2K86FLvBudEUmkHuowEpk
+path/property/inheritance.tentative.svg	0/2	703yvJMz
+path/property/serialization.svg	0/10	3_wE4diHBFpFCAZQD-75JrIWllc3o49ApI30ytBb
+path/property/test_style_flush_on_dom_api_with_d_property.html	0/4	TILfWkQOk3OloZum
+pservers/inheritance.svg	0/4	PcUvTXs-eH16kC-D
+pservers/pattern-with-invalid-base-cloned-thcrash.html	1/1	P3Ui
+pservers/radial-gradient-undefined-fx-fy.html	0/7	2sc74JIC5GbtEBtLNy0qOLPsTO_K
+pservers/reftests/percent-encoded-fragment-refs.html	3/3	Kur8QziumCWO
+pservers/scripted/stop-color-inheritance-currentcolor.svg	1/1	RdLS
+pservers/scripted/svg-fill-currentcolor-visited-getcomputedstyle.html	0/1	DP_l
+render/foreignObject-in-non-rendered-getComputedStyle.html	1/1	w2on
+scripted/attr-script-fetchpriority.optional.html	0/2	ZYF_g7Pf
+scripted/script-ancestor-disconnected-before-end-tag.html	0/1	zsWm
+scripted/script-invalid-script-type.html	0/1	HAp0
+scripted/script-moved-to-another-document-before-end-tag.html	0/1	fuVb
+scripted/script-runs-in-shadow-tree.html	0/1	-FZB
+scripted/text-attrs-dxdy-have-length.svg	0/1	Eg1c
+scripted/text-attrs-xyrotate-have-length.svg	0/1	Y_B-
+scripted/text-tspan-attrs-have-length.svg	0/1	ZTgR
+scripted/text-tspan-attrs-indexed-access.svg	0/1	2KwE
+scripted/tspan-attrs-dxdy-have-length.svg	0/1	9Ch4
+scripted/tspan-attrs-xyrotate-have-length.svg	0/1	-AYa
+shapes/line-getPointAtLength.svg	0/2	Cal3l2p8
+shapes/line-pathLength.svg	0/1	7nPX
+shapes/rx-ry-not-inherited.svg	0/1	RjH0
+shapes/scripted/disabled-shapes-not-hit.svg	0/3	13pk7k2m8pg8
+shapes/scripted/ellipse-auto-radii.svg	0/7	7GvgD3rbOnx6ZL4y_Z5ue1UOs-BH
+shapes/scripted/shapes-clip-path.svg	0/3	3cPcYLooejff
+shapes/scripted/stroke-dashes-hit-at-high-scale.svg	0/1	TnK6
+sniffing-content-type.html	1/1	3N1B
+struct/SVGSVGElement-currentTranslate-SameObject.html	1/4	_jI9
+	F	currentTranslate identit…alue changes~NBK8
+	F	currentTranslate is read…ge the value~pMfw
+	F	mutations through curren…e on re-read~QbvH
+struct/SVGSVGElement-deselectAll.html	0/7	APHzI96KXmnFh0OUqo4orvZmzIMv
+struct/scripted/SVGSVGElement-currentTranslate.html	2/7	cNcIkteE
+	F	currentTranslate attribu…replaceable)~g-W2
+	F	currentTranslate initial…utermost svg~H3jz
+	F	currentTranslate is (0, …termost) svg~5Gys
+	F	currentTranslate point i…utermost svg~C8nr
+	F	currentTranslate point i…utermost svg~MmQC
+struct/scripted/currentScale-outermost.html	2/3	DI1isBIQ
+	F	currentScale is inert on… svg element~5BOV
+struct/scripted/element-defs.html	0/2	E0OFc9GJ
+struct/scripted/element-desc.html	0/2	E0OFc9GJ
+struct/scripted/element-g.html	0/4	E0OFNijGTQFEZYV5
+struct/scripted/element-metadata.html	0/2	E0OFc9GJ
+struct/scripted/element-switch.html	0/4	E0OFNijGTQFEZYV5
+struct/scripted/element-symbol.html	0/6	E0OFNijGTQFEZYV5yHAcz9WK
+struct/scripted/element.html	0/6	D5DEMfnZnww5q9PgrvXPt_Fq
+struct/scripted/svg-checkIntersection-001.svg	1/1	5NkU
+struct/scripted/svg-checkIntersection-002.svg	0/1	SpJx
+struct/scripted/svg-getIntersectionList-001.svg	0/1	Si4J
+struct/scripted/svg-getIntersectionList-002.svg	0/1	Z4i7
+struct/scripted/svg-getIntersectionList-003.svg	0/1	Sb-9
+struct/scripted/svg-getIntersectionList-004.svg	0/1	dq_r
+struct/scripted/svg-getIntersectionList-005.svg	0/1	obaq
+struct/scripted/svg-getIntersectionList-006.svg	0/1	QNPr
+struct/scripted/switch_reentrant_removal.html	0/1	rJjE
+struct/scripted/use-composedpath-closed-shadow-tree.html	0/2	2D7BmMCa
+struct/scripted/use-external-reload-in-iframe.html	0/1	A-hy
+struct/scripted/use-load-error-events.tentative.html	2/10	LHtrYghm
+	T	
+	N	'load' and 'error' event… parse error~quHF
+	T	'load' and 'error' event…ce, existing~3YVR
+	N	'load' and 'error' event…ce, existing~95fu
+	N	'load' and 'error' event…hile loading~JNgV
+	N	'load' and 'error' event…hile loading~YJOi
+	N	'load' and 'error' event…hile loading~iEK8
+	N	'load' and 'error' event…non-existing~onMf
+struct/systemLanguage-matching.html	0/14	1BME3RjyAEpuKPW1Mxed_Vtre6SzhTtrkuT8mMIwnoUxoWY4qE1msE-_
+struct/systemLanguage-parsing.html	0/13	5jqcCR6cJcjJRKhGSWYxVNo5WKY-ZbA5cZARj0czvwbkz5eoz5tL
+struct/use-getComputedStyle.html	1/1	FYpE
+styling/attr-style-media-dynamic.html	1/2	zbcM
+	F	Changing the media attri…d stylesheet~611H
+styling/attr-style-media.html	0/3	I1CJWpH5X7Lh
+styling/attr-style-title.html	0/3	IfwFab05sYbO
+styling/attr-style-type-dynamic.html	3/4	0MaRz2yazWFw
+	F	Changing the type from i…e stylesheet~RTPm
+styling/attr-style-type.html	0/3	0HjO8WJMNCUR
+styling/border-spacing-svg-zoom-computed.html	0/6	2Ux547DE9O3fENVSHXvDicll
+styling/css-selectors-case-sensitivity.html	8/8	HXrVMCNaP9DxPWj3Pk49ShOgV7bMefeo
+styling/css-var-dom-interface.html	0/9	4I2z91ykBhlHERywLpL3hCK2hrPqveF9wo37
+styling/glyph-orientation-horizontal.historical.html	2/3	3Dlop491
+	F	glyph-orientation-horizo… declaration~mZee
+styling/invalidation/attribute-style-invalidation.html	2/5	sTeNv0Ls
+	F	An attribute change upda…style change~Ga3j
+	F	Changing an SVG length t…tor matching~j6XB
+	F	SVG attr() is invalidate…style change~Xqjw
+styling/invalidation/opacity-style-invalidation.html	0/1	0lpP
+styling/presentation-attributes-irrelevant.html	57/59	-3fH0R5G1-HC1dp22Lv82Q1k2WWp7A-y96XLAOqHCFxXDCCXDeAXGGfZIUOlIhZ2JsCPKCCcKGChKNbcKPySKrdMLWVDLk8WLxVDM6rMNU8QOxzOPJt6QdGXS6U5TFP5VPKIVQhFVTWIVheoVr7aW5YEW_5PWvkYXweBYrMU_7s2aBnlcN95eDYzeaqMfr3Afrrig2jfgxMKk7DHm8GfsHLPuBEpxfVTzhtO
+	F	text-overflow presentati…vant element~72ne
+	F	white-space presentation…vant element~LYTF
+styling/presentation-attributes-relevant.html	66/69	
+	+	-Hhieg6kLwnCV
+	+	0bunoxy
+	+	1C7jCxo
+	+	2y_7
+	+	32Ly5FS
+	+	8NZ5
+	+	AdRV
+	+	BnLk
+	+	C83Ks60
+	+	DuRl
+	+	ERtxdZ7
+	+	GeZs
+	+	HarS
+	+	IW0V
+	+	KQJaZoW
+	+	L-h_
+	+	MIHvTOg
+	+	NMRC
+	+	OGUwjUm
+	+	Q2kV9tQNrQ
+	+	Rask
+	+	SfISyhX
+	+	TSIA
+	+	U0Bm31cM3GYO0
+	+	WFAhi70
+	+	XhZF
+	+	Yefy
+	+	ZjWs
+	+	_vbG
+	+	a-FSWmu
+	+	bDCD
+	+	cqb6
+	+	frNV
+	+	hLm1XY_
+	+	kbZlfRI
+	+	mJft
+	+	n7BP
+	+	oAYkff0
+	+	r7RY
+	+	s64fDN6
+	+	xSXg
+	+	yf54yvT
+	F	text-overflow presentati…vant element~t9XR
+	F	transform presentation a…vant element~Hqa7
+	F	white-space presentation…vant element~ApAQ
+styling/presentation-attributes-special-cases.html	20/24	29Kn2DIf6ojW7zbvFAAKLUvdLeaIMuHQNrshTtA4VvhvYtlRZ44qhCTcrOklrbVKrpndx0lDx_Kvyew4
+	F	gradientTransform presen…dialGradient~qka3
+	F	gradientTransform presen…nearGradient~u9BA
+	F	patternTransform present…d on pattern~mW9D
+	F	transform presentation a…pported on g~8_Jz
+styling/presentation-attributes-unknown.html	57/59	-2fG-AAc-CG80VVm2ByT3MWU3Mf13hyZ65vl6kcC7SDoCCTVCPGFEw4CF-rkF_r-GoqOHSvJI4-6IGwFIeN8NQJOPvTZQ-JoQDaGQIbYR617R6V7S0q2SRa8WAVTWmQuXW1QYBZoZD7aaP2sdPl6eF1FgrCHh5c6hcrSirIek5QKkmKBlRs5lXs-m4UtmD2cnAqnnpVXnvfsrdH9siTRtnCTuKiJvYq4xMlj
+	F	text-overflow presentati… SVG element~qZ8B
+	F	white-space presentation… SVG element~uobZ
+styling/required-properties.svg	0/82	
+	+	-HE7SsZ
+	+	19UgJLkTr_UZ6
+	+	2PNCtDL
+	+	3AyOzp5
+	+	56pJRjc
+	+	8AnNJNp
+	+	9IQNmF6
+	+	AKuk
+	+	B7ej
+	+	C3-QQKwXx2
+	+	EaZo
+	+	F4bWD0t
+	+	GUkH
+	+	IHFYMKY
+	+	JQIYeoSn_f
+	+	K2er
+	+	LUUEz_i
+	+	N38rsnJ
+	+	Q0ce
+	+	S7jaL6Q
+	+	TGD2awhvYm
+	+	URDP
+	+	ViuY
+	+	Y2qFf4A
+	+	_DCT
+	+	c-it
+	+	dPVCROehVv
+	+	eHH-Ku3UXspzuthZ
+	+	gyBq
+	+	h1wS
+	+	iSk5tl4v2J
+	+	j2WAHgu
+	+	khwn
+	+	lBJ1
+	+	mmtxv18
+	+	nek6oWtqHL
+	+	pFSE
+	+	qrPw
+	+	sBBCx97
+	+	tL4F
+	+	uacelUR
+	+	vEud
+	+	wxM-
+	+	xAj1b5P
+	+	z5FML3H
+styling/style-sheet-interfaces.svg	0/6	1N4dH2f7Ic7jTeEAjY0TuX3C
+styling/svg-element-attributeStyleMap.html	0/61	-ufn0fS-1PAG1WUR1ZP843y84sp75EAT61xp73k88jm9A71FAwL1DW9aE1-vEXE1GdTmGsRUHswXJ4GdKJVTLVHJMR9yNnN_Q62wQshWQzjgRtoQVYhZWKKoWPUyXDw8XWv9XuVDawd-c4yidJTnegoaf-dYgUWXhSOvhZCuiziAjC4mjXlxl98clCD7lP-0lTJflkD2nNm7p1j4qIjoqqvrrqtvt8AEu6iex4oXxfXCyLh2zIIb
+styling/symbol-g-graphics-element.html	0/2	1AG4bz-G
+styling/vector-effect-invalid.html	10/10	3UhvBi29OaeLSLNCTNibUT3DZSvv_T7ftOWXvcV3
+text/dominant-baseline.historical.html	0/3	9NXAGo8bZQ_8
+text/inheritance.svg	0/6	1Z7xCYVSFrsMiK74lx9Gz8fN
+text/scripted/getcharnumatposition-slr.tentative.html	0/1	kRDd
+text/scripted/getcharnumatposition-zoomed.html	0/1	VQm_
+text/scripted/getcharnumatposition.html	0/4	kmDOmj7UpN4OtDVt
+text/scripted/getextentofchar-zoomed.html	0/1	8Las
+text/scripted/getextentofchar.html	0/2	4i9Qh9Du
+text/scripted/getnumberofchars.html	0/4	I4RUO85umzzNpTr9
+text/scripted/getstartpositionofchar-dominant-baseline-shift.html	0/4	qVyQvE6WvXHYyu9c
+text/scripted/getstartpositionofchar-dominant-baseline.html	0/2	XE1S_9q1
+text/scripted/getstartpositionofchar.html	0/5	GmyjkRDdmj7UpN4OtDVt
+text/scripted/getsubstringlength-emoji-ligatures.html	0/1	rliA
+text/scripted/lengthadjust-char-positions.html	0/7	1yqQ3avW8eQqY2jUdCBIlx4fpMvO
+text/scripted/lengthadjust.html	0/2	KkjJ_UMQ
+text/scripted/textlength-inconsistent.svg	0/1	yD4b
+text/scripted/textpath-href-path-mutated.html	0/1	wYNS
+text/scripted/textpath-path-attr-dynamic.html	0/7	FUbgGEMRHOvHQHJaQoSonXyouSk8
+text/scripted/textpath-path-attr-idl.html	1/3	qrEq
+	F	control: the three decla…he prototype~a1qJ
+	F	path is not reflected on…tPathElement~GJU1
+text/scripted/textpath-path-attr-moveto-only.html	0/3	4pksIJ8dp0A7
+text/scripted/textpath-path-attr-positions.html	0/7	-4QR3MfYN7I5adblfaHdpqwLqZV-
+text/scripted/textpath-path-attr-smil.tentative.html	0/4	FW57gLyHtCt0vL-h
+text/scripted/textpath-path-attr-startoffset.html	0/3	Qx46TUIZi3Eh
+text/scripted/textpath-pathlength-zero-startoffset.html	0/4	3wH4EpoXTt87hFOa
+text/scripted/textpath-textlength-text-anchor-001.tentative.svg	0/1	uAWs
+text/scripted/transform-dynamic-update.html	0/1	u6zf
+text/scripted/tspan-xml-space-preserve-position.html	0/4	-J6BPi6YbIWXvqAI
+types/SVGElement.ownerSVGElement-01.html	0/16	3Dgb6Mjz8Js1BWE0CW5hDyznMFSUNHaQQb0QSzPdWd2-XZgqZ5G-jadcuNhrw_ZN
+types/SameObject-identity.html	58/67	-6Qn0SdW0jiC2eQ32m5b2qL_3FUL7g2h8J9-A6CZAcEHBXpZBkgPCWNKCXxjCh5SFOkuHuLvJFVvJUx1MDFYN1DUOS3TPNMLQ2dVR6xPRdKlS-q2TMVTTd40UYcRVZoOVvk-WmSjWxLoYN_C_KqDa_8Bbb9dcYiud_Lwdy5yfl0-i5ZLk892knceleEJljjJmjE9mxHdp7mksHoKsxLGsyxttuFjwmvoy9rKycIW
+	E	
+	F	SVGAnimatedAngle.baseVal…ngle.baseVal~aLeA
+	F	SVGAnimatedLength.animVal: rect.x.animVal
+	F	SVGAnimatedLength.baseVal: rect.x.baseVal
+	F	SVGAnimatedLength.baseVa…le.r.baseVal~mjJU
+	F	SVGAnimatedLengthList.an…xt.x.animVal~9ZzP
+	F	SVGAnimatedLengthList.ba…xt.x.baseVal~Zwo8
+	F	SVGAnimatedNumberList.ba…tate.baseVal~W1YV
+	F	SVGAnimatedTransformList…form.baseVal~Z-mq
+types/elements/SVGGeometryElement-rect.svg	0/3	1jVRKRvUjwmn
+types/scripted/SVGAngle-valueAsString.html	0/4	R6BOT3-buU7Ry1lw
+types/scripted/SVGAnimatedAngle-initial-values.html	0/2	5AZYir58
+types/scripted/SVGAnimatedAngle.html	0/1	Jhod
+types/scripted/SVGAnimatedBoolean.html	0/1	JJXo
+types/scripted/SVGAnimatedEnumeration-SVGClipPathElement.html	0/1	xEQT
+types/scripted/SVGAnimatedEnumeration-SVGComponentTransferFunctionElement.html	0/1	wix5
+types/scripted/SVGAnimatedEnumeration-SVGFEColorMatrixElement.html	0/1	d6di
+types/scripted/SVGAnimatedEnumeration-SVGFECompositeElement.html	0/1	M1Ve
+types/scripted/SVGAnimatedEnumeration-SVGFEConvolveMatrixElement.html	0/1	5Roo
+types/scripted/SVGAnimatedEnumeration-SVGFEDisplacementMapElement.html	0/1	1TEZ
+types/scripted/SVGAnimatedEnumeration-SVGFEMorphologyElement.html	0/1	uE5l
+types/scripted/SVGAnimatedEnumeration-SVGFETurbulenceElement.html	0/1	m5Z1
+types/scripted/SVGAnimatedEnumeration-SVGFilterElement.html	0/1	OiR_
+types/scripted/SVGAnimatedEnumeration-SVGGradientElement.html	0/1	Hiqa
+types/scripted/SVGAnimatedEnumeration-SVGMarkerElement.html	0/5	DvQYKmYTadhcpSmGtGZN
+types/scripted/SVGAnimatedEnumeration-SVGMaskElement.html	0/1	wEPW
+types/scripted/SVGAnimatedEnumeration-SVGPatternElement.html	0/1	I0ZJ
+types/scripted/SVGAnimatedEnumeration-SVGTextContentElement.html	0/1	fh7l
+types/scripted/SVGAnimatedEnumeration-SVGTextPathElement.html	0/3	7SBAFog_gOlw
+types/scripted/SVGAnimatedEnumeration-invalid-values.html	0/52	14P82Ius2ZcA2oat4R-F5DzD5Tm85gLg8d4b8drU90HgACqhAD2sAqO4B0FICp7ME5obF3EvG_1yGbs9I845K7opLrpDNON0Rum9SCXgToKzWek-ZxAX_HW__Oo-aZ1ubXjJcHwae9ZQfbGmgWyqghleoqvCqWTHrndqsR9Jskesst_HuHK_uxlJvFIWvNk_woovyYP1yvCbzUc0
+types/scripted/SVGAnimatedEnumeration-keywords.html	0/32	1otl4te57Nu0AE-vEp_NFvtRHsVdIFqsJtUbLmU1T1XEUd-GXDmpXQPF_BPBbU17dHfXe_4VevBbfRevi5GgjUxLmrVArgrKrqsKuKgwwfjlxBLtxhP0xuMBxzjNys2X
+types/scripted/SVGAnimatedEnumeration.html	0/1	kY_G
+types/scripted/SVGAnimatedInteger-initial-values.html	0/10	FqTSHAFzI0ejMMwEVngh_-LNb4F4exXFja9AnIXP
+types/scripted/SVGAnimatedInteger.html	0/1	bUWe
+types/scripted/SVGAnimatedLength-initial-values.html	0/130	
+	+	-12WpnkzdX
+	+	0OHc
+	+	3Qw4oTH
+	+	44wfazX
+	+	5-Xc
+	+	7ACuvHd
+	+	8LvCi1d
+	+	9AOfVoSi5OpX-v22
+	+	AhxC
+	+	Bgg7zVY
+	+	CKnb
+	+	DQfD
+	+	Fwb_
+	+	H0N-2wOt7g
+	+	JZPH_Xe
+	+	K2NEXiwnTLsRZ
+	+	LYX7tEq
+	+	M8QOMFqc2GpGH
+	+	NpXn
+	+	OXHjXpI_79fEkiMe
+	+	P3ob4hY
+	+	Q6grA0icSw
+	+	R9f1rq2
+	+	SQdcRS1
+	+	T1xbOloTvBWykr0k
+	+	U8FEXKR
+	+	VF-2M5lqZf
+	+	W-lE4gMdIm
+	+	XJ1v
+	+	Y8lQwl4
+	+	ZMbZ
+	+	_-9X3PQu3Cv8p
+	+	ahxa
+	+	b5UABbRJ9bPhPQlDaZxtfI
+	+	cV6BuXE
+	+	djMsrkW
+	+	eqvJ
+	+	fi3B
+	+	gIEL_t3n-O
+	+	hHa0
+	+	i-OD5U7TwWYNd
+	+	l1hIvsR
+	+	mwem
+	+	n0Qg1AL3fPER6oZz
+	+	oqw3
+	+	pcQIkFf
+	+	q-j6PdEsLyv2F
+	+	rTXN
+	+	s364
+	+	tUI2
+	+	uEXjL9aMe9
+	+	v_hJyY4
+	+	weMF
+	+	xEoXZHIaNBj24kZatJp
+	+	yvgm
+	+	zOIYWA5
+types/scripted/SVGAnimatedLength.html	0/1	ElT5
+types/scripted/SVGAnimatedLengthList.html	0/1	ckr5
+types/scripted/SVGAnimatedNumber-initial-values.html	0/102	
+	+	05U3Ek-JgO
+	+	1Fts
+	+	2BimKTk
+	+	3Tm7
+	+	419PV1M
+	+	5B7Q
+	+	62sI
+	+	7mCsz86
+	+	8eoM
+	+	9F7Q
+	+	A5d58-Ku2M
+	+	Beng
+	+	Ck1_
+	+	DCQWpCS
+	+	EWSRzZL
+	+	FN6XfNJ
+	+	GvDo
+	+	HZv6
+	+	J8hfCSvKyDYu4
+	+	LjJT
+	+	M6R_7Fb
+	+	NiF_
+	+	P-pYEVmZy1iyE
+	+	QEgO
+	+	R8WfvVS
+	+	TCw0_U6
+	+	U0AaE5FI1s
+	+	VnWbyQb
+	+	W2d88PBJ4RWgN
+	+	YH4G
+	+	ZRk8
+	+	_fPwiyH
+	+	a8jiWspdH7
+	+	bUz4
+	+	c1ByVmz
+	+	dQpNzU5
+	+	edSI
+	+	f34WXF1
+	+	gZy9
+	+	hLaK
+	+	i0cvSrsn-c
+	+	jr5j
+	+	kt1tt1z
+	+	li47mjZ
+	+	mVhwzHU
+	+	nnZt
+	+	oW9zc-PvqK
+	+	pQV2X4Q
+	+	so5oudP
+	+	tqIP
+	+	v_bSqJH
+	+	w0EvN2VeSp
+	+	x0UnoXetl1
+	+	yQSGd4k
+	+	z-5O9w9
+types/scripted/SVGAnimatedNumber-invalid-values.html	0/100	
+	+	1Qto
+	+	35aEDCSEhZ
+	+	4RD9
+	+	5zhj
+	+	63pihCy
+	+	7NH1i78
+	+	8ULJyai
+	+	9cEhf9N
+	+	AHnXZmm
+	+	CNkawsS
+	+	EWUzo8L
+	+	FQz2TmG
+	+	G8Sbl2R
+	+	HIIW
+	+	I-sfMENWzl
+	+	J2--
+	+	K6Qnqpi
+	+	LMvgTk8
+	+	N96psNh
+	+	Qk0P
+	+	R2zC6XKDbIWSo
+	+	Sa8z
+	+	Tc9l
+	+	UAdWHPNYoyiCD
+	+	V8D2KxS
+	+	WOcwmCpqgh
+	+	XQn_c23
+	+	Yl1S
+	+	ZK3KXEnXxS
+	+	_oCBwxk
+	+	a7H2
+	+	bQfBpjK
+	+	cjLMuW7
+	+	dV5j
+	+	fBjNlfJ
+	+	ioZ_
+	+	jU9odZWt3TuoW
+	+	kBDiGgodkpmPd
+	+	lAYVVTGg3Xwpw
+	+	mv7xy5Y
+	+	nDatmKt
+	+	oJ6BiCqkS9
+	+	qaZQfdC
+	+	r8EHElSwSA
+	+	s0nm
+	+	taGri9u
+	+	w7x_Hjk
+	+	xMoPPUX
+	+	zC3r
+types/scripted/SVGAnimatedNumber.html	0/1	4oSy
+types/scripted/SVGAnimatedNumberList.html	0/1	GMH7
+types/scripted/SVGAnimatedPreserveAspectRatio.html	0/1	lzSm
+types/scripted/SVGAnimatedRect.html	0/5	3di5ONJxPS79Tp3WzOFW
+types/scripted/SVGAnimatedString.html	0/3	c9GJgEAVwz-a
+types/scripted/SVGElement.className-01.svg	0/1	baiH
+types/scripted/SVGGeometryElement.getPointAtLength-01.svg	0/4	KEMR_2kgcEpaif3y
+types/scripted/SVGGeometryElement.getPointAtLength-02.svg	0/1	Zj0O
+types/scripted/SVGGeometryElement.getPointAtLength-03.svg	0/3	7P2hHvfRtqCg
+types/scripted/SVGGeometryElement.getPointAtLength-04.svg	0/13	NLjBOSOeQhawQsbEbD6tdnP1guPaiqXgktZ-m0_XpxqDqnMkxk5Q
+types/scripted/SVGGeometryElement.getPointAtLength-05.svg	0/12	2yBz5g09DRhTGemHR4TNbztTecmxexNghlvBi2qRq250uwNa
+types/scripted/SVGGeometryElement.getTotalLength-01.svg	0/6	EfnsK6cST3VUW82LkrNOoxp3
+types/scripted/SVGGeometryElement.getTotalLength-02.html	0/1	3ahb
+types/scripted/SVGGeometryElement.isPointInFill-01.svg	0/9	1CH31k0R8rviI7JrL1hKPUgDWaq9YlFvstTR
+types/scripted/SVGGeometryElement.isPointInStroke-01.svg	0/13	FRf8FlcmGGfrIQ2RISPjT6xHWxJoXAMwa2Iln7klvMHPxvcwzcsE
+types/scripted/SVGGeometryElement.isPointInStroke-02.svg	0/1	jJe-
+types/scripted/SVGGraphicsElement-clone.svg	0/2	UO9Xbip2
+types/scripted/SVGGraphicsElement-padding.svg	0/7	IQawOqgPXpRHeAQLfqTtr92Tw_S7
+types/scripted/SVGGraphicsElement.getBBox-01.html	0/19	1sTqFroVIit5JJiQN3qVPf8tbZEvfj7egCK1h7G8hMTzl6rAl9H5pCeIq2Q9sWo_uPQ0ubl9vWxn
+types/scripted/SVGGraphicsElement.getBBox-02.html	0/1	zKWj
+types/scripted/SVGGraphicsElement.getBBox-03.html	0/12	1A_s3uIdMBn7ijkXnKl8ngjFquqys30tsFQtuNlgvfTGylTs
+types/scripted/SVGGraphicsElement.getBBox-04.html	0/1	mQrK
+types/scripted/SVGGraphicsElement.getBBox-05.html	0/15	1oxI8O2fA5RxDo_UGefUJOqtO8WuSe82Xf09eK3QgDGOjOlapA2OrovywgQ4
+types/scripted/SVGGraphicsElement.getBBox-06.html	0/5	-hq7V4a5Z_m0gnwzr_I7
+types/scripted/SVGGraphicsElement.getBBox-07.html	0/49	-MK1-QgQ2Ua-5Tde6b3F7SBr7cX-Bf8gCYFBDQJRDSbJE891FfRcG3mfG6ebHUqFHqDEJTVDQ-hyVtUGYXS7Z2Yz_WxN_tQS_yQJbE52bmEsbwpMbykScWCvcfYmcwpcdVQJeSu2haFuifbNivfEkK_9mSRto8Chp3ThqlMDs-10udbiuwAow3kMwHiuy__wylwQ
+types/scripted/SVGGraphicsElement.getBBox-08.html	0/20	0P660oLH4oW96jxKBq6fEFU-HhVaUe2mVeCMXC0_ZWbLa3OJcxTbed6yesLBoLwLuPqqv25QxtcSyCVr
+types/scripted/SVGGraphicsElement.getBBox-09.html	0/24	-Zr26DSk9VLx9y5hE3cFIpU8KWlhOnQ0SKr_dt3slsJMmVw9m_2LnXrTnhxoocIPocJFonwxpye4q9PVqTjAqXg1tSqKy5eH
+types/scripted/SVGGraphicsElement.getBBox-10.html	0/4	1zhKTq_ckRt8yRFj
+types/scripted/SVGGraphicsElement.getCTM-empty-viewBox.html	0/2	w3vyyi16
+types/scripted/SVGGraphicsElement.getScreenCTM.html	0/8	0LbSGf9cLiUuQs40Tf-xY39yyI2RzeeY
+types/scripted/SVGGraphicsElement.svg	0/3	GlMehuC3s6k_
+types/scripted/SVGLength-convertToSpecifiedUnits-readonly.html	0/5	28TeIAouNNTRTBniXWUP
+types/scripted/SVGLength-convertToSpecifiedUnits-reserialization.html	0/7	0UVs2mrUAMNCCIW-OUOCnO7WzpuQ
+types/scripted/SVGLength-invalid-value-initial-value.html	0/108	
+	+	-tUR
+	+	019Ige7
+	+	15--CfjsbX
+	+	2JtO
+	+	37cfUBr
+	+	4DYVdHIf0elwx
+	+	54S7
+	+	650QH6zQtZTnQW5_
+	+	7HERzpM
+	+	85hrgf-mfjmkY
+	+	9Nyh
+	+	AjgxketlRH
+	+	B1q4Sqa
+	+	C_xzaqJ
+	+	DIABNIt
+	+	EM1H
+	+	GAa_
+	+	H47WOZb
+	+	IVc8
+	+	J7Ezctb
+	+	KcnkixIms-oWC
+	+	L03Yz52
+	+	OivcuIX
+	+	P9Jb9dugYDis9
+	+	Q0AaUpb
+	+	RrLu
+	+	Sm5i
+	+	T9FXNAi
+	+	U8X_N6Nk4d
+	+	WBtp
+	+	XmCm
+	+	YH_RI3AS9L_Dtm5s
+	+	Z4ou
+	+	atIM
+	+	b0QN
+	+	cLpK
+	+	dxsX
+	+	e7rCb2g
+	+	fW4U
+	+	giDLpVZuae
+	+	hnsg
+	+	iXTl
+	+	j4gDCIl
+	+	knR0
+	+	lbRmdlU
+	+	m1rbVJ-
+	+	n6y-nWiqr9
+	+	op6G
+	+	pF6d
+	+	qZ3f
+	+	rLcS
+	+	sUjinNj
+	+	tOi-bFE
+	+	vHAw
+	+	w69s
+	+	xBYPXmB
+	+	y8b6
+	+	z2PKiEo
+types/scripted/SVGLength-invalid-value-no-throw.html	0/28	0eMC5KQK5QtjAyDYC6usC_P6H-nNIlNyOypZP7zYQx8XRUynYcu8bU0HeNHGfbhjgrw2hlFTja9wk4gTnZPfqYVrqqXxsJHZt1Q6xOD9ylcEzbBc
+types/scripted/SVGLength-px.html	0/10	04cA1HkK9YXLHh0rIRNqQIs0_NsrnZEJxbw2zHid
+types/scripted/SVGLength-value-setter-font-change.html	0/6	MVxqNpdNRBciU-jyUd1jYIgE
+types/scripted/SVGLength-zoom.html	0/1	BjPN
+types/scripted/SVGLength.html	0/1	yuNr
+types/scripted/SVGLengthList-appendItem.html	0/1	erVW
+types/scripted/SVGLengthList-appendItemFromClearedList.html	0/1	Pl8k
+types/scripted/SVGLengthList-basics.html	0/1	k5m7
+types/scripted/SVGLengthList-getItem.html	0/1	T-u6
+types/scripted/SVGList-animVal-reflects-base-value.html	1/20	A1X_
+	F	SVGLengthList (x on text…he new value~AS5n
+	F	SVGLengthList (x on text…ibute change~tlHR
+	F	SVGLengthList (x on text…l DOM change~QFfW
+	F	SVGLengthList (x on text…re read only~0M_y
+	F	SVGLengthList (x on text…w item count~sRjV
+	F	SVGNumberList (rotate on…he new value~ONnh
+	F	SVGNumberList (rotate on…ibute change~fGhk
+	F	SVGNumberList (rotate on…l DOM change~s5HL
+	F	SVGNumberList (rotate on…re read only~TA07
+	F	SVGNumberList (rotate on…w item count~0DhV
+	F	SVGPointList (points on …he new value~EFT1
+	F	SVGPointList (points on …l DOM change~SE-Q
+	F	SVGPointList (points on …re read only~cgh4
+	F	SVGPointList (points on …w item count~Irqc
+	F	SVGTransformList (gradie…he new value~UhOp
+	F	SVGTransformList (gradie…ibute change~9ZFK
+	F	SVGTransformList (gradie…l DOM change~1Thn
+	F	SVGTransformList (gradie…re read only~qhvl
+	F	SVGTransformList (gradie…w item count~eDgd
+types/scripted/SVGList-getItem-identity.html	0/18	AKoTENn5IpnVRcdbTA9zUeJwZ4oUarXscrWOi-4jiALSltMjmp-rqmI-vUfZw3u1wTZ_ztpO
+types/scripted/SVGList-identity-across-attribute-change.html	0/17	1uyV5nmG6N_2ANJvEAtTLyt8ZgsxbS8rce7mdT40luvun4O_oCresc-Dwx6nyAfoz25d
+types/scripted/SVGList-mutator-return-identity.html	0/18	-TCB2dQW7exXBAuzJwGbM2CpRdiyT1gtZG5ab-ZadgIHhaIsmEUzoGRJoOZNqqMhquSbrupK
+types/scripted/SVGList-parse-invalid-clears-items.html	0/5	8khFMN32ONppiBJKulNk
+types/scripted/SVGList-reflected-attribute-synchronize.html	1/59	SuEn
+	F	SVGLengthList (x on text… in the list~Q96L
+	F	SVGLengthList (x on text…count change~wYpQ
+	F	SVGLengthList (x on text…e held items~hJgP
+	F	SVGLengthList (x on text…ibute change~qB3F
+	F	SVGLengthList (x on text…ill in range~4WqT
+	F	SVGLengthList (x on text…nds new ones~9LbY
+	F	SVGLengthList (x on text…ng read only~Fs-M
+	F	SVGLengthList (x on text…ps its value~3VsV
+	F	SVGLengthList (x on text…s every item~OfbM
+	F	SVGLengthList (x on text…s the change~5rUV
+	F	SVGNumberList (rotate on… in the list~g_9K
+	F	SVGNumberList (rotate on…count change~5Hn0
+	F	SVGNumberList (rotate on…e held items~xCJj
+	F	SVGNumberList (rotate on…ibute change~2zHN
+	F	SVGNumberList (rotate on…ill in range~UrYA
+	F	SVGNumberList (rotate on…nds new ones~vl9I
+	F	SVGNumberList (rotate on…ng read only~tQ3h
+	F	SVGNumberList (rotate on…ps its value~CRkm
+	F	SVGNumberList (rotate on…s every item~ylaE
+	F	SVGNumberList (rotate on…s the change~mGi7
+	F	SVGPointList (points on … in the list~Mxgn
+	F	SVGPointList (points on …count change~9eAu
+	F	SVGPointList (points on …e held items~Cx3P
+	F	SVGPointList (points on …ibute change~CQay
+	F	SVGPointList (points on …ill in range~hTRf
+	F	SVGPointList (points on …nds new ones~jN6C
+	F	SVGPointList (points on …ng read only~AhCT
+	F	SVGPointList (points on …ps its value~7wL-
+	F	SVGPointList (points on …s every item~on13
+	F	SVGStringList: a change …dating items~q0Zb
+	F	SVGTransformList (gradie… in the list~oUAG
+	F	SVGTransformList (gradie… in the list~xK_B
+	F	SVGTransformList (gradie…count change~rs8Z
+	F	SVGTransformList (gradie…e and matrix~QIjb
+	F	SVGTransformList (gradie…e held items~vAtv
+	F	SVGTransformList (gradie…h held items~vYXL
+	F	SVGTransformList (gradie…ibute change~gNQd
+	F	SVGTransformList (gradie…ill in range~XIcl
+	F	SVGTransformList (gradie…nds new ones~C2wJ
+	F	SVGTransformList (gradie…ng read only~XO_r
+	F	SVGTransformList (gradie…ps its value~zjIC
+	F	SVGTransformList (gradie…s every item~OkV8
+	F	SVGTransformList (gradie…s every item~wJ-C
+	F	SVGTransformList (gradie…s the change~SOv8
+	F	SVGTransformList (transf… in the list~N4i0
+	F	SVGTransformList (transf… in the list~t9rn
+	F	SVGTransformList (transf…count change~FJ9f
+	F	SVGTransformList (transf…e and matrix~D-Ar
+	F	SVGTransformList (transf…e held items~boC0
+	F	SVGTransformList (transf…h held items~Rnpl
+	F	SVGTransformList (transf…ibute change~a8LA
+	F	SVGTransformList (transf…ill in range~ne21
+	F	SVGTransformList (transf…nds new ones~yrUF
+	F	SVGTransformList (transf…ng read only~fi5x
+	F	SVGTransformList (transf…ps its value~7140
+	F	SVGTransformList (transf…s every item~bOnl
+	F	SVGTransformList (transf…s every item~pnE1
+	F	SVGTransformList (transf…s the change~P4Y6
+types/scripted/SVGMatrix.html	0/9	2geu4dmMDTG8G9UNRU4Q_53PcAGbySZjzfst
+types/scripted/SVGNumber.html	0/2	c9GJvhhC
+types/scripted/SVGPathElement.getTotalLength-01.html	0/3	730p7enhlib_
+types/scripted/SVGPoint.html	0/1	D8g5
+types/scripted/SVGPointList-error-handling.html	2/16	UqEleVp-
+	F	polygon whose points val…ders nothing~QiC8
+	F	polygon whose points val…ders nothing~pVXe
+	F	polygon with a points va…ders nothing~oNRU
+	F	polygon with a whitespac…ders nothing~7nPe
+	F	polygon with an empty po…ders nothing~Zjld
+	F	polygon with an odd numb…eps the rest~wl0Q
+	F	polygon with no points a…ders nothing~gohS
+	F	polyline whose points va…ders nothing~bTq9
+	F	polyline whose points va…ders nothing~j3xp
+	F	polyline with a points v…ders nothing~DWNm
+	F	polyline with a whitespa…ders nothing~1ffd
+	F	polyline with an empty p…ders nothing~r0mW
+	F	polyline with an odd num…eps the rest~KIYT
+	F	polyline with no points …ders nothing~d1ec
+types/scripted/SVGRect-negative-dimensions.html	0/4	D3ryFuDYWqeHgM0_
+types/scripted/SVGRect.html	0/3	5cXUD1Q5m3iU
+types/scripted/event-handler-all-document-element-events.svg	0/16	93NCFxtFIa4iJcCIJiKnNkKfQ7YSUq6rc3fnjdgWjlY8lfhunT2_oUxhqHIau5G2

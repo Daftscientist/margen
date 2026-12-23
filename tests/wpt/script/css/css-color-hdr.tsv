@@ -1,0 +1,17 @@
+# Expected results of the script tests in css/css-color-hdr/ (scripts/verify/wpt_script_baseline.py has the format).
+computed.html	0/21	0SIp35703lGz7A9l7bwV8ZP79AtVCBFSIiY0M7-LMCZ4NKwfNX8YNZfIjntYkIwCnmXmoH_Ys-yfv8q2vHbz
+inheritance.html	0/2	coXJzVhl
+interpolation.html	0/64	0_GT1khX2g4B2o1g537j5l6R6ivr6tPO7Nta89v38DIZ8uJKB1I7BPxeBi_XBtJACTgBCsclDH5dEvECF28nF6VUGmudI6GvIL9RJxKrK5ieKduLLK3lQ7NQQDVQUnajVOFHVdlUVeLaWCDJZO4dZQvE_lxR_nIY_tZCbF0IcrcLcs3ZdaIug10uhx13iSLNjEp1mT4JqD0XqRWUr8Vyr9v6s9hUsdCVsf9ltIu6uKfkvhiFxFuxxWORxv6DzyD9
+parsing.html	17/29	11jg4imj5dICOVPAOaDITiFFYOBkZzIUdhT-epzifC8vgmBnmjvFpDUTsjb_tlVju6UW
+	F	e.style['dynamic-range-l…operty value~2cQD
+	F	e.style['dynamic-range-l…operty value~E38b
+	F	e.style['dynamic-range-l…operty value~NATM
+	F	e.style['dynamic-range-l…operty value~O1_u
+	F	e.style['dynamic-range-l…operty value~Vrsq
+	F	e.style['dynamic-range-l…operty value~YBSj
+	F	e.style['dynamic-range-l…operty value~g368
+	F	e.style['dynamic-range-l…operty value~lDWf
+	F	e.style['dynamic-range-l…operty value~oaMW
+	F	e.style['dynamic-range-l…operty value~t1PZ
+	F	e.style['dynamic-range-l…operty value~vigz
+	F	e.style['dynamic-range-l…operty value~yNOd
