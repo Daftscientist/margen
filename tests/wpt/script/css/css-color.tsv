@@ -1113,7 +1113,7 @@ parsing/color-computed-powerless.html	384/570
 	F	Property color value 'ok…50%) l c h)'~IB-j
 	F	Property color value 'ok…50%) l c h)'~iray
 	F	Property color value 'ok…50%) l c h)'~rYu2
-parsing/color-computed-relative-color.html	1081/1187	
+parsing/color-computed-relative-color.html	1083/1187	
 	+	--5s1mu5gCEW9HpnPlVTDmWcqXDEZSlaglbUYfnKnieoHf
 	+	01CG4bh9ykKQaLp9UNkX8KYHSZXEaPXbYrcNxdzShZFmkSqwnvevwaI
 	+	12ip4Qt5BG8MWC4aHAHOSkPHxR-USFBVhTXKWXOWXhDZHVfLfiZxpdeqcJrtj
@@ -1127,7 +1127,7 @@ parsing/color-computed-relative-color.html	1081/1187
 	+	95Bs8ptCy7D3NEYyHjALNuQHtbMEktymJCwMOwee
 	+	A-fe1BG1q44y0CpsEhAEs5OF7OVVPkOTwMUGTVYzez7kCPpEp
 	+	B0nr2U64Cz5Nr7oi9uwL8QLIFM7HOyUTK-VTDeiCi2FiXmo1JrMPzsp
-	+	C-K_-_BK9dZE8ZggmyenkinnXqq8rOmsKdy04z7h
+	+	C-K_-_BK9dZE8ZggmyenkinnXqq8rOmrgqsKdy04z7h
 	+	D0vr1tX37a4HDAFPGMGGMlL8JSeITomVS7d7niGHj22npIx1Ozcv
 	+	E2DY2r04sgBZLUKkYECYL-YMzaYgcVTer5kAVnrapPGq8Qqq2rVyv2k
 	+	F-5r2o96xc7-N7AN8gTBpcKIvN1aR3Wb-eoF2p36vmD
@@ -1146,7 +1146,7 @@ parsing/color-computed-relative-color.html	1081/1187
 	+	S8LC9839GZFC1GmqIWpJKKMsBNMHQb6SlgVE9drqgF6mETrvJ
 	+	T2jA4Tt6h_9TxCviFB0IcuNZhV-2WqPYfijSCmHxnqapWUsCGtn5wo0xBGyWY
 	+	U4b_5e98CY9g_DTMHQZHRmQYnRF8akaeSmgyfnDBoMaqCxtYhwW6xm5
-	+	V-oa06WBXODh1FzVJdvTEXfKfkHOlbks1YsH2wSFx0Y
+	+	V-oa06WBXODh1FzVJdvOueTEXfKfkHOlbks1YsH2wSFx0Y
 	+	W1c04374AR6NwAkgPR6Uz2WykequkOsoDop98qWWuys
 	+	X-1x89q8XdBXPDtBR9HSPUTk0iYXiZujbMpdPr2YsQ-sd0ziW
 	+	Y3JHBVTBiMGtYK6rPboXy5YYoZ4YexAgZcsestxPuEu
@@ -1213,7 +1213,6 @@ parsing/color-computed-relative-color.html	1081/1187
 	F	Property color value 'co…-rgb r g b)'~jfwo
 	F	Property color value 'co…-rgb r g b)'~qZtt
 	F	Property color value 'co…-rgb r g b)'~yFJ_
-	F	Property color value 'co…2020 r g b)'~Crgq
 	F	Property color value 'co…2020 r g b)'~PyE2
 	F	Property color value 'co…2020 r g b)'~W_b3
 	F	Property color value 'co…2020 r g b)'~gGly
@@ -1224,7 +1223,6 @@ parsing/color-computed-relative-color.html	1081/1187
 	F	Property color value 'co…near r g b)'~gmIT
 	F	Property color value 'co…near r g b)'~zJy3
 	F	Property color value 'co…srgb r g b)'~JYVW
-	F	Property color value 'co…srgb r g b)'~VOue
 	F	Property color value 'co…srgb r g b)'~bvqk
 	F	Property color value 'co…srgb r g b)'~mQyB
 	F	Property color value 'co…y-p3 r g b)'~1Z7c

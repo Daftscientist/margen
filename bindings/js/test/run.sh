@@ -4,8 +4,8 @@
 # shared suite; the other tests of dom.test.js count objects in a way that only holds for the test double (STUBS.md,
 # "Go, C#, Swift and Node against the engine").
 #
-#   node   the Node-API addon backend under Node: the package's own tests, then the shared conformance suite
-#   bun    the bun:ffi backend under Bun: the shared conformance suite, the package's own tests, and a `bun build --compile`
+#   node   the Node-API addon under Node: the package's own tests, then the shared conformance suite
+#   bun    bun:ffi under Bun: the shared conformance suite, the package's own tests, and a `bun build --compile`
 #   all    both (the default; a runtime that is not installed is skipped with a message)
 #
 # Needs a C compiler, and node (18 or newer) and/or bun (1.1 or newer).
@@ -47,6 +47,7 @@ run_bun() {
     python3 "$here/../layout/check.py" --languages js --require-bun
     bun "$here/test/bun.test.mjs"
     bun "$here/test/semantics.test.mjs"
+    bun "$here/test/web.test.mjs"
     MARGEN_CONFORMANCE_REPORT=$report_dir/bun.txt bun "$here/test/conformance.mjs"
     python3 "$conformance/check.py" bun "$report_dir/bun.txt"
 }

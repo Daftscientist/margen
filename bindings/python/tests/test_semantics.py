@@ -56,7 +56,7 @@ class Lifetime(Common):
         element = document.create_element("div")
         weak = weakref.ref(element)
         names = []
-        element.add_event_listener("ping", margen.EventListener(lambda event: names.append(weak().tag_name)))
+        element.add_event_listener("ping", lambda event: names.append(weak().tag_name))
         element.dispatch_event(margen.Event("ping"))
         self.assertEqual(names, ["DIV"])
         del element
@@ -122,7 +122,7 @@ class ObjectProtocol(Common):
         b = margen.Element.downcast(a)
         c = document.create_element("div")
         self.assertEqual(a, b)
-        self.assertIsNot(a, b)
+        self.assertIs(a, b, "one object has one wrapper")
         self.assertNotEqual(a, c)
         self.assertEqual(hash(a), hash(b))
         self.assertEqual(len({a, b, c}), 2)
@@ -149,7 +149,7 @@ class ObjectProtocol(Common):
         document = margen.Window().document
         with self.assertRaises(margen.InvalidCharacterError) as caught:
             document.create_element("bad name")
-        self.assertIsInstance(caught.exception, margen.DomException)
+        self.assertIsInstance(caught.exception, margen.DOMException)
         self.assertEqual(caught.exception.name, "InvalidCharacterError")
         self.assertEqual(document.create_element("fine").tag_name, "FINE", "the failure left the document usable")
         del caught, document
@@ -207,8 +207,8 @@ class Threads(Common):
             calls.append(1)
             raise RuntimeError("from the listener")
 
-        element.add_event_listener("ping", margen.EventListener(bad))
-        element.add_event_listener("ping", margen.EventListener(lambda event: calls.append(2)))
+        element.add_event_listener("ping", bad)
+        element.add_event_listener("ping", lambda event: calls.append(2))
         captured = io.StringIO()
         with contextlib.redirect_stderr(captured):
             element.dispatch_event(margen.Event("ping"))
