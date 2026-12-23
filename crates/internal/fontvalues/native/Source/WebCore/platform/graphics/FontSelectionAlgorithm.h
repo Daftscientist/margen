@@ -155,6 +155,18 @@ constexpr bool isItalic(std::optional<FontSelectionValue> slope)
     return slope && slope.value() >= italicThreshold();
 }
 
+// Whether a face with slopes from faceMinimum to faceMaximum has to be slanted to show the requested slope. A face as
+// slanted as italic text, or as the request, is not slanted further.
+constexpr bool needsSyntheticOblique(std::optional<FontSelectionValue> requested, FontSelectionValue faceMinimum, FontSelectionValue faceMaximum)
+{
+    constexpr FontSelectionValue upright { 0 };
+    if (!requested || *requested == upright)
+        return false;
+    if (*requested > upright)
+        return faceMaximum < std::min(*requested, italicThreshold());
+    return faceMinimum > std::max(*requested, -italicThreshold());
+}
+
 constexpr FontSelectionValue normalItalicValue()
 {
     return FontSelectionValue { 0 };
