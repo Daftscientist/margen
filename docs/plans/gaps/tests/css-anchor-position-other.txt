@@ -10,7 +10,6 @@ wpt-reftest	css/css-anchor-position/position-area-overflow-icb-006-ltr.html
 wpt-reftest	css/css-anchor-position/position-area-overflow-icb-006-rtl.html
 wpt-reftest	css/css-anchor-position/position-try-order-include-base.html
 wpt-reftest	css/css-anchor-position/position-visibility-anchor-valid-001.html
-wpt-reftest	css/css-anchor-position/transform-004.html
 wpt-reftest	css/css-anchor-position/transform-005.html
 wpt-reftest	css/css-anchor-position/transform-006.html
 wpt-reftest	html/semantics/interestfor/interestfor-pseudo-element-abspos-appearance.tentative.html

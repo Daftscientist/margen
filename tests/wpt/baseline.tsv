@@ -6830,7 +6830,7 @@ css/css-anchor-position/pseudo-element-with-slotted-anchor.html	PASS
 css/css-anchor-position/transform-001.html	PASS
 css/css-anchor-position/transform-002.html	PASS
 css/css-anchor-position/transform-003.html	PASS
-css/css-anchor-position/transform-004.html	FAIL
+css/css-anchor-position/transform-004.html	PASS
 css/css-anchor-position/transform-005.html	FAIL
 css/css-anchor-position/transform-006.html	FAIL
 css/css-anchor-position/transform-009.html	PASS
@@ -21257,12 +21257,12 @@ css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-002.html	PASS
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-003.html	PASS
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-004.html	PASS
-css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-005.html	FAIL
-css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-006.html	FAIL
+css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-005.html	PASS
+css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-006.html	PASS
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-007.html	PASS
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-008.html	PASS
-css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-009.html	FAIL
-css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-010.html	FAIL
+css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-009.html	PASS
+css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-010.html	PASS
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-011.html	PASS
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-012.html	PASS
 css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-013.html	PASS
@@ -21329,7 +21329,7 @@ css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-049.ht
 css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-050.html	PASS
 css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-051.html	PASS
 css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-052.html	PASS
-css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-053.html	FAIL
+css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-053.html	PASS
 css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-054.html	PASS
 css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-055.html	PASS
 css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-056.html	PASS
@@ -27813,7 +27813,7 @@ css/filter-effects/drop-shadow-clipped-001.html	PASS
 css/filter-effects/drop-shadow-outsets-sample-composited-child-preserve-3d.html	PASS
 css/filter-effects/drop-shadow-outsets-sample-composited-child.html	PASS
 css/filter-effects/drop-shadow-perspective-rotation.html	PASS
-css/filter-effects/drop-shadow-perspective-scale.html	FAIL
+css/filter-effects/drop-shadow-perspective-scale.html	PASS
 css/filter-effects/drop-shadow-perspective.html	PASS
 css/filter-effects/drop-shadow-scale.html	PASS
 css/filter-effects/drop-shadow-transform-in-opacity-overlap.html	PASS
@@ -27901,8 +27901,8 @@ css/filter-effects/filter-grayscale-004.html	PASS
 css/filter-effects/filter-grayscale-005.html	PASS
 css/filter-effects/filter-hue_rotate-001-test.html	PASS
 css/filter-effects/filter-hue_rotate-002-test.html	PASS
-css/filter-effects/filter-in-3d-transformed-ancestor-child-crossing-eye-plane.html	PASS
-css/filter-effects/filter-in-3d-transformed-ancestor-child-near-eye-plane.html	PASS
+css/filter-effects/filter-in-3d-transformed-ancestor-child-crossing-eye-plane.html	FAIL
+css/filter-effects/filter-in-3d-transformed-ancestor-child-near-eye-plane.html	FAIL
 css/filter-effects/filter-in-3d-transformed-ancestor.html	PASS
 css/filter-effects/filter-invalid.html	PASS
 css/filter-effects/filter-invert-001-test.html	PASS

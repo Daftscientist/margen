@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 23 (23 WPT reftests); the list is [tests/css-anchor-position-other.txt](tests/css-anchor-position-other.txt) |
+| Tests in this group | 22 (22 WPT reftests); the list is [tests/css-anchor-position-other.txt](tests/css-anchor-position-other.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `cssstyle` |
 | Effort estimate | 4 days |

@@ -71,7 +71,7 @@ Three things to know before you start one:
 | 188 | [justify-all, tabs in justified lines, and inter-character](gaps/css-text-justify-and-align.md) | 24 | 2 | 12.0 | layout | boxlayout | probable |
 | 189 | [letter-spacing, tab-size and text-autospace details](gaps/css-text-spacing-values.md) | 46 | 4 | 11.5 | layout | boxlayout, fontcore, cssstyle | unconfirmed |
 | 190 | [Ruby: rb, rtc and pairing by position](gaps/html-ruby-pairing.md) | 57 | 5 | 11.4 | layout | htmlparse, boxlayout, stylecompose | checked |
-| 191 | [shape-outside: shape(), path(), and boxes with margins](gaps/css-shapes.md) | 22 | 2 | 11.0 | layout | cssstyle, boxlayout | probable |
+| 191 | [shape-outside: shape(), path(), and boxes with margins](gaps/css-shapes.md) | 17 | 2 | 8.5 | layout | cssstyle, boxlayout | probable |
 | 192 | [Ruby: boxes, breaks inside bases, white space and alignment](gaps/css-ruby-structure.md) | 54 | 5 | 10.8 | layout | boxlayout, stylecompose, cssparse | unconfirmed |
 | 193 | [overflow-clip-margin and overflow: clip in painting](gaps/css-overflow-clip-painting.md) | 32 | 3 | 10.7 | paint | paintcompose, rendertree, cssparse | probable |
 | 194 | [initial-letter: size, sinking, and the lines around it](gaps/css-initial-letter-layout.md) | 63 | 6 | 10.5 | layout | cssparse, cssstyle, boxlayout, rendertree | checked |
@@ -82,7 +82,7 @@ Three things to know before you start one:
 | 199 | [Vertical writing modes: central baselines, orthogonal boxes, table order](gaps/css-writing-modes-layout.md) | 64 | 7 | 9.1 | layout | boxlayout, rendertree | unconfirmed |
 | 200 | [text-box-trim: columns, floats and positioned boxes](gaps/css-text-box-trim.md) | 18 | 2 | 9.0 | layout | boxlayout, rendertree | probable |
 | 201 | [Columns: which break to take, floats, and content that does not fit](gaps/css-break-blocks.md) | 78 | 9 | 8.7 | layout | rendertree, boxlayout | unconfirmed |
-| 202 | [Filters: empty and invalid primitives, feImage, and filters from another file](gaps/css-filter-details.md) | 43 | 5 | 8.6 | paint | paintlist, pixpaint, svgdom | unconfirmed |
+| 202 | [Filters: empty and invalid primitives, feImage, and filters from another file](gaps/css-filter-details.md) | 44 | 5 | 8.8 | paint | paintlist, pixpaint, svgdom | unconfirmed |
 | 203 | [backdrop-filter is not painted](gaps/css-backdrop-filter.md) | 41 | 5 | 8.2 | paint | paintcompose, pixpaint | checked |
 | 204 | [Containment: counters, skipped content, and will-change](gaps/css-containment.md) | 16 | 2 | 8.0 | style | stylecompose, rendertree | probable |
 | 205 | [Fonts: synthesis, variations and descriptors](gaps/css-fonts-features.md) | 32 | 4 | 8.0 | paint | fontcore | unconfirmed |
@@ -96,7 +96,7 @@ Three things to know before you start one:
 | 213 | [Form controls: base appearance, customizable select, and empty controls](gaps/html-form-controls.md) | 50 | 8 | 6.2 | style | cssstyle, boxlayout, paintcompose | probable |
 | 214 | [offset-path: url() to a shape, and ray()](gaps/css-motion-path.md) | 12 | 2 | 6.0 | style | cssstyle, svgdom | probable |
 | 215 | [Intrinsic sizes: aspect ratios, min-content heights, and the ch and ic units](gaps/css-sizing-other.md) | 24 | 4 | 6.0 | layout | boxlayout, rendertree, cssstyle | unconfirmed |
-| 216 | [Anchor positioning: transforms, columns, and interestfor](gaps/css-anchor-position-other.md) | 23 | 4 | 5.8 | layout | rendertree, cssstyle | unconfirmed |
+| 216 | [Anchor positioning: transforms, columns, and interestfor](gaps/css-anchor-position-other.md) | 22 | 4 | 5.5 | layout | rendertree, cssstyle | unconfirmed |
 | 217 | [Columns: grid containers that break between columns](gaps/css-break-grid.md) | 40 | 7 | 5.7 | layout | rendertree, boxlayout | probable |
 | 218 | [baseline-shift and alignment-baseline outside SVG](gaps/css-baseline-shift.md) | 10 | 2 | 5.0 | layout | boxlayout, cssstyle | checked |
 | 219 | [calc-size()](gaps/css-calc-size.md) | 20 | 4 | 5.0 | style | cssparse, cssstyle, boxlayout | checked |

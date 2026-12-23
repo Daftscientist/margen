@@ -43,7 +43,7 @@ Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23),
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 31,706 of 35,268 pass (89.9%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
+| Web-platform-tests, engine tests | 31,711 of 35,268 pass (89.9%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,525 of 41,488 applicable test files are enrolled (78.4%): 22,934 by the engine tests, and 9,591 more by the script tests |
 | LayoutTests reftests | 1,902 of 2,133 tests pass (89.2%) |

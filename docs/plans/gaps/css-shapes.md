@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 22 (22 WPT reftests); the list is [tests/css-shapes.txt](tests/css-shapes.txt) |
+| Tests in this group | 17 (17 WPT reftests); the list is [tests/css-shapes.txt](tests/css-shapes.txt) |
 | First goal (stage) | layout |
 | Crates | `cssstyle`, `boxlayout` |
 | Effort estimate | 2 days |

@@ -1,5 +1,4 @@
 wpt-reftest	css/filter-effects/blur-text.html
-wpt-reftest	css/filter-effects/drop-shadow-perspective-scale.html
 wpt-reftest	css/filter-effects/effect-reference-lighting-no-light.tentative.html
 wpt-reftest	css/filter-effects/empty-element-with-filter-002.html
 wpt-reftest	css/filter-effects/empty-element-with-filter-003.html
@@ -19,6 +18,8 @@ wpt-reftest	css/filter-effects/filter-function/filter-function-005.html
 wpt-reftest	css/filter-effects/filter-function/filter-function-006.html
 wpt-reftest	css/filter-effects/filter-function/filter-function-007.html
 wpt-reftest	css/filter-effects/filter-function/filter-function-008.html
+wpt-reftest	css/filter-effects/filter-in-3d-transformed-ancestor-child-crossing-eye-plane.html
+wpt-reftest	css/filter-effects/filter-in-3d-transformed-ancestor-child-near-eye-plane.html
 wpt-reftest	css/filter-effects/filter-region-calc-001.html
 wpt-reftest	css/filter-effects/filter-region-html-content-viewport.tentative.html
 wpt-reftest	css/filter-effects/filter-region-transformed-child-001.html

@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 43 (43 WPT reftests); the list is [tests/css-filter-details.txt](tests/css-filter-details.txt) |
+| Tests in this group | 44 (44 WPT reftests); the list is [tests/css-filter-details.txt](tests/css-filter-details.txt) |
 | First goal (stage) | paint |
 | Crates | `paintlist`, `pixpaint`, `svgdom` |
 | Effort estimate | 5 days |
@@ -13,6 +13,8 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 ### Cause
 
 Many small causes. An empty element with a filter paints nothing, though the filter makes content; a primitive with an invalid value should give transparent black and turns the whole filter off; a filter in another file or a `data:` address is not loaded; `feImage` uses the wrong size.
+
+Two tests are about something else: a filtered element with a `perspective` of its own, whose child is turned in space (`filter-in-3d-transformed-ancestor-child-crossing-eye-plane.html` and `…-near-eye-plane.html`). They passed while nothing was drawn in perspective ([KI-16](../../KNOWN-ISSUES.md)). Not confirmed: `RenderLayer::setupFilters()` sizes the filter's picture with the flat bounds of the layer, and the child in perspective is much larger. That code is in `crates/paintcompose`.
 
 Examples: `css/filter-effects/blur-text.html`, `css/filter-effects/filter-region-calc-001.html`.
 
@@ -31,4 +33,5 @@ Examples: `css/filter-effects/blur-text.html`, `css/filter-effects/filter-region
 
 - `crates/paintlist/native/Source/WebCore/platform/graphics/filters/`
 - `crates/svgdom/native/Source/WebCore/svg/`
+- `crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerPaint.cpp` (filters around a perspective)
 - tests next to the code you change, and this brief if the cause turns out to be different

@@ -5,12 +5,7 @@ wpt-reftest	css/css-shapes/shape-outside/shape-box/shape-outside-border-box-with
 wpt-reftest	css/css-shapes/shape-outside/shape-box/shape-outside-border-box-with-margin.html
 wpt-reftest	css/css-shapes/shape-outside/shape-box/shape-outside-content-box-with-margin.html
 wpt-reftest	css/css-shapes/shape-outside/shape-box/shape-outside-padding-box-with-margin.html
-wpt-reftest	css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-005.html
-wpt-reftest	css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-006.html
-wpt-reftest	css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-009.html
-wpt-reftest	css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-010.html
 wpt-reftest	css/css-shapes/shape-outside/shape-image/shape-image-024.html
-wpt-reftest	css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-053.html
 wpt-reftest	css/css-shapes/shape-outside/supported-shapes/path/shape-outside-path-000.html
 wpt-reftest	css/css-shapes/shape-outside/supported-shapes/path/shape-outside-path-001.html
 wpt-reftest	css/css-shapes/shape-outside/supported-shapes/path/shape-outside-path-002.html
