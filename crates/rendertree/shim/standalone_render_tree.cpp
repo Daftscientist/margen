@@ -3,6 +3,7 @@
 #include "config.h"
 #include "standalone_render_tree.h"
 
+#include "AXNotificationSink.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
@@ -386,6 +387,10 @@ private:
     {
         auto style = ComputedStyle::cloneIncludingPseudoElements(*update.style);
 
+        // An accessibility tree of the document, if there is one, follows the render tree.
+        if (CheckedPtr sink = m_document->axSink())
+            sink->onStyleChange(element, update.changes, element.renderOrDisplayContentsStyle(), &style);
+
         if (update.changes.contains(Style::Change::Renderer) && (element.renderer() || element.hasDisplayContents())) {
             // The position may be before a renderer that is about to go.
             if (!element.renderer())
@@ -427,6 +432,8 @@ private:
         renderer->initializeStyle();
         m_builder.attach(insertionPosition.parent(), WTF::move(renderer), insertionPosition.nextSibling());
         m_created.add(element);
+        if (CheckedPtr sink = m_document->axSink())
+            sink->onRendererCreated(element);
     }
 
     // MARK: Text
@@ -462,6 +469,13 @@ private:
             return;
 
         text.setRenderer(renderer.get());
+        attachTextRenderer(WTF::move(renderer), parent, WTF::move(wrapperStyle));
+        if (CheckedPtr sink = m_document->axSink())
+            sink->onRendererCreated(text);
+    }
+
+    void attachTextRenderer(RenderPtr<RenderText>&& renderer, RenderElement& parent, std::unique_ptr<ComputedStyle>&& wrapperStyle)
+    {
         if (!wrapperStyle) {
             m_builder.attach(parent, WTF::move(renderer), position().nextSibling());
             return;
@@ -684,6 +698,8 @@ StandaloneRenderTree::StandaloneRenderTree(Document& document)
     m_view = renderState.renderView.get();
     document.Node::setRenderer(m_view);
     m_view->initializeStyle();
+    if (CheckedPtr sink = document.axSink())
+        sink->onRendererCreated(document);
 }
 
 StandaloneRenderTree::~StandaloneRenderTree()

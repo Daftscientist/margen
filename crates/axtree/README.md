@@ -62,7 +62,7 @@ cargo test -p axtree
 - **The tree of a document without a page**: roles from HTML elements and from `role`, names by the accessible name computation (labels, `aria-label`, `aria-labelledby`, `alt`, content, `title`), descriptions, values and ranges, 29 states, heading levels, and the text of an object.
 - **What is left out**: elements that are not displayed, `aria-hidden`, images with an empty `alt`, and plain containers.
 - **Changes**: nodes added and removed, elements shown and hidden, attributes, text and the value of a field. The document records what changed; `update()` takes it up.
-- **Any order of dropping**: the render tree, the document and the accessibility tree can go in any order. An object whose node is gone answers `None` or empty.
+- **Any order of dropping**: the render tree, the document and the accessibility tree can go in any order. An object that is no longer in the tree answers `None` or empty.
 - **The boundary**: [tests/boundary.rs](tests/boundary.rs) fails when another crate includes one of the tree's headers, when the tree asks which platform it is on or uses a second thread, or when a file is missing from the crate's records.
 
 **Works today, in the whole engine only:**
@@ -70,7 +70,7 @@ cargo test -p axtree
 | What | Why not here |
 |---|---|
 | `Object::bounds()` | A rectangle comes from layout. The layout of the render tree is in no crate yet: it runs in the whole engine ([`rendertree`](../rendertree/README.md#what-works-today-and-what-is-planned)). Here `bounds()` is `None` |
-| Whether an object is on screen (`State::Showing`), and the text of a list item's marker | They also come from layout |
+| Whether an object is on screen (`State::Showing`), the text of a list item's marker, and leaving out images of a pixel or less | They also come from layout. Everything else in the tree is the same: both tests build one page and expect the same objects |
 | The tree of a document that a page shows: focus, selection, frames, scrolling to an object, editing | The page runtime answers these. A document without a page gets WebKit's answers for a document without a frame |
 | The AT-SPI bridge for Linux | It is a platform adapter, in `webkit/Source/WebCore/accessibility/atspi`, and is installed by the program |
 
@@ -96,7 +96,7 @@ The engine job runs `margen_axtree_plumbing`, this crate's test on the whole eng
 | `range()`, `heading_level()` | The value and limits of a slider or progress bar; the level of a heading. |
 | `bounds() -> Option<Rect>` | Where it is in the document, in CSS pixels. `None` without a layout. |
 | `node()`, `parent()`, `children()` | The node it stands for, and its place in the tree. |
-| `exists()` | Whether the object is still in the tree. A handle to one that is gone is safe to use. |
+| `exists()` | Whether the object is in the tree now: its node was not removed or hidden. A handle to one that is not is safe to use. |
 
 Trees and objects can be used from any thread: every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)). The API is built on the C functions of [include/margen/axtree.h](include/margen/axtree.h) (`margen_ax_*`).
 

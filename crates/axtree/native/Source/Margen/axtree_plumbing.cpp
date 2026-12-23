@@ -209,8 +209,32 @@ void checkRolesAndNames()
     CHECK(!tree->objectForNode(page.element("hidden")));
     CHECK(!tree->objectForNode(page.element("silent")));
 
+    // The crate's own test (tests/tree.rs, the_tree_a_layout_gives) expects this tree of this page without a layout.
+    CHECK_TEXT(dump(*tree), R"TREE(WebArea
+  LandmarkNavigation "Main"
+    Link "Home"
+  LandmarkMain
+    Heading "Fruit"
+    Paragraph
+    List
+      ListItem "Apple"
+        ListMarker "• "
+      ListItem "Pear"
+        ListMarker "• "
+    TextGroup
+      Image "A pear"
+      Button "Buy"
+      Label
+      TextField "Count"
+        SpinButtonPart
+        SpinButtonPart
+    Table
+      Row
+        Cell
+      Row
+        Cell
+)TREE");
     std::puts("axtree roles and names: GREEN");
-    std::printf("%s", dump(*tree).utf8().data());
 }
 
 void checkStates()

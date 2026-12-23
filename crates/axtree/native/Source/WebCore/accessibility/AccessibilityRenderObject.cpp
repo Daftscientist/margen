@@ -725,6 +725,37 @@ static bool webAreaIsPresentational(RenderObject* renderer)
     return ownerElement && hasPresentationRole(*ownerElement);
 }
 
+// What the lines of a block hold, which decides whether the block is an object of its own.
+struct LineContent {
+    bool hasContent { false }; // Text or an inline-level box.
+    bool hasBlocks { false }; // A block inside an inline.
+};
+
+static LineContent lineContent(const RenderBlockFlow& block)
+{
+    if (block.view().everHadLayout()) {
+        // FIXME: Do we really need to check for SVG content here?
+        return {
+            block.hasContentfulInlineLine() || (block.svgTextLayout() && block.svgTextLayout()->lineCount()),
+            block.hasBlocksInInlineLayout()
+        };
+    }
+
+    // The document was never laid out, so no block has lines. Ask the renderers that would be on them.
+    LineContent result;
+    for (auto* renderer = block.firstChild(); renderer;) {
+        if (auto* text = dynamicDowncast<RenderText>(*renderer))
+            result.hasContent |= !text->text().isEmpty() && (!text->style().collapseWhiteSpace() || !text->text().containsOnly<isASCIIWhitespace>());
+        else if (is<RenderInline>(*renderer)) {
+            renderer = renderer->nextInPreOrder(&block);
+            continue;
+        } else if (renderer->isInFlow())
+            (renderer->isInline() ? result.hasContent : result.hasBlocks) = true;
+        renderer = renderer->nextInPreOrderAfterChildren(&block);
+    }
+    return result;
+}
+
 bool AccessibilityRenderObject::computeIsIgnored() const
 {
 #if ASSERT_ENABLED
@@ -961,7 +992,8 @@ bool AccessibilityRenderObject::computeIsIgnored() const
         if (hasAccNameAttribute())
             return false;
 
-        if (image) {
+        // Before the first layout no image has a size.
+        if (image && image->view().everHadLayout()) {
             // check for one-dimensional image
             if (image->borderBoxHeight() <= 1 || image->borderBoxWidth() <= 1)
                 return true;
@@ -1016,10 +1048,9 @@ bool AccessibilityRenderObject::computeIsIgnored() const
     // https://github.com/WebKit/WebKit/commit/ddeb923489b58fd890527bf0e432ebe6a477d2ef
     // Results in a lot of useless generics being exposed, which is wasteful. We should remove this.
     WeakPtr blockFlow = dynamicDowncast<RenderBlockFlow>(*m_renderer);
-    if (blockFlow && m_renderer->childrenInline() && !canSetFocusAttribute() && !blockFlow->hasBlocksInInlineLayout()) {
-        // FIXME: Do we really need to check for SVG content here?
-        auto hasInlineOrSVGContent = blockFlow->hasContentfulInlineLine() || (blockFlow->svgTextLayout() && blockFlow->svgTextLayout()->lineCount());
-        return !hasInlineOrSVGContent && !clickableSelfOrAncestor();
+    if (blockFlow && m_renderer->childrenInline() && !canSetFocusAttribute()) {
+        if (auto content = lineContent(*blockFlow); !content.hasBlocks)
+            return !content.hasContent && !clickableSelfOrAncestor();
     }
 
     if (isCanvas()) {
@@ -1031,7 +1062,7 @@ bool AccessibilityRenderObject::computeIsIgnored() const
             return false;
         }
 
-        if (WeakPtr canvasBox = dynamicDowncast<RenderBox>(*m_renderer)) {
+        if (WeakPtr canvasBox = dynamicDowncast<RenderBox>(*m_renderer); canvasBox && canvasBox->view().everHadLayout()) {
             if (canvasBox->borderBoxHeight() <= 1 || canvasBox->borderBoxWidth() <= 1)
                 return true;
         }

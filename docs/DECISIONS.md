@@ -2087,7 +2087,8 @@ Fixes that also change normal grids. The first four and the last were each confi
 - **One place says what an object is called.** The name, the description and the states of an object were computed in the AT-SPI bridge. They are in `AXObjectProperties` now, and the bridge and the Rust API both use them, so a test sees what a screen reader hears.
 - **The caller owns the render tree.** `AccessibilityTree::build` needs a document with a render tree and never makes one. A program that has a render tree does not get a second one, and it is clear what to update first.
 - **The layout-dependent editing model is `rendertree`'s.** `VisiblePosition`, `TextIterator` and `VisibleUnits` read renderers and their lines and nothing above them. The one part that asks the compositor (`computeEnclosingLayer`) was split off and stays in `webkit/`.
-- **Without a layout there are no bounds.** The answer is `None`, not a rectangle of zeros.
+- **Without a layout the tree has the same objects, and no bounds.** WebKit makes a block an object when its lines show something, so a document that was never laid out would lose its paragraphs. Then the renderers that would be on the lines are asked. Bounds are `None`, not a rectangle of zeros.
+- **The render tree tells the accessibility tree what it does.** The crate's own updater (`crates/rendertree/shim/standalone_render_tree.cpp`) reports new renderers and changed styles to the document's accessibility sink, as the style composer does in the whole engine. Without it an element that was hidden and shown again had an object without a renderer.
 - **One thread.** The copy of the tree for a second thread was compiled out here, and is deleted with its locks and timeouts.
 
 **Alternatives.**

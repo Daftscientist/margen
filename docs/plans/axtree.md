@@ -14,7 +14,7 @@
 
 | What | Missing symbols, or the place | Owner |
 |---|---|---|
-| Bounds, `State::Showing`, and the text of list markers | No symbol is missing: the code links and answers "no layout". The layout of the render tree (the renderers' layout halves in `webkit/Source/WebCore/rendering`, and `layout/`) is not linked | The whole engine today; `boxlayout` when it lays out a render tree |
+| Bounds, `State::Showing`, the text of list markers, and leaving out images and canvases of a pixel or less | No symbol is missing: the code links and answers "no layout". The layout of the render tree (the renderers' layout halves in `webkit/Source/WebCore/rendering`, and `layout/`) is not linked | The whole engine today; `boxlayout` when it lays out a render tree |
 | Scrolling an object into view, and extending a selection to the end of its line | `AccessibilityPageFreeOperations::scrollRectToVisible` and `selectionExtendedToLineBoundary`, an interface of `domtree`. The page runtime implements it (`page/AccessibilityRuntimeHostImpl.cpp`), with `LocalFrameView::scrollRectToVisible` and `FrameSelection::modify`. Without a page runtime nothing registers it, and the Rust API calls neither | `pagerun` |
 | Focus, selection, frames, editing, spelling | `AccessibilityRuntimeHost`: the page runtime's host for a page, `AXDetachedRuntimeHost` (this crate) for a document without one | `pagerun` |
 | The compositing layer around a range (`computeEnclosingLayer`) | Was part of `rendering/editing/EditingLayout.cpp`. It asks the compositor, so it stayed in `webkit/Source/WebCore/rendering/editing/EnclosingLayer.cpp` when that file moved to `rendertree`; accessibility does not use it | `paintcompose` |

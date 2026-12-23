@@ -219,8 +219,9 @@ impl Drop for AccessibilityTree {
 
 /// One object of an [`AccessibilityTree`]: a button, a heading, a list, a picture.
 ///
-/// This is a handle. The object belongs to the tree and leaves it when its node does; then [`Object::exists`] is false and the
-/// other functions answer `None` or empty. Two handles are equal when they are of the same object.
+/// This is a handle. The object belongs to the tree and leaves it when its node is removed or hidden; then [`Object::exists`]
+/// is false and the other functions answer `None` or empty. The object of an element that was hidden is back when the element
+/// is shown again. Two handles are equal when they are of the same object.
 pub struct Object {
     raw: NativePtr,
 }
@@ -249,7 +250,7 @@ impl Object {
         })
     }
 
-    /// Whether the object is still in the tree.
+    /// Whether the object is in the tree now.
     pub fn exists(&self) -> bool {
         let object = self.raw;
         run(move || unsafe { sys::margen_ax_object_exists(object.get()) })

@@ -72,7 +72,15 @@ RefPtr<AccessibilityObject> AXDocumentTree::objectForNode(Node& node) const
     if (!cache || &node.document() != m_document.ptr() || !node.isConnected())
         return nullptr;
     RefPtr object = cache->getOrCreate(node);
-    return object && !object->isIgnored() ? object : nullptr;
+    return object && contains(*object) ? object : nullptr;
+}
+
+bool AXDocumentTree::contains(const AccessibilityObject& object)
+{
+    if (object.isDetached())
+        return false;
+    RefPtr document = object.document();
+    return document && renderViewOf(*document) && !object.isIgnored();
 }
 
 RefPtr<AccessibilityObject> AXDocumentTree::parent(const AccessibilityObject& object)

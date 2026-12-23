@@ -70,10 +70,10 @@ TreeObjectHandle* handleTo(RefPtr<AccessibilityObject>&& object)
     return object ? new TreeObjectHandle { object.releaseNonNull() } : nullptr;
 }
 
-// The object, or null once it has left the tree.
+// The object, or null when it is not in the tree now.
 AccessibilityObject* attached(const TreeObjectHandle* handle)
 {
-    return handle->object->isDetached() ? nullptr : handle->object.ptr();
+    return AXDocumentTree::contains(handle->object) ? handle->object.ptr() : nullptr;
 }
 
 char* copyOut(const String& string, size_t* length)

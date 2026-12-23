@@ -120,7 +120,7 @@ fn what_has_no_object() {
 
 #[test]
 fn walking_the_tree() {
-    let page = Page::new("<!DOCTYPE html><title>T</title><main><h1>Title</h1><ul><li>a<li>b</ul><button>Go</button></main>");
+    let page = Page::new("<!DOCTYPE html><title>T</title><main><h1>Title</h1><ul><li>a<li>b</ul><button style='display: block'>Go</button></main>");
     assert_eq!(
         page.tree.outline(),
         "WebArea \"T\"\n  LandmarkMain\n    Heading \"Title\"\n    List\n      ListItem \"a\"\n        ListMarker\n      \
@@ -177,7 +177,7 @@ fn states_of_controls() {
 #[test]
 fn the_tree_follows_the_document() {
     let page = Page::new(
-        r#"<!DOCTYPE html><main><h1>One</h1><button id="gone">Gone</button><button id="toggle" aria-pressed="false">t</button>
+        r#"<!DOCTYPE html><style>button, a { display: block }</style><main><h1>One</h1><button id="gone">Gone</button><button id="toggle" aria-pressed="false">t</button>
         <div id="later" hidden role="note" aria-label="Later">x</div></main>"#,
     );
     let roles = || page.object("main").children().iter().map(Object::role).collect::<Vec<_>>();
@@ -214,6 +214,116 @@ fn the_tree_follows_the_document() {
     page.node("#toggle").set_attribute("role", "switch").unwrap();
     page.update();
     assert_eq!(page.object("#toggle").role(), "switch");
+}
+
+/// The page and the tree of the test on the whole engine, where the page is laid out
+/// (native/Source/Margen/axtree_plumbing.cpp). Without a layout only the text of the list markers is missing.
+#[test]
+fn the_tree_a_layout_gives() {
+    let page = Page::new(
+        r#"<!doctype html><title>Shop</title>
+      <nav aria-label="Main"><a id="home" href="/">Home</a></nav>
+      <main><h1 id="title">Fruit</h1><p id="text">Fresh <b>today</b></p>
+      <ul id="list"><li>Apple</li><li>Pear</li></ul>
+      <img id="picture" alt="A pear" width="10" height="10"><img alt="" width="10" height="10">
+      <button id="buy" title="Puts it in the basket">Buy</button>
+      <label for="count">Count</label><input id="count" type="number" value="3">
+      <div id="hidden" hidden>Not shown</div><div id="silent" aria-hidden="true">Not said</div>
+      <table id="table"><tr><th>Kind</th></tr><tr><td>Conference</td></tr></table></main>"#,
+    );
+    let expected = r#"WebArea "Shop"
+  LandmarkNavigation "Main"
+    Link "Home"
+  LandmarkMain
+    Heading "Fruit"
+    Paragraph
+    List
+      ListItem "Apple"
+        ListMarker
+      ListItem "Pear"
+        ListMarker
+    TextGroup
+      Image "A pear"
+      Button "Buy"
+      Label
+      TextField "Count"
+        SpinButtonPart
+        SpinButtonPart
+    Table
+      Row
+        Cell
+      Row
+        Cell
+"#;
+    assert_eq!(page.tree.outline(), expected);
+}
+
+/// A block of text is an object, and one that shows nothing is not. A browser asks the lines of the block; without a layout
+/// there are none.
+#[test]
+fn blocks_of_text() {
+    let page = Page::new(
+        r#"<!DOCTYPE html><p>Fresh <b>today</b></p><div id="plain">Plain</div><div id="inside"><i><b>x</b></i></div>
+        <div id="empty"></div><div id="spaces"> <i> </i> </div><pre id="kept">  </pre>
+        <div id="break"><br></div><div id="picture"><img alt="A pear" src="pear.png"></div>
+        <img id="bare" src="pear.png">"#,
+    );
+    assert_eq!(page.object("p").role(), "paragraph");
+    for (selector, text) in [("p", "Fresh today"), ("#plain", "Plain"), ("#inside", "x")] {
+        assert_eq!(page.object(selector).text(), text);
+    }
+    assert_eq!(page.object("#picture").children(), [page.object("#picture img")]);
+    assert_eq!(page.object("#bare").kind(), "Image");
+    for selector in ["#kept", "#break"] {
+        assert!(page.object(selector).exists(), "{selector}");
+    }
+    for selector in ["#empty", "#spaces"] {
+        assert!(page.tree.object(&page.node(selector)).is_none(), "{selector}");
+    }
+
+    page.node("#empty").set_text_content("Not any more").unwrap();
+    page.node("#plain").set_text_content("").unwrap();
+    page.update();
+    assert_eq!(page.object("#empty").text(), "Not any more");
+    assert!(page.tree.object(&page.node("#plain")).is_none());
+    // The updated tree is the one that a new document with this content gets.
+    let fresh = Page::new(&format!("<!DOCTYPE html>{}", page.node("body").serialize_children()));
+    assert_eq!(page.tree.outline(), fresh.tree.outline());
+}
+
+/// An element that is hidden leaves the tree, and its object is back when it is shown again.
+#[test]
+fn hidden_and_shown() {
+    let page = Page::new(r#"<!DOCTYPE html><main><h1>One</h1><p id="text">Some <b>text</b></p></main>"#);
+    let whole = page.tree.outline();
+    let (title, text) = (page.object("h1"), page.object("#text"));
+
+    page.node("h1").set_attribute("hidden", "").unwrap();
+    page.node("#text").set_attribute("style", "visibility: hidden").unwrap();
+    page.update();
+    assert!(!title.exists() && !text.exists());
+    assert_eq!((title.role(), title.node().is_none()), (String::new(), true));
+    assert!(page.object("main").children().is_empty());
+
+    page.node("h1").remove_attribute("hidden").unwrap();
+    page.node("#text").remove_attribute("style").unwrap();
+    page.update();
+    assert_eq!((title.role().as_str(), title.name().as_str()), ("heading", "One"));
+    assert_eq!(text.text(), "Some text");
+    assert_eq!(page.tree.outline(), whole);
+}
+
+/// A document can get a new render tree while it has an accessibility tree, which then describes the new one.
+#[test]
+fn a_new_render_tree() {
+    let document = document("<!DOCTYPE html><title>T</title><main><h1>One</h1><p>Text</p><ul><li>a</ul></main>");
+    let render = RenderTree::build(&document).unwrap();
+    let tree = AccessibilityTree::build(&document).unwrap();
+    let whole = tree.outline();
+    drop(render);
+    let _render = RenderTree::build(&document).unwrap();
+    tree.update();
+    assert_eq!(tree.outline(), whole);
 }
 
 /// What a field holds is read from the field, so it is new even without an update.

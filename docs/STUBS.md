@@ -890,7 +890,7 @@ Scope that SVG leaves out. Nothing was stubbed to draw it. What works, and the s
 
 | What | Status |
 |---|---|
-| Bounds, `State::Showing` and the text of list markers without the whole engine | They come from layout, and the layout of the render tree is in no crate yet. The crate answers that there is none (`bounds()` is `None`). Removed when a crate lays out a render tree |
+| Bounds, `State::Showing`, the text of list markers, and leaving out images and canvases of a pixel or less, without the whole engine | They come from layout, and the layout of the render tree is in no crate yet. The crate answers that there is none (`bounds()` is `None`), and keeps every image. Which blocks have text, which WebKit reads from the lines, is read from the renderers instead. Removed when a crate lays out a render tree |
 | A tree from a `Window` | `AccessibilityTree::build` takes a `domtree` document with a render tree. The public API is the web's, from one `Window` ([BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21)). Removed with `Layout` on the `Window` |
 | Telling a program which objects changed | The Rust API brings the tree up to date at `update()` and does not report changes. In the engine a platform bridge gets them (`AXPlatformBridge.h`). Removed when the Rust API gets a listener |
 | Scrolling to an object and extending a selection to the end of its line, without a page | `AccessibilityPageFreeOperations`, implemented by the page runtime (`LocalFrameView`, `FrameSelection`). Without one nothing registers it; the Rust API calls neither. Removed when `pagerun` is a crate |
