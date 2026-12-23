@@ -26,6 +26,10 @@ All of it is in [src/](src/).
 - `Ffi::new(name)` is the crate's C interface, `include/margen/<name>.h`. `.header(file)` adds another header of the crate, `.dep(links, module)` a crate below whose header this one includes (its types come from the Rust module `module`, such as `"domtree::sys"`, so a handle has one Rust type everywhere), `.replace`, `.signed_macros` and `.callback_structs` adjust the generated code. `configure(&mut build)` adds the header's include directories to a build; `generate()` writes the declarations, tells the crates above where the header is and prints `cargo:rerun-if-changed` for every header bindgen read.
 - `lto::apply(&mut build)` (called by `configure`) compiles the C++ to ThinLTO bitcode when the Rust flags hold `-Clinker-plugin-lto`, after checking that clang's LLVM is not newer than rustc's. See "cross-language LTO" in [docs/DECISIONS.md](../../../docs/DECISIONS.md).
 
+- `one_struct_layout(&mut build)` (called by `configure`) keeps structures laid out on Windows as on every other system; `no_os()` says whether the build is for a target with no operating system.
+
+[no-os/](no-os/) configures the C++ library for those targets: which parts of libc++ exist without a system, and its threads and locks on the platform host's ([docs/PLATFORMS.md](../../../docs/PLATFORMS.md#targets-with-no-operating-system)). The files are used by [`scripts/gha-build/system.sh`](../../../scripts/gha-build/system.sh), which sets up the compiler.
+
 A typical `build.rs`:
 
 ```rust
@@ -53,7 +57,7 @@ pub mod sys {
 
 ## Crates it pulls in
 
-None of the Margen crates. It uses `cc` (drives the C++ compiler), `pkg-config` (finds the GLib, HarfBuzz and libxml2 headers) and `bindgen` (generates the Rust declarations; it loads libclang when the build script runs).
+None of the Margen crates. It uses `cc` (drives the C++ compiler), `pkg-config` (finds the ICU, HarfBuzz and libxml2 headers) and `bindgen` (generates the Rust declarations; it loads libclang when the build script runs).
 
 ## Build and test
 
