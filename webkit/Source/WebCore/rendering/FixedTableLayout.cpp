@@ -98,7 +98,7 @@ float FixedTableLayout::calcWidthArray()
         if (col->isTableColumnGroupWithColumnChildren())
             continue;
 
-        auto colStyleLogicalWidth = col->style().logicalWidth();
+        auto colStyleLogicalWidth = col->constrainedLogicalWidth();
         auto colUsedZoom = col->style().usedZoomForLength();
         float effectiveColWidth = 0;
         if (auto fixedColStyleLogicalWidth = colStyleLogicalWidth.tryFixed(); fixedColStyleLogicalWidth && fixedColStyleLogicalWidth->isPositive())
@@ -190,8 +190,14 @@ std::pair<LayoutUnit, LayoutUnit> FixedTableLayout::computeIntrinsicLogicalWidth
 void FixedTableLayout::applyContentLogicalWidthQuirks(LayoutUnit& minWidth, LayoutUnit& maxWidth) const
 {
     auto& tableLogicalWidth = m_table->style().logicalWidth();
-    if (auto fixedTableLogicalWidth = tableLogicalWidth.tryFixed(); fixedTableLogicalWidth && fixedTableLogicalWidth->isPositive())
-        minWidth = maxWidth = std::max(minWidth, LayoutUnit(fixedTableLogicalWidth->resolveZoom(m_table->style().usedZoomForLength())) - m_table->bordersPaddingAndSpacingInRowDirection());
+    if (auto fixedTableLogicalWidth = tableLogicalWidth.tryFixed(); fixedTableLogicalWidth && fixedTableLogicalWidth->isPositive()) {
+        auto usedZoom = m_table->style().usedZoomForLength();
+        auto tableFixedWidth = LayoutUnit { fixedTableLogicalWidth->resolveZoom(usedZoom) };
+        if (auto fixedMaxWidth = m_table->style().logicalMaxWidth().tryFixed())
+            tableFixedWidth = std::min(tableFixedWidth, LayoutUnit { fixedMaxWidth->resolveZoom(usedZoom) });
+        tableFixedWidth += m_table->borderAndPaddingLogicalWidthForContentBoxSizing();
+        minWidth = maxWidth = std::max(minWidth, tableFixedWidth - m_table->bordersPaddingAndSpacingInRowDirection());
+    }
 
     /*
         <table style="width:100%; background-color:red"><tr><td>
@@ -323,6 +329,18 @@ void FixedTableLayout::layout()
     auto colPositionsSize = m_table->columnPositions().size();
     if (colPositionsSize > 0)
         m_table->setColumnPosition(colPositionsSize - 1, LayoutUnit(pos));
+
+    if (!m_table->collapseBorders() || !m_table->writingMode().isInlineFlipped())
+        return;
+
+    // The columns are measured from the right, and painting rounds positions to device pixels from the left. Put the column edges at
+    // device pixels, so that the collapsed borders are where they are in a table that runs from left to right.
+    float deviceScaleFactor = m_table->document().deviceScaleFactor();
+    LayoutUnit endPosition { pos };
+    for (unsigned i = 1; i < nEffCols; i++) {
+        LayoutUnit distanceFromEnd = endPosition - m_table->columnPositions()[i];
+        m_table->setColumnPosition(i, endPosition - LayoutUnit(floorToDevicePixel(distanceFromEnd, deviceScaleFactor)));
+    }
 }
 
 } // namespace WebCore

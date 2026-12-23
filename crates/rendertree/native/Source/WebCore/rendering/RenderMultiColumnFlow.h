@@ -89,7 +89,11 @@ public:
     // The point is physical, and the result is a physical location within the fragment.
     RenderFragmentContainer* physicalTranslationFromFlowToFragment(LayoutPoint&) const;
     
-    // This method is the inverse of the previous method and goes from fragment to flow.
+    // Map a logical position in the flow (without the flip of flipped block directions) to the logical position in the
+    // multi-column container of the column that lays it out.
+    LayoutPoint logicalPositionInMultiColumnBlock(LayoutPoint) const;
+
+    // This method is the inverse of the previous methods and goes from fragment to flow.
     LayoutSize physicalTranslationFromFragmentToFlow(const RenderMultiColumnSet*, const LayoutPoint&) const;
     
     bool nodeAtPoint(const HitTestRequest&, HitTestResult&, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestAction) override;

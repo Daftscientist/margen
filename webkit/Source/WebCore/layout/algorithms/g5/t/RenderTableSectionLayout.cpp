@@ -594,6 +594,8 @@ void RenderTableSection::layoutRows()
 
     updateLayerTransform();
 
+    // The overflow of the section includes these boxes, so they come first.
+    layoutOutOfFlowBoxes(RelayoutChildren::Yes);
     computeOverflowFromCells(numberOfRows, numberOfEffectiveColumns);
 }
 
@@ -641,6 +643,7 @@ void RenderTableSection::computeOverflowFromCells(unsigned totalRows, unsigned n
         }
     }
     ASSERT(hasOverflowingCell == this->hasOverflowingCell());
+    addOverflowFromOutOfFlowBoxes();
 }
 
 void RenderTableSection::setLogicalPositionForCell(RenderTableCell* cell, unsigned effectiveColumn) const

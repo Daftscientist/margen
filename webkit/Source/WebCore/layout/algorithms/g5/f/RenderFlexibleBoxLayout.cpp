@@ -469,6 +469,9 @@ std::pair<LayoutUnit, LayoutUnit> RenderFlexibleBox::computeIntrinsicLogicalWidt
     for (RenderBox* flexItem = firstChildBox(); flexItem; flexItem = flexItem->nextSiblingBox()) {
         if (flexItem->isOutOfFlowPositioned() || flexItem->isExcludedFromNormalLayout())
             continue;
+        // A collapsed item has no main size, but it still counts for the cross size of its line.
+        if (!FlexFormattingUtils::isColumnFlow(*this) && FlexFormattingUtils::isCollapsedFlexItem(*this, *flexItem))
+            continue;
         ++numItemsWithNormalLayout;
 
         // Pre-layout orthogonal children in order to get a valid value for the preferred width.

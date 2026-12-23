@@ -55,6 +55,202 @@
 
 namespace WebCore {
 
+// Content with very many rows in a row (e.g. enclosing columns of one pixel) continues in overflowing columns.
+static constexpr size_t maximumNumberOfRows = 1000;
+
+std::optional<RenderMultiColumnSet::EnclosingColumns> RenderMultiColumnSet::currentEnclosingColumns() const
+{
+    // This is only for the usual columns. Columns that stack in the block direction are pages, and not inside other columns.
+    if (!multiColumnFlow()->progressionIsInline())
+        return { };
+    CheckedPtr container = multiColumnBlockFlow();
+    CheckedPtr enclosingFlow = container->enclosingFragmentedFlow();
+    if (!enclosingFlow || !container->view().frameView().layoutContext().layoutState())
+        return { };
+    // Zero when the enclosing columns are not balanced yet, or when they cannot split the container.
+    auto enclosingColumnHeight = container->pageLogicalHeightForOffset(logicalTop());
+    if (!enclosingColumnHeight)
+        return { };
+    auto logicalTopInFlow = container->offsetFromLogicalTopOfFirstPage() + logicalTop();
+    return EnclosingColumns { logicalTopInFlow, enclosingFlow->pageRemainingLogicalHeightForOffset(logicalTopInFlow, ExcludePageBoundary), enclosingColumnHeight };
+}
+
+std::optional<LayoutUnit> RenderMultiColumnSet::specifiedColumnHeight() const
+{
+    CheckedRef style = multiColumnBlockFlow()->style();
+    if (auto columnHeight = style->columnHeight().tryLength())
+        return Style::evaluate<LayoutUnit>(*columnHeight, style->usedZoomForLength());
+    return { };
+}
+
+std::optional<RenderMultiColumnSet::WrappingRows> RenderMultiColumnSet::wrappingRows() const
+{
+    if (!multiColumnFlow()->progressionIsInline())
+        return { };
+    CheckedPtr container = multiColumnBlockFlow();
+    CheckedRef style = container->style();
+    auto columnHeight = specifiedColumnHeight();
+    if (style->columnWrap() == ColumnWrap::Nowrap || (style->columnWrap() == ColumnWrap::Auto && !columnHeight))
+        return { };
+    // Without a column-height, the columns are as tall as the multi-column container when that has a height.
+    if (!columnHeight && multiColumnFlow()->columnHeightAvailable())
+        columnHeight = multiColumnFlow()->columnHeightAvailable();
+
+    auto& rowGap = style->rowGap();
+    // As for the gap between columns, the normal gap is 1em.
+    auto gap = rowGap.isNormal() ? LayoutUnit { style->fontDescription().computedSize() }
+        : Style::evaluate<LayoutUnit>(rowGap, multiColumnFlow()->columnHeightAvailable(), style->usedZoomForLength());
+    return WrappingRows { columnHeight, gap, logicalTop() - container->borderAndPaddingBefore() };
+}
+
+RenderMultiColumnSet::WrappingRow RenderMultiColumnSet::wrappingRowAt(const WrappingRows& rows, const std::optional<EnclosingColumns>& enclosingColumns, LayoutUnit offset) const
+{
+    // There is always some progress from one row to the next.
+    auto distanceBetweenRows = std::max(1_lu, *rows.columnHeight + rows.gap);
+    CheckedPtr enclosingFlow = enclosingColumns ? multiColumnBlockFlow()->enclosingFragmentedFlow() : nullptr;
+    if (!enclosingFlow) {
+        auto rowLogicalTop = offset - intMod(rows.logicalTop + offset, distanceBetweenRows);
+        return { rowLogicalTop, rowLogicalTop + distanceBetweenRows };
+    }
+
+    auto remainingHeightInEnclosingColumn = [&](LayoutUnit offset, PageBoundaryRule pageBoundaryRule) {
+        return enclosingFlow->pageRemainingLogicalHeightForOffset(enclosingColumns->logicalTopInFlow + offset, pageBoundaryRule);
+    };
+    auto rowLogicalTop = -rows.logicalTop;
+    while (true) {
+        auto nextRowLogicalTop = rowLogicalTop + distanceBetweenRows;
+        auto rowLogicalBottom = rowLogicalTop + *rows.columnHeight;
+        if (auto remainingHeight = remainingHeightInEnclosingColumn(rowLogicalBottom, IncludePageBoundary); remainingHeight <= rows.gap) {
+            // The gap ends with the enclosing column.
+            nextRowLogicalTop = std::max(rowLogicalTop + 1_lu, rowLogicalBottom + remainingHeight);
+        } else if (auto remainingHeight = remainingHeightInEnclosingColumn(nextRowLogicalTop, ExcludePageBoundary); remainingHeight < std::min(*rows.columnHeight, enclosingColumns->columnHeight)) {
+            // A row goes to the next enclosing column rather than that it is split without need.
+            nextRowLogicalTop += remainingHeight;
+        }
+        if (offset < nextRowLogicalTop)
+            return { rowLogicalTop, nextRowLogicalTop };
+        rowLogicalTop = nextRowLogicalTop;
+    }
+}
+
+LayoutUnit RenderMultiColumnSet::logicalTopOfRowFrom(LayoutUnit offset) const
+{
+    if (!m_wrappingRows || !m_wrappingRows->columnHeight)
+        return offset;
+    auto row = wrappingRowAt(*m_wrappingRows, m_enclosingColumns, offset);
+    return offset < row.logicalTop + std::max(1_lu, *m_wrappingRows->columnHeight) ? offset : row.logicalTopOfNextRow;
+}
+
+LayoutUnit RenderMultiColumnSet::logicalTopForSpannerInRows(LayoutUnit spannerLogicalTop, LayoutUnit spannerLogicalHeight) const
+{
+    auto rows = wrappingRows();
+    if (!rows || !rows->columnHeight)
+        return spannerLogicalTop;
+    auto offset = spannerLogicalTop - logicalTop();
+    auto row = wrappingRowAt(*rows, currentEnclosingColumns(), offset);
+    if (offset == row.logicalTop || offset + spannerLogicalHeight <= row.logicalTop + *rows->columnHeight)
+        return spannerLogicalTop;
+    return logicalTop() + row.logicalTopOfNextRow;
+}
+
+void RenderMultiColumnSet::updateRowLimits(bool initial)
+{
+    auto enclosingColumns = currentEnclosingColumns();
+    auto newWrappingRows = wrappingRows();
+    if (!initial && enclosingColumns == m_enclosingColumns && newWrappingRows == m_wrappingRows)
+        return;
+
+    m_enclosingColumns = enclosingColumns;
+    m_wrappingRows = newWrappingRows;
+    m_fullRows.clear();
+    m_lastRow = { logicalTopOfRowFrom(0_lu), { }, { } };
+    m_repeatsLastRow = false;
+    m_isMeasuringLastRow = false;
+    m_spaceShortageInEnclosingColumn = { };
+    if (!initial && requiresBalancing()) {
+        // The set has moved. Start over with balancing.
+        m_computedColumnHeight = 0;
+        m_isMeasuringLastRow = true;
+    }
+}
+
+LayoutUnit RenderMultiColumnSet::remainingHeightForRow(LayoutUnit offset) const
+{
+    LayoutUnit remainingHeight = RenderFragmentedFlow::maxLogicalHeight();
+    if (m_wrappingRows && m_wrappingRows->columnHeight) {
+        // The used value of column-height is at least 1px for the content that a column gets.
+        auto rowLogicalBottom = wrappingRowAt(*m_wrappingRows, m_enclosingColumns, offset).logicalTop + std::max(1_lu, *m_wrappingRows->columnHeight);
+        remainingHeight = std::max(0_lu, rowLogicalBottom - offset);
+    }
+    if (!m_enclosingColumns)
+        return remainingHeight;
+    if (!offset)
+        return std::min(remainingHeight, m_enclosingColumns->remainingHeight);
+    if (CheckedPtr enclosingFlow = multiColumnBlockFlow()->enclosingFragmentedFlow()) {
+        auto remainingHeightInEnclosingColumn = enclosingFlow->pageRemainingLogicalHeightForOffset(m_enclosingColumns->logicalTopInFlow + offset, ExcludePageBoundary);
+        if (remainingHeightInEnclosingColumn > 0)
+            return std::min(remainingHeight, remainingHeightInEnclosingColumn);
+    }
+    return remainingHeight;
+}
+
+bool RenderMultiColumnSet::fillsRows() const
+{
+    auto hasRowHeight = m_enclosingColumns || (m_wrappingRows && m_wrappingRows->columnHeight);
+    return hasRowHeight && multiColumnBlockFlow()->style().columnFill() == ColumnFill::Auto;
+}
+
+LayoutUnit RenderMultiColumnSet::maxHeightOfLastRow() const
+{
+    auto maxHeight = std::max(0_lu, m_maxColumnHeight - m_lastRow.logicalTop);
+    return hasRowLimits() ? std::min(maxHeight, remainingHeightForRow(m_lastRow.logicalTop)) : maxHeight;
+}
+
+void RenderMultiColumnSet::createRowsToFill()
+{
+    m_fullRows.clear();
+    m_lastRow = { logicalTopOfRowFrom(0_lu), { }, { } };
+    m_repeatsLastRow = false;
+
+    // Rows that wrap go on below the multi-column container when they do not fit.
+    auto heightToFill = m_wrappingRows ? 0_lu : columnHeightToFill();
+    auto totalHeight = heightToFill ? heightAdjustedForSetOffset(heightToFill) : RenderFragmentedFlow::maxLogicalHeight();
+    while (true) {
+        auto remainingHeight = totalHeight - m_lastRow.logicalTop;
+        auto rowHeight = std::min(remainingHeight, remainingHeightForRow(m_lastRow.logicalTop));
+        setAndConstrainColumnHeight(rowHeight);
+        if (rowHeight >= remainingHeight || m_fullRows.size() >= maximumNumberOfRows)
+            return;
+        auto nextLogicalTop = logicalTopOfRowFrom(m_lastRow.logicalTop + rowHeight);
+        auto hasOneLimit = !m_enclosingColumns || !m_wrappingRows;
+        if (!heightToFill && hasOneLimit && remainingHeightForRow(nextLogicalTop) == rowHeight) {
+            m_repeatsLastRow = true;
+            m_repeatedRowDistance = nextLogicalTop - m_lastRow.logicalTop;
+            return;
+        }
+        m_fullRows.append({ m_lastRow.logicalTop, m_lastRow.logicalTopInFlow, rowHeight });
+        m_lastRow = { nextLogicalTop, m_lastRow.logicalTopInFlow + m_computedColumnCount * rowHeight, { } };
+    }
+}
+
+void RenderMultiColumnSet::startNewRow()
+{
+    // The content that is in the overflowing columns would have fitted if the enclosing column was taller by the smallest shortage.
+    if (m_enclosingColumns && m_minSpaceShortage > 0 && m_minSpaceShortage != RenderFragmentedFlow::maxLogicalHeight())
+        m_spaceShortageInEnclosingColumn = std::min(m_minSpaceShortage, m_spaceShortageInEnclosingColumn.value_or(m_minSpaceShortage));
+
+    m_fullRows.append({ m_lastRow.logicalTop, m_lastRow.logicalTopInFlow, m_computedColumnHeight });
+    auto nextLogicalTop = m_lastRow.logicalTop + m_computedColumnHeight;
+    if (m_wrappingRows) {
+        // Columns that are shorter because of forced breaks do not make the row shorter.
+        nextLogicalTop = m_wrappingRows->columnHeight ? logicalTopOfRowFrom(m_lastRow.logicalTop + remainingHeightForRow(m_lastRow.logicalTop))
+            : nextLogicalTop + m_wrappingRows->gap;
+    }
+    m_lastRow = { nextLogicalTop, m_lastRow.logicalTopInFlow + m_computedColumnCount * m_computedColumnHeight, { } };
+    m_computedColumnHeight = 0;
+    m_isMeasuringLastRow = true;
+}
+
 // Finds the height of the tallest column of a column set whose columns are filled one after the other, after its content is
 // laid out in columns of `columnHeight`. A column is as tall as the content up to the place where the next column begins, so the
 // space that a break skips does not count. A box that can not be looked into and continues in the next column fills its column.
@@ -79,9 +275,7 @@ public:
 
         if (block.childrenInline()) {
             for (auto lineBox = InlineIterator::firstLineBoxFor(block); lineBox; lineBox.traverseNext()) {
-                // Glyphs that are taller than the line count as well, because they decide too if the line fits in a column.
-                auto lineBottom = std::max(LayoutUnit { lineBox->logicalBottom() }, LayoutUnit { lineBox->inkOverflowLogicalBottom() });
-                addRange(blockOffset + LayoutUnit { lineBox->logicalTop() }, blockOffset + lineBottom);
+                addRange(blockOffset + LayoutUnit { lineBox->logicalTop() }, blockOffset + LayoutUnit { lineBox->logicalBottom() });
             }
             return;
         }
@@ -162,9 +356,7 @@ private:
 
 void RenderMultiColumnSet::setAndConstrainColumnHeight(LayoutUnit newHeight)
 {
-    m_computedColumnHeight = newHeight;
-    if (m_computedColumnHeight > m_maxColumnHeight)
-        m_computedColumnHeight = m_maxColumnHeight;
+    m_computedColumnHeight = std::min(newHeight, maxHeightOfLastRow());
     
     // FIXME: The available column height is not the same as the constrained height specified
     // by the pagination API. The column set in this case is allowed to be bigger than the
@@ -188,7 +380,7 @@ unsigned RenderMultiColumnSet::findRunWithTallestColumns() const
 {
     unsigned indexWithLargestHeight = 0;
     LayoutUnit largestHeight;
-    LayoutUnit previousOffset;
+    LayoutUnit previousOffset = logicalTopOfLastRowInFragmentedFlow();
     size_t runCount = m_contentRuns.size();
     ASSERT(runCount);
     for (size_t i = 0; i < runCount; i++) {
@@ -214,6 +406,9 @@ void RenderMultiColumnSet::distributeImplicitBreaks()
     // Insert a final content run to encompass all content. This will include overflow if this is
     // the last set.
     addForcedBreak(logicalBottomInFragmentedFlow());
+    // The columns of the content after the last break that fits in this row go to the next row.
+    if (m_wrappingRows && forcedBreaksCount() > m_computedColumnCount)
+        m_contentRuns.shrink(m_computedColumnCount);
     unsigned breakCount = forcedBreaksCount();
 
     // If there is room for more breaks (to reach the used value of column-count), imagine that we
@@ -234,12 +429,12 @@ LayoutUnit RenderMultiColumnSet::calculateBalancedHeight(bool initial) const
     if (initial) {
         // Start with the lowest imaginable column height.
         unsigned index = findRunWithTallestColumns();
-        LayoutUnit startOffset = index > 0 ? m_contentRuns[index - 1].breakOffset() : logicalTopInFragmentedFlow();
+        LayoutUnit startOffset = index > 0 ? m_contentRuns[index - 1].breakOffset() : logicalTopOfLastRowInFragmentedFlow();
         return std::max<LayoutUnit>(m_contentRuns[index].columnLogicalHeight(startOffset), m_minimumColumnHeight);
     }
 
     LayoutUnit sizeContainmentShortage = std::max<LayoutUnit>(LayoutUnit(), m_spaceShortageForSizeContainment);
-    if (columnCount() <= computedColumnCount()) {
+    if (columnCount() - firstColumnOfLastRow() <= computedColumnCount()) {
         // With the current column height, the content fits without creating overflowing columns. We're done.
         return m_computedColumnHeight + sizeContainmentShortage;
     }
@@ -250,7 +445,7 @@ LayoutUnit RenderMultiColumnSet::calculateBalancedHeight(bool initial) const
         return m_computedColumnHeight + sizeContainmentShortage;
     }
 
-    if (m_computedColumnHeight >= m_maxColumnHeight) {
+    if (m_computedColumnHeight >= maxHeightOfLastRow()) {
         // We cannot stretch any further. We'll just have to live with the overflowing columns. This
         // typically happens if the max column height is less than the height of the tallest piece
         // of unbreakable content (e.g. lines).
@@ -278,6 +473,9 @@ void RenderMultiColumnSet::addForcedBreak(LayoutUnit offsetFromFirstPage)
 {
     if (!requiresBalancing())
         return;
+    // Only the columns of the last row are being balanced.
+    if (offsetFromFirstPage <= logicalTopOfLastRowInFragmentedFlow() && !m_fullRows.isEmpty())
+        return;
     if (!m_contentRuns.isEmpty() && offsetFromFirstPage <= m_contentRuns.last().breakOffset())
         return;
     // Runs beyond the used column count end up in overflowing columns. These are as tall as the other
@@ -289,15 +487,38 @@ bool RenderMultiColumnSet::recalculateColumnHeight(bool initial)
 {
     LayoutUnit oldColumnHeight = m_computedColumnHeight;
     if (requiresBalancing()) {
-        if (initial)
+        auto isMeasured = initial || m_isMeasuringLastRow;
+        m_isMeasuringLastRow = false;
+        if (isMeasured) {
             distributeImplicitBreaks();
-        LayoutUnit newColumnHeight = calculateBalancedHeight(initial);
+            if (hasRowLimits()) {
+                // Do not start in this enclosing column or row if not even the first line or unbreakable box fits.
+                auto remainingHeight = remainingHeightForRow(m_lastRow.logicalTop);
+                auto fullHeight = m_wrappingRows ? m_wrappingRows->columnHeight.value_or(RenderFragmentedFlow::maxLogicalHeight()) : m_enclosingColumns->columnHeight;
+                if (m_minimumHeightAtTopOfLastRow > remainingHeight && remainingHeight < fullHeight && m_lastRow.logicalTop + remainingHeight < m_maxColumnHeight)
+                    m_lastRow.logicalTop = logicalTopOfRowFrom(m_lastRow.logicalTop + remainingHeight);
+            }
+        }
+        LayoutUnit newColumnHeight = calculateBalancedHeight(isMeasured);
         setAndConstrainColumnHeight(newColumnHeight);
+
+        auto hasOverflowingColumns = columnCount() - firstColumnOfLastRow() > computedColumnCount();
+        auto isLimitedByRow = hasRowLimits() && m_computedColumnHeight > 0 && m_lastRow.logicalTop + m_computedColumnHeight < m_maxColumnHeight
+            && m_computedColumnHeight == remainingHeightForRow(m_lastRow.logicalTop);
+        auto hasMoreForcedBreaksThanColumns = m_wrappingRows && forcedBreaksCount() >= computedColumnCount();
+        if (!isMeasured && m_computedColumnHeight == oldColumnHeight && hasOverflowingColumns && (isLimitedByRow || hasMoreForcedBreaksThanColumns) && m_fullRows.size() < maximumNumberOfRows) {
+            startNewRow();
+            m_minSpaceShortage = RenderFragmentedFlow::maxLogicalHeight();
+            return true;
+        }
         // After having calculated an initial column height, the multicol container typically needs at
         // least one more layout pass with a new column height, but if a height was specified, we only
         // need to do this if we think that we need less space than specified. Conversely, if we
         // determined that the columns need to be as tall as the specified height of the container, we
         // have already laid it out correctly, and there's no need for another pass.
+    } else if (hasRowLimits()) {
+        // The rows are updated for the position of the column set before each layout pass.
+        shortenColumnsToTallestColumn();
     } else {
         // The position of the column set may have changed, in which case height available for
         // columns may have changed as well.
@@ -321,6 +542,9 @@ void RenderMultiColumnSet::shortenColumnsToTallestColumn()
 {
     if (!fillsMaxHeightOfContainer() || !hasBeenFlowed())
         return;
+    // Columns in rows, and columns with a column-height, have the height of the row or that height.
+    if (hasRows() || m_wrappingRows || specifiedColumnHeight() || !columnHeightToFill())
+        return;
 
     if (m_shortenedColumns) {
         // The shorter columns should hold the same content. If they do not, go back to the full height.
@@ -339,9 +563,12 @@ void RenderMultiColumnSet::shortenColumnsToTallestColumn()
     setAndConstrainColumnHeight(height);
 }
 
-void RenderMultiColumnSet::recordSpaceShortage(LayoutUnit spaceShortage)
+void RenderMultiColumnSet::recordSpaceShortage(LayoutUnit offsetInFragmentedFlow, LayoutUnit spaceShortage)
 {
     if (spaceShortage >= m_minSpaceShortage)
+        return;
+    // Only the columns of the last row are being balanced.
+    if (!m_fullRows.isEmpty() && offsetInFragmentedFlow < logicalTopOfLastRowInFragmentedFlow())
         return;
 
     // The space shortage is what we use as our stretch amount. We need a positive number here in
@@ -374,7 +601,7 @@ bool RenderMultiColumnSet::requiresBalancing() const
     RenderBlockFlow* container = multiColumnBlockFlow();
     if (container->style().columnFill() == ColumnFill::Balance)
         return true;
-    return !columnHeightToFill();
+    return !columnHeightToFill() && !fillsRows();
 }
 
 std::optional<LayoutUnit> RenderMultiColumnSet::definiteMaxHeightOfContainer() const
@@ -388,6 +615,8 @@ std::optional<LayoutUnit> RenderMultiColumnSet::definiteMaxHeightOfContainer() c
 
 LayoutUnit RenderMultiColumnSet::columnHeightToFill() const
 {
+    if (auto columnHeight = specifiedColumnHeight())
+        return std::max(1_lu, *columnHeight);
     if (auto availableHeight = multiColumnFlow()->columnHeightAvailable())
         return availableHeight;
     if (multiColumnBlockFlow()->style().columnFill() == ColumnFill::Balance)
@@ -403,10 +632,17 @@ void RenderMultiColumnSet::prepareForLayout(bool initial)
     else
         setLogicalTop(multiColumnBlockFlow()->borderAndPaddingBefore());
 
+    // Set box width. This also sets the number of columns in a row.
+    updateLogicalWidth();
+
     if (initial) {
         m_maxColumnHeight = calculateMaxColumnHeight();
         m_shortenedColumns = { };
     }
+    // The rows can only change when another layout pass can follow.
+    if (initial || multiColumnFlow()->inBalancingPass())
+        updateRowLimits(initial);
+
     if (requiresBalancing()) {
         if (initial) {
             m_computedColumnHeight = 0;
@@ -414,9 +650,12 @@ void RenderMultiColumnSet::prepareForLayout(bool initial)
             m_columnHeightComputed = false;
         }
     } else {
-        setAndConstrainColumnHeight(heightAdjustedForSetOffset(columnHeightToFill()));
+        if (hasRowLimits())
+            createRowsToFill();
+        else
+            setAndConstrainColumnHeight(heightAdjustedForSetOffset(columnHeightToFill()));
         if (m_shortenedColumns) {
-            if (m_computedColumnHeight == m_shortenedColumns->fullHeight)
+            if (m_computedColumnHeight == m_shortenedColumns->fullHeight && !hasRows())
                 setAndConstrainColumnHeight(m_shortenedColumns->height);
             else {
                 // The set has moved, so there is a different height to fill. Find the tallest column again.
@@ -425,14 +664,12 @@ void RenderMultiColumnSet::prepareForLayout(bool initial)
         }
     }
 
-    // Set box width.
-    updateLogicalWidth();
-
     // Any breaks will be re-inserted during layout, so get rid of what we already have.
     clearForcedBreaks();
 
     // Nuke previously stored minimum column height. Contents may have changed for all we know.
     m_minimumColumnHeight = 0;
+    m_minimumHeightAtTopOfLastRow = 0;
 
     m_spaceShortageForSizeContainment = 0;
 
@@ -473,6 +710,13 @@ void RenderMultiColumnSet::layoutImplementation()
     // height (multicol height may be constrained).
     m_maxColumnHeight = calculateMaxColumnHeight();
 
+    if (m_enclosingColumns && m_spaceShortageInEnclosingColumn) {
+        // Let the enclosing columns know how much taller they have to be to have less content move to the next one.
+        CheckedPtr container = multiColumnBlockFlow();
+        if (CheckedPtr enclosingFlow = container->enclosingFragmentedFlow())
+            enclosingFlow->setPageBreak(container.get(), m_enclosingColumns->logicalTopInFlow, *m_spaceShortageInEnclosingColumn);
+    }
+
     if (!nextSiblingMultiColumnSet()) {
         // This is the last set, i.e. the last fragment. Seize the opportunity to validate them.
         multiColumnFlow()->validateFragments();
@@ -481,6 +725,22 @@ void RenderMultiColumnSet::layoutImplementation()
 
 RenderBox::LogicalExtentComputedValues RenderMultiColumnSet::computeLogicalHeightImplementation(LayoutUnit, LayoutUnit logicalTop) const
 {
+    if (m_wrappingRows && m_wrappingRows->columnHeight && !RenderMultiColumnFlow::nextColumnSetOrSpannerSiblingOf(this)) {
+        // A row is always as tall as its columns can be, unless a spanner ends it.
+        auto lastRowLogicalTop = hasBeenFlowed() ? columnGeometry(columnCount() - 1).rowLogicalTop : m_lastRow.logicalTop;
+        auto rowHeight = std::max(0_lu, std::min(*m_wrappingRows->columnHeight, remainingHeightForRow(lastRowLogicalTop)));
+        return { lastRowLogicalTop + rowHeight, logicalTop, ComputedMarginValues() };
+    }
+
+    if (hasRowLimits()) {
+        auto lastRowIsAsTallAsItsContent = !requiresBalancing() && !multiColumnFlow()->columnHeightAvailable() && hasBeenFlowed();
+        if (!lastRowIsAsTallAsItsContent)
+            return { m_lastRow.logicalTop + m_computedColumnHeight, logicalTop, ComputedMarginValues() };
+        auto lastColumn = columnGeometry(columnCount() - 1);
+        auto rowHeight = lastColumn.indexInRow ? lastColumn.logicalHeight : std::min(lastColumn.logicalHeight, logicalHeightInFragmentedFlow() - lastColumn.logicalTopInFlow);
+        return { lastColumn.rowLogicalTop + rowHeight, logicalTop, ComputedMarginValues() };
+    }
+
     auto logicalHeight = m_availableColumnHeight;
     // Columns that fill the max-height of the container are only as tall as the tallest of them (shortenColumnsToTallestColumn).
     // One column, and columns without content, end with the content.
@@ -491,6 +751,10 @@ RenderBox::LogicalExtentComputedValues RenderMultiColumnSet::computeLogicalHeigh
 
 LayoutUnit RenderMultiColumnSet::calculateMaxColumnHeight() const
 {
+    if (wrappingRows())
+        return RenderFragmentedFlow::maxLogicalHeight();
+    if (auto columnHeight = specifiedColumnHeight())
+        return std::max(1_lu, *columnHeight);
     // The available height is already limited by the min-height and max-height of the container.
     if (auto availableHeight = multiColumnFlow()->columnHeightAvailable())
         return heightAdjustedForSetOffset(availableHeight);

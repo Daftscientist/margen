@@ -44,11 +44,10 @@ public:
 private:
     void fullRecalc();
     void recalcColumn(unsigned effCol);
+    void appendDefiniteColumnsWithoutCells();
 
     float calcEffectiveLogicalWidth();
     template<typename> float NODELETE shrinkCellWidthForType(float available);
-
-    void insertSpanCell(RenderTableCell*);
 
     bool isColumnCollapsed(unsigned effCol) const;
 
@@ -65,6 +64,7 @@ private:
     };
 
     Vector<Layout> m_layoutStruct;
+    // The cells that span columns, those with a smaller span first.
     Vector<RenderTableCell*> m_spanCells;
     bool m_hasPercent : 1 { false };
     mutable bool m_effectiveLogicalWidthDirty : 1 { true };

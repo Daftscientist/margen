@@ -448,12 +448,6 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
 
         auto display = style.display();
 
-        // We do not honor position:relative or position:sticky on table row groups. Table rows are
-        // allowed to be position:relative (they extend RenderBlock and can be proper containing blocks).
-        if ((display == DisplayType::TableHeaderGroup || display == DisplayType::TableRowGroup || display == DisplayType::TableFooterGroup)
-            && style.position() == PositionType::Relative)
-            style.setPosition(PositionType::Static);
-
         // writing-mode does not apply to table row groups, table column groups, table rows, and table columns.
         if (display.isInternalTableBox() && display != DisplayType::TableCell)
             style.setWritingMode(m_parentStyle.writingMode().computedWritingMode());

@@ -359,6 +359,9 @@ bool RenderBlockFlow::willCreateColumns() const
     // Non-auto column-count always initiates MultiColumnFlow (except in iBooks, see bug 314330).
     if (!style().columnCount().isAuto())
         return true;
+    // So does a non-auto column-height (css-multicol-2).
+    if (!style().columnHeight().isAuto())
+        return true;
 
     ASSERT_NOT_REACHED();
     return false;
