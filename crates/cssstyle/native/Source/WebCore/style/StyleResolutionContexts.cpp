@@ -253,7 +253,7 @@ const Document* StyleResolutionContext::viewportDocument() const
 BuilderResolutionContext::BuilderResolutionContext(BuilderState& builderState)
     : m_builderState(builderState)
     , m_rootStyle(builderState.rootElementRenderStyle())
-    , m_parentStyle(&builderState.parentRenderStyle())
+    , m_parentStyle(builderState.parentRenderStyleIfExists())
     , m_element(builderState.element())
 {
 }

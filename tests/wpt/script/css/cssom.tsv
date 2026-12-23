@@ -1,0 +1,607 @@
+# Expected results of the script tests in css/cssom/ (scripts/verify/wpt_script_baseline.py has the format).
+CSS-escape-numeric-id.html	2/2	axsbjccE
+CSS-supports.html	11/11	75Nn8zILDUhYF58GKu5sPZGpSad-YYGkcpOXoDFrocjv
+CSSConditionRule-conditionText.html	1/1	obS7
+CSSContainerRule.tentative.html	2/2	h80_nmHQ
+CSSCounterStyleRule.html	1/1	Zuiv
+CSSFontFaceRule.html	1/1	Lf57
+CSSFontFeatureValuesRule.html	1/8	msSH
+	F	CSSFontFeatureValuesMap … of numbers.~LI2o
+	F	CSSFontFeatureValuesMap …ngle values.~2PKy
+	F	CSSFontFeatureValuesRule…e via CSSOM.~J4in
+	F	Clearing all entries is possible.
+	F	Deleting single entries is possible.
+	F	Multiple rules for the s…te in CSSOM.~nqn-
+	F	New rules can be added.
+CSSGroupingRule-cssRules.html	1/1	7SBJ
+CSSGroupingRule-insertRule-computed.html	1/1	1XQm
+CSSGroupingRule-insertRule.html	7/7	6ZDe6_VgSb9xWS54_c6_a2ZRqHh4
+CSSImportRule-insertRule-styleSheet-parentStyleSheet.html	0/1	FK5o
+CSSImportRule-media-identity.html	0/1	8G2c
+CSSKeyframeRule-keyText-edge-cases.html	12/14	75qLJ0bOLnTiRxtyYKw1ZIiFaQCDh-a1ngwfwhAyy-j5zQ-z
+	F	setter accepts and norma…ase From, TO~AzOy
+	F	setter trims whitespace …ed selectors~GmMH
+CSSKeyframeRule-keyText.html	6/11	0BK-AFq6hs3Ttrc1w5_CyIf3
+	F	getter normalizes comma-…ed selectors~gUXF
+	F	setter accepts comma-separated percentages
+	F	setter normalizes comma-separated from/to
+	F	setter throws SyntaxError for empty string
+	F	setter throws SyntaxErro…lid selector~P2Cw
+CSSKeyframeRule.html	1/2	9ytr
+	F	CSSKeyframeRule: style p…PutForwards]~wHeA
+CSSKeyframesRule-appendRule-invalid.html	4/4	KynmNZi_j6SzzGlY
+CSSKeyframesRule-appendRule-multiple.html	2/2	7f4Fa7vu
+CSSKeyframesRule-deleteRule-detach.html	2/2	7opzeY8r
+CSSKeyframesRule-indexed-getter.html	4/6	9fcpTT7PuC7fxZtl
+	F	indexed getter returns the last rule
+	F	indexed getter returns t… given index~uOJi
+CSSKeyframesRule.html	0/3	AUPeifgCs7Aq
+CSSNamespaceRule.html	1/1	YFp9
+CSSRule-type.html	14/14	2kE44-e86tk0Kn_vW87xYkDMZrymgDyJlgJAmLISncJVtPINvKkSxxyy
+CSSRuleList.html	1/1	G5zh
+CSSStyleDeclaration-indexed-properties.html	2/6	0aNNIXgT
+	F	indexed access on empty …ns undefined~UqDL
+	F	indexed access returns p…ertion order~BklL
+	F	indexed access updates a…moveProperty~zDIe
+	F	indexed access works after setting cssText
+CSSStyleRule-selectorText-setter.html	7/7	5i20HX7YST1XZhHWehXyeiKXtxt3
+CSSStyleRule-set-selectorText-namespace.html	5/5	9h4KEqZNPiCE_uvov3m5
+CSSStyleRule-set-selectorText.html	82/82	
+	+	-umd
+	+	0jus
+	+	1f8_
+	+	2B0_Qrk
+	+	4BMM
+	+	56iBi3r
+	+	6AlFWcj
+	+	8bhL
+	+	AGbOP_yStI
+	+	B3TIusaw7K
+	+	ClZIrnj
+	+	DUSFxPE
+	+	F0lFLshbRK
+	+	GSjKU3tm2_ngL
+	+	HZHR
+	+	IM19
+	+	JFlq
+	+	K8mV
+	+	MILwLvsRreh4iuhywGn
+	+	NebT
+	+	O4TG7g7IhOdBD
+	+	P3bsdvp
+	+	QUNYsEJ
+	+	RnAV
+	+	TY5Wwah
+	+	VDyI
+	+	WeYO
+	+	Y8B7BUiv3y
+	+	ZBPHBx_
+	+	_Jbe
+	+	c3qY
+	+	fXK7gMVlbv
+	+	hAXpiLv
+	+	jYNo
+	+	ll9j
+	+	n-Jw
+	+	obncmWc
+	+	p5kWE81wq7
+	+	qP44kR3uBe
+	+	rQ1-
+	+	t5ok
+	+	u2Da_uK
+	+	wAJ8
+	+	zbGqyZ0
+CSSStyleRule.html	7/10	-ivN0MwD1vQm3NEWdwqNfZjthacf
+	F	Assigning to CSSStyleRul… same object~hWLg
+	F	CSSStyleRule's style has [PutForwards]
+	F	Writability of CSSRule attributes
+CSSStyleSheet-constructable-baseURL.html	2/3	VbTKv-LC
+	F	Constructing sheet with …AllowedError~ac4p
+CSSStyleSheet-constructable-cssRules.html	0/1	yl9j
+CSSStyleSheet-constructable-disabled-regular-sheet-insertion.html	1/1	n7yJ
+CSSStyleSheet-constructable-disallow-import.tentative.html	1/4	ECPc
+	F	@import rules are not pa….replaceSync~S68m
+	F	@import rules are not pa…heet.replace~77SU
+	F	@import rules should not…r any loads.~6Hv4
+CSSStyleSheet-constructable-duplicate.html	0/4	3dSFCLT8gUmGoGBG
+CSSStyleSheet-constructable-invalidation.html	0/3	SXFcWy2Ov0Ep
+CSSStyleSheet-constructable-replace-cssRules.html	0/2	FhxAszba
+CSSStyleSheet-constructable-replace-on-regular-sheet.html	0/3	ER6YaJDAmhaC
+CSSStyleSheet-constructable-replace-thenable.html	0/1	08eR
+CSSStyleSheet-constructable-replaceSync-detached.html	5/5	3JTnDb7qfQnttyA1v9Dp
+CSSStyleSheet-constructable.html	9/33	8VsdECPcEpgRFP0tWhpoXqsJiHhWkUSQrnmE
+	T	
+	F	Adding non-constructed s…cument trees~wvu8
+	F	Adding non-constructed s…dStyleSheets~jaAh
+	F	Adopted sheets are order… shadow root~K-Of
+	F	Adopted sheets are order…the document~ixyt
+	F	Adopting a shadow host w…ent document~lmhN
+	F	Adopting a shadow host's…ent document~a6Bf
+	F	Attaching a shadow root …esheets work~YFrp
+	N	CSSStyleSheet.replace al… rule inside~SaHL
+	N	CSSStyleSheet.replace do…iled imports~8ZoW
+	N	CSSStyleSheet.replace ig… other rules~n7Z8
+	F	CSSStyleSheet.replace pr…SStyleSheet>~bNWZ
+	N	CSSStyleSheet.replaceSyn…import rules~ReEX
+	F	CSSStyleSheet.replaceSyn…ynchronously~kR-B
+	F	Changes to constructed s…is reflected~9aZM
+	F	Constructed style sheets… on document~b1WH
+	F	Constructed style sheets… shadow root~MZxX
+	F	Constructed stylesheet c…e TreeScopes~BWyg
+	F	Importing a shadow host …dStyleSheets~1mqf
+	F	Re-attaching shadow host…esheets work~yxPu
+	F	Re-attaching shadow host…ributes work~rIIR
+	T	Stylesheet constructed o…ain Document~vO6k
+	F	Stylesheets constructed …d in iframes~6QMo
+	F	document.adoptedStyleShe…ve length 0.~EkfQ
+CSSStyleSheet-insertRule-computed.html	1/1	ixjr
+CSSStyleSheet-modify-after-removal.html	0/2	I_h0Khtg
+CSSStyleSheet-replace-detach-old-rules.html	2/4	hD__jP60
+	F	replace() nullifies pare… replacement~ISgt
+	F	replace() nullifies pare… replacement~s7zh
+CSSStyleSheet-replace-parse-errors.html	4/8	Z18q_sjBi0VniuoN
+	F	replace() sheet remains … parse error~U8Rn
+	F	replace() with completel…isting rules~2leY
+	F	replace() with empty str…isting rules~vvej
+	F	replace() with mixed val… valid rules~3qw5
+CSSStyleSheet-template-adoption.html	0/1	nHCp
+CSSStyleSheet.html	17/17	3L_A3bHw91pqEU38FdqxIjhLJSeVN4PQQL78VvveaFRzbf1OjaHUlziboJpltanmwNT7
+HTMLLinkElement-disabled-001.html	1/3	FPsP
+	T	
+	T	HTMLLinkElement.disabled…consistently~KIJs
+HTMLLinkElement-load-event.html	0/1	NE6I
+HTMLStyleElement-load-event.html	0/1	sXoG
+MediaList-parsing.html	13/13	-RYT1Z6nCGEwFzUbIiHKK_LWP5T4Q5lla4t-aNHCbiwQiDfIs95t
+MediaList.html	0/1	6aXU
+MediaList2.xhtml	5/5	Mk2fXWVBZdHWlyBjuY0A
+MutationObserver-style.html	0/2	3-XDskMc
+StyleSheet-properties.html	14/35	0BLr0KMB2Pb0Dl2VFObPIvgFNJhKQHZTRCgTTrRocW2fdKHug25wqUfG
+	F	<link>: cssRules is a CS…t with rules~LUGc
+	F	<link>: disabled is false initially
+	F	<link>: href is the reso…e stylesheet~EX1M
+	F	<link>: media is empty w…ia attribute~_-qr
+	F	<link>: media reflects t…ia attribute~JZLj
+	F	<link>: ownerNode is the link element
+	F	<link>: ownerRule is nul…orted sheets~dX2n
+	F	<link>: parentStyleSheet…level sheets~rXR7
+	F	<link>: title is null wh…le attribute~DFrA
+	F	<link>: title reflects t…le attribute~Jny8
+	F	<link>: type is 'text/css'
+	F	@import: imported sheet ownerNode is null
+	F	@import: imported sheet title is null
+	F	@import: imported sheet type is 'text/css'
+	F	@import: imported sheet … media query~dH_4
+	F	@import: imported sheet …SSImportRule~DrWh
+	F	@import: imported sheet …orting sheet~TL8g
+	F	@import: imported sheet …resolved URL~Klsd
+	F	@import: imported sheet …se initially~NRE3
+	F	@import: imported sheet …t with rules~yei9
+	F	Removing a <link> elemen…nd ownerRule~kfij
+StyleSheetList-constructable-shadow-with-style-recalc.html	1/1	wbQe
+StyleSheetList-constructable-shadow.html	1/1	wbQe
+StyleSheetList-constructable-with-style-recalc.html	1/1	2y-2
+StyleSheetList-constructable.html	1/1	2y-2
+StyleSheetList.html	1/1	uKmm
+adoptedstylesheets-cascade-order.html	0/13	8i8zALtgB0GtJz7FK6S3NDPnYq4Ra0SPa_apm-ruqYRcukU1xfKt
+adoptedstylesheets-modify-array-and-sheet.html	0/3	EYjFPgbVX3_0
+adoptedstylesheets-observablearray-removal.html	0/12	6piEBoVRC7ZSD_9JFlpXLk2cSMUVU39TcEkHjiVsmpbisnG8
+adoptedstylesheets-observablearray.html	0/5	-kusUkNjXnyMhUe0q3d0
+at-namespace.html	1/1	UwDV
+base-uri.html	1/3	8zt2
+	F	KeyframeEffect constructor
+	F	KeyframeEffect.setKeyframes
+border-shorthand-serialization.html	3/3	4wTk9KgSVpNs
+caretPositionFromPoint-audioVideo.html	0/2	_NMFq2jU
+caretPositionFromPoint-in-flex-container.html	0/3	6nX1dONal_fM
+caretPositionFromPoint-svg-text-scaled.html	0/2	XQXwtB8r
+caretPositionFromPoint-textarea.html	0/4	5rgZK_ENL3ONkXo-
+caretPositionFromPoint.html	1/7	IN-1
+	F	CaretRange.getClientRect…ructed Range~Hgtj
+	F	document.caretPositionFr… no viewport~YHKi
+	F	document.caretPositionFr…SVG elements~iOZV
+	F	document.caretPositionFr…elect: none`~EgVK
+	F	document.caretPositionFr…ied location~cBYt
+	F	document.caretPositionFr…the viewport~erCI
+caretRangeFromPoint-replace-document.tentative.html	0/1	ovwi
+caretRangeFromPoint-textarea-transform.tentative.html	0/2	7RIGovwi
+caretRangeFromPoint.tentative.html	2/8	-eJb3Paf
+	F	document.caretRangeFromP…given coords~e7dM
+	F	document.caretRangeFromP…h 0 0 values~rX6_
+	F	document.caretRangeFromP…ied location~72pn
+	F	document.caretRangeFromP…ionFromPoint~uEPW
+	F	document.caretRangeFromP…ith offset 0~vKjS
+	F	document.caretRangeFromP…ng at canvas~OZVU
+computed-style-001.html	3/4	euSEnFhqq6fy
+	F	relative_property_values
+computed-style-002.html	0/1	SvQG
+computed-style-005.html	1/4	wrOP
+	F	absolute_computed_margins
+	F	relative_computed_left_and_right
+	F	relative_computed_margins
+computed-style-set-property.html	4/5	EkZ-MkZFN504USBT
+	F	Exception thrown when tr…via property~Ye-e
+css-rule-selector-text.html	2/2	h5o5x4mj
+css-style-attr-decl-block.html	7/7	24yBAFTlI7n6QrGddnTvlP6nxZop
+css-style-attribute-modifications.html	1/1	I0Fr
+css-style-declaration-modifications.html	4/4	2rTMFXa1_TCUiUDF
+css-style-reparse.html	2/2	QWvma1r9
+cssimportrule-parent.html	0/1	R6Z6
+cssimportrule-sheet-identity.html	0/1	JCD7
+cssimportrule.html	4/12	-ivN840j_ltKhacf
+	F	CSSImportRule : MediaLis…PutForwards]~O1ES
+	F	CSSImportRule.styleSheet…ts condition~VrvU
+	F	CSSStyleDeclaration cssT…PutForwards]~THjY
+	F	Existence and writabilit…e attributes~7ui2
+	F	Existence and writabilit…e attributes~tpsG
+	F	Existence and writabilit…xt attribute~cg3M
+	F	StyleSheet : MediaList m…PutForwards]~B7w-
+	F	Values of CSSImportRule attributes
+cssom-cssText-serialize.html	1/1	OGm7
+cssom-cssstyledeclaration-set.html	1/1	MNS4
+cssom-fontfacerule-constructors.html	2/2	EYMiOXTx
+cssom-fontfacerule.html	0/1	0jhg
+cssom-getPropertyValue-common-checks.html	11/11	7_w4CcjrDB2XPGVgUwX4ZS_FbtNgca6BfDNAgaXNyFmN
+cssom-pagerule.html	6/22	Gu3yO9BtUOg8XqHJdUtHmSne
+	F	Cannot set cssText to in…lt @page { }~QSJm
+	F	Cannot set cssText to na…lt @page { }~AhX9
+	F	Cannot set cssText to tw…lt @page { }~3rfW
+	F	Cannot set selectorText … pseudo page~cyjI
+	F	Cannot set selectorText …pace between~Uu8D
+	F	Cannot set selectorText …pace between~lyrz
+	F	Set cssText to :left pseudo page
+	F	Set cssText to named pag… pseudo page~GuPI
+	F	Set cssText to named pag… pseudo page~Ykvk
+	F	Set cssText to named pag… pseudo page~_5hF
+	F	Set cssText to named pag…st in order.~9Lvt
+	F	Set selectorText to :left pseudo page
+	F	Set selectorText to name… pseudo page~TyIN
+	F	Set selectorText to name… pseudo page~VGCI
+	F	Set selectorText to name… pseudo page~_7Sz
+	F	Set selectorText to name…st in order.~6b80
+cssom-ruleTypeAndOrder.html	7/7	HtZaZZ2GljNzmfYKnQVpob59uh_t
+cssom-setProperty-shorthand.html	76/76	
+	+	-Jc0TY1vrb
+	+	0RKf
+	+	1lKl
+	+	4LdCk6M
+	+	5nAb
+	+	6GdzPyGi9J
+	+	7RZfn_6pfz
+	+	8FOC
+	+	9deAgGf
+	+	A1mYas-
+	+	C_JekUQ
+	+	D0vX
+	+	EiKv
+	+	F37L
+	+	GSR7
+	+	HmZN
+	+	IJ0O
+	+	JpHs
+	+	KadAljtslF
+	+	LQSX
+	+	N8QvNz0fdo
+	+	OhPCs56
+	+	PFv-TiDV5A
+	+	Q3yCm4qp2wv_W
+	+	Uavq
+	+	Vjd5zBZ
+	+	WD6F
+	+	Z-R8
+	+	_LwT
+	+	auxt
+	+	cWdR
+	+	d420
+	+	fH18HqqOQ6
+	+	h2xiCEN
+	+	i2EzWDIz0o
+	+	kGahtrz
+	+	lEjxj4d
+	+	mbYTm5y
+	+	pTgFmCJ
+	+	u-0j6cE
+	+	w5zMlaj
+	+	xOyt
+	+	zL5JRT7
+cssstyledeclaration-all-shorthand.html	27/27	01eN3QCW3Sw03WVZ4Hjl56dr6J1fBOetG5AUNEP8QzKCRIAmS-kVbVY1cOa5cWmNesm2fXTpg9RJhFGjiRUUj0aDjfr0kRR3rrVCtQQixkI4
+cssstyledeclaration-cssfontrule.tentative.html	0/1	ginr
+cssstyledeclaration-csstext-all-shorthand.html	6/6	-DP150H3RpKBXmIcb3cuqdMj
+cssstyledeclaration-csstext-final-delimiter.html	3/3	1_6kCsErPN_5
+cssstyledeclaration-csstext-important.html	1/1	ZWeK
+cssstyledeclaration-csstext-setter.window.js	9/9	71WyO_A0PCbWQHZpUJPcZSW9d2hXgA-ptP5K
+cssstyledeclaration-csstext.html	10/11	-phL3zq95ssYAhHPCbDeNiA4OYIohPcBtkDwzIrc
+	F	Shorthands aren't serial…s in between~lX8B
+cssstyledeclaration-custom-properties.html	1/1	KIaa
+cssstyledeclaration-mutability.html	3/3	7SmuTAl4f26x
+cssstyledeclaration-mutationrecord-001.html	1/1	pUun
+cssstyledeclaration-mutationrecord-002.html	1/1	It3c
+cssstyledeclaration-mutationrecord-003.html	1/1	LI8m
+cssstyledeclaration-mutationrecord-004.html	1/1	nFzq
+cssstyledeclaration-mutationrecord-005.html	1/1	It3c
+cssstyledeclaration-nested.html	1/1	KSc2
+cssstyledeclaration-properties.html	1/1	EAdL
+cssstyledeclaration-registered-custom-properties.html	2/2	G0f1aHYC
+cssstyledeclaration-removeProperty-all.html	2/2	L6O9rt0E
+cssstyledeclaration-setter-attr.html	2/2	AReZEHSy
+cssstyledeclaration-setter-declarations.html	4/4	TdSMbprqdFwJzyqk
+cssstyledeclaration-setter-form-controls.html	8/8	3JHp7lOsDN_FErN8Hw92REX1XRpiXfvP
+cssstyledeclaration-setter-logical.html	1/1	nRxF
+delete-namespace-rule-when-child-rule-exists.html	1/1	p88W
+escape.html	8/10	7l11AfNGDJKAQ0hBfMx9qvqRw-sMxThm
+	F	Number of arguments
+	F	Surrogates
+flex-serialization.html	4/5	I5jEcDVjhPJ3vfHn
+	F	Single value flex with n…e correctly.~2Rke
+font-family-serialization-001.html	24/27	0H_c19xI1T938kjh9_MH9bVeCG0-ChBdD4i5DqeUFvzNJ2BkK5ulLTcLMfrYQkTYRQRYRp3AXQ4HZCh4hhrQqVp-wjsYxztv
+	F	Serialization of <generic-family>
+	F	Serialization of NonGene…acSystemFont~etuK
+	F	Serialization of quoted "<generic-family>"
+font-shorthand-serialization.html	0/1	_tQY
+font-variant-shorthand-serialization.html	7/7	-zuCCe7lHId7IARLeb7lgVS_qGcX
+functional-values-comma.html	7/7	70bu8qtQEvT0Ix81TDQAUY-_loNT
+getComputedStyle-animations-replaced-into-ib-split.html	0/1	EDC_
+getComputedStyle-basic.html	4/4	8zt2Iv0aaxsbvSbu
+getComputedStyle-calc.html	0/5	291d63BPa6oDje2HsDn4
+getComputedStyle-detached-subtree.html	1/2	QeU2
+	E	
+getComputedStyle-display-none-001.html	1/2	uJIA
+	F	getComputedStyle gets in… shadow host~Tv84
+getComputedStyle-display-none-002.html	1/1	07i7
+getComputedStyle-display-none-003.html	1/1	tQD3
+getComputedStyle-display-none-shadow-invalidation.html	1/2	G5Ca
+	F	getComputedStyle gets in… shadow host~3vxI
+getComputedStyle-dynamic-subdoc.html	0/1	NCyb
+getComputedStyle-getter-v-properties.tentative.html	10/10	-oi23cYc3sDw7Ukr9chWTJafTxpVb7s3eV6jmjIy
+getComputedStyle-important.html	2/2	W1dyvC48
+getComputedStyle-insets-absolute-roundtrip.html	0/4	CtyWWIgHrMERzVXN
+getComputedStyle-insets-grid.html	0/5	g-nJn-iRpkhPsmR1wbQz
+getComputedStyle-insets-relpos-block-in-inline.html	0/4	JwQvKHIDNg-Evpt2
+getComputedStyle-insets-relpos-inline-002.html	0/4	JwQvKHIDNg-Evpt2
+getComputedStyle-insets-relpos-inline.html	0/4	6HPUKwibeRVGqKqO
+getComputedStyle-layout-dependent-removed-ib-sibling.html	0/1	m3Tw
+getComputedStyle-layout-dependent-replaced-into-ib-split.html	0/1	J6Pk
+getComputedStyle-line-height.html	3/4	7d-BGNRog35H
+	F	line-height: 1
+getComputedStyle-live.html	1/1	LopO
+getComputedStyle-logical-enumeration.html	1/1	NLpb
+getComputedStyle-margins-roundtrip.html	0/4	9tx8RU6Du59Ou5nq
+getComputedStyle-math-function-percentage.html	12/12	7qrjKG6WMbXtNv39OmjrPTDTcJZ1fJnSfZaFgXw9sZoLzjpa
+getComputedStyle-mutations.html	9/9	8I0OBuu3PYoJPyaXVJmy_yixqcFVwvoGxVFM
+getComputedStyle-page-rule.xhtml	1/1	wtz_
+getComputedStyle-pointerEvents.html	3/3	Ea34RyBwX9e-
+getComputedStyle-property-order.html	1/1	oA33
+getComputedStyle-pseudo-checkmark.html	3/3	9EKtOMG4Vb00
+getComputedStyle-pseudo-class.html	1/1	91Mi
+getComputedStyle-pseudo-picker-icon.html	3/3	9EKtOMG4Vb00
+getComputedStyle-pseudo-picker.html	9/9	-w4g0kT3Ys2mcQ9le9SfmxxOoarkt5NGu4jG
+getComputedStyle-pseudo-shadow.html	2/2	OMrjP6LI
+getComputedStyle-pseudo-with-argument.html	22/22	0ySC57rK7d3OBol5Kdf-MV28OWqzU-No_SGCafd5bGOhc7hsgVVOk5hdmGO-mRnKptD2rKtntP9DuLpzwl-VzRHP
+getComputedStyle-pseudo.html	23/28	74rdCvDvDBpJEiYKIGZFIZ-VKwNEOMG4PZO-P_YgSRZtUvO4ZA2ibuImf5duh8i4lbOrmgg7qdBPtGc9y63myFnCz3KN
+	F	Item-based blockificatio…udo-elements~lcZp
+	F	Pseudo-elements can use …f CSS syntax~kr_-
+	F	Resolution of width is c…ingle-colon)~dIBv
+	F	Resolution of width is c…nts elements~tqyC
+	F	Resolution of width is c…ouble-colon)~rsb9
+getComputedStyle-resolved-colors.html	13/13	5uyxAJdkH2i-JAICMchglwMcoW88rbMqrfTPs0L8v-FLvUTVvk8f
+getComputedStyle-resolved-min-max-clamping.html	1/1	Y0A-
+getComputedStyle-resolved-min-size-auto.html	9/16	2iavCVIWXv_8ZHJsbF7sbkt4obH3qV35sQ65
+	F	Resolved value of min-wi…"inline-box"~F6fH
+	F	Resolved value of min-wi…="block-box"~-09H
+	F	Resolved value of min-wi…e-flex-item"~qnT0
+	F	Resolved value of min-wi…e-grid-item"~o9qd
+	F	Resolved value of min-wi…isplay-none"~s696
+	F	Resolved value of min-wi…spect-ratio"~03ik
+	F	Resolved value of min-wi…spect-ratio"~9yG8
+getComputedStyle-root-variables.html	1/1	6O0b
+getComputedStyle-root.html	1/1	49UF
+getComputedStyle-ruby-width-height.html	4/5	HF8hPXFVl0tuuDvq
+	F	Resolved width of a bloc…e used value~42rC
+getComputedStyle-shadow-inherit.html	1/2	axsb
+	F	toggle shadowRoot.host visibility
+getComputedStyle-sticky-pos-percent.html	0/1	9Mz0
+getComputedStyle-style-element-updates.html	4/4	5S3CHU-PKg7pvwC6
+getComputedStyle-visibility-nominal-case.html	2/2	7XMBHFFB
+getComputedStyle-visibility-override.html	2/2	w3kBz_HD
+getComputedStyle-visibility-unset.html	2/2	dTMAw3kB
+getComputedStyle-width-scroll.tentative.html	1/1	no1_
+grouping-rule-no-nested-declarations.html	5/5	1MpVDfZ9SBtqvnhnxE3A
+historical.html	20/20	0Lip0W4M2FLC2mNM4thoAEkuHEKlHhILJT8NJZ31R1OJVt-OYCbyah-2bJhGcFOHoDHYsK8vt81QukJT
+import-namespace-invalid-prelude.html	8/8	-OLW9PrNM4fcP_FpbDv7ezc4hN5isD09
+inline-style-001.html	5/5	2P77MLqiMxY0W5eQqxbI
+insertRule-across-context.html	0/2	EaKPnDsP
+insertRule-charset-no-index.html	0/2	OmDbP8dE
+insertRule-font-face.html	1/1	Fxqd
+insertRule-import-no-index.html	2/2	MUnHj2Ig
+insertRule-namespace-after-import.html	2/2	ftb8hdl2
+insertRule-namespace-no-index.html	3/3	5GHqNqG2eGVX
+insertRule-no-index.html	2/2	FOh1sc4l
+insertRule-syntax-error-01.html	1/1	jk9m
+invalid-pseudo-elements.html	1/1	Q8D1
+link-element-stylesheet-title.html	0/2	_cqDnaQk
+medialist-appendmedium-parse-single-and-dedup.html	3/3	3JDM5FrDUHBH
+medialist-deletemedium-parse-and-remove-all.html	2/2	8bwai0h7
+medialist-interfaces-001.html	4/4	LgQ7drwDdxk2i-nr
+medialist-interfaces-002.html	3/3	7ldL8BhIZ281
+medialist-interfaces-004.html	2/2	RKOTvsO3
+medialist-mutation-after-owner-gc.html	3/10	THKOXWcIpxEf
+	T	
+	N	CSSImportRule media: app…ter owner GC~XKir
+	N	CSSImportRule media: del…ter owner GC~zarB
+	T	CSSImportRule media: med…ter owner GC~U7te
+	N	CSSStyleSheet media: app…ter owner GC~84hg
+	N	CSSStyleSheet media: del…ter owner GC~Bz8y
+	N	CSSStyleSheet media: med…ter owner GC~Wssk
+nested-import-namespace-invalid.html	4/4	0MoDhBD5iIH0orUB
+overflow-serialization.html	10/10	7ezZJAy9N7ZsNyOoOWgnO_8zit4PmDtcmnE-oD7L
+page-descriptors.html	5/21	Qck4aplYlltVo766voQL
+	F	@page page-orientation d… from script~3PMX
+	F	@page page-orientation d…zed from CSS~MZ_c
+	F	@page size descriptor ca… from script~SOue
+	F	@page size descriptor is…zed from CSS~JpHz
+	F	CSSPageDescriptors does … descriptors~Y66D
+	F	CSSPageDescriptors exposes "margin"
+	F	CSSPageDescriptors exposes "margin-bottom"
+	F	CSSPageDescriptors exposes "margin-left"
+	F	CSSPageDescriptors exposes "margin-right"
+	F	CSSPageDescriptors exposes "margin-top"
+	F	CSSPageDescriptors exposes "marginBottom"
+	F	CSSPageDescriptors exposes "marginLeft"
+	F	CSSPageDescriptors exposes "marginRight"
+	F	CSSPageDescriptors exposes "marginTop"
+	F	CSSPageDescriptors exposes "size"
+	F	CSSPageDescriptors expos…orientation"~hC2X
+preferred-stylesheet-order.html	1/1	sjBj
+preferred-stylesheet-reversed-order.html	1/1	g_MS
+property-accessors.html	9/9	G0aOGPYlJaZjMTD5OJ1WVNXbms9fmuoMobv7
+resolved-border-width.html	0/2	b-nrqjoF
+rule-restrictions.html	1/2	2PdB
+	F	@page
+selectorSerialize.html	23/23	1Ewc1ob-3Abg6--C7e-sEGWDGDijHkddJc7TLyf9Q3WJRt3QT54VX3xhXLfNfVSUffEhn5JmnE1JoXj5tG_bycBpzy5E
+selectorText-modification-restyle-002.html	1/2	1IXh
+	F	Check that color changes… is changed.~1k3C
+serialization-CSSDeclaration-with-important.html	4/4	0i4QZjTDuFfcvepi
+serialize-all-longhands.html	2/2	IY6dt1gQ
+serialize-custom-props.html	20/20	3c4G5Jwf7uht8J3MGlN_KsqSMWzfOUU4OVjMRSrpWZtHY_PxZzYwcEubn2r7nJxIqhXVunFNyYdPyhrW
+serialize-media-rule.html	12/12	2GDK3QBU4AJMDY3OOlXiRCeORdVDSpSlZs-Ncqd-nueVsO9Z
+serialize-namespaced-type-selectors.html	60/60	-rZ90gRf2bvK3-_u3BN43t_P9bmiC9uUE9jVFCmwFhHcFtkKHXq-KqhrOLnJOOP4OPJAPOi6PuVxQPjaQs9dRMp6SGjJSh2YSiveUHLfUiGzWHCcWcF8X8VsZOmT_uSNcfbMePcteskNflLlgwYWhs5-iUpNjO9fjqIKkmZomI8_n1FWohzXpPoPpUycpYv2q6LhqcVerA35rac5rx0CvppXvw6WwOvNwRnzwjmqy3zsybZa
+serialize-values.html	687/697	
+	+	-6T06y17cn8x-B9PYK3ZIfdt4jnxl3flv0
+	+	04NS6zPSwiZDp_nIbN4dMdhzkm9FtT-
+	+	138X4VUCo_It0KMeKUpaoDmf1nI1sA2xYy
+	+	20es2uq7ac8wpD5PF9CJpmS2sSXCTdAeLhflxtHWxfz
+	+	35Ku781T9ZU5bahzlXfq6GvUz
+	+	415pAsFG4fKpvSGoTmFcpigoeqEj
+	+	54vYGlUIZhWfNdO5z1e
+	+	669lA31FlnGqDTA_iTzl-toR0ol7uFi
+	+	78g5B6hEs_MppPu3QHGaXIlxJv8A
+	+	891fAhOB3lGNrMMgMcRZcScseeFYlCFojxolSqvjrHjrqtv9BzBv
+	+	96DHE_NGN3YUZfv_sr6
+	+	A-BY1GL1p0G0UHHhHXHQAcY4YjOKl7VnuxoFepCnqRQuKp
+	+	B3NF3rJ7yoY-RZEtbEAh_BjiAk-_kl_mVImlYnGN
+	+	CEluGumQG9ah2bXabwHco4fCtlqXqeL
+	+	D1dY2gU4919m7AhZDvUFo5G6MWx4XXQ_3NtXE
+	+	E-5G5nP7E6RsLTmoW0vYirZB7_Dsda_fh4jI0
+	+	F6JSHaXSh0WLFg45kbH
+	+	G14bDVnEskLiWMKDNRofrnnDaqPq
+	+	HKUdK_VRg3W0qWbJYNBaCqfavmy2rvAsSHsXZwIWx3xy9W
+	+	I-en54MDPCHFzNkoYNvbMObvxmIrwgg
+	+	J5dV8mRAKbO9lPPneW0g0ljWskbcpUzwyI
+	+	K9aB9f1IylQJiSy4cO1i4-mAKntKom2
+	+	L3HG6Sr8819JPHFHI9kIuwNzCOkxPU4YlMaE9htpnIG
+	+	M06gFHicoJhKNhXJi_6mrjuyE
+	+	N0AJ5D2CjNGSjIiFIxTN4POTCUj6YIBerDqAXrqru3_
+	+	OLkRP_0QPfRLbWuqYqGabAjPjoJSp9mpXRsrru69
+	+	P4ja6EXC7kEYnGLvI1uNB4YpVcoTkt8lhIpeTs4L
+	+	QAD1FKDP4vS8IU5eZAX_zid-RqHOwbj
+	+	R0pN2aFDEZHa2NRPUHHXacaHibGWewGidhmF5
+	+	S6EABEERXcSipUxXnGqs7bzem
+	+	T3kwDg6JzxLfuPfkU_RZFXZexer3gEWk_pmiwt7j
+	+	UAVtMAVQmmS6hUZfaMghMBiE_nAlr57t79w3y
+	+	V-BNIuqJsANaDadIdLedx3
+	+	W83lBfsCeWNKyODsR7qR_rZ-sZ56hRIjXok07l4Ht7FuyZvXfwkR
+	+	X-WvFQGTfYcJPfyJlDqn0cpuCrfPryys8atSDuoFv3Yx9S
+	+	Y6VF9v1DoHLpvPj6Rb1TQ8bKkd8-hxhjAMqvcr3LtTn
+	+	Z3pLEzxGdFJdxLO2XOZXtobxNdHxxCb
+	+	_Bw9HqAJq1R5SVcq_7caT8uYgywt
+	+	a1US1_5EPpT7NiCBlKXms5nuhoDNtCyx4Q
+	+	b0Ry1eg6v8FYsFw5PfWVgoW-ey-m
+	+	c9oLMr2TWSzzN
+	+	d4lT8KS9H0EAVPxDRMZVJkWoDYn2bjbmjD
+	+	e-nh0N38E2AtqBlFIUqcXwm73nFMnOaoaWqcuvGFzJA
+	+	f2FVBFLJYBL8MPi4cArlEKov8vX0w5R
+	+	g0Y32KE8A1EDDI36KamSxVULDe-6lc4yTT
+	+	h1Ip3syCsvG5IGDhMfEPuhQCfsca
+	+	i0JP4oK5SZEIZH7aKDoRYDSKXUacZxb_KUoqjpcmx0pyPJ
+	+	j2VpC3kCTzHsKJAyKOdNfYPfCY7jcZLmoDtWE
+	+	k99LB0bDOQPvxUYUrtiw1nzlB
+	+	l2VW6EUFMagVbjJ3jpKlxR
+	+	m2vHJ8bJMvQsdTIMatwggcoJ_ud4wlTysk
+	+	nAAdLXBRPURZHTeanCDtge
+	+	oHKOI8hU5vuku
+	+	p7pNHIxOc0SwyiBmmn4sAOvIkwts
+	+	q02O0o21i22OtAexExPP3rYKkiPilKKlw5
+	+	rBE6CJqDIyIzXU5FXCKY8U_8xghJlWPqO6tNKvCyxq8zb_
+	+	s0wd5prCvbFdyIS-SgDWNYbHje2yhzcmC8oFsxvay_s
+	+	t-diHi__ipcc3eoEgtOjNorUJwnK
+	+	uCCmI9iMmSRHLaWydEYke6r2QucJxN1
+	+	v6-cA_nSmeYd-fNphD-hfrinrk9pt06uFYyof
+	+	w8E2JzATUzTx7fL2o0ep3GysVzeM
+	+	xTqObCzvlqvsN
+	+	y20M9QjTuPUEXXyNZKTbAtcevckzgzv
+	+	z0vt3s-8as8dJ9srJLTMrOOnUQxwR0gW2naLBaehdjZgGNjyKuOhuUQ
+	F	alignment-baseline: text-bottom
+	F	alignment-baseline: text-top
+	F	baseline-shift: bottom
+	F	baseline-shift: center
+	F	baseline-shift: top
+	F	baseline-source: auto
+	F	baseline-source: first
+	F	baseline-source: inherit
+	F	baseline-source: last
+	F	outline-color: invert
+serialize-variable-reference-whitespace.html	2/8	CkWnixL_
+	F	Longhand set to a variab…) is trimmed~MAed
+	F	Longhand set to a variab…e is trimmed~2emC
+	F	Shorthand set to a varia…) is trimmed~4Sc-
+	F	Shorthand set to a varia…e is trimmed~D8TE
+	F	Whitespace inside a vari…is preserved~-8Ma
+	F	Whitespace other than sp… trimmed too~gdgU
+serialize-variable-reference.html	4/4	8SbvWtOLfGKak3NP
+serialize-whitespace.html	1/1	9DB0
+set-selector-text-attachment.html	1/1	Mlos
+setproperty-custom-property-override-important.html	2/5	kXLNsjBR
+	F	Inline style: setPropert…tom property~CyWT
+	F	Style rule: setProperty(…tom property~b3XV
+	F	setProperty() without pr… via cssText~KqZe
+setproperty-null-undefined.html	3/4	231O7mXoAajp
+	F	Verify that setting a CS…mpty string.~2YYu
+shadow-dom-style-sheet.html	3/3	4rZiE4VoGo7G
+shorthand-serialization.html	7/7	_qzTbhh5iHz1mDd-qBGprO-FsC4y
+shorthand-values.html	20/20	39V-3YwhB2pVCqPYDUoqDWvYFg6aJxSaMyZaSwoLZod_adh8bu05cT_4gsaEinRMkAZcoY-uql0uvI-w
+style-attr-stray-braces.tentative.html	16/16	-UJS-d_w0-pL1noo4QH1GBH8OJUKQThmTn1PV03kaTYGiamFmQb7mxmptNSZybic
+style-background-position-longhands.html	3/3	-Kr071jCILZF
+style-background-position.html	7/7	9N7lI0unagwpaxsbf9EQrK9rvX9I
+style-background-repeat.html	3/3	9N7lagwpaxsb
+style-background-shorthand-overwrite.html	4/4	-U1SBe6gZ54rbNAq
+style-backgroundcolor-oklch.html	1/1	19GK
+style-backgroundcolor-table-row.html	1/1	n9Fq
+style-backgroundimage-lineargradient.html	1/1	fdBc
+style-border-shorthand-var.html	1/1	K43s
+style-color-values.html	6/6	N6WTaxsbdzQWhDvEpRcasrP4
+style-color.html	4/4	UTJJUylbVmEHZKgX
+style-cssText-mutations.html	2/4	KyLUnf8D
+	F	inline cssText reflects …replacements~P4MB
+	F	rule cssText reflects pr…replacements~5Rmv
+style-element-inline-important.html	1/1	z7bk
+style-element-insertion-removal-computed.html	2/2	gBk6x6mq
+style-font-shorthand.html	1/1	Qk8y
+style-global-variable.html	1/1	BQiK
+style-set-cssText.html	3/3	7KuxSPEmdCyJ
+style-set-custom-property-priority.html	3/3	ADREaxsbdl9M
+style-set-custom-property.html	1/1	bXHP
+style-set-property.html	20/21	0e402UN_3RnN5T_I6bZABk4cCjlUNg9CNh6GYw1Jbe4Xc4vEe84MfZPlnUscoW18pLGdpeHqwztuzqIh
+	F	set toString() returning…tom property~MwyN
+style-sheet-interfaces-001.html	2/7	1N4dRI5E
+	F	CSSStyleSheet_properties
+	F	CSSStyleSheet_property_values
+	F	StyleSheet_properties
+	F	StyleSheet_property_values
+	F	sheet_property
+style-sheet-interfaces-002.html	2/2	5vT_lQ1K
+style-width-calc-vh-vw.html	1/1	oFTN
+stylesheet-title.html	2/2	_cqDc_R3
+stylesheets-in-non-rendered-document.html	2/3	-MZ10sxp
+	F	A DOMParser document exp… parsed with~Lb28
+system-color-inherit.html	2/2	YffGfPvF
+system-color-lowercase.html	3/4	CG0LgCiTz0r8
+	F	Sanity check
+ttwf-cssom-doc-ext-load-count.html	0/4	47DE9J5UIKOUp0zb
+ttwf-cssom-doc-ext-load-tree-order.html	1/6	ZM2e
+	F	styleSheets item 0 title must be alpha
+	F	styleSheets item 0 title must be kilo
+	F	styleSheets item 0 title must be zebra
+	F	styleSheets item 1 title must be zebra
+	F	styleSheets.length must be 5
+ttwf-cssom-document-extension.html	1/1	E-jf
+variable-names.html	0/6	CyUFIvfbOrO-PWQ1YImSod0_
+xml-stylesheet-pi-in-doctype.xhtml	1/1	Q0Yv

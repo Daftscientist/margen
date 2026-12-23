@@ -2,14 +2,14 @@
 
 Margen's engine is WebKit's C++. Compiling it takes a long time and a large toolchain, so nobody should have to do that to use it. This document is how a release is made and why it is made that way. How to install what it makes: [INSTALL.md](INSTALL.md).
 
-**Status (2026-12-22).** The tooling is written and rehearsed: one command builds the library, packs every package, and installs each one in a clean machine where it runs the conformance suite ([how to rehearse](#rehearsing-a-release)). **No release has been published yet.** The first needs the registry accounts listed at the [end](#what-a-release-needs), and the Python and Bun packages need one fix in the bindings first ([STUBS.md](STUBS.md#distribution-2026-12-22)). Linux on x86-64 is the only platform.
+**Status (2026-12-22).** The tooling is written and rehearsed: one command builds the library, packs every package, and installs each one in a clean machine where it runs the conformance suite ([how to rehearse](#rehearsing-a-release)). **No release has been published yet.** The first needs the registry accounts listed at the [end](#what-a-release-needs). Linux on x86-64 is the only platform.
 
 ## The shape
 
 The engine is built into one shared library, `libmargen`, by the [`margen`](../crates/margen/README.md) crate. Every supported language loads that library: C and C++ include its headers, Python calls it through `ctypes`, Bun through `bun:ffi`, and the Rust crate links it. So a release is **one library per platform, packed once for each language**, and every package carries exactly the library that passed the conformance suite.
 
 ```
-cargo build --release -p margen          one commit, built once on a Depot builder
+cargo build --release -p margen          one commit, built once
         │  target/release/libmargen.so
         ▼
 distribution/package.py
@@ -75,14 +75,22 @@ Linux on x86-64 with glibc 2.38 or newer (the wheel is tagged `manylinux_2_38_x8
 The release workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) runs on a pushed version tag.
 
 1. **Tag.** `vX.Y.Z`, where `X.Y.Z` is the version in the workspace's `Cargo.toml`. The planner refuses a tag that disagrees, so the crates, the wheel and the npm packages can never carry different numbers.
-2. **Build and try.** One Depot build ([`.depot/release.Dockerfile`](../.depot/release.Dockerfile)) builds `libmargen`, packs everything, then installs each package in a fresh image that has none of Margen's tools and none of the libraries the engine needs, and runs the conformance suite through it: `pip install` of the wheel and the Python suite, `bun install` of the npm packages and the Bun suite, the SDK with pkg-config and CMake for C and C++, and the crates against a local copy of the release page (a download, a tampered download that must be refused, and a build from source with nothing to download).
-3. **Publish**, only if the tag is a release and the build passed, in an environment named `release` that can require a person's approval: the GitHub release (the archives and `SHA256SUMS`), then PyPI, npm and crates.io.
+2. **Build and try.** One job on a GitHub-hosted runner ([`scripts/gha-build/release.sh`](../scripts/gha-build/release.sh)) builds `libmargen`, packs everything, then installs each package in a fresh image ([`.depot/release.Dockerfile`](../.depot/release.Dockerfile)) that has none of Margen's tools and none of the libraries the engine needs, and runs the conformance suite through it: `pip install` of the wheel and the Python suite, `bun install` of the npm packages and the Bun suite, the SDK with pkg-config and CMake for C and C++, and the crates against a local copy of the release page (a download, a tampered download that must be refused, and a build from source with nothing to download). The job ends by checking that every file a release publishes is there and matches `SHA256SUMS`.
+3. **Publish**, only if a release tag was pushed and the build passed, in an environment named `release` that can require a person's approval: the GitHub release (the archives and `SHA256SUMS`), then PyPI, npm and crates.io.
 
-A tag of the form `test-vX.Y.Z` is a **rehearsal**: steps 1 and 2 and nothing else. So is a manual run of the workflow, which tags nothing.
+A tag of the form `test-vX.Y.Z` is a **rehearsal**: steps 1 and 2 and nothing else. So is a manual run of the workflow, which creates no tag, and does not publish even when it is started on a release tag.
 
 ### Rehearsing a release
 
-On a developer's machine, with the Depot setup of [CONTRIBUTING.md](../CONTRIBUTING.md):
+On GitHub, with no secret: start the Release workflow by hand on `main` or any other pushed branch.
+
+```bash
+gh workflow run release.yml --ref <branch>
+```
+
+The run's summary has one line per step, and its `release` artifact holds the files a release would publish. The job may read the repository but not write to it, and it logs in to no registry that packages are published to.
+
+On a developer's machine, with the Depot setup of [CONTRIBUTING.md](../CONTRIBUTING.md), the same steps:
 
 ```bash
 distribution/dry-run            # builds, packs and tries everything; publishes nothing
@@ -92,11 +100,10 @@ One line per step is printed, and the files a release would publish are left in 
 
 ## What a release needs
 
-These are settings and accounts that cannot be put in the repository. Until they exist the workflow can rehearse but not publish.
+These are settings and accounts that cannot be put in the repository. Until they exist the workflow can rehearse but not publish. The build itself needs none of them.
 
 | What | Where | For |
 |---|---|---|
-| Secret `DEPOT_TOKEN`, variables `DEPOT_PROJECT` and `DEPOT_ORG` | repository settings | the build, as for the engine workflow |
 | An environment named `release` | repository settings | holds the credentials below, and may require approval |
 | A trusted publisher for the project `margen-engine` on PyPI: this repository, workflow `release.yml`, environment `release` | pypi.org | publishing the wheel without a token |
 | The npm organisation `@margen`, and a secret `NPM_TOKEN` that can publish to it and to the package `margen` | npmjs.com | the two npm packages, with provenance |
