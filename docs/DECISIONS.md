@@ -2152,7 +2152,7 @@ Fixes that also change normal grids. The first four and the last were each confi
 - **Crash tests are tests.** They pass when the page is loaded, laid out and painted and the program does not stop. 603 of 607 pass. Twenty pages share a process; when it stops they run again one at a time.
 - **Every test left out is counted with its reason** in `tests/wpt/left-out.tsv`, for each directory. The tool writes the file, so it cannot drift from the rules.
 - **Two lists written by hand stay small.** They name the pages without a `<script>` whose event handler decides what they show: five for this subset, two for the full tier. A test goes there for what its handler does, never because it fails.
-- **The cost is about a minute.** The `wpt` step of the engine job took 46 seconds and takes 92 to 130. The tests run in one job; splitting them is not worth a second machine yet.
+- **The cost is about a minute.** The `wpt` step of the engine job took 46 seconds and takes 92 to 132. The tests run in one job; splitting them is not worth a second machine yet.
 - **The new failures are baseline, in groups.** They are in 55 groups from 170 on ([plans/wpt-coverage.md](plans/wpt-coverage.md)). Each brief says whether the cause was checked or is a guess.
 
 **Alternatives.**

@@ -29,7 +29,7 @@ A failed step fails the job; the steps after a failed build are skipped. Results
 
 ### On every pull request, not nightly
 
-The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) has its times on GitHub's runners, where a pull request runs it. On Depot's 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The LayoutTests take about 6 seconds: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner. The web-platform-tests subset is the longest test step: 92 and 130 seconds in two runs on GitHub's runners on 2026-12-23, 46 seconds before the tests of that day joined.
+The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) has its times on GitHub's runners, where a pull request runs it. On Depot's 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The LayoutTests take about 6 seconds: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner. The web-platform-tests subset is the longest test step: 92 to 132 seconds in three runs on GitHub's runners on 2026-12-23, 46 seconds before the tests of that day joined.
 
 ## Results
 

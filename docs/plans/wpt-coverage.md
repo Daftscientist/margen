@@ -8,7 +8,7 @@ On 2026-12-23 every reference test and crash test in Margen's scope that needs n
 |---|---|---|
 | Coverage: applicable test files that are enrolled | 20,077 of 41,488 (48.4%) | 32,525 of 41,488 (78.4%) |
 | Engine tests that pass | 21,760 of 22,820 (95.4%) | 31,508 of 35,268 (89.3%) |
-| Time of the `wpt` step in the engine job | 46 seconds | 92 to 130 seconds |
+| Time of the `wpt` step in the engine job | 46 seconds | 92 to 132 seconds |
 
 **Conformance fell because harder tests joined, not because anything broke.** No test that passed before fails now. Of the 12,448 new tests 9,748 pass (78.3%): 9,145 of the 11,841 reference tests and 603 of the 607 crash tests. Before, the subset took reference tests from the directories Margen had worked on. Now it takes them from every directory in scope, and whole features are missing in some of them.
 
