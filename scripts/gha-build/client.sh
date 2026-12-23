@@ -66,8 +66,8 @@ margen_depot_missing() {
 # asking Depot's API first (a project token cannot list projects, so such a probe would turn working project tokens
 # away). A login that turns out not to work makes the Depot build end without a result, and the caller then runs the
 # build once more on GitHub Actions. When something is missing, says what on stderr, since building on GitHub Actions
-# publishes the changes. Exits 2 on a bad MARGEN_BUILDER. A DEPOT_BIN set by the caller (a wrapper such as
-# scripts/size-report.py) always means Depot.
+# publishes the changes. Exits 2 on a bad MARGEN_BUILDER. A DEPOT_BIN set by the caller (another Depot CLI, or a wrapper
+# around it) always means Depot.
 margen_choose_builder() {
   local tool=$1 missing=$2 system=${MARGEN_BUILD_SYSTEM:-linux}
   case "$system" in
