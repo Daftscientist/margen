@@ -38,7 +38,7 @@ fn main() {
         }
     }
     println!("cargo:rerun-if-env-changed=MARGEN_NATIVE_ONLY");
-    for shim in ["render_tree_ffi.cpp", "rendertree_ffi.cpp", "standalone_frame_view.cpp", "standalone_render_tree.cpp"] {
+    for shim in ["render_tree_ffi.cpp", "rendertree_ffi.cpp", "standalone_render_tree.cpp"] {
         build.file(manifest.join("shim").join(shim));
     }
     build.compile("margen_rendertree");

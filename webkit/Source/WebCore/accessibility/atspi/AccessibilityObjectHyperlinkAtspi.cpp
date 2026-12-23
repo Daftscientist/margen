@@ -78,7 +78,7 @@ unsigned AccessibilityObjectAtspi::offsetInParent() const
         return 0;
 
     auto* parent = m_coreObject->parentObjectUnignored();
-    if (!parent || !parent->wrapper())
+    if (!parent || !atspiWrapper(parent))
         return 0;
 
     int index = -1;
@@ -87,7 +87,7 @@ unsigned AccessibilityObjectAtspi::offsetInParent() const
         if (child->isIgnored())
             continue;
 
-        auto* wrapper = child->wrapper();
+        auto* wrapper = atspiWrapper(child);
         if (!wrapper || !wrapper->interfaces().contains(Interface::Hyperlink))
             continue;
 
@@ -99,7 +99,7 @@ unsigned AccessibilityObjectAtspi::offsetInParent() const
     if (index == -1)
         return 0;
 
-    return parent->wrapper()->characterOffset(objectReplacementCharacter, index).value_or(0);
+    return atspiWrapper(parent)->characterOffset(objectReplacementCharacter, index).value_or(0);
 }
 
 } // namespace WebCore
