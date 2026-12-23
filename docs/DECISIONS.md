@@ -2039,6 +2039,52 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 - **Fuzzers and sanitizers run nightly and by hand, not on each push to `main`.** On four cores they take from half an hour, with a full cache, to several hours. A pull request that changes the fuzzers or their tools runs a short form.
 - **Two kinds of compiler cache.** The examples and the release compile the library that the bindings job compiles, with the same compiler and flags, so all three share its cache and add almost nothing to it. A sanitized build shares nothing with a normal one; each of its three jobs has a cache directory of its own, stored as one archive of at most 1 GB, because fetching thousands of objects one by one is slower. Rejected: one entry per object for these too, which would fill the repository's 10 GB with small entries and push out the others.
 - **A run that is cut off is not lost.** The shared cache stores each object when it is compiled. The security jobs stop building after five of the six hours a job may take, save their cache and fail; the next run goes on from there.
-- **The steps are written once,** in `scripts/gha-build/` (`examples.sh`, `security.sh`, `release.sh`), for GitHub's runners and for Depot.
+- **The steps are scripts,** in `scripts/gha-build/` (`examples.sh`, `security.sh`, `release.sh`), so that GitHub's runners and the Depot images can run the same files.
 - **A release rehearsal can publish nothing.** Its job may only read: the repository, and the packages on ghcr.io, so it builds its toolchain image each time instead of storing it. Publishing needs the push of a release tag. A manual run never publishes; before, one started on a release tag would have.
 - **PyPI gets the wheel only.** The publish job pointed PyPI's action at the folder with every file of the release, and that action uploads the whole folder.
+
+## 2026-12-22: block layout next to floats (gap-block-floats)
+
+**Problem.** A block beside a float has to choose its width, its position and whether it fits, and these three used three different rules for margins. Clearance was decided before all collapsing margins were known. Several web-platform-tests in this area contradict browsers, LayoutTests or each other.
+
+**Decision.**
+
+- **One rule for margins beside floats.** On each side the float and the margin overlap, and the larger one counts. A negative margin pulls the box out of its container only on a side without a float. A float without width counts as a float there, but only while the box makes room for another float; when no float takes room, margins work as if there were none. The three places call the same two functions.
+- **A box without width stays beside a float that leaves no room, unless it has a negative margin.** The specification leaves this to the browser. Chrome does the same. It holds on both sides and also when the float is wider than the container.
+- **Clearance follows CSS 2.2, 9.5.2.** The position of a block is estimated from every margin that collapses with it, through empty siblings and cleared descendants. A cleared descendant whose margins do not take it past the float gets clearance, and its margins no longer count. There is one exception in the estimate: when only the descendant's own negative margin takes it above the end of the float, the margin stays in, because the first layout of the block has to start above the end of the float to see it.
+- **A test that no browser passes does not change WebKit's behaviour when a LayoutTest or real pages depend on it:**
+
+| Web-platform-tests that fail | What they want | Why Margen does not |
+|---|---|---|
+| `css/CSS2/floats/floats-rule3-outside-left-002.xht`, `-right-002.xht` | A float wider than its container moves below a float outside of the container | `fast/block/float/non-intrusive-float-overlap.html` has the same boxes and wants the overlap; WebKit added it for a real page |
+| `css/CSS2/floats/floats-rule7-outside-left-001.xht`, `-right-001.xht` | A float that is too wide moves down although it is at the edge of its container | CSS 2.2, 9.5.1 rule 7 allows it to stick out there |
+| `css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html`, `-009` | A box that overflows its container moves below a float outside of the container | Every browser lets it overlap, and the tests are tentative |
+
+- **`max-height` does not stop margins from collapsing.** `max-height-separates-margin.html` and `margin-collapse-038.xht` want opposite things. The second one passes today, and a baseline only improves. WebKit trunk, Chrome and Firefox chose the first. To follow them, replace `<=` with `==` in `undoBottomMarginCollapsingIfNeeded` (`RenderBlockFlowLayout.cpp`), and record the test that stops passing in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+
+**Alternatives.**
+- Laying out a block a second time when the clearance of a descendant turns out wrong. Rejected: the first, wrong layout confirms itself, because clearance removes the margin that would have shown the mistake.
+- Moving wide floats and boxes below every float they touch, as the text of the specification can be read. Rejected for the reasons in the table.
+
+**Result.** 8 more web-platform-tests (20,074 to 20,082 of 21,756) and 2 more LayoutTests (1,440 to 1,442 of 1,682) pass, with no regression, and the render tree dumps are unchanged. Seven fixes of WebKit after 2.54.3 are in, in whole or in part: `327784@main` and `327832@main` (floats without room and with fractional heights), `327697@main` and `327709@main` (floats in lines; the second one with an addition: a float that sticks out of its container still may not pass a float of the other side, CSS 2.2, 9.5.1 rule 3), and the parts of `328905@main`, `328929@main` and `328950@main` that concern `min-height` and `aspect-ratio`.
+
+## 2026-12-22: drawing SVG: WebKit's default SVG engine, SMIL stays off, and what counts as the SVG tests
+
+**Problem.** The package `svg-render` asks for SVG layout and painting on the real engine. WebKit 2.54 holds two SVG engines (the older one, "legacy", and the layer-based one), a full implementation of SMIL that did not run in Margen, and switches for unfinished features. SVG had no tests of its own in the engine job.
+
+**Decision.**
+
+- **The legacy SVG engine**, because WebKit 2.54 uses it by default (`LayerBasedSVGEngineEnabled` is off). Fixes go to it. The layer-based one stays compiled, and fixes in shared code (markers, text on a path) reach both.
+- **SMIL stays off.** The owner's scope says "SMIL: no" ([PROJECT.md](PROJECT.md)). This package first turned it on, because the tests asked for it, and took it out again: a better test result does not change the scope. [`tests/wpt/scope.tsv`](../tests/wpt/scope.tsv) still counts the 327 tests of `svg/animations` as applicable, because three of them are enrolled; the rest are not planned, so they lower the coverage figure. What turning SMIL on would take, with measurements: [plans/svgdom.md](plans/svgdom.md).
+- **Settings stay at WebKit's defaults.** The CSS property `d` is off there, so its tests fail and stay listed as failures.
+- **Marker positions come from the path data as written**, not from the drawing path. The drawing path has arcs turned into curves and empty segments dropped, so it has other points than the author wrote.
+- **A half change is not merged.** `transform` on an inner `<svg>` needs a tree half, which this package owns, and a paint half, which it does not. With the tree half alone the content is clipped in the wrong place, so both are in the patch.
+- **The SVG area of the web-platform-tests** is every reference test under `svg/` and every parsing and computed-value test in `svg/*/parsing/`, by the rules of the other areas. SVG files count as reference tests, as in WPT.
+
+**Alternatives.**
+
+- The layer-based engine. Rejected: WebKit does not ship it as the default, and it is the way SVG would drift from the WebKit release Margen is made from.
+- Turning the `d` property on. Rejected for the same reason.
+- Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
+
+**Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.

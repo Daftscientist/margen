@@ -66,6 +66,8 @@
 #include "TreeScopeInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/text/MakeString.h>
+#include <wtf/text/StringToIntegerConversion.h>
 
 namespace WebCore {
 
@@ -194,8 +196,30 @@ void SVGSVGElement::attributeChanged(const QualifiedName& name, const AtomString
     SVGGraphicsElement::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
+bool SVGSVGElement::hasPresentationalHintsForAttribute(const QualifiedName& name) const
+{
+    return name == SVGNames::transformAttr || SVGGraphicsElement::hasPresentationalHintsForAttribute(name);
+}
+
+void SVGSVGElement::collectPresentationalHintsForAttribute(const QualifiedName& name, const AtomString& value, MutableStyleProperties& style)
+{
+    // SVG 2 makes 'transform' a presentation attribute. On an outermost <svg> it transforms the CSS box, so it has to be
+    // style. The attribute's grammar is not that of the property (no units, "rotate(a x y)"), hence the matrix.
+    if (name == SVGNames::transformAttr) {
+        if (auto matrix = transform().isEmpty() ? std::nullopt : transform().concatenate()) {
+            addPropertyToPresentationalHintStyle(style, CSSPropertyTransform, makeString("matrix("_s, matrix->a(), ',', matrix->b(), ',',
+                matrix->c(), ',', matrix->d(), ',', matrix->e(), ',', matrix->f(), ')'));
+        }
+        return;
+    }
+    SVGGraphicsElement::collectPresentationalHintsForAttribute(name, value, style);
+}
+
 void SVGSVGElement::svgAttributeChanged(const QualifiedName& attrName)
 {
+    if (attrName == SVGNames::transformAttr)
+        setPresentationalHintStyleIsDirty();
+
     if (PropertyRegistry::isKnownAttribute(attrName)) {
         InstanceInvalidationGuard guard(*this);
         setPresentationalHintStyleIsDirty();
@@ -359,6 +383,7 @@ AffineTransform SVGSVGElement::localCoordinateSpaceTransform(CTMScope mode) cons
     AffineTransform transform;
     if (!isOutermostSVGSVGElement()) {
         SVGLengthContext lengthContext(this);
+        transform = animatedLocalTransform();
         transform.translate(x().value(lengthContext), y().value(lengthContext));
     } else if (mode == CTMScope::ScreenScope)
         transform = DOMLayerRegistry::render().svg().screenScopeTransform(*this, viewBoxTransform);
@@ -487,13 +512,17 @@ static bool isEmbeddedThroughSVGImage(const SVGSVGElement& element)
     return element.document().documentElement() == &element && pageHost && pageHost->isSVGImageDocument();
 }
 
+bool SVGSVGElement::hasEmptyViewBox() const
+{
+    if (m_useCurrentView && m_viewSpec)
+        return m_viewSpec->hasEmptyViewBox();
+    return SVGFitToViewBox::hasEmptyViewBox();
+}
+
 FloatRect SVGSVGElement::currentViewBoxRect() const
 {
-    if (m_useCurrentView) {
-        if (auto* viewSpec = m_viewSpec.get())
-            return viewSpec->viewBox();
-        return { };
-    }
+    if (m_useCurrentView && m_viewSpec && m_viewSpec->hasValidViewBox())
+        return m_viewSpec->viewBox();
 
     auto viewBox = this->viewBox();
     if (!viewBox.isEmpty())
@@ -639,6 +668,8 @@ bool SVGSVGElement::scrollToFragment(StringView fragmentIdentifier)
     if (fragmentIdentifier.startsWith("svgView("_s)) {
         if (!view)
             view = currentView(); // Create the SVGViewSpec.
+        // What the specification leaves out keeps the value of the element's own attribute.
+        setCurrentViewToOwnAttributes();
         if (view->parseViewSpec(fragmentIdentifier))
             m_useCurrentView = true;
         else
@@ -675,6 +706,12 @@ bool SVGSVGElement::scrollToFragment(StringView fragmentIdentifier)
         }
     }
 
+    if (setCurrentViewToSpatialFragment(fragmentIdentifier)) {
+        if (renderer)
+            invalidateView(*renderer);
+        return true;
+    }
+
     // FIXME: We need to decide which <svg> to focus on, and zoom to it.
     // FIXME: We need to actually "highlight" the viewTarget(s).
     return false;
@@ -690,10 +727,7 @@ void SVGSVGElement::resetScrollAnchor()
 
     if (!m_currentViewFragmentIdentifier.isEmpty()) {
         if (RefPtr rootElement = findRootAnchor(m_currentViewFragmentIdentifier)) {
-            Ref view = rootElement->currentView();
-            view->setViewBox(viewBox());
-            view->setPreserveAspectRatio(preserveAspectRatio());
-            view->setZoomAndPan(zoomAndPan());
+            rootElement->setCurrentViewToOwnAttributes();
             m_currentViewFragmentIdentifier = { };
         }
     }
@@ -712,25 +746,111 @@ void SVGSVGElement::resetScrollAnchor()
     LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(*renderer);
 }
 
-void SVGSVGElement::inheritViewAttributes(const SVGViewElement& viewElement)
+void SVGSVGElement::setCurrentViewToOwnAttributes()
 {
     Ref view = currentView();
+    if (hasValidViewBox())
+        view->setViewBox(viewBox());
+    else
+        view->resetViewBox();
+    view->setPreserveAspectRatio(preserveAspectRatio());
+    view->setZoomAndPan(zoomAndPan());
+}
+
+void SVGSVGElement::inheritViewAttributes(const SVGViewElement& viewElement)
+{
+    setCurrentViewToOwnAttributes();
     m_useCurrentView = true;
 
-    if (viewElement.hasAttribute(SVGNames::viewBoxAttr))
+    Ref view = currentView();
+    // An invalid viewBox counts as not specified.
+    if (viewElement.hasValidViewBox())
         view->setViewBox(viewElement.viewBox());
-    else
-        view->setViewBox(viewBox());
-
     if (viewElement.hasAttribute(SVGNames::preserveAspectRatioAttr))
         view->setPreserveAspectRatio(viewElement.preserveAspectRatio());
-    else
-        view->setPreserveAspectRatio(preserveAspectRatio());
-
     if (viewElement.hasAttribute(SVGNames::zoomAndPanAttr))
         view->setZoomAndPan(viewElement.zoomAndPan());
-    else
-        view->setZoomAndPan(zoomAndPan());
+}
+
+struct SpatialFragment {
+    FloatRect rect;
+    bool isPercentage { false };
+};
+
+// Parses the value of "xywh=" (Media Fragments URI 1.0, "Spatial Dimension"): four whole numbers after an optional "pixel:" or
+// "percent:".
+static std::optional<SpatialFragment> parseSpatialFragment(StringView value)
+{
+    SpatialFragment fragment;
+    if (value.startsWith("percent:"_s)) {
+        fragment.isPercentage = true;
+        value = value.substring(8);
+    } else if (value.startsWith("pixel:"_s))
+        value = value.substring(6);
+
+    std::array<float, 4> numbers;
+    size_t count = 0;
+    for (auto part : value.splitAllowingEmptyEntries(',')) {
+        auto number = part.containsOnly<isASCIIDigit>() ? parseInteger<unsigned>(part) : std::nullopt;
+        if (count == numbers.size() || !number)
+            return std::nullopt;
+        numbers[count++] = *number;
+    }
+    if (count != numbers.size() || !numbers[2] || !numbers[3])
+        return std::nullopt;
+
+    fragment.rect = { numbers[0], numbers[1], numbers[2], numbers[3] };
+    return fragment;
+}
+
+FloatSize SVGSVGElement::naturalSizeForMediaFragment() const
+{
+    auto viewBoxSize = hasValidViewBox() ? viewBox().size() : FloatSize { };
+    if (hasIntrinsicWidth() && hasIntrinsicHeight())
+        return { intrinsicWidth(), intrinsicHeight() };
+    // The viewBox gives the ratio when one of the two lengths is missing, and the size when both are.
+    if (!viewBoxSize.isEmpty()) {
+        if (hasIntrinsicWidth())
+            return { intrinsicWidth(), intrinsicWidth() * viewBoxSize.height() / viewBoxSize.width() };
+        if (hasIntrinsicHeight())
+            return { intrinsicHeight() * viewBoxSize.width() / viewBoxSize.height(), intrinsicHeight() };
+        return viewBoxSize;
+    }
+    // The size CSS gives a replaced element that has none.
+    return { hasIntrinsicWidth() ? intrinsicWidth() : 300, hasIntrinsicHeight() ? intrinsicHeight() : 150 };
+}
+
+// SVG 2, "SVG fragment identifiers": "#xywh=x,y,width,height" shows that rectangle of the image. The last valid one counts.
+bool SVGSVGElement::setCurrentViewToSpatialFragment(StringView fragmentIdentifier)
+{
+    std::optional<SpatialFragment> fragment;
+    for (auto part : fragmentIdentifier.split('&')) {
+        if (!part.startsWith("xywh="_s))
+            continue;
+        if (auto parsed = parseSpatialFragment(part.substring(5)))
+            fragment = parsed;
+    }
+    if (!fragment)
+        return false;
+
+    auto naturalSize = naturalSizeForMediaFragment();
+    auto rect = fragment->rect;
+    if (fragment->isPercentage)
+        rect.scale(naturalSize.width() / 100, naturalSize.height() / 100);
+    rect.intersect({ { }, naturalSize });
+    if (rect.isEmpty())
+        return false;
+
+    // The rectangle is in pixels of the image; the view needs it in the user units of the element's content.
+    auto imageToUserUnits = SVGFitToViewBox::viewBoxToViewTransform(hasValidViewBox() ? viewBox() : FloatRect { }, preserveAspectRatio(), naturalSize.width(), naturalSize.height()).inverse();
+    if (!imageToUserUnits)
+        return false;
+
+    Ref view = currentView();
+    view->reset();
+    view->setViewBox(imageToUserUnits->mapRect(rect));
+    m_useCurrentView = true;
+    return true;
 }
 
 void SVGSVGElement::prepareForDocumentSuspension()

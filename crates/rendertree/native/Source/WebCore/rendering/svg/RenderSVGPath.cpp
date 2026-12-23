@@ -36,7 +36,9 @@
 #include "RenderSVGShapeInlines.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGMarkerElement.h"
+#include "SVGPathByteStreamSource.h"
 #include "SVGPathElement.h"
+#include "SVGPathParser.h"
 #include "SVGSubpathData.h"
 #include "SVGVisitedRendererTracking.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -194,9 +196,18 @@ void RenderSVGPath::updateMarkerPositions()
     auto* markerStart = svgMarkerStartResourceFromStyle();
 
     SVGMarkerData markerData(m_markerPositions, markerStart && markerStart->hasReverseStart());
-    path().applyElements([&markerData](const PathElement& pathElement) {
-        SVGMarkerData::updateFromPathElement(markerData, pathElement);
-    });
+    if (RefPtr pathElement = dynamicDowncast<SVGPathElement>(graphicsElement())) {
+        auto& byteStream = pathElement->pathByteStream();
+        if (byteStream.isEmpty())
+            return;
+        SVGPathByteStreamSource source(byteStream);
+        SVGMarkerPathConsumer consumer(markerData);
+        SVGPathParser::parse(source, consumer);
+    } else {
+        path().applyElements([&markerData](const PathElement& pathElement) {
+            SVGMarkerData::updateFromPathElement(markerData, pathElement);
+        });
+    }
     markerData.pathIsDone();
 }
 

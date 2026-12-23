@@ -653,6 +653,10 @@ template<typename Layer> BackgroundImageGeometry BackgroundPainter::calculateFil
                 LayoutRect extendedBackgroundRect = protect(view)->frameView().extendedBackgroundRectForPainting();
                 left += (renderer.marginLeft() - extendedBackgroundRect.x());
                 top += (renderer.marginTop() - extendedBackgroundRect.y());
+            } else {
+                // The background covers the canvas from its origin, but its image starts at the root element's box (CSS Backgrounds 3, 2.11.1).
+                left += renderer.marginLeft();
+                top += renderer.marginTop();
             }
         } else {
             positioningAreaSize = borderBoxRect.size() - LayoutSize(left + right, top + bottom);
