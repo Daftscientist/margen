@@ -5167,26 +5167,32 @@ static RefPtr<CSSValue> consumeInitialLetter(CSSParserTokenRange& range, CSS::Pr
     // normal
     if (auto result = consumeIdent(range, isKeywordValidForInitialLetter))
         return result;
-    // <number [0,inf]>{1,2}@(type=CSSValuePair default=previous)
-    auto consumeBoundedRepetition = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
-        auto consumeRepeatedTerm = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
-            // <number [0,inf]>
-            return CSSPrimitiveValueResolver<CSS::Number<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
+    // [ <number [1,inf]> <integer [1,inf]>? ]@(type=CSSValuePair)
+    auto consumeMatchAllOrdered = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeTerm0 = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+            // <number [1,inf]>
+            return CSSPrimitiveValueResolver<CSS::Number<CSS::Range{1, CSS::Range::infinity}>>::consumeAndResolve(range, state);
         };
-        CSSParserTokenRange rangeCopy = range;
-        auto term0 = consumeRepeatedTerm(rangeCopy, state);
-        if (!term0)
+        auto consumeTerm1 = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+            // <integer [1,inf]>
+            return CSSPrimitiveValueResolver<CSS::Integer<CSS::Range{1, CSS::Range::infinity}>>::consumeAndResolve(range, state);
+        };
+        CSSValueListBuilder list;
+        // <number [1,inf]>
+        auto value0 = consumeTerm0(range, state);
+        if (value0)
+            list.append(value0.releaseNonNull());
+        else
             return { };
-        auto term1 = consumeRepeatedTerm(rangeCopy, state);
-        if (!term1) {
-            term1 = term0;
-            range = rangeCopy;
-            return CSSValuePair::create(term0.releaseNonNull(), term1.releaseNonNull());
-        }
-        range = rangeCopy;
-        return CSSValuePair::create(term0.releaseNonNull(), term1.releaseNonNull());
+        // <integer [1,inf]>?
+        auto value1 = consumeTerm1(range, state);
+        if (value1)
+            list.append(value1.releaseNonNull());
+        if (list.size() == 1)
+            return WTF::move(list[0]); // single item optimization
+        return CSSValuePair::create(WTF::move(list[0]), WTF::move(list[1]));
     };
-    return consumeBoundedRepetition(range, state);
+    return consumeMatchAllOrdered(range, state);
 }
 
 static RefPtr<CSSValue> consumeListStyleImage(CSSParserTokenRange& range, CSS::PropertyParserState& state)
