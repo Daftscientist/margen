@@ -22,7 +22,7 @@ The lists may only grow. They grow when a capability lands that makes more tests
 
 **Blank pages do not count.** A pass where both the test and the reference rendered as a plain white page is left out of the list. Some of those are genuine (the test expects nothing to be visible), but some pass only because a missing resource left both sides blank. Leaving them all out keeps the list strict.
 
-**Results depend on the machine's fonts.** The reftests use the system fonts plus WPT's Ahem test font. The lists were captured with a Liberation, DejaVu, Noto and Nimbus font set. `FONTS_FINGERPRINT` is the output of `fc-list : family file | sort | md5sum` on that machine. If it differs on another machine, expect different results there and recapture the lists on that machine.
+**These lists were captured with one machine's fonts and do not fit the runner as it is now.** Since 2026-12-22 the runner uses the [test fonts](../fonts/README.md#whole-engine-reference-tests) and no system font, so some tests listed here no longer pass; the lists have to be captured again before they can be compared with a new run. When they were captured, the reftests used the system fonts plus WPT's Ahem test font. The lists were captured with a Liberation, DejaVu, Noto and Nimbus font set. `FONTS_FINGERPRINT` is the output of `fc-list : family file | sort | md5sum` on that machine. If it differs on another machine, expect different results there and recapture the lists on that machine.
 
 ## History
 

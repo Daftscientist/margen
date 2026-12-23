@@ -22,7 +22,7 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Done 2026-12-22 by `gap-flex-table-columns`: 6 of 6 pass. The cause was as above. `AutoTableLayout` and `FixedTableLayout` now limit the width of a column by the `min-width` and `max-width` of its `<col>` and `<colgroup>`. Both files are outside the package's paths, so the change is in the package's patch (`gap-flex-table-columns.needs-outside.patch`), and the tests stay in the list until it is applied.
+Done 2026-12-22 by `gap-flex-table-columns`: 6 of 6 pass. The cause was as above. `AutoTableLayout` and `FixedTableLayout` now limit the width of a column by the `min-width` and `max-width` of its `<col>` and `<colgroup>`.
 
 ### Done when
 

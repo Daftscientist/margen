@@ -85,6 +85,8 @@ fn simple_text_is_measured_with_exact_ahem_widths() {
     assert!(close(ahem.width(""), 0.0));
     assert!(close(ahem.width_in_direction("ABC", true), 60.0));
     assert!(close(cascade(&[AHEM], 13.0).width("ABCD"), 52.0));
+    // Skia alone measures text above 256px with an error of two millionths: 999.998 here.
+    assert_eq!(cascade(&[AHEM], 1000.0).width("A"), 1000.0);
 
     // Both shapers give one glyph per Latin letter, each one em wide, at the letter's offset.
     for shaper in [Shaper::Simple, Shaper::Complex] {

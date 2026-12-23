@@ -36,6 +36,9 @@ CHUNK = 250
 EDGE_TIMEOUT = 40.0
 NO_LOOP = float("inf")  # evaluate(): a pass that closed no loop
 
+sys.path.insert(0, os.path.join(ROOT, "tests", "fonts"))
+import runner_fonts  # noqa: E402
+
 
 def load_nodes():
     nodes = {}
@@ -75,35 +78,23 @@ def collect_edges(tests, nodes):
 
 
 def worker_env(out_dir):
-    conf = os.path.join(out_dir, "fonts.conf")
-    cache = os.path.join(ROOT, "build", "reftests", "fc-cache")
-    os.makedirs(cache, exist_ok=True)
-    # Install only Ahem.ttf on top of the system fonts, as the tests assume. WPT's whole fonts/ directory also
-    # holds AHEM_serif.TTF and similar files that make Ahem the default serif and sans-serif font, which turns
-    # every default-font page into solid blocks and hides shaping and glyph-painting regressions.
-    ahem_dir = os.path.join(ROOT, "build", "reftests", "fonts")
-    os.makedirs(ahem_dir, exist_ok=True)
-    shutil.copyfile(os.path.join(WPT, "fonts", "Ahem.ttf"), os.path.join(ahem_dir, "Ahem.ttf"))
+    """The bundled fonts (tests/fonts/fonts.conf, which has Ahem) and the fonts WPT expects to be installed."""
+    fonts = os.path.join(ROOT, "build", "reftests", "fonts")
     # The CSS Fonts tests ("CSSTest Verify", "CSSTest Fallback" ...) assume the CSSTest fonts are installed
     # ("Test fonts must be installed for this test"). Their family names are unique, so they cannot take over
-    # a generic family the way the ahem-extra/AHEM_*.TTF files do.
-    shutil.copytree(os.path.join(WPT, "fonts", "CSSTest"), os.path.join(ahem_dir, "CSSTest"), dirs_exist_ok=True)
-    # CSS2 font-family tests need "White Space", "Ahem!", "SmallCaps" and friends (AHEM_<family>.TTF). The five
-    # files named after a CSS generic family (serif, sans-serif, monospace, cursive, fantasy) stay out: they
-    # would make Ahem the generic again.
-    extra = os.path.join(ahem_dir, "ahem-extra")
+    # a generic family.
+    shutil.copytree(os.path.join(WPT, "fonts", "CSSTest"), os.path.join(fonts, "CSSTest"), dirs_exist_ok=True)
+    # CSS2 font-family tests need "White Space", "Ahem!", "SmallCaps" and friends (AHEM_<family>.TTF). The five files
+    # named after a CSS generic family (serif, sans-serif, monospace, cursive, fantasy) stay out: they would make Ahem
+    # the generic, turning every default-font page into solid blocks and hiding shaping and glyph regressions.
+    extra = os.path.join(fonts, "ahem-extra")
     os.makedirs(extra, exist_ok=True)
     for name in os.listdir(os.path.join(WPT, "fonts", "ahem-extra")):
         if name.lower() not in ("ahem_serif.ttf", "ahem_sans-serif.ttf", "ahem_monospace.ttf", "ahem_cursive.ttf", "ahem_fantasy.ttf"):
             shutil.copyfile(os.path.join(WPT, "fonts", "ahem-extra", name), os.path.join(extra, name))
-    with open(conf, "w") as f:
-        f.write('<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n'
-                '  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n'
-                "  <dir>%s</dir>\n  <cachedir>%s</cachedir>\n</fontconfig>\n"
-                % (ahem_dir, cache))
-    env = dict(os.environ)
-    env.update({"FONTCONFIG_FILE": conf, "GSETTINGS_BACKEND": "memory", "LC_ALL": "C.UTF-8"})
-    return env
+    cache = os.path.join(ROOT, "build", "reftests", "fc-cache")
+    os.makedirs(cache, exist_ok=True)
+    return runner_fonts.environment(os.path.join(out_dir, "fonts.conf"), cache, [os.path.join(fonts, "CSSTest"), extra])
 
 
 # Pages with a known appearance. Two blank pages compare equal, so a broken render path would pass
