@@ -1,0 +1,30 @@
+[package]
+name = "axtree"
+description = "WebKit's accessibility tree: roles, names, values, states and bounds of what a document shows, for screen readers, tests and automation. Works for a document without a page"
+version.workspace = true
+edition.workspace = true
+license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)"
+repository.workspace = true
+links = "margen_axtree"
+build = "build.rs"
+
+[features]
+default = ["std-host", "native"]
+native = []
+std-host = ["margen-wtf/std-host", "cssparse/std-host", "domtree/std-host", "markdom/std-host", "svgdom/std-host", "cssstyle/std-host", "animtimeline/std-host", "fontcore/std-host", "resload/std-host", "rendertree/std-host"]
+
+[dependencies]
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
+cssparse = { path = "../cssparse", default-features = false }
+domtree = { path = "../domtree", default-features = false }
+markdom = { path = "../markdom", default-features = false }
+svgdom = { path = "../svgdom", default-features = false }
+cssstyle = { path = "../cssstyle", default-features = false }
+animtimeline = { path = "../animtimeline", default-features = false }
+rendertree = { path = "../rendertree", default-features = false }
+fontcore = { path = "../support/fontcore", default-features = false }
+resload = { path = "../support/resload", default-features = false }
+
+[build-dependencies]
+margen-build = { path = "../internal/margen-build" }
+cc = { version = "1", features = ["parallel"] }

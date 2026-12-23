@@ -42,6 +42,7 @@
 #include "Editor.h"
 #include "Element.h"
 #include "ElementAncestorIteratorInlines.h"
+#include "EnclosingLayer.h"
 #include "FrameSelection.h"
 #include "FrameSnapshotting.h"
 #include "GeometryUtilities.h"

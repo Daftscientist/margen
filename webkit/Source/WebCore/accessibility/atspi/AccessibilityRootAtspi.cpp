@@ -19,6 +19,8 @@
 
 #include "config.h"
 #include "AccessibilityRootAtspi.h"
+#include "AccessibilityAtspi.h"
+#include "AccessibilityObjectAtspi.h"
 
 #include "AXObjectCacheDocument.h"
 
@@ -221,7 +223,7 @@ AccessibilityObjectAtspi* AccessibilityRootAtspi::child() const
         return nullptr;
 
     AXCoreObject* rootObject = cache->rootObjectForDocument(*frame.document());
-    return rootObject ? rootObject->wrapper() : nullptr;
+    return rootObject ? atspiWrapper(rootObject) : nullptr;
 }
 
 void AccessibilityRootAtspi::childAdded(AccessibilityObjectAtspi& child)

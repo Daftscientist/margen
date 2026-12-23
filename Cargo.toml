@@ -5,6 +5,7 @@ resolver = "2"
 # the example programs in examples/.
 members = [
     "crates/animtimeline",
+    "crates/axtree",
     "crates/boxlayout",
     "crates/boxpaint",
     "crates/cssparse",
