@@ -40,8 +40,8 @@ Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23),
 
 | Step | Result |
 |---|---|
-| Build | The whole engine and its 23 programs build and link |
-| Plumbing | 17 of 17 programs pass |
+| Build | The whole engine and its 24 programs build and link |
+| Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 31,711 of 35,268 pass (89.9%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
@@ -275,7 +275,7 @@ What must be the same:
 - **Identity.** A node that comes back a second time is the same object in the language, and two different nodes never are. In Python the wrappers' own equality and hash decide that, and in C the address, which is the C interface's rule. In Rust and C++ objects are found by address, and `==` must agree: equal to the object kept from before, and not equal to the last other one.
 - **Callbacks.** The same calls, in the same order, with the same arguments.
 
-A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API. **Python is the open item.** The `margen` package for Python holds only a sample of the API, 7 interfaces, so it can make 0.5% of the calls. No page has been replayed to its end in Python, and its "0 mismatches" speaks only for the few calls it could make: it does not say that Python passes these tests. The full API for Python is planned ([STUBS.md](STUBS.md#bindings-on-the-real-engine-2026-12-22)), and the replay covers more of it by itself as the package grows.
+A step the language's API does not have cannot be made. If it might have changed the document, the rest of that test cannot be compared either, so the replay of the test stops there. The table counts both as steps beyond the API.
 
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |

@@ -328,7 +328,7 @@ void AccessibilityObjectAtspi::addMatchesInCanonicalOrder(Vector<Ref<Accessibili
 {
     const auto& children = m_coreObject->children();
     for (auto& child : children) {
-        auto* wrapper = child->wrapper();
+        auto* wrapper = atspiWrapper(child);
         if (!wrapper)
             continue;
 

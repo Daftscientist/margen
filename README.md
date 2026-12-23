@@ -28,7 +28,7 @@
 
 Margen is the part of WebKit that understands HTML and CSS, made into a library. Your program opens a page, changes it, reacts to it and draws it, using the same DOM you know from the web. There is no JavaScript engine inside and no browser to ship.
 
-> **Early days.** Margen isn't released yet and its API can still change. The DOM and computed styles work today from Rust, C and C++, a first part of the DOM works from Python and Bun, and simple pages already become PNGs. [See what works](#status).
+> **Early days.** Margen isn't released yet and its API can still change. The DOM and computed styles work today from Rust, C, C++, Python and Bun, and simple pages already become PNGs. [See what works](#status).
 
 ## What will you make?
 
@@ -66,7 +66,7 @@ assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 
 If you know the web, you already know the API: it is generated from the same definitions browsers use, and each language spells it its own way (`query_selector` in Python and Rust, `querySelector` in Bun).
 
-**Try it in your language:** [the examples](examples/README.md) show small jobs in Rust, C, C++, Python and Bun. The rest of the API is on its way to Python and Bun.
+**Try it in your language:** [the examples](examples/README.md) show the same small jobs in Rust, C, C++, Python and Bun. All five have the same API, and a check compares them member by member.
 
 ## Use all of it, or one part
 
@@ -98,7 +98,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Style | Works: selectors, the cascade and computed styles. Animations have a first part |
 | Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The DOM and styles from Rust, C and C++, and a first part of the DOM from Python and Bun, all callable from any thread. Layout and drawing from a `Window` are next |
+| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. Layout and drawing from a `Window` are next |
 | Packages | Ready and rehearsed, not published |
 
 [The full status](docs/STATUS.md) covers every crate, and the [roadmap](docs/ROADMAP.md) says what comes next.
@@ -138,14 +138,14 @@ Two results, which test different things and are not added together:
 | Images | 1 of 32 | 3.1% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | **All** | **31,711 of 35,268** | **89.9%** | **206,498 of 322,804** | **64.0%** | **32,525 of 41,488** | **78.4%** |
 
-Measured on 2026-12-23 at commit [`7f12b10f`](https://github.com/Daftscientist/margen/commit/7f12b10f7bee79a1a73976c11620d13ba7c41e4b), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-23 at commit [`be23b1a8`](https://github.com/Daftscientist/margen/commit/be23b1a811d6eb6e01e52ba91f20bb1ba44de8fc), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
 
 ### One test suite, five languages
 
-Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C and C++ through the API you would use. Python makes only the few its package has so far; its full API is planned. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
+Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C, C++ and Python through the API you would use. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
 
 <p align="center">
   <picture>
@@ -172,9 +172,9 @@ Replayed on 2026-12-23 at commit [`682e9d6b`](https://github.com/Daftscientist/m
 
 <p align="center">
   <!-- readme-stats:begin -->
-  <img alt="38 crates" src="https://img.shields.io/badge/crates-38-536F0A?labelColor=181B17">
-  <img alt="925 test functions in the crates" src="https://img.shields.io/badge/tests-925-536F0A?labelColor=181B17">
-  <img alt="1,180,231 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C180%2C231-536F0A?labelColor=181B17">
+  <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
+  <img alt="948 test functions in the crates" src="https://img.shields.io/badge/tests-948-536F0A?labelColor=181B17">
+  <img alt="1,229,515 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C229%2C515-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-23" src="https://img.shields.io/badge/counted-2026--12--23-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

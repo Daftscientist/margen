@@ -1020,8 +1020,13 @@ class CallbackInterface:
     def arg(self, value):
         if value is None:
             return None
-        function = value if callable(value) else getattr(value, self._method, None)
-        if not callable(function):
+        if callable(value):
+            function = value
+        elif callable(getattr(value, self._method, None)):
+            # The web looks the method up at each call, so a program may give the object another one after registering it.
+            def function(*arguments):
+                return getattr(value, self._method)(*arguments)
+        else:
             raise TypeError(f"expected a callable ({self.name}) or None, not {type(value).__name__}")
         key = _identity(value)
 

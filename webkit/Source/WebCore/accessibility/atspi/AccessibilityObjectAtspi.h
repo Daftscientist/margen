@@ -21,6 +21,7 @@
 
 #if USE(ATSPI)
 #include "AXCoreObject.h"
+#include "AXPlatformBridge.h"
 #include "AccessibilityAtspi.h"
 #include "AccessibilityAtspiEnums.h"
 #include "AccessibilityRootAtspi.h"
@@ -39,7 +40,8 @@ class AXCoreObject;
 
 using RelationMap = HashMap<Atspi::Relation, Vector<Ref<AccessibilityObjectAtspi>>, IntHash<Atspi::Relation>, WTF::StrongEnumHashTraits<Atspi::Relation>>;
 
-class AccessibilityObjectAtspi final : public RefCounted<AccessibilityObjectAtspi> {
+// The bridge's companion of one accessibility object (AXPlatformBridge.h): the object as D-Bus clients see it.
+class AccessibilityObjectAtspi final : public AXPlatformWrapper {
 public:
     static Ref<AccessibilityObjectAtspi> create(AXCoreObject*, AccessibilityRootAtspi*);
     ~AccessibilityObjectAtspi() = default;
@@ -72,8 +74,8 @@ public:
 
     void attach(AXCoreObject*);
     void detach();
-    void elementDestroyed();
-    void cacheDestroyed();
+    void elementDestroyed() final;
+    void cacheDestroyed() final;
 
     int indexInParent() const;
     int indexInParentForChildrenChanged(AccessibilityAtspi::ChildrenChanged);
@@ -292,6 +294,13 @@ private:
     mutable bool m_hasListMarkerAtStart;
     mutable int m_indexInParent { -1 };
 };
+
+// The companion of an object. This bridge is the only one a program with AT-SPI installs, so every wrapper is its own.
+inline AccessibilityObjectAtspi* atspiWrapper(const AXCoreObject& object)
+{
+    return static_cast<AccessibilityObjectAtspi*>(object.wrapper());
+}
+inline AccessibilityObjectAtspi* atspiWrapper(const AXCoreObject* object) { return atspiWrapper(*object); }
 
 } // namespace WebCore
 

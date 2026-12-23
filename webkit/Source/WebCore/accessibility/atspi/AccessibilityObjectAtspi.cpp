@@ -18,6 +18,7 @@
  */
 
 #include "config.h"
+#include "AXObjectProperties.h"
 #include "AccessibilityObjectAtspi.h"
 
 #if USE(ATSPI)
@@ -552,7 +553,7 @@ std::optional<AccessibilityObjectAtspi*> AccessibilityObjectAtspi::parent() cons
     if (!axParent)
         return nullptr;
 
-    if (auto* atspiParent = axParent->wrapper())
+    if (auto* atspiParent = atspiWrapper(axParent))
         return atspiParent;
 
     return std::nullopt;
@@ -585,13 +586,13 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::childAt(unsigned index) cons
     if (index >= children.size())
         return nullptr;
 
-    return children[index]->wrapper();
+    return atspiWrapper(children[index]);
 }
 
 Vector<Ref<AccessibilityObjectAtspi>> AccessibilityObjectAtspi::wrapperVector(const Vector<Ref<AXCoreObject>>& elements) const
 {
     return WTF::compactMap(elements, [&](auto& element) -> std::optional<Ref<AccessibilityObjectAtspi>> {
-        if (RefPtr wrapper = element->wrapper())
+        if (RefPtr wrapper = atspiWrapper(element))
             return wrapper.releaseNonNull();
         return std::nullopt;
     });
@@ -643,60 +644,12 @@ int AccessibilityObjectAtspi::indexInParentForChildrenChanged(AccessibilityAtspi
 
 CString AccessibilityObjectAtspi::name() const
 {
-    if (!m_coreObject)
-        return "";
-
-    if (m_coreObject->role() == AccessibilityRole::ListBoxOption || m_coreObject->role() == AccessibilityRole::MenuListOption) {
-        auto value = m_coreObject->stringValue();
-        if (!value.isEmpty())
-            return value.utf8();
-    }
-
-    Vector<AccessibilityText> textOrder;
-    m_coreObject->accessibilityText(textOrder);
-
-    for (const auto& text : textOrder) {
-        // FIXME: This check is here because AccessibilityNodeObject::titleElementText()
-        // appends an empty String for the LabelByElementText source when there is a
-        // titleUIElement(). Removing this check makes some fieldsets lose their name.
-        if (text.text.isEmpty())
-            continue;
-
-        // WebCore Accessibility should provide us with the text alternative computation
-        // in the order defined by that spec. So take the first thing that our platform
-        // does not expose via the AtkObject description.
-        if (text.textSource != AccessibilityTextSource::Help && text.textSource != AccessibilityTextSource::Summary)
-            return text.text.utf8();
-    }
-
-    return "";
+    return m_coreObject ? accessibleName(*m_coreObject).utf8() : CString("");
 }
 
 CString AccessibilityObjectAtspi::description() const
 {
-    if (!m_coreObject)
-        return "";
-
-    Vector<AccessibilityText> textOrder;
-    m_coreObject->accessibilityText(textOrder);
-
-    bool nameTextAvailable = false;
-    for (const auto& text : textOrder) {
-        // WebCore Accessibility should provide us with the text alternative computation
-        // in the order defined by that spec. So take the first thing that our platform
-        // does not expose via the AtkObject name.
-        if (text.textSource == AccessibilityTextSource::Help || text.textSource == AccessibilityTextSource::Summary)
-            return text.text.utf8();
-
-        // If there is no other text alternative, the title tag contents will have been
-        // used for the AtkObject name. We don't want to duplicate it here.
-        if (text.textSource == AccessibilityTextSource::TitleTag && nameTextAvailable)
-            return text.text.utf8();
-
-        nameTextAvailable = true;
-    }
-
-    return "";
+    return m_coreObject ? accessibleDescription(*m_coreObject).utf8() : CString("");
 }
 
 String AccessibilityObjectAtspi::locale() const
@@ -704,131 +657,84 @@ String AccessibilityObjectAtspi::locale() const
     return m_coreObject ? m_coreObject->languageIncludingAncestors() : String();
 }
 
-static bool shouldIncludeOrientationState(const AXCoreObject& coreObject)
+// The state of the AT-SPI protocol that says the same. No default: the compiler reports a state without one.
+static Atspi::State atspiState(AXState state)
 {
-    return coreObject.isComboBox()
-        || coreObject.isRadioGroup()
-        || coreObject.isTreeGrid()
-        || coreObject.isScrollbar()
-        || coreObject.isListBox()
-        || coreObject.isMenu()
-        || coreObject.isTree()
-        || coreObject.isMenuBar()
-        || coreObject.isSplitter()
-        || coreObject.isTabList()
-        || coreObject.isToolbar()
-        || coreObject.isSlider();
+    switch (state) {
+    case AXState::Enabled:
+        return Atspi::State::Enabled;
+    case AXState::Sensitive:
+        return Atspi::State::Sensitive;
+    case AXState::Visible:
+        return Atspi::State::Visible;
+    case AXState::Showing:
+        return Atspi::State::Showing;
+    case AXState::Active:
+        return Atspi::State::Active;
+    case AXState::Focusable:
+        return Atspi::State::Focusable;
+    case AXState::Focused:
+        return Atspi::State::Focused;
+    case AXState::Checkable:
+        return Atspi::State::Checkable;
+    case AXState::Editable:
+        return Atspi::State::Editable;
+    case AXState::ReadOnly:
+        return Atspi::State::ReadOnly;
+    case AXState::Checked:
+        return Atspi::State::Checked;
+    case AXState::Pressed:
+        return Atspi::State::Pressed;
+    case AXState::Required:
+        return Atspi::State::Required;
+    case AXState::MultiLine:
+        return Atspi::State::MultiLine;
+    case AXState::SingleLine:
+        return Atspi::State::SingleLine;
+    case AXState::SelectableText:
+        return Atspi::State::SelectableText;
+    case AXState::Selectable:
+        return Atspi::State::Selectable;
+    case AXState::Multiselectable:
+        return Atspi::State::Multiselectable;
+    case AXState::Selected:
+        return Atspi::State::Selected;
+    case AXState::Expandable:
+        return Atspi::State::Expandable;
+    case AXState::Expanded:
+        return Atspi::State::Expanded;
+    case AXState::HasPopup:
+        return Atspi::State::HasPopup;
+    case AXState::Horizontal:
+        return Atspi::State::Horizontal;
+    case AXState::Vertical:
+        return Atspi::State::Vertical;
+    case AXState::Indeterminate:
+        return Atspi::State::Indeterminate;
+    case AXState::Modal:
+        return Atspi::State::Modal;
+    case AXState::Busy:
+        return Atspi::State::Busy;
+    case AXState::InvalidEntry:
+        return Atspi::State::InvalidEntry;
+    case AXState::SupportsAutocompletion:
+        return Atspi::State::SupportsAutocompletion;
+    }
+    return Atspi::State::InvalidState;
 }
 
 OptionSet<Atspi::State> AccessibilityObjectAtspi::states() const
 {
     OptionSet<Atspi::State> states;
 
-    if (!m_coreObject) {
+    RefPtr liveObject = dynamicDowncast<AccessibilityObject>(m_coreObject.get());
+    if (!liveObject) {
         states.add(Atspi::State::Defunct);
         return states;
     }
 
-    auto* liveObject = dynamicDowncast<AccessibilityObject>(m_coreObject.get());
-
-    if (m_coreObject->isEnabled()) {
-        states.add(Atspi::State::Enabled);
-        states.add(Atspi::State::Sensitive);
-    }
-
-    if (m_coreObject->isVisible()) {
-        states.add(Atspi::State::Visible);
-        if (!m_coreObject->isOffScreen())
-            states.add(Atspi::State::Showing);
-    }
-
-    if (m_coreObject->isSelectedOptionActive() || m_coreObject->currentState() != AccessibilityCurrentState::False)
-        states.add(Atspi::State::Active);
-
-    if (m_coreObject->canSetFocusAttribute())
-        states.add(Atspi::State::Focusable);
-
-    if (m_coreObject->isFocused() && !m_coreObject->activeDescendant())
-        states.add(Atspi::State::Focused);
-    else if (liveObject->isActiveDescendantOfFocusedContainer()) {
-        states.add(Atspi::State::Focusable);
-        states.add(Atspi::State::Focused);
-    }
-
-    if (m_coreObject->canSetValueAttribute()) {
-        if (m_coreObject->supportsChecked())
-            states.add(Atspi::State::Checkable);
-
-        if (m_coreObject->isTextControl() || m_coreObject->isNonNativeTextControl())
-            states.add(Atspi::State::Editable);
-    } else if (liveObject && liveObject->supportsReadOnly())
-        states.add(Atspi::State::ReadOnly);
-
-    if (m_coreObject->isChecked())
-        states.add(Atspi::State::Checked);
-
-    if (m_coreObject->isPressed())
-        states.add(Atspi::State::Pressed);
-
-    if (m_coreObject->isRequired())
-        states.add(Atspi::State::Required);
-
-    if (m_coreObject->role() == AccessibilityRole::TextArea || (liveObject && liveObject->ariaIsMultiline()))
-        states.add(Atspi::State::MultiLine);
-    else if (m_coreObject->role() == AccessibilityRole::TextField || m_coreObject->role() == AccessibilityRole::SearchField)
-        states.add(Atspi::State::SingleLine);
-
-    if (m_coreObject->isTextControl())
-        states.add(Atspi::State::SelectableText);
-
-    if (m_coreObject->canSetSelectedAttribute())
-        states.add(Atspi::State::Selectable);
-
-    if (m_coreObject->isMultiSelectable())
-        states.add(Atspi::State::Multiselectable);
-
-    if (m_coreObject->isSelected())
-        states.add(Atspi::State::Selected);
-
-    if (m_coreObject->canSetExpandedAttribute())
-        states.add(Atspi::State::Expandable);
-
-    if (m_coreObject->isExpanded())
-        states.add(Atspi::State::Expanded);
-
-    if (m_coreObject->selfOrAncestorLinkHasPopup())
-        states.add(Atspi::State::HasPopup);
-
-    if (shouldIncludeOrientationState(*m_coreObject)) {
-        switch (m_coreObject->orientation()) {
-        case AccessibilityOrientation::Horizontal:
-            states.add(Atspi::State::Horizontal);
-            break;
-        case AccessibilityOrientation::Vertical:
-            states.add(Atspi::State::Vertical);
-            break;
-        case AccessibilityOrientation::Undefined:
-            break;
-        }
-    }
-
-    if (m_coreObject->isIndeterminate())
-        states.add(Atspi::State::Indeterminate);
-    else if ((m_coreObject->isCheckboxOrRadio() || m_coreObject->isMenuItem() || m_coreObject->isToggleButton()) && m_coreObject->checkboxOrRadioValue() == AccessibilityButtonState::Mixed)
-        states.add(Atspi::State::Indeterminate);
-
-    if (m_coreObject->isModalNode())
-        states.add(Atspi::State::Modal);
-
-    if (m_coreObject->isBusy())
-        states.add(Atspi::State::Busy);
-
-    if (m_coreObject->invalidStatus() != "false"_s)
-        states.add(Atspi::State::InvalidEntry);
-
-    if (liveObject && liveObject->supportsAutoComplete() && liveObject->autoCompleteValue() != "none"_s)
-        states.add(Atspi::State::SupportsAutocompletion);
-
+    for (auto state : accessibleStates(*liveObject))
+        states.add(atspiState(state));
     return states;
 }
 
@@ -1027,7 +933,7 @@ RelationMap AccessibilityObjectAtspi::relationMap() const
     auto addRelation = [&](Atspi::Relation relation, const AccessibilityObject::AccessibilityChildrenVector& children) {
         Vector<Ref<AccessibilityObjectAtspi>> wrappers;
         for (const auto& child : children) {
-            if (auto* wrapper = child->wrapper())
+            if (auto* wrapper = atspiWrapper(child))
                 wrappers.append(*wrapper);
         }
         if (!wrappers.isEmpty())
@@ -1363,121 +1269,6 @@ void AccessibilityObjectAtspi::updateBackingStore()
 bool AccessibilityObjectAtspi::isIgnored() const
 {
     return m_coreObject ? m_coreObject->isIgnored() : true;
-}
-
-void AccessibilityObject::detachPlatformWrapper(AccessibilityDetachmentType detachmentType)
-{
-    switch (detachmentType) {
-    case AccessibilityDetachmentType::CacheDestroyed:
-        wrapper()->cacheDestroyed();
-        break;
-    case AccessibilityDetachmentType::ElementDestroyed:
-        wrapper()->elementDestroyed();
-        break;
-    case AccessibilityDetachmentType::ElementChanged:
-        RELEASE_ASSERT_NOT_REACHED();
-        break;
-    }
-}
-
-bool AccessibilityObject::accessibilityIgnoreAttachment() const
-{
-    return false;
-}
-
-AccessibilityObjectInclusion AccessibilityObject::accessibilityPlatformIncludesObject() const
-{
-    auto* parent = parentObject();
-    if (!parent)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // If the author has provided a role, platform-specific inclusion likely doesn't apply.
-    if (ariaRoleAttribute() != AccessibilityRole::Unknown)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // Never expose an unknown object, since AT's won't know what to
-    // do with them. This is what is done on the Mac as well.
-    if (role() == AccessibilityRole::Unknown)
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // The object containing the text should implement org.a11y.atspi.Text itself.
-    if (role() == AccessibilityRole::StaticText)
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // Entries and password fields have extraneous children which we want to ignore.
-    if (parent->isSecureField() || parent->isTextControl())
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // We expose the slider as a whole but not its value indicator.
-    if (role() == AccessibilityRole::SliderThumb)
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    // List items inheriting presentational are ignored, but their content exposed.
-    // Since we expose text in the parent, we need to expose presentational list items
-    // with a different role (section).
-    if (role() == AccessibilityRole::ListItem && inheritsPresentationalRole())
-        return AccessibilityObjectInclusion::IncludeObject;
-
-    RenderObject* renderObject = renderer();
-    if (!renderObject)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // We always want to include paragraphs that have rendered content.
-    // WebCore Accessibility does so unless there is a RenderBlock child.
-    if (role() == AccessibilityRole::Paragraph) {
-        auto child = childrenOfType<RenderBlock>(downcast<RenderElement>(*renderObject)).first();
-        return child ? AccessibilityObjectInclusion::IncludeObject : AccessibilityObjectInclusion::DefaultBehavior;
-    }
-
-    // We always want to include table cells (layout and CSS) that have rendered text content.
-    if (is<RenderTableCell>(renderObject)) {
-        for (const auto& child : childrenOfType<RenderObject>(downcast<RenderElement>(*renderObject))) {
-            if (is<RenderInline>(child) || is<RenderText>(child) || is<HTMLSpanElement>(child.node()))
-                return AccessibilityObjectInclusion::IncludeObject;
-        }
-        return AccessibilityObjectInclusion::DefaultBehavior;
-    }
-
-    if (auto* renderBlock = dynamicDowncast<RenderBlock>(renderObject); renderBlock && renderBlock->isAnonymousBlock()) {
-        // The text displayed by an ARIA menu item is exposed through the accessible name.
-        if (parent->isMenuItem())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // The text displayed in headings is typically exposed in the heading itself.
-        if (parent->isHeading())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // The text displayed in list items is typically exposed in the list item itself.
-        if (parent->isListItem())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // The text displayed in links is typically exposed in the link itself.
-        if (parent->isLink())
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        // FIXME: This next one needs some further consideration. But paragraphs are not
-        // typically huge (like divs). And ignoring anonymous block children of paragraphs
-        // will preserve existing behavior.
-        if (parent->role() == AccessibilityRole::Paragraph)
-            return AccessibilityObjectInclusion::IgnoreObject;
-
-        return AccessibilityObjectInclusion::DefaultBehavior;
-    }
-
-    Node* node = renderObject->node();
-    if (!node)
-        return AccessibilityObjectInclusion::DefaultBehavior;
-
-    // We don't want <span> elements to show up in the accessibility hierarchy unless
-    // we have good reasons for that (e.g. focusable or visible because of containing
-    // a meaningful accessible name, maybe set through ARIA).
-    if (is<HTMLSpanElement>(node) && !canSetFocusAttribute() && !hasAttributesRequiredForInclusion() && !supportsARIAAttributes())
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    if (is<TextControlInnerTextElement>(node))
-        return AccessibilityObjectInclusion::IgnoreObject;
-
-    return AccessibilityObjectInclusion::DefaultBehavior;
 }
 
 } // namespace WebCore
