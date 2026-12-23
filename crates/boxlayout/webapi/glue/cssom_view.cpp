@@ -1570,7 +1570,7 @@ MARGEN_API margen_status margen_document_caret_position_from_point(margen_docume
     auto& impl = fromHandle<margen_document>(self);
     if (!(impl.document().settingsValues().caretPositionFromPointEnabled))
         return settingOff("Document.caretPositionFromPoint");
-    if (auto s = needsRenderTree(impl, "Document.caretPositionFromPoint"_s, "the Layout engine does not find what is at a point"_s))
+    if (auto s = needsHitTest(impl, "Document.caretPositionFromPoint"_s, x, y))
         return s;
     auto v_1 = x;
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");

@@ -20,6 +20,7 @@
 #include "ElementInlines.h"
 #include "FloatRect.h"
 #include "NullDocumentLayoutQueries.h"
+#include "StyleEnvironment.h"
 #include "glue/MargenGlue.h"
 #include <cstdlib>
 #include <cstring>
@@ -314,6 +315,16 @@ margen_status needsRenderTree(const Document& document, ASCIILiteral member, ASC
     if (!DocumentGeometry::of(document))
         return MARGEN_OK;
     return setLastError(MARGEN_NOT_SUPPORTED_ERR, makeString(member, " is not supported yet: "_s, reason));
+}
+
+margen_status needsHitTest(const Document& document, ASCIILiteral member, double x, double y)
+{
+    if (auto* environment = document.styleEnvironment()) {
+        auto viewport = environment->layoutViewportRect().size();
+        if (x < 0 || y < 0 || x > viewport.width() || y > viewport.height())
+            return MARGEN_OK;
+    }
+    return needsRenderTree(document, member, "the Layout engine does not find what is at a point"_s);
 }
 
 } // namespace margen::glue

@@ -452,6 +452,9 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
             Geometry::RenderTree(reason) => {
                 let _ = writeln!(o, "    if (auto s = needsRenderTree({doc}, \"{}\"_s, \"{reason}\"_s))\n        return s;", member_name(f));
             }
+            Geometry::HitTest => {
+                let _ = writeln!(o, "    if (auto s = needsHitTest({doc}, \"{}\"_s, x, y))\n        return s;", member_name(f));
+            }
         }
     }
     // Callbacks first, so that their user data is released if a later argument is rejected.

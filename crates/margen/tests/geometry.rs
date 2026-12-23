@@ -232,6 +232,24 @@ fn a_document_that_outlives_its_window_still_has_geometry_and_is_freed() {
 }
 
 #[test]
+fn nothing_is_at_a_point_outside_the_viewport() {
+    // The web's answer there needs no layout, so a window gives it whatever engines it runs. Inside, it is an error.
+    for engines in [&[Engine::Style][..], LAYOUT] {
+        let document = window("<!doctype html><p>text</p>", engines).document();
+        let root = element(&document, "p").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
+        for (x, y) in [(-1.0, 5.0), (5.0, -1.0), (801.0, 5.0), (5.0, 601.0)] {
+            assert!(document.element_from_point(x, y).unwrap().is_none(), "{x}, {y}");
+            assert!(document.elements_from_point(x, y).unwrap().is_empty(), "{x}, {y}");
+            assert!(root.element_from_point(x, y).unwrap().is_none(), "{x}, {y}");
+        }
+        for (x, y) in [(0.0, 0.0), (800.0, 600.0)] {
+            assert_eq!(document.element_from_point(x, y).err().unwrap().name, "NotSupportedError", "{x}, {y}");
+            assert_eq!(document.elements_from_point(x, y).err().unwrap().name, "NotSupportedError", "{x}, {y}");
+        }
+    }
+}
+
+#[test]
 fn what_layout_does_not_answer_is_an_error_that_says_so() {
     let window = window("<!doctype html><p>text</p>", LAYOUT);
     let document = window.document();

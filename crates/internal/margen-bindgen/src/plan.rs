@@ -67,6 +67,9 @@ pub enum Geometry {
     /// Something the Layout engine does not do yet; the text says what. The function fails instead of giving the answer of a
     /// document that is not displayed.
     RenderTree(&'static str),
+    /// What is at a point (the parameters `x` and `y`), which the Layout engine does not find yet either. Outside the
+    /// viewport the answer is known without looking: nothing.
+    HitTest,
 }
 
 #[derive(Clone, Debug)]
@@ -145,7 +148,6 @@ const GLUE_OVERRIDES: &[(&str, &str, &str)] = &[
 ];
 
 const NO_SCROLLING: Geometry = Geometry::RenderTree("the Layout engine does not scroll");
-const NO_HIT_TESTS: Geometry = Geometry::RenderTree("the Layout engine does not find what is at a point");
 
 /// The members that need the document laid out (CSSOM View), by interface.
 const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
@@ -169,8 +171,8 @@ const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
     ("Element", &["currentCSSZoom"], Geometry::RenderTree("the Layout engine does not answer the zoom of an element")),
     ("HTMLImageElement", &["x", "y"], Geometry::RenderTree("the Layout engine does not answer the position of an image; use getBoundingClientRect()")),
     ("Range", &["getClientRects", "getBoundingClientRect"], Geometry::RenderTree("the Layout engine does not answer the rectangles of a range")),
-    ("Document", &["elementFromPoint", "elementsFromPoint", "caretPositionFromPoint"], NO_HIT_TESTS),
-    ("ShadowRoot", &["elementFromPoint", "elementsFromPoint"], NO_HIT_TESTS),
+    ("Document", &["elementFromPoint", "elementsFromPoint", "caretPositionFromPoint"], Geometry::HitTest),
+    ("ShadowRoot", &["elementFromPoint", "elementsFromPoint"], Geometry::HitTest),
 ];
 
 /// `scrollTop` and `scrollLeft` can be read (0: nothing is scrolled) but not set.

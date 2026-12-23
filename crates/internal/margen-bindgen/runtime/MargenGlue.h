@@ -83,9 +83,13 @@ private:
     margen_status m_status { MARGEN_OK };
 };
 
-// For a member that only a render tree can answer (scrolling, hit tests): not MARGEN_OK for a document of a window, with
+// For a member that only a render tree can answer (scrolling, for example): not MARGEN_OK for a document of a window, with
 // `reason` in the last error. Defined next to LayoutForCall.
 margen_status needsRenderTree(const WebCore::Document&, WTF::ASCIILiteral member, WTF::ASCIILiteral reason);
+
+// For a member that asks what is at a point of the viewport: like needsRenderTree, but MARGEN_OK for a point outside the
+// viewport. Nothing is found there on the web either (CSSOM View), and the member says so without a render tree.
+margen_status needsHitTest(const WebCore::Document&, WTF::ASCIILiteral member, double x, double y);
 
 // The engine returned a value whose type the C API leaves out (a union member outside the bound API set, such as a CSS
 // Typed OM object for a CSSNumberish). The result is the zero value and this is the last error.
