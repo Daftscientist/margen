@@ -85,7 +85,7 @@ What is left: `button-type.html` reads a `commandfor` property that no draft has
 
 ### 306
 
-**A click activates more than one element of its path.** The standard picks the nearest element that has an activation behaviour, and only that one acts. WebKit lets every element on the way up look at the event. A checkbox around a submit button is therefore ticked as well. About 18 of the tests are this; the rest also need a link to navigate or the `toggle` task of [group 304](#304). The change is in `EventDispatcher.cpp` and in the default event handler of every element that acts on a click, so it needs its own package and a check against the LayoutTests.
+**A click activated more than one element of its path.** The standard picks the nearest element that has an activation behaviour, before the event is dispatched, and only that one acts. WebKit let every element on the way up look at the event, so a checkbox around a submit button was ticked as well. `EventDispatcher.cpp` picks one element now. The rest of the page's tests need a link that navigates ([group 331](#331)) or the `toggle` event ([group 304](#304)).
 
 ## The test layer
 

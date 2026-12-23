@@ -43,7 +43,7 @@ GROUPS = {
     303: ("`<template shadowrootmode>` in a window's HTML makes no shadow tree", ENGINE, 0.2),
     304: ("Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers", API, 2),
     305: ("Single defects", ENGINE, 2),
-    306: ("A click activates more than one element of its path", ENGINE, 1),
+    306: ("A click activated more than one element of its path", ENGINE, 1),
     310: ("Event handlers, the window as an event target, `window.event`", LAYER, 0.5),
     311: ("Names and conversions of JavaScript bindings", LAYER, 0.5),
     312: ("Limits of the layer: lone surrogates, other realms, page variants", LAYER, None),
@@ -110,6 +110,8 @@ RULES = [
           r"|willValidate|nameditem|window-frames|form-elements-filter", r""),
     (334, r"html/syntax/charset|meta-inhead|quotes-in-meta|noscript|tokenizer-modes-001|escaping\.html|serializing\.html", r""),
     (312, r"surrogate|TreeWalker-realm|querySelector-escapes|createProcessingInstruction|usvstring|Range-in-shadow-after", r""),
+    (331, r"single-activation", r"_link"),   # needs a link that navigates
+    (304, r"single-activation", r"<details"),
     (306, r"single-activation", r""),
     (301, r"type-change-state|/color|month|week|stepup|stepdown|input-step|valueasnumber|valueasdate|/time|/date|datetime"
           r"|default-type|leading-zeroes|valueMode|inrange-outofrange|form-validation-(checkValidity|validity)"
