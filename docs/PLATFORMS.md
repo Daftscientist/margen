@@ -59,7 +59,7 @@ The compiler is Homebrew's LLVM 20, the version used on Linux, because Xcode's c
 
 - **The target is `x86_64-pc-windows-gnullvm`, not MSVC.** Its C++ follows the same rules (the Itanium ABI) and the same C++ library as on every other system. Margen's copy of WebKit has no branches for Microsoft's compiler: they were removed with the other ports' code. A Rust program built for the MSVC target cannot link the crates.
 - **Structures are laid out as on Linux** (`-mno-ms-bitfields`). WebKit checks the size of its style data when it compiles, and Microsoft's rules for bit fields make it larger.
-- **A crate's test programs are linked with `/force:unresolved`.** Some of a crate's functions call C++ of crates above it, and its own tests never reach them. On Linux and macOS the linker drops those functions first and then has nothing to look for; the Windows linker looks first. With the option it goes on, and a test that did call one would crash. This hides a function that is really missing until a test calls it, so the Linux and macOS builds are the ones that catch it.
+- **A crate's test programs are linked with `/force:unresolved`.** Some of a crate's functions call C++ of crates above it, and its own tests never reach them. On Linux and macOS the linker drops those functions first and then has nothing to look for; the Windows linker looks first. With the option it goes on, and a test that did call one would crash. This hides a function that is really missing until a test calls it, so the Linux and macOS builds are the ones that catch it. When a test crashes on Windows only, look for "undefined symbol" in its log first.
 
 ## Targets with no operating system
 
