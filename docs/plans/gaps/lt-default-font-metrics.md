@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 4 (4 LayoutTests); the list is [tests/lt-default-font-metrics.txt](tests/lt-default-font-metrics.txt) |
+| Tests in this group | 4 (3 LayoutTests and 1 WPT reftest); the list is [tests/lt-default-font-metrics.txt](tests/lt-default-font-metrics.txt) |
 | First goal (stage) | harness issue |
 | Crates | none (the test fonts) |
 | Effort estimate | 1 day |
