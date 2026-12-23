@@ -1,0 +1,34 @@
+# Expected results of the script tests in css/css-env/ (scripts/verify/wpt_script_baseline.py has the format).
+at-supports.tentative.html	1/1	bGvI
+env-fallback-braces.html	0/6	F2E3Izwt_4iwmo1MpZevtGLV
+env-fallback-substitution.html	10/11	Imd-SjIY_X0cbTyee2wVk_eppFqMtBhvthP7w3I2
+	F	--indexed substitutes th…g whitespace~IWFl
+env-in-custom-properties.tentative.html	2/2	KYl1uRJS
+env-parsing.html	10/15	0mpND9e3D_s0Ggk2S4RfW_3ua9cHe9SBuI_PxK-j
+	F	e.style['width'] = "env(…operty value~K9Ic
+	F	e.style['width'] = "env(…operty value~b1sn
+	F	e.style['width'] = "env(…operty value~haOZ
+	F	e.style['width'] = "env(…operty value~qB6K
+	F	e.style['width'] = "env(…operty value~rsPq
+env-revert-rule.html	1/1	IVzm
+fallback-nested-var.tentative.html	1/1	dI0e
+indexed-env-fallback.tentative.html	1/5	89oc
+	F	Property margin-left val… 0 1, 50px)'~DKzI
+	F	Property margin-left val…0 0, 50px))'~CK47
+	F	Property margin-left val…p 0, 50px))'~y1aW
+	F	Property margin-left val…set-top 0))'~dtcw
+indexed-env.tentative.html	3/11	IplpWiPdrQW_
+	F	CSS Environment variable…nd roundtrip~8u_3
+	F	CSS Environment variable…nd roundtrip~Es1V
+	F	CSS Environment variable…nd roundtrip~GTwX
+	F	CSS Environment variable…nd roundtrip~KYzR
+	F	CSS Environment variable…nd roundtrip~NLpH
+	F	CSS Environment variable…nd roundtrip~N_jA
+	F	CSS Environment variable…nd roundtrip~Y0tE
+	F	CSS Environment variable…nd roundtrip~jNgX
+seralization-round-tripping.tentative.html	1/1	whZb
+supports-script.tentative.html	1/1	btpt
+syntax.tentative.html	23/25	2KPH2bhj5_Op6iyFJvKHO74tPhUQWRnfXmF9Z2Hue-GKgI7zicx6k9sPme1bnZsLniklph8zv_5Ow8sBxVp7xqvcytsi
+	F	background-color: env(10…(0, 0, 0, 0)~N6bD
+	F	background-color: env(en…(0, 0, 0, 0)~mdAQ
+unknown-env-names-override-previous.tentative.html	1/1	54h7

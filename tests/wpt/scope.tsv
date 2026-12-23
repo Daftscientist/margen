@@ -111,7 +111,7 @@ css/css-layout-api	out	-	-	a JavaScript worklet API; no JavaScript engine
 css/css-link-params	later	-	-	[nobrowser] navigation and loading are hooks the owner has not decided
 css/css-lists	in	CSS block and inline layout	254	[goal] box layout properties
 css/css-logical	in	CSS block and inline layout	92	[goal] box layout properties
-css/css-masking	in	CSS painting and effects	465	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/css-masking	in	CSS painting and effects	579	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
 css/css-mixins	in	CSS cascade, values and syntax	66	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
 css/css-motion-path	in	CSS painting and effects	1	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
 css/css-multicol	in	CSS flexbox, grid, tables and columns	731	[goal] flex, grid, table and column layout: boxlayout
@@ -152,13 +152,13 @@ css/css-variables	in	CSS cascade, values and syntax	252	[goal] parsing, cascade,
 css/css-view-transitions	in	Animations and transitions	549	[goal] animations, transitions and timing: animtimeline
 css/css-viewport	later	-	-	the viewport belongs to a host's window, not decided
 css/css-will-change	in	CSS block and inline layout	53	[goal] box layout properties
-css/css-writing-modes	in	CSS text and fonts	1270	[goal] text, fonts and writing modes: textshape
+css/css-writing-modes	in	CSS text and fonts	1271	[goal] text, fonts and writing modes: textshape
 css/css-zoom	in	CSS block and inline layout	1	[goal] box layout properties
 css/cssom	in	CSSOM and CSSOM View	305	[goal] the CSS object model the bindings expose
 css/cssom-view	in	CSSOM and CSSOM View	254	[goal] the CSS object model the bindings expose
 css/fetching	later	-	-	[nobrowser] navigation and loading are hooks the owner has not decided
 css/fill-stroke	in	CSS painting and effects	11	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
-css/filter-effects	in	CSS painting and effects	432	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
+css/filter-effects	in	CSS painting and effects	434	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
 css/geometry	in	CSSOM and CSSOM View	28	[goal] the CSS object model the bindings expose
 css/mediaqueries	in	CSS cascade, values and syntax	96	[goal] parsing, cascade, values and conditions: cssparse and cssstyle
 css/motion	in	CSS painting and effects	151	[goal] painting: backgrounds, colour, images, masking, filters, transforms: paint
@@ -382,9 +382,9 @@ storage-access-api	later	-	-	[nobrowser] the owner has not decided on these hook
 streams	out	-	-	the JavaScript language and its runtime; Margen has no JavaScript engine ([scripts])
 subapps	out	-	-	a feature of a browser application, not of an engine
 subresource-integrity	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
-svg	in	SVG	883	[goal] SVG documents and the SVG DOM: svgdom and paint
+svg	in	SVG	1221	[goal] SVG documents and the SVG DOM: svgdom and paint
 svg-aam	later	-	-	accessibility trees come after painting (axtree, [goal])
-svg/animations	in	Animations and transitions	327	[goal] SMIL animation of SVG: animtimeline
+svg/animations	in	Animations and transitions	330	[goal] SMIL animation of SVG: animtimeline
 third_party	out	-	-	support files, tools and tests of the test suite itself, with no engine tests
 timing-entrytypes-registry	out	-	-	performance timing APIs are the host's
 tools	out	-	-	support files, tools and tests of the test suite itself, with no engine tests

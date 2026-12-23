@@ -1,0 +1,452 @@
+# Expected results of the script tests in css/css-break/ (scripts/verify/wpt_script_baseline.py has the format).
+animation/break-no-interpolation.html	75/126	
+	+	00wE
+	+	1Fux
+	+	3U3vr7t
+	+	4CmoEjULzz
+	+	5xWQ
+	+	6EqAcpf
+	+	7I_f
+	+	8i1l
+	+	9cbb
+	+	ATcj
+	+	C7Mz
+	+	D75-7ueJq7
+	+	E8SR
+	+	FwNO
+	+	Gb5C
+	+	H35jO_eRum
+	+	K65O_bz
+	+	MNL3
+	+	OSoUXRDqA9
+	+	PzRM
+	+	QJj_vgK
+	+	Scw7fmlzQu
+	+	TRbkXglkjeuZC
+	+	V58M
+	+	WTVh
+	+	XAVbJD1UpPY93kuW
+	+	YCpK
+	+	ZMxFUyE
+	+	du9t
+	+	fJqONU_Twwr2O
+	+	g_t6qLj
+	+	jmmb
+	+	kCD9
+	+	lcqLfO-
+	+	mgJg
+	+	nQvT
+	+	pTZN
+	+	qjNvrwh
+	+	rVdUW5E
+	+	t772Fn3
+	+	u653fDL
+	+	xwmP
+	+	yn9a
+	+	zKNr
+	F	CSS Animations: property…d be [avoid]~2Nw-
+	F	CSS Animations: property…d be [avoid]~AbCj
+	F	CSS Animations: property…d be [avoid]~Djfo
+	F	CSS Animations: property…d be [avoid]~Jsd9
+	F	CSS Animations: property…d be [avoid]~Ktnn
+	F	CSS Animations: property…d be [avoid]~LhHT
+	F	CSS Animations: property…d be [avoid]~Roe9
+	F	CSS Animations: property…d be [avoid]~adVG
+	F	CSS Animations: property…d be [avoid]~kn6m
+	F	CSS Animations: property…d be [avoid]~psb5
+	F	CSS Animations: property…d be [avoid]~ubuA
+	F	CSS Animations: property…d be [avoid]~yT7Y
+	F	CSS Transitions with tra…be [initial]~3ECM
+	F	CSS Transitions with tra…be [initial]~8VEg
+	F	CSS Transitions with tra…be [initial]~AZT9
+	F	CSS Transitions with tra…be [initial]~BOFl
+	F	CSS Transitions with tra…be [initial]~DLZE
+	F	CSS Transitions with tra…be [initial]~Eal6
+	F	CSS Transitions with tra…be [initial]~KLb5
+	F	CSS Transitions with tra…be [initial]~MIcN
+	F	CSS Transitions with tra…be [initial]~Oy2g
+	F	CSS Transitions with tra…be [initial]~QmuV
+	F	CSS Transitions with tra…be [initial]~V_kz
+	F	CSS Transitions with tra…be [initial]~ZrP8
+	F	CSS Transitions with tra…be [initial]~dG6i
+	F	CSS Transitions with tra…be [initial]~julv
+	F	CSS Transitions with tra…be [initial]~pU2V
+	F	CSS Transitions with tra…be [initial]~uKjE
+	F	CSS Transitions with tra…be [initial]~vkJ7
+	F	CSS Transitions with tra…be [initial]~w-oe
+	F	Web Animations: property…be [initial]~0YPp
+	F	Web Animations: property…be [initial]~1CJS
+	F	Web Animations: property…be [initial]~5o0u
+	F	Web Animations: property…be [initial]~7NVf
+	F	Web Animations: property…be [initial]~LUiN
+	F	Web Animations: property…be [initial]~Zrcx
+	F	Web Animations: property…be [initial]~_keM
+	F	Web Animations: property…be [initial]~w2eI
+	F	Web Animations: property…be [initial]~zNtG
+	F	Web Animations: property…d be [avoid]~-Wim
+	F	Web Animations: property…d be [avoid]~-kcV
+	F	Web Animations: property…d be [avoid]~0F2w
+	F	Web Animations: property…d be [avoid]~4e2g
+	F	Web Animations: property…d be [avoid]~8GmV
+	F	Web Animations: property…d be [avoid]~Dk8s
+	F	Web Animations: property…d be [avoid]~Flms
+	F	Web Animations: property…d be [avoid]~JpTt
+	F	Web Animations: property…d be [avoid]~O6pt
+	F	Web Animations: property…d be [avoid]~eq8d
+	F	Web Animations: property…d be [avoid]~gQ7g
+	F	Web Animations: property…d be [avoid]~pGHI
+animation/orphans-interpolation.html	14/120	AnO7CC3xGvG_HsiQNK07STf-eod0evsufRJegGFOgtApnDkZqgkDrdJP
+	F	CSS Animations: property…hould be [1]~eNYm
+	F	CSS Animations: property…hould be [1]~gvnR
+	F	CSS Animations: property…hould be [1]~msrM
+	F	CSS Animations: property…hould be [2]~oxOw
+	F	CSS Animations: property…hould be [4]~GVHl
+	F	CSS Animations: property…hould be [5]~uk6k
+	F	CSS Animations: property…hould be [7]~LO-r
+	F	CSS Animations: property…hould be [7]~MD_s
+	F	CSS Animations: property…ould be [13]~_bgk
+	F	CSS Animations: property…ould be [15]~BSA8
+	F	CSS Animations: property…ould be [15]~KXAy
+	F	CSS Animations: property…ould be [15]~MoAv
+	F	CSS Animations: property…ould be [15]~XEpZ
+	F	CSS Animations: property…ould be [17]~CBue
+	F	CSS Animations: property…ould be [20]~AqKm
+	F	CSS Animations: property…ould be [20]~HnLy
+	F	CSS Animations: property…ould be [20]~qPoS
+	F	CSS Animations: property…ould be [20]~zGum
+	F	CSS Animations: property…ould be [23]~b-Ej
+	F	CSS Animations: property…ould be [23]~bAMI
+	F	CSS Animations: property…ould be [25]~QN0G
+	F	CSS Animations: property…ould be [27]~Lxj3
+	F	CSS Animations: property…ould be [27]~YQd8
+	F	CSS Animations: property…ould be [29]~w3ZY
+	F	CSS Animations: property…ould be [30]~wEAr
+	F	CSS Animations: property…ould be [30]~wLZ7
+	F	CSS Animations: property…ould be [35]~ieE8
+	F	CSS Animations: property…ould be [35]~qpmB
+	F	CSS Transitions with tra…hould be [1]~dM7F
+	F	CSS Transitions with tra…hould be [2]~prRm
+	F	CSS Transitions with tra…hould be [4]~ZEni
+	F	CSS Transitions with tra…hould be [5]~bwUz
+	F	CSS Transitions with tra…hould be [7]~JZvp
+	F	CSS Transitions with tra…hould be [7]~eVjt
+	F	CSS Transitions with tra…ould be [10]~06Ml
+	F	CSS Transitions with tra…ould be [10]~0yCE
+	F	CSS Transitions with tra…ould be [13]~5EUj
+	F	CSS Transitions with tra…ould be [15]~MM3A
+	F	CSS Transitions with tra…ould be [15]~Vx__
+	F	CSS Transitions with tra…ould be [15]~iDqo
+	F	CSS Transitions with tra…ould be [15]~vp5H
+	F	CSS Transitions with tra…ould be [17]~domo
+	F	CSS Transitions with tra…ould be [23]~7U7P
+	F	CSS Transitions with tra…ould be [23]~y-8g
+	F	CSS Transitions with tra…ould be [25]~kS1c
+	F	CSS Transitions with tra…ould be [27]~Vkxp
+	F	CSS Transitions with tra…ould be [27]~mO8M
+	F	CSS Transitions with tra…ould be [29]~GLI4
+	F	CSS Transitions with tra…ould be [30]~KIjs
+	F	CSS Transitions with tra…ould be [30]~tpMc
+	F	CSS Transitions with tra…ould be [35]~TAOQ
+	F	CSS Transitions with tra…ould be [35]~daVg
+	F	CSS Transitions: propert…hould be [1]~uqCx
+	F	CSS Transitions: propert…hould be [2]~_VHT
+	F	CSS Transitions: propert…hould be [4]~Q0UQ
+	F	CSS Transitions: propert…hould be [5]~Q0d0
+	F	CSS Transitions: propert…hould be [7]~0UYm
+	F	CSS Transitions: propert…hould be [7]~6Loi
+	F	CSS Transitions: propert…ould be [10]~qKxu
+	F	CSS Transitions: propert…ould be [10]~w7C0
+	F	CSS Transitions: propert…ould be [13]~C5AU
+	F	CSS Transitions: propert…ould be [15]~1JdK
+	F	CSS Transitions: propert…ould be [15]~THII
+	F	CSS Transitions: propert…ould be [15]~TQ07
+	F	CSS Transitions: propert…ould be [15]~mhjZ
+	F	CSS Transitions: propert…ould be [17]~XTp2
+	F	CSS Transitions: propert…ould be [23]~HX8E
+	F	CSS Transitions: propert…ould be [23]~kr3d
+	F	CSS Transitions: propert…ould be [25]~b3EP
+	F	CSS Transitions: propert…ould be [27]~AOeO
+	F	CSS Transitions: propert…ould be [27]~ocoB
+	F	CSS Transitions: propert…ould be [29]~5lTB
+	F	CSS Transitions: propert…ould be [30]~AseN
+	F	CSS Transitions: propert…ould be [30]~dAI6
+	F	CSS Transitions: propert…ould be [35]~FhiP
+	F	CSS Transitions: propert…ould be [35]~FmlK
+	F	Web Animations: property…hould be [1]~EYPd
+	F	Web Animations: property…hould be [1]~pM6E
+	F	Web Animations: property…hould be [1]~xqYf
+	F	Web Animations: property…hould be [2]~5fKm
+	F	Web Animations: property…hould be [4]~KiV1
+	F	Web Animations: property…hould be [5]~z5Mw
+	F	Web Animations: property…hould be [7]~N3_P
+	F	Web Animations: property…hould be [7]~S-gi
+	F	Web Animations: property…ould be [10]~CqM-
+	F	Web Animations: property…ould be [10]~nGr5
+	F	Web Animations: property…ould be [13]~5YQh
+	F	Web Animations: property…ould be [15]~-SHR
+	F	Web Animations: property…ould be [15]~IYYp
+	F	Web Animations: property…ould be [15]~MfRO
+	F	Web Animations: property…ould be [15]~mosy
+	F	Web Animations: property…ould be [17]~vZgi
+	F	Web Animations: property…ould be [20]~EddC
+	F	Web Animations: property…ould be [20]~GyHc
+	F	Web Animations: property…ould be [20]~ueQ9
+	F	Web Animations: property…ould be [20]~ztF6
+	F	Web Animations: property…ould be [23]~qHx1
+	F	Web Animations: property…ould be [23]~tcpj
+	F	Web Animations: property…ould be [25]~D-Ay
+	F	Web Animations: property…ould be [27]~KWW_
+	F	Web Animations: property…ould be [27]~Mym1
+	F	Web Animations: property…ould be [29]~xAit
+	F	Web Animations: property…ould be [30]~-zYw
+	F	Web Animations: property…ould be [30]~JpTQ
+	F	Web Animations: property…ould be [35]~MAF2
+	F	Web Animations: property…ould be [35]~VLXO
+animation/widows-interpolation.html	14/192	0i1C1qUT5f_K8kh0ObIRRArLRFsCY7KN_N9cbnMMjLZRkYlhob1Ys6om
+	F	CSS Animations: property…hould be [1]~1OMC
+	F	CSS Animations: property…hould be [1]~2NIP
+	F	CSS Animations: property…hould be [1]~HlNh
+	F	CSS Animations: property…hould be [1]~LTBL
+	F	CSS Animations: property…hould be [1]~g8QX
+	F	CSS Animations: property…hould be [1]~gw_r
+	F	CSS Animations: property…hould be [1]~pWm9
+	F	CSS Animations: property…hould be [1]~rQed
+	F	CSS Animations: property…hould be [1]~uRfs
+	F	CSS Animations: property…hould be [1]~uuvQ
+	F	CSS Animations: property…hould be [2]~4016
+	F	CSS Animations: property…hould be [2]~XTW6
+	F	CSS Animations: property…hould be [3]~H-21
+	F	CSS Animations: property…hould be [3]~u3OJ
+	F	CSS Animations: property…hould be [4]~RzBD
+	F	CSS Animations: property…hould be [5]~ORlg
+	F	CSS Animations: property…hould be [5]~SpkG
+	F	CSS Animations: property…hould be [5]~f6vN
+	F	CSS Animations: property…hould be [7]~_i2G
+	F	CSS Animations: property…ould be [13]~Gy7Z
+	F	CSS Animations: property…ould be [13]~j8ZS
+	F	CSS Animations: property…ould be [13]~x9zW
+	F	CSS Animations: property…ould be [15]~UTR_
+	F	CSS Animations: property…ould be [15]~gSU3
+	F	CSS Animations: property…ould be [16]~WkYc
+	F	CSS Animations: property…ould be [16]~sH5l
+	F	CSS Animations: property…ould be [20]~BtA6
+	F	CSS Animations: property…ould be [20]~UFjk
+	F	CSS Animations: property…ould be [20]~fIqm
+	F	CSS Animations: property…ould be [20]~jiRO
+	F	CSS Animations: property…ould be [20]~tW44
+	F	CSS Animations: property…ould be [24]~FRIS
+	F	CSS Animations: property…ould be [24]~Mz6d
+	F	CSS Animations: property…ould be [25]~iV3w
+	F	CSS Animations: property…ould be [25]~q6Ez
+	F	CSS Animations: property…ould be [27]~1Ynn
+	F	CSS Animations: property…ould be [27]~g4qB
+	F	CSS Animations: property…ould be [29]~1yW5
+	F	CSS Animations: property…ould be [30]~Hf-r
+	F	CSS Animations: property…ould be [30]~fmqz
+	F	CSS Animations: property…ould be [35]~QwFy
+	F	CSS Animations: property…ould be [35]~ylAY
+	F	CSS Animations: property…ould be [55]~-0CH
+	F	CSS Animations: property…ould be [55]~SqDc
+	F	CSS Animations: property…ould be [60]~2f3d
+	F	CSS Animations: property…ould be [60]~jBG8
+	F	CSS Transitions with tra…hould be [1]~0KA_
+	F	CSS Transitions with tra…hould be [1]~2u61
+	F	CSS Transitions with tra…hould be [1]~3ks9
+	F	CSS Transitions with tra…hould be [1]~Dy6c
+	F	CSS Transitions with tra…hould be [1]~HM8S
+	F	CSS Transitions with tra…hould be [1]~WRjP
+	F	CSS Transitions with tra…hould be [1]~WSRb
+	F	CSS Transitions with tra…hould be [1]~X8zs
+	F	CSS Transitions with tra…hould be [1]~dc8q
+	F	CSS Transitions with tra…hould be [1]~kD-m
+	F	CSS Transitions with tra…hould be [2]~MQ1_
+	F	CSS Transitions with tra…hould be [2]~Q5zM
+	F	CSS Transitions with tra…hould be [3]~63FX
+	F	CSS Transitions with tra…hould be [3]~v0-8
+	F	CSS Transitions with tra…hould be [5]~Qy_D
+	F	CSS Transitions with tra…hould be [5]~g-KV
+	F	CSS Transitions with tra…hould be [5]~s_19
+	F	CSS Transitions with tra…hould be [7]~7aj1
+	F	CSS Transitions with tra…ould be [10]~9235
+	F	CSS Transitions with tra…ould be [10]~wjzx
+	F	CSS Transitions with tra…ould be [13]~X_Lp
+	F	CSS Transitions with tra…ould be [13]~ZjIu
+	F	CSS Transitions with tra…ould be [13]~enO-
+	F	CSS Transitions with tra…ould be [15]~23ws
+	F	CSS Transitions with tra…ould be [15]~jcUc
+	F	CSS Transitions with tra…ould be [16]~1PRX
+	F	CSS Transitions with tra…ould be [16]~_3Sh
+	F	CSS Transitions with tra…ould be [24]~Eljx
+	F	CSS Transitions with tra…ould be [24]~Ni8Q
+	F	CSS Transitions with tra…ould be [25]~BaPU
+	F	CSS Transitions with tra…ould be [25]~URsm
+	F	CSS Transitions with tra…ould be [27]~9cVO
+	F	CSS Transitions with tra…ould be [27]~dzs5
+	F	CSS Transitions with tra…ould be [29]~3HX3
+	F	CSS Transitions with tra…ould be [30]~6GJ_
+	F	CSS Transitions with tra…ould be [30]~e42Z
+	F	CSS Transitions with tra…ould be [35]~GSUb
+	F	CSS Transitions with tra…ould be [35]~dvJA
+	F	CSS Transitions with tra…ould be [55]~nzzw
+	F	CSS Transitions with tra…ould be [55]~y73C
+	F	CSS Transitions with tra…ould be [60]~btb_
+	F	CSS Transitions with tra…ould be [60]~fg-R
+	F	CSS Transitions: propert…hould be [1]~-J_a
+	F	CSS Transitions: propert…hould be [1]~-NAH
+	F	CSS Transitions: propert…hould be [1]~Gw0l
+	F	CSS Transitions: propert…hould be [1]~JnFn
+	F	CSS Transitions: propert…hould be [1]~gk_z
+	F	CSS Transitions: propert…hould be [1]~jmNh
+	F	CSS Transitions: propert…hould be [1]~lrWD
+	F	CSS Transitions: propert…hould be [1]~pvKq
+	F	CSS Transitions: propert…hould be [1]~spho
+	F	CSS Transitions: propert…hould be [1]~ykzX
+	F	CSS Transitions: propert…hould be [2]~MfAV
+	F	CSS Transitions: propert…hould be [2]~l8JU
+	F	CSS Transitions: propert…hould be [3]~20Ij
+	F	CSS Transitions: propert…hould be [3]~QAIJ
+	F	CSS Transitions: propert…hould be [5]~-DsF
+	F	CSS Transitions: propert…hould be [5]~4B0-
+	F	CSS Transitions: propert…hould be [5]~aenl
+	F	CSS Transitions: propert…hould be [7]~Jys0
+	F	CSS Transitions: propert…ould be [10]~dx6E
+	F	CSS Transitions: propert…ould be [10]~lMCC
+	F	CSS Transitions: propert…ould be [13]~Iutd
+	F	CSS Transitions: propert…ould be [13]~iteo
+	F	CSS Transitions: propert…ould be [13]~qLqA
+	F	CSS Transitions: propert…ould be [15]~Aggi
+	F	CSS Transitions: propert…ould be [15]~hQeL
+	F	CSS Transitions: propert…ould be [16]~BeMe
+	F	CSS Transitions: propert…ould be [16]~C5hx
+	F	CSS Transitions: propert…ould be [24]~eGw_
+	F	CSS Transitions: propert…ould be [24]~peyz
+	F	CSS Transitions: propert…ould be [25]~egKV
+	F	CSS Transitions: propert…ould be [25]~o-DS
+	F	CSS Transitions: propert…ould be [27]~itGz
+	F	CSS Transitions: propert…ould be [27]~wfZj
+	F	CSS Transitions: propert…ould be [29]~VjWJ
+	F	CSS Transitions: propert…ould be [30]~m4Y9
+	F	CSS Transitions: propert…ould be [30]~uSTz
+	F	CSS Transitions: propert…ould be [35]~rCnl
+	F	CSS Transitions: propert…ould be [35]~t01A
+	F	CSS Transitions: propert…ould be [55]~9scg
+	F	CSS Transitions: propert…ould be [55]~PVgT
+	F	CSS Transitions: propert…ould be [60]~rcg2
+	F	CSS Transitions: propert…ould be [60]~yY-p
+	F	Web Animations: property…hould be [1]~AKn4
+	F	Web Animations: property…hould be [1]~FWFi
+	F	Web Animations: property…hould be [1]~KGVk
+	F	Web Animations: property…hould be [1]~MsaM
+	F	Web Animations: property…hould be [1]~YaS0
+	F	Web Animations: property…hould be [1]~_9nW
+	F	Web Animations: property…hould be [1]~kotl
+	F	Web Animations: property…hould be [1]~pndw
+	F	Web Animations: property…hould be [1]~vzrY
+	F	Web Animations: property…hould be [1]~wLar
+	F	Web Animations: property…hould be [2]~DGwj
+	F	Web Animations: property…hould be [2]~b7kM
+	F	Web Animations: property…hould be [3]~1IyJ
+	F	Web Animations: property…hould be [3]~eFsC
+	F	Web Animations: property…hould be [4]~tEqk
+	F	Web Animations: property…hould be [5]~470S
+	F	Web Animations: property…hould be [5]~dFuV
+	F	Web Animations: property…hould be [5]~f1Lc
+	F	Web Animations: property…hould be [7]~Gcj1
+	F	Web Animations: property…ould be [10]~CfXG
+	F	Web Animations: property…ould be [10]~o5GL
+	F	Web Animations: property…ould be [13]~pgx9
+	F	Web Animations: property…ould be [13]~uC-U
+	F	Web Animations: property…ould be [13]~uKF_
+	F	Web Animations: property…ould be [15]~KSIv
+	F	Web Animations: property…ould be [15]~WFt_
+	F	Web Animations: property…ould be [16]~6CI7
+	F	Web Animations: property…ould be [16]~labD
+	F	Web Animations: property…ould be [20]~I6I1
+	F	Web Animations: property…ould be [20]~Ooh6
+	F	Web Animations: property…ould be [20]~ULKD
+	F	Web Animations: property…ould be [20]~qVfJ
+	F	Web Animations: property…ould be [20]~tI6M
+	F	Web Animations: property…ould be [24]~e5l4
+	F	Web Animations: property…ould be [24]~glys
+	F	Web Animations: property…ould be [25]~88tM
+	F	Web Animations: property…ould be [25]~YmWg
+	F	Web Animations: property…ould be [27]~6K39
+	F	Web Animations: property…ould be [27]~ryKZ
+	F	Web Animations: property…ould be [29]~aHgp
+	F	Web Animations: property…ould be [30]~aG1G
+	F	Web Animations: property…ould be [30]~z-8L
+	F	Web Animations: property…ould be [35]~dQ_N
+	F	Web Animations: property…ould be [35]~s7OI
+	F	Web Animations: property…ould be [55]~CDOf
+	F	Web Animations: property…ould be [55]~FtWG
+	F	Web Animations: property…ould be [60]~2va5
+	F	Web Animations: property…ould be [60]~IA0a
+block-end-aligned-abspos.html	0/3	0owoTNF5j7OB
+box-decoration-break-clone-block-in-inline-001.html	0/5	2owz6UU1AQepHTb_LXGb
+break-before-with-no-fragmentation-crash.html	1/1	XXWX
+empty-multicol-at-scrollport-edge.html	0/1	hFjc
+flexbox/auto-block-size-with-max-block-size-dynamic.html	0/6	-51F-UB522d48FvTHZZSz95C
+flexbox/auto-block-size-with-max-block-size.html	0/52	0v3L3-F44YBb5YOp7rRC973xAGSRDb37DnNaEJ7bF6Y_Fnf3GLMHJENkJgUmLuXMMgrGN0hnNNiQO-oyOV4OOxNZRrYxSCAUSVpcTEs_UNnBYF3TYvtE_sDiah8bb08XbTGebZUmbq8Oc--PfOekiFEZiVuniwOSkJWblPRPmqoAmvj0oDZXpHDgsTtjtEjZuuDPvoMTzSFazUbs
+grid/grid-lanes/column-forced-breaks-margins.html	0/6	3C-KH9fsRcYd_G2JhZWwsssP
+grid/grid-lanes/column-forced-breaks-overflow.html	0/4	DvNiH-dbiiKwpTmQ
+grid/grid-lanes/row-breaks-018.html	0/2	5YR9vOUQ
+hit-test-hidden-overflow.html	0/4	04ejJlJIKveQbL1G
+hit-test-transformed-inline.html	0/4	EPjaLhiOk5DXust7
+hit-test-transformed.html	0/17	0N0X30-s85WSB1tPFCmVGsNzNIxaQ9NmQUqX_FGqamHvbWbqbbfYitokkc-gsdsuyTCm
+inheritance.html	10/12	-p-V0qMJIWrsO0JkOQORYAyAYr-T_VyXcccBkr9o
+	F	Property box-decoration-… not inherit~zKpk
+	F	Property box-decoration-… value slice~vQoR
+inline-with-float-003.html	0/6	3qL7fBV3gbxYi2qln-LjqoCY
+offset-top-block-in-inline.html	1/1	0qP8
+out-of-flow-in-multicolumn-108.html	0/1	Wa-R
+overflow-clip-007.html	0/1	Wa-R
+page-break-important.html	1/1	xhtS
+page-break-legacy-shorthands.html	4/7	4rW_EL82IAhDro1F
+	F	Legacy shorthands really…e references~GMUE
+	F	Legacy values of the sho… as expected~JJZ7
+	F	New values work on the n…y shorthands~aK-e
+parsing/box-decoration-break-computed.html	0/2	_KOGkyL3
+parsing/box-decoration-break-invalid.html	2/2	36zE4zpW
+parsing/box-decoration-break-valid.html	0/2	-3Aj-wdc
+parsing/break-after-computed.html	10/12	1yUJFFpSPjyCadx_bm6Jc4wTpGLMqEJnvamXy_bk
+	F	Property break-after value 'avoid-region'
+	F	Property break-after value 'region'
+parsing/break-after-invalid.html	2/2	YbnAgCyf
+parsing/break-after-valid.html	10/12	2KLq6JkKE5StS1vyW9L1WkuYWkzfXMyAhkbipnPy
+	F	e.style['break-after'] =…operty value~Hp_g
+	F	e.style['break-after'] =…operty value~QmXX
+parsing/break-before-computed.html	10/12	1WZP1oJ12xec3tlKOU_AQU08VONBfdqHg4vQpaqR
+	F	Property break-before value 'avoid-region'
+	F	Property break-before value 'region'
+parsing/break-before-invalid.html	2/2	DYudl1hD
+parsing/break-before-valid.html	10/12	7O45FXqnGdyhPamZSHiXbp3nfENPiAomrih6tdoU
+	F	e.style['break-before'] …operty value~-Txm
+	F	e.style['break-before'] …operty value~phla
+parsing/break-inside-computed.html	4/5	G-DIR1vmfZvqxv1G
+	F	Property break-inside value 'avoid-region'
+parsing/break-inside-invalid.html	2/2	AxXffokQ
+parsing/break-inside-valid.html	4/5	Tjsaf2CtmDNeq7B8
+	F	e.style['break-inside'] …operty value~PTRK
+parsing/orphans-computed.html	3/3	M8yBPWw0nhSF
+parsing/orphans-invalid.html	5/5	KrcINpR5WpK5vDp7y3rr
+parsing/orphans-valid.html	2/2	noalnxye
+parsing/widows-computed.html	3/3	FU0ILwmLRo3r
+parsing/widows-invalid.html	5/5	5EkEHSEPKdy7_xqszIXc
+parsing/widows-valid.html	2/2	5kBqKRCa
+relpos-inline-hit-testing.html	3/7	N8oldaRbgv0v
+	F	line1
+	F	line2
+	F	line3
+	F	line4
+remove-inline-child.html	1/1	XXWX
+table/border-spacing.html	0/1	D6-x
+table/repeated-section/hit-test-relative-in-transform.tentative.html	0/6	FjZ6TdzS_VHMdeX2hMD3p5N7
+table/repeated-section/hit-test-relative.tentative.html	0/6	FjZ6TdzS_VHMdeX2hMD3p5N7
+table/repeated-section/hit-test.tentative.html	0/5	FjZ6TdzS_VHMhMD3p5N7
+table/table-parts-offsetheight.html	0/7	7XACDU_EOdArV82lY0doYPaPm8Yu
+table/table-parts-offsets-vertical-lr.tentative.html	0/17	2rdB7XAC954p9sk8DU_EOdArPttKV82lY0doYPaPb4inby86g_WtikWZm8YusEgTtE9Z
+table/table-parts-offsets-vertical-rl.tentative.html	0/17	2rdB7XAC954p9sk8DU_EOdArPttKV82lY0doYPaPb4inby86g_WtikWZm8YusEgTtE9Z
+table/table-parts-offsets.tentative.html	0/17	2rdB7XAC954p9sk8DU_EOdArPttKV82lY0doYPaPb4inby86g_WtikWZm8YusEgTtE9Z
+transform-010.html	0/1	A6Fx
+transform-011.html	0/1	VZ80
+widows-orphans-005.html	0/4	3cbu4eCiJ9A7bPyk

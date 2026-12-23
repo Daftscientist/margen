@@ -1,0 +1,44 @@
+# Expected results of the script tests in css/css-forms/ (scripts/verify/wpt_script_baseline.py has the format).
+appearance-base-basic.html	2/12	9KojsqoA
+	F	Basic appearance stylesh… input-reset~lw20
+	F	Basic appearance stylesh…for textarea~7e4M
+	F	Basic appearance stylesh…input-button~LNXa
+	F	Basic appearance stylesh…input-number~qBdj
+	F	Basic appearance stylesh…input-search~CTHD
+	F	Basic appearance stylesh…r input-date~ZrDR
+	F	Basic appearance stylesh…r input-file~qYx9
+	F	Basic appearance stylesh…r input-text~XzY7
+	F	Basic appearance stylesh…s for button~kkjn
+	F	Basic appearance stylesh…s for select~RFEt
+appearance-base-cursor.html	1/25	DpE6
+	F	cursor for <input type=range>
+	F	cursor for base appearance <button>
+	F	cursor for base appearance <select>
+	F	cursor for base appearance <textarea>
+	F	cursor for base appearan… type=color>~RbUQ
+	F	cursor for base appearan… type=email>~0dyA
+	F	cursor for base appearan… type=month>~6iC2
+	F	cursor for base appearan… type=radio>~77RL
+	F	cursor for base appearan… type=reset>~5el3
+	F	cursor for base appearan…ct multiple>~P1uG
+	F	cursor for base appearan…etime-local>~eEAh
+	F	cursor for base appearan…pe=checkbox>~WvNZ
+	F	cursor for base appearan…pe=password>~57ZY
+	F	cursor for base appearan…t type=date>~t5m9
+	F	cursor for base appearan…t type=file>~NaBH
+	F	cursor for base appearan…t type=text>~Md2h
+	F	cursor for base appearan…t type=time>~NzCc
+	F	cursor for base appearan…t type=week>~42WB
+	F	cursor for base appearan…type=button>~pkLc
+	F	cursor for base appearan…type=number>~ntDD
+	F	cursor for base appearan…type=search>~zO9v
+	F	cursor for base appearan…type=submit>~202N
+	F	cursor for base appearan…ut type=tel>~sPUp
+	F	cursor for base appearan…ut type=url>~vhkX
+checkbox-checkmark-animation.html	0/1	Asf7
+input-file-base-appearance-computed.html	0/1	Ocnu
+parsing/checkmark-pseudo-element.html	15/16	0liT1X9HBnUtI6RxO06XRdH6Zk3tb85_ed2qhlMUjvzRtoc1tuJxx5nnycqq
+	F	"::slotted(*)::checkmark…lid selector~BxSh
+parsing/picker-icon-pseudo-element.html	16/16	42Yg4usWHUiQPGoVQ80dSKDKSye6UV4_cfIWd-DweNKfhDdGm2j3nLtjvoNczu6m
+parsing/picker-select-pseudo-element.html	20/20	-APn1jV77iNSAKoaAY0LD-h1IzZmKL4LLZy_MwvhTbk0VZciWaW2bEq1clPfeYIEfZvfmkfhoe7FzAF9
+radio-checkmark-animation.html	0/1	Asf7

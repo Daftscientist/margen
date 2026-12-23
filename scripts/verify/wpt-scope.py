@@ -45,7 +45,8 @@ STATUSES = ("in", "later", "out")
 # Directories whose files support the tests and are no tests themselves.
 SUPPORT_DIRS = {"resources", "support", "reference", "references", "tools"}
 MARKUP = (".html", ".htm", ".xhtml", ".xht", ".svg")
-REFTEST = re.compile(r"<link\b[^>]*\brel\s*=\s*[\"']?(?:match|mismatch)\b", re.I)
+# An SVG or XHTML file may write the element with a namespace prefix: <h:link rel="match">.
+REFTEST = re.compile(r"<(?:[\w-]+:)?link\b[^>]*\brel\s*=\s*[\"']?(?:match|mismatch)\b", re.I)
 TESTHARNESS = re.compile(r"testharness\.js", re.I)
 GLOBAL_META = re.compile(r"^//\s*META:\s*global\s*=\s*(\S+)", re.M)
 CRASH_NAME = re.compile(r"-crash\.[^/]*$")
@@ -186,6 +187,13 @@ def baseline_ids(path=BASELINE):
     return ids
 
 
+def script_pages():
+    """{page: (cases passing, cases)} of the script tests, from tests/wpt/script/ (scripts/verify/wpt_script_baseline.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import wpt_script_baseline
+    return {page: (p.passed, p.total) for page, p in wpt_script_baseline.read().items()}
+
+
 def lint(entries):
     """Problems with the format of scope.tsv, and with the directories the baseline's tests are in."""
     problems = []
@@ -215,12 +223,12 @@ def lint(entries):
             problems.append("no directory is counted under the area %r" % area)
     # Every test the subset enrolls must lie in an "in" directory, or its coverage would count it nowhere.
     outside = collections.Counter()
-    for test in baseline_ids():
+    for test in list(baseline_ids()) + list(script_pages()):
         entry = entry_for(by_path, test_file_of(test))
         if entry is None or entry["status"] != "in":
             outside[os.path.dirname(test_file_of(test)) + " (%s)" % (entry["status"] if entry else "not listed")] += 1
     for directory, number in sorted(outside.items()):
-        problems.append("the baseline has %d tests in %s, which is not in scope" % (number, directory))
+        problems.append("the expected results have %d tests or pages in %s, which is not in scope" % (number, directory))
     return problems
 
 
@@ -289,6 +297,7 @@ def selftest():
     files = {
         "a/ref.html": "<link rel=match href=ref-ref.html>",              # reftest
         "a/mis.html": "<link rel='mismatch' href=x.html>",                # reftest
+        "a/prefix.svg": '<svg xmlns:h="http://www.w3.org/1999/xhtml"><h:link rel="match" href="x.svg"/></svg>',   # reftest
         "a/th.html": '<script src="/resources/testharness.js"></script>',  # testharness
         "a/th.any.js": "test(() => {});",                                 # window variant
         "a/worker.any.js": "// META: global=worker\n",                    # no window variant
@@ -313,7 +322,7 @@ def selftest():
             {"path": "a/out", "status": "out", "area": "-", "tests": "-", "reason": "x", "line": 3},
         ]
         counts = count_tests(tmp, entries)
-        expected = {"a": 7, "a/b": 1}
+        expected = {"a": 8, "a/b": 1}
         if dict(counts) != expected:
             sys.exit("selftest: counted %s, expected %s" % (dict(counts), expected))
     by_path = {e["path"]: e for e in entries}

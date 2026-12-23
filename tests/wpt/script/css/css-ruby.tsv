@@ -1,0 +1,27 @@
+# Expected results of the script tests in css/css-ruby/ (scripts/verify/wpt_script_baseline.py has the format).
+br-clear-all-000.html	0/1	0ENC
+br-clear-all-001.html	0/1	0ENC
+br-clear-all-002.html	0/1	0ENC
+break-within-bases/overflow-wrap-break-word.html	0/10	7ZMiMqUFRVfBTdNfYAez_SkrbA4tbZ1QhvjTplNu
+inheritance.html	5/8	DWuVS8-GdccYoDScp2-7
+	F	Property ruby-merge has …lue separate~bNX0
+	F	Property ruby-merge inherits
+	F	Property ruby-position h…ue alternate~9tPq
+line-break-around-ruby-001.html	0/6	VUGNY1KCY8xAuy0uyZUEzIfP
+line-break-around-ruby-preserved-space.html	0/9	1cmX9VPlHFWwN1idQAR-TycnbLIZim7YqtfW
+line-spacing-on-edges.tentative.html	0/3	F2zYhGKnlPTG
+line-spacing.html	0/11	0PJC8B1_C0UFIlW6LFNAS_AcgmrckjUXp-98y2ifyFVB
+parsing/ruby-align-invalid.html	4/4	HgGBMad7ZPAprXIZ
+parsing/ruby-align-valid.html	4/4	354W9Jz8RrK9Uuj-
+parsing/ruby-merge-invalid.html	6/6	7AOFCQH5P9GgouEoppDkvtYz
+parsing/ruby-merge-valid.html	0/3	1r2ukmCruZyP
+parsing/ruby-overhang-invalid.html	11/11	-S52Bl02Lf4DS3Q9TYPcVbnSYtN2hoXPnXSmrvy6y7ZO
+parsing/ruby-overhang-valid.html	3/3	2iGhXPHLe4La
+parsing/ruby-position-invalid.html	5/5	-UDDG5oLOzfua7Ephi5f
+parsing/ruby-position-valid.html	3/3	3Edf9qD4s8wW
+position-relative.html	0/3	7IrgIsR9oSMD
+rt-display-blockified.html	0/2	aLeSvOzH
+ruby-overhang-no-overlap.html	0/1	cfDO
+ruby-overhang-spaces-no-overlap.html	0/1	cfDO
+ruby-position-alternate.html	0/7	GXXKXZjLaai3btuTeaE7m0Y2pFZA
+ruby-position.html	0/6	EAp0UE5qZBrfhw5WqiLvqlGy

@@ -1,0 +1,54 @@
+# Expected results of the script tests in html/infrastructure/ (scripts/verify/wpt_script_baseline.py has the format).
+common-dom-interfaces/collections/detached-root-gc.html	10/11	33nI7slK9OVhDSwLEDkiEf0na9RNn7iyzA7ozx0-
+	F	input.labels
+common-dom-interfaces/collections/historical.html	2/3	DNW5I7eK
+	F	HTMLAllCollection legacy…be supported~GqQD
+common-dom-interfaces/collections/htmlallcollection.html	1/41	rSIY
+	F	collections are new live…on instances~hW2_
+	F	document.all is an HTMLAllCollection
+	F	indexed property getter
+	F	indexed property getter out of range
+	F	item method
+	F	item method returning collection
+	F	item method with "array …e" as number~IjoP
+	F	item method with "array …operty name"~MMfa
+	F	item method with invalid name
+	F	item method with invalid…operty name"~CSWX
+	F	item method with no argument
+	F	item method with null
+	F	item method with undefined
+	F	legacy caller
+	F	legacy caller returning collection
+	F	legacy caller with "arra…e" as number~MT_C
+	F	legacy caller with "arra…operty name"~XpSI
+	F	legacy caller with arbitrary this value
+	F	legacy caller with invalid name
+	F	legacy caller with inval…operty name"~p9kH
+	F	legacy caller with no argument
+	F	legacy caller with null
+	F	legacy caller with undefined
+	F	length attribute
+	F	named property getter
+	F	named property getter returning collection
+	F	named property getter with dot syntax
+	F	named property getter with invalid name
+	F	named property getter with null
+	F	named property getter with undefined
+	F	named property getter wi…operty name"~0OmX
+	F	named property getter wi…operty name"~nFcJ
+	F	namedItem method
+	F	namedItem method returning collection
+	F	namedItem method with "a…operty name"~VQex
+	F	namedItem method with invalid name
+	F	namedItem method with in…operty name"~-RTv
+	F	namedItem method with no argument
+	F	namedItem method with null
+	F	namedItem method with undefined
+common-dom-interfaces/collections/htmlformcontrolscollection.html	14/16	28_-5VjW7dKl8Pp0GfwQHedSKpFHanYmhmPHnTWcnVxKoHpYueYOxgZg
+	F	The HTMLFormControlsColl…dset element~axNg
+	F	The HTMLFormControlsColl…form element~8nK2
+common-dom-interfaces/collections/htmloptionscollection.html	23/24	0M0S1TY01fvuBwu-KEtuNLj_TNOcUTA9YVHg_k0adNNJfdxofsfMgaKUgll_lGqomhomp4repN_JpSIZsQ9nvCYkzEC6
+	F	HTMLOptionsCollection.ad…tion element~kafi
+common-dom-interfaces/collections/radionodelist.html	5/5	DBcnPsq4rMXmu0dVwS7g
+conformance-requirements/extensibility/foreign.html	1/1	5K9h
+terminology/plugins/text-plain.html	0/1	8-2I
