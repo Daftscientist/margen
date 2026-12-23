@@ -6,6 +6,7 @@ or MARGEN_LIBRARY to test against another library (test/run-engine.sh runs the c
 """
 
 import ctypes
+import dataclasses
 import gc
 import os
 import subprocess
@@ -350,6 +351,83 @@ class CallbackTests(Common):
         self.assertEqual(len(_runtime._callbacks), before + 1)
         div.dispatch_event(margen.Event("x"))
         self.assertEqual(counter.count, 1)
+
+    def test_equal_listeners_are_still_two_listeners(self):
+        document = margen.Window().document
+        first_div, second_div = document.create_element("div"), document.create_element("div")
+        heard = []
+
+        @dataclasses.dataclass(frozen=True)
+        class Log:
+            name: str
+
+            def __call__(self, event):
+                heard.append(id(self))
+
+        first, second = Log("log"), Log("log")
+        self.assertEqual(first, second)
+        first_div.add_event_listener("x", first)
+        first_div.add_event_listener("x", second)
+        first_div.dispatch_event(margen.Event("x"))
+        self.assertEqual(heard, [id(first), id(second)])
+        second_div.add_event_listener("x", second)
+        heard.clear()
+        second_div.dispatch_event(margen.Event("x"))
+        self.assertEqual(heard, [id(second)], "each element calls the listener it was given")
+
+    def test_methods_of_equal_objects_are_different_listeners(self):
+        div = margen.Window().document.create_element("div")
+        first, second = [], []   # equal lists, so `first.append == second.append` depends on the version of Python
+        div.add_event_listener("x", first.append)
+        div.add_event_listener("x", second.append)
+        div.add_event_listener("x", first.append)
+        div.dispatch_event(margen.Event("x"))
+        self.assertEqual((len(first), len(second)), (1, 1))
+
+    def test_a_listener_may_change_its_hash_while_it_is_registered(self):
+        document = margen.Window().document
+        before = len(_runtime._callbacks)
+
+        @dataclasses.dataclass(unsafe_hash=True)
+        class Counter:
+            count: int = 0
+
+            def handle_event(self, event):
+                self.count += 1
+
+        counter = Counter()
+        div = document.create_element("div")
+        div.add_event_listener("x", counter)
+        div.dispatch_event(margen.Event("x"))
+        self.assertEqual(counter.count, 1)
+        del div
+        gc.collect()
+        self.assertEqual(len(_runtime._callbacks), before, "the listener went with its element")
+        counter.count = 0   # the hash it was first registered with: nothing of that registration may be left
+        div = document.create_element("div")
+        div.add_event_listener("x", counter)
+        div.dispatch_event(margen.Event("x"))
+        self.assertEqual(counter.count, 1)
+
+    def test_a_listener_lives_while_it_is_registered(self):
+        """The method may be a plain function that does not refer to the listener: the listener's id must not be used again."""
+        div = margen.Window().document.create_element("div")
+        heard = []
+
+        class Listener:
+            pass
+
+        def register(name):
+            listener = Listener()
+            listener.handle_event = lambda event: heard.append(name)
+            div.add_event_listener("x", listener)
+            return weakref.ref(listener)
+
+        listeners = [register(name) for name in range(20)]
+        gc.collect()
+        self.assertTrue(all(listener() is not None for listener in listeners))
+        div.dispatch_event(margen.Event("x"))
+        self.assertEqual(heard, list(range(20)))
 
     def test_listeners_are_callables_or_objects_with_handle_event(self):
         div = margen.Window().document.create_element("div")

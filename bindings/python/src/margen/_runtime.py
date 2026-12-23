@@ -28,7 +28,7 @@ from collections import deque
 from collections.abc import Mapping
 from ctypes import POINTER, byref, c_bool, c_char_p, c_int32, c_size_t, c_uint16, c_uint32, c_void_p
 from pathlib import Path
-from types import FunctionType
+from types import BuiltinMethodType, FunctionType, MethodType, MethodWrapperType
 from typing import Any, Callable, Dict, Optional
 
 from .errors import exception_for
@@ -969,6 +969,19 @@ class _HeldHandle:
         self._reference = _Reference(pointer, release)
 
 
+def _identity(value) -> Any:
+    """What tells one listener from another, as on the web: which object it is, not what it is equal to.
+
+    `obj.method` is a new object each time it is read, so a bound method is known by its object and its function. The ids
+    are good only while something keeps the objects alive (see `CallbackInterface._held`).
+    """
+    if isinstance(value, MethodType):
+        return id(value.__self__), id(value.__func__)
+    if isinstance(value, (BuiltinMethodType, MethodWrapperType)):   # `seen.append`, `seen.__contains__`
+        return id(value.__self__), value.__name__
+    return id(value)
+
+
 class CallbackInterface:
     """An IDL callback interface (`EventListener`, `NodeFilter`): a callable in Python, or an object with the interface's
     method (`handle_event`); an object of its own in the engine.
@@ -986,7 +999,9 @@ class CallbackInterface:
         self._c_name = c_name
         self._method = method
         self._convert = convert
-        self._held: Dict[Any, int] = {}   # callable: the engine's object; changed only on the document thread
+        # `_identity` of a listener: the listener, which must live as long as its id is a key here, and the engine's object
+        # for it. Changed only on the document thread.
+        self._held: Dict[Any, tuple] = {}
         self._invoke = ctypes.CFUNCTYPE(result, c_void_p, *arguments)(self._report if result is None else self._answer)
 
     def _report(self, user_data, *arguments):
@@ -1008,21 +1023,17 @@ class CallbackInterface:
         function = value if callable(value) else getattr(value, self._method, None)
         if not callable(function):
             raise TypeError(f"expected a callable ({self.name}) or None, not {type(value).__name__}")
-        try:
-            hash(value)
-            key = value
-        except TypeError:
-            key = id(value)   # `function` keeps the object alive while the engine holds the callback
+        key = _identity(value)
 
         def acquire():
             # On the document thread, where the engine also destroys the object and `forget` runs: nothing comes between
             # finding it and taking a reference.
-            pointer = self._held.get(key)
-            if pointer is not None:
-                return getattr(self._library, self._c_name + "_retain")(pointer)
+            held = self._held.get(key)
+            if held is not None:
+                return getattr(self._library, self._c_name + "_retain")(held[1])
             user_data = register_callback(function, lambda: self._held.pop(key, None))
             pointer = getattr(self._library, self._c_name + "_new")(self._invoke, user_data, free_user_data)
-            self._held[key] = pointer
+            self._held[key] = (value, pointer)
             return pointer
 
         return _HeldHandle(run_on_document_thread(acquire), getattr(self._library, self._c_name + "_release"))
