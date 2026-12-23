@@ -148,8 +148,6 @@ bool LegacyRenderSVGResourceMasker::drawContentIntoContext(GraphicsContext& cont
 {
     GraphicsContextStateSaver stateSaver(context);
 
-    context.setCompositeOperation(options.compositeOperator(), options.blendMode());
-
     context.translate(destinationRect.location());
 
     if (destinationRect.size() != sourceRect.size())
@@ -157,7 +155,31 @@ bool LegacyRenderSVGResourceMasker::drawContentIntoContext(GraphicsContext& cont
 
     context.translate(-sourceRect.location());
 
-    return drawContentIntoContext(context, { { }, destinationRect.size() });
+    FloatRect objectBoundingBox { { }, destinationRect.size() };
+    Ref maskElement = this->maskElement();
+    auto maskRegion = SVGLengthContext::resolveRectangle(maskElement.get(), maskElement->maskUnits(), objectBoundingBox);
+
+    // The content is one picture: it is combined with what is there as a whole, not shape by shape.
+    context.setCompositeOperation(options.compositeOperator(), options.blendMode());
+    TransparencyLayerScope layerScope(context, 1);
+    context.setCompositeOperation(CompositeOperator::SourceOver);
+
+    if (!context.drawLuminanceMask()) {
+        context.clip(maskRegion);
+        return drawContentIntoContext(context, objectBoundingBox);
+    }
+
+    context.setDrawLuminanceMask(false);
+    auto visibleRegion = intersection(maskRegion, FloatRect { context.clipBounds() });
+    auto ctm = context.getCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
+    RefPtr maskImage = context.createScaledImageBuffer(visibleRegion, FloatSize { static_cast<float>(ctm.xScale()), static_cast<float>(ctm.yScale()) }, DestinationColorSpace::SRGB(), RenderingMode::Unaccelerated);
+    if (!maskImage)
+        return true;
+    if (!drawContentIntoContext(maskImage->context(), objectBoundingBox))
+        return false;
+    maskImage->convertToLuminanceMask();
+    context.drawImageBuffer(*maskImage, visibleRegion);
+    return true;
 }
 
 } // namespace WebCore

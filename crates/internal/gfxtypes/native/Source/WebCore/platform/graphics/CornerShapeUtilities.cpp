@@ -35,6 +35,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <utility>
 
@@ -428,11 +429,102 @@ static void buildCorners(RectCorners<Corner>& corners, const RectCorners<CornerI
     }
 }
 
+// A convex polygon around what the corner takes away from the box: the area between the box's corner and the curve.
+// A concave curve bends into the box, so its area is convex and the polygon follows the curve. The area of any other
+// curve lies within the triangle the box's corner makes with the ends of the curve.
+static Vector<FloatPoint> hullOfCutOffArea(const Corner& corner)
+{
+    Vector<FloatPoint> hull { corner.outer, corner.start };
+    if (isNotch(corner))
+        hull.append(corner.center);
+    else if (isConcave(corner)) {
+        // x^k + y^k = 1 from one end to the other, with the box's corner as the origin.
+        static constexpr unsigned steps = 32;
+        double exponent = std::exp2(-corner.curvature);
+        for (unsigned i = 1; i < steps; ++i) {
+            double angle = std::numbers::pi / 2 * i / steps;
+            auto towardsStart = (corner.start - corner.outer).scaled(float(std::pow(std::cos(angle), 2 / exponent)));
+            auto towardsEnd = (corner.end - corner.outer).scaled(float(std::pow(std::sin(angle), 2 / exponent)));
+            hull.append(corner.outer + towardsStart + towardsEnd);
+        }
+    }
+    hull.append(corner.end);
+    return hull;
+}
+
+// Two convex polygons do not overlap if some edge has one of them on each of its sides.
+static bool convexPolygonsOverlap(const Vector<FloatPoint>& a, const Vector<FloatPoint>& b)
+{
+    auto hasSeparatingEdge = [](const Vector<FloatPoint>& polygon, const Vector<FloatPoint>& other) {
+        for (size_t i = 0; i < polygon.size(); ++i) {
+            auto edge = polygon[(i + 1) % polygon.size()] - polygon[i];
+            auto normal = edge.perpendicular();
+            auto rangeOf = [&](const Vector<FloatPoint>& points) {
+                std::pair range { std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest() };
+                for (auto& point : points) {
+                    float distance = dotProduct(point - polygon[i], normal);
+                    range = { std::min(range.first, distance), std::max(range.second, distance) };
+                }
+                return range;
+            };
+            auto [min, max] = rangeOf(polygon);
+            auto [otherMin, otherMax] = rangeOf(other);
+            if (otherMin >= max || otherMax <= min)
+                return true;
+        }
+        return false;
+    };
+    return !hasSeparatingEdge(a, b) && !hasSeparatingEdge(b, a);
+}
+
+static CornerInput scaledCorner(const CornerInput& corner, double factor)
+{
+    auto scaled = corner;
+    scaled.width *= factor;
+    scaled.height *= factor;
+    // The box's corner stays where it is.
+    if (corner.orientation == BoxCorner::TopRight || corner.orientation == BoxCorner::BottomRight)
+        scaled.x += corner.width - scaled.width;
+    if (corner.orientation == BoxCorner::BottomLeft || corner.orientation == BoxCorner::BottomRight)
+        scaled.y += corner.height - scaled.height;
+    return scaled;
+}
+
 } // namespace
 
-// https://drafts.csswg.org/css-borders-4/#contour-path
-void borderContourPath(Path& path, const RectCorners<CornerInput>& cornerRects, const FloatRect* innerTrimRect)
+// https://drafts.csswg.org/css-borders-4/#corner-shape-constrain-radii
+double oppositeCornerScaleFactor(const RectCorners<CornerInput>& corners)
 {
+    auto factorForPair = [](const CornerInput& a, const CornerInput& b) {
+        // Radii that fit the sides keep corners that do not bend into the box apart.
+        if (a.curvature >= 0 && b.curvature >= 0)
+            return 1.0;
+        auto overlapAt = [&](double factor) {
+            return convexPolygonsOverlap(hullOfCutOffArea(makeCorner(scaledCorner(a, factor))), hullOfCutOffArea(makeCorner(scaledCorner(b, factor))));
+        };
+        if (!overlapAt(1))
+            return 1.0;
+        double fits = 0;
+        double overlaps = 1;
+        for (unsigned i = 0; i < 20; ++i) {
+            double middle = (fits + overlaps) / 2;
+            (overlapAt(middle) ? overlaps : fits) = middle;
+        }
+        return fits;
+    };
+    return std::min(factorForPair(corners.topLeft(), corners.bottomRight()), factorForPair(corners.topRight(), corners.bottomLeft()));
+}
+
+// https://drafts.csswg.org/css-borders-4/#contour-path
+void borderContourPath(Path& path, const RectCorners<CornerInput>& unconstrainedCornerRects, const FloatRect* innerTrimRect)
+{
+    // Every contour of a box is made from the same constrained corners. Corners that are already constrained stay as they are.
+    auto cornerRects = unconstrainedCornerRects;
+    if (double factor = oppositeCornerScaleFactor(cornerRects); factor < 1) {
+        for (auto key : { BoxCorner::TopLeft, BoxCorner::TopRight, BoxCorner::BottomLeft, BoxCorner::BottomRight })
+            cornerRects[key] = scaledCorner(cornerRects[key], factor);
+    }
+
     RectCorners<Corner> corners;
     buildCorners(corners, cornerRects);
 
@@ -450,13 +542,6 @@ void borderContourPath(Path& path, const RectCorners<CornerInput>& cornerRects, 
         addCurvedCorner(path, corner);
     }
     path.closeSubpath();
-}
-
-// https://drafts.csswg.org/css-borders-4/#corner-shape-constrain-radii
-double oppositeCornerScaleFactor(const RectCorners<CornerInput>&)
-{
-    // TODO: implement opposite-corner scale factor computation.
-    return 1.0;
 }
 
 } // namespace WebCore

@@ -1,0 +1,9 @@
+wpt-reftest	css/compositing/svg/mix-blend-mode-in-svg-image.html
+wpt-reftest	css/css-backgrounds/first-letter-space-not-selected.html
+wpt-reftest	css/css-borders/border-image-color-scheme.html
+wpt-reftest	css/css-color/color-svg-visited.html
+wpt-reftest	css/css-color/currentcolor-003.html
+wpt-reftest	css/css-color/inline-opacity-float-child.html
+wpt-reftest	css/css-images/object-fit-none-svg-003i.html
+wpt-reftest	css/css-images/object-fit-none-svg-004i.html
+wpt-reftest	css/css-images/object-fit-none-svg-width-only.html

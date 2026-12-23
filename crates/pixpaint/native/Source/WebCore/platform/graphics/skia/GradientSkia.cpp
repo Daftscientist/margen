@@ -32,9 +32,11 @@
 #include "GradientColorStops.h"
 #include "GraphicsContextSkia.h"
 #include "NotImplemented.h"
+#include "SampledGradientBuilder.h"
 #include "SkiaConversions.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkColor.h>
+#include <skia/core/SkColorSpace.h>
 #include <skia/core/SkScalar.h>
 #include <skia/core/SkShader.h>
 #include <skia/effects/SkGradient.h>
@@ -88,6 +90,10 @@ static SkGradient::Interpolation toSkiaInterpolation(const ColorInterpolationMet
         [&] (const ColorInterpolationMethod::Rec2020&) {
             interpolation.fColorSpace = SkGradient::Interpolation::ColorSpace::kRec2020;
         },
+        // Mixing light in one linear space gives the same colours as in any other, so these need no spaces of their own.
+        [&] (const ColorInterpolationMethod::DisplayP3Linear&) {
+            interpolation.fColorSpace = SkGradient::Interpolation::ColorSpace::kSRGBLinear;
+        },
         [&] (const ColorInterpolationMethod::XYZD50&) {
             interpolation.fColorSpace = SkGradient::Interpolation::ColorSpace::kSRGBLinear;
         },
@@ -131,34 +137,67 @@ static SkGradient::Interpolation toSkiaInterpolation(const ColorInterpolationMet
     return interpolation;
 }
 
+struct ShaderStop {
+    float offset;
+    SkColor4f color;
+};
+
+// The stops as Skia mixes them. The colours stay outside the sRGB range if they are there (lab() and lch() often are): only
+// the mixed colour is clamped, when it is drawn. A missing component (`none`) has the value of the stop next to it, so
+// a stop between two others can have one colour towards each side (CSS Color 4, 12.2).
+static Vector<ShaderStop, 8> shaderStops(const ColorInterpolationMethod& method, const GradientColorStops::StopVector& stops, float globalAlpha)
+{
+    return WTF::switchOn(method.colorSpace, [&]<typename MethodColorSpace>(const MethodColorSpace&) {
+        using ColorType = typename MethodColorSpace::ColorType;
+
+        auto components = WTF::map(stops, [](auto& stop) {
+            return asColorComponents(stop.color.template toColorTypeLossyCarryingForwardMissing<ColorType>().unresolved());
+        });
+        auto colorNextTo = [&](size_t index, size_t neighbor) {
+            auto resolved = resolveNoneComponents(components[index], components[neighbor]);
+            auto [r, g, b, a] = convertColor<ExtendedSRGBA<float>>(makeFromComponents<ColorType>(resolved)).resolved();
+            return SkColor4f { r, g, b, a * globalAlpha };
+        };
+
+        Vector<ShaderStop, 8> result;
+        for (size_t i = 0; i < stops.size(); ++i) {
+            size_t previous = i ? i - 1 : std::min(i + 1, stops.size() - 1);
+            size_t next = i + 1 < stops.size() ? i + 1 : previous;
+            float offset = webCoreDoubleToSkScalar(stops[i].offset);
+            auto color = colorNextTo(i, previous);
+            result.append({ offset, color });
+            if (auto colorTowardsNext = colorNextTo(i, next); colorTowardsNext != color)
+                result.append({ offset, colorTowardsNext });
+        }
+        return result;
+    });
+}
+
 sk_sp<SkShader> Gradient::shader(float globalAlpha, const AffineTransform& gradientSpaceTransform)
 {
     auto interpolation = toSkiaInterpolation(colorInterpolationMethod());
 
     Vector<SkColor4f, 8> colors;
-    colors.reserveInitialCapacity(stops().size());
     Vector<SkScalar, 8> positions;
-    positions.reserveInitialCapacity(stops().size());
-    auto fillStops = [&](const GradientColorStops::StopVector& stops) {
-        if (stops.isEmpty()) {
-            positions.append(webCoreDoubleToSkScalar(0));
-            colors.append(SkColors::kTransparent);
-        } else if (stops.begin()->offset > 0 && interpolation.fHueMethod != SkGradient::Interpolation::HueMethod::kLonger) {
-            positions.append(webCoreDoubleToSkScalar(0));
-            colors.append(skColor4f(stops.begin()->color.colorWithAlphaMultipliedBy(globalAlpha)));
-        }
+    auto stopsForShader = shaderStops(colorInterpolationMethod(), stops().sorted().stops(), globalAlpha);
+    if (stopsForShader.isEmpty())
+        stopsForShader.append({ 0, SkColors::kTransparent });
 
-        for (size_t i = 0; i < stops.size(); i++) {
-            positions.append(webCoreDoubleToSkScalar(stops[i].offset));
-            colors.append(skColor4f(stops[i].color.colorWithAlphaMultipliedBy(globalAlpha)));
-        }
+    // One colour everywhere needs no geometry, which can be infinite.
+    if (std::ranges::all_of(stopsForShader, [&](auto& stop) { return stop.color == stopsForShader.first().color; }))
+        return SkShaders::Color(stopsForShader.first().color, SkColorSpace::MakeSRGB());
 
-        if (positions.last() < 1 && interpolation.fHueMethod != SkGradient::Interpolation::HueMethod::kLonger) {
-            positions.append(webCoreDoubleToSkScalar(1));
-            colors.append(colors.last());
-        }
-    };
-    fillStops(stops().sorted().stops());
+    // With `longer hue`, Skia turns through all hues between two stops of the same colour. It adds the ends itself.
+    bool addsEnds = interpolation.fHueMethod != SkGradient::Interpolation::HueMethod::kLonger;
+    if (addsEnds && stopsForShader.first().offset > 0)
+        stopsForShader.insert(0, ShaderStop { 0, stopsForShader.first().color });
+    if (addsEnds && stopsForShader.last().offset < 1)
+        stopsForShader.append({ 1, stopsForShader.last().color });
+
+    for (auto& stop : stopsForShader) {
+        positions.append(stop.offset);
+        colors.append(stop.color);
+    }
 
     SkTileMode tileMode = SkTileMode::kClamp;
     switch (m_spreadMethod) {

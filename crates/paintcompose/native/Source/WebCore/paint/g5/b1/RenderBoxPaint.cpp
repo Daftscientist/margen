@@ -348,6 +348,9 @@ bool RenderBox::foregroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect
             return true;
         if (isSkippedContentRoot(childBox))
             continue;
+        // Rounded corners cut the content of the child, whatever that covers.
+        if (childBox.hasNonVisibleOverflow() && childBox.style().border().hasBorderRadius())
+            continue;
         if (childBox.foregroundIsKnownToBeOpaqueInRect(childLocalRect, maxDepthToTest - 1))
             return true;
     }

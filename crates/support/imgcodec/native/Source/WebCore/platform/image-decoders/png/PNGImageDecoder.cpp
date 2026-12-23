@@ -303,6 +303,83 @@ bool PNGImageDecoder::setFailed()
     return ScalableImageDecoder::setFailed();
 }
 
+// The Exif data that stands before the image data. Data that follows the image is ignored, as it would come after the image
+// is laid out (CSS Images 3, 5.1).
+static Vector<uint8_t> exifData(std::span<const uint8_t> file, png_structp png, png_infop info)
+{
+    constexpr size_t signatureSize = 8;
+    constexpr size_t chunkOverhead = 12; // Length, type and checksum.
+    if (file.size() < signatureSize)
+        return { };
+    skip(file, signatureSize);
+    while (file.size() >= chunkOverhead && !spanHasPrefix(file.subspan(4), "IDAT"_span)) {
+        size_t length = png_get_uint_32(file.data());
+        if (length > file.size() - chunkOverhead)
+            break;
+        if (spanHasPrefix(file.subspan(4), "eXIf"_span))
+            return file.subspan(8, length);
+        skip(file, length + chunkOverhead);
+    }
+
+    // Files from before the eXIf chunk have it as text: a line with the name, one with the size, and hexadecimal digits.
+    png_textp texts = nullptr;
+    int textCount = 0;
+    png_get_text(png, info, &texts, &textCount);
+    for (auto& text : unsafeMakeSpan(texts, textCount)) {
+        auto key = StringView::fromLatin1(text.key);
+        if (key != "Raw profile type exif"_s && key != "Raw profile type APP1"_s)
+            continue;
+        auto profile = StringView::fromLatin1(text.text);
+        auto nameEnd = profile.find('\n', 1);
+        auto sizeEnd = nameEnd == notFound ? notFound : profile.find('\n', nameEnd + 1);
+        if (sizeEnd == notFound)
+            continue;
+        Vector<uint8_t> data;
+        std::optional<uint8_t> highDigit;
+        for (auto character : profile.substring(sizeEnd).codeUnits()) {
+            if (!isASCIIHexDigit(character))
+                continue;
+            uint8_t digit = toASCIIHexValue(character);
+            if (highDigit)
+                data.append(*std::exchange(highDigit, std::nullopt) << 4 | digit);
+            else
+                highDigit = digit;
+        }
+        if (spanHasPrefix(data.span(), "Exif"_span) && data.size() > 6)
+            data.removeAt(0, 6);
+        return data;
+    }
+    return { };
+}
+
+// The orientation in Exif data, which is a TIFF directory.
+static ImageOrientation readImageOrientation(std::span<const uint8_t> exif)
+{
+    if (exif.size() < 8 || exif[0] != exif[1] || (exif[0] != 'I' && exif[0] != 'M'))
+        return ImageOrientation::Orientation::None;
+    bool isBigEndian = exif[0] == 'M';
+    auto read = [&](size_t offset, size_t byteCount) {
+        uint32_t value = 0;
+        for (size_t i = 0; i < byteCount; ++i)
+            value = value << 8 | exif[offset + (isBigEndian ? i : byteCount - 1 - i)];
+        return value;
+    };
+
+    size_t directory = read(4, 4);
+    if (read(2, 2) != 42 || directory > exif.size() - 2)
+        return ImageOrientation::Orientation::None;
+
+    constexpr unsigned orientationTag = 0x112;
+    constexpr unsigned shortType = 3;
+    constexpr size_t entrySize = 12;
+    size_t entry = directory + 2;
+    for (unsigned remaining = read(directory, 2); remaining && entry + entrySize <= exif.size(); --remaining, entry += entrySize) {
+        if (read(entry, 2) == orientationTag && read(entry + 2, 2) == shortType && read(entry + 4, 4) == 1)
+            return ImageOrientation::fromEXIFValue(read(entry + 8, 2));
+    }
+    return ImageOrientation::Orientation::None;
+}
+
 void PNGImageDecoder::headerAvailable()
 {
     png_structp png = m_reader->pngPtr();
@@ -337,6 +414,7 @@ void PNGImageDecoder::headerAvailable()
     // The options we set here match what Mozilla does.
 
     m_hasInfo = true;
+    m_orientation = readImageOrientation(exifData(m_data->span(), png, info).span());
     if (m_isAnimated) {
         png_save_uint_32(m_dataIHDR.data(), 13);
         memcpySpan(std::span { m_dataIHDR }.subspan(4), "IHDR"_span);

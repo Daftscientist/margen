@@ -16,7 +16,13 @@ The Rust APIs take `&str`, so a byte that is not valid UTF-8 becomes U+FFFD befo
 
 ## Running them
 
-The engine's C++ is large; it is compiled and fuzzed on a Depot builder, like the crates are built (setup in [CONTRIBUTING.md](../CONTRIBUTING.md#building-and-testing-a-crate)):
+The engine's C++ is large, so it is compiled and fuzzed on a remote machine. On GitHub's runners, with nothing to set up but the [GitHub CLI](https://cli.github.com), every target runs under both sanitizers; the run's artifacts hold the logs and the inputs it found ([when it runs by itself](../docs/FUZZING.md#on-github-the-security-workflow)):
+
+```bash
+gh workflow run security.yml --ref <your pushed branch> -f run=fuzzers -f fuzz_seconds=60
+```
+
+On a Depot builder, from your working tree (setup in [CONTRIBUTING.md](../CONTRIBUTING.md#building-and-testing-a-crate)):
 
 ```bash
 scripts/margen-fuzz                      # every target for 60 seconds, with AddressSanitizer
@@ -28,7 +34,7 @@ scripts/margen-fuzz --list
 
 Each target first replays `fuzz/corpus/<target>/` and `fuzz/regressions/<target>/`, which must pass, and then fuzzes starting from the corpus. Results are in `.margen-fuzz/` (the header of [`scripts/margen-fuzz`](../scripts/margen-fuzz) lists them).
 
-With a machine that has clang 20, a nightly Rust toolchain and cargo-fuzz you can also run one target by hand, with the flags that `.depot/fuzz.Dockerfile` sets:
+With a machine that has clang 20, a nightly Rust toolchain and cargo-fuzz you can also run one target by hand, with the flags that [`scripts/gha-build/security.sh`](../scripts/gha-build/security.sh) sets:
 
 ```bash
 export CXXFLAGS="-fsanitize=address,fuzzer-no-link -fno-sanitize=vptr -fno-omit-frame-pointer -O1 -g1"
@@ -48,7 +54,7 @@ cd fuzz && cargo +nightly fuzz run html_document corpus/html_document -- -dict=d
 
 ## When a target finds something
 
-1. The input that did it is in `.margen-fuzz/artifacts/`. The log in `.margen-fuzz/logs/<target>.log` has the report with the stack.
+1. The input that did it is in `artifacts/`, and the log in `logs/<target>.log` has the report with the stack: in `.margen-fuzz/` after `scripts/margen-fuzz`, in the run's `fuzz-address` or `fuzz-undefined` artifact on GitHub.
 2. If it is a security bug (memory corruption, or an input that makes a program using Margen run code it should not), report it as [SECURITY.md](../SECURITY.md) says, and do not publish the input before it is fixed.
 3. Fix the bug in the engine. Do not narrow the target, filter inputs or lengthen the timeout to make it pass.
 4. Copy the input to `fuzz/regressions/<target>/<short-name>` (give it a name that says what it was, not its hash) and note the finding in [docs/FUZZING.md](../docs/FUZZING.md).
@@ -57,4 +63,4 @@ To grow the seed corpus after a long run, `scripts/margen-fuzz --keep` copies th
 
 ## OSS-Fuzz
 
-`oss-fuzz/` is ready to be submitted to OSS-Fuzz as `projects/margen/`: copy its three files there and open a pull request at google/oss-fuzz. OSS-Fuzz then builds the targets with its own compiler, runs them continuously, and reports crashes to the project's contacts. Two things are for a maintainer to do first: put a contact address in `primary_contact` of `project.yaml` (it is empty on purpose), and accept OSS-Fuzz's [criteria](https://google.github.io/oss-fuzz/getting-started/accepting-new-projects/). `build.sh` has not been run inside OSS-Fuzz's own image; it does what the Depot job does (`.depot/fuzz.Dockerfile`), which has been run.
+`oss-fuzz/` is ready to be submitted to OSS-Fuzz as `projects/margen/`: copy its three files there and open a pull request at google/oss-fuzz. OSS-Fuzz then builds the targets with its own compiler, runs them continuously, and reports crashes to the project's contacts. Two things are for a maintainer to do first: put a contact address in `primary_contact` of `project.yaml` (it is empty on purpose), and accept OSS-Fuzz's [criteria](https://google.github.io/oss-fuzz/getting-started/accepting-new-projects/). `build.sh` has not been run inside OSS-Fuzz's own image; it does what `scripts/gha-build/security.sh` does, which has been run.
