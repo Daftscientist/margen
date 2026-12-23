@@ -245,6 +245,7 @@ class CSSPropertyAttributes:
     fill_opacity: str
     fill_rule: str
     filter: str
+    fit_tolerance: str
     flex: str
     flex_basis: str
     flex_direction: str
@@ -255,7 +256,6 @@ class CSSPropertyAttributes:
     float: str
     flood_color: str
     flood_opacity: str
-    flow_tolerance: str
     font: str
     font_family: str
     font_feature_settings: str
@@ -289,6 +289,8 @@ class CSSPropertyAttributes:
     grid_column: str
     grid_column_end: str
     grid_column_start: str
+    grid_lanes_direction: str
+    grid_lanes_pack: str
     grid_row: str
     grid_row_end: str
     grid_row_start: str

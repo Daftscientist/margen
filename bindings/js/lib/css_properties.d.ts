@@ -244,6 +244,7 @@ export interface CSSPropertyAttributes {
     fillOpacity: string;
     fillRule: string;
     filter: string;
+    fitTolerance: string;
     flex: string;
     flexBasis: string;
     flexDirection: string;
@@ -254,7 +255,6 @@ export interface CSSPropertyAttributes {
     float: string;
     floodColor: string;
     floodOpacity: string;
-    flowTolerance: string;
     font: string;
     fontFamily: string;
     fontFeatureSettings: string;
@@ -288,6 +288,8 @@ export interface CSSPropertyAttributes {
     gridColumn: string;
     gridColumnEnd: string;
     gridColumnStart: string;
+    gridLanesDirection: string;
+    gridLanesPack: string;
     gridRow: string;
     gridRowEnd: string;
     gridRowStart: string;
