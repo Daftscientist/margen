@@ -20,6 +20,7 @@
 #include "RenderView.h"
 #include "RenderViewOf.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "standalone_frame_view.h"
 #include "standalone_render_tree.h"
 #include <cstdlib>
 #include <cstring>
@@ -31,12 +32,19 @@ struct TreeRendererHandle {
     WTF::SingleThreadWeakPtr<WebCore::RenderObject> renderer;
 };
 
+// The view of a document whose render tree another crate keeps.
+struct AttachedFrameView {
+    WTF::Ref<WebCore::Document> document;
+    WTF::Ref<WebCore::StandaloneFrameView> view;
+};
+
 // The handles of margen/domtree.h and margen/rendertree.h are these engine objects.
 #define MARGEN_DOMTREE_HANDLE_TYPES
 typedef WebCore::Node margen_dom_node;
 #define MARGEN_RENDER_TREE_HANDLE_TYPES
 typedef WebCore::StandaloneRenderTree margen_render_tree;
 typedef TreeRendererHandle margen_render_object;
+typedef AttachedFrameView margen_render_frame_view;
 #include <margen/rendertree.h>
 
 // Every C function defined here is declared in margen/rendertree.h, which the compiler checks it against.
@@ -49,6 +57,19 @@ namespace {
 TreeRendererHandle* handleTo(RenderObject* renderer)
 {
     return renderer ? new TreeRendererHandle { *renderer } : nullptr;
+}
+
+int statusCode(StandaloneRenderTree::Status status)
+{
+    switch (status) {
+    case StandaloneRenderTree::Status::Ok:
+        return 0;
+    case StandaloneRenderTree::Status::NoViewport:
+        return 2;
+    case StandaloneRenderTree::Status::HasRenderTree:
+        return 3;
+    }
+    RELEASE_ASSERT_NOT_REACHED();
 }
 
 char* copyOut(const String& string, size_t* length)
@@ -256,7 +277,6 @@ void margen_render_tree_register_layer()
 
 margen_render_tree* margen_render_tree_build(Node* documentNode, int* status)
 {
-    *status = 0;
     RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document) {
         *status = 1;
@@ -264,16 +284,7 @@ margen_render_tree* margen_render_tree_build(Node* documentNode, int* status)
     }
     auto buildStatus = StandaloneRenderTree::Status::Ok;
     auto tree = StandaloneRenderTree::build(*document, buildStatus);
-    switch (buildStatus) {
-    case StandaloneRenderTree::Status::Ok:
-        break;
-    case StandaloneRenderTree::Status::NoViewport:
-        *status = 2;
-        break;
-    case StandaloneRenderTree::Status::HasRenderTree:
-        *status = 3;
-        break;
-    }
+    *status = statusCode(buildStatus);
     return tree.release();
 }
 
@@ -296,6 +307,39 @@ TreeRendererHandle* margen_render_tree_renderer_of(StandaloneRenderTree* tree, N
 {
     if (renderViewOf(node->document()) != &tree->view())
         return nullptr;
+    return handleTo(node->renderer());
+}
+
+AttachedFrameView* margen_render_frame_view_attach(Node* documentNode, int* status)
+{
+    RefPtr document = dynamicDowncast<Document>(documentNode);
+    if (!document) {
+        *status = 1;
+        return nullptr;
+    }
+    auto treeStatus = StandaloneRenderTree::statusFor(*document);
+    *status = statusCode(treeStatus);
+    if (treeStatus != StandaloneRenderTree::Status::Ok)
+        return nullptr;
+    auto* attached = new AttachedFrameView { *document, StandaloneFrameView::create(*document) };
+    document->setHostlessFrameView(attached->view.ptr());
+    return attached;
+}
+
+void margen_render_frame_view_update_size(AttachedFrameView* attached)
+{
+    attached->view->updateViewportSize();
+}
+
+void margen_render_frame_view_detach(AttachedFrameView* attached)
+{
+    RELEASE_ASSERT(!renderViewOf(attached->document.get()));
+    attached->document->setHostlessFrameView(nullptr);
+    delete attached;
+}
+
+TreeRendererHandle* margen_render_object_of(Node* node)
+{
     return handleTo(node->renderer());
 }
 

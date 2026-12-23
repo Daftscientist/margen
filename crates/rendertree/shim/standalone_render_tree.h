@@ -30,6 +30,9 @@ public:
         HasRenderTree, // A document has one render tree at a time.
     };
 
+    // Whether the document can be given a tree now.
+    static Status statusFor(const Document&);
+
     // The tree of the document as it is now, or null and the reason.
     static std::unique_ptr<StandaloneRenderTree> build(Document&, Status&);
     ~StandaloneRenderTree();

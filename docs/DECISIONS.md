@@ -2108,11 +2108,11 @@ Package stylecompose-2; decided by the worker.
 - A list item lost its marker when the box holding it was removed or hidden. Markers and first letters of the blocks around a change are updated now, after an update and after a removal.
 - A ruby lost its `::before` and `::after` when it was rebuilt.
 - A space put first in an element with `::before` got no renderer.
-- The first-letter, marker position, counter and white space cases in [STUBS.md](STUBS.md) ("stylecompose part 2") are not fixed.
+- The first-letter, marker position, counter, white space, float and anonymous table cases in [STUBS.md](STUBS.md) ("stylecompose part 2") are not fixed.
 
 **Alternatives.**
 - Moving the two layout functions into `rendertree`. Rejected: they call layout code.
-- Comparing trees loosely, so that no series differs. Rejected: the first version did, and it hid the lost space after `::before`.
+- Comparing trees loosely, so that no series differs. Rejected: the first version did, and it hid the lost space after `::before`. The second still left out every anonymous box, and white space beside images, controls and inline blocks. Since 2026-12-23 the comparison leaves out only what changes nothing on the page (the list is in the [crate README](../crates/stylecompose/README.md#what-works-today-and-what-is-planned)): an anonymous block with no block beside it, on which side of the start of an anonymous block a floating or positioned box is, collapsible white space at the ends of a line, and whether a text is a text fragment. 19 more series and 2 of WebKit's pages then differed. Their causes, boxes that begin to float and anonymous table parts, are in STUBS.md too.
 - Registering the composer for every document of a program built from the crates. Rejected: a document would then need a viewport and a render tree before its styles could be read.
 
 **Result.** Measured with `main` at #198 merged and the files the package does not own applied. `margen-build stylecompose rendertree cssstyle svgdom animtimeline boxlayout margen` is green (33, 39, 78, 5, 29, 70 and 26 tests). The engine job is green with no regression: 17 of 17 plumbing programs, 29 of 29 feature tests, 21,594 of 22,820 web-platform-tests, 1,842 of 2,133 LayoutTests and 1,990 of 2,070 exact render tree dumps. A test program linked once with every object of the crate, used or not, has no undefined symbol from the crate's own files; 33 from crates below it are left, in code a normal link drops.

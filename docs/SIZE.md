@@ -59,7 +59,7 @@ The build commands totalled **54 s** and the test commands **37 s** (671 tests p
 
 Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-std` and `margen-host-test`. Only `rendertree` exceeded an existing Cargo budget. Its archive grew from 1,200,706 to 1,309,716 bytes. Its own sources were unchanged, but its [native build](../crates/rendertree/build.rs) now inherits WTF's platform headers and compile definition. The stripped example grew by 65,536 bytes and stayed within budget. We raised the `rendertree` limit from 1,260,742 to 1,375,202 bytes to allow 5% over the new archive.
 
-`stylecompose` joined the workspace on 2026-12-22 and was measured on its own that day. Its Cargo build compiles no C++ yet, so its archive holds only the crate's description; its limit is the measured 5,550 bytes plus the 16 KiB floor, 21,934 bytes. Measure it again when the crate gets its build script.
+`stylecompose` joined the workspace on 2026-12-22 and was measured on its own that day. Its Cargo build compiled no C++ then: 5,550 bytes. It got its build script later that day, and its archive holds the composer now: 1,250,186 bytes, so its limit is 1,312,696 bytes (5% above).
 
 `paintcompose` joined the workspace on 2026-12-22 in the same way and was measured on its own that day: 6,246 bytes, so its limit is 22,630 bytes. Measure it again when the crate gets its build script.
 

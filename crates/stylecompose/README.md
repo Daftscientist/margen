@@ -50,12 +50,17 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 
 | What | Checked by |
 |---|---|
-| Only what a change touches is redone. On a list of 200 items, one changed class resolves one style and makes no renderer; a class no rule reads does nothing; `display: none` and back rebuilds one item; a descendant selector restyles its matches; an inherited property restyles every descendant in place; changed text resolves no style; a new `<style>` element restyles what its rules match; a new viewport, or a rule added to an existing style sheet, restyles the whole document, in place | [tests/update.rs](tests/update.rs), which counts styles resolved and renderers made |
+| Only what a change touches is redone. On a list of 200 items, one changed class resolves one style and makes no renderer; a class no rule reads does nothing; `display: none` and back rebuilds one item; a descendant selector restyles its matches; an inherited property restyles every descendant in place; changed text resolves no style; a new `<style>` element restyles what its rules match; a new viewport, or a rule added to an existing style sheet, restyles the whole document, in place. Running transitions and animations reach the renderers as the host moves the document's time | [tests/update.rs](tests/update.rs), which counts styles resolved and renderers made |
 | An updated tree is the tree a new document gets: 30 changes of one attribute (generated content, counters, quotes, `details`, form controls, lists, tables, `display: contents`, SVG `use`, `:has()`, columns) | [tests/parity.rs](tests/parity.rs) |
-| The same after random edits, compared after every step. All 93 of WebKit's own test pages stay the same as a new document for 12 steps. Of long series of 40 steps, 95 of 99 do with blocks and inlines, 92 of 100 with lists, tables, columns and controls, and 74 of 100 with `::first-letter` too. The others are listed one by one in the test, which fails when the list changes; their causes are in [docs/STUBS.md](../../docs/STUBS.md) | [tests/parity.rs](tests/parity.rs) |
+| The same after random edits, compared after every step. 91 of 93 of WebKit's own test pages stay the same as a new document for 12 steps. Of long series of 40 steps, 89 of 99 do with blocks and inlines, 84 of 100 with lists, tables, columns and controls, and 69 of 100 with `::first-letter` too. The others are listed one by one in the test, which fails when the list changes; their causes are in [docs/STUBS.md](../../docs/STUBS.md) | [tests/parity.rs](tests/parity.rs) |
 | The boundary: every file is recorded once, no crate below the composer includes or names it, and it includes only its own headers and headers of the crates it depends on | [tests/boundary.rs](tests/boundary.rs) |
 
-The random edits compare what shows. They leave out three things that depend on how the document got there and do not show: an anonymous box that is no longer needed, white space at the start or end of a line, and whether a text is a text fragment.
+The random edits compare what shows ([tests/shown/mod.rs](tests/shown/mod.rs)). An update can leave traces of an earlier state in the tree that change nothing on the page. These are left out of the comparison, and nothing else is:
+
+- an anonymous block with no block beside it. An anonymous block that has one is compared, and so is every other anonymous box: table parts, flex and grid items, ruby and columns;
+- whether a floating or absolutely positioned box is just before an anonymous block or first in it. One that comes after content is compared where it is;
+- collapsible white space at the start or end of a line. White space between two texts, inline boxes, images, controls or inline blocks is compared, and so is white space that `white-space` preserves;
+- whether a text is a text fragment. What the text says is compared.
 
 **Not in this crate alone**, because each needs layout: size container queries (`@container (width > 1px)` never matches) and anchor positioning. `getComputedStyle()` gives computed values from `cssstyle`, not used values such as the pixel width of a `width: 50%` box.
 
