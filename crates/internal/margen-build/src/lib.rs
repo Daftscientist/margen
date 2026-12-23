@@ -28,6 +28,22 @@ pub mod lto;
 
 pub use ffi::Ffi;
 
+/// Whether the crate is being built for a target with no operating system (`thumbv7em-none-eabihf`,
+/// `wasm32-unknown-unknown`), which Cargo tells build scripts in `CARGO_CFG_TARGET_OS`.
+pub fn no_os() -> bool {
+    std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "none" || os == "unknown")
+}
+
+/// Lays out structures the way clang does everywhere else, also on Windows, where it follows Microsoft's compiler: there
+/// neighbouring bit-fields of different types do not share storage, which makes some of WebKit's structures larger than
+/// WebKit checks they are. All C++ that shares structures must agree on this, so [`Native::configure`] applies it, and a
+/// crate whose C++ is not configured there (margen-skia) calls this itself.
+pub fn one_struct_layout(build: &mut cc::Build) {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        build.flag("-mno-ms-bitfields");
+    }
+}
+
 /// A set of vendored native roots (each a crate's `native/` directory).
 #[derive(Default)]
 pub struct Native {
@@ -144,6 +160,12 @@ impl Native {
             .define("BUILDING_WITH_CMAKE", "1")
             .define("HAVE_CONFIG_H", "1")
             .define("_GLIBCXX_ASSERTIONS", "1");
+        // Every crate must agree on this: it decides which functions of the C library the inline allocation functions of
+        // WTF's headers call, and memory from one crate is freed in another (bmalloc/bmalloc.h).
+        if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+            build.define("HAVE_ALIGNED_ALLOC", "0");
+        }
+        one_struct_layout(build);
         if std::env::var("PROFILE").map(|p| p == "release").unwrap_or(false) {
             build.define("NDEBUG", None);
         }
@@ -200,8 +222,9 @@ impl Native {
         for (name, value) in &self.published.defines {
             build.define(name, value.as_deref());
         }
-        // GLib is part of WTF's platform layer on this port; HarfBuzz and libxml2 are headers the font and XML parser declarations name.
-        for library in ["glib-2.0", "harfbuzz", "libxml-2.0"] {
+        // Libraries whose headers WTF's text code (ICU), the font code (HarfBuzz) and the XML parser (libxml2) name in
+        // headers that the crates above include.
+        for library in ["glib-2.0", "icu-uc", "harfbuzz", "libxml-2.0"] {
             if let Ok(found) = pkg_config::Config::new().cargo_metadata(false).probe(library) {
                 for p in found.include_paths {
                     build.include(p);
