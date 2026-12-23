@@ -2,8 +2,6 @@
 
 The [Size workflow](../.github/workflows/size.yml) checks release products against [byte limits](../scripts/size-budget.tsv). The most useful numbers for an application are the stripped executables. A library archive includes Rust metadata and bundled native objects. The linker can discard much of that code, and system libraries are separate. Adding archive sizes will overstate the size of a program.
 
-> **The measurements do not run at the moment.** The workflow's measuring jobs still build on [Depot](BUILDING.md#depot-optional), which the project no longer has, and the list of limits is missing the newest crates. The numbers below are from December 2026.
-
 ## Linked programs
 
 | Program | Stripped bytes | What was measured |
@@ -67,18 +65,18 @@ Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-
 
 ## Reproduce and review a change
 
-Run from the repository root with Python 3.11 or later, Cargo and a [Depot](BUILDING.md#depot-optional) account, with `depot` on the path.
+Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):
 
 ```bash
 python3 scripts/size-report.py --selftest
 packages=$(python3 scripts/size-report.py --packages)
-DEPOT_BIN="$PWD/scripts/size-report.py" scripts/margen-build $packages
+scripts/margen-build $packages
 python3 scripts/size-report.py --check-crates .margen-build
 ```
 
-The [reporter](../scripts/size-report.py) uses the runner's `DEPOT_BIN` hook. It adds a final measurement step to a temporary copy of the Cargo recipe, keeps its upload allowlist and leaves the build flags and tests alone. Depot exports the byte counts, compiler versions and the usual results. A subsequent run replaces `.margen-build`.
+[`margen-build`](BUILDING.md) writes the size of what each package builds to `.margen-build/sizes.tsv`, whichever machine it builds on, and the [reporter](../scripts/size-report.py) compares that file with the limits. A later run replaces `.margen-build`. `margen-examples` has no row: it is many small programs around the library that is measured already.
 
-CI runs on pull requests to main, pushes to main and manual dispatch. The remote jobs need the `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable used by the engine workflow, plus the `DEPOT_ORG` variable for the Cargo compiler cache. Fork pull requests run the budget coverage checks, self-tests and ICU measurements. Their remote checks run after merge because forks lack credentials. For an engine artifact downloaded from CI, pass the directory containing `summary.txt` and `exec.log` to `python3 scripts/size-report.py --check-engine`.
+CI measures on GitHub's own runners, with no secret, so this also works for pull requests from forks. The packages are measured for every pull request to `main` and every push to `main`. The engine is measured on `main` and in manual runs only, because its build takes an hour and a half without a warm compiler cache; a pull request says so in a notice. For an engine artifact downloaded from CI, pass the directory that holds `summary.txt` and `exec.log` to `python3 scripts/size-report.py --check-engine`.
 
 Each TSV row gives a name, a tab and an inclusive maximum in bytes. CI rejects missing, extra or repeated products, invalid measurements, failed builds or tests and any overrun. The first Cargo limits add 5% rounded up or 16 KiB, whichever is larger. The floor allows small archives to change metadata. Limits stay fixed across commits so small increases accumulate.
 
