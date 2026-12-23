@@ -19,6 +19,8 @@
 //   valid             page, property, value, expected[]   test_valid_value of css/support/parsing-testcommon.js
 //   invalid           page, property, value              test_invalid_value
 //   computed          page, property, specified, expected[]  test_computed_value of css/support/computed-testcommon.js
+//                     (valid, invalid and computed may have fonts[]: the fonts the page loads with document.fonts.load()
+//                     before it checks anything)
 //   selector-valid    page, selector, expected[], forgiving  test_valid_selector
 //   selector-invalid  page, selector                     test_invalid_selector
 //   program           page, steps[]          web-animations tests: perform the steps in order on the loaded page, as the test's
@@ -61,6 +63,7 @@
 
 #include "Attribute.h"
 #include "CSSComputedStyleDeclaration.h"
+#include "CSSFontSelector.h"
 #include "CSSPropertyNames.h"
 #include "CSSPropertyParser.h"
 #include "CSSRuleList.h"
@@ -78,6 +81,7 @@
 #include "DocumentType.h"
 #include "ElementInlines.h"
 #include "ExceptionCode.h"
+#include "FontFaceSet.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHeadElement.h"
 #include "HTMLNames.h"
@@ -485,8 +489,11 @@ Verdict runQuery(LoadedPage& loaded, JSON::Object& testCase, bool expectValid)
 
 // ---- CSS parsing and computed values (css/support/parsing-testcommon.js, computed-testcommon.js) ----
 
-bool loadTestPage(LoadedPage& loaded, const std::string& path, std::string& error)
+// Loads the page of a test, or keeps it if it is the one already shown. The fonts of the case are those the test's script
+// waits for with document.fonts.load() before its first check, so they are loaded here, once per page.
+bool loadTestPage(LoadedPage& loaded, JSON::Object& testCase, std::string& error)
 {
+    std::string path = utf8(testCase.getString("page"_s));
     if (loaded.path == path && loaded.document)
         return true;
     std::string content;
@@ -494,7 +501,23 @@ bool loadTestPage(LoadedPage& loaded, const std::string& path, std::string& erro
         error = "cannot read " + path;
         return false;
     }
-    return load(loaded, path, content, error);
+    if (!load(loaded, path, content, error))
+        return false;
+    auto fonts = testCase.getArray("fonts"_s);
+    if (!fonts)
+        return true;
+    Ref document = *loaded.document;
+    Ref fontFaceSet = downcast<CSSFontSelector>(*document->fontSelector()).fontFaceSet();
+    for (unsigned i = 0; i < fonts->length(); ++i) {
+        // A space is the text document.fonts.load() uses when the page gives none.
+        if (fontFaceSet->load(document, fonts->get(i)->asString(), " "_s).hasException()) {
+            error = "document.fonts.load() threw for " + utf8(fonts->get(i)->asString());
+            return false;
+        }
+    }
+    // Waits for the loads: the promise of document.fonts.load() settles when they are done.
+    loaded.page->layout();
+    return true;
 }
 
 Vector<String> expectedValues(JSON::Object& testCase, const String& fallback)
@@ -536,7 +559,7 @@ RefPtr<StyledElement> styleTarget(Document& document, bool createIfMissing)
 Verdict runValue(LoadedPage& loaded, JSON::Object& testCase, bool expectValid)
 {
     std::string error;
-    if (!loadTestPage(loaded, utf8(testCase.getString("page"_s)), error))
+    if (!loadTestPage(loaded, testCase, error))
         return { false, "ERROR " + error };
     auto target = styleTarget(*loaded.document, true);
     CSSStyleDeclaration& style = target->cssomStyle();
@@ -573,7 +596,7 @@ String computedValue(Element& element, const String& property)
 Verdict runComputed(LoadedPage& loaded, JSON::Object& testCase)
 {
     std::string error;
-    if (!loadTestPage(loaded, utf8(testCase.getString("page"_s)), error))
+    if (!loadTestPage(loaded, testCase, error))
         return { false, "ERROR " + error };
     auto target = styleTarget(*loaded.document, false);
     if (!target)
@@ -1129,7 +1152,7 @@ Verdict check(Program& program, JSON::Object& step)
 Verdict runProgram(LoadedPage& loaded, JSON::Object& testCase)
 {
     std::string error;
-    if (!loadTestPage(loaded, utf8(testCase.getString("page"_s)), error))
+    if (!loadTestPage(loaded, testCase, error))
         return { false, "ERROR " + error };
     if (!loaded.document->body())
         return { false, "ERROR the page has no body" };
@@ -1184,7 +1207,7 @@ String firstSelectorText(CSSStyleSheet& sheet)
 Verdict runSelector(LoadedPage& loaded, JSON::Object& testCase, bool expectValid)
 {
     std::string error;
-    if (!loadTestPage(loaded, utf8(testCase.getString("page"_s)), error))
+    if (!loadTestPage(loaded, testCase, error))
         return { false, "ERROR " + error };
     auto& document = *loaded.document;
     String selector = testCase.getString("selector"_s);

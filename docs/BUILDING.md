@@ -68,7 +68,7 @@ On the runner, the workflow uses the same images as Depot: the toolchain stage o
 | `MARGEN_GHA_REPO` | the GitHub repository of that remote |
 | `MARGEN_GHA_WORKFLOW_REF` | `main`: the branch whose version of the workflow runs. Set it to your branch to try a change to the workflow; runs on another branch share caches only with each other. |
 | `MARGEN_GHA_TIMEOUT` | 360 minutes for crates, 400 for the engine, queueing included |
-| `MARGEN_GHA_POLL` | 30 seconds between progress checks |
+| `MARGEN_GHA_POLL` | 60 seconds between progress checks. Each is one call of the 5,000 an hour that GitHub allows an account. |
 | `MARGEN_GHA_CACHE` | `shared`: the name of the set of caches the run uses. Another name starts with empty caches and keeps its own, to measure a cold build or to try a change to the build without filling the shared caches. |
 
 To use it from a fork, enable Actions on the fork and keep its `main` up to date with this repository; the tool pushes to your fork's `origin` and runs the fork's workflow.

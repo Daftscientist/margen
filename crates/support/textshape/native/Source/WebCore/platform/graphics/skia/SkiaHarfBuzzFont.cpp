@@ -194,7 +194,9 @@ std::optional<hb_codepoint_t> SkiaHarfBuzzFont::glyph(hb_codepoint_t unicode, st
 
 hb_position_t SkiaHarfBuzzFont::glyphWidth(hb_codepoint_t glyph)
 {
-    SkScalar width = m_scaledFont.getWidth(glyph);
+    SkGlyphID skGlyph = glyph;
+    SkScalar width = 0;
+    skiaGlyphAdvances(m_scaledFont, singleElementSpan(skGlyph), singleElementSpan(width));
     if (!m_scaledFont.isSubpixel())
         width = SkScalarRoundToInt(width);
     return skScalarToHarfBuzzPosition(width);
@@ -211,7 +213,7 @@ void SkiaHarfBuzzFont::glyphWidths(unsigned count, const hb_codepoint_t* glyphs,
     }
 
     Vector<SkScalar, 256> widths(count);
-    m_scaledFont.getWidths(skGlyphs.span(), widths.mutableSpan());
+    skiaGlyphAdvances(m_scaledFont, skGlyphs.span(), widths.mutableSpan());
     if (!m_scaledFont.isSubpixel()) {
         for (unsigned i = 0; i < count; ++i)
             widths[i] = SkScalarRoundToInt(widths[i]);

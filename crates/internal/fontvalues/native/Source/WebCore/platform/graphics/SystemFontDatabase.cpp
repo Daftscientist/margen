@@ -59,7 +59,7 @@ auto SystemFontDatabase::platformSystemFontShorthandInfo(FontShorthand fontShort
 {
     if (auto provider = platformProvider())
         return provider(fontShorthand);
-    return { WebKitFontFamilyNames::standardFamily, 16, FontSelectionValue(400) };
+    return { WebKitFontFamilyNames::systemUiFamily, 16, FontSelectionValue(400) };
 }
 
 void SystemFontDatabase::platformInvalidate()

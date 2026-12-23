@@ -33,17 +33,17 @@ The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) 
 
 ## Results
 
-Measured on 2026-12-22 by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the fonts of the CI image.
+Measured on 2026-12-22 by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 21,595 of 22,821 pass (94.6%) |
+| Web-platform-tests, engine tests | 21,600 of 22,820 pass (94.7%) |
 | Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
-| Web-platform-tests, coverage | 20,078 of 41,488 applicable test files are enrolled (48.4%): 10,487 by the engine tests, and 9,591 more by the script tests |
-| LayoutTests reftests | 1,842 of 2,133 tests pass (86.4%) |
+| Web-platform-tests, coverage | 20,077 of 41,488 applicable test files are enrolled (48.4%): 10,486 by the engine tests, and 9,591 more by the script tests |
+| LayoutTests reftests | 1,865 of 2,133 tests pass (87.4%) |
 | LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
 ### Web-platform-tests subset, by area
@@ -56,7 +56,7 @@ The conditional rules and media queries area is the reftests of `css/css-conditi
 
 The generated content area (added 2026-12-22 with the `stylecompose` crate) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
-The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,816 of its 3,190 tests pass in the baseline (flexbox 855 of 931, grid 1,531 of 1,590, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
+The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,816 of its 3,190 tests pass in the baseline (flexbox 854 of 931, grid 1,532 of 1,590, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
 
 The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,048 pass: `css-backgrounds` 424 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 36 of 48, `css-masking` 328 of 389. The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
 
@@ -76,18 +76,18 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | `css3/masking` | 49 | 52 |
 | `css3/text-decoration` | 2 | 2 |
 | `fast/backgrounds` | 18 | 24 |
-| `fast/block` | 115 | 121 |
+| `fast/block` | 116 | 121 |
 | `fast/borders` | 14 | 18 |
 | `fast/box-decoration-break` | 3 | 3 |
 | `fast/box-shadow` | 17 | 18 |
 | `fast/clip` | 3 | 4 |
-| `fast/css` | 299 | 335 |
+| `fast/css` | 300 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |
 | `fast/flexbox` | 20 | 21 |
 | `fast/gradients` | 14 | 27 |
 | `fast/images` | 17 | 33 |
-| `fast/inline` | 190 | 198 |
+| `fast/inline` | 193 | 198 |
 | `fast/layers` | 4 | 4 |
 | `fast/lists` | 16 | 17 |
 | `fast/masking` | 2 | 2 |
@@ -95,11 +95,11 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | `fast/replaced` | 1 | 3 |
 | `fast/selectors` | 14 | 15 |
 | `fast/table` | 73 | 75 |
-| `fast/text` | 302 | 405 |
+| `fast/text` | 322 | 405 |
 | `fast/transforms` | 2 | 4 |
 | `svg` | 400 | 451 |
 
-Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script. The painting directories (`fast/backgrounds` to `fast/transforms` in the list of [tests/layouttests/README.md](../tests/layouttests/README.md), and those under `css3/`, added 2026-12-22 with the `paintcompose` crate) are 297 tests, of which 239 pass; `fast/reflections` is scanned and has no reftest that runs without a script.
+Many `fast/text` failures are pages about fonts of macOS that no Linux port has. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script. The painting directories (`fast/backgrounds` to `fast/transforms` in the list of [tests/layouttests/README.md](../tests/layouttests/README.md), and those under `css3/`, added 2026-12-22 with the `paintcompose` crate) are 297 tests, of which 239 pass; `fast/reflections` is scanned and has no reftest that runs without a script.
 
 ## Reftests: which are run and how one is judged
 
@@ -261,12 +261,12 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,695 | 0 | 47,807 | 33 | 918,896 | 9,039,194 | 0 | 0 |
-| Rust | 9,695 | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 1,618 | 0 |
-| C | 9,695 | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 1,433 | 0 |
-| C++ | 9,695 | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 1,605 | 0 |
+| Python | 9,591 | 0 | 47,343 | 33 | 917,692 | 9,036,830 | 0 | 0 |
+| Rust | 9,591 | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 1,682 | 0 |
+| C | 9,591 | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 1,422 | 0 |
+| C++ | 9,591 | 9,591 | 9,084,173 | 1,517 | 917,692 | 0 | 1,842 | 0 |
 
-Replayed on 2026-12-22 at commit [`e4ec3164`](https://github.com/Daftscientist/margen/commit/e4ec31642494a1d715d20e6b5c3b8c48a6bbe1e5) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,618 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-23 at commit [`682e9d6b`](https://github.com/Daftscientist/margen/commit/682e9d6b46e4ec4b3a69fd6ed86d0ad916f152d6) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,842 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 145 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 **Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->
@@ -314,7 +314,7 @@ Each suite has a baseline in the repository, and a run fails when a test of the 
 
 A test that newly passes is reported but does not fail the run. To record it, run `scripts/margen-engine --update-baselines`, which copies the run's baselines into the checkout, and commit them with the change that made the test pass. It refuses to write the web-platform-tests baseline from a run with regressions, and the LayoutTests list only grows. The baselines of the render tree dumps are not copied by it: [`layouttest_dumps.py --accept`](../tests/layouttests/dumps/README.md#accepting-new-results) adds a run's results to them. A regression is fixed, not accepted. If one is expected (a deliberate change of behaviour), record why in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) and change the line by hand in the same commit.
 
-The results depend on the fonts installed, so baselines are always taken from the CI image: Liberation, DejaVu, Noto and the URW base 35 fonts, plus the Ahem test font of each suite. The render tree dumps are the exception: they use only the fonts of WebKit's own test runner, with which their expected results were made.
+The reference tests do not depend on the fonts installed: the runners use Margen's bundled fonts, a few more faces in the repository and the fonts of each suite ([tests/fonts/README.md](../tests/fonts/README.md#whole-engine-reference-tests)). The render tree dumps use only the fonts of WebKit's own test runner, with which their expected results were made. The feature tests still use the fonts of the CI image.
 
 ## Running it yourself
 
