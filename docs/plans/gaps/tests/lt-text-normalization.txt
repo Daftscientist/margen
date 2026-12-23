@@ -1,3 +1,0 @@
-layouttest	fast/text/international/kana-voiced-sound-marks-1.html
-layouttest	fast/text/international/kana-voiced-sound-marks-2.html
-layouttest	fast/text/international/vietnamese-nfd.html

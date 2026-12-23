@@ -4,11 +4,11 @@ A plain [textshape](../crates/support/textshape/README.md) cascade works without
 
 ## What ships
 
-The [bundle](../crates/support/margen-fonts/README.md) takes **3,276,504 bytes** (3.12 MiB) before compression. The ten text faces use the SIL Open Font License 1.1. A separate public-domain test face accounts for 21,768 of those bytes. See the [notices](../crates/support/margen-fonts/notices/README.md).
+The [bundle](../crates/support/margen-fonts/README.md) takes **3,276,636 bytes** (3.12 MiB) before compression. The ten text faces use the SIL Open Font License 1.1. A separate public-domain test face accounts for 21,768 of those bytes. See the [notices](../crates/support/margen-fonts/notices/README.md).
 
 | Faces in fallback order | Coverage | Bytes |
 |---|---|---:|
-| Noto Sans, Noto Serif, Noto Sans Mono | Latin, Greek and Cyrillic in each face | 765,580 |
+| Noto Sans, Noto Serif, Noto Sans Mono | Latin, Greek and Cyrillic in each face | 765,712 |
 | Noto Sans Arabic | Arabic and contextual forms | 105,796 |
 | Noto Sans Hebrew | Hebrew and marks | 15,028 |
 | Noto Sans Devanagari | Devanagari and conjuncts | 139,544 |

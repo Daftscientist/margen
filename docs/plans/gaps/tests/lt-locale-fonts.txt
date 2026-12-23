@@ -1,8 +1,5 @@
 layouttest	fast/text/bulgarian-system-language-shaping.html
-layouttest	fast/text/cursive-zh.html
 layouttest	fast/text/fallback-language-han-2.html
-layouttest	fast/text/fallback-language-han.html
-layouttest	fast/text/font-cursive-italic-cjk.html
 layouttest	fast/text/international/system-language/han-quotes.html
 layouttest	fast/text/international/system-language/jp-circled.html
 layouttest	fast/text/line-break-with-locale.html
