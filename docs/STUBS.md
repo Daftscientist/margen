@@ -897,3 +897,17 @@ What the engine does in another way than the specification. Every failing web-pl
 | `flex-wrap: balance`, `flex-line-count` | Do not parse. Removed by [group 120](plans/gaps/css-flex-wrap-balance.md). |
 | `columns` with a column height (`columns: 2 / 10em`) | Does not parse; `column-height` alone does. Removed by [group 106](plans/gaps/css-multicol-columns-shorthand-height.md). |
 | Static position of an absolutely positioned box in text of the other direction | At the edge that belongs to the direction of the container. Removed by [group 121](plans/gaps/css-position-static-position-rtl.md). |
+
+## The DOM and HTML through the `Window` (2026-12-23)
+
+What a program meets when it uses the document of a `Window`, found with the script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/`. The tests behind each row are in groups 200 to 245 of the [conformance gap list](plans/conformance-gaps.md#script-tests-of-the-dom-and-html).
+
+| What | Status |
+|---|---|
+| Tasks and microtasks that the engine queues | They wait for WebKit's run loop, and `libmargen` has no call that runs it. So `toggle` events, `slotchange` events and the delivery of mutation records do not come. Records can be taken with `takeRecords()`. Removed by a C function that runs the waiting work ([group 204](plans/gaps/script-dom-html.md#204)). |
+| Date, time, colour, month and week inputs on a `Window` | Behave as text inputs, because the window's document has WebCore's own defaults and not the settings WebKitGTK ships with. The whole engine has them. Removed by [group 201](plans/gaps/script-dom-html.md#201). |
+| `popover="hint"` | Behaves as `manual`: WebKit has it, switched off. Removed by [group 202](plans/gaps/script-dom-html.md#202). |
+| `<template shadowrootmode>` in the HTML given to a `Window` | Stays a template. `setHTMLUnsafe()` makes the shadow tree. Removed by [group 203](plans/gaps/script-dom-html.md#203). |
+| Submitting a form | Fires its events and builds the entry list; nothing is sent. By design ([DECISIONS.md](DECISIONS.md)). |
+| Moving the focus with the Tab key | There is no keyboard. `focus()`, `blur()`, `autofocus` in dialogs and popovers, and `document.activeElement` work. By design until the event engine's input functions are on the `Window`. |
+| Processing instruction attributes, `composedPath()`, `document.someName`, reading a `FormData` | In the engine, not in the C interface yet. Removed when the C interface has them ([groups 220 to 224](plans/gaps/script-dom-html.md#220)). |
