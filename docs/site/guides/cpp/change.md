@@ -4,6 +4,7 @@ group: Tasks
 order: 2
 summary: Make, move and remove elements, and write HTML back.
 short: Make an element, give it text and attributes, and append it. Read back what you like.
+search: add, remove, set, class, attribute, text, element
 ---
 
 {{program change}}

@@ -4,6 +4,7 @@
 //! The short sentences of the reference (`docs/reference/*.tsv`): what each interface, member and argument is, and the
 //! task each member is listed under. `docs/reference/README.md` explains the files to writers.
 
+use crate::lang::Lang;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -21,7 +22,7 @@ pub struct Words {
     pub interfaces: Vec<InterfaceLine>,
     /// `members.tsv`: `Interface.member` or `member`, then a sentence.
     members: BTreeMap<String, String>,
-    /// `params.tsv`: `Interface.member.argument` or `argument`, then a few words.
+    /// `params.tsv`: `Interface.member.argument` or `argument`, then a few words. `bun:` before it is for one language.
     params: BTreeMap<String, String>,
     /// `groups.tsv`: the task, then patterns of member names, or `Interface.member` for one interface's member.
     groups: Vec<(String, Vec<String>)>,
@@ -62,6 +63,11 @@ impl Words {
             })
             .cloned()
             .collect()
+    }
+
+    /// What an argument is in one language, where that takes something else than the others do.
+    pub fn param_in(&self, lang: Lang, interface: &str, member: &str, argument: &str) -> Option<&str> {
+        self.params.get(&format!("{}:{interface}.{member}.{argument}", lang.slug())).map(String::as_str).or_else(|| self.param(interface, member, argument))
     }
 
     /// What an argument is; `argument` in snake_case.

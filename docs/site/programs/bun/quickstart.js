@@ -3,11 +3,16 @@
 
 import { Element, Window } from "margen";
 
-const window = new Window({ html: "<html lang=en><h1>Hello</h1></html>" });
-const page = Element.downcast(window.document.firstChild);
+const html =
+  "<html lang=en><h1>Hi</h1>";
+const window = new Window({ html });
+const page = Element.downcast(
+  window.document.firstChild,
+);
 
 page.classList.add("dark");
-page.setAttribute("data-ready", "yes");
+page.setAttribute("lang", "fr");
 
-console.log(page.tagName, page.getAttribute("lang"));
-console.log(page.classList.value, page.getAttribute("data-ready"));
+console.log(page.tagName);
+console.log(page.classList.value);
+console.log(page.getAttribute("lang"));

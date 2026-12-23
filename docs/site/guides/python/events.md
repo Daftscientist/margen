@@ -26,3 +26,9 @@ With {{Event.constructor as bubbles=True}} the event also reaches the elements a
 ## Listen once
 
 {{program once}}
+
+## Not yet
+
+- You cannot remove a listener.
+- You cannot cancel or stop an event.
+- There is no `click()`. Fire the event yourself.

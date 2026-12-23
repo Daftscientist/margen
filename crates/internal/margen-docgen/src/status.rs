@@ -36,7 +36,7 @@ impl Proof {
 /// every language can do it.
 pub fn badge(docs: &Docs, tile: &str) -> Result<String, String> {
     let proof = match tile {
-        "interfaces" => Proof::Member("Window", "pointer"),
+        "interfaces" => INTERFACES,
         "renderer" => Proof::Program("renderer"),
         "tools" => Proof::Member("Element", "innerHTML"),
         // Every language can make a picture, but not of every page. The README says of which.
@@ -72,6 +72,17 @@ const JOBS: &[(&str, Proof, &str)] = &[
     ("Make a PNG in your code", Proof::Program("picture"), "pictures"),
     ("Drive your own renderer", Proof::Program("renderer"), "pictures"),
     ("Step animations", Proof::Program("animate"), "parts"),
+    // The home page's first tile leads here: its badge has the same proof.
+    ("Show an app interface", INTERFACES, ""),
+];
+
+/// What proves that a language can show an interface: the window takes the pointer.
+const INTERFACES: Proof = Proof::Member("Window", "pointer");
+
+/// Words that lead a search to a part of this page, by the part's id.
+pub const SEARCH: &[(&str, &str)] = &[
+    ("packages-and-computers", "mac, macOS, Windows, ARM, platform, operating system"),
+    ("the-parts-of-the-engine", "flexbox, grid, SVG, animations"),
 ];
 
 /// The parts of the README that the page shows.
@@ -199,7 +210,7 @@ fn jobs(docs: &Docs) -> Piece {
                 Some(slug) => format!("{}/{slug}", lang.slug()),
                 None => "learn/pictures".into(),
             };
-            let label = format!("{}: {}", lang.title(), if works { "yes" } else { "not yet" });
+            let label = format!("{} in {}: {}", escape(job), lang.title(), if works { "yes" } else { "not yet" });
             if !works {
                 write!(html, "<td><span class=\"no\" role=\"img\" aria-label=\"{label}\"></span></td>").unwrap();
             } else if guide.is_some() || job.contains("command") {

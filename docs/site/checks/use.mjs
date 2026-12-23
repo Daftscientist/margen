@@ -126,7 +126,7 @@ for (const [language, query, address] of [["python", "get_attribute", "getAttrib
   });
 }
 
-for (const [language, query, title] of [["python", "ModuleNotFoundError", "Install"], ["cpp", "find_package", "CMake"], ["rust", "getBoundingClientRect", "Measure a page"], ["c", "margen_str", "margen_str"], ["c", "margen_last_error_message", "margen_last_error_message"], ["bun", "compile", "One file to ship"]]) {
+for (const [language, query, title] of [["python", "ModuleNotFoundError", "Install"], ["cpp", "find_package", "CMake"], ["rust", "getBoundingClientRect", "Measure a page"], ["c", "margen_str", "margen_str"], ["c", "margen_last_error_message", "margen_last_error_message"], ["bun", "compile", "One file to ship"], ["python", "libmargen.so: cannot open shared object file: No such file or directory", "Install"], ["python", "add class", "Change a page"], ["c", "margen_element_append_child", "margen_node_append_child"], ["rust", "set_te", "set_text_content"]]) {
   await visit(`the ${language} search leads from ${query} to ${title}`, PHONE, `${language}/index.html`, async (tab) => {
     await tab.click(".top .find");
     await tab.until("document.querySelector('#search-hits a')");
@@ -240,6 +240,44 @@ await visit("the slider moves with its words and its keys, and gives way to the 
   await tab.until("document.querySelector('#site-search').open");
 });
 
+const MOVING = { "prefers-reduced-motion": "no-preference", "prefers-color-scheme": "light" };
+for (const [where, size] of [["on a phone", PHONE], ["on a small phone", [320, 568]], ["at a desk", DESK]]) {
+  await visit(`the label of the demo says what happens and is in sight ${where}`, size, "index.html", async (tab) => {
+    await tab.prefer(MOVING);
+    const label = async (words) => {
+      await tab.until(`(() => { const chip = document.querySelector('.chip'); return chip.matches('.on') && chip.textContent === ${JSON.stringify(words)} && getComputedStyle(chip).opacity === '1'; })()`);
+      await tab.run("document.querySelector('.see').scrollIntoView({ behavior: 'instant' })");
+      assert.ok(await tab.run("(() => { const chip = document.querySelector('.chip').getBoundingClientRect(); return chip.top >= document.querySelector('.top').getBoundingClientRect().bottom && chip.bottom <= document.querySelector('.pull').getBoundingClientRect().top; })()"), `“${words}” stands between the bar at the top and the slider`);
+    };
+    await tab.click("[data-step=draw].ln");
+    await label("Boxes and text, drawn by Margen");
+    await tab.click("[data-step=add].ln");
+    await label("One more button");
+    await tab.click(".pull [data-to='0']");
+    await tab.click("[data-step=tap].ln");
+    await label("Tap the lemon");
+    await tab.click(".pull [data-to='1']");
+    await tab.until("document.querySelector('.pull input').value === '1'");
+    await label("Tap the lemon");
+  });
+}
+
+await visit("the sheet follows the finger on the slider", PHONE, "index.html", async (tab) => {
+  await tab.prefer(MOVING);
+  await tab.click(".pull [data-to='1']");
+  await tab.until("getComputedStyle(document.querySelector('.sheet')).getPropertyValue('--open') === '1'");
+  const { x, y, width } = await tab.run("(({ x, y, width, height }) => ({ x: x + 14, y: y + height / 2, width: width - 28 }))(document.querySelector('.pull input').getBoundingClientRect())");
+  const touch = (type, part) => tab.send("Input.dispatchTouchEvent", { type, touchPoints: part === undefined ? [] : [{ x: x + width * part, y }] });
+  await touch("touchStart", 1);
+  for (let part = 0.95; part > 0.3; part -= 0.05) {
+    await touch("touchMove", part);
+    const apart = await tab.run("new Promise((done) => requestAnimationFrame(() => done(Math.abs(document.querySelector('.pull input').value - getComputedStyle(document.querySelector('.sheet')).getPropertyValue('--open')))))");
+    assert.ok(apart < 0.05, `the sheet is ${apart} behind`);
+  }
+  await touch("touchEnd");
+  assert.ok(await tab.run("Number(document.querySelector('.pull input').value) < 0.6"), "the slider moved");
+});
+
 await visit("the keyboard reaches the page and shows where it is", DESK, "cpp/find.html", async (tab) => {
   await tab.key("Tab", "Tab", 9);
   assert.equal(await tab.run("document.activeElement.className"), "skip");
@@ -255,6 +293,32 @@ await visit("a wrong address shows a page with a way back", PHONE, "python/refer
   assert.ok(await tab.run("getComputedStyle(document.querySelector('.go-first')).display === 'flex'"), "it has its style");
   await tab.click(".go-first");
   await at(tab, "/margen/index.html");
+});
+
+await visit("an address with the name as Rust writes it leads to the member", PHONE, "rust/reference/Element.html#query_selector", async (tab) => {
+  await tab.until("location.hash === '#querySelector'");
+  await tab.until("Math.abs(document.getElementById('querySelector').getBoundingClientRect().top) < 200");
+});
+
+await visit("the language you chose stays on the pages that have none", PHONE, "python/index.html", async (tab) => {
+  await tab.click(".thumb [data-open=languages]");
+  await tab.click(".drawer .languages [data-lang=cpp]");
+  await at(tab, "/cpp/index.html");
+  await tab.go(`${site.url}learn/threads.html`);
+  assert.equal(await tab.run("document.querySelector('.thumb [data-open=languages]').innerText.trim()"), "C++");
+  await tab.click(".thumb [data-open=languages]");
+  await tab.click(".drawer .languages [data-lang=cpp]");
+  await at(tab, "/cpp/threads.html");
+});
+
+await visit("Enter pressed before the search has loaded opens the first answer", DESK, "python/index.html", async (tab) => {
+  await tab.run("window.real = window.fetch; window.fetch = async (...ask) => { await new Promise((done) => setTimeout(done, 600)); return window.real(...ask); }");
+  await tab.key("/", "Slash", 191);
+  await tab.until("document.querySelector('#site-search').open");
+  await type(tab, "classList");
+  await tab.key("Enter", "Enter", 13);
+  await at(tab, "/python/reference/Element.html");
+  assert.equal(await tab.run("location.hash"), "#classList");
 });
 
 await visit("a link to a folded part opens it", DESK, "c/reference/Element.html#getAttribute", async (tab) => {

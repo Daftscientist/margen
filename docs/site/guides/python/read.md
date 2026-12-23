@@ -4,7 +4,7 @@ group: Tasks
 order: 1
 summary: Take names, attributes and classes out of HTML.
 short: Open the page in a window. Walk to an element and ask it for what you need.
-search: body, text, selector, find, beautifulsoup, parse, downcast
+search: get, element, body, text, selector, find, beautifulsoup, parse, downcast
 ---
 
 {{program read}}
@@ -38,7 +38,7 @@ Margen takes text. Any way to get a string will do.
 
 ## XML too
 
-{{program cook-path}}
+{{program cook-path as read-xml.py}}
 
 Say `content_type="application/xml"`. Names then keep the case you wrote.
 

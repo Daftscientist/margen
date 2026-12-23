@@ -20,7 +20,7 @@
     const theme = localStorage.getItem("margen-theme");
     const language = localStorage.getItem("margen-language");
     if (theme) dataset.theme = theme;
-    if (!dataset.lang && /^(python|bun|rust|cpp|c)$/.test(language)) dataset.chosen = language;
+    if (!dataset.lang && /^(python|bun|rust|cpp|c)$/.test(language)) dataset.chosen = dataset.saved = language;
   } catch { /* private windows may refuse */ }
 </script>
 <script src="{{root}}assets/site.js" defer></script>

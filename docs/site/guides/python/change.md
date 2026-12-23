@@ -4,6 +4,7 @@ group: Tasks
 order: 2
 summary: Make elements, set attributes and put things in the page.
 short: Make an element from the document, give it attributes, and append it to another one.
+search: add, remove, set, class, attribute, element
 ---
 
 {{program build}}

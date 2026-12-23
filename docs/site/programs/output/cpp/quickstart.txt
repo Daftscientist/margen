@@ -1,2 +1,2 @@
 Hello from C++
-rgb(255, 99, 71)
+rgb(255, 0, 0)

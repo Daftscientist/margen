@@ -4,6 +4,7 @@ group: Tasks
 order: 8
 summary: Bring your own style sheets.
 short: Margen fetches nothing. Find the link, get its file, and put a `<style>` in its place.
+search: open, read, download, image, css, stylesheet
 ---
 
 {{program load}}

@@ -5,7 +5,7 @@ summary: Why the same page gives the same result every time.
 short: Margen reads no clock, no network and no screen by itself. The same HTML and the same settings give the same answer.
 ---
 
-{{picture shop}}
+{{diagram same}}
 
 Every language in these docs draws this picture when the docs are tested. All the files must be the same, byte for byte.
 

@@ -4,6 +4,7 @@ group: Tasks
 order: 8
 summary: Bring your own HTML from a file or the web.
 short: Margen never opens files or the network. Python does, and hands over the text.
+search: open, read, download, image, css, stylesheet
 ---
 
 {{program read-file}}

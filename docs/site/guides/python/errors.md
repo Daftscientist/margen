@@ -4,7 +4,7 @@ group: Tasks
 order: 9
 summary: Catch what goes wrong, by name.
 short: Every failed call raises an exception. Each web error is a Python class of its own.
-search: exception, raise, throw, catch, try, DOMException
+search: exception, raise, throw, catch, try, DOMException, error handling, message
 ---
 
 {{program errors}}

@@ -4,6 +4,7 @@ group: Cookbook
 order: 1
 summary: Short, complete Rust programs to copy.
 short: Each of these runs as it is. Copy one and change it.
+search: examples, recipes, samples
 ---
 
 ## Collect every link

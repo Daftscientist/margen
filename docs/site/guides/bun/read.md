@@ -4,7 +4,7 @@ group: Tasks
 order: 1
 summary: Take names, attributes and classes out of HTML.
 short: Open the page in a window. Walk to an element and ask it for what you need.
-search: body, text, selector, find, parse, downcast
+search: get, element, body, text, selector, find, parse, downcast
 ---
 
 {{program read}}
@@ -32,7 +32,7 @@ Until then, open your markup [as XML](#xml-too): there the first step leads to y
 
 ## XML too
 
-{{program cook-path}}
+{{program cook-path as read-xml.js}}
 
 Say `contentType: "application/xml"`. Names then keep the case you wrote.
 

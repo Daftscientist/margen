@@ -115,7 +115,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
         .into_iter()
         .map(|p| {
             let key = snake(&p.name);
-            let words = docs.words.param(interface, web, &key).unwrap_or_default().to_string();
+            let words = docs.words.param_in(lang, interface, web, &key).unwrap_or_default().to_string();
             (p, words)
         })
         .collect();
@@ -518,17 +518,20 @@ fn signature_html(lang: Lang, code: &str, links: &Links) -> String {
     link_types(&out, links)
 }
 
-/// Turns the names of types into links, and lets long names break. Only text is looked at, never a tag.
+/// Turns the names of types into links, and lets long names break. Only text is looked at, never a tag, and not the name
+/// of the call: `addEventListener` is not about its `Event`.
 fn link_types(html: &str, links: &Links) -> String {
     let mut out = String::new();
+    let mut in_name = false;
     for (n, part) in html.split('<').enumerate() {
         let (tag, text) = if n == 0 { ("", part) } else { part.split_once('>').map_or((part, ""), |(t, rest)| (t, rest)) };
         if n > 0 {
             write!(out, "<{tag}>").unwrap();
         }
+        in_name = if in_name { tag != "/span" } else { tag == "span class=\"f\"" };
         for word in text.split_inclusive(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             let name = word.trim_end_matches(|c: char| !c.is_ascii_alphanumeric() && c != '_');
-            match links.get(name) {
+            match links.get(name).filter(|_| !in_name) {
                 Some(to) => write!(out, "<a href=\"{to}\">{}</a>", markdown::long_name(name)).unwrap(),
                 None => out.push_str(&markdown::long_name(name)),
             }
@@ -779,6 +782,11 @@ mod tests {
         assert!(html.contains("<a href=\"../errors.html\">DomException</a>") && !html.contains(">node</a>"), "{html}");
         let long = signature_html(Lang::C, "void f(const margen_add_event_listener_options_or_bool* options)", &links);
         assert!(long.contains("margen_<wbr>add_<wbr>event_"), "{long}");
+        // The name of a call may break at a word that is also a type.
+        let links = Links::from([("Event".to_string(), "Event.html".to_string())]);
+        let html = signature_html(Lang::Bun, "addEventListener(type: string, event: Event): void", &links);
+        assert_eq!(html.matches("<a ").count(), 1, "{html}");
+        assert!(html.contains("add<wbr>Event<wbr>Listener</span>") && html.contains(": <a href=\"Event.html\">Event</a>"), "{html}");
     }
 
     #[test]

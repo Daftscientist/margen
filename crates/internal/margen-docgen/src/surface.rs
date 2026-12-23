@@ -397,9 +397,9 @@ impl Surface {
             Lang::Cpp => text.contains("explicit Window(const WindowInit& init").then_some(("Window", "Window(const WindowInit& init = {})")),
             Lang::Python => text.contains("engines: Iterable[Engine] = ()").then_some((
                 "Window",
-                "Window(html=None, content_type=None, base_url=None, width=1280, height=720,\n       device_pixel_ratio=1.0, media_type=None, color_scheme=None, engines=())",
+                "Window(html=None, content_type=None, base_url=None, width=1280, height=720, device_pixel_ratio=1.0, media_type=None, color_scheme=None, engines=())",
             )),
-            Lang::Bun => text.contains("class Window").then_some(("Window", "new Window({ html, contentType, baseURL, width, height,\n             devicePixelRatio, mediaType, colorScheme, engines })")),
+            Lang::Bun => text.contains("class Window").then_some(("Window", "new Window({ html, contentType, baseURL, width, height, devicePixelRatio, mediaType, colorScheme, engines })")),
         };
         if let Some((name, signature)) = constructor {
             self.add(lang, "Window", "constructor", Declaration { name: name.into(), signature: signature.into(), home: String::new(), setter: false });

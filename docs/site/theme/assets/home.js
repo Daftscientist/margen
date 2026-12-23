@@ -32,8 +32,9 @@ function setRange(open) {
   range.style.setProperty("--v", open);
 }
 
-// The chip has two places: at the lemon, and in the free strip above a flat sheet. It never travels between them, where
-// it would hide a tile: it fades out, moves, and comes back when the sheet has arrived.
+// The chip has two places: at the lemon, and between a flat sheet and the slider, like a caption. It never travels
+// between them, where it would hide a tile: it fades out, moves, and comes back when the sheet has arrived.
+// `at` is the place and the words it shows now, or "" while it shows nothing.
 let at = "";
 let hidden = -Infinity;
 function placeChip(open, now) {
@@ -41,15 +42,16 @@ function placeChip(open, now) {
   const flat = step === "draw" || goal < 0.5;
   const there = flat ? open < (step === "draw" ? 0.01 : 0.15) : open > 0.85;
   stage.classList.toggle("flat", step === "draw" && there);
-  const want = words && `${flat ? "strip" : "lemon"}: ${words}`;
-  if (want !== at || !there) {
-    if (chip.classList.contains("on")) hidden = now;
+  const want = words && there ? `${flat ? "caption" : "lemon"}: ${words}` : "";
+  if (want !== at) {
+    if (at) hidden = now;
+    at = "";
     chip.classList.remove("on");
     if (!calm.matches && now - hidden < 110) return;
     at = want;
-    if (words && there) { chip.textContent = words; chip.classList.add("on"); }
+    if (at) { chip.textContent = words; chip.classList.add("on"); }
   }
-  if (!words) return;
+  if (!at) return;
   const frame = see.getBoundingClientRect();
   const half = chip.offsetWidth / 2 + 6;
   let [x, y] = [frame.width / 2, parseFloat(getComputedStyle(see).getPropertyValue("--rest"))];
@@ -87,7 +89,8 @@ function follow(ms) {
 function lift(to, fromSlider = false) {
   goal = Number(to);
   bySlider = fromSlider;
-  sheet.classList.remove("drag");
+  // Under a dragging finger the sheet is where the handle is; everything else lets it glide.
+  sheet.classList.toggle("drag", fromSlider && Boolean(press?.drag));
   sheet.style.setProperty("--open", goal);
   if (fromSlider) setRange(goal);
   follow(700);
@@ -160,10 +163,7 @@ range.addEventListener("pointerdown", (event) => { press = { x: event.clientX, t
 range.addEventListener("pointermove", (event) => { if (press && Math.abs(event.clientX - press.x) > 5) press.drag = true; });
 range.addEventListener("input", () => {
   const value = Number(range.value);
-  if (press?.drag) {
-    pull(value, true);
-    sheet.classList.add("drag");
-  } else if (press?.touch) {
+  if (press?.touch && !press.drag) {
     press.value = value;
     range.value = goal;
   } else pull(value, true);
@@ -202,13 +202,48 @@ if (matchMedia("(hover: hover)").matches) {
   });
 }
 
-addEventListener("resize", () => { glide(); follow(100); });
-document.fonts.ready.then(() => { glide(); follow(100); });
+addEventListener("resize", () => follow(100));
+document.fonts.ready.then(() => follow(100));
+// The lines change height with the font, the width and the language.
+new ResizeObserver(glide).observe(one(".lines"));
 
-// First the page lies flat, then it lifts apart. The demo walks through its steps once, when all of its lines are on the
-// screen: at a tall desk right away, elsewhere when you have scrolled to them. It stops as soon as you take over.
-function play(start) {
-  for (const [name, ms] of Object.entries({ open: 0, draw: 1500, add: 4400, tap: 6200 })) timers.push(setTimeout(show, start + ms, name));
+// First the page lies flat, then it lifts apart. The demo walks through its steps once, while you can see both the page
+// and the code: at a tall desk right away, elsewhere when you have scrolled to them. If you leave before its end, it
+// starts again when you are back. It stops for good as soon as you take over.
+const STARTS = { open: 0, draw: 1500, add: 4400, tap: 6200 };
+const END = 7600;
+
+function playWhenSeen() {
+  const parts = [[see, 0.75], [one(".lines"), 0.9]];
+  const shown = new Map();
+  const bar = one(".top").offsetHeight;
+  const room = innerHeight - bar;
+  // A screen that is too low for the whole demo asks for the share that fits, unless the page stays while the code scrolls.
+  const whole = one(".ed").getBoundingClientRect().bottom - see.getBoundingClientRect().top;
+  const fits = getComputedStyle(see).position === "sticky" ? 1 : Math.min(1, room / whole);
+  const enough = new Map(parts.map(([part, share]) => [part, fits * Math.min(share, 0.95 * room / part.offsetHeight)]));
+  let state = "away";
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, intersectionRatio } of entries) shown.set(target, intersectionRatio / enough.get(target));
+    const least = Math.min(...shown.values());
+    if (touched) observer.disconnect();
+    else if (state === "away" && least >= 1) {
+      // The wait lets a flick pass by, and the page that has just loaded lift itself first.
+      state = "waiting";
+      timers.push(setTimeout(() => {
+        state = "playing";
+        for (const [name, ms] of Object.entries(STARTS)) timers.push(setTimeout(show, ms, name));
+        timers.push(setTimeout(() => observer.disconnect(), END));
+      }, performance.now() < 800 ? 800 : 250));
+    } else if (least < (state === "waiting" ? 1 : 0.6) && state !== "away") {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (state === "playing") show("open");
+      state = "away";
+    }
+  }, { rootMargin: `-${bar}px 0px 0px`, threshold: Array.from({ length: 51 }, (_, n) => n / 50) });
+  parts.forEach(([part]) => observer.observe(part));
+  return observer;
 }
 
 markLanguage();
@@ -216,13 +251,20 @@ if (calm.matches) {
   show("tap");
 } else {
   show("open", 0);
-  timers.push(setTimeout(lift, 450, 1));
-  let landing = true;
-  const code = one(".lines");
-  const bar = one(".top").offsetHeight;
-  new IntersectionObserver(([entry], observer) => {
-    if (entry.isIntersecting || touched) observer.disconnect();
-    if (entry.isIntersecting && !touched) play(landing ? 800 : 200);
-    landing = false;
-  }, { rootMargin: `-${bar}px 0px 0px`, threshold: Math.min(0.98, 0.95 * (innerHeight - bar) / code.offsetHeight) }).observe(code);
+  setTimeout(() => { if (step === "open" && !touched) lift(1); }, 450);
+  let watching = playWhenSeen();
+  // Another size asks for other shares, and nobody watches a page that is hidden: both begin again.
+  const again = () => {
+    if (touched || step === "tap") return;
+    watching.disconnect();
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (step !== "open") show("open");
+    if (!document.hidden) watching = playWhenSeen();
+  };
+  let width = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; again(); } });
+  document.addEventListener("visibilitychange", again);
+  addEventListener("pagehide", again);
+  addEventListener("pageshow", (event) => { if (event.persisted) again(); });
 }

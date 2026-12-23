@@ -3,11 +3,14 @@
 
 from margen import Element, Window
 
-window = Window(html="<html lang=en><h1>Hello</h1></html>")
-page = Element.downcast(window.document.first_child)
+html = "<html lang=en><h1>Hi</h1>"
+window = Window(html=html)
+root = window.document.first_child
+page = Element.downcast(root)
 
 page.class_list.add("dark")
-page.set_attribute("data-ready", "yes")
+page.set_attribute("lang", "fr")
 
-print(page.tag_name, page.get_attribute("lang"))
-print(page.class_list.value, page.get_attribute("data-ready"))
+print(page.tag_name)
+print(page.class_list.value)
+print(page.get_attribute("lang"))

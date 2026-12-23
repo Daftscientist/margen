@@ -4,7 +4,7 @@ group: Start
 order: 1
 summary: Get Margen running with Bun.
 short: Margen is not published yet, so build it once from source. Then link the package into your project.
-search: npm, bun add, node_modules, Cannot find package margen, package, MARGEN_LIBRARY, the Margen library could not be loaded
+search: npm, bun add, node_modules, Cannot find package margen, package, MARGEN_LIBRARY, the Margen library could not be loaded, libmargen.so: cannot open shared object file: No such file or directory
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, Bun 1.1 or newer, and [Rust](https://rustup.rs).
@@ -29,9 +29,9 @@ The first build takes a while. Later ones are quick.
 ## 3. Link the package
 
 ```sh
-export MARGEN_LIBRARY=$PWD/target/release/libmargen.so
-(cd bindings/js && bun link)
-mkdir ~/hello && cd ~/hello
+export MARGEN_LIBRARY=$HOME/margen/target/release/libmargen.so
+(cd ~/margen/bindings/js && bun link)
+mkdir -p ~/hello && cd ~/hello
 bun link margen
 ```
 

@@ -71,8 +71,8 @@ jobs:
       - name: Build the site
         run: target/release/margen-docgen site --out target/margen-docs
 
-      - name: Every page fits a phone, a small phone and a tablet
-        run: node docs/site/checks/phone.mjs target/margen-docs 390 320 768
+      - name: Every page fits a phone, a small phone, a tablet and a phone at twice the size
+        run: node docs/site/checks/phone.mjs target/margen-docs 390 320 768 200
 
       - name: The menu, search, languages, themes, demo and keyboard work
         run: node docs/site/checks/use.mjs target/margen-docs

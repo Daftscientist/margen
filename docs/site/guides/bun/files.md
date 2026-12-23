@@ -4,13 +4,14 @@ group: Tasks
 order: 8
 summary: Bring your own HTML from a file or the web.
 short: Margen never opens files or the network. Bun does, and hands over the text.
+search: open, read, download, image, css, stylesheet
 ---
 
 {{program read-file}}
 
 ## Many files at once
 
-{{program cook-files}}
+{{program cook-files as languages.js}}
 
 Read them together, then open them one after the other.
 

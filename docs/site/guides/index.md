@@ -3,6 +3,7 @@ title: What Margen is
 order: 1
 summary: What Margen does, and what it leaves to you.
 short: Margen turns HTML and CSS into results you can use in your own program. It is the part of a browser that understands pages, without the browser.
+search: JavaScript, WebKit, Safari, browser
 ---
 
 {{diagram what}}

@@ -42,7 +42,8 @@ pub fn fill(docs: &Docs, template: &str) -> Result<String, String> {
         let calls: String = TILE.iter().filter_map(|(i, m)| docs.surface.declarations(lang, i, m)).map(|d| format!("<code>{}</code>", escape(&d[0].name))).collect();
         tiles.push(format!("<div class=\"api\" data-for=\"{slug}\">{calls}</div>"));
     }
-    let lines: String = STEPS.iter().zip(&codes).map(|((name, label), codes)| format!("<button class=\"ln\" type=\"button\" data-step=\"{name}\"><svg aria-hidden=\"true\"><use href=\"#i-{name}\"/></svg><span><b>{label}</b><span class=\"each\">{}</span></span></button>", codes.concat())).collect();
+    // The page starts at the first step, so that nothing changes size when the script arrives.
+    let lines: String = STEPS.iter().zip(&codes).map(|((name, label), codes)| format!("<button class=\"ln\" type=\"button\" data-step=\"{name}\" aria-pressed=\"{}\"><svg aria-hidden=\"true\"><use href=\"#i-{name}\"/></svg><span><b>{label}</b><span class=\"each\">{}</span></span></button>", *name == "open", codes.concat())).collect();
     // A reader sees the words of one language, so the others do not count (limits.rs).
     let one_of = |parts: &[String]| format!("{}<!-- other languages -->{}<!-- /other languages -->", parts[0], parts[1..].concat());
     // The size on the "Layout" drawing is what the layout engine answers for that very box.

@@ -42,13 +42,15 @@ if (pageLanguage) remember("margen-language", pageLanguage);
 /** Points the links that depend on the language ("API", "Quickstart") at the chosen one. */
 function followLanguage() {
   for (const link of all("[data-in-lang]")) link.href = `${root}${language}/${link.dataset.inLang}`;
+  // site.css shows the name on the button; read aloud, it is as on a language's own pages.
+  if (html.dataset.saved) one(".thumb [data-open=languages]")?.setAttribute("aria-label", `Language: ${NAMES[language]}`);
 }
 followLanguage();
 
 /** The home page lets you choose without leaving it. */
 window.chooseLanguage = (chosen) => {
   language = chosen;
-  html.dataset.chosen = chosen;
+  html.dataset.chosen = html.dataset.saved = chosen;
   remember("margen-language", chosen);
   followLanguage();
   index = null;
@@ -87,7 +89,7 @@ document.addEventListener("click", (event) => {
   if (link?.matches(".away")) {
     const title = one("article h1");
     try { sessionStorage.setItem("margen-lacks", JSON.stringify({ language: link.dataset.lang, name: title.textContent, code: !!one("code", title) })); } catch { /* then it only shows its first page */ }
-  } else if (link && !link.matches("[aria-current]") && fileOf(link) === fileOf(location)) link.hash = placeOnPage();
+  } else if (link && pageLanguage && !link.matches("[aria-current]") && fileOf(link) === fileOf(location)) link.hash = placeOnPage();
 });
 
 const make = (tag, ...inside) => { const element = document.createElement(tag); element.append(...inside); return element; };
@@ -100,12 +102,19 @@ function sayLacks(name, isCode) {
   (one("article > .part") ?? one("article h1")).after(line);
 }
 
-/** The address may name something that this language does not have yet. */
+/** The address may name something that this language does not have yet, or a member as this language writes it. */
 function missing() {
   if (location.hash.length < 2 || document.getElementById(idIn(location.hash))) return;
   const name = idIn(location.hash);
   history.replaceState(history.state, "", location.pathname + location.search);
   if (!pageLanguage || !location.pathname.includes("/reference/") || !/^[A-Za-z]\w*$/.test(name)) return;
+  const bare = (text = "") => text.toLowerCase().replaceAll("_", "");
+  const member = all(".member").find((m) => [m.id, one("h3 a", m).ariaLabel].some((n) => bare(n) === bare(name)));
+  if (member) {
+    // The browser marks a member as the target only for an address that it goes to itself.
+    location.replace(`#${member.id}`);
+    return;
+  }
   sayLacks(name, true);
 }
 missing();
@@ -202,6 +211,8 @@ function openMenu(only) {
 }
 // The menu stays in the dialog until that has left the screen.
 drawer.addEventListener("close", () => {
+  // It may be open again before this is told.
+  if (drawer.open) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || desk.matches) putBack();
   else leaving = setTimeout(putBack, 260);
 });
@@ -212,8 +223,15 @@ drawer.addEventListener("click", (event) => {
   // A tap beside the menu, on its cross or on a link closes it.
   if (event.target === drawer || link || event.target.closest(".close")) drawer.close();
 });
-desk.addEventListener("change", () => { if (desk.matches && drawer.open) drawer.close(); });
-if (menu && desk.matches) showCurrent(menu, ".pages [aria-current]");
+/** Beside the page the menu starts at the page you are on, also after a tablet was turned. */
+function menuAtDesk() {
+  if (!menu || !desk.matches) return;
+  if (drawer.open) drawer.close();
+  putBack();
+  showCurrent(menu, ".pages [aria-current]");
+}
+desk.addEventListener("change", menuAtDesk);
+menuAtDesk();
 
 // --- Search
 
@@ -224,6 +242,8 @@ const said = one(".said", search);
 let index = null;
 let failed = false;
 let chosen = 0;
+// Enter was pressed before the index was there: it opens the first row when that comes.
+let eager = false;
 
 async function loadIndex() {
   const from = language;
@@ -237,16 +257,22 @@ async function loadIndex() {
     failed = true;
   }
   find();
+  if (eager && index) all("a", hits)[0]?.click();
+  eager = false;
 }
 
 /** Names match however they are written: `get_attribute`, `getAttribute` and "get attribute" are the same. */
 const plain = (text = "") => text.toLowerCase().replace(/^margen_(?=.{4})/, "").replace(/[^a-z0-9]+/g, "");
 const wordsOf = (text) => text.toLowerCase().split(/[^a-z0-9_+#]+/).filter(Boolean);
+// What every page has. Its members come before the same names on one kind of element.
+const CORE = ["node", "element", "document", "window", "event", "eventtarget"];
 
 function entryOf([title, url, kind, text, web, type]) {
-  // A guide has words that lead to it where a member has its name on the web.
+  // A guide, and a part of the status page, has words that lead to it where a member has its name on the web.
   const guide = kind === "Guide" || kind === "Learn";
-  return { title, url, kind, text, guide, lacks: kind.startsWith("Not in "), names: [plain(title), guide ? "" : plain(web)].filter(Boolean), owner: plain(kind), type: plain(type), words: guide ? wordsOf(web) : [], all: `${title} ${kind} ${text} ${web}`.toLowerCase() };
+  const led = guide || kind === "Status";
+  // A function of C is also found without its object: `set_text` for `margen_node_set_text`.
+  return { title, url, kind, text, guide, lacks: kind.startsWith("Not in "), names: [plain(title), led ? "" : plain(web), title.startsWith(`${kind}_`) ? plain(title.slice(kind.length)) : ""].filter(Boolean), owner: plain(kind), type: plain(type), words: led ? wordsOf(web) : [], all: `${title} ${kind} ${text} ${web}`.toLowerCase() };
 }
 
 /** How well an entry fits. `owners` are the object in `Element.id`: its member comes before the others of that name. */
@@ -263,13 +289,14 @@ function score(entry, { query, owners, words }) {
   else if (entry.names.some((n) => n.includes(query))) points = 60 - short;
   else if (words.every((w) => entry.all.includes(w))) points = 30;
   if (!points) return 0;
-  return points + (entry.guide ? 6 : 0) + (owners.includes(entry.owner) ? 15 : 0) - (entry.lacks ? 29 : 0);
+  return points + (entry.guide || (CORE.includes(entry.owner) && !entry.names.includes(entry.owner)) ? 6 : 0) + (owners.includes(entry.owner) ? 15 : 0) - (entry.lacks ? 29 : 0);
 }
 
 /** What you look for: a name, the object before it if there is one, and all the words. A pasted call counts without its
  * arguments, and an assignment as the side that names a member. */
 function wanted() {
-  let text = field.value;
+  // A file counts by its name: `libmargen.so`.
+  let text = field.value.replace(/(\w)\.(so|py|js)\b/g, "$1");
   for (let before; before !== text;) {
     before = text;
     text = text.replace(/\([^()]*\)/g, "");
@@ -277,10 +304,17 @@ function wanted() {
   const named = /\.|::|->/;
   text = text.replace(/\([^]*$/, "").split(/=(?!=)/).find((side, n, sides) => sides.length === 1 || named.test(side)) || field.value;
   const parts = text.replace(/^\s*(new|await|return)\s+/, "").split(/\.|::|->/).filter((part) => plain(part));
+  const query = plain(parts.at(-1));
+  // C has no sign between an object and its function. When nothing is called `margen_element_append_child`, it is the
+  // `append_child` that an element has from a node.
+  if (language === "c" && parts.length === 1 && !index.some((e) => e.names.some((n) => n.startsWith(query)))) {
+    const [object] = index.filter((e) => e.kind.startsWith("margen_") && query.startsWith(e.owner) && query !== e.owner).map((e) => e.owner).sort((a, b) => b.length - a.length);
+    if (object) return { query: query.slice(object.length), owners: [object], words: wordsOf(text) };
+  }
   const owner = plain(parts.at(-2));
   // In `class_list.add` the object has a type, and `add` is that type's.
   const owners = owner ? [owner, ...index.filter((e) => e.type && e.names.includes(owner)).map((e) => e.type)] : [];
-  return { query: plain(parts.at(-1)), owners, words: wordsOf(text) };
+  return { query, owners, words: wordsOf(text) };
 }
 
 /** The rows to show: what you can use, best first. A name that this language lacks stands among them if it is just what you
@@ -300,6 +334,26 @@ function results(what) {
   return rows;
 }
 
+/** The nearest rows when none has all that you typed, such as the whole message of an error: those with the most of its
+ * words, and the names in it that look like code. */
+function nearest() {
+  const words = [...new Set(wordsOf(field.value))].filter((w) => w.length > 2);
+  if (words.length < 2) return [];
+  const names = (field.value.match(/[A-Za-z]\w*/g) ?? []).filter((w) => /\w_\w|[a-z][A-Z]/.test(w)).map(plain);
+  const rate = (entry) => {
+    const named = entry.names.some((n) => names.includes(n));
+    if (entry.lacks) return named ? 9 : 0;
+    const leading = [...entry.words, ...wordsOf(entry.title)];
+    const led = words.filter((w) => leading.some((have) => have.startsWith(w))).length;
+    // A long text shares a word or two with anything.
+    if (!named && led < (words.length > 4 ? 3 : 1)) return 0;
+    const told = words.filter((w) => entry.all.includes(w)).length;
+    return (named ? 9 : 0) + 3 * led + told + (entry.guide ? 1 : 0);
+  };
+  const rows = index.map((e) => [rate(e), e]).filter(([points]) => points > 0).sort((a, b) => b[0] - a[0]);
+  return rows.slice(0, 4).map(([, e]) => e);
+}
+
 /** A name that may break after `_` or before a capital letter. */
 function breakable(name) {
   const parts = name.replace(/_(?=.)|[a-z](?=[A-Z])/g, "$&\n").split("\n");
@@ -310,10 +364,15 @@ function find() {
   if (!search.open) return;
   if (!index) return say(failed ? "Search could not load. Check your connection and try again." : "Loading");
   const what = wanted();
-  const found = what.query ? results(what) : index.filter((e) => e.kind === "Guide" && /quickstart|cookbook|errors|events|change/.test(e.url) && !e.url.includes("#")).slice(0, 5);
+  const fitting = what.query ? results(what) : [];
+  const found = what.query ? (fitting.length ? fitting : nearest()) : index.filter((e) => e.kind === "Guide" && /quickstart|cookbook|errors|events|change/.test(e.url) && !e.url.includes("#")).slice(0, 5);
   if (!found.length) return say("Nothing found. ", statusLink("See what works today"));
   hits.replaceChildren(...found.map((entry, n) => {
-    const link = Object.assign(make("a", make("b", ...breakable(entry.title)), make("span", ...breakable(entry.kind)), make("small", entry.text)), { href: root + entry.url, id: `hit-${n}`, tabIndex: -1 });
+    // The names of C begin with their object: it need not stand beside them too.
+    const kind = entry.title.toLowerCase().startsWith(`${entry.kind.toLowerCase()}_`) ? "" : entry.kind;
+    // Read aloud, a name must not fall into the parts it may break into.
+    const ariaLabel = [entry.title, kind, entry.text].filter(Boolean).join(", ");
+    const link = Object.assign(make("a", make("b", ...breakable(entry.title)), make("span", ...breakable(kind)), make("small", entry.text)), { href: root + entry.url, id: `hit-${n}`, tabIndex: -1, ariaLabel });
     link.setAttribute("role", "option");
     link.classList.toggle("more", !!entry.more);
     return link;
@@ -354,10 +413,11 @@ function openSearch() {
   if (!index) loadIndex();
 }
 
-field.addEventListener("input", () => { find(); if (failed) loadIndex(); });
+field.addEventListener("input", () => { eager = false; find(); if (failed) loadIndex(); });
 field.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown") choose(chosen + 1);
   else if (event.key === "ArrowUp") choose(chosen - 1);
+  else if (event.key === "Enter" && !index) eager = true;
   else if (event.key === "Enter") all("a", hits)[chosen]?.click();
   // Otherwise the first press would only empty the field.
   else if (event.key === "Escape") search.close();
@@ -369,6 +429,7 @@ hits.addEventListener("pointermove", (event) => {
   const at = all("a", hits).indexOf(event.target.closest("a"));
   if (at >= 0 && at !== chosen) choose(at, false);
 });
+search.addEventListener("close", () => { eager = false; });
 search.addEventListener("click", (event) => { if (event.target === search || event.target.closest("a")) search.close(); });
 
 document.addEventListener("click", (event) => {

@@ -4,14 +4,15 @@ These open the built site in headless Chrome. They need Node 22 and Chrome (`CHR
 from npm. The site is served under `/margen/`, as on GitHub Pages.
 
 ```sh
-node docs/site/checks/phone.mjs target/margen-docs 390 320 768   # every page fits these widths
-node docs/site/checks/use.mjs target/margen-docs                 # menus, search, languages, themes, demo, keyboard
-node docs/site/checks/shots.mjs target/margen-docs target/shots  # pictures to look at
+node docs/site/checks/phone.mjs target/margen-docs 390 320 768 200   # every page fits these widths
+node docs/site/checks/use.mjs target/margen-docs                     # menus, search, languages, themes, demo, keyboard
+node docs/site/checks/shots.mjs target/margen-docs target/shots      # pictures to look at
 ```
 
 `phone.mjs` fails if a page is wider than the screen, if something sticks out of it, if a target is smaller than 44
 pixels, or if a page asks for a file that is not there. It also opens the search, the menu and the languages, down to
-320 pixels, and fails if one of them is too wide.
+200 pixels, and fails if one of them is too wide. 200 pixels is a phone whose reader has doubled the size of
+everything.
 
 The [docs workflow](../../../.github/workflows/docs.yml) runs all three on every push. Its run page has the pictures to
 download, under "screenshots".

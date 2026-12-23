@@ -1,2 +1,3 @@
-HTML en
-dark yes
+HTML
+dark
+fr

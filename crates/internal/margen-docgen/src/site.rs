@@ -133,21 +133,19 @@ fn language_home(docs: &Docs, lang: Lang) -> Piece {
 }
 
 /// The links to this page in every language, or to the language's home (`class="away"`) where it has no such page.
-fn languages(paths: &[String], page: &Page) -> String {
+fn languages(docs: &Docs, paths: &[String], page: &Page) -> String {
     let rest = page.section.lang().and_then(|_| page.path.split_once('/')).map(|(_, r)| r);
-    // The first tasks have one name where a language can search and another where it cannot.
-    let twins = |rest: &str| match rest {
-        "read" => "find".to_string(),
-        "find" => "read".to_string(),
-        "async" => "threads".to_string(),
-        "threads" => "async".to_string(),
-        other => other.to_string(),
-    };
+    // One subject under the names that the languages give it.
+    const SUBJECTS: &[&[&str]] = &[&["read", "find"], &["async", "threads"], &["memory", "lifetimes", "ownership"]];
+    let twins = |rest: &str| SUBJECTS.iter().find(|names| names.contains(&rest)).copied().unwrap_or_default().iter().map(|name| name.to_string());
+    let learn = docs.guides.iter().find(|g| g.lang.is_none() && g.path() == page.path);
     let mut out = String::new();
     for lang in Lang::SHOWN {
-        let same = rest.and_then(|r| [r.to_string(), twins(r)].into_iter().map(|r| format!("{}/{r}", lang.slug())).find(|p| paths.contains(p)));
+        let same = rest.and_then(|r| std::iter::once(r.to_string()).chain(twins(r)).map(|r| format!("{}/{r}", lang.slug())).find(|p| paths.contains(p)));
         let away = if rest.is_some() && same.is_none() { format!(" class=\"away\" aria-label=\"{}, which has no such page\"", lang.title()) } else { String::new() };
-        let target = same.unwrap_or_else(|| format!("{}/index", lang.slug()));
+        // A page of "Learn Margen" leads to the guide that it names itself.
+        let own = learn.and_then(|g| guides::in_language(docs, g, lang)).map(guides::Guide::path);
+        let target = same.or(own).unwrap_or_else(|| format!("{}/index", lang.slug()));
         let current = if page.section.lang() == Some(lang) { " aria-current=\"true\"" } else { "" };
         let root = page::root_of(&page.path);
         write!(out, "<a href=\"{}.html\" data-lang=\"{1}\"{current}{away}><img src=\"{root}assets/logos/{1}.svg\" alt=\"\">{2}</a>", relative(&page.path, &target), lang.slug(), lang.title()).unwrap();
@@ -155,11 +153,16 @@ fn languages(paths: &[String], page: &Page) -> String {
     out
 }
 
-/// The button of the bar at the thumb that opens the languages. In a language's pages it says which one you are in.
+/// The button of the bar at the thumb that opens the languages. In a language's pages it says which one you are in; on
+/// the others the style sheet shows the one you chose before, if you did.
 fn language_button(page: &Page) -> String {
     let (label, inside) = match page.section.lang() {
         Some(l) => (format!(" aria-label=\"Language: {}\"", l.title()), format!("<img src=\"{}assets/logos/{}.svg\" alt=\"\">{}", page::root_of(&page.path), l.slug(), l.title())),
-        None => (String::new(), "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 7-5 5 5 5M15 7l5 5-5 5\"/></svg>Language".into()),
+        None => {
+            let root = page::root_of(&page.path);
+            let picks: String = Lang::SHOWN.iter().map(|l| format!("<span data-pick=\"{0}\"><img src=\"{root}assets/logos/{0}.svg\" alt=\"\">{1}</span>", l.slug(), l.title())).collect();
+            (String::new(), format!("<span class=\"any\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 7-5 5 5 5M15 7l5 5-5 5\"/></svg>Language</span>{picks}"))
+        }
     };
     format!("<a href=\"#site-languages\" data-open=\"languages\"{label}>{inside}</a>")
 }
@@ -273,7 +276,7 @@ pub fn html_page(docs: &Docs, theme: &Theme, paths: &[String], page: &Page, root
         .replace("{{badge}}", &badge)
         .replace("{{language-button}}", &language_button(page))
         .replace("{{short}}", &short)
-        .replace("{{languages}}", &languages(paths, page))
+        .replace("{{languages}}", &languages(docs, paths, page))
         .replace("{{menu}}", &menu(docs, page))
         .replace("{{contents}}", &contents(&body.headings))
         .replace("{{neighbours}}", &neighbours(docs, page))
@@ -316,7 +319,8 @@ pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
         let words = format!("{file} {}", search.get(&page.path).unwrap_or(&""));
         push(&[&page.title, &format!("{}.html", page.path), kind, &markdown::plain(&page.summary), words.trim()]);
         for h in page.html().headings.iter().filter(|h| h.level == 2 && h.id != "in-your-language") {
-            push(&[&h.text, &format!("{}.html#{}", page.path, h.id), &page.title, "", ""]);
+            let words = status::SEARCH.iter().find(|(id, _)| page.path == "status" && *id == h.id).map_or("", |(_, words)| words);
+            push(&[&h.text, &format!("{}.html#{}", page.path, h.id), &page.title, "", words]);
         }
     }
     // The names that have a row of their own.
@@ -379,16 +383,23 @@ pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
     }
     // What the web has, C has already and this language does not.
     let missing = format!("Not in {} yet", lang.title());
-    let guide = anchors("read").filter(|(_, html)| html.contains("id=\"not-yet\"")).map(|(page, _)| format!("{}.html#not-yet", page.path));
-    let mut shown: BTreeMap<&str, bool> = BTreeMap::new();
+    let not_yet = |slug: &str| anchors(slug).filter(|(_, html)| html.contains("id=\"not-yet\"")).map(|(page, _)| format!("{}.html#not-yet", page.path));
+    let (reading, events) = (not_yet("read"), not_yet("events"));
+    let mut shown: BTreeMap<&str, Option<&str>> = BTreeMap::new();
     for (_, interface, _) in refpages::interfaces(docs, Lang::C) {
-        // What you would read a page with is explained by the guide to that; the rest by the status page.
-        let to_read = guide.is_some() && matches!(interface, "Node" | "Document" | "Element" | "Text" | "CharacterData" | "NodeList" | "HTMLCollection");
+        // What you would read a page or hear of events with is explained by the guide to that; the rest by the status page.
+        let to = match interface {
+            "Node" | "Document" | "Element" | "Text" | "CharacterData" | "NodeList" | "HTMLCollection" => reading.as_deref(),
+            "Event" | "EventTarget" => events.as_deref(),
+            _ => None,
+        };
         if docs.surface.members(lang, interface).is_none() {
-            shown.insert(interface, to_read);
+            shown.insert(interface, to);
         }
         for m in docs.surface.members(Lang::C, interface).into_iter().flat_map(|m| m.keys()).filter(|m| *m != "constructor" && docs.surface.find(lang, m).is_none()) {
-            *shown.entry(m).or_default() |= to_read;
+            let to = if m == "click" { events.as_deref() } else { to };
+            let place = shown.entry(m).or_default();
+            *place = place.or(to);
         }
     }
     // A name of the web that leads to a guide of another language is no less missing here.
@@ -398,9 +409,8 @@ pub fn search_index(docs: &Docs, lang: Lang, pages: &[Page]) -> String {
             shown.entry(word).or_default();
         }
     }
-    for (name, to_read) in shown {
-        let to = guide.as_deref().filter(|_| to_read).unwrap_or("status.html#what-works-in-each-language");
-        push(&[name, to, &missing, "", ""]);
+    for (name, to) in shown {
+        push(&[name, to.unwrap_or("status.html#what-works-in-each-language"), &missing, "", ""]);
     }
     format!("[\n{}\n]\n", entries.join(",\n"))
 }

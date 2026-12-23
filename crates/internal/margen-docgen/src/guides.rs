@@ -231,10 +231,11 @@ fn block(docs: &Docs, guide: &Guide, directive: &str) -> Result<Option<Piece>, S
             Piece::Html { html: page::code_html(tag, title, text, ""), markdown: format!("`{title}`\n\n```{tag}\n{text}\n```"), headings: Vec::new() }
         }
         "picture" => {
-            docs.programs.pictures.get(name).ok_or_else(missing)?;
+            let picture = docs.programs.pictures.get(name).ok_or_else(missing)?;
+            let (width, height) = png_size(picture).ok_or_else(|| format!("{{{{{directive}}}}}: not a PNG"))?;
             let to = relative(&guide.path(), &format!("assets/pictures/{name}.png"));
             let alt = "The picture that Margen drew";
-            Piece::Html { html: format!("<figure class=\"picture\"><img src=\"{to}\" alt=\"{alt}\" loading=\"lazy\"><figcaption>Drawn by Margen</figcaption></figure>"), markdown: format!("![{alt}]({to})"), headings: Vec::new() }
+            Piece::Html { html: format!("<figure class=\"picture\"><img src=\"{to}\" width=\"{width}\" height=\"{height}\" alt=\"{alt}\" loading=\"lazy\"><figcaption>Drawn by Margen</figcaption></figure>"), markdown: format!("![{alt}]({to})"), headings: Vec::new() }
         }
         "diagram" => {
             let (html, alt) = docs.diagrams.get(name).ok_or_else(missing)?;
@@ -246,6 +247,12 @@ fn block(docs: &Docs, guide: &Guide, directive: &str) -> Result<Option<Piece>, S
         "errors" => errors_table(docs, lang()?),
         _ => return Ok(None),
     }))
+}
+
+/// The width and height of a PNG, which stand in its first chunk. A page that knows them keeps the room for the picture.
+fn png_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    let number = |at: usize| Some(u32::from_be_bytes(bytes.get(at..at + 4)?.try_into().ok()?));
+    (bytes.get(12..16)? == b"IHDR").then_some((number(16)?, number(20)?))
 }
 
 /// Is this the first program of a C guide that includes the helpers? Below it goes a link to the page that has them.
@@ -272,7 +279,7 @@ fn in_your_language(docs: &Docs, guide: &Guide, slugs: &str) -> Result<Piece, St
     let mut markdown = String::from("## In your language\n\n");
     let mut found = 0;
     for lang in Lang::SHOWN {
-        let Some(target) = slugs.split(' ').find_map(|s| docs.guides.iter().find(|g| g.lang == Some(lang) && g.slug == s)) else { continue };
+        let Some(target) = same_subject(docs, slugs, lang) else { continue };
         let to = relative(&guide.path(), &target.path());
         let root = page::root_of(&guide.path());
         write!(html, "<a href=\"{to}.html\" data-lang=\"{}\"><img src=\"{root}assets/logos/{}.svg\" alt=\"\">{}</a>", lang.slug(), lang.slug(), lang.title()).unwrap();
@@ -284,6 +291,17 @@ fn in_your_language(docs: &Docs, guide: &Guide, slugs: &str) -> Result<Piece, St
     }
     html.push_str("</div></nav>");
     Ok(Piece::Html { html, markdown, headings: Vec::new() })
+}
+
+/// The guide that a page of "Learn Margen" names for a language under "In your language".
+pub fn in_language<'a>(docs: &'a Docs, guide: &Guide, lang: Lang) -> Option<&'a Guide> {
+    let slugs = guide.body.lines().find_map(|l| l.trim().strip_prefix("{{in-your-language ")?.strip_suffix("}}"))?;
+    same_subject(docs, slugs, lang)
+}
+
+/// The first of `slugs` that a language has a guide for.
+fn same_subject<'a>(docs: &'a Docs, slugs: &str, lang: Lang) -> Option<&'a Guide> {
+    slugs.split(' ').find_map(|s| docs.guides.iter().find(|g| g.lang == Some(lang) && g.slug == s))
 }
 
 /// The crates a program can use on their own (`docs/site/crates.tsv`). [`crate::status::check_crates`] keeps the list true.

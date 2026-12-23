@@ -1,2 +1,2 @@
 Hello from Rust
-rgb(255, 99, 71)
+rgb(255, 0, 0)
