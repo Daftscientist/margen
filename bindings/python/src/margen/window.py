@@ -19,8 +19,9 @@ import ctypes
 from ctypes import POINTER, byref, c_bool, c_double, c_int32, c_size_t, c_uint32, c_void_p
 from typing import Any, Callable, Iterable, Optional
 
-from ._runtime import Function, Str, check, release_handle, run_async, run_on_document_thread, str_arg
-from .dom import Document
+from . import _runtime
+from ._runtime import Library, Str, check, handle_arg, integer, number, optional_str_arg, run_async, run_on_document_thread, wrap
+from .web import CSSStyleDeclaration, CSSStyleProperties, Document, Element
 
 __all__ = ["Window", "Engine", "Style", "Layout"]
 
@@ -68,13 +69,17 @@ class _WindowInitC(ctypes.Structure):
     ]
 
 
-_margen_window_init_default = Function("margen_window_init_default", [c_void_p], None)
-_margen_window_new = Function("margen_window_new", [c_void_p, c_void_p], c_int32)
-_margen_window_release = Function("margen_window_release", [c_void_p], None)
-_margen_window_document = Function("margen_window_document", [c_void_p], c_void_p)
-_margen_window_inner_width = Function("margen_window_inner_width", [c_void_p], c_uint32)
-_margen_window_inner_height = Function("margen_window_inner_height", [c_void_p], c_uint32)
-_margen_window_device_pixel_ratio = Function("margen_window_device_pixel_ratio", [c_void_p], c_double)
+_c = Library({
+    "margen_window_init_default": (None, [c_void_p]),
+    "margen_window_new": (c_int32, [c_void_p, c_void_p]),
+    "margen_window_release": (None, [c_void_p]),
+    "margen_window_document": (c_void_p, [c_void_p]),
+    "margen_window_inner_width": (c_uint32, [c_void_p]),
+    "margen_window_inner_height": (c_uint32, [c_void_p]),
+    "margen_window_device_pixel_ratio": (c_double, [c_void_p]),
+    "margen_window_has_engine": (c_bool, [c_void_p, c_int32]),
+    "margen_window_get_computed_style": (c_int32, [c_void_p, c_void_p, Str, c_void_p]),
+})
 
 
 class Window:
@@ -86,7 +91,7 @@ class Window:
     A setting the library refuses raises the web's error for it (`TypeError`, `RangeError`, `NotSupportedError`).
     """
 
-    __slots__ = ("_ptr", "__weakref__")
+    __slots__ = ("_ptr", "_reference", "__weakref__")
 
     def __init__(
         self,
@@ -100,24 +105,26 @@ class Window:
         color_scheme: Optional[str] = None,
         engines: Iterable[Engine] = (),
     ) -> None:
-        self._ptr = None
+        self._ptr = self._reference = None
         engines = list(engines)
         for engine in engines:
             if not isinstance(engine, Engine):
                 raise TypeError(f"engines takes margen.Style() and margen.Layout(), not {type(engine).__name__}")
         init = _WindowInitC()
-        _margen_window_init_default(byref(init))
-        strings = [str_arg(html), str_arg(content_type), str_arg(base_url), str_arg(media_type), str_arg(color_scheme)]
+        _c.margen_window_init_default(byref(init))
+        strings = [optional_str_arg(value) for value in (html, content_type, base_url, media_type, color_scheme)]
         init.html, init.content_type, init.base_url, init.media_type, init.color_scheme = strings
-        init.width = width
-        init.height = height
-        init.device_pixel_ratio = device_pixel_ratio
+        init.width = integer(width)
+        init.height = integer(height)
+        init.device_pixel_ratio = number(device_pixel_ratio)
         values = (c_int32 * max(len(engines), 1))(*[engine._value for engine in engines])
         init.engines = ctypes.cast(values, POINTER(c_int32))
         init.engine_count = len(engines)
         result = c_void_p()
-        check(_margen_window_new(byref(init), byref(result)))
+        check(_c.margen_window_new(byref(init), byref(result)))
         self._ptr = result.value
+        self._reference = _runtime._Reference(result.value, _c.margen_window_release)
+        _runtime.note_window(self)
 
     def _live(self):
         if not self._ptr:
@@ -127,31 +134,47 @@ class Window:
     @property
     def document(self) -> Document:
         """`window.document`. It stays valid after the window is closed or collected: it is a reference of its own."""
-        return Document._wrap(_margen_window_document(self._live()))
+        return wrap(_c.margen_window_document(self._live()), Document)
 
     @property
     def inner_width(self) -> int:
         """`window.innerWidth`: the viewport's width in CSS pixels."""
-        return _margen_window_inner_width(self._live())
+        return _c.margen_window_inner_width(self._live())
 
     @property
     def inner_height(self) -> int:
         """`window.innerHeight`."""
-        return _margen_window_inner_height(self._live())
+        return _c.margen_window_inner_height(self._live())
 
     @property
     def device_pixel_ratio(self) -> float:
         """`window.devicePixelRatio`."""
-        return _margen_window_device_pixel_ratio(self._live())
+        return _c.margen_window_device_pixel_ratio(self._live())
 
     def close(self) -> None:
         """Lets go of the window now instead of when it is collected. Documents and elements already taken from it stay
         valid. Closing twice does nothing; using a closed window raises `ValueError`. `with Window(...) as window:`
         closes it at the end of the block."""
-        pointer = self._ptr
-        if pointer:
-            self._ptr = None
-            release_handle(pointer, _margen_window_release)
+        self._ptr = self._reference = None
+
+    @property
+    def closed(self) -> bool:
+        """`window.closed`: whether `close` was called."""
+        return self._ptr is None
+
+    def has_engine(self, engine: type) -> bool:
+        """Whether the window runs an engine: `window.has_engine(margen.Style)`."""
+        return _c.margen_window_has_engine(self._live(), engine._value)
+
+    def get_computed_style(self, element: Element, pseudo_element: Optional[str] = None) -> CSSStyleProperties:
+        """`window.getComputedStyle(element, pseudoElement)`: the live computed style of an element of this window, read as
+        `style.width` or `style.get_property_value("--name")`. Needs the `Style` engine.
+
+        The style keeps the element's document alive, not the window: read what you need before the window is closed."""
+        result = c_void_p()
+        check(_c.margen_window_get_computed_style(
+            self._live(), handle_arg(element, Element), optional_str_arg(pseudo_element), byref(result)))
+        return wrap(result.value, CSSStyleDeclaration)
 
     def __reduce_ex__(self, protocol):
         raise TypeError("Window wraps an object of the engine and cannot be copied or pickled")
@@ -173,12 +196,6 @@ class Window:
         """`batch`, for asyncio: the event loop keeps running while the document thread works. It takes its turn with the
         other `_async` calls, so it runs after those started before it."""
         return await run_async(self.batch, function)
-
-    def __del__(self):
-        pointer = getattr(self, "_ptr", None)
-        if pointer:
-            self._ptr = None
-            release_handle(pointer, _margen_window_release)
 
     def __repr__(self):
         if not self._ptr:

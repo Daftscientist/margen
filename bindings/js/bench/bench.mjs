@@ -1,5 +1,4 @@
-// Per-call overhead of the JavaScript package, on whichever backend the runtime picks (Node: the Node-API addon;
-// Bun: bun:ffi). Run it with bench.sh. Prints one line per case:
+// Per-call overhead of the JavaScript package, under Bun (bun:ffi) or Node (the Node-API addon). Run it with bench.sh. Prints one line per case:
 //
 //     bench <node|bun> <case> <nanoseconds per operation>
 //
@@ -11,7 +10,6 @@ import { performance } from 'node:perf_hooks';
 
 const require = createRequire(import.meta.url);
 const margen = require('../lib');
-const { native } = require('../lib/runtime');
 
 margen.load();
 const language = margen.backend();
@@ -44,13 +42,14 @@ async function measure(operation) {
   return best * 1e6;
 }
 
-const document = new margen.Document();
+const { document } = new margen.Window();
 const element = document.createElement('div');
 document.appendChild(element);
 const target = document.createElement('span');
-target.addEventListener('ping', new margen.EventListener(() => {}));
-const event = new margen.Event(document, 'ping');
-const abiVersion = native.abiVersion;
+target.addEventListener('ping', language === 'node' ? new margen.EventListener(() => {}) : () => {});
+const event = new margen.Event('ping');
+// The cheapest call there is, on the function each runtime makes for it.
+const { abiVersion } = language === 'node' ? require('../lib/node/runtime').native : require('../lib/bun/library').core;
 
 const cases = [
   ['no-op call', (count) => { for (let i = 0; i < count; i++) abiVersion(); }],

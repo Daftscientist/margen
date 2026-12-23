@@ -14,7 +14,7 @@ const engines = { Style: margen.Style, Layout: margen.Layout };
 function find(document, selector) {
   const element = document.querySelector(selector);
   assert.ok(element, `no element matches ${selector}`);
-  return margen.HTMLElement.downcast(element);
+  return element;
 }
 
 const numbers = (rect) => [rect.x, rect.y, rect.width, rect.height];
@@ -34,8 +34,7 @@ function check(document, elements) {
       want,
     );
     const parent = e.offsetParent;
-    if (offsetParent === null) assert.equal(parent, null, `offsetParent of ${want.selector}`);
-    else assert.ok(parent.equals(find(document, offsetParent)), `offsetParent of ${want.selector}`);
+    assert.equal(parent, offsetParent && find(document, offsetParent), `offsetParent of ${want.selector}`);
   }
 }
 

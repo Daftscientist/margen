@@ -9,11 +9,12 @@
 use crate::abi;
 use crate::decls::Decls;
 use crate::emit_c;
-use crate::groups::{self, Group, UNWIRED_DIR};
+use crate::groups::{self, Group};
 use crate::idl::Value;
 use crate::model::{InterfaceKind, Model};
 use crate::naming;
 use crate::plan::{FnKind, Function, Param, Plan};
+use crate::scope::Scope;
 use crate::types::{self, Ty, Union};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -50,66 +51,23 @@ fn union_name(u: &Union) -> String {
     naming::rust_type(&u.name.split('_').map(naming::wk_ucfirst).collect::<String>())
 }
 
-/// What the header wraps: the declarations of every wired group, merged.
-struct Scope<'a> {
-    m: &'a Model,
-    plan: &'a Plan,
-    handles: Vec<String>,
-    handle_set: BTreeSet<String>,
-    callback_interfaces: Vec<String>,
-    enums: Vec<String>,
-    callbacks: Vec<String>,
-    unions: BTreeMap<Union, (bool, bool)>,
-    dicts: BTreeMap<String, (bool, bool)>,
+/// What the header wraps, and what C++ cannot express of it.
+struct Cpp<'a> {
+    scope: Scope<'a>,
     /// Unions whose members have the same C++ type twice: not wrapped, nor anything that takes them.
     bad_unions: BTreeSet<Union>,
-    functions: Vec<usize>,
-    constants: Vec<usize>,
 }
 
-/// The groups whose C functions a crate compiles (their files are written to a crate, not to the unwired directory).
-pub fn wired_groups() -> Vec<Group> {
-    groups::all().filter(|g| groups::output_dir(*g) != UNWIRED_DIR).collect()
+impl<'a> std::ops::Deref for Cpp<'a> {
+    type Target = Scope<'a>;
+    fn deref(&self) -> &Scope<'a> {
+        &self.scope
+    }
 }
 
-impl<'a> Scope<'a> {
+impl<'a> Cpp<'a> {
     fn new(m: &'a Model, plan: &'a Plan, decls: &'a Decls) -> Self {
-        let mut s = Scope {
-            m,
-            plan,
-            handles: Vec::new(),
-            handle_set: BTreeSet::new(),
-            callback_interfaces: Vec::new(),
-            enums: Vec::new(),
-            callbacks: Vec::new(),
-            unions: BTreeMap::new(),
-            dicts: BTreeMap::new(),
-            bad_unions: BTreeSet::new(),
-            functions: Vec::new(),
-            constants: Vec::new(),
-        };
-        for g in wired_groups() {
-            let d = &decls.groups[&g];
-            s.handles.extend(d.handles.iter().cloned());
-            s.callback_interfaces.extend(d.callback_interfaces.iter().cloned());
-            s.enums.extend(d.enums.iter().cloned());
-            s.callbacks.extend(d.callbacks.iter().cloned());
-            for u in &d.unions_in {
-                s.unions.entry(u.clone()).or_default().0 = true;
-            }
-            for u in &d.unions_out {
-                s.unions.entry(u.clone()).or_default().1 = true;
-            }
-            for n in &d.dicts_in {
-                s.dicts.entry(n.clone()).or_default().0 = true;
-            }
-            for n in &d.dicts_out {
-                s.dicts.entry(n.clone()).or_default().1 = true;
-            }
-            s.functions.extend(d.functions.iter().copied());
-            s.constants.extend(d.constants.iter().copied());
-        }
-        s.handle_set = s.handles.iter().cloned().collect();
+        let mut s = Cpp { scope: Scope::new(m, plan, decls), bad_unions: BTreeSet::new() };
         let bad: Vec<Union> = s.unions.keys().filter(|u| s.duplicate_members(u)).cloned().collect();
         s.bad_unions.extend(bad);
         s
@@ -133,23 +91,6 @@ impl<'a> Scope<'a> {
 
     fn function_supported(&self, f: &Function) -> bool {
         self.supported(&f.ret) && f.params.iter().all(|p| self.supported(&p.ty))
-    }
-
-    /// The parent class of a handle class: its nearest ancestor that has a handle here.
-    fn parent(&self, h: &str) -> Option<String> {
-        self.m.ancestors(h).into_iter().find(|a| self.handle_set.contains(a))
-    }
-
-    fn root(&self, h: &str) -> String {
-        let mut cur = h.to_string();
-        while let Some(p) = self.parent(&cur) {
-            cur = p;
-        }
-        cur
-    }
-
-    fn dict_fields(&self, d: &str) -> Vec<types::Field> {
-        types::dictionary_fields(self.m, d).0
     }
 
     /// The C++ type of a union member, or `None` if the member is left out (as in Rust).
@@ -545,7 +486,7 @@ struct Method {
     def: String,
 }
 
-fn emit_method(s: &Scope, f: &Function, class: &str, name: &str) -> Vec<Method> {
+fn emit_method(s: &Cpp, f: &Function, class: &str, name: &str) -> Vec<Method> {
     let is_static = f.is_static || f.kind == FnKind::Constructor;
     let ret = cpp_out(&f.ret);
     let mut out = Vec::new();
@@ -580,7 +521,7 @@ fn emit_method(s: &Scope, f: &Function, class: &str, name: &str) -> Vec<Method> 
     out
 }
 
-fn call_body(_s: &Scope, f: &Function, sig: &Signature) -> String {
+fn call_body(_s: &Cpp, f: &Function, sig: &Signature) -> String {
     let mut o = String::new();
     let mut pre = Vec::new();
     let mut args = Vec::new();
@@ -629,7 +570,7 @@ fn cpp_default(t: &Ty, v: Option<&Value>) -> Option<String> {
 }
 
 /// A dictionary member: (C++ name, C++ type, default initializer, field).
-fn dict_members(s: &Scope, d: &str) -> Vec<(String, String, String, types::Field)> {
+fn dict_members(s: &Cpp, d: &str) -> Vec<(String, String, String, types::Field)> {
     let mut out = Vec::new();
     for f in s.dict_fields(d) {
         if !s.supported(&f.ty) {
@@ -690,7 +631,7 @@ fn dict_members(s: &Scope, d: &str) -> Vec<(String, String, String, types::Field
 }
 
 /// The dictionaries and unions a value type holds by value (they must be defined before it).
-fn value_deps(s: &Scope, t: &Ty, out: &mut Vec<String>) {
+fn value_deps(s: &Cpp, t: &Ty, out: &mut Vec<String>) {
     match t {
         Ty::Dictionary(d) => out.push(format!("dict:{d}")),
         Ty::Union(u) => {
@@ -703,7 +644,7 @@ fn value_deps(s: &Scope, t: &Ty, out: &mut Vec<String>) {
     }
 }
 
-fn emit_dict_struct(o: &mut String, s: &Scope, d: &str, input: bool, output: bool) {
+fn emit_dict_struct(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool) {
     let _ = writeln!(o, "/* dictionary {d}. The member initializers are the IDL defaults; an empty std::optional is a member left out. */\nstruct {d} {{");
     for (n, t, init, f) in dict_members(s, d) {
         let _ = writeln!(o, "    {t} {n}{init};{}", if f.required { " // required" } else { "" });
@@ -717,7 +658,7 @@ fn emit_dict_struct(o: &mut String, s: &Scope, d: &str, input: bool, output: boo
     let _ = writeln!(o, "}};\n");
 }
 
-fn emit_dict_defs(o: &mut String, s: &Scope, d: &str, input: bool, output: bool) {
+fn emit_dict_defs(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool) {
     let members = dict_members(s, d);
     if input {
         let c = abi::dict(d);
@@ -828,7 +769,7 @@ fn owned_elem_to_c(e: &Ty) -> (String, String) {
     }
 }
 
-fn emit_union_struct(o: &mut String, s: &Scope, u: &Union, input: bool, output: bool) {
+fn emit_union_struct(o: &mut String, s: &Cpp, u: &Union, input: bool, output: bool) {
     let name = union_name(u);
     let members: Vec<String> = u.members.iter().filter_map(|x| s.union_member(x)).collect();
     let base = format!("std::variant<{}>", members.join(", "));
@@ -843,7 +784,7 @@ fn emit_union_struct(o: &mut String, s: &Scope, u: &Union, input: bool, output: 
     let _ = writeln!(o, "}};\n");
 }
 
-fn emit_union_defs(o: &mut String, s: &Scope, u: &Union, input: bool, output: bool) {
+fn emit_union_defs(o: &mut String, s: &Cpp, u: &Union, input: bool, output: bool) {
     let name = union_name(u);
     let included: Vec<&Ty> = u.members.iter().filter(|x| s.union_member(x).is_some()).collect();
     if input {
@@ -892,7 +833,7 @@ fn emit_union_defs(o: &mut String, s: &Scope, u: &Union, input: bool, output: bo
     }
 }
 
-fn enum_type(o: &mut String, s: &Scope, e: &str) {
+fn enum_type(o: &mut String, s: &Cpp, e: &str) {
     let en = &s.m.enums[e];
     let c = abi::enum_c(e);
     let up = naming::upper_snake(e);
@@ -905,7 +846,7 @@ fn enum_type(o: &mut String, s: &Scope, e: &str) {
 }
 
 /// `std::function` type of a callback.
-fn callback_function(s: &Scope, c: &str) -> String {
+fn callback_function(s: &Cpp, c: &str) -> String {
     let m = s.m;
     let args: Vec<String> = m.callbacks[c].args.iter().filter_map(|a| types::resolve(m, &a.ty, &a.ext, false).ok()).map(|t| cb_arg(&t)).collect();
     format!("std::function<{}({})>", emit_c::callback_ret(m, c), args.join(", "))
@@ -922,7 +863,7 @@ fn emit_trampoline(o: &mut String, name: &str, function: &str, ret: &str, args: 
     let _ = writeln!(o, "        return (*static_cast<{function}*>(user_data))({});\n    }});\n}}\n", call.join(", "));
 }
 
-fn handle_class(o: &mut String, s: &Scope, h: &str, methods: &[Method], consts: &[String], usings: &BTreeSet<String>) {
+fn handle_class(o: &mut String, s: &Cpp, h: &str, methods: &[Method], consts: &[String], usings: &BTreeSet<String>) {
     let c = abi::handle(h);
     let parent = s.parent(h);
     let kind = if s.callback_interfaces.contains(&h.to_string()) { "callback interface" } else { "interface" };
@@ -993,7 +934,7 @@ fn constant(ty: &Ty, value: &Value) -> (String, String) {
 }
 
 /// Every class's methods, by class, in emission order, and the C functions the layer leaves to C.
-fn plan_methods(s: &Scope) -> (BTreeMap<String, Vec<(String, Method)>>, Vec<String>) {
+fn plan_methods(s: &Cpp) -> (BTreeMap<String, Vec<(String, Method)>>, Vec<String>) {
     let mut by_class: BTreeMap<String, Vec<(String, Method)>> = BTreeMap::new();
     let mut names: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut left_to_c = Vec::new();
@@ -1016,26 +957,8 @@ fn plan_methods(s: &Scope) -> (BTreeMap<String, Vec<(String, Method)>>, Vec<Stri
     (by_class, left_to_c)
 }
 
-/// The order classes are defined in: each after its parent.
-fn class_order(s: &Scope) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    fn visit(s: &Scope, h: &str, out: &mut Vec<String>) {
-        if out.iter().any(|x| x == h) {
-            return;
-        }
-        if let Some(p) = s.parent(h) {
-            visit(s, &p, out);
-        }
-        out.push(h.to_string());
-    }
-    for h in &s.handles {
-        visit(s, h, &mut out);
-    }
-    out
-}
-
 /// Dictionaries and unions in an order where each comes after the values it holds by value.
-fn value_order(s: &Scope) -> Vec<String> {
+fn value_order(s: &Cpp) -> Vec<String> {
     let mut deps: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for d in s.dicts.keys() {
         let mut v = Vec::new();
@@ -1072,8 +995,8 @@ fn value_order(s: &Scope) -> Vec<String> {
 }
 
 pub fn header(m: &Model, plan: &Plan, decls: &Decls) -> String {
-    let s = Scope::new(m, plan, decls);
-    let wired: Vec<Group> = wired_groups().into_iter().filter(|g| *g != groups::RUNTIME).collect();
+    let s = Cpp::new(m, plan, decls);
+    let wired: Vec<Group> = groups::wired();
     let mut o = String::new();
     let _ = writeln!(
         o,
@@ -1090,13 +1013,7 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls) -> String {
     for h in &s.handles {
         let _ = writeln!(o, "class {h};");
     }
-    let mut static_holders: BTreeSet<String> = BTreeSet::new();
-    for i in &s.functions {
-        let f = &plan.functions[*i];
-        if !s.handle_set.contains(&f.iface) {
-            static_holders.insert(f.iface.clone());
-        }
-    }
+    let static_holders = s.static_holders();
     for h in &static_holders {
         let _ = writeln!(o, "struct {h};");
     }
@@ -1133,7 +1050,7 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls) -> String {
     for (class, ms) in &methods {
         method_names.insert(class.clone(), ms.iter().map(|(n, _)| n.clone()).collect());
     }
-    for h in class_order(&s) {
+    for h in s.class_order() {
         let ms = methods.remove(&h).unwrap_or_default();
         // Names an ancestor also has: without a using-declaration the class's own would hide the ancestor's.
         let own: BTreeSet<String> = ms.iter().map(|(n, _)| n.clone()).collect();
@@ -1215,7 +1132,7 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls) -> String {
             }
         }
     }
-    for h in class_order(&s).iter().chain(static_holders.iter()) {
+    for h in s.class_order().iter().chain(static_holders.iter()) {
         for (_, mt) in methods.get(h).map(Vec::as_slice).unwrap_or(&[]) {
             o.push_str(&mt.def);
             o.push('\n');

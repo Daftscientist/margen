@@ -1,4 +1,8 @@
-# The conformance suite
+# The conformance suites
+
+There are two. The first, [cases.json](cases.json), is about **how a binding behaves**: ownership, identity, strings, errors, callbacks, threads. It uses a small part of the web API and runs against the C test double as well as the engine. The second, [web-cases.json](#the-web-suite), is about **what the web API gives**, and needs the engine.
+
+## The first suite
 
 One list of behaviours that **every** language binding must have, written once in [cases.json](cases.json) and run by every language. It is the answer to "does the Go binding do what the Python one does about embedded NULs, about a listener that fails, about releasing from another thread?": each one is a case here, and a language that does not run it, or that fails it, fails the build.
 
@@ -17,7 +21,7 @@ One list of behaviours that **every** language binding must have, written once i
 
 After every case the runner checks that the library holds no object and no string any more, and that no call came from a thread other than the document thread.
 
-## How a case is written
+### How a case is written
 
 A case is a list of steps, in JSON, so that no language is favoured:
 
@@ -53,7 +57,7 @@ A **listener action** is one of `{"log": "type"}` (also `currentTargetIs`, `even
 
 A case may name languages that cannot run it, with the reason, under `notApplicable`: for example Go has no unpaired surrogate to build, and Swift closures cannot throw. This is the only way a language skips a case.
 
-## Who runs it
+### Who runs it
 
 | Language | Runner | Run by |
 |---|---|---|
@@ -65,9 +69,28 @@ A case may name languages that cannot run it, with the reason, under `notApplica
 
 Each runner is a small interpreter: it reads `cases.json`, and has one function per operation that calls its language's API. It writes a report, one line per case (`ok ID`, `na ID reason`, `not ok ID message`), to the file named by `MARGEN_CONFORMANCE_REPORT`, and the language's `run.sh` then runs the checker on it.
 
+## The web suite
+
+[web-cases.json](web-cases.json) has 33 cases for the parts of the web API that programs use most: `querySelector` and `querySelectorAll`, `matches` and `closest`, `textContent` and `innerHTML`, children, siblings and changes to the tree, attributes and classes, the URL of a link, `element.style`, `getComputedStyle` (the cascade, a pseudo-element, a change that shows at once), and the CSS object model (style sheets, `insertRule`, a rule's style, `CSS.supports`, a disabled sheet). Rust, C, C++, Python and Bun each run all of them on the engine, and the runners check that nothing leaked (after each case; in Bun, whose collector decides when an object goes, at the end).
+
+A case is a list of steps, as in the first suite:
+
+```json
+{"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+{"op": "Window.getComputedStyle", "on": "$window", "args": ["$card"], "as": "$style"},
+{"op": "CSSStyleDeclaration.getPropertyValue", "on": "$style", "args": ["color"], "is": "rgb(102, 51, 153)"}
+```
+
+The difference is that `op` is always a member of the web API under its web name, never an operation of the suite (but for `downcast`, which views an object as a more derived interface; its argument is the interface). So no runner has a list of operations:
+
+- **Python and Bun** look the member up on the object, by the name the package promises. Runners: [`../python/tests/test_web_conformance.py`](../python/tests/test_web_conformance.py), [`../js/test/web-conformance.mjs`](../js/test/web-conformance.mjs).
+- **C, C++ and Rust** are compiled, so [`web_cases.py`](web_cases.py) writes the cases out as a program in each language, with the names and types of the API's description (`crates/margen/webapi/api.json`). A member that has another name or shape does not compile. `c/test/run.sh`, `cpp/test/run.sh` and `rust/test/run.sh` build and run them.
+
+Every case starts from the page and the window at the top of the file. A step has `op`, `on`, `args`, `as` and `is` as above, `set` for assigning an attribute, and `throws` with the error's `name` and `code`. A case that leaves an object behind because of an engine bug says so in `leavesBehind`, and fails when that stops being true.
+
 ## Geometry
 
-[geometry.json](geometry.json) is a second, smaller list for the engine alone, because the test double has no layout: pages, and what their elements report through `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*` in a window with the `Style` and `Layout` engines. The five supported languages run every case, and none can skip one. A case has
+[geometry.json](geometry.json) is a third, smaller list for the engine alone, because the test double has no layout: pages, and what their elements report through `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*` in a window with the `Style` and `Layout` engines. The five supported languages run every case, and none can skip one. A case has
 
 | Key | Meaning |
 |---|---|
@@ -91,12 +114,16 @@ python3 check.py --validate         # the case file is well formed
 python3 check.py --adapters         # every runner mentions every operation the cases use
 python3 check.py LANGUAGE REPORT    # REPORT covers every case, none failed, and every `na` is allowed by the case
 python3 check.py --all DIRECTORY    # the same for DIRECTORY/<language>.txt for every language (CI does this)
+python3 check.py --web LANGUAGE REPORT   # REPORT covers every case of the web suite
+python3 check.py --engine DIRECTORY # both suites, for the five languages that run on the engine
 python3 check.py --self-test
 ```
 
 The check fails when a language has no line for a case, a line names a case that does not exist, a case failed, or a language says `na` for a case that does not list it. Adding a case to `cases.json` therefore fails every language until each one runs it; adding an operation fails `--adapters` until every runner handles it.
 
-## Adding to the suite
+## Adding to a suite
+
+For the web suite, add the case to `web-cases.json` and run `python3 check.py --validate`; no runner changes. For the first suite:
 
 1. Add the case to `cases.json` (and the operation to `ops` and to every runner if it needs a new one).
 2. Run `python3 check.py --validate`.

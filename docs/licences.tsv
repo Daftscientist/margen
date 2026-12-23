@@ -7,6 +7,15 @@ bindings/cpp/test/conformance.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/cpp/test/geometry.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/cpp/test/semantics.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/js/addon/window_addon.c	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/js/lib/bun/abi.js	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/js/lib/bun/web.js	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/js/lib/cssstyle.d.ts	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/js/lib/cssstyle.js	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/js/lib/web.d.ts	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/python/src/margen/_web_abi.py	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/python/src/margen/cssstyle.py	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/python/src/margen/web.py	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/python/src/margen/web.pyi	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/testdouble/include/margen/window.h	LGPL-2.1-or-later	copyleft	tag	own	-
 crates/animtimeline/native/Source/WebCore/animation/AcceleratedEffectStackUpdater.cpp	BSD-2-Clause	permissive	header	webkit	animtimeline
 crates/animtimeline/native/Source/WebCore/animation/AcceleratedEffectStackUpdater.h	BSD-2-Clause	permissive	header	webkit	animtimeline

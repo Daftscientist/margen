@@ -21,49 +21,6 @@ using System.Threading.Tasks;
 namespace Margen;
 
 [StructLayout(LayoutKind.Sequential)]
-internal unsafe struct EventInitStruct
-{
-    public nuint StructSize;
-    public byte Bubbles;
-    public byte Cancelable;
-    public byte Composed;
-    public byte Trusted;
-}
-
-internal static unsafe class EventInitNative
-{
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern void margen_event_init_default(EventInitStruct* result);
-}
-
-/// <summary>
-/// <c>dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }</c>
-/// </summary>
-/// <remarks>A member that is not set takes the IDL default. A nullable member that is null was left out: the engine then behaves as if it were absent.</remarks>
-public sealed unsafe class EventInit
-{
-    /// <summary>Defaults to false.</summary>
-    public bool Bubbles { get; set; }
-    /// <summary>Defaults to false.</summary>
-    public bool Cancelable { get; set; }
-    /// <summary>Defaults to false.</summary>
-    public bool Composed { get; set; }
-
-    /// <summary>The C struct: first filled with the IDL defaults by the library, then with this object's members. A null dictionary is a NULL pointer, which the engine reads as all defaults.</summary>
-    internal static EventInitStruct* ToNative(EventInit? value, Arena arena)
-    {
-        if (value is null)
-            return null;
-        var native = arena.Alloc<EventInitStruct>();
-        EventInitNative.margen_event_init_default(native);
-        native->Bubbles = (byte)(value.Bubbles ? 1 : 0);
-        native->Cancelable = (byte)(value.Cancelable ? 1 : 0);
-        native->Composed = (byte)(value.Composed ? 1 : 0);
-        return native;
-    }
-}
-
-[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct AddEventListenerOptionsStruct
 {
     public nuint StructSize;
@@ -82,7 +39,7 @@ internal static unsafe class AddEventListenerOptionsNative
 }
 
 /// <summary>
-/// <c>dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; } (capture is inherited)</c>
+/// <c>dictionary AddEventListenerOptions</c>
 /// </summary>
 /// <remarks>A member that is not set takes the IDL default. A nullable member that is null was left out: the engine then behaves as if it were absent.</remarks>
 public sealed unsafe class AddEventListenerOptions
@@ -125,7 +82,7 @@ internal static unsafe class ElementCreationOptionsNative
 }
 
 /// <summary>
-/// <c>dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)</c>
+/// <c>dictionary ElementCreationOptions</c>
 /// </summary>
 /// <remarks>A member that is not set takes the IDL default. A nullable member that is null was left out: the engine then behaves as if it were absent.</remarks>
 public sealed unsafe class ElementCreationOptions
@@ -138,6 +95,49 @@ public sealed unsafe class ElementCreationOptions
             return null;
         var native = arena.Alloc<ElementCreationOptionsStruct>();
         ElementCreationOptionsNative.margen_element_creation_options_default(native);
+        return native;
+    }
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct EventInitStruct
+{
+    public nuint StructSize;
+    public byte Bubbles;
+    public byte Cancelable;
+    public byte Composed;
+    public byte Trusted;
+}
+
+internal static unsafe class EventInitNative
+{
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void margen_event_init_default(EventInitStruct* result);
+}
+
+/// <summary>
+/// <c>dictionary EventInit</c>
+/// </summary>
+/// <remarks>A member that is not set takes the IDL default. A nullable member that is null was left out: the engine then behaves as if it were absent.</remarks>
+public sealed unsafe class EventInit
+{
+    /// <summary>Defaults to false.</summary>
+    public bool Bubbles { get; set; }
+    /// <summary>Defaults to false.</summary>
+    public bool Cancelable { get; set; }
+    /// <summary>Defaults to false.</summary>
+    public bool Composed { get; set; }
+
+    /// <summary>The C struct: first filled with the IDL defaults by the library, then with this object's members. A null dictionary is a NULL pointer, which the engine reads as all defaults.</summary>
+    internal static EventInitStruct* ToNative(EventInit? value, Arena arena)
+    {
+        if (value is null)
+            return null;
+        var native = arena.Alloc<EventInitStruct>();
+        EventInitNative.margen_event_init_default(native);
+        native->Bubbles = (byte)(value.Bubbles ? 1 : 0);
+        native->Cancelable = (byte)(value.Cancelable ? 1 : 0);
+        native->Composed = (byte)(value.Composed ? 1 : 0);
         return native;
     }
 }
@@ -321,13 +321,13 @@ internal static unsafe class NodeNative
     internal static extern MargenString margen_node_node_name(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int margen_node_has_child_nodes(IntPtr self, out byte result);
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr margen_node_first_child(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
     internal static extern int margen_node_append_child(IntPtr self, IntPtr node, out IntPtr result);
-
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_node_has_child_nodes(IntPtr self, out byte result);
 }
 
 /// <summary>
@@ -352,7 +352,7 @@ public unsafe class Node : EventTarget
         return result;
     }
 
-    /// <summary><c>readonly attribute DOMString nodeName</c></summary>
+    /// <summary><c>attribute DOMString nodeName; (getter)</c></summary>
     public string NodeName
     {
         get
@@ -362,35 +362,6 @@ public unsafe class Node : EventTarget
             return Runtime.TakeString(result);
         }
     }
-
-    /// <summary><c>readonly attribute Node? firstChild</c></summary>
-    public Node? FirstChild
-    {
-        get
-        {
-            var result = NodeNative.margen_node_first_child(Handle);
-            GC.KeepAlive(this);
-            return Node.Wrap(result);
-        }
-    }
-
-    /// <summary><c>[CEReactions] Node appendChild(Node node)</c></summary>
-    public Node AppendChild(Node node)
-    {
-        using var arena = new Arena();
-        ArgumentNullException.ThrowIfNull(node);
-        Runtime.Check(NodeNative.margen_node_append_child(Handle, node.Handle, out var result));
-        GC.KeepAlive(this);
-        GC.KeepAlive(node);
-        return Node.Wrap(result)!;
-    }
-
-    /// <summary>
-    /// <see cref="AppendChild"/> on a thread of the library's own, so the caller does not wait for the engine
-    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
-    /// </summary>
-    public Task<Node> AppendChildAsync(Node node)
-        => Library.RunAsync(() => AppendChild(node));
 
     /// <summary><c>boolean hasChildNodes()</c></summary>
     public bool HasChildNodes()
@@ -407,124 +378,178 @@ public unsafe class Node : EventTarget
     /// </summary>
     public Task<bool> HasChildNodesAsync()
         => Library.RunAsync(() => HasChildNodes());
+
+    /// <summary><c>attribute Node? firstChild; (getter)</c></summary>
+    public Node? FirstChild
+    {
+        get
+        {
+            var result = NodeNative.margen_node_first_child(Handle);
+            GC.KeepAlive(this);
+            return Node.Wrap(result);
+        }
+    }
+
+    /// <summary><c>Node appendChild(Node node)</c></summary>
+    public Node AppendChild(Node node)
+    {
+        using var arena = new Arena();
+        ArgumentNullException.ThrowIfNull(node);
+        Runtime.Check(NodeNative.margen_node_append_child(Handle, node.Handle, out var result));
+        GC.KeepAlive(this);
+        GC.KeepAlive(node);
+        return Node.Wrap(result)!;
+    }
+
+    /// <summary>
+    /// <see cref="AppendChild"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task<Node> AppendChildAsync(Node node)
+        => Library.RunAsync(() => AppendChild(node));
 }
 
-internal static unsafe class ElementNative
+internal static unsafe class EventNative
 {
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr margen_element_retain(IntPtr self);
+    internal static extern IntPtr margen_event_retain(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr margen_element_downcast(IntPtr other);
+    internal static extern int margen_event_new(MargenStr type_, void* eventInitDict, out IntPtr result);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern MargenString margen_element_tag_name(IntPtr self);
+    internal static extern MargenString margen_event_type(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern MargenString margen_element_id(IntPtr self);
+    internal static extern IntPtr margen_event_current_target(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_element_set_id(IntPtr self, MargenStr value);
-
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_element_get_attribute(IntPtr self, MargenStr qualifiedName, out MargenString result);
-
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_element_set_attribute(IntPtr self, MargenStr qualifiedName, MargenStr value);
-
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr margen_element_class_list(IntPtr self);
+    internal static extern byte margen_event_bubbles(IntPtr self);
 }
 
 /// <summary>
-/// The <c>Element</c> interface (<c>margen_element</c>).
+/// The <c>Event</c> interface (<c>margen_event</c>).
 /// </summary>
-public unsafe class Element : Node
+public unsafe class Event : MargenObject
 {
-    internal Element(IntPtr handle) : base(handle)
+    internal static readonly IntPtr ReleaseFunction = Native.Export("margen_event_release");
+
+    internal Event(IntPtr handle) : base(handle, ReleaseFunction)
     {
     }
 
     /// <summary>Takes over one reference to an engine object. A NULL handle becomes null.</summary>
-    internal new static Element? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new Element(handle);
+    internal static Event? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new Event(handle);
 
-    /// <summary>The same object seen as a <see cref="Element"/>, or null if it is not one.</summary>
-    public new static Element? Downcast(EventTarget other)
+    /// <summary><c>constructor(DOMString type, optional EventInit eventInitDict = {})</c></summary>
+    public Event(string type_, EventInit? eventInitDict = null) : this(Construct(type_, eventInitDict))
     {
-        ArgumentNullException.ThrowIfNull(other);
-        var cast = ElementNative.margen_element_downcast(other.Handle);
-        var result = cast == IntPtr.Zero ? null : Wrap(ElementNative.margen_element_retain(cast));
-        GC.KeepAlive(other); // `cast` borrows its reference until the retain
+    }
+
+    private static IntPtr Construct(string type_, EventInit? eventInitDict = null)
+    {
+        using var arena = new Arena();
+        Runtime.Check(EventNative.margen_event_new(arena.Str(type_), EventInit.ToNative(eventInitDict, arena), out var result));
         return result;
     }
 
-    /// <summary><c>readonly attribute DOMString tagName</c></summary>
-    public string TagName
+    /// <summary><c>attribute DOMString type; (getter)</c></summary>
+    public string Type
     {
         get
         {
-            var result = ElementNative.margen_element_tag_name(Handle);
+            var result = EventNative.margen_event_type(Handle);
             GC.KeepAlive(this);
             return Runtime.TakeString(result);
         }
     }
 
-    /// <summary><c>[CEReactions, Reflect] attribute DOMString id</c></summary>
-    public string Id
+    /// <summary><c>attribute EventTarget? currentTarget; (getter)</c></summary>
+    public EventTarget? CurrentTarget
     {
         get
         {
-            var result = ElementNative.margen_element_id(Handle);
+            var result = EventNative.margen_event_current_target(Handle);
+            GC.KeepAlive(this);
+            return EventTarget.Wrap(result);
+        }
+    }
+
+    /// <summary><c>attribute boolean bubbles; (getter)</c></summary>
+    public bool Bubbles
+    {
+        get
+        {
+            var result = EventNative.margen_event_bubbles(Handle);
+            GC.KeepAlive(this);
+            return result != 0;
+        }
+    }
+}
+
+internal static unsafe class DOMTokenListNative
+{
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr margen_dom_token_list_retain(IntPtr self);
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern uint margen_dom_token_list_length(IntPtr self);
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int margen_dom_token_list_add(IntPtr self, MargenStrSlice tokens);
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern MargenString margen_dom_token_list_value(IntPtr self);
+}
+
+/// <summary>
+/// The <c>DOMTokenList</c> interface (<c>margen_dom_token_list</c>).
+/// </summary>
+public unsafe class DOMTokenList : MargenObject
+{
+    internal static readonly IntPtr ReleaseFunction = Native.Export("margen_dom_token_list_release");
+
+    internal DOMTokenList(IntPtr handle) : base(handle, ReleaseFunction)
+    {
+    }
+
+    /// <summary>Takes over one reference to an engine object. A NULL handle becomes null.</summary>
+    internal static DOMTokenList? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new DOMTokenList(handle);
+
+    /// <summary><c>attribute unsigned long length; (getter)</c></summary>
+    public uint Length
+    {
+        get
+        {
+            var result = DOMTokenListNative.margen_dom_token_list_length(Handle);
+            GC.KeepAlive(this);
+            return result;
+        }
+    }
+
+    /// <summary><c>undefined add(DOMString... tokens)</c></summary>
+    public void Add(params string[] tokens)
+    {
+        using var arena = new Arena();
+        Runtime.Check(DOMTokenListNative.margen_dom_token_list_add(Handle, arena.StrSlice(tokens)));
+        GC.KeepAlive(this);
+    }
+
+    /// <summary>
+    /// <see cref="Add"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task AddAsync(params string[] tokens)
+        => Library.RunAsync(() => Add(tokens));
+
+    /// <summary><c>attribute DOMString value; (getter)</c></summary>
+    public string Value
+    {
+        get
+        {
+            var result = DOMTokenListNative.margen_dom_token_list_value(Handle);
             GC.KeepAlive(this);
             return Runtime.TakeString(result);
-        }
-        set
-        {
-            using var arena = new Arena();
-            Runtime.Check(ElementNative.margen_element_set_id(Handle, arena.Str(value)));
-            GC.KeepAlive(this);
-        }
-    }
-
-    /// <summary><c>DOMString? getAttribute(DOMString qualifiedName)</c></summary>
-    public string? GetAttribute(string qualifiedName)
-    {
-        using var arena = new Arena();
-        Runtime.Check(ElementNative.margen_element_get_attribute(Handle, arena.Str(qualifiedName), out var result));
-        GC.KeepAlive(this);
-        return Runtime.TakeNullableString(result);
-    }
-
-    /// <summary>
-    /// <see cref="GetAttribute"/> on a thread of the library's own, so the caller does not wait for the engine
-    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
-    /// </summary>
-    public Task<string?> GetAttributeAsync(string qualifiedName)
-        => Library.RunAsync(() => GetAttribute(qualifiedName));
-
-    /// <summary><c>[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)</c></summary>
-    public void SetAttribute(string qualifiedName, string value)
-    {
-        using var arena = new Arena();
-        Runtime.Check(ElementNative.margen_element_set_attribute(Handle, arena.Str(qualifiedName), arena.Str(value)));
-        GC.KeepAlive(this);
-    }
-
-    /// <summary>
-    /// <see cref="SetAttribute"/> on a thread of the library's own, so the caller does not wait for the engine
-    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
-    /// </summary>
-    public Task SetAttributeAsync(string qualifiedName, string value)
-        => Library.RunAsync(() => SetAttribute(qualifiedName, value));
-
-    /// <summary><c>[SameObject, PutForwards=value] readonly attribute DOMTokenList classList</c></summary>
-    public DOMTokenList ClassList
-    {
-        get
-        {
-            var result = ElementNative.margen_element_class_list(Handle);
-            GC.KeepAlive(this);
-            return DOMTokenList.Wrap(result)!;
         }
     }
 }
@@ -566,7 +591,7 @@ public unsafe class Document : Node
         return result;
     }
 
-    /// <summary><c>[CallWith=CurrentDocument] constructor()</c></summary>
+    /// <summary><c>constructor()</c></summary>
     public Document(Document? document) : this(Construct(document))
     {
     }
@@ -579,7 +604,7 @@ public unsafe class Document : Node
         return result;
     }
 
-    /// <summary><c>[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})</c></summary>
+    /// <summary><c>Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})</c></summary>
     public Element CreateElement(string localName, StringOrElementCreationOptions? options = null)
     {
         using var arena = new Arena();
@@ -596,82 +621,124 @@ public unsafe class Document : Node
         => Library.RunAsync(() => CreateElement(localName, options));
 }
 
-internal static unsafe class EventNative
+internal static unsafe class ElementNative
 {
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr margen_event_retain(IntPtr self);
+    internal static extern IntPtr margen_element_retain(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_event_new(MargenStr type_, void* eventInitDict, out IntPtr result);
+    internal static extern IntPtr margen_element_downcast(IntPtr other);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern MargenString margen_event_type(IntPtr self);
+    internal static extern MargenString margen_element_tag_name(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern byte margen_event_bubbles(IntPtr self);
+    internal static extern MargenString margen_element_id(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr margen_event_current_target(IntPtr self);
+    internal static extern int margen_element_set_id(IntPtr self, MargenStr value);
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr margen_element_class_list(IntPtr self);
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int margen_element_get_attribute(IntPtr self, MargenStr qualifiedName, out MargenString result);
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int margen_element_set_attribute(IntPtr self, MargenStr qualifiedName, MargenStr value);
 }
 
 /// <summary>
-/// The <c>Event</c> interface (<c>margen_event</c>).
+/// The <c>Element</c> interface (<c>margen_element</c>).
 /// </summary>
-public unsafe class Event : MargenObject
+public unsafe class Element : Node
 {
-    internal static readonly IntPtr ReleaseFunction = Native.Export("margen_event_release");
-
-    internal Event(IntPtr handle) : base(handle, ReleaseFunction)
+    internal Element(IntPtr handle) : base(handle)
     {
     }
 
     /// <summary>Takes over one reference to an engine object. A NULL handle becomes null.</summary>
-    internal static Event? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new Event(handle);
+    internal new static Element? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new Element(handle);
 
-    /// <summary><c>constructor(DOMString type, optional EventInit eventInitDict = {})</c></summary>
-    public Event(string type_, EventInit? eventInitDict = null) : this(Construct(type_, eventInitDict))
+    /// <summary>The same object seen as a <see cref="Element"/>, or null if it is not one.</summary>
+    public new static Element? Downcast(EventTarget other)
     {
-    }
-
-    private static IntPtr Construct(string type_, EventInit? eventInitDict = null)
-    {
-        using var arena = new Arena();
-        Runtime.Check(EventNative.margen_event_new(arena.Str(type_), EventInit.ToNative(eventInitDict, arena), out var result));
+        ArgumentNullException.ThrowIfNull(other);
+        var cast = ElementNative.margen_element_downcast(other.Handle);
+        var result = cast == IntPtr.Zero ? null : Wrap(ElementNative.margen_element_retain(cast));
+        GC.KeepAlive(other); // `cast` borrows its reference until the retain
         return result;
     }
 
-    /// <summary><c>readonly attribute DOMString type</c></summary>
-    public string Type
+    /// <summary><c>attribute DOMString tagName; (getter)</c></summary>
+    public string TagName
     {
         get
         {
-            var result = EventNative.margen_event_type(Handle);
+            var result = ElementNative.margen_element_tag_name(Handle);
             GC.KeepAlive(this);
             return Runtime.TakeString(result);
         }
     }
 
-    /// <summary><c>readonly attribute boolean bubbles</c></summary>
-    public bool Bubbles
+    /// <summary><c>attribute DOMString id; (getter)</c></summary>
+    public string Id
     {
         get
         {
-            var result = EventNative.margen_event_bubbles(Handle);
+            var result = ElementNative.margen_element_id(Handle);
             GC.KeepAlive(this);
-            return result != 0;
+            return Runtime.TakeString(result);
+        }
+        set
+        {
+            using var arena = new Arena();
+            Runtime.Check(ElementNative.margen_element_set_id(Handle, arena.Str(value)));
+            GC.KeepAlive(this);
         }
     }
 
-    /// <summary><c>readonly attribute EventTarget? currentTarget</c></summary>
-    public EventTarget? CurrentTarget
+    /// <summary><c>attribute DOMTokenList classList; (getter)</c></summary>
+    public DOMTokenList ClassList
     {
         get
         {
-            var result = EventNative.margen_event_current_target(Handle);
+            var result = ElementNative.margen_element_class_list(Handle);
             GC.KeepAlive(this);
-            return EventTarget.Wrap(result);
+            return DOMTokenList.Wrap(result)!;
         }
     }
+
+    /// <summary><c>DOMString? getAttribute(DOMString qualifiedName)</c></summary>
+    public string? GetAttribute(string qualifiedName)
+    {
+        using var arena = new Arena();
+        Runtime.Check(ElementNative.margen_element_get_attribute(Handle, arena.Str(qualifiedName), out var result));
+        GC.KeepAlive(this);
+        return Runtime.TakeNullableString(result);
+    }
+
+    /// <summary>
+    /// <see cref="GetAttribute"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task<string?> GetAttributeAsync(string qualifiedName)
+        => Library.RunAsync(() => GetAttribute(qualifiedName));
+
+    /// <summary><c>undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)</c></summary>
+    public void SetAttribute(string qualifiedName, string value)
+    {
+        using var arena = new Arena();
+        Runtime.Check(ElementNative.margen_element_set_attribute(Handle, arena.Str(qualifiedName), arena.Str(value)));
+        GC.KeepAlive(this);
+    }
+
+    /// <summary>
+    /// <see cref="SetAttribute"/> on a thread of the library's own, so the caller does not wait for the engine
+    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
+    /// </summary>
+    public Task SetAttributeAsync(string qualifiedName, string value)
+        => Library.RunAsync(() => SetAttribute(qualifiedName, value));
 }
 
 internal static unsafe class EventListenerNative
@@ -698,7 +765,7 @@ public unsafe class EventListener : MargenObject
     internal static EventListener? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new EventListener(handle);
 
     /// <summary>
-    /// <c>callback interface EventListener { undefined handleEvent(Event event); }</c>
+    /// <c>callback interface EventListener</c>
     /// </summary>
     /// <param name="callback">
     /// Called, on the thread whose call caused the event, each time the engine calls this listener. An exception it throws is reported
@@ -733,71 +800,4 @@ public unsafe class EventListener : MargenObject
             Library.ReportCallbackException(exception);
         }
     }
-}
-
-internal static unsafe class DOMTokenListNative
-{
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr margen_dom_token_list_retain(IntPtr self);
-
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern uint margen_dom_token_list_length(IntPtr self);
-
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern MargenString margen_dom_token_list_value(IntPtr self);
-
-    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_dom_token_list_add(IntPtr self, MargenStrSlice tokens);
-}
-
-/// <summary>
-/// The <c>DOMTokenList</c> interface (<c>margen_dom_token_list</c>).
-/// </summary>
-public unsafe class DOMTokenList : MargenObject
-{
-    internal static readonly IntPtr ReleaseFunction = Native.Export("margen_dom_token_list_release");
-
-    internal DOMTokenList(IntPtr handle) : base(handle, ReleaseFunction)
-    {
-    }
-
-    /// <summary>Takes over one reference to an engine object. A NULL handle becomes null.</summary>
-    internal static DOMTokenList? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new DOMTokenList(handle);
-
-    /// <summary><c>readonly attribute unsigned long length</c></summary>
-    public uint Length
-    {
-        get
-        {
-            var result = DOMTokenListNative.margen_dom_token_list_length(Handle);
-            GC.KeepAlive(this);
-            return result;
-        }
-    }
-
-    /// <summary><c>[CEReactions] stringifier attribute DOMString value</c></summary>
-    public string Value
-    {
-        get
-        {
-            var result = DOMTokenListNative.margen_dom_token_list_value(Handle);
-            GC.KeepAlive(this);
-            return Runtime.TakeString(result);
-        }
-    }
-
-    /// <summary><c>[CEReactions] undefined add(DOMString... tokens)</c></summary>
-    public void Add(params string[] tokens)
-    {
-        using var arena = new Arena();
-        Runtime.Check(DOMTokenListNative.margen_dom_token_list_add(Handle, arena.StrSlice(tokens)));
-        GC.KeepAlive(this);
-    }
-
-    /// <summary>
-    /// <see cref="Add"/> on a thread of the library's own, so the caller does not wait for the engine
-    /// (<see cref="Library.RunAsync{T}"/>). The arguments are used when the call runs, not when this method returns.
-    /// </summary>
-    public Task AddAsync(params string[] tokens)
-        => Library.RunAsync(() => Add(tokens));
 }

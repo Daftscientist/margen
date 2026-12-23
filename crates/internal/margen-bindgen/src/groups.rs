@@ -370,6 +370,11 @@ pub const UNWIRED_DIR: &str = "crates/internal/margen-bindgen/generated";
 /// one library and ships the one header that wraps them all (`margen/web.hpp`, see `emit_hpp.rs`).
 pub const CPP_DIR: &str = "crates/margen/webapi";
 
+/// Where the Python package's and the JavaScript package's generated modules are written, below the repository root. The
+/// directories hold hand-written files too (the runtime layers).
+pub const PYTHON_DIR: &str = "bindings/python/src/margen";
+pub const JS_DIR: &str = "bindings/js/lib";
+
 /// The directory, below the repository root, that holds the generated files of `g`: `<crate>/webapi` for a wired crate,
 /// [`UNWIRED_DIR`] otherwise.
 pub fn output_dir(g: Group) -> String {
@@ -378,6 +383,12 @@ pub fn output_dir(g: Group) -> String {
         Some((_, dir)) => format!("{dir}/webapi"),
         None => UNWIRED_DIR.to_string(),
     }
+}
+
+/// The groups whose C functions a crate compiles (their files are written to a crate, not to [`UNWIRED_DIR`]): what
+/// `libmargen` exports, and so what the C++, Python and JavaScript layers wrap.
+pub fn wired() -> Vec<Group> {
+    all().filter(|g| *g != RUNTIME && output_dir(*g) != UNWIRED_DIR).collect()
 }
 
 /// Every directory that [`output_path`] writes into, sorted.
@@ -400,8 +411,12 @@ pub fn output_dirs() -> Vec<String> {
 /// in [`UNWIRED_DIR`]. The C++ layer (`cpp/web.hpp`, `cpp/web_runtime.hpp`) goes to [`CPP_DIR`]`/margen`.
 pub fn output_path(name: &str) -> String {
     let (dir, rest) = name.split_once('/').unwrap_or(("", name));
-    if dir == "cpp" {
-        return format!("{CPP_DIR}/margen/{rest}");
+    match dir {
+        "cpp" => return format!("{CPP_DIR}/margen/{rest}"),
+        "api" => return format!("{CPP_DIR}/{rest}"),
+        "python" => return format!("{PYTHON_DIR}/{rest}"),
+        "js" => return format!("{JS_DIR}/{rest}"),
+        _ => {}
     }
     let file = rest.strip_prefix("glue/").unwrap_or(rest);
     let stem = file.rsplit_once('.').map_or(file, |(stem, _)| stem);

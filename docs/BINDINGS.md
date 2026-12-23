@@ -505,10 +505,10 @@ image.save("page.png")
 
 ```ts
 import { Window } from "margen";
-import { Style } from "@margen/cssstyle";
-import { Layout } from "@margen/boxlayout";
-import { record } from "@margen/paintlist";
-import { rasterize } from "@margen/pixpaint";
+import { Style } from "margen/cssstyle";
+import { Layout } from "margen/boxlayout";
+import { record } from "margen/paintlist";
+import { rasterize } from "margen/pixpaint";
 
 const window = new Window({ html, baseURL: "https://example.com/users/", width: 1280, height: 720,
                             engines: [new Style(), new Layout()] });
@@ -548,9 +548,11 @@ let png = margen_pixpaint::rasterize(&margen_paintlist::record(&card)?, 2.0)?.to
   - A call from any of your program's threads, the one that made the window included, is handed to the engine thread and waits for its result (a few microseconds, plus the calls ahead of it). `window.batch(fn)` (Rust, C++, Python) runs many calls in one hop.
   - A callback runs on the thread whose call caused it, and may call the library. It must not wait for another thread that is calling the library, for a lock such a thread holds, or for an async variant to finish: the engine is busy until the callback returns, so the two would wait for each other. The same holds inside a batch.
   - Rust handles are `Send + Sync`, and the closures given to the engine must be `Send`. In JavaScript every thread, the main one or a worker, has windows of its own; a document cannot be passed between workers.
-- **Callbacks** (event listeners, the `Load` engine's hook) are plain functions; an exception inside one is reported (`sys.unraisablehook`, `reportError`) and never reaches the engine.
+- **Callbacks** (event listeners, the `Load` engine's hook) are plain functions; an exception inside one is reported and never reaches the engine: to `sys.unraisablehook` in Python, and in JavaScript to `console.error` or the function given to `setCallbackErrorHandler`.
+- **There is no current page,** so a constructor or a static function that a browser runs in the page's document takes the document first: `Range(document)`, `CSS.supports(document, "color", "red")`, in every language.
+- **Lists are lists.** `NodeList`, `HTMLCollection`, `CSSRuleList` and the others can be indexed and looped over, in Python (`len(card.children)`, `card.children[0]`) and in JavaScript. What the web also reaches by name (`form.elements.q`) is `named_item("q")`; `dataset` can be read and written by name.
 - **Typed:** `.pyi` stubs and TypeScript declarations are generated from the same WebIDL (the TypeScript shapes match `lib.dom.d.ts`).
-- **Packages mirror the crates** in every language (`margen-boxlayout` on crates.io and PyPI, `@margen/boxlayout` on npm); `margen` holds `Window` and the DOM, and `margen-all` installs everything. Each ships only its crate's native library, linked to the one below it, so the DOM exists once.
+- **One package per language, one module per crate.** `margen` holds the `Window` and the DOM, and an engine is a module named after its crate: `margen.cssstyle` in Python, `margen/cssstyle` in JavaScript. (The first design had one package per crate. The library is one file, so a release is one package: [DECISIONS.md](DECISIONS.md), "2026-12-22: distribution".)
 
 **Speed: every call as close to a plain function call as the language allows**
 
@@ -560,6 +562,8 @@ let png = margen_pixpaint::rasterize(&margen_paintlist::record(&card)?, 2.0)?.to
 | Python | 30 to 40 ns | A CPython extension generated from WebIDL (PyO3): the fast calling convention, attributes as type slots. The GIL is released only for heavy calls (loading, layout, rendering), never for getters. Free-threaded Python 3.13t is supported. One wheel per CPython version. |
 | Bun | 10 to 20 ns | `bun:ffi` compiles each binding to a direct call; numbers and handles pass as plain values, strings as pointer and length. |
 | Node | 20 to 40 ns | A Node-API addon; hot getters use V8 Fast API calls where Node exposes them. |
+
+Where they stand (2026-12-22): Rust, C and C++ meet the target inside a batch, Python and Bun do not. A bare call costs 94 ns in Python (it is `ctypes` today, not the extension) and 4 ns in Bun; reading an element's tag name costs about 1,000 ns in Python inside a batch, and in Bun it always includes the hand-over to the engine's thread, some microseconds. All measurements are in [bindings/README.md](../bindings/README.md#cost-of-a-call), and what closes the gap in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
 
 The same four techniques apply in every language with wrappers:
 - **One wrapper per node:** the native node keeps its wrapper, so the same node is always the same object (`is` and `===` work) and nothing is allocated on repeat access.
@@ -582,20 +586,22 @@ change to the generator's tests in `crates/internal/margen-docgen/tests/signatur
 
 ## 21. Other languages
 
-Every other language binds the C ABI. The headers are designed so that each language's standard FFI can consume them, preferably by generating the binding from the headers:
+Every other language binds the C ABI. For Python and Bun, `margen-bindgen` writes the whole API, with its types (`.pyi`, `.d.ts`), from the same definitions as the headers; the description it works from is also written to `crates/margen/webapi/api.json`, for tools and for other languages. The headers are designed so that each language's standard FFI can consume them:
 
 | Language | Mechanism | Notes |
 |---|---|---|
-| Python | `cffi` (API mode) reading the headers, or `ctypes` | A class per interface with `__del__` (or `weakref.finalize`) releasing the handle; properties for attributes; `DomException` subclasses per code; callbacks through `ffi.callback`, user data is a handle into a table that keeps the Python callable alive until `free_user_data`. |
+| Python | `ctypes`, generated by `margen-bindgen` | Nothing to compile. A class per interface, whose object holds one reference and releases it when it is collected; one Python object per engine object; properties for attributes; `DOMException` subclasses per code; keyword arguments for an options dictionary; one function pointer per kind of callback, with a number as user data that names the Python callable in a table until `free_user_data`. The struct layouts are generated from the same description as the headers and checked against them (`bindings/layout/check.py`). A CPython extension made from the same description is the next step ([STUBS.md](STUBS.md#bindings-on-the-real-engine-2026-12-22)). |
 | Go | `cgo` | Ordinary calls from any goroutine (a call that reports an error keeps its goroutine on one OS thread until it has read the error); `runtime.SetFinalizer` releases the handle; callbacks through exported Go functions and `cgo.Handle` as user data. |
 | C# | P/Invoke (`LibraryImport` source generator) | One wrapper class per interface with `Dispose` and a finaliser that release the handle (the finaliser runs on its own thread; the hand-over makes that safe), and a `Task` variant of every operation; callbacks through `UnmanagedCallersOnly` functions and `GCHandle` user data. |
 | Swift | The headers as a Clang module (`module.modulemap`) | Final `Sendable` classes wrapping the handle, `deinit` releases; `throws` for status-returning functions, and an `async` overload of each on an `Engine` actor; closures boxed with `Unmanaged` as user data. Swift's C++ interop is not needed. |
-| JavaScript on Bun | `bun:ffi` (`dlopen`) | Nothing to compile, and it works in a `bun build --compile` executable. `bun:ffi` has no structs by value, so a `margen_str` argument is passed as its two words, which is how the platform conventions pass such a struct (registers on x86-64 System V and AArch64, a pointer to a copy on Windows), and a `margen_string` result is read as its address plus `margen_last_string_length()`; its bytes are copied into a JavaScript buffer and the string freed by `margen_string_copy_and_free`, because Bun misreads some addresses it did not produce itself. Bun finalises objects on the thread that owns them, so a collected wrapper releases directly. Callbacks are `JSCallback`s through one shared function and an id as user data. Dictionaries and unions are byte buffers laid out as the headers say. |
+| JavaScript on Bun | `bun:ffi` (`dlopen`), generated by `margen-bindgen` | Nothing to compile, and it works in a `bun build --compile` executable. `bun:ffi` has no structs by value, so a `margen_str` argument is passed as its two words, which is how the platform conventions pass such a struct (registers on x86-64 System V and AArch64, a pointer to a copy on Windows), and a `margen_string` result is read as its address plus `margen_last_string_length()`; its bytes are copied into a JavaScript buffer and the string freed by `margen_string_copy_and_free`, because Bun misreads some addresses it did not produce itself. Bun finalises objects on the thread that owns them, so a collected wrapper releases directly. Callbacks are `JSCallback`s through one shared function and an id as user data. Dictionaries and unions are byte buffers laid out as the headers say. |
 | JavaScript on Node | N-API addon (or `koffi`) | Wrappers created with `napi_wrap`, released in the finalizer on whichever thread runs it; the addon keeps its state per Node environment, so every worker thread can load it; callbacks run on the calling thread, so no `napi_threadsafe_function` is needed. |
 
 Common rules for all of them: leave the engine thread to the library; free every owned string and array with its free function; never let an exception or panic unwind through a callback; treat unknown enumeration values as unknown; check `margen_abi_version()` at load.
 
-One JavaScript package, `margen`, serves both runtimes. The classes are generated once (`templates/node`, which both use) and run on either backend: the Bun backend is a generated table of the C functions (`templates/bun`) read by a small hand-written runtime, and the Node backend is the addon. The backend is chosen when the library loads: Bun uses `bun:ffi`, Node the addon, and `MARGEN_BACKEND` overrides it.
+Two checks keep the languages equal. [`bindings/parity/check.py`](../bindings/parity) reads what the package of each of the five languages exposes and compares it with `api.json`, member by member: one that is missing fails the build unless `bindings/parity/reasons.json` says why. The two [conformance suites](../bindings/conformance/README.md) then run the same cases in all of them.
+
+One JavaScript package, `margen`, serves both runtimes. The runtime is chosen when the library loads: Bun uses `bun:ffi` and has the whole API, Node uses the addon and has a small first part of the DOM (made from `bindings/templates/node`), and `MARGEN_BACKEND` overrides the choice.
 
 ### Cost of a call
 

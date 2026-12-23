@@ -22,7 +22,7 @@ ENGINES = {"Style": margen.Style, "Layout": margen.Layout}
 def find(document, selector):
     element = document.query_selector(selector)
     assert element is not None, f"no element matches {selector}"
-    return margen.HTMLElement.downcast(element)
+    return element
 
 
 def numbers(rect):
@@ -46,7 +46,7 @@ class Geometry(unittest.TestCase):
             }
             self.assertEqual(got, {key: value for key, value in want.items() if key != "offsetParent"})
             expected = want["offsetParent"] and find(document, want["offsetParent"])
-            self.assertEqual(parent, expected, f"offsetParent of {want['selector']}")
+            self.assertIs(parent, expected, f"offsetParent of {want['selector']}")
 
     def test_the_shared_cases(self):
         self.assertTrue(CASES)
@@ -62,7 +62,7 @@ class Geometry(unittest.TestCase):
                     self.check(document, case["after"])
                 if "error" in case:
                     want = case["error"]
-                    with self.assertRaises(margen.DomException) as raised:
+                    with self.assertRaises(margen.DOMException) as raised:
                         find(document, want["selector"]).get_bounding_client_rect()
                     self.assertEqual(raised.exception.name, want["name"])
                     for part in want["says"]:
@@ -74,7 +74,7 @@ class Geometry(unittest.TestCase):
         self.assertEqual((len(rects), rects[0].height, rects[-1].height), (1, 5, 5))
         with self.assertRaises(IndexError):
             rects[1]
-        self.assertEqual(repr(rects[0]), "DOMRect(x=0, y=0, width=1280, height=5)")
+        self.assertEqual((rects[0].x, rects[0].width, rects[0].right), (0, 1280, 1280))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,513 @@
+{
+  "comment": "What every supported language does with the web API on the real engine. README.md, \"The web suite\", describes the format.",
+  "languages": ["c", "cpp", "rust", "python", "bun"],
+  "window": {
+    "html": "<!doctype html>\n<style>\n.card { color: red; --accent: gold }\n.card.active { color: green }\n@media (min-width: 500px) { .card { margin-left: 10px } }\n.card::before { content: \"!\" }\n</style>\n<article class=\"card big\" id=\"ada\" data-status=\"offline\"><h1>Ada <b>Lovelace</b></h1><p>First <i>programmer</i></p><a href=\"ada\">Profile</a></article>\n<ul><li>one</li><li>two</li><li>three</li></ul>",
+    "baseURL": "https://example.com/users/",
+    "width": 800,
+    "height": 600,
+    "engines": ["Style"]
+  },
+  "cases": [
+    {
+      "id": "query.selector-finds-the-first-match",
+      "area": "query",
+      "summary": "querySelector gives the first match in tree order, from the document and from an element.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": ["li"], "as": "$li"},
+        {"op": "Node.textContent", "on": "$li", "is": "one"},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.querySelector", "on": "$card", "args": ["b"], "as": "$b"},
+        {"op": "Element.tagName", "on": "$b", "is": "B"},
+        {"op": "Element.querySelector", "on": "$card", "args": ["article > h1"], "as": "$h1"},
+        {"op": "Element.localName", "on": "$h1", "is": "h1"}
+      ]
+    },
+    {
+      "id": "query.no-match-is-null",
+      "area": "query",
+      "summary": "A selector that matches nothing gives null, not an error.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".missing"], "is": null},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.querySelector", "on": "$card", "args": ["li"], "is": null},
+        {"op": "Element.closest", "on": "$card", "args": ["section"], "is": null}
+      ]
+    },
+    {
+      "id": "query.a-bad-selector-is-a-syntax-error",
+      "area": "query",
+      "summary": "A selector that does not parse throws SyntaxError.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": ["!!"], "throws": {"name": "SyntaxError", "code": 12}},
+        {"op": "Document.querySelectorAll", "on": "$document", "args": [""], "throws": {"name": "SyntaxError", "code": 12}},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.matches", "on": "$card", "args": ["["], "throws": {"name": "SyntaxError", "code": 12}}
+      ]
+    },
+    {
+      "id": "query.selector-all-lists-every-match",
+      "area": "query",
+      "summary": "querySelectorAll gives every match in tree order, by position; past the end there is null.",
+      "steps": [
+        {"op": "Document.querySelectorAll", "on": "$document", "args": ["ul li"], "as": "$all"},
+        {"op": "NodeList.length", "on": "$all", "is": 3},
+        {"op": "NodeList.item", "on": "$all", "args": [0], "as": "$first"},
+        {"op": "Node.textContent", "on": "$first", "is": "one"},
+        {"op": "NodeList.item", "on": "$all", "args": [2], "as": "$last"},
+        {"op": "Node.textContent", "on": "$last", "is": "three"},
+        {"op": "NodeList.item", "on": "$all", "args": [3], "is": null}
+      ]
+    },
+    {
+      "id": "query.selector-all-is-a-snapshot",
+      "area": "query",
+      "summary": "The list of querySelectorAll does not change with the document; one asked for later does.",
+      "leavesBehind": "a simple selector: the engine keeps the document alive (docs/STUBS.md, \"querySelectorAll keeps the page alive\")",
+      "steps": [
+        {"op": "Document.querySelectorAll", "on": "$document", "args": ["li"], "as": "$before"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["ul"], "as": "$ul"},
+        {"op": "Document.createElement", "on": "$document", "args": ["li"], "as": "$li"},
+        {"op": "Node.appendChild", "on": "$ul", "args": ["$li"], "is": "$li"},
+        {"op": "NodeList.length", "on": "$before", "is": 3},
+        {"op": "Document.querySelectorAll", "on": "$document", "args": ["li"], "as": "$after"},
+        {"op": "NodeList.length", "on": "$after", "is": 4}
+      ]
+    },
+    {
+      "id": "query.matches-and-closest",
+      "area": "query",
+      "summary": "matches tests one element; closest looks up the tree, the element itself included.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": ["i"], "as": "$i"},
+        {"op": "Element.matches", "on": "$i", "args": [".card i"], "is": true},
+        {"op": "Element.matches", "on": "$i", "args": [".card"], "is": false},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.closest", "on": "$i", "args": [".card"], "is": "$card"},
+        {"op": "Element.closest", "on": "$card", "args": ["article"], "is": "$card"}
+      ]
+    },
+    {
+      "id": "query.one-node-is-one-object",
+      "area": "query",
+      "summary": "The same node reached in different ways is the same object.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Document.getElementById", "on": "$document", "args": ["ada"], "is": "$card"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["h1"], "as": "$h1"},
+        {"op": "Node.parentNode", "on": "$h1", "is": "$card"},
+        {"op": "Node.parentElement", "on": "$h1", "is": "$card"},
+        {"op": "Node.ownerDocument", "on": "$card", "is": "$document"}
+      ]
+    },
+    {
+      "id": "text.content-joins-the-descendants",
+      "area": "text",
+      "summary": "textContent is the text of all descendants; of a document it is null.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.querySelector", "on": "$card", "args": ["h1"], "as": "$h1"},
+        {"op": "Node.textContent", "on": "$h1", "is": "Ada Lovelace"},
+        {"op": "Node.textContent", "on": "$document", "is": null}
+      ]
+    },
+    {
+      "id": "text.setting-content-replaces-the-children",
+      "area": "text",
+      "summary": "Setting textContent leaves one text node, and its text is not parsed as HTML; null empties the element.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Node.textContent", "on": "$card", "set": "<b>&amp; é € 😀"},
+        {"op": "Node.textContent", "on": "$card", "is": "<b>&amp; é € 😀"},
+        {"op": "Element.childElementCount", "on": "$card", "is": 0},
+        {"op": "Node.firstChild", "on": "$card", "as": "$text"},
+        {"op": "Node.nodeType", "on": "$text", "is": 3},
+        {"op": "Node.nextSibling", "on": "$text", "is": null},
+        {"op": "Element.innerHTML", "on": "$card", "is": "&lt;b&gt;&amp;amp; é € 😀"},
+        {"op": "Node.textContent", "on": "$card", "set": null},
+        {"op": "Node.hasChildNodes", "on": "$card", "is": false},
+        {"op": "Node.textContent", "on": "$card", "is": ""}
+      ]
+    },
+    {
+      "id": "text.embedded-nul",
+      "area": "text",
+      "summary": "A NUL in the text does not end it.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Node.textContent", "on": "$card", "set": "a\u0000b"},
+        {"op": "Node.textContent", "on": "$card", "is": "a\u0000b"}
+      ]
+    },
+    {
+      "id": "tree.children-are-the-elements",
+      "area": "tree",
+      "summary": "children lists the child elements without the text between them; childNodes has every node.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.children", "on": "$card", "as": "$children"},
+        {"op": "HTMLCollection.length", "on": "$children", "is": 3},
+        {"op": "HTMLCollection.item", "on": "$children", "args": [0], "as": "$h1"},
+        {"op": "Element.tagName", "on": "$h1", "is": "H1"},
+        {"op": "HTMLCollection.item", "on": "$children", "args": [3], "is": null},
+        {"op": "Node.childNodes", "on": "$h1", "as": "$nodes"},
+        {"op": "NodeList.length", "on": "$nodes", "is": 2},
+        {"op": "Element.children", "on": "$h1", "as": "$inner"},
+        {"op": "HTMLCollection.length", "on": "$inner", "is": 1}
+      ]
+    },
+    {
+      "id": "tree.children-is-live",
+      "area": "tree",
+      "summary": "A list of children follows the tree.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.children", "on": "$card", "as": "$children"},
+        {"op": "Document.createElement", "on": "$document", "args": ["footer"], "as": "$footer"},
+        {"op": "Node.appendChild", "on": "$card", "args": ["$footer"], "is": "$footer"},
+        {"op": "HTMLCollection.length", "on": "$children", "is": 4},
+        {"op": "Node.removeChild", "on": "$card", "args": ["$footer"], "is": "$footer"},
+        {"op": "HTMLCollection.length", "on": "$children", "is": 3}
+      ]
+    },
+    {
+      "id": "tree.siblings",
+      "area": "tree",
+      "summary": "Element siblings skip text; the ends of the list are null.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.firstElementChild", "on": "$card", "as": "$h1"},
+        {"op": "Element.nextElementSibling", "on": "$h1", "as": "$p"},
+        {"op": "Element.tagName", "on": "$p", "is": "P"},
+        {"op": "Element.nextElementSibling", "on": "$p", "as": "$a"},
+        {"op": "Element.lastElementChild", "on": "$card", "is": "$a"},
+        {"op": "Element.nextElementSibling", "on": "$a", "is": null},
+        {"op": "Element.previousElementSibling", "on": "$a", "is": "$p"},
+        {"op": "Element.previousElementSibling", "on": "$h1", "is": null},
+        {"op": "Node.firstChild", "on": "$p", "as": "$first"},
+        {"op": "Node.nodeName", "on": "$first", "is": "#text"},
+        {"op": "Node.nextSibling", "on": "$first", "as": "$i"},
+        {"op": "Node.nodeName", "on": "$i", "is": "I"},
+        {"op": "Node.previousSibling", "on": "$i", "is": "$first"}
+      ]
+    },
+    {
+      "id": "tree.insert-before-and-remove",
+      "area": "tree",
+      "summary": "insertBefore puts a node before another, or at the end for null; remove takes a node out.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.querySelector", "on": "$card", "args": ["p"], "as": "$p"},
+        {"op": "Document.createElement", "on": "$document", "args": ["hr"], "as": "$hr"},
+        {"op": "Node.insertBefore", "on": "$card", "args": ["$hr", "$p"], "is": "$hr"},
+        {"op": "Element.previousElementSibling", "on": "$p", "is": "$hr"},
+        {"op": "Node.insertBefore", "on": "$card", "args": ["$hr", null], "is": "$hr"},
+        {"op": "Element.lastElementChild", "on": "$card", "is": "$hr"},
+        {"op": "Element.remove", "on": "$hr"},
+        {"op": "Node.parentNode", "on": "$hr", "is": null},
+        {"op": "Element.childElementCount", "on": "$card", "is": 3}
+      ]
+    },
+    {
+      "id": "tree.append-nodes-and-strings",
+      "area": "tree",
+      "summary": "append takes nodes and strings together; a string becomes a text node.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Document.createElement", "on": "$document", "args": ["hr"], "as": "$hr"},
+        {"op": "Element.append", "on": "$card", "args": ["one", "$hr", "two"]},
+        {"op": "Node.previousSibling", "on": "$hr", "as": "$one"},
+        {"op": "Node.nodeValue", "on": "$one", "is": "one"},
+        {"op": "Node.lastChild", "on": "$card", "as": "$two"},
+        {"op": "Node.nodeValue", "on": "$two", "is": "two"},
+        {"op": "Element.replaceChildren", "on": "$card", "args": ["only"]},
+        {"op": "Element.innerHTML", "on": "$card", "is": "only"}
+      ]
+    },
+    {
+      "id": "tree.a-cycle-is-refused",
+      "area": "tree",
+      "summary": "Putting an element into its own descendant throws HierarchyRequestError and changes nothing.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.querySelector", "on": "$card", "args": ["h1"], "as": "$h1"},
+        {"op": "Node.appendChild", "on": "$h1", "args": ["$card"], "throws": {"name": "HierarchyRequestError", "code": 3}},
+        {"op": "Element.childElementCount", "on": "$card", "is": 3}
+      ]
+    },
+    {
+      "id": "tree.clone",
+      "area": "tree",
+      "summary": "cloneNode copies the element with its attributes, and its descendants only when asked.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Node.cloneNode", "on": "$card", "args": [false], "as": "$shallow"},
+        {"op": "Node.hasChildNodes", "on": "$shallow", "is": false},
+        {"op": "Node.cloneNode", "on": "$card", "args": [true], "as": "$deep"},
+        {"op": "Node.isEqualNode", "on": "$deep", "args": ["$card"], "is": true},
+        {"op": "Node.isSameNode", "on": "$deep", "args": ["$card"], "is": false},
+        {"op": "Node.parentNode", "on": "$deep", "is": null}
+      ]
+    },
+    {
+      "id": "tree.inner-html",
+      "area": "tree",
+      "summary": "innerHTML parses markup into the element and writes it back.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<p class=x>1</p>2"},
+        {"op": "Element.innerHTML", "on": "$card", "is": "<p class=\"x\">1</p>2"},
+        {"op": "Element.insertAdjacentHTML", "on": "$card", "args": ["afterbegin", "<hr>"]},
+        {"op": "Element.firstElementChild", "on": "$card", "as": "$hr"},
+        {"op": "Element.tagName", "on": "$hr", "is": "HR"},
+        {"op": "Element.insertAdjacentHTML", "on": "$card", "args": ["middle", ""], "throws": {"name": "SyntaxError", "code": 12}}
+      ]
+    },
+    {
+      "id": "attributes.classes",
+      "area": "attributes",
+      "summary": "classList and the class attribute are one thing.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.classList", "on": "$card", "as": "$list"},
+        {"op": "DOMTokenList.length", "on": "$list", "is": 2},
+        {"op": "DOMTokenList.contains", "on": "$list", "args": ["big"], "is": true},
+        {"op": "DOMTokenList.add", "on": "$list", "args": ["active", "new"]},
+        {"op": "Element.className", "on": "$card", "is": "card big active new"},
+        {"op": "DOMTokenList.remove", "on": "$list", "args": ["big", "new"]},
+        {"op": "DOMTokenList.toggle", "on": "$list", "args": ["active"], "is": false},
+        {"op": "DOMTokenList.toggle", "on": "$list", "args": ["active", true], "is": true},
+        {"op": "DOMTokenList.value", "on": "$list", "is": "card active"},
+        {"op": "DOMTokenList.add", "on": "$list", "args": ["two words"], "throws": {"name": "InvalidCharacterError", "code": 5}},
+        {"op": "DOMTokenList.item", "on": "$list", "args": [9], "is": null}
+      ]
+    },
+    {
+      "id": "attributes.urls-resolve",
+      "area": "attributes",
+      "summary": "An attribute is what the page wrote; the property of a link is the resolved address.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": ["a"], "as": "$a"},
+        {"op": "Element.getAttribute", "on": "$a", "args": ["href"], "is": "ada"},
+        {"op": "downcast", "on": "$a", "args": ["HTMLAnchorElement"], "as": "$link"},
+        {"op": "HTMLAnchorElement.href", "on": "$link", "is": "https://example.com/users/ada"},
+        {"op": "HTMLAnchorElement.pathname", "on": "$link", "is": "/users/ada"}
+      ]
+    },
+    {
+      "id": "style.the-style-attribute",
+      "area": "style",
+      "summary": "element.style reads and writes the style attribute.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "downcast", "on": "$card", "args": ["HTMLElement"], "as": "$html"},
+        {"op": "HTMLElement.style", "on": "$html", "as": "$style"},
+        {"op": "CSSStyleDeclaration.length", "on": "$style", "is": 0},
+        {"op": "CSSStyleDeclaration.setProperty", "on": "$style", "args": ["color", "teal"]},
+        {"op": "CSSStyleDeclaration.setProperty", "on": "$style", "args": ["width", "10px", "important"]},
+        {"op": "Element.getAttribute", "on": "$card", "args": ["style"], "is": "color: teal; width: 10px !important;"},
+        {"op": "CSSStyleDeclaration.length", "on": "$style", "is": 2},
+        {"op": "CSSStyleDeclaration.item", "on": "$style", "args": [1], "is": "width"},
+        {"op": "CSSStyleDeclaration.getPropertyPriority", "on": "$style", "args": ["width"], "is": "important"},
+        {"op": "CSSStyleDeclaration.removeProperty", "on": "$style", "args": ["width"], "is": "10px"},
+        {"op": "CSSStyleDeclaration.cssText", "on": "$style", "is": "color: teal;"},
+        {"op": "CSSStyleDeclaration.cssText", "on": "$style", "set": "top: 1px"},
+        {"op": "Element.getAttribute", "on": "$card", "args": ["style"], "is": "top: 1px;"}
+      ]
+    },
+    {
+      "id": "style.an-invalid-value-is-ignored",
+      "area": "style",
+      "summary": "A value that does not parse changes nothing and is no error; an unknown property reads as the empty string.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "downcast", "on": "$card", "args": ["HTMLElement"], "as": "$html"},
+        {"op": "HTMLElement.style", "on": "$html", "as": "$style"},
+        {"op": "CSSStyleDeclaration.setProperty", "on": "$style", "args": ["color", "blue"]},
+        {"op": "CSSStyleDeclaration.setProperty", "on": "$style", "args": ["color", "no-such-colour"]},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$style", "args": ["color"], "is": "blue"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$style", "args": ["no-such-property"], "is": ""}
+      ]
+    },
+    {
+      "id": "computed.the-cascade",
+      "area": "computed",
+      "summary": "getComputedStyle gives resolved values: the style sheet, a media query, the engine's own sheet, inheritance.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$computed"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(255, 0, 0)"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["display"], "is": "block"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["margin-left"], "is": "10px"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["margin-right"], "is": "0px"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["b"], "as": "$b"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$b", null], "as": "$inner"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$inner", "args": ["color"], "is": "rgb(255, 0, 0)"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$inner", "args": ["font-weight"], "is": "900"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$inner", "args": ["--accent"], "is": "gold"}
+      ]
+    },
+    {
+      "id": "computed.is-live",
+      "area": "computed",
+      "summary": "A computed style follows the document: a class, an inline style, a rule.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$computed"},
+        {"op": "Element.className", "on": "$card", "set": "card active"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(0, 128, 0)"},
+        {"op": "downcast", "on": "$card", "args": ["HTMLElement"], "as": "$html"},
+        {"op": "HTMLElement.style", "on": "$html", "as": "$style"},
+        {"op": "CSSStyleDeclaration.setProperty", "on": "$style", "args": ["color", "blue"]},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(0, 0, 255)"},
+        {"op": "CSSStyleDeclaration.removeProperty", "on": "$style", "args": ["color"], "is": "blue"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(0, 128, 0)"}
+      ]
+    },
+    {
+      "id": "computed.cannot-be-written",
+      "area": "computed",
+      "summary": "A computed style is read-only: NoModificationAllowedError.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$computed"},
+        {"op": "CSSStyleDeclaration.setProperty", "on": "$computed", "args": ["color", "blue"], "throws": {"name": "NoModificationAllowedError", "code": 7}}
+      ]
+    },
+    {
+      "id": "computed.pseudo-elements",
+      "area": "computed",
+      "summary": "A pseudo-element has a computed style of its own.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", "::before"], "as": "$before"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$before", "args": ["content"], "is": "\"!\""},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$before", "args": ["color"], "is": "rgb(255, 0, 0)"}
+      ]
+    },
+    {
+      "id": "cssom.the-sheets-of-the-page",
+      "area": "cssom",
+      "summary": "document.styleSheets lists the page's sheets; each has its rules in order, of their own kind.",
+      "steps": [
+        {"op": "Document.styleSheets", "on": "$document", "as": "$sheets"},
+        {"op": "StyleSheetList.item", "on": "$sheets", "args": [0], "as": "$first"},
+        {"op": "downcast", "on": "$first", "args": ["CSSStyleSheet"], "as": "$sheet"},
+        {"op": "CSSStyleSheet.cssRules", "on": "$sheet", "as": "$rules"},
+        {"op": "StyleSheetList.length", "on": "$sheets", "is": 1},
+        {"op": "StyleSheet.type", "on": "$sheet", "is": "text/css"},
+        {"op": "CSSRuleList.length", "on": "$rules", "is": 4},
+        {"op": "CSSRuleList.item", "on": "$rules", "args": [0], "as": "$rule"},
+        {"op": "downcast", "on": "$rule", "args": ["CSSStyleRule"], "as": "$card"},
+        {"op": "CSSStyleRule.selectorText", "on": "$card", "is": ".card"},
+        {"op": "CSSRule.parentStyleSheet", "on": "$rule", "is": "$sheet"},
+        {"op": "CSSRuleList.item", "on": "$rules", "args": [2], "as": "$third"},
+        {"op": "downcast", "on": "$third", "args": ["CSSStyleRule"], "is": null},
+        {"op": "downcast", "on": "$third", "args": ["CSSMediaRule"], "as": "$media"},
+        {"op": "CSSConditionRule.conditionText", "on": "$media", "is": "(min-width: 500px)"},
+        {"op": "CSSMediaRule.media", "on": "$media", "as": "$list"},
+        {"op": "MediaList.mediaText", "on": "$list", "is": "(min-width: 500px)"},
+        {"op": "CSSGroupingRule.cssRules", "on": "$media", "as": "$inside"},
+        {"op": "CSSRuleList.length", "on": "$inside", "is": 1},
+        {"op": "CSSRuleList.item", "on": "$rules", "args": [4], "is": null}
+      ]
+    },
+    {
+      "id": "cssom.rule-text",
+      "area": "cssom",
+      "summary": "cssText writes a rule in the standard form.",
+      "steps": [
+        {"op": "Document.styleSheets", "on": "$document", "as": "$sheets"},
+        {"op": "StyleSheetList.item", "on": "$sheets", "args": [0], "as": "$first"},
+        {"op": "downcast", "on": "$first", "args": ["CSSStyleSheet"], "as": "$sheet"},
+        {"op": "CSSStyleSheet.cssRules", "on": "$sheet", "as": "$rules"},
+        {"op": "CSSRuleList.item", "on": "$rules", "args": [1], "as": "$rule"},
+        {"op": "CSSRule.cssText", "on": "$rule", "is": ".card.active { color: green; }"}
+      ]
+    },
+    {
+      "id": "cssom.changing-a-rule-changes-the-page",
+      "area": "cssom",
+      "summary": "A rule's style is live: the computed style follows it.",
+      "steps": [
+        {"op": "Document.styleSheets", "on": "$document", "as": "$sheets"},
+        {"op": "StyleSheetList.item", "on": "$sheets", "args": [0], "as": "$first"},
+        {"op": "downcast", "on": "$first", "args": ["CSSStyleSheet"], "as": "$sheet"},
+        {"op": "CSSStyleSheet.cssRules", "on": "$sheet", "as": "$rules"},
+        {"op": "CSSRuleList.item", "on": "$rules", "args": [0], "as": "$rule"},
+        {"op": "downcast", "on": "$rule", "args": ["CSSStyleRule"], "as": "$cardRule"},
+        {"op": "CSSStyleRule.style", "on": "$cardRule", "as": "$style"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$style", "args": ["color"], "is": "red"},
+        {"op": "CSSStyleDeclaration.setProperty", "on": "$style", "args": ["color", "blue"]},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$computed"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(0, 0, 255)"},
+        {"op": "CSSStyleRule.selectorText", "on": "$cardRule", "set": "#nobody"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(0, 0, 0)"}
+      ]
+    },
+    {
+      "id": "cssom.insert-and-delete-rules",
+      "area": "cssom",
+      "summary": "insertRule and deleteRule change the sheet and the page; the list of rules is live.",
+      "steps": [
+        {"op": "Document.styleSheets", "on": "$document", "as": "$sheets"},
+        {"op": "StyleSheetList.item", "on": "$sheets", "args": [0], "as": "$first"},
+        {"op": "downcast", "on": "$first", "args": ["CSSStyleSheet"], "as": "$sheet"},
+        {"op": "CSSStyleSheet.cssRules", "on": "$sheet", "as": "$rules"},
+        {"op": "CSSStyleSheet.insertRule", "on": "$sheet", "args": [".card.card { color: blue }", 1], "is": 1},
+        {"op": "CSSRuleList.length", "on": "$rules", "is": 5},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$computed"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(0, 0, 255)"},
+        {"op": "CSSStyleSheet.deleteRule", "on": "$sheet", "args": [1]},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(255, 0, 0)"},
+        {"op": "CSSRuleList.length", "on": "$rules", "is": 4}
+      ]
+    },
+    {
+      "id": "cssom.bad-rules-are-refused",
+      "area": "cssom",
+      "summary": "A rule that does not parse is a SyntaxError, a position past the end an IndexSizeError; neither changes the sheet.",
+      "steps": [
+        {"op": "Document.styleSheets", "on": "$document", "as": "$sheets"},
+        {"op": "StyleSheetList.item", "on": "$sheets", "args": [0], "as": "$first"},
+        {"op": "downcast", "on": "$first", "args": ["CSSStyleSheet"], "as": "$sheet"},
+        {"op": "CSSStyleSheet.cssRules", "on": "$sheet", "as": "$rules"},
+        {"op": "CSSStyleSheet.insertRule", "on": "$sheet", "args": ["{", 0], "throws": {"name": "SyntaxError", "code": 12}},
+        {"op": "CSSStyleSheet.insertRule", "on": "$sheet", "args": ["p { }", 9], "throws": {"name": "IndexSizeError", "code": 1}},
+        {"op": "CSSStyleSheet.deleteRule", "on": "$sheet", "args": [9], "throws": {"name": "IndexSizeError", "code": 1}},
+        {"op": "CSSRuleList.length", "on": "$rules", "is": 4}
+      ]
+    },
+    {
+      "id": "cssom.supports-and-escape",
+      "area": "cssom",
+      "summary": "The CSS namespace: supports with a property and a value or with a condition, and escape.",
+      "steps": [
+        {"op": "CSS.supports", "args": ["$document", "display", "grid"], "is": true},
+        {"op": "CSS.supports", "args": ["$document", "display", "no"], "is": false},
+        {"op": "CSS.supports", "args": ["$document", "(color: red) and (not (color: 7))"], "is": true},
+        {"op": "CSS.escape", "args": ["1 a#b"], "is": "\\31 \\ a\\#b"}
+      ]
+    },
+    {
+      "id": "cssom.disabling-a-sheet",
+      "area": "cssom",
+      "summary": "A disabled sheet does not apply.",
+      "steps": [
+        {"op": "Document.styleSheets", "on": "$document", "as": "$sheets"},
+        {"op": "StyleSheetList.item", "on": "$sheets", "args": [0], "as": "$first"},
+        {"op": "downcast", "on": "$first", "args": ["CSSStyleSheet"], "as": "$sheet"},
+        {"op": "CSSStyleSheet.cssRules", "on": "$sheet", "as": "$rules"},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$computed"},
+        {"op": "StyleSheet.disabled", "on": "$sheet", "set": true},
+        {"op": "StyleSheet.disabled", "on": "$sheet", "is": true},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(0, 0, 0)"},
+        {"op": "StyleSheet.disabled", "on": "$sheet", "set": false},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(255, 0, 0)"}
+      ]
+    }
+  ]
+}
