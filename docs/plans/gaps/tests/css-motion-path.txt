@@ -1,0 +1,12 @@
+wpt-reftest	css/motion/offset-path-ray-coord-box-offset-position-normal-001.html
+wpt-reftest	css/motion/offset-path-ray-coord-box-offset-position-normal-002.html
+wpt-reftest	css/motion/offset-path-ray-sides-fourth-quadrant.html
+wpt-reftest	css/motion/offset-path-shape-circle-001.html
+wpt-reftest	css/motion/offset-path-shape-circle-008.html
+wpt-reftest	css/motion/offset-path-url-002.html
+wpt-reftest	css/motion/offset-path-url-003.html
+wpt-reftest	css/motion/offset-path-url-004.html
+wpt-reftest	css/motion/offset-path-url-008.html
+wpt-reftest	css/motion/offset-path-url-009.html
+wpt-reftest	css/motion/offset-path-url-010.html
+wpt-reftest	css/motion/offset-path-url-011.html
