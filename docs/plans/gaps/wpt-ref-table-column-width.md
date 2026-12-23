@@ -20,6 +20,10 @@ min-width and max-width apply to table-column and table-column-group in the test
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
 
+### Result
+
+Done 2026-12-22 by `gap-flex-table-columns`: 6 of 6 pass. The cause was as above. `AutoTableLayout` and `FixedTableLayout` now limit the width of a column by the `min-width` and `max-width` of its `<col>` and `<colgroup>`.
+
 ### Done when
 
 - every test of [tests/wpt-ref-table-column-width.txt](tests/wpt-ref-table-column-width.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause

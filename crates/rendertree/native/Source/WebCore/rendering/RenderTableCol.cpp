@@ -66,6 +66,29 @@ RenderTableCol::RenderTableCol(Document& document, Style::ComputedStyle&& style)
 
 RenderTableCol::~RenderTableCol() = default;
 
+LayoutUnit RenderTableCol::fixedLogicalMinWidth() const
+{
+    auto minWidth = style().logicalMinWidth().tryFixed();
+    return minWidth ? LayoutUnit { minWidth->resolveZoom(style().usedZoomForLength()) } : 0_lu;
+}
+
+Style::PreferredSize RenderTableCol::constrainedLogicalWidth() const
+{
+    auto& logicalWidth = style().logicalWidth();
+    auto width = logicalWidth.tryFixed();
+    if (!width)
+        return logicalWidth;
+
+    // The three lengths belong to the same style, so they compare without their zoom.
+    constexpr Style::ZoomFactor noZoom { 1.0f };
+    auto constrainedWidth = width->resolveZoom(noZoom);
+    if (auto maxWidth = style().logicalMaxWidth().tryFixed())
+        constrainedWidth = std::min(constrainedWidth, maxWidth->resolveZoom(noZoom));
+    if (auto minWidth = style().logicalMinWidth().tryFixed())
+        constrainedWidth = std::max(constrainedWidth, minWidth->resolveZoom(noZoom));
+    return Style::PreferredSize::Fixed { constrainedWidth };
+}
+
 void RenderTableCol::styleDidChange(Style::Difference diff, const Style::ComputedStyle* oldStyle)
 {
     RenderBox::styleDidChange(diff, oldStyle);
