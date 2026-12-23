@@ -9350,8 +9350,8 @@ margen_status margen_named_node_map_remove_named_item_ns(margen_named_node_map* 
 uint16_t margen_node_node_type(margen_node* self);
 
 /**
- * A name for the node that depends on its kind: the tag name in upper case for HTML elements (`"DIV"`), `"#text"` for
- * text, `"#comment"` for comments, `"#document"` for the document.
+ * A name for the node that depends on its kind: the tag name, in upper case for HTML elements in HTML documents
+ * (`"DIV"`), `"#text"` for text, `"#comment"` for comments, `"#document"` for the document.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *

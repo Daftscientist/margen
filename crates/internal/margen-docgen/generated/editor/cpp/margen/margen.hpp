@@ -6687,8 +6687,8 @@ public:
      */
     std::uint16_t node_type() const;
     /**
-     * A name for the node that depends on its kind: the tag name in upper case for HTML elements (`"DIV"`), `"#text"` for
-     * text, `"#comment"` for comments, `"#document"` for the document.
+     * A name for the node that depends on its kind: the tag name, in upper case for HTML elements in HTML documents
+     * (`"DIV"`), `"#text"` for text, `"#comment"` for comments, `"#document"` for the document.
      *
      * @return the name.
      *

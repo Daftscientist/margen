@@ -18,7 +18,9 @@ An element has one place. Append it again and it moves.
 
 {{program add-item}}
 
-This list is opened [as XML](read.md), because you cannot reach into an HTML page yet. You cannot set text yet either.
+This list is opened [as XML](read.md), because you cannot reach the `<body>` of an HTML page yet. You cannot set text yet either.
+
+Keep what {{Node.appendChild}} gives you. You cannot get to a later item from the list.
 
 ## Attributes
 

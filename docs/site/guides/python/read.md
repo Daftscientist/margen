@@ -16,15 +16,16 @@ Only an element has attributes and classes. `Element.downcast(node)` gives you t
 
 ## Not yet
 
-- You cannot reach anything inside the `<body>` of an HTML page. The first step from `<html>` leads to its `<head>`, and there is no step sideways.
+- You cannot step sideways, only down to the first child. In a list you reach the first item and not the second.
+- So you cannot reach anything inside the `<body>` of an HTML page. The first step from `<html>` leads to its `<head>`.
 - You cannot read or write text.
 - You cannot find elements with CSS selectors.
 
-Until then, open well-formed markup [as XML](#xml-too): there the first step leads to your own element. {{status}} shows what each language can do.
+Until then, open your markup [as XML](#xml-too): there the first step leads to your own element. {{status}} shows what each language can do.
 
 ## Read it
 
-- {{Element.tagName}} is its name, in capitals.
+- {{Element.tagName}} is its name, in capitals. In XML it is as you wrote it.
 - {{Element.getAttribute}} gives an attribute, or `None` when it is not there.
 - {{Element.classList}} holds its classes.
 
@@ -38,4 +39,6 @@ Margen takes text. Any way to get a string will do.
 
 {{program cook-path}}
 
-Say `content_type="application/xml"`. Names then keep their case, and every attribute needs quotes: `class="fruit"`.
+Say `content_type="application/xml"`. Names then keep the case you wrote.
+
+XML is strict. Close every element, put them all inside one, and quote every attribute: `class="fruit"`.
