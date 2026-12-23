@@ -1,132 +1,164 @@
-# Sanitizer test runs and fuzzing of the crates. Both compile the engine's C++ with sanitizers, which is slow and
-# needs a big builder, so they run on Depot (see scripts/margen-sanitize and scripts/margen-fuzz), not on GitHub's own
-# runners. They need three settings, which only this repository's own branches get (a pull request from a fork has no
-# secrets and is not run):
-#   secret   DEPOT_TOKEN    an API token of the Depot organisation
-#   variable DEPOT_PROJECT  the Depot project id
-#   variable DEPOT_ORG      the Depot organisation id
-# Without them the jobs say so and stop, they do not fail.
+# The crates' tests under sanitizers, and the fuzzers (docs/FUZZING.md). Both compile the engine's C++ with sanitizers, on
+# GitHub-hosted runners, in the toolchain images of .depot/sanitize.Dockerfile and .depot/fuzz.Dockerfile;
+# scripts/gha-build/security.sh holds the steps. No secret is needed.
+#
+# What runs when:
+#   nightly, on main      the tests of every crate that has C++, and every fuzz target for 15 minutes under each sanitizer
+#   by hand               the same, or only one of the two; the crates and the time per target can be chosen
+#   on a pull request     only one that changes the fuzzers or these tools: the tests of the two parsers, and every fuzz target
+#                         for a minute (which replays the whole corpus and the inputs of past bugs first)
+# Not on other pull requests or on pushes to main: the runs are long.
+#
+# A job fails unless every crate or target ran and passed. Each job keeps its compiler cache in the GitHub Actions cache. From an
+# empty cache, or after a change to a header that most files include, a build takes hours. The tests of engine-tests have a job
+# of their own because they compile the engine a second time, and the two together do not fit in one job. A build that is not
+# finished after five hours stops, fails, and saves what it compiled, and the next run goes on from there.
 name: Security
 
 on:
   schedule:
-    # Nightly, at a quiet hour: the long runs.
+    # Nightly, at a quiet hour.
     - cron: "17 2 * * *"
-  push:
-    branches: [main]
-    paths:
-      - "crates/**"
-      - "fuzz/**"
-      - ".depot/sanitize.Dockerfile"
-      - ".depot/fuzz.Dockerfile"
-      - "scripts/margen-sanitize"
-      - "scripts/margen-fuzz"
-      - "scripts/depot-env.sh"
-      - ".github/workflows/security.yml"
   pull_request:
     paths:
       - "fuzz/**"
       - ".depot/sanitize.Dockerfile"
       - ".depot/fuzz.Dockerfile"
-      - "scripts/margen-sanitize"
-      - "scripts/margen-fuzz"
-      - "scripts/depot-env.sh"
+      - ".depot/ubsan.supp"
+      - "scripts/gha-build/security.sh"
       - ".github/workflows/security.yml"
   workflow_dispatch:
     inputs:
+      run:
+        description: "What to run"
+        type: choice
+        options: [everything, sanitizers, fuzzers]
+        default: everything
+      crates:
+        description: "Crates for the sanitizer run, separated by spaces (empty: every crate that has C++)"
+        default: ""
       fuzz_seconds:
         description: "Seconds per fuzz target"
         default: "300"
-      crates:
-        description: "Crates for the sanitizer run (space separated, or --all; empty: all, nightly and by hand)"
-        default: ""
 
 permissions:
   contents: read
 
 concurrency:
   group: security-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
-  DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
-  DEPOT_ORG: ${{ vars.DEPOT_ORG }}
-  # The crates whose tests run under the sanitizers on a push: the parsers and the style engine, the code that reads untrusted
-  # input. Nightly and on request, every crate that has C++ (scripts/margen-sanitize --all).
-  PUSH_CRATES: "htmlparse cssparse domtree markdom svgdom cssstyle"
+  # The name runner.sh gives the set of caches a run uses.
+  CACHE_NAME: shared
+  # Five hours: a job may take six, and needs the rest to fetch its tools and to save its compiler cache.
+  TIME_BUDGET: 18000
 
 jobs:
-  sanitizers:
-    name: Crate tests under AddressSanitizer and UndefinedBehaviorSanitizer
-    # Nightly, on a push to main, or on request; not on every pull request (the build is long).
-    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.repository == 'Daftscientist/margen')
+  check:
+    name: >-
+      ${{ matrix.check == 'sanitizers' && 'Crate tests under AddressSanitizer and UndefinedBehaviorSanitizer'
+      || matrix.check == 'engine-tests' && 'Whole-engine tests under AddressSanitizer and UndefinedBehaviorSanitizer'
+      || matrix.check == 'fuzz-address' && 'Fuzzers under AddressSanitizer' || 'Fuzzers under UndefinedBehaviorSanitizer' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check that Depot is configured
-        id: depot
-        run: |
-          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
-          else echo "::notice::DEPOT_TOKEN, DEPOT_PROJECT and DEPOT_ORG are not all set, so the sanitizer run is skipped."; fi
-      - uses: depot/setup-action@v1
-        if: steps.depot.outputs.ready == 'true'
-      - name: Build and test the crates with the sanitizers
-        if: steps.depot.outputs.ready == 'true'
-        shell: bash   # with pipefail, so that the script's failure is not hidden by tee
-        env:
-          REQUESTED_CRATES: ${{ github.event.inputs.crates }}
-        run: |
-          if [ -n "$REQUESTED_CRATES" ]; then crates="$REQUESTED_CRATES"
-          elif [ "$GITHUB_EVENT_NAME" = push ]; then crates="$PUSH_CRATES"
-          else crates=--all; fi
-          scripts/margen-sanitize $crates | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Keep the logs
-        if: always() && steps.depot.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: sanitizer-logs
-          path: .margen-sanitize/*.log
-          if-no-files-found: ignore
-
-  fuzz:
-    name: Fuzz ${{ matrix.sanitizer }}
-    # Everywhere that has the secrets: a short run on pushes and on pull requests from this repository's branches, a longer one nightly.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      # The toolchain images are kept on ghcr.io, built the first time a version of their Dockerfile is used.
+      packages: write
+      # Each run deletes the compiler cache that its own replaces.
+      actions: write
     strategy:
       fail-fast: false
       matrix:
-        sanitizer: [address, undefined]
+        # engine-tests is left out when the crates are chosen, by hand or for a pull request (it can be one of the chosen).
+        check: >-
+          ${{ fromJSON(inputs.run == 'fuzzers' && '["fuzz-address", "fuzz-undefined"]' || format('["sanitizers"{0}{1}]',
+          github.event_name != 'pull_request' && !inputs.crates && ', "engine-tests"' || '',
+          inputs.run != 'sanitizers' && ', "fuzz-address", "fuzz-undefined"' || '')) }}
+    env:
+      CACHE_KEY: security-${{ matrix.check }}-shared-
+      # The most the job's compiler cache may hold, which is more than one whole build puts in it. The repository has
+      # 10 GB for all of its caches.
+      SCCACHE_CACHE_SIZE: ${{ matrix.check == 'sanitizers' && '1G' || '512M' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check that Depot is configured
-        id: depot
-        run: |
-          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
-          else echo "::notice::DEPOT_TOKEN, DEPOT_PROJECT and DEPOT_ORG are not all set, so fuzzing is skipped."; fi
-      - uses: depot/setup-action@v1
-        if: steps.depot.outputs.ready == 'true'
-      - name: Fuzz every target
-        if: steps.depot.outputs.ready == 'true'
-        shell: bash   # with pipefail, so that the script's failure is not hidden by tee
+        with:
+          # The checkout is mounted into the build container: keep the token out of .git/config.
+          persist-credentials: false
+
+      - name: Choose a disk with room
+        run: scripts/gha-build/runner.sh prepare 60
+
+      - name: Get the toolchain image
         env:
-          FUZZ_SANITIZER: ${{ matrix.sanitizer }}
-          # 60 s per target on a push or pull request (it replays the whole corpus first, which is most of the value);
-          # 15 minutes nightly; whatever was asked for by hand.
-          FUZZ_SECONDS: ${{ github.event.inputs.fuzz_seconds || (github.event_name == 'schedule' && '900') || '60' }}
-        run: scripts/margen-fuzz | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Keep what the run found
-        if: always() && steps.depot.outputs.ready == 'true'
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image ${{ startsWith(matrix.check, 'fuzz-') && 'fuzz' || 'sanitize' }}
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/cache
+          key: ${{ env.CACHE_KEY }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ env.CACHE_KEY }}
+
+      - name: Build and run
+        id: run
+        env:
+          CHECK: ${{ matrix.check }}
+          CRATES: ${{ github.event_name == 'pull_request' && 'htmlparse cssparse' || inputs.crates }}
+          FUZZ_SECONDS: ${{ github.event_name == 'pull_request' && '60' || inputs.fuzz_seconds || '900' }}
+        run: |
+          case "$CHECK" in
+            sanitizers)
+              [ -n "$CRATES" ] || CRATES=$(scripts/gha-build/security.sh crates | grep -vx engine-tests)
+              scripts/gha-build/security.sh sanitize $CRATES ;;
+            engine-tests) scripts/gha-build/security.sh sanitize engine-tests ;;
+            fuzz-*) FUZZ_SANITIZER=${CHECK#fuzz-} scripts/gha-build/security.sh fuzz ;;
+          esac
+
+      - name: Stop a build that was cancelled
+        if: cancelled() && steps.run.outcome != 'skipped'
+        run: |
+          docker ps -q | xargs -r docker stop --time 10
+          sudo chown -R "$(id -u):$(id -g)" "$WORK/cache" "$WORK/out"
+
+      - name: Save the compiler cache
+        id: save
+        # Also after a failure or a cancellation: the next run goes on from what this one compiled. Not for a pull request,
+        # whose cache no other branch could read; it uses main's.
+        if: always() && steps.run.outcome != 'skipped' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WORK }}/cache
+          key: ${{ env.CACHE_KEY }}${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Delete the compiler caches this one replaces
+        # A cache entry cannot be replaced, so each run saves a new one, which holds what the run before it had.
+        if: always() && steps.save.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=$CACHE_KEY&ref=$GITHUB_REF&sort=created_at&direction=desc&per_page=100" \
+            -q '.actions_caches[1:][] | .id' | while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" && echo "deleted cache $id"
+          done
+
+      - name: Summarize the results
+        if: always()
+        run: |
+          { echo "## $CACHE_KEY" | sed 's/security-\(.*\)-shared-/\1/'; echo; echo '```'
+            cat "$WORK/out/report.txt" 2>/dev/null || echo "Nothing was run."
+            echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the logs and what the fuzzers found
+        # For the fuzzers: the inputs that crashed, the logs, and the inputs that reach new code (merged/).
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fuzz-${{ matrix.sanitizer }}
-          # Crashing inputs, the logs, and the new inputs that reach new code (add them with `scripts/margen-fuzz --keep`).
+          name: ${{ matrix.check }}
           path: |
-            .margen-fuzz/artifacts
-            .margen-fuzz/logs
-            .margen-fuzz/merged
-            .margen-fuzz/results.txt
-          if-no-files-found: ignore
+            ${{ env.WORK }}/out
+            !${{ env.WORK }}/out/corpus
+          if-no-files-found: warn

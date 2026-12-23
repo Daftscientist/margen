@@ -93,6 +93,7 @@ Work is done in small work items, each on its own branch with an independent rev
 | Platforms, part 1 | `margen-platform`, the std and test hosts, WTF on the platform interface, the ratchet that stops new operating-system use in the core | Merged (#137) |
 | Platforms, part 2 | The crates' Rust on `core` and `alloc`, the default host passed on by every crate, WebKit's code reduced to the one configuration it is built in, `WTF::callOnce` in place of `std::call_once`; the ratchet falls from 2910 to 1175 | Merged (#153) |
 | Security | Fuzz targets, sanitizer runs, the tool that maps WebKit's security fixes to the crates' files; then the two bugs the fuzzers found, fixed | Merged (#138, #139) |
+| Checks without Depot | The examples, the fuzzers, the sanitizer runs and the release rehearsal run on GitHub's own runners with no secret; the three defects that the first complete sanitizer run found, fixed | Merged (2026-12-22) |
 | Size budget | Per-crate and engine size report, budgets and a check | Merged (#140) |
 | API documentation | `margen-docgen`, `docs/reference`, the guides and the site, published to GitHub Pages from `main` by the docs workflow | Merged (#150) |
 | Bindings on the engine | The generated web API compiled into `domtree`, `markdom` and `cssstyle`; the `margen` crate with the `Window` and `libmargen`; the C++ layer; the conformance suite in Rust, C, C++, Python and Bun against the engine | Merged (#163) |

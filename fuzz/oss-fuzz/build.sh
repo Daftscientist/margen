@@ -1,7 +1,7 @@
 #!/bin/bash -eu
 # OSS-Fuzz build script for Margen. OSS-Fuzz sets CC, CXX, CFLAGS and CXXFLAGS (the sanitizer and the coverage
 # instrumentation for libFuzzer) and the Rust flags; the engine's C++ is compiled by the cc crate from those, the Rust
-# fuzz targets by cargo-fuzz. This does what .depot/fuzz.Dockerfile does, which is what has been run.
+# fuzz targets by cargo-fuzz. This does what scripts/gha-build/security.sh does, which is what has been run.
 cd "$SRC/margen"
 
 # The engine is built without C++ exceptions and RTTI, and with the C++ library of the system (not LLVM's libc++).
