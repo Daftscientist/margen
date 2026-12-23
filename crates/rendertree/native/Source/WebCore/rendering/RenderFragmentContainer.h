@@ -80,6 +80,10 @@ public:
     // height of a single column or page in the set.
     virtual LayoutUnit pageLogicalWidth() const;
     virtual LayoutUnit pageLogicalHeight() const;
+    // The height of the page at an offset in the flow. All pages of a fragment have the same height, except in a column set with
+    // rows of columns.
+    virtual LayoutUnit pageLogicalHeightForOffset(LayoutUnit) const { return pageLogicalHeight(); }
+    virtual bool hasUniformPageLogicalHeight() const { return true; }
 
     LayoutUnit NODELETE logicalTopOfFragmentedFlowContentRect(const LayoutRect&) const;
     LayoutUnit NODELETE logicalBottomOfFragmentedFlowContentRect(const LayoutRect&) const;

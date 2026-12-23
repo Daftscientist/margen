@@ -1,0 +1,4 @@
+wpt-reftest	css/css-tables/tentative/paint/background-image-column-collapsed.html
+wpt-reftest	css/css-tables/tentative/paint/background-image-column.html
+wpt-reftest	css/css-tables/tentative/paint/background-image-row-collapsed.html
+wpt-reftest	css/css-tables/tentative/paint/background-image-row.html

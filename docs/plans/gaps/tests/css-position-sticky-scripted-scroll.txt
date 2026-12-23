@@ -1,0 +1,9 @@
+wpt-reftest	css/css-position/sticky/position-sticky-bottom-002.html
+wpt-reftest	css/css-position/sticky/position-sticky-bottom-003.html
+wpt-reftest	css/css-position/sticky/position-sticky-left-002.html
+wpt-reftest	css/css-position/sticky/position-sticky-left-003.html
+wpt-reftest	css/css-position/sticky/position-sticky-right-002.html
+wpt-reftest	css/css-position/sticky/position-sticky-right-003.html
+wpt-reftest	css/css-position/sticky/position-sticky-top-002.html
+wpt-reftest	css/css-position/sticky/position-sticky-top-003.html
+wpt-reftest	css/css-position/sticky/position-sticky-top-and-bottom-003.html

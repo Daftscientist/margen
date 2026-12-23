@@ -1,8 +1,7 @@
-layouttest	fast/text/ch-unit-synthetic-bold.html
 layouttest	fast/text/font-collection-2.html
 layouttest	fast/text/font-collection.html
 layouttest	fast/text/font-kerning.html
+layouttest	fast/text/international/synthesized-italic-vertical.html
 layouttest	fast/text/multiple-feature-properties.html
 layouttest	fast/text/otsvg-spacing.html
-layouttest	fast/text/postscript-bold.html
 layouttest	fast/text/synthetic-bold-transformed.html

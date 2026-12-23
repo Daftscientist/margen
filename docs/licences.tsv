@@ -9678,7 +9678,13 @@ examples/html-to-png/tests/fonts/Poppins_700Bold.ttf	OFL-1.1	permissive	rule	thi
 scripts/g4-p8-report.py	LGPL-2.1-or-later	copyleft	tag	own	-
 scripts/upstream-sync.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/fonts/check.py	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/fonts/extra/NotoSans-Bold.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSansGrantha-Regular.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSansMono-Bold.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSerif-Bold.ttf	OFL-1.1	permissive	rule	third-party	-
+tests/fonts/extra/NotoSerifAhom-Regular.ttf	OFL-1.1	permissive	rule	third-party	-
 tests/fonts/fonts.conf	LGPL-2.1-or-later	copyleft	tag	own	-
+tests/layouttests/fonts.conf	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/reftests/test_reftest_manifest.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/reftests/test_run_reftests.py	LGPL-2.1-or-later	copyleft	tag	own	-
 tests/samples/resources/Ahem.ttf	CC0-1.0	permissive	rule	third-party	-

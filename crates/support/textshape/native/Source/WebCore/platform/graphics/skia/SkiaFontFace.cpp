@@ -53,6 +53,34 @@ FontBackendKey skiaFontBackendKey()
     return &key;
 }
 
+void skiaGlyphAdvances(const SkFont& font, std::span<const SkGlyphID> glyphs, std::span<SkScalar> advances)
+{
+    // FreeType rounds the size of one font unit. For a font of 1000 units per em, a glyph 0.6em wide came out as
+    // 9.00006px at 15px, which layout rounds up to the next 1/64px, so the text was wider than 1ch. At the units per em
+    // divided by a power of two there is no rounding, and advances without hinting scale from there to any size. Skia takes
+    // those with slight hinting too, which is the default.
+    // Skia itself measures text above 256px at 64px and scales the result up (SkStrikeSpec::MakeCanonicalized), also
+    // with stronger hinting, so that text is measured here too.
+    // Without subpixel positions the caller rounds an advance to whole pixels. Those stay as Skia gives them: an exact
+    // half would round to another pixel than in WebKit, whose test results are made in this mode.
+    constexpr SkScalar largestExactlyMeasuredSize = 256;
+    auto size = font.getSize();
+    SkScalar measuredSize = font.getTypeface() ? font.getTypeface()->getUnitsPerEm() : 0;
+    bool advancesAreHinted = font.getEdging() == SkFont::Edging::kAlias || font.getHinting() > SkFontHinting::kSlight;
+    bool scales = font.isSubpixel() && (!advancesAreHinted || size > largestExactlyMeasuredSize);
+    if (!scales || measuredSize <= 0) {
+        font.getWidths({ glyphs.data(), glyphs.size() }, { advances.data(), advances.size() });
+        return;
+    }
+    while (measuredSize > largestExactlyMeasuredSize)
+        measuredSize /= 2;
+    SkFont measuredFont = font;
+    measuredFont.setSize(measuredSize);
+    measuredFont.getWidths({ glyphs.data(), glyphs.size() }, { advances.data(), advances.size() });
+    for (auto& advance : advances)
+        advance = advance * size / measuredSize;
+}
+
 SkiaFontFace::SkiaFontFace(sk_sp<SkTypeface>&& typeface, const FontMetadata& metadata, Vector<hb_feature_t>&& features, VerticalMetrics verticalMetrics)
     : m_metadata(metadata)
     , m_font(typeface, metadata.pointSize)
@@ -290,7 +318,8 @@ std::optional<Glyph> SkiaFontFace::glyphForCodePoint(char32_t character, std::op
 
 float SkiaFontFace::advanceForGlyph(Glyph glyph) const
 {
-    SkScalar width = m_font.getWidth(glyph);
+    SkScalar width = 0;
+    skiaGlyphAdvances(m_font, singleElementSpan(glyph), singleElementSpan(width));
 
     if (!m_font.isSubpixel())
         width = SkScalarRoundToInt(width);

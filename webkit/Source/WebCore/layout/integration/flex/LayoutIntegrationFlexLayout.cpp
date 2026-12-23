@@ -208,7 +208,7 @@ const RenderBox* FlexLayout::baselineFlexItemInLine(size_t lineStart, size_t ite
     const RenderBox* fallback = nullptr;
     for (size_t i = 0; i < itemCount; ++i) {
         auto* flexItem = flexItems[lineStart + (reverse ? itemCount - 1 - i : i)].get();
-        if (!flexItem)
+        if (!flexItem || FlexFormattingUtils::isCollapsedFlexItem(flexBox(), *flexItem))
             continue;
         if (!fallback)
             fallback = flexItem;

@@ -109,7 +109,7 @@ void RenderMultiColumnFlow::setPageBreakImplementation(const RenderBlock* block,
         return;
 
     if (auto* multicolSet = downcast<RenderMultiColumnSet>(fragmentAtBlockOffset(block, offset)))
-        multicolSet->recordSpaceShortage(spaceShortage);
+        multicolSet->recordSpaceShortage(offset, spaceShortage);
 }
 
 void RenderMultiColumnFlow::updateMinimumPageHeightImplementation(const RenderBlock* block, LayoutUnit offset, LayoutUnit minHeight)
@@ -118,7 +118,7 @@ void RenderMultiColumnFlow::updateMinimumPageHeightImplementation(const RenderBl
         return;
 
     if (auto* multicolSet = downcast<RenderMultiColumnSet>(fragmentAtBlockOffset(block, offset)))
-        multicolSet->updateMinimumColumnHeight(minHeight);
+        multicolSet->updateMinimumColumnHeight(offset, minHeight);
 }
 
 void RenderMultiColumnFlow::updateSpaceShortageForSizeContainmentImplementation(const RenderBlock* block, LayoutUnit offset, LayoutUnit shortage)

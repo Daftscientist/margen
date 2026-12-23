@@ -1039,6 +1039,13 @@ void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, con
             }
         }
 
+        // The columns of a multi-column container are a layer that is painted after the outline of the container. Its spanners
+        // are not in that layer, so paint the outline before the foreground to have it below the spanners as well.
+        CheckedPtr blockFlow = dynamicDowncast<RenderBlockFlow>(renderer());
+        auto paintsOutlineBelowForeground = blockFlow && blockFlow->multiColumnFlow();
+        if (shouldPaintOutline && paintsOutlineBelowForeground)
+            paintOutlineForFragments(layerFragments, currentContext, localPaintingInfo, paintBehavior, subtreePaintRootForRenderer);
+
         if (isPaintingCompositedForeground && shouldPaintContent && !isPaintingOverlaySVGSegment)
             paintForegroundForFragments(layerFragments, currentContext, context, paintingInfo.paintDirtyRect, haveTransparency, localPaintingInfo, paintBehavior, subtreePaintRootForRenderer);
 
@@ -1048,7 +1055,7 @@ void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, con
         if (isCollectingAccessibilityRegion)
             collectAccessibilityRegionsForFragments(layerFragments, currentContext, localPaintingInfo, paintBehavior);
 
-        if (shouldPaintOutline)
+        if (shouldPaintOutline && !paintsOutlineBelowForeground)
             paintOutlineForFragments(layerFragments, currentContext, localPaintingInfo, paintBehavior, subtreePaintRootForRenderer);
 
         if (isPaintingCompositedForeground) {
