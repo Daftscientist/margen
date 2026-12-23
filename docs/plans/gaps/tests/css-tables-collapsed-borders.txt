@@ -1,0 +1,4 @@
+wpt-reftest	css/css-tables/collapsed-border-background-inset-spanning-and-missing-cells.html
+wpt-reftest	css/css-tables/collapsed-border-large-rowgroup-001.html
+wpt-reftest	css/css-tables/rules-groups.html
+wpt-reftest	css/css-tables/tentative/paint/collapsed-border-large-cell.html

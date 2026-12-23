@@ -2095,3 +2095,28 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Bold faces in the bundle itself. Not decided here: it would make every program larger.
 
 **Cost.** 2.1 MB of fonts in the repository. The reference tests draw bold text with a real bold face, and a program with only the bundle draws a synthetic one. One web-platform-test of the subset no longer passes; its old pass compared missing-glyph boxes. Each changed result is in [tests/fonts/README.md](../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts).
+
+## 2026-12-22: multi-column, flexbox, tables and positioning: rows of columns, and what stays WebKit's way
+
+**Problem.** The web-platform-tests of these four areas had about 370 failures. WebKit's multi-column code makes one row of columns between two spanners. Two things need more than one row: columns inside other columns, where the content goes on in the next enclosing column, and `column-height` with `column-wrap` (CSS Multicol 2).
+
+**Decision.**
+- `RenderMultiColumnSet` gets rows. It keeps WebKit's one long flow that is shown piece by piece; only the mapping from a position in the flow to a column and back knows about rows. A set that needs one row works as before.
+- The same rows serve both cases. The height that a row can have is the smaller of what is left of the enclosing column and what is left of the `column-height`.
+- A row that does not fit in the rest of an enclosing column goes to the next one, and the rows with a `column-height` count from there.
+- A table's columns take `min-width` and `max-width` from the column and the column group, in both table layouts. CSS 2 leaves this undefined; the tests and the other browsers agree on it.
+- Outlines are painted in tree order: the outline of a block comes before the outlines of its contents (CSS 2.2, appendix E). WebKit paints it after them.
+- A container with `column-fill: auto`, a `max-height` and no height is as tall as its tallest column. The columns are filled up to the `max-height` first; then the tallest one is measured, without the space that a forced break or a box that moves to the next column leaves empty, and the columns are laid out once more with that height. If the content then needs more columns than before, the full height stays.
+- A row group is a block, as a table row is, so that it can be the containing block of positioned boxes. Sticky cells, rows and row groups still move within the whole table, and `overflow` still does not apply to row groups.
+
+**Alternatives.**
+- Layout by fragments, as Blink and Gecko do it now: each box is laid out once per column and the pieces are real boxes. It would fix the largest group that is left (boxes that go past the end of a column) and most of the spanner tests. Rejected for now: it replaces the pagination of blocks, lines, tables, flex and grid, and every later merge of WebKit's code would conflict with it.
+- One set per row. Rejected: the render tree would change during layout, each time the balancing tries another height.
+
+**What stays WebKit's way.** A box that cannot be split is cut at the end of its column, each break is chosen where the content does not fit without going back to a better place, and a spanner does not split its parent. The tests that fail for these reasons are in groups 103 to 105 of the [conformance gap list](plans/conformance-gaps.md).
+
+**Where WebKit's own tests want the opposite.** WebKit's behaviour stays, and the two web-platform-tests are in [group 119](plans/gaps/wpt-against-render-tree-dumps.md):
+- A text shadow still moves its line to the next column. The specification does not count what is only painted, but a dump test of WebKit has a line that moves for its shadow. A glyph that is taller than its line no longer moves it; that was 14 tests.
+- The padding of a cell is not added to its percentage width in a table with `table-layout: fixed`. WebKit does it since a later version, so this changes when the pinned LayoutTests move.
+
+**What belongs together.** `RenderTableSection` as a block needs the changes to `RenderBoxModelObject` and `RenderBox`: without them sticky table headers stop sticking and `overflow` clips row groups.

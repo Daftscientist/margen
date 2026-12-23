@@ -111,7 +111,7 @@ inline bool ComputedStyle::shouldPlaceVerticalScrollbarOnLeft() const
 
 inline bool ComputedStyle::specifiesColumns() const
 {
-    return !columnCount().isAuto() || !columnWidth().isAuto() || !hasInlineColumnAxis();
+    return !columnCount().isAuto() || !columnWidth().isAuto() || !columnHeight().isAuto() || !hasInlineColumnAxis();
 }
 
 inline bool ComputedStyle::hasExplicitlySetBorderRadius() const

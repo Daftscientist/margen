@@ -416,6 +416,10 @@ void RenderBlock::paintObjectImplementation(PaintInfo& paintInfo, const LayoutPo
     if (paintPhase == PaintPhase::BlockBackground)
         return;
     
+    // Outlines are painted in tree order (CSS 2.2, appendix E), so the outlines of the contents go on top of this one.
+    if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && hasOutline() && style().usedVisibility() == Visibility::Visible)
+        paintOutline(paintInfo, LayoutRect(paintOffset, borderBoxSize()));
+
     // 2. paint contents
     if (shouldPaintContent) {
         if (paintPhase != PaintPhase::SelfOutline)
@@ -433,10 +437,6 @@ void RenderBlock::paintObjectImplementation(PaintInfo& paintInfo, const LayoutPo
         if (paintPhase == PaintPhase::Float || paintPhase == PaintPhase::Selection || paintPhase == PaintPhase::TextClip || paintPhase == PaintPhase::EventRegion || paintPhase == PaintPhase::Accessibility)
             paintFloats(paintInfo, scrolledOffset, paintPhase == PaintPhase::Selection || paintPhase == PaintPhase::TextClip || paintPhase == PaintPhase::EventRegion || paintPhase == PaintPhase::Accessibility);
     }
-
-    // 5. paint outline.
-    if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && hasOutline() && style().usedVisibility() == Visibility::Visible)
-        paintOutline(paintInfo, LayoutRect(paintOffset, borderBoxSize()));
 
     // 7. paint caret.
     // If the caret's node's render object's containing block is this block, and the paint action is PaintPhase::Foreground,

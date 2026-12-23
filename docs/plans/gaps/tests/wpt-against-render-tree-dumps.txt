@@ -1,0 +1,2 @@
+wpt-reftest	css/css-multicol/column-break-ink-overflow-after-spanner-001.html
+wpt-reftest	css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
