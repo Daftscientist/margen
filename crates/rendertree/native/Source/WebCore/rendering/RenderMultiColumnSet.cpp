@@ -29,6 +29,7 @@
 #include "RenderMultiColumnSet.h"
 
 #include "HitTestResult.h"
+#include "InlineIteratorLineBoxInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderView.h"
@@ -181,7 +182,108 @@ LayoutUnit RenderMultiColumnSet::heightAdjustedForSetOffset(LayoutUnit height) c
 LayoutUnit RenderMultiColumnSet::pageLogicalTopForOffset(LayoutUnit offset) const
 {
     unsigned columnIndex = columnIndexAtOffset(offset, AssumeNewColumns);
-    return logicalTopInFragmentedFlow() + columnIndex * computedColumnHeight();
+    return logicalTopInFragmentedFlow() + columnGeometry(columnIndex).logicalTopInFlow;
+}
+
+LayoutUnit RenderMultiColumnSet::pageLogicalHeightForOffset(LayoutUnit offset) const
+{
+    if (m_fullRows.isEmpty())
+        return m_computedColumnHeight;
+    return columnGeometry(columnIndexAtOffset(offset, AssumeNewColumns)).logicalHeight;
+}
+
+bool RenderMultiColumnSet::hasUniformPageLogicalHeight() const
+{
+    return m_fullRows.isEmpty();
+}
+
+LayoutUnit RenderMultiColumnSet::heightForUnsplittableContentAtOffset(LayoutUnit offset) const
+{
+    auto offsetInSet = offset - logicalTopInFragmentedFlow();
+    if (hasRowLimits() && !m_fullRows.isEmpty() && m_computedColumnHeight && offsetInSet >= m_lastRow.logicalTopInFlow)
+        return std::max(m_computedColumnHeight, remainingHeightForRow(m_lastRow.logicalTop));
+    return pageLogicalHeightForOffset(offset);
+}
+
+LayoutUnit RenderMultiColumnSet::maxHeightForUnsplittableContentFromOffset(LayoutUnit offset) const
+{
+    auto maxHeight = heightForUnsplittableContentAtOffset(offset);
+    auto offsetInSet = offset - logicalTopInFragmentedFlow();
+    if (offsetInSet >= m_lastRow.logicalTopInFlow)
+        return maxHeight;
+    for (auto& row : m_fullRows) {
+        if (row.logicalTopInFlow > offsetInSet)
+            maxHeight = std::max(maxHeight, row.columnHeight);
+    }
+    return std::max(maxHeight, heightForUnsplittableContentAtOffset(logicalTopOfLastRowInFragmentedFlow()));
+}
+
+RenderMultiColumnSet::ColumnGeometry RenderMultiColumnSet::columnGeometry(unsigned index) const
+{
+    auto rowIndex = index / m_computedColumnCount;
+    if (rowIndex < m_fullRows.size()) {
+        auto& row = m_fullRows[rowIndex];
+        auto indexInRow = index % m_computedColumnCount;
+        return { indexInRow, row.logicalTop, row.logicalTopInFlow + indexInRow * row.columnHeight, row.columnHeight };
+    }
+
+    auto indexInLastRow = index - firstColumnOfLastRow();
+    auto logicalTopInFlow = m_lastRow.logicalTopInFlow + indexInLastRow * m_computedColumnHeight;
+    if (!m_repeatsLastRow)
+        return { indexInLastRow, m_lastRow.logicalTop, logicalTopInFlow, m_computedColumnHeight };
+    auto repetition = indexInLastRow / m_computedColumnCount;
+    return { indexInLastRow % m_computedColumnCount, m_lastRow.logicalTop + repetition * m_repeatedRowDistance, logicalTopInFlow, m_computedColumnHeight };
+}
+
+LayoutUnit RenderMultiColumnSet::logicalHeightOfLastColumnRules() const
+{
+    auto rowLogicalTop = columnGeometry(columnCount() - 1).rowLogicalTop;
+    auto rowLogicalHeight = contentBoxLogicalHeight() - rowLogicalTop;
+    // The set can be taller than the rows that have content.
+    if (hasRowLimits())
+        rowLogicalHeight = std::min(rowLogicalHeight, remainingHeightForRow(rowLogicalTop));
+    if (RenderMultiColumnFlow::nextColumnSetOrSpannerSiblingOf(this))
+        return rowLogicalHeight;
+
+    // After the last spanner they go on to the end of the multi-column container, or of the enclosing column.
+    CheckedPtr container = multiColumnBlockFlow();
+    auto remainingHeight = container->borderAndPaddingBefore() + container->contentBoxLogicalHeight() - logicalTop() - rowLogicalTop;
+    if (hasRowLimits())
+        remainingHeight = std::min(remainingHeight, remainingHeightForRow(rowLogicalTop));
+    return std::max(rowLogicalHeight, remainingHeight);
+}
+
+Vector<std::pair<unsigned, unsigned>> RenderMultiColumnSet::columnRangesOfRows() const
+{
+    Vector<std::pair<unsigned, unsigned>> ranges;
+    auto count = columnCount();
+    unsigned rowStart = 0;
+    while (rowStart < count) {
+        auto columnsAreInOneRow = !m_repeatsLastRow && rowStart >= firstColumnOfLastRow();
+        auto rowEnd = columnsAreInOneRow ? count : std::min(count, rowStart + m_computedColumnCount);
+        ranges.append({ rowStart, rowEnd });
+        rowStart = rowEnd;
+    }
+    return ranges;
+}
+
+unsigned RenderMultiColumnSet::columnIndexAtOffsetInSet(LayoutUnit offset) const
+{
+    if (offset < m_lastRow.logicalTopInFlow) {
+        for (unsigned rowIndex = m_fullRows.size(); rowIndex--;) {
+            auto& row = m_fullRows[rowIndex];
+            if (offset >= row.logicalTopInFlow)
+                return rowIndex * m_computedColumnCount + ((offset - row.logicalTopInFlow) / row.columnHeight).toUnsigned();
+        }
+        return 0;
+    }
+
+    // Sometimes computedColumnHeight() is 0 here: see https://bugs.webkit.org/show_bug.cgi?id=132884
+    if (!computedColumnHeight())
+        return firstColumnOfLastRow();
+
+    // Just divide by the column height to determine the correct column.
+    return firstColumnOfLastRow() + static_cast<unsigned>(static_cast<float>(offset - m_lastRow.logicalTopInFlow) / computedColumnHeight().toFloat());
 }
 
 LayoutUnit RenderMultiColumnSet::columnGap() const
@@ -201,19 +303,24 @@ unsigned RenderMultiColumnSet::columnCount() const
     // and will confuse and cause problems in other parts of the code.
     auto computedColumnHeight = this->computedColumnHeight();
     if (computedColumnHeight <= 0)
-        return 1;
+        return firstColumnOfLastRow() + 1;
 
     // Our portion rect determines our column count. We have as many columns as needed to fit all the content.
     auto logicalHeightInColumns = fragmentedFlow()->isHorizontalWritingMode() ? fragmentedFlowPortionRect().height() : fragmentedFlowPortionRect().width();
     if (logicalHeightInColumns <= 0)
         return 1;
-    
+    if (!m_fullRows.isEmpty()) {
+        if (logicalHeightInColumns <= m_lastRow.logicalTopInFlow)
+            return columnIndexAtOffsetInSet(logicalHeightInColumns - LayoutUnit::fromRawValue(1)) + 1;
+        logicalHeightInColumns -= m_lastRow.logicalTopInFlow;
+    }
+
     unsigned count = (logicalHeightInColumns / computedColumnHeight).floor();
     // logicalHeightInColumns may be saturated, so detect the remainder manually.
     if (count * computedColumnHeight < logicalHeightInColumns)
         ++count;
     ASSERT(count >= 1);
-    return count;
+    return firstColumnOfLastRow() + count;
 }
 
 LayoutUnit RenderMultiColumnSet::columnLogicalLeft(unsigned index) const
@@ -226,6 +333,7 @@ LayoutUnit RenderMultiColumnSet::columnLogicalLeft(unsigned index) const
     bool progressionInline = multiColumnFlow()->progressionIsInline();
 
     if (progressionInline) {
+        index = columnGeometry(index).indexInRow;
         if (writingMode().isLogicalLeftInlineStart() ^ progressionReversed)
             colLogicalLeft += index * (colLogicalWidth + colGap);
         else
@@ -249,7 +357,8 @@ LayoutUnit RenderMultiColumnSet::columnLogicalTop(unsigned index) const
             colLogicalTop += index * (colLogicalHeight + colGap);
         else
             colLogicalTop += contentBoxLogicalHeight() - colLogicalHeight - index * (colLogicalHeight + colGap);
-    }
+    } else
+        colLogicalTop += columnGeometry(index).rowLogicalTop;
 
     return colLogicalTop;
 }
@@ -257,11 +366,145 @@ LayoutUnit RenderMultiColumnSet::columnLogicalTop(unsigned index) const
 LayoutRect RenderMultiColumnSet::columnRectAt(unsigned index) const
 {
     LayoutUnit colLogicalWidth = computedColumnWidth();
-    LayoutUnit colLogicalHeight = computedColumnHeight();
+    LayoutUnit colLogicalHeight = columnGeometry(index).logicalHeight;
 
     if (isHorizontalWritingMode())
         return LayoutRect(columnLogicalLeft(index), columnLogicalTop(index), colLogicalWidth, colLogicalHeight);
     return LayoutRect(columnLogicalTop(index), columnLogicalLeft(index), colLogicalHeight, colLogicalWidth);
+}
+
+enum class BaselineSet : bool { First, Last };
+
+static std::optional<LayoutUnit> baselineInColumn(const RenderBlockFlow&, BaselineSet, LayoutUnit columnStart, LayoutUnit columnEnd);
+
+// The first or last baseline of a child box in the multi-column flow, if it is in the column that lays out columnStart to columnEnd
+// of its parent's block axis.
+static std::optional<LayoutUnit> baselineOfChildInColumn(const RenderBox& child, const RenderBlockFlow& parent, BaselineSet baselineSet, LayoutUnit columnStart, LayoutUnit columnEnd)
+{
+    if (child.isLegend() && child.isExcludedFromNormalLayout())
+        return { };
+    auto childStart = child.logicalTop();
+    auto childEnd = childStart + child.logicalHeight();
+    // An empty box (e.g. a zero height block with overflowing lines) is in the column it starts in.
+    auto overlapsColumn = childStart < columnEnd && (childEnd > columnStart || childStart == columnStart);
+    if (!overlapsColumn)
+        return { };
+
+    // A block container that is split across columns has its baseline in this column among its own content.
+    CheckedPtr childBlockFlow = dynamicDowncast<RenderBlockFlow>(child);
+    auto isSplit = childStart < columnStart || childEnd > columnEnd;
+    if (isSplit && childBlockFlow && !childBlockFlow->isWritingModeRoot() && !childBlockFlow->hasNonVisibleOverflow() && !childBlockFlow->shouldApplyLayoutContainment() && !childBlockFlow->multiColumnFlow()) {
+        if (auto baseline = baselineInColumn(*childBlockFlow, baselineSet, columnStart - childStart, columnEnd - childStart))
+            return childStart + *baseline;
+        return { };
+    }
+
+    // Any other box is in the column it starts in.
+    if (childStart < columnStart)
+        return { };
+    if (baselineSet == BaselineSet::First) {
+        if (auto baseline = child.firstLineBaseline())
+            return childStart + *baseline;
+        return { };
+    }
+    // CSS Align §9.1: for legacy reasons a block container that is a block-axis scroll container has its last baseline at its block-end margin edge.
+    auto isBlockAxisScrollContainer = childBlockFlow && !child.isWritingModeRoot() && (child.isHorizontalWritingMode() ? child.isScrollContainerY() : child.isScrollContainerX());
+    if (isBlockAxisScrollContainer)
+        return childEnd + child.marginAfter(parent.writingMode());
+    if (auto baseline = child.lastLineBaseline())
+        return childStart + *baseline;
+    return { };
+}
+
+// The first or last baseline of the lines of a block that start in the column that lays out columnStart to columnEnd of the
+// block's block axis.
+static std::optional<LayoutUnit> baselineOfLineInColumn(const RenderBlockFlow& block, BaselineSet baselineSet, LayoutUnit columnStart, LayoutUnit columnEnd)
+{
+    auto startsInColumn = [&](const InlineIterator::LineBox& lineBox) {
+        auto lineStart = LayoutUnit { lineBox.logicalTop() };
+        return lineStart >= columnStart && lineStart < columnEnd;
+    };
+    // RenderMultiColumnFlow hides its own baselines, so ask for those of the plain block here.
+    // The baseline of the first (last) line of the block, moved by the distance to the line that is the first (last) in the column.
+    // FIXME: Ask the line itself. The two baselines differ from their line tops by the same amount only when the lines are alike.
+    if (baselineSet == BaselineSet::First) {
+        auto firstLine = InlineIterator::firstLineBoxFor(block);
+        for (auto lineBox = firstLine; lineBox; lineBox.traverseNext()) {
+            if (!startsInColumn(*lineBox))
+                continue;
+            if (auto baseline = block.RenderBlockFlow::firstLineBaseline())
+                return *baseline + LayoutUnit { lineBox->logicalTop() - firstLine->logicalTop() };
+            return { };
+        }
+        return { };
+    }
+    auto lastLine = InlineIterator::lastLineBoxFor(block);
+    for (auto lineBox = lastLine; lineBox; lineBox.traversePrevious()) {
+        if (!startsInColumn(*lineBox))
+            continue;
+        if (auto baseline = block.RenderBlockFlow::lastLineBaseline())
+            return *baseline + LayoutUnit { lineBox->logicalTop() - lastLine->logicalTop() };
+        return { };
+    }
+    return { };
+}
+
+// The first or last baseline of the in-flow content of a block in the multi-column flow that is in the column that lays out
+// columnStart to columnEnd of the block's block axis.
+static std::optional<LayoutUnit> baselineInColumn(const RenderBlockFlow& block, BaselineSet baselineSet, LayoutUnit columnStart, LayoutUnit columnEnd)
+{
+    if (block.childrenInline())
+        return baselineOfLineInColumn(block, baselineSet, columnStart, columnEnd);
+
+    if (baselineSet == BaselineSet::First) {
+        for (CheckedPtr child = block.firstInFlowChildBox(); child; child = child->nextInFlowSiblingBox()) {
+            if (auto baseline = baselineOfChildInColumn(*child, block, baselineSet, columnStart, columnEnd))
+                return baseline;
+        }
+        return { };
+    }
+    for (CheckedPtr child = block.lastInFlowChildBox(); child; child = child->previousInFlowSiblingBox()) {
+        if (auto baseline = baselineOfChildInColumn(*child, block, baselineSet, columnStart, columnEnd))
+            return baseline;
+    }
+    return { };
+}
+
+// CSS Align 9.1: the first baseline of a multi-column container is the block-start-most first baseline of its columns and spanners,
+// and its last baseline the block-end-most last baseline. The container gets the spanners' baselines from the spanners and the
+// columns' baselines from the column sets.
+static std::optional<LayoutUnit> baselineOfColumns(const RenderMultiColumnSet& columnSet, BaselineSet baselineSet)
+{
+    CheckedPtr multiColumnFlow = columnSet.multiColumnFlow();
+    if (!multiColumnFlow)
+        return { };
+
+    std::optional<LayoutUnit> result;
+    auto columnCount = columnSet.columnCount();
+    for (unsigned columnIndex = 0; columnIndex < columnCount; ++columnIndex) {
+        // Each column lays out the next part of the multi-column flow, as tall as the column.
+        auto column = columnSet.columnGeometry(columnIndex);
+        auto columnStart = columnSet.logicalTopInFragmentedFlow() + column.logicalTopInFlow;
+        auto columnEnd = columnIndex + 1 < columnCount ? columnStart + column.logicalHeight : columnSet.logicalBottomInFragmentedFlow();
+        auto baseline = baselineInColumn(*multiColumnFlow, baselineSet, columnStart, columnEnd);
+        if (!baseline)
+            continue;
+        auto columnRect = columnSet.columnRectAt(columnIndex);
+        auto columnBaseline = (columnSet.isHorizontalWritingMode() ? columnRect.y() : columnRect.x()) + *baseline - columnStart;
+        if (!result || (baselineSet == BaselineSet::First ? columnBaseline < *result : columnBaseline > *result))
+            result = columnBaseline;
+    }
+    return result;
+}
+
+std::optional<LayoutUnit> RenderMultiColumnSet::firstLineBaseline() const
+{
+    return baselineOfColumns(*this, BaselineSet::First);
+}
+
+std::optional<LayoutUnit> RenderMultiColumnSet::lastLineBaseline() const
+{
+    return baselineOfColumns(*this, BaselineSet::Last);
 }
 
 unsigned RenderMultiColumnSet::columnIndexAtOffset(LayoutUnit offset, ColumnIndexCalculationMode mode) const
@@ -280,12 +523,7 @@ unsigned RenderMultiColumnSet::columnIndexAtOffset(LayoutUnit offset, ColumnInde
             return columnCount() - 1;
     }
 
-    // Sometimes computedColumnHeight() is 0 here: see https://bugs.webkit.org/show_bug.cgi?id=132884
-    if (!computedColumnHeight())
-        return 0;
-
-    // Just divide by the column height to determine the correct column.
-    return static_cast<float>(offset - fragmentedFlowLogicalTop) / computedColumnHeight();
+    return columnIndexAtOffsetInSet(offset - fragmentedFlowLogicalTop);
 }
 
 std::pair<unsigned, unsigned> RenderMultiColumnSet::firstAndLastColumnsFromOffsets(LayoutUnit topOffset, LayoutUnit bottomOffset) const
@@ -303,16 +541,12 @@ std::pair<unsigned, unsigned> RenderMultiColumnSet::firstAndLastColumnsFromOffse
         if (offset >= fragmentedFlowLogicalBottom)
             return columnCount() - 1;
 
-        // Sometimes computedColumnHeight() is 0 here: see https://bugs.webkit.org/show_bug.cgi?id=132884
-        auto columnHeight = computedColumnHeight();
-        if (!columnHeight)
-            return 0;
-
-        auto columnIndex = static_cast<float>(offset - fragmentedFlowLogicalTop) / columnHeight;
-        if (isBottom && WTF::isIntegral(columnIndex) && bottomOffset > topOffset && columnIndex > 0)
-            columnIndex -= 1;
-
-        return static_cast<unsigned>(columnIndex);
+        auto offsetInSet = offset - fragmentedFlowLogicalTop;
+        auto columnIndex = columnIndexAtOffsetInSet(offsetInSet);
+        auto isAtTopOfColumn = columnGeometry(columnIndex).logicalTopInFlow == offsetInSet;
+        if (isBottom && isAtTopOfColumn && bottomOffset > topOffset && columnIndex > 0)
+            return columnIndex - 1;
+        return columnIndex;
     };
 
     return { computeColumnIndex(topOffset, false), computeColumnIndex(bottomOffset, true) };
@@ -321,11 +555,10 @@ std::pair<unsigned, unsigned> RenderMultiColumnSet::firstAndLastColumnsFromOffse
 LayoutRect RenderMultiColumnSet::fragmentedFlowPortionRectAt(unsigned index) const
 {
     LayoutRect portionRect = fragmentedFlowPortionRect();
+    auto column = columnGeometry(index);
     if (isHorizontalWritingMode())
-        portionRect = LayoutRect(portionRect.x(), portionRect.y() + index * computedColumnHeight(), portionRect.width(), computedColumnHeight());
-    else
-        portionRect = LayoutRect(portionRect.x() + index * computedColumnHeight(), portionRect.y(), computedColumnHeight(), portionRect.height());
-    return portionRect;
+        return { portionRect.x(), portionRect.y() + column.logicalTopInFlow, portionRect.width(), column.logicalHeight };
+    return { portionRect.x() + column.logicalTopInFlow, portionRect.y(), column.logicalHeight, portionRect.height() };
 }
 
 LayoutRect RenderMultiColumnSet::fragmentedFlowPortionOverflowRect(const LayoutRect& portionRect, unsigned index, unsigned colCount, LayoutUnit colGap) const
@@ -539,7 +772,8 @@ void RenderMultiColumnSet::collectLayerFragments(LayerFragments& fragments, cons
         // We also need to intersect the dirty rect. We have to apply a translation and shift based off
         // our column index.
         LayoutSize translationOffset;
-        LayoutUnit inlineOffset = progressionIsInline ? i * (colLogicalWidth + colGap) : 0_lu;
+        auto column = columnGeometry(i);
+        LayoutUnit inlineOffset = progressionIsInline ? column.indexInRow * (colLogicalWidth + colGap) : 0_lu;
         
         bool isLogicalLeftInlineStart = writingMode().isLogicalLeftInlineStart() ^ progressionReversed;
         if (!isLogicalLeftInlineStart) {
@@ -555,7 +789,8 @@ void RenderMultiColumnSet::collectLayerFragments(LayerFragments& fragments, cons
                 blockOffset = i * colGap;
             else
                 blockOffset -= i * (computedColumnHeight() + colGap);
-        }
+        } else
+            blockOffset += column.rowLogicalTop;
         if (style().writingMode().isBlockFlipped())
             blockOffset = -blockOffset;
         translationOffset.setHeight(blockOffset);
@@ -610,7 +845,8 @@ LayoutPoint RenderMultiColumnSet::columnTranslationForOffset(const LayoutUnit& o
             blockOffset = startColumn * colGap;
         else
             blockOffset -= startColumn * (computedColumnHeight() + colGap);
-    }
+    } else
+        blockOffset += columnGeometry(startColumn).rowLogicalTop;
     if (style().writingMode().isBlockFlipped())
         blockOffset = -blockOffset;
     translationOffset.setY(blockOffset);
@@ -619,6 +855,13 @@ LayoutPoint RenderMultiColumnSet::columnTranslationForOffset(const LayoutUnit& o
         translationOffset = translationOffset.transposedPoint();
     
     return translationOffset;
+}
+
+LayoutPoint RenderMultiColumnSet::logicalPositionInMultiColumnBlock(LayoutPoint positionInFlow) const
+{
+    auto columnIndex = columnIndexAtOffset(positionInFlow.y());
+    auto offsetInColumn = positionInFlow.y() - logicalTopOfFragmentedFlowContentRect(fragmentedFlowPortionRectAt(columnIndex));
+    return { logicalLeft() + columnLogicalLeft(columnIndex) + positionInFlow.x(), logicalTop() + columnLogicalTop(columnIndex) + offsetInColumn };
 }
 
 PositionWithAffinity RenderMultiColumnSet::positionForPoint(const LayoutPoint& logicalPoint, HitTestSource source, const RenderFragmentContainer*)
@@ -635,8 +878,19 @@ LayoutPoint RenderMultiColumnSet::translateFragmentPointToFragmentedFlow(const L
     bool progressionIsInline = multiColumnFlow()->progressionIsInline();
 
     LayoutPoint point = logicalPoint;
-    
-    for (unsigned i = 0; i < columnCount(); i++) {
+
+    // With more than one row, only look at the columns of the row that the point is in, or of the closest one.
+    std::pair<unsigned, unsigned> columnRange { 0, columnCount() };
+    if (hasRows()) {
+        auto pointLogicalTop = (isHorizontalWritingMode() ? point.y() : point.x()) - borderAndPaddingBefore();
+        for (auto rowRange : columnRangesOfRows()) {
+            if (rowRange.first && pointLogicalTop < columnGeometry(rowRange.first).rowLogicalTop)
+                break;
+            columnRange = rowRange;
+        }
+    }
+
+    for (unsigned i = columnRange.first; i < columnRange.second; i++) {
         // Add in half the column gap to the left and right of the rect.
         LayoutRect colRect = columnRectAt(i);
         if (isHorizontalWritingMode() == progressionIsInline) {

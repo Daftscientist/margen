@@ -617,7 +617,8 @@ void RenderBox::updateFromStyle()
     setFloating(!isOutOfFlowPositioned() && styleToUse.floating() != Float::None);
 
     // We also handle <body> and <html>, whose overflow applies to the viewport.
-    if (!(effectiveOverflowX() == Overflow::Visible && effectiveOverflowY() == Overflow::Visible) && !isDocElementRenderer && isRenderBlock()) {
+    // A table section is a block here, but it is no block container, so overflow does not apply to it (CSS Overflow 3, section 3.1).
+    if (!(effectiveOverflowX() == Overflow::Visible && effectiveOverflowY() == Overflow::Visible) && !isDocElementRenderer && isRenderBlock() && !isRenderTableSection()) {
         bool boxHasNonVisibleOverflow = true;
         if (isBody()) {
             // Overflow on the body can propagate to the viewport under the following conditions.

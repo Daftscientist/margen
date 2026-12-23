@@ -97,6 +97,11 @@ void RenderButton::updateAnonymousChildStyle(Style::ComputedStyle& childStyle) c
         childStyle.setMarginRight(CSS::Keyword::Auto { });
     }
     childStyle.setTextBoxTrim(style().textBoxTrim());
+
+    // The box around the content of a button that is a block container is where its columns are.
+    auto buttonDisplay = style().display();
+    if (style().specifiesColumns() && !buttonDisplay.isFlexibleBoxIncludingDeprecatedOrGridFormattingContextBox())
+        childStyle.inheritColumnPropertiesFrom(style());
 }
 
 void RenderButton::updateFromElement()

@@ -46,6 +46,12 @@ public:
     unsigned span() const { return m_span; }
     void setSpan(unsigned span) { m_span = span; }
 
+    // The width property of the column, limited by its min-width and max-width when these are lengths.
+    // A width that is not a length (auto, a percentage or calc()) is returned as it is.
+    Style::PreferredSize constrainedLogicalWidth() const;
+    // The min-width property when it is a length, zoomed; otherwise zero.
+    LayoutUnit fixedLogicalMinWidth() const;
+
     bool isTableColumnGroupWithColumnChildren() const { return firstChild(); }
     bool isTableColumn() const { return style().display() == Style::DisplayType::TableColumn; }
     bool isTableColumnGroup() const { return style().display() == Style::DisplayType::TableColumnGroup; }

@@ -108,7 +108,7 @@ public:
     virtual RenderFragmentContainer* fragmentAtBlockOffset(const RenderBox*, LayoutUnit, bool extendLastFragment = false) const;
 
     bool fragmentsHaveUniformLogicalWidth() const { return m_fragmentsHaveUniformLogicalWidth; }
-    bool fragmentsHaveUniformLogicalHeight() const { return m_fragmentsHaveUniformLogicalHeight; }
+    bool fragmentsHaveUniformLogicalHeight() const;
 
     virtual RenderFragmentContainer* mapFromFlowToFragment(TransformState&) const;
 
