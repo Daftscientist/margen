@@ -102,7 +102,37 @@ pub enum State {
     SupportsAutocompletion = sys::MARGEN_AX_STATE_SUPPORTS_AUTOCOMPLETION,
 }
 
-const ALL_STATES: [State; 29] = [State::Enabled, State::Sensitive, State::Visible, State::Showing, State::Active, State::Focusable, State::Focused, State::Checkable, State::Editable, State::ReadOnly, State::Checked, State::Pressed, State::Required, State::MultiLine, State::SingleLine, State::SelectableText, State::Selectable, State::Multiselectable, State::Selected, State::Expandable, State::Expanded, State::HasPopup, State::Horizontal, State::Vertical, State::Indeterminate, State::Modal, State::Busy, State::InvalidEntry, State::SupportsAutocompletion];
+const ALL_STATES: [State; 29] = [
+    State::Enabled,
+    State::Sensitive,
+    State::Visible,
+    State::Showing,
+    State::Active,
+    State::Focusable,
+    State::Focused,
+    State::Checkable,
+    State::Editable,
+    State::ReadOnly,
+    State::Checked,
+    State::Pressed,
+    State::Required,
+    State::MultiLine,
+    State::SingleLine,
+    State::SelectableText,
+    State::Selectable,
+    State::Multiselectable,
+    State::Selected,
+    State::Expandable,
+    State::Expanded,
+    State::HasPopup,
+    State::Horizontal,
+    State::Vertical,
+    State::Indeterminate,
+    State::Modal,
+    State::Busy,
+    State::InvalidEntry,
+    State::SupportsAutocompletion,
+];
 
 /// The states of an object.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
@@ -116,7 +146,9 @@ impl States {
 
     /// The states the object has.
     pub fn iter(self) -> impl Iterator<Item = State> {
-        ALL_STATES.into_iter().filter(move |state| self.contains(*state))
+        ALL_STATES
+            .into_iter()
+            .filter(move |state| self.contains(*state))
     }
 }
 
@@ -162,7 +194,8 @@ impl AccessibilityTree {
         let target = NativePtr::new(node.as_ptr());
         run(move || {
             let mut status: c_int = 0;
-            let raw = NativePtr::new(unsafe { sys::margen_ax_tree_build(target.get(), &mut status) });
+            let raw =
+                NativePtr::new(unsafe { sys::margen_ax_tree_build(target.get(), &mut status) });
             match status {
                 0 => Ok(AccessibilityTree { raw }),
                 2 => Err(BuildError::NoRenderTree),
@@ -198,14 +231,21 @@ impl AccessibilityTree {
     pub fn outline(&self) -> String {
         let mut out = String::new();
         // Walks without recursion, because documents nest deeply.
-        let mut stack: Vec<(Object, usize)> = self.root().into_iter().map(|root| (root, 0)).collect();
+        let mut stack: Vec<(Object, usize)> =
+            self.root().into_iter().map(|root| (root, 0)).collect();
         while let Some((object, depth)) = stack.pop() {
             for _ in 0..depth {
                 out.push_str("  ");
             }
             out.push_str(&object.describe());
             out.push('\n');
-            stack.extend(object.children().into_iter().rev().map(|child| (child, depth + 1)));
+            stack.extend(
+                object
+                    .children()
+                    .into_iter()
+                    .rev()
+                    .map(|child| (child, depth + 1)),
+            );
         }
         out
     }
@@ -233,7 +273,9 @@ unsafe impl Sync for Object {}
 
 impl Object {
     fn adopt(raw: *mut sys::margen_ax_object) -> Option<Object> {
-        (!raw.is_null()).then(|| Object { raw: NativePtr::new(raw) })
+        (!raw.is_null()).then(|| Object {
+            raw: NativePtr::new(raw),
+        })
     }
 
     /// One of the texts of `margen_ax_text`.
@@ -243,8 +285,11 @@ impl Object {
             let mut length = 0;
             // SAFETY: the function returns `length` bytes, which are freed once copied.
             unsafe {
-                let text: *mut c_char = sys::margen_ax_object_text(object.get(), which, &mut length);
-                let copy = String::from_utf8_lossy(core::slice::from_raw_parts(text as *const u8, length)).into_owned();
+                let text: *mut c_char =
+                    sys::margen_ax_object_text(object.get(), which, &mut length);
+                let copy =
+                    String::from_utf8_lossy(core::slice::from_raw_parts(text as *const u8, length))
+                        .into_owned();
                 sys::margen_ax_string_free(text);
                 copy
             }
@@ -294,15 +339,29 @@ impl Object {
     pub fn range(&self) -> Option<Range> {
         let object = self.raw;
         run(move || {
-            let mut range = Range { current: 0.0, minimum: 0.0, maximum: 0.0 };
-            unsafe { sys::margen_ax_object_range(object.get(), &mut range.current, &mut range.minimum, &mut range.maximum) }.then_some(range)
+            let mut range = Range {
+                current: 0.0,
+                minimum: 0.0,
+                maximum: 0.0,
+            };
+            unsafe {
+                sys::margen_ax_object_range(
+                    object.get(),
+                    &mut range.current,
+                    &mut range.minimum,
+                    &mut range.maximum,
+                )
+            }
+            .then_some(range)
         })
     }
 
     /// The states the object has.
     pub fn states(&self) -> States {
         let object = self.raw;
-        States(run(move || unsafe { sys::margen_ax_object_states(object.get()) }))
+        States(run(move || unsafe {
+            sys::margen_ax_object_states(object.get())
+        }))
     }
 
     /// The level of a heading, from 1. `None` when the object is not a heading.
@@ -318,8 +377,15 @@ impl Object {
         let object = self.raw;
         run(move || {
             let mut rect = [0.0f32; 4];
-            let [x, y, width, height] = unsafe { sys::margen_ax_object_bounds(object.get(), rect.as_mut_ptr()) }.then_some(rect)?;
-            Some(Rect { x, y, width, height })
+            let [x, y, width, height] =
+                unsafe { sys::margen_ax_object_bounds(object.get(), rect.as_mut_ptr()) }
+                    .then_some(rect)?;
+            Some(Rect {
+                x,
+                y,
+                width,
+                height,
+            })
         })
     }
 
@@ -348,7 +414,10 @@ impl Object {
                 if array.is_null() {
                     return Vec::new();
                 }
-                let children = core::slice::from_raw_parts(array, count).iter().filter_map(|raw| Object::adopt(*raw)).collect();
+                let children = core::slice::from_raw_parts(array, count)
+                    .iter()
+                    .filter_map(|raw| Object::adopt(*raw))
+                    .collect();
                 sys::margen_ax_object_array_free(array);
                 children
             }
@@ -361,7 +430,11 @@ impl Object {
             return String::from("(gone)");
         }
         let (kind, name) = (self.kind(), self.name());
-        if name.is_empty() { kind } else { alloc::format!("{kind} {name:?}") }
+        if name.is_empty() {
+            kind
+        } else {
+            alloc::format!("{kind} {name:?}")
+        }
     }
 }
 

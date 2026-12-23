@@ -40,8 +40,8 @@ Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23),
 
 | Step | Result |
 |---|---|
-| Build | The whole engine and its 23 programs build and link |
-| Plumbing | 17 of 17 programs pass |
+| Build | The whole engine and its 24 programs build and link |
+| Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 31,711 of 35,268 pass (89.9%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |

@@ -20,9 +20,6 @@
 #include "config.h"
 #include "AccessibilityObject.h"
 
-// What the tree leaves out or keeps beyond the rules that every element follows. These are the rules of the tree that
-// WebKitGTK gives to AT-SPI, where an object holds the text of its inline content itself.
-
 #include "AccessibilityObjectInlines.h"
 #include "HTMLSpanElement.h"
 #include "RenderBlock.h"
@@ -35,6 +32,9 @@
 #include "TextControlInnerElements.h"
 
 namespace WebCore {
+
+// What the tree leaves out or keeps beyond the rules that every element follows. These are the rules of the tree that
+// WebKitGTK gives to AT-SPI, where an object holds the text of its inline content itself.
 
 bool AccessibilityObject::accessibilityIgnoreAttachment() const
 {
