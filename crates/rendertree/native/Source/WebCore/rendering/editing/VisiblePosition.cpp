@@ -870,6 +870,12 @@ VisiblePosition midpoint(const VisiblePositionRange& range)
     return makeContainerOffsetPosition(resolveCharacterLocation(scope, characterRange.location + characterRange.length / 2));
 }
 
+VisiblePosition RenderObject::visiblePositionForPoint(const LayoutPoint& point, HitTestSource source, AllowUserSelectNone allowUserSelectNone)
+{
+    auto positionWithAffinity = positionForPoint(point, source, nullptr);
+    return VisiblePosition(positionWithAffinity.position(), positionWithAffinity.affinity(), allowUserSelectNone);
+}
+
 }  // namespace WebCore
 
 #if ENABLE(TREE_DEBUGGING)

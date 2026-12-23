@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/Editing.h>
-#include <WebCore/PlatformLayerIdentifier.h>
 #include <WebCore/Position.h>
 #include <WebCore/RenderTextFragment.h>
 #include <WebCore/TextIteratorBehavior.h>
@@ -35,7 +34,6 @@
 
 namespace WebCore {
 
-class GraphicsLayer;
 class HTMLImageElement;
 class IntPoint;
 class RenderBlock;
@@ -69,15 +67,6 @@ PositionRange positionsForRange(const SimpleRange&);
 WEBCORE_EXPORT HashSet<Ref<HTMLImageElement>> visibleImageElementsInRangeWithNonLoadedImages(const SimpleRange&);
 WEBCORE_EXPORT SimpleRange adjustToVisuallyContiguousRange(const SimpleRange&);
 
-struct EnclosingLayerInfomation {
-    CheckedPtr<RenderLayer> startLayer;
-    CheckedPtr<RenderLayer> endLayer;
-    CheckedPtr<RenderLayer> enclosingLayer;
-    RefPtr<GraphicsLayer> enclosingGraphicsLayer;
-    std::optional<PlatformLayerIdentifier> enclosingGraphicsLayerID;
-};
-
-WEBCORE_EXPORT EnclosingLayerInfomation computeEnclosingLayer(const SimpleRange&);
 
 Position nextCandidate(const Position&, AllowUserSelectNone = AllowUserSelectNone::No);
 Position previousCandidate(const Position&, AllowUserSelectNone = AllowUserSelectNone::No);

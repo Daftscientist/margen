@@ -138,6 +138,7 @@ native/Source/WebCore/rendering/RenderView.cpp
 native/Source/WebCore/rendering/RenderViewTransition.cpp
 native/Source/WebCore/rendering/RenderViewTransitionCapture.cpp
 native/Source/WebCore/rendering/RenderWidget.cpp
+native/Source/WebCore/rendering/RenderedPosition.cpp
 native/Source/WebCore/rendering/ScrollAnchoringController.cpp
 native/Source/WebCore/rendering/ScrollSnapOffsetsInfo.cpp
 native/Source/WebCore/rendering/ScrollbarUpdateScope.cpp
@@ -146,9 +147,19 @@ native/Source/WebCore/rendering/StyleImageRenderer.cpp
 native/Source/WebCore/rendering/StyleableRenderAdapter.cpp
 native/Source/WebCore/rendering/SubtreeScrollbarChangesState.cpp
 native/Source/WebCore/rendering/TextAutoSizing.cpp
+native/Source/WebCore/rendering/TextDecorationStyles.cpp
 native/Source/WebCore/rendering/TransformOperationData.cpp
 native/Source/WebCore/rendering/anchors/G4AnchorGeometry.cpp
 native/Source/WebCore/rendering/anchors/G4AnchorScrollSnapshots.cpp
+native/Source/WebCore/rendering/editing/EditingLayout.cpp
+native/Source/WebCore/rendering/editing/PositionIteratorLayout.cpp
+native/Source/WebCore/rendering/editing/PositionLayout.cpp
+native/Source/WebCore/rendering/editing/RenderEditingServices.cpp
+native/Source/WebCore/rendering/editing/TextControlEditing.cpp
+native/Source/WebCore/rendering/editing/TextIterator.cpp
+native/Source/WebCore/rendering/editing/VisiblePosition.cpp
+native/Source/WebCore/rendering/editing/VisibleSelectionLayout.cpp
+native/Source/WebCore/rendering/editing/VisibleUnits.cpp
 native/Source/WebCore/rendering/grid/G4GridPositionsResolver.cpp
 native/Source/WebCore/rendering/shapes/BoxLayoutShape.cpp
 native/Source/WebCore/rendering/stage/RenderStageServices.cpp

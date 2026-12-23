@@ -59,8 +59,6 @@ unsigned startOfLastWordBoundaryContext(StringView text)
     return 0;
 }
 
-#if !USE(APPKIT)
-
 int findNextWordFromIndex(StringView text, int position, bool forward)
 {
     UBreakIterator* it = wordBreakIterator(text);
@@ -90,10 +88,6 @@ int findNextWordFromIndex(StringView text, int position, bool forward)
     }
 }
 
-#endif // !USE(APPKIT)
-
-#if !PLATFORM(COCOA)
-
 void findWordBoundary(StringView text, int position, int* start, int* end)
 {
     UBreakIterator* it = wordBreakIterator(text);
@@ -110,7 +104,5 @@ void findEndWordBoundary(StringView text, int position, int* end)
     if (*end < 0)
         *end = ubrk_last(it);
 }
-
-#endif // !PLATFORM(COCOA)
 
 } // namespace WebCore
