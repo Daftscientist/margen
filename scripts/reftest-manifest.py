@@ -26,7 +26,13 @@ from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 WPT = os.path.join(ROOT, "third_party", "wpt")
-SCAN_DIRS = ["css", "html/rendering", "svg", "web-animations"]
+# The CSS modules of the full reftest tier, by name: the checkout has more of css/ (scripts/fetch-wpt.sh fetches every directory in
+# the scope of the web-platform-tests subset, for its script tests), and a directory joins the reftests by being added here.
+CSS_DIRS = """CSS2 compositing css-align css-animations css-backgrounds css-borders css-box css-cascade css-color css-conditional
+css-contain css-content css-counter-styles css-display css-flexbox css-fonts css-grid css-images css-lists css-logical css-masking
+css-multicol css-overflow css-position css-pseudo css-shapes css-sizing css-tables css-text css-transforms css-transitions css-ui
+css-values css-variables css-writing-modes cssom filter-effects mediaqueries selectors""".split()
+SCAN_DIRS = ["css/" + d for d in CSS_DIRS] + ["html/rendering", "svg", "web-animations"]
 EXTS = (".html", ".htm", ".xht", ".xhtml", ".svg")
 SKIP_DIRS = {"support", "resources", "reference", "references", "tools", "work-in-progress", "tests-support"}
 SKIP_NAME = re.compile(r"(-|_)(ref|notref|manual)\d*\.[a-z]+$|^ref-", re.I)

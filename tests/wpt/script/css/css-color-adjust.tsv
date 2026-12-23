@@ -1,0 +1,31 @@
+# Expected results of the script tests in css/css-color-adjust/ (scripts/verify/wpt_script_baseline.py has the format).
+animation/color-scheme-no-interpolation.html	25/42	-SA21R425N6l7rIk8leKARXLBuN5DDCxV44HVxbLYq9zecMOgJPmhQwDiTkrjVRgl8SYmqnzn2ZxnDbipZ4MvOFUwF_0wJw8x2-G
+	F	CSS Animations: property…ld be [dark]~3CEq
+	F	CSS Animations: property…ld be [dark]~669e
+	F	CSS Animations: property…ld be [dark]~Bgxy
+	F	CSS Animations: property…ld be [dark]~Kacy
+	F	CSS Transitions with tra…be [initial]~-Dqi
+	F	CSS Transitions with tra…be [initial]~IamQ
+	F	CSS Transitions with tra…be [initial]~MnFs
+	F	CSS Transitions with tra…be [initial]~kcGb
+	F	CSS Transitions with tra…be [initial]~klbN
+	F	CSS Transitions with tra…be [initial]~ujTs
+	F	Web Animations: property…be [initial]~ksoX
+	F	Web Animations: property…be [initial]~lxPW
+	F	Web Animations: property…be [initial]~uZt1
+	F	Web Animations: property…ld be [dark]~Ec5X
+	F	Web Animations: property…ld be [dark]~fK0-
+	F	Web Animations: property…ld be [dark]~xOQy
+	F	Web Animations: property…ld be [dark]~xZfd
+animation/forced-color-adjust-no-interpolation.html	0/42	4xop7M4Z7f4F9WMfBtHUCdT-EUExEiUBHi-oJH1MLqJzOaUcPmlrQkwyTmYfV-GgW-68WkqwWvnfbU-tc0Npe4_CeutWf4YJisvEj-tyjrKplBn-m7NRmE3CpY0Xpsl4rkqQs0ZrsEjxsNuXuBqqua_Zw5fEx7VVxEMbyCKu
+inheritance.html	6/8	A4wPShawUk7OoarypUwsw4Lk
+	F	Property forced-color-adjust inherits
+	F	Property forced-color-ad…l value auto~fUCC
+parsing/color-scheme-computed.html	13/13	2y2q9NsrH6qdVkfpXHut_2wqecAFkfQolLcxlrL1ly8UrcVswxD_
+parsing/color-scheme-invalid.html	16/16	0d_M1wdu5dTO6a1jFaJmH4IALpJPTTD7USC0Ulxxck3EkaMUosN3p9T4pxE7ta9C
+parsing/color-scheme-valid.html	22/22	CuH-DgBfF0urFN5DFa3lROofWNoXYoMhYzCebeEHcGUmd-6md7guh78AhP9YjPE0lXEWnhhru7p6w8YPwlk3y6Kd
+parsing/print-color-adjust.html	4/4	g9CVgjY6o1R_s2HS
+rendering/dark-color-scheme/color-scheme-color-initial-affected-by-color-scheme-property.html	2/2	XDDsj-AL
+rendering/dark-color-scheme/color-scheme-color-initial-affected-by-meta-color-scheme-dynamic.html	2/2	exGwicYX
+rendering/dark-color-scheme/color-scheme-root-background.html	1/1	aIIJ
+rendering/dark-color-scheme/color-scheme-system-colors.html	1/1	OxqV
