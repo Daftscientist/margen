@@ -94,7 +94,7 @@ The engine job runs `margen_axtree_plumbing`, this crate's test on the whole eng
 | `name()`, `description()`, `value()`, `text()` | What it is called, what else is said about it, what it holds, and the text it shows. A run of text has no object of its own: it belongs to the object it is in. |
 | `states() -> States` | The set of `State`: `Checked`, `Focusable`, `Expanded`, `Required` and so on. |
 | `range()`, `heading_level()` | The value and limits of a slider or progress bar; the level of a heading. |
-| `bounds() -> Option<Rect>` | Where it is in the document, in CSS pixels. `None` without a layout. |
+| `bounds() -> Option<Rect>` | Where it is in the document, in CSS pixels, with any text that sticks out of its box. `None` without a layout. |
 | `node()`, `parent()`, `children()` | The node it stands for, and its place in the tree. |
 | `exists()` | Whether the object is in the tree now: its node was not removed or hidden. A handle to one that is not is safe to use. |
 

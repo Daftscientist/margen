@@ -62,7 +62,8 @@ public:
     WEBCORE_EXPORT static RefPtr<AccessibilityObject> parent(const AccessibilityObject&);
     WEBCORE_EXPORT static Vector<Ref<AccessibilityObject>> children(AccessibilityObject&);
 
-    // Where the object is, in CSS pixels from the top left of the document; nullopt while the document has no layout.
+    // Where the object is, in CSS pixels from the top left of the document; nullopt while the document has no layout. As with
+    // the focus ring, text that sticks out of the object's box counts.
     WEBCORE_EXPORT static std::optional<FloatRect> bounds(const AccessibilityObject&);
 
 private:

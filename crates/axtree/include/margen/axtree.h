@@ -150,8 +150,8 @@ uint32_t margen_ax_object_heading_level(margen_ax_object* object);
 bool margen_ax_object_range(margen_ax_object* object, float* current, float* minimum, float* maximum);
 
 /*
- * Where the object is, in CSS pixels from the top left of the document: x, y, width and height. False while the document
- * has no layout.
+ * Where the object is, in CSS pixels from the top left of the document: x, y, width and height. Text that sticks out of the
+ * object's box counts. False while the document has no layout.
  */
 bool margen_ax_object_bounds(margen_ax_object* object, float out_rect[4]);
 

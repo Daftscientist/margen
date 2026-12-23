@@ -310,7 +310,7 @@ impl Object {
         (level > 0).then_some(level)
     }
 
-    /// Where the object is. `None` while the document has no layout.
+    /// Where the object is, with any text that sticks out of its box. `None` while the document has no layout.
     pub fn bounds(&self) -> Option<Rect> {
         let object = self.raw;
         run(move || {

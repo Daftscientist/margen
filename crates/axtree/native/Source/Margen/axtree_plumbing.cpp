@@ -36,6 +36,7 @@
 #include "Text.h"
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <wtf/text/MakeString.h>
 
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
@@ -269,22 +270,36 @@ void checkStates()
     std::puts("axtree states: GREEN");
 }
 
+// As "x y width height", or "none".
+String text(std::optional<FloatRect> rect)
+{
+    return rect ? makeString(rect->x(), ' ', rect->y(), ' ', rect->width(), ' ', rect->height()) : "none"_str;
+}
+
 void checkBounds()
 {
-    DetachedPage page(R"HTML(<!doctype html><style>body { margin: 0 }</style>
-      <button id="box" style="position: absolute; left: 30px; top: 40px; width: 120px; height: 50px; box-sizing: border-box">b</button>
+    // The font size is set, so that the text fits in its box whatever the system font is: bounds cover text that sticks out.
+    DetachedPage page(R"HTML(<!doctype html><style>body { margin: 0 } #box { position: absolute; box-sizing: border-box; padding: 0; border: 0; font-size: 8px }</style>
+      <button id="box" style="left: 30px; top: 40px; width: 120px; height: 50px">b</button>
       <p id="text" style="margin: 0">Some text</p>)HTML");
     auto tree = buildTree(page);
     Ref box = object(*tree, page.element("box"));
-    CHECK(AXDocumentTree::bounds(box) == FloatRect(30, 40, 120, 50));
+    CHECK_TEXT(text(AXDocumentTree::bounds(box)), "30 40 120 50");
 
     // The text of the paragraph has a place on its line.
     auto textBounds = AXDocumentTree::bounds(object(*tree, page.element("text")));
     CHECK(textBounds && textBounds->width() > 0 && textBounds->height() > 0);
 
-    CHECK(!page.element("box")->setAttribute(atom("style"), atom("position: absolute; left: 0; top: 0; width: 10px; height: 20px; padding: 0; border: 0")).hasException());
-    tree->update();
-    CHECK(AXDocumentTree::bounds(box) == FloatRect(0, 0, 10, 20));
+    auto restyle = [&](const char* style) {
+        CHECK(!page.element("box")->setAttribute(atom("style"), atom(style)).hasException());
+        tree->update();
+        return AXDocumentTree::bounds(box);
+    };
+    CHECK_TEXT(text(restyle("left: 0; top: 0; width: 10px; height: 20px")), "0 0 10 20");
+
+    // Text that is larger than its box counts, as it does for the focus ring.
+    auto overflowing = restyle("left: 100px; top: 100px; width: 10px; height: 20px; font-size: 40px");
+    CHECK(overflowing && overflowing->contains(FloatRect(100, 100, 10, 20)) && overflowing->width() > 10 && overflowing->height() > 20);
     std::puts("axtree bounds: GREEN");
 }
 
