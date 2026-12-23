@@ -273,9 +273,11 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
     const parameters = ofWindow && type === 'error' ? 'event, source, lineno, colno, error' : 'event';
     const scopes = ofWindow ? [] : [document, element.form instanceof window.HTMLFormElement ? element.form : null, element].filter(Boolean);
     const names = scopes.map((_, i) => '$scope' + i);
+    // The function has the handler's name, but its text does not see it by that name: `<body onload="onload()">` calls the
+    // page's own function. So it is the value of a property and not a named function expression.
     try {
       entry.value = new Function(...names, names.map((n) => `with (${n}) `).join('') +
-        `{ return function on${type}(${parameters}) {\n${text}\n} }`)(...scopes);
+        `{ return { on${type}: function(${parameters}) {\n${text}\n} }.on${type}; }`)(...scopes);
     } catch (e) { reportError(e); }
     return entry.value;
   }
