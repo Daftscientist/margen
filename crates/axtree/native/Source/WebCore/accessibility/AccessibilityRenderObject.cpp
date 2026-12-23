@@ -42,7 +42,6 @@
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilitySVGObject.h"
 #include "AccessibilitySpinButton.h"
-#include "BorderShape.h"
 #include "CachedImage.h"
 #include "CachedImageRendererInputs.h"
 #include "ComplexTextController.h"
@@ -75,7 +74,6 @@
 #include "HTMLTextFormControlElement.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
-#include "Image.h"
 #include "ImageOverlay.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorLogicalOrderTraversal.h"
@@ -87,7 +85,6 @@
 #include "LocalizedStrings.h"
 #include "Logging.h"
 #include "NodeList.h"
-#include "PathUtilities.h"
 #include "PositionInlines.h"
 #include "Range.h"
 #include "RenderBlockFlowInlines.h"
@@ -116,6 +113,7 @@
 #include "RenderTextFragment.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
+#include "RenderedPosition.h"
 #include "SVGDocument.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
@@ -621,153 +619,6 @@ bool AccessibilityRenderObject::isNonLayerSVGObject() const
 {
     auto* renderer = this->renderer();
     return renderer ? is<RenderSVGInlineText>(renderer) || is<LegacyRenderSVGModelObject>(renderer) : false;
-}
-
-static Path computePathForRenderBox(const RenderBox& renderBox)
-{
-    auto borderShape = BorderShape::shapeForBorderRect(renderBox.style(), renderBox.borderBoxRect());
-    auto path = borderShape.pathForOuterShape(protect(renderBox.document())->deviceScaleFactor());
-    // borderBoxRect() is in local coordinates. Offset it to absolute document coordinates
-    // to match the coordinate system used by SVG, RenderText, and RenderInline paths.
-    auto absoluteOrigin = flooredLayoutPoint(renderBox.localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms));
-    path.transform(AffineTransform().translate(absoluteOrigin.x(), absoluteOrigin.y()));
-    return path;
-}
-
-// Checks if bounding rects span multiple lines by looking for rects at
-// different block-direction positions. For horizontal text, rects on different
-// lines have different Y positions. For vertical text, different columns have
-// different X positions.
-static bool rectsSpanMultipleLines(const Vector<LayoutRect>& rects, bool isHorizontal)
-{
-    for (size_t i = 1; i < rects.size(); ++i) {
-        if (isHorizontal) {
-            if (rects[i].y() != rects[0].y())
-                return true;
-        } else {
-            if (rects[i].x() != rects[0].x())
-                return true;
-        }
-    }
-    return false;
-}
-
-static Path computePathForMultiLineRenderInline(const RenderInline& renderInline)
-{
-    Vector<LayoutRect> rects;
-    renderInline.boundingRects(rects, flooredLayoutPoint(renderInline.localToAbsolute()));
-    // Single-line inlines don't need a path -- the bounding rect is sufficient.
-    if (rects.size() < 2)
-        return { };
-
-    CheckedRef style = renderInline.style();
-    if (!rectsSpanMultipleLines(rects, style->writingMode().isHorizontal()))
-        return { };
-
-    float deviceScaleFactor = protect(renderInline.document())->deviceScaleFactor();
-    Vector<FloatRect> pixelSnappedRects;
-    for (auto rect : rects)
-        pixelSnappedRects.append(snapRectToDevicePixels(rect, deviceScaleFactor));
-
-    return PathUtilities::pathWithShrinkWrappedRects(pixelSnappedRects, 0);
-}
-
-Path AccessibilityRenderObject::elementPath() const
-{
-    if (!m_renderer)
-        return AccessibilityNodeObject::elementPath();
-
-    if (CheckedPtr renderText = dynamicDowncast<RenderText>(*m_renderer)) {
-        Vector<LayoutRect> rects;
-
-        if (std::optional group = stitchGroupIfRepresentative()) {
-            // Stitch group representatives aggregate rects from all group members.
-            if (CheckedPtr cache = axObjectCache()) {
-                for (AXID memberID : group->members()) {
-                    if (RefPtr member = cache->objectForID(memberID)) {
-                        if (CheckedPtr memberText = dynamicDowncast<RenderText>(member->renderer()))
-                            memberText->boundingRects(rects, flooredLayoutPoint(memberText->localToAbsolute()));
-                    }
-                }
-            }
-        } else
-            renderText->boundingRects(rects, flooredLayoutPoint(renderText->localToAbsolute()));
-
-        // If only 1 rect, don't compute path since the bounding rect will be good enough.
-        if (rects.size() < 2)
-            return { };
-
-        // Compute the path only if the rects span multiple lines.
-        CheckedRef style = renderText->style();
-        if (!rectsSpanMultipleLines(rects, style->writingMode().isHorizontal()))
-            return { };
-
-        auto outlineOffset = Style::evaluate<float>(style->usedOutlineOffset(), style->usedZoomForLength());
-        float deviceScaleFactor = protect(renderText->document())->deviceScaleFactor();
-        Vector<FloatRect> pixelSnappedRects;
-        for (auto rect : rects) {
-            rect.inflate(outlineOffset);
-            pixelSnappedRects.append(snapRectToDevicePixels(rect, deviceScaleFactor));
-        }
-
-        return PathUtilities::pathWithShrinkWrappedRects(pixelSnappedRects, 0);
-    }
-
-    if (CheckedPtr renderSVGShape = dynamicDowncast<LegacyRenderSVGShape>(*m_renderer); renderSVGShape && renderSVGShape->hasPath()) {
-        Path path = renderSVGShape->path();
-
-        CheckedPtr cache = axObjectCache();
-        if (!cache)
-            return path;
-
-        // The SVG path is in terms of the parent's bounding box. The path needs to be offset to frame coordinates.
-        // FIXME: This seems wrong for SVG inside HTML.
-        if (CheckedPtr svgRoot = ancestorsOfType<LegacyRenderSVGRoot>(*m_renderer).first()) {
-            LayoutPoint parentOffset = protect(cache->getOrCreate(&*svgRoot))->elementRect().location();
-            path.transform(AffineTransform().translate(parentOffset.x(), parentOffset.y()));
-        }
-        return path;
-    }
-
-    if (CheckedPtr renderSVGShape = dynamicDowncast<RenderSVGShape>(*m_renderer); renderSVGShape && renderSVGShape->hasPath()) {
-        Path path = renderSVGShape->path();
-
-        CheckedPtr cache = axObjectCache();
-        if (!cache)
-            return path;
-
-        // The SVG path is in terms of the parent's bounding box. The path needs to be offset to frame coordinates.
-        if (CheckedPtr svgRoot = ancestorsOfType<RenderSVGRoot>(*m_renderer).first()) {
-            LayoutPoint parentOffset = protect(cache->getOrCreate(&*svgRoot))->elementRect().location();
-            path.transform(AffineTransform().translate(parentOffset.x(), parentOffset.y()));
-        }
-        return path;
-    }
-
-    if (CheckedPtr renderBox = dynamicDowncast<RenderBox>(*m_renderer)) {
-        if (renderBox->hasClipPath()) {
-            std::optional<Path> clipPathResult;
-            WTF::switchOn(renderBox->style().clipPath(),
-                [&](const Style::BasicShapePath& clipPath) {
-                    auto referenceBox = FloatRect(renderBox->borderBoxRect());
-                    auto path = Style::path(clipPath.shape(), referenceBox, renderBox->style().usedZoomForLength());
-                    auto absoluteOrigin = flooredLayoutPoint(renderBox->localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms));
-                    path.transform(AffineTransform().translate(absoluteOrigin.x(), absoluteOrigin.y()));
-                    clipPathResult = WTF::move(path);
-                },
-                [](const auto&) { }
-            );
-            if (clipPathResult)
-                return *clipPathResult;
-        }
-        if (renderBox->style().border().hasBorderRadius())
-            return computePathForRenderBox(*renderBox);
-    }
-
-    if (CheckedPtr renderInline = dynamicDowncast<RenderInline>(*m_renderer))
-        return computePathForMultiLineRenderInline(*renderInline);
-
-    return { };
 }
 
 void AccessibilityRenderObject::labelText(Vector<AccessibilityText>& textOrder) const
@@ -2258,7 +2109,8 @@ AccessibilitySVGObject* AccessibilityRenderObject::remoteSVGRootElement(CreateIf
     if (!cachedImage)
         return nullptr;
 
-    RefPtr image = cachedImage->image();
+    // The drawable image belongs to the paint layer, which is above this crate: it is only passed on.
+    auto* image = cachedImage->image();
     if (!image)
         return nullptr;
 

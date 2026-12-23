@@ -48,4 +48,3 @@ WebCore/AccessibilitySpinButton.h	Source/WebCore/accessibility/AccessibilitySpin
 WebCore/AccessibilitySpinButtonPart.h	Source/WebCore/accessibility/AccessibilitySpinButtonPart.h
 WebCore/AccessibilityTableColumn.h	Source/WebCore/accessibility/AccessibilityTableColumn.h
 WebCore/AccessibilityTableHeaderContainer.h	Source/WebCore/accessibility/AccessibilityTableHeaderContainer.h
-WebCore/AccessibleSetValueEvent.h	Source/WebCore/accessibility/AccessibleSetValueEvent.h

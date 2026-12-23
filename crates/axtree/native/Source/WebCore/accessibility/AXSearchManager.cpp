@@ -280,36 +280,21 @@ static void appendChildrenToArray(AXCoreObject& object, bool isForward, RefPtr<A
     }
 }
 
-DidTimeout AXSearchManager::revealHiddenMatchWithTimeout(AXCoreObject& matchedObject, Seconds timeout)
+void AXSearchManager::revealHiddenMatch(AXCoreObject& matchedObject)
 {
-    auto revealAndUpdateAccessibilityTrees = [axID = matchedObject.objectID(), treeID = matchedObject.treeID()] {
-        WeakPtr cache = AXTreeStore<AXObjectCache>::axObjectCacheForID(treeID);
-        RefPtr object = cache ? cache->objectForID(axID) : nullptr;
-        if (!object)
-            return;
-        object->revealAncestors();
-        for (RefPtr ancestor = object; ancestor; ancestor = downcast<AccessibilityObject>(ancestor->parentObjectIncludingCrossFrame())) {
-            if (RefPtr document = ancestor->document(); document && needsLayoutOrStyleRecalc(*document)) {
-                document->updateLayoutIgnorePendingStylesheets();
-            }
-            ancestor->recomputeIsIgnored();
-        }
+    WeakPtr cache = AXTreeStore<AXObjectCache>::axObjectCacheForID(matchedObject.treeID());
+    RefPtr object = cache ? cache->objectForID(matchedObject.objectID()) : nullptr;
+    if (!object)
+        return;
 
-        cache->performDeferredCacheUpdate(ForceLayout::Yes);
-    };
-
-    if (lastRevealAttemptTimedOut()) {
-        // If the last reveal attempt timed out because the main-thread is busy, don't delay this search any further.
-        // We should still expand the collapsed content to increase the chance the user discovers it later when the
-        // main-thread has stopped being busy and can perform the expansion.
-        Accessibility::performFunctionOnMainThread(revealAndUpdateAccessibilityTrees);
-        return DidTimeout::Yes;
+    object->revealAncestors();
+    for (RefPtr ancestor = object; ancestor; ancestor = downcast<AccessibilityObject>(ancestor->parentObjectIncludingCrossFrame())) {
+        if (RefPtr document = ancestor->document(); document && needsLayoutOrStyleRecalc(*document))
+            document->updateLayoutIgnorePendingStylesheets();
+        ancestor->recomputeIsIgnored();
     }
 
-    auto didTimeout = Accessibility::performFunctionOnMainThreadAndWaitWithTimeout(revealAndUpdateAccessibilityTrees, timeout);
-    if (didTimeout == DidTimeout::Yes)
-        setLastRevealAttemptTimedOut(true);
-    return didTimeout;
+    cache->performDeferredCacheUpdate(ForceLayout::Yes);
 }
 
 AXCoreObject::AccessibilityChildrenVector AXSearchManager::findMatchingObjects(const AccessibilitySearchCriteria& criteria)
@@ -346,11 +331,10 @@ AXCoreObject::AccessibilityChildrenVector AXSearchManager::findMatchingObjects(c
             RefPtr descendant = revealableContainer.get();
             while ((descendant = descendant ? descendant->nextInPreOrder(/* updateChildren */ true, /* stayWithin */ revealableContainer.ptr(), /* crossFrame */ true) : nullptr)) {
                 if (match(*descendant, criteria) && containsPlainText(descendant->revealableText(), criteria.searchText, FindOption::CaseInsensitive)) {
-                    if (revealHiddenMatchWithTimeout(*descendant, 100_ms) == DidTimeout::No) {
-                        results.append(*descendant);
-                        ++resultCount;
-                        return true;
-                    }
+                    revealHiddenMatch(*descendant);
+                    results.append(*descendant);
+                    ++resultCount;
+                    return true;
                 }
             }
         }

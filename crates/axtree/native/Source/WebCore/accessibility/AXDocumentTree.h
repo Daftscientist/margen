@@ -6,8 +6,8 @@
 // (margen/axtree.h) and Rust API are built on this class.
 //
 // The document needs a render tree, which says what is displayed. Whoever made the render tree keeps it up to date; the
-// accessibility tree follows it at the next update(). A document with a layout has bounds and the objects of its text. A
-// document whose render tree was never laid out has the objects of its elements, and no bounds.
+// accessibility tree follows it at the next update(). The tree has the same objects with and without a layout; what only a
+// layout knows is missing without one: bounds, and the text of list markers.
 
 #include <WebCore/FloatRect.h>
 #include <memory>

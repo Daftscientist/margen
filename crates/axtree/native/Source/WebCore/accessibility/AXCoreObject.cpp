@@ -34,7 +34,6 @@
 #include "AXObjectCache.h"
 #include "AXSearchManager.h"
 #include "AXTextMarker.h"
-#include "AXTreeStoreInlines.h"
 #include "AXUtilities.h"
 #include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
@@ -1487,11 +1486,6 @@ bool AXCoreObject::containsOnlyStaticText() const
     return hasText && !nonTextDescendant;
 }
 
-bool AXCoreObject::supportsPath() const
-{
-    return isStaticTextLabel() || isLink();
-}
-
 String AXCoreObject::roleDescription()
 {
     if (hasAttachmentTag())
@@ -2119,17 +2113,6 @@ Color defaultColor()
 {
     static NeverDestroyed<Color> color = Color().toColorTypeLossy<SRGBA<uint8_t>>();
     return color.get();
-}
-
-bool performCustomActionPress(AXTreeID treeID, AXID targetID)
-{
-    return retrieveValueFromMainThreadWithTimeoutAndDefault([treeID, targetID] () -> bool {
-        if (WeakPtr<AXObjectCache> cache = AXTreeStore<AXObjectCache>::axObjectCacheForID(treeID)) {
-            if (RefPtr object = cache->objectForID(targetID))
-                return object->pressPreservingFocus();
-        }
-        return false;
-    }, InteractiveTimeout, false);
 }
 
 } // namespace Accessibility

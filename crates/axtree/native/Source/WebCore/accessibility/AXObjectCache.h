@@ -37,8 +37,10 @@
 #include <WebCore/StyleChange.h>
 #include <WebCore/Timer.h>
 #include <WebCore/VisibleUnits.h>
+#include <atomic>
 #include <wtf/CheckedRef.h>
 #include <wtf/Deque.h>
+#include <wtf/Function.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/ListHashSet.h>
@@ -463,10 +465,6 @@ public:
     static bool accessibilityEnabled();
     WEBCORE_EXPORT static bool NODELETE accessibilityEnhancedUserInterfaceEnabled();
     static bool isAXTextStitchingEnabled() { return gAccessibilityTextStitchingEnabled; }
-    WEBCORE_EXPORT static bool NODELETE isAXThreadHitTestingEnabled();
-
-    static bool forceInitialFrameCaching() { return gForceInitialFrameCaching; }
-    WEBCORE_EXPORT static void NODELETE setForceInitialFrameCaching(bool);
 
     const Element* rootAXEditableElement(const Node*);
     TextControlClassifier& editableRootTextControlClassifier() final { return *this; }
@@ -620,6 +618,9 @@ public:
     void deferTextChangedIfNeeded(Node*) final;
     void deferSelectedChildrenChangedIfNeeded(Element&) final;
     WEBCORE_EXPORT void performDeferredCacheUpdate(ForceLayout) final;
+    // Handling a deferred change can defer another one: aria-hidden, for example, changes the children of the parent. A page
+    // leaves those to a timer. This handles them until none is left, for a caller that reads the tree next.
+    void performAllDeferredCacheUpdates();
     void deferTextReplacementNotificationForTextControl(HTMLTextFormControlElement&, const String& previousValue) final;
 
     std::optional<SimpleRange> rangeMatchesTextNearRange(const SimpleRange&, const String&);
@@ -794,15 +795,8 @@ private:
     std::unique_ptr<AXComputedObjectAttributeCache> m_computedObjectAttributeCache;
 
     static bool gAccessibilityEnhancedUserInterfaceEnabled;
-    WEBCORE_EXPORT static std::atomic<bool> gForceDeferredSpellChecking;
-
-    // FIXME: since the following only affects the behavior of isolated objects, we should move it into AXIsolatedTree in order to keep this class main thread only.
-    static std::atomic<bool> gForceInitialFrameCaching;
-
-    // Accessed on and off the main thread.
-    static std::atomic<bool> gAccessibilityTextStitchingEnabled;
-    // Accessed on and off the main thread.
-    static std::atomic<bool> gAccessibilityThreadHitTestingEnabled;
+    WEBCORE_EXPORT static bool gForceDeferredSpellChecking;
+    static bool gAccessibilityTextStitchingEnabled;
 
     Timer m_notificationPostTimer;
     Vector<std::pair<Ref<AccessibilityObject>, AXNotificationWithData>> m_notificationsToPost;

@@ -191,10 +191,8 @@ void AccessibilityReplacedText::postTextStateChangeNotification(AXObjectCache* c
 
 std::atomic<AccessibilityMode> AXObjectCache::gAccessibilityMode { AccessibilityMode::Off };
 bool AXObjectCache::gAccessibilityEnhancedUserInterfaceEnabled = false;
-std::atomic<bool> AXObjectCache::gForceDeferredSpellChecking = false;
-std::atomic<bool> AXObjectCache::gAccessibilityTextStitchingEnabled = false;
-std::atomic<bool> AXObjectCache::gAccessibilityThreadHitTestingEnabled = false;
-std::atomic<bool> AXObjectCache::gForceInitialFrameCaching = false;
+bool AXObjectCache::gForceDeferredSpellChecking = false;
+bool AXObjectCache::gAccessibilityTextStitchingEnabled = false;
 
 static AXObjectCache::SyncModeToOtherProcessesCallback& syncModeToOtherProcessesCallback()
 {
@@ -287,16 +285,6 @@ void AXObjectCache::setEnhancedUserInterfaceAccessibility(bool flag)
     AXNotificationSink::setAccessibilityEnhancedUserInterfaceEnabled(flag);
 }
 
-bool AXObjectCache::isAXThreadHitTestingEnabled()
-{
-    return gAccessibilityThreadHitTestingEnabled;
-}
-
-void AXObjectCache::setForceInitialFrameCaching(bool shouldForce)
-{
-    gForceInitialFrameCaching = shouldForce;
-}
-
 AXObjectCache::AXObjectCache(Document& document, FrameIdentifier frameID)
     : m_document(document)
     , m_frameID(frameID)
@@ -316,14 +304,13 @@ AXObjectCache::AXObjectCache(Document& document, FrameIdentifier frameID)
 #endif
 
     gAccessibilityTextStitchingEnabled = DeprecatedGlobalSettings::accessibilityTextStitchingEnabled();
-    gAccessibilityThreadHitTestingEnabled = DeprecatedGlobalSettings::accessibilityThreadHitTestingEnabled();
 
     // If loading completed before the cache was created, loading progress will have been reset to zero.
     // Consider loading progress to be 100% in this case.
     // (The page's progress and activity state are read when the runtime host is set, see setRuntimeHost.)
     m_loadingProgress = 1;
 
-    AXTreeStore::add(m_id, WeakPtr { this });
+    AXTreeStore::add(m_id, *this);
 }
 
 AXObjectCache::~AXObjectCache()
@@ -4368,6 +4355,15 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
     m_deferredToggledPopovers.clear();
 
     platformPerformDeferredCacheUpdate();
+}
+
+void AXObjectCache::performAllDeferredCacheUpdates()
+{
+    do {
+        // Whatever defers a change starts the timer, so afterwards it says whether anything was deferred meanwhile.
+        m_performCacheUpdateTimer.stop();
+        performDeferredCacheUpdate(ForceLayout::Yes);
+    } while (m_performCacheUpdateTimer.isActive());
 }
 
 void AXObjectCache::handleDeferredPopoverToggle(AccessibilityObject& axPopover)

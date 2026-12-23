@@ -310,32 +310,6 @@ LayoutRect AccessibilityNodeObject::elementRect() const
     return boundingBoxRect();
 }
 
-Path AccessibilityNodeObject::elementPath() const
-{
-    if (RefPtr areaElement = dynamicDowncast<HTMLAreaElement>(node())) {
-        CheckedPtr renderer = AXImageMapHelpers::rendererFromAreaElement(*areaElement);
-        return renderer ? areaElement->computePath(*renderer->element()) : Path();
-    }
-
-    return Path();
-}
-
-bool AccessibilityNodeObject::supportsPath() const
-{
-    if (auto* renderer = this->renderer()) {
-        if (is<RenderText>(renderer) || renderer->isRenderOrLegacyRenderSVGShape())
-            return true;
-        if (CheckedPtr renderBox = dynamicDowncast<RenderBox>(renderer)) {
-            if (renderBox->style().border().hasBorderRadius())
-                return true;
-        }
-        if (auto* renderElement = dynamicDowncast<RenderElement>(renderer); renderElement && renderElement->hasClipPath())
-            return true;
-    }
-
-    return isImageMapLink() || AXCoreObject::supportsPath();
-}
-
 LayoutRect AccessibilityNodeObject::boundingBoxRect() const
 {
     if (hasDisplayContents()) {

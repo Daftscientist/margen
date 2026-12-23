@@ -19,7 +19,7 @@
 
 #pragma once
 
-// The name, description and states of an accessibility object, as assistive technology is told them. Every way out of the
+// The name, description, text and states of an accessibility object, as assistive technology is told them. Every way out of the
 // tree uses these: the AT-SPI bridge and AXDocumentTree.
 
 #include <wtf/Forward.h>
@@ -67,6 +67,10 @@ WEBCORE_EXPORT String accessibleName(AXCoreObject&);
 
 // What is said about the object besides its name, such as a title or the help text. Empty when there is nothing.
 WEBCORE_EXPORT String accessibleDescription(AXCoreObject&);
+
+// The text the object shows, with that of everything inside it. A run of text has no object of its own in the tree: it belongs
+// to the object it is in.
+WEBCORE_EXPORT String accessibleText(AccessibilityObject&);
 
 WEBCORE_EXPORT OptionSet<AXState> accessibleStates(AccessibilityObject&);
 

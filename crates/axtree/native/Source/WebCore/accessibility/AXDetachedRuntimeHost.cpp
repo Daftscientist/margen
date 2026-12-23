@@ -9,7 +9,6 @@
 #include "Element.h"
 #include "IntRect.h"
 #include "Node.h"
-#include "SharedBuffer.h"
 #include "SimpleRange.h"
 #include "UserInterfaceLayoutDirection.h"
 #include "VisibleSelection.h"
@@ -254,11 +253,6 @@ RenderElement* AXDetachedRuntimeHost::frameOwnerRenderer(const RenderView&) cons
 }
 
 RefPtr<Document> AXDetachedRuntimeHost::svgImageDocument(Image&) const
-{
-    return nullptr;
-}
-
-RefPtr<SharedBuffer> AXDetachedRuntimeHost::imagePixelData(Image&, const FloatSize&, const IntRect&) const
 {
     return nullptr;
 }

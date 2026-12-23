@@ -229,8 +229,6 @@ public:
     void revealAncestors() final;
 
     LayoutRect elementRect() const override;
-    Path elementPath() const override;
-    bool supportsPath() const override;
 
     bool isLabelContainingOnlyStaticText() const;
     bool isNativeLabel() const override;

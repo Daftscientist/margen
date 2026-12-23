@@ -51,12 +51,10 @@
 #include <wtf/HashSet.h>
 #include <wtf/ObjectIdentifier.h>
 #include <wtf/Platform.h>
-#include <wtf/ProcessID.h>
 #include <wtf/RefCounted.h>
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/ThreadSafeWeakPtr.h>
 #include <wtf/WallTime.h>
-#include <wtf/threads/BinarySemaphore.h>
 
 namespace WTF {
 class TextStream;
@@ -72,11 +70,9 @@ class AccessibilityScrollView;
 class Document;
 class Element;
 class Node;
-class Path;
 class QualifiedName;
 class RenderObject;
 class ScrollView;
-class SharedBuffer;
 
 struct AccessibilitySearchCriteria;
 struct AccessibilityText;
@@ -97,17 +93,6 @@ enum class ClickHandlerFilter : bool {
 };
 
 enum class PreSortedObjectType : uint8_t { LiveRegion, WebArea };
-
-struct AXImageDataParameters {
-    static constexpr unsigned maxDimension = 2000;
-
-    unsigned resizeWidth { 0 };
-    unsigned resizeHeight { 0 };
-    unsigned left { 0 };
-    unsigned top { 0 };
-    unsigned width { 0 };
-    unsigned height { 0 };
-};
 
 enum class DateComponentsType : uint8_t;
 
@@ -301,7 +286,6 @@ enum class AccessibilityOrientation : uint8_t {
 };
 
 enum class DescendIntoContainers : bool { No, Yes };
-enum class DidTimeout : bool { No, Yes };
 enum class IncludeListMarkerText : bool { No, Yes };
 enum class IncludeImageAltText : bool { No, Yes };
 enum class TrimWhitespace : bool { No, Yes };
@@ -478,7 +462,6 @@ public:
 
     inline AXID objectID() const { return m_id; }
     virtual std::optional<AXTreeID> treeID() const = 0;
-    virtual ProcessID processID() const = 0;
 
     // When the corresponding WebCore object that this accessible object
     // represents is deleted, it must be detached.
@@ -730,10 +713,7 @@ public:
     virtual double loadingProgress() const = 0;
     virtual String brailleLabel() const = 0;
     virtual String brailleRoleDescription() const = 0;
-    virtual String embeddedImageDescription() const = 0;
     virtual std::optional<AccessibilityChildrenVector> imageOverlayElements() = 0;
-    virtual FloatSize imageDataSize() const = 0;
-    virtual RefPtr<SharedBuffer> imageData(const AXImageDataParameters&) const = 0;
     virtual String extendedDescription() const = 0;
 
     bool NODELETE supportsActiveDescendant() const;
@@ -951,8 +931,6 @@ public:
     virtual FloatRect relativeFrame() const = 0;
     virtual IntSize size() const = 0;
     virtual IntPoint clickPoint() = 0;
-    virtual Path elementPath() const = 0;
-    virtual bool supportsPath() const;
 
     virtual CharacterRange selectedTextRange() const = 0;
     virtual int insertionPointLineNumber() const = 0;
@@ -1721,143 +1699,6 @@ void enumerateUnignoredDescendants(T& object, bool includeSelf, const F& lambda)
     }
 }
 
-template<typename U> inline void performFunctionOnMainThreadAndWait(U&& lambda)
-{
-    callOnMainThreadAndWait([lambda = std::forward<U>(lambda)] () {
-        lambda();
-    });
-}
-
-template<typename U> inline void performFunctionOnMainThread(U&& lambda)
-{
-    ensureOnMainThread([lambda = std::forward<U>(lambda)] () mutable {
-        lambda();
-    });
-}
-
-template<typename T = std::monostate>
-struct TimeoutSafeSemaphore : ThreadSafeRefCounted<TimeoutSafeSemaphore<T>> {
-    // This struct is useful for passing in lambdas from one thread to another, as it is ref-counted,
-    // meaning it won't be destroyed out from any thread involved even when a timeout happens
-    // and one of the threads moves on (which would normally destroy the semaphore it had on
-    // the stack, causing a use-after-free).
-
-    BinarySemaphore semaphore;
-    std::atomic<bool> shouldSignal { true };
-    std::optional<T> value { std::nullopt };
-
-    void signal() { semaphore.signal(); }
-    bool wait(Seconds timeout) { return semaphore.waitFor(timeout); }
-};
-
-constexpr Seconds HitTestCacheExpiration = 500_ms;
-// Timeout constants for retrieveValueFromMainThreadWithTimeoutAndDefault.
-// These are grouped by operation type to make it easier to tune timeouts.
-constexpr Seconds HitTestTimeout = 15_ms;
-constexpr Seconds BoundingBoxTimeout = 25_ms;
-constexpr Seconds GeneralPropertyTimeout = 25_ms;
-constexpr Seconds VisibilityCheckTimeout = 50_ms;
-constexpr Seconds SpellCheckTimeout = 100_ms;
-constexpr Seconds LineRectsAndTextTimeout = 100_ms;
-constexpr Seconds TextMarkerForBoundsTimeout = 100_ms;
-constexpr Seconds InteractiveTimeout = 250_ms;
-constexpr Seconds ImageDataTimeout = 250_ms;
-
-template<typename U>
-inline DidTimeout performFunctionOnMainThreadAndWaitWithTimeout(U&& lambda, Seconds timeout)
-{
-    if (isMainThread()) {
-        std::forward<U>(lambda)();
-        return DidTimeout::No;
-    }
-
-    Ref<TimeoutSafeSemaphore<>> semaphore = adoptRef(*new TimeoutSafeSemaphore<>);
-    ensureOnMainThread([semaphore, lambda = std::forward<U>(lambda)] () mutable {
-        lambda();
-        // Only signal if the calling thread didn't timeout waiting for the main-thread to complete the lambda.
-        if (semaphore->shouldSignal.exchange(false, std::memory_order_acq_rel))
-            semaphore->signal();
-    });
-
-    bool completedInTime = semaphore->wait(timeout);
-    if (!completedInTime) {
-        // If we timed out, prevent a later signal attempt from the lambda.
-        semaphore->shouldSignal.exchange(false, std::memory_order_acq_rel);
-    }
-    return completedInTime ? DidTimeout::No : DidTimeout::Yes;
-}
-
-template<typename RetrieveValueType>
-struct TimeoutableValue {
-    // If a timeout ocurred, this will have std::nullopt.
-    std::optional<RetrieveValueType> value { std::nullopt };
-};
-
-template<typename U>
-inline auto retrieveValueFromMainThreadWithTimeout(U&& lambda, Seconds timeout)
-{
-    using RetrieveValueType = decltype(lambda());
-
-    if (isMainThread()) {
-        auto value = std::forward<U>(lambda)();
-        return TimeoutableValue<RetrieveValueType> { value };
-    }
-
-    Ref<TimeoutSafeSemaphore<RetrieveValueType>> semaphore = adoptRef(*new TimeoutSafeSemaphore<RetrieveValueType>);
-    ensureOnMainThread([semaphore, lambda = std::forward<U>(lambda)] () mutable {
-        // Execute lambda and store result.
-        semaphore->value = lambda();
-        // Only signal if the calling thread didn't timeout waiting for the main-thread to complete the lambda.
-        if (semaphore->shouldSignal.exchange(false, std::memory_order_acq_rel))
-            semaphore->signal();
-    });
-
-    bool completedInTime = semaphore->wait(timeout);
-    if (!completedInTime) {
-        // If we timed out, prevent a later signal attempt from the lambda.
-        semaphore->shouldSignal.exchange(false, std::memory_order_acq_rel);
-        return TimeoutableValue<RetrieveValueType> { std::nullopt };
-    }
-    // If we completed in time, the value was written before the signal, so we can safely read it.
-    return TimeoutableValue<RetrieveValueType> { semaphore->value };
-}
-
-template<typename U, typename DefaultType>
-inline auto retrieveValueFromMainThreadWithTimeoutAndDefault(U&& lambda, Seconds timeout, DefaultType&& defaultValue)
-{
-    using RetrieveValueType = decltype(lambda());
-
-    if (isMainThread())
-        return std::forward<U>(lambda)();
-
-    Ref<TimeoutSafeSemaphore<RetrieveValueType>> semaphore = adoptRef(*new TimeoutSafeSemaphore<RetrieveValueType>);
-    ensureOnMainThread([semaphore, lambda = std::forward<U>(lambda)] () mutable {
-        // Execute lambda and store result.
-        semaphore->value = lambda();
-        // Only signal if the calling thread didn't timeout waiting for the main-thread to complete the lambda.
-        if (semaphore->shouldSignal.exchange(false, std::memory_order_acq_rel))
-            semaphore->signal();
-    });
-
-    bool completedInTime = semaphore->wait(timeout);
-    if (!completedInTime) {
-        // If we timed out, prevent a later signal attempt from the lambda.
-        semaphore->shouldSignal.exchange(false, std::memory_order_acq_rel);
-        return static_cast<RetrieveValueType>(std::forward<DefaultType>(defaultValue));
-    }
-    // If we completed in time, the value was written before the signal, so we can safely read it.
-    return *semaphore->value;
-}
-
-template<typename T, typename U> inline T retrieveValueFromMainThread(U&& lambda)
-{
-    std::optional<T> value;
-    callOnMainThreadAndWait([&value, &lambda] {
-        value = lambda();
-    });
-    return *value;
-}
-
 bool NODELETE inRenderTreeOrStyleUpdate(const Document&);
 
 using PlatformRoleMap = HashMap<AccessibilityRole, String, DefaultHash<unsigned>, WTF::UnsignedWithZeroKeyHashTraits<unsigned>>;
@@ -1866,10 +1707,6 @@ void initializeRoleMap();
 PlatformRoleMap createPlatformRoleMap();
 String roleToPlatformString(AccessibilityRole);
 Color defaultColor();
-
-// Performs a press action on the target object identified by treeID and targetID.
-// Handles the tree lookup and main thread execution. Returns true if the press succeeded.
-bool performCustomActionPress(AXTreeID, AXID targetID);
 
 // Intended to work with size-types (like IntSize) or rect-types (like LayoutRect).
 template <typename SizeOrRectType>

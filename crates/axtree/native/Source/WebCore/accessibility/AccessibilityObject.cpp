@@ -48,7 +48,6 @@
 #include "AccessibilityRenderObject.h"
 #include "AccessibilityScrollView.h"
 #include "ScrollView.h"
-#include "CachedImage.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementDefaultARIA.h"
 #include "DOMTokenList.h"
@@ -76,7 +75,6 @@
 #include "HTMLTableSectionElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HitTestResult.h"
-#include "Image.h"
 #include "LocalizedStrings.h"
 #include "Logging.h"
 #include "MathMLNames.h"
@@ -104,7 +102,6 @@
 #include "RenderedPosition.h"
 #include "SVGNames.h"
 #include "Settings.h"
-#include "SharedBuffer.h"
 #include "TextCheckerClient.h"
 #include "TextControlInnerElements.h"
 #include "TextIterator.h"
@@ -2829,68 +2826,6 @@ void AccessibilityObject::updateRole()
 String AccessibilityObject::subrolePlatformString() const
 {
     return String();
-}
-
-String AccessibilityObject::embeddedImageDescription() const
-{
-    CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer());
-    if (!renderImage)
-        return { };
-
-    // Null when the image has no description of its own.
-    RefPtr image = renderImage->imageResource().image();
-    return image ? image->accessibilityDescription() : String();
-}
-
-static RefPtr<Image> imageFromRenderer(RenderObject* renderer)
-{
-    CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer);
-    auto* cachedImage = renderImage ? renderImage->cachedImage() : nullptr;
-    return cachedImage ? cachedImage->image() : nullptr;
-}
-
-FloatSize AccessibilityObject::imageDataSize() const
-{
-    if (RefPtr image = imageFromRenderer(renderer()))
-        return image->size();
-    return { };
-}
-
-RefPtr<SharedBuffer> AccessibilityObject::imageData(const AXImageDataParameters& parameters) const
-{
-    RefPtr image = imageFromRenderer(renderer());
-    if (!image || image->isNull())
-        return nullptr;
-
-    auto nativeSize = image->size();
-    if (nativeSize.isEmpty())
-        return nullptr;
-
-    // Determine the resize dimensions.
-    float targetWidth = parameters.resizeWidth ? parameters.resizeWidth : nativeSize.width();
-    float targetHeight = parameters.resizeHeight ? parameters.resizeHeight : nativeSize.height();
-
-    // Clamp to a maximum of maxDimension x maxDimension pixels, preserving aspect ratio.
-    constexpr float maxPixelArea = AXImageDataParameters::maxDimension * AXImageDataParameters::maxDimension;
-    float pixelArea = targetWidth * targetHeight;
-    if (pixelArea > maxPixelArea) {
-        float scale = std::sqrt(maxPixelArea / pixelArea);
-        targetWidth = std::floor(targetWidth * scale);
-        targetHeight = std::floor(targetHeight * scale);
-    }
-
-    // Determine the extraction rect from subrect parameters or full image.
-    IntRect extractionRect;
-    if (parameters.width && parameters.height)
-        extractionRect = IntRect(parameters.left, parameters.top, parameters.width, parameters.height);
-    else
-        extractionRect = IntRect(IntPoint(), IntSize(targetWidth, targetHeight));
-
-    // Drawing the image and reading its pixels back is the paint layer's: the host does it.
-    CheckedPtr host = runtimeHost();
-    if (!host)
-        return nullptr;
-    return host->imagePixelData(*image, FloatSize(targetWidth, targetHeight), extractionRect);
 }
 
 bool AccessibilityObject::isLoaded() const

@@ -77,7 +77,6 @@ public:
     std::optional<bool> frameViewIsMainFrame(const ScrollView&) const final;
     RenderElement* frameOwnerRenderer(const RenderView&) const final;
     RefPtr<Document> svgImageDocument(Image&) const final;
-    RefPtr<SharedBuffer> imagePixelData(Image&, const FloatSize& drawnSize, const IntRect& extractionRect) const final;
 
     bool showContextMenuAt(Document&, const IntPoint& contentsPoint) final;
     bool dispatchSimulatedTouchEvent(Document&, const IntPoint&) final;

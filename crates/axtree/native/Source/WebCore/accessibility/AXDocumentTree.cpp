@@ -57,7 +57,7 @@ AXObjectCache* AXDocumentTree::cache() const
 void AXDocumentTree::update()
 {
     if (CheckedPtr cache = this->cache())
-        cache->performDeferredCacheUpdate(ForceLayout::Yes);
+        cache->performAllDeferredCacheUpdates();
 }
 
 RefPtr<AccessibilityObject> AXDocumentTree::root() const

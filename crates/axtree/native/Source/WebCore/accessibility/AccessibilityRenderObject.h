@@ -169,7 +169,6 @@ private:
     CharacterRange documentBasedSelectedTextRange() const;
     RefPtr<Element> rootEditableElementForPosition(const Position&) const;
     bool elementIsTextControl(const Element&) const;
-    Path elementPath() const final;
 
     AccessibilityObject* accessibilityImageMapHitTest(HTMLAreaElement&, const IntPoint&) const;
     AccessibilityObject* associatedImageObject(HTMLMapElement&) const;

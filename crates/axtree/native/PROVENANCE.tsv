@@ -90,5 +90,3 @@ native/Source/WebCore/accessibility/AccessibilityTableColumn.cpp	webkit/Source/W
 native/Source/WebCore/accessibility/AccessibilityTableColumn.h	webkit/Source/WebCore/accessibility/AccessibilityTableColumn.h	identical	webkit/Source/WebCore/accessibility/AccessibilityTableColumn.h	-
 native/Source/WebCore/accessibility/AccessibilityTableHeaderContainer.cpp	webkit/Source/WebCore/accessibility/AccessibilityTableHeaderContainer.cpp	modified	webkit/Source/WebCore/accessibility/AccessibilityTableHeaderContainer.cpp	-
 native/Source/WebCore/accessibility/AccessibilityTableHeaderContainer.h	webkit/Source/WebCore/accessibility/AccessibilityTableHeaderContainer.h	identical	webkit/Source/WebCore/accessibility/AccessibilityTableHeaderContainer.h	-
-native/Source/WebCore/accessibility/AccessibleSetValueEvent.cpp	webkit/Source/WebCore/accessibility/AccessibleSetValueEvent.cpp	identical	webkit/Source/WebCore/accessibility/AccessibleSetValueEvent.cpp	-
-native/Source/WebCore/accessibility/AccessibleSetValueEvent.h	webkit/Source/WebCore/accessibility/AccessibleSetValueEvent.h	identical	webkit/Source/WebCore/accessibility/AccessibleSetValueEvent.h	-

@@ -77,6 +77,18 @@ String accessibleDescription(AXCoreObject& object)
     return emptyString();
 }
 
+String accessibleText(AccessibilityObject& object)
+{
+    if (object.isTextControl())
+        return object.doAXStringForRange({ 0, String::MaxLength });
+
+    auto value = object.stringValue();
+    if (!value.isNull())
+        return value;
+
+    return object.textUnderElement(TextUnderElementMode(TextUnderElementMode::Children::IncludeAllChildren));
+}
+
 static bool shouldIncludeOrientationState(const AXCoreObject& coreObject)
 {
     return coreObject.isComboBox()

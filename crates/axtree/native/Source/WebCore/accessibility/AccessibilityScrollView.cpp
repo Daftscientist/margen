@@ -39,9 +39,6 @@
 #include "RenderObjectStyle.h"
 #include "Widget.h"
 
-// The page runtime's own frame, view and chrome types, which only the remote and local frame parts that this port
-// does not compile (ENABLE(ACCESSIBILITY_LOCAL_FRAME), and Cocoa's remote-process binding) still talk to directly.
-
 namespace WebCore {
 
 AccessibilityScrollView::AccessibilityScrollView(AXID axID, ScrollView& view, AXObjectCache& cache)

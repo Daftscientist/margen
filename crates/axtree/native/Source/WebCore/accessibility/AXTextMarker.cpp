@@ -204,7 +204,7 @@ RefPtr<AXCoreObject> AXTextMarker::object() const
 
     // FIXME: The isNull() check should allow us to deref *treeID() and *objectID() safely
     // in this function for a bit more performance.
-    auto tree = std::get<WeakPtr<AXObjectCache>>(axTreeForID(treeID()));
+    auto tree = AXTreeStore<AXObjectCache>::axObjectCacheForID(treeID());
     return tree ? tree->objectForID(*objectID()) : nullptr;
 }
 

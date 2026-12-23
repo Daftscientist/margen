@@ -38,4 +38,3 @@ native/Source/WebCore/accessibility/AccessibilitySpinButton.cpp
 native/Source/WebCore/accessibility/AccessibilitySpinButtonPart.cpp
 native/Source/WebCore/accessibility/AccessibilityTableColumn.cpp
 native/Source/WebCore/accessibility/AccessibilityTableHeaderContainer.cpp
-native/Source/WebCore/accessibility/AccessibleSetValueEvent.cpp

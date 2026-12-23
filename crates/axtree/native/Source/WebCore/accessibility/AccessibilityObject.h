@@ -33,7 +33,6 @@
 #include <WebCore/CharacterRange.h>
 #include <WebCore/FloatQuad.h>
 #include <WebCore/LayoutRect.h>
-#include <WebCore/Path.h>
 #include <WebCore/TextIterator.h>
 #include <iterator>
 #include <wtf/CompactUniquePtrTuple.h>
@@ -41,7 +40,6 @@
 #include <wtf/Function.h>
 #include <wtf/Platform.h>
 #include <wtf/RefPtr.h>
-#include <wtf/RuntimeApplicationChecks.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
@@ -418,9 +416,6 @@ public:
     bool accessibleNameDerivesFromHeading() const;
     String brailleLabel() const override { return getAttribute(HTMLNames::aria_braillelabelAttr); }
     String brailleRoleDescription() const override { return getAttribute(HTMLNames::aria_brailleroledescriptionAttr); }
-    String embeddedImageDescription() const final;
-    FloatSize imageDataSize() const final;
-    RefPtr<SharedBuffer> imageData(const AXImageDataParameters&) const final;
     std::optional<AccessibilityChildrenVector> imageOverlayElements() override { return std::nullopt; }
     String extendedDescription() const final;
 
@@ -457,8 +452,6 @@ public:
     IntPoint clickPoint() final;
     IntPoint clickPointFromElementRect() const;
     static IntRect boundingBoxForQuads(RenderObject*, const Vector<FloatQuad>&);
-    Path elementPath() const override { return Path(); }
-    bool supportsPath() const override { return false; }
 
     TextIteratorBehaviors textIteratorBehaviorForTextRange() const;
     static TextIterator textIteratorIgnoringFullSizeKana(const SimpleRange&);
@@ -870,7 +863,6 @@ protected:
     void NODELETE resetChildrenIndexInParent() const;
 
 private:
-    ProcessID processID() const final { return legacyPresentingApplicationPID(); }
     bool hasAncestorFlag(AXAncestorFlag flag) const { return ancestorFlagsAreInitialized() && m_ancestorFlags.contains(flag); }
     std::optional<SimpleRange> rangeOfStringClosestToRangeInDirection(const SimpleRange&, AccessibilitySearchDirection, const Vector<String>&) const;
     std::optional<SimpleRange> selectionRange() const;

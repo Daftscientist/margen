@@ -201,6 +201,8 @@ void checkRolesAndNames()
     CHECK_TEXT(name("buy"), "Buy");
     CHECK_TEXT(name("count"), "Count");
     CHECK_TEXT(accessibleDescription(object(*tree, page.element("buy"))), "Puts it in the basket");
+    CHECK_TEXT(accessibleText(object(*tree, page.element("text"))), "Fresh today");
+    CHECK_TEXT(accessibleText(object(*tree, page.element("count"))), "3");
     CHECK_TEXT(object(*tree, page.element("count"))->stringValue(), "3");
 
     // What is not displayed or is hidden from assistive technology has no object.
@@ -297,7 +299,9 @@ void checkChanges()
     CHECK_TEXT(accessibleName(object(*tree, link)), "More");
     CHECK(AXDocumentTree::parent(object(*tree, link)).get() == object(*tree, page.element("main")).ptr());
 
-    // Hidden from assistive technology: out of the tree, and back.
+    // Hidden from assistive technology: out of the tree, and back. The new text makes the layout out of date, so the
+    // attribute's change is handled later than others, and one update must still bring both.
+    link->setTextContent("Much more"_s);
     CHECK(!link->setAttribute(atom("aria-hidden"), atom("true")).hasException());
     tree->update();
     CHECK_TEXT(childRoles(), "Heading Checkbox DocumentNote");

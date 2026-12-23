@@ -29,60 +29,21 @@
 namespace WebCore {
 
 template<typename T>
-inline void AXTreeStore<T>::set(AXTreeID treeID, const AXTreeWeakPtr& tree)
+inline void AXTreeStore<T>::add(AXTreeID treeID, AXObjectCache& tree)
 {
-    AX_ASSERT(isMainThread());
-
-    switchOn(tree,
-        [&] (const WeakPtr<AXObjectCache>& typedTree) {
-            liveTreeMap().set(treeID, typedTree);
-        }
-    );
-}
-
-template<typename T>
-inline void AXTreeStore<T>::add(AXTreeID treeID, const AXTreeWeakPtr& tree)
-{
-    AX_ASSERT(isMainThread());
-
-    switchOn(tree,
-        [&] (const WeakPtr<AXObjectCache>& typedTree) {
-            liveTreeMap().add(treeID, typedTree);
-        }
-    );
+    liveTreeMap().add(treeID, WeakPtr<AXObjectCache> { tree });
 }
 
 template<typename T>
 inline void AXTreeStore<T>::remove(AXTreeID treeID)
 {
-    if (isMainThread()) {
-        liveTreeMap().remove(treeID);
-        return;
-    }
-}
-
-template<typename T>
-inline bool AXTreeStore<T>::contains(AXTreeID treeID)
-{
-    if (isMainThread())
-        return liveTreeMap().contains(treeID);
+    liveTreeMap().remove(treeID);
 }
 
 template<typename T>
 inline WeakPtr<AXObjectCache> AXTreeStore<T>::axObjectCacheForID(std::optional<AXTreeID> treeID)
 {
     return treeID ? liveTreeMap().get(*treeID) : nullptr;
-}
-
-template<typename T>
-inline void AXTreeStore<T>::forEachAXObjectCache(const Function<void(AXObjectCache&)>& function)
-{
-    AX_ASSERT(isMainThread());
-
-    for (auto& weakCache : liveTreeMap().values()) {
-        if (CheckedPtr cache = weakCache.get())
-            function(*cache);
-    }
 }
 
 template<typename T>
@@ -94,12 +55,4 @@ inline HashMap<AXTreeID, WeakPtr<AXObjectCache>>& AXTreeStore<T>::liveTreeMap()
     return map;
 }
 
-template<typename T>
-Lock AXTreeStore<T>::s_storeLock;
-
-inline AXTreePtr axTreeForID(std::optional<AXTreeID> treeID)
-{
-    return AXTreeStore<AXObjectCache>::axObjectCacheForID(treeID);
-}
-
-} // WebCore
+} // namespace WebCore

@@ -28,47 +28,36 @@
 #include <WebCore/AXLoggerBase.h>
 #include <WebCore/ActivityState.h>
 #include <wtf/HashMap.h>
-#include <wtf/Lock.h>
+#include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/RefPtr.h>
-#include <wtf/ThreadSafeWeakPtr.h>
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
+
 class AXObjectCache;
 
-using AXTreePtr = Variant<std::nullptr_t, WeakPtr<AXObjectCache>>;
-
-using AXTreeWeakPtr = Variant<WeakPtr<AXObjectCache>>;
-
-AXTreePtr axTreeForID(std::optional<AXTreeID>);
-WEBCORE_EXPORT AXTreePtr findAXTree(Function<bool(AXTreePtr)>&&);
-
+// Gives every accessibility tree an identifier and finds the tree of one.
 template<typename T>
 class AXTreeStore {
     // For now, we just disable direct instantiations of this class because it is not
     // needed. Subclasses are expected to declare their own WTF_MAKE_TZONE_ALLOCATED.
     WTF_MAKE_TZONE_NON_HEAP_ALLOCATABLE(AXTreeStore);
     WTF_MAKE_NONCOPYABLE(AXTreeStore);
-    friend WEBCORE_EXPORT AXTreePtr findAXTree(Function<bool(AXTreePtr)>&&);
 public:
     AXTreeID treeID() const { return m_id; }
     inline static WeakPtr<AXObjectCache> axObjectCacheForID(std::optional<AXTreeID>);
-    inline static void forEachAXObjectCache(const Function<void(AXObjectCache&)>&);
 
 protected:
     AXTreeStore(AXTreeID treeID = generateNewID())
         : m_id(treeID)
     { }
 
-    inline static void set(AXTreeID, const AXTreeWeakPtr&);
-    inline static void add(AXTreeID, const AXTreeWeakPtr&);
+    inline static void add(AXTreeID, AXObjectCache&);
     inline static void remove(AXTreeID);
-    inline static bool contains(AXTreeID);
 
     inline static AXTreeID generateNewID();
     const AXTreeID m_id;
-    static Lock s_storeLock;
 private:
     inline static HashMap<AXTreeID, WeakPtr<AXObjectCache>>& liveTreeMap();
 };
