@@ -120,6 +120,12 @@ void RecorderImpl::concatCTM(const AffineTransform& transform)
     m_items.append(ConcatenateCTM(transform));
 }
 
+void RecorderImpl::concatProjection(const TransformationMatrix& transform)
+{
+    updateStateForConcatProjection(transform);
+    m_items.append(ConcatenateProjection(transform));
+}
+
 void RecorderImpl::setLineCap(LineCap lineCap)
 {
     m_items.append(SetLineCap(lineCap));

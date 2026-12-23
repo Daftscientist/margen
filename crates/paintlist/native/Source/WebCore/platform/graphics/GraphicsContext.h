@@ -61,6 +61,7 @@ class Path;
 class PreparedGlyphRun;
 class SystemImage;
 class TextRun;
+class TransformationMatrix;
 class VideoFrame;
 
 enum class FontCascadeCustomFontNotReadyAction : bool;
@@ -359,6 +360,12 @@ public:
 
     enum IncludeDeviceScale { DefinitelyIncludeDeviceScale, PossiblyIncludeDeviceScale };
     virtual AffineTransform getCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const = 0;
+
+    // Draws what follows, until the next restore(), on a plane in space seen in perspective: the z = 0 plane of
+    // `transform`, projected onto the current plane. The CTM cannot hold a projection, so it does not change: the
+    // projection applies to the drawing after the CTM, and code that reads, changes or puts back the CTM works on
+    // the projected plane as on any other. A context that cannot project draws the affine part of the transform.
+    WEBCORE_EXPORT virtual void concatProjection(const TransformationMatrix&);
 
     // This function applies the device scale factor to the context, making the context capable of
     // acting as a base-level context for a HiDPI environment.

@@ -1945,6 +1945,7 @@ path = [
     "**/DeprecatedGlobalSettings.h",
     "**/DeprecatedGlobalValues.cpp",
     "**/DeprecatedGlobalValues.h",
+    "**/DepthSortedPlanes.h",
     "**/Deque.cpp",
     "**/DestinationColorSpace.cpp",
     "**/DestinationColorSpace.h",

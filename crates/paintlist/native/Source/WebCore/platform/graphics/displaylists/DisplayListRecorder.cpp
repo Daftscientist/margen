@@ -29,11 +29,13 @@
 #include "DisplayList.h"
 #include "DisplayListItems.h"
 #include "FEImage.h"
+#include "FloatQuad.h"
 #include "Filter.h"
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "Logging.h"
 #include "NotImplemented.h"
+#include "TransformationMatrix.h"
 #include <numbers>
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -166,6 +168,11 @@ bool Recorder::updateStateForConcatCTM(const AffineTransform& transform)
 
     currentState().concatCTM(transform);
     return true;
+}
+
+void Recorder::updateStateForConcatProjection(const TransformationMatrix& transform)
+{
+    currentState().concatProjection(transform);
 }
 
 void Recorder::updateStateForSetCTM(const AffineTransform& transform)
@@ -312,6 +319,19 @@ void Recorder::ContextState::setCTM(const AffineTransform& matrix)
 void Recorder::ContextState::concatCTM(const AffineTransform& matrix)
 {
     ctm *= matrix;
+}
+
+void Recorder::ContextState::concatProjection(const TransformationMatrix& matrix)
+{
+    // The CTM stays. The clip is kept in the coordinates the CTM maps to, which are now on the projected plane.
+    auto inverseCTM = ctm.inverse();
+    auto inverseProjection = matrix.inverse();
+    if (!inverseCTM || !inverseProjection) {
+        clipBounds = { };
+        return;
+    }
+    auto visibleBounds = inverseProjection->clampedBoundsOfProjectedQuad(FloatQuad { inverseCTM->mapRect(clipBounds) });
+    clipBounds = ctm.mapRect(FloatRect { visibleBounds });
 }
 
 } // namespace DisplayList

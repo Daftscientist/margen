@@ -37,7 +37,9 @@ Style and layout are brought up to date before painting, so a list always shows 
 | One element is recorded alone: the picture has its size, the page behind it is not painted, a child placed outside its parent is in the parent's picture, an inline element works, and a change to the document shows in the next recording. A text node, a document, an element with `display: none` and an element outside a document are refused | `margen_paintcompose_plumbing` ¹ |
 | A scrolled window records what it shows; an element's picture does not depend on the scroll position | `margen_paintcompose_plumbing` ¹ |
 | The six reference pages of `boxpaint` that are set in the Ahem test font (text, boxes, floats, stacking, inline, overflow) pass `boxpaint`'s own checks, at scale 1 and 2. In two places WebKit paints differently, and the check follows WebKit ³ | `margen_paintcompose_plumbing` ¹; [tests/boundary.rs](tests/boundary.rs) keeps the pages equal to [`examples/html-to-png/tests/pages`](../../examples/html-to-png/tests/pages) |
-| Pages paint as their references do | The web-platform-tests area "Painting and effects": 2,046 of 2,454 reference tests pass (`css-backgrounds` 423 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 35 of 48, `css-masking` 328 of 389). WebKit's own painting tests (`fast/backgrounds`, `fast/borders`, `fast/box-shadow`, `fast/gradients`, `fast/images`, `css3/filters`, `css3/masking`, `css3/blending` and ten more directories): 239 of 297 pass. A test that passes and stops passing fails the run |
+| Layers in space: `perspective`, `transform-style: preserve-3d`, depth order (planes that cross are split), `backface-visibility: hidden` | The reference tests of `css/css-transforms`, 697 of 706 |
+| Masks: images, gradients and `<mask>` elements as mask layers, `mask-clip: no-clip`, `clip-path` on boxes and on inlines | The reference tests of `css/css-masking`, 335 of 389. Most of the rest are masks and clip paths on SVG elements |
+| Pages paint as their references do | The web-platform-tests area "Painting and effects": 2,248 of 2,454 reference tests pass (`css-backgrounds` 464 of 486, `css-borders` 163 of 238, `css-color` 300 of 309, `css-images` 249 of 278, `css-transforms` 697 of 706, `compositing` 40 of 48, `css-masking` 335 of 389). WebKit's own painting tests (`fast/backgrounds`, `fast/borders`, `fast/box-shadow`, `fast/gradients`, `fast/images`, `css3/filters`, `css3/masking`, `css3/blending` and nine more directories): 264 of 297 pass. A test that passes and stops passing fails the run |
 | Pages render the same as before | The feature tests, the rest of the web-platform-tests subset and the other LayoutTests, all of which paint through this code |
 
 ¹ This crate's own engine test, [native/Source/Margen/paintcompose_plumbing.cpp](native/Source/Margen/paintcompose_plumbing.cpp).
@@ -56,7 +58,9 @@ Style and layout are brought up to date before painting, so a list always shows 
 - **Replacing `boxpaint`.** [`examples/html-to-png`](../../examples/html-to-png/README.md) paints with `boxpaint` because it lays out with `boxlayout` and no render tree. When this crate links, the example paints with it, and `boxpaint` is retired with its tests kept.
 - **The rest of painting that is still outside the crate**: the form control drawing of `RenderTheme`, custom scrollbars, and the compositor (layer backings, tiles, accelerated animations), which is for hosts that composite on a GPU.
 
-The precise limits are in [docs/STUBS.md](../../docs/STUBS.md) ("paintcompose"); the plan is in [docs/plans/paintcompose.md](../../docs/plans/paintcompose.md).
+**Not painted yet, or not as the specifications ask:** `border-shape`, parts of `corner-shape` (24 of its 56 tests pass), 3D transforms inside SVG drawings, and parts of `mask` and `clip-path` on SVG elements. The causes, test by test, are groups 126 to 141 of the [conformance gap list](../../docs/plans/conformance-gaps.md).
+
+The precise limits are in [docs/STUBS.md](../../docs/STUBS.md) ("paintcompose" and "Painting gaps"); the plan is in [docs/plans/paintcompose.md](../../docs/plans/paintcompose.md).
 
 ## Rust API
 
@@ -68,12 +72,12 @@ None today: nothing of it is compiled by Cargo. Its C++ includes headers of [`bo
 
 ## Inside: the C++ it owns
 
-88 `.cpp` files and 16 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
+88 `.cpp` files and 17 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
 
 | Files | What |
 |---|---|
 | `paint/compose/PageRecorder` | The entry: paints a window or an element the way WebKit paints a snapshot of a page (layers flattened, images decoded before they are drawn), and installs itself as `paintlist`'s page painter |
-| `paint/g5/h`, `paint/g5/q` | Layer painting: `RenderLayer::paint`, stacking order, clips, transforms, opacity, filters and masks of a layer, and the scrollbars and resizer of a scrollable box |
+| `paint/g5/h`, `paint/g5/q` | Layer painting: `RenderLayer::paint`, stacking order, clips, transforms, opacity, filters and masks of a layer, layers in space (`DepthSortedPlanes.h` orders them from back to front), and the scrollbars and resizer of a scrollable box |
 | `paint/g5/a1` to `b4`, `f`, `g`, `m`, `t`, `i1`, `modern`, `ud`, `v` | The paint halves of the renderer families: objects and elements, boxes and box decorations, blocks and their floats, flex and grid containers, multi-column sets, tables, inline boxes and lines, and the view |
 | `paint/g5/c`, `paint/g5/e` | List markers, list boxes, the file upload control, scrollbar parts; images, replaced content and embedded views |
 | `paint/g5/svg-geo`, `paint/g5/svg-res` | SVG: shapes, images, containers, text, and the paint servers, clippers, maskers, markers and filters |

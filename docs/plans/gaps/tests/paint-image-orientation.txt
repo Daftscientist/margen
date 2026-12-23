@@ -1,0 +1,10 @@
+wpt-reftest	css/css-images/image-orientation/image-orientation-background-position.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-border-image.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-exif-png-2.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-exif-png-3.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-exif-png.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-mask-image.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-none-background-repeat.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-none-border-image-repeat.html
+wpt-reftest	css/css-images/image-orientation/image-orientation-none-content-images.html
+wpt-reftest	css/css-images/image-orientation/svg-image-orientation-none.html
