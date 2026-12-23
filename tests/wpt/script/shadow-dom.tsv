@@ -48,9 +48,7 @@ HighlightRegistry-highlightsFromPoint.html	0/4	Io6bTWY3mAMlsjgN
 MouseEvent-prototype-offsetX-offsetY.html	0/3	VmTbb_XGmIXh
 Node-prototype-cloneNode.html	4/4	CGVuFN3ugXkCtEoX
 Range-prototype-insertNode.html	1/1	PNAj
-ShadowRoot-interface.html	10/12	-OeV1KwG1vmMSb_aeWowf9cJlcDIqmYgvj0Exkih
-	F	ShadowRoot.activeElement…oot is open.~6YyP
-	F	ShadowRoot.activeElement…t is closed.~6QrH
+ShadowRoot-interface.html	12/12	-OeV1KwG1vmM6QrH6YyPSb_aeWowf9cJlcDIqmYgvj0Exkih
 Slottable-mixin.html	4/4	5IAECQCqIXCTaZKW
 accesskey.tentative.html	0/2	Wec2p8ii
 assign-slottables-after-removing-shadow-tree-from-document.html	1/1	kAwX
@@ -456,16 +454,14 @@ focus-navigation/reading-flow/normal.html	0/2	6MF_ZeES
 focus-navigation/reading-flow/simplified-layout.html	0/1	ASNh
 focus-navigation/reading-flow/source-order-invalid.html	0/1	aLhF
 focus-navigation/reading-flow/source-order-valid.html	0/5	7OwkGMm-X8gLdGGetVgE
-focus-navigation/tentative/focus-navigation-scroller-delegatesFocus.html	1/2	hD7j
-	E	
+focus-navigation/tentative/focus-navigation-scroller-delegatesFocus.html	1/1	hD7j
 focus-navigation/tentative/focus-navigation-scroller-interactive-child.html	0/1	cPIL
-focus-navigation/tentative/focus-navigation-scroller-tabindex.html	1/2	YnYN
-	E	
+focus-navigation/tentative/focus-navigation-scroller-tabindex.html	1/1	YnYN
 focus-navigation/tentative/focus-scroller-layout-update.html	0/1	U4_4
 focus-within-shadow.html	0/1	c2m8
-focus/DocumentOrShadowRoot-activeElement.html	0/6	2tC36EuUNlj5YxZvg7LEhCmM
+focus/DocumentOrShadowRoot-activeElement.html	6/6	2tC36EuUNlj5YxZvg7LEhCmM
 focus/ShadowRoot-delegatesFocus.html	3/3	iKIcv88GyBD2
-focus/blur-on-shadow-host-delegatesFocus.html	0/2	9Xmqq7DQ
+focus/blur-on-shadow-host-delegatesFocus.html	2/2	9Xmqq7DQ
 focus/click-focus-delegatesFocus-click.html	2/6	UbNasbzu
 	F	click on the host with d…usable child~3e2L
 	F	click on the host with d…usable child~jv8u
@@ -474,32 +470,15 @@ focus/click-focus-delegatesFocus-click.html	2/6	UbNasbzu
 focus/click-focus-delegatesFocus-tabindex-varies.html	0/1	2dSk
 focus/click-focus-delegatesFocus-tabindex-zero.html	0/1	xybh
 focus/click-focus-slot-ancestor.html	0/3	DQnbRjuHkdVf
-focus/delegatesFocus-tabindex-change.html	0/1	s3jb
-focus/focus-autofocus.html	1/5	9ByG
-	F	Focus should be delegate…e tree order~Zdqb
-	F	Focus should be delegate…egates focus~Jw2X
-	F	Focus should not be dele…ted elements~T3gl
-	F	The second input should …as autofocus~YMGm
+focus/delegatesFocus-tabindex-change.html	1/1	s3jb
+focus/focus-autofocus.html	5/5	9ByGJw2XT3glYMGmZdqb
 focus/focus-click-on-shadow-host.html	0/1	ItB2
 focus/focus-method-delegatesFocus-nested-browsing-context.html	1/1	-OSZ
-focus/focus-method-delegatesFocus.html	2/15	7NL3u2au
-	F	focus() on host with del… tabindex=-1~VP8U
-	F	focus() on host with del… tabindex=-1~bV3j
-	F	focus() on host with del…ble children~dtOb
-	F	focus() on host with del…h tabindex=0~EP2l
-	F	focus() on host with del…h tabindex=0~Q7_S
-	F	focus() on host with del…h tabindex=0~pqb9
-	F	focus() on host with del…h tabindex=1~G7RO
-	F	focus() on host with del…l tabindex=0~QN3y
-	F	focus() on host with del…r tabindex=0~B2xb
-	F	focus() on host with del…r tabindex=0~JlQW
-	F	focus() on host with del…usable child~AKVI
-	F	focus() on host with del…usable child~XY-V
-	F	focus() on host with del…w descendant~ENlq
-focus/focus-preserved-on-slot-reorder.html	0/1	DuM3
+focus/focus-method-delegatesFocus.html	15/15	7NL3AKVIB2xbENlqEP2lG7ROJlQWQ7_SQN3yVP8UXY-VbV3jdtObpqb9u2au
+focus/focus-preserved-on-slot-reorder.html	1/1	DuM3
 focus/focus-scroll-under-delegatesFocus.html	0/1	_h7R
-focus/focus-selector-delegatesFocus.html	0/12	9tJxGKGVHXtpNPwVOMHsP-wnXw9WfULHh3lYidmYmFl1vC95
-focus/focus-shadowhost-display-none.html	0/2	VYFflMr1
+focus/focus-selector-delegatesFocus.html	12/12	9tJxGKGVHXtpNPwVOMHsP-wnXw9WfULHh3lYidmYmFl1vC95
+focus/focus-shadowhost-display-none.html	0/3	47DEVYFflMr1
 focus/focus-slot-box-generated-tabindex-0.html	0/1	XVS4
 focus/focus-tab-on-shadow-host.html	0/1	ooTX
 focus/focus-tabindex-order-shadow-negative-delegatesFocus.html	0/1	L0AC
@@ -541,9 +520,7 @@ imperative-slot-api-slotchange.html	3/14	DiHaOAG3ZZaY
 imperative-slot-api.html	16/16	4r-NI2hLLZqkOf3VTddXU97FVZDdYd3S_z4Fe7B5fb0KiRp0kXbulW5jzAXfzBal
 imperative-slot-fallback-clear.html	0/2	SSlyy3BS
 imperative-slot-initial-fallback.html	0/2	iGOFy_6L
-imperative-slot-removed-slot-focused-host-removal.html	2/4	4R0msBFz
-	F	Removing a manual slot, …e rendering)~b8Zt
-	F	Removing a manual slot, …r rendering)~_nUd
+imperative-slot-removed-slot-focused-host-removal.html	4/4	4R0m_nUdb8ZtsBFz
 input-element-list.html	2/2	kSs6pBs7
 input-type-radio.html	1/1	vL1E
 leaktests/get-elements.html	5/5	32ro7qJlIcrmXiUDmbfS
@@ -554,7 +531,7 @@ manual-slot-assignment-with-details.html	1/1	apux
 offsetParent-across-shadow-boundaries.html	0/22	2v2_6UY48rKGBoYbDsTMEP04EeMzF0Y3Iy6CKg5aL_mMMzZaRrDMSzHdWOBN_pQ9af98fSWjl2C4urNLvbltxFiY
 offsetTop-offsetLeft-across-shadow-boundaries.html	0/3	93Y5Rnv-s0dw
 pointer-event-retargeting-leak.https.html	0/8	4hlQ521mI4RHKR7TgcWdsYG-uFbyywEC
-reference-target/tentative/commandfor.html	0/3	1BKl3cB48FLw
+reference-target/tentative/commandfor.html	0/4	1BKl3cB447DE8FLw
 reference-target/tentative/dom-mutation.html	0/15	-QgBHMVlMK_eR5GK_4RjbJbzf_Vih_JTiluYkKu7v8ZXwpUCxwA7yeI5zIO2
 reference-target/tentative/event-path.html	0/12	14wfCMhvGzUlIUtHNevUObB6ZClv_CeOnIMooSPqwA0hwM0X
 reference-target/tentative/form.html	0/8	47DE7iyjJlsdaWMjbU4FhLKYp7WfwIxT
@@ -563,7 +540,7 @@ reference-target/tentative/interestfor.tentative.html	0/3	P6N6sH1izlwZ
 reference-target/tentative/label-descendant.html	0/22	0Kl-0lNe6xyT7-nY7QILA1M3B5aiFd3fKQcURCQ6VABtWJdAcWaCdr3Odzyqg-F7m2JHmjbGpMiwpmH3wjanxY76
 reference-target/tentative/label-for.html	0/12	-L3f-QozPOb_Pn7aRg_5TZlFUeHQbJIWgEK5kRdvn-OUuQly
 reference-target/tentative/label-lifetime.html	0/3	7DR0Jn2fRDYT
-reference-target/tentative/popovertarget.html	0/3	Ft9ujdPClPx0
+reference-target/tentative/popovertarget.html	0/4	47DEFt9ujdPClPx0
 reference-target/tentative/property-reflection-idl-setters.html	0/465	
 	+	-58C9NSHpCLEKS8UkSumxT
 	+	0BBjBaCC4kNkcTRCaKbd_2fnSql9

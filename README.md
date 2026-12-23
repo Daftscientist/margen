@@ -21,8 +21,8 @@
   <br>
   <!-- wpt-badge:begin -->
   <a href="#web-platform-tests-results"><img alt="WPT conformance 89.9%: 31,711 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-89.9%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT script tests 64.0%: 206,482 of 322,804 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-64.0%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 78.4%: 32,525 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.4%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT script tests 65.3%: 210,987 of 323,257 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-65.3%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 78.6%: 32,592 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -116,27 +116,27 @@ The engine tests take every page comparison and crash test in Margen's scope tha
 Two results, which test different things and are not added together:
 
 - **Engine tests: 31,711 of 35,268 pass (89.9%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
-- **Script tests: 206,482 of 322,804 pass (64.0%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 116,322 that do not pass, grouped by their messages: animations and transitions do not run in the window (40%); the window has no layout, so no positions and sizes (19%); the engine gave another answer than the test expects (18%); an interface or member is not in the C interface yet (18%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
+- **Script tests: 210,987 of 323,257 pass (65.3%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 112,270 that do not pass, grouped by their messages: animations and transitions do not run in the window (41%); the window has no layout, so no positions and sizes (20%); an interface or member is not in the C interface yet (17%); the engine gave another answer than the test expects (16%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
 | Area | Engine tests passing | Conformance | Script tests passing | Share | Test files enrolled | Coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| HTML parsing and serialization | 1,950 of 1,960 | 99.5% | 3,272 of 5,673 | 57.7% | 321 of 554 | 57.9% |
-| DOM | 967 of 967 | 100.0% | 55,518 of 66,831 | 83.1% | 826 of 1,257 | 65.7% |
-| HTML elements and rendering | 387 of 463 | 83.6% | 69,806 of 85,195 | 81.9% | 1,774 of 2,666 | 66.5% |
-| CSS selectors | 501 of 549 | 91.3% | 5,016 of 5,810 | 86.3% | 674 of 1,127 | 59.8% |
-| CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,644 of 17,491 | 60.9% | 1,535 of 1,860 | 82.5% |
-| CSS block and inline layout | 10,045 of 10,914 | 92.0% | 18,804 of 33,851 | 55.5% | 9,853 of 11,569 | 85.2% |
-| CSS flexbox, grid, tables and columns | 5,068 of 6,198 | 81.8% | 4,169 of 23,859 | 17.5% | 6,454 of 7,149 | 90.3% |
-| CSS text and fonts | 4,274 of 5,044 | 84.7% | 6,173 of 13,334 | 46.3% | 4,146 of 4,526 | 91.6% |
-| CSS painting and effects | 4,274 of 4,650 | 91.9% | 27,705 of 52,803 | 52.5% | 4,179 of 5,934 | 70.4% |
-| Animations and transitions | 2,690 of 2,741 | 98.1% | 2,436 of 8,652 | 28.2% | 915 of 1,754 | 52.2% |
-| CSSOM and CSSOM View | none | n/a | 2,124 of 4,250 | 50.0% | 478 of 968 | 49.4% |
-| SVG | 927 of 1,075 | 86.2% | 480 of 3,470 | 13.8% | 986 of 1,221 | 80.8% |
-| Events, selection and observers | none | n/a | 334 of 1,584 | 21.1% | 351 of 835 | 42.0% |
+| HTML parsing and serialization | 1,950 of 1,960 | 99.5% | 3,274 of 5,673 | 57.7% | 321 of 554 | 57.9% |
+| DOM | 967 of 967 | 100.0% | 57,201 of 66,838 | 85.6% | 827 of 1,257 | 65.8% |
+| HTML elements and rendering | 387 of 463 | 83.6% | 71,979 of 85,271 | 84.4% | 1,776 of 2,666 | 66.6% |
+| CSS selectors | 501 of 549 | 91.3% | 5,041 of 5,816 | 86.7% | 679 of 1,127 | 60.2% |
+| CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,756 of 17,559 | 61.3% | 1,535 of 1,860 | 82.5% |
+| CSS block and inline layout | 10,045 of 10,914 | 92.0% | 18,810 of 33,842 | 55.6% | 9,855 of 11,569 | 85.2% |
+| CSS flexbox, grid, tables and columns | 5,068 of 6,198 | 81.8% | 4,169 of 23,899 | 17.4% | 6,455 of 7,149 | 90.3% |
+| CSS text and fonts | 4,274 of 5,044 | 84.7% | 6,379 of 13,530 | 47.1% | 4,146 of 4,526 | 91.6% |
+| CSS painting and effects | 4,274 of 4,650 | 91.9% | 27,765 of 52,805 | 52.6% | 4,180 of 5,934 | 70.4% |
+| Animations and transitions | 2,690 of 2,741 | 98.1% | 2,438 of 8,652 | 28.2% | 915 of 1,754 | 52.2% |
+| CSSOM and CSSOM View | none | n/a | 2,151 of 4,250 | 50.6% | 478 of 968 | 49.4% |
+| SVG | 927 of 1,075 | 86.2% | 493 of 3,470 | 14.2% | 986 of 1,221 | 80.8% |
+| Events, selection and observers | none | n/a | 530 of 1,651 | 32.1% | 406 of 835 | 48.6% |
 | Images | 1 of 32 | 3.1% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
-| **All** | **31,711 of 35,268** | **89.9%** | **206,482 of 322,804** | **64.0%** | **32,525 of 41,488** | **78.4%** |
+| **All** | **31,711 of 35,268** | **89.9%** | **210,987 of 323,257** | **65.3%** | **32,592 of 41,488** | **78.6%** |
 
 Measured on 2026-12-23 at commit [`2d2a6bf7`](https://github.com/Daftscientist/margen/commit/2d2a6bf7ac4308827b9459296a689c55bd29466a), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->

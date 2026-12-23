@@ -22,6 +22,7 @@ contenteditable/collapse.html	0/3	FZtqMi7Rpo3n
 contenteditable/initial-selection-during-focus-event-propagation.html	0/1	jpJr
 contenteditable/modify-around-inline-element-boundary.tentative.html	0/36	0NtL2DC83GcZ4xWR73At82pBARekC4YTEoQuFS-cGUpcG_HXHyNTL3iNPYfwPfT1Pld6ProgS__aWhpGYP_xavIdc7OTdwOrf7IvffoPfuscg28Egop9jw3RpVPjtEEkwsxIy95SyPDByj2Y
 contenteditable/modify-around-non-editable-span.html	0/16	5JCb9MieBsCrIlONJ1SUN0D-NPVMOtDvUFpZbf5Uh3-4k1hbpHHqtw9iuT1jzORw
+contenteditable/selection-outside-focused-editing-host.tentative.html	0/1	ghFW
 document-selectionchange.html	0/5	-rFiEjRFR8Kie5OOoP0o
 drag-disabled-textarea-shadow-dom.html	0/1	6ufv
 drag-out-of-floated-content.html	0/2	47DEHxF5
@@ -81,6 +82,7 @@ shadow-dom/tentative/Selection-getComposedRanges-slot.html	0/3	I4YMKlqrahwv
 shadow-dom/tentative/Selection-getComposedRanges.html	0/12	0FXW5EdO6yiLHes9QVAnVVvyYQaIb0wJip11klWFneovuFEk
 textcontrols/click-input-after-iframe-focus.html	0/1	M2rE
 textcontrols/initial-selection-during-focus-event-propagation.html	0/1	y5VO
+textcontrols/onselectionchange-content-attribute.html	2/2	l3gkseV9
 textcontrols/selectionchange-on-shadow-dom.html	0/1	E3IG
 textcontrols/selectionchange.html	16/60	2zUw6DdI827GBgqFHhiAJa3wRSwoSEh9ayAFj5hsklvBmWsYnTOpsdUiy23tyMMp
 	F	Calling select() on the input element

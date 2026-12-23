@@ -1,9 +1,9 @@
 # Expected results of the script tests in html/semantics/ (scripts/verify/wpt_script_baseline.py has the format).
 disabled-elements/disabled-checkbox-click.html	0/1	ToYv
-disabled-elements/disabledElement.html	8/10	4CeNHWNhIY98Qe17ZWD6bsxCksEtqncp
-	F	A disabled <a> should be focusable
-	F	A disabled <span> should be focusable
-disabled-elements/fieldset-event-propagation.tentative.html	0/4	Q2l3WduYXBi5qlia
+disabled-elements/disabledElement.html	10/10	4CeNHWNhIY98Qe17ZWD6aZaYbYv_bsxCksEtqncp
+disabled-elements/fieldset-event-propagation.tentative.html	2/4	XBi5qlia
+	F	Disabled fieldset elemen…ative click.~Q2l3
+	F	Disabled fieldset elemen…native click~WduY
 document-metadata/interactions-of-styling-and-scripting/conditionally-block-rendering-on-link-media-attr.html	0/2	TR2eidYM
 document-metadata/interactions-of-styling-and-scripting/dynamic-render-blocking-link-stylesheet-does-not-block-script.html	1/1	bkMP
 document-metadata/interactions-of-styling-and-scripting/dynamic-render-blocking-style-element-does-not-block-script.html	1/1	eg7j
@@ -49,8 +49,8 @@ document-metadata/the-meta-element/http-equiv-and-name-1.html	1/1	8efZ
 document-metadata/the-meta-element/http-equiv-and-name-2.html	1/1	RDPO
 document-metadata/the-meta-element/pragma-directives/http-equiv-lang-removal.html	1/1	gERS
 document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-after-comma.html	1/1	QzSq
-document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-end.html	0/1	Bw4Z
-document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-start.html	0/1	c8dW
+document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-end.html	1/1	Bw4Z
+document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-start.html	1/1	c8dW
 document-metadata/the-meta-element/the-lang-attribute-012.html	0/1	tHgd
 document-metadata/the-style-element/historical.html	1/1	lynh
 document-metadata/the-style-element/mutations.window.js	5/5	753xAtbsdXnrrnZrxIu0
@@ -108,20 +108,9 @@ embedded-content/the-area-element/area-offsets.html	1/3	beLV
 	F	area has no offsets because it has no box
 embedded-content/the-area-element/area-processing.html	0/14	COsBQa3gQkUYSfMVWtpKXMgxXlEhY53EYoCklFFYo-V4v8rTvIDSwNVs
 embedded-content/the-area-element/area-shape.html	0/17	2zDz3nYd4Aj98b6SAHaZDWtsPFzVTuNo_Vm5aU6zjsuNpHHxrl25sxhiue5jxoyOzjwD
-embedded-content/the-area-element/area-stringifier.html	5/11	Is4EPgYUV-kEaskyj3OW
-	F	HTMLAreaElement stringifier 10
-	F	HTMLAreaElement stringifier 2
-	F	HTMLAreaElement stringifier 4
-	F	HTMLAreaElement stringifier 5
-	F	HTMLAreaElement stringifier 7
-	F	HTMLAreaElement stringifier 9
+embedded-content/the-area-element/area-stringifier.html	11/11	-gAO3HYLIs4EMnZLPgYUV-kEaskyj3OWtJynvVLtvi8P
 embedded-content/the-canvas-element/2d-getcontext-options.html	0/1	XYBZ
-embedded-content/the-canvas-element/canvas-descendants-focusability-001.html	4/9	9A_N9DxWLTPvvSqW
-	F	<a href="#" data-focusable="true">
-	F	<button data-focusable="true">
-	F	<div tabindex="-1" data-focusable="true">
-	F	<section tabindex="-1" d…able="true">~cj2W
-	F	<span tabindex="-1" data-focusable="true">
+embedded-content/the-canvas-element/canvas-descendants-focusability-001.html	9/9	9A_N9DxWLTPvSGQ9cj2Wf4Eans14u9OtvSqW
 embedded-content/the-canvas-element/toBlob.jpeg.html	0/1	xBr1
 embedded-content/the-canvas-element/toBlob.null.html	0/1	1d6Y
 embedded-content/the-canvas-element/toBlob.png.html	0/1	vMrg
@@ -174,7 +163,7 @@ embedded-content/the-img-element/img.complete.html	8/20	42qxITXPIdxpKzKJk9rbqTEt
 	T	not loadable
 embedded-content/the-img-element/invisible-image.html	0/1	p3TU
 embedded-content/the-img-element/move-element-and-scroll.html	1/1	RJ2f
-embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	6/258	0DrUBL5LGProJnvCNHKRnjj4
+embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	15/258	-ZNV0DrUBL5LBeS8C1WnGProJnvCMuUENHKRTAc5j67AmWqdnjj4sak8w3Rq
 	F	SVG image with height at…h srcset/1x)~jAic
 	F	SVG image with height at…h srcset/2x)~JPrf
 	F	SVG image with height at…l dimensions~zeQN
@@ -258,10 +247,7 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	6/
 	F	SVG image, with natural …from viewBox~1iIl
 	F	SVG image, with natural …from viewBox~36If
 	F	SVG image, with natural …from viewBox~7QPg
-	F	SVG image, with natural …from viewBox~BeS8
-	F	SVG image, with natural …from viewBox~C1Wn
 	F	SVG image, with natural …from viewBox~M50M
-	F	SVG image, with natural …from viewBox~TAc5
 	F	SVG image, with natural …from viewBox~_LgI
 	F	SVG image, with natural …from viewBox~v1w9
 	F	SVG image, with natural …from viewBox~vFmG
@@ -277,7 +263,6 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	6/
 	F	SVG image, with natural …h srcset/1x)~JlmS
 	F	SVG image, with natural …h srcset/1x)~K2QS
 	F	SVG image, with natural …h srcset/1x)~KUXM
-	F	SVG image, with natural …h srcset/1x)~MuUE
 	F	SVG image, with natural …h srcset/1x)~Poi5
 	F	SVG image, with natural …h srcset/1x)~RSz2
 	F	SVG image, with natural …h srcset/1x)~Uczw
@@ -286,14 +271,11 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	6/
 	F	SVG image, with natural …h srcset/1x)~p_Iw
 	F	SVG image, with natural …h srcset/1x)~q2hN
 	F	SVG image, with natural …h srcset/1x)~sG3z
-	F	SVG image, with natural …h srcset/1x)~sak8
 	F	SVG image, with natural …h srcset/1x)~tG2g
 	F	SVG image, with natural …h srcset/1x)~vqdC
-	F	SVG image, with natural …h srcset/1x)~w3Rq
 	F	SVG image, with natural …h srcset/1x)~wChY
 	F	SVG image, with natural …h srcset/1x)~xndI
 	F	SVG image, with natural …h srcset/1x)~yAhK
-	F	SVG image, with natural …h srcset/2x)~-ZNV
 	F	SVG image, with natural …h srcset/2x)~0X8u
 	F	SVG image, with natural …h srcset/2x)~46hM
 	F	SVG image, with natural …h srcset/2x)~A3FR
@@ -310,10 +292,8 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	6/
 	F	SVG image, with natural …h srcset/2x)~Yz28
 	F	SVG image, with natural …h srcset/2x)~ZCbN
 	F	SVG image, with natural …h srcset/2x)~fB_D
-	F	SVG image, with natural …h srcset/2x)~j67A
 	F	SVG image, with natural …h srcset/2x)~jRS3
 	F	SVG image, with natural …h srcset/2x)~mCyN
-	F	SVG image, with natural …h srcset/2x)~mWqd
 	F	SVG image, with natural …h srcset/2x)~pQHZ
 	F	SVG image, with natural …h srcset/2x)~qzOU
 	F	SVG image, with natural …h srcset/2x)~siPm
@@ -528,194 +508,70 @@ embedded-content/the-img-element/relevant-mutations.html	67/113
 embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	0/2	47DEm0QE
 embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	0/15	023f0zgdAqyGNTQxSyGzUlagWQB2amwAcaockkBhmnDIoVHYvj17w-gQxMU5
 embedded-content/the-img-element/source-relevant-mutations.html	0/1	wcxc
-embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	49/236	0LJ61VXK2R-b2_Ly2g6w2x3h4ETC4nlN6Ky684JS86r68I6MA8P5BtwxC8JdCVSRDW58EaA6FaFPH0pfH5FyJDuJJL24Jjm5LRb2MlgOND3qOPHzQ519QMtNTr62Uco0VP-3Y9J8c2T9db1Mei43eygOfRxOj6DTkQMRkzuymtovp9dHtJj1uVDBuopwv5qay5k-
-	F	""
-	F	","
-	F	",,,"
-	F	"data:,a (, data:,b"
-	F	"data:,a +1w"
-	F	"data:,a +1x"
-	F	"data:,a -.x"
-	F	"data:,a -1w"
-	F	"data:,a -1x"
-	F	"data:,a -x"
-	F	"data:,a .x"
-	F	"data:,a 0X1h"
-	F	"data:,a 0X1w"
-	F	"data:,a 0X1x"
-	F	"data:,a 0w"
-	F	"data:,a 0x1h"
-	F	"data:,a 0x1w"
-	F	"data:,a 0x1x"
-	F	"data:,a 1.0w"
-	F	"data:,a 1.x"
-	F	"data:,a 1W"
-	F	"data:,a 1X"
-	F	"data:,a 1\x01w" (trailing U+0001)
-	F	"data:,a 1\x01x" (trailing U+0001)
-	F	"data:,a 1e0w"
-	F	"data:,a 1h 1h"
-	F	"data:,a 1h 1w 1x"
-	F	"data:,a 1h 1x"
-	F	"data:,a 1h foo"
-	F	"data:,a 1h"
-	F	"data:,a 1w +1h"
-	F	"data:,a 1w +1w"
-	F	"data:,a 1w -1h"
-	F	"data:,a 1w -1w"
-	F	"data:,a 1w 0h"
-	F	"data:,a 1w 1.0h"
-	F	"data:,a 1w 1.0w"
-	F	"data:,a 1w 1H"
-	F	"data:,a 1w 1W"
-	F	"data:,a 1w 1\x01h" (trailing U+0001)
-	F	"data:,a 1w 1e0h"
-	F	"data:,a 1w 1e0w"
-	F	"data:,a 1w 1hhh"
-	F	"data:,a 1w 1w"
-	F	"data:,a 1w 1www"
-	F	"data:,a 1w 1x"
-	F	"data:,a 1w 1 h" (trailing U+00A0)
-	F	"data:,a 1w 1 h" (trailing U+1680)
-	F	"data:,a 1w 1 h" (trailing U+2000)
-	F	"data:,a 1w 1 h" (trailing U+2001)
-	F	"data:,a 1w 1 h" (trailing U+2002)
-	F	"data:,a 1w 1 h" (trailing U+2003)
-	F	"data:,a 1w 1 h" (trailing U+2004)
-	F	"data:,a 1w 1 h" (trailing U+2005)
-	F	"data:,a 1w 1 h" (trailing U+2006)
-	F	"data:,a 1w 1 h" (trailing U+2007)
-	F	"data:,a 1w 1 h" (trailing U+2008)
-	F	"data:,a 1w 1 h" (trailing U+2009)
-	F	"data:,a 1w 1 h" (trailing U+200A)
-	F	"data:,a 1w 1‌h" (trailing U+200C)
-	F	"data:,a 1w 1‍h" (trailing U+200D)
-	F	"data:,a 1w 1 h" (trailing U+202F)
-	F	"data:,a 1w 1 h" (trailing U+205F)
-	F	"data:,a 1w 1　h" (trailing U+3000)
-	F	"data:,a 1w 1﻿h" (trailing U+FEFF)
-	F	"data:,a 1w Infinityh"
-	F	"data:,a 1w Infinityw"
-	F	"data:,a 1w NaNh"
-	F	"data:,a 1w NaNw"
-	F	"data:,a 1w \x011h" (leading U+0001)
-	F	"data:,a 1w  1h" (leading U+00A0)
-	F	"data:,a 1w  1h" (leading U+1680)
-	F	"data:,a 1w  1h" (leading U+2000)
-	F	"data:,a 1w  1h" (leading U+2001)
-	F	"data:,a 1w  1h" (leading U+2002)
-	F	"data:,a 1w  1h" (leading U+2003)
-	F	"data:,a 1w  1h" (leading U+2004)
-	F	"data:,a 1w  1h" (leading U+2005)
-	F	"data:,a 1w  1h" (leading U+2006)
-	F	"data:,a 1w  1h" (leading U+2007)
-	F	"data:,a 1w  1h" (leading U+2008)
-	F	"data:,a 1w  1h" (leading U+2009)
-	F	"data:,a 1w  1h" (leading U+200A)
-	F	"data:,a 1w ‌1h" (leading U+200C)
-	F	"data:,a 1w ‍1h" (leading U+200D)
-	F	"data:,a 1w  1h" (leading U+202F)
-	F	"data:,a 1w  1h" (leading U+205F)
-	F	"data:,a 1w 　1h" (leading U+3000)
-	F	"data:,a 1w ﻿1h" (leading U+FEFF)
-	F	"data:,a 1www"
-	F	"data:,a 1x -0x"
-	F	"data:,a 1x -1x"
-	F	"data:,a 1x 1.0x"
-	F	"data:,a 1x 1.5e1x"
-	F	"data:,a 1x 1e1.5x"
-	F	"data:,a 1x 1w 1h"
-	F	"data:,a 1x 1w"
-	F	"data:,a 1x 1x"
-	F	"data:,a 1 w" (trailing U+00A0)
-	F	"data:,a 1 x" (trailing U+00A0)
-	F	"data:,a 1 w" (trailing U+1680)
-	F	"data:,a 1 x" (trailing U+1680)
-	F	"data:,a 1 w" (trailing U+2000)
-	F	"data:,a 1 x" (trailing U+2000)
-	F	"data:,a 1 w" (trailing U+2001)
-	F	"data:,a 1 x" (trailing U+2001)
-	F	"data:,a 1 w" (trailing U+2002)
-	F	"data:,a 1 x" (trailing U+2002)
-	F	"data:,a 1 w" (trailing U+2003)
-	F	"data:,a 1 x" (trailing U+2003)
-	F	"data:,a 1 w" (trailing U+2004)
-	F	"data:,a 1 x" (trailing U+2004)
-	F	"data:,a 1 w" (trailing U+2005)
-	F	"data:,a 1 x" (trailing U+2005)
-	F	"data:,a 1 w" (trailing U+2006)
-	F	"data:,a 1 x" (trailing U+2006)
-	F	"data:,a 1 w" (trailing U+2007)
-	F	"data:,a 1 x" (trailing U+2007)
-	F	"data:,a 1 w" (trailing U+2008)
-	F	"data:,a 1 x" (trailing U+2008)
-	F	"data:,a 1 w" (trailing U+2009)
-	F	"data:,a 1 x" (trailing U+2009)
-	F	"data:,a 1 w" (trailing U+200A)
-	F	"data:,a 1 x" (trailing U+200A)
-	F	"data:,a 1‌w" (trailing U+200C)
-	F	"data:,a 1‌x" (trailing U+200C)
-	F	"data:,a 1‍w" (trailing U+200D)
-	F	"data:,a 1‍x" (trailing U+200D)
-	F	"data:,a 1 w" (trailing U+202F)
-	F	"data:,a 1 x" (trailing U+202F)
-	F	"data:,a 1 w" (trailing U+205F)
-	F	"data:,a 1 x" (trailing U+205F)
-	F	"data:,a 1　w" (trailing U+3000)
-	F	"data:,a 1　x" (trailing U+3000)
-	F	"data:,a 1﻿w" (trailing U+FEFF)
-	F	"data:,a 1﻿x" (trailing U+FEFF)
-	F	"data:,a Infinityw"
-	F	"data:,a Infinityx"
-	F	"data:,a NaNw"
-	F	"data:,a NaNx"
-	F	"data:,a \x011w" (leading U+0001)
-	F	"data:,a \x011x" (leading U+0001)
-	F	"data:,a foo 1h"
-	F	"data:,a foo 1w foo"
-	F	"data:,a foo 1w"
-	F	"data:,a foo 1x foo"
-	F	"data:,a foo 1x"
-	F	"data:,a foo foo"
-	F	"data:,a foo"
-	F	"data:,a  1w" (leading U+00A0)
-	F	"data:,a  1x" (leading U+00A0)
-	F	"data:,a  1w" (leading U+1680)
-	F	"data:,a  1x" (leading U+1680)
-	F	"data:,a  1w" (leading U+2000)
-	F	"data:,a  1x" (leading U+2000)
-	F	"data:,a  1w" (leading U+2001)
-	F	"data:,a  1x" (leading U+2001)
-	F	"data:,a  1w" (leading U+2002)
-	F	"data:,a  1x" (leading U+2002)
-	F	"data:,a  1w" (leading U+2003)
-	F	"data:,a  1x" (leading U+2003)
-	F	"data:,a  1w" (leading U+2004)
-	F	"data:,a  1x" (leading U+2004)
-	F	"data:,a  1w" (leading U+2005)
-	F	"data:,a  1x" (leading U+2005)
-	F	"data:,a  1w" (leading U+2006)
-	F	"data:,a  1x" (leading U+2006)
-	F	"data:,a  1w" (leading U+2007)
-	F	"data:,a  1x" (leading U+2007)
-	F	"data:,a  1w" (leading U+2008)
-	F	"data:,a  1x" (leading U+2008)
-	F	"data:,a  1w" (leading U+2009)
-	F	"data:,a  1x" (leading U+2009)
-	F	"data:,a  1w" (leading U+200A)
-	F	"data:,a  1x" (leading U+200A)
-	F	"data:,a ‌1w" (leading U+200C)
-	F	"data:,a ‌1x" (leading U+200C)
-	F	"data:,a ‍1w" (leading U+200D)
-	F	"data:,a ‍1x" (leading U+200D)
-	F	"data:,a  1w" (leading U+202F)
-	F	"data:,a  1x" (leading U+202F)
-	F	"data:,a  1w" (leading U+205F)
-	F	"data:,a  1x" (leading U+205F)
-	F	"data:,a 　1w" (leading U+3000)
-	F	"data:,a 　1x" (leading U+3000)
-	F	"data:,a ﻿1w" (leading U+FEFF)
-	F	"data:,a ﻿1x" (leading U+FEFF)
+embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	236/236	
+	+	-2DY3IM
+	+	0LJ6a1afv4qPjuRc
+	+	1VXKXQI
+	+	2AoDQS2R-bVtB_Lyg6wx3h
+	+	3gBY
+	+	4BmQETCW-UnlNtiNxIW
+	+	5C00M0zWlPddA
+	+	61VV3lB7yiFbPKy6Z5Kf3z
+	+	728-LQQxUA
+	+	84JS6r6I6MbdIhcNzxX
+	+	9zD-
+	+	A8P5WGDpM_
+	+	B4PJ4ojIsCP22qbptwx
+	+	C8JdLU7Rz7VSR_Pea5Bk9Sq81
+	+	DW58
+	+	EaA6d3Bh91q4y
+	+	FAkjaFPkm1tGg
+	+	GCPYs0ZxrN
+	+	H0pf1_g5FyCfCFgEZBFZbm
+	+	Ippm
+	+	J5J8DuJK1OL24N8yjm5kdks_O
+	+	KE5dMSJ
+	+	L-KNLPLRb2hrM
+	+	MlgOx6P
+	+	NC_uD3qOXO
+	+	OPHzk-Up3QvEB
+	+	P64HTl1ZrFmsVzSa
+	+	Q4Wb519EVoIjHMtNces
+	+	R2VN67-B8BDZ3aCJeF5
+	+	SCt-
+	+	T60b6Gxr62
+	+	U-8O4PiSuGco0frz
+	+	VNBpP-3XkD
+	+	W0n6Sv_k_MmGzzky
+	+	XKhW
+	+	Y36U7e39J8xnI
+	+	ZVu1uAH
+	+	_Mu0fmQl9E
+	+	a3p1W1KsUE
+	+	b57x8vXMsd
+	+	c2T95cB
+	+	d-u5YQQb1MlLKteL
+	+	e-zlC-ZGO7i43i5uygO
+	+	f1gbHz3RxO
+	+	g3z3NtUjHA
+	+	hDOcVS_Zih
+	+	j6DTOxFdx4
+	+	kQMRYc9zuy
+	+	leLO
+	+	mPZCtov
+	+	nC9REfIdeJt2Q
+	+	o5GiWnfboFepI
+	+	p9dHG6sh_vjNAknS
+	+	qWSAhAy
+	+	r6-hA9wDeaeJywxFzAp
+	+	sAcQLQckQ4ojBpJ5
+	+	t1p7Jj1O88sxe
+	+	u4CvAfFVDBopwoubrWx
+	+	v5qaRILokF
+	+	wMSg_WZgJJsca
+	+	x8Fx
+	+	y5k-NedX9ixqL
+	+	zHX3aT1xQg
 embedded-content/the-img-element/srcset/select-an-image-source.html	13/47	424u4Pb25VD_5fHN7IObGzgsIyzBMj5xQA1ORlCQSkLjT9LjvOAN
 	T	
 	N	0x candidate is not sele…Ratio exists~xGbz
@@ -759,7 +615,7 @@ embedded-content/the-img-element/update-the-image-data/current-request-microtask
 embedded-content/the-img-element/update-the-image-data/fail-to-resolve.html	4/4	HJLDYq4PYvnArx7f
 embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	0/8	4LLiFMAdTV1IVFDTYCCQcwIDhAynvEWp
 embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	0/8	9KiGGjlRR-qhU33TiQenj5L4xhM3z3tU
-embedded-content/the-img-element/update-the-source-set.html	84/89	
+embedded-content/the-img-element/update-the-source-set.html	89/89	
 	+	-5d6La1
 	+	0Aiq
 	+	1L12S4fny-yDW
@@ -771,7 +627,7 @@ embedded-content/the-img-element/update-the-source-set.html	84/89
 	+	7cycgJH
 	+	Auw_
 	+	BFtN
-	+	CjAq
+	+	CBeKjAq
 	+	DbzZ
 	+	EC8L
 	+	G6-DYsuuFx
@@ -783,7 +639,7 @@ embedded-content/the-img-element/update-the-source-set.html	84/89
 	+	Ppim
 	+	Q2lP
 	+	R0qO6JVOX9XBPho7
-	+	S6TTo-QwDByMn
+	+	S6TTFPYo-QwDByMn
 	+	Tlt6
 	+	VR2H
 	+	WI22
@@ -801,22 +657,14 @@ embedded-content/the-img-element/update-the-source-set.html	84/89
 	+	l91i
 	+	mcgY
 	+	neWx
-	+	qb1l
+	+	qb1lkOY
+	+	rOPb
 	+	uL_rUp0q6lrPT
-	+	wR8w
+	+	wR8whsP
 	+	yB5-zGS
 	+	zXUI
-	F	<img data-expect="">
-	F	<img src="" data-expect="">
-	F	<picture><img data-expec…"></picture>~CBeK
-	F	<picture><img data-expec…"></picture>~qkOY
-	F	<picture><span><source s…n></picture>~whsP
 embedded-content/the-img-element/usemap-casing.html	0/8	7l9qA9fyEsKpTLBbUTCyh84nxmnzz7Zd
-forms/attributes-common-to-form-controls/disabled-elements-01.html	12/16	CVbAFQqXIJ2RJE3XJq0XQZZDQjl0SE51m2OIs5G4vqbEwpm5
-	F	Test [button]: synthetic…e dispatched~Ve1j
-	F	Test [input]: synthetic …e dispatched~8guX
-	F	Test [select]: synthetic…e dispatched~aJUN
-	F	Test [textarea]: synthet…e dispatched~oy5R
+forms/attributes-common-to-form-controls/disabled-elements-01.html	16/16	8guXCVbAFQqXIJ2RJE3XJq0XQZZDQjl0SE51Ve1jaJUNm2OIoy5Rs5G4vqbEwpm5
 forms/attributes-common-to-form-controls/formAction_document_address.html	6/7	5kqY6kOQNEDDNFUvPYkuS-6I
 	E	
 forms/attributes-common-to-form-controls/formaction.html	8/8	9aZaBN5mFwtMTgxtbwZ-euXLw5D4z73k
@@ -1241,11 +1089,10 @@ forms/form-control-infrastructure/form_owner_and_table_3.html	1/1	taDw
 forms/form-control-infrastructure/parser-reparented-open-element.html	1/2	PMDM
 	F	Elements parsed into an …he open form~CR_M
 forms/form-submission-0/FormDataEvent.window.js	2/2	RvSkix9t
-forms/form-submission-0/SubmitEvent.window.js	6/8	-oerCXccIXXTKdqcQI7NRPoj
-	T	
-	T	SubmitEvent.submitter re… shadow tree~GP2l
+forms/form-submission-0/SubmitEvent.window.js	6/7	-oerCXccIXXTKdqcQI7NRPoj
+	F	SubmitEvent.submitter re… shadow tree~GP2l
 forms/form-submission-0/constructing-form-data-set.html	2/14	8Mm5lm12
-	T	
+	E	
 	F	"formData" IDL attribute…rst handler.~1k2r
 	T	Entries added to "formDa…e submitted.~jP0x
 	F	Entries added to the "fo…ing FormData~F-H6
@@ -1253,51 +1100,54 @@ forms/form-submission-0/constructing-form-data-set.html	2/14	8Mm5lm12
 	F	Files in a multipart/for…DL attribute~v1eb
 	F	Files in a text/plain fo…DL attribute~K2jx
 	F	FormData constructor alw…rset_ value.~K1nE
-	F	The button cannot be set…a submitter.~LMZi
+	T	The button cannot be set…a submitter.~LMZi
 	F	The constructed FormData…it the form.~1BO0
 	F	The constructed FormData…it the form.~58V0
 	T	_charset_ control sets t…coding name.~cj-C
 forms/form-submission-0/form-data-set-usv.html	0/2	MSYJu-GC
-forms/form-submission-0/form-double-submit-2.html	0/1	uX5t
 forms/form-submission-0/form-double-submit-requestsubmit.html	0/37	-XHP0p-B1GH347DE4xIq62uO8AT48cxm8nti9LNG9TICB_xRD0_fGTEEHbKMJfXPMuf0Nn_gRtHVUMjOViv_YbeU_UiLacckfRnjfa41gWzXgaxbiMTXjM3MmcuuohRQr6RyrNCVtF6dvuqhz8FD
-forms/form-submission-0/form-submission-algorithm.html	0/13	1IHC268E47DEAntPCN97CfenI2DkTOqGVdr_axj-efh7lngCnYG5
+forms/form-submission-0/form-submission-algorithm.html	2/13	1IHCefh7
+	T	
+	N	Cannot navigate (after c… entry list)~Cfen
+	N	Cannot navigate when for…tting iframe~I2Dk
+	F	If firing submission eve… then return~AntP
+	T	If form's firing submiss…ubmit' event~lngC
+	N	Submission URL should al…l query part~axj-
+	N	firing an event named su…Submit(null)~nYG5
+	N	firing an event named su…image button~Vdr_
+	N	firing an event named su…t(submitter)~268E
+	N	firing an event named su…ubmit button~CN97
+	N	firing an event named su…uestSubmit()~TOqG
 forms/form-submission-0/form-submit-iframe-then-location-navigate.html	0/1	gSUm
-forms/form-submission-0/form-submit-invalid.html	1/3	2Ze8
-	F	Form can be submitted wh…te attribute~PlKL
-	F	Form can be submitted wh…valid inputs~5zyv
-forms/form-submission-0/form-submitters.html	2/5	Xzr0lXna
-	F	Form is submitted by image inputs
-	F	Form is submitted by submit buttons
-	F	Form is submitted by submit inputs
-forms/form-submission-0/historical.window.js	0/1	I8LH
+forms/form-submission-0/form-submit-invalid.html	3/3	2Ze85zyvPlKL
+forms/form-submission-0/form-submitters.html	5/5	Fdo3FvsQOFiAXzr0lXna
+forms/form-submission-0/historical.window.js	1/1	I8LH
 forms/form-submission-0/implicit-submission.optional.html	0/3	3hRWD202Zpiy
 forms/form-submission-0/newline-normalization.html	0/12	6n0NFt6XHUWqMjWkQMECR7bWVhyQaHjNbS-PffXtrLbMsG6f
 forms/form-submission-0/reparent-form-during-planned-navigation-task.html	0/1	vhoS
 forms/form-submission-0/submission-checks.window.js	0/3	FCWnI1C9bG_D
 forms/form-submission-0/submit-event-shadow-host.html	0/1	MRED
-forms/form-submission-0/submit-event.html	0/3	2Xmw5AO5GDjP
+forms/form-submission-0/submit-event.html	3/3	2Xmw5AO5GDjP
 forms/form-submission-target/form-target-blank-useractivation-multi-globals.html	0/2	MbCuQg0D
 forms/form-submission-target/form-target-blank-useractivation.html	0/3	MbCuQg0Dx9Ch
 forms/historical-search-event.html	0/1	qSpG
-forms/historical.html	12/16	43R7BsVVHLJdIFuPQBWNXPhpc0bBeuImi1r6l0vRt_JlyEX1
+forms/historical.html	14/16	43R74ShnBsVVHLJdIFuPQBWNXPhpc0bBeuImi1r6l0vRpzZ8t_JlyEX1
 	T	
 	T	<input name=isindex> sho…be supported~kQ2Q
-	F	form.item should not be supported
-	F	form.namedItem should not be supported
-forms/input-change-event-properties.html	0/11	0l_1BgZLK5oqNHgsS5wPSGZ4ZjRf_6Qm_fKWkeSilsdx
-forms/resetting-a-form/reset-event.html	0/1	R4x1
-forms/resetting-a-form/reset-form-2.html	0/1	Rf60
-forms/resetting-a-form/reset-form.html	3/12	-pvij9IflWz2
-	F	Resetting <input> by cal…set() method~7xw0
-	F	Resetting <input> by cli…reset status~Ndf8
-	F	Resetting <input> by cli…reset status~uwHw
-	F	Resetting <select> by ca…set() method~QA5s
-	F	Resetting <select> by cl…reset status~tOWS
-	F	Resetting <select> by cl…reset status~vzY4
-	F	Resetting <textarea> by …reset status~SrvS
-	F	Resetting <textarea> by …reset status~welN
-	F	Resetting <textarea> by …set() method~8QL1
-forms/setCustomValidity-normalize-newlines.html	0/1	7fWL
+forms/input-change-event-properties.html	2/11	SGZ4lsdx
+	F	<input type="email"> typing
+	F	<input type="number"> typing
+	F	<input type="password"> typing
+	F	<input type="search"> typing
+	F	<input type="tel"> typing
+	F	<input type="text"> typing
+	F	<input type="url"> typing
+	F	<select> pressing down arrow
+	F	<textarea></textarea> typing
+forms/resetting-a-form/reset-event.html	1/1	R4x1
+forms/resetting-a-form/reset-form-2.html	1/1	Rf60
+forms/resetting-a-form/reset-form.html	12/12	-pvi7xw08QL1Ndf8QA5sSrvSj9IflWz2tOWSuwHwvzY4welN
+forms/setCustomValidity-normalize-newlines.html	1/1	7fWL
 forms/textfieldselection/defaultSelection.html	6/6	85Cp8lKUHL3H_iSInopku6jp
 forms/textfieldselection/selection-after-content-change.html	18/18	3_1q6pUO97H3FxSrHMbkKMH_LicqN27UR72CSvMSTl0xVf6edWi8e0Uqgsz5ks5vpPyGs_Ag
 forms/textfieldselection/selection-not-application-textarea.html	1/1	nVSE
@@ -1313,8 +1163,7 @@ forms/textfieldselection/selection-not-application.html	63/71	0AFN17oy1cLv1j9r2_
 forms/textfieldselection/selection-preserved-after-text-password-type-change.html	0/6	-FVG3X1e88w9THmgdaiehYTH
 forms/textfieldselection/selection-readonly-keyboard.tentative.html	0/5	7SV28gYvSX2_pJ2itFqp
 forms/textfieldselection/selection-set-value-after-focus.html	0/1	CUxb
-forms/textfieldselection/selection-start-end-extra.html	9/11	1XCr6Jmc7saDZTpHgRjGhR8jjKutmVC5rvlu
-	F	Resetting a value to a s…sor position~N-nS
+forms/textfieldselection/selection-start-end-extra.html	10/11	1XCr6Jmc7saDN-nSZTpHgRjGhR8jjKutmVC5rvlu
 	F	Shortening value by turn…n{Start,End}~zKH4
 forms/textfieldselection/selection-start-end.html	27/46	8k-79-_09ey09xbQCVnTCs6MFV0XHfikJRkNLh_IPjqTQ5UsWjCUZ-O8_J44adT2bPg_d4vfehuFej5IkOmoojugpC_cq7udrNYmtc89zFK7
 	T	
@@ -1413,26 +1262,14 @@ forms/textfieldselection/textfieldselection-setSelectionRange.html	48/50	1YjO1pL
 forms/the-button-element/active-onblur.html	0/1	7LNs
 forms/the-button-element/button-activate-keyup-prevented.html	0/1	4_nR
 forms/the-button-element/button-checkvalidity.html	1/1	hYRR
-forms/the-button-element/button-click-resets-with-commandfor.html	0/3	FMPEabjrrDVl
-forms/the-button-element/button-click-submits-with-commandfor.html	3/6	EriwHUqlUJAW
-	F	clicking a button (expli…d attribute)~jth6
-	F	clicking a button (expli…r attribute)~EuTH
-	F	clicking a button (expli…r attribute)~XXsf
-forms/the-button-element/button-click-submits.html	6/13	F78RdoB4vVjpxYV6y8m_zDZj
-	T	
+forms/the-button-element/button-click-resets-with-commandfor.html	3/3	FMPEabjrrDVl
+forms/the-button-element/button-click-submits-with-commandfor.html	6/6	EriwEuTHHUqlUJAWXXsfjth6
+forms/the-button-element/button-click-submits.html	8/12	EuteF78RdoB4hR9kvVjpxYV6y8m_zDZj
 	F	clicking a button by dis…isconnected)~fQcy
 	F	clicking a button by dis…m connected)~iEqK
-	T	clicking a button with .…m connected)~hR9k
-	T	clicking the child of a …ger a submit~Eute
 	F	clicking the child of a …ger a submit~kjUa
 	F	clicking the child of a …igger submit~jjaf
-forms/the-button-element/button-events.html	4/10	EYtlIW3tJvR7XfLB
-	T	
-	T	Innermost button should reset its form
-	T	Switching from type=butt…mit the form~UoE1
-	T	Switching from type=butt…set the form~vtEv
-	T	The reset event must be …reset status~LcrD
-	T	The submit event must be…ubmit status~oZ2t
+forms/the-button-element/button-events.html	9/9	EYtlIW3tJvR7LcrDUoE1XfLBbKEDoZ2tvtEv
 forms/the-button-element/button-labels.html	1/1	hYRR
 forms/the-button-element/button-menu-historical.html	2/2	ALL5yx2W
 forms/the-button-element/button-setcustomvalidity.html	1/1	tykS
@@ -1447,8 +1284,7 @@ forms/the-button-element/button-willvalidate.html	1/1	hYRR
 forms/the-button-element/controls-inside-link-activation.tentative.html	0/50	47DE4KGN4WlP5Gli5Rr55UYw9qNgAs-BBJBEBcnhC5l8DV4HDk29FH3fGZJtH5V_Ifu7JhaaJnFWKdCvLgvjLktALwWOMm6hNI9HNJDGTIyqUR0wYxCTZDGfZEBPeB_CevwLiIABiVYkjvhkldNnlf_knjxinrgRpUn4rXjYsaxGtmgIw3cTw5HjwNHswwxbxF9FxJ98
 forms/the-datalist-element/datalistoptions.html	2/2	TC_KiaVF
 forms/the-datalist-element/input-list-detached.html	1/1	PSfX
-forms/the-fieldset-element/HTMLFieldSetElement.html	3/4	5BL5HxeGN4et
-	F	The controls must root a…dset element~uZ_x
+forms/the-fieldset-element/HTMLFieldSetElement.html	4/4	5BL5HxeGN4etuZ_x
 forms/the-fieldset-element/disabled-001.html	5/5	3KYeCIqkRT6JrO2kvu3i
 forms/the-fieldset-element/disabled-002.xhtml	1/1	VIkS
 forms/the-fieldset-element/disabled-003.html	0/2	MZa_fR-v
@@ -1462,10 +1298,8 @@ forms/the-fieldset-element/fieldset-willvalidate.html	1/1	hYRR
 forms/the-form-element/form-action-reflection-with-base-url.html	3/3	2ca75xy0BNcc
 forms/the-form-element/form-action-reflection.html	3/3	DrkPUrLkcZYj
 forms/the-form-element/form-action.html	1/1	hYRR
-forms/the-form-element/form-attribute-form-owner.html	2/5	-50Y5fSR
-	T	
+forms/the-form-element/form-attribute-form-owner.html	3/4	-50Y5fSRqy1h
 	F	`form` property of eleme…e is correct~QK2Q
-	T	clicking a button with .…' attribute)~qy1h
 forms/the-form-element/form-autocomplete.html	67/67	
 	+	-v1v
 	+	13Ots01
@@ -1510,39 +1344,20 @@ forms/the-form-element/form-elements-filter.html	1/2	Guv0
 	F	form.elements must conta…e form owner~Rxh8
 forms/the-form-element/form-elements-form-owner.html	1/1	tTek
 forms/the-form-element/form-elements-interfaces-01.html	3/3	CTWqLG_2ZZ2I
-forms/the-form-element/form-elements-matches.html	1/2	ArV0
-	F	form.elements should inc…ith a number~TDTw
+forms/the-form-element/form-elements-matches.html	2/2	ArV0TDTw
 forms/the-form-element/form-elements-nameditem-01.html	3/3	4L0I5JNuGVBf
 forms/the-form-element/form-elements-nameditem-02.html	1/1	32gl
 forms/the-form-element/form-elements-sameobject.html	1/1	zT9H
 forms/the-form-element/form-indexed-element-shadow.html	0/1	niPJ
-forms/the-form-element/form-indexed-element.html	1/2	J6ow
-	F	Trying to delete an inde…d never work~W-5c
+forms/the-form-element/form-indexed-element.html	2/2	J6owW-5c
 forms/the-form-element/form-indexed-property-names.html	1/1	JktK
 forms/the-form-element/form-length.html	1/1	hYRR
-forms/the-form-element/form-nameditem.html	4/17	2t1S87oxC2PWDord
+forms/the-form-element/form-nameditem.html	16/17	0WNu0zWc2t1S313G3F9P6-jb87oxC2PWDordFZXJUIw6fmY0gf2ulbQsmfpiw5mi
 	F	All listed elements exce… in the form~5nK8
-	F	Calling item() on the No… should work~lbQs
-	F	Forms should not have a namedItem method
-	F	Forms should not have an item method
-	F	Indexed getter on the No… should work~fmY0
-	F	Input should only be a n… contains it~UIw6
-	F	Name for a single element should work
-	F	Named elements should override builtins
-	F	Past names map should work correctly
-	F	The form attribute shoul…gle element)~0zWc
-	F	The form attribute shoul…le elements)~mfpi
-	F	Trying to set an expando… added later~6-jb
-	F	Trying to set an expando…med property~3F9P
-forms/the-form-element/form-requestsubmit.html	3/11	IeUIPHgNf7Ns
+forms/the-form-element/form-requestsubmit.html	8/11	B4DPIeUIMdf_PHgNSEBqSOEYf7NshbYE
 	T	
 	F	The constructed FormData…it the form.~58V0
 	T	The value of the submitt… be handled.~ku0P
-	T	Using requestSubmit on a… in FormData~hbYE
-	F	requestSubmit() doesn't … reentrantly~Mdf_
-	F	requestSubmit() doesn't … reentrantly~SOEY
-	F	requestSubmit() should a…[type=image]~B4DP
-	F	requestSubmit() should t…m validation~SEBq
 forms/the-input-element/button.html	5/5	WaKfYUDfZKoVliqFwsvx
 forms/the-input-element/change-set-value.html	1/2	klFe
 	F	Change event when restor…ing it again~DXwR
@@ -1579,11 +1394,7 @@ forms/the-input-element/checkbox-defaultIndeterminate.tentative.html	3/21	L41JZV
 	F	defaultIndeterminate is exposed
 	F	defaultIndeterminate ref…nt attribute~0SiK
 	F	dirty checkedness doesn'…erminateness~rLN-
-forms/the-input-element/checkbox.html	3/7	6zQLKKIfzNT-
-	T	
-	T	canceled activation step… in onclick)~K_Jk
-	T	canceled activation step…ked checkbox~RIsR
-	F	click on mutable checkbo…change event~rL-D
+forms/the-input-element/checkbox.html	6/6	6zQLKKIfK_JkRIsRrL-DzNT-
 forms/the-input-element/checked.xhtml	1/1	5Fhi
 forms/the-input-element/clone.html	19/19	-8Y52GBy45JD4CYJ6ktr8_IqGQ6DHXyzLmeMNxIFS881XMEG_waueoxxgUMglJMWsrrltUqZzkd2
 forms/the-input-element/color-attributes.window.js	0/2	ZYHo_bNH
@@ -1776,8 +1587,7 @@ forms/the-input-element/input-seconds-leading-zeroes.html	4/12	HTg8TD74d_pnetoE
 forms/the-input-element/input-setcustomvalidity.html	1/1	zB7n
 forms/the-input-element/input-step-float.html	1/1	qRJ3
 forms/the-input-element/input-step-realignment.html	1/1	wJ-c
-forms/the-input-element/input-stepdown-02.html	5/6	9ghMK-_IONxmqisJsvkB
-	F	stepDown() on input with…ve min value~wpXE
+forms/the-input-element/input-stepdown-02.html	6/6	9ghMK-_IONxmqisJsvkBwpXE
 forms/the-input-element/input-stepdown-weekmonth.html	0/2	0iLcrvDr
 forms/the-input-element/input-stepdown.html	2/5	hYRRrGN9
 	F	Calling stepDown() on in…odify value.~4_VW
@@ -1925,7 +1735,11 @@ forms/the-input-element/radio-click-events.html	3/4	ZRIVbhE_kuAd
 	F	radio input emits click,… click event~xeWB
 forms/the-input-element/radio-disconnected-group-owner.html	8/8	0Pnd5tC77yi3G45SNoxNPpYZbaoOtFr5
 forms/the-input-element/radio-double-activate-pseudo.html	0/1	12RQ
-forms/the-input-element/radio-focus-navigation-checked.html	0/5	FXnxNopDNxDJTFdyoSIi
+forms/the-input-element/radio-focus-navigation-checked.html	1/5	TFdy
+	F	Focus the checked radio in the group.
+	F	Focus the checked radio …radio group.~FXnx
+	F	Focus the new checked ra…radio group.~oSIi
+	F	When `checked` is false …rst element.~NxDJ
 forms/the-input-element/radio-focus-navigation-disabled.html	0/1	QdZc
 forms/the-input-element/radio-focus-navigation-group-first-focus.html	0/1	RrkF
 forms/the-input-element/radio-focus-navigation-group-focusable-focus.html	0/2	dLXafZAZ
@@ -1937,19 +1751,12 @@ forms/the-input-element/radio-input-cancel.html	2/2	3NWbcOoP
 forms/the-input-element/radio-keyboard-navigation-order.html	0/1	4eN0
 forms/the-input-element/radio-morphed.html	1/1	oHdb
 forms/the-input-element/radio-multiple-selected.html	0/1	Cu_d
-forms/the-input-element/radio.html	10/12	8fVlCmIXKERoM8jiMupnNoW3_uzjpU55v91rz0Zx
-	F	canceled activation step…hecked radio~fm9q
-	F	click on mutable radio f…change event~9Hqh
+forms/the-input-element/radio.html	12/12	8fVl9HqhCmIXKERoM8jiMupnNoW3_uzjfm9qpU55v91rz0Zx
 forms/the-input-element/range-2.html	5/5	Bzw6PybjQDDGUJmbZPeC
 forms/the-input-element/range-drag-after-selection.html	0/2	IAMRcik6
 forms/the-input-element/range.html	25/25	4LgL88XpAIemAKBKCXwBDOrsFdmHH78VK2inQpMLT7QsU01BYnY4_lD8bygOinVrjYDtkaCJlagBoPoxpA1Ds2FMuA5quKZ0yE34
 forms/the-input-element/required_attribute.html	1/1	jEXO
-forms/the-input-element/reset.html	1/6	YUDf
-	F	clicking on a disabled reset does nothing
-	F	reset button associated …m's controls~gBsh
-	F	reset button only resets the form owner
-	F	reset button resets cont…ment pointer~foce
-	F	reset button resets cont…rm attribute~d39s
+forms/the-input-element/reset.html	6/6	MNzuYUDfd39sfocegBshrKUV
 forms/the-input-element/search_input.html	2/2	KOA2VopA
 forms/the-input-element/selection-weekmonth.html	2/6	8SQ1zN9e
 	F	input type month should …ect() method~oGeW
@@ -1980,7 +1787,7 @@ forms/the-input-element/time-2.html	10/17	9fXUBQfiGs9ONH_LPlSVQD9fT90ubZhrcmxktq
 	F	Invalid value: second > …uld be empty~aiJr
 	F	Invalid value: seconds s…uld be empty~B_XW
 forms/the-input-element/time-datalist-crash.html	1/1	4914
-forms/the-input-element/time-focus-dynamic-value-change.html	0/1	ymtc
+forms/the-input-element/time-focus-dynamic-value-change.html	1/1	ymtc
 forms/the-input-element/time.html	9/32	1bV-AKBKFdmHM_r6RfSbTZbHbSJod-MLfG-X
 	F	empty value of stepUp
 	F	set value on not time format value
@@ -2289,15 +2096,16 @@ forms/the-label-element/clicking-noninteractive-labelable-content.html	9/9	5djs9
 forms/the-label-element/clicking-noninteractive-unlabelable-content.html	0/51	-D300ESE1yjy30uK6QN06fjr7OYB7f487kRT7wyY7xmF8bwKAIR7CyzbD0eYDMJ2Dj-iE8I-EKGjH90lI1C6JWLqKDDlMCYgOP3UOd3SRiZwUvA0VMZ5XX2cYDcsYvKpZ5MD_VlY_pk5a_iCaqkLcT0Vcy08dpTthWOZhdgliQqbj0Phma3Non03pRVUxwq0ya59ywhwz_ZB
 forms/the-label-element/control-active-with-multiple-clicks.html	0/1	lbwK
 forms/the-label-element/disabled-labeled-control.html	8/8	-nms05H6DPSMbTwqdJ10ecdQnK3dugiv
+forms/the-label-element/forward-focus-to-associated-element.html	6/6	ChDbY8_Fd1OzhiNpwgvTycWE
 forms/the-label-element/label-forwarded-click-pointer-properties.html	1/2	H9d4
 	F	Click forwarded from lab…ter metadata~TOtm
+forms/the-label-element/label-inside-anchor.html	1/1	ccMY
 forms/the-label-element/labelable-elements.html	26/26	0Pfy1E9r4H_BAFAgDR84GERKJ6WXLWt7LjpUQsrVTKUrV01EVsyrWLusXf5wY1sxZp4rb8h3lFtKljLklp2_mxvTnsaOv-3ivCADvmPH
-forms/the-label-element/labels-live-attribute-changes.html	0/1	NHr8
+forms/the-label-element/labels-live-attribute-changes.html	1/1	NHr8
 forms/the-label-element/labels-live-label-removal.html	1/1	Ch9J
 forms/the-label-element/proxy-click-to-associated-element.html	3/3	D8r7j0IDzjLe
 forms/the-label-element/proxy-modifier-click-to-associated-element.tentative.html	0/4	Bp_EI3ayreH6xwS5
-forms/the-legend-element/HTMLLegendElement.html	2/3	MPEQV-rb
-	F	Interface HTMLLegendElement
+forms/the-legend-element/HTMLLegendElement.html	3/3	MPEQV-rbY6tG
 forms/the-legend-element/legend-form.html	2/2	B50Yo4f3
 forms/the-meter-element/meter-leading-plus-sign.html	12/12	-DV56OwePxqZYIqkeaVAfJ5vi4y3lp-BmPhNoZ1VvDREwkpz
 forms/the-meter-element/meter.html	50/50	-wj50dqP0tN_2HsR5YIv5fb85zYc6RCm6YK26ji59_8NAbiPCCLKDh5FDsOIFkpBHGaAIf9PImQ1JEHcJGhSK-r5LzeuMOvZN7rLOZw2YCa_YEy8YMUVZK9lZu-2bDC1bm-7fByEgF7qk6imkAkbmXbimYP_nit4nxxxputNt94luwsHvML3vjhtxpWPz3oQzVtbzjHV
@@ -2312,8 +2120,7 @@ forms/the-option-element/option-text-recurse.html	11/11	-xQ19J3wFPb8LQlpQgh4R5Ev
 forms/the-option-element/option-text-setter.html	1/1	0dMB
 forms/the-option-element/option-text-spaces.html	50/50	-IAS1El01Wnp1ad13a2S6jutA2qLA7l_EHnkG7b0H5nxIB8CKICKMSKpNU6TRZ_wTgyLUOl4UrTIVNSDVRklWTwyZzRFaK78b_kCeaWWee5qfNBbfO9cg4XXgRQqh2oniCvkiTxMjWkmjg0-kWuJmIMBmvF-nUwfoAqcpk57qP4Pr8ZAvtmjw9czwO-kwf7Ux0DkxdKO
 forms/the-option-element/option-value.html	12/12	4Tis8p8NCD3dT1B1VIH5ZKrdd_UcggLin70ZqzdurUsjuePp
-forms/the-output-element/mutations.window.js	1/2	1qCx
-	F	output and output.form.reset()
+forms/the-output-element/mutations.window.js	2/2	1qCxriqY
 forms/the-output-element/output-setcustomvalidity.html	1/1	as2M
 forms/the-output-element/output-validity.html	1/1	04v4
 forms/the-output-element/output.html	1/1	-mOx
@@ -2324,13 +2131,8 @@ forms/the-progress-element/progress.window.js	2/2	5_bnSdBQ
 forms/the-progress-element/serialization-regression-test.html	1/1	K3Tr
 forms/the-select-element/common-HTMLOptionsCollection-add.html	3/3	LrrRjDcpmNuL
 forms/the-select-element/common-HTMLOptionsCollection-namedItem.html	6/6	M4u5av-RgrwDq76ptfGfz2nt
-forms/the-select-element/common-HTMLOptionsCollection.html	6/8	0m2e7LmFWTKy_PQic9G6weZk
-	F	Setting element by index…ace elements~6zJL
-	F	Setting element to null … the element~hKD6
-forms/the-select-element/customizable-select-listbox/customizable-select-listbox-keyboard-behavior.optional.html	1/4	x779
-	F	Keyboard behavior for ba…ct multiple>~Cs8q
-	F	Keyboard behavior for ba…lect size=4>~oqfV
-	F	Tabbing and shift+tabbin…nce listbox.~THgN
+forms/the-select-element/common-HTMLOptionsCollection.html	8/8	0m2e6zJL7LmFWTKy_PQic9G6hKD6weZk
+forms/the-select-element/customizable-select-listbox/customizable-select-listbox-keyboard-behavior.optional.html	0/4	Cs8qTHgNoqfVx779
 forms/the-select-element/customizable-select-listbox/customizable-select-listbox-mouse-behavior.html	0/4	-P5U8oCpKzjQjoYv
 forms/the-select-element/customizable-select-listbox/select-listbox-option-optgroup-client-rects.html	0/12	EF7_HeywJ994N0-zN2quSAAtV3VGZwK0aQYerNOEyJhPyVCP
 forms/the-select-element/customizable-select-listbox/select-listbox-typeahead.optional.html	0/2	1hAPmlKC
@@ -2498,9 +2300,8 @@ forms/the-select-element/select-add.html	1/2	GTeS
 forms/the-select-element/select-ancestor-subtree-removal.html	3/3	0hBn8QOXGPHd
 forms/the-select-element/select-ask-for-reset.html	3/4	Mxate8S5wZ8v
 	F	change selectedness of o…on multiple.~QAPM
-forms/the-select-element/select-attribute-change-reset.html	6/8	9pFVT6os_B7jbPhjk1Z4lH1-
+forms/the-select-element/select-attribute-change-reset.html	7/8	9pFVT6os_B7jbPhjk1Z4lH1-rlia
 	F	Removing an optgroup's d…n inside it.~elTl
-	F	Removing an option's dis… selects it.~rlia
 forms/the-select-element/select-clear-reappend.tentative.html	1/1	z3Bx
 forms/the-select-element/select-click-does-not-open-picker.html	0/1	MUXO
 forms/the-select-element/select-csp-style-src-attr.html	1/1	OgpF
@@ -2530,13 +2331,11 @@ forms/the-select-element/select-tab-navigation.tentative.html	0/1	ag2x
 forms/the-select-element/select-user-selection-dirtiness.html	0/4	ImwsNDT8PqJmXz_Z
 forms/the-select-element/select-validity-option-descendants.html	0/4	GuqzHUHhPfoMTYZn
 forms/the-select-element/select-validity.html	6/6	0PNVC6_OD5MkTXwcb3NnyP4_
-forms/the-select-element/select-validity.tentative.html	0/2	V9rQqT6b
+forms/the-select-element/select-validity.tentative.html	2/2	V9rQqT6b
 forms/the-select-element/select-value-option.tentative.html	1/1	B8su
 forms/the-select-element/select-value.html	4/4	6VqjHJ8qp5Orr8gX
 forms/the-select-element/select-willvalidate-readonly-attribute.html	1/1	YVK0
-forms/the-select-element/selected-index.html	12/14	25Wz4vi77fnBFyhBNRiVOSx8PQCQV3X0Z5Oab9QQh3tysCql
-	F	set and reset (HTMLOptionsCollection)
-	F	set and reset (HTMLSelectElement)
+forms/the-select-element/selected-index.html	14/14	25Wz4vi77fnBFyhBL5_WNRiVOSx8PQCQV3X0Z5Oab9QQh3tysCqlvaoP
 forms/the-select-element/show-picker-being-cv-hidden.html	0/1	JqDV
 forms/the-select-element/show-picker-being-rendered.html	0/1	5JQj
 forms/the-select-element/show-picker-disabled.html	0/1	Y1_L
@@ -2864,7 +2663,7 @@ interestfor/interestfor-pseudo-element-pseudo-table-display.tentative.html	0/2	q
 interestfor/interestfor-pseudo-element-table-cell.tentative.html	0/2	4oGnPHdX
 interestfor/interestfor-pseudo-element.tentative.html	0/2	18wWrqt6
 interestfor/interestfor-retrigger-on-esc.tentative.html	0/1	h2aj
-interestfor/interestfor-suppress-focus-interest-reset.tentative.html	0/3	47DES972aEej
+interestfor/interestfor-suppress-focus-interest-reset.tentative.html	0/2	S972aEej
 interestfor/interestfor-svg-a-event-dispatch.tentative.html	0/3	47DEEmn7MdZs
 interfaces.html	277/438	
 	+	-9NiSbI
@@ -3092,10 +2891,10 @@ interfaces.html	277/438
 	F	Interfaces for wbr: useParser
 	F	Interfaces for xmp: useParser
 	F	Interfaces for xxx: useParser
-popovers/button-type-popovertarget.html	0/15	2w9I3PqSEpPYI_zEL6mEMN-RRbJ7UIxlXIHBYdv0_QnInaVSqLbSujz7zd_t
-popovers/hide-other-popover-side-effects.html	0/1	IaTH
-popovers/imperative-invokers.html	0/10	65WEDqiHOShkSlVRXWNza1zhaiWObhMekr58meHW
-popovers/input-type-popovertarget.html	0/12	72Q7IbMGIxJlJIE1LTzsQ2zPRvHWYGSEbqbqrC8ntMSdu2kN
+popovers/button-type-popovertarget.html	15/15	2w9I3PqSEpPYI_zEL6mEMN-RRbJ7UIxlXIHBYdv0_QnInaVSqLbSujz7zd_t
+popovers/hide-other-popover-side-effects.html	1/1	IaTH
+popovers/imperative-invokers.html	10/10	65WEDqiHOShkSlVRXWNza1zhaiWObhMekr58meHW
+popovers/input-type-popovertarget.html	12/12	72Q7IbMGIxJlJIE1LTzsQ2zPRvHWYGSEbqbqrC8ntMSdu2kN
 popovers/label-in-invoker.html	0/1	nhjp
 popovers/light-dismiss-event-ordering.html	0/11	-GYf-VGW3mGo8ToCbhzChIpKj36sleyFt0GruunFzV85
 popovers/light-dismiss-event-ordering.tentative.html	0/11	-GYf-VGW3mGo8ToCbhzChIpKj36sleyFt0GruunFzV85
@@ -3103,7 +2902,7 @@ popovers/light-dismiss-remove-target.html	0/1	fL0a
 popovers/popover-active-document.html	1/1	8OT7
 popovers/popover-anchor-display-none.tentative.html	0/1	kHqx
 popovers/popover-anchor-multicol-display.html	0/2	-FuYjw5c
-popovers/popover-anchor-transition.tentative.tentative.html	0/1	GK4V
+popovers/popover-anchor-transition.tentative.tentative.html	1/1	GK4V
 popovers/popover-attribute-all-elements.html	0/1101	
 	+	-89mBStGsNIpoK9kP1aPJSRMBV8cV8gWa9WguYyra5jcg4euuiNwlXStoqzRj
 	+	00p23RD5OvBtVLooS4JSgg_TYfxShywqYPrN5zVN
@@ -3169,23 +2968,63 @@ popovers/popover-attribute-all-elements.html	0/1101
 	+	xAA_ISmKC0NuUTv-YFMZ27b2of2ZfvxhPFkRyspuuY8yAu
 	+	y3BFBFOF15G8WQC1S8m_LGeyRiE6lbCn4vrVGwUo
 	+	z4_g5VS79EBL_C9TKCPKLRLwLN47RhrWopc3ycqFdBUeqxmlIoPsqvmvTxxwU
-popovers/popover-attribute-basic.html	1/249	hIJv
-	F	A popover=auto never mat…n or :closed~mbVU
-	F	A popover=hint never mat…n or :closed~wwRR
-	F	A popover=manual never m…n or :closed~6e8U
-	F	A showing popover=auto d…match :modal~_suK
-	F	A showing popover=hint d…match :modal~qGMU
-	F	A showing popover=manual…match :modal~ihW6
-	F	Changing a popover from …oggle' works~-__i
+popovers/popover-attribute-basic.html	99/249	
+	+	-RrU__i
+	+	04ML
+	+	2XKm
+	+	4y_y
+	+	5ch-yJp
+	+	6e8UuIk
+	+	7Dvzr6H
+	+	91vVJ9T
+	+	D7HJcG7
+	+	E3VZl6n
+	+	F0kA11T22v
+	+	G9koDwrVlAvo0
+	+	HKpa
+	+	Ipyv
+	+	J5A1
+	+	LHn3N6N
+	+	NfNeun7xMz
+	+	Q2YGLbV
+	+	R4uVCyMGC5
+	+	Tdd7rTw
+	+	UG_jKP4N7Scr8lw8plL
+	+	VtZb
+	+	WF2D
+	+	X6FUp39
+	+	YdCm
+	+	_suK
+	+	a814Mj5OA5Xdt
+	+	bAuuPaK
+	+	cMrh
+	+	dedW
+	+	e2YeDwDvRH
+	+	fCxVbSP
+	+	gNmZbFTrSn
+	+	hIJv
+	+	iKD_hW6oUW
+	+	j2dHG5g
+	+	kDt3EN5
+	+	laq2
+	+	mKN2bVU
+	+	nANjBt1
+	+	p1tsCwwhyz
+	+	qGMU
+	+	rE9H
+	+	sL-dtYP
+	+	tL6KcYK
+	+	uCEYgj0
+	+	v1JCUz_gRU
+	+	w7ksKQfmFewRR
+	+	yFat
 	F	Changing a popover from …oggle' works~-fQx
-	F	Changing a popover from …oggle' works~04ML
 	F	Changing a popover from …oggle' works~12Ej
 	F	Changing a popover from …oggle' works~1ARf
 	F	Changing a popover from …oggle' works~1OQR
 	F	Changing a popover from …oggle' works~1oWz
 	F	Changing a popover from …oggle' works~1sB3
 	F	Changing a popover from …oggle' works~27H7
-	F	Changing a popover from …oggle' works~2XKm
 	F	Changing a popover from …oggle' works~3-To
 	F	Changing a popover from …oggle' works~3-ne
 	F	Changing a popover from …oggle' works~339w
@@ -3194,22 +3033,15 @@ popovers/popover-attribute-basic.html	1/249	hIJv
 	F	Changing a popover from …oggle' works~3h94
 	F	Changing a popover from …oggle' works~3y4R
 	F	Changing a popover from …oggle' works~4l-T
-	F	Changing a popover from …oggle' works~4y_y
-	F	Changing a popover from …oggle' works~5ch-
 	F	Changing a popover from …oggle' works~5pt5
 	F	Changing a popover from …oggle' works~5qqB
 	F	Changing a popover from …oggle' works~5s0w
-	F	Changing a popover from …oggle' works~5yJp
 	F	Changing a popover from …oggle' works~6On5
 	F	Changing a popover from …oggle' works~6b4G
 	F	Changing a popover from …oggle' works~6nKa
-	F	Changing a popover from …oggle' works~6uIk
 	F	Changing a popover from …oggle' works~7fok
 	F	Changing a popover from …oggle' works~7mBV
-	F	Changing a popover from …oggle' works~7r6H
-	F	Changing a popover from …oggle' works~91vV
 	F	Changing a popover from …oggle' works~98YL
-	F	Changing a popover from …oggle' works~9J9T
 	F	Changing a popover from …oggle' works~9Nzi
 	F	Changing a popover from …oggle' works~9Z8k
 	F	Changing a popover from …oggle' works~ANhf
@@ -3221,38 +3053,23 @@ popovers/popover-attribute-basic.html	1/249	hIJv
 	F	Changing a popover from …oggle' works~CfLU
 	F	Changing a popover from …oggle' works~Cfet
 	F	Changing a popover from …oggle' works~D0ah
-	F	Changing a popover from …oggle' works~D7HJ
 	F	Changing a popover from …oggle' works~DHE5
 	F	Changing a popover from …oggle' works~Dahs
-	F	Changing a popover from …oggle' works~E3VZ
 	F	Changing a popover from …oggle' works~EIDj
 	F	Changing a popover from …oggle' works~EZJG
 	F	Changing a popover from …oggle' works~EkJx
-	F	Changing a popover from …oggle' works~El6n
 	F	Changing a popover from …oggle' works~ElhP
 	F	Changing a popover from …oggle' works~EqSJ
-	F	Changing a popover from …oggle' works~F0kA
-	F	Changing a popover from …oggle' works~F22v
-	F	Changing a popover from …oggle' works~GDwr
 	F	Changing a popover from …oggle' works~GT7x
-	F	Changing a popover from …oggle' works~GVlA
-	F	Changing a popover from …oggle' works~HKpa
 	F	Changing a popover from …oggle' works~IONP
 	F	Changing a popover from …oggle' works~IbPZ
-	F	Changing a popover from …oggle' works~Ipyv
-	F	Changing a popover from …oggle' works~J5A1
 	F	Changing a popover from …oggle' works~Jx1-
 	F	Changing a popover from …oggle' works~K0-n
 	F	Changing a popover from …oggle' works~KhKG
 	F	Changing a popover from …oggle' works~Kq45
 	F	Changing a popover from …oggle' works~KvNI
-	F	Changing a popover from …oggle' works~LHn3
-	F	Changing a popover from …oggle' works~LN6N
 	F	Changing a popover from …oggle' works~LSMJ
 	F	Changing a popover from …oggle' works~LiLO
-	F	Changing a popover from …oggle' works~NfNe
-	F	Changing a popover from …oggle' works~Nun7
-	F	Changing a popover from …oggle' works~NxMz
 	F	Changing a popover from …oggle' works~O3D6
 	F	Changing a popover from …oggle' works~O5Qm
 	F	Changing a popover from …oggle' works~OP5n
@@ -3261,147 +3078,80 @@ popovers/popover-attribute-basic.html	1/249	hIJv
 	F	Changing a popover from …oggle' works~PoAq
 	F	Changing a popover from …oggle' works~Q-X1
 	F	Changing a popover from …oggle' works~Q2-a
-	F	Changing a popover from …oggle' works~Q2YG
-	F	Changing a popover from …oggle' works~QLbV
 	F	Changing a popover from …oggle' works~QOFr
-	F	Changing a popover from …oggle' works~R4uV
-	F	Changing a popover from …oggle' works~RCyM
-	F	Changing a popover from …oggle' works~RGC5
 	F	Changing a popover from …oggle' works~R_MB
 	F	Changing a popover from …oggle' works~S1UQ
 	F	Changing a popover from …oggle' works~S269
 	F	Changing a popover from …oggle' works~S5cE
 	F	Changing a popover from …oggle' works~SfJ1
-	F	Changing a popover from …oggle' works~Tdd7
-	F	Changing a popover from …oggle' works~TrTw
 	F	Changing a popover from …oggle' works~U0cF
-	F	Changing a popover from …oggle' works~UG_j
-	F	Changing a popover from …oggle' works~UKP4
-	F	Changing a popover from …oggle' works~UN7S
 	F	Changing a popover from …oggle' works~UZsf
-	F	Changing a popover from …oggle' works~Ucr8
 	F	Changing a popover from …oggle' works~UfY0
-	F	Changing a popover from …oggle' works~Ulw8
-	F	Changing a popover from …oggle' works~UplL
 	F	Changing a popover from …oggle' works~VHxq
 	F	Changing a popover from …oggle' works~VqLN
-	F	Changing a popover from …oggle' works~VtZb
 	F	Changing a popover from …oggle' works~W7SR
-	F	Changing a popover from …oggle' works~WF2D
 	F	Changing a popover from …oggle' works~X-Ov
-	F	Changing a popover from …oggle' works~X6FU
 	F	Changing a popover from …oggle' works~X8uX
-	F	Changing a popover from …oggle' works~Xp39
 	F	Changing a popover from …oggle' works~Xsgv
 	F	Changing a popover from …oggle' works~YCga
-	F	Changing a popover from …oggle' works~YdCm
 	F	Changing a popover from …oggle' works~YtqR
 	F	Changing a popover from …oggle' works~ZZMc
 	F	Changing a popover from …oggle' works~Zgmr
 	F	Changing a popover from …oggle' works~_XLu
 	F	Changing a popover from …oggle' works~_aaM
 	F	Changing a popover from …oggle' works~a029
-	F	Changing a popover from …oggle' works~a814
-	F	Changing a popover from …oggle' works~aMj5
-	F	Changing a popover from …oggle' works~aOA5
-	F	Changing a popover from …oggle' works~aXdt
-	F	Changing a popover from …oggle' works~bAuu
 	F	Changing a popover from …oggle' works~bPYz
-	F	Changing a popover from …oggle' works~bPaK
 	F	Changing a popover from …oggle' works~cKtR
-	F	Changing a popover from …oggle' works~cMrh
 	F	Changing a popover from …oggle' works~dTQK
-	F	Changing a popover from …oggle' works~dedW
 	F	Changing a popover from …oggle' works~di3T
 	F	Changing a popover from …oggle' works~e0Gc
-	F	Changing a popover from …oggle' works~e2Ye
-	F	Changing a popover from …oggle' works~eDwD
-	F	Changing a popover from …oggle' works~evRH
-	F	Changing a popover from …oggle' works~fCxV
-	F	Changing a popover from …oggle' works~fbSP
 	F	Changing a popover from …oggle' works~fxkw
 	F	Changing a popover from …oggle' works~gAGu
-	F	Changing a popover from …oggle' works~gNmZ
-	F	Changing a popover from …oggle' works~gbFT
-	F	Changing a popover from …oggle' works~grSn
 	F	Changing a popover from …oggle' works~hDmH
 	F	Changing a popover from …oggle' works~hER8
 	F	Changing a popover from …oggle' works~hPMh
 	F	Changing a popover from …oggle' works~hrve
-	F	Changing a popover from …oggle' works~iKD_
 	F	Changing a popover from …oggle' works~iaBv
 	F	Changing a popover from …oggle' works~inHk
-	F	Changing a popover from …oggle' works~ioUW
-	F	Changing a popover from …oggle' works~j2dH
-	F	Changing a popover from …oggle' works~jG5g
 	F	Changing a popover from …oggle' works~jS4N
-	F	Changing a popover from …oggle' works~kDt3
-	F	Changing a popover from …oggle' works~kEN5
 	F	Changing a popover from …oggle' works~lEO-
-	F	Changing a popover from …oggle' works~laq2
-	F	Changing a popover from …oggle' works~mKN2
 	F	Changing a popover from …oggle' works~mSPN
 	F	Changing a popover from …oggle' works~mSRa
 	F	Changing a popover from …oggle' works~mfjp
 	F	Changing a popover from …oggle' works~myN0
-	F	Changing a popover from …oggle' works~nANj
-	F	Changing a popover from …oggle' works~nBt1
 	F	Changing a popover from …oggle' works~no0q
 	F	Changing a popover from …oggle' works~nxqx
 	F	Changing a popover from …oggle' works~o8kY
 	F	Changing a popover from …oggle' works~otRi
-	F	Changing a popover from …oggle' works~p1ts
 	F	Changing a popover from …oggle' works~p4ox
-	F	Changing a popover from …oggle' works~pCww
 	F	Changing a popover from …oggle' works~pYnN
-	F	Changing a popover from …oggle' works~phyz
 	F	Changing a popover from …oggle' works~q65d
 	F	Changing a popover from …oggle' works~qDEP
 	F	Changing a popover from …oggle' works~qOxF
 	F	Changing a popover from …oggle' works~qcYv
-	F	Changing a popover from …oggle' works~rE9H
 	F	Changing a popover from …oggle' works~rFs8
 	F	Changing a popover from …oggle' works~rwt_
 	F	Changing a popover from …oggle' works~s2B1
 	F	Changing a popover from …oggle' works~sDi9
-	F	Changing a popover from …oggle' works~sL-d
 	F	Changing a popover from …oggle' works~ssbL
-	F	Changing a popover from …oggle' works~stYP
 	F	Changing a popover from …oggle' works~t3kG
-	F	Changing a popover from …oggle' works~tL6K
 	F	Changing a popover from …oggle' works~tLJ2
 	F	Changing a popover from …oggle' works~tTdK
-	F	Changing a popover from …oggle' works~tcYK
-	F	Changing a popover from …oggle' works~uCEY
 	F	Changing a popover from …oggle' works~uabq
-	F	Changing a popover from …oggle' works~ugj0
 	F	Changing a popover from …oggle' works~uh0Z
-	F	Changing a popover from …oggle' works~v1JC
 	F	Changing a popover from …oggle' works~vCRB
 	F	Changing a popover from …oggle' works~vGFT
 	F	Changing a popover from …oggle' works~vSvM
-	F	Changing a popover from …oggle' works~vUz_
-	F	Changing a popover from …oggle' works~vgRU
 	F	Changing a popover from …oggle' works~w6Hh
-	F	Changing a popover from …oggle' works~w7ks
 	F	Changing a popover from …oggle' works~wCuz
-	F	Changing a popover from …oggle' works~wKQf
 	F	Changing a popover from …oggle' works~wpHx
 	F	Changing a popover from …oggle' works~wy0_
 	F	Changing a popover from …oggle' works~xDzz
 	F	Changing a popover from …oggle' works~xa-T
-	F	Changing a popover from …oggle' works~yFat
 	F	Changing a popover from …oggle' works~yyUp
 	F	Changing attribute value… should work~ZPNH
 	F	Changing attribute value…pen popovers~UCLU
-	F	Changing the popover typ…an exception~Gvo0
-	F	Changing the popover typ…et invoking)~7Dvz
-	F	Changing the popover typ…owPopover())~G9ko
-	F	IDL attribute reflection
 	F	Popover attribute value … insensitive~v_q6
-	F	Removing a visible popov… the popover~-RrU
-	F	Removing a visible popov… the popover~F11T
-	F	Removing a visible popov… the popover~wmFe
 	F	The element <article pop…s a popover.~2Tcb
 	F	The element <dialog open…s a popover.~3JUb
 	F	The element <dialog popo…s a popover.~EPTb
@@ -3418,7 +3168,7 @@ popovers/popover-attribute-basic.html	1/249	hIJv
 	F	The element <header popo…s a popover.~_aG_
 	F	The element <input type=…s a popover.~olct
 	F	The element <nav popover…s a popover.~-sk-
-popovers/popover-beforetoggle-opening-event.html	0/1	GYiB
+popovers/popover-beforetoggle-opening-event.html	1/1	GYiB
 popovers/popover-change-type.html	0/1	qs46
 popovers/popover-close-request.html	0/1	wDDc
 popovers/popover-document-open.html	0/1	JNrG
@@ -3467,10 +3217,14 @@ popovers/popover-focus.html	1/30	-iiv
 	F	Popover focus test: auto…mpty popover~yhHs
 	F	Popover focus test: auto…ple children~H-9K
 	F	Popover focus test: defa… not focused~DaLF
-popovers/popover-hint-hierarchy.html	0/5	1qOoOR4Z_Ecdh1vokt8y
+popovers/popover-hint-hierarchy.html	1/5	_Ecd
+	F	Clicking outside consist…nt popovers.~h1vo
+	F	Hiding an auto popover c…ld popovers.~1qOo
+	F	Opening a hint popover c…nt popovers.~OR4Z
+	F	Opening an auto popover …des to hint.~kt8y
 popovers/popover-hint-loseinterest-show-child.html	0/1	JQzF
 popovers/popover-hover-active-ancestors.html	0/3	1ru99fxNpVnJ
-popovers/popover-invoker-reset.html	0/1	2tod
+popovers/popover-invoker-reset.html	1/1	2tod
 popovers/popover-invoking-attribute-hint.html	0/700	
 	+	-0Y01fTETzMBZNf4PvZSumckmnnv
 	+	0739B8eBohC2lJNoLuCUlWb6-gIPhLoiwon0QqCqyxiz6u
@@ -3536,12 +3290,12 @@ popovers/popover-invoking-attribute-hint.html	0/700
 	+	x0SH7jJ8h_9kbBBPZ0ua7nmiVtu6
 	+	yBB7E-SJGh_50bDydKxgw1jECuFw
 	+	z4jNHpYJ08WTuYMVcTeiHpsf4
-popovers/popover-invoking-attribute.html	0/1402	
+popovers/popover-invoking-attribute.html	1400/1402	
 	+	-0qz3s04Pj4V-7xkBR0EthFcbHNVIazLgpMRAN9ROl-SwXW6m_mgdGve_um4VmsEvJW
 	+	0-ue0IH0w51kZA5QAe3I22QPFSAtV7XWm0ZY3_fWacrdJheW7f1liw1jgymy-ohavJ7wNhyHMzzy
 	+	12iY8rE9q0B4SDr4IKRJukNASR-aRalUtlW9GWOLYeRg4Ri86iHcka5kbOlYdn78uUx
 	+	20rD2DG2b-5en5lR6c87GRALJFGfFsTFwiIRyKEgSzQUPqarIeszihbkLKl0FmJtn4IosgpZ3rnTsEyuUjubZvuZ
-	+	32l440m9_H9h09ozCt2CzKEJkFyVHc9KCjKLSMAtNezNfbNqDO1VRkKZb2a5ucH8eTkgNOjccmE8mE9p5kzXb
+	+	32l440m9_H9h09ozCt2CzKEJkFyVHc9KCjKLSMAtNezNfbNqDO1VZb2a5ucH8eTkgNOjccmE8mE9p5kzXb
 	+	41da5wy8R-ILALVOOdDPMhR4kRlJTPLUXGUuTVFCVN1X7DYVwlG9rXIu3QuV2uW6zE7
 	+	50xs1bE63I75-8NhCdjDrLI2qI6HWxtXb3YJBZy_eZKekHflmh0PkwAnELnKTneepawtFDw3Q
 	+	61HT3nBFIoLMCSiee4xffegEInSSrUesk1vRK
@@ -3591,7 +3345,7 @@ popovers/popover-invoking-attribute.html	0/1402
 	+	n2FR3V94jt8RRBGODz9FOoIeUMt_P3GPdfUCTZS_a2FfBBj5jk54qo_thfvYSveF
 	+	o0zw2JZ7b48Ym8ynKD4OzTQPlVYndVfl2YlEmlzhnTnpc2qpSsH8tSuygv
 	+	p27g4fdH82L9nMpWQaaU_HWXcXeU_-paxAbFff2kf5YfY-forg3XjnilP4lqEmmVn4yvxZ
-	+	q-Xn-u22cK4AD6Sl8VyJ0rKUnL0yM-mVf5Z-MbP4d-AdNyfwigNbll-plqrSktWTuMH
+	+	q-Xn-u22cK4AD6Sl8VyJ0rKUnL0yM-mVf5bP4d-AdNyfwigNbll-plqrSktWTuMH
 	+	r-6026i6tx8Nu8YL8eaAxnCC-ErZGmOJ11N_pOoBPuCQjrT_kUxaVppZ63Zta_sNb4edmQgTvpXix-C
 	+	s0I61Se51I8xkA-MB23Ch6EZ6FFxKDaMC_ZwNcLzdkUeKceixhH2jnJppxqqNrRcrXAwPjymBzWt
 	+	t-lj28z3Rm74wBGUJ5TJyDS68XLcaM7aylcI5hGsklfnrAravwnVxoJ
@@ -3601,53 +3355,127 @@ popovers/popover-invoking-attribute.html	0/1402
 	+	x-zz0Gm3ka4jQ9z4AYBDKqNMjR67WtnZp-_5SbqebtfcHSdQPnVzoAyqcexYfym5
 	+	y1AA4pa55k6PyB0gDJ5E0fE6MFi0FntI7AIG-IdqLO6MM1QX_VE2VW3VjwVpRZtUbP6do9f7LhhSjAikoWliLnRUrhnwmRzZY
 	+	z-Bh-_q0fd4IM4Yx7nt83T9TlEIsMNePE_R9NYiPZPacszfYliQDj_tjlun7gs0HwfBx0MzbL
+	F	Clicking a popovertarget…vent counts)~3RkK
+	F	Clicking a popovertarget…vent counts)~qZ-M
 popovers/popover-light-dismiss-command-edge-cases.html	0/11	310y3bOU65fo6ThgTkWH_aDxcOS9e-Dbg-XBknz7yo16
-popovers/popover-light-dismiss-command.html	0/13	-rYJ18pM47DE4wy4FeDUR32wVkZzfsFognBWgorImCrnnvyky233
+popovers/popover-light-dismiss-command.html	3/13	R32wmCrny233
+	E	
+	F	A popover inside an invo…cestor chain~fsFo
+	F	Clicking on command/comm…exactly once~FeDU
+	F	Clicking on invoking ele… invocation)~nvyk
+	F	Clicking on invoking ele… its popover~VkZz
+	F	Clicking on invoking ele… its popover~gnBW
+	F	Clicking on invoking ele…nested case)~gorI
+	F	Moving focus back to the… the popover~-rYJ
+	F	Pointer down in one docu…miss popover~4wy4
+	F	Pointer down inside invo…miss popover~18pM
 popovers/popover-light-dismiss-contextmenu.html	0/1	WZIe
 popovers/popover-light-dismiss-disabled-button.html	0/3	M34Wn5L6oCmL
 popovers/popover-light-dismiss-flat-tree-nested.html	0/1	VK5r
 popovers/popover-light-dismiss-flat-tree.html	0/1	Emkd
-popovers/popover-light-dismiss-hint.html	0/10	2bo47uqECFk-FEhHRHpPSQhuVpyRZ80Svi7tzA1K
-popovers/popover-light-dismiss-input-button.html	0/13	-rYJ18pM47DE4wy4R32wVkZzZpftfsFognBWgorImCrnnvyky233
+popovers/popover-light-dismiss-hint.html	1/10	vi7t
+	F	Clicking an auto nested …e chain open~CFk-
+	F	Clicking outside closes all setA
+	F	Clicking outside closes all setB
+	F	Mixed auto/hint light di…ick on auto1~Z80S
+	F	Mixed auto/hint light di…ick on auto2~FEhH
+	F	Mixed auto/hint light di…ick on hint1~zA1K
+	F	Mixed auto/hint light di…ick on hint2~7uqE
+	F	Mixed auto/hint light di…n innerhint1~SQhu
+	F	Mixed auto/hint light di…n innerhint2~VpyR
+popovers/popover-light-dismiss-input-button.html	3/13	R32wmCrny233
+	E	
+	F	A popover inside an invo…cestor chain~fsFo
+	F	Clicking on input button…exactly once~Zpft
+	F	Clicking on invoking ele… invocation)~nvyk
+	F	Clicking on invoking ele… its popover~VkZz
+	F	Clicking on invoking ele… its popover~gnBW
+	F	Clicking on invoking ele…nested case)~gorI
+	F	Moving focus back to the… the popover~-rYJ
+	F	Pointer down in one docu…miss popover~4wy4
+	F	Pointer down inside invo…miss popover~18pM
 popovers/popover-light-dismiss-input-text.html	0/1	hTWi
 popovers/popover-light-dismiss-on-scroll.html	0/1	MgHJ
 popovers/popover-light-dismiss-scroll-within.html	0/1	kE9E
 popovers/popover-light-dismiss-touch-scroll.html	0/1	aPJU
-popovers/popover-light-dismiss.html	0/32	-rYJ18pM2Djx47DE4wy4BIA5EttgGqEmJHnnJe4AR32wRAkTRy5jTVhWVkZz_jxtaV8yameZcJotdtp0fsFognBWgorImCrnnvyko-jPoVHtsTBFvwRNxoUoxvPjy233
-popovers/popover-manual-hide-does-not-close-auto.html	0/2	Y9z_xJH3
+popovers/popover-light-dismiss.html	9/32	R32wRy5jTVhWcJotmCrno-jPoVHtxvPjy233
+	E	
+	F	A popover inside an invo…cestor chain~fsFo
+	F	Canceling pointer events…ing popovers~dtp0
+	F	Clicking inside a child …ther popover~GqEm
+	F	Clicking inside a parent…hild popover~xoUo
+	F	Clicking inside a popove…that popover~vwRN
+	F	Clicking on invoking ele… invocation)~nvyk
+	F	Clicking on invoking ele… its popover~VkZz
+	F	Clicking on invoking ele… its popover~gnBW
+	F	Clicking on invoking ele…nested case)~gorI
+	F	Clicking on popovertarge…exactly once~Ettg
+	F	Clicking outside a popov… the popover~aV8y
+	F	Dragging from an open po…popover open~BIA5
+	F	Moving focus back to the… the popover~-rYJ
+	F	Moving focus outside the… the popover~_jxt
+	F	Opening a new auto popov… nested case~2Djx
+	F	Pointer down in one docu…miss popover~4wy4
+	F	Pointer down inside invo…miss popover~18pM
+	F	Popovers close on pointe… pointerdown~RAkT
+	F	Synthetic events can't close popovers
+	F	Test "hint stack parent" behavior
+	F	Test "hint stack parent"… closes hint~Je4A
+	F	Test "hint stack parent"… closes hint~ameZ
+popovers/popover-manual-hide-does-not-close-auto.html	2/2	Y9z_xJH3
 popovers/popover-minimum-role.html	0/2	Jz5bosFm
 popovers/popover-move-documents.html	0/3	Qpk3SO8Wj192
-popovers/popover-nested-in-button.html	0/4	Ab2zDcWnGsKmI54J
+popovers/popover-nested-in-button.html	3/4	Ab2zDcWnGsKm
+	F	invoker inside popover s…a shadowroot~I54J
 popovers/popover-not-keyboard-focusable.html	0/1	eOZ6
-popovers/popover-open-in-beforetoggle.html	0/5	4RUfOMFMa5D0f2V2o0fJ
-popovers/popover-open-overflow-display-2.html	0/6	2tbRED9VE_SqHMGkiFaDt6zj
+popovers/popover-open-in-beforetoggle.html	3/5	4RUfOMFMf2V2
+	F	Open double-nested popov… dialog open~o0fJ
+	F	Open double-nested popov…ight dismiss~a5D0
+popovers/popover-open-overflow-display-2.html	6/6	2tbRED9VE_SqHMGkiFaDt6zj
 popovers/popover-overlay.html	0/4	HOnWXxEgfANIzKFz
 popovers/popover-removal-2.html	0/1	RvQn
-popovers/popover-removal-hides.html	0/6	1IvXC4TtEI9iQS0ehZ0Mq9p-
-popovers/popover-removal.html	0/1	tLG9
+popovers/popover-removal-hides.html	5/6	1IvXC4TtEI9ihZ0Mq9p-
+	F	Removing a showing popov…r=hint child~QS0e
+popovers/popover-removal.html	1/1	tLG9
 popovers/popover-remove-attribute-during-focusing-steps.html	0/1	nv-b
-popovers/popover-self-invoke.html	0/3	27o9NVNDrmxz
+popovers/popover-self-invoke.html	1/3	rmxz
+	F	mouse on a popover butto…uld open it.~NVND
+	F	touch on a popover butto…uld open it.~27o9
 popovers/popover-shadow-dom.html	0/3	NdSnOlGlzVAq
-popovers/popover-shadowhost-focus.html	0/4	HbgAstjotNO3vjea
-popovers/popover-stacking.html	0/6	388a42se9WNXHkiWk2eNsGsi
+popovers/popover-shadowhost-focus.html	1/4	stjo
+	F	autofocus=false, delegatesfocus=false
+	F	autofocus=false, delegatesfocus=true
+	F	autofocus=true, delegatesfocus=true
+popovers/popover-stacking.html	4/6	388a9WNXHkiWk2eN
+	F	dialogs should not be closed by popovers
+	F	popovers should be closed by dialogs
 popovers/popover-synthetic-keydown.html	0/1	Ka5_
-popovers/popover-target-element-disabled.html	0/7	7isDHSiRJbC7ZbbXeQsMn1EgnU90
+popovers/popover-target-element-disabled.html	7/7	7isDHSiRJbC7ZbbXeQsMn1EgnU90
 popovers/popover-toggle-source.html	0/7	7ecP8ggH8kO7Lg8uRj-1btbzucYw
 popovers/popover-top-layer-combinations.html	0/5	A_c1HZmVPqqcdTLZpsEd
-popovers/popover-top-layer-interactions.html	0/9	7qdBBgJ3DhdGG6xAN8ggQmHAW5N-yUYAzSde
+popovers/popover-top-layer-interactions.html	1/9	7qdB
+	F	A Fullscreen Element sho…e a Popover.~DhdG
+	F	A Fullscreen Element sho…een Element.~QmHA
+	F	A Fullscreen Element sho…odal Dialog.~yUYA
+	F	A Modal Dialog should *n…een Element.~zSde
+	F	A Modal Dialog should *n…odal Dialog.~BgJ3
+	F	A Modal Dialog should close a Popover.
+	F	A Popover should *not* c…een Element.~W5N-
+	F	A Popover should *not* c…odal Dialog.~G6xA
 popovers/popover-top-layer-nesting-anchor.tentative.html	0/20	-BrZ196t1kZR4KcE57lQL-BzQLclUYk2WCwBWoNcXl8UYqjaZbAAc3Ktc4O6gZVxhB6zlqStpEtzuovF
 popovers/popover-top-layer-nesting-hints.html	0/20	0c_N1ygC5e0r5riaAK6tDFTUE0FFE2fREIxhLNAANPs5NSHwTGE2g2WHgIiUi8OBlVJpnUXyoPCVvYIt
 popovers/popover-top-layer-nesting.html	0/20	-BrZ196t1kZR4KcE57lQL-BzQLclUYk2WCwBWoNcXl8UYqjaZbAAc3Ktc4O6gZVxhB6zlqStpEtzuovF
-popovers/popover-types-with-hints.html	0/7	90HCFZy1IDPdKpOgSGB-d3V4kt8y
-popovers/popover-types.html	0/1	SGB-
-popovers/popovertarget-disabled-fieldset.html	0/1	G5Sr
-popovers/popovertarget-reflection.html	0/1	azWz
-popovers/togglePopover.html	0/3	74mtXzRDhpTR
-popovers/toggleevent-interface.html	36/40	-bk_-zyD2khR3uMJ4epN6w-G7LTOC5zhGgrZGlAoHZoyJ6xPJhnBJi34N83oPRV3RUv6Rp8aW3DLbKPzcRkwdXy4diOyfqmagXFFgxRUiufRivD2loIHotjhp0zjqf8Qqr7ksDwmsnkXtr3I
-	F	newState is readonly
-	F	newState set to null
-	F	oldState is readonly
-	F	oldState set to null
+popovers/popover-types-with-hints.html	2/7	KpOgSGB-
+	F	If you: a) show a popove…o is hidden)~d3V4
+	F	Opening an auto popover …des to hint.~kt8y
+	F	When showing an auto pop…to popovers.~FZy1
+	F	You can nest hint popovers
+	F	autos close hints but not manuals
+popovers/popover-types.html	1/1	SGB-
+popovers/popovertarget-disabled-fieldset.html	1/1	G5Sr
+popovers/popovertarget-reflection.html	1/1	azWz
+popovers/togglePopover.html	3/3	74mtXzRDhpTR
+popovers/toggleevent-interface.html	40/40	-bk_-zyD2khR3uMJ4epN6w-G7LTOC5zhGgrZGlAoHZoyJ6xPJhnBJi34N83oPRV3R7j5RUv6Rp8aW3DLbKPzcRkwdXy4diOyfQnsfqmagXFFgxRUiufRivD2loIHotjhp0zjqGTtqf8Qqr7krlNJsDwmsnkXtr3I
 rellist-feature-detection.html	3/4	HPdjWLe9ZZuf
 	F	Make sure that relList b…g for <link>~WHFp
 sections/headingoffset-and-headingreset.html	60/61	-AsJ-sBB04kH0Ou31xdZ32jr3iPm6G266seN6v_27DW3BQl2CHEWELqvHfT5JUgfM2ahNygENzlfPBoARBoKRVxkRsvLT6cITrd5TsabUSwZUxBfXigiYfJ9ZDtz_S8n_kcobX--binqgc9bhgyGiG17j86AjCF0jgpUjm2EkRUJlhfgmDzMmEylnJ3xnsrIoR8bqpoPqqJ7qy_nrR3YrcrnueNhvt0xwtDRxJZSxYYDzzEE
@@ -3750,7 +3578,7 @@ selectors/pseudo-classes/checked-indeterminate.window.js	1/1	okpW
 selectors/pseudo-classes/checked-type-change.html	1/1	ilK_
 selectors/pseudo-classes/checked.html	3/3	2eINM4gOvJlZ
 selectors/pseudo-classes/default.html	2/2	EnE6melB
-selectors/pseudo-classes/dir-bdi-dynamic-ancestor.html	0/4	GzjMKe0xcGi-f8yO
+selectors/pseudo-classes/dir-bdi-dynamic-ancestor.html	4/4	GzjMKe0xcGi-f8yO
 selectors/pseudo-classes/dir-dynamic.html	4/4	0dwfKR0ZqZAts8A7
 selectors/pseudo-classes/dir-html-input-dynamic-text.html	1/1	3V8z
 selectors/pseudo-classes/dir.html	3/3	-2w82Lezpi4y
@@ -3802,7 +3630,7 @@ tabular-data/the-table-element/tFoot.html	2/2	890w_ekB
 tabular-data/the-table-element/tHead.html	3/3	3Bt0BfGYK2tM
 tabular-data/the-table-element/table-insertRow.html	3/3	UqXtf2Cjqmhr
 tabular-data/the-table-element/table-rows-live-move.html	1/1	LWam
-tabular-data/the-table-element/table-rows.html	0/5	DBtvNypzal8LbJTnpCk7
+tabular-data/the-table-element/table-rows.html	5/5	DBtvNypzal8LbJTnpCk7
 tabular-data/the-tbody-element/deleteRow.html	6/6	7eBz9LH9MIcIjcdrkU1ssyPW
 tabular-data/the-tbody-element/insertRow.html	6/6	6vMEP2bGg_j0jd00lZbwyLiH
 tabular-data/the-tbody-element/rows.html	1/1	B5p0
@@ -3814,40 +3642,16 @@ tabular-data/the-tr-element/insertCell.html	7/7	0QqD5433N3OoYajA_G2kuY85ugzJ
 tabular-data/the-tr-element/rowIndex.html	12/12	0_Oz4-3W4LIj6YOJAdRKCrr6H8k8SiuUVmm-jxnVrrdQwRoN
 tabular-data/the-tr-element/sectionRowIndex.html	19/19	-mdo0Od84e9r7-Tr7xbI9Uj_EL8tHLCwR1BNRuOUaQmXf17kfWDimrf3q7cMqU42qpe8rJz5xH5J
 text-level-semantics/historical.html	3/3	FJ0CV00_m-bV
-text-level-semantics/the-a-element/a-stringifier.html	5/11	1-bVT1XoTBDCe7e-lfoJ
-	F	HTMLAnchorElement stringifier 10
-	F	HTMLAnchorElement stringifier 2
-	F	HTMLAnchorElement stringifier 4
-	F	HTMLAnchorElement stringifier 5
-	F	HTMLAnchorElement stringifier 7
-	F	HTMLAnchorElement stringifier 9
+text-level-semantics/the-a-element/a-stringifier.html	11/11	1-bV2Hck5Ntm5g9BC0f4IghZT1XoTBDCe7e-lfoJr7_O
 text-level-semantics/the-a-element/a.text-getter-01.html	6/6	NNyfldkmmg3ypmJdqpSSvXr6
 text-level-semantics/the-a-element/a.text-setter-01.html	5/5	NNyfTK7Uldkmmg3yqpSS
 text-level-semantics/the-time-element/001.html	8/8	C9QeHsdvY-2Tbm4KdPAkgRlHk1GwtGHy
-the-button-element/command-and-commandfor/button-event-dispatch-content-attribute.html	0/2	LJPnQiH6
-the-button-element/command-and-commandfor/button-event-dispatch.html	19/57	2xEx3UpSCkVZEOM4HbxSSYWHZZkabgC_cXI9cejTeWDifv1xjJ1VjdvIpLG3pn7wrVyqsE-FxjTL
+the-button-element/command-and-commandfor/button-event-dispatch-content-attribute.html	2/2	LJPnQiH6
+the-button-element/command-and-commandfor/button-event-dispatch.html	37/57	2xEx3UpS5QEiBazsCkVZEOM4HbxSIZTFJyplQha9SYWHTYnvVzD6ZPc2ZZkabgC_cXI9cejTeWDiepmGfv1xgpkfh8A8jJ1VjdvIkFp5kWCMmQL7mlMNpDtIpLG3pn7wqt03rVyqsE-FsjXHxjTL
 	F	event dispatches if butt… type=button~OAmX
 	F	event dispatches if invo…nd is custom~WOvL
 	F	event dispatches on clic…and property~wn2j
 	F	event dispatches on clic…ventListener~S6BI
-	F	setting command attribut…n svg target~Qha9
-	F	setting command attribut…n svg target~epmG
-	F	setting command attribut…n svg target~kWCM
-	F	setting command attribut…n svg target~mQL7
-	F	setting command attribut…n svg target~pDtI
-	F	setting command attribut…n svg target~qt03
-	F	setting command to close… svg element~Bazs
-	F	setting command to close…alid element~ZPc2
-	F	setting command to hide-… svg element~VzD6
-	F	setting command to hide-…er attribute~IZTF
-	F	setting command to reque… svg element~Jypl
-	F	setting command to reque…alid element~kFp5
-	F	setting command to show-… svg element~mlMN
-	F	setting command to show-… svg element~sjXH
-	F	setting command to show-…alid element~h8A8
-	F	setting command to show-…er attribute~gpkf
-	F	setting command to toggl… svg element~TYnv
-	F	setting command to toggl…er attribute~5QEi
 	F	setting custom command a…vent command~NOvF
 	F	setting custom command a…vent command~TyZB
 	F	setting custom command a…vent command~WXXY
@@ -3864,18 +3668,7 @@ the-button-element/command-and-commandfor/button-event-dispatch.html	19/57	2xEx3
 	F	setting custom command p…vent command~s94_
 	F	setting custom command p…vent command~tJxf
 	F	setting custom command p…vent command~zOqD
-the-button-element/command-and-commandfor/button-type-behavior.html	12/23	2Bo4BYoWLNEWiR3olHOdrOHvu0HVvsijxE8cxgbCyJfOzKjJ
-	F	Button missing type outs…ggle popover~ujz7
-	F	Button type=button in fo…ggle popover~EPcm
-	F	Button type=button outsi…ggle popover~Ydv0
-	F	Button type=button with …ggle popover~EpPY
-	F	Button type=invalid outs…ggle popover~qLbS
-	F	Button type=reset in for…ggle popover~3PqS
-	F	Button type=reset outsid…ggle popover~XIHB
-	F	Button type=reset with f…ggle popover~L6mE
-	F	Button type=submit in fo…ggle popover~UIxl
-	F	Button type=submit outsi…ggle popover~zd_t
-	F	Button type=submit with …ggle popover~MN-R
+the-button-element/command-and-commandfor/button-type-behavior.html	23/23	2Bo43PqSBYoWEPcmEpPYL6mELNEWMN-RUIxlXIHBYdv0iR3olHOdqLbSrOHvu0HVujz7vsijxE8cxgbCyJfOzKjJzd_t
 the-button-element/command-and-commandfor/button-type-reflection.html	27/27	-960-xw21A-28vpZ8zZVA8ZjBiBCPDiJPP4eQl2JU9Z_Wi1NY962ZHXBZkh1a0l-b6s7dCXOfTL4hdgSitGjloPNp4qGvDnQwTOryLjuzzK0
 the-button-element/command-and-commandfor/command-reflection.html	16/16	8t9o9hPzFuuPJ2KGKbYbOgL8Zki__pizdOrui9J9lVF0pR-3txXEuM1Xyk0Oze42
 the-button-element/command-and-commandfor/commandfor-shadow-host.html	0/5	2mBJX5I5YEinYbYUt_xc
@@ -3965,32 +3758,10 @@ the-button-element/command-and-commandfor/on-dialog-behavior.html	0/105
 the-button-element/command-and-commandfor/on-dialog-disconnect.html	0/1	XlMQ
 the-button-element/command-and-commandfor/on-dialog-invalid-behavior.html	0/41	003p1elZ2fFM36cD3CaC3PMy47DE6Fi_6pyv6zcS78TB8l8u8r5W9eTjCJ-PD_W9FSk2HFf2K0rCLD4FNOemT_tPVMgNVNnkWgKgXD5LYLbFZ5yTZS2_dyhMfruBkojVnJkjoe0YpTCpq8wyqnIYrwWMuDNzwwQRzTWP
 the-button-element/command-and-commandfor/on-input-number.tentative.html	0/6	E7rVGAVbMFmrYZk4obnDpXCN
-the-button-element/command-and-commandfor/on-popover-behavior.html	5/28	5jzUCponR4aRmHktwKQo
-	F	changing command attribu…e invocation~Ue2k
-	F	invoking (as hIdE-pOpOvE…es not close~_TD0
-	F	invoking (as hIdE-pOpOvE…es not close~usSw
-	F	invoking (as hIdE-pOpOvE…pover closes~FzEQ
-	F	invoking (as hIdE-pOpOvE…pover closes~wLF_
-	F	invoking (as hide-popove…es not close~BIME
-	F	invoking (as hide-popove…es not close~Yjjn
-	F	invoking (as hide-popove…pover closes~KGDs
-	F	invoking (as hide-popove…pover closes~opC0
-	F	invoking (as sHoW-pOpOvE…opover opens~bpp4
-	F	invoking (as show-popove…opover opens~HpEz
-	F	invoking (as show-popove…over is noop~XGTE
+the-button-element/command-and-commandfor/on-popover-behavior.html	27/28	19051lmN25Ho5-a95jzUBIMECponDxMTFzEQHpEzI2fdJ-B1KGDsR4aRUe2kUg4EXGTEYjjn_TD0bpp4iHNwmHktopC0usSwwHhZwKQowLF_
 	F	invoking (as show-popove…positioning.~aiiK
-	F	invoking (as tOgGlE-pOpO…es not close~1905
-	F	invoking (as tOgGlE-pOpO…es not close~Ug4E
-	F	invoking (as tOgGlE-pOpO…opover opens~J-B1
-	F	invoking (as tOgGlE-pOpO…pover closes~5-a9
-	F	invoking (as tOgGlE-pOpO…pover closes~I2fd
-	F	invoking (as toggle-popo…es not close~1lmN
-	F	invoking (as toggle-popo…es not close~iHNw
-	F	invoking (as toggle-popo…opover opens~wHhZ
-	F	invoking (as toggle-popo…pover closes~25Ho
-	F	invoking (as toggle-popo…pover closes~DxMT
 the-button-element/command-and-commandfor/on-popover-disconnect.html	1/1	sFiw
-the-button-element/command-and-commandfor/on-popover-invalid-behavior.html	0/16	6O6x6YFP75HH7PZA88_s9od3C2Y7Di72EBrOJxB5OrY-Ryj2W5ZJYotclpsAnkPq
+the-button-element/command-and-commandfor/on-popover-invalid-behavior.html	16/16	6O6x6YFP75HH7PZA88_s9od3C2Y7Di72EBrOJxB5OrY-Ryj2W5ZJYotclpsAnkPq
 the-button-element/command-and-commandfor/on-scroll-behavior.tentative.html	15/35	-SSj1DyT2rbF4v4f7R8pGw08HMJePRpzSw97TCN8UAIj_fL2gZK_hwbFn4Vf
 	F	multiple buttons can tar…ll container~1qrB
 	F	page-block-end scrolls d…writing mode~MqnQ

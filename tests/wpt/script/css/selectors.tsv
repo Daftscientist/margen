@@ -1,7 +1,7 @@
 # Expected results of the script tests in css/selectors/ (scripts/verify/wpt_script_baseline.py has the format).
 active-after-relayouts.html	0/1	35cI
 active-display-none-001.html	0/1	QaTh
-active-inside-link.html	0/1	z5b7
+active-inside-link.html	0/2	47DEz5b7
 active-observable.html	0/18	47DE8V2OD8y9DC8vVj0fXqHAZZy4ZtvkcOI8hfJrkEDZo9xZpPyBqCj3sBWysjo0z123zc7G
 active-toplayer-001.html	0/3	IxlHLyz3zxz0
 attribute-selectors/attribute-case/cssom.html	96/96	
@@ -183,9 +183,7 @@ attribute-selectors/attribute-case/syntax.html	176/177
 	E	
 attribute-selectors/attribute-case/value-case-sensitivity-svg.html	3/3	5jdI6jpnufTe
 attribute-selectors/attribute-case/xhtml-mixed-case-attribute-ancestor.xhtml	4/4	LM_el9WGu4fUz-Jd
-attribute-selectors/style-attribute-selector.html	9/11	5EdX6SzWM9ePOf6QZRNj_ewCfZidntnExiot
-	F	Dynamically change style…lement.style~nZsD
-	F	Dynamically remove style…lement.style~pGNl
+attribute-selectors/style-attribute-selector.html	11/11	5EdX6SzWM9ePOf6QZRNj_ewCfZidnZsDntnEpGNlxiot
 child-indexed-during-parse.html	6/6	3XUY6E29_qcBdIQbjdkWu6c4
 child-indexed-pseudo-class.html	57/57	-HQU0dvA1Uv12dUL34PQ8C2n9aoOCOBBCwWVDVZxDeiEESMpFPGlHTAOKHzWLBfTLxHoMno4MwU4NeNsOAUdOh2RR4B0T2-rTNWjUBYlW3WpWCBHXBJoY6u9Z0Y0_H_P_rAT_u8UbxtQcTHNdTS6dtJCfqjRfrGWfw63gGz0hcjIiANFj0hXkIIBo9tfpxFwqTV8rqzzsBQRst3ytHjAuJXZvUGTz6bKzWlz
 class-prefix-selector-has-invalidation.tentative.html	8/8	1TiZ1qxBQ6L5RuF7X5svfESBgKqfirG-
@@ -218,6 +216,8 @@ featureless-007.html	24/24	3-un60Io7CfXBXEeEbiHHovDNO1cRBT-WMv1WtBpX89hbg0OdCpld
 first-child.html	5/5	3O3Qkzg6mJf7pkf6yLfp
 first-of-type.html	9/9	6GEJAH2IQnbiRhKCTUFwaFQldtNKgVk5yLfp
 focus-display-none-001.html	0/2	W2CSncbs
+focus-in-focus-event-001.html	3/3	1gX2QPKgfFDF
+focus-in-focusin-event-001.html	3/3	-LhL1XEgSDiX
 focus-visible-001.html	0/1	Shd8
 focus-visible-002.html	0/15	1wZH47DE5LCX5x55CX0TH2pwHLO-IMvmKWdNL9GEO-s0X7BYfnlMiqa1pRAq
 focus-visible-003.html	0/13	1XLW47DE5qn0Gvd5HCBtMaXxTWmekA0_kCqjlUIkl_Mpn623pm9Y
@@ -226,52 +226,52 @@ focus-visible-005.html	0/1	CJar
 focus-visible-006.html	0/1	EFeg
 focus-visible-007.html	0/2	47DEeA3I
 focus-visible-008.html	0/2	47DEykKx
+focus-visible-010.html	0/1	rUmg
 focus-visible-011.html	0/1	h_IZ
 focus-visible-013.html	0/2	47DEkElJ
+focus-visible-014.html	0/1	hU4M
 focus-visible-015.html	0/2	47DEeLQk
 focus-visible-016.html	0/2	47DEns3-
-focus-visible-017-2.html	1/39	oIq3
-	T	
-	N	By default initial progr…style: auto'~0Ix8
-	N	By default initial progr…style: auto'~0PK6
-	N	By default initial progr…style: auto'~5ckg
-	N	By default initial progr…style: auto'~7TzD
-	N	By default initial progr…style: auto'~Epaq
-	N	By default initial progr…style: auto'~F9M5
-	N	By default initial progr…style: auto'~GT9r
-	N	By default initial progr…style: auto'~IdTU
-	N	By default initial progr…style: auto'~MrkQ
-	N	By default initial progr…style: auto'~NVLk
-	N	By default initial progr…style: auto'~Pmm8
-	N	By default initial progr…style: auto'~Q8Mh
-	T	By default initial progr…style: auto'~QX9x
-	N	By default initial progr…style: auto'~SaiF
-	N	By default initial progr…style: auto'~SdXv
-	N	By default initial progr…style: auto'~UqWd
-	N	By default initial progr…style: auto'~XDjD
-	N	By default initial progr…style: auto'~XKZQ
-	N	By default initial progr…style: auto'~XU4Z
-	N	By default initial progr…style: auto'~XVXw
-	N	By default initial progr…style: auto'~_5Au
-	N	By default initial progr…style: auto'~bRcF
-	N	By default initial progr…style: auto'~bShO
-	N	By default initial progr…style: auto'~bhJi
-	N	By default initial progr…style: auto'~e0mQ
-	N	By default initial progr…style: auto'~hloj
-	N	By default initial progr…style: auto'~jziH
-	N	By default initial progr…style: auto'~lIxQ
-	N	By default initial progr…style: auto'~mB4v
-	N	By default initial progr…style: auto'~mJZZ
-	N	By default initial progr…style: auto'~oQA9
-	N	By default initial progr…style: auto'~rlr1
-	N	By default initial progr…style: auto'~t2ss
-	N	By default initial progr…style: auto'~tIYt
-	N	By default initial progr…style: auto'~uc4d
-	N	By default initial progr…style: auto'~wNwR
-	N	By default initial progr…style: auto'~xrGz
-focus-visible-017.html	1/3	oIq3
-	T	
-	T	By default initial progr…style: auto'~WrfV
+focus-visible-017-2.html	1/38	oIq3
+	F	By default initial progr…style: auto'~0Ix8
+	F	By default initial progr…style: auto'~0PK6
+	F	By default initial progr…style: auto'~5ckg
+	F	By default initial progr…style: auto'~7TzD
+	F	By default initial progr…style: auto'~Epaq
+	F	By default initial progr…style: auto'~F9M5
+	F	By default initial progr…style: auto'~GT9r
+	F	By default initial progr…style: auto'~IdTU
+	F	By default initial progr…style: auto'~MrkQ
+	F	By default initial progr…style: auto'~NVLk
+	F	By default initial progr…style: auto'~Pmm8
+	F	By default initial progr…style: auto'~Q8Mh
+	F	By default initial progr…style: auto'~QX9x
+	F	By default initial progr…style: auto'~SaiF
+	F	By default initial progr…style: auto'~SdXv
+	F	By default initial progr…style: auto'~UqWd
+	F	By default initial progr…style: auto'~XDjD
+	F	By default initial progr…style: auto'~XKZQ
+	F	By default initial progr…style: auto'~XU4Z
+	F	By default initial progr…style: auto'~XVXw
+	F	By default initial progr…style: auto'~_5Au
+	F	By default initial progr…style: auto'~bRcF
+	F	By default initial progr…style: auto'~bShO
+	F	By default initial progr…style: auto'~bhJi
+	F	By default initial progr…style: auto'~e0mQ
+	F	By default initial progr…style: auto'~hloj
+	F	By default initial progr…style: auto'~jziH
+	F	By default initial progr…style: auto'~lIxQ
+	F	By default initial progr…style: auto'~mB4v
+	F	By default initial progr…style: auto'~mJZZ
+	F	By default initial progr…style: auto'~oQA9
+	F	By default initial progr…style: auto'~rlr1
+	F	By default initial progr…style: auto'~t2ss
+	F	By default initial progr…style: auto'~tIYt
+	F	By default initial progr…style: auto'~uc4d
+	F	By default initial progr…style: auto'~wNwR
+	F	By default initial progr…style: auto'~xrGz
+focus-visible-017.html	1/2	oIq3
+	F	By default initial progr…style: auto'~WrfV
 focus-visible-018-2.html	1/39	oIq3
 	T	
 	F	Mouse focus does not sho… element BDI~_4ks
@@ -316,15 +316,12 @@ focus-visible-018.html	1/3	oIq3
 	F	Mouse focus does not sho…g by default~mVvB
 focus-visible-019.html	1/2	oIq3
 	F	Focus via script on keyb…cus-visible'~BdO1
-focus-visible-020.html	1/2	oIq3
-	F	:focus-visible doesn't match on ShadowRoot
-focus-visible-021.html	1/3	oIq3
-	T	
-	T	Ctrl key doesn't make an…ocus-visible~iRcM
+focus-visible-020.html	2/2	DYCuoIq3
+focus-visible-021.html	1/2	oIq3
+	F	Ctrl key doesn't make an…ocus-visible~iRcM
 focus-visible-022.tentative.html	0/1	qlB5
-focus-visible-023.html	1/3	oIq3
-	T	
-	T	:focus-visible stop matching after blur
+focus-visible-023.html	1/2	oIq3
+	F	:focus-visible stop matching after blur
 focus-visible-024.html	1/3	oIq3
 	F	:focus-visible matches a…ey on BUTTON~zlGV
 	F	:focus-visible matches a…sskey on DIV~MKhH
@@ -335,9 +332,8 @@ focus-visible-026.html	1/2	oIq3
 	F	:focus-visible does NOT …ciated label~ZRnM
 focus-visible-027.html	0/1	gAnW
 focus-visible-028.html	0/1	cMUM
-focus-visible-script-focus-001.html	1/3	oIq3
-	T	
-	T	Script focus without any…ocus-visible~SLzW
+focus-visible-script-focus-001.html	1/2	oIq3
+	F	Script focus without any…ocus-visible~SLzW
 focus-visible-script-focus-002.tentative.html	1/3	oIq3
 	T	
 	F	Script focus after mouse…ocus-visible~Lm-0
@@ -392,19 +388,18 @@ focus-visible-script-focus-019.html	1/3	oIq3
 focus-visible-script-focus-020.html	1/3	oIq3
 	T	
 	F	Double script focus afte…ocus-visible~qV-j
-focus-within-009.html	4/12	eGjFm9DMuA2avr0d
-	F	Attach 'container1' in 'container2'
-	F	Focus 'target1'
-	F	Focus 'target1' again
+focus-within-009.html	8/12	4E_MbD6KeGjFm9DMrmWUuA2avr0dxkoz
 	F	Focus 'target1' for the last time
-	F	Focus 'target1' once again
 	F	Focus 'target2'
 	F	Focus 'target2' again
 	F	Focus 'target2' once again
 focus-within-display-none-001.html	0/2	m3_etU5L
-focus-within-focus-move.html	0/1	NctH
-focus-within-removal.html	0/1	Qtv7
-focus-within-toplayer-001.html	0/3	-TD5GLdHYdgE
+focus-within-focus-move.html	1/1	NctH
+focus-within-removal.html	1/1	Qtv7
+focus-within-toplayer-001.html	1/3	YdgE
+	F	Focusing inside a modal … the dialog.~GLdH
+	F	With nested top layer el…er boundary.~-TD5
+focus-within.html	2/2	RIur_enp
 forgiving-selector-list-comma-in-block.html	11/19	1DjlBkkJI9miL356M7YvcZxofduRgtVQlKtGoEfDwM57
 	F	:is(:unknown-pseudo(.b, …ia matches()~0Bkj
 	F	:is(:unknown-pseudo(.b, …rySelector()~qFSm
@@ -591,7 +586,8 @@ invalidation/empty-pseudo-in-has-display-none.html	6/14	-GBMCowpPHtEQ-ZdbvpVdorf
 invalidation/empty-pseudo-in-has.html	6/6	1N5cILOVV92Tf1KzmaRSt3JE
 invalidation/enabled-disabled.html	2/2	UG3wrGpn
 invalidation/first-child-last-child.html	2/2	P_3Ilmql
-invalidation/focus-pseudo-classes-when-ancestor-changes.html	0/5	5JU2HThZXXWyZ_3Oj4fb
+invalidation/focus-pseudo-classes-when-ancestor-changes.html	4/5	5JU2HThZXXWyZ_3O
+	F	Descendant :focus when a…lass changes~j4fb
 invalidation/fullscreen-pseudo-class-in-has.html	0/2	6JHKpSER
 invalidation/has-complexity.html	7/7	EI3fPgsGdIAkiXy_ouU9vzeewF22
 invalidation/has-css-nesting-shared.html	12/12	7Qv0BGNnFU1HHlIKHyhWegt0hQfxkFu2kJiIoib7vexAxWRT
@@ -1279,10 +1275,10 @@ selectors-attr-many-2.html	1/1	hpwe
 selectors-case-sensitive-001.html	1/3	m1FQ
 	F	CSS selector should matc…case element~94Z2
 	F	Elements with namespace …the same way~NsPA
-toplayer-transition-001.html	0/2	HUte_Rez
+toplayer-transition-001.html	1/2	_Rez
+	F	:hover should be adjuste…s top layer.~HUte
 user-action-pseudo-top-layer.html	0/5	47DE4fdZ9TT3boyMiUuF
-user-invalid.html	1/8	xuzA
-	F	:user-invalid selector p…eset buttons~ru2H
+user-invalid.html	2/8	ru2HxuzA
 	F	:user-invalid selector s… user action~u6K0
 	F	A required checkbox shou…t and blurs.~Xfge
 	F	A required date should m…t and blurs.~upZI
@@ -1290,7 +1286,11 @@ user-invalid.html	1/8	xuzA
 	F	required-input: A requir…re blurring.~wq0P
 	F	required-textarea: A req…re blurring.~TEZW
 user-valid-user-invalid-multifield-inputs.tentative.html	0/3	9BFtVt5rebNJ
-user-valid.html	0/5	AQUTYAnIdNVho0jhxMgv
+user-valid.html	1/5	o0jh
+	F	:user-valid selector sho… user action~dNVh
+	F	Checkboxes should match …licks on it.~YAnI
+	F	Date inputs should match…lue into it.~AQUT
+	F	Radios should match :use…licks on it.~xMgv
 valid-invalid-form-fieldset.html	0/1	3Kcq
 valid-invalid-pseudo.html	4/4	LQP0al9mlJ6GpBIc
 webkit-pseudo-element.html	6/6	-aPzLKyBfeC8iTPTsUPEspbv

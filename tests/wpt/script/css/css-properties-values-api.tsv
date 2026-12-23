@@ -130,7 +130,7 @@ at-property-stylesheets.html	5/5	A3kWSYxNW4obenC0sveC
 at-property-typedom.html	0/2	A10YZ4yH
 at-property-viewport-units-dynamic.html	0/1	-QOe
 at-property-viewport-units.html	0/24	0mq_1LIy6AnvDGlxE1qUFkeOGPhrGxwUK0F_RoA4Stc7XOPqbJxVcwQUdCYxf1Tlf4oQfP92ixAHq0W8rH4ruWkSubZQwgLs
-at-property.html	55/107	-RQ_115T1S6B1g092fj142dh43g37mqZ8I9G8XuJB3GeB4j5BKetBcouDvT0EPVmElrhGVi0GerRHg5RIlJXJVItJfxgJzmRLi7uLwaKM5_rMA-JNONmO3zmPqjIQ4fGROGFRiWzSobKUK9jYLBnYfCbZfTrZi8lZmTOaN8lbhqubsRtcehxexjOfVSIiyJfl0V3uXqEuyHbvDLDvrpWz3pcz6cP
+at-property.html	58/107	-RQ_115T1S6B1g092fj142dh43g37mqZ8I9G8XuJB3GeB4j5BKetBcouDvT0EPVmElrhGVi0GerRHLaBHg5RIlJXJVItJfxgJzmRLi7uLwaKM5_rMA-JNONmO3zmPqjIQ4fGROGFRiWzSobKUK9jWMmEYLBnYfCbZfTrZi8lZmTOaN8lbhqubsRtcehxexjOfVSIiyJfl0V3mFfBuXqEuyHbvDLDvrpWz3pcz6cP
 	F	Attribute 'inherits' ret… for [false]~hEj9
 	F	Attribute 'inherits' ret…e for [true]~lDPo
 	F	Attribute 'initial-value…e for [10px]~71Qe
@@ -149,7 +149,6 @@ at-property.html	55/107	-RQ_115T1S6B1g092fj142dh43g37mqZ8I9G8XuJB3GeB4j5BKetBcou
 	F	Attribute 'syntax' retur…notasyntax"]~dGYl
 	F	Attribute 'syntax' retur…or> | none"]~VaYg
 	F	Attribute 'syntax' retur…ue for ["*"]~oAEc
-	F	Inherited properties inherit
 	F	Invalid 'inherits' is ignored for ["true"]
 	F	Invalid 'inherits' is ignored for [0]
 	F	Invalid 'inherits' is ignored for [1]
@@ -177,9 +176,7 @@ at-property.html	55/107	-RQ_115T1S6B1g092fj142dh43g37mqZ8I9G8XuJB3GeB4j5BKetBcou
 	F	Invalid 'syntax' is igno…vert-layer"]~3JoK
 	F	Invalid 'syntax' is igno…vert-layer"]~tBCI
 	F	Invalid final initial-va… declaration~L3pj
-	F	Non-inherited properties do not inherit
 	F	Non-universal registrati…e is omitted~vfYE
-	F	Registration inherits wh…s is omitted~HLaB
 	F	Rule applied [<color>, green, undefined]
 	F	Rule applied [<gandalf>, grey, false]
 	F	Rule applied [undefined, green, false]
@@ -190,19 +187,59 @@ determine-registration.html	12/15	0aPT9PP3Gn-2HpG4NpnVQj1HSAFF_MXY_xFlgGSWgd1Sxe
 	F	Later @property rule app…s is omitted~MIYx
 	F	Later @property rule use…e is omitted~LQR4
 	F	Later @property rule use…x is omitted~YA5R
+font-property-unit-cycles.tentative.html	51/95	-bGQ2CCM3pNE4R7l5HxU5NRn6PJt7aFD7hDm8-p-8Um28trO9Vep9ZUGA4CNBDhREO6qEWZ5EaudIcszJISkK6aYLAs7M7v8MArgPfejRaBPU7cVZH-b_1Fk_Oh4_P1_bCYybVZJebDperWMfDxnhVWBi39IiMlijVNpkxzlm1C9mAiJp89Puy8kvnoWwrxGwyoRzMS2zQr6
+	F	font-size calc() with re…es parent ch~9Ub6
+	F	font-size calc() with re…es parent em~VQmJ
+	F	font-size calc() with re…es parent ex~v9FS
+	F	font-size calc() with re…es parent ic~gPe3
+	F	font-size calc() with re…s parent cap~nfh4
+	F	font-size-adjust calc() …es parent ch~YIE-
+	F	font-size-adjust calc() …es parent ch~qSX7
+	F	font-size-adjust calc() …es parent em~EtOn
+	F	font-size-adjust calc() …es parent em~ipgo
+	F	font-size-adjust calc() …es parent ex~2o9f
+	F	font-size-adjust calc() …es parent ex~JQeO
+	F	font-size-adjust calc() …es parent ic~CJrl
+	F	font-stretch calc() with ch uses parent ch
+	F	font-stretch calc() with em uses parent em
+	F	font-stretch calc() with ex uses parent ex
+	F	font-stretch calc() with…es parent ch~TxIa
+	F	font-stretch calc() with…es parent em~WNJ-
+	F	font-stretch calc() with…es parent ex~7MAr
+	F	font-stretch calc() with…es parent ic~VxXW
+	F	font-style calc() with cap uses parent cap
+	F	font-style calc() with ch uses parent ch
+	F	font-style calc() with em uses parent em
+	F	font-style calc() with ex uses parent ex
+	F	font-style calc() with r…es parent ch~rwsN
+	F	font-style calc() with r…es parent em~9NCd
+	F	font-style calc() with r…es parent ex~MD3q
+	F	font-style calc() with r…es parent ic~MvK4
+	F	font-style calc() with r…s parent cap~7Crm
+	F	font-variation-settings …es parent ch~C6En
+	F	font-variation-settings …es parent ch~l0m2
+	F	font-variation-settings …es parent em~ILeA
+	F	font-variation-settings …es parent em~eszk
+	F	font-variation-settings …es parent ex~Yl41
+	F	font-variation-settings …es parent ex~dYGf
+	F	font-variation-settings …es parent ic~jTcF
+	F	font-weight calc() with ch uses parent ch
+	F	font-weight calc() with em uses parent em
+	F	font-weight calc() with ex uses parent ex
+	F	font-weight calc() with …es parent ch~2H90
+	F	font-weight calc() with …es parent em~y3tR
+	F	font-weight calc() with …es parent ex~z_c5
+	F	font-weight calc() with …es parent ic~uIBE
+	F	font-weight calc() with …s parent cap~8NkE
+	F	font-weight calc() with …s parent cap~TnwL
 font-size-animation.html	0/1	kJoM
 get-computed-style-enumeration.html	5/5	1ztqR987YhrPeKN2wGii
 initial-value-unit-arithmetic.html	1/1	f4KQ
-invalid-at-computed-value-time.html	1/5	bG0Q
-	F	Syntax-incompatible fall…he property.~qf0W
-	F	Syntax-incompatible refe…he property.~VQCU
-	F	Undefined reference resu…he property.~RNC7
-	F	Universal syntax: Undefi…valid value.~Xhbf
+invalid-at-computed-value-time.html	5/5	RNC7VQCUXhbfbG0Qqf0W
 non-computed-unit-cycles.html	8/8	JNmpL4TsMsEmYn_hZ2c-dGj3oAsZsrAU
-property-cascade.html	1/2	RMpf
-	F	Registering a property d…fect parsing~aC6O
+property-cascade.html	2/2	RMpfaC6O
 register-property-sign-mixed-lengths.html	6/6	2Nik2nKWDhRZNgdvU9qfk0Ta
-register-property-syntax-parsing.html	245/246	
+register-property-syntax-parsing.html	246/246	
 	+	-OxUnz4
 	+	0HSjNJKcSFdQQeHPlpImQd
 	+	1CSoF0aw3z
@@ -226,7 +263,7 @@ register-property-syntax-parsing.html	245/246
 	+	KJX8XYNdVDyW8
 	+	L-e61Ep1O7DWqYjNZQQZwXnyv
 	+	MEMGMn4N1fdwr
-	+	OC_3_nLpyY
+	+	OC_3_nLbYKpyY
 	+	P-Nd43Yzuv
 	+	QKLu
 	+	R6ZHDjTTLxY3SjaIpSo
@@ -265,23 +302,17 @@ register-property-syntax-parsing.html	245/246
 	+	xP8EUFQr2syBo
 	+	yE5IK6ORHcSL3
 	+	za7R
-	F	syntax:'null', initialVa…ll' is valid~ObYK
 register-property.html	2/7	2XUoFDrp
 	F	registerProperty allows …r any syntax~EYxP
 	F	registerProperty defaults inherits to true
 	F	registerProperty default…teed-invalid~Sg7v
 	F	registerProperty require…operty-name>~8K25
 	F	registerProperty require…tionary type~vHzj
-registered-properties-inheritance.html	3/8	L_h1Tvr4gvJp
-	F	Calc expressions are res… inheritance~sLPQ
-	F	Explicitly inheriting fr… that value.~r56z
-	F	Font-relative units are … inheritance~SFEl
-	F	Reference to syntax-inco…erited value~MNx5
-	F	Reference to undefined v…erited value~Pz2A
+registered-properties-inheritance.html	8/8	L_h1MNx5Pz2ASFElTvr4gvJpr56zsLPQ
 registered-property-change-style-001.html	2/2	8jx8CBxl
-registered-property-computation.html	70/75	
+registered-property-computation.html	75/75	
 	+	16No
-	+	25ZJWvBnt7
+	+	23qD5ZJWvBnt7
 	+	3zBP
 	+	4V6w
 	+	5TOm
@@ -293,7 +324,7 @@ registered-property-computation.html	70/75
 	+	DWZE
 	+	EJam
 	+	FyAT
-	+	H1sc
+	+	H1sc2qy
 	+	K9lvV38
 	+	MXZ1
 	+	O9oPK6ziB8
@@ -317,83 +348,29 @@ registered-property-computation.html	70/75
 	+	nQkU
 	+	omsu
 	+	p-8r
+	+	qd4J
+	+	r4nI
 	+	sJ47nMO
 	+	t3i_SzAYSy
 	+	uN_n
 	+	wAIp
+	+	yvD7
 	+	zK2I
-	F	<length-percentage># val…max  , 22px]~23qD
-	F	<length-percentage>+ val…10vmax 22px]~H2qy
-	F	<length> values are comp…7em + 10vh)]~r4nI
-	F	<length> values are comp…ectly [13vw]~yvD7
-	F	<length> values are comp…tly [15vmin]~qd4J
 registered-property-crosstalk.html	1/1	mjfT
 registered-property-cssom.html	8/8	EUdVGWNdOB7SYxr0_Rjj_zYyi0onzLhs
 registered-property-dependency-through-fallback.html	2/2	pBwbqe35
 registered-property-ident-function.html	0/1	cmVh
-registered-property-initial.html	15/29	22t95XPlKAQyRSM4W76BYDo2aViMbhPyi0bpitiGoNEwtKKWtYAhvcQbzdPt
-	F	Initial inherited value …rple, color]~eu2l
-	F	Initial non-inherited va… + 10), --x]~9cSA
-	F	Initial non-inherited va… + 2)), --x]~Kk5G
-	F	Initial non-inherited va… + 37), --x]~UZyb
-	F	Initial non-inherited va… 15px), --x]~GND-
-	F	Initial non-inherited va… 1px)), --x]~-L-3
-	F	Initial non-inherited va… 1turn, --x]~_PgG
-	F	Initial non-inherited va… 37px), --x]~nm7L
-	F	Initial non-inherited va… pink , --x]~xdGf
-	F	Initial non-inherited va…+ 37%), --x]~PjMH
-	F	Initial non-inherited va…2000ms, --x]~sZEj
-	F	Initial non-inherited va…[ foo , --x]~MAeI
-	F	Initial non-inherited va…[ test, --x]~IutP
-	F	Initial non-inherited va…round-color]~4c9v
+registered-property-initial.html	29/29	-L-322t94c9v5XPl9cSAGND-IutPKAQyKk5GMAeIPjMHRSM4UZybW76BYDo2_PgGaViMbhPyeu2li0bpitiGnm7LoNEwsZEjtKKWtYAhvcQbxdGfzdPt
 registered-property-revert.html	2/4	Qi-Hqj6T
 	F	Inherited registered cus…in animation~EV7Y
 	F	Non-inherited registered…in animation~vzhc
 resolved-color-value.html	1/1	V3JO
-self-utils.html	2/3	0spHi4y7
-	F	Generated properties respect inherits flag
+self-utils.html	3/3	0spHVs40i4y7
 typedom.html	0/2	47DEgLjG
-unit-cycles.html	1/27	zSRJ
-	F	Fallback may not use font-relative units
-	F	Fallback may not use lin…lative units~PiEm
-	F	Fallback not triggered w…h unit cycle~Azrk
-	F	Fallback not triggered w…h unit cycle~N5t-
-	F	Fallback not triggered w…m unit cycle~C5kZ
-	F	Fallback not triggered w…x unit cycle~EhI_
-	F	Font-dependent unregiste…in font-size~NOdy
-	F	Font-dependent unregiste…in font-size~p_kF
-	F	Inherited lengths with c… may be used~gm28
-	F	Inherited lengths with e… may be used~6tRw
-	F	Inherited lengths with e… may be used~RGXe
-	F	Inherited lengths with l… may be used~-iTe
-	F	Lengths with ch units ar…r references~kgjc
-	F	Lengths with ch units ma…om font-size~gwlX
-	F	Lengths with em units ar…r references~eHx_
-	F	Lengths with em units ma…om font-size~uxFK
-	F	Lengths with ex units ar…r references~0V0n
-	F	Lengths with ex units ma…om font-size~3jUj
-	F	Lengths with lh units ar…r references~e9j8
-	F	Lengths with lh units ma… line-height~5Gyh
-	F	Lengths with lh units ma…om font-size~hjyR
-	F	Lengths with rem units a…r references~8DpL
-	F	Lengths with rem units m…root element~Eo-3
-	F	Lengths with rem units m…root element~W-I4
-	F	Non-font-dependent varia…in font-size~oG1i
-	F	Registered universal var…in font-size~-9fp
 url-resolution.html	0/18	0eTb1eiw5_0a8MhsBTHzDaAWLevbLiRNOivSTOnxTtCkVu9aZc1PfF_Pmfdoo7WRyNlpzDfN
-var-reference-registered-properties-002.html	0/1	U_Ma
+var-reference-registered-properties-002.html	1/1	U_Ma
 var-reference-registered-properties-cycles.html	5/5	3ScnC3frDBxBSA0AcKXD
-var-reference-registered-properties.html	5/16	4VfLKVdrOAaxovFUoySs
-	F	Calc expressions are res…substituting~0t_g
-	F	Empty universal custom p…d with var()~vTD8
-	F	Font-relative units are …substituting~wW5h
-	F	Invalid fallback doesn't…ar(--novar)]~gj26
-	F	Invalid fallback doesn't…e, nolength]~pvkt
-	F	Invalid fallback doesn't…ength>, red]~qke_
-	F	Lists with relative unit…substituting~DDi8
-	F	Valid fallback does not … none, none]~GVol
-	F	Valid fallback does not …color>, red]~LCdx
-	F	Valid fallback does not …ngth>, 10px]~L83d
-	F	Values are absolutized w…ersal syntax~BIDd
+var-reference-registered-properties.html	15/16	0t_g4VfLBIDdDDi8GVolKVdrL83dLCdxOAaxgj26oySspvktqke_vTD8wW5h
+	F	Invalid values for regis…empty string~ovFU
 var-reference-unit-cycles.html	1/2	8CFK
 	F	Unregistered property in…its fallback~g-l-

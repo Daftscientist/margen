@@ -226,10 +226,7 @@ layer-rules-cssom.html	6/10	0a4sQ1v_mvKLqrp1rxh8z7r2
 	N	Import into named layer
 	N	Import without layer
 layer-stylesheet-multi-adoption.html	0/1	MTiZ
-layer-vs-inline-style.html	1/4	a7uq
-	F	Important inline style >…ayered style~EtO7
-	F	Important inline style >…ayered style~zrbO
-	F	Normal inline style > normal layered style
+layer-vs-inline-style.html	4/4	EtO7I8kaa7uqzrbO
 layers-basic.html	1/1	ZGkF
 parsing/layer-import-parsing.html	13/13	7rSZCcJpEnxyFfxjZLgjcDFMd5sAdOA7el1PgmCYvUxcvWoVxQWz
 parsing/layer.html	11/11	1Wh75FXX8eI3ELoZG5-lO2m4YT7WYnLXaV8Dnag1xJlP

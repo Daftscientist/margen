@@ -2260,7 +2260,7 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 
 ## 2026-12-23: what the script test layer supplies, and what it leaves failing
 
-**Problem.** The script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/` had 8,448 tests where "the engine gave another answer". The failures are sorted into groups 300 to 346 of the [gap list](plans/gaps/script-dom-html.md). Many of those answers came from the layer between Bun and the C interface.
+**Problem.** The script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/` had 8,448 tests where "the engine gave another answer". 371 of them turned out to need simulated input or WPT's server, which is a cause of its own now. The other 8,077 are sorted into groups 300 to 346 of the [gap list](plans/gaps/script-dom-html.md). Many of those answers came from the layer between Bun and the C interface.
 
 **Decision.**
 

@@ -84,7 +84,7 @@ RULES = [
     (345, r"patternMismatch", r"`v`|regular expression"),
     (345, r"/reflection-", r"^(area|HTMLAreaElement)\.(hreflang|type)|^link\.(as|blocking|fetchPriority|imageS)"
                            r"|^script\.(blocking|fetchPriority)|^(source|img)\.fetchP"),
-    (303, r"", r"\.shadowRoot\.|shadowRoot\.(querySelector|getElementById)'|Should have a shadow tree"),
+    (303, r"", r"\.shadowRoot\.|shadowRoot\.(querySelector|getElementById)'|Should have a shadow tree|'outerRoot\.|Multiple roots"),
     (302, r"popover-invoking-attribute|popover.*hint", r""),
     (302, r"popover", r"hint"),
     (346, r"processing-instruction-attributes", r""),

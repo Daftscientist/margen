@@ -171,7 +171,45 @@ interact/scripted/svg-small-big-path.html	2/5	4ZxbgnwA
 	F	Hit-test on a path whose… at (5, 104)~R3GI
 	F	Hit-test on a path whose… at (5, 107)~KhQU
 	F	Hit-test on a path whose… at (5, 110)~82Lo
-interact/scripted/tabindex-focus-flag.svg	0/39	-jQS3SjJ5x--6nAa7yyHDL09FjCXGxHPHiGPHpdbJeeuKImCLUMALo51N1lbNmF9PX2bQFWUQtSXS2OXTNnDTpxTZK4EejI1ep1zf5PPhRgGhZbMi0dPmnGCo0Ztshc3tSDRvEniwSj6wh-zwqquy0hQzHXs
+interact/scripted/tabindex-focus-flag.svg	1/39	-jQS
+	F	The document root elemen…e focusable.~mnGC
+	F	a should not be focusable.
+	F	a[href] should be focusable.
+	F	audio[controls] should be focusable.
+	F	circle[tabindex] should be focusable.
+	F	clipPath[tabindex] shoul…e focusable.~N1lb
+	F	defs[tabindex] should not be focusable.
+	F	desc[tabindex] should not be focusable.
+	F	ellipse[tabindex] should be focusable.
+	F	foreignObject[tabindex] …e focusable.~wh-z
+	F	g[tabindex] should be focusable.
+	F	iframe should be focusable.
+	F	image[tabindex] should be focusable.
+	F	line[tabindex] should be focusable.
+	F	linearGradient[tabindex]…e focusable.~HiGP
+	F	marker[tabindex] should not be focusable.
+	F	mask[tabindex] should not be focusable.
+	F	mesh[tabindex] should be focusable.
+	F	metadata[tabindex] shoul…e focusable.~zHXs
+	F	path[tabindex] should be focusable.
+	F	pattern[tabindex] should not be focusable.
+	F	polygon[tabindex] should be focusable.
+	F	radialGradient[tabindex]…e focusable.~TpxT
+	F	rect should not be focusable.
+	F	rect[tabindex] should be focusable.
+	F	script[tabindex] should not be focusable.
+	F	style[tabindex] should not be focusable.
+	F	svg should not be focusable.
+	F	svg[tabindex] should be focusable.
+	F	switch[tabindex] should be focusable.
+	F	symbol[tabindex] should not be focusable.
+	F	textPath[tabindex] should be focusable.
+	F	text[tabindex] should be focusable.
+	F	title[tabindex] should not be focusable.
+	F	tspan[tabindex] should be focusable.
+	F	unknown[tabindex] should be focusable.
+	F	use[tabindex] should be focusable.
+	F	video[controls] should be focusable.
 interact/scripted/text-hittest-001.html	0/1	fZAk
 interact/scripted/text-hittest-002.html	0/1	X5YE
 interact/scripted/text-hittest-003.html	0/1	3h4m
@@ -978,4 +1016,8 @@ types/scripted/SVGPointList-error-handling.html	2/16	UqEleVp-
 	F	polyline with no points …ders nothing~d1ec
 types/scripted/SVGRect-negative-dimensions.html	0/4	D3ryFuDYWqeHgM0_
 types/scripted/SVGRect.html	0/3	5cXUD1Q5m3iU
-types/scripted/event-handler-all-document-element-events.svg	0/16	93NCFxtFIa4iJcCIJiKnNkKfQ7YSUq6rc3fnjdgWjlY8lfhunT2_oUxhqHIau5G2
+types/scripted/event-handler-all-document-element-events.svg	12/16	FxtFIa4iJcCIJiKnNkKfUq6rc3fnjlY8nT2_oUxhqHIau5G2
+	F	oncontextmenu: property … not Element~lfhu
+	F	oncopy: property must be… not Element~jdgW
+	F	oncut: property must be … not Element~Q7YS
+	F	onpaste: property must b… not Element~93NC
