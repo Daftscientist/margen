@@ -3,8 +3,8 @@
 # scripts/margen-build and scripts/margen-engine start this workflow when they build on GitHub Actions
 # (MARGEN_BUILDER=gha, or Depot not available): they push the working tree as a throwaway commit, dispatch this workflow
 # on main with that commit and the request, wait for it, download its artifact and delete the commit's ref
-# (scripts/gha-build/client.sh). Other workflows call it too: platforms.yml for the core crates on every system, and
-# engine.yml and size.yml when they have no Depot credentials or Depot gave no result.
+# (scripts/gha-build/client.sh). Other workflows call it too: platforms.yml for the core crates on every system,
+# size.yml for the release sizes, and engine.yml when it has no Depot credentials or Depot gave no result.
 #
 # Two modes:
 #   crates   build and test each crate of `crates` on its own: scripts/gha-build/crates.sh, the loop the Depot backend
@@ -146,6 +146,9 @@ jobs:
         env:
           CRATES: ${{ inputs.crates }}
           CACHE_NAME: ${{ inputs.cache }}
+          # A pull request reads main's compiler cache and adds nothing to it: only its own runs could use what it adds,
+          # and it would push main's out of the space GitHub gives a repository.
+          SCCACHE_GHA_RW_MODE: ${{ github.event_name == 'pull_request' && 'READ_ONLY' || 'READ_WRITE' }}
         run: scripts/gha-build/runner.sh crates
 
       - name: Keep the results
@@ -204,8 +207,7 @@ jobs:
         run: sccache --stop-server || true
 
       - name: Save the compiler cache
-        # A pull request reads main's cache and does not keep one of its own: only its own runs could use it, and each
-        # would push main's out of the space GitHub gives a repository.
+        # Not for a pull request, for the same reason as in the crates job.
         if: always() && github.event_name != 'pull_request'
         uses: actions/cache/save@v4
         with:
