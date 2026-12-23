@@ -7,8 +7,8 @@ use std::sync::{Arc, Weak};
 
 use margen::cssom::HtmlElementCssom;
 use margen::cssom_view::{DocumentCssomView, ElementCssomView, HtmlElementCssomView, RangeCssomView};
-use margen::dom::{Document, Element, EventListener};
-use margen::html::{DomImplementationHtml, HtmlElement};
+use margen::dom::{Document, Element, EventListener, ShadowRootInit, ShadowRootMode};
+use margen::html::{DomImplementationHtml, HtmlElement, HtmlInputElement};
 use margen::{Engine, Window, WindowInit};
 use serde_json::Value as Json;
 
@@ -146,6 +146,54 @@ fn an_answer_follows_every_kind_of_change() {
     // An element that is not in the document has no box.
     let loose = HtmlElement::downcast(&inserted).unwrap();
     assert_eq!((loose.offset_width().unwrap(), loose.offset_parent().unwrap().is_none()), (0, true));
+}
+
+#[test]
+fn a_state_that_changes_from_script_changes_styles_and_geometry() {
+    let page = "<!doctype html><style>input { display: none } div { height: 10px } input:checked + div { height: 50px }</style><input type=checkbox><div></div>";
+    let window = window(page, LAYOUT);
+    let document = window.document();
+    let input = HtmlInputElement::downcast(&element(&document, "input")).unwrap();
+    let div = html_element(&document, "div");
+    let heights = || (window.get_computed_style(&div, None).unwrap().get_property_value("height").unwrap(), div.offset_height().unwrap());
+    assert_eq!(heights(), ("10px".into(), 10));
+    // No attribute and no node changes here, only whether the box is checked.
+    input.set_checked(true).unwrap();
+    assert_eq!(heights(), ("50px".into(), 50));
+    input.set_checked(false).unwrap();
+    assert_eq!(heights(), ("10px".into(), 10));
+}
+
+#[test]
+fn an_element_that_moves_is_laid_out_with_the_styles_of_its_new_place() {
+    let first = window("<!doctype html><style>#m { height: 10px }</style><div id=m></div>", LAYOUT);
+    let second = window("<!doctype html><style>#m { height: 44px } section #m { height: 7px }</style><section></section>", LAYOUT);
+    let moved = html_element(&first.document(), "#m");
+    assert_eq!(moved.offset_height().unwrap(), 10);
+
+    // Nothing in the second window has been laid out or styled yet.
+    let body = element(&second.document(), "body");
+    body.append_child(&moved).unwrap();
+    assert_eq!(moved.offset_height().unwrap(), 44, "it has the rules of the window it is in now");
+
+    // Within one document, with a change that drops the styles of the document while the element is out of it.
+    moved.remove().unwrap();
+    html_element(&second.document(), "body").style().set_property("margin", "0", None).unwrap();
+    element(&second.document(), "section").append_child(&moved).unwrap();
+    assert_eq!(moved.offset_height().unwrap(), 7);
+}
+
+#[test]
+fn a_shadow_root_ends_the_layout_that_was_kept() {
+    let window = window("<!doctype html><div id=host><p style='height: 30px'></p></div>", LAYOUT);
+    let document = window.document();
+    let child = html_element(&document, "p");
+    assert_eq!(child.offset_height().unwrap(), 30);
+    // The child is not displayed any more. Shadow trees are not laid out yet, so the answer is an error, not the old height.
+    element(&document, "#host").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
+    let error = child.offset_height().unwrap_err();
+    assert_eq!(error.name, "NotSupportedError");
+    assert!(error.message.contains("shadow tree"), "{}", error.message);
 }
 
 #[test]
