@@ -2930,8 +2930,9 @@ fn document_forms(window: &Window) -> Result<(), DomException> {
 fn document_get_element_by_id(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.getElementById]
-    let main = document.get_element_by_id("main")?;
-    show_maybe_node("main", main.as_ref().map(|node| Node::clone(node)));
+    let Some(list) = document.get_element_by_id("list")? else { return Ok(()) };
+    let name = list.tag_name();
+    show_text("name", &name);
     show_finished();
     // [example end]
     Ok(())
@@ -2940,8 +2941,9 @@ fn document_get_element_by_id(window: &Window) -> Result<(), DomException> {
 fn document_get_elements_by_class_name(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.getElementsByClassName]
-    let cards = document.get_elements_by_class_name("card active")?;
-    show_object("cards", "HtmlCollection", true);
+    let items = document.get_elements_by_class_name("item")?;
+    let count = items.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -2951,7 +2953,8 @@ fn document_get_elements_by_name(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.getElementsByName]
     let fields = document.get_elements_by_name("email")?;
-    show_object("fields", "NodeList", true);
+    let count = fields.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -2961,7 +2964,8 @@ fn document_get_elements_by_tag_name(window: &Window) -> Result<(), DomException
     let document = window.document();
     // [example Document.getElementsByTagName]
     let paragraphs = document.get_elements_by_tag_name("p")?;
-    show_object("paragraphs", "HtmlCollection", true);
+    let count = paragraphs.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -2970,8 +2974,9 @@ fn document_get_elements_by_tag_name(window: &Window) -> Result<(), DomException
 fn document_get_elements_by_tag_name_ns(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.getElementsByTagNameNS]
-    let circles = document.get_elements_by_tag_name_ns(Some("http://www.w3.org/2000/svg"), "circle")?;
-    show_object("circles", "HtmlCollection", true);
+    let items = document.get_elements_by_tag_name_ns(Some("http://www.w3.org/1999/xhtml"), "li")?;
+    let count = items.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -3081,8 +3086,9 @@ fn document_prepend(window: &Window) -> Result<(), DomException> {
 fn document_query_selector(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.querySelector]
-    let main = document.query_selector("main")?;
-    show_maybe_node("main", main.as_ref().map(|node| Node::clone(node)));
+    let Some(title) = document.query_selector("h1")? else { return Ok(()) };
+    let text = title.text_content();
+    show_maybe_text("text", &text);
     show_finished();
     // [example end]
     Ok(())
@@ -3091,8 +3097,9 @@ fn document_query_selector(window: &Window) -> Result<(), DomException> {
 fn document_query_selector_all(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Document.querySelectorAll]
-    let items = document.query_selector_all("li.done")?;
-    show_object("items", "NodeList", true);
+    let items = document.query_selector_all("li.item")?;
+    let count = items.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -3973,8 +3980,9 @@ fn element_get_attribute_node_ns(window: &Window) -> Result<(), DomException> {
 fn element_get_elements_by_class_name(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.getElementsByClassName]
-    let cards = element.get_elements_by_class_name("card active")?;
-    show_object("cards", "HtmlCollection", true);
+    let prices = element.get_elements_by_class_name("price")?;
+    let count = prices.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -3983,8 +3991,9 @@ fn element_get_elements_by_class_name(window: &Window) -> Result<(), DomExceptio
 fn element_get_elements_by_tag_name(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.getElementsByTagName]
-    let links = element.get_elements_by_tag_name("a")?;
-    show_object("links", "HtmlCollection", true);
+    let images = element.get_elements_by_tag_name("img")?;
+    let count = images.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -3993,8 +4002,9 @@ fn element_get_elements_by_tag_name(window: &Window) -> Result<(), DomException>
 fn element_get_elements_by_tag_name_ns(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.getElementsByTagNameNS]
-    let circles = element.get_elements_by_tag_name_ns(Some("http://www.w3.org/2000/svg"), "circle")?;
-    show_object("circles", "HtmlCollection", true);
+    let buttons = element.get_elements_by_tag_name_ns(Some("http://www.w3.org/1999/xhtml"), "button")?;
+    let count = buttons.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
     Ok(())
@@ -4114,8 +4124,8 @@ fn element_local_name(window: &Window) -> Result<(), DomException> {
 fn element_matches(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.matches]
-    let active = element.matches(".card.active")?;
-    show_flag("active", active);
+    let is_card = element.matches(".card")?;
+    show_flag("is_card", is_card);
     show_finished();
     // [example end]
     Ok(())
@@ -4203,8 +4213,9 @@ fn element_previous_element_sibling(window: &Window) -> Result<(), DomException>
 fn element_query_selector(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.querySelector]
-    let link = element.query_selector("a[href]")?;
-    show_maybe_node("link", link.as_ref().map(|node| Node::clone(node)));
+    let Some(price) = element.query_selector(".price")? else { return Ok(()) };
+    let text = price.text_content();
+    show_maybe_text("text", &text);
     show_finished();
     // [example end]
     Ok(())
@@ -4213,8 +4224,8 @@ fn element_query_selector(window: &Window) -> Result<(), DomException> {
 fn element_query_selector_all(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.querySelectorAll]
-    let items = element.query_selector_all("li.done")?;
-    let count = items.length();
+    let parts = element.query_selector_all("p, img")?;
+    let count = parts.length();
     show_whole("count", count);
     show_finished();
     // [example end]
@@ -4377,8 +4388,8 @@ fn element_toggle_attribute(window: &Window) -> Result<(), DomException> {
 fn element_webkit_matches_selector(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.webkitMatchesSelector]
-    let active = element.webkit_matches_selector(".active")?;
-    show_flag("active", active);
+    let is_card = element.webkit_matches_selector(".card")?;
+    show_flag("is_card", is_card);
     show_finished();
     // [example end]
     Ok(())

@@ -600,10 +600,12 @@ margen_html_collection* margen_document_scripts(margen_document* self);
  * {
  *     margen_status status = MARGEN_OK;
  *     margen_node_list* fields = NULL;
+ *     uint32_t count = 0;
  *
  *     status = margen_document_get_elements_by_name(document, margen_str_from_cstr("email"), &fields);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_node_list_length(fields);
  *
  * done:
  *     margen_node_list_release(fields);

@@ -4,7 +4,7 @@
 //! The short sentences of the reference (`docs/reference/*.tsv`): what each interface, member and argument is, and the
 //! task each member is listed under. `docs/reference/README.md` explains the files to writers.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// One interface of the reference: the section of the menu it is in, its web name and one sentence.
@@ -67,6 +67,16 @@ impl Words {
     /// What an argument is; `argument` in snake_case.
     pub fn param(&self, interface: &str, member: &str, argument: &str) -> Option<&str> {
         self.params.get(&format!("{interface}.{member}.{argument}")).or_else(|| self.params.get(argument)).map(String::as_str)
+    }
+
+    /// The sets of settings whose fields have words here: `EventInit` for `EventInit.bubbles`.
+    pub fn dictionaries(&self) -> BTreeSet<&str> {
+        self.params.keys().filter_map(|k| k.split_once('.')).filter(|(_, field)| !field.contains('.')).map(|(d, _)| d).collect()
+    }
+
+    /// What a field of a set of settings does; `field` in snake_case.
+    pub fn field(&self, dictionary: &str, field: &str) -> Option<&str> {
+        self.params.get(&format!("{dictionary}.{field}")).map(String::as_str)
     }
 
     /// Where a member stands on its page: the group's place, its place in the group, and the group's name. A line that

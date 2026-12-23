@@ -499,19 +499,19 @@ done
 forms = HTMLCollection
 done
 == Document.getElementById
-main = std::nullopt
+name = "UL"
 done
 == Document.getElementsByClassName
-cards = HTMLCollection
+count = 3
 done
 == Document.getElementsByName
-fields = NodeList
+count = 1
 done
 == Document.getElementsByTagName
-paragraphs = HTMLCollection
+count = 2
 done
 == Document.getElementsByTagNameNS
-circles = HTMLCollection
+count = 7
 done
 == Document.head
 head = <head>
@@ -545,10 +545,10 @@ done
 == Document.prepend
 done
 == Document.querySelector
-main = std::nullopt
+text = "Fruit stand"
 done
 == Document.querySelectorAll
-items = NodeList
+count = 3
 done
 == Document.readyState
 done
@@ -770,13 +770,13 @@ done
 attr = std::nullopt
 done
 == Element.getElementsByClassName
-cards = HTMLCollection
+count = 1
 done
 == Element.getElementsByTagName
-links = HTMLCollection
+count = 1
 done
 == Element.getElementsByTagNameNS
-circles = HTMLCollection
+count = 1
 done
 == Element.getHTML
 html = "<p class=\"price\">3</p><img src=\"lemon.png\" alt=\"A lemon\" width=\"40\"><button type=\"button\">Buy</button>"
@@ -809,7 +809,7 @@ done
 name = "div"
 done
 == Element.matches
-active = false
+is_card = true
 done
 == Element.moveBefore
 ! NotSupportedError: Element.moveBefore is disabled by a runtime setting
@@ -836,10 +836,10 @@ done
 before = <p>
 done
 == Element.querySelector
-link = std::nullopt
+text = "3"
 done
 == Element.querySelectorAll
-count = 0
+count = 2
 done
 == Element.remove
 done
@@ -880,7 +880,7 @@ done
 hidden = true
 done
 == Element.webkitMatchesSelector
-active = false
+is_card = true
 done
 == Event.bubbles
 bubbles = false

@@ -143,17 +143,19 @@ fn the_c_reference_has_its_strings_and_errors() {
 #[test]
 fn search_finds_types_errors_and_what_is_not_there_yet() {
     let python = text("python/search.json");
-    assert!(python.contains("[\"querySelector\",\"status.html#what-works-in-each-language\",\"Not in Python yet\",\"\",\"\"]"));
+    assert!(python.contains("[\"querySelector\",\"python/read.html#not-yet\",\"Not in Python yet\",\"\",\"\"]"));
     assert!(python.contains("ModuleNotFoundError"), "the words of an error lead to its guide");
     let rust = text("rust/search.json");
     assert!(rust.contains("[\"EventInit\",\"rust/reference/") && rust.contains("downcast"));
     assert!(!rust.contains("[\"querySelector\",\"status.html"));
+    assert!(rust.contains("[\"set_text_content\",\"rust/reference/Node.html#textContent\""), "the call that sets a value is found by its own name");
+    assert!(python.contains("\"python/errors.html#InvalidCharacterError\""), "an error leads to its line in the guide");
 }
 
 #[test]
 fn a_language_with_few_jobs_says_so() {
     for (lang, part) in [("python", true), ("bun", true), ("rust", false), ("cpp", false), ("c", false)] {
-        assert_eq!(text(&format!("{lang}/index.html")).contains(">First part</span></a>"), part, "{lang}");
+        assert_eq!(text(&format!("{lang}/index.html")).contains(">Early version</span></a>"), part, "{lang}");
     }
 }
 
@@ -229,4 +231,76 @@ fn the_c_guides_say_the_rules_of_memory_plainly() {
     assert!(text("c/sanitizers.md").contains("-fsanitize=address"), "how to find a mistake");
     assert!(text("llms-full-c.txt").contains("Page: c/ownership.md"), "the memory rules are in the C file");
     assert!(!text("llms-full-python.txt").contains("c/ownership"), "and only there");
+}
+
+/// Every call in a piece of code: its name, and the text after its `(`.
+fn calls(code: &str) -> Vec<(&str, &str)> {
+    let is_name = |c: char| c.is_alphanumeric() || c == '_';
+    code.match_indices('(').map(|(at, _)| (code[..at].rsplit(|c| !is_name(c)).next().unwrap(), &code[at + 1..])).filter(|(name, _)| !name.is_empty()).collect()
+}
+
+/// How many arguments a call passes, from the text after its `(`.
+fn arguments(after: &str) -> usize {
+    let (mut depth, mut commas, mut any, mut quote) = (0, 0, false, None);
+    for c in after.chars() {
+        match (quote, c) {
+            (Some(q), _) => {
+                if c == q {
+                    quote = None;
+                }
+            }
+            (None, ')') if depth == 0 => break,
+            (None, '"' | '\'' | '`') => (quote, any) = (Some(c), true),
+            (None, '(' | '[' | '{') => (depth, any) = (depth + 1, true),
+            (None, ')' | ']' | '}') => depth -= 1,
+            (None, ',') if depth == 0 => commas += 1,
+            _ => any |= !c.is_whitespace(),
+        }
+    }
+    if any { commas + 1 } else { 0 }
+}
+
+#[test]
+fn every_call_a_program_shows_is_found_by_its_name() {
+    // A reader copies a name out of an example into the search.
+    let docs = common::checkout();
+    let mut lost = Vec::new();
+    for lang in Lang::ALL {
+        let search = text(&format!("{}/search.json", lang.slug()));
+        let names: std::collections::BTreeSet<String> = docs.surface.names_with_arguments(lang).into_values().flatten().map(|(_, _, name)| name).collect();
+        for program in docs.programs.names(lang).filter(|p| *p != "reference") {
+            for (name, _) in calls(&docs.programs.get(lang, program).unwrap().code) {
+                if names.contains(name) && !search.contains(&format!("[\"{name}\",")) {
+                    lost.push(format!("{}: {name} in {program}", lang.slug()));
+                }
+            }
+        }
+    }
+    assert_eq!(lost, Vec::<String>::new());
+}
+
+#[test]
+fn an_example_passes_no_more_than_its_signature_takes() {
+    let docs = common::checkout();
+    let (mut seen, mut wrong) = (0, Vec::new());
+    for lang in [Lang::Python, Lang::Bun] {
+        let known = docs.surface.names_with_arguments(lang);
+        for (member, code) in &docs.programs.get(lang, "reference").unwrap().examples {
+            let (interface, web) = member.split_once('.').unwrap();
+            let Some(declarations) = known.get(&(interface.to_string(), web.to_string())) else { continue };
+            // `add(*tokens: str)` and `add(...tokens: string[])` take any number.
+            if docs.surface.declarations(lang, interface, web).is_some_and(|all| all.iter().any(|d| d.signature.contains("*tokens") || d.signature.contains("..."))) {
+                continue;
+            }
+            for (name, after) in calls(code) {
+                let Some(most) = declarations.iter().filter(|d| d.2 == name || (web == "constructor" && name == interface)).map(|d| d.1).max() else { continue };
+                seen += 1;
+                if arguments(after) > most {
+                    wrong.push(format!("{} {member} takes {most}: {code}", lang.slug()));
+                }
+            }
+        }
+    }
+    assert!(seen > 20, "only {seen} calls were looked at");
+    assert_eq!(wrong, Vec::<String>::new());
 }

@@ -12,7 +12,7 @@ signatures and which language has a call come from the bindings; only the words 
 | `members.tsv` | One sentence for each member that has no longer description |
 | `interfaces.tsv` | The interfaces in the order of the reference, each in one sentence |
 | `groups.tsv` | The task that each member is listed under |
-| `params.tsv` | What each argument is |
+| `params.tsv` | What each argument is, and each setting of a dictionary (`EventInit.bubbles`) |
 | `library.tsv` | C only: the strings, errors and other calls of `margen/abi.h` that belong to no interface |
 | `objects.tsv`, `values.tsv` | Where the examples get their objects, and the values they set |
 | [`margen.idl`](margen.idl) | The API that only Margen has (`Window` and the output functions), as WebIDL |

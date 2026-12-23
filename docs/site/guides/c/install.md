@@ -29,13 +29,4 @@ python3 distribution/package.py sdk --output sdk \
 
 The first build takes a while. The folder in `sdk` now has the library and its headers.
 
-## 3. Build your program
-
-```sh
-export PKG_CONFIG_PATH=$(echo ~/margen/sdk/margen-*/lib/pkgconfig)
-cc quickstart.c $(pkg-config --cflags --libs margen) \
-  -Wl,-rpath,$(pkg-config --variable=libdir margen) -o quickstart
-./quickstart
-```
-
-Next, [write that program](quickstart.md).
+Next, [write your first program](quickstart.md).

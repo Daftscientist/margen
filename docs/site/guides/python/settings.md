@@ -4,6 +4,7 @@ group: Tasks
 order: 6
 summary: Choose the size, the sharpness and the theme of a page.
 short: Pass settings by name when you open the window. What you leave out has a sensible value.
+search: size, resize, viewport, dark mode
 ---
 
 {{program settings}}

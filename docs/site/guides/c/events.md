@@ -4,13 +4,14 @@ group: Tasks
 order: 7
 summary: Call a function when something happens in the page.
 short: Make a listener from a function and a pointer of yours. Fire events yourself.
+search: onclick, click, callback, listener, user_data
 ---
 
 {{program listen}}
 
 ## Your pointer
 
-The second argument of `margen_event_listener_new` comes back in every call. Use it to reach your own data.
+The second argument of {{EventListener.constructor}} comes back in every call. Use it to reach your own data.
 
 The third argument is a function that frees that data when the listener goes away. Pass `NULL` when there is nothing to free.
 

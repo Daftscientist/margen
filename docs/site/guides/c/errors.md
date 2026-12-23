@@ -4,6 +4,7 @@ group: Tasks
 order: 9
 summary: Read the status of a call, and the message behind it.
 short: A call that can fail gives a `margen_status`. Zero, or `MARGEN_OK`, means that it worked.
+search: exception, raise, throw, catch, try, DOMException
 ---
 
 {{program errors}}

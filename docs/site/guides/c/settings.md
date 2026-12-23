@@ -3,7 +3,8 @@ title: Window settings
 group: Tasks
 order: 6
 summary: Choose the size, the sharpness and the theme of a page.
-short: Fill in a `margen_window_init`. Set the defaults first, then change what you need.
+short: Fill in a {{Window.constructor as margen_window_init}}. Set the defaults first, then change what you need.
+search: size, resize, viewport, dark mode
 ---
 
 {{program settings}}
@@ -23,4 +24,4 @@ short: Fill in a `margen_window_init`. Set the defaults first, then change what 
 
 ## A wrong value
 
-No window is made, and `margen_window_new` gives the reason as a status.
+No window is made, and {{Window.constructor}} gives the reason as a status.

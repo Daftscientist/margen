@@ -1,9 +1,9 @@
 # The interfaces of the reference, in the order the pages list them: section, interface, what it is in one sentence.
 # "Most used" comes first; the rest of a section follows its first line.
-Page	Window	A page: the document, its size and its settings.
-Page	Document	The parsed page. Everything you do starts here.
-Page	Element	One element, such as `<p>` or `<a>`. Most of what you do is here.
-Page	Node	What every part of the page is: elements, text and comments.
+Page	Window	A page with its document, its size and its settings.
+Page	Document	The parsed page, where everything you do starts.
+Page	Element	One element, such as `<p>` or `<a>`, where you do most of your work.
+Page	Node	What every part of the page is, be it an element, text or a comment.
 Page	HTMLElement	What every HTML element adds, such as `title` and `style`.
 Page	DocumentFragment	A bag of nodes to add to a page in one go.
 Page	ShadowRoot	The hidden tree of an element.
@@ -22,7 +22,7 @@ Events	FormDataEvent	The fields of a form were collected.
 Events	ToggleEvent	A `<details>` or a popover opened or closed.
 Events	AbortController	Stops what you gave its signal to.
 Events	AbortSignal	Tells its listeners to stop.
-Styles	CSSStyleDeclaration	A set of CSS properties: an element's own, a rule's or the computed ones.
+Styles	CSSStyleDeclaration	The CSS properties of an element or a rule, or the computed ones.
 Styles	CSSStyleSheet	One style sheet, whose rules you can change.
 Styles	StyleSheet	What every style sheet has.
 Styles	StyleSheetList	The style sheets of a page.

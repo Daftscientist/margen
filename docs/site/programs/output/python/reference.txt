@@ -13,8 +13,14 @@ done
 == Document.createElement
 name = "BUTTON"
 done
+== Document.downcast
+missing = True
+done
 == Element.classList
 value = "home big"
+done
+== Element.downcast
+name = "HTML"
 done
 == Element.getAttribute
 lang = "en"
@@ -52,6 +58,9 @@ went_on = True
 done
 == Node.appendChild
 full = True
+done
+== Node.downcast
+HTML
 done
 == Node.firstChild
 name = "HTML"

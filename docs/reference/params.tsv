@@ -1,11 +1,23 @@
 # What each argument is, in a few words: the argument's name in snake_case, or Interface.member.name where one member
-# means something else by it, then the words. A name in "options" or "init" is a set of settings.
+# means something else by it, then the words. A name in "options" or "init" is a set of settings: `EventInit.bubbles`
+# says what one of them does.
 Document.constructor.document	any document you have; the new one does not join its page
 Document.createElement.local_name	the name of the tag, such as `"li"`
 Document.createElement.options	only for custom elements
 Document.createProcessingInstruction.target	the name after `<?`
 Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
 Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+Element.downcast.other	a node, or what an event says it happened to
+Node.downcast.other	what an event says it happened to
+Document.downcast.other	a node, or what an event says it happened to
+EventInit.bubbles	also tell the elements around it
+EventInit.cancelable	a listener may stop what would follow
+EventInit.composed	may leave a shadow tree
+EventListenerOptions.capture	run on the way down, before the element's own listeners
+AddEventListenerOptions.capture	run on the way down, before the element's own listeners
+AddEventListenerOptions.passive	the listener will not call `preventDefault`
+AddEventListenerOptions.once	run once, then remove it
+AddEventListenerOptions.signal	remove it when this signal aborts
 Window.batch.context	passed to your function as it is
 Window.batch.f	what to run
 Window.batch.function	what to run; it gets the window's document

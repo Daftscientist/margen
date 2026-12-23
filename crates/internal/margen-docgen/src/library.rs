@@ -103,6 +103,7 @@ pub fn page(docs: &Docs) -> Page {
             sentence: [entry.sentence.as_str(), entry.more.as_str()].join(" ").trim().to_string(),
             more: Vec::new(),
             params: Vec::new(),
+            fields: Vec::new(),
             returns: None,
             errors: None,
             badge: None,
@@ -113,7 +114,7 @@ pub fn page(docs: &Docs) -> Page {
             mdn: None,
             strange: Vec::new(),
         };
-        pieces.push(refpages::member_piece(Lang::C, &member, false, "../../"));
+        pieces.push(refpages::member_piece(Lang::C, &member, false, "../../", &refpages::Links::new()));
     }
     let (id, title) = ("status-codes", "Status codes");
     let mut html = format!("{}<div class=\"table codes\"><table><thead><tr><th>Status</th><th>Number</th></tr></thead><tbody>", markdown::heading(2, id, title));

@@ -4,7 +4,7 @@
 // The examples of the Bun reference: one function for each member the package has. The site shows the lines between the
 // marks, and what they gave. Each example starts from a fresh page.
 
-import { Document, Element, Event, EventListener, Window } from "margen";
+import { Document, Element, Event, EventListener, Node, Window } from "margen";
 
 function show_result(name, value) {
   console.log(name, "=", typeof value === "string" ? JSON.stringify(value) : String(value));
@@ -42,6 +42,19 @@ const examples = {
     // [example Document.createElement]
     const button = document.createElement("button");
     const name = button.tagName;
+    // [example end]
+    show_result("name", name);
+  },
+  "Document.downcast"({ document }) {
+    // [example Document.downcast]
+    const missing = Document.downcast(document.firstChild) === null;
+    // [example end]
+    show_result("missing", missing);
+  },
+  "Element.downcast"({ document }) {
+    // [example Element.downcast]
+    const page = Element.downcast(document.firstChild);
+    const name = page.tagName;
     // [example end]
     show_result("name", name);
   },
@@ -125,6 +138,12 @@ const examples = {
     const wentOn = element.dispatchEvent(new Event("click"));
     // [example end]
     show_result("wentOn", wentOn);
+  },
+  "Node.downcast"({ element }) {
+    // [example Node.downcast]
+    element.addEventListener("click", (event) => console.log(Node.downcast(event.currentTarget).nodeName));
+    element.dispatchEvent(new Event("click"));
+    // [example end]
   },
   "Node.appendChild"({ document, element }) {
     // [example Node.appendChild]

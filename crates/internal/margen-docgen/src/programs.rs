@@ -60,7 +60,7 @@ impl Programs {
                 }
             }
         }
-        for file in ["c/helpers.h", "cmake/CMakeLists.txt"] {
+        for file in ["c/helpers.h", "cmake/CMakeLists.txt", "pages/reference.html"] {
             if let Ok(text) = std::fs::read_to_string(dir.join(file)) {
                 p.files.insert(file.to_string(), parse(String::new(), &text).code);
             }

@@ -28,7 +28,7 @@ function look(thumb) {
     const box = e.getBoundingClientRect();
     if (box.width && (box.right > screen + 1 || box.left < -1) && !cuts(e)) problems.push(`sticks out of the screen: ${name(e)}`);
     // A link inside a sentence is as tall as its line; everything else is for a thumb.
-    const inText = e.matches("article :is(p, li, td, dd, h1, h2, h3) a:not(.cards a, .go-first), .short a, .foot p a");
+    const inText = e.matches(".sig a, article :is(p, li, td, dd, h1, h2, h3) a:not(.cards a, .go-first), .short a, .foot p a");
     if (e.matches("a, button, summary, input") && !inText && (box.height < thumb - 0.5 || box.width < thumb - 0.5)) problems.push(`${Math.round(box.width)} by ${Math.round(box.height)} is too small for a thumb: ${name(e)}`);
     if (e.matches("pre") && e.scrollWidth > e.clientWidth && !/auto|scroll/.test(getComputedStyle(e).overflowX)) problems.push(`code that cannot be scrolled: ${name(e)}`);
   }

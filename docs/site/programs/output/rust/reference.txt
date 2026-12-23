@@ -497,19 +497,19 @@ done
 forms = HtmlCollection
 done
 == Document.getElementById
-main = None
+name = "UL"
 done
 == Document.getElementsByClassName
-cards = HtmlCollection
+count = 3
 done
 == Document.getElementsByName
-fields = NodeList
+count = 1
 done
 == Document.getElementsByTagName
-paragraphs = HtmlCollection
+count = 2
 done
 == Document.getElementsByTagNameNS
-circles = HtmlCollection
+count = 7
 done
 == Document.head
 head = <head>
@@ -541,10 +541,10 @@ done
 == Document.prepend
 done
 == Document.querySelector
-main = None
+text = "Fruit stand"
 done
 == Document.querySelectorAll
-items = NodeList
+count = 3
 done
 == Document.readyState
 done
@@ -762,13 +762,13 @@ done
 attr = None
 done
 == Element.getElementsByClassName
-cards = HtmlCollection
+count = 1
 done
 == Element.getElementsByTagName
-links = HtmlCollection
+count = 1
 done
 == Element.getElementsByTagNameNS
-circles = HtmlCollection
+count = 1
 done
 == Element.getHTML
 html = "<p class=\"price\">3</p><img src=\"lemon.png\" alt=\"A lemon\" width=\"40\"><button type=\"button\">Buy</button>"
@@ -801,7 +801,7 @@ done
 name = "div"
 done
 == Element.matches
-active = false
+is_card = true
 done
 == Element.namespaceURI
 ns = "http://www.w3.org/1999/xhtml"
@@ -826,10 +826,10 @@ done
 before = <p>
 done
 == Element.querySelector
-link = None
+text = "3"
 done
 == Element.querySelectorAll
-count = 0
+count = 2
 done
 == Element.remove
 done
@@ -870,7 +870,7 @@ done
 hidden = true
 done
 == Element.webkitMatchesSelector
-active = false
+is_card = true
 done
 == Event.bubbles
 bubbles = false

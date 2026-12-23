@@ -3,7 +3,8 @@ title: Listen to events
 group: Tasks
 order: 7
 summary: Run a lambda when something happens in the page.
-short: Make a listener from a lambda and add it. Fire events yourself with `dispatch_event`.
+short: Make a listener from a lambda and add it. Fire events yourself with {{EventTarget.dispatchEvent}}.
+search: onclick, click, callback, listener
 ---
 
 {{program listen}}

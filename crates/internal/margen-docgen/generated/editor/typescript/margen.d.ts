@@ -3641,6 +3641,7 @@ declare module "margen" {
          * @example
          * ```ts
          * const paragraphs = document.getElementsByTagName("p");
+         * const count = paragraphs.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html
@@ -3655,7 +3656,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const circles = document.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle");
+         * const items = document.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "li");
+         * const count = items.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html
@@ -3670,7 +3672,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const cards = document.getElementsByClassName("card active");
+         * const items = document.getElementsByClassName("item");
+         * const count = items.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html
@@ -4243,6 +4246,7 @@ declare module "margen" {
          * @example
          * ```ts
          * const fields = document.getElementsByName("email");
+         * const count = fields.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html
@@ -4625,7 +4629,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const main = document.querySelector("main");
+         * const title = document.querySelector("h1")!;
+         * const text = title.textContent;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html
@@ -4643,7 +4648,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const items = document.querySelectorAll("li.done");
+         * const items = document.querySelectorAll("li.item");
+         * const count = items.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html
@@ -4659,7 +4665,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const main = document.getElementById("main");
+         * const list = document.getElementById("list")!;
+         * const name = list.tagName;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Document.html
@@ -5422,7 +5429,7 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const active = element.matches(".card.active");
+         * const is_card = element.matches(".card");
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html
@@ -5439,7 +5446,7 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const active = element.webkitMatchesSelector(".active");
+         * const is_card = element.webkitMatchesSelector(".card");
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html
@@ -5455,7 +5462,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const links = element.getElementsByTagName("a");
+         * const images = element.getElementsByTagName("img");
+         * const count = images.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html
@@ -5470,7 +5478,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const circles = element.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle");
+         * const buttons = element.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "button");
+         * const count = buttons.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html
@@ -5485,7 +5494,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const cards = element.getElementsByClassName("card active");
+         * const prices = element.getElementsByClassName("price");
+         * const count = prices.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html
@@ -6890,7 +6900,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const link = element.querySelector("a[href]");
+         * const price = element.querySelector(".price")!;
+         * const text = price.textContent;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html
@@ -6908,8 +6919,8 @@ declare module "margen" {
          *
          * @example
          * ```ts
-         * const items = element.querySelectorAll("li.done");
-         * const count = items.length;
+         * const parts = element.querySelectorAll("p, img");
+         * const count = parts.length;
          * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html

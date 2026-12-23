@@ -62,7 +62,8 @@ addEventListener("pageshow", (event) => {
   if (!event.persisted) return;
   applyTheme();
   const saved = recall("margen-language");
-  if (!pageLanguage && saved in NAMES && saved !== language) chooseLanguage(saved);
+  if (pageLanguage) remember("margen-language", pageLanguage);
+  else if (saved in NAMES && saved !== language) chooseLanguage(saved);
 });
 
 const fileOf = (link) => link.pathname.split("/").pop() || "index.html";
@@ -79,11 +80,25 @@ function placeOnPage() {
   return last ? `#${last.id}` : "";
 }
 
-/** A change of language keeps the page, and the member or section you are looking at. */
+/** A change of language keeps the page, and the member or section you are looking at. A language without this page shows
+ * its first one, which then says what is not there. */
 document.addEventListener("click", (event) => {
   const link = event.target.closest(".languages a");
-  if (link && !link.matches("[aria-current], .away") && fileOf(link) === fileOf(location)) link.hash = placeOnPage();
+  if (link?.matches(".away")) {
+    const title = one("article h1");
+    try { sessionStorage.setItem("margen-lacks", JSON.stringify({ language: link.dataset.lang, name: title.textContent, code: !!one("code", title) })); } catch { /* then it only shows its first page */ }
+  } else if (link && !link.matches("[aria-current]") && fileOf(link) === fileOf(location)) link.hash = placeOnPage();
 });
+
+const make = (tag, ...inside) => { const element = document.createElement(tag); element.append(...inside); return element; };
+const statusLink = (text) => Object.assign(make("a", text), { href: `${root}status.html#what-works-in-each-language` });
+
+/** A line under the title: what you came for is not in this language. */
+function sayLacks(name, isCode) {
+  const line = make("p", ...(isCode ? [make("code", name), " is ", statusLink(`not in ${NAMES[pageLanguage]} yet`), "."] : [`${NAMES[pageLanguage]} has no page “${name}”. `, statusLink("See what works today"), "."]));
+  line.className = "lacks";
+  (one("article > .part") ?? one("article h1")).after(line);
+}
 
 /** The address may name something that this language does not have yet. */
 function missing() {
@@ -91,12 +106,14 @@ function missing() {
   const name = idIn(location.hash);
   history.replaceState(history.state, "", location.pathname + location.search);
   if (!pageLanguage || !location.pathname.includes("/reference/") || !/^[A-Za-z]\w*$/.test(name)) return;
-  const line = Object.assign(document.createElement("p"), { className: "lacks" });
-  const link = Object.assign(document.createElement("a"), { href: `${root}status.html#what-works-in-each-language`, textContent: `not in ${NAMES[pageLanguage]} yet` });
-  line.append(Object.assign(document.createElement("code"), { textContent: name }), " is ", link, ".");
-  one("article h1").after(line);
+  sayLacks(name, true);
 }
 missing();
+try {
+  const lacks = JSON.parse(sessionStorage.getItem("margen-lacks"));
+  sessionStorage.removeItem("margen-lacks");
+  if (lacks && lacks.language === pageLanguage) sayLacks(lacks.name, lacks.code);
+} catch { /* private windows may refuse */ }
 
 // --- Copy buttons
 
@@ -115,6 +132,14 @@ async function copy(text) {
   }
 }
 
+// Read aloud, a button says which file it copies.
+all(".code").forEach((block, n) => {
+  const file = one(".file", block);
+  if (!file) return;
+  file.id = `file-${n}`;
+  one(".copy", block)?.setAttribute("aria-describedby", file.id);
+});
+
 document.addEventListener("click", async (event) => {
   const button = event.target.closest(".copy");
   if (!button) return;
@@ -126,33 +151,60 @@ document.addEventListener("click", async (event) => {
 
 // --- The menu on a narrow screen: the page's own menu, shown in a dialog so that the keyboard stays inside
 
+const desk = matchMedia("(min-width: 961px)");
 const menu = one("#site-menu");
 const drawer = document.createElement("dialog");
 drawer.className = "drawer";
-drawer.setAttribute("aria-label", "Menu");
 document.body.append(drawer);
 const place = document.createComment("menu");
+let leaving = 0;
+// What opens a dialog is a button, also where it is a link for a page without this script.
+for (const opener of all("[data-open]")) {
+  if (opener.tagName === "A") opener.setAttribute("role", "button");
+  opener.setAttribute("aria-haspopup", "dialog");
+}
+addEventListener("keydown", (event) => {
+  if (event.key !== " " || event.defaultPrevented || !event.target.matches?.("a[role=button]")) return;
+  event.preventDefault();
+  event.target.click();
+});
 
 /** Brings the current page into the middle of the menu, if it is not in view. Only the menu itself scrolls. */
 function showCurrent(scroller, selector) {
   const current = one(selector, scroller);
   if (!current) return null;
   const [box, view] = [current.getBoundingClientRect(), scroller.getBoundingClientRect()];
-  if (box.top < view.top || box.bottom > view.bottom - 40) scroller.scrollTop += box.top + box.height / 2 - view.top - view.height / 2;
+  // What stays at the top while the menu scrolls hides what is under it.
+  const lid = all(".first, .languages", scroller).filter((part) => getComputedStyle(part).position === "sticky").reduce((height, part) => Math.max(height, part.offsetHeight), 0);
+  const top = view.top + lid;
+  if (box.top < top || box.bottom > view.bottom - 40) scroller.scrollTop += box.top + box.height / 2 - (top + view.bottom) / 2;
   return current;
+}
+
+/** Puts the menu back into the page. */
+function putBack() {
+  clearTimeout(leaving);
+  leaving = 0;
+  if (place.parentNode) place.replaceWith(menu);
 }
 
 function openMenu(only) {
   if (!drawer.open) {
+    putBack();
     menu.replaceWith(place);
     drawer.append(menu);
+    drawer.setAttribute("aria-label", only === "languages" ? "Language" : "Menu");
     drawer.classList.toggle("only-languages", only === "languages");
     drawer.showModal();
     drawer.scrollTop = 0;
   }
   showCurrent(drawer, only === "languages" ? ".languages [aria-current]" : ".pages [aria-current]")?.focus({ preventScroll: true });
 }
-drawer.addEventListener("close", () => { if (place.parentNode) place.replaceWith(menu); });
+// The menu stays in the dialog until that has left the screen.
+drawer.addEventListener("close", () => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || desk.matches) putBack();
+  else leaving = setTimeout(putBack, 260);
+});
 drawer.addEventListener("click", (event) => {
   const link = event.target.closest("a");
   // You are there already.
@@ -160,7 +212,6 @@ drawer.addEventListener("click", (event) => {
   // A tap beside the menu, on its cross or on a link closes it.
   if (event.target === drawer || link || event.target.closest(".close")) drawer.close();
 });
-const desk = matchMedia("(min-width: 961px)");
 desk.addEventListener("change", () => { if (desk.matches && drawer.open) drawer.close(); });
 if (menu && desk.matches) showCurrent(menu, ".pages [aria-current]");
 
@@ -189,52 +240,82 @@ async function loadIndex() {
 }
 
 /** Names match however they are written: `get_attribute`, `getAttribute` and "get attribute" are the same. */
-const plain = (text) => text.toLowerCase().replace(/^margen_(?=.{4})/, "").replace(/[^a-z0-9]+/g, "");
+const plain = (text = "") => text.toLowerCase().replace(/^margen_(?=.{4})/, "").replace(/[^a-z0-9]+/g, "");
 const wordsOf = (text) => text.toLowerCase().split(/[^a-z0-9_+#]+/).filter(Boolean);
 
-function entryOf([title, url, kind, text, web]) {
+function entryOf([title, url, kind, text, web, type]) {
   // A guide has words that lead to it where a member has its name on the web.
   const guide = kind === "Guide" || kind === "Learn";
-  return { title, url, kind, text, guide, lacks: kind.startsWith("Not in "), names: [plain(title), guide ? "" : plain(web)].filter(Boolean), owner: plain(kind), words: guide ? wordsOf(web) : [], all: `${title} ${kind} ${text} ${web}`.toLowerCase() };
+  return { title, url, kind, text, guide, lacks: kind.startsWith("Not in "), names: [plain(title), guide ? "" : plain(web)].filter(Boolean), owner: plain(kind), type: plain(type), words: guide ? wordsOf(web) : [], all: `${title} ${kind} ${text} ${web}`.toLowerCase() };
 }
 
-/** How well an entry fits. `owner` is the object in `Element.id`: its member comes before the others of that name. */
-function score(entry, { query, owner, words }) {
+/** How well an entry fits. `owners` are the object in `Element.id`: its member comes before the others of that name. */
+function score(entry, { query, owners, words }) {
   const short = entry.names[0].length / 10;
   let points = 0;
   if (entry.names.includes(query)) points = 100;
   else if (entry.names.some((n) => n.startsWith(query))) points = 80 - short;
-  else if (entry.words.some((w) => w.startsWith(query))) points = 72;
+  // Several words, such as the message of an error, that a guide has all of.
+  else if (entry.guide && words.length > 1 && words.every((w) => entry.words.some((have) => have.startsWith(w)))) points = 75;
+  // A guide's word that starts with `_` is the end of many names: `_release`.
+  else if (entry.words.some((w) => w.startsWith(query) || (w[0] === "_" && query.endsWith(w.slice(1))))) points = 72;
   else if (entry.names.some((n) => n.endsWith(query))) points = 70 - short;
   else if (entry.names.some((n) => n.includes(query))) points = 60 - short;
   else if (words.every((w) => entry.all.includes(w))) points = 30;
   if (!points) return 0;
-  return points + (entry.guide ? 6 : 0) + (owner && entry.owner === owner ? 15 : 0) - (entry.lacks ? 29 : 0);
+  return points + (entry.guide ? 6 : 0) + (owners.includes(entry.owner) ? 15 : 0) - (entry.lacks ? 29 : 0);
 }
 
+/** What you look for: a name, the object before it if there is one, and all the words. A pasted call counts without its
+ * arguments, and an assignment as the side that names a member. */
 function wanted() {
-  const parts = field.value.split(/\.|::|->/).map((part) => part.replace(/\(.*$/, "")).filter((part) => plain(part));
-  return { query: plain(parts.at(-1) ?? ""), owner: plain(parts.at(-2) ?? ""), words: wordsOf(field.value) };
+  let text = field.value;
+  for (let before; before !== text;) {
+    before = text;
+    text = text.replace(/\([^()]*\)/g, "");
+  }
+  const named = /\.|::|->/;
+  text = text.replace(/\([^]*$/, "").split(/=(?!=)/).find((side, n, sides) => sides.length === 1 || named.test(side)) || field.value;
+  const parts = text.replace(/^\s*(new|await|return)\s+/, "").split(/\.|::|->/).filter((part) => plain(part));
+  const owner = plain(parts.at(-2));
+  // In `class_list.add` the object has a type, and `add` is that type's.
+  const owners = owner ? [owner, ...index.filter((e) => e.type && e.names.includes(owner)).map((e) => e.type)] : [];
+  return { query: plain(parts.at(-1)), owners, words: wordsOf(text) };
+}
+
+/** The rows to show: what you can use, best first. A name that this language lacks stands among them if it is just what you
+ * typed and nothing else has that name; otherwise two such names come at the end. */
+function results(what) {
+  const fits = index.map((e) => [score(e, what), e]).filter(([points]) => points > 0).sort((a, b) => b[0] - a[0]);
+  const exact = ([, e]) => e.names.includes(what.query);
+  // `Text` and `text` are one name to a reader.
+  const lacking = fits.filter(([, e]) => e.lacks).filter(([, e], n, list) => list.findIndex(([, other]) => other.names[0] === e.names[0]) === n);
+  const named = lacking.filter((row) => exact(row) && !fits.some((other) => !other[1].lacks && exact(other)));
+  const usable = fits.filter(([, e]) => !e.lacks).slice(0, 12 - named.length);
+  const near = lacking.filter((row) => !named.includes(row));
+  const some = near.slice(0, usable.length + named.length ? 2 : 3);
+  const rest = near.length - some.length;
+  const rows = [...[...usable, ...named].sort((a, b) => b[0] - a[0]), ...some].map(([, e]) => e);
+  if (rest) rows.push({ title: `${rest} more ${rest === 1 ? "is" : "are"} not in ${NAMES[language]} yet`, url: "status.html#what-works-in-each-language", kind: "", text: "", more: true });
+  return rows;
+}
+
+/** A name that may break after `_` or before a capital letter. */
+function breakable(name) {
+  const parts = name.replace(/_(?=.)|[a-z](?=[A-Z])/g, "$&\n").split("\n");
+  return parts.flatMap((part, n) => (n ? [document.createElement("wbr"), part] : [part]));
 }
 
 function find() {
   if (!search.open) return;
   if (!index) return say(failed ? "Search could not load. Check your connection and try again." : "Loading");
   const what = wanted();
-  let found;
-  if (what.query) {
-    found = index.map((e) => [score(e, what), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, 12).map(([, e]) => e);
-  } else {
-    found = index.filter((e) => e.kind === "Guide" && /quickstart|cookbook|errors|events|change/.test(e.url) && !e.url.includes("#")).slice(0, 5);
-  }
-  if (!found.length) return say("Nothing by that name. Try a shorter word.");
+  const found = what.query ? results(what) : index.filter((e) => e.kind === "Guide" && /quickstart|cookbook|errors|events|change/.test(e.url) && !e.url.includes("#")).slice(0, 5);
+  if (!found.length) return say("Nothing found. ", statusLink("See what works today"));
   hits.replaceChildren(...found.map((entry, n) => {
-    const link = Object.assign(document.createElement("a"), { href: root + entry.url, id: `hit-${n}`, tabIndex: -1 });
+    const link = Object.assign(make("a", make("b", ...breakable(entry.title)), make("span", ...breakable(entry.kind)), make("small", entry.text)), { href: root + entry.url, id: `hit-${n}`, tabIndex: -1 });
     link.setAttribute("role", "option");
-    const title = Object.assign(document.createElement("b"), { textContent: entry.title });
-    const kind = Object.assign(document.createElement("span"), { textContent: entry.kind });
-    const text = Object.assign(document.createElement("small"), { textContent: entry.text });
-    link.append(title, kind, text);
+    link.classList.toggle("more", !!entry.more);
     return link;
   }));
   hits.scrollTop = 0;
@@ -246,12 +327,12 @@ function find() {
 }
 
 /** A message in place of the results. */
-function say(text) {
+function say(...message) {
   hits.replaceChildren();
   field.setAttribute("aria-expanded", "false");
   field.removeAttribute("aria-activedescendant");
   said.className = "said";
-  said.textContent = text;
+  said.replaceChildren(...message);
 }
 
 function choose(n, scroll = true) {

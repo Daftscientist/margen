@@ -4,7 +4,7 @@ group: Start
 order: 1
 summary: Get Margen running with Bun.
 short: Margen is not published yet, so build it once from source. Then link the package into your project.
-search: npm, bun add, node_modules, Cannot find package margen, package
+search: npm, bun add, node_modules, Cannot find package margen, package, MARGEN_LIBRARY, the Margen library could not be loaded
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, Bun 1.1 or newer, and [Rust](https://rustup.rs).
@@ -22,7 +22,6 @@ sudo apt install clang-20 lld-20 pkg-config libglib2.0-dev \
 git clone https://github.com/Daftscientist/margen ~/margen
 cd ~/margen
 cargo build --release -p margen
-export MARGEN_LIBRARY=$PWD/target/release/libmargen.so
 ```
 
 The first build takes a while. Later ones are quick.
@@ -30,10 +29,13 @@ The first build takes a while. Later ones are quick.
 ## 3. Link the package
 
 ```sh
+export MARGEN_LIBRARY=$PWD/target/release/libmargen.so
 (cd bindings/js && bun link)
 mkdir ~/hello && cd ~/hello
 bun link margen
 ```
+
+Set `MARGEN_LIBRARY` again in each new terminal.
 
 ## 4. Try it
 

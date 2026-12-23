@@ -558,6 +558,7 @@ Returns: an `HTMLCollection`.
 
 ```example
 paragraphs = document.getElementsByTagName("p")
+count = paragraphs.length
 ```
 
 ## getElementsByTagNameNS
@@ -567,7 +568,8 @@ Every element with the given namespace and local name. `"*"` for either matches 
 Returns: an `HTMLCollection`.
 
 ```example
-circles = document.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle")
+items = document.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "li")
+count = items.length
 ```
 
 ## getElementsByClassName
@@ -577,7 +579,8 @@ Every element that has all the given classes (separated by spaces, in any order)
 Returns: an `HTMLCollection`.
 
 ```example
-cards = document.getElementsByClassName("card active")
+items = document.getElementsByClassName("item")
+count = items.length
 ```
 
 ## createDocumentFragment
@@ -782,6 +785,7 @@ Returns: a `NodeList`.
 
 ```example
 fields = document.getElementsByName("email")
+count = fields.length
 ```
 
 ## close
@@ -980,7 +984,8 @@ Returns: the first match, or null.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-main = document.querySelector("main")
+title = document.querySelector("h1")
+text = title.textContent
 ```
 
 ## querySelectorAll
@@ -993,7 +998,8 @@ Returns: a `NodeList` in document order; empty if nothing matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-items = document.querySelectorAll("li.done")
+items = document.querySelectorAll("li.item")
+count = items.length
 ```
 
 ## getElementById
@@ -1004,7 +1010,8 @@ document order is returned.
 Returns: the element, or null.
 
 ```example
-main = document.getElementById("main")
+list = document.getElementById("list")
+name = list.tagName
 ```
 
 ## elementFromPoint

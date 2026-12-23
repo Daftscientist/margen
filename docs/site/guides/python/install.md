@@ -4,7 +4,7 @@ group: Start
 order: 1
 summary: Get Margen running with Python.
 short: Margen is not published yet, so build it once from source. Then tell Python where it is.
-search: pip, venv, ModuleNotFoundError: No module named margen, wheel, package
+search: pip, venv, ModuleNotFoundError: No module named margen, wheel, package, LibraryNotFoundError, MARGEN_LIBRARY, could not load the Margen library
 ---
 
 You need Linux on a 64-bit Intel or AMD computer, Python 3.9 or newer, and [Rust](https://rustup.rs).
@@ -32,6 +32,8 @@ The first build takes a while. Later ones are quick.
 export MARGEN_LIBRARY=$PWD/target/release/libmargen.so
 export PYTHONPATH=$PWD/bindings/python/src
 ```
+
+Set this again in each new terminal.
 
 ## 4. Try it
 

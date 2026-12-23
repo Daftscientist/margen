@@ -3454,6 +3454,7 @@ class Document(Node):
         Example:
         ```python
         paragraphs = document.get_elements_by_tag_name("p")
+        count = paragraphs.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html
@@ -3468,7 +3469,8 @@ class Document(Node):
 
         Example:
         ```python
-        circles = document.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle")
+        items = document.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "li")
+        count = items.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html
@@ -3483,7 +3485,8 @@ class Document(Node):
 
         Example:
         ```python
-        cards = document.get_elements_by_class_name("card active")
+        items = document.get_elements_by_class_name("item")
+        count = items.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html
@@ -4090,6 +4093,7 @@ class Document(Node):
         Example:
         ```python
         fields = document.get_elements_by_name("email")
+        count = fields.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html
@@ -4503,7 +4507,8 @@ class Document(Node):
 
         Example:
         ```python
-        main = document.query_selector("main")
+        title = document.query_selector("h1")
+        text = title.text_content
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html
@@ -4521,7 +4526,8 @@ class Document(Node):
 
         Example:
         ```python
-        items = document.query_selector_all("li.done")
+        items = document.query_selector_all("li.item")
+        count = items.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html
@@ -4537,7 +4543,8 @@ class Document(Node):
 
         Example:
         ```python
-        main = document.get_element_by_id("main")
+        list = document.get_element_by_id("list")
+        name = list.tag_name
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html
@@ -5324,7 +5331,7 @@ class Element(Node):
 
         Example:
         ```python
-        active = element.matches(".card.active")
+        is_card = element.matches(".card")
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html
@@ -5341,7 +5348,7 @@ class Element(Node):
 
         Example:
         ```python
-        active = element.webkit_matches_selector(".active")
+        is_card = element.webkit_matches_selector(".card")
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html
@@ -5357,7 +5364,8 @@ class Element(Node):
 
         Example:
         ```python
-        links = element.get_elements_by_tag_name("a")
+        images = element.get_elements_by_tag_name("img")
+        count = images.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html
@@ -5372,7 +5380,8 @@ class Element(Node):
 
         Example:
         ```python
-        circles = element.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle")
+        buttons = element.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "button")
+        count = buttons.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html
@@ -5387,7 +5396,8 @@ class Element(Node):
 
         Example:
         ```python
-        cards = element.get_elements_by_class_name("card active")
+        prices = element.get_elements_by_class_name("price")
+        count = prices.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html
@@ -7005,7 +7015,8 @@ class Element(Node):
 
         Example:
         ```python
-        link = element.query_selector("a[href]")
+        price = element.query_selector(".price")
+        text = price.text_content
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html
@@ -7023,8 +7034,8 @@ class Element(Node):
 
         Example:
         ```python
-        items = element.query_selector_all("li.done")
-        count = items.length
+        parts = element.query_selector_all("p, img")
+        count = parts.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html

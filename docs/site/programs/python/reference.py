@@ -5,7 +5,7 @@ marks, and what they gave. Each example starts from a fresh page."""
 
 import json
 
-from margen import Document, Element, Event, EventInit, EventListener, Window
+from margen import Document, Element, Event, EventInit, EventListener, Node, Window
 
 
 def show_result(name, value):
@@ -43,10 +43,25 @@ def document_constructor(document, element):
     show_result("empty", empty)
 
 
+def document_downcast(document, element):
+    # [example Document.downcast]
+    missing = Document.downcast(document.first_child) is None
+    # [example end]
+    show_result("missing", missing)
+
+
 def document_create_element(document, element):
     # [example Document.createElement]
     button = document.create_element("button")
     name = button.tag_name
+    # [example end]
+    show_result("name", name)
+
+
+def element_downcast(document, element):
+    # [example Element.downcast]
+    page = Element.downcast(document.first_child)
+    name = page.tag_name
     # [example end]
     show_result("name", name)
 
@@ -146,6 +161,14 @@ def event_target_dispatch_event(document, element):
     show_result("went_on", went_on)
 
 
+def node_downcast(document, element):
+    # [example Node.downcast]
+    listener = EventListener(lambda event: print(Node.downcast(event.current_target).node_name))
+    element.add_event_listener("click", listener)
+    element.dispatch_event(Event("click"))
+    # [example end]
+
+
 def node_append_child(document, element):
     # [example Node.appendChild]
     element.append_child(document.create_element("p"))
@@ -235,7 +258,9 @@ for name, example in {
     "DOMTokenList.value": dom_token_list_value,
     "Document.constructor": document_constructor,
     "Document.createElement": document_create_element,
+    "Document.downcast": document_downcast,
     "Element.classList": element_class_list,
+    "Element.downcast": element_downcast,
     "Element.getAttribute": element_get_attribute,
     "Element.setAttribute": element_set_attribute,
     "Element.id": element_id,
@@ -248,6 +273,7 @@ for name, example in {
     "EventTarget.addEventListener": event_target_add_event_listener,
     "EventTarget.dispatchEvent": event_target_dispatch_event,
     "Node.appendChild": node_append_child,
+    "Node.downcast": node_downcast,
     "Node.firstChild": node_first_child,
     "Node.hasChildNodes": node_has_child_nodes,
     "Node.nodeName": node_node_name,

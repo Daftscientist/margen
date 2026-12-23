@@ -95,6 +95,23 @@ await visit("a page the other language lacks leads to its home", DESK, "rust/mea
   assert.ok(await tab.run("document.querySelector('.languages [data-lang=python]').matches('.away')"), "its tile says so");
   await tab.click(".languages [data-lang=python]");
   await at(tab, "/python/index.html");
+  await tab.until("document.querySelector('.lacks')?.textContent.startsWith('Python has no page “Measure a page”')");
+  await tab.go(`${site.url}python/index.html`);
+  assert.equal(await tab.run("document.querySelector('.lacks')"), null, "it is said once");
+});
+
+await visit("the cross stays in sight while the menu scrolls", PHONE, "rust/reference/Element.html", async (tab) => {
+  await tab.click(".thumb [data-open=menu]");
+  await tab.until("document.querySelector('.drawer').open");
+  await tab.run("document.querySelector('.drawer').scrollTop = 9999");
+  assert.ok(await tab.run("(({ top }) => top >= 0 && top < 40)(document.querySelector('.drawer .close').getBoundingClientRect())"));
+  await tab.click(".drawer .close");
+  await tab.until("!document.querySelector('.drawer').open && !!document.querySelector('.columns > #site-menu')");
+});
+
+await visit("a type in a signature leads to its page", PHONE, "python/reference/EventTarget.html#addEventListener", async (tab) => {
+  await tab.click("#addEventListener .sig a");
+  await at(tab, "/python/reference/EventListener.html");
 });
 
 for (const [language, query, address] of [["python", "get_attribute", "getAttribute"], ["python", "getAttribute", "getAttribute"], ["c", "margen_element_get_attribute", "getAttribute"], ["cpp", "querySelector", "querySelector"], ["bun", "classList", "classList"], ["rust", "query selector all", "querySelectorAll"], ["rust", "Element.id", "id"], ["cpp", "DOMTokenList::remove", "remove"]]) {
@@ -124,7 +141,27 @@ await visit("the search says what a language does not have yet", DESK, "python/i
   await type(tab, "querySelector");
   await tab.until("document.querySelector('#search-hits a span')?.textContent === 'Not in Python yet'");
   await tab.key("Enter", "Enter", 13);
-  await at(tab, "/status.html");
+  await at(tab, "/python/read.html");
+  assert.equal(await tab.run("location.hash"), "#not-yet", "the guide says what to do meanwhile");
+});
+
+for (const [language, pasted, address] of [["python", 'page.class_list.add("big.red")', "/python/reference/DOMTokenList.html#add"], ["rust", "set_text_content", "/rust/reference/Node.html#textContent"], ["bun", 'new Event("click", { bubbles: true })', "/bun/reference/Event.html"], ["cpp", "DomException", "/cpp/errors.html#the-exception"]]) {
+  await visit(`the ${language} search understands ${pasted}`, PHONE, `${language}/index.html`, async (tab) => {
+    await tab.click(".top .find");
+    await tab.until("document.querySelector('#search-hits a')");
+    await type(tab, pasted);
+    await tab.until(`document.querySelector('#search-hits a')?.href.endsWith(${JSON.stringify(address)})`);
+  });
+}
+
+await visit("what you can use comes before what is not there yet", PHONE, "python/index.html", async (tab) => {
+  await tab.click(".top .find");
+  await tab.until("document.querySelector('#search-hits a')");
+  await type(tab, "attribute");
+  await tab.until("document.querySelectorAll('#search-hits a.more, #search-hits a span').length > 5 && [...document.querySelectorAll('#search-hits b')].some((e) => e.textContent === 'set_attribute')");
+  const kinds = await tab.run("[...document.querySelectorAll('#search-hits a:not(.more) span')].map((e) => e.textContent.startsWith('Not in'))");
+  assert.deepEqual(kinds, [...kinds].sort(), "the names that Python lacks stand at the end");
+  assert.ok(kinds.filter(Boolean).length <= 2, "and are few");
 });
 
 await visit("the search tries again after the connection failed", DESK, "python/index.html", async (tab) => {
@@ -141,6 +178,7 @@ await visit("the search says when there is nothing, and Escape and Back work", D
   await tab.until("document.querySelector('#search-hits a')");
   await type(tab, "zzzz");
   await tab.until("document.querySelector('.said').textContent.startsWith('Nothing')");
+  assert.ok(await tab.run("document.querySelector('.said a').href.includes('/status.html')"), "it leads to what works");
   await tab.key("Escape", "Escape", 27);
   await tab.until("!document.querySelector('#site-search').open");
   await tab.click(".pages li:nth-child(2) a");

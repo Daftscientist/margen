@@ -78,9 +78,14 @@ pub fn breakable(html: &str) -> String {
     out
 }
 
+/// A name in running text: a short one moves to the next line as a whole, a long one breaks where its words do.
+pub fn long_name(html: &str) -> String {
+    if html.len() > 24 { breakable(html) } else { html.to_string() }
+}
+
 /// The cell of a table. Columns are narrow on a phone, so the names in it may break where their words do.
 fn cell(tag: &str, text: &str) -> String {
-    let mut parts = inline(text);
+    let mut parts = inline(text).replace("<wbr>", "");
     let mut out = String::new();
     while let Some((before, rest)) = parts.split_once("<code>") {
         let (code, after) = rest.split_once("</code>").unwrap_or((rest, ""));
@@ -90,8 +95,10 @@ fn cell(tag: &str, text: &str) -> String {
     format!("<{tag}>{out}{parts}</{tag}>")
 }
 
-/// Whether a cell holds nothing but names in code spans.
+/// Whether a cell holds nothing but names in code spans, which may be links.
 fn only_code(cell: &str) -> bool {
+    let words: String = cell.split("](").enumerate().map(|(n, part)| if n == 0 { part } else { part.split_once(')').map_or("", |(_, rest)| rest) }).collect();
+    let cell = words.replace('[', "");
     cell.starts_with('`') && cell.split('`').step_by(2).all(|between| between.trim().is_empty())
 }
 
@@ -137,7 +144,7 @@ pub fn inline(s: &str) -> String {
                     Some(end) => {
                         let code = &rest[..end];
                         let code = if code.starts_with(' ') && code.ends_with(' ') && code.len() > 1 { &code[1..code.len() - 1] } else { code };
-                        o.push_str(&format!("<code>{}</code>", escape(code)));
+                        o.push_str(&format!("<code>{}</code>", code.split(' ').map(|w| long_name(&escape(w))).collect::<Vec<_>>().join(" ")));
                         i += n + rest[..end].chars().count() + n;
                     }
                     None => {
@@ -389,7 +396,7 @@ pub fn render(md: &str) -> Rendered {
             i += 1;
             let code = code.join("\n");
             let label = if lang.is_empty() { String::new() } else { format!(" data-lang=\"{}\"", escape(&lang)) };
-            o.push_str(&format!("<div class=\"code\"{label}><button class=\"copy\" type=\"button\" aria-label=\"Copy code\">Copy</button><pre tabindex=\"0\"><code class=\"language-{}\">{}</code></pre></div>\n", escape(&lang), highlight::highlight(&lang, &code)));
+            o.push_str(&format!("<div class=\"code\"{label}><button class=\"copy\" type=\"button\">Copy</button><pre tabindex=\"0\"><code class=\"language-{}\">{}</code></pre></div>\n", escape(&lang), highlight::highlight(&lang, &code)));
             continue;
         }
         if t.starts_with('#') {

@@ -11,6 +11,6 @@ short: Every name is the one you know. What differs is around the edges.
 ## What changes
 
 - There is no `document` out of nowhere. It belongs to a window.
-- `Element.downcast(node)` turns a node into an element.
+- {{Element.downcast as Element.downcast(node)}} turns a node into an element.
 - Compare elements with `equals`, not `===`.
 - Scripts in the page never run. Your program is the script.

@@ -3,7 +3,8 @@ title: Listen to events
 group: Tasks
 order: 7
 summary: Run a closure when something happens in the page.
-short: Wrap a closure in `EventListener` and add it. Fire events yourself with `dispatch_event`.
+short: Wrap a closure in {{EventListener}} and add it. Fire events yourself with {{EventTarget.dispatchEvent}}.
+search: onclick, click, callback, listener
 ---
 
 {{program listen}}

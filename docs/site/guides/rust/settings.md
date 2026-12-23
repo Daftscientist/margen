@@ -3,7 +3,8 @@ title: Window settings
 group: Tasks
 order: 6
 summary: Choose the size, the sharpness and the theme of a page.
-short: Fill in `WindowInit`. What you leave to `Default` has a sensible value.
+short: Fill in {{Window.constructor as WindowInit}}. What you leave to `Default` has a sensible value.
+search: size, resize, viewport, dark mode
 ---
 
 {{program settings}}

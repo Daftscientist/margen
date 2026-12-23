@@ -1,6 +1,11 @@
 # One sentence for each member that has no longer description in <Interface>.md. The first column is Interface.member, or
 # a member name alone for every interface that has it and no line of its own. The second column is what the member does.
 #
+# --- what the scripting bindings add
+Element.downcast	The same object as an `Element`, or null if it is something else, such as text.
+Node.downcast	The same object as a `Node`, or null if it is something else.
+Document.downcast	The same object as a `Document`, or null if it is something else.
+#
 # --- names many interfaces share
 form	The form this control belongs to, or null.
 labels	The `<label>` elements of this control.

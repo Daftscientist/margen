@@ -3,6 +3,7 @@ title: Make a picture
 order: 7
 summary: Turn an HTML file into a PNG with one command.
 short: The `html-to-png` program draws an HTML file. It works from any language, because it is one command.
+search: png, screenshot, image, render
 ---
 
 ```sh

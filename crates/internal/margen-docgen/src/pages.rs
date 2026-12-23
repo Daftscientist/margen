@@ -5,6 +5,7 @@ use crate::api::{Api, IfaceKind, Interface, Member, MemberKind};
 use crate::example::Example;
 use crate::lang::Lang;
 use crate::reference::{Description, Engine, Page};
+use crate::Docs;
 use margen_bindgen::abi;
 use margen_bindgen::groups;
 use margen_bindgen::plan::{FnKind, Function};
@@ -206,6 +207,23 @@ pub fn error_in(lang: Lang, name: &str) -> Option<String> {
             n => format!("`DomException` named `{n}`"),
         },
     })
+}
+
+/// The errors a sentence names: `InvalidCharacterError`, or `MARGEN_INVALID_CHARACTER_ERR` in C.
+pub fn errors_in(lang: Lang, text: &str) -> Vec<String> {
+    let words = text.split('`').skip(1).step_by(2).map(|c| c.rsplit('.').next().unwrap_or(c));
+    let is_error = |w: &&str| if lang == Lang::C { w.starts_with("MARGEN_") } else { w.trim_end_matches('_').ends_with("Error") && !w.contains(':') };
+    words.filter(is_error).map(String::from).collect()
+}
+
+/// The number of an error, by its name in a language. The errors that Python and JavaScript have themselves have none.
+pub fn error_code(docs: &Docs, lang: Lang, name: &str) -> Option<String> {
+    let web = name.trim_end_matches('_');
+    if matches!(lang, Lang::Python | Lang::Bun) && matches!(web, "TypeError" | "ValueError" | "RangeError") {
+        return None;
+    }
+    let c = ERROR_NAMES.iter().find(|(n, _)| *n == web)?.1;
+    docs.library.codes.iter().find(|(code, _)| code == c).map(|(_, number)| number.clone())
 }
 
 /// The writer's error text, with each DOMException named as the language reports it.

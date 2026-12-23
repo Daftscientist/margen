@@ -4,6 +4,7 @@ group: Tasks
 order: 9
 summary: Results, options and what they mean.
 short: A call that can fail gives a `Result`. A call that may find nothing gives an `Option`.
+search: exception, throw, catch, try, Result, unwrap, DOMException
 ---
 
 {{program errors}}
@@ -11,6 +12,8 @@ short: A call that can fail gives a `Result`. A call that may find nothing gives
 ## The error
 
 `DomException` has a `name`, a `code` and a `message`, like the error a browser throws. It works with `?` and with `Box<dyn Error>`.
+
+{{errors}}
 
 ## Calls that cannot fail
 

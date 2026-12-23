@@ -4,6 +4,7 @@ group: Tasks
 order: 9
 summary: Exceptions, and what an empty optional means.
 short: A failed call throws `margen::DomException`. A search that finds nothing gives an empty optional.
+search: exception, raise, throw, catch, try, DOMException
 ---
 
 {{program errors}}
@@ -11,6 +12,8 @@ short: A failed call throws `margen::DomException`. A search that finds nothing 
 ## The exception
 
 It is a `std::exception` with a `name()` and a `code()`, like the error a browser throws.
+
+{{errors}}
 
 ## Errors in a listener
 

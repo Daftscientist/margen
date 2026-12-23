@@ -4,7 +4,7 @@ group: Tasks
 order: 1
 summary: Take names, attributes and classes out of HTML.
 short: Open the page in a window. Walk to an element and ask it for what you need.
-search: body, text, selector, find, beautifulsoup, parse
+search: body, text, selector, find, beautifulsoup, parse, downcast
 ---
 
 {{program read}}
@@ -13,7 +13,7 @@ search: body, text, selector, find, beautifulsoup, parse
 
 {{Node.firstChild}} takes one step down the page. It gives you a **node**: an element, a piece of text or a comment.
 
-Only an element has attributes and classes. `Element.downcast(node)` gives you the element, or `None` when the node is something else.
+Only an element has attributes and classes. {{Element.downcast as Element.downcast(node)}} gives you the element, or `None` when the node is something else.
 
 ## Not yet
 

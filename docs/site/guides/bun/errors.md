@@ -4,6 +4,7 @@ group: Tasks
 order: 9
 summary: Catch what goes wrong, by name.
 short: Every failed call throws. The error has the name a browser would give it.
+search: exception, raise, throw, catch, try, DOMException
 ---
 
 {{program errors}}
@@ -13,6 +14,8 @@ short: Every failed call throws. The error has the name a browser would give it.
 Every web error is a `DomException`, with a `name`, a `code` and a message. The common ones are classes too, such as `InvalidCharacterError`.
 
 A wrong argument throws a `TypeError`.
+
+{{errors}}
 
 ## Errors in a listener
 

@@ -69,7 +69,8 @@ let until = 0;
 let following = false;
 function follow(ms) {
   until = Math.max(until, performance.now() + ms);
-  if (following) return;
+  // The chip answers a press at once, also while the sheet still moves.
+  if (following) return placeChip(openNow(), performance.now());
   following = true;
   (function move() {
     const now = performance.now();

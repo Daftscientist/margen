@@ -29,16 +29,4 @@ python3 distribution/package.py sdk --output sdk \
 
 The first build takes a while. The folder in `sdk` now has the library and its headers.
 
-## 3. Write a CMake file
-
-{{file cmake/CMakeLists.txt}}
-
-## 4. Build your program
-
-```sh
-cmake -B build -DCMAKE_PREFIX_PATH=$(echo ~/margen/sdk/margen-*/)
-cmake --build build
-./build/hello
-```
-
-Next, [write that program](quickstart.md).
+Next, [write your first program](quickstart.md).

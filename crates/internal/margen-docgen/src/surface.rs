@@ -30,12 +30,20 @@ const LISTENERS: &[(Lang, &str, &str, &str)] = &[
     (Lang::Cpp, "crates/margen/webapi/margen/web.hpp", "EventListener::create", "static EventListener create(Function function)"),
 ];
 
+/// What the scripting bindings add to a class that the web does not have. Their descriptions quote no declaration.
+const OWN: &[&str] = &["downcast"];
+
 /// The members of every language, by interface and web name.
 #[derive(Default)]
 pub struct Surface {
     members: BTreeMap<(Lang, String), BTreeMap<String, Vec<Declaration>>>,
     /// The form of a member that can be awaited, by language, interface and web name: `append_child_async`.
     awaitable: BTreeMap<(Lang, String, String), String>,
+    /// The types a call names that have no page: the fields of a set of settings (`EventInit`: `bubbles`, ...), by language
+    /// and by the type's name in it.
+    fields: BTreeMap<(Lang, String), Vec<String>>,
+    /// C only: the type of a function that a call takes (`margen_job_fn`), as the header declares it.
+    callbacks: BTreeMap<String, String>,
 }
 
 impl Surface {
@@ -68,6 +76,12 @@ impl Surface {
         if read("crates/internal/margen-abi/include/margen/abi.h")?.contains(&signature) {
             s.add(Lang::C, "Window", "batch", Declaration { name: run.into(), signature, home: String::new(), setter: false });
         }
+        s.type_declarations(Lang::Rust, &read("crates/domtree/webapi/rust/dom.rs")?);
+        s.type_declarations(Lang::Cpp, &read("crates/margen/webapi/margen/web.hpp")?);
+        s.type_declarations(Lang::C, &read("crates/domtree/webapi/margen/dom.h")?);
+        s.type_declarations(Lang::C, &read("crates/internal/margen-abi/include/margen/abi.h")?);
+        s.type_declarations(Lang::Python, &read("bindings/python/src/margen/dom.py")?);
+        s.type_declarations(Lang::Bun, &read("bindings/js/lib/dom.js")?);
         for lang in Lang::ALL {
             if !s.has(lang, "Window", "constructor") || !s.has(lang, "Element", "getAttribute") {
                 return Err(format!("could not read the {} binding: its declarations are not where surface.rs looks", lang.title()));
@@ -87,6 +101,16 @@ impl Surface {
     /// The name of the member's form that can be awaited, where the language has one.
     pub fn awaitable(&self, lang: Lang, interface: &str, member: &str) -> Option<&str> {
         self.awaitable.get(&(lang, interface.to_string(), member.to_string())).map(String::as_str)
+    }
+
+    /// The fields of a set of settings, by the type's name in the language: `EventInit`, `margen_event_init`.
+    pub fn fields(&self, lang: Lang, name: &str) -> &[String] {
+        self.fields.get(&(lang, name.to_string())).map_or(&[], Vec::as_slice)
+    }
+
+    /// C only: the declarations of the function types a signature names.
+    pub fn callbacks(&self, signature: &str) -> Vec<&str> {
+        signature.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').filter_map(|word| self.callbacks.get(word)).map(String::as_str).collect()
     }
 
     /// What a language calls a web name, wherever it has it.
@@ -213,6 +237,12 @@ impl Surface {
                 self.awaitable_form(Lang::Python, &class, name, "_async");
                 continue;
             }
+            if let Some(rest) = line.strip_prefix("    def ").filter(|r| OWN.contains(&r.split('(').next().unwrap_or_default())) {
+                let head = python_types(rest.trim_end_matches(':')).replacen("(cls, ", "(", 1);
+                let name = head.split('(').next().unwrap_or_default().to_string();
+                self.add(Lang::Python, &class, &name, Declaration { signature: format!("{class}.{head}"), name: name.clone(), home: String::new(), setter: false });
+                continue;
+            }
             let Some(declaration) = line.trim().strip_prefix("\"\"\"`").and_then(|t| t.split('`').next()) else { continue };
             if !line.starts_with("        ") {
                 continue;
@@ -241,6 +271,44 @@ impl Surface {
         }
     }
 
+    // --- The types that only signatures name: sets of settings with their fields, and in C the types of functions.
+    fn type_declarations(&mut self, lang: Lang, text: &str) {
+        let mut open: Option<String> = None;
+        for line in text.lines() {
+            if let Some((name, declaration)) = line.strip_prefix("typedef ").filter(|_| lang == Lang::C).and_then(|r| Some((r.split_once("(*")?.1.split_once(')')?.0, line))) {
+                self.callbacks.insert(name.to_string(), declaration.trim_end_matches(';').to_string());
+                continue;
+            }
+            let starts = match lang {
+                Lang::Rust => line.strip_prefix("pub struct ").and_then(|r| r.strip_suffix(" {")),
+                Lang::C | Lang::Cpp => line.strip_prefix("struct ").and_then(|r| r.strip_suffix(" {")),
+                Lang::Python => line.strip_prefix("class ").and_then(|r| r.strip_suffix(':')),
+                Lang::Bun => line.trim().strip_prefix("* @typedef {object} "),
+            };
+            if let Some(name) = starts {
+                open = Some(name.to_string());
+                continue;
+            }
+            let Some(name) = open.clone() else { continue };
+            let t = line.trim();
+            // What follows the fields: the end of the type, or its first method.
+            if t.starts_with('}') || t.starts_with("*/") || t.starts_with("def ") || t.starts_with('@') || t.contains('(') && matches!(lang, Lang::Rust | Lang::Cpp) && !t.starts_with("///") {
+                open = None;
+                continue;
+            }
+            let field = match lang {
+                Lang::Rust => t.strip_prefix("pub ").and_then(|r| r.split_once(':')).map(|(n, _)| n),
+                Lang::Python => t.split_once(": ").map(|(n, _)| n).filter(|n| line.starts_with("    ") && n.chars().all(|c| c.is_ascii_lowercase() || c == '_')),
+                Lang::Bun => t.strip_prefix("* @property {").and_then(|r| r.split_once("} ")).map(|(_, n)| n.split(' ').next().unwrap_or_default().trim_matches(['[', ']'])),
+                Lang::C | Lang::Cpp => t.split([';', '=', '{']).next().filter(|_| t.contains(';')).map(str::trim_end).and_then(|t| t.rsplit([' ', '*']).next()),
+            };
+            // `struct_size` and `has_passive` belong to how C passes the others.
+            if let Some(field) = field.filter(|f| *f != "struct_size" && !f.starts_with("has_")) {
+                self.fields.entry((lang, name)).or_default().push(field.to_string());
+            }
+        }
+    }
+
     // --- JavaScript: the declaration is the JSDoc's first line; the types are its tags.
     fn javascript(&mut self, text: &str) {
         let mut class = String::new();
@@ -254,7 +322,10 @@ impl Surface {
             } else if let Some(d) = doc.as_mut().filter(|_| t.starts_with('*')) {
                 d.push(t);
             } else if let Some(d) = doc.take() {
-                let Some(web) = d.iter().find_map(|l| l.split('`').nth(1)).and_then(|w| web_name(&format!("{class}.{w}"))) else { continue };
+                let declaration = d.iter().find_map(|l| l.split('`').nth(1)).unwrap_or_default();
+                // `downcast` has no declaration on the web, so its description quotes none.
+                let own = t.strip_prefix("static ").and_then(|r| r.split('(').next()).filter(|n| OWN.contains(n));
+                let Some(web) = own.map(|n| (class.clone(), n.to_string(), false)).or_else(|| web_name(&format!("{class}.{declaration}"))) else { continue };
                 let tag = |name: &str| d.iter().filter_map(|l| l.strip_prefix("* ")?.strip_prefix(name)?.trim().strip_prefix('{')?.split_once('}')).map(|(t, rest)| (js_type(t), rest.trim())).collect::<Vec<_>>();
                 let is_static = t.starts_with("static ");
                 let head = t.trim_start_matches("static ").trim_end_matches([' ', '{']);
@@ -268,22 +339,32 @@ impl Surface {
                     (name.clone(), format!("{name}: {ty}"))
                 } else {
                     let name = head.split('(').next().unwrap_or_default().to_string();
-                    let params: Vec<String> = tag("@param")
+                    let mut params: Vec<String> = tag("@param")
                         .into_iter()
                         .map(|(ty, rest)| {
-                            let raw = rest.split(' ').next().unwrap_or_default();
+                            // `type_` is only `type`, which the code itself may not say.
+                            let raw = rest.split(' ').next().unwrap_or_default().trim_end_matches('_');
                             match (raw.strip_prefix('['), ty.strip_prefix("...")) {
-                                (Some(optional), _) => format!("{}?: {ty}", optional.trim_end_matches(']').split('=').next().unwrap_or_default()),
+                                (Some(optional), _) => format!("{}?: {ty}", optional.trim_end_matches(']').split('=').next().unwrap_or_default().trim_end_matches('_')),
                                 (None, Some(item)) => format!("...{raw}: {}[]", item.trim_end_matches("[]")),
                                 _ => format!("{raw}: {ty}"),
                             }
                         })
                         .collect();
-                    let result = tag("@returns").first().map(|(t, _)| format!(": {t}")).unwrap_or_default();
+                    // A constructor has no tags: its names are in the code, and their types in the declaration.
+                    let taken: Vec<&str> = head.split_once('(').and_then(|(_, r)| r.split(')').next()).unwrap_or_default().split(", ").filter(|p| !p.is_empty()).collect();
+                    if params.is_empty() {
+                        params = taken.iter().enumerate().map(|(n, name)| constructor_param(&class, declaration, n, name.trim_end_matches('_'))).collect();
+                    }
+                    let result = match tag("@returns").first() {
+                        Some((t, _)) => format!(": {t}"),
+                        None if name == "constructor" => String::new(),
+                        None => ": void".into(),
+                    };
                     let shown = if name == "constructor" { format!("new {class}") } else { name.clone() };
                     (if name == "constructor" { class.clone() } else { name }, format!("{shown}({}){result}", params.join(", ")))
                 };
-                let signature = if is_static { format!("static {signature}") } else { signature };
+                let signature = if own.is_some() { format!("{class}.{signature}") } else if is_static { format!("static {signature}") } else { signature };
                 self.add(Lang::Bun, &class, &web.1, Declaration { name, signature, home: String::new(), setter: web.2 });
             }
         }
@@ -385,6 +466,20 @@ fn web_name(text: &str) -> Option<(String, String, bool)> {
     (!member.is_empty()).then(|| (interface.to_string(), member, setter))
 }
 
+/// The `n`th argument of a JavaScript constructor, from the WebIDL declaration above it: `eventInitDict?: EventInit`. The
+/// declaration leaves out the document that a browser would take from the page, so that argument has its class as type.
+fn constructor_param(class: &str, declaration: &str, n: usize, name: &str) -> String {
+    let arguments = declaration.split_once('(').and_then(|(_, r)| r.rsplit_once(')')).map(|(a, _)| a).unwrap_or_default();
+    let Some(argument) = arguments.split(", ").nth(n).filter(|a| !a.is_empty()) else { return format!("{name}: {class}") };
+    let (argument, mark) = argument.strip_prefix("optional ").map_or((argument, ""), |a| (a, "?"));
+    let ty = argument.split(" = ").next().unwrap_or(argument).rsplit_once(' ').map_or("", |(t, _)| t);
+    format!("{name}{mark}: {}", match ty {
+        "DOMString" | "USVString" => "string",
+        "double" | "unsigned long" | "long" => "number",
+        other => other,
+    })
+}
+
 /// A C declaration without its `/* optional, default: ... */` notes.
 fn without_comments(signature: &str) -> String {
     let mut out = String::new();
@@ -408,11 +503,27 @@ fn python_types(signature: &str) -> String {
         }) else { break };
         s = format!("{}{} | None{}", &s[..start], &s[open..end], &s[end + 1..]);
     }
-    s
+    let words: Vec<String> = s.split_inclusive(|c: char| !c.is_ascii_alphanumeric()).map(|w| {
+        let end = w.trim_end_matches(|c: char| !c.is_ascii_alphanumeric()).len();
+        either(&w[..end], &[("Bool", "bool"), ("String", "str")]).map_or(w.to_string(), |t| t + &w[end..])
+    }).collect();
+    words.concat()
 }
 
+/// A type as TypeScript writes it: `(event: Event) => void` for `function(Event): void`.
 fn js_type(t: &str) -> String {
-    t.split('|').collect::<Vec<_>>().join(" | ")
+    let one = |t: &str| match t.strip_prefix("function(").and_then(|r| r.split_once("): ")) {
+        Some((argument, result)) => format!("({}: {argument}) => {result}", argument.to_ascii_lowercase()),
+        None => either(t, &[("Bool", "boolean"), ("String", "string")]).unwrap_or(t.to_string()),
+    };
+    t.split('|').map(one).collect::<Vec<_>>().join(" | ")
+}
+
+/// `AddEventListenerOptionsOrBool`, a name the bindings give to "one of these", as the types it stands for.
+fn either(name: &str, plain: &[(&str, &str)]) -> Option<String> {
+    let at = name.match_indices("Or").map(|(at, _)| at).find(|at| *at > 0 && name[..*at].ends_with(|c: char| c.is_ascii_lowercase()) && name[at + 2..].starts_with(|c: char| c.is_ascii_uppercase()))?;
+    let say = |t: &str| plain.iter().find(|(n, _)| *n == t).map_or(t.to_string(), |(_, said)| said.to_string());
+    Some(format!("{} | {}", say(&name[..at]), say(&name[at + 2..])))
 }
 
 #[cfg(test)]
@@ -431,7 +542,23 @@ mod tests {
     }
 
     #[test]
+    fn a_constructor_says_what_it_takes() {
+        let event = "constructor(DOMString type, optional EventInit eventInitDict = {})";
+        assert_eq!(constructor_param("Event", event, 0, "type"), "type: string");
+        assert_eq!(constructor_param("Event", event, 1, "eventInitDict"), "eventInitDict?: EventInit");
+        assert_eq!(constructor_param("Document", "[CallWith=CurrentDocument] constructor()", 0, "document"), "document: Document");
+    }
+
+    #[test]
+    fn a_javascript_type_reads_as_typescript() {
+        assert_eq!(js_type("function(Event): void"), "(event: Event) => void");
+        assert_eq!(js_type("AddEventListenerOptionsOrBool"), "AddEventListenerOptions | boolean");
+        assert_eq!(js_type("Node|null"), "Node | null");
+    }
+
+    #[test]
     fn python_hints_read_as_modern_python() {
         assert_eq!(python_types("f(x: Optional[\"Node\"]) -> Optional[str]"), "f(x: Node | None) -> str | None");
+        assert_eq!(python_types("f(o: Optional[AddEventListenerOptionsOrBool] = None)"), "f(o: AddEventListenerOptions | bool | None = None)");
     }
 }

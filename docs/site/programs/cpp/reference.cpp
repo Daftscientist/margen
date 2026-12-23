@@ -2973,8 +2973,9 @@ static void document_get_element_by_id([[maybe_unused]] margen::Window& window)
 {
     auto document = window.document();
     // [example Document.getElementById]
-    auto main = document.get_element_by_id("main");
-    show_maybe_node("main", main);
+    auto list = document.get_element_by_id("list").value();
+    auto name = list.tag_name();
+    show_text("name", name);
     show_finished();
     // [example end]
 }
@@ -2983,8 +2984,9 @@ static void document_get_elements_by_class_name([[maybe_unused]] margen::Window&
 {
     auto document = window.document();
     // [example Document.getElementsByClassName]
-    auto cards = document.get_elements_by_class_name("card active");
-    show_object("cards", "HTMLCollection", true);
+    auto items = document.get_elements_by_class_name("item");
+    auto count = items.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -2994,7 +2996,8 @@ static void document_get_elements_by_name([[maybe_unused]] margen::Window& windo
     auto document = window.document();
     // [example Document.getElementsByName]
     auto fields = document.get_elements_by_name("email");
-    show_object("fields", "NodeList", true);
+    auto count = fields.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -3004,7 +3007,8 @@ static void document_get_elements_by_tag_name([[maybe_unused]] margen::Window& w
     auto document = window.document();
     // [example Document.getElementsByTagName]
     auto paragraphs = document.get_elements_by_tag_name("p");
-    show_object("paragraphs", "HTMLCollection", true);
+    auto count = paragraphs.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -3013,8 +3017,9 @@ static void document_get_elements_by_tag_name_ns([[maybe_unused]] margen::Window
 {
     auto document = window.document();
     // [example Document.getElementsByTagNameNS]
-    auto circles = document.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle");
-    show_object("circles", "HTMLCollection", true);
+    auto items = document.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "li");
+    auto count = items.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -3134,8 +3139,9 @@ static void document_query_selector([[maybe_unused]] margen::Window& window)
 {
     auto document = window.document();
     // [example Document.querySelector]
-    auto main = document.query_selector("main");
-    show_maybe_node("main", main);
+    auto title = document.query_selector("h1").value();
+    auto text = title.text_content();
+    show_maybe_text("text", text);
     show_finished();
     // [example end]
 }
@@ -3144,8 +3150,9 @@ static void document_query_selector_all([[maybe_unused]] margen::Window& window)
 {
     auto document = window.document();
     // [example Document.querySelectorAll]
-    auto items = document.query_selector_all("li.done");
-    show_object("items", "NodeList", true);
+    auto items = document.query_selector_all("li.item");
+    auto count = items.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -4045,8 +4052,9 @@ static void element_get_elements_by_class_name([[maybe_unused]] margen::Window& 
 {
     auto element = make_element(window);
     // [example Element.getElementsByClassName]
-    auto cards = element.get_elements_by_class_name("card active");
-    show_object("cards", "HTMLCollection", true);
+    auto prices = element.get_elements_by_class_name("price");
+    auto count = prices.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -4055,8 +4063,9 @@ static void element_get_elements_by_tag_name([[maybe_unused]] margen::Window& wi
 {
     auto element = make_element(window);
     // [example Element.getElementsByTagName]
-    auto links = element.get_elements_by_tag_name("a");
-    show_object("links", "HTMLCollection", true);
+    auto images = element.get_elements_by_tag_name("img");
+    auto count = images.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -4065,8 +4074,9 @@ static void element_get_elements_by_tag_name_ns([[maybe_unused]] margen::Window&
 {
     auto element = make_element(window);
     // [example Element.getElementsByTagNameNS]
-    auto circles = element.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle");
-    show_object("circles", "HTMLCollection", true);
+    auto buttons = element.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "button");
+    auto count = buttons.length();
+    show_whole("count", count);
     show_finished();
     // [example end]
 }
@@ -4186,8 +4196,8 @@ static void element_matches([[maybe_unused]] margen::Window& window)
 {
     auto element = make_element(window);
     // [example Element.matches]
-    auto active = element.matches(".card.active");
-    show_flag("active", active);
+    auto is_card = element.matches(".card");
+    show_flag("is_card", is_card);
     show_finished();
     // [example end]
 }
@@ -4285,8 +4295,9 @@ static void element_query_selector([[maybe_unused]] margen::Window& window)
 {
     auto element = make_element(window);
     // [example Element.querySelector]
-    auto link = element.query_selector("a[href]");
-    show_maybe_node("link", link);
+    auto price = element.query_selector(".price").value();
+    auto text = price.text_content();
+    show_maybe_text("text", text);
     show_finished();
     // [example end]
 }
@@ -4295,8 +4306,8 @@ static void element_query_selector_all([[maybe_unused]] margen::Window& window)
 {
     auto element = make_element(window);
     // [example Element.querySelectorAll]
-    auto items = element.query_selector_all("li.done");
-    auto count = items.length();
+    auto parts = element.query_selector_all("p, img");
+    auto count = parts.length();
     show_whole("count", count);
     show_finished();
     // [example end]
@@ -4459,8 +4470,8 @@ static void element_webkit_matches_selector([[maybe_unused]] margen::Window& win
 {
     auto element = make_element(window);
     // [example Element.webkitMatchesSelector]
-    auto active = element.webkit_matches_selector(".active");
-    show_flag("active", active);
+    auto is_card = element.webkit_matches_selector(".card");
+    show_flag("is_card", is_card);
     show_finished();
     // [example end]
 }

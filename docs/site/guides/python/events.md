@@ -3,7 +3,8 @@ title: Listen to events
 group: Tasks
 order: 7
 summary: Run your function when something happens in the page.
-short: Wrap your function in `EventListener` and add it to an element. Fire events yourself with `dispatch_event`.
+short: Wrap your function in {{EventListener}} and add it to an element. Fire events yourself with {{EventTarget.dispatchEvent}}.
+search: onclick, click, callback, listener
 ---
 
 {{program listen}}
@@ -20,7 +21,7 @@ A method works too: `EventListener(self.on_click)`.
 
 {{program bubble}}
 
-With `bubbles=True` the event also reaches the elements around it. `current_target` is the element that is listening.
+With {{Event.constructor as bubbles=True}} the event also reaches the elements around it. {{Event.currentTarget}} is the element that is listening.
 
 ## Listen once
 

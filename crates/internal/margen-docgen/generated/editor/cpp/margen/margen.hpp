@@ -8646,6 +8646,7 @@ public:
      * @par Example
      * ```cpp
      * auto paragraphs = document.get_elements_by_tag_name("p");
+     * auto count = paragraphs.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByTagName
@@ -8660,7 +8661,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto circles = document.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle");
+     * auto items = document.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "li");
+     * auto count = items.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByTagNameNS
@@ -8675,7 +8677,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto cards = document.get_elements_by_class_name("card active");
+     * auto items = document.get_elements_by_class_name("item");
+     * auto count = items.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByClassName
@@ -9331,6 +9334,7 @@ public:
      * @par Example
      * ```cpp
      * auto fields = document.get_elements_by_name("email");
+     * auto count = fields.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByName
@@ -9806,7 +9810,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto main = document.query_selector("main");
+     * auto title = document.query_selector("h1").value();
+     * auto text = title.text_content();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#querySelector
@@ -9824,7 +9829,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto items = document.query_selector_all("li.done");
+     * auto items = document.query_selector_all("li.item");
+     * auto count = items.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#querySelectorAll
@@ -9840,7 +9846,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto main = document.get_element_by_id("main");
+     * auto list = document.get_element_by_id("list").value();
+     * auto name = list.tag_name();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementById
@@ -10657,7 +10664,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto active = element.matches(".card.active");
+     * auto is_card = element.matches(".card");
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#matches
@@ -10674,7 +10681,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto active = element.webkit_matches_selector(".active");
+     * auto is_card = element.webkit_matches_selector(".card");
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#webkitMatchesSelector
@@ -10690,7 +10697,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto links = element.get_elements_by_tag_name("a");
+     * auto images = element.get_elements_by_tag_name("img");
+     * auto count = images.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getElementsByTagName
@@ -10705,7 +10713,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto circles = element.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle");
+     * auto buttons = element.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "button");
+     * auto count = buttons.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getElementsByTagNameNS
@@ -10720,7 +10729,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto cards = element.get_elements_by_class_name("card active");
+     * auto prices = element.get_elements_by_class_name("price");
+     * auto count = prices.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getElementsByClassName
@@ -12856,7 +12866,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto link = element.query_selector("a[href]");
+     * auto price = element.query_selector(".price").value();
+     * auto text = price.text_content();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#querySelector
@@ -12874,8 +12885,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto items = element.query_selector_all("li.done");
-     * auto count = items.length();
+     * auto parts = element.query_selector_all("p, img");
+     * auto count = parts.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#querySelectorAll

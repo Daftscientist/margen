@@ -14,9 +14,9 @@ Save this as `quickstart.js` and run it with `bun quickstart.js`.
 
 ## What happened
 
-- `new Window` read your HTML, as a browser does.
-- `firstChild` gave a `Node`, here `<html>`. JavaScript cannot see that it is an `Element`, so `Element.downcast` checks. For text it gives `null`.
-- `classList` and `setAttribute` changed the page.
+- {{Window.constructor as new Window}} read your HTML, as a browser does.
+- {{Node.firstChild}} gave a `Node`, here `<html>`. JavaScript cannot see that it is an `Element`, so [`Element.downcast`](read.md#get-to-an-element) checks. For text it gives `null`.
+- {{Element.classList}} and {{Element.setAttribute}} changed the page.
 
 The page lives in memory. Nothing opens on your screen.
 

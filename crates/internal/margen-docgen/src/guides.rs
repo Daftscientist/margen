@@ -10,10 +10,11 @@
 //! error, so a guide cannot promise what a language does not have.
 
 use crate::lang::{self, Lang};
-use crate::markdown::escape;
+use crate::markdown::{self, escape};
 use crate::page::{self, relative, Page, Piece, Section};
 use crate::programs::Program;
-use crate::Docs;
+use crate::{pages, refpages, Docs};
+use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::Path;
 
@@ -164,7 +165,8 @@ fn guide_links(docs: &Docs, guide: &Guide, line: &str) -> Result<String, String>
         if url.contains("://") || url.starts_with('#') || url.contains("status.md") || url.contains("index.md") || url.contains("reference/") {
             out.push_str(url);
         } else {
-            let slug = url.strip_suffix(".md").ok_or_else(|| format!("{url}: a link to a guide ends in .md"))?;
+            let (file, place) = url.split_once('#').map_or((url, String::new()), |(f, p)| (f, format!("#{p}")));
+            let slug = file.strip_suffix(".md").ok_or_else(|| format!("{url}: a link to a guide ends in .md"))?;
             let (lang, slug) = match (slug.strip_prefix("../"), slug.split_once('/')) {
                 (Some(other), _) => match other.split_once('/') {
                     Some((l, s)) => (Lang::from_slug(l), s),
@@ -174,7 +176,7 @@ fn guide_links(docs: &Docs, guide: &Guide, line: &str) -> Result<String, String>
                 (None, None) => (guide.lang, slug),
             };
             let target = docs.guides.iter().find(|g| g.lang == lang && g.slug == slug).ok_or_else(|| format!("{url}: there is no such guide"))?;
-            write!(out, "{}.md", relative(&guide.path(), &target.path())).unwrap();
+            write!(out, "{}.md{place}", relative(&guide.path(), &target.path())).unwrap();
         }
         rest = &rest[end..];
     }
@@ -183,20 +185,22 @@ fn guide_links(docs: &Docs, guide: &Guide, line: &str) -> Result<String, String>
 }
 
 /// `{{Element.getAttribute}}`, `{{Node.textContent=}}` (the call that sets it) or `{{Event}}`, as the language says it.
+/// `{{Element.downcast as Element.downcast(node)}}` is a link to the same place, in other words.
 fn member_link(docs: &Docs, guide: &Guide, name: &str) -> Result<String, String> {
     let lang = guide.lang.ok_or_else(|| format!("{{{{{name}}}}}: a guide of \"Learn Margen\" cannot name a member"))?;
+    let (name, words) = name.split_once(" as ").map_or((name, None), |(n, w)| (n, Some(w)));
     let missing = || format!("{{{{{name}}}}}: {} does not have it", lang.title());
     let from = guide.path();
     let (interface, member) = name.split_once('.').map_or((name, None), |(i, m)| (i, Some(m)));
     let to = relative(&from, &format!("{}/reference/{interface}", lang.slug()));
     let Some(member) = member else {
         docs.surface.members(lang, interface).ok_or_else(missing)?;
-        return Ok(format!("[`{}`]({to}.md)", lang::type_name(lang, interface)));
+        return Ok(format!("[`{}`]({to}.md)", words.map_or_else(|| lang::type_name(lang, interface), str::to_string)));
     };
     let (member, setter) = member.strip_suffix('=').map_or((member, false), |m| (m, true));
     let declarations = docs.surface.declarations(lang, interface, member).ok_or_else(missing)?;
     let declaration = declarations.iter().find(|d| d.setter == setter).ok_or_else(missing)?;
-    Ok(format!("[`{}`]({to}.md#{member})", declaration.name))
+    Ok(format!("[`{}`]({to}.md#{member})", words.unwrap_or(&declaration.name)))
 }
 
 /// A directive on a line of its own; `None` if it is one of the inline ones.
@@ -206,7 +210,10 @@ fn block(docs: &Docs, guide: &Guide, directive: &str) -> Result<Option<Piece>, S
     let missing = || format!("{{{{{directive}}}}}: there is none");
     Ok(Some(match kind {
         "program" => {
-            let piece = program_piece(lang()?, docs.programs.get(lang()?, name).ok_or_else(missing)?);
+            // `{{program quickstart as src/main.rs}}`: a reader saves it under another name than ours.
+            let (name, file) = name.split_once(" as ").map_or((name, None), |(n, f)| (n, Some(f)));
+            let program = docs.programs.get(lang()?, name).ok_or_else(missing)?;
+            let piece = program_piece(lang()?, program, file.unwrap_or(&program.file));
             if is_first_with_helpers(docs, guide, name) {
                 piece.followed_by("Uses [`helpers.h`](helpers.md).")
             } else {
@@ -235,7 +242,8 @@ fn block(docs: &Docs, guide: &Guide, directive: &str) -> Result<Option<Piece>, S
         }
         "in-your-language" => in_your_language(docs, guide, name)?,
         "crates" => crates_piece(docs)?,
-        "names" => Piece::Markdown(names_table(docs, lang()?)),
+        "names" => Piece::Markdown(names_table(docs, guide, lang()?)),
+        "errors" => errors_table(docs, lang()?),
         _ => return Ok(None),
     }))
 }
@@ -247,15 +255,15 @@ fn is_first_with_helpers(docs: &Docs, guide: &Guide, name: &str) -> bool {
     guide.lang == Some(Lang::C) && shown.find(|n| uses(n)) == Some(name)
 }
 
-/// A program with what it printed.
-pub fn program_piece(lang: Lang, program: &Program) -> Piece {
+/// A program with what it printed, under the name a reader gives its file.
+pub fn program_piece(lang: Lang, program: &Program, file: &str) -> Piece {
     let output = program.output.as_deref().filter(|o| !o.trim().is_empty());
     let after = output.map(|o| page::output_html("Prints", o)).unwrap_or_default();
-    let mut markdown = format!("`{}`\n\n```{}\n{}\n```", program.file, lang.code(), program.code);
+    let mut markdown = format!("`{file}`\n\n```{}\n{}\n```", lang.code(), program.code);
     if let Some(output) = output {
         write!(markdown, "\n\nPrints:\n\n```text\n{}\n```", output.trim_end()).unwrap();
     }
-    Piece::Html { html: page::code_html(lang.code(), &program.file, &program.code, &after), markdown, headings: Vec::new() }
+    Piece::Html { html: page::code_html(lang.code(), file, &program.code, &after), markdown, headings: Vec::new() }
 }
 
 /// Links to the guide of the same subject in every language that has one: the first of `slugs` that exists.
@@ -308,13 +316,14 @@ const FAMILIAR: &[(&str, &str)] = &[
 ];
 
 /// Web names next to the language's names, for the members the language has.
-fn names_table(docs: &Docs, lang: Lang) -> String {
+fn names_table(docs: &Docs, guide: &Guide, lang: Lang) -> String {
     let mut out = format!("| In the browser | In {} |\n|---|---|\n", lang.title());
     for (interface, member) in FAMILIAR {
         let Some(declarations) = docs.surface.declarations(lang, interface, member) else { continue };
         let mut names: Vec<String> = Vec::new();
         for d in declarations {
-            let name = format!("`{}`", d.name);
+            let to = relative(&guide.path(), &format!("{}/reference/{interface}", lang.slug()));
+            let name = format!("[`{}`]({to}.md#{member})", d.name);
             if !names.contains(&name) {
                 names.push(name);
             }
@@ -322,4 +331,36 @@ fn names_table(docs: &Docs, lang: Lang) -> String {
         writeln!(out, "| `{member}` | {} |", names.join(" ")).unwrap();
     }
     out
+}
+
+/// The errors that the calls of a language can fail with: the name, the code, and up to three such calls. Each row has the
+/// name as its id, so that a search for the name leads to it.
+fn errors_table(docs: &Docs, lang: Lang) -> Piece {
+    let mut found: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for (_, interface, _) in refpages::interfaces(docs, lang) {
+        for m in refpages::members(docs, lang, interface).iter().filter(|m| m.works()) {
+            for error in m.errors.iter().flat_map(|e| pages::errors_in(lang, e)) {
+                let calls = found.entry(error).or_default();
+                let link = format!("[`{}`](reference/{interface}.md#{})", m.name, m.web);
+                if !calls.iter().any(|c| c.starts_with(&format!("[`{}`]", m.name))) {
+                    calls.push(link);
+                }
+            }
+        }
+    }
+    let mut html = String::from("<details class=\"fold\"><summary>Every name</summary><div class=\"table names\"><table><thead><tr><th>Name</th><th>Code</th><th>From, for example</th></tr></thead><tbody>");
+    let mut markdown = String::from("| Name | Code | From, for example |\n|---|---|---|\n");
+    for (name, calls) in &found {
+        let code = pages::error_code(docs, lang, name).unwrap_or_default();
+        let calls = calls[..calls.len().min(3)].join(" ");
+        // The column is narrow on a phone: every name in it may break at a word.
+        let cells: String = markdown::inline(&calls).replace("<wbr>", "").split_inclusive("</code>").map(|part| match part.split_once("<code>") {
+            Some((before, name)) => format!("{before}<code>{}</code>", markdown::breakable(name.trim_end_matches("</code>"))),
+            None => part.to_string(),
+        }).collect();
+        write!(html, "<tr id=\"{name}\"><td><code>{}</code></td><td>{code}</td><td>{cells}</td></tr>", markdown::breakable(name)).unwrap();
+        writeln!(markdown, "| `{name}` | {code} | {calls} |").unwrap();
+    }
+    html.push_str("</tbody></table></div></details>");
+    Piece::Html { html, markdown, headings: Vec::new() }
 }

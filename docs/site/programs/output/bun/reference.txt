@@ -13,6 +13,12 @@ done
 == Document.createElement
 name = "BUTTON"
 done
+== Document.downcast
+missing = true
+done
+== Element.downcast
+name = "HTML"
+done
 == Element.classList
 value = "home big"
 done
@@ -49,6 +55,9 @@ click
 done
 == EventTarget.dispatchEvent
 wentOn = true
+done
+== Node.downcast
+HTML
 done
 == Node.appendChild
 full = true

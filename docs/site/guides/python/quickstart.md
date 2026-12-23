@@ -14,9 +14,9 @@ Save this as `quickstart.py` and run it with `python3 quickstart.py`.
 
 ## What happened
 
-- `Window` read your HTML, as a browser does.
-- `first_child` gave the first node, `<html>`. `Element.downcast` turned it into an element. Text would have given `None`.
-- `class_list` and `set_attribute` changed the page.
+- {{Window}} read your HTML, as a browser does.
+- {{Node.firstChild}} gave the first node, `<html>`. [`Element.downcast`](read.md#get-to-an-element) turned it into an element. Text would have given `None`.
+- {{Element.classList}} and {{Element.setAttribute}} changed the page.
 
 The page lives in memory. Nothing opens on your screen.
 

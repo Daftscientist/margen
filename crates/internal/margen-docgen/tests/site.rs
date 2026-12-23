@@ -125,7 +125,7 @@ fn a_member_that_fails_has_a_badge_and_no_example() {
     let page = text("python/reference/Element.md");
     let id = page.split("### `id`").nth(1).unwrap().split("###").next().unwrap();
     assert!(id.contains("*Does not work yet.*") && !id.contains("Example:"), "{id}");
-    assert!(text("python/reference/Element.html").contains("<a class=\"badge\" href=\"../../status.html\">Does not work yet</a>"));
+    assert!(text("python/reference/Element.html").contains("<a class=\"badge\" href=\"../../status.html#calls-that-do-not-work-yet\">Does not work yet</a>"));
     // It does not count as a call that works.
     assert!(text("python/reference/index.md").contains("7 calls on 4 kinds of object"), "{}", text("python/reference/index.md"));
 }

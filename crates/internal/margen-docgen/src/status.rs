@@ -67,7 +67,7 @@ const JOBS: &[(&str, Proof, &str)] = &[
     ("Find with CSS selectors", Proof::Member("Document", "querySelector"), "find"),
     ("Write HTML back out", Proof::Member("Element", "innerHTML"), "change"),
     ("Read computed styles", Proof::Member("Window", "getComputedStyle"), "style"),
-    ("Edit style sheets", Proof::Member("CSSStyleSheet", "insertRule"), ""),
+    ("Edit style sheets", Proof::Member("CSSStyleSheet", "insertRule"), "reference/CSSStyleSheet"),
     ("Measure boxes", Proof::Program("measure"), "measure"),
     ("Make a PNG in your code", Proof::Program("picture"), "pictures"),
     ("Drive your own renderer", Proof::Program("renderer"), "pictures"),
@@ -123,10 +123,10 @@ pub fn standalone_crates(status: &str, root: &Path) -> BTreeSet<String> {
     out
 }
 
-/// "First part", for a language that does fewer than half of the jobs yet; its first page shows it beside the title.
+/// "Early version", for a language that does fewer than half of the jobs yet; its first page shows it beside the title.
 pub fn part(docs: &Docs, lang: Lang) -> Option<&'static str> {
     let can = JOBS.iter().filter(|(_, proof, _)| proof.holds(docs, lang)).count();
-    (can * 2 < JOBS.len()).then_some("First part")
+    (can * 2 < JOBS.len()).then_some("Early version")
 }
 
 /// The page "Use one part" lists exactly the crates that work on their own.
@@ -193,7 +193,8 @@ fn jobs(docs: &Docs) -> Piece {
         write!(md, "| {job} |").unwrap();
         for lang in Lang::SHOWN {
             let works = proof.holds(docs, lang);
-            let guide = guides.split(' ').find(|s| docs.guides.iter().any(|g| g.lang == Some(lang) && g.slug == *s));
+            // A job without a guide of its own is explained by the page of its object.
+            let guide = guides.split(' ').find(|s| s.starts_with("reference/") || docs.guides.iter().any(|g| g.lang == Some(lang) && g.slug == *s));
             let path = match guide {
                 Some(slug) => format!("{}/{slug}", lang.slug()),
                 None => "learn/pictures".into(),

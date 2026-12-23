@@ -10,14 +10,14 @@ First, [build Margen once](install.md).
 
 Put this in `src/main.rs` and run `cargo run`.
 
-{{program quickstart}}
+{{program quickstart as src/main.rs}}
 
 ## What happened
 
-- `Window::new` read your HTML, as a browser does.
-- `query_selector` found the heading.
-- `class_list` gave it a class, and the CSS rule for that class began to apply.
+- {{Window.constructor}} read your HTML, as a browser does.
+- {{Document.querySelector}} found the heading.
+- {{Element.classList}} gave it a class, and the CSS rule for that class began to apply.
 - `Engine::Style` turned on styles. [Leave it out](../windows.md) when you only read or change a page.
-- `get_computed_style` told you the colour that won.
+- {{Window.getComputedStyle}} told you the colour that won.
 
 The page lives in memory. Nothing opens on your screen.

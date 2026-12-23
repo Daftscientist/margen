@@ -16,4 +16,4 @@ Your `fetch` decides what a page may have. It can read a folder, ask a cache or 
 
 ## Addresses
 
-Set `base_url` in `WindowInit`. The `href` property of a link then gives the full address.
+Set `base_url` in {{Window.constructor as WindowInit}}. The `href` property of a link then gives the full address.

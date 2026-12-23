@@ -1450,10 +1450,12 @@ margen_status margen_document_create_element_ns(margen_document* self, margen_st
  * {
  *     margen_status status = MARGEN_OK;
  *     margen_html_collection* paragraphs = NULL;
+ *     uint32_t count = 0;
  *
  *     status = margen_document_get_elements_by_tag_name(document, margen_str_from_cstr("p"), &paragraphs);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_html_collection_length(paragraphs);
  *
  * done:
  *     margen_html_collection_release(paragraphs);
@@ -1485,14 +1487,16 @@ margen_status margen_document_get_elements_by_tag_name(margen_document* self, ma
  * static margen_status example(margen_document* document)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_html_collection* circles = NULL;
+ *     margen_html_collection* items = NULL;
+ *     uint32_t count = 0;
  *
- *     status = margen_document_get_elements_by_tag_name_ns(document, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("circle"), &circles);
+ *     status = margen_document_get_elements_by_tag_name_ns(document, margen_str_from_cstr("http://www.w3.org/1999/xhtml"), margen_str_from_cstr("li"), &items);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_html_collection_length(items);
  *
  * done:
- *     margen_html_collection_release(circles);
+ *     margen_html_collection_release(items);
  *     return status;
  * }
  * ```
@@ -1521,14 +1525,16 @@ margen_status margen_document_get_elements_by_tag_name_ns(margen_document* self,
  * static margen_status example(margen_document* document)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_html_collection* cards = NULL;
+ *     margen_html_collection* items = NULL;
+ *     uint32_t count = 0;
  *
- *     status = margen_document_get_elements_by_class_name(document, margen_str_from_cstr("card active"), &cards);
+ *     status = margen_document_get_elements_by_class_name(document, margen_str_from_cstr("item"), &items);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_html_collection_length(items);
  *
  * done:
- *     margen_html_collection_release(cards);
+ *     margen_html_collection_release(items);
  *     return status;
  * }
  * ```
@@ -2587,14 +2593,19 @@ margen_status margen_document_move_before(margen_document* self, margen_node* no
  * static margen_status example(margen_document* document)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_element* main = NULL;
+ *     margen_element* title = NULL;
+ *     margen_string text = { NULL, 0 };
  *
- *     status = margen_document_query_selector(document, margen_str_from_cstr("main"), &main);
+ *     status = margen_document_query_selector(document, margen_str_from_cstr("h1"), &title);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     if (title == NULL)
+ *         goto done; // null: nothing matched
+ *     text = margen_node_text_content(margen_element_as_node(title));
  *
  * done:
- *     margen_element_release(main);
+ *     margen_string_free(text);
+ *     margen_element_release(title);
  *     return status;
  * }
  * ```
@@ -2628,10 +2639,12 @@ margen_status margen_document_query_selector(margen_document* self, margen_str s
  * {
  *     margen_status status = MARGEN_OK;
  *     margen_node_list* items = NULL;
+ *     uint32_t count = 0;
  *
- *     status = margen_document_query_selector_all(document, margen_str_from_cstr("li.done"), &items);
+ *     status = margen_document_query_selector_all(document, margen_str_from_cstr("li.item"), &items);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_node_list_length(items);
  *
  * done:
  *     margen_node_list_release(items);
@@ -2664,14 +2677,19 @@ margen_status margen_document_query_selector_all(margen_document* self, margen_s
  * static margen_status example(margen_document* document)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_element* main = NULL;
+ *     margen_element* list = NULL;
+ *     margen_string name = { NULL, 0 };
  *
- *     status = margen_document_get_element_by_id(document, margen_str_from_cstr("main"), &main);
+ *     status = margen_document_get_element_by_id(document, margen_str_from_cstr("list"), &list);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     if (list == NULL)
+ *         goto done; // null: nothing matched
+ *     name = margen_element_tag_name(list);
  *
  * done:
- *     margen_element_release(main);
+ *     margen_string_free(name);
+ *     margen_element_release(list);
  *     return status;
  * }
  * ```
@@ -4287,9 +4305,9 @@ margen_status margen_element_closest(margen_element* self, margen_str selectors,
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
- *     bool active = false;
+ *     bool is_card = false;
  *
- *     status = margen_element_matches(element, margen_str_from_cstr(".card.active"), &active);
+ *     status = margen_element_matches(element, margen_str_from_cstr(".card"), &is_card);
  *     if (status != MARGEN_OK)
  *         goto done;
  *
@@ -4323,9 +4341,9 @@ margen_status margen_element_matches(margen_element* self, margen_str selectors,
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
- *     bool active = false;
+ *     bool is_card = false;
  *
- *     status = margen_element_webkit_matches_selector(element, margen_str_from_cstr(".active"), &active);
+ *     status = margen_element_webkit_matches_selector(element, margen_str_from_cstr(".card"), &is_card);
  *     if (status != MARGEN_OK)
  *         goto done;
  *
@@ -4359,14 +4377,16 @@ margen_status margen_element_webkit_matches_selector(margen_element* self, marge
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_html_collection* links = NULL;
+ *     margen_html_collection* images = NULL;
+ *     uint32_t count = 0;
  *
- *     status = margen_element_get_elements_by_tag_name(element, margen_str_from_cstr("a"), &links);
+ *     status = margen_element_get_elements_by_tag_name(element, margen_str_from_cstr("img"), &images);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_html_collection_length(images);
  *
  * done:
- *     margen_html_collection_release(links);
+ *     margen_html_collection_release(images);
  *     return status;
  * }
  * ```
@@ -4395,14 +4415,16 @@ margen_status margen_element_get_elements_by_tag_name(margen_element* self, marg
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_html_collection* circles = NULL;
+ *     margen_html_collection* buttons = NULL;
+ *     uint32_t count = 0;
  *
- *     status = margen_element_get_elements_by_tag_name_ns(element, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("circle"), &circles);
+ *     status = margen_element_get_elements_by_tag_name_ns(element, margen_str_from_cstr("http://www.w3.org/1999/xhtml"), margen_str_from_cstr("button"), &buttons);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_html_collection_length(buttons);
  *
  * done:
- *     margen_html_collection_release(circles);
+ *     margen_html_collection_release(buttons);
  *     return status;
  * }
  * ```
@@ -4431,14 +4453,16 @@ margen_status margen_element_get_elements_by_tag_name_ns(margen_element* self, m
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_html_collection* cards = NULL;
+ *     margen_html_collection* prices = NULL;
+ *     uint32_t count = 0;
  *
- *     status = margen_element_get_elements_by_class_name(element, margen_str_from_cstr("card active"), &cards);
+ *     status = margen_element_get_elements_by_class_name(element, margen_str_from_cstr("price"), &prices);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_html_collection_length(prices);
  *
  * done:
- *     margen_html_collection_release(cards);
+ *     margen_html_collection_release(prices);
  *     return status;
  * }
  * ```
@@ -7953,14 +7977,19 @@ margen_status margen_element_move_before(margen_element* self, margen_node* node
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_element* link = NULL;
+ *     margen_element* price = NULL;
+ *     margen_string text = { NULL, 0 };
  *
- *     status = margen_element_query_selector(element, margen_str_from_cstr("a[href]"), &link);
+ *     status = margen_element_query_selector(element, margen_str_from_cstr(".price"), &price);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     if (price == NULL)
+ *         goto done; // null: nothing matched
+ *     text = margen_node_text_content(margen_element_as_node(price));
  *
  * done:
- *     margen_element_release(link);
+ *     margen_string_free(text);
+ *     margen_element_release(price);
  *     return status;
  * }
  * ```
@@ -7993,16 +8022,16 @@ margen_status margen_element_query_selector(margen_element* self, margen_str sel
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
- *     margen_node_list* items = NULL;
+ *     margen_node_list* parts = NULL;
  *     uint32_t count = 0;
  *
- *     status = margen_element_query_selector_all(element, margen_str_from_cstr("li.done"), &items);
+ *     status = margen_element_query_selector_all(element, margen_str_from_cstr("p, img"), &parts);
  *     if (status != MARGEN_OK)
  *         goto done;
- *     count = margen_node_list_length(items);
+ *     count = margen_node_list_length(parts);
  *
  * done:
- *     margen_node_list_release(items);
+ *     margen_node_list_release(parts);
  *     return status;
  * }
  * ```

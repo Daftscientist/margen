@@ -1047,7 +1047,7 @@ Returns: true if it matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-active = element.matches(".card.active")
+is_card = element.matches(".card")
 ```
 
 ## webkitMatchesSelector
@@ -1059,7 +1059,7 @@ Returns: true if the element matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-active = element.webkitMatchesSelector(".active")
+is_card = element.webkitMatchesSelector(".card")
 ```
 
 ## getElementsByTagName
@@ -1070,7 +1070,8 @@ element.
 Returns: a live `HTMLCollection`.
 
 ```example
-links = element.getElementsByTagName("a")
+images = element.getElementsByTagName("img")
+count = images.length
 ```
 
 ## getElementsByTagNameNS
@@ -1080,7 +1081,8 @@ All descendant elements with a namespace and local name, as a live collection. `
 Returns: a live `HTMLCollection`.
 
 ```example
-circles = element.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle")
+buttons = element.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "button")
+count = buttons.length
 ```
 
 ## getElementsByClassName
@@ -1090,7 +1092,8 @@ All descendant elements that have every class in a space-separated list, as a li
 Returns: a live `HTMLCollection`.
 
 ```example
-cards = element.getElementsByClassName("card active")
+prices = element.getElementsByClassName("price")
+count = prices.length
 ```
 
 ## insertAdjacentElement
@@ -1374,7 +1377,8 @@ Returns: the first match, or null.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-link = element.querySelector("a[href]")
+price = element.querySelector(".price")
+text = price.textContent
 ```
 
 ## querySelectorAll
@@ -1387,8 +1391,8 @@ Returns: a `NodeList` in document order; empty if nothing matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-items = element.querySelectorAll("li.done")
-count = items.length
+parts = element.querySelectorAll("p, img")
+count = parts.length
 ```
 
 ## setHTMLUnsafe
