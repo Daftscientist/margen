@@ -45,8 +45,8 @@ setup_macos() {
 
 setup_windows() {
   local root=/c/msys64 package packages=()
-  for package in clang lld llvm-tools pkgconf sccache icu harfbuzz libxml2 libpng libjpeg-turbo libwebp lcms2 fontconfig \
-    freetype expat zlib; do
+  for package in clang lld llvm-tools pkgconf sccache icu harfbuzz harfbuzz-icu libxml2 libpng libjpeg-turbo libwebp lcms2 \
+    fontconfig freetype expat zlib; do
     packages+=("mingw-w64-clang-x86_64-$package")
   done
   "$root/usr/bin/pacman.exe" -Sy --noconfirm --needed --disable-download-timeout "${packages[@]}"
