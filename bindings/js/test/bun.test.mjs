@@ -62,7 +62,8 @@ check('a program using the package still works after bun build --compile', () =>
       console.log(margen.backend() + ' ' + p.tagName + ' ' + p.id);
     `);
     const executable = path.join(directory, process.platform === 'win32' ? 'app.exe' : 'app');
-    const built = Bun.spawnSync([process.execPath, 'build', '--compile', entry, '--outfile', executable]);
+    // In the program's folder: Bun writes the executable to the current one and renames it, which fails between file systems.
+    const built = Bun.spawnSync([process.execPath, 'build', '--compile', entry, '--outfile', executable], { cwd: directory });
     assert.equal(built.exitCode, 0, built.stderr.toString());
     const ran = Bun.spawnSync([executable], { env: { ...process.env, MARGEN_LIBRARY: library } });
     assert.equal(ran.exitCode, 0, ran.stderr.toString());
