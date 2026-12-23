@@ -1,0 +1,34 @@
+# Expected results of the script tests in css/css-highlight-api/ (scripts/verify/wpt_script_baseline.py has the format).
+Highlight-iteration-with-modifications.html	0/6	69HNK-n1Rb4bhD4lkPuiv3bD
+Highlight-iteration.html	0/25	1_t73seb5MAF6vO3AdmRFcWzGYA2GkZUI9LgIOd7PQi8QI-SS4ejSfoMY6AxariebHXAcd-ZdL1OdmAOgVEGiZApjwcQnGx3wJQw
+Highlight-setlike.html	0/29	2wj-2x5O6ZRP74DJ8Yc6AE58ALrsAiXMD4BkDYYJE6p3EZ4TGBkwLnRnMPnGMZ4-PyybTilCWAz9dPrkebhXgJXGj8ANk_auo2v0pUNyu9kCuHKNzLUb
+HighlightRegistry-highlightsFromPoint-ranges.html	0/1	Mckw
+HighlightRegistry-highlightsFromPoint.html	1/8	E_q3
+	F	CSS.highlights.highlight…e highlight.~UzPW
+	F	CSS.highlights.highlight…he document.~Dzqy
+	F	CSS.highlights.highlight…he viewport.~wZID
+	F	CSS.highlights.highlight…me document.~quLO
+	F	CSS.highlights.highlight…psed ranges.~cexj
+	F	CSS.highlights.highlight…right order.~JvDi
+	F	CSS.highlights.highlight…taticRanges.~3U22
+custom-highlight-universal-escaped-star.html	0/1	t-Dy
+custom-highlight-universal-inheritance-computed.html	0/2	BS57k_Xe
+custom-highlight-universal-parsing-and-computed-style.html	5/10	6WwdD8U4fdtJi0Nhp-OD
+	F	"::highlight(*)" should …lid selector~NK03
+	F	":root::highlight(*)" sh…lid selector~pNVJ
+	F	"div::highlight(*)" shou…lid selector~hTzc
+	F	named highlight merges w…same element~occU
+	F	named highlight without …versal style~kdXs
+highlight-opacity-computed.tentative.html	3/5	AshxTUGqqFkl
+	F	Explicit auto opacity on…utes to auto~TmLD
+	F	Omitted author opacity o…utes to auto~-bbZ
+highlight-priority.html	0/1	inok
+highlight-pseudo-computed.html	12/12	02nJ2GUCDKdYLUi7Uyz6c5pgefKkiOlvlRBRp9f1xQ7fzByc
+highlight-pseudo-parsing.html	13/16	0fDpAlhZB3H-EfKkFwGzGVHkTg-xUQ3JbCsgbOj7fk0qtJM0tr1j
+	F	"::highlight(\\*)" shoul…lid selector~PVMI
+	F	":root::highlight(\\*)" …lid selector~t_5L
+	F	"div::highlight(\\*)" sh…lid selector~GYur
+range-index-parsing.tentative.html	7/10	ANUPFSUvFnTAM3J1Yni1fMvRzSCL
+	F	e.style['animation-delay…operty value~5cAD
+	F	e.style['animation-delay…operty value~My6L
+	F	e.style['animation-delay…operty value~uL3y

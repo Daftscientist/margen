@@ -1028,7 +1028,7 @@ Measure each crate's release archive to locate growth and separately measure the
 - **Release profile, not debug.** The crates' tests under the sanitizers build with `--release`, as `margen-build` does: a debug build (WebKit's assertions on) does not link today, because the logging the assertions use (`WebCore::notImplementedLoggingChannel`, `operator<<` for `ScrollBehavior`) is not in any crate. WebKit's assertions are therefore not exercised. Recorded in [STUBS.md](STUBS.md).
 - **A suppression list for known, harmless undefined behaviour (`.depot/ubsan.supp`), and no `-fno-sanitize` flags.** Running every crate's tests and the fuzz targets found seven kinds of report, in WTF, in layout and in the CSS parser, that are undefined by the standard and harmless on the supported CPUs: null pointers passed to `memcpy` with size 0, misaligned loads in the fast string comparison, a misaligned `String` reference in the inline display box, the hash tables' "deleted" address cast to a pointer, and a NaN converted to `long`, a number too large for `int` in the CSS number pool. A flag such as `-fno-sanitize=nonnull-attribute` would silence that check everywhere, including the places where a null really is a bug. The list names the files, says why, and says what removes each entry; the fixes are in `margen-wtf` and the layout code, not owned by this work. The build is not made with `-fno-sanitize-recover`, so that a suppressed report lets the program go on; `halt_on_error=1` stops it on every other report. Alternative: fix the three sites now (rejected for this work: they are in files another package owns).
 - **Findings that are not fixed here are reported with a patch, not worked around.** The first fuzz run found two bugs in Margen's own FFI shims (property-name lookup in `cssparse`, and `Document::create_element` in `domtree`; described in [FUZZING.md](FUZZING.md)). The owners applied the fixes in #139 and moved the input to `fuzz/regressions/css_values/`.
-- **CI needs three Depot settings and skips without them.** The jobs print a notice and stop, rather than fail, in a clone or fork that has no Depot account. Fork pull requests are not run (they have no secrets).
+- **CI needs three Depot settings and skips without them.** The jobs print a notice and stop, rather than fail, in a clone or fork that has no Depot account. Fork pull requests are not run (they have no secrets). *Replaced on 2026-12-22: the jobs need no secret and never skip themselves ("every check runs on GitHub's own runners", below).*
 - **OSS-Fuzz files are ready, not submitted.** `fuzz/oss-fuzz/` has the three files OSS-Fuzz asks for. They need a maintainer's contact address (left empty) and a pull request to google/oss-fuzz; `build.sh` follows the Depot job and has not been run in OSS-Fuzz's own image. Only AddressSanitizer is listed there: UndefinedBehaviorSanitizer would report the sites above until they are fixed, because OSS-Fuzz cannot read `.depot/ubsan.supp`.
 - **`upstream-sync.py` maps files, it does not merge.** It reads where a file lives from its path and `PROVENANCE.tsv`, creates one patch per file and commit, and applies it with `git apply` if it fits, with the surrounding lines ignored if it nearly fits, and not at all otherwise (it writes the patch for a person). Alternatives: `git cherry-pick` or `git merge` of an upstream remote (rejected: the file paths and the history differ, so git cannot match the files up), or a rebase of the whole tree onto each WebKit release (rejected: Margen has cut and changed too much of WebCore for that to be cheaper than going through the security fixes). What counts as a security fix is decided from the commit message's wording, because WebKit's own security advisories name CVEs but not commits; the report asks for a person to read the commits it did not select.
 
@@ -1188,7 +1188,8 @@ Two of WebKit's render tree dumps stopped matching when the inline layout work (
 Owner asked for two separate numbers; decided by the hub.
 
 - **Conformance** is the share of enrolled tests that pass; **coverage** is the share of applicable WPT test files that are enrolled. Applicable means the in-scope directories of `tests/wpt/scope.tsv` (in, later, out, each with a reason); coverage counts files on both sides, because a testharness file does not say how many checks it holds until it runs. Both are in the README, computed by `scripts/verify/wpt-readme.py` and checked in CI. First measurement: conformance 89.6% (13,594 of 15,175), coverage 7.9% (3,239 of 41,030 files).
-- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. This also exercises the Bun bindings on thousands of real tests. It starts when the bindings run on the real engine (package bindings-engine).
+- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. It starts when the bindings run on the real engine (package bindings-engine).
+- **The pages run through a layer of their own, not the `margen` package for Bun** (changed when it was built). That package covers a sample of the API, so few pages would run through it. `scripts/verify/wpt-bun/runtime.js` instead builds the web's classes over the whole C interface from the same headers. The Bun package is therefore not tested by these pages, only by the conformance suite and its own tests.
 
 ## 2026-12-22: cssstyle: the live CSSOM without a render tree
 
@@ -2031,6 +2032,18 @@ Fixes that also change normal grids. The first four and the last were each confi
 
 **Result.** 471 more tests of `css/css-grid` pass (2,540 of 2,601) and 23 of `css/css-flexbox`. The 61 that remain are in groups 110 to 114 of the [gap list](plans/conformance-gaps.md).
 
+## 2026-12-22: every check runs on GitHub's own runners
+
+The examples, fuzz and sanitizer jobs asked for a Depot secret that the repository does not have and will not get (the owner's decision), skipped themselves and showed green. The release workflow could not run at all. They now build on GitHub-hosted runners, as the engine and bindings jobs do.
+
+- **No job skips itself.** A job runs its work or fails. Each one checks for a result of every step, crate, fuzz target or release file it was asked for, so a missing result is a failure and not a pass. This paid off at once: the first complete sanitizer run found three defects ([FUZZING.md](FUZZING.md#what-the-run-of-every-crate-found-2026-12-22)).
+- **Fuzzers and sanitizers run nightly and by hand, not on each push to `main`.** On four cores they take from half an hour, with a full cache, to several hours. A pull request that changes the fuzzers or their tools runs a short form.
+- **Two kinds of compiler cache.** The examples and the release compile the library that the bindings job compiles, with the same compiler and flags, so all three share its cache and add almost nothing to it. A sanitized build shares nothing with a normal one; each of its four jobs has a cache directory of its own, stored as one archive (at most 1 GB for the crates' tests and 512 MB for each other job), because fetching thousands of objects one by one is slower. Rejected: one entry per object for these too, which would fill the repository's 10 GB with small entries and push out the others.
+- **A run that is cut off is not lost.** The shared cache stores each object when it is compiled. The security jobs stop building after five of the six hours a job may take, save their cache and fail; the next run goes on from there. The tests of the whole engine have a job of their own: they compile the engine a second time, and the first run from an empty cache did not finish them after the crates in five hours. Apart, each fits.
+- **The steps are scripts,** in `scripts/gha-build/` (`examples.sh`, `security.sh`, `release.sh`), so that GitHub's runners and the Depot images can run the same files.
+- **A release rehearsal can publish nothing.** Its job may only read: the repository, and the packages on ghcr.io, so it builds its toolchain image each time instead of storing it. Publishing needs the push of a release tag. A manual run never publishes; before, one started on a release tag would have.
+- **PyPI gets the wheel only.** The publish job pointed PyPI's action at the folder with every file of the release, and that action uploads the whole folder.
+
 ## 2026-12-22: block layout next to floats (gap-block-floats)
 
 **Problem.** A block beside a float has to choose its width, its position and whether it fits, and these three used three different rules for margins. Clearance was decided before all collapsing margins were known. Several web-platform-tests in this area contradict browsers, LayoutTests or each other.
@@ -2095,6 +2108,25 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Bold faces in the bundle itself. Not decided here: it would make every program larger.
 
 **Cost.** 2.1 MB of fonts in the repository. The reference tests draw bold text with a real bold face, and a program with only the bundle draws a synthetic one. One web-platform-test of the subset no longer passes; its old pass compared missing-glyph boxes. Each changed result is in [tests/fonts/README.md](../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts).
+
+## 2026-12-22: two web-platform-tests results, not one
+
+**Problem.** Running the script tests under Bun added 322,804 tests to the 22,821 that the engine job runs. In one percentage, 94.6% became 66.0%, although no test had stopped passing. The two groups test different things. The engine tests (reftests, and tests whose data is read without running a script) run on the whole engine. The script tests run on the `Window` of `libmargen`, which has no layout and no running animations yet.
+
+**Decision.**
+
+- **Two results, never added together.** Conformance stays the engine tests' result, and stays the headline. The script tests have a result of their own, with its own count and percentage, beside it: in the README's badges, in its per-area table and in the docs. Each says what it measures.
+- **The README says why script tests fail**, from the measured groups in `tests/wpt/script-causes.tsv`. It does not say how many need something Margen leaves out for good, because that is not measured.
+- **Coverage stays one figure.** It counts applicable test files, and a file enrolled in either kind counts once.
+- **The script tests' expected results are compact files of their own**, `tests/wpt/script/`, one per directory of the scope: 4 MB, where one row per case took 44. They hold a four-character key for each passing case, and names only for the cases that do not pass. The names of passing cases are what this gives up; a lost pass, a case that is gone and a page that is gone still fail a run.
+- **A run of every page is compared with every listed page.** Before, a page that was no longer selected was not missed.
+- **The applicable count includes reference tests that write `<h:link rel="match">`.** The counting rule missed the namespace prefix, which SVG files use, so SVG had more files enrolled than applicable. The corrected count of the pinned revision is 41,488 files, where it was 41,030. Every coverage figure published before was therefore slightly too high.
+
+**Alternatives.**
+
+- One blended percentage. Rejected: with about 14 times as many script tests, it would mostly follow the `Window`, and a loss in the engine would hardly show.
+- Only a count and one hash per page. Rejected: smaller, but a page that gains a case could not be told from one that loses one.
+- The full results outside the repository. Rejected: a pull request has to show what it changes, and the check has to work from a checkout.
 
 ## 2026-12-22: multi-column, flexbox, tables and positioning: rows of columns, and what stays WebKit's way
 

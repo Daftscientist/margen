@@ -1,0 +1,114 @@
+# Expected results of the script tests in css/css-content/ (scripts/verify/wpt_script_baseline.py has the format).
+computed-value.html	1/1	Do8N
+content-animation.html	0/1	ya0e
+content-no-interpolation.html	25/42	63QeB0tPBeB8CU8nJzkpQyVqRv2VSI7cS_X0SqMrVOpwYNA6YU3FaiqEajzuhYLihgJck4RFkjw5lsVHnfqinhdfoumrqJ3kue2e
+	F	CSS Animations: property…uld be ["b"]~-pRU
+	F	CSS Animations: property…uld be ["b"]~OkRp
+	F	CSS Animations: property…uld be ["b"]~Qq7G
+	F	CSS Animations: property…uld be ["b"]~mbnV
+	F	CSS Transitions with tra…be [initial]~DDOv
+	F	CSS Transitions with tra…be [initial]~Nkaz
+	F	CSS Transitions with tra…be [initial]~S2JJ
+	F	CSS Transitions with tra…be [initial]~dMWN
+	F	CSS Transitions with tra…be [initial]~qPXw
+	F	CSS Transitions with tra…be [initial]~uuCm
+	F	Web Animations: property…be [initial]~HDwW
+	F	Web Animations: property…be [initial]~Kr6j
+	F	Web Animations: property…be [initial]~UAeU
+	F	Web Animations: property…uld be ["b"]~03q4
+	F	Web Animations: property…uld be ["b"]~6VMM
+	F	Web Animations: property…uld be ["b"]~APAd
+	F	Web Animations: property…uld be ["b"]~QDxh
+element-replacement-dynamic-002.html	1/1	hpFV
+inheritance.html	2/6	U5wif0WG
+	F	Property bookmark-level does not inherit
+	F	Property bookmark-level …l value none~bSRn
+	F	Property bookmark-state does not inherit
+	F	Property bookmark-state …l value open~dXZ-
+parsing/content-computed.html	40/51	2FBx3aan3cQp4HZC5AtU6J4u7SDM8_hEAfeUCI3nEO8nEPNNEfimEoDTF0uKFITYGXVEIaPJKaPxNUdpOtFXRFI8RgR2SxlhTeq3Tkw3XjsEYbGXZGES_LP-chn6eWlGeySIg8E-hDFHjFjFnfR8pviRr6zauXfL
+	F	Property content value '… "alt text"'~VbwH
+	F	Property content value '… "alt text"'~Wp_4
+	F	Property content value '… "alt text"'~YuY1
+	F	Property content value '… "alt text"'~gQUD
+	F	Property content value '… "alt text"'~mEe0
+	F	Property content value '…bolic "a"))'~baD7
+	F	Property content value '…c "a" "b"))'~IrK2
+	F	Property content value '…fixed "a"))'~MkD8
+	F	Property content value '…g - 10deg))'~ujY6
+	F	Property content value '…mbols("a"))'~-w5Z
+	F	Property content value '…yclic "a"))'~QGmZ
+parsing/content-counter-valid.html	0/3	QvhX_3ZKoaCc
+parsing/content-invalid.html	84/84	
+	+	-D6r
+	+	1cfW
+	+	26y7CDvF0jjUa
+	+	3TdY
+	+	4JhjP3Q
+	+	56pvQbFUqWhmB
+	+	7fnvjJX
+	+	8vp2
+	+	96Nj
+	+	A47GUEia03
+	+	B_eXm3CmD4
+	+	C8N7uRr
+	+	D-6v54h
+	+	EA9hLZf
+	+	FEFw
+	+	G1NJeTqqTN
+	+	H5eh
+	+	I4iEmng
+	+	JVEKfQy
+	+	NH2xRVkzeJ
+	+	PFPAQToe_G
+	+	QcZw
+	+	RAU8AgCYnSt1I
+	+	SgE_
+	+	TNNOYaveex
+	+	V2DG8Kahni
+	+	XH2HHq7oY8
+	+	Yx4W
+	+	ZMgr
+	+	a-PIGiY
+	+	cCsl
+	+	dR8E
+	+	eWTh
+	+	g_LB
+	+	iAA1
+	+	lUCn
+	+	msCK
+	+	nF1O
+	+	o3IQy5e
+	+	qdd5
+	+	r9ZC
+	+	sYIr
+	+	t0tzExn
+	+	v-Tq
+	+	w7-Xg7L
+	+	xqkE
+	+	z4km6Ya
+parsing/content-valid.html	46/64	0VUA2stw4CDs4Xby5Axe6Qt67ei6Bk3nDTOWEdtGG3pMGWzoHqNPKOm1Kj0pPk7sPlX_QJPGRzZfSbRbTgJjVvamWjkQYb7pYhL4ZanRggB6hG91hQG4hfbFi8R6ja0TmPOCpDIOqc2Ir3ATrWrcriUyrsvNsdcotl_OuUpPvigiyZ4Vyj89z567
+	F	e.style['content'] = "co…operty value~99Aa
+	F	e.style['content'] = "co…operty value~AEfX
+	F	e.style['content'] = "co…operty value~ELuk
+	F	e.style['content'] = "co…operty value~MDOy
+	F	e.style['content'] = "co…operty value~MNkC
+	F	e.style['content'] = "co…operty value~Mo5X
+	F	e.style['content'] = "co…operty value~Pdro
+	F	e.style['content'] = "co…operty value~R_dF
+	F	e.style['content'] = "co…operty value~ahBU
+	F	e.style['content'] = "co…operty value~bZpe
+	F	e.style['content'] = "co…operty value~cJwt
+	F	e.style['content'] = "co…operty value~cYyR
+	F	e.style['content'] = "co…operty value~eCFI
+	F	e.style['content'] = "co…operty value~sWLU
+	F	e.style['content'] = "co…operty value~vGDs
+	F	e.style['content'] = "co…operty value~x9Cq
+	F	e.style['content'] = "co…operty value~yAxZ
+	F	e.style['content'] = "co…operty value~yvGt
+parsing/quotes-computed.html	7/9	4gzL6yyHLw0ENtdEXEE3kKnEpXTx
+	F	Property quotes value 'Match-Parent'
+	F	Property quotes value 'match-parent'
+parsing/quotes-invalid.html	5/5	Bmy0Kvi0L58KkkQQpj4C
+parsing/quotes-valid.html	7/9	9wujHCx7SaREXGliar_JjkdJv38x
+	F	e.style['quotes'] = "Mat…operty value~Gu1c
+	F	e.style['quotes'] = "mat…operty value~8JqR

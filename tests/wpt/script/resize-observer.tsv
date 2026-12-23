@@ -1,0 +1,11 @@
+# Expected results of the script tests in resize-observer/ (scripts/verify/wpt_script_baseline.py has the format).
+calculate-depth-for-node.html	0/1	7I5T
+change-layout-in-error.html	0/1	7Hz-
+eventloop.html	0/1	vDvg
+notify.html	0/2	47DEvDvg
+scrollbars-2.html	0/1	yoiR
+scrollbars.html	0/1	yoiR
+svg-with-css-box-001.html	0/2	47DEvDvg
+svg-with-css-box-002.svg	0/2	47DEvDvg
+svg.html	0/1	vDvg
+zoom-fractional.html	0/3	OMtlZ6YRpQej
