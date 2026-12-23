@@ -23,7 +23,7 @@ Note: 7 cases, all in web-animations animation-types.
 
 ### Result
 
-`initial-letter` is the property and `-webkit-initial-letter` is an alias of it. The grammar is still WebKit's: `normal`, or one or two numbers. The `drop` and `raise` keywords of the draft are not read ([STUBS.md](../../STUBS.md#renamed-properties-and-second-values-2026-12-22)).
+`initial-letter` is the property and `-webkit-initial-letter` is an alias of it. It reads `normal`, a number from 1, or that and a whole number from 1, as the standard says; WebKit reads any two numbers from 0. The `drop` and `raise` keywords of the draft are not read ([STUBS.md](../../STUBS.md#renamed-properties-and-second-values-2026-12-22)).
 
 ### Done when
 

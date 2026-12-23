@@ -178,6 +178,8 @@ fn box_decoration_break_is_one_property_under_two_names() {
 #[test]
 fn initial_letter_is_one_property_under_two_names() {
     check(&[("initial-letter", "1 2", "1 2"), ("initial-letter", "3", "3"), ("-webkit-initial-letter", "3 4", "3 4")]);
+    // The second number is whole, and a calc() below 1 is clamped to 1 (it is not `normal`).
+    check(&[("initial-letter", "1.23 calc(45.6)", "1.23 46"), ("initial-letter", "calc(0)", "1"), ("initial-letter", "2 calc(0)", "2 1")]);
 }
 
 #[test]

@@ -2182,6 +2182,7 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 
 **Decision, in the branch.**
 - **`box-decoration-break` and `initial-letter` are the properties, and the prefixed names are aliases of them.** A block that was written with the prefixed name is written out with the standard one.
+- **`initial-letter` has the number ranges of the standard**: a number from 1, then a whole number from 1. WebKit reads any two numbers from 0, and `initial-letter-invalid.html` forbids that under the standard name. The prefixed name is an alias, so it has the same ranges; the LayoutTests that set it stay within them.
 - **`margin-trim` reads `none`, `block`, `block-start` and `block-end` only**, as the pinned tests ask. The layout code for the inline edges stays, with its two values of `MarginTrimSide`: it is WebKit's, it is in other crates, and it is needed again if the draft brings the keywords back.
 - **`line-break: after-white-space` is still accepted.** One WPT case forbids it. LayoutTests of WebKit that pass today set it, one of them with the standard name, and WebKit accepts it. The case is in group 101 of the [gap list](plans/conformance-gaps.md).
 - **`border-area text` is one more value of `FillBox`**, not a set of flags. It is the only pair the grammar has.

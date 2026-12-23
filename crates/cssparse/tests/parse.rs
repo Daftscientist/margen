@@ -569,7 +569,9 @@ fn box_decoration_break_has_its_standard_name() {
 
 #[test]
 fn initial_letter_has_its_standard_name() {
-    assert_round_trips("initial-letter", &["normal", "1 2", "3"]);
+    // css/css-inline/initial-letter/initial-letter-{valid,invalid}.html, without the keywords `drop` and `raise`.
+    assert_round_trips("initial-letter", &["normal", "1 2", "3", "1.23", "1.23 456", "1.23 calc(45.6)"]);
+    assert_rejects("initial-letter", &["foobar", "-1", "0", "0.5", "1 -1", "1 0", "1 0.5", "1 1.5", "1 2 3", "1 foobar 3"]);
     assert_eq!(parse_declarations("-webkit-initial-letter: 3 4").as_deref(), Some("initial-letter: 3 4;"));
 }
 

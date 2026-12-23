@@ -11506,8 +11506,8 @@
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::WebkitInitialLetter",
-                "parser-grammar": "normal | <number [0,inf]>{1,2}@(type=CSSValuePair default=previous)",
-                "parser-grammar-comment": "Spec does not match our implementation. Spec is 'normal | [ <number [1,inf]> <integer [1,inf]> ] | [ <number [1,inf]> && [ drop | raise ]? ]'"
+                "parser-grammar": "normal | [ <number [1,inf]> <integer [1,inf]>? ]@(type=CSSValuePair)",
+                "parser-grammar-comment": "The keywords of the spec are not read. Spec is 'normal | [ <number [1,inf]> <integer [1,inf]> ] | [ <number [1,inf]> && [ drop | raise ]? ]'"
             },
             "status": {
                 "status": "experimental"

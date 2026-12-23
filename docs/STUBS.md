@@ -915,6 +915,6 @@ What the package `gap-paint` left out. The full list, test by test, is groups 12
 
 | Stub | Reason | Removed by / Phase 2 restores |
 |---|---|---|
-| `initial-letter` has no `drop` and `raise` | The property has its standard name now, with the grammar WebKit has: `normal`, or one or two numbers. Layout has one way to place the letter for a given pair of numbers | A value type with the two keywords, and the sink they stand for in the first-letter layout |
+| `initial-letter` has no `drop` and `raise` | The property has its standard name now. It reads `normal`, a number from 1, or that and a whole number from 1. Layout has one way to place the letter for a given pair of numbers | A value type with the two keywords, and the sink they stand for in the first-letter layout |
 | The second colour of `caret-color` is not painted | It is the colour of the text under a block caret. It is read, computed, inherited and blended in animations; the engine draws a bar caret only, which covers no text | `caret-shape: block` in the caret painter |
 | `background-clip: border-area text` is not clipped | The value is read and computed. The layer fills the border box, because the background painter clips to the border area or to the text, not to both. With `border-radius` the corners stay square. The declaration was invalid before, so one written ahead of it as a fallback (`background-clip: text`) no longer applies: with `color: transparent` that text is hidden under the filled box | The mask of both in `BackgroundPainter.cpp` (`gap-css-e.needs-outside.patch`) |
