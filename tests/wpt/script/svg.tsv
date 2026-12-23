@@ -142,35 +142,9 @@ interact/scripted/pointer-events-getBoundingClientRect.html	0/72
 	+	y4Om
 interact/scripted/script-crossorigin-reflection.html	0/8	1BXmAD-3bk7XcPuSe7A9hX9AhfKgj5N4
 interact/scripted/script-referrerpolicy-idl.html	0/1	6ekz
-interact/scripted/svg-pointer-events-bbox.html	8/31	7B6eCSjrEyMjHE7lJeVecPrtjN1WmHRz
-	F	bbox of circle2 contains…t (438, 103)~nhTB
-	F	bbox of circle2 contains…t (450, 200)~djR6
-	F	bbox of text1 contains point at (115, 46)
-	F	bbox of text1 contains point at (435, 32)
-	F	bbox of text2 contains point at (295, 214)
-	F	bbox of text2 contains point at (444, 222)
-	F	circle1 contains point at (36, 60)
-	F	circle1 contains point at (42, 67)
-	F	circle2 contains point at (361, 122)
-	F	circle2 contains point at (400, 150)
-	F	circle2 contains point at (432, 182)
-	F	group1 contains point at (100, 100)
-	F	group1 contains point at (137, 84)
-	F	group1 contains point at (51, 156)
-	F	group1 contains point at (70, 120)
-	F	image1 contains point at (19, 215)
-	F	image1 contains point at (45, 225)
-	F	text1 contains point at (134, 16)
-	F	text2 contains point at (178, 146)
-	F	text3 contains point at (198, 291)
-	F	text3 contains point at (286, 301)
-	F	tspan1 contains point at (579, 46)
-	F	tspan2 contains point at (568, 283)
+interact/scripted/svg-pointer-events-bbox.html	0/31	-SzQ0B0T1-903U-56rkC71er7B6eB2XJCSjrDIseEyMjHE7lIlJYJeVeKRnJVi0qW05EZFp8cPrtdjR6fCk3j6j0jN1WjvzxkUoJmHRznhTBq7xEsztGvXf7vkgv
 interact/scripted/svg-root-border-radius.html	0/1	6JZX
-interact/scripted/svg-small-big-path.html	2/5	4ZxbgnwA
-	F	Hit-test on a path whose… at (5, 104)~R3GI
-	F	Hit-test on a path whose… at (5, 107)~KhQU
-	F	Hit-test on a path whose… at (5, 110)~82Lo
+interact/scripted/svg-small-big-path.html	0/5	4Zxb82LoKhQUR3GIgnwA
 interact/scripted/tabindex-focus-flag.svg	0/39	-jQS3SjJ5x--6nAa7yyHDL09FjCXGxHPHiGPHpdbJeeuKImCLUMALo51N1lbNmF9PX2bQFWUQtSXS2OXTNnDTpxTZK4EejI1ep1zf5PPhRgGhZbMi0dPmnGCo0Ztshc3tSDRvEniwSj6wh-zwqquy0hQzHXs
 interact/scripted/text-hittest-001.html	0/1	fZAk
 interact/scripted/text-hittest-002.html	0/1	X5YE

@@ -147,7 +147,7 @@ css/css-position	no-result	11
 css/css-position	print	3
 css/css-position	script	145
 css/css-position	server	2
-css/css-properties-values-api	no-result	3
+css/css-properties-values-api	no-result	2
 css/css-properties-values-api	script	6
 css/css-pseudo	no-result	13
 css/css-pseudo	reference	6
@@ -209,7 +209,7 @@ css/css-writing-modes	script	51
 css/cssom	no-result	26
 css/cssom	script	31
 css/cssom	server	2
-css/cssom-view	no-result	52
+css/cssom-view	no-result	53
 css/cssom-view	script	15
 css/filter-effects	no-result	1
 css/filter-effects	script	83

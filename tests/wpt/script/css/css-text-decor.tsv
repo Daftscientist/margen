@@ -756,15 +756,12 @@ parsing/text-decoration-color-computed.html	3/3	0XLMTbSEuxG_
 parsing/text-decoration-color-invalid.html	4/4	2ODBUdb0bkXipUhc
 parsing/text-decoration-color-valid.html	3/3	ZWG-kxwMvny7
 parsing/text-decoration-computed.html	14/14	5zYf9HdQCijDMB5BREl9_kWFggEbitGhj9mWjZMLnugSoGV8qsJgwM_I
-parsing/text-decoration-inset-computed.html	7/16	OaR8_QnLe6TGhgk1iZNnntmop6Lz
+parsing/text-decoration-inset-computed.html	10/16	OaR8XQoq_QnLbjDEe6TGhgk1iZNnntmop6Lzvh-V
 	F	Property text-decoration-inset value '10%'
-	F	Property text-decoration… '-1ch -1ch'~bjDE
 	F	Property text-decoration… '10px -20%'~xu1H
-	F	Property text-decoration… calc(-1ch)'~vh-V
 	F	Property text-decoration… calc(-20%)'~HCyx
 	F	Property text-decoration…0% - 1em) 0'~Gzlk
 	F	Property text-decoration…alue '0 20%'~e7AK
-	F	Property text-decoration…e '1ch -1ch'~XQoq
 	F	Property text-decoration…ue '10% 20%'~881o
 parsing/text-decoration-inset-invalid.html	9/9	0ROS6R14AmfdIFVeM7H3VAxK_CusnI_3r2Dt
 parsing/text-decoration-inset-valid.html	10/16	5-6nCfqEDKZkIPExRnoIgYRVgmKfhZuanoMtxsE7
