@@ -1,0 +1,2 @@
+wpt-reftest	css/css-lists/crashtests/chrome-bug-1377573.html
+wpt-reftest	css/css-text/crashtests/text-wrap-balance-nested-blocks-crash.html
