@@ -1,0 +1,7 @@
+wpt-reftest	css/css-multicol/column-pseudo-background-color.html
+wpt-reftest	css/css-multicol/fixed-in-multicol-with-transform-container.html
+wpt-reftest	css/css-multicol/multicol-overflow-clip-auto-sized.html
+wpt-reftest	css/css-multicol/multicol-width-005.html
+wpt-reftest	css/css-multicol/orthogonal-writing-mode-shrink-to-fit.html
+wpt-reftest	css/css-multicol/table/table-cell-multicol-nested-002.html
+wpt-reftest	css/css-multicol/with-custom-layout-on-same-element.https.html

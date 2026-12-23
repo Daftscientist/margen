@@ -5,7 +5,6 @@ layouttest	fast/text/design-system-ui-14.html
 layouttest	fast/text/design-system-ui-15.html
 layouttest	fast/text/design-system-ui-16.html
 layouttest	fast/text/system-font-features.html
-layouttest	fast/text/system-font-japanese-synthetic-italic.html
 layouttest	fast/text/system-font-width-2.html
 layouttest	fast/text/system-font-width-3.html
 layouttest	fast/text/system-font-width-4.html

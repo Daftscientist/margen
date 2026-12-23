@@ -951,6 +951,11 @@ void RenderTreeBuilder::updateAfterDescendants(RenderElement& renderer)
         listBuilder().updateItemMarker(*listItem);
     if (auto* blockFlow = dynamicDowncast<RenderBlockFlow>(renderer))
         multiColumnBuilder().updateAfterDescendants(*blockFlow);
+    // The columns of a button are in the anonymous box around its content.
+    if (auto* button = dynamicDowncast<RenderButton>(renderer)) {
+        if (auto* content = dynamicDowncast<RenderBlockFlow>(button->innerRenderer()))
+            multiColumnBuilder().updateAfterDescendants(*content);
+    }
 
     formControlsBuilder().updateAfterDescendants(renderer);
 }
