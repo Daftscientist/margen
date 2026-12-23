@@ -501,7 +501,8 @@ def describe(model):
                                   "words": sum(words(p.kind) for p in inputs) + int(fn.is_member) + int(fn.document_first)}
     for name, fields in model.dicts.items():
         names = [f.name for f in fields]
-        api["dicts"][name] = [{"kind": f.kind, "name": f.name, "js": camel(f.name)} for f in fields
+        api["dicts"][name] = [{"kind": f.kind, "name": f.name, "js": camel(f.name), "required": f.note == "required",
+                               "nullable": "null" in f.note} for f in fields
                               if not (f.name.startswith("has_") and f.name[4:] in names)]
     for name, members in model.unions.items():
         api["unions"][name] = [{"kind": f.kind, "name": f.name} for f in members]

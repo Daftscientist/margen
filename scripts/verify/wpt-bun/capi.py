@@ -73,8 +73,9 @@ class Interface:
 
 
 class Field:
-    def __init__(self, ctype, name, kind):
+    def __init__(self, ctype, name, kind, note=""):
         self.ctype, self.name, self.kind = ctype, name, kind
+        self.note = note          # the comment after a dictionary member ("required", "default: null"), or ""
 
     def __repr__(self):
         return "%s %s" % (self.kind, self.name)
@@ -82,8 +83,7 @@ class Field:
 
 class Param(Field):
     def __init__(self, ctype, name, kind, note):
-        Field.__init__(self, ctype, name, kind)
-        self.note = note          # the comment after the parameter ("optional, default: false"), or ""
+        Field.__init__(self, ctype, name, kind, note)   # the note is like "optional, default: false"
         self.optional = "optional" in note
 
 
@@ -262,8 +262,8 @@ def _read_structs(model, text):
     for m in re.finditer(r"^struct (margen_\w+) \{\n(.*?)^\};", text, re.S | re.M):
         name, body = m.group(1), _strip_comments(m.group(2))
         if "struct_size;" in body:
-            fields = re.findall(r"^\s+(.+?)\s*\b(\w+);", body, re.M)
-            model.dicts[name] = [(t, n) for t, n in fields if n != "struct_size"]
+            fields = re.findall(r"^\s+([^/*\n].*?)\s*\b(\w+);(?:[ \t]*/\*[ \t]*(.*?)[ \t]*\*/)?", m.group(2), re.M)
+            model.dicts[name] = [field for field in fields if field[1] != "struct_size"]
         elif "_tag tag;" in body:
             inner = re.search(r"union \{(.*?)\} value;", body, re.S).group(1)
             model.unions[name] = re.findall(r"^\s+(.+?)\s*\b(\w+);", inner, re.M)
@@ -354,7 +354,7 @@ def load(root=ROOT):
         _read_types(model, text, group)
         _read_structs(model, text)
     for name, fields in list(model.dicts.items()):
-        model.dicts[name] = [Field(t, n, classify(model, t)) for t, n in fields]
+        model.dicts[name] = [Field(t, n, classify(model, t), note) for t, n, note in fields]
     for name, members in list(model.unions.items()):
         model.unions[name] = [Field(t, n, classify(model, t)) for t, n in members]
     for group, text in texts:

@@ -434,7 +434,11 @@ function load(thunksPath, apiPath) {
     const traced = {};
     fields.forEach((f, j) => {
       const v = value[f.js];
-      if (v === undefined) return;
+      if (v === undefined) {
+        if (f.required) throw new TypeError(`${name}: the member ${f.js} is required`);
+        return;
+      }
+      if (v === null && f.kind.startsWith('handle:') && !f.nullable) throw new TypeError(`${name}.${f.js} is not an object of the right type`);
       block.setInt(j * stride, 1);
       if (f.kind.startsWith('dict:')) traced[f.js] = putDict(block, j * stride + 1, f.kind.slice(5), v, keep);
       else {
@@ -722,31 +726,42 @@ function load(thunksPath, apiPath) {
   // -------------------------------------------------------------------------------------------------------------------
 
   let currentDocument = null;   // the document constructors run in (the page's)
-  // Every MutationObserver the page made, with the id of its callback (callbackTargets), in the order they were made. The
-  // engine queues their records but does not deliver them: its C interface has no microtask checkpoint, the event loop is
-  // the host's.
+  // Every MutationObserver the page made, in the order they were made: { observer, callback (its id in callbackTargets),
+  // records (taken from the engine, not delivered yet) }. The engine queues records but does not deliver them: its C
+  // interface has no microtask checkpoint, the event loop is the host's.
   const mutationObservers = [];
+  let microtaskQueued = false, notifying = false;
+
+  /** Moves the records the engine queued for each observer to its list here. Returns whether any observer has records. */
+  function collectMutationRecords() {
+    let any = false;
+    for (const entry of mutationObservers) {
+      entry.records.push(...takeRecords.call(entry.observer));
+      if (entry.records.length) any = true;
+    }
+    return any;
+  }
 
   /**
-   * The event loop's "notify mutation observers": each observer with queued records gets them (takeRecords, a call
-   * into the engine) and its callback runs, in the order the observers were made, until none has records left.
-   * Returns whether any callback ran. The trace has each delivery as a callback step made during no engine call
-   * (`during` is null): a replayer does the same, as its host's event loop.
+   * The event loop's "notify mutation observers": each observer with queued records gets them and its callback runs, in
+   * the order the observers were made, until none has records left. Returns whether any callback ran. The trace has each
+   * delivery as a callback step made during no engine call (`during` is null): a replayer does the same, as its host's
+   * event loop.
    */
   function notifyMutationObservers() {
     let any = false;
     notifying = true;
-    for (let round = 0; round < 100; round++) {
-      let ran = false;
-      for (const [observer, callback] of mutationObservers) {
-        const records = observer.takeRecords();
+    for (let round = 0; round < 100 && collectMutationRecords(); round++) {
+      for (const entry of mutationObservers) {
+        entry.records.push(...takeRecords.call(entry.observer));   // what the callback before this one caused
+        const records = entry.records.splice(0);
         if (!records.length) continue;
-        ran = any = true;
+        any = true;
+        const { observer, callback } = entry;
         const handles = tracer && records.map((record) => ({ h: traceId(record[HANDLE]) }));
         const step = enterCallback('mutation-callback', callback, [handles, { h: traceId(observer[HANDLE]) }]);
         try { callbackTargets.get(callback).call(observer, records, observer); } catch (e) { reportException(e); } finally { leaveCallback(step); }
       }
-      if (!ran) break;
     }
     notifying = false;
     return any;
@@ -754,13 +769,13 @@ function load(thunksPath, apiPath) {
 
   /**
    * A browser queues a microtask when the first record is queued, so that observers run before the promise reactions
-   * that come later. Here any call that may have changed the tree queues it, once until it has run.
+   * that come later. Here every call that may have changed the tree looks for records, and the first one queues it.
    */
-  let microtaskQueued = false, notifying = false;
   function queueMutationMicrotask() {
     if (microtaskQueued || notifying || !mutationObservers.length) return;
-    microtaskQueued = true;
-    queueMicrotask(() => { microtaskQueued = false; notifyMutationObservers(); });
+    microtaskQueued = true;   // also while the records are collected, which is a call into the engine itself
+    microtaskQueued = collectMutationRecords();
+    if (microtaskQueued) queueMicrotask(() => { microtaskQueued = false; notifyMutationObservers(); });
   }
 
   const staticHolders = {};     // static members of WebIDL namespaces with no objects (`CSS.supports`, `CSS.escape`)
@@ -834,7 +849,7 @@ function load(thunksPath, apiPath) {
         if (!ctorNames) throw new TypeError('Illegal constructor');
         super(NO_INIT);
         const object = call(chooseOverload(ctorNames, args), null, args, currentDocument);
-        if (iface.c === 'margen_mutation_observer') mutationObservers.push([object, lastMutationCallback]);
+        if (iface.c === 'margen_mutation_observer') mutationObservers.push({ observer: object, callback: lastMutationCallback, records: [] });
         if (new.target !== cls) Object.setPrototypeOf(object, new.target.prototype);   // a class of the page's that extends this one
         return object;
       }
@@ -877,6 +892,16 @@ function load(thunksPath, apiPath) {
       Object.defineProperty(proto, member, { value: withLength(method, names), writable: true, enumerable: true, configurable: true });
     }
   }
+  // Records collected before the microtask (queueMutationMicrotask) are still the observer's: takeRecords() returns them
+  // first, and disconnect() drops them.
+  const observerPrototype = classes.get('margen_mutation_observer').prototype;
+  const { takeRecords, disconnect } = observerPrototype;
+  const undelivered = (observer) => (mutationObservers.find((entry) => entry.observer === observer) || { records: [] }).records;
+  for (const method of [
+    { takeRecords() { const later = takeRecords.call(this); return [...undelivered(this).splice(0), ...later]; } }.takeRecords,
+    { disconnect() { disconnect.call(this); undelivered(this).length = 0; } }.disconnect,
+  ]) Object.defineProperty(observerPrototype, method.name, { value: method, writable: true, enumerable: true, configurable: true });
+
   // [PutForwards]: assigning an attribute whose value is a list or a style sets the text of that object. Any other
   // attribute without a setter stays read-only: assigning it throws in strict mode and does nothing otherwise.
   const FORWARDS = { margen_dom_token_list: 'value', margen_media_list: 'mediaText', margen_css_style_declaration: 'cssText',
