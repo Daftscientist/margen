@@ -1,0 +1,77 @@
+# Expected results of the script tests in css/css-typed-om/ (scripts/verify/wpt_script_baseline.py has the format).
+declared-styleMap-accepts-inherit.html	0/1	Lmbu
+stylevalue-normalization/normalize-ident.tentative.html	0/2	InmvebqW
+stylevalue-serialization/cssImageValue.html	0/1	CfMT
+stylevalue-serialization/cssKeywordValue.tentative.html	0/4	XwfGcJBYgEEntO6m
+stylevalue-serialization/cssStyleValue-cssom.html	0/4	7YxfBic0Vqr7ifaU
+stylevalue-serialization/cssUnitValue.tentative.html	0/6	34vp8hYl8w9AAIK8Dvh4lvCF
+stylevalue-serialization/cssUnparsedValue.html	0/6	36myDD0hDc6qUDdsZ0Vthmz0
+the-stylepropertymap/append-space-separated.tentative.html	3/8	-hx6IZ5XhLjY
+	F	Appending to an existing…ist (inline)~C8OK
+	F	Appending to an existing…t (declared)~aOD9
+	F	Appending to filter join…ces (inline)~eOEl
+	F	Appending to filter join…s (declared)~myFg
+	F	Appending to filter: non…ror (inline)~ygaE
+the-stylepropertymap/computed/get-auto-min-size.html	0/6	DHoDOgWhYTtLnFWHsiZxxYNS
+the-stylepropertymap/computed/get-disconnected-element.html	0/1	G1h8
+the-stylepropertymap/computed/get-invalid.html	0/1	d2HL
+the-stylepropertymap/computed/get-position.html	0/2	6fedFv3m
+the-stylepropertymap/computed/get-shorthand.html	0/2	3YANWyai
+the-stylepropertymap/computed/get.html	0/6	RwXCZxzDaTTUjhRIl9RZtpbY
+the-stylepropertymap/computed/getAll-shorthand.html	0/2	5M5PmiZf
+the-stylepropertymap/computed/getAll.tentative.html	0/6	4N0P70coTsDYXfBkaJGknce9
+the-stylepropertymap/computed/has.tentative.html	0/7	2EmD4OPhJETdL433LpIdUBDueTCY
+the-stylepropertymap/computed/iterable.tentative.html	0/5	2_IQ9f47CvaNWu18dOOt
+the-stylepropertymap/declared/clear.html	0/3	FcN-PE13sGx7
+the-stylepropertymap/declared/declared.tentative.html	0/7	21YL5-SN7Q2SWvgHg2nYmUR6w7Ff
+the-stylepropertymap/declared/delete-invalid.html	1/1	ayv9
+the-stylepropertymap/declared/delete-shorthand.html	0/3	N4EZaTtKzwCC
+the-stylepropertymap/declared/delete.html	0/5	0a_TL3VLSJL9hu-yya_8
+the-stylepropertymap/declared/get-invalid.html	1/1	d2HL
+the-stylepropertymap/declared/get-shorthand.html	0/2	is1NlBR_
+the-stylepropertymap/declared/get.html	0/7	A603CgVZEHhrU-95Z3ZPa_d7nwiE
+the-stylepropertymap/declared/getAll-shorthand.html	0/2	AJRagZzk
+the-stylepropertymap/declared/getAll.tentative.html	1/7	aJGk
+	F	Calling StylePropertyMap…l the values~nce9
+	F	Calling StylePropertyMap…n empty list~4N0P
+	F	Calling StylePropertyMap…n empty list~aOXq
+	F	Calling StylePropertyMap…orrect entry~70co
+	F	Calling StylePropertyMap…orrect entry~XfBk
+	F	StylePropertyMap.getAll …-insensitive~TsDY
+the-stylepropertymap/declared/has.tentative.html	1/9	4OPh
+	F	Calling StylePropertyMap…eturns false~JETd
+	F	Calling StylePropertyMap…eturns false~cYDT
+	F	Calling StylePropertyMap…eturns false~uVdK
+	F	Calling StylePropertyMap…returns true~-DiV
+	F	Calling StylePropertyMap…returns true~2EmD
+	F	Calling StylePropertyMap…returns true~L433
+	F	Calling StylePropertyMap…returns true~LpId
+	F	Calling StylePropertyMap…returns true~eTCY
+the-stylepropertymap/declared/iterable.tentative.html	0/5	2_IQ9f47CvaNQ2n6Wu18
+the-stylepropertymap/inline/clear.html	0/3	5OaDMA6pV0v6
+the-stylepropertymap/inline/delete-invalid.html	1/1	ayv9
+the-stylepropertymap/inline/delete-shorthand.html	0/3	S3mllU6suKiX
+the-stylepropertymap/inline/delete.html	0/5	6GEC6Z1KInbhW3RIsxV4
+the-stylepropertymap/inline/get-invalid.html	1/1	d2HL
+the-stylepropertymap/inline/get-shorthand.html	0/3	7lmD7vEFLTXM
+the-stylepropertymap/inline/get.html	0/7	A603BqV5PwSVhQf-itCllKm8uKm6
+the-stylepropertymap/inline/getAll-shorthand.html	0/2	7dyJrbSP
+the-stylepropertymap/inline/getAll.tentative.html	1/7	aJGk
+	F	Calling StylePropertyMap…l the values~nce9
+	F	Calling StylePropertyMap…n empty list~4N0P
+	F	Calling StylePropertyMap…n empty list~aOXq
+	F	Calling StylePropertyMap…orrect entry~70co
+	F	Calling StylePropertyMap…orrect entry~XfBk
+	F	StylePropertyMap.getAll …-insensitive~TsDY
+the-stylepropertymap/inline/has.tentative.html	1/8	4OPh
+	F	Calling StylePropertyMap…eturns false~JETd
+	F	Calling StylePropertyMap…eturns false~fbfw
+	F	Calling StylePropertyMap…eturns false~uVdK
+	F	Calling StylePropertyMap…returns true~2EmD
+	F	Calling StylePropertyMap…returns true~L433
+	F	Calling StylePropertyMap…returns true~LpId
+	F	Calling StylePropertyMap…returns true~eTCY
+the-stylepropertymap/inline/iterable.tentative.html	0/5	2_IQ9f47MmAeQ2n6Wu18
+the-stylepropertymap/invalidation.html	0/1	OOxg
+the-stylepropertymap/properties/opacity-auto.tentative.html	0/3	47DEW9lod_KZ
+the-stylepropertymap/properties/transform-interpolated.html	0/1	GwXJ

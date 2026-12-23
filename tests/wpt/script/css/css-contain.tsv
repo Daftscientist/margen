@@ -1,0 +1,186 @@
+# Expected results of the script tests in css/css-contain/ (scripts/verify/wpt_script_baseline.py has the format).
+contain-chrome-thcrash-001.html	1/1	lGDH
+contain-flexbox-outline.html	1/1	UjVq
+contain-inline-size-replaced.html	0/30	184w4Ybv7Axp7XsO84H59xrvDRbJDoclDqmdEQdsGPvPLap2M3fCXocvZcumc1bUcYIMdSl7g0f5g2uFhCGWhaX3jsBAmJZtnTEroTh5sIilxfPiyy4ZzrF6
+contain-layout-dynamic-001.html	0/4	04NwCwpKLAb0h20u
+contain-paint-049.html	0/1	jFpW
+contain-paint-dynamic-001.html	0/4	CwpKOQuWpMU8zYI2
+contain-size-dynamic-001.html	0/4	CwpKG_4_wcxAzXG_
+contain-size-grid-003.html	0/39	15nb4i304qfL69n88IXp9RiXB5YABTZQCnjLCqVJG_2rHRT0J304KdiANDC5NHpWNaRkOmNVPo25RrGCTK3DT_VwUCcHW-LPWmCUXBYQZ9zTbzFMdak5hIz8mYqdnP9upScvqhI3uLQBxYpUyJLtz-ghztho
+contain-size-grid-004.html	0/48	15nb4i304qfL69n88IXp9RiXB5YABBNvBTZQCnjLCqVJGImIG_2rHRT0J304KdiANDC5NHpWNaRkOmNVPo25RrGCSBjeT82ATK3DT_VwTmS6UCcHW-LPWmCUXBYQZ9zT_cmFaib1bzFMdak5hIz8mYqdnP9upScvqhI3uLQBw2EoxYpUyJLtysbNz-ghztho
+contain-size-grid-006.html	0/16	4qfL9RiXB5YAG_2rJ304NDC5NHpWOmNVRrGCT_VwWmCUhIz8mYqdpScvxYpUz-gh
+contain-size-multicol-as-flex-item.html	0/1	GXP7
+contain-style-dynamic-001.html	0/4	BhQuCwpKFfVViBax
+container-type-important.html	1/1	ZIV0
+content-visibility/animation-display-lock.html	0/4	4cGXTLyh_-ccfHJb
+content-visibility/content-visibility-015.html	0/1	jAAl
+content-visibility/content-visibility-016.html	0/1	4-jH
+content-visibility/content-visibility-017.html	0/1	pyc0
+content-visibility/content-visibility-018.html	0/1	5eYI
+content-visibility/content-visibility-026.html	0/2	8cWhCb8b
+content-visibility/content-visibility-029.html	0/1	FLgX
+content-visibility/content-visibility-035.html	0/1	qeKn
+content-visibility/content-visibility-036.html	0/1	Nv2_
+content-visibility/content-visibility-038.html	0/1	WFE6
+content-visibility/content-visibility-039.html	0/1	elJr
+content-visibility/content-visibility-048.html	0/2	AKoPaOEd
+content-visibility/content-visibility-050.html	0/1	eU5P
+content-visibility/content-visibility-053.html	0/1	AFo1
+content-visibility/content-visibility-054.html	1/1	I_22
+content-visibility/content-visibility-068.html	0/1	MUhu
+content-visibility/content-visibility-072.html	0/5	ROQQRdgxdYgPrOf0rlhP
+content-visibility/content-visibility-077.html	0/1	BrP-
+content-visibility/content-visibility-080.html	0/1	xE7s
+content-visibility/content-visibility-081.html	1/1	qR1N
+content-visibility/content-visibility-086.html	0/1	3Ani
+content-visibility/content-visibility-087.html	1/1	uBdJ
+content-visibility/content-visibility-088.html	0/1	xMSq
+content-visibility/content-visibility-089.html	0/1	LQxg
+content-visibility/content-visibility-090.html	0/1	s1B_
+content-visibility/content-visibility-091.html	0/1	MaS1
+content-visibility/content-visibility-092.html	0/1	VAHw
+content-visibility/content-visibility-093.html	0/1	Ka97
+content-visibility/content-visibility-anchor-positioning-001.html	0/1	I7G7
+content-visibility/content-visibility-anchor-positioning-002.html	0/1	gDn2
+content-visibility/content-visibility-anchor-positioning-003.html	0/1	7ECw
+content-visibility/content-visibility-anchor-positioning-004.html	0/1	8xNC
+content-visibility/content-visibility-anchor-positioning-005.html	0/1	N8mj
+content-visibility/content-visibility-anchor-positioning-006.html	0/1	hrDS
+content-visibility/content-visibility-anchor-positioning-007.html	0/1	T6dE
+content-visibility/content-visibility-animation-in-auto-subtree.html	0/5	87B8QaizTOUe_-ccwdVX
+content-visibility/content-visibility-animation-with-scroll-timeline-in-auto-subtree.html	0/1	ig66
+content-visibility/content-visibility-animation-with-scroll-timeline-in-hidden-subtree.html	0/1	ig66
+content-visibility/content-visibility-auto-relevancy-updates.html	0/4	47DELoX8q4TYrblp
+content-visibility/content-visibility-auto-text-fragment.html	0/2	AKoPaOEd
+content-visibility/content-visibility-auto-with-inline-size-containment.html	0/2	d7ctlAtb
+content-visibility/content-visibility-forced-layout-client-rects.html	0/5	ROQQRdgxdYgPrOf0rlhP
+content-visibility/content-visibility-hidden-list-item-marker.html	0/1	TmiP
+content-visibility/content-visibility-hidden-offsetTop-left-width-height.html	0/1	pzCn
+content-visibility/content-visibility-hidden-scrollTop-left-width-height.html	0/1	s1B_
+content-visibility/content-visibility-interpolation.html	71/130	
+	+	-JpIVUKd_8
+	+	0H53bXtv5Z
+	+	1kGQ
+	+	3I6HLrg
+	+	44En
+	+	5xGC
+	+	7-VlG2n
+	+	9UbV
+	+	BOnNa3j
+	+	CHL9UKL
+	+	Euu_
+	+	FBlGpLW
+	+	G7uEJq1
+	+	H9X8clb
+	+	IAPr
+	+	JfPG
+	+	KDfx
+	+	L0PV
+	+	O5no8DWvIh
+	+	PT8r
+	+	S4iJ93wGEQ
+	+	VIH-
+	+	WyST
+	+	X7UU
+	+	YRew
+	+	ZUNjajA
+	+	_R3IcNj
+	+	a0c5
+	+	bRmB
+	+	dSfia99h9Fo7B
+	+	fiE0
+	+	hCnioTS
+	+	i62m
+	+	joBv
+	+	kLEFT5rt_A
+	+	n_jN
+	+	oI2r
+	+	p4GZ
+	+	qwhF
+	+	rFNe
+	+	sRfiYcM
+	+	uOyLmBE
+	+	zGOLSl7nmqqJs
+	F	CSS Animations: property… be [hidden]~8Q92
+	F	CSS Animations: property… be [hidden]~EvT_
+	F	CSS Animations: property… be [hidden]~GUKz
+	F	CSS Animations: property… be [hidden]~Irab
+	F	CSS Animations: property… be [hidden]~OiHU
+	F	CSS Animations: property… be [hidden]~ayQ-
+	F	CSS Animations: property… be [hidden]~nXUt
+	F	CSS Animations: property… be [hidden]~x0mM
+	F	CSS Animations: property… be [hidden]~zH2V
+	F	CSS Animations: property…ld be [auto]~0dvT
+	F	CSS Animations: property…ld be [auto]~7bvg
+	F	CSS Animations: property…ld be [auto]~kvuj
+	F	CSS Transitions with tra… be [hidden]~GS7O
+	F	CSS Transitions with tra… be [hidden]~ZarF
+	F	CSS Transitions with tra…be [visible]~756W
+	F	CSS Transitions with tra…be [visible]~PoVQ
+	F	CSS Transitions with tra…be [visible]~UK7G
+	F	CSS Transitions with tra…be [visible]~ogTr
+	F	CSS Transitions with tra…ld be [auto]~FrcE
+	F	CSS Transitions with tra…ld be [auto]~KO1C
+	F	CSS Transitions with tra…ld be [auto]~R9QP
+	F	CSS Transitions with tra…ld be [auto]~b89y
+	F	CSS Transitions with tra…ld be [auto]~cPD-
+	F	CSS Transitions with tra…ld be [auto]~kVor
+	F	CSS Transitions: propert… be [hidden]~FhgR
+	F	CSS Transitions: propert… be [hidden]~PJsd
+	F	CSS Transitions: propert…be [visible]~EiS6
+	F	CSS Transitions: propert…be [visible]~eRIH
+	F	CSS Transitions: propert…be [visible]~yK-v
+	F	CSS Transitions: propert…be [visible]~zOp3
+	F	Web Animations: property… be [hidden]~2LN9
+	F	Web Animations: property… be [hidden]~2fC5
+	F	Web Animations: property… be [hidden]~Eoqn
+	F	Web Animations: property… be [hidden]~FRIu
+	F	Web Animations: property… be [hidden]~H-A4
+	F	Web Animations: property… be [hidden]~X0fH
+	F	Web Animations: property… be [hidden]~bXqG
+	F	Web Animations: property… be [hidden]~iHHj
+	F	Web Animations: property… be [hidden]~id_g
+	F	Web Animations: property…be [visible]~42Cc
+	F	Web Animations: property…be [visible]~HuxN
+	F	Web Animations: property…be [visible]~IKI4
+	F	Web Animations: property…be [visible]~RnMd
+	F	Web Animations: property…be [visible]~Ttno
+	F	Web Animations: property…be [visible]~UU0j
+	F	Web Animations: property…be [visible]~W5XT
+	F	Web Animations: property…be [visible]~Yli3
+	F	Web Animations: property…be [visible]~bbDi
+	F	Web Animations: property…be [visible]~i7Rg
+	F	Web Animations: property…be [visible]~pRU2
+	F	Web Animations: property…be [visible]~rQ_x
+	F	Web Animations: property…be [visible]~rdB3
+	F	Web Animations: property…be [visible]~tlsk
+	F	Web Animations: property…be [visible]~wS-6
+	F	Web Animations: property…be [visible]~yIc0
+	F	Web Animations: property…be [visible]~yZ8k
+	F	Web Animations: property…ld be [auto]~5bCA
+	F	Web Animations: property…ld be [auto]~Az0p
+	F	Web Animations: property…ld be [auto]~xICf
+content-visibility/content-visibility-layout-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
+content-visibility/content-visibility-layout-paint-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
+content-visibility/content-visibility-size-containment-001.html	0/14	00SV47DEF46aGA7nJgrZR-uDSEMNYWRjfTFRfw2RkYALtLAGwi4Wx29A
+content-visibility/content-visibility-style-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
+content-visibility/content-visibility-svg-path.html	0/9	96eWEIqUQUkqQqfwT-T8agzkiSRRnG7ZnbWc
+content-visibility/content-visibility-svg-rect.html	0/4	EIqUT-T8iSRRnbWc
+content-visibility/content-visibility-svg-text.html	0/5	JVnVKzvCPehMnNVLvz7u
+content-visibility/content-visibility-svg-textpath.html	0/2	AyCbV1Bz
+content-visibility/content-visibility-svg.html	0/1	cksB
+content-visibility/content-visibility-web-animation-in-auto-subtree.html	0/1	f-Gl
+content-visibility/content-visibility-with-popover-top-layer-006.html	0/1	gHj0
+content-visibility/content-visibility-with-top-layer-006.html	0/1	gHj0
+content-visibility/content-visibility-with-top-layer-007.html	0/1	T9aM
+content-visibility/content-visibility-with-top-layer-008.html	0/1	ob9y
+content-visibility/document-element-computed-style.html	1/1	Cxul
+content-visibility/inheritance.html	2/2	9U0-xyvW
+content-visibility/parsing/content-visibility-computed.html	3/3	Z6s4jRLxqvbw
+content-visibility/parsing/content-visibility-invalid.html	5/5	-R88EcOAKUnZVwlakN4V
+content-visibility/parsing/content-visibility-valid.html	3/3	dr_ThS41jk4l
+inheritance.html	2/2	4iHfxMH3
+parsing/contain-computed-children.html	1/1	uOSm
+parsing/contain-computed.html	15/15	4o155DB462vo8lxD8qyZEFptNq7oSJ5ESMqSZonOb1rHp8k6ub_iv8Tbw8Jd
+parsing/contain-invalid.html	14/14	CY5YDqSiFGB3M_FvONOHTkPxVZqYXtlDeEaffjswfkCumnpmpB0czeh5
+parsing/contain-valid.html	13/13	5Qtw5pVJ7iEQ9QCoDHcGDN8PE8q0U6A3bTLlflluhFCKrGccrqNI

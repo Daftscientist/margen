@@ -1,0 +1,30 @@
+# Expected results of the script tests in css/css-nesting/ (scripts/verify/wpt_script_baseline.py has the format).
+block-skipping.html	0/1	OBaA
+cssom.html	10/14	49hP5gF69B5eDZh2PV4zbvAHdH5ikmw8omDvpu4b
+	F	CSSStyleRule is a CSSGroupingRule
+	F	Manipulation of nested d…hrough CSSOM~xK5E
+	F	Mutating the selectorTex… inner rules~ehio
+	F	Simple CSSOM manipulation of subrules 8
+implicit-nesting-ident-recovery.html	2/2	vqKTy3E0
+implicit-nesting-ident.html	1/1	r1_6
+invalid-inner-rules.html	2/2	bvAHdH5i
+invalidation-001.html	1/1	c5Uw
+invalidation-002.html	1/1	8RNh
+invalidation-003.html	1/1	75JA
+invalidation-004.html	1/1	tH6L
+mixed-declarations-rules.html	1/1	gNWd
+nested-declarations-cssom-whitespace.html	0/2	qKRkv74n
+nested-declarations-cssom.html	12/12	-QkA3h3x4UYq7ZDL7tHnGuLDX8yyYc_1diMDqGooxIoYzyfy
+nested-declarations-matching.html	11/11	-uDTBeXjPfUlXSahc8GmcPJacyIMk0Q1lBcdnaH8q37b
+nested-error-recovery.html	4/4	1Ky12oTbHQ1Wyopc
+nested-media-in-layer.html	1/1	PMvj
+nested-rule-cssom-invalidation.html	1/1	j1Ln
+nesting-braces-in-strings.html	8/8	8Eo6Y1zobAXvee7MlCozndEksPzwu9k9
+nesting-layer.html	1/1	WPoo
+nesting-revert-rule.html	4/4	Eha5HhFyiGqtwOh8
+parsing.html	32/32	2oNE6FeR6HmI7b9z7xDB8JbmAsBCBLW9CxrND8opFJnIIjlgJU-TJh8BK-thTjUWUjv0WtvnWv34X13wXTSAaPayda3IddL0fkocgkakhG0Om1rxmR7zoIMcxRHhxV6-
+serialize-group-rules-with-decls.html	15/15	-T3y39bl3OA08MOW9PAIG9sxJ7nJPUOvQ1KhV4-CVDhuWTtMbnZYd9aZhLX4
+set-selector-text.html	6/7	1nyIAw4oF0TDJjQXKkewWx7w
+	F	Outer selectorText text …ntainer rule~qNWS
+top-level-is-scope.html	2/2	N-VBr0h-
+top-level-parent-pseudo-specificity.html	1/1	ygKu

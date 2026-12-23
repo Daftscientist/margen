@@ -1,0 +1,168 @@
+# Expected results of the script tests in css/css-inline/ (scripts/verify/wpt_script_baseline.py has the format).
+animation/alignment-baseline-no-interpolation.html	25/42	1YkN2GKb6N5I7SEoCVuYFH5OIma6LXVxM9m8Pjv-QCflR6eaRSt7XmaUYocGf3UxijoMjU8NmDKpmTV3mkijqBxevCEgvdHXzJ0b
+	F	CSS Animations: property…be [central]~ByVm
+	F	CSS Animations: property…be [central]~PJZk
+	F	CSS Animations: property…be [central]~_jil
+	F	CSS Animations: property…be [central]~eTM_
+	F	CSS Transitions with tra…be [initial]~AH4P
+	F	CSS Transitions with tra…be [initial]~IfEL
+	F	CSS Transitions with tra…be [initial]~XzAV
+	F	CSS Transitions with tra…be [initial]~ncI6
+	F	CSS Transitions with tra…be [initial]~qomi
+	F	CSS Transitions with tra…be [initial]~tblZ
+	F	Web Animations: property…be [central]~CcfM
+	F	Web Animations: property…be [central]~DrJS
+	F	Web Animations: property…be [central]~bMpx
+	F	Web Animations: property…be [central]~waUQ
+	F	Web Animations: property…be [initial]~Hici
+	F	Web Animations: property…be [initial]~QDMU
+	F	Web Animations: property…be [initial]~ZoQL
+animation/baseline-shift-composition.html	0/30	-I21-b0E5dZY9GkSLBdELsByNnT5OVhfPIQrQnLIXYF6Xxd3Y5iDYS7v_rFccnHkdMXydjoJdvr5eJCVeTa6iYOBkxHSmRK0nNQ8nfESrRHitk3-xqKCyIo4
+animation/dominant-baseline-no-interpolation.html	25/42	0JPL4WZW4fdn88ZvDbEKEOfzNPteQeTvQhRKSy0KU0YTU_QbUcPEWoAJX-9AYN8iZNBoarXScYr3fnW6iHp5pG2Vr8K2vYK4wIAp
+	F	CSS Animations: property… be [middle]~NZTg
+	F	CSS Animations: property… be [middle]~V0CJ
+	F	CSS Animations: property… be [middle]~qjb8
+	F	CSS Animations: property… be [middle]~zZLl
+	F	CSS Transitions with tra…be [initial]~39My
+	F	CSS Transitions with tra…be [initial]~Wg13
+	F	CSS Transitions with tra…be [initial]~YNhD
+	F	CSS Transitions with tra…be [initial]~fEHA
+	F	CSS Transitions with tra…be [initial]~fi2Y
+	F	CSS Transitions with tra…be [initial]~wGEs
+	F	Web Animations: property… be [middle]~An0T
+	F	Web Animations: property… be [middle]~Q08a
+	F	Web Animations: property… be [middle]~jCjn
+	F	Web Animations: property… be [middle]~tApF
+	F	Web Animations: property…be [initial]~bbv0
+	F	Web Animations: property…be [initial]~i8xR
+	F	Web Animations: property…be [initial]~lS5F
+animation/initial-letter-no-interpolation.html	0/42	-AJD-iSz1hsm1sWs2jC43h0u50Sz7Q868KFN8LznBYKlF8MrG2AjH8i1HDFRI_mDKMeGKcZFMn1ANrI9SGd9Tk9XVylNZbmc_od8aLU4aq24deG-i-VuiWe6lBIEndZIns36oIb2rEk0s1hJs9qPt8QLtwzauRtSuhF3zstR
+atomic-inline-intrinsic-size-001.html	0/12	1JDX6P_86p_2FHoUNBWiNWG4OlxfdxS1jeWrmA8jnZoSz-8M
+baseline-shift/baseline-shift-sub-super-svg.html	0/2	kOrqo2_7
+baseline-shift/baseline-shift-sub-super.html	0/2	kOrqo2_7
+baseline-source/baseline-source-computed.html	0/3	RbQqdNaQlene
+baseline-source/baseline-source-first-001.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
+baseline-source/baseline-source-first-002.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
+baseline-source/baseline-source-first-003.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
+baseline-source/baseline-source-first-textarea-001.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-first-textarea-002.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-first-textarea-003.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-invalid.html	6/6	0EUK295CSRajkXW9oXnmrHFz
+baseline-source/baseline-source-last-001.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
+baseline-source/baseline-source-last-002.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
+baseline-source/baseline-source-last-003.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
+baseline-source/baseline-source-last-textarea-001.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-last-textarea-002.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-last-textarea-003.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-no-interpolation.html	0/42	3P-J48bg4CRC4c8D7sEe82TZAeyeB5i9BceUCtetDiqCHhrTIpsMIvOCIwNYJnlNJtT2M6B6PmrzU31DUGM-VsfPVuBaY8BFYzCrZ5R-ZFN-cDOrdygEeD4Rek7KiyILlOCooGsToLqXq5l0tPmztetduVBcxfc0zfJazoA0
+baseline-source/baseline-source-valid.html	0/3	2FoQWMGewtbp
+baseline-source/baseline-source-vertical-align.html	0/1	HFxj
+inheritance.html	8/18	0DXJPlKNhQbajMPkuT1tvUHezmw4zvqV
+	F	Property baseline-shift …al value 0px~63Kh
+	F	Property dominant-baseline inherits
+	F	Property initial-letters does not inherit
+	F	Property initial-letters-align inherits
+	F	Property initial-letters-wrap inherits
+	F	Property initial-letters…e alphabetic~aNpT
+	F	Property initial-letters…l value none~gXtl
+	F	Property initial-letters…value normal~CN1s
+	F	Property initial-sizing does not inherit
+	F	Property initial-sizing …value normal~1coG
+initial-letter/initial-letter-computed.html	0/8	-ocL42mRC2_bNwvcPo_lWYObcglNq8VW
+initial-letter/initial-letter-invalid.html	16/16	5JyxA9_XBaRZJl-mMAXCNfvTOut4SyTYX5Es_fGkfdrsiOACp6t7txzQwKnMwbAZ
+initial-letter/initial-letter-sign-function.html	0/1	o_sS
+initial-letter/initial-letter-valid.html	0/8	EGhTcWmjjV0Bnt-crIncvYbOxuLWymic
+parsing/alignment-baseline-computed.html	7/9	APmHBuUMIucwOnX5TaArXm1n_Otm
+	F	Property alignment-basel…e 'text-top'~PtCp
+	F	Property alignment-basel…text-bottom'~dVzd
+parsing/alignment-baseline-invalid.html	6/6	02tO99cAPfXGTLGUc-RYft2e
+parsing/alignment-baseline-valid.html	7/9	DjjlQrzwbLhjdW-hq95AvqQCxkGF
+	F	e.style['alignment-basel…operty value~knAu
+	F	e.style['alignment-basel…operty value~rbCK
+parsing/baseline-shift-computed.html	5/8	CN-7Mkwt_HuIj7_QnfSN
+	F	Property baseline-shift value 'bottom'
+	F	Property baseline-shift value 'center'
+	F	Property baseline-shift value 'top'
+parsing/baseline-shift-invalid.html	5/5	HxVDM-rUXaw6hgT3tlQk
+parsing/baseline-shift-valid.html	6/9	7hMAZEW6cKs_ebpxjqr2wLE5
+	F	e.style['baseline-shift'…operty value~EbfW
+	F	e.style['baseline-shift'…operty value~Xjku
+	F	e.style['baseline-shift'…operty value~u4oV
+parsing/dominant-baseline-computed.html	7/9	4uoNDGd4IPX3NQ26gTxxm-uivU_r
+	F	Property dominant-baseli…e 'text-top'~PwYB
+	F	Property dominant-baseli…text-bottom'~1sBX
+parsing/dominant-baseline-invalid.html	4/4	nDU0uLmZwpBSyshv
+parsing/dominant-baseline-valid.html	7/9	2vWAEhuVQ_xBYruTgcTOhNG3wfXt
+	F	e.style['dominant-baseli…operty value~fVyZ
+	F	e.style['dominant-baseli…operty value~n8g_
+parsing/line-height-computed.html	8/15	Nb7-VRKM_lC7fT_Ej4bGnA9Lp4JyxM6r
+	F	Property line-height value '0'
+	F	Property line-height value '0.5%'
+	F	Property line-height value '137.5%'
+	F	Property line-height value '2'
+	F	Property line-height val…0px) * 5%))'~qvaH
+	F	Property line-height val…10px) * 5))'~l3BZ
+	F	Property line-height val…px) * 5px))'~rW9F
+parsing/line-height-invalid.html	8/8	6065EJKEJ9uOJvP-UnzVdGoFlaqSnoXD
+parsing/line-height-valid.html	8/8	3inHGo0hKJRaNezYS3mVYCQYf4lBhaGF
+parsing/vertical-align-computed.html	12/23	AJy9FSdQLniPMq6yVhQrXYErcLufi04joD94srPEufYaxM2g
+	F	Property vertical-align value '0'
+	F	Property vertical-align value '0px'
+	F	Property vertical-align value 'alphabetic'
+	F	Property vertical-align value 'baseline 0'
+	F	Property vertical-align value 'center'
+	F	Property vertical-align value 'central'
+	F	Property vertical-align value 'first'
+	F	Property vertical-align value 'last'
+	F	Property vertical-align …athematical'~DyoR
+	F	Property vertical-align …ideographic'~zSlV
+	F	Property vertical-align …px baseline'~wrHU
+parsing/vertical-align-invalid.html	9/9	6dyOEXE_I_sRO5VbQWRrZq5MjyKfvsYgyMDL
+parsing/vertical-align-valid.html	12/30	-pd517Je6NRTCxGwGPgbNOFNUGw0VqeE_pIZ_peLaYYgsJAR
+	F	e.style['vertical-align'…operty value~9QCL
+	F	e.style['vertical-align'…operty value~9S1C
+	F	e.style['vertical-align'…operty value~GU6O
+	F	e.style['vertical-align'…operty value~Ij6n
+	F	e.style['vertical-align'…operty value~J3My
+	F	e.style['vertical-align'…operty value~NAM8
+	F	e.style['vertical-align'…operty value~OeVO
+	F	e.style['vertical-align'…operty value~PhLn
+	F	e.style['vertical-align'…operty value~RtZI
+	F	e.style['vertical-align'…operty value~SJ0Z
+	F	e.style['vertical-align'…operty value~Tnrg
+	F	e.style['vertical-align'…operty value~U9QJ
+	F	e.style['vertical-align'…operty value~WukG
+	F	e.style['vertical-align'…operty value~bChp
+	F	e.style['vertical-align'…operty value~gD6M
+	F	e.style['vertical-align'…operty value~hH_1
+	F	e.style['vertical-align'…operty value~hNia
+	F	e.style['vertical-align'…operty value~v-4I
+text-box-trim/parsing/inheritance.html	4/4	4GLtM9zqmutishFL
+text-box-trim/parsing/text-box-computed.html	34/38	1I8X3QhN3Sxa51U85c8B9NhQCIvYG33OGmalHEn1RC0mRLboSIU_U6FmWP5yYeo4Yy5V_6gIb42Zbc5ccrgncyCkdl-0iVn8k10Cle9ZmgdknTUQoom7qL7SsdQjtIPDtMiPz3TM
+	F	Property text-box value 'text alphabetic'
+	F	Property text-box value … alphabetic'~fAWF
+	F	Property text-box value …c trim-both'~ql77
+	F	Property text-box value …ic trim-end'~e5Ga
+text-box-trim/parsing/text-box-edge-computed.html	25/27	-CQC-KD-1BcO3QgYAZhuDKsDEJ65GHuAHMSZLOsqMMoeTs-r_GxpbxGmd1YOdV2sdx8wfRJviQpYl7NcldRboWYMrPHcuakVyCmY
+	F	Property text-box-edge value 'alphabetic'
+	F	Property text-box-edge v… alphabetic'~6Lg4
+text-box-trim/parsing/text-box-edge-invalid.html	25/25	2zhx6a7Y8fseBr9HEwGyHnzxIAYqIJxgI_emLAzhNFQoSoDzWWi8d4hZhJgmhQhfi8z8j99ykUMCnlzHocrCqq9-riYFxHV4yiWa
+text-box-trim/parsing/text-box-edge-valid.html	25/27	-kgN1PZJ1Wtb4Evr79qaChfQCvZyGhqEL2aEN8LOSZPQSwUITEc_XJoOZGJkZJjZ_LaPetSIfAUwg_7-gzJJn2dFnrrpsCKIuWlT
+	F	e.style['text-box-edge']…operty value~BCcl
+	F	e.style['text-box-edge']…operty value~C-Hx
+text-box-trim/parsing/text-box-invalid.html	18/18	1Ls-55Mh5ddA6eA9CsmOHiFSP89bPpCkS3-iXz4F_6lYdulGh6dKkdjqn4UkpFVQuPnmxQLx
+text-box-trim/parsing/text-box-shorthand.html	15/18	-7ae-kIRKZNPPdiNR0xGR6twZs8v_05XaJ_keXAcf8URm-1pp4toq4LmqS_Y
+	F	e.style['text-box'] = "t…ed longhands~bKjl
+	F	e.style['text-box'] = "t…ext-box-edge~IJqL
+	F	e.style['text-box'] = "t…ext-box-trim~9Gp3
+text-box-trim/parsing/text-box-trim-computed.html	4/4	8AP-Fyh0NuWrg1Zy
+text-box-trim/parsing/text-box-trim-invalid.html	6/6	-_EoG9BKJtt-K67ZTMEabj2n
+text-box-trim/parsing/text-box-trim-valid.html	4/4	D9hSQkTfgvKjumO4
+text-box-trim/parsing/text-box-valid.html	34/38	0V2w8dt39xUnCAu7DO0QDzS_ECnaGVdXJNFoJz_ELzMsPb5iTLSuWTUTYvGLcJsSchQfdbTge7axhoq3i-5Gj4eNkOvukTHBkjNYnUjao2Lep2NTp8kvst_Hu0pCvt0Nxcscz2UN
+	F	e.style['text-box'] = "t…operty value~2qUe
+	F	e.style['text-box'] = "t…operty value~2uZc
+	F	e.style['text-box'] = "t…operty value~EEGq
+	F	e.style['text-box'] = "t…operty value~_a8-
+text-box-trim/text-box-on-non-root-inline-box.html	0/4	-WdKBu7ZNAHrjfNa
+text-box-trim/text-box-trim-multicol-013.html	0/5	68K_HNR9XxSJ_Ypm_eP-
+text-box-trim/text-box-trim-scroll-container-004.html	0/3	DWx4JeW0q2Ot

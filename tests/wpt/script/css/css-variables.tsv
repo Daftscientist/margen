@@ -1,0 +1,178 @@
+# Expected results of the script tests in css/css-variables/ (scripts/verify/wpt_script_baseline.py has the format).
+css-variable-change-style-001.html	9/9	1OlNC6rfHYW_ISeKbH_-g3nChYYFiA7gsG6E
+css-variable-change-style-002.html	3/3	668EHKXvNiHI
+custom-properties-inherit.html	1/1	W0Rf
+empty-custom-property-serialization.html	0/4	7OgRB3J8NYmSRBGo
+missing-closing-nested-fallback.html	1/1	SZra
+revert-in-fallback.html	4/4	YHAqYiXvkKZJlLPx
+revert-layer-in-fallback.html	4/4	2XpvHiTGPr3_fn22
+revert-rule-in-fallback.html	4/4	F4cLNupiRr8UbDXw
+revert-rule-to-var.html	1/1	uCuY
+test_variable_legal_values.html	23/23	94zwCcpwD4KsEohvHHdYIgCgKf40M2B0MIv6MaGCUZhzZKs1bUV7blPXdBGBePmsecONiXXJjUGDoHF6pmWcucN2z2fk
+transition-with-attribute-taint.html	1/1	3Mm_
+url-token-serialization.html	6/6	0FveP9MqmOK0r6bXs84-teP8
+var-fallback-braces.html	0/6	ICczLphFe9kSkj0lqR-Ty4Ey
+var-ident-function.html	1/5	GWBF
+	F	Referencing a custom property with ident()
+	F	ident() causing lookup o…ty, fallback~0Gco
+	F	ident() causing lookup o…wide keyword~SwLp
+	F	ident() is substituted o…m properties~KX-S
+var-parsing.html	10/18	0unJ1PjfJlgkV3_CWa2PjIF5pGWPvrm1wIDCzM03
+	F	e.style['width'] = "var(…operty value~CKhO
+	F	e.style['width'] = "var(…operty value~XREX
+	F	e.style['width'] = "var(…operty value~ZSoV
+	F	e.style['width'] = "var(…operty value~Zd_5
+	F	e.style['width'] = "var(…operty value~_Qmu
+	F	e.style['width'] = "var(…operty value~rnMI
+	F	e.style['width'] = "var(…operty value~v-_5
+	F	e.style['width'] = "var(…operty value~xjcX
+variable-animation-from-to.html	0/5	47DE5b2PNF_MQzc7_PCe
+variable-animation-guaranteed-invalid.html	0/6	2__M7OU0LcLN_V9whrcEw8MQ
+variable-animation-over-transition.html	0/5	47DE5b2PNF_MQzc7_PCe
+variable-animation-substitute-into-keyframe-shorthand.html	0/3	47DEdHvMzpr_
+variable-animation-substitute-into-keyframe-transform.html	0/3	47DE8hpXnnMc
+variable-animation-substitute-into-keyframe.html	0/3	47DEVL1oompe
+variable-animation-substitute-within-keyframe-fallback.html	0/3	47DEVL1oompe
+variable-animation-substitute-within-keyframe-multiple.html	0/3	47DEVL1oompe
+variable-animation-substitute-within-keyframe.html	0/3	47DEVL1oompe
+variable-animation-to-only.html	1/3	NF_M
+	T	
+	T	Verify CSS variable value after animation
+variable-created-document.html	2/2	17uXVqRC
+variable-created-element.html	3/3	XMQwbuplvo9k
+variable-css-wide-keywords-after-substitution.html	6/6	3BoN3e2KAwuPSMKijWRaulcu
+variable-css-wide-keywords.html	30/30	2UvB5oEF8QCu9pqnA9JQAcSXCajlJcCNJqaRM85sQa8PRdVzT1HkUXJUVH7kY2SWa6GXa9cgaFG0bDNgcthrd_XuhR7PkjbTo9BSpB8QpMLTv9QWwD7iy4R8
+variable-cssText.html	10/11	6uVXJBKANIxaPJkvR41IbTNIfj-1iYd2oZODrWuM
+	F	target11
+variable-cycles.html	0/11	4RoV7NmFATX4UDHQVTXBVdrScpNpfQe9scvUxbgVxgfr
+variable-definition-border-shorthand-serialize.html	1/1	tpz_
+variable-definition-cascading.html	9/9	E98tGIPOI1AvWgxPe6SqimNrqV8isLZbutWW
+variable-definition-keywords.html	8/8	D7PfRBWwYJA_l8S7mBoOmhGroj-ax9ur
+variable-definition.html	59/73	-wlW0JOw1qY0548F5ANx7C9IA5lTAKasB5feF9jlFsPPFwYXI0lsImfrJ56fKIKnKnYELMiLMQzVOoDFOyAOOzJRPSGxQBoUSnNsTWnAUdDJVrEHVsc9XA9jXSBbXd97Y4XSYHkzYS-dZ4_c_8HWadoSaoURbRcObXCyc3M9c8-_cG08gx-fheubj5p_jFwulbU1mVtpmnXzrZkFrf2Su2d_uAaSuj-0ujMGypLuzAFL
+	F	CSSOM.setProperty with space 1
+	F	CSSOM.setProperty with space 2
+	F	can overwrite with no value
+	F	can overwrite with no value (Cascading)
+	F	can overwrite with no va…puted Style)~JuIN
+	F	can overwrite with space value
+	F	can overwrite with space value (Cascading)
+	F	can overwrite with space…puted Style)~3gP-
+	F	white space value (double space)
+	F	white space value (doubl… (Cascading)~Gl4n
+	F	white space value (doubl…puted Style)~DSB5
+	F	white space value (single space)
+	F	white space value (singl… (Cascading)~oDiu
+	F	white space value (singl…puted Style)~1-Ua
+variable-empty-name-reserved.html	1/1	2N2F
+variable-exponential-blowup.html	1/1	pSVJ
+variable-first-letter.html	4/4	7UkrdChNkZpvot5P
+variable-first-line.html	4/4	7UkrdChNkZpvot5P
+variable-invalidation.html	4/4	7PVQApUPSvyOuu1D
+variable-presentation-attribute.html	36/48	-Ofp-yvz0Tw24YUS5UcYCkJSD7BIEV21FTGDKOs5LE9QLbdvLpDTQex0TlXnTy4g_AFT_rxDaDy2aUhuetEyj8JejMVujWBQkE1ZmP9sq_sou4PSu6XIuVX0woc5wzgwxkxhy7T-yOifyOsW
+	F	Testing 'color-interpolation-filters'.
+	F	Testing 'dominant-baseline'.
+	F	Testing 'fill'.
+	F	Testing 'flood-color'.
+	F	Testing 'font-family'.
+	F	Testing 'glyph-orientation-vertical'.
+	F	Testing 'kerning'.
+	F	Testing 'lighting-color'.
+	F	Testing 'pointer-events'.
+	F	Testing 'stop-color'.
+	F	Testing 'stroke'.
+	F	Testing 'writing-mode'.
+variable-pseudo-element.html	3/3	4k-NDl8eGK2s
+variable-recalc-with-initial.html	1/1	Wpbx
+variable-reference-cssom.html	2/2	JQ2Ys-Ex
+variable-reference-name-substitution-attr-taint.html	6/9	3wsTLC4vQn-iaoHgyUfRyatb
+	F	attr()-tainted name argu…are not URLs~UzI4
+	F	attr()-tainted name argu…tom property~OhLO
+	F	untainted substituted na…nt the value~H1G2
+variable-reference-name-substitution.html	3/24	0dUKF3XGLQN3
+	F	-- as substituted name falls back
+	F	dimension-token substitu…e falls back~FbYW
+	F	fallback of an unparsed …ntax checked~5ZgR
+	F	invalid substituted name falls back
+	F	multi-token substituted name falls back
+	F	name argument substituti…g falls back~ulra
+	F	string substituted name falls back
+	F	substituted name of a gu…the fallback~SXlm
+	F	substituted name resolve…red property~43L5
+	F	unset name-providing var() falls back
+	F	var() name comes from a chain of var()s
+	F	var() name comes from another var()
+	F	var() name comes from attr()
+	F	var() name comes from if()
+	F	var() name comes from random-item()
+	F	var() name from attr() t…e falls back~1bpf
+	F	whitespace around substituted name
+	F	{}-wrapped literal name argument
+	F	{}-wrapped name argument with fallback
+	F	{}-wrapped name argument with whitespace
+	F	{}-wrapped substituted name argument
+variable-reference-perspective-origin.html	0/6	0W1yRUZq_Am3ai9wpuX3zKC0
+variable-reference-shorthands-cssom.html	1/1	teHY
+variable-reference-shorthands.html	16/16	0TdQ1syR5cdK78i1DDH5PTPVY5Q-a2jWfD1pi5dkjy2-koBFmpINqxvwssgVx42T
+variable-reference-variable.html	2/2	aE8yeAYN
+variable-reference.html	11/18	24ds8iu49y5BBUjhI02QRdafUiapiPWHsHxDstU8xAta
+	F	width: var(--prop 20px);
+	F	width: var(--prop, var(-prop));
+	F	width: var(--prop, var(prop));
+	F	width: var(-prop);
+	F	width: var(20px);
+	F	width: var(prop);
+	F	width: var(var(--prop));
+variable-resolution-during-prioritary-properties.html	5/5	-b0wNHl4SYuLo4S7wAaZ
+variable-substitution-background-properties.html	10/10	2yYEFkaiHSXKLgwuONLYRoF3UuKPWJ8TY4M3eZuW
+variable-substitution-basic.html	13/13	BkoECqjoGQyKSApgUidpb_V4dBZkfGwcflfVhvF_ins7p3vpwlQH
+variable-substitution-filters.html	7/7	-Rij5CkyNCYSP72xb39pbnfhqm7W
+variable-substitution-replaced-size.html	6/6	1EU_IcitNbSeciv9hmTEpqoz
+variable-substitution-shadow-properties.html	3/3	KdlfPE61y0ZK
+variable-substitution-shorthands.html	51/51	0TdQ1syR3HfA3K8C3Q1b5cdK78i17dyyA9WvA9reDDH5G3S0HG5WIoLoJQYUKoamMbNQNXbFPXFRPZRXSsvST3hdU9zNUCYjXT3TY5Q-YqYi_pPXa2jWa6s4aeutbhKXdOqji5dkjy2-koBFlNCmmGsVmlGfpFCepcEyq2BHq_mHssgVsyIoww7Px42TxGfMxZM-xbv2yylz
+variable-substitution-variable-declaration.html	30/31	0TdQ0zD62-wV3XCE48KvAuJ7BfD4DODsFireMI_jNVFXON0qOQ7rQzYQUZMlYd1-a2jWe1zgfKpzi5dkii4-jy2-ncUZnsWBpSGWpZDWuAafw3Z0xqhry9a3
+	F	target6 --varC
+variable-transitions-transition-property-all-before-value.html	2/5	3okfLFNo
+	T	
+	N	Verify CSS variable value after transition
+	N	Verify substituted color…r transition~LX4p
+variable-transitions-value-before-transition-property-all.html	2/5	3okfLFNo
+	T	
+	N	Verify CSS variable value after transition
+	N	Verify substituted color…r transition~LX4p
+variables-animation-math-functions.html	2/36	OwZ-iG3f
+	F	CSS Animations: property… be [100deg]~5QTN
+	F	CSS Animations: property… be [100deg]~s8yt
+	F	CSS Animations: property… be [110deg]~4Ze_
+	F	CSS Animations: property… be [110deg]~tSK6
+	F	CSS Animations: property… be [170deg]~4nyk
+	F	CSS Animations: property… be [170deg]~Biin
+	F	CSS Animations: property… be [180deg]~KRV4
+	F	CSS Animations: property… be [180deg]~LDJv
+	F	CSS Animations: property… be [260deg]~RyxE
+	F	CSS Animations: property… be [260deg]~YzUj
+	F	CSS Animations: property…d be [20deg]~Je-0
+	F	CSS Animations: property…d be [20deg]~Nq-o
+	F	CSS Transitions: propert… be [100deg]~DDNA
+	F	CSS Transitions: propert… be [100deg]~cwtS
+	F	CSS Transitions: propert… be [110deg]~i4ab
+	F	CSS Transitions: propert… be [110deg]~kLh8
+	F	CSS Transitions: propert… be [170deg]~1hdq
+	F	CSS Transitions: propert… be [170deg]~nbrd
+	F	CSS Transitions: propert… be [260deg]~ZJgR
+	F	CSS Transitions: propert… be [260deg]~hyjM
+	F	CSS Transitions: propert…d be [20deg]~15IN
+	F	CSS Transitions: propert…d be [20deg]~XJK7
+	F	Web Animations: property… be [100deg]~YnQ7
+	F	Web Animations: property… be [100deg]~kYR9
+	F	Web Animations: property… be [110deg]~U1lR
+	F	Web Animations: property… be [110deg]~i8PC
+	F	Web Animations: property… be [170deg]~GY4H
+	F	Web Animations: property… be [170deg]~HPDT
+	F	Web Animations: property… be [180deg]~-EvT
+	F	Web Animations: property… be [180deg]~DvbL
+	F	Web Animations: property… be [260deg]~3t1e
+	F	Web Animations: property… be [260deg]~XDz_
+	F	Web Animations: property…d be [20deg]~Yj2H
+	F	Web Animations: property…d be [20deg]~zOnd
+variables-substitute-guaranteed-invalid.html	3/3	-cDLLT0zXnrg
+vars-border-shorthand-serialize.html	3/3	8cLIUWnkfhG6
