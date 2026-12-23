@@ -192,6 +192,11 @@ impl Ffi {
             // The headers are C: what Rust sees is exactly what a C program would.
             .clang_arg("-xc")
             .clang_arg("-std=c11")
+            // With no operating system there may be no C library either. The headers use only what the C standard
+            // gives a program without one (<stdint.h>, <stddef.h>, <stdbool.h>), which the compiler brings itself.
+            .clang_args(crate::no_os().then_some("-ffreestanding"))
+            // For WebAssembly clang hides every symbol unless told otherwise, and bindgen leaves hidden functions out.
+            .clang_arg("-fvisibility=default")
             // The headers' comments are plain C comments; carry them over as the Rust documentation.
             .clang_arg("-fparse-all-comments")
             .clang_args(self.include.iter().map(|dir| format!("-I{}", dir.display())))
