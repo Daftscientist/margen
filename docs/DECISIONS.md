@@ -2201,3 +2201,25 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 - Turning on the layer-based SVG engine so that SVG has 3D transforms too. Rejected here: "drawing SVG" above keeps WebKit's default engine.
 
 **Result.** 138 more web-platform-tests pass (21,732 of 22,820), and 3 more LayoutTests, with no regression in the web-platform-tests or the render tree dumps. One LayoutTest regressed: `svg/compositing/svg-poster-circle.html` compares an SVG scene with an HTML scene and passed while both were drawn flat ([STUBS.md](STUBS.md#painting-gaps-2026-12-22)). It left `tests/layouttests/pass.txt` as KI-15 of [KNOWN-ISSUES.md](KNOWN-ISSUES.md). With the package's changes to files outside its paths, 21,791 web-platform-tests and 1,879 of 2,133 LayoutTests pass.
+
+## 2026-12-23: the web-platform-tests subset takes every test in scope that can run, and conformance falls
+
+**Problem.** The engine tests took their reference tests from a list of directories in `wpt.py`. A directory joined when somebody worked on it, so the ones with whole features missing were not on it. Coverage was 48.4%, and the 95.4% conformance described the directories Margen had already worked on.
+
+**Decision.**
+
+- **The scope file chooses the directories, and rules choose the tests.** Every reference test and crash test in a directory that `tests/wpt/scope.tsv` marks `in` is enrolled, unless a rule that reads the file leaves it out: it needs a script, a frame, media, a canvas, another host, a printer or WPT's own server. A result is never a reason to enroll a test or to leave it out.
+- **Conformance falls, and the README says so.** 12,448 tests joined, 9,748 of them pass, and conformance went from 95.4% to 89.3%. No test that passed before fails.
+- **Crash tests are tests.** They pass when the page is loaded, laid out and painted and the program does not stop. 603 of 607 pass. Twenty pages share a process; when it stops they run again one at a time.
+- **Every test left out is counted with its reason** in `tests/wpt/left-out.tsv`, for each directory. The tool writes the file, and `scripts/verify/wpt-scope.py --lint` fails when the enrolled and the left-out files of a directory do not add up to its applicable ones.
+- **Two lists written by hand stay small.** They name the pages without a `<script>` whose event handler decides what they show: five for this subset, two for the full tier. A test goes there for what its handler does, never because it fails.
+- **One test is kept by name.** `svg/embedded/image-embedding-nested-http-url.sub.html` has an address that WPT's server fills in, so the rule would leave it out. It tests that the address is not loaded, which holds without the server. It is `SERVER_FILLED_ENROLLED` in `scripts/verify/wpt.py`.
+- **The cost is about a minute.** The `wpt` step of the engine job took 46 seconds and takes 92 to 132. The tests run in one job; splitting them is not worth a second machine yet.
+- **The new failures are baseline, in groups.** They are in 55 groups from 170 on ([plans/wpt-coverage.md](plans/wpt-coverage.md)). Each brief says whether the cause was checked or is a guess.
+
+**Alternatives.**
+
+- Adding directories as before, when an area is ready. Rejected: the number then rises because of what is measured, not because of what works.
+- Leaving out modules Margen has not started, such as gap decorations (493 failures). Rejected: they are in scope, and the scope file is the place to say when something is not.
+- Showing conformance with and without the new tests. Rejected: two figures for one thing. The date and the reason are beside the figure instead.
+- Running the full tier of `scripts/run-reftests.sh` in the engine job. Rejected: it has its own list of directories and expected results, and most of its tests are now in the subset.

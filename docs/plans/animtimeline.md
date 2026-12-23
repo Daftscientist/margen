@@ -26,7 +26,7 @@ Left, and who has it: a `Window` crate (and the engine's `Page`) that calls `adv
 
 ## Status 2026-12-22: the animation tests of the web-platform-tests run in the engine job
 
-The "Animations and transitions" area of the WPT subset (`css/css-animations`, `css/css-transitions`, `web-animations`; [tests/wpt/README.md](../../tests/wpt/README.md)) runs in the engine job on every pull request, 2,452 of its 2,710 tests passing, with every test in `tests/wpt/baseline.tsv`. Its clock is not `advance`: the cases set each animation's `currentTime`, as the tests do, because `advance` refuses a document that has a window and an engine page has one ([DECISIONS.md](../DECISIONS.md), "the WPT runner sets the current time"). What the area leaves out and why it fails is in [STUBS.md](../STUBS.md) ("animtimeline", 2026-12-22).
+The "Animations and transitions" area of the WPT subset (`css/css-animations`, `css/css-transitions`, `web-animations`; [tests/wpt/README.md](../../tests/wpt/README.md)) runs in the engine job on every pull request, 2,452 of its 2,710 tests passing on 2026-12-22, with every test in `tests/wpt/baseline.tsv`. Its clock is not `advance`: the cases set each animation's `currentTime`, as the tests do, because `advance` refuses a document that has a window and an engine page has one ([DECISIONS.md](../DECISIONS.md), "the WPT runner sets the current time"). What the area leaves out and why it fails is in [STUBS.md](../STUBS.md) ("animtimeline", 2026-12-22).
 
 
 ## Purpose

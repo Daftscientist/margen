@@ -5,8 +5,11 @@
 
 The subset (tests/wpt/README.md) has two halves, each with its own result and its own expected results.
 
-The engine tests, in AREAS, need no JavaScript engine and run on the integrated engine (tests/wpt/baseline.tsv):
-  - the reference tests of the areas' directories, as written, through margen_reftest (scripts/run-reftests.py);
+The engine tests need no JavaScript engine and run on the integrated engine (tests/wpt/baseline.tsv). They are chosen from
+the directories that tests/wpt/scope.tsv marks "in", by rules that read the test files and never the results:
+  - every reference test without a script or another thing the engine job cannot run (RULES in scripts/reftest-manifest.py),
+    as written, through margen_reftest (scripts/run-reftests.py);
+  - every crash test without a script, by the same rules: the page is loaded, laid out and painted by margen_reftest;
   - testharness.js tests whose data can be read without running them (scripts/verify/wpt_cases.py): margen_wpt
     performs each case with the engine's DOM and CSSOM.
 The script tests are every other testharness.js page of the in-scope directories, run as written under Bun with Margen's
@@ -15,7 +18,8 @@ scripts/verify/wpt_script_baseline.py describes). They need Bun and libmargen.so
 
 Writes to --out:
   results.tsv    engine tests: id <TAB> area <TAB> status (PASS FAIL ERROR CRASH TIMEOUT), sorted by id
-  details.tsv    engine tests: id <TAB> status <TAB> detail, for every case that did not pass
+  details.tsv    engine tests: id <TAB> status <TAB> detail, for every test that did not pass
+  reftests/      engine tests: scripts/run-reftests.py's files (edges.tsv has every comparison); reftests.log beside it
   areas.json     engine tests: per area and overall: passed, total (read by scripts/verify/wpt-readme.py)
   bun-*          script tests (scripts/verify/wpt-bun/run.py)
   compare.txt    the comparison with the expected results
@@ -23,6 +27,8 @@ Exit status 1 when a case listed as passing does not pass, or a listed case or p
 
 Usage: scripts/verify/wpt.py --out DIR [--workers N] [--update-baseline] [--bun auto|require|off|only]
                              [--traces DIR] [--pages FILE | --shard I/N]       (BUILD_DIR selects the build tree)
+       scripts/verify/wpt.py --write-left-out    rewrite tests/wpt/left-out.tsv: per directory in scope, the applicable
+                             tests that are not enrolled, counted by reason (needs the checkout, and no engine)
 
 --bun auto (the default) runs the script tests too when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so, and says so
 when it cannot (scripts/verify/wpt-bun/margen-wpt-bun runs them on its own). `require` fails at once without them, `off`
@@ -37,8 +43,12 @@ with wpt_script_baseline.py --take.
 """
 import argparse
 import collections
+import concurrent.futures
+import contextlib
+import importlib.util
 import json
 import os
+import re
 import select
 import shutil
 import subprocess
@@ -59,26 +69,42 @@ BUILD_DIR = os.path.join(ROOT, os.environ.get("BUILD_DIR") or os.path.join("buil
 BASELINE = os.path.join(ROOT, "tests", "wpt", "baseline.tsv")
 CASE_TIMEOUT = 60.0
 
-# The areas, in the README's order, and the reference-test directories each one includes.
-AREAS = [
-    ("HTML parsing", []),
-    ("DOM", []),
-    ("CSSOM", ["css/cssom/"]),
-    ("Selectors", ["css/selectors/"]),
-    ("Cascade and computed style", ["css/css-cascade/", "css/css-variables/"]),
-    ("Conditional rules and media queries", ["css/css-conditional/", "css/mediaqueries/"]),
-    ("Block and inline layout", ["css/CSS2/%s/" % d for d in (
-        "normal-flow", "linebox", "floats", "floats-clear", "margin-padding-clear", "visudet", "visuren", "box-display",
-        "text")]),
-    (wpt_cases.ANIMATIONS_AREA, ["css/css-animations/", "css/css-transitions/", "web-animations/"]),
-    ("Generated content and the box tree", ["css/css-content/", "css/css-pseudo/", "css/css-lists/", "css/css-display/",
-                                            "css/CSS2/generate/", "css/CSS2/lists/"]),
-    ("Flex, grid, tables, columns and positioning", ["css/css-flexbox/", "css/css-grid/", "css/css-tables/",
-                                                     "css/css-multicol/", "css/css-position/"]),
-    ("Painting and effects", ["css/css-backgrounds/", "css/css-borders/", "css/css-color/", "css/css-images/",
-                              "css/css-transforms/", "css/compositing/", "css/css-masking/"]),
-    (wpt_cases.SVG_AREA, ["svg/"]),
-]
+LEFT_OUT = os.path.join(ROOT, "tests", "wpt", "left-out.tsv")
+NEEDS_SCRIPT = os.path.join(ROOT, "tests", "wpt", "needs-script.tsv")
+
+
+def _load_script(name, *path):
+    """Loads a script whose file name has a dash in it."""
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, "scripts", *path))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+scope = _load_script("wpt_scope", "verify", "wpt-scope.py")
+reftest_manifest = _load_script("reftest_manifest", "reftest-manifest.py")
+reftest_runner = _load_script("run_reftests", "run-reftests.py")
+
+# Why an applicable test is not enrolled, by the name of the rule (RULES in scripts/reftest-manifest.py, and those below).
+LEFT_OUT_REASONS = {
+    "script": "a page to draw that needs its script: the engine draws but runs no script, and Bun runs scripts but draws nothing",
+    "print": "a test of printed pages, which are not in scope yet",
+    "frame": "shows another document or a plugin (iframe, object, embed), which a program with a browser layer loads",
+    "media": "shows video or audio, which Margen does not play",
+    "canvas": "shows a canvas element, which Margen does not have yet",
+    "remote": "loads something from another host, or compares with a page there",
+    "missing": "its reference is not in the fetched checkout",
+    "reference": "named as the reference of another test, and web-platform-tests does not run it by itself",
+    "server": "a page that web-platform-tests' own server has to fill in ({{host}} and the like)",
+    "no-result": "a script test that comes to no result in Margen's window under Bun, or tests what Bun supplies",
+}
+# The names of RULES that share a reason.
+RULE_REASONS = {"reftest-wait": "script", "testharness": "script", "needs-script": "script", "iframe": "frame", "object": "frame",
+                "embed": "frame", "video": "media", "audio": "media", "remote-url": "remote"}
+# Its address is only filled in by the server, but the test says that the address must not be loaded, which holds either way.
+SERVER_FILLED_ENROLLED = {"svg/embedded/image-embedding-nested-http-url.sub.html"}
+EVENT_HANDLER = re.compile(r"<[^>]*\son[a-z]+\s*=", re.I)
+CRASH_TEST_GROUP = 20
 
 
 def _bun_runner():
@@ -87,18 +113,9 @@ def _bun_runner():
     return bun_run
 
 
-def _scope():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("wpt_scope", os.path.join(HERE, "wpt-scope.py"))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def pages_read_without_bun(wpt):
     """The test files the literal reader enrolls (wpt_cases.py), which the Bun part leaves to it."""
     cases, _ = wpt_cases.all_cases(wpt)
-    scope = _scope()
     return {scope.test_file_of(c["id"]) for c in cases}
 
 
@@ -113,39 +130,180 @@ def bun_available():
     return bool(library and os.path.exists(library) and bun), library
 
 
-def reftests():
-    """{test path: area} for the selected reftests (scripts/reftest-manifest.py's selection) in the areas' directories."""
-    manifest = os.path.join(ROOT, "build", "reftests", "manifest.jsonl")
-    generator = os.path.join(ROOT, "scripts", "reftest-manifest.py")
-    # The manifest lists what is checked out, so it is as old as the scripts that choose the directories at the latest.
-    inputs = [generator, os.path.join(ROOT, "scripts", "fetch-wpt.sh"), os.path.join(HERE, "fetch-suites.sh")]
-    if not os.path.exists(manifest) or os.path.getmtime(manifest) < max(os.path.getmtime(p) for p in inputs):
-        subprocess.run([sys.executable, "-I", generator], check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
-    with open(os.path.join(ROOT, "build", "reftests", "selected.txt")) as f:
-        selected = [line.strip() for line in f if line.strip()]
-    chosen = {}
-    for path in selected:
-        for area, prefixes in AREAS:
-            if any(path.startswith(p) for p in prefixes):
-                chosen[path] = area
-    return chosen
+class Selection:
+    """The applicable tests of a checkout that need no script to run, and the reason why each other one is left out.
+
+    reftests    the reference tests to run, sorted
+    nodes       {path: the file and its references}, for the reftests and every reference they lead to
+    crash_tests the crash tests to run, sorted
+    left_out    {path: a key of LEFT_OUT_REASONS} for the other reference and crash tests
+    script      the testharness.js tests, which the literal reader (wpt_cases.py) or the Bun part may enroll"""
+
+    def __init__(self, wpt):
+        self.wpt = wpt
+        self.reftests, self.crash_tests, self.script, self.left_out, self.nodes = [], [], [], {}, {}
+        self._texts = {}
+        needs_script = dict(reftest_manifest.load_needs_script(), **read_needs_script())
+        for path in applicable_tests(wpt):
+            text = self._text(path)
+            refs = path.endswith(scope.MARKUP) and self._node(path)["refs"]
+            if not refs and (path.endswith(".js") or scope.TESTHARNESS.search(text)):
+                self.script.append(path)
+                continue
+            reason = "script" if path in needs_script else self._exclusion(path)
+            if not refs and not reason and EVENT_HANDLER.search(text):
+                # A reference test with a handler is judged by reading it (needs-script.tsv); a crash test needs whatever it has.
+                reason = "script"
+            if reason:
+                self.left_out[path] = reason
+            else:
+                (self.reftests if refs else self.crash_tests).append(path)
+        unknown = sorted(set(read_needs_script()) - set(self.left_out))
+        if unknown:
+            sys.exit("tests/wpt/needs-script.tsv lists files that are not applicable reference tests: " + ", ".join(unknown))
+
+    def _text(self, path):
+        if path not in self._texts:
+            self._texts[path] = reftest_manifest.read(os.path.join(self.wpt, path))
+        return self._texts[path]
+
+    def _node(self, path):
+        if path not in self.nodes:
+            self.nodes[path] = {"path": path, "refs": reftest_manifest.parse_node(path, self._text(path))}
+        return self.nodes[path]
+
+    def _exclusion(self, test):
+        """The reason to leave a test out, found in the test or in a file of its chain of references, or None."""
+        name = os.path.basename(test)
+        if re.search(r"-print\.[a-z]+$", name):
+            return "print"
+        if reftest_manifest.SKIP_NAME.search(name):
+            return "reference"
+        chain, waiting = [], [test]
+        while waiting:
+            path = waiting.pop()
+            if path in chain:
+                continue
+            if self._text(path) is None:
+                return "missing"
+            chain.append(path)
+            for ref in self._node(path)["refs"]:
+                if ref["ref"] is None:
+                    return "remote"
+                waiting.append(ref["ref"])
+            if ".sub." in path and "{{" in self._text(path) and test not in SERVER_FILLED_ENROLLED:
+                return "server"
+        for path in chain:
+            for rule, pattern in reftest_manifest.RULES:
+                if pattern.search(self._text(path)):
+                    return RULE_REASONS.get(rule, rule)
+        return None
 
 
-def run_reftests(tests, workers, out):
-    """Runs the reftests with scripts/run-reftests.py; returns {test: status}."""
-    listing = os.path.join(out, "reftests.txt")
-    with open(listing, "w") as f:
-        f.write("".join(t + "\n" for t in sorted(tests)))
-    env = dict(os.environ, BUILD_DIR=BUILD_DIR)
-    with open(os.path.join(out, "reftests.log"), "w") as log:
-        subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts", "run-reftests.py"), "--tier", "full",
-                        "--tests", listing, "--workers", str(workers), "--name", "wpt-subset"],
-                       cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-    results = {}
-    with open(os.path.join(ROOT, "build", "reftests", "runs", "full-wpt-subset", "results.tsv")) as f:
+def read_needs_script():
+    """{test: what its handler does}: tests/wpt/needs-script.tsv, which adds to the list of the full reftest tier."""
+    with open(NEEDS_SCRIPT, encoding="utf-8") as f:
+        return dict(line.rstrip("\n").split("\t", 1) for line in f if line.strip() and not line.startswith("#"))
+
+
+def applicable_tests(wpt):
+    """The test files in the "in" directories of scope.tsv, sorted: those that scripts/verify/wpt-scope.py counts."""
+    by_path = {e["path"]: e for e in scope.read_scope()}
+    tests = []
+    for entry in by_path.values():
+        if entry["status"] != "in":
+            continue
+        for directory, subdirs, files in os.walk(os.path.join(wpt, entry["path"])):
+            rel_dir = os.path.relpath(directory, wpt).replace(os.sep, "/")
+            subdirs[:] = [d for d in subdirs if "%s/%s" % (rel_dir, d) not in by_path]
+            for name in files:
+                if name.endswith(scope.MARKUP + (".js",)):
+                    path = "%s/%s" % (rel_dir, name)
+                    with open(os.path.join(directory, name), encoding="utf-8", errors="replace") as f:
+                        if scope.is_test(path, f.read()):
+                            tests.append(path)
+    return sorted(tests)
+
+
+def area_finder():
+    """A function that gives a test id's area: the README row that scope.tsv counts the test's directory under."""
+    by_path = {e["path"]: e for e in scope.read_scope()}
+    return lambda test: scope.entry_for(by_path, scope.test_file_of(test))["area"]
+
+
+def left_out_table(wpt, selection):
+    """The text of tests/wpt/left-out.tsv: with what is enrolled, the rows of a directory add up to its applicable tests."""
+    enrolled = {scope.test_file_of(test) for test in list(scope.baseline_ids()) + list(scope.script_pages())}
+    reasons = {path: reason for path, reason in selection.left_out.items() if path not in enrolled}
+    reasons.update((path, "server" if ".sub." in path else "no-result") for path in selection.script if path not in enrolled)
+    by_path = {e["path"]: e for e in scope.read_scope()}
+    counts = collections.Counter((scope.entry_for(by_path, path)["path"], reason) for path, reason in reasons.items())
+    lines = ["# The applicable web-platform-tests that are not enrolled: how many in each directory of scope.tsv, and why.",
+             "# The enrolled test files of a directory and the counts here add up to its applicable tests in scope.tsv.",
+             "# Written by scripts/verify/wpt.py --write-left-out. The reasons:"]
+    lines += ["#   %-10s %s" % item for item in LEFT_OUT_REASONS.items()]
+    lines.append("path\treason\ttests")
+    lines += ["%s\t%s\t%d" % (path, reason, n) for (path, reason), n in sorted(counts.items())]
+    return "\n".join(lines) + "\n"
+
+
+def write_left_out():
+    text = left_out_table(WPT, Selection(WPT))
+    with open(LEFT_OUT, "w", encoding="utf-8") as f:
+        f.write(text)
+    print("wrote %s" % os.path.relpath(LEFT_OUT, ROOT))
+
+
+def run_reftests(selection, workers, out):
+    """Runs the reference tests; returns ({test: status}, {test that did not pass: its comparisons})."""
+    directory = os.path.join(out, "reftests")
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(out, "reftests.log"), "w") as log, contextlib.redirect_stdout(log):
+        reftest_runner.check_canaries(reftest_runner.worker_env(directory))
+        results, seconds = reftest_runner.run_once(selection.reftests, selection.nodes, workers, directory, "wpt-subset")
+        reftest_runner.summarize(results, seconds, "wpt-subset")
+    comparisons = collections.defaultdict(list)
+    with open(os.path.join(directory, "edges.tsv")) as f:
         for line in f:
-            test, status = line.rstrip("\n").split("\t")
-            results[test] = status
+            _, relation, test, reference, status, detail = line.rstrip("\n").split("\t", 5)
+            comparisons[test].append("%s %s: %s %s" % (relation, reference, status, detail))
+    return results, {test: "; ".join(comparisons[test]) for test, status in results.items() if status != "PASS"}
+
+
+def run_crash_tests(tests, workers, out):
+    """Loads, lays out and paints each page; returns {test: (status, detail)}. A page passes when the program survives it.
+
+    A page can also bring the program down when it is taken apart, after its result was printed. So a group of pages passes
+    only when its process ends well; otherwise each page of the group is run again in a process of its own."""
+    # The fonts of the reference tests, which the pages may name.
+    env = reftest_runner.worker_env(os.path.join(out, "reftests"))
+    command = [reftest_runner.BIN, "--root", WPT, "--size", "800x600"]
+    groups = [tests[i:i + CRASH_TEST_GROUP] for i in range(0, len(tests), CRASH_TEST_GROUP)]
+    results = {}
+
+    def run(group):
+        payload = "".join("probe\t%d\t%s\n" % (i, path) for i, path in enumerate(group)).encode()
+        try:
+            done = subprocess.run(command, input=payload, stdout=subprocess.PIPE, stderr=stderr_log, env=env, timeout=CASE_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            return None, "TIMEOUT", "no end after %d s" % CASE_TIMEOUT
+        answers = [line.split("\t", 2)[1:] for line in done.stdout.decode(errors="replace").splitlines()]
+        return answers, "CRASH", "" if done.returncode == 0 and len(answers) == len(group) else "exit=%s" % done.returncode
+
+    def run_group(group):
+        answers, status, problem = run(group)
+        if problem and len(group) > 1:
+            for test in group:
+                run_group([test])
+        elif problem:
+            results[group[0]] = (status, problem)
+        else:
+            for test, (answer, detail) in zip(group, answers):
+                results[test] = ("PASS", "") if answer == "PROBE" else (answer, detail)
+
+    with open(os.path.join(out, "crash-tests-stderr.log"), "ab") as stderr_log, \
+            concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        list(pool.map(run_group, groups))
     return results
 
 
@@ -156,6 +314,7 @@ def run_case_chunk(cases, env, stderr_log):
     while remaining:
         proc = subprocess.Popen([binary, "--root", WPT], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=stderr_log, env=env)
+        # The animation reader puts an "area" in its cases, which margen_wpt does not read.
         payload = "".join(json.dumps({k: v for k, v in c.items() if k != "area"}, ensure_ascii=False) + "\n"
                           for c in remaining).encode()
 
@@ -273,7 +432,8 @@ def compare(results, baseline):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--write-left-out", action="store_true", help="only rewrite tests/wpt/left-out.tsv (see above)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--update-baseline", action="store_true", help="write the expected results from this run")
     ap.add_argument("--bun", choices=("auto", "require", "off", "only"), default="auto",
@@ -282,6 +442,11 @@ def main():
     ap.add_argument("--pages", help="with --bun only: run these Bun pages (one per line) instead of all of them")
     ap.add_argument("--shard", help="with --bun only: I/N, run the I-th of N parts of the Bun pages")
     args = ap.parse_args()
+    if args.write_left_out:
+        write_left_out()
+        return 0
+    if not args.out:
+        ap.error("--out is required")
     if (args.pages or args.shard) and args.bun != "only":
         ap.error("--pages and --shard need --bun only")
     if args.pages and args.shard:
@@ -324,16 +489,17 @@ def run_engine_tests(args):
     cases, skipped = wpt_cases.all_cases(WPT)
     print("cases read from testharness tests: %d (%d helper calls with non-literal arguments left out)" % (len(cases), skipped), flush=True)
     case_results = run_cases(cases, args.workers, args.out)
-    refs = reftests()
-    print("reftests in the subset: %d" % len(refs), flush=True)
-    ref_results = run_reftests(refs, args.workers, args.out)
-    for case in cases:
-        status, detail = case_results.get(case["id"], ("MISSING", ""))
-        results[case["id"]] = (case["area"], status)
+    selection = Selection(WPT)
+    print("reference tests: %d; crash tests: %d" % (len(selection.reftests), len(selection.crash_tests)), flush=True)
+    reftest_results, comparisons = run_reftests(selection, args.workers, args.out)
+    outcomes = {case["id"]: case_results.get(case["id"], ("MISSING", "")) for case in cases}
+    outcomes.update((test, (status, comparisons.get(test, ""))) for test, status in reftest_results.items())
+    outcomes.update(run_crash_tests(selection.crash_tests, args.workers, args.out))
+    area_of = area_finder()
+    for test, (status, detail) in outcomes.items():
+        results[test] = (area_of(test), status)
         if status != "PASS":
-            details[case["id"]] = (status, detail)
-    for test, area in refs.items():
-        results[test] = (area, ref_results.get(test, "MISSING"))
+            details[test] = (status, detail)
 
     with open(os.path.join(args.out, "results.tsv"), "w", encoding="utf-8") as f:
         for test in sorted(results):
@@ -341,7 +507,7 @@ def run_engine_tests(args):
     with open(os.path.join(args.out, "details.tsv"), "w", encoding="utf-8") as f:
         for test in sorted(details):
             f.write("%s\t%s\t%s\n" % (test, details[test][0], details[test][1]))
-    areas = collections.OrderedDict((area, {"passed": 0, "total": 0}) for area, _ in AREAS)
+    areas = collections.OrderedDict((area, {"passed": 0, "total": 0}) for area in scope.AREA_ORDER)
     for area, status in results.values():
         areas[area]["total"] += 1
         areas[area]["passed"] += status == "PASS"
@@ -351,7 +517,7 @@ def run_engine_tests(args):
     with open(os.path.join(args.out, "areas.json"), "w") as f:
         json.dump(summary, f, indent=1)
     for area, counts in areas.items():
-        print("  %-28s %6d / %-6d %5.1f%%" % (area, counts["passed"], counts["total"],
+        print("  %-40s %6d / %-6d %5.1f%%" % (area, counts["passed"], counts["total"],
                                              100.0 * counts["passed"] / max(1, counts["total"])))
     lines, failed = compare(results, read_baseline())
     if args.update_baseline:
