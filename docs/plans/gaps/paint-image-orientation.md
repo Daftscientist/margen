@@ -17,7 +17,7 @@ Backgrounds, border images and scaled content images used the size and the sourc
 
 ### Brief
 
-Painting maps source rectangles through the orientation. The PNG decoder reads the `eXIf` chunk, and the older text form of the same data, when they stand before the image data (CSS Images 3 has later data ignored).
+Painting maps source rectangles through the orientation, and the tiled sides of a border image are turned as its corners are (checked by `margen_paintcompose_plumbing`). The PNG decoder reads the `eXIf` chunk, and the older text form of the same data, when they stand before the image data (CSS Images 3 has later data ignored).
 
 What remains:
 
