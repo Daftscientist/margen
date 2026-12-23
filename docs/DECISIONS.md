@@ -2206,6 +2206,7 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 
 - **An absolutely positioned box starts on the side of the text it is in.** Its static position comes from the bidi run around it, not from the direction of the container.
 - **The containing block that a positioned inline makes goes from its first line box to its last one** (CSS Positioned Layout 3). WebKit took the box around all lines. On one line nothing changes.
+- **A flex or grid container in columns aligns such a box before its position is converted to one in the containing block.** The container goes on in the next column, so the box has to move with it. For any other parent the box is aligned afterwards, where `safe` can see the edges of the containing block.
 - **`order` sorts the layers of flex and grid items,** as it sorts the items that have no layer.
 - **Baseline alignment of the content of a grid item is space inside the item,** before or after its content, and counts in the size of its row. The item itself does not move.
 - **A grid with vertical text works out its widths twice.** The second time it knows the height that the rows give the text. A grid lanes container does not take the heights that an earlier layout stretched its items to: they would keep a first width that was too small.

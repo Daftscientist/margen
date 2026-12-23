@@ -9,6 +9,7 @@ wpt-reftest	css/css-grid/alignment/grid-item-content-baseline-002.html
 wpt-reftest	css/css-grid/alignment/grid-item-content-baseline-003.html
 wpt-reftest	css/css-grid/alignment/grid-item-content-baseline-004.html
 wpt-reftest	css/css-grid/alignment/grid-item-mixed-baseline-001.html
+wpt-reftest	css/css-grid/firefox-bug-1881495.html
 wpt-reftest	css/css-grid/grid-lanes/alignment/column-grid-lanes-justify-self-003.html
 wpt-reftest	css/css-grid/grid-lanes/alignment/column-justify-items-center-001.html
 wpt-reftest	css/css-grid/grid-lanes/baseline/grid-lanes-grid-item-content-baseline-001.html

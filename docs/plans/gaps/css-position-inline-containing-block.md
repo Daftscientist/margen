@@ -22,7 +22,7 @@ The containing block of an absolutely positioned box in a relatively positioned 
 
 ### What was done
 
-`InlineContainingBlockGeometry.h` gives the start edge from the first line box of the inline and the end edge from the last one, each in its own column. `PositionedLayoutConstraints` uses them, and a negative size is 0. An inline that is on one line has the same containing block as before.
+`originOfInlineContainingBlock()` and `lineStartOfInlineContainingBlock()` in `RenderInline.cpp` give the start edge from the first line box of the inline and the end edge from the last one, each in its own column. `PositionedLayoutConstraints` uses them, and a negative size is 0. An inline that is on one line has the same containing block as before.
 
 ### Done when
 

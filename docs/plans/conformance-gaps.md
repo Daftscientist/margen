@@ -140,7 +140,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) **(done: 9 of 9 pass)** | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
 | 112 | [Form controls as grid and flex items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | style | cssstyle | checked |
 | 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
-| 114 | [Grid and flexbox tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 35 | 2 | 33 |  | 1 | 35.0 | harness issue | - | checked |
+| 114 | [Grid and flexbox tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 36 | 2 | 34 |  | 1 | 36.0 | harness issue | - | checked |
 | 115 | [Tables: collapsed borders of spanning cells and groups](gaps/css-tables-collapsed-borders.md) (opened 2026-12-22) | 4 |  | 4 |  | 3 | 1.3 | layout | rendertree, boxpaint | checked |
 | 116 | [Tables: white space, collapsed tracks and overflow](gaps/css-tables-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 4 | 1.8 | layout | rendertree | checked |
 | 117 | [Flexbox: aspect ratios, form controls and intrinsic sizes of items](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md) **(done: 6 of 12 pass, 6 moved)** (opened 2026-12-22) | 12 |  | 12 |  | 6 | 2.0 | layout | boxlayout, rendertree | checked |
@@ -1894,14 +1894,14 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 114. Grid and flexbox tests whose reference does not follow the specification or needs another font
 
-- **Tests:** 35 (2 WPT cases and 33 WPT reftests). List: [gaps/tests/grid-tests-against-reference.txt](gaps/tests/grid-tests-against-reference.txt). Opened 2026-12-22 by `gap-grid-lanes`; 11 joined from groups 110, 113 and 118 (`gap-layout-f`, 2026-12-23).
+- **Tests:** 36 (2 WPT cases and 34 WPT reftests). List: [gaps/tests/grid-tests-against-reference.txt](gaps/tests/grid-tests-against-reference.txt). Opened 2026-12-22 by `gap-grid-lanes`; 12 joined from groups 110, 113 and 118 (`gap-layout-f`, 2026-12-23).
 - **Examples:**
   - WPT reftest: `css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-outer-cb-001.tentative.html`
   - WPT reftest: `css/css-grid/grid-lanes/alignment/column-grid-lanes-justify-self-003.html`
 - **Cause:** The test page has the layout the specification asks for; the reference has another one, contradicts another test that passes, or differs only in the width of a font.
 - **Crates:** none (the test lists)
 - **Files:** `tests/wpt/`
-- **Stage:** harness issue. **Effort:** 1 days; 35.0 tests per day. **Cause is:** checked.
+- **Stage:** harness issue. **Effort:** 1 days; 36.0 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/grid-tests-against-reference.md](gaps/grid-tests-against-reference.md)
 
 ### 115. Tables: collapsed borders of spanning cells and groups

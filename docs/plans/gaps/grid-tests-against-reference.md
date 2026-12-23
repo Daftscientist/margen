@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 35 (2 WPT cases and 33 WPT reftests); the list is [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
+| Tests in this group | 36 (2 WPT cases and 34 WPT reftests); the list is [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
 | First goal (stage) | harness issue |
 | Crates | none (the test lists) |
 | Effort estimate | 1 days |
@@ -44,6 +44,7 @@ Moved here from groups 110, 113 and 118 by `gap-layout-f` (2026-12-23):
 | `grid-lanes-grid-item-content-baseline-001` | Aligns baselines in the stacking axis, which CSS Grid 3 (section 6.5) excludes. |
 | `flex-abspos-align-self-safe-outer-cb-001`, `-002` | In the two containers with vertical text, applies `safe` to the other axis than the one that `align-self` works in. Chrome does the same. Ours keeps the box from going past the start edge ([CSS Align 3, section 4.4.1.2](https://drafts.csswg.org/css-align-3/#auto-safety-position)). |
 | `column-subgrid-orthogonal-writing-mode-001`, `-002` | Forces a line break in vertical text that has room for one line ([CSS Writing Modes 4, section 7.3](https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto)). Chrome passes the first and fails the second. |
+| `firefox-bug-1881495` | Breaks a line before a word that fits only because of the negative margin after it. The reference of `css/css-text/hanging-punctuation/hanging-punctuation-first-and-last-together.html`, which passes, needs the word to stay on the line. The break was tried on 2026-12-23 and taken out again: it moves the failure from one test to the other. Chrome breaks in both. |
 
 1. When the WPT revision is moved, compare these tests again and take the ones whose reference changed out of this list.
 2. The anti-aliasing cases have the cause of [group 44](wpt-ref-subpixel-text-offset.md); check them when that one changes.
