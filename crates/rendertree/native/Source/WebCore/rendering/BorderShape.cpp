@@ -99,8 +99,9 @@ BorderShape BorderShape::shapeForBorderRect(const Style::ComputedStyle& style, c
 
     if (style.border().hasBorderRadius()) {
         auto radii = Style::evaluate<LayoutRoundedRectRadii>(style.borderRadii(), borderRect.size(), style.usedZoomForLength());
-        radii.scale(calcBorderRadiiConstraintScaleFor(borderRect, radii));
+        // A corner that a line fragment does not have takes no room from the corners it has.
         zeroRadiiForOpenEdges(radii, closedEdges);
+        radii.scale(calcBorderRadiiConstraintScaleFor(borderRect, radii));
 
         if (!radii.areRenderableInRect(borderRect))
             radii.makeRenderableInRect(borderRect);

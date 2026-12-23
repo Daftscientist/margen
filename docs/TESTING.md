@@ -39,8 +39,8 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 94.6%: 21,594 of 22,820 enrolled tests pass. Coverage 25.6%: 10,486 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 1,840 of 2,133 tests pass (86.3%) |
+| Web-platform-tests subset | Conformance 95.5%: 21,791 of 22,820 enrolled tests pass. Coverage 25.6%: 10,486 of 41,030 applicable test files are enrolled |
+| LayoutTests reftests | 1,879 of 2,133 tests pass (88.1%) |
 | LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
 ### Web-platform-tests subset, by area
@@ -55,9 +55,9 @@ The generated content area (added 2026-12-22 with the `stylecompose` crate) hold
 
 The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,816 of its 3,190 tests pass in the baseline (flexbox 855 of 931, grid 1,531 of 1,590, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
 
-The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,048 pass: `css-backgrounds` 424 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 36 of 48, `css-masking` 328 of 389. The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
+The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,248 pass: `css-backgrounds` 464 of 486, `css-borders` 163 of 238, `css-color` 300 of 309, `css-images` 249 of 278, `css-transforms` 697 of 706, `compositing` 40 of 48, `css-masking` 335 of 389. The causes of the rest are groups 120 to 135 of [plans/conformance-gaps.md](plans/conformance-gaps.md). The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
 
-The SVG area (added 2026-12-22 with the `svg-render` package) holds the reftests of `svg/` and the parsing and computed-value tests of SVG's own properties (`svg/*/parsing/`), SVG files among them. Of its 1,064 tests, 911 pass. What fails, by feature, is in [plans/svgdom.md](plans/svgdom.md#what-does-not-work); the largest groups are features WebKit does not have or has switched off (`link-parameters`, the CSS property `d`).
+The SVG area (added 2026-12-22 with the `svg-render` package) holds the reftests of `svg/` and the parsing and computed-value tests of SVG's own properties (`svg/*/parsing/`), SVG files among them. Of its 1,064 tests, 913 pass. What fails, by feature, is in [plans/svgdom.md](plans/svgdom.md#what-does-not-work); the largest groups are features WebKit does not have or has switched off (`link-parameters`, the CSS property `d`).
 
 The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. The rest of the HTML parsing failures are mostly NULL characters in foreign content (the group of processing instructions, 88 tests, was fixed on 2026-12-22). What is left, grouped by cause and with a brief for each, is in [plans/conformance-gaps.md](plans/conformance-gaps.md).
 
@@ -66,25 +66,25 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | Directory | Passed | Total |
 |---|---:|---:|
 | `css3/background` | 5 | 5 |
-| `css3/blending` | 31 | 34 |
+| `css3/blending` | 34 | 34 |
 | `css3/color` | 5 | 5 |
-| `css3/filters` | 51 | 58 |
+| `css3/filters` | 52 | 58 |
 | `css3/images` | 2 | 4 |
-| `css3/masking` | 49 | 52 |
+| `css3/masking` | 50 | 52 |
 | `css3/text-decoration` | 2 | 2 |
-| `fast/backgrounds` | 18 | 24 |
-| `fast/block` | 115 | 121 |
+| `fast/backgrounds` | 22 | 24 |
+| `fast/block` | 116 | 121 |
 | `fast/borders` | 14 | 18 |
 | `fast/box-decoration-break` | 3 | 3 |
 | `fast/box-shadow` | 17 | 18 |
 | `fast/clip` | 3 | 4 |
-| `fast/css` | 299 | 335 |
+| `fast/css` | 300 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |
 | `fast/flexbox` | 20 | 21 |
-| `fast/gradients` | 14 | 27 |
-| `fast/images` | 17 | 33 |
-| `fast/inline` | 190 | 198 |
+| `fast/gradients` | 26 | 27 |
+| `fast/images` | 19 | 33 |
+| `fast/inline` | 192 | 198 |
 | `fast/layers` | 4 | 4 |
 | `fast/lists` | 16 | 17 |
 | `fast/masking` | 2 | 2 |
@@ -93,10 +93,10 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | `fast/selectors` | 14 | 15 |
 | `fast/table` | 73 | 75 |
 | `fast/text` | 302 | 405 |
-| `fast/transforms` | 2 | 4 |
-| `svg` | 400 | 451 |
+| `fast/transforms` | 4 | 4 |
+| `svg` | 410 | 451 |
 
-Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script. The painting directories (`fast/backgrounds` to `fast/transforms` in the list of [tests/layouttests/README.md](../tests/layouttests/README.md), and those under `css3/`, added 2026-12-22 with the `paintcompose` crate) are 297 tests, of which 239 pass; `fast/reflections` is scanned and has no reftest that runs without a script.
+Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script. The painting directories (`fast/backgrounds` to `fast/transforms` in the list of [tests/layouttests/README.md](../tests/layouttests/README.md), and those under `css3/`, added 2026-12-22 with the `paintcompose` crate) are 297 tests, of which 264 pass; `fast/reflections` is scanned and has no reftest that runs without a script.
 
 ## Reftests: which are run and how one is judged
 
