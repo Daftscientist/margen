@@ -497,12 +497,8 @@ def describe(model):
             entries.append({"kind": p.kind, "name": p.name, "idl": info})
         api["functions"][name] = {"kind": fn.kind, "iface": fn.iface, "member": fn.member, "self": fn.self_iface,
                                   "status": fn.returns_status, "inputs": entries, "result": fn.result,
-                                  "document_first": bool(fn.params and fn.params[0].name == "document"
-                                                         and fn.kind in ("constructor", "static")),
-                                  "words": sum(words(p.kind) for p in inputs) + (
-                                      1 if fn.kind in ("getter", "setter", "operation") else 0) + (
-                                      1 if fn.params and fn.params[0].name == "document"
-                                      and fn.kind in ("constructor", "static") else 0)}
+                                  "document_first": fn.document_first,
+                                  "words": sum(words(p.kind) for p in inputs) + int(fn.is_member) + int(fn.document_first)}
     for name, fields in model.dicts.items():
         names = [f.name for f in fields]
         api["dicts"][name] = [{"kind": f.kind, "name": f.name, "js": camel(f.name)} for f in fields

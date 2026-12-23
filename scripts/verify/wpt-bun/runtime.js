@@ -225,7 +225,8 @@ function load(thunksPath, apiPath) {
 
   function isWrapper(v) { return v !== null && typeof v === 'object' && v[HANDLE] !== undefined; }
   function isA(v, c) {
-    if (!isWrapper(v)) return false;
+    // An object whose prototype is a wrapper is none itself.
+    if (!isWrapper(v) || (wrappers.get(v[HANDLE]) !== v && !Object.hasOwn(v, HANDLE))) return false;
     for (let i = ifaces.get(v[CINTERFACE]); i; i = ifaces.get(i.parent)) if (i.c === c) return true;
     return false;
   }
@@ -286,7 +287,7 @@ function load(thunksPath, apiPath) {
         return { h: traceId(value[HANDLE]) };
       }
       case 'str': {
-        if ((value === null && idl && idl.nullable) || (value === undefined && idl && idl.optional)) {
+        if ((value === null || value === undefined) && idl && (idl.nullable || (value === undefined && idl.optional))) {
           words.setInt(i, 0); words.setInt(i + 1, 0);
           return null;
         }
@@ -421,6 +422,9 @@ function load(thunksPath, apiPath) {
     return { member: m.name, value: traced };
   }
 
+  /** The dictionary members of type `DOMString?`; the C headers do not tell them from a `DOMString`. */
+  const NULLABLE_TEXT = new Set(['margen_shadow_root_init.reference_target']);
+
   function putDict(words, i, name, value, keep) {
     if (value === null || value === undefined) { words.setInt(i, 0); return null; }
     if (typeof value !== 'object' && typeof value !== 'function') throw new TypeError(`${name} must be an object`);
@@ -433,7 +437,11 @@ function load(thunksPath, apiPath) {
       if (v === undefined) return;
       block.setInt(j * stride, 1);
       if (f.kind.startsWith('dict:')) traced[f.js] = putDict(block, j * stride + 1, f.kind.slice(5), v, keep);
-      else traced[f.js] = put(block, j * stride + 1, f.kind, v, { nullable: true, optional: true, name: f.js }, keep);
+      else {
+        // null is a value of its own only for a member that may be null; as a DOMString it is "null".
+        const nullable = f.kind !== 'str' || NULLABLE_TEXT.has(`${name}.${f.name}`);
+        traced[f.js] = put(block, j * stride + 1, f.kind, v, { nullable, optional: true, name: f.js }, keep);
+      }
     });
     keep.push(block.bytes);
     words.setInt(i, ffi.ptr(block.bytes));
@@ -564,11 +572,11 @@ function load(thunksPath, apiPath) {
     const keep = [];
     let w = 0;
     const traced = [];
-    if (fn.kind === 'getter' || fn.kind === 'setter' || fn.kind === 'operation') {
-      if (!isA(self, fn.self)) throw new TypeError(`Illegal invocation: ${fn.iface}.${fn.member} called on the wrong object`);
-      IN.setInt(w++, self[HANDLE]);
-    }
+    const isMember = fn.kind === 'getter' || fn.kind === 'setter' || fn.kind === 'operation';
+    if (isMember && !isA(self, fn.self)) throw new TypeError(`Illegal invocation: ${fn.iface}.${fn.member} called on the wrong object`);
+    if (isMember) document = currentDocument;
     if (fn.document_first) IN.setInt(w++, document ? document[HANDLE] : 0);
+    if (isMember) IN.setInt(w++, self[HANDLE]);
     const inputs = fn.inputs;
     for (let j = 0; j < inputs.length; j++) {
       const input = inputs[j];
@@ -577,6 +585,8 @@ function load(thunksPath, apiPath) {
       else if (value === undefined && !input.idl.optional && j >= args.length && fn.kind !== 'setter') {
         throw new TypeError(`${fn.iface}.${fn.member}: ${inputs.length} argument${inputs.length > 1 ? 's' : ''} required, but only ${args.length} present.`);
       }
+      // An attribute whose type is an enumeration ignores a value that is not one of them.
+      if (fn.kind === 'setter' && input.kind.startsWith('enum:') && !api.enums[input.kind.slice(5)].includes(toDOMString(value))) return undefined;
       traced.push(put(IN, w, input.kind, value, input.idl, keep));
       w += wordsOf(input.kind);
     }
@@ -607,6 +617,7 @@ function load(thunksPath, apiPath) {
       [value, tracedResult] = take(fn.result.startsWith('out-') ? fn.result.slice(4) : fn.result, pools);
     }
     record({ result: tracedResult, status: 0 });
+    if (fn.kind === 'operation' || fn.kind === 'setter') queueMutationMicrotask();
     return value;
   }
 
@@ -623,6 +634,7 @@ function load(thunksPath, apiPath) {
   // -------------------------------------------------------------------------------------------------------------------
 
   let reportException = (e) => { throw e; };
+  let aroundListener = (event, currentTarget, run) => run();   // events.js keeps `window.event` here
 
   function retained(pointer, c) {
     // The engine lends the object for the call; the wrapper keeps its own reference.
@@ -652,9 +664,13 @@ function load(thunksPath, apiPath) {
     const event = retained(Number(eventPointer), 'margen_event');
     const cb = enterCallback('event-listener', Number(userData), [{ h: traceId(Number(eventPointer)) }]);
     try {
-      if (typeof target === 'function') target.call(event.currentTarget, event);
-      else if (target && typeof target.handleEvent === 'function') target.handleEvent(event);
-      else if (target) throw new TypeError('handleEvent is not a function');
+      const currentTarget = event.currentTarget;
+      aroundListener(event, currentTarget, () => {
+        if (typeof target === 'function') return target.call(currentTarget, event);
+        const handle = target.handleEvent;
+        if (typeof handle !== 'function') throw new TypeError('handleEvent is not a function');
+        return handle.call(target, event);
+      });
     } catch (e) {
       reportException(e);
     } finally {
@@ -663,6 +679,8 @@ function load(thunksPath, apiPath) {
   }, { args: ['u64_fast', 'u64_fast'], returns: 'void' });
 
   const filterTrampoline = new ffi.JSCallback((userData, nodePointer) => {
+    // The filter threw: the engine cannot be told, so it goes on, and skipping every node leaves the walker where it was.
+    if (pendingException) return 2;
     const target = callbackTargets.get(Number(userData));
     const node = retained(Number(nodePointer), 'margen_node');
     const cb = enterCallback('node-filter', Number(userData), [{ h: traceId(Number(nodePointer)) }]);
@@ -712,6 +730,7 @@ function load(thunksPath, apiPath) {
    */
   function notifyMutationObservers() {
     let any = false;
+    notifying = true;
     for (let round = 0; round < 100; round++) {
       let ran = false;
       for (const [observer, callback] of mutationObservers) {
@@ -724,7 +743,19 @@ function load(thunksPath, apiPath) {
       }
       if (!ran) break;
     }
+    notifying = false;
     return any;
+  }
+
+  /**
+   * A browser queues a microtask when the first record is queued, so that observers run before the promise reactions
+   * that come later. Here any call that may have changed the tree queues it, once until it has run.
+   */
+  let microtaskQueued = false, notifying = false;
+  function queueMutationMicrotask() {
+    if (microtaskQueued || notifying || !mutationObservers.length) return;
+    microtaskQueued = true;
+    queueMicrotask(() => { microtaskQueued = false; notifyMutationObservers(); });
   }
 
   const staticHolders = {};     // static members of WebIDL namespaces with no objects (`CSS.supports`, `CSS.escape`)
@@ -788,6 +819,7 @@ function load(thunksPath, apiPath) {
         super(NO_INIT);
         const object = call(chooseOverload(ctorNames, args), null, args, currentDocument);
         if (iface.c === 'margen_mutation_observer') mutationObservers.push([object, lastMutationCallback]);
+        if (new.target !== cls) Object.setPrototypeOf(object, new.target.prototype);   // a class of the page's that extends this one
         return object;
       }
     } })[iface.idl];
@@ -829,11 +861,27 @@ function load(thunksPath, apiPath) {
       Object.defineProperty(proto, member, { value: method, writable: true, enumerable: true, configurable: true });
     }
   }
-  // A read-only attribute has a getter only; assigning it is ignored, as in a browser's sloppy-mode script.
-  for (const cls of classes.values()) {
-    for (const [name, d] of Object.entries(Object.getOwnPropertyDescriptors(cls.prototype))) {
-      if (d.get && !d.set) { d.set = function () {}; Object.defineProperty(cls.prototype, name, d); }
+  // [PutForwards]: assigning an attribute whose value is a list or a style sets the text of that object. Any other
+  // attribute without a setter stays read-only: assigning it throws in strict mode and does nothing otherwise.
+  const FORWARDS = { margen_dom_token_list: 'value', margen_media_list: 'mediaText', margen_css_style_declaration: 'cssText',
+    margen_css_style_properties: 'cssText' };
+  for (const fn of Object.values(api.functions)) {
+    if (fn.kind !== 'getter' || !classes.get(fn.self)) continue;
+    const attribute = FORWARDS[(fn.result || '').replace(/^out-/, '').replace(/^handle:/, '')];
+    const d = attribute && Object.getOwnPropertyDescriptor(classes.get(fn.self).prototype, fn.member);
+    if (d && !d.set) {
+      d.set = function (value) { this[fn.member][attribute] = value; };
+      Object.defineProperty(classes.get(fn.self).prototype, fn.member, d);
     }
+  }
+  // [LegacyUnscopable]: names a handler attribute's text does not find on its element.
+  const UNSCOPABLE = { Element: ['slot', 'before', 'after', 'replaceWith', 'remove', 'prepend', 'append', 'replaceChildren'],
+    CharacterData: ['before', 'after', 'replaceWith', 'remove'], DocumentType: ['before', 'after', 'replaceWith', 'remove'],
+    Document: ['prepend', 'append', 'replaceChildren', 'fullscreen'], DocumentFragment: ['prepend', 'append', 'replaceChildren'] };
+  for (const cls of classes.values()) {
+    if (!UNSCOPABLE[cls.name]) continue;
+    const names = Object.assign(Object.create(null), Object.fromEntries(UNSCOPABLE[cls.name].map((name) => [name, true])));
+    Object.defineProperty(cls.prototype, Symbol.unscopables, { value: names, configurable: true });
   }
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -871,70 +919,203 @@ function load(thunksPath, apiPath) {
     return isCssProperty(name) ? name : null;
   }
 
-  /** `element.dataset`: its names are the camel-cased `data-` attributes (DOMStringMap's named properties). */
+  /**
+   * Takes methods off the prototype and returns them: what is syntax in JavaScript (`form.name`, `form[0]`) is a function
+   * in the C interface, and a script must not see it as a member.
+   */
+  function hidden(c, members) {
+    const { prototype } = classes.get(c);
+    const taken = {};
+    for (const member of members) { taken[member] = prototype[member]; delete prototype[member]; }
+    return taken;
+  }
+
+  /**
+   * `element.dataset`: its names are the camel-cased `data-` attributes (DOMStringMap's named properties). The C interface
+   * has the map's three operations and not its list of names, which is read from the element's attributes.
+   */
   function decorateDataset(object) {
+    const names = (target) => datasetOwners.get(target[HANDLE]).getAttributeNames()
+      .filter((name) => /^data-[^A-Z]*$/.test(name))
+      .map((name) => name.slice(5).replace(/-([a-z])/g, (all, letter) => letter.toUpperCase()));
+    const supports = (target, key) => typeof key === 'string' && names(target).includes(key);
     return new Proxy(object, {
-      get(target, key, receiver) {
-        if (typeof key === 'string' && !(key in target)) { const v = target.namedItem(key); return v === null ? undefined : v; }
-        return Reflect.get(target, key, target);
-      },
+      get(target, key) { return supports(target, key) ? datasetMap.namedItem.call(target, key) : Reflect.get(target, key, target); },
       set(target, key, value) {
-        if (typeof key === 'string' && !(key in target)) { target.setNamedItem(key, value); return true; }
-        target[key] = value;
+        if (typeof key !== 'string') return Reflect.set(target, key, value);
+        datasetMap.setNamedItem.call(target, key, value);
         return true;
       },
-      has(target, key) { return typeof key === 'string' && !(key in target) ? target.namedItem(key) !== null : key in target; },
-      deleteProperty(target, key) { if (typeof key === 'string') target.deleteNamedProperty(key); return true; },
+      has(target, key) { return supports(target, key) || key in target; },
+      deleteProperty(target, key) {
+        if (supports(target, key)) { datasetMap.deleteNamedProperty.call(target, key); return true; }
+        return Reflect.deleteProperty(target, key);
+      },
+      ownKeys(target) { jsStep('enumerate'); return names(target).concat(Reflect.ownKeys(target)); },
+      getOwnPropertyDescriptor(target, key) {
+        return supports(target, key) ? { value: datasetMap.namedItem.call(target, key), writable: true, enumerable: true, configurable: true }
+          : Reflect.getOwnPropertyDescriptor(target, key);
+      },
     });
   }
+  const datasetMap = hidden('margen_dom_string_map', ['namedItem', 'setNamedItem', 'deleteNamedProperty']);
+  const datasetOwners = new Map();   // handle of a DOMStringMap -> its element
+  for (const cls of classes.values()) {
+    const d = Object.getOwnPropertyDescriptor(cls.prototype, 'dataset');
+    if (!d) continue;
+    const engine = d.get;
+    d.get = function () {
+      const map = engine.call(this);
+      if (map) datasetOwners.set(map[HANDLE], this);
+      return map;
+    };
+    Object.defineProperty(cls.prototype, 'dataset', d);
+  }
+
+  // `walker.filter` is the script's own object. The C interface has no such getter: a program keeps the filter it gave.
+  const filterOf = new WeakMap();
+  const documentPrototype = classes.get('margen_document').prototype;
+  for (const [method, idl] of [['createTreeWalker', 'TreeWalker'], ['createNodeIterator', 'NodeIterator']]) {
+    const engine = documentPrototype[method];
+    documentPrototype[method] = { [method](root, whatToShow, filter) {
+      const traversal = engine.apply(this, arguments);
+      filterOf.set(traversal, filter === undefined ? null : filter);
+      return traversal;
+    } }[method];
+    const { prototype } = [...classes.values()].find((cls) => cls.name === idl);
+    if (!('filter' in prototype)) Object.defineProperty(prototype, 'filter', { get() { return filterOf.get(this); }, enumerable: true, configurable: true });
+  }
+
+  const XHTML = 'http://www.w3.org/1999/xhtml';
+  /**
+   * The named properties of a collection: `item(target, name)` is the object of a name or null, and `names(target)` all
+   * of them in order (https://dom.spec.whatwg.org/#interface-htmlcollection, #interface-namednodemap). `overrides`: they win
+   * over the interface's own members ([LegacyOverrideBuiltIns]).
+   */
+  const formMembers = hidden('margen_html_form_element', ['item', 'namedItem']);
+  const NAMED = {
+    HTMLCollection: {
+      item: (target, name) => target.namedItem(name),
+      names(target) {
+        const names = new Set();
+        for (let j = 0, n = target.length; j < n; j++) {
+          const element = target.item(j);
+          names.add(element.getAttribute('id'));
+          if (element.namespaceURI === XHTML) names.add(element.getAttribute('name'));
+        }
+        names.delete(null);
+        names.delete('');
+        return [...names];
+      },
+    },
+    NamedNodeMap: {
+      item(target, name) { const attribute = target.getNamedItem(name); return attribute && attribute.name === name ? attribute : null; },
+      names(target) {
+        const names = new Set();
+        for (let j = 0, n = target.length; j < n; j++) {
+          const attribute = target.item(j), owner = attribute.ownerElement;
+          // An HTML element's attributes are found by their lowercased name only.
+          const lowercase = owner && owner.namespaceURI === XHTML && owner.ownerDocument.contentType === 'text/html';
+          if (!lowercase || attribute.name === attribute.name.toLowerCase()) names.add(attribute.name);
+        }
+        return [...names];
+      },
+    },
+    HTMLFormElement: {
+      overrides: true,
+      item: (target, name) => formMembers.namedItem.call(target, name),
+      names: (target) => NAMED.HTMLCollection.names(target.elements),
+    },
+  };
+
+  const isIndex = (key) => typeof key === 'string' && /^(0|[1-9]\d*)$/.test(key) && Number(key) < 4294967295;
 
   function decorate(object, c) {
     const chain = idlChain(c);
     if (chain.includes('DOMStringMap')) return decorateDataset(object);
     const isStyle = chain.includes('CSSStyleDeclaration');
     if (!hasIndexed(c) && !isStyle) return object;
-    const named = chain.includes('HTMLCollection') ? 'namedItem' : chain.includes('NamedNodeMap') ? 'getNamedItem' : null;
+    const named = NAMED[chain.find((idl) => NAMED[idl])];
+    const isForm = chain.includes('HTMLFormElement');
+    const itemOf = isForm ? formMembers.item : object.item;
+    const canSetItems = chain.includes('HTMLOptionsCollection') || chain.includes('HTMLSelectElement');
+    /** The named property `key`, or null. What a script set on the object wins over it, and most often any member does. */
+    const namedValue = (target, key) => named && typeof key === 'string' && !(named.overrides ? Object.hasOwn(target, key) : key in target)
+      ? named.item(target, key) : null;
+    const itemAt = (target, key) => itemOf.call(target, Number(key));
     return new Proxy(object, {
       get(target, key, receiver) {
-        if (typeof key === 'string' && /^\d+$/.test(key)) {
+        if (isIndex(key)) {
           jsStep('indexed-get');
-          const v = target.item(Number(key));
+          const v = itemAt(target, key);
           return v === null ? undefined : v;
         }
-        if (typeof key === 'string' && !(key in target)) {
-          if (isStyle) { const name = styleName(key); if (name) return target.getPropertyValue(name); }
-          if (named) { const v = target[named](key); return v === null ? undefined : v; }
+        if (typeof key === 'string') {
+          if (isStyle && !(key in target)) { const name = styleName(key); if (name) return target.getPropertyValue(name); }
+          const v = namedValue(target, key);
+          if (v !== null) return v;
         }
         return Reflect.get(target, key, receiver === object ? target : receiver);
       },
       set(target, key, value) {
+        if (isIndex(key)) {
+          if (!canSetItems) return false;   // no indexed setter: throws in strict mode
+          setItem(target, Number(key), value);
+          return true;
+        }
         if (isStyle && typeof key === 'string' && !(key in target)) {
           const name = styleName(key);
           if (name) { target.setProperty(name, value); return true; }
         }
-        target[key] = value;
-        return true;
+        if (namedValue(target, key) !== null) return false;
+        return Reflect.set(target, key, value);
       },
       has(target, key) {
-        if (typeof key === 'string' && /^\d+$/.test(key)) return Number(key) < target.length;
+        if (isIndex(key)) return Number(key) < target.length;
         if (isStyle && !(key in target) && styleName(key)) return true;
-        return key in target;
+        return key in target || namedValue(target, key) !== null;
+      },
+      deleteProperty(target, key) {
+        if (isIndex(key)) return Number(key) >= target.length;
+        return namedValue(target, key) === null && Reflect.deleteProperty(target, key);
+      },
+      defineProperty(target, key, descriptor) {
+        if (isIndex(key) || namedValue(target, key) !== null) return false;
+        return Reflect.defineProperty(target, key, descriptor);
       },
       ownKeys(target) {
         jsStep('enumerate');
         const keys = [];
         const n = target.length;
         for (let j = 0; j < n; j++) keys.push(String(j));
-        return keys.concat(Reflect.ownKeys(target));
+        const own = Reflect.ownKeys(target);
+        const names = named ? named.names(target).filter((name) => !keys.includes(name) && !own.includes(name)) : [];
+        return keys.concat(names, own);
       },
       getOwnPropertyDescriptor(target, key) {
-        if (typeof key === 'string' && /^\d+$/.test(key) && Number(key) < target.length) {
+        if (isIndex(key)) {
+          if (Number(key) >= target.length) return undefined;
           jsStep('descriptor');
-          return { value: target.item(Number(key)), writable: false, enumerable: true, configurable: true };
+          return { value: itemAt(target, key), writable: canSetItems, enumerable: true, configurable: true };
         }
+        const v = namedValue(target, key);
+        if (v !== null) return { value: v, writable: false, enumerable: false, configurable: true };
         return Reflect.getOwnPropertyDescriptor(target, key);
       },
     });
+  }
+
+  /** `select[i] = option` and `select.options[i] = option`; the methods that do it are not JavaScript's either. */
+  const setItemOf = new Map();
+  for (const c of ['margen_html_options_collection', 'margen_html_select_element']) {
+    const { prototype } = classes.get(c);
+    const names = Object.keys(api.functions).filter((name) => name === `${c}_set_item`);
+    if (names.length) setItemOf.set(prototype, names[0]);
+  }
+  function setItem(target, index, value) {
+    for (let proto = Object.getPrototypeOf(target); proto; proto = Object.getPrototypeOf(proto)) {
+      if (setItemOf.has(proto)) { call(setItemOf.get(proto), target, [index, value]); return; }
+    }
   }
 
   // WebIDL's stringifiers: `${element.classList}` is the attribute the interface names. (An interface whose stringifier
@@ -943,7 +1124,7 @@ function load(thunksPath, apiPath) {
   for (const cls of classes.values()) {
     const attribute = STRINGIFIERS[cls.name];
     if (attribute) {
-      Object.defineProperty(cls.prototype, 'toString', { value: function toString() { return this[attribute]; },
+      Object.defineProperty(cls.prototype, 'toString', { value: Object.getOwnPropertyDescriptor(cls.prototype, attribute).get,
         writable: true, enumerable: true, configurable: true });
     }
   }
@@ -951,17 +1132,13 @@ function load(thunksPath, apiPath) {
     Object.defineProperty(holder, Symbol.toStringTag, { value: name, configurable: true });
   }
 
-  function addIteration(idl, valueKind) {
+  // WebIDL takes these functions from Array.prototype: they read `length` and the indexed properties.
+  function addIteration(idl, isIterable) {
     const cls = [...classes.values()].find((k) => k.name === idl);
     if (!cls) return;
-    const proto = cls.prototype;
-    proto[Symbol.iterator] = function* () { const n = this.length; for (let j = 0; j < n; j++) yield this.item(j); };
-    if (valueKind) {
-      proto.forEach = function (cb, thisArg) { const n = this.length; for (let j = 0; j < n; j++) cb.call(thisArg, this.item(j), j, this); };
-      proto.keys = function* () { const n = this.length; for (let j = 0; j < n; j++) yield j; };
-      proto.values = proto[Symbol.iterator];
-      proto.entries = function* () { const n = this.length; for (let j = 0; j < n; j++) yield [j, this.item(j)]; };
-    }
+    const define = (name, value) => Object.defineProperty(cls.prototype, name, { value, writable: true, enumerable: typeof name === 'string', configurable: true });
+    define(Symbol.iterator, Array.prototype.values);
+    if (isIterable) for (const name of ['entries', 'forEach', 'keys', 'values']) define(name, Array.prototype[name]);
   }
   for (const idl of ['NodeList', 'DOMTokenList', 'RadioNodeList']) addIteration(idl, true);
   for (const idl of ['HTMLCollection', 'NamedNodeMap', 'CSSRuleList', 'StyleSheetList', 'MediaList', 'CSSStyleDeclaration',
@@ -1029,6 +1206,7 @@ function load(thunksPath, apiPath) {
     /** Records a marker in the trace (the end of a test of the page). */
     traceMark(fields) { if (tracer) tracer(Object.assign({ t: 'mark', id: ++seq, in: activeCallback }, fields)); },
     setExceptionReporter(fn) { reportException = fn; },
+    setAroundListener(fn) { aroundListener = fn; },
     notifyMutationObservers,
     isWrapper,
     HANDLE,

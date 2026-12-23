@@ -97,14 +97,32 @@ class Function:
         self.returns_status = ret == "margen_status"
 
     @property
+    def is_member(self):
+        """Whether it is called on an object (`self`)."""
+        return self.kind in ("getter", "setter", "operation")
+
+    @property
+    def document_first(self):
+        """Whether the first parameter is the document the call runs in, which is no argument of the WebIDL member: of a
+        constructor, a static member, or a member that needs it before `self` (Event.timeStamp)."""
+        return bool(self.params) and self.params[0].name == "document" and (
+            self.kind in ("constructor", "static")
+            or (self.is_member and len(self.params) > 1 and self.params[1].name == "self"))
+
+    @property
+    def self_index(self):
+        """The position of `self` among the parameters of a member."""
+        return 1 if self.document_first else 0
+
+    @property
     def inputs(self):
-        """The parameters a caller fills: everything except self, the leading document of constructors and statics
-        (the runner and replayers pass the window's document) and the out parameters."""
+        """The parameters a caller fills: everything except self, the leading document (the runner and replayers pass the
+        window's document) and the out parameters."""
         out = []
         for i, p in enumerate(self.params):
-            if i == 0 and self.kind in ("getter", "setter", "operation"):
+            if self.is_member and i == self.self_index:
                 continue
-            if i == 0 and self.kind in ("constructor", "static") and p.name == "document":
+            if i == 0 and self.document_first:
                 continue
             if p.kind.startswith("out"):
                 continue
@@ -319,8 +337,8 @@ def _describe(model, fn):
         om = re.match(r"(?:\[[^\]]*\]\s*)?.*?(\w+)\((.*)\);", decl)
         if om:
             fn.member, fn.kind = om.group(1), "operation"
-    if fn.kind in ("getter", "setter", "operation") and fn.params and fn.params[0].name == "self":
-        fn.self_iface = fn.params[0].kind.split(":", 1)[1]
+    if fn.is_member and len(fn.params) > fn.self_index and fn.params[fn.self_index].name == "self":
+        fn.self_iface = fn.params[fn.self_index].kind.split(":", 1)[1]
         iface = model.interfaces.get(fn.self_iface)
         if iface is not None and iface.idl is None:
             iface.idl = fn.iface

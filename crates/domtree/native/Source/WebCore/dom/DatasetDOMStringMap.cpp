@@ -204,6 +204,9 @@ ExceptionOr<void> DatasetDOMStringMap::setNamedItem(const String& name, const At
 
 bool DatasetDOMStringMap::deleteNamedProperty(const String& name)
 {
+    // Such a name is never a property of the map, though an attribute may be spelled that way.
+    if (!isValidPropertyName(name))
+        return false;
     return protect(element())->removeAttribute(convertPropertyNameToAttributeName(name));
 }
 
