@@ -126,7 +126,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | | Conformance: the engine tests | The script tests |
 |---|---|---|
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
-| What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. Its `Window` has no layout and no running animations yet |
+| What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the `Style` engine only, without layout, and has no running animations yet |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
 | Result | 21,595 of 22,821 (94.6%) | 206,498 of 322,804 (64.0%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
@@ -227,7 +227,7 @@ In the run of 2026-12-22, 12,037 pages were run and 9,591 enrolled, with 322,804
 | Switched off by a setting of the engine | 1,083 | 0.9% | 62 |
 | The page itself ended with an error or ran out of time | 300 | 0.3% | 300 |
 
-Animations and layout are parts of the engine that the `Window` of `libmargen` does not reach yet; the whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer.
+Running animations are a part of the engine that the `Window` of `libmargen` does not reach yet. Layout it does reach, with the `Layout` engine in its list, but the script tests still run with `Style` only ([STUBS.md](STUBS.md#the-layout-engine-on-the-window-2026-12-22)). The whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer.
 
 ### The trace
 

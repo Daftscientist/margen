@@ -37,7 +37,7 @@ build_replayers() {
 python3 "$here/replaygen.py" "$build"
 
 includes="-I$root/crates/margen/include -I$root/crates/margen/webapi -I$root/crates/domtree/webapi \
-  -I$root/crates/markdom/webapi -I$root/crates/cssstyle/webapi -I$root/crates/internal/margen-abi/include \
+  -I$root/crates/markdom/webapi -I$root/crates/cssstyle/webapi -I$root/crates/boxlayout/webapi -I$root/crates/internal/margen-abi/include \
   -I$root/bindings/c/test -I$build"
 cc=${CC:-cc}
 cxx=${CXX:-c++}

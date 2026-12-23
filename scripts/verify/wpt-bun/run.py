@@ -51,7 +51,7 @@ sys.path.insert(0, HERE)
 
 PAGE_TIMEOUT = 90.0   # seconds of real time for one page, the Bun process included
 INCLUDES = ["crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi",
-            "crates/cssstyle/webapi", "crates/margen/include"]
+            "crates/cssstyle/webapi", "crates/boxlayout/webapi", "crates/margen/include"]
 
 
 # Pages about something that is not Margen's in this set-up, by the start of their path, and why. The engine calls such a
