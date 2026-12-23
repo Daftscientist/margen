@@ -1,14 +1,12 @@
 # syntax=docker/dockerfile:1.10
-# The examples against the real engine, on a Depot builder: builds libmargen (the margen crate) and the Rust examples,
-# runs every example in Rust, C, C++, Python and Bun (examples/run.sh), and checks that the outputs shown in
-# docs/EXAMPLES.md and examples/README.md are what the examples print (examples/check-docs.py). The results and logs are
+# The examples against the real engine, on a Depot builder: scripts/gha-build/examples.sh holds the steps. The results and logs are
 # the output; the build itself never fails, the caller reads summary.txt.
 #
-#   depot build --project ... -f examples/Dockerfile --secret id=DEPOT_TOKEN,env=DEPOT_TOKEN --build-arg DEPOT_ORG=... \
-#     --output type=local,dest=build/.margen-examples .
+#   depot build --project ... -f examples/Dockerfile --build-context steps=scripts/gha-build \
+#     --secret id=DEPOT_TOKEN,env=DEPOT_TOKEN --build-arg DEPOT_ORG=... --output type=local,dest=build/.margen-examples .
 #
-# The workflow .github/workflows/examples.yml does that; "sh examples/run.sh target/release/libmargen.so build/reports"
-# does the same on a machine that has the toolchains.
+# The examples workflow (.github/workflows/examples.yml) runs the same steps on a GitHub-hosted runner, in the bindings' toolchain
+# image. On a machine that has the toolchains, "sh examples/run.sh target/release/libmargen.so build/reports" is enough.
 FROM ubuntu:24.04 AS toolchain
 # The cargo runner's packages (.depot/cargo.Dockerfile: the engine's C++ and the libraries it links), Python for the
 # Python package, unzip for Bun's release archive.
@@ -29,19 +27,13 @@ RUN curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/
 FROM toolchain AS check
 WORKDIR /src
 COPY . .
+COPY --from=steps examples.sh /usr/local/bin/margen-examples-steps
 ARG DEPOT_ORG
 ARG JOBS=
 ARG CACHEBUST
 RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     --mount=type=cache,target=/root/.cargo/registry \
-    export SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG RUSTC_WRAPPER=sccache CARGO_INCREMENTAL=0; \
-    mkdir -p /out/reports; sccache --start-server >/dev/null; j=${JOBS:-$(nproc)}; \
-    step() { name=$1; shift; s=$(date +%s); if "$@" > /out/$name.log 2>&1; then r=OK; else r=FAIL; fi; \
-             echo "$name=$r $(( $(date +%s)-s ))s" | tee -a /out/summary.txt; }; \
-    step build cargo build --release -j $j -p margen -p margen-examples; \
-    step examples sh examples/run.sh target/release/libmargen.so /out/reports; \
-    step docs python3 examples/check-docs.py /out/reports docs/EXAMPLES.md examples/README.md; \
-    sccache --show-stats > /out/sccache.txt 2>&1
+    SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG JOBS="$JOBS" OUT=/out margen-examples-steps steps
 
 FROM scratch
 COPY --from=check /out /

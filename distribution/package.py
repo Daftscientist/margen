@@ -743,8 +743,9 @@ def rust(args):
 
 
 def sums(args):
+    # Only the files of the folder itself are published. The unpacked SDK beside them is what the archive was made from.
     folder = Path(args.folder).resolve()
-    lines = [f"{sha256_file(p)}  {p.relative_to(folder).as_posix()}" for p in sorted(folder.rglob("*")) if p.is_file() and p.name != "SHA256SUMS"]
+    lines = [f"{sha256_file(p)}  {p.relative_to(folder).as_posix()}" for p in sorted(folder.iterdir()) if p.is_file() and p.name != "SHA256SUMS"]
     (folder / "SHA256SUMS").write_text("\n".join(lines) + "\n")
     print(f"sums: {len(lines)} files")
 
@@ -769,6 +770,9 @@ def verify(args):
     missing = [name for name in files if name not in sums or not (folder / name).is_file()]
     if missing:
         die(f"{folder} lacks {', '.join(missing)}")
+    unpublished = [name for name in sums if name not in files]
+    if unpublished:
+        die(f"SHA256SUMS lists files that no release publishes: {', '.join(unpublished)}")
     wrong = [name for name in sums if not (folder / name).is_file() or sha256_file(folder / name) != sums[name]]
     if wrong:
         die(f"not the files SHA256SUMS lists: {', '.join(wrong)}")

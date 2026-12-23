@@ -148,7 +148,10 @@ class Verify(unittest.TestCase):
             for name in names:
                 (folder / name).write_text(name)
             self.assertNotEqual(command("verify").returncode, 0, "no SHA256SUMS yet")
+            (folder / "margen-unpacked").mkdir()
+            (folder / "margen-unpacked" / "margen.h").write_text("not published by itself")
             command("sums")
+            self.assertNotIn("margen.h", (folder / "SHA256SUMS").read_text())
             self.assertEqual(command("verify").returncode, 0)
             (folder / names[0]).write_text("something else")
             self.assertIn(names[0], command("verify").stderr)
