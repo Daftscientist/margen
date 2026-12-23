@@ -86,7 +86,10 @@ public:
 
     LayoutUnit insetModifiedContainingSize() const { return m_insetModifiedContainingRange.size(); }
     LayoutRange insetModifiedContainingRange() const { return m_insetModifiedContainingRange; }
-    LayoutUnit availableContentSpace() const { return std::max(0_lu, insetModifiedContainingSize() - marginBeforeValue() - bordersPlusPadding() - marginAfterValue()); }
+    // The space that the margin box may take: the inset-modified containing block, but around the static position rectangle when
+    // the box is aligned in one.
+    LayoutUnit availableSizeInContainingBlock() const;
+    LayoutUnit availableContentSpace() const { return std::max(0_lu, availableSizeInContainingBlock() - marginBeforeValue() - bordersPlusPadding() - marginAfterValue()); }
 
     void resolvePosition(RenderBox::LogicalExtentComputedValues&) const;
     LayoutUnit resolveAlignmentShift(const LayoutUnit unusedSpace, const LayoutUnit itemSize) const;
@@ -109,8 +112,12 @@ private:
     std::pair<bool, bool> containerAllowsInfiniteOverflow() const;
 
     bool NODELETE needsGridAreaAdjustmentBeforeStaticPositioning() const;
-    // The alignment shift of a box whose static position rectangle is the content box of its parent grid.
-    std::optional<LayoutUnit> alignmentShiftInParentGrid(LayoutUnit remainingSpace, LayoutUnit outerSize) const;
+    // The parent when its content box is the static position rectangle of the box.
+    const RenderBox* parentWithStaticPositionRectangle() const;
+    // The distance from the start edge of the content box of such a parent, and whether the alignment is 'safe'.
+    std::pair<LayoutUnit, bool> offsetInStaticPositionRectangle(const RenderBox& parent, LayoutUnit freeSpace) const;
+    // The alignment shift of a box in such a parent.
+    std::optional<LayoutUnit> alignmentShiftInParent(LayoutUnit remainingSpace, LayoutUnit outerSize) const;
     // align-self or justify-self of a child of the grid at its static position, where 'normal' means flow-start.
     StyleSelfAlignmentData staticAlignmentInGrid(const RenderGrid&, LogicalBoxAxis gridAxis) const;
     bool staticPositionIsAdjustedWithBoxExtent() const;

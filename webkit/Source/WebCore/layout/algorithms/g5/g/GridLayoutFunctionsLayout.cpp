@@ -89,10 +89,28 @@ bool hasRelativeOrKeywordOrAutoSizeForGridItem(const RenderBox& gridItem, Style:
     return gridItem.hasRelativeLogicalHeight() || gridItem.style().logicalHeight().isSizingKeywordOrAuto();
 }
 
+// The scroll bar of the subgrid that takes room from its tracks of the direction, before the first or after the last one.
+static ExtraMarginsFromSubgrids scrollbarOfSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection direction)
+{
+    bool isForColumns = direction == Style::GridTrackSizingDirection::Columns;
+    auto width = LayoutUnit { isForColumns ? subgrid.scrollbarLogicalWidth() : subgrid.scrollbarLogicalHeight() };
+    if (!width)
+        return { };
+    auto writingMode = subgrid.writingMode();
+    bool isFlipped = isForColumns ? writingMode.isInlineFlipped() : writingMode.isBlockFlipped();
+    bool isHorizontalScrollbar = isForColumns != writingMode.isHorizontal();
+    // A horizontal scroll bar is at the bottom, a vertical one on the right or the left.
+    bool isAtStart = isHorizontalScrollbar ? isFlipped : isFlipped != subgrid.shouldPlaceVerticalScrollbarOnLeft();
+    if (isAtStart)
+        return { { width, 0_lu } };
+    return { { 0_lu, width } };
+}
+
 ExtraMarginsFromSubgrids marginBorderPaddingOfSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection direction)
 {
+    auto scrollbar = scrollbarOfSubgrid(subgrid, direction);
     if (direction == Style::GridTrackSizingDirection::Columns)
-        return { { subgrid.marginAndBorderAndPaddingStart(), subgrid.marginAndBorderAndPaddingEnd() } };
+        return { { subgrid.marginAndBorderAndPaddingStart() + scrollbar.extraTrackStartMargin(), subgrid.marginAndBorderAndPaddingEnd() + scrollbar.extraTrackEndMargin() } };
 
     auto& parent = downcast<RenderGrid>(*subgrid.parent());
     auto marginBefore = subgrid.marginBefore();
@@ -104,7 +122,7 @@ ExtraMarginsFromSubgrids marginBorderPaddingOfSubgrid(const RenderGrid& subgrid,
         if (parent.writingMode().blockDirection() != subgrid.writingMode().blockDirection())
             std::swap(marginBefore, marginAfter);
     }
-    return { { marginBefore + subgrid.borderAndPaddingBefore(), marginAfter + subgrid.borderAndPaddingAfter() } };
+    return { { marginBefore + subgrid.borderAndPaddingBefore() + scrollbar.extraTrackStartMargin(), marginAfter + subgrid.borderAndPaddingAfter() + scrollbar.extraTrackEndMargin() } };
 }
 
 static ExtraMarginsFromSubgrids extraMarginForSubgrid(const RenderGrid& parent, unsigned startLine, unsigned endLine, Style::GridTrackSizingDirection direction)
@@ -154,7 +172,8 @@ LayoutUnit marginLogicalSizeForGridItem(const RenderGrid& grid, Style::GridTrack
         margin += extraMarginForSubgridAncestors(subgridDirection, gridItem, &grid).extraTotalMargin();
     }
 
-    return margin;
+    // The tracks have to hold the item where its baseline puts it.
+    return margin + grid.selfBaselineOffsetFromContentAlignedItems(gridItem, direction);
 }
 
 bool isAspectRatioBlockSizeDependentGridItem(const RenderBox& gridItem)

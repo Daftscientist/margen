@@ -874,7 +874,13 @@ bool RenderBox::sizesLogicalWidthToFitContent() const
     // Flexible box items should shrink wrap, so we lay them out at their intrinsic widths.
     // In the case of columns that have a stretch alignment, we layout at the stretched size
     // to avoid an extra layout when applying alignment.
-    if (is<RenderFlexibleBox>(*parent())) {
+    if (CheckedPtr flexBox = dynamicDowncast<RenderFlexibleBox>(*parent())) {
+        // The same goes for an item with its inline axis across a row that has a definite height. The size of its
+        // content along the row depends on this width: https://drafts.csswg.org/css-flexbox/#definite-sizes
+        auto perpendicularSizeIsKnown = flexBox->overridingBorderBoxLogicalHeight() || flexBox->style().logicalHeight().isFixed();
+        if (!isOutOfFlowPositioned() && !flexBox->style().isColumnFlexDirection() && isHorizontalWritingMode() != flexBox->isHorizontalWritingMode()
+            && perpendicularSizeIsKnown && flexBox->hasDefiniteCrossSizeForFlexItem(*this))
+            return false;
         // For multiline columns, we need to apply align-content first, so we can't stretch now.
         if (!parent()->style().isColumnFlexDirection() || parent()->style().flexWrap() != FlexWrap::NoWrap)
             return true;
@@ -1771,11 +1777,16 @@ void RenderBox::constrainIntrinsicLogicalWidthsByMinMax(LayoutUnit& minIntrinsic
     if (!style().logicalWidth().isFixed() && shouldComputeLogicalHeightFromAspectRatio())
         applyTransferredMinMaxSizesFromAspectRatio(minIntrinsicLogicalWidth, maxIntrinsicLogicalWidth);
 
-    maxIntrinsicLogicalWidth = std::min(maxIntrinsicLogicalWidth, usedMaxLogicalWidth);
-    minIntrinsicLogicalWidth = std::min(minIntrinsicLogicalWidth, usedMaxLogicalWidth);
+    // The flex base size of an item ignores the min and max main size: https://drafts.csswg.org/css-flexbox/#algo-main-item
+    CheckedPtr flexBox = dynamicDowncast<RenderFlexibleBox>(parent());
+    auto isFlexBaseSize = flexBox && flexBox->isComputingFlexBaseSizes() && flexBox->mainAxisIsFlexItemInlineAxis(*this);
+    if (!isFlexBaseSize) {
+        maxIntrinsicLogicalWidth = std::min(maxIntrinsicLogicalWidth, usedMaxLogicalWidth);
+        minIntrinsicLogicalWidth = std::min(minIntrinsicLogicalWidth, usedMaxLogicalWidth);
 
-    maxIntrinsicLogicalWidth = std::max(maxIntrinsicLogicalWidth, usedMinLogicalWidth);
-    minIntrinsicLogicalWidth = std::max(minIntrinsicLogicalWidth, usedMinLogicalWidth);
+        maxIntrinsicLogicalWidth = std::max(maxIntrinsicLogicalWidth, usedMinLogicalWidth);
+        minIntrinsicLogicalWidth = std::max(minIntrinsicLogicalWidth, usedMinLogicalWidth);
+    }
 
     auto borderAndPadding = borderAndPaddingLogicalWidth();
     minIntrinsicLogicalWidth += borderAndPadding;

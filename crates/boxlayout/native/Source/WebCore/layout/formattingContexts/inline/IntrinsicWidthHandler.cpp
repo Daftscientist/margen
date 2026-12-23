@@ -32,6 +32,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
 #include "TextOnlySimpleLineBuilder.h"
+#include <ranges>
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
@@ -190,6 +191,23 @@ InlineLayoutUnit IntrinsicWidthHandler::maximumContentSize()
     return maximumContentSize;
 }
 
+// How much the negative margins of the inline boxes that end last on the line take off its width.
+// The line itself does not get shorter than its content (see Line::appendInlineBoxEnd), but a box that shrinks to fit does.
+// e.g. <div style="float: left"><span style="margin-right: -5px">content</span></div>
+static InlineLayoutUnit widthTakenOffByTrailingNegativeMargins(const LineLayoutResult& lineLayoutResult)
+{
+    auto hasNegativeMargin = false;
+    for (auto& run : lineLayoutResult.runs | std::views::reverse) {
+        if (run.isText() || run.isAtomicInlineBox() || run.isInlineBoxStart() || run.isBlock())
+            break;
+        hasNegativeMargin |= run.isInlineBoxEnd() && run.logicalWidth() < 0;
+    }
+    if (!hasNegativeMargin)
+        return { };
+    auto& contentGeometry = lineLayoutResult.contentGeometry;
+    return std::clamp(contentGeometry.logicalWidth - contentGeometry.logicalRightIncludingNegativeMargin, 0.f, std::max(0.f, contentGeometry.logicalWidth));
+}
+
 InlineLayoutUnit IntrinsicWidthHandler::computedIntrinsicWidthForConstraint(IntrinsicWidthMode intrinsicWidthMode, AbstractLineBuilder& lineBuilder, MayCacheLayoutResult mayCacheLayoutResult)
 {
     auto layoutRange = m_inlineItemRange;
@@ -232,7 +250,7 @@ InlineLayoutUnit IntrinsicWidthHandler::computedIntrinsicWidthForConstraint(Intr
             auto& leadingRun = lineLayoutResult.runs.first();
             if (leadingRun.isListMarkerOutside())
                 contentWidth -= leadingRun.logicalRight();
-            return contentWidth;
+            return contentWidth - widthTakenOffByTrailingNegativeMargins(lineLayoutResult);
         }();
         maximumContentWidth = std::max(maximumContentWidth, lineContentLogicalWidth);
         contentWidthBetweenLineBreaks.current += (lineContentLogicalWidth + lineLayoutResult.hangingContent.logicalWidth);

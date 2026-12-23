@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<!-- CSS Grid 3: grid lanes with spans that are longer than the grid, repeated tracks that nothing uses, no tracks at all, and items
+     that negative margins move above the items before them. -->
+<style>
+body { margin: 0 }
+.g { display: grid-lanes; width: 300px }
+.g > * { background: #9cf }
+</style>
+
+<!-- Dense packing puts an item in the first place it fits; a subgrid goes where any other item of its span goes. -->
+<div class="g" style="grid-lanes-pack:dense;grid-template-columns:60px 40px 40px 60px 50px">
+  <div style="grid-column:5;height:100px"></div>
+  <div style="grid-column:3 / span 3;height:20px"></div>
+  <div style="grid-column:1;height:50px"></div>
+  <div style="display:grid;grid-template-columns:subgrid;grid-column:span 2"><div style="height:20px"></div><div style="height:20px"></div></div>
+</div>
+
+<!-- The same subgrid at a definite place. -->
+<div class="g" style="grid-lanes-pack:dense;grid-template-columns:60px 40px 40px 60px 50px">
+  <div style="grid-column:5;height:100px"></div>
+  <div style="grid-column:3 / span 3;height:20px"></div>
+  <div style="grid-column:1;height:50px"></div>
+  <div style="display:grid;grid-template-columns:subgrid;grid-column:3 / span 2"><div style="height:20px"></div><div style="height:20px"></div></div>
+</div>
+
+<!-- A span that is much longer than the repeated tracks, and an item beyond them. -->
+<div class="g" style="grid-template-columns:repeat(auto-fit, 50px);grid-lanes-pack:dense">
+  <div style="grid-column:span 100;height:20px"></div>
+  <div style="height:10px"></div>
+  <div style="grid-column:40 / span 2;height:30px"></div>
+</div>
+
+<!-- Repeated tracks that no item uses collapse. -->
+<div class="g" style="grid-template-columns:repeat(auto-fit, 50px);column-gap:10px;justify-content:end">
+  <div style="grid-column:2;height:20px"></div>
+  <div style="grid-column:4;height:30px"></div>
+</div>
+
+<!-- No tracks: the items make one, and a span makes as many as it needs. -->
+<div class="g" style="grid-template-columns:none"><div style="height:20px"></div><div style="height:10px"></div></div>
+<div class="g" style="grid-template-rows:none;grid-lanes-direction:row"><div style="grid-row:span 4;width:20px;height:40px"></div></div>
+<div class="g"></div>
+
+<!-- Items that end above the place where they start. -->
+<div class="g" style="grid-template-columns:repeat(3, 1fr);row-gap:-20px">
+  <div style="height:50px"></div>
+  <div style="height:0"></div>
+  <div style="grid-column:span 3;margin-top:-80px;height:20px"></div>
+  <div style="height:500px;margin:-600px 0"></div>
+  <div style="height:30px"></div>
+</div>

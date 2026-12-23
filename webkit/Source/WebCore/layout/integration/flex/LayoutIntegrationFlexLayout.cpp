@@ -220,59 +220,24 @@ const RenderBox* FlexLayout::baselineFlexItemInLine(size_t lineStart, size_t ite
     return fallback;
 }
 
-LayoutUnit FlexLayout::staticMainAxisPositionForPositionedFlexItem(const RenderBox& flexItem)
+static bool isMainAxisOfFlexBox(const RenderFlexibleBox& flexBox, LogicalBoxAxis axis)
 {
-    FlexFormattingUtils utils { flexBox() };
-    auto flexItemMainExtent = utils.mainAxisMarginExtentForFlexItem(flexItem) + utils.mainAxisExtentForFlexItem(flexItem);
-    auto mainAxisContentSize = FlexFormattingUtils::isColumnFlow(flexBox()) ? flexBox().contentBoxLogicalHeight() : flexBox().contentBoxLogicalWidth();
-    auto availableSpace = mainAxisContentSize - flexItemMainExtent;
-    auto isReverse = utils.isColumnOrRowReverse();
-    LayoutUnit offset = FlexFormattingUtils::initialJustifyContentOffset(flexBox().style(), availableSpace, { }, isReverse);
-    if (isReverse)
-        offset = availableSpace - offset;
-    return offset;
+    return FlexFormattingUtils::isColumnFlow(flexBox) == (axis == LogicalBoxAxis::Block);
 }
 
-LayoutUnit FlexLayout::staticCrossAxisPositionForPositionedFlexItem(const RenderBox& flexItem)
+LayoutUnit FlexLayout::staticPositionOffsetForPositionedChild(const RenderFlexibleBox& flexBox, const RenderBox& child, LogicalBoxAxis axis, LayoutUnit freeSpace)
 {
-    FlexFormattingUtils utils { flexBox() };
-    auto availableSpace = utils.availableAlignmentSpaceForFlexItem(FlexFormattingUtils::crossAxisContentExtent(flexBox()), flexItem, utils.crossAxisExtentForFlexItem(flexItem));
-    auto safety = utils.overflowAlignmentForFlexItem(flexItem);
-    auto align = FlexFormattingUtils::alignmentForFlexItem(flexBox(), flexItem);
-    if (availableSpace < 0 && safety == OverflowAlignment::Safe)
-        align = ItemPosition::FlexStart;
-    return FlexFormattingUtils::alignmentOffset(availableSpace, align, { }, { }, FlexFormattingUtils::isWrapReverse(flexBox()));
-}
-
-LayoutUnit FlexLayout::staticInlinePositionForPositionedFlexItem(const RenderBox& flexItem)
-{
-    return flexBox().startOffsetForContent() + (FlexFormattingUtils::isColumnFlow(flexBox()) ? staticCrossAxisPositionForPositionedFlexItem(flexItem) : staticMainAxisPositionForPositionedFlexItem(flexItem));
-}
-
-LayoutUnit FlexLayout::staticBlockPositionForPositionedFlexItem(const RenderBox& flexItem)
-{
-    return flexBox().borderAndPaddingBefore() + (FlexFormattingUtils::isColumnFlow(flexBox()) ? staticMainAxisPositionForPositionedFlexItem(flexItem) : staticCrossAxisPositionForPositionedFlexItem(flexItem));
-}
-
-bool FlexLayout::setStaticPositionForPositionedLayout(const RenderBox& flexItem)
-{
-    bool positionChanged = false;
-    CheckedPtr layer = flexItem.layer();
-    if (flexItem.style().hasStaticInlinePosition(flexBox().writingMode().isHorizontal())) {
-        LayoutUnit inlinePosition = staticInlinePositionForPositionedFlexItem(flexItem);
-        if (layer->staticInlinePosition() != inlinePosition) {
-            layer->setStaticInlinePosition(inlinePosition);
-            positionChanged = true;
-        }
+    if (isMainAxisOfFlexBox(flexBox, axis)) {
+        auto isReverse = FlexFormattingUtils { flexBox }.isColumnOrRowReverse();
+        auto offset = FlexFormattingUtils::initialJustifyContentOffset(flexBox.style(), freeSpace, { }, isReverse);
+        return isReverse ? freeSpace - offset : offset;
     }
-    if (flexItem.style().hasStaticBlockPosition(flexBox().writingMode().isHorizontal())) {
-        LayoutUnit blockPosition = staticBlockPositionForPositionedFlexItem(flexItem);
-        if (layer->staticBlockPosition() != blockPosition) {
-            layer->setStaticBlockPosition(blockPosition);
-            positionChanged = true;
-        }
-    }
-    return positionChanged;
+    return FlexFormattingUtils::alignmentOffset(freeSpace, FlexFormattingUtils::alignmentForFlexItem(flexBox, child), { }, { }, FlexFormattingUtils::isWrapReverse(flexBox));
+}
+
+bool FlexLayout::hasSafeStaticPosition(const RenderFlexibleBox& flexBox, const RenderBox& child, LogicalBoxAxis axis)
+{
+    return !isMainAxisOfFlexBox(flexBox, axis) && FlexFormattingUtils { flexBox }.overflowAlignmentForFlexItem(child) == OverflowAlignment::Safe;
 }
 
 }

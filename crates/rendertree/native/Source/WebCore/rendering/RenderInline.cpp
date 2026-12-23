@@ -28,6 +28,7 @@
 #include "FloatQuad.h"
 #include "DocumentEditing.h"
 #include "HitTestResult.h"
+#include "InlineContainingBlockGeometry.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorInlineBox.h"
 #include "InlineIteratorLineBox.h"
@@ -353,27 +354,55 @@ PositionWithAffinity RenderInline::positionForPoint(const LayoutPoint& point, Hi
     return containingBlock.positionForPoint(point, source, fragment);
 }
 
+struct LineEdges {
+    float left { 0 };
+    float right { 0 };
+};
+
+// Lines start on the left or on the right by the direction of the block that lays them out, not by the direction of the inline.
+static bool linesStartOnLeft(const RenderInline& renderInline)
+{
+    CheckedPtr blockContainer = renderInline.containingBlock();
+    return (blockContainer ? blockContainer->writingMode() : renderInline.writingMode()).isBidiLTR();
+}
+
+// The left and right border edges of the containing block that the inline box makes for absolutely positioned descendants: from the
+// start edge on its first line to the end edge on its last line. The end can be on the wrong side of the start, for example when
+// the inline is split over two lines and ends further left than it starts.
+static std::optional<LineEdges> lineEdgesOfInlineContainingBlock(const RenderInline& renderInline)
+{
+    auto inlineBox = InlineIterator::lineLeftmostInlineBoxFor(renderInline);
+    if (!inlineBox)
+        return { };
+
+    // Text in both directions can split the inline into several boxes on one line.
+    auto edgesOnLine = [&] {
+        auto edges = LineEdges { inlineBox->logicalLeftIgnoringInlineDirection(), inlineBox->logicalRightIgnoringInlineDirection() };
+        auto lineIndex = inlineBox->lineIndex();
+        for (inlineBox.traverseInlineBoxLineRightward(); inlineBox && inlineBox->lineIndex() == lineIndex; inlineBox.traverseInlineBoxLineRightward()) {
+            edges.left = std::min(edges.left, inlineBox->logicalLeftIgnoringInlineDirection());
+            edges.right = std::max(edges.right, inlineBox->logicalRightIgnoringInlineDirection());
+        }
+        return edges;
+    };
+    auto firstLine = edgesOnLine();
+    auto lastLine = firstLine;
+    while (inlineBox)
+        lastLine = edgesOnLine();
+
+    if (linesStartOnLeft(renderInline))
+        return LineEdges { firstLine.left, lastLine.right };
+    return LineEdges { lastLine.left, firstLine.right };
+}
+
 LayoutUnit RenderInline::innerPaddingBoxWidth() const
 {
     auto firstInlineBoxPaddingBoxLeft = LayoutUnit { };
     auto lastInlineBoxPaddingBoxRight = LayoutUnit { };
 
     if (LayoutIntegration::LineLayout::containing(*this)) {
-        if (auto inlineBox = InlineIterator::lineLeftmostInlineBoxFor(*this)) {
-            if (writingMode().isBidiLTR()) {
-                firstInlineBoxPaddingBoxLeft = inlineBox->logicalLeftIgnoringInlineDirection() + borderStart();
-                for (; inlineBox->nextInlineBoxLineRightward(); inlineBox.traverseInlineBoxLineRightward()) { }
-                ASSERT(inlineBox);
-                lastInlineBoxPaddingBoxRight = inlineBox->logicalRightIgnoringInlineDirection() - borderEnd();
-            } else {
-                lastInlineBoxPaddingBoxRight = inlineBox->logicalRightIgnoringInlineDirection() - borderStart();
-                for (; inlineBox->nextInlineBoxLineRightward(); inlineBox.traverseInlineBoxLineRightward()) { }
-                ASSERT(inlineBox);
-                firstInlineBoxPaddingBoxLeft = inlineBox->logicalLeftIgnoringInlineDirection() + borderEnd();
-            }
-            return std::max(0_lu, lastInlineBoxPaddingBoxRight - firstInlineBoxPaddingBoxLeft);
-        }
-        return { };
+        auto edges = lineEdgesOfInlineContainingBlock(*this);
+        return edges ? std::max(0_lu, LayoutUnit { edges->right } - borderEnd() - LayoutUnit { edges->left } - borderStart()) : 0_lu;
     }
 
     auto* firstInlineBox = firstLegacyInlineBox();
@@ -713,6 +742,44 @@ LegacyInlineFlowBox* RenderInline::createAndAppendInlineFlowBox()
     return inlineRendererLayoutClient(*this).createAndAppendInlineFlowBox(*this);
 }
 
+LayoutUnit lineStartOfInlineContainingBlock(const RenderInline& renderInline)
+{
+    if (linesStartOnLeft(renderInline) || !LayoutIntegration::LineLayout::containing(renderInline))
+        return { };
+
+    auto edges = lineEdgesOfInlineContainingBlock(renderInline);
+    if (!edges)
+        return { };
+    // The containing block starts at the right edge of the first line. When the last line ends to the right of that edge, there is
+    // only room for the borders.
+    auto left = std::min(LayoutUnit::fromFloatRound(edges->left), LayoutUnit::fromFloatRound(edges->right) - renderInline.borderStart() - renderInline.borderEnd());
+    return left - LayoutUnit::fromFloatRound(InlineIterator::lineLeftmostInlineBoxFor(renderInline)->logicalLeftIgnoringInlineDirection());
+}
+
+std::optional<LayoutPoint> originOfInlineContainingBlock(const RenderInline& renderInline)
+{
+    if (auto* inlineBox = renderInline.firstLegacyInlineBox())
+        return LayoutPoint { LayoutUnit::fromFloatRound(inlineBox->logicalLeft()), LayoutUnit { inlineBox->logicalTop() } };
+
+    if (!LayoutIntegration::LineLayout::containing(renderInline))
+        return LayoutPoint { renderInline.layer()->staticInlinePosition(), renderInline.layer()->staticBlockPosition() };
+
+    if (!renderInline.RenderObject::layoutBox()) {
+        // Repaint may be issued on subtrees during content mutation with newly inserted renderers.
+        ASSERT(renderInline.needsLayout());
+        return { };
+    }
+
+    if (auto firstInlineBox = InlineIterator::lineLeftmostInlineBoxFor(renderInline))
+        return LayoutPoint { LayoutUnit::fromFloatRound(firstInlineBox->logicalLeftIgnoringInlineDirection()), LayoutUnit { firstInlineBox->logicalTop() } };
+
+    if (auto* blockContainer = renderInline.containingBlock()) {
+        // This must be a block with no in-flow content e.g. <div><span><abs pos box></span></div> where we don't construct any display box at all.
+        return blockContainer->contentBoxLocation();
+    }
+    return LayoutPoint { renderInline.layer()->staticInlinePosition(), renderInline.layer()->staticBlockPosition() };
+}
+
 LayoutSize RenderInline::offsetForInFlowPositionedInline(const RenderBox* child) const
 {
     // FIXME: This function isn't right with mixed writing modes.
@@ -726,41 +793,25 @@ LayoutSize RenderInline::offsetForInFlowPositionedInline(const RenderBox* child)
         return { };
     }
 
-    // When we have an enclosing relpositioned inline, we need to add in the offset of the first line
-    // box from the rest of the content, but only in the cases where we know we're positioned
+    // When we have an enclosing relpositioned inline, we need to add in the offset of its containing block
+    // from the rest of the content, but only in the cases where we know we're positioned
     // relative to the inline itself.
-    auto inlinePosition = layer()->staticInlinePosition();
-    auto blockPosition = layer()->staticBlockPosition();
-    if (auto* inlineBox = firstLegacyInlineBox()) {
-        inlinePosition = LayoutUnit::fromFloatRound(inlineBox->logicalLeft());
-        blockPosition = inlineBox->logicalTop();
-    } else if (LayoutIntegration::LineLayout::containing(*this)) {
-        if (!RenderObject::layoutBox()) {
-            // Repaint may be issued on subtrees during content mutation with newly inserted renderers.
-            ASSERT(needsLayout());
-            return { };
-        }
-        if (auto inlineBox = InlineIterator::lineLeftmostInlineBoxFor(*this)) {
-            inlinePosition = LayoutUnit::fromFloatRound(inlineBox->logicalLeftIgnoringInlineDirection());
-            blockPosition = inlineBox->logicalTop();
-        } else if (auto* blockContainer = containingBlock()) {
-            // This must be a block with no in-flow content e.g. <div><span><abs pos box></span></div> where we don't construct any display box at all.
-            auto contentBoxLocation = blockContainer->contentBoxLocation();
-            inlinePosition = contentBoxLocation.x();
-            blockPosition = contentBoxLocation.y();
-        }
-    }
+    auto origin = originOfInlineContainingBlock(*this);
+    if (!origin)
+        return { };
 
     // Per http://www.w3.org/TR/CSS2/visudet.html#abs-non-replaced-width an absolute positioned box with a static position
     // should locate itself as though it is a normal flow box in relation to its containing block.
     LayoutSize logicalOffset;
     if (!child->style().hasStaticInlinePosition(writingMode().isHorizontal())
         || !child->style().positionArea().isNone() || child->style().justifySelf().isAnchorCenter())
-        logicalOffset.setWidth(inlinePosition);
+        logicalOffset.setWidth(origin->x());
 
     if (!child->style().hasStaticBlockPosition(writingMode().isHorizontal())
-        || !child->style().positionArea().isNone() || child->style().alignSelf().isAnchorCenter())
-        logicalOffset.setHeight(blockPosition);
+        || !child->style().positionArea().isNone() || child->style().alignSelf().isAnchorCenter()) {
+        // The offset is physical: in a flipped block direction, a box further down the block is further to the left or the top.
+        logicalOffset.setHeight(writingMode().isBlockFlipped() ? -origin->y() : origin->y());
+    }
 
     return writingMode().isHorizontal() ? logicalOffset : logicalOffset.transposedSize();
 }
