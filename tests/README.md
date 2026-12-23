@@ -67,11 +67,11 @@ Every run uses the same fixed conditions:
 
 - an 800x600 viewport at device pixel ratio 1;
 - exact pixel comparison, unless the test declares an allowed difference with `<meta name=fuzzy>`;
-- the system fonts plus WPT's Ahem test font, installed through a generated fontconfig file.
+- the [test fonts](fonts/README.md#whole-engine-reference-tests) (Margen's bundled fonts, a few more faces in the repository and WPT's own) through a generated fontconfig file. The machine's fonts are not used.
 
 A crash or hang affects only the comparison that was running; the run carries on. Results are written to `build/reftests/runs/<name>/`, including `pass.txt`, the sorted list of passing tests.
 
-Because the system fonts are part of the setup, results depend on the fonts installed on the machine. [`golden/FONTS_FINGERPRINT`](golden/FONTS_FINGERPRINT) records the font set the pass lists were captured with.
+The lists in [`golden/`](golden/README.md) are older: they were captured with one machine's system fonts, whose hash is in [`golden/FONTS_FINGERPRINT`](golden/FONTS_FINGERPRINT). Some of their tests give another result with the test fonts, so they cannot be compared with a new run until they are captured again.
 
 ## Pass lists that only grow (`golden/`)
 

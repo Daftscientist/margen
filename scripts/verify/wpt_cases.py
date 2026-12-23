@@ -171,6 +171,8 @@ def _dashed(prop):
     return "-" + dashed if dashed.startswith(("webkit-", "moz-")) else dashed
 
 
+# A call with one literal argument; a font list with escapes or quotes in it is left alone.
+FONTS_LOAD = re.compile(r"""\bdocument\.fonts\.load\(\s*["']([^"'\\]*)["']\s*\)""")
 HELPER_CALL = re.compile(r"\b(test_valid_value|test_invalid_value|test_computed_value|test_valid_selector|"
                          r"test_invalid_selector|test_valid_forgiving_selector)\s*\(")
 
@@ -212,10 +214,16 @@ def strip_js_comments(text):
     return "".join(out)
 
 
+def _loaded_fonts(text):
+    """The fonts a test page loads with a literal document.fonts.load("...") call, in the order of the calls."""
+    return [json.loads('"%s"' % font) for font in FONTS_LOAD.findall(text)]
+
+
 def _helper_cases(path, text, area_for):
     """Cases for each call of a parsing or computed-value helper with literal arguments in the test file at path."""
     cases, skipped = [], 0
     text = strip_js_comments(text)
+    fonts = _loaded_fonts(text)
     for m in HELPER_CALL.finditer(text):
         # The definitions of the helpers themselves (a test file may define its own) are not calls.
         if re.search(r"function\s*$", text[max(0, m.start() - 20):m.start()]):
@@ -231,6 +239,8 @@ def _helper_cases(path, text, area_for):
             skipped += 1
             continue
         case["area"] = area_for(case["kind"])
+        if fonts:
+            case["fonts"] = fonts
         cases.append(case)
     return cases, skipped
 
@@ -347,6 +357,13 @@ def _selftest():
     got = [(c["property"], c["value"]) for c in cases]
     want = [("float", "left"), ("float", "right"), ("content", "'//' attr(a)"), ("content", '"/* not a comment */"')]
     assert got == want and skipped == 0, "read %r (%d left out), expected %r" % (got, skipped, want)
+    page = """<script>
+      // await document.fonts.load("10px commented-out");
+      await document.fonts.load("20px a-font");
+      test_computed_value("float", "left");
+    </script>"""
+    cases, _ = _helper_cases("t.html", page, lambda kind: "CSSOM")
+    assert [c["fonts"] for c in cases] == [["20px a-font"]], repr(cases)
     text = "a // b\n/* c\nd */ e 'f // g' \"h /* i */\"\n"
     stripped = strip_js_comments(text)
     assert len(stripped) == len(text) and stripped.count("\n") == text.count("\n"), "offsets and lines must be kept"
