@@ -66,7 +66,7 @@ unsigned AccessibilityObjectAtspi::hyperlinkCount() const
         if (child->isIgnored())
             continue;
 
-        auto* wrapper = child->wrapper();
+        auto* wrapper = atspiWrapper(child);
         if (wrapper && wrapper->interfaces().contains(Interface::Hyperlink))
             linkCount++;
     }
@@ -88,7 +88,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::hyperlink(unsigned index) co
         if (child->isIgnored())
             continue;
 
-        auto* wrapper = child->wrapper();
+        auto* wrapper = atspiWrapper(child);
         if (!wrapper || !wrapper->interfaces().contains(Interface::Hyperlink))
             continue;
 

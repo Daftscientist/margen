@@ -308,29 +308,6 @@ String AccessibilityObjectAtspi::text() const
     return text;
 }
 
-unsigned AccessibilityObject::getLengthForTextRange() const
-{
-    // FIXME: this should probably be in sync with AccessibilityObjectAtspi::text().
-    unsigned textLength = text().length();
-    if (textLength)
-        return textLength;
-
-    Node* node = this->node();
-    RenderObject* renderer = node ? node->renderer() : nullptr;
-    if (is<RenderText>(renderer))
-        textLength = downcast<RenderText>(*renderer).text().length();
-
-    if (!textLength && allowsTextRanges())
-        textLength = textUnderElement(TextUnderElementMode(TextUnderElementMode::Children::IncludeAllChildren)).length();
-
-    return textLength;
-}
-
-bool AccessibilityObject::allowsTextRanges() const
-{
-    return true;
-}
-
 CString AccessibilityObjectAtspi::text(int startOffset, int endOffset) const
 {
     auto utf16Text = text();

@@ -34,6 +34,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "axtree"
+version = "0.0.1"
+dependencies = [
+ "animtimeline",
+ "cc",
+ "cssparse",
+ "cssstyle",
+ "domtree",
+ "fontcore",
+ "margen-build",
+ "margen-wtf",
+ "markdom",
+ "rendertree",
+ "resload",
+ "svgdom",
+]
+
+[[package]]
 name = "bindgen"
 version = "0.73.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

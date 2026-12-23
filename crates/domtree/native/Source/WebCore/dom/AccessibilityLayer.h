@@ -24,7 +24,6 @@ namespace WebCore {
 class AXNotificationSink;
 class Document;
 class Element;
-class FloatSize;
 class Image;
 class IntPoint;
 class IntRect;
@@ -36,7 +35,6 @@ class RenderObject;
 class RenderView;
 class RemoteFrame;
 class ScrollView;
-class SharedBuffer;
 class TextCheckerClient;
 class VisiblePosition;
 class VisibleSelection;
@@ -192,10 +190,6 @@ public:
     virtual RenderElement* frameOwnerRenderer(const RenderView&) const = 0;
     // AccessibilityRenderObject.cpp: remoteSVGRootElement (dynamicDowncast<SVGImage>(image)->frameView()->frame().document(); null at each step).
     virtual RefPtr<Document> svgImageDocument(Image&) const = 0;
-    // AccessibilityObject.cpp: imageData (the image drawn at drawnSize into an unaccelerated sRGB buffer, and the pixels of
-    // extractionRect read back as unpremultiplied RGBA8; null when no buffer can be made). Drawing is the paint layer's, so
-    // accessibility asks for the pixels instead of drawing.
-    virtual RefPtr<SharedBuffer> imagePixelData(Image&, const FloatSize& drawnSize, const IntRect& extractionRect) const = 0;
 
     // ---- simulated input and per-frame answers ----
     // AccessibilityObject.cpp: performShowMenuAction (page->contextMenuController().showContextMenuAt(frame, contentsToWindow(point)),

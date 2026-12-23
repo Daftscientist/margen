@@ -9,6 +9,7 @@ WebCore/ClipRect.h	Source/WebCore/rendering/ClipRect.h
 WebCore/ControlStageState.h	Source/WebCore/rendering/stage/c/ControlStageState.h
 WebCore/CounterNode.h	Source/WebCore/rendering/CounterNode.h
 WebCore/DebugOverlayRegions.h	Source/WebCore/rendering/DebugOverlayRegions.h
+WebCore/EditingLayout.h	Source/WebCore/rendering/editing/EditingLayout.h
 WebCore/ElementRendererFactory.h	Source/WebCore/rendering/updating/ElementRendererFactory.h
 WebCore/FilterPainter.h	Source/WebCore/rendering/FilterPainter.h
 WebCore/FixedContainerEdges.h	Source/WebCore/platform/FixedContainerEdges.h
@@ -85,6 +86,7 @@ WebCore/NodeRendererInlines.h	Source/WebCore/rendering/NodeRendererInlines.h
 WebCore/OrderIterator.h	Source/WebCore/rendering/OrderIterator.h
 WebCore/PaintFrequencyTracker.h	Source/WebCore/rendering/PaintFrequencyTracker.h
 WebCore/PointerEventsHitRules.h	Source/WebCore/rendering/PointerEventsHitRules.h
+WebCore/PositionLayout.h	Source/WebCore/rendering/editing/PositionLayout.h
 WebCore/PositionedLayoutConstraints.h	Source/WebCore/rendering/PositionedLayoutConstraints.h
 WebCore/ReferencedSVGResources.h	Source/WebCore/rendering/ReferencedSVGResources.h
 WebCore/RenderBlockFlowInlines.h	Source/WebCore/rendering/RenderBlockFlowInlines.h
@@ -232,6 +234,7 @@ WebCore/RenderTreeTheme.h	Source/WebCore/rendering/RenderTreeTheme.h
 WebCore/RenderViewTransition.h	Source/WebCore/rendering/RenderViewTransition.h
 WebCore/RenderViewTransitionCapture.h	Source/WebCore/rendering/RenderViewTransitionCapture.h
 WebCore/RenderWidgetInlines.h	Source/WebCore/rendering/RenderWidgetInlines.h
+WebCore/RenderedPosition.h	Source/WebCore/rendering/RenderedPosition.h
 WebCore/RubberbandingState.h	Source/WebCore/platform/RubberbandingState.h
 WebCore/SVGInlineFlowBox.h	Source/WebCore/rendering/svg/SVGInlineFlowBox.h
 WebCore/SVGInlineTextBoxInlines.h	Source/WebCore/rendering/svg/SVGInlineTextBoxInlines.h
@@ -273,6 +276,7 @@ WebCore/ScrollingEffectsController.h	Source/WebCore/platform/ScrollingEffectsCon
 WebCore/ScrollingMomentumCalculator.h	Source/WebCore/platform/ScrollingMomentumCalculator.h
 WebCore/ScrollingNodeLayers.h	Source/WebCore/rendering/ScrollingNodeLayers.h
 WebCore/ScrollingNodeRegistry.h	Source/WebCore/rendering/ScrollingNodeRegistry.h
+WebCore/StandaloneFrameView.h	Source/WebCore/rendering/StandaloneFrameView.h
 WebCore/StyleComputedValueAdapter.h	Source/WebCore/rendering/style-inputs/StyleComputedValueAdapter.h
 WebCore/StyleImageRenderer.h	Source/WebCore/rendering/StyleImageRenderer.h
 WebCore/StyleImageRendererCache.h	Source/WebCore/rendering/StyleImageRendererCache.h
@@ -282,10 +286,16 @@ WebCore/SvgGeometryShared.h	Source/WebCore/rendering/stage/svg-geo/SvgGeometrySh
 WebCore/SvgGeometryStageClients.h	Source/WebCore/rendering/stage/svg-geo/SvgGeometryStageClients.h
 WebCore/SvgGeometryStageState.h	Source/WebCore/rendering/stage/svg-geo/SvgGeometryStageState.h
 WebCore/TextAutoSizing.h	Source/WebCore/rendering/TextAutoSizing.h
+WebCore/TextControlEditing.h	Source/WebCore/rendering/editing/TextControlEditing.h
 WebCore/TextControlStageClients.h	Source/WebCore/rendering/stage/c/TextControlStageClients.h
+WebCore/TextDecorationStyles.h	Source/WebCore/rendering/TextDecorationStyles.h
+WebCore/TextIterator.h	Source/WebCore/rendering/editing/TextIterator.h
 WebCore/TreeBuilderStageClients.h	Source/WebCore/rendering/stage/ud/TreeBuilderStageClients.h
 WebCore/TreeDumpStageClients.h	Source/WebCore/rendering/stage/ud/TreeDumpStageClients.h
 WebCore/TreeStageState.h	Source/WebCore/rendering/stage/ud/TreeStageState.h
 WebCore/UserInterfaceLayoutDirection.h	Source/WebCore/platform/UserInterfaceLayoutDirection.h
 WebCore/ViewTransitionSnapshot.h	Source/WebCore/rendering/ViewTransitionSnapshot.h
+WebCore/VisiblePosition.h	Source/WebCore/rendering/editing/VisiblePosition.h
+WebCore/VisibleSelectionLayout.h	Source/WebCore/rendering/editing/VisibleSelectionLayout.h
+WebCore/VisibleUnits.h	Source/WebCore/rendering/editing/VisibleUnits.h
 WebCore/WheelEventTestMonitor.h	Source/WebCore/platform/WheelEventTestMonitor.h

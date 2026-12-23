@@ -135,7 +135,7 @@ A translated message that is a `printf` format (`"Value must be less than or equ
 
 ## Inside: the C++ it compiles
 
-530 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+531 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
@@ -143,7 +143,7 @@ A translated message that is a `printf` format (`"Value must be less than or equ
 | `html/` (with `shadow/`, `forms/`, `closewatcher/`) | 157 | The HTML element classes |
 | `dom/cssom/` | 135 | CSS object model objects attached to the document |
 | `dom/csp/`, `dom/editing/`, `dom/selectors/`, `dom/glib/` | 20 | Content Security Policy, the editing pieces the DOM needs, selector matching, GLib pointer events |
-| `platform/` | 12 | `DeprecatedGlobalSettings.cpp`; the user-visible strings (`LocalizedStrings.cpp`), the `Locale` base class and WebKit's plain locale (`text/PlatformLocale.cpp`, `text/LocaleNone.cpp`), and the bridge to the application's providers (`margen/HostLocalization.cpp`); the small platform classes the DOM's events and form controls use (`SharedStringHash`, `ScrollAlignment`, `PlatformKeyboardEvent`, `SleepDisabler`, `FileChooser`, `graphics/Icon`) |
+| `platform/` | 13 | `DeprecatedGlobalSettings.cpp`; word and sentence boundaries (`text/TextBoundaries.cpp`); the user-visible strings (`LocalizedStrings.cpp`), the `Locale` base class and WebKit's plain locale (`text/PlatformLocale.cpp`, `text/LocaleNone.cpp`), and the bridge to the application's providers (`margen/HostLocalization.cpp`); the small platform classes the DOM's events and form controls use (`SharedStringHash`, `ScrollAlignment`, `PlatformKeyboardEvent`, `SleepDisabler`, `FileChooser`, `graphics/Icon`) |
 | `fileapi/` | 4 | `Blob`, `BlobBuilder`, `File` and `FileList` |
 | generated | 3 | `HTMLElementFactory.cpp`, `Settings.cpp` (the page-less settings the DOM reads), `UserAgentStyleSheetsData.cpp` (the built-in style sheets, from `css/make-css-file-arrays.pl`) |
 
@@ -153,7 +153,7 @@ The URL, origin and security-policy files that used to be here are now in [`webd
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
-To check that a few files compile without building all 530, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
+To check that a few files compile without building all 531, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
 
 The C functions that Rust calls in the C++ are declared once, in [include/margen/domtree.h](include/margen/domtree.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
 

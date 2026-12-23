@@ -117,7 +117,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::hitTest(const IntPoint& poin
     if (auto* axObject = dynamicDowncast<AccessibilityObject>(m_coreObject.get()))
         axObject->updateChildrenIfNecessary();
     if (RefPtr coreObject = m_coreObject->accessibilityHitTest(convertedPoint))
-        return coreObject->wrapper();
+        return atspiWrapper(coreObject);
 
     return nullptr;
 }
