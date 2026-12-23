@@ -3,6 +3,7 @@ wpt-case	css/css-grid/parsing/grid-template-rows-intrinsic-auto-repeat-computed-
 wpt-reftest	css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-outer-cb-001.tentative.html
 wpt-reftest	css/css-grid/grid-lanes/alignment/column-grid-lanes-justify-self-003.html
 wpt-reftest	css/css-grid/grid-lanes/alignment/column-justify-items-center-001.html
+wpt-reftest	css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-003.html
 wpt-reftest	css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-mix1.html
 wpt-reftest	css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-mix2.html
 wpt-reftest	css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-mix1.html

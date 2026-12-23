@@ -31,8 +31,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import wpt_cases  # noqa: E402
-sys.path.insert(0, os.path.join(ROOT, "tests", "fonts"))
-import runner_fonts  # noqa: E402
 
 WPT = os.path.join(ROOT, "third_party", "wpt")
 BUILD_DIR = os.path.join(ROOT, os.environ.get("BUILD_DIR") or os.path.join("build", "htmlcss"))
@@ -148,8 +146,7 @@ def run_cases(cases, workers, out):
         groups.setdefault(key, []).append(case)
     # Largest groups first, so the workers finish together.
     queue = sorted(groups.values(), key=len, reverse=True)
-    # The bundled fonts, as for the reftests: a computed value may depend on the metrics of the default font.
-    env = runner_fonts.environment(os.path.join(out, "fonts.conf"), os.path.join(out, "fc-cache"))
+    env = dict(os.environ, GSETTINGS_BACKEND="memory", LC_ALL="C.UTF-8")
     results, lock = {}, threading.Lock()
     stderr_log = open(os.path.join(out, "margen_wpt-stderr.log"), "ab")
 

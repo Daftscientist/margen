@@ -32,7 +32,6 @@ def make_subset(path):
     options = subset.Options()
     options.name_IDs += [13, 14]  # Licence and licence URL
     options.hinting = False
-    options.notdef_outline = True  # A character no font has must show as a box
     options.layout_features = ["*"]
     codes = set(font.getBestCmap())
     if path.stem == "NotoSansCJK":

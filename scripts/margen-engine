@@ -73,9 +73,6 @@ step_build() {
   n=$(rsync -rlpc --delete --exclude=/build/ --exclude=/third_party --exclude=/webkit/ --exclude=/crates/ --itemize-changes /ctx/ /cache/src/ | wc -l) \
     || fin "fail: sync"
   n=$((n + $(rsync -rlpc --delete --itemize-changes /tmp/engine/webkit/ /cache/src/webkit/ | wc -l))) || fin "fail: sync"
-  # The bundled fonts, which the test runners use (tests/fonts/fonts.conf), stay at their place in crates/.
-  mkdir -p /cache/src/crates/support/margen-fonts
-  rsync -rlpc --delete /ctx/crates/support/margen-fonts/fonts /cache/src/crates/support/margen-fonts/ || fin "fail: sync the fonts"
   rm -rf /tmp/engine
   say "sync: engine tree = webkit/ + $placed crate files; $n paths differ from the previous run's copy ($((SECONDS - t)) s)"
 

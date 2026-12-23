@@ -33,9 +33,7 @@ static SystemFontDatabase::SystemFontShorthandInfo systemFontShorthandInfoFromSe
 {
     auto& systemSettings = SystemSettings::singleton();
     auto systemFontFamily = systemSettings.fontFamily();
-    // Margen: with no desktop font set, the answer is system-ui, which the font backend resolves. Upstream answers the
-    // standard family here, so that a caption would look like body text (webkit.org/b/213507).
-    return { systemFontFamily ? AtomString(*systemFontFamily) : WebKitFontFamilyNames::systemUiFamily, systemSettings.fontSize().value_or(16), FontSelectionValue(systemSettings.fontWeight().value_or(400)) };
+    return { systemFontFamily ? AtomString(*systemFontFamily) : WebKitFontFamilyNames::standardFamily, systemSettings.fontSize().value_or(16), FontSelectionValue(systemSettings.fontWeight().value_or(400)) };
 }
 
 void installSystemFontsFromSettings()

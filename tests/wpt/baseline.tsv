@@ -239,7 +239,7 @@ css/CSS2/floats-clear/floats-143.xht	PASS
 css/CSS2/floats-clear/floats-144.xht	PASS
 css/CSS2/floats-clear/floats-145.xht	PASS
 css/CSS2/floats-clear/floats-146.xht	PASS
-css/CSS2/floats-clear/floats-147.xht	PASS
+css/CSS2/floats-clear/floats-147.xht	FAIL
 css/CSS2/floats-clear/floats-149.xht	PASS
 css/CSS2/floats-clear/floats-150.xht	PASS
 css/CSS2/floats-clear/floats-152.xht	PASS
@@ -2505,8 +2505,8 @@ css/CSS2/visudet/height-computed-001.xht	PASS
 css/CSS2/visudet/height-computed-002.xht	PASS
 css/CSS2/visudet/height-percentage-003a.xht	PASS
 css/CSS2/visudet/height-percentage-004.xht	PASS
-css/CSS2/visudet/inline-block-baseline-001.xht	PASS
-css/CSS2/visudet/inline-block-baseline-002.xht	PASS
+css/CSS2/visudet/inline-block-baseline-001.xht	FAIL
+css/CSS2/visudet/inline-block-baseline-002.xht	FAIL
 css/CSS2/visudet/inline-block-baseline-003.xht	FAIL
 css/CSS2/visudet/inline-block-baseline-004.xht	FAIL
 css/CSS2/visudet/inline-block-baseline-005.xht	FAIL
@@ -6875,7 +6875,7 @@ css/css-flexbox/css-flexbox-row-reverse.html	PASS
 css/css-flexbox/css-flexbox-row-wrap-reverse.html	PASS
 css/css-flexbox/css-flexbox-row-wrap.html	PASS
 css/css-flexbox/css-flexbox-row.html	PASS
-css/css-flexbox/css-flexbox-test1.html	FAIL
+css/css-flexbox/css-flexbox-test1.html	PASS
 css/css-flexbox/display-flex-001.htm	PASS
 css/css-flexbox/empty-flex-box-and-margin-collapsing.html	PASS
 css/css-flexbox/fieldset-as-item-overflow.html	PASS
@@ -8035,12 +8035,12 @@ css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'cap-height calc(0.5 + 1)'	PASS
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'cap-height calc(0.5)'	PASS
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'cap-height calc(10 + (sign(20cqw - 10px) * 5))'	PASS
-css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'cap-height from-font'	PASS
+css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'cap-height from-font'	FAIL
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ch-width 0.4'	PASS
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ex-height 0.5'	PASS
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ex-height calc(0.5)'	PASS
-css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ex-height from-font'	PASS
-css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'from-font'	PASS
+css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ex-height from-font'	FAIL
+css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'from-font'	FAIL
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ic-height 1.1'	PASS
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ic-height from-font'	PASS
 css/css-fonts/parsing/font-size-adjust-computed.html | Property font-size-adjust value 'ic-width 0.9'	PASS
@@ -9278,7 +9278,7 @@ css/css-grid/grid-lanes/alignment/grid-lanes-flow-start-flow-end-align-propertie
 css/css-grid/grid-lanes/alignment/grid-lanes-flow-start-flow-end-justify-properties.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-001.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-002.html	PASS
-css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-003.html	PASS
+css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-003.html	FAIL
 css/css-grid/grid-lanes/alignment/grid-lanes-justify-content-004.html	PASS
 css/css-grid/grid-lanes/alignment/row-align-items-center-001.html	PASS
 css/css-grid/grid-lanes/alignment/row-align-items-end-align-self-start-001.html	PASS

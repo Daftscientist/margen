@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 24 (2 WPT cases and 22 WPT reftests); the list is [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
+| Tests in this group | 25 (2 WPT cases and 23 WPT reftests); the list is [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
 | First goal (stage) | harness issue |
 | Crates | none (the test lists) |
 | Effort estimate | 1 days |
@@ -24,7 +24,7 @@ Each of these was compared with its reference and with the specification. None i
 | `*/track-sizing/grid-lanes-subgrid-flex`, `*/grid-lanes-subgrid-intrinsic-sizing`, `grid-lanes-subgridded-to-grid/track-sizing/grid-lanes-subgrid` | Gives column 1 the width of an item that is in columns 2 and 3, or places an item beside the line its subgrid gives it. |
 | `grid-lanes-subgridded-to-grid-lanes/row/grid-lanes-subgrid-005a` | Is as wide as two words where the container has `width: min-content` and the words can wrap. A normal grid with the same content is as wide as one word. |
 | `independent-formatting-context` (row and column) | Stretches items with an automatic size in the stacking axis. The alignment tests that pass (`grid-lanes/alignment/`) need `normal` to be `start` there. |
-| `grid-lanes-subgridded-to-grid/{row,column}/grid-lanes-subgrid-002a`; `grid-lanes-justify-content-003` passes since 2026-12-22 with the bundled fonts, in which `1ch` is 6px | Writes widths such as 18px for `3ch`, or adds up rounded columns of `1ch`. In the font of the test machine `1ch` is 6.02px, so an edge moves by a pixel. |
+| `grid-lanes-subgridded-to-grid/{row,column}/grid-lanes-subgrid-002a`, `grid-lanes-justify-content-003` | Writes widths such as 18px for `3ch`, or adds up rounded columns of `1ch`. In the font of the test machine `1ch` is 6.02px, so an edge moves by a pixel. |
 | `column-justify-items-center-001`, `column-dense-packing-001` | The boxes are the same; 49 and 6 pixels of text differ in their anti-aliasing (text at a fraction of a pixel). |
 | `column-grid-lanes-justify-self-003` | Is a normal grid in which each item sizes only its own `1fr` column. In grid lanes, an item that is placed automatically contributes to every track. |
 | `row-reverse-dense-packing-multi-span-001` | Puts item 8 into the second opening of a track where the first one is large enough. |
