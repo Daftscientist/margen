@@ -78,6 +78,10 @@
 #include <stdint.h>
 #include <time.h>
 #include <unicode/ucal.h>
+#if USE(MARGEN_PLATFORM)
+#include <margen/platform.h>
+#include <wtf/WallTime.h>
+#endif
 #include <wtf/Assertions.h>
 #include <wtf/ASCIICType.h>
 #include <wtf/Language.h>
@@ -115,6 +119,7 @@ const std::array<int8_t, 12> daysInMonths {
     31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 };
 
+#if !USE(MARGEN_PLATFORM)
 static inline void getLocalTime(const time_t* localTime, struct tm* localTM)
 {
 #if HAVE(LOCALTIME_R)
@@ -123,6 +128,7 @@ static inline void getLocalTime(const time_t* localTime, struct tm* localTM)
     localtime_s(localTime, localTM);
 #endif
 }
+#endif // !USE(MARGEN_PLATFORM)
 
 static void appendTwoDigitNumber(StringBuilder& builder, int number)
 {
@@ -189,6 +195,25 @@ int equivalentYearForDST(int year)
     return year;
 }
 
+#if USE(MARGEN_PLATFORM)
+
+// Margen: the program's host knows the time zone (margen/platform.h).
+static LocalTimeOffset hostLocalTimeOffset(int64_t unixSeconds)
+{
+    bool isDST = false;
+    int32_t seconds = margen_platform_local_time_offset(unixSeconds, &isDST);
+    return LocalTimeOffset(isDST, seconds * static_cast<int>(msPerSecond));
+}
+
+// The difference between this time zone and UTC on the 1st of January of this year.
+static int32_t calculateUTCOffset()
+{
+    int year = msToYear(WallTime::now().secondsSinceEpoch().milliseconds());
+    return hostLocalTimeOffset(static_cast<int64_t>(dateToDaysFrom1970(year, 0, 1)) * secondsPerDay).offset;
+}
+
+#else // !USE(MARGEN_PLATFORM)
+
 static int32_t calculateUTCOffset()
 {
     time_t localTime = time(0);
@@ -250,10 +275,12 @@ static double calculateDSTOffset(time_t localTime, double utcOffset)
 
 #endif
 
+#endif // USE(MARGEN_PLATFORM)
+
 // Returns combined offset in millisecond (UTC + DST).
 LocalTimeOffset calculateLocalTimeOffset(double ms, TimeType inputTimeType)
 {
-#if HAVE(TM_GMTOFF)
+#if HAVE(TM_GMTOFF) || USE(MARGEN_PLATFORM)
     double localToUTCTimeOffset = inputTimeType == TimeType::LocalTime ? calculateUTCOffset() : 0;
 #else
     double localToUTCTimeOffset = calculateUTCOffset();
@@ -282,6 +309,9 @@ LocalTimeOffset calculateLocalTimeOffset(double ms, TimeType inputTimeType)
         localTimeSeconds = maxUnixTime;
     else if (localTimeSeconds < 0) // Go ahead a day to make localtime work (does not work with 0).
         localTimeSeconds += secondsPerDay;
+#if USE(MARGEN_PLATFORM)
+    return hostLocalTimeOffset(static_cast<int64_t>(localTimeSeconds));
+#else
     // FIXME: time_t has a potential problem in 2038.
     time_t localTime = static_cast<time_t>(localTimeSeconds);
 
@@ -293,6 +323,7 @@ LocalTimeOffset calculateLocalTimeOffset(double ms, TimeType inputTimeType)
     double dstOffset = calculateDSTOffset(localTime, localToUTCTimeOffset);
     return LocalTimeOffset(dstOffset, localToUTCTimeOffset + dstOffset);
 #endif
+#endif // USE(MARGEN_PLATFORM)
 }
 
 void initializeDates()

@@ -231,7 +231,7 @@ fn multipart_form_data_has_a_boundary_and_file_parts() {
 
     let entries = [
         FormEntry::text("title", "a \"quoted\"\nline"),
-        FormEntry::file("upload", "notes.txt", "text/plain", Some(&path)),
+        FormEntry::file("upload", "notes.txt", "text/plain", Some(path.to_str().expect("a UTF-8 path"))),
         FormEntry::file("empty", "", "", None),
     ];
     let multipart = FormData::encode(&entries, "UTF-8", FormEncoding::MultiPart);

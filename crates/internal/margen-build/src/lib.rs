@@ -224,7 +224,7 @@ impl Native {
         }
         // Libraries whose headers WTF's text code (ICU), the font code (HarfBuzz) and the XML parser (libxml2) name in
         // headers that the crates above include.
-        for library in ["glib-2.0", "icu-uc", "harfbuzz", "libxml-2.0"] {
+        for library in ["icu-uc", "harfbuzz", "libxml-2.0"] {
             if let Ok(found) = pkg_config::Config::new().cargo_metadata(false).probe(library) {
                 for p in found.include_paths {
                     build.include(p);

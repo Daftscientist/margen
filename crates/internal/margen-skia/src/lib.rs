@@ -22,6 +22,8 @@
 #![no_std]
 
 extern crate alloc;
+// Skia calls the platform host through its C functions; make sure they are part of the link.
+extern crate margen_platform;
 
 pub mod probe;
 

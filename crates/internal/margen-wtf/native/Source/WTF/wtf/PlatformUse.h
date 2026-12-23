@@ -47,7 +47,10 @@
 #define USE_VISIBILITY_ATTRIBUTE 1
 #endif
 
+/* Margen: GLib is part of the Linux desktop, not of margen-platform. */
+#if !USE(MARGEN_PLATFORM)
 #define USE_GLIB 1
+#endif
 
 #if USE(GLIB)
 #define USE_TIME_ZONE_CHANGE_NOTIFICATIONS 1
@@ -64,7 +67,9 @@
 #define USE_COORDINATED_GRAPHICS_ASYNC_SCROLLBAR 1
 #endif
 
+#if !USE(MARGEN_PLATFORM)
 #define USE_FILE_LOCK 1
+#endif
 
 /* Margen: the crates build WTF on margen-platform (include/margen/platform.h), which the program's host implements,
    instead of the operating system's threads. margen-platform publishes USE_MARGEN_PLATFORM=1 to every crate that
@@ -100,7 +105,9 @@
 #define USE_BUILTIN_FRAME_ADDRESS 1
 #endif
 
+#if !USE(MARGEN_PLATFORM)
 #define USE_UNIX_DOMAIN_SOCKETS 1
+#endif
 
 #if !defined(USE_IMLANG_FONT_LINK2)
 #define USE_IMLANG_FONT_LINK2 1
@@ -129,7 +136,9 @@
 #define USE_SYSTEM_MALLOC 0
 #endif
 
+#if !USE(MARGEN_PLATFORM)
 #define USE_MEMORY_FOOTPRINT_API 1
+#endif
 
 #if !defined(USE_TZONE_MALLOC)
 #define USE_TZONE_MALLOC 0

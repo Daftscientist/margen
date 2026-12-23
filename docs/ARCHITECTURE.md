@@ -146,7 +146,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `margen-abi` | `margen-wtf`, `margen-platform` | — | — |
 | `margen-bindgen` | — | — | — |
 | `margen-docgen` | `margen-bindgen` | — | — |
-| `margen-skia` | `fontconfig` | — | — |
+| `margen-skia` | `margen-platform`, `fontconfig` | — | — |
 | `margen-fonts` | `margen-platform` | — | — |
 | `gfxtypes` | `margen-wtf` | — | — |
 | `webdata` | `margen-wtf` | — | — |
@@ -231,10 +231,12 @@ The rule: the core crates (every crate under `crates/` except the hosts in `crat
 | The calling thread's stack range, if known | yes |
 | Threads, thread-local storage, mutexes, condition variables | no: without them the engine runs single-threaded on the program's one thread |
 | Font faces and their bytes | no |
+| The files a document names (describe, read, list, remove) | no: every file is then missing |
+| The time zone's offset, the machine's memory, the number of processors, the process number | no: each has a default |
 
-`std` is for host adapters and tools only. The hosts live in [`crates/hosts/`](../crates/hosts/README.md): `margen-host-std` for Linux, macOS and Windows (the default) and `margen-host-test` with no operating system. A new target needs one new host and no change to the engine. [`scripts/check-core-portable.py`](../scripts/check-core-portable.py) fails on any new OS use in a core crate. Today `margen-platform` meets the rule in full, WTF's threads, locks, clocks, pages, stack bounds and random bytes come from the host, and every crate's own Rust is `no_std` (all but `resload`, which keeps one `std` path type). The rest of the core still uses the system for files, time zones, ICU data, memory and process queries, logging, and Skia's and `textshape`'s font discovery, listed per file in the check's baseline and summarised, with how each part is removed, in [STUBS.md](STUBS.md) ("platforms" and "platforms, part 2") and [DECISIONS.md](DECISIONS.md) (2026-12-22). The C++ crates are built and tested only on Linux so far.
+`std` is for host adapters and tools only. The hosts live in [`crates/hosts/`](../crates/hosts/README.md): `margen-host-std` for Linux, macOS and Windows (the default) and `margen-host-test` with no operating system. A new target needs one new host and no change to the engine. [`scripts/check-core-portable.py`](../scripts/check-core-portable.py) fails on any new OS use in a core crate. Today `margen-platform` meets the rule in full, WTF's threads, locks, clocks, pages, stack bounds and random bytes come from the host, and so do files, the time zone, memory and the number of processors, and every crate's own Rust is `no_std`. What is left (ICU's data, the C library's error output for logging, Skia's fontconfig, and conditions on the system in WebKit's and Skia's headers) is listed per file in the check's baseline and summarised, with how each part is removed, in [STUBS.md](STUBS.md) ("platforms" and the parts after it). CI builds every core crate, C++ included, for two targets with no operating system, and runs their tests on Linux, macOS and Windows ([PLATFORMS.md](PLATFORMS.md)).
 
-One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again (a waker callback, and the time of the next timer). One call is one pass: observers registered on the loop (the hook WebCore uses to schedule a rendering update just before the loop would sleep) are called at the start and end of each pass, and nothing runs between calls. See the 2026-12-16 run-loop entry and the 2026-12-17 observers entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
+One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again (a waker callback, and the time of the next timer). One call is one pass: observers registered on the loop (the hook WebCore uses to schedule a rendering update just before the loop would sleep) are called at the start and end of each pass, and nothing runs between calls. See the 2026-12-16 run-loop entry and the 2026-12-17 observers entry in [DECISIONS.md](DECISIONS.md).
 
 ## Threads: one engine thread
 

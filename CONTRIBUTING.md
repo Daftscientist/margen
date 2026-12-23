@@ -15,11 +15,13 @@ Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT
 
 ## Setup
 
-You need Linux, Rust (stable), clang 20 and the development packages for GLib, ICU, HarfBuzz and libxml2:
+You need Rust (stable), clang 20 and the development packages for ICU, HarfBuzz and libxml2. On Linux:
 
 ```bash
-sudo apt install clang-20 lld-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev
+sudo apt install clang-20 lld-20 pkg-config libicu-dev libharfbuzz-dev libxml2-dev
 ```
+
+The crates also build on macOS and Windows; [docs/PLATFORMS.md](docs/PLATFORMS.md) says with what.
 
 `.cargo/config.toml` points Cargo at `clang-20`; set `CC` and `CXX` to override.
 

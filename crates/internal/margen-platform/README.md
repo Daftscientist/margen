@@ -1,6 +1,6 @@
 # margen-platform
 
-Everything the engine needs from outside itself, behind one small interface: threads and thread-local storage, locks and condition variables, clocks, memory pages, stack bounds, font discovery and random bytes.
+Everything the engine needs from outside itself, behind one small interface: threads and thread-local storage, locks and condition variables, clocks, memory pages, stack bounds, font discovery, files, the time zone and random bytes.
 
 An internal crate: plumbing that every crate with C++ links through [`margen-wtf`](../margen-wtf/README.md). A program picks a host for it, or gets the ready-made one by default.
 
@@ -19,12 +19,14 @@ The crate is `#![no_std]` with `alloc`: it uses no operating system, no `std` an
 | A way to wait (`idle`) | Waiting with no threads to wake it |
 | Threads, thread-local storage, mutexes and condition variables (optional) | The engine thread and any helper threads |
 | A list of font faces and their bytes (optional) | Font discovery |
+| Files: describe, read, list, remove (optional) | A file chosen in a form, a `file:` URL, a blob backed by a file |
+| The time zone's offset, memory, the number of processors, the process number (each has a default) | Local time in dates, noticing low memory, how many helper threads to use, messages |
 
 Threads are optional. A host with none runs the engine single-threaded: the program's one thread is the engine thread, locks are flags, and waiting with a timeout is the host's `idle`.
 
 ## Rust API
 
-In [src/lib.rs](src/lib.rs): the `Platform` trait a host implements (with `Threads` and `Fonts` for the optional parts), `install` and `install_default`, and the services the engine calls: `time` (with `Instant`, a point on the host's monotonic clock), `random`, `pages`, `stack`, `thread`, `tls`, `sync` and `fonts`.
+In [src/lib.rs](src/lib.rs): the `Platform` trait a host implements (with `Threads`, `Fonts` and `Files` for the optional parts), `install` and `install_default`, and the services the engine calls: `time` (with `Instant`, a point on the host's monotonic clock), `random`, `pages`, `stack`, `thread`, `tls`, `sync`, `fonts`, `files` and `system` (the time zone and facts about the machine).
 
 `sync` has what the engine's Rust needs in place of `std::sync`, for any host: `Mutex`, `Condvar`, `Once` (runs a function once, however many threads ask) and `OnceLock` (a value set once). `thread::catch_panic` and `thread::resume_panic` carry a panic from one thread to another, as the engine thread does with a job that panics: the host catches it (margen-host-std with `std::panic`), and a host with no threads catches nothing, since the panic is already on the caller's thread.
 
