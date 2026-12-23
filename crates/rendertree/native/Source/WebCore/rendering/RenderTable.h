@@ -158,6 +158,8 @@ public:
     inline LayoutUnit paddingEnd() const override;
 
     inline LayoutUnit bordersPaddingAndSpacingInRowDirection() const;
+    // The border and padding that a content-box width property leaves out; zero with `box-sizing: border-box`.
+    inline LayoutUnit borderAndPaddingLogicalWidthForContentBoxSizing() const;
 
     // Return the first column or column-group.
     RenderTableCol* firstColumn() const;

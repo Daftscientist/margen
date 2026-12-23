@@ -98,7 +98,9 @@ sk_sp<SkiaFamilyStyles> SkiaFontSet::match(const char* label) const
         }
         return generic("Noto Sans Mono"_s);
     }
-    if (equalLettersIgnoringASCIICase(name, "sans-serif"_s) || equalLettersIgnoringASCIICase(name, "system-ui"_s))
+    // "sans" is what the font cache asks for in place of system-ui when no desktop font is set (SystemSettings::defaultSystemFont()).
+    if (equalLettersIgnoringASCIICase(name, "sans-serif"_s) || equalLettersIgnoringASCIICase(name, "system-ui"_s)
+        || equalLettersIgnoringASCIICase(name, "sans"_s))
         return generic("Noto Sans"_s);
     return nullptr;
 }
