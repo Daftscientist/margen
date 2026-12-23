@@ -353,6 +353,15 @@ RenderFragmentContainer* RenderMultiColumnFlow::physicalTranslationFromFlowToFra
     return fragmentContainer;
 }
 
+LayoutPoint RenderMultiColumnFlow::logicalPositionInMultiColumnBlock(LayoutPoint position) const
+{
+    if (hasValidFragmentInfo()) {
+        if (CheckedPtr columnSet = downcast<RenderMultiColumnSet>(fragmentAtBlockOffset(this, position.y(), true)))
+            return columnSet->logicalPositionInMultiColumnBlock(position);
+    }
+    return position + LayoutSize { logicalLeft(), logicalTop() };
+}
+
 bool RenderMultiColumnFlow::isPageLogicalHeightKnown() const
 {
     if (RenderMultiColumnSet* columnSet = lastMultiColumnSet())

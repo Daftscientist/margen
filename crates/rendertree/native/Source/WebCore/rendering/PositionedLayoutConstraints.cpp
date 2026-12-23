@@ -34,6 +34,7 @@
 #include "RenderGrid.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
+#include "RenderMultiColumnFlow.h"
 #include "RenderView.h"
 #include "StyleComputedStyle.h"
 #include "StylePositionArea.h"
@@ -668,6 +669,10 @@ void PositionedLayoutConstraints::computeStaticPosition()
 
 static LayoutPoint positionInContainer(const RenderBox& container, const RenderBox& child, LayoutPoint positionInChild)
 {
+    // A multi-column flow is one tall column. What the container has at this position is the column that shows it.
+    if (CheckedPtr multiColumnFlow = dynamicDowncast<RenderMultiColumnFlow>(child))
+        return multiColumnFlow->logicalPositionInMultiColumnBlock(positionInChild);
+
     auto containerWritingMode = container.writingMode();
     auto childWritingMode = child.writingMode();
     auto childInFlowOffset = childWritingMode.isHorizontal() ? child.offsetForInFlowPosition() : child.offsetForInFlowPosition().transposedSize();

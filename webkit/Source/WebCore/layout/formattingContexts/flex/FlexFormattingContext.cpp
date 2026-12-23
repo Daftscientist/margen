@@ -115,13 +115,77 @@ FlexFormattingContext::Result FlexFormattingContext::layout(FlexLayoutItems& fle
         m_flexBox.resetHasDefiniteHeight();
     }
 
-    FlexLines flexLines;
+    // 9.3. (#5) Collect the flex items into flex lines.
+    if (flexItems.containsIf([](auto& flexItem) { return flexItem.isCollapsed; }))
+        layoutWithCollapsedFlexItems(flexItems, flexBaseAndHypotheticalMainSizeList);
+    else
+        layoutFlexLines(computeFlexLines(flexItems, flexBaseAndHypotheticalMainSizeList.span(), CollapsedItems::AsVisible), flexItems, flexBaseAndHypotheticalMainSizeList);
+    return m_result;
+}
+
+void FlexFormattingContext::layoutWithCollapsedFlexItems(FlexLayoutItems& flexItems, const FlexBaseAndHypotheticalMainSizeList& flexBaseAndHypotheticalMainSizeList)
+{
+    // 9.4. (#10) Lay out as if every item was visible, to get the cross size of the line of each collapsed item (its strut size).
+    // Then lay out again without the collapsed items, and keep each line at least as tall as the struts on it.
+    auto initialLogicalHeight = m_flexBox.logicalHeight();
+    auto linesWithAllItems = computeFlexLines(flexItems, flexBaseAndHypotheticalMainSizeList.span(), CollapsedItems::AsVisible);
+    auto lineCrossSizesWithAllItems = layoutFlexLines(linesWithAllItems, flexItems, flexBaseAndHypotheticalMainSizeList);
+    SizeList strutSizes(flexItems.size());
+    for (size_t lineIndex = 0; lineIndex < linesWithAllItems.ranges.size(); ++lineIndex) {
+        auto lineRange = linesWithAllItems.ranges[lineIndex];
+        for (auto flexItemIndex = lineRange.begin(); flexItemIndex < lineRange.end(); ++flexItemIndex)
+            strutSizes[flexItemIndex] = lineCrossSizesWithAllItems[lineIndex];
+    }
+
+    m_result = { };
+    m_flexBox.setLogicalHeight(initialLogicalHeight);
+    m_flexBox.clearFlexItemOverridingSizes();
+    for (auto& flexItem : flexItems)
+        flexItem.renderer->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
+
+    // The lines of the second layout pass are collected with the collapsed items, and laid out without them.
+    auto flexLines = computeFlexLines(flexItems, flexBaseAndHypotheticalMainSizeList.span(), CollapsedItems::AsStruts);
+    FlexLines visibleFlexLines;
+    visibleFlexLines.hypotheticalMainSizes = flexLines.hypotheticalMainSizes;
+    FlexLayoutItems visibleFlexItems;
+    FlexBaseAndHypotheticalMainSizeList visibleFlexBaseAndHypotheticalMainSizeList;
+    for (auto lineRange : flexLines.ranges) {
+        auto lineStartIndex = visibleFlexItems.size();
+        LayoutUnit lineStrutSize;
+        for (auto flexItemIndex = lineRange.begin(); flexItemIndex < lineRange.end(); ++flexItemIndex) {
+            auto& flexItem = flexItems[flexItemIndex];
+            if (flexItem.isCollapsed) {
+                lineStrutSize = std::max(lineStrutSize, strutSizes[flexItemIndex]);
+                continue;
+            }
+            visibleFlexItems.append(flexItem);
+            visibleFlexBaseAndHypotheticalMainSizeList.append(flexBaseAndHypotheticalMainSizeList[flexItemIndex]);
+        }
+        visibleFlexLines.ranges.append({ lineStartIndex, visibleFlexItems.size() });
+        visibleFlexLines.strutSizes.append(lineStrutSize);
+    }
+    layoutFlexLines(visibleFlexLines, visibleFlexItems, visibleFlexBaseAndHypotheticalMainSizeList);
+    // The container keeps its collapsed items in its list of items, so its lines count them.
+    setFlexItemCountsForFirstAndLastLine(flexLines);
+
+    // A collapsed item is not rendered. Leave it as an empty box, so that it adds no overflow.
+    for (auto& flexItem : flexItems) {
+        if (!flexItem.isCollapsed)
+            continue;
+        auto& renderer = flexItem.renderer.get();
+        renderer.layoutIfNeeded();
+        renderer.setLogicalWidth(0_lu);
+        renderer.setLogicalHeight(0_lu);
+        setFlexItemGeometry(flexItem, { m_constraints.flowAwareBorderInline.first + m_constraints.flowAwarePaddingInline.first, m_constraints.flowAwareBorderBlock.first + m_constraints.flowAwarePaddingBlock.first });
+    }
+}
+
+FlexFormattingContext::LinesCrossSizeList FlexFormattingContext::layoutFlexLines(const FlexLines& flexLines, FlexLayoutItems& flexItems, const FlexBaseAndHypotheticalMainSizeList& flexBaseAndHypotheticalMainSizeList)
+{
     SizeList flexItemsMainSizeList;
     LinesCrossSizeList flexLinesCrossSizeList;
 
     auto performContentSizing = [&] {
-        // 9.3. (#5) Collect the flex items into flex lines.
-        flexLines = computeFlexLines(flexItems, flexBaseAndHypotheticalMainSizeList.span());
         // 9.3. (#6) Resolve the flexible lengths to find the used main size of each item.
         flexItemsMainSizeList = computeMainSizeForFlexItems(flexItems, flexLines, flexBaseAndHypotheticalMainSizeList.span());
         trimCrossAxisMarginsForFlexItems(flexItems, flexLines);
@@ -186,7 +250,7 @@ FlexFormattingContext::Result FlexFormattingContext::layout(FlexLayoutItems& fle
     performContentAlignment();
 
     computeFlexItemRects(flexLines, flexItems, flexItemsPositionList, flexLinesCrossPositionList, flexLinesCrossSizeList, flexItemsCrossSizeList, crossAxisStartEdge, flexContainerUsedExtents.crossContentBox, flexContainerUsedExtents.crossBorderBox);
-    return m_result;
+    return flexLinesCrossSizeList;
 }
 
 static bool flexContainerIsHorizontalFlow(const RenderBox& flexItem)
@@ -198,6 +262,7 @@ FlexLayoutItem::FlexLayoutItem(RenderBox& flexItem, bool everHadLayout, bool sho
     : renderer(flexItem)
     , mainAxisBorderAndPadding(flexContainerIsHorizontalFlow(flexItem) ? flexItem.horizontalBorderAndPaddingExtent() : flexItem.verticalBorderAndPaddingExtent())
     , crossAxisBorderAndPadding(flexContainerIsHorizontalFlow(flexItem) ? flexItem.verticalBorderAndPaddingExtent() : flexItem.horizontalBorderAndPaddingExtent())
+    , isCollapsed(FlexFormattingUtils::isCollapsedFlexItem(downcast<RenderFlexibleBox>(*flexItem.parent()), flexItem))
     , mainAxisIsInlineAxis(flexContainerIsHorizontalFlow(flexItem) == flexItem.isHorizontalWritingMode())
     , everHadLayout(everHadLayout)
     , shouldInvalidateChildContent(shouldInvalidateChildContent)
@@ -230,7 +295,7 @@ static LayoutUnit constrainSizeByMinMax(LayoutUnit size, std::pair<LayoutUnit, L
     return std::max(minMaxSizes.first, std::min(size, minMaxSizes.second));
 }
 
-FlexFormattingContext::FlexLines FlexFormattingContext::computeFlexLines(FlexLayoutItems& flexItems, std::span<const FlexBaseAndHypotheticalMainSize> flexBaseAndHypotheticalMainSizeList)
+FlexFormattingContext::FlexLines FlexFormattingContext::computeFlexLines(FlexLayoutItems& flexItems, std::span<const FlexBaseAndHypotheticalMainSize> flexBaseAndHypotheticalMainSizeList, CollapsedItems collapsedItems)
 {
     // 9.3. (#5) Collect flex items into flex lines: a single-line container collects all items into one line; a
     // multi-line container collects consecutive items until the next item's outer hypothetical main size would not
@@ -243,22 +308,29 @@ FlexFormattingContext::FlexLines FlexFormattingContext::computeFlexLines(FlexLay
         auto lineStartIndex = nextIndex;
         LayoutUnit sumFlexBaseSize;
         LayoutUnit sumHypotheticalMainSize;
+        bool hasGapAfterLastItem = false;
         // Trim the main-axis margin of the item at the start of the flex line.
+        // FIXME: Trim the first and the last item that is not collapsed.
         if (flexFormattingUtils().shouldTrimMainAxisMarginStart())
             trimMainAxisMarginStart(flexItems[nextIndex]);
         for (; nextIndex < flexItems.size(); ++nextIndex) {
             const auto& flexLayoutItem = flexItems[nextIndex];
             ASSERT(!flexLayoutItem.renderer->isOutOfFlowPositioned());
+            if (collapsedItems == CollapsedItems::AsStruts && flexLayoutItem.isCollapsed)
+                continue;
             if (m_constraints.isMultiline && (sumHypotheticalMainSize + flexLayoutItem.hypotheticalMainAxisMarginBoxSize(flexBaseAndHypotheticalMainSizeList[nextIndex].hypotheticalMainSize) > mainAxisAvailableSpace && !canFitItemWithTrimmedMarginEnd(flexLayoutItem, flexBaseAndHypotheticalMainSizeList[nextIndex].hypotheticalMainSize, sumHypotheticalMainSize, mainAxisAvailableSpace)) && nextIndex > lineStartIndex)
                 break;
             sumFlexBaseSize += flexLayoutItem.flexBaseMarginBoxSize(flexBaseAndHypotheticalMainSizeList[nextIndex].flexBase) + gapBetweenItems;
             sumHypotheticalMainSize += flexLayoutItem.hypotheticalMainAxisMarginBoxSize(flexBaseAndHypotheticalMainSizeList[nextIndex].hypotheticalMainSize) + gapBetweenItems;
+            hasGapAfterLastItem = true;
         }
 
         // We added a gap after every item but there shouldn't be one after the last item, so subtract it here. Note
         // that sums might be negative here due to negative margins in flex items.
-        sumHypotheticalMainSize -= gapBetweenItems;
-        sumFlexBaseSize -= gapBetweenItems;
+        if (hasGapAfterLastItem) {
+            sumHypotheticalMainSize -= gapBetweenItems;
+            sumFlexBaseSize -= gapBetweenItems;
+        }
 
         // Trim the main-axis margin of the item at the end of the flex line.
         if (flexFormattingUtils().shouldTrimMainAxisMarginEnd()) {
@@ -411,7 +483,7 @@ void FlexFormattingContext::resolveFlexibleLengthsForLineItems(std::span<FlexLay
 
 LayoutUnit FlexFormattingContext::mainAxisAvailableSpaceForItemAlignment(LayoutUnit mainAxisAvailableSpace, size_t numberOfFlexItems) const
 {
-    if (numberOfFlexItems == 1)
+    if (numberOfFlexItems <= 1)
         return mainAxisAvailableSpace;
     return mainAxisAvailableSpace - (numberOfFlexItems - 1) * FlexFormattingUtils::computeGap(m_flexBox, FlexFormattingUtils::GapType::BetweenItems);
 }
@@ -531,7 +603,8 @@ FlexFormattingContext::LinesCrossSizeList FlexFormattingContext::crossSizeForFle
 
             maxFlexItemCrossAxisExtent = std::max(maxFlexItemCrossAxisExtent, flexItemCrossAxisMarginBoxExtent);
         }
-        flexLinesCrossSizeList[lineIndex] = maxFlexItemCrossAxisExtent;
+        // 9.4. (#10) The struts of the collapsed items on the line keep it from getting smaller.
+        flexLinesCrossSizeList[lineIndex] = flexLines.strutSizes.isEmpty() ? maxFlexItemCrossAxisExtent : std::max(maxFlexItemCrossAxisExtent, flexLines.strutSizes[lineIndex]);
     }
     return flexLinesCrossSizeList;
 }
@@ -1041,7 +1114,7 @@ LayoutUnit FlexFormattingContext::computeUsedNonAutoMinMainSize(const FlexLayout
     // We must never return a min size smaller than the min preferred size for tables.
     if (flexItem.isRenderTable() && flexLayoutItem.mainAxisIsInlineAxis) {
         RenderFlexibleBox::ScopedCrossAxisOverrideForFlexItem scopedCrossAxisOverride(m_flexBox, flexItem, RenderFlexibleBox::ScopedCrossAxisOverrideForFlexItem::InvalidateContentWidths::Yes);
-        minExtent = std::max(minExtent, flexItem.minContentLogicalWidthContribution());
+        minExtent = std::max(minExtent, flexItem.minContentLogicalWidthContribution() - flexItem.borderAndPaddingLogicalWidth());
     }
     return minExtent;
 }
@@ -1059,7 +1132,9 @@ LayoutUnit FlexFormattingContext::computeContentBasedMinMainSize(const FlexLayou
 
     // Content size suggestion: the min-content size in the main axis, clamped (when the item has a preferred
     // aspect ratio) through the aspect ratio.
-    bool canComputeSizeThroughAspectRatio = flexFormattingUtils().flexItemHasComputableAspectRatio(flexItem) && flexItemCrossSizeIsDefinite(flexLayoutItem, flexItemCrossSizeLength);
+    // Stretching a replaced item to a definite cross size changes its content size as well.
+    bool canComputeSizeThroughAspectRatio = flexItem.isRenderReplaced() ? flexItemHasComputableAspectRatioAndCrossSizeIsConsideredDefinite(flexLayoutItem)
+        : flexFormattingUtils().flexItemHasComputableAspectRatio(flexItem) && flexItemCrossSizeIsDefinite(flexLayoutItem, flexItemCrossSizeLength);
     if (canComputeSizeThroughAspectRatio)
         contentSize = computeMainSizeFromAspectRatioUsing(flexLayoutItem, flexItemCrossSizeLength);
 

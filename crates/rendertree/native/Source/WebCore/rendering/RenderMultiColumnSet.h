@@ -42,6 +42,10 @@ namespace WebCore {
 //
 // Column spans result in the creation of new column sets as well, since a spanning fragment has to be placed in between the column sets that
 // come before and after the span.
+//
+// A column set usually has one row of columns. When the multi-column container is itself inside a column of another one, the
+// columns cannot be taller than what is left of that enclosing column. The content that does not fit continues in another row of
+// columns, at the top of the next enclosing column. With column-height and column-wrap the author asks for rows (css-multicol-2).
 class RenderMultiColumnSet final : public RenderFragmentContainerSet {
     WTF_MAKE_TZONE_ALLOCATED(RenderMultiColumnSet);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMultiColumnSet);
@@ -82,7 +86,12 @@ public:
 
     LayoutUnit heightAdjustedForSetOffset(LayoutUnit height) const;
 
-    void updateMinimumColumnHeight(LayoutUnit height) { m_minimumColumnHeight = std::max(height, m_minimumColumnHeight); }
+    void updateMinimumColumnHeight(LayoutUnit offsetInFragmentedFlow, LayoutUnit height)
+    {
+        m_minimumColumnHeight = std::max(height, m_minimumColumnHeight);
+        if (offsetInFragmentedFlow == logicalTopOfLastRowInFragmentedFlow())
+            m_minimumHeightAtTopOfLastRow = std::max(height, m_minimumHeightAtTopOfLastRow);
+    }
     LayoutUnit minimumColumnHeight() const { return m_minimumColumnHeight; }
 
     void updateSpaceShortageForSizeContainment(LayoutUnit shortage)
@@ -109,7 +118,7 @@ public:
     // element from being moved to the next column) at a column break. The smallest amount of space
     // shortage we find is the amount with which we will stretch the column height, if it turns out
     // after layout that the columns weren't tall enough.
-    void NODELETE recordSpaceShortage(LayoutUnit spaceShortage);
+    void NODELETE recordSpaceShortage(LayoutUnit offsetInFragmentedFlow, LayoutUnit spaceShortage);
 
     void updateLogicalWidth() override;
 
@@ -125,7 +134,13 @@ public:
 
     bool requiresBalancing() const;
 
+    std::optional<LayoutUnit> firstLineBaseline() const override;
+    std::optional<LayoutUnit> lastLineBaseline() const override;
+
     LayoutPoint columnTranslationForOffset(const LayoutUnit&) const;
+
+    // Map a logical position in the multi-column flow to the logical position of its column in the multi-column container.
+    LayoutPoint logicalPositionInMultiColumnBlock(LayoutPoint positionInFlow) const;
     
     void paintColumnRules(PaintInfo&, const LayoutPoint& paintOffset) override;
 
@@ -142,6 +157,35 @@ public:
 
     LayoutUnit columnGap() const;
 
+    // Whether the space in the enclosing columns is different from what the rows of columns were made for. Only
+    // meaningful while the multi-column container is being laid out.
+    bool enclosingColumnsChanged() const { return m_enclosingColumns != currentEnclosingColumns(); }
+
+    // Where a column spanner goes that would start at a position in the multi-column container, when that has rows of a certain
+    // height: like the columns, it cannot be in a gap between rows, and it does not cross one if it can fit in a row.
+    LayoutUnit logicalTopForSpannerInRows(LayoutUnit logicalTop, LayoutUnit logicalHeight) const;
+
+    bool hasRows() const { return !m_fullRows.isEmpty() || m_repeatsLastRow; }
+
+    // The space that a box that cannot be split gets at the top of the column at an offset in the flow. It is more than the height of
+    // the column when the box can overflow it without reaching the end of the enclosing column.
+    LayoutUnit heightForUnsplittableContentAtOffset(LayoutUnit) const;
+    // The most space that such a box gets in this column or a later one.
+    LayoutUnit maxHeightForUnsplittableContentFromOffset(LayoutUnit) const;
+
+    // Where a column is.
+    struct ColumnGeometry {
+        unsigned indexInRow { 0 };
+        LayoutUnit rowLogicalTop; // From the top of the set.
+        LayoutUnit logicalTopInFlow; // From the top of the part of the multi-column flow that this set lays out.
+        LayoutUnit logicalHeight;
+    };
+    ColumnGeometry columnGeometry(unsigned index) const;
+    // The rules between the columns of the last row are at least as tall as the row.
+    LayoutUnit logicalHeightOfLastColumnRules() const;
+    // The rows from top to bottom, as the range of columns in each.
+    Vector<std::pair<unsigned, unsigned>> columnRangesOfRows() const;
+
 private:
     void addOverflowFromInFlowChildren(OptionSet<ComputeOverflowOptions> = { }) override;
 
@@ -155,6 +199,8 @@ private:
 
     LayoutUnit pageLogicalWidth() const override { return m_computedColumnWidth; }
     LayoutUnit pageLogicalHeight() const override { return m_computedColumnHeight; }
+    LayoutUnit pageLogicalHeightForOffset(LayoutUnit) const override;
+    bool hasUniformPageLogicalHeight() const override;
 
     LayoutUnit pageLogicalTopForOffset(LayoutUnit offset) const override;
 
@@ -172,6 +218,16 @@ private:
     ASCIILiteral renderName() const override;
 
     LayoutUnit calculateMaxColumnHeight() const;
+    // The max-height of the multi-column container as a content height, when it is definite.
+    std::optional<LayoutUnit> definiteMaxHeightOfContainer() const;
+    // The height that `column-fill: auto` fills each column to: the height of the container, or its max-height
+    // when the height depends on the content. Zero when neither is definite; the columns are balanced then.
+    LayoutUnit columnHeightToFill() const;
+    // Whether the columns are filled up to the max-height of the container, because its height depends on the content.
+    bool fillsMaxHeightOfContainer() const;
+    // Such a container is only as tall as its tallest column. After a layout pass with columns of the full height, this makes
+    // the columns as short as their content allows.
+    void shortenColumnsToTallestColumn();
 
     LayoutUnit columnLogicalLeft(unsigned) const;
     LayoutUnit columnLogicalTop(unsigned) const;
@@ -191,6 +247,51 @@ private:
 
     void NODELETE setAndConstrainColumnHeight(LayoutUnit);
 
+    // The columns of an enclosing multi-column container, as seen from the top of this set.
+    struct EnclosingColumns {
+        LayoutUnit logicalTopInFlow; // The top of this set in the flow of the enclosing multi-column container.
+        LayoutUnit remainingHeight; // What is left there of the enclosing column.
+        LayoutUnit columnHeight;
+
+        bool operator==(const EnclosingColumns&) const = default;
+    };
+    std::optional<EnclosingColumns> currentEnclosingColumns() const;
+
+    // The rows that column-height and column-wrap ask for. Their positions depend on the multi-column container and the columns that
+    // enclose it, not on the content, and what comes before and after a spanner can share a row.
+    struct WrappingRows {
+        std::optional<LayoutUnit> columnHeight; // Without a value, only forced breaks start a new row.
+        LayoutUnit gap;
+        LayoutUnit logicalTop; // The top of this set in the content box of the multi-column container.
+
+        bool operator==(const WrappingRows&) const = default;
+    };
+    std::optional<WrappingRows> wrappingRows() const;
+    // One of these rows, with offsets from the top of this set.
+    struct WrappingRow {
+        LayoutUnit logicalTop;
+        LayoutUnit logicalTopOfNextRow;
+    };
+    // The row that an offset from the top of this set is in, or that it comes after when it is between two rows. For rows with a height.
+    WrappingRow wrappingRowAt(const WrappingRows&, const std::optional<EnclosingColumns>&, LayoutUnit offset) const;
+    // The value of column-height, unless it is auto.
+    std::optional<LayoutUnit> specifiedColumnHeight() const;
+    bool hasRowLimits() const { return m_enclosingColumns || m_wrappingRows; }
+    void updateRowLimits(bool initial);
+    // How tall a row can be that starts at an offset from the top of this set.
+    LayoutUnit remainingHeightForRow(LayoutUnit offset) const;
+    // Where a row can start, at or after an offset from the top of this set.
+    LayoutUnit logicalTopOfRowFrom(LayoutUnit offset) const;
+    // Whether columns that do not need to be balanced are as tall as their row can be, since nothing else limits their height.
+    bool fillsRows() const;
+    void createRowsToFill();
+    void startNewRow();
+    LayoutUnit maxHeightOfLastRow() const;
+    LayoutUnit logicalTopOfLastRowInFragmentedFlow() const { return logicalTopInFragmentedFlow() + m_lastRow.logicalTopInFlow; }
+    unsigned firstColumnOfLastRow() const { return m_fullRows.size() * m_computedColumnCount; }
+    // The index of the column that lays out an offset from the top of the part of the flow that this set lays out.
+    unsigned columnIndexAtOffsetInSet(LayoutUnit) const;
+
     // Return the index of the content run with the currently tallest columns, taking all implicit
     // breaks assumed so far into account.
     unsigned findRunWithTallestColumns() const;
@@ -207,6 +308,36 @@ private:
     LayoutUnit m_computedColumnHeight;
     LayoutUnit m_availableColumnHeight;
     bool m_columnHeightComputed { false };
+
+    // The rows of columns. Each row but the last one has m_computedColumnCount columns that are all used. The columns of the last row
+    // are m_computedColumnHeight tall, and there are as many of them as the rest of the content needs.
+    struct ColumnRow {
+        LayoutUnit logicalTop; // From the top of the set.
+        LayoutUnit logicalTopInFlow; // From the top of the part of the multi-column flow that this set lays out.
+        LayoutUnit columnHeight;
+    };
+    Vector<ColumnRow> m_fullRows;
+    ColumnRow m_lastRow;
+    // Set when the columns that do not fit in the last row go to more rows like it, instead of overflowing it.
+    bool m_repeatsLastRow { false };
+    // Set when the content of the last row still has to be laid out in one piece, to find out how tall its columns have to be.
+    bool m_isMeasuringLastRow { false };
+    // The distance between the tops of the repeated rows.
+    LayoutUnit m_repeatedRowDistance;
+    std::optional<EnclosingColumns> m_enclosingColumns;
+    std::optional<WrappingRows> m_wrappingRows;
+    // The smallest amount of space that would have kept some content from moving to another row.
+    std::optional<LayoutUnit> m_spaceShortageInEnclosingColumn;
+    // The height that the content at the top of the last row needs in order to not be split.
+    LayoutUnit m_minimumHeightAtTopOfLastRow;
+
+    // What shortenColumnsToTallestColumn found.
+    struct ShortenedColumns {
+        LayoutUnit fullHeight; // The height that the columns had when their content was measured.
+        unsigned columnCount; // The number of columns then.
+        LayoutUnit height; // The height of the tallest column.
+    };
+    std::optional<ShortenedColumns> m_shortenedColumns;
 
     // The following variables are used when balancing the column set.
     LayoutUnit m_maxColumnHeight; // Maximum column height allowed.
@@ -233,7 +364,13 @@ private:
 
         // Return the column height that this content run would require, considering the implicit
         // breaks assumed so far.
-        LayoutUnit columnLogicalHeight(LayoutUnit startOffset) const { return LayoutUnit(ceilf(float(m_breakOffset - startOffset) / float(m_assumedImplicitBreaks + 1))); }
+        LayoutUnit columnLogicalHeight(LayoutUnit startOffset) const
+        {
+            // Round up to the next layout unit, so that the columns together are never shorter than the run.
+            auto runHeight = (m_breakOffset - startOffset).rawValue();
+            int columnCount = m_assumedImplicitBreaks + 1;
+            return LayoutUnit::fromRawValue(runHeight / columnCount + (runHeight % columnCount > 0));
+        }
 
     private:
         LayoutUnit m_breakOffset; // Flow thread offset where this run ends.

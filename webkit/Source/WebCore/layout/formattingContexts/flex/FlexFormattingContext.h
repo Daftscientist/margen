@@ -50,6 +50,8 @@ public:
     CheckedRef<RenderBox> renderer;
     const LayoutUnit mainAxisBorderAndPadding;
     const LayoutUnit crossAxisBorderAndPadding;
+    // True for a `visibility: collapse` item. It takes no space on its flex line, but the line stays as tall as it would be with the item.
+    const bool isCollapsed;
     // True when the flex container's main axis is this item's inline axis (i.e. the item is not orthogonal to the container).
     const bool mainAxisIsInlineAxis;
     LayoutUnit mainAxisMargin;
@@ -124,6 +126,8 @@ private:
     struct FlexLines {
         LineRanges ranges;
         Vector<LayoutUnit> hypotheticalMainSizes;
+        // The smallest cross size of each line because of its collapsed items. Empty when the container has none.
+        Vector<LayoutUnit> strutSizes;
     };
 
     struct BaselineSharingGroup {
@@ -133,7 +137,12 @@ private:
     // A line almost always has a single baseline-sharing group (at most 3 can exist), so keep one inline.
     using BaselineSharingGroups = Vector<BaselineSharingGroup, 1>;
 
-    FlexLines computeFlexLines(FlexLayoutItems& flexItems, std::span<const FlexBaseAndHypotheticalMainSize> flexBaseAndHypotheticalMainSizeList);
+    // Lays out the items on their lines and returns the used cross size of each line.
+    LinesCrossSizeList layoutFlexLines(const FlexLines&, FlexLayoutItems&, const FlexBaseAndHypotheticalMainSizeList&);
+    void layoutWithCollapsedFlexItems(FlexLayoutItems&, const FlexBaseAndHypotheticalMainSizeList&);
+    // How `visibility: collapse` items count for the line breaks: like any other item, or as struts without a main size.
+    enum class CollapsedItems : bool { AsVisible, AsStruts };
+    FlexLines computeFlexLines(FlexLayoutItems& flexItems, std::span<const FlexBaseAndHypotheticalMainSize> flexBaseAndHypotheticalMainSizeList, CollapsedItems);
     // Resolves each flex item's flexed main size (spec 9.7) for every line, and returns the used main size of each item.
     SizeList computeMainSizeForFlexItems(FlexLayoutItems& flexItems, const FlexLines&, std::span<const FlexBaseAndHypotheticalMainSize> flexBaseAndHypotheticalMainSizeList);
     void resolveFlexibleLengthsForLineItems(std::span<FlexLayoutItem> lineItems, std::span<const FlexBaseAndHypotheticalMainSize> lineFlexBaseAndHypotheticalMainSizeList, std::span<LayoutUnit> flexItemsMainSizeList, LayoutUnit flexContainerInnerMainSize);

@@ -1,0 +1,7 @@
+wpt-reftest	css/css-tables/absolute-tables-011.tentative.html
+wpt-reftest	css/css-tables/anonymous-table-ws-001.html
+wpt-reftest	css/css-tables/tentative/paint/overflow-hidden-table.html
+wpt-reftest	css/css-tables/visibility-collapse-border-spacing-001.html
+wpt-reftest	css/css-tables/visibility-collapse-colspan-003.html
+wpt-reftest	css/css-tables/visibility-collapse-rowspan-005.html
+wpt-reftest	css/css-tables/whitespace-001.html

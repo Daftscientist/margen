@@ -2077,6 +2077,50 @@ Fixes that also change normal grids. The first four and the last were each confi
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
 
+## 2026-12-22: the reference tests use the bundled fonts, and the system font is sans-serif
+
+**Problem.** The runners of the web-platform-tests and the LayoutTests included the machine's fontconfig configuration, so a result depended on the fonts of the CI image and could differ from what a Margen program draws. And `font: caption` and the other system font keywords gave the default serif.
+
+**Decision.**
+- Both runners write their configuration with `tests/fonts/runner_fonts.py`: the bundled fonts, five more faces in `tests/fonts/extra`, and the suite's own fonts. Nothing of the machine is read.
+- A family that is not installed gets no substitute. The first version of the configuration gave every pattern the fallback fonts with a strong binding. Skia took Noto Sans for the missing family, and `font-family: Missing, Ahem` never reached Ahem.
+- The LayoutTests add the fonts and the font names of the test runner of WebKit's Linux ports. The default font stays Margen's; named fonts, `monospace` and fallback are WebKit's, because the pages are written for them.
+- With no desktop font set, the system font keywords answer `system-ui`, at 16px and normal weight. The bundle answers that with Noto Sans.
+- The bundled Noto Sans, Noto Serif and Noto Sans Mono keep the outline of the missing glyph. The subsets had an empty one, so a character that no font has was invisible, where the font guide says it shows as a box.
+- `textshape` measures glyphs at a size where FreeType does not round (the units per em divided by a power of two) and scales from there (`skiaGlyphAdvances`). Before, a digit of Noto Sans Mono was 9.00006px wide at 15px. Layout rounds text widths up to 1/64px, so the text was wider than the `1ch` track of a reference page, and `grid-lanes-justify-content-004` failed with the bundled fonts. Hinted text up to 256px and text on whole pixels (the mode of WebKit's test runner, which the render tree dumps use) are measured as before.
+
+**Alternatives.**
+- The bundle alone, without the extra faces. Rejected: eight LayoutTests and two web-platform-tests need a real bold face, and two LayoutTests need Ahom and Grantha.
+- The bundled fonts before WebKit's in the fallback order of the LayoutTests. Rejected: it fixes two tests that WebKit's own Linux ports fail, and breaks eight that pass.
+- Bold faces in the bundle itself. Not decided here: it would make every program larger.
+
+**Cost.** 2.1 MB of fonts in the repository. The reference tests draw bold text with a real bold face, and a program with only the bundle draws a synthetic one. One web-platform-test of the subset no longer passes; its old pass compared missing-glyph boxes. Each changed result is in [tests/fonts/README.md](../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts).
+
+## 2026-12-22: multi-column, flexbox, tables and positioning: rows of columns, and what stays WebKit's way
+
+**Problem.** The web-platform-tests of these four areas had about 370 failures. WebKit's multi-column code makes one row of columns between two spanners. Two things need more than one row: columns inside other columns, where the content goes on in the next enclosing column, and `column-height` with `column-wrap` (CSS Multicol 2).
+
+**Decision.**
+- `RenderMultiColumnSet` gets rows. It keeps WebKit's one long flow that is shown piece by piece; only the mapping from a position in the flow to a column and back knows about rows. A set that needs one row works as before.
+- The same rows serve both cases. The height that a row can have is the smaller of what is left of the enclosing column and what is left of the `column-height`.
+- A row that does not fit in the rest of an enclosing column goes to the next one, and the rows with a `column-height` count from there.
+- A table's columns take `min-width` and `max-width` from the column and the column group, in both table layouts. CSS 2 leaves this undefined; the tests and the other browsers agree on it.
+- Outlines are painted in tree order: the outline of a block comes before the outlines of its contents (CSS 2.2, appendix E). WebKit paints it after them.
+- A container with `column-fill: auto`, a `max-height` and no height is as tall as its tallest column. The columns are filled up to the `max-height` first; then the tallest one is measured, without the space that a forced break or a box that moves to the next column leaves empty, and the columns are laid out once more with that height. If the content then needs more columns than before, the full height stays.
+- A row group is a block, as a table row is, so that it can be the containing block of positioned boxes. Sticky cells, rows and row groups still move within the whole table, and `overflow` still does not apply to row groups.
+
+**Alternatives.**
+- Layout by fragments, as Blink and Gecko do it now: each box is laid out once per column and the pieces are real boxes. It would fix the largest group that is left (boxes that go past the end of a column) and most of the spanner tests. Rejected for now: it replaces the pagination of blocks, lines, tables, flex and grid, and every later merge of WebKit's code would conflict with it.
+- One set per row. Rejected: the render tree would change during layout, each time the balancing tries another height.
+
+**What stays WebKit's way.** A box that cannot be split is cut at the end of its column, each break is chosen where the content does not fit without going back to a better place, and a spanner does not split its parent. The tests that fail for these reasons are in groups 103 to 105 of the [conformance gap list](plans/conformance-gaps.md).
+
+**Where WebKit's own tests want the opposite.** WebKit's behaviour stays, and the two web-platform-tests are in [group 119](plans/gaps/wpt-against-render-tree-dumps.md):
+- A text shadow still moves its line to the next column. The specification does not count what is only painted, but a dump test of WebKit has a line that moves for its shadow. A glyph that is taller than its line no longer moves it; that was 14 tests.
+- The padding of a cell is not added to its percentage width in a table with `table-layout: fixed`. WebKit does it since a later version, so this changes when the pinned LayoutTests move.
+
+**What belongs together.** `RenderTableSection` as a block needs the changes to `RenderBoxModelObject` and `RenderBox`: without them sticky table headers stop sticking and `overflow` clips row groups.
+
 ## 2026-12-22: second names, second colours and a size that is not the page size (gap-css-e)
 
 **Context.** Nine small groups of the conformance gap list ask for a standard name next to a prefixed one, for values that newer drafts added or removed, or for a property that was not there. Four of them need storage in the style data headers of `svgdom` or code in other crates, so they come as a patch (`gap-css-e.needs-outside.patch`).
