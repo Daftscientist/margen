@@ -109,12 +109,7 @@ Vector<Ref<HTMLElement>> collectElementsToRemoveFromFragment(ContainerNode& cont
 {
     Vector<Ref<HTMLElement>> toRemove;
     for (Ref element : childrenOfType<HTMLElement>(container)) {
-        if (is<HTMLHtmlElement>(element)) {
-            toRemove.append(element);
-            collectElementsToRemoveFromFragment(WTF::move(element));
-            continue;
-        }
-        if (isAnyOf<HTMLHeadElement, HTMLBodyElement>(element))
+        if (isAnyOf<HTMLHtmlElement, HTMLHeadElement, HTMLBodyElement>(element))
             toRemove.append(WTF::move(element));
     }
     return toRemove;
@@ -155,9 +150,11 @@ ExceptionOr<Ref<DocumentFragment>> MarkupLayer::createContextualFragment(Element
     // We need to pop <html> and <body> elements and remove <head> to
     // accommodate folks passing complete HTML documents to make the
     // child of an element.
-    auto toRemove = collectElementsToRemoveFromFragment(fragment);
-    for (auto& element : toRemove)
-        removeElementFromFragmentPreservingChildren(fragment, element);
+    // Popping an <html> element brings what it held to the top, which may be the next ones to pop.
+    for (auto toRemove = collectElementsToRemoveFromFragment(fragment); !toRemove.isEmpty(); toRemove = collectElementsToRemoveFromFragment(fragment)) {
+        for (auto& element : toRemove)
+            removeElementFromFragmentPreservingChildren(fragment, element);
+    }
 
     return fragment;
 }

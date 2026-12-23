@@ -530,7 +530,8 @@ ALWAYS_INLINE bool matchesVolumeLockedPseudoClass(const Element& element)
 
 ALWAYS_INLINE bool isFrameFocused(const Element& element)
 {
-    return element.document().hasHost() && element.document().editing().isFocusedAndActive();
+    auto& document = element.document();
+    return document.isTopLevelWithoutHost() || (document.hasHost() && document.editing().isFocusedAndActive());
 }
 
 ALWAYS_INLINE bool matchesLegacyDirectFocusPseudoClass(const Element& element)

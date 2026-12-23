@@ -135,9 +135,9 @@ bool DatasetDOMStringMap::isSupportedPropertyName(const String& propertyName) co
     if (attributes.size() == 1) {
         // Avoid creating AtomString when there is only one attribute.
         auto& attribute = attributes[0];
-        if (convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
+        if (isValidAttributeName(attribute.localName()) && convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
             return true;
-    } else {
+    } else if (isValidPropertyName(propertyName)) {
         auto attributeName = convertPropertyNameToAttributeName(propertyName);
         for (auto& attribute : attributes) {
             if (attribute.localName() == attributeName)
@@ -173,9 +173,10 @@ const AtomString* DatasetDOMStringMap::item(const String& propertyName) const
         if (attributes.size() == 1) {
             // Avoid creating AtomString when there is only one attribute.
             auto& attribute = attributes[0];
-            if (convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
+            if (isValidAttributeName(attribute.localName()) && convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
                 return &attribute.value();
-        } else {
+        } else if (isValidPropertyName(propertyName)) {
+            // A property such as "foo-bar" names no attribute: data-foo-bar is the property "fooBar".
             AtomString attributeName = convertPropertyNameToAttributeName(propertyName);
             for (auto& attribute : attributes) {
                 if (attribute.localName() == attributeName)

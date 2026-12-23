@@ -31,6 +31,7 @@
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMTokenList.h"
+#include "DocumentInlines.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "Event.h"
 #include "EventNames.h"
@@ -219,7 +220,7 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
         return;
 
     RefPtr host { document().boundHost() };
-    if (m_isSubmittingOrPreparingForSubmission || !host)
+    if (m_isSubmittingOrPreparingForSubmission || (!host && !document().isTopLevelWithoutHost()))
         return;
 
     m_isSubmittingOrPreparingForSubmission = true;
@@ -230,7 +231,7 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
             formControlElement->setInteractedWithSinceLastFormSubmitEvent(true);
     }
 
-    bool shouldValidate = document().pageHost() && document().settings().interactiveFormValidationEnabled() && !noValidate();
+    bool shouldValidate = (document().pageHost() || document().isTopLevelWithoutHost()) && document().settings().interactiveFormValidationEnabled() && !noValidate();
     if (shouldValidate) {
         RefPtr submitElement = submitter ? submitter : findSubmitter(event);
         if (submitElement && submitElement->formNoValidate())
@@ -243,7 +244,8 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
         return;
     }
 
-    host->dispatchWillSendSubmitEvent(*this, effectiveTarget(event, submitter), textFieldValues());
+    if (host)
+        host->dispatchWillSendSubmitEvent(*this, effectiveTarget(event, submitter), textFieldValues());
 
     Ref protectedThis { *this };
 
@@ -259,7 +261,8 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
     if (!m_shouldSubmit)
         return;
 
-    host->cancelFormSubmission(m_plannedFormSubmission);
+    if (host)
+        host->cancelFormSubmission(m_plannedFormSubmission);
 
     submit(event, !submitter, trigger, submitter);
 }
@@ -335,7 +338,7 @@ void HTMLFormElement::submit(Event* event, bool processingUserGesture, FormSubmi
 
     FrameViewRetention view { document().boundHost() };
     RefPtr host { document().boundHost() };
-    if (!view || !host)
+    if ((!view || !host) && !document().isTopLevelWithoutHost())
         return;
 
     if (trigger != SubmittedByJavaScript && m_isSubmittingOrPreparingForSubmission) {
@@ -359,8 +362,14 @@ void HTMLFormElement::submit(Event* event, bool processingUserGesture, FormSubmi
 
     Ref protectedThis { *this }; // Form submission can execute arbitary JavaScript.
 
-    if (!host->prepareAndSubmitForm(*this, submitter, m_attributes, event, processingUserGesture, trigger, m_plannedFormSubmission))
-        return;
+    if (host) {
+        if (!host->prepareAndSubmitForm(*this, submitter, m_attributes, event, processingUserGesture, trigger, m_plannedFormSubmission))
+            return;
+    } else {
+        // Without a host nothing sends the form: that is left to the program, which listens for the events. The entry list is
+        // still constructed, because the formdata event shows it.
+        constructEntryList(submitter, DOMFormData::create(protect(document()).ptr(), document().textEncoding()), nullptr);
+    }
 
     m_shouldSubmit = false;
     m_isSubmittingOrPreparingForSubmission = false;
@@ -372,7 +381,7 @@ void HTMLFormElement::reset()
         return;
 
     RefPtr protectedHost { document().boundHost() };
-    if (!protectedHost)
+    if (!protectedHost && !document().isTopLevelWithoutHost())
         return;
 
     Ref<HTMLFormElement> protectedThis(*this);

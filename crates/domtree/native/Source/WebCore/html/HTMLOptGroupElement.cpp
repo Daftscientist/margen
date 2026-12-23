@@ -229,6 +229,7 @@ void HTMLOptGroupElement::attributeChanged(const QualifiedName& name, const Atom
                 optionInvalidation.append({ descendant, { { CSSSelector::PseudoClass::Disabled, newDisabled }, { CSSSelector::PseudoClass::Enabled, !newDisabled } } });
 
             m_isDisabled = newDisabled;
+            recalcSelectOptions();
         }
     } else if (name == labelAttr)
         invalidateShadowTree();

@@ -411,6 +411,9 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
             m_disabled = newDisabled;
             if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
                 renderer->repaint();
+            // A drop-down with nothing selected selects its first option that is not disabled.
+            if (RefPtr select = ownerSelectElement())
+                select->setRecalcListItems();
         }
         break;
     }

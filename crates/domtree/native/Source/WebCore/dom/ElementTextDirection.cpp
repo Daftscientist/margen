@@ -337,6 +337,13 @@ void updateEffectiveTextDirectionOfDescendants(Element& element, std::optional<T
             continue;
         }
 
+        // A bdi element without a dir attribute takes its direction from its own text, never from its ancestors.
+        if (is<HTMLBDIElement>(child.get())) {
+            updateEffectiveTextDirectionOfElementAndDescendants(child, TextDirectionState::Undefined);
+            it.traverseNextSkippingChildren();
+            continue;
+        }
+
         updateEffectiveTextDirectionOfElementAndShadowTree(child, direction);
         it.traverseNext();
     }

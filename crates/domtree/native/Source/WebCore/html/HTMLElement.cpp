@@ -1021,6 +1021,12 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
         return;
 
     Ref controlDocument = control->document();
+    if (controlDocument->isTopLevelWithoutHost()) {
+        // There is no page whose autofocus processing would have to be marked as done.
+        control->runFocusingStepsForAutofocus();
+        return;
+    }
+
     auto* host = controlDocument->pageHost();
     if (!host)
         return;

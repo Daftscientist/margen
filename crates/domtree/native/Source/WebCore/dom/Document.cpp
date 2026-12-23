@@ -414,6 +414,7 @@ Document::Document(HostConstruction, DocumentHost* host, const Settings& setting
     , m_settings(settings)
     , m_host(host)
     , m_frameBinding(host)
+    , m_isTopLevelWithoutHost(!host)
     , m_parserContentPolicy(DefaultParserContentPolicy)
     , m_creationURL(url)
     , m_domTreeVersion(++s_globalTreeVersion)
@@ -2442,8 +2443,10 @@ void Document::bindToHost(DocumentHost* host)
 
     m_frameBinding = host;
 
-    if (host)
+    if (host) {
+        m_isTopLevelWithoutHost = false;
         host->bindDocument(*this);
+    }
 }
 
 void Document::destroyRenderTree()
@@ -4207,6 +4210,15 @@ void Document::invalidateRenderingDependentRegions()
 
 }
 
+// Whether focus and blur events are for this document: its page is the one the system sends key presses to.
+bool Document::hasSystemFocus() const
+{
+    if (isTopLevelWithoutHost())
+        return true;
+    auto* host = pageHost();
+    return host && host->interaction().isPageFocused();
+}
+
 bool Document::setFocusedElement(Element* element, BroadcastFocusedElement broadcast)
 {
     return setFocusedElement(element, { }, broadcast);
@@ -4243,7 +4255,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
             }
 
             // Dispatch the blur event and let the node do any other blur related activities (important for text fields)
-            if (auto* interaction = pageHost() ? &pageHost()->interaction() : nullptr; interaction && interaction->isPageFocused())
+            if (hasSystemFocus())
                 oldFocusedElement->dispatchBlurEvent(newFocusedElement);
 
             if (m_focusedElement) {
@@ -4319,7 +4331,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
         }
 
         // Dispatch the focus event and let the node do any other focus related activities (important for text fields)
-        if (auto* interaction = pageHost() ? &pageHost()->interaction() : nullptr; interaction && interaction->isPageFocused())
+        if (hasSystemFocus())
             focusedElement->dispatchFocusEvent(oldFocusedElement.copyRef(), options);
 
         if (m_focusedElement != focusedElement) {
@@ -7780,6 +7792,8 @@ GraphicsClient* Document::graphicsClient()
 // https://html.spec.whatwg.org/#fully-active
 bool Document::isFullyActive() const
 {
+    if (isTopLevelWithoutHost())
+        return true;
     RefPtr host = boundHost();
     return host && host->isFullyActive(*this);
 }

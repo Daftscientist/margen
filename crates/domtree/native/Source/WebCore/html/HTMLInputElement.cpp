@@ -547,7 +547,9 @@ void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
     bool wasSuccessfulSubmitButtonCandidate = m_inputType->canBeSuccessfulSubmitButton();
 
     if (didStoreValue && !willStoreValue) {
-        if (auto dirtyValue = std::exchange(m_valueIfDirty, { }); !dirtyValue.isEmpty())
+        // The value becomes the value attribute, except in a file input, whose value is its list of files.
+        // https://html.spec.whatwg.org/multipage/input.html#input-type-change
+        if (auto dirtyValue = std::exchange(m_valueIfDirty, { }); !dirtyValue.isEmpty() && newType->type() != InputType::Type::File)
             setAttributeWithoutSynchronization(valueAttr, AtomString { WTF::move(dirtyValue) });
     }
 
