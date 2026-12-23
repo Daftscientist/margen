@@ -6,7 +6,7 @@ The [Size workflow](../.github/workflows/size.yml) checks release products again
 
 | Program | Stripped bytes | What was measured |
 |---|---:|---|
-| [html-to-png](../examples/html-to-png/README.md) | 18,434,752 | Cargo release at `220d87966`, from parsing HTML through painting a PNG |
+| [html-to-png](../examples/html-to-png/README.md) | 21,461,696 | Cargo release on 2026-12-23, from parsing HTML through painting a PNG |
 | `margen_render` | 31,456,864 | Full integrated Release build, 41,855,488 bytes before stripping |
 
 On 2026-12-21 we measured the cached `bin/margen_render` of a remote build with GNU strip 2.42 on Linux x86-64. The build used clang 20.1.2 with `MARGEN_PROFILE_CORE=OFF` and Skia encoders enabled. The reassembled engine sources and configuration matched `9165068a4`. The only difference from the size branch at `ca32a020e` was the order of two entries in WebCore's `Sources.txt`. The [bundle generator](../webkit/Source/WTF/Scripts/generate-unified-source-bundles.py) sorts those entries by filename. This binary predates the WTF platform changes in the Cargo run below.
@@ -17,7 +17,7 @@ The engine limit is **33,029,708 bytes**, 5% above the measured size, rounded up
 
 ## Cargo measurements
 
-A remote build on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
+These are the first measurements; what changed since is [below](#limits-added-and-raised-on-2026-12-23). A remote build on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
 
 | Package | Bytes | Build (s) |
 |---|---:|---:|
@@ -62,6 +62,38 @@ Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-
 `stylecompose` joined the workspace on 2026-12-22 and was measured on its own that day. Its Cargo build compiled no C++ then: 5,550 bytes. It got its build script later that day, and its archive holds the composer now: 1,250,186 bytes, so its limit is 1,312,696 bytes (5% above).
 
 `paintcompose` joined the workspace on 2026-12-22 in the same way and was measured on its own that day: 6,246 bytes, so its limit is 22,630 bytes. Measure it again when the crate gets its build script.
+
+### Limits added and raised on 2026-12-23
+
+The check needed a Depot login that the repository does not have, so it measured nothing. Crates had joined without a limit and others had grown past theirs. All packages were measured again on GitHub's runners, on Linux x86-64, together with part 3 of the platforms work ([DECISIONS.md](DECISIONS.md)). Each new limit is the measurement plus 5% or 16 KiB, whichever is larger. The other limits stay as they were.
+
+Seven packages had no limit:
+
+| Package | Bytes | What it is |
+|---|---:|---|
+| `axtree` | 5,181,922 | The accessibility tree |
+| `fontcore` | 1,255,938 | The fonts with no font backend, split from `textshape` |
+| `fontvalues` | 859,612 | The font values of CSS, split from `textshape` too |
+| `load-files` | 57,358 | The loader's adapter for local files |
+| `loader` | 1,061,106 | How a page asks its host for files |
+| `margen` | 151,812 | The `Window`; the engine is in the crates below it |
+| `margen-fonts` | 6,758,274 | The bundled fonts |
+
+Nine were over their limit:
+
+| Package | Bytes on 2026-12-21 | Bytes now | What was added in between |
+|---|---:|---:|---|
+| `rendertree` | 1,309,716 | 15,923,704 | The render tree itself: before, the crate held only the contract between the render stages |
+| `markdom` | 1,324,588 | 6,282,372 | The generated web API of the HTML elements |
+| `domtree` | 20,619,468 | 22,976,850 | The generated web API of the DOM |
+| `cssstyle` | 15,617,482 | 17,866,792 | The generated web API of the CSS object model, and new CSS features |
+| `margen-bindgen` | 4,493,078 | 6,147,702 | The generators for Python and Bun, and the whole API. A build tool: not in a program |
+| `pixpaint` | 1,458,636 | 1,778,082 | 3D transforms, masks, gradients and shaped corners |
+| `margen-abi` | 345,430 | 438,140 | Calls from any thread |
+| `margen-platform` | 260,788 | 404,182 | Files, the time zone, memory and processors |
+| `margen-host-std` | 318,522 | 397,640 | The same, answered with Rust's standard library |
+
+The stripped `html-to-png` program went over too, from 18,434,752 to 21,461,696 bytes. It links the crates above. How much each of them adds to it has not been measured.
 
 ## Reproduce and review a change
 
