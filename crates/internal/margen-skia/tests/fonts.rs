@@ -25,8 +25,24 @@ fn private_fonts() {
         );
         std::fs::write(&config, text).expect("write fonts.conf");
         std::env::set_var("FONTCONFIG_FILE", &config);
+        #[cfg(windows)]
+        set_for_c_libraries("FONTCONFIG_FILE", config.to_str().expect("a UTF-8 temporary directory"));
         config
     });
+}
+
+/// On Windows, C libraries such as fontconfig read environment variables from a copy that the C runtime makes when the
+/// process starts. `std::env::set_var` changes the process's own variables and not that copy.
+#[cfg(windows)]
+fn set_for_c_libraries(name: &str, value: &str) {
+    use std::ffi::{c_char, c_int, CString};
+    extern "C" {
+        fn _putenv_s(name: *const c_char, value: *const c_char) -> c_int;
+    }
+    let (name, value) = (CString::new(name).unwrap(), CString::new(value).unwrap());
+    // SAFETY: both strings are NUL-terminated, and the C runtime copies them. The tests of this file wait for this call
+    // before they call C code that reads the environment.
+    assert_eq!(unsafe { _putenv_s(name.as_ptr(), value.as_ptr()) }, 0, "set {name:?} for the C runtime");
 }
 
 fn close(actual: f32, expected: f32) -> bool {
