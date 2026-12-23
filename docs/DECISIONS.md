@@ -2089,6 +2089,7 @@ Fixes that also change normal grids. The first four and the last were each confi
 - **Coverage stays one figure.** It counts applicable test files, and a file enrolled in either kind counts once.
 - **The script tests' expected results are compact files of their own**, `tests/wpt/script/`, one per directory of the scope: 4 MB, where one row per case took 44. They hold a four-character key for each passing case, and names only for the cases that do not pass. The names of passing cases are what this gives up; a lost pass, a case that is gone and a page that is gone still fail a run.
 - **A run of every page is compared with every listed page.** Before, a page that was no longer selected was not missed.
+- **The applicable count includes reference tests that write `<h:link rel="match">`.** The counting rule missed the namespace prefix, which SVG files use, so SVG had more files enrolled than applicable. The corrected count of the pinned revision is 41,488 files, where it was 41,030. Every coverage figure published before was therefore slightly too high.
 
 **Alternatives.**
 

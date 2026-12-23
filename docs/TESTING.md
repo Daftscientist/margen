@@ -42,7 +42,7 @@ Measured on 2026-12-22 by the engine job, except the script tests, which run on 
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 21,595 of 22,821 pass (94.6%) |
 | Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
-| Web-platform-tests, coverage | 20,078 of 41,030 applicable test files are enrolled (48.9%): 10,487 by the engine tests, and 9,591 more by the script tests |
+| Web-platform-tests, coverage | 20,078 of 41,488 applicable test files are enrolled (48.4%): 10,487 by the engine tests, and 9,591 more by the script tests |
 | LayoutTests reftests | 1,842 of 2,133 tests pass (86.4%) |
 | LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
@@ -154,7 +154,7 @@ A directory that moves from `later` to `in` lowers coverage on the day it moves,
 
 [`scripts/verify/wpt-scope.py`](../scripts/verify/wpt-scope.py) counts the tests in the `in` directories of the pinned checkout (the revision in [`tests/reftests/WPT_REV`](../tests/reftests/WPT_REV)) by the rule WPT's manifest uses, one test per file:
 
-- a reference test: an `.html`, `.htm`, `.xhtml`, `.xht` or `.svg` file with a `<link rel=match>` or `<link rel=mismatch>`;
+- a reference test: an `.html`, `.htm`, `.xhtml`, `.xht` or `.svg` file with a `<link rel=match>` or `<link rel=mismatch>`, with or without a namespace prefix (`<h:link rel="match">`, as SVG files write it);
 - a testharness.js test: such a file that loads `testharness.js`, and a `.any.js` or `.window.js` file;
 - a crash test: a file in a `crashtests` directory, or named `*-crash.*`.
 

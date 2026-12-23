@@ -43,7 +43,7 @@ Two results, measured on 2026-12-22. They test different things on different bui
 | Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 21,595 of 22,821 (94.6%) | How well Margen renders and computes styles |
 | Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 206,498 of 322,804 (64.0%) | How much of the web API works for a program today. Of those that do not pass, 40% need running animations and 19% layout, which the engine has and the `Window` does not reach yet; 18% need an interface that is not in the C interface yet; and in 18% the engine gave another answer ([all groups](TESTING.md#running-a-page-under-bun)) |
 
-Together they enroll 20,078 of 41,030 applicable test files (48.9% coverage).
+Together they enroll 20,078 of 41,488 applicable test files (48.4% coverage).
 
 **One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Rust, C and C++ make every call and get what Bun got, but for differences that are listed with their reasons. Python does not yet: its package holds only a sample of the API and can make 0.5% of the calls. The full Python API is planned. The `margen` package for Bun is not what runs the pages, so they do not test it.
 

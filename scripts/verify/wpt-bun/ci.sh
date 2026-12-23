@@ -7,10 +7,9 @@
 # `scripts/gha-build/runner.sh prepare` and `image cargo`, which export WORK (the work directory) and IMAGE (the toolchain
 # image of .depot/cargo.Dockerfile, the same packages as wpt-bun.Dockerfile's but for Bun). Needs no secret.
 #
-#   ci.sh key NAME      print a cache key: `compiler` (what libmargen and the replayers are built from) or `checkout` (what
-#                       decides which web-platform-tests are fetched)
+#   ci.sh key checkout  print the cache key of the web-platform-tests checkout, from what decides which tests are fetched
 #   ci.sh build         fetch the checkout into $WORK/wpt, build libmargen.so and the replayers (job.sh: fetch, build,
-#                       replayers) with sccache's cache in $WORK/sccache, and pack them as $WORK/programs.tar.gz
+#                       replayers) with sccache on the GitHub Actions cache, and pack them as $WORK/programs.tar.gz
 #   ci.sh test I/N      unpack $WORK/programs.tar.gz and run the I-th of N parts of the pages and their replays
 #   ci.sh summary DIR   a Markdown summary of the combined results in DIR (combine.py), for the job summary
 # build and test leave job.sh's output in $WORK/out and exit with 1 when a step failed.
@@ -19,20 +18,28 @@ here=scripts/verify/wpt-bun
 
 # job.sh in a container of the toolchain image, the checkout at /src and Bun mounted where the Depot image has it.
 job() {
-  local version zip=$WORK/bun.zip
+  local version v zip=$WORK/bun.zip cache=()
+  # The compiler cache the crates' builds use (runner.sh crates), so that a build here starts from what main compiled.
+  # Only the build needs it, and only when the workflow handed over the cache service's variables.
+  if [ -n "${ACTIONS_RUNTIME_TOKEN:-}" ]; then
+    cache=(-e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_VERSION="margen-cargo-$IMAGE_TAG-$CACHE_NAME")
+    for v in ACTIONS_RESULTS_URL ACTIONS_RUNTIME_TOKEN ACTIONS_CACHE_URL ACTIONS_CACHE_SERVICE_V2; do
+      [ -z "${!v:-}" ] || cache+=(-e "$v")
+    done
+  fi
   version=$(sed -n 's/^ARG BUN_VERSION=//p' $here/wpt-bun.Dockerfile)
-  mkdir -p "$WORK/bun" "$WORK/out" "$WORK/wpt" "$WORK/target" "$WORK/sccache" "$WORK/cargo-registry"
+  mkdir -p "$WORK/bun" "$WORK/out" "$WORK/wpt" "$WORK/target" "$WORK/cargo-registry"
   if [ ! -x "$WORK/bun/bun" ]; then
     curl -fsSL --retry 5 -o "$zip" "https://github.com/oven-sh/bun/releases/download/bun-v$version/bun-linux-x64.zip" \
       && unzip -q -j "$zip" bun-linux-x64/bun -d "$WORK/bun" && rm "$zip" || { echo "::error::could not install Bun $version"; exit 1; }
   fi
   docker run --rm --init -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
-    -v "$WORK/out:/out" -v "$WORK/wpt:/cache/wpt" -v "$WORK/sccache:/cache/sccache" -v "$WORK/bun:/root/.bun/bin:ro" \
-    -e SCCACHE_DIR=/cache/sccache -e SCCACHE_CACHE_SIZE=2G -e RUSTC_WRAPPER=sccache -e CARGO_INCREMENTAL=0 \
+    -v "$WORK/out:/out" -v "$WORK/wpt:/cache/wpt" -v "$WORK/bun:/root/.bun/bin:ro" \
+    "${cache[@]}" -e RUSTC_WRAPPER=sccache -e CARGO_INCREMENTAL=0 \
     -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
     -e STEPS="$1" -e SHARD="${2:-}" "$IMAGE" bash $here/job.sh
   # The files are root's; the cache and artifact steps read them, and the tests read the checkout as this user.
-  sudo chown -R "$(id -u):$(id -g)" "$WORK/out" "$WORK/wpt" "$WORK/sccache" "$WORK/cargo-registry" "$WORK/target"
+  sudo chown -R "$(id -u):$(id -g)" "$WORK/out" "$WORK/wpt" "$WORK/cargo-registry" "$WORK/target"
   local step failed=0
   for step in ${1//,/ }; do
     grep -q "^$step=OK" "$WORK/out/summary.txt" && continue
@@ -45,11 +52,8 @@ job() {
 
 key() {
   case "$1" in
-    # The trees and files the compiler reads, by content: git has their hashes already.
-    compiler) { git rev-parse HEAD:crates HEAD:examples HEAD:.cargo HEAD:Cargo.toml HEAD:Cargo.lock HEAD:bindings
-                sha256sum .depot/cargo.Dockerfile $here/*.sh $here/*.py $here/*.Dockerfile; } | sha256sum | cut -c1-20 ;;
     checkout) cat tests/reftests/WPT_REV scripts/fetch-wpt.sh scripts/verify/wpt-scope.py tests/wpt/scope.tsv | sha256sum | cut -c1-20 ;;
-    *) echo "ci.sh key: compiler or checkout" >&2; exit 2 ;;
+    *) echo "ci.sh key: checkout" >&2; exit 2 ;;
   esac
 }
 

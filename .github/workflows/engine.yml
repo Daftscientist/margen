@@ -126,14 +126,12 @@ jobs:
   script-build:
     name: Build libmargen for the script tests
     runs-on: ubuntu-24.04
-    # From an empty compiler cache the build takes about an hour on a standard runner.
+    # From an empty compiler cache the build takes hours on a standard runner; it shares the cache of the crates' builds.
     timeout-minutes: 180
     permissions:
       contents: read
       # The toolchain image is kept on ghcr.io (scripts/gha-build/runner.sh image).
       packages: write
-      # For deleting the older compiler caches.
-      actions: write
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
@@ -151,19 +149,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: scripts/gha-build/runner.sh image cargo
 
-      - name: Name the caches
+      - name: Name the checkout's cache
         id: keys
-        run: |
-          echo "compiler=$(scripts/verify/wpt-bun/ci.sh key compiler)" >> "$GITHUB_OUTPUT"
-          echo "checkout=$(scripts/verify/wpt-bun/ci.sh key checkout)" >> "$GITHUB_OUTPUT"
+        run: echo "checkout=$(scripts/verify/wpt-bun/ci.sh key checkout)" >> "$GITHUB_OUTPUT"
 
-      - name: Restore the compiler cache
-        id: compiler
-        uses: actions/cache/restore@v4
+      - name: Give sccache the cache service
+        # The compiler cache is the one the crates' builds on GitHub fill (scripts/gha-build/runner.sh crates).
+        uses: actions/github-script@v7
         with:
-          path: ${{ env.WORK }}/sccache
-          key: wpt-bun-compiler-${{ steps.keys.outputs.compiler }}
-          restore-keys: wpt-bun-compiler-
+          script: |
+            for (const v of ['ACTIONS_RESULTS_URL', 'ACTIONS_RUNTIME_TOKEN', 'ACTIONS_CACHE_URL'])
+              if (process.env[v]) core.exportVariable(v, process.env[v]);
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
 
       - name: Restore the web-platform-tests checkout
         id: checkout
@@ -173,16 +170,9 @@ jobs:
           key: wpt-bun-checkout-${{ steps.keys.outputs.checkout }}
 
       - name: Build the library and the replayers
-        id: build
+        env:
+          CACHE_NAME: shared
         run: scripts/verify/wpt-bun/ci.sh build
-
-      - name: Save the compiler cache
-        # Of a build that failed or was stopped under a name of its own: an entry is never replaced, and this one is not whole.
-        if: always() && steps.compiler.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ env.WORK }}/sccache
-          key: wpt-bun-compiler-${{ steps.build.outcome == 'success' && steps.keys.outputs.compiler || format('part-{0}-{1}', github.run_id, github.run_attempt) }}
 
       - name: Save the web-platform-tests checkout
         # The jobs below read it.
@@ -191,18 +181,6 @@ jobs:
         with:
           path: ${{ env.WORK }}/wpt
           key: wpt-bun-checkout-${{ steps.keys.outputs.checkout }}
-
-      - name: Delete older compiler caches
-        # The two newest of this ref are enough; the repository's cache space is shared.
-        if: always()
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=wpt-bun-compiler-&ref=$GITHUB_REF&sort=created_at&direction=desc&per_page=100" \
-            -q '.actions_caches[2:][] | .id' | while read -r id; do
-            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" && echo "deleted cache $id"
-          done
 
       - name: Hand the programs to the test jobs
         uses: actions/upload-artifact@v4

@@ -22,7 +22,7 @@
   <!-- wpt-badge:begin -->
   <a href="#web-platform-tests-results"><img alt="WPT conformance 94.6%: 21,595 of 22,821 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-94.6%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT script tests 64.0%: 206,498 of 322,804 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-64.0%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 48.9%: 20,078 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-48.9%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 48.4%: 20,078 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-48.4%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -127,16 +127,16 @@ Two results, which test different things and are not added together:
 | CSS cascade, values and syntax | 401 of 417 | 96.2% | 10,644 of 17,491 | 60.9% | 1,277 of 1,860 | 68.7% |
 | CSS block and inline layout | 5,309 of 5,526 | 96.1% | 18,804 of 33,851 | 55.5% | 4,465 of 11,569 | 38.6% |
 | CSS flexbox, grid, tables and columns | 3,980 of 4,298 | 92.6% | 4,169 of 23,859 | 17.5% | 4,554 of 7,149 | 63.7% |
-| CSS text and fonts | 1,580 of 1,586 | 99.6% | 6,191 of 13,334 | 46.4% | 688 of 4,525 | 15.2% |
-| CSS painting and effects | 3,395 of 3,825 | 88.8% | 27,703 of 52,803 | 52.5% | 3,354 of 5,818 | 57.6% |
-| Animations and transitions | 2,666 of 2,713 | 98.3% | 2,436 of 8,652 | 28.2% | 887 of 1,751 | 50.7% |
+| CSS text and fonts | 1,580 of 1,586 | 99.6% | 6,191 of 13,334 | 46.4% | 688 of 4,526 | 15.2% |
+| CSS painting and effects | 3,395 of 3,825 | 88.8% | 27,703 of 52,803 | 52.5% | 3,354 of 5,934 | 56.5% |
+| Animations and transitions | 2,666 of 2,713 | 98.3% | 2,436 of 8,652 | 28.2% | 887 of 1,754 | 50.6% |
 | CSSOM and CSSOM View | none | n/a | 2,124 of 4,250 | 50.0% | 478 of 968 | 49.4% |
-| SVG | 911 of 1,061 | 85.9% | 480 of 3,470 | 13.8% | 972 of 883 | 110.1% |
+| SVG | 911 of 1,061 | 85.9% | 480 of 3,470 | 13.8% | 972 of 1,221 | 79.6% |
 | Events, selection and observers | none | n/a | 334 of 1,584 | 21.1% | 351 of 835 | 42.0% |
 | Images | none | n/a | 1 of 1 | 100.0% | 1 of 68 | 1.5% |
-| **All** | **21,595 of 22,821** | **94.6%** | **206,498 of 322,804** | **64.0%** | **20,078 of 41,030** | **48.9%** |
+| **All** | **21,595 of 22,821** | **94.6%** | **206,498 of 322,804** | **64.0%** | **20,078 of 41,488** | **48.4%** |
 
-Measured on 2026-12-23 at commit [`6ed55341`](https://github.com/Daftscientist/margen/commit/6ed553416dae587969fbbb610c817e477e909361), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-22 at commit [`6ed55341`](https://github.com/Daftscientist/margen/commit/6ed553416dae587969fbbb610c817e477e909361), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
