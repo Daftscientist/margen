@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 21 (21 WPT reftests); the list is [tests/css-text-hyphens.txt](tests/css-text-hyphens.txt) |
+| Tests in this group | 20 (20 WPT reftests); the list is [tests/css-text-hyphens.txt](tests/css-text-hyphens.txt). Opened with 21 |
 | First goal (stage) | layout |
 | Crates | `boxlayout` |
 | Effort estimate | 3 days |
@@ -17,7 +17,7 @@ The line breaker reads the limits before and after a hyphen, and not the shortes
 
 Examples: `css/css-text/hyphens/hyphenate-character-002.html`, `css/css-text/hyphens/i18n/hyphens-i18n-auto-001.html`.
 
-Found 2026-12-23 by the package `gap-text-fonts-g`: `hyphens-auto-control` breaks a word that has a soft hyphen at another place. A word with soft hyphens may break only at those. `InlineContentBreaker` asks for the breaks of the patterns without looking at the rest of the word.
+Fixed 2026-12-23 by the package `gap-text-fonts-g`: `hyphens-auto-control`. A word with soft hyphens breaks only at those.
 
 ### Brief
 

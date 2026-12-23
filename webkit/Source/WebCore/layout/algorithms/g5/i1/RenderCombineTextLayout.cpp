@@ -61,7 +61,14 @@ void RenderCombineText::combineTextIfNeededImplementation()
 
     GlyphOverflow glyphOverflow;
     glyphOverflow.computeBounds = true;
-    float combinedTextWidth = width(0, text().length(), horizontalFont, 0, nullptr, &glyphOverflow);
+    // Measure the text in the direction it is painted in: `unicode-bidi: bidi-override` changes which letters are neighbours, and with
+    // that the kerning.
+    auto measure = [&](const FontCascade& font) {
+        auto run = RenderBlock::constructTextRun(text(), style(), ExpansionBehavior::defaultBehavior(), RespectDirection | RespectDirectionOverride);
+        run.setCharacterScanForCodePath(!canUseSimpleFontCodePath());
+        return font.width(run, nullptr, &glyphOverflow);
+    };
+    float combinedTextWidth = measure(horizontalFont);
 
     float bestFitDelta = combinedTextWidth - emWidth;
     auto bestFitDescription = description;
@@ -82,7 +89,7 @@ void RenderCombineText::combineTextIfNeededImplementation()
             compressedFont.setLetterSpacing(0);
 
             glyphOverflow.left = glyphOverflow.top = glyphOverflow.right = glyphOverflow.bottom = 0;
-            float runWidth = width(0, text().length(), compressedFont, 0, nullptr, &glyphOverflow);
+            float runWidth = measure(compressedFont);
             if (runWidth <= emWidth) {
                 combinedTextWidth = runWidth;
                 m_isCombined = true;
@@ -114,7 +121,7 @@ void RenderCombineText::combineTextIfNeededImplementation()
             compressedFont.setLetterSpacing(0);
 
             glyphOverflow.left = glyphOverflow.top = glyphOverflow.right = glyphOverflow.bottom = 0;
-            float runWidth = width(0, text().length(), compressedFont, 0, nullptr, &glyphOverflow);
+            float runWidth = measure(compressedFont);
             if (runWidth <= emWidth) {
                 combinedTextWidth = runWidth;
                 m_isCombined = true;

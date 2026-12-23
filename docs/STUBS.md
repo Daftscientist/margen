@@ -818,8 +818,8 @@ What the font crates leave out after groups 50, 58, 59 and 66 of the [conformanc
 | What | Status |
 |---|---|
 | `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`, and with `-webkit-locale` set to `en`, `en-US` or `en_US`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. British patterns (`hyph-en-gb`) are not in the repository or the pinned suites; adding them needs the file, with a licence that allows shipping it. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
-| `hyphens: auto` in a word with a soft hyphen | The word also breaks where the patterns allow, when the line has room for more than the part before the soft hyphen. CSS Text 3 wants breaks at the soft hyphens only (`css/css-text/hyphens/hyphens-auto-control.html`). Removed when `InlineContentBreaker` skips the patterns for such a word. |
 | `hyphens: auto` in any other language | Does nothing, as in a browser without a dictionary for the language. `hyphens: manual` and soft hyphens work in every language. Removed when a host can supply patterns, or when more languages are built in ([DECISIONS.md](DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
+| Outlines of upright vertical text in a made-up oblique | The drawn glyphs are slanted along the line, but outlines taken from the same font (`skiaPathForGlyph`) are upright. No enrolled test shows it. Removed when that function applies the same slant. |
 | Line breaks equal to those of macOS | Not a goal. Four LayoutTests have them written into the reference and still fail ([group 66](plans/gaps/lt-hyphenation.md#result)). |
 
 ## paintcompose (2026-12-22)

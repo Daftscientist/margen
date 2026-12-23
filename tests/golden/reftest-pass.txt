@@ -7238,6 +7238,7 @@ css/css-counter-styles/gurmukhi/css3-counter-styles-125.html
 css/css-counter-styles/gurmukhi/css3-counter-styles-126.html
 css/css-counter-styles/gurmukhi/css3-counter-styles-127.html
 css/css-counter-styles/hebrew/css3-counter-styles-015.html
+css/css-counter-styles/hebrew/css3-counter-styles-016.html
 css/css-counter-styles/hebrew/css3-counter-styles-016a.html
 css/css-counter-styles/hebrew/css3-counter-styles-017.html
 css/css-counter-styles/hiragana-iroha/css3-counter-styles-033.html
@@ -10477,6 +10478,7 @@ css/css-lists/list-and-grid-001.html
 css/css-lists/list-marker-alignment.html
 css/css-lists/list-marker-counter-style-fallback-rtl.html
 css/css-lists/list-marker-paint-order.html
+css/css-lists/list-marker-rtl-string-width.html
 css/css-lists/list-style-image-gradients.html
 css/css-lists/list-style-position-001.html
 css/css-lists/list-style-type-string-001a.html
@@ -11938,6 +11940,7 @@ css/css-sizing/aspect-ratio/grid-aspect-ratio-012.html
 css/css-sizing/aspect-ratio/grid-aspect-ratio-014.html
 css/css-sizing/aspect-ratio/grid-aspect-ratio-015.html
 css/css-sizing/aspect-ratio/grid-aspect-ratio-016.html
+css/css-sizing/aspect-ratio/grid-aspect-ratio-017.html
 css/css-sizing/aspect-ratio/grid-aspect-ratio-018.html
 css/css-sizing/aspect-ratio/grid-aspect-ratio-019.html
 css/css-sizing/aspect-ratio/grid-aspect-ratio-020.html
@@ -11974,6 +11977,8 @@ css/css-sizing/aspect-ratio/intrinsic-size-010.html
 css/css-sizing/aspect-ratio/intrinsic-size-011.html
 css/css-sizing/aspect-ratio/intrinsic-size-012.html
 css/css-sizing/aspect-ratio/intrinsic-size-013.html
+css/css-sizing/aspect-ratio/intrinsic-size-014.html
+css/css-sizing/aspect-ratio/intrinsic-size-015.html
 css/css-sizing/aspect-ratio/intrinsic-size-016.html
 css/css-sizing/aspect-ratio/intrinsic-size-017.html
 css/css-sizing/aspect-ratio/intrinsic-size-018.html
@@ -12367,6 +12372,7 @@ css/css-text/hyphens/hyphens-auto-002.html
 css/css-text/hyphens/hyphens-auto-004.html
 css/css-text/hyphens/hyphens-auto-005.html
 css/css-text/hyphens/hyphens-auto-010.html
+css/css-text/hyphens/hyphens-auto-control.html
 css/css-text/hyphens/hyphens-auto-inline-010.html
 css/css-text/hyphens/hyphens-auto-last-word-001.html
 css/css-text/hyphens/hyphens-auto-min-content.html
@@ -15487,6 +15493,7 @@ css/css-writing-modes/text-combine-upright-inherit-all-001.html
 css/css-writing-modes/text-combine-upright-inherit-all-002.html
 css/css-writing-modes/text-combine-upright-letter-spacing-001.html
 css/css-writing-modes/text-combine-upright-rtl-001.html
+css/css-writing-modes/text-combine-upright-rtl-002.html
 css/css-writing-modes/text-combine-upright-shadow.html
 css/css-writing-modes/text-combine-upright-sideways-001.html
 css/css-writing-modes/text-combine-upright-sideways-002.html

@@ -86,7 +86,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 56 | [text-overflow with a string value](gaps/css-text-overflow-string.md) | 6 | 6 |  |  | 2 | 3.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 57 | [min-width and max-width on table-column-group](gaps/wpt-ref-table-column-width.md) **(done: 6 pass)** | 6 |  | 6 |  | 2 | 3.0 | layout | boxlayout | probable |
 | 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) **(4 of 8 pass; 3 tests added; closed)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | checked |
-| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) **(3 of 8 pass; 1 test added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | checked |
+| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) **(6 of 8 pass; 1 test added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | checked |
 | 60 | [inline-block with vertical-align: bottom and a bottom margin](gaps/wpt-ref-inline-block-valign-margin.md) **(0 of 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | layout | boxlayout | checked |
 | 61 | [:nth-last-child(An+B of S) matches nothing](gaps/wpt-ref-nth-child-of.md) **(done: 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | document | cssparse, domtree | probable |
 | 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) **(4 of 10 pass)** | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | checked |
@@ -254,10 +254,10 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 139. Shadows, rounded corners and border images: spread radii, fragments, whole tiles | `gap-paint` (2026-12-22) | Partly done. 6 of 14 pass with the package's changes outside its paths, 5 without them; the causes of the other 8 are in the [brief](gaps/paint-shadows-and-borders.md). |
 | 50. Language-dependent font choice and shaping | `gap-text-fonts-g` (2026-12-23) | Closed. 4 of 12 pass, all since the test fonts. The others need fonts we do not have, or the fonts and system language of macOS. ([brief](gaps/lt-locale-fonts.md#result)) |
 | 58. Emoji presentation and colour emoji fonts | `gap-text-fonts-g` (2026-12-23) | Closed. 4 of 8 pass, all since the test fonts. The others have Apple's emoji written into the reference. ([brief](gaps/lt-emoji.md#result)) |
-| 59. Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType | `gap-text-fonts-g` (2026-12-23) | 3 of 8 pass, and three more with the changes outside the package. Fixed: text that differs only in kerning, SVG glyphs, `optimizeSpeed`, oblique angles. ([brief](gaps/lt-font-features-and-synthesis.md#result)) |
+| 59. Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType | `gap-text-fonts-g` (2026-12-23) | 6 of 8 pass. Fixed: text that differs only in kerning, named faces of font collections, SVG glyphs, `optimizeSpeed`, oblique angles. ([brief](gaps/lt-font-features-and-synthesis.md#result)) |
 | 66. Hyphenation (hyphens: auto and soft hyphen rendering) | `gap-text-fonts-g` (2026-12-23) | Checked again: no change, 3 of 9 pass. British patterns are not in the repository, and no test of the group needs them. ([brief](gaps/lt-hyphenation.md#result)) |
 
-Together `gap-text-fonts-g` made one more web-platform-test and one more LayoutTest pass in the committed state, and 7 and 3 more with the patch, with no regression in either baseline.
+Together `gap-text-fonts-g` made 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in either baseline.
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -1179,7 +1179,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/multiple-feature-properties.html`
   - LayoutTest: `fast/text/synthetic-bold-transformed.html`
 - **Cause:** Checked: a separate one for each feature.
-- **Status:** 3 of 8 pass (`gap-text-fonts-g`, 2026-12-23), and three more with its changes outside the package. The [brief](gaps/lt-font-features-and-synthesis.md#result) names the cause of every test that fails.
+- **Status:** 6 of 8 pass (`gap-text-fonts-g`, 2026-12-23). The [brief](gaps/lt-font-features-and-synthesis.md#result) names the cause of every test that fails.
 - **Crates:** `textshape`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
 - **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** checked.

@@ -1075,7 +1075,7 @@ void RenderBlock::computeIntrinsicLogicalWidthContributionsImplementation()
     } else if (logicalWidth.isMaxContent()) {
         std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
         m_minContentLogicalWidthContribution = m_maxContentLogicalWidthContribution;
-    } else if (logicalWidth.isMinContent()) {
+    } else if (logicalWidth.isMinContent() && !shouldComputeLogicalWidthFromAspectRatio()) {
         std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
         m_maxContentLogicalWidthContribution = m_minContentLogicalWidthContribution;
     } else if (shouldComputeLogicalWidthFromAspectRatio()) {

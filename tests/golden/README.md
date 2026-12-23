@@ -45,8 +45,9 @@ Milestones (M3, M4, M8) are the Phase 1 milestones in [`docs/PHASE1-GOAL.md`](..
 | 2026-11-21 | [Overlay scrollbars hidden at rest](#rebase-at-m8-overlay-scrollbars-at-rest-2026-11-21) (M8) | 1 dropped; 14,776 tests |
 | 2026-11-21 | [Web fonts laid out with the font present](#rebase-at-m8-web-fonts-laid-out-with-the-font-present-2026-11-21) (M8) | 1 dropped, 101 joined; 14,876 tests |
 | 2026-12-23 | [Bundled test fonts](#recapture-with-the-bundled-test-fonts-2026-12-23) | 36 left, 1,664 joined; 16,504 tests |
+| 2026-12-23 | Four fixes in text and layout: right-to-left list markers and combined text, soft hyphens, `min-content` with an aspect ratio | 7 joined, 4 of the 36 among them; 16,511 tests |
 
-16,504 is the current size, the line count of the file. (The counts were checked against the file's history in git.)
+16,511 is the current size, the line count of the file. (The counts were checked against the file's history in git.)
 
 ### First capture (M3, 2026-11-19)
 

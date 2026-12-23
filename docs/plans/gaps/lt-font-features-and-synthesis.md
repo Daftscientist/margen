@@ -20,13 +20,13 @@ Separate causes, one for each feature. The result below names them.
 
 ### Result
 
-Worked through on 2026-12-23 (package `gap-text-fonts-g`): `font-kerning` passes, and `ch-unit-synthetic-bold` and `postscript-bold` since the test fonts. Three more pass with the package's changes outside its paths.
+Worked through on 2026-12-23 (package `gap-text-fonts-g`): `font-kerning` passes, and `ch-unit-synthetic-bold` and `postscript-bold` since the test fonts. So do `font-collection`, `font-collection-2` and `multiple-feature-properties`.
 
 | Test | Cause | State |
 |---|---|---|
 | `font-kerning` | Two texts that differed only in `font-kerning` shared the cached widths and glyphs of the one that was shaped first. The key of the cache has the kerning now. | Passes. |
-| `font-collection`, `font-collection-2` | `url(file.ttc#Name)` names a face of a collection. Over HTTP the memory cache drops the fragment, and it was read from there, so the first face was always used. The request keeps the fragment now. | Pass with the changes outside the package. |
-| `multiple-feature-properties` | Two causes. `text-rendering: optimizeSpeed` did not turn off the ligatures that `font-variant-ligatures` asks for; it does now. The test needs WebKit's font `FontWithFeatures`, which only the macOS test runner installs. | Passes with the changes outside the package, which add the font to our runner. |
+| `font-collection`, `font-collection-2` | `url(file.ttc#Name)` names a face of a collection. Over HTTP the memory cache drops the fragment, and it was read from there, so the first face was always used. The request keeps the fragment now. | Pass. |
+| `multiple-feature-properties` | Two causes. `text-rendering: optimizeSpeed` did not turn off the ligatures that `font-variant-ligatures` asks for; it does now. The test needs WebKit's font `FontWithFeatures`, which only the macOS test runner installs. | Passes; our runner installs the font now. |
 | `otsvg-spacing` | A script draws the text into a canvas, and the reftest runner runs no scripts. In a page, glyphs that a font draws with SVG were blank: the engine had Skia's decoder for them and did not install it. It does now. | Fails. |
 | `synthetic-bold-transformed` | The reference is how Core Graphics makes a bold: the glyph drawn twice, one pixel apart. Skia thickens the outline. Both look bold, and the pixels differ. | Fails. |
 | `international/synthesized-italic-vertical` | The glyph is slanted along the vertical line now, as the test asks. It checks that a rectangle stays empty, 32 pixels from the corner, and that needs a font with lines as high as its size, and the right vertical origin ([group 160](lt-upright-vertical-origin.md)). | Fails. |

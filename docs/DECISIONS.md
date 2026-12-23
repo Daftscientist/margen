@@ -2262,4 +2262,4 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 - Slant vertical text by drawing each glyph as a path. Rejected: colour glyphs have no path.
 - Take British hyphenation patterns from a browser installed on the machine. Rejected: they are in a compiled form without their source or licence text.
 
-**Result.** One more web-platform-test (`font-feature-resolution-002`) and one more LayoutTest (`font-kerning`) pass, and 7 and 3 more with the package's patch to files outside its paths, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,504 tests, all of which pass with and without the patch.
+**Result.** 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,511 tests.

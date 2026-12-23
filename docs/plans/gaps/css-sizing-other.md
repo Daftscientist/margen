@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 24 (24 WPT reftests); the list is [tests/css-sizing-other.txt](tests/css-sizing-other.txt) |
+| Tests in this group | 21 (21 WPT reftests); the list is [tests/css-sizing-other.txt](tests/css-sizing-other.txt). Opened with 24 |
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `rendertree`, `cssstyle` |
 | Effort estimate | 4 days |
@@ -17,7 +17,7 @@ Separate causes: `min-content` and `max-content` as a block size are computed wi
 
 Examples: `css/css-sizing/aspect-ratio/flex-aspect-ratio-038.html`, `css/css-sizing/replaced-max-width-with-height-min-content.html`.
 
-Found 2026-12-23 by the package `gap-text-fonts-g`: `grid-aspect-ratio-017`, `intrinsic-size-014` and `intrinsic-size-015` fail for one reason. `RenderBlock::computeIntrinsicLogicalWidthContributions` takes the width of the content for a box with `width: min-content` before it looks at the aspect ratio, so an empty box with a height and a ratio adds nothing to the width of its parent. The three passed until 2026-12-22.
+Fixed 2026-12-23 by the package `gap-text-fonts-g`: `grid-aspect-ratio-017`, `intrinsic-size-014` and `intrinsic-size-015`. An empty box with `width: min-content`, a height and an aspect ratio added nothing to the width of its parent.
 
 ### Brief
 

@@ -48,6 +48,6 @@ The other 15 of the full run are not in the subset:
 - **A small difference with the new font (4).** The causes were found on 2026-12-23:
   - `tab-size-inheritance-001` puts an empty 20px box after a tab in 20px `monospace`. The ascent of Noto Sans Mono is 21px, so the box sits one pixel lower than the plain block of the reference. The layout is right; the test passes with a font whose ascent is at most its size.
   - `white-space-pre-wrap-trailing-spaces-021` has 32px `monospace` in lines of 40px. The text area of Noto Sans Mono is 44px tall, so the background of the text covers a pixel of the border. The reference clips its content. The layout is right for this font.
-  - `css3-counter-styles-016` and `text-combine-upright-rtl-002` measured Hebrew text in another direction than they painted it, so the width had the kerning of other pairs of letters. That was a fault of the engine. The fix is in files outside the fonts, in the patch of the package `gap-text-fonts-g`.
+  - `css3-counter-styles-016` and `text-combine-upright-rtl-002` measured Hebrew text in another direction than they painted it, so the width had the kerning of other pairs of letters. That was a fault of the engine, fixed on 2026-12-23.
 
 Of the 28 gained, 8 are counter styles in scripts such as Georgian and Myanmar. The bundle has no font for them, so both pages show missing-glyph boxes: these passes say little.
