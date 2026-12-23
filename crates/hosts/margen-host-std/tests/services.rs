@@ -84,3 +84,50 @@ fn stack_of_another_thread_is_assumed_small() {
     .join()
     .unwrap();
 }
+
+#[test]
+fn files_are_the_systems() {
+    use margen_platform::{files, FileKind};
+
+    let directory = std::env::temp_dir().join(format!("margen-host-std-files-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&directory);
+    std::fs::create_dir_all(directory.join("inner")).unwrap();
+    std::fs::write(directory.join("a.txt"), b"hello").unwrap();
+    let path = |name: &str| directory.join(name).to_str().unwrap().to_owned();
+
+    let info = files::info(&path("a.txt"), true).unwrap();
+    assert_eq!((info.kind, info.size), (FileKind::Regular, 5));
+    let modified = info.modified_nanos.unwrap();
+    assert!((time::wall_nanos() - modified).abs() < 60_000_000_000, "written just now");
+    assert_eq!(files::info(&path("inner"), true).unwrap().kind, FileKind::Directory);
+    assert_eq!(files::info(&path("missing"), true), None);
+
+    assert_eq!(files::read(&path("a.txt")).unwrap(), b"hello");
+    assert_eq!(files::read(&path("missing")), None);
+
+    let mut entries: Vec<_> = files::list(directory.to_str().unwrap()).unwrap().into_iter().map(|e| (e.name, e.kind)).collect();
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+    assert_eq!(entries, [("a.txt".to_owned(), FileKind::Regular), ("inner".to_owned(), FileKind::Directory)]);
+
+    assert!(!files::remove(&path("inner")), "only files");
+    assert!(files::remove(&path("a.txt")));
+    assert!(!files::remove(&path("a.txt")), "already gone");
+    std::fs::remove_dir_all(&directory).unwrap();
+}
+
+#[test]
+fn the_machine_is_known() {
+    use margen_platform::system;
+
+    let memory = system::memory_status().expect("known on Linux, macOS and Windows");
+    assert!(memory.total > 64 << 20, "{memory:?}");
+    assert!(memory.used_by_process > 0 && memory.used_by_process < memory.total, "{memory:?}");
+    assert!(system::processor_count() >= 1);
+    assert_eq!(system::process_id(), std::process::id());
+
+    // Every time zone is within a day of UTC, in whole minutes since 1972.
+    for unix_seconds in [1_700_000_000, 1_720_000_000] {
+        let offset = system::local_time_offset(unix_seconds);
+        assert!(offset.seconds.abs() < 86_400 && offset.seconds % 60 == 0, "{offset:?}");
+    }
+}

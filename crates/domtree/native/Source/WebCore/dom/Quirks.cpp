@@ -28,7 +28,9 @@
 
 #include "Attr.h"
 #include "ContainerNodeInlines.h"
+#if !USE(MARGEN_PLATFORM)
 #include "DNS.h"
+#endif
 #include "DatasetDOMStringMap.h"
 #include "DeprecatedGlobalSettings.h"
 #include "DocumentQuirks.h"
@@ -586,9 +588,15 @@ bool Quirks::shouldAllowMixedContentConnectionToLoopback(const URL& url)
 {
     if (m_document->url().host() != "account.battle.net"_s || m_document->url().path().startsWith("/login"_s))
         return false;
+#if USE(MARGEN_PLATFORM)
+    // The one loopback address the code below finds: the URL parser has written every spelling of it this way, and the
+    // brackets a URL puts around an IPv6 address keep IPAddress from reading one.
+    return url.host() == "127.0.0.1"_s;
+#else
     if (auto address = IPAddress::fromString(url.host().toStringWithoutCopying()))
         return address->isLoopback();
     return false;
+#endif
 }
 
 // FIXME: Remove after the site is fixed, <rdar://problem/50374200>

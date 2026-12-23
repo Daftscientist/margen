@@ -2281,6 +2281,7 @@ path = [
     "**/FileSizeFormatter.cpp",
     "**/FileSizeFormatter.h",
     "**/FileSystem.cpp",
+    "**/FileSystemMargen.cpp",
     "**/FillMode.h",
     "**/Filter.cpp",
     "**/FilterEffectApplier.h",

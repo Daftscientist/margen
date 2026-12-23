@@ -124,6 +124,49 @@ MargenFontData* margen_platform_font_list_load(const MargenFontList*, size_t ind
 void margen_platform_font_data_free(MargenFontData*);
 void margen_platform_font_list_free(MargenFontList*);
 
+/* Files a document may name. Paths are UTF-8 and need no terminator. A host without files answers as if every file
+   were missing. */
+
+enum { MARGEN_FILE_KIND_REGULAR = 0, MARGEN_FILE_KIND_DIRECTORY = 1, MARGEN_FILE_KIND_SYMBOLIC_LINK = 2 };
+
+typedef struct MargenFileInfo {
+    uint64_t size;
+    /* Nanoseconds since 1970-01-01 00:00:00 UTC; meaningful when has_modified_nanos. */
+    int64_t modified_nanos;
+    /* Tells the file from others on its volume; meaningful when has_id. */
+    uint64_t id;
+    /* The volume that holds the file; meaningful when has_volume. */
+    uint64_t volume;
+    /* MARGEN_FILE_KIND_*. */
+    uint8_t kind;
+    bool has_modified_nanos;
+    bool has_id;
+    bool has_volume;
+} MargenFileInfo;
+
+/* False when there is no such file. */
+bool margen_platform_file_info(const char* path, size_t path_length, bool follow_links, MargenFileInfo* info);
+/* Reads a whole file: calls receive once with its bytes, which are valid during the call. False (without a call)
+   when the file cannot be read. */
+bool margen_platform_file_read(const char* path, size_t path_length, void (*receive)(void* context, const uint8_t* bytes, size_t length), void* context);
+/* Removes a file, not a directory. */
+bool margen_platform_file_remove(const char* path, size_t path_length);
+/* Calls receive with the name (UTF-8, valid during the call) and MARGEN_FILE_KIND_* of each entry of a directory.
+   False when the directory cannot be read. */
+bool margen_platform_directory_list(const char* path, size_t path_length, void (*receive)(void* context, const char* name, size_t name_length, uint8_t kind), void* context);
+
+/* The machine and the process. */
+
+/* Seconds to add to UTC to get local time at unix_seconds (since 1970-01-01 00:00:00 UTC), daylight saving included;
+   0 when the host does not know the time zone. *daylight_saving is set to whether daylight saving is in force. */
+int32_t margen_platform_local_time_offset(int64_t unix_seconds, bool* daylight_saving);
+/* The machine's memory and what this process occupies of it, in bytes. False when the host cannot tell. */
+bool margen_platform_memory_status(uint64_t* total, uint64_t* used_by_process);
+/* How many threads can usefully run at once; at least 1. */
+size_t margen_platform_processor_count(void);
+/* The number of this process, for messages. */
+uint32_t margen_platform_process_id(void);
+
 #ifdef __cplusplus
 }
 #endif
