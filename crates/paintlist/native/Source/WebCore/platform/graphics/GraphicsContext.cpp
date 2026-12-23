@@ -37,6 +37,7 @@
 #include "LayoutRoundedRect.h"
 #include "PreparedGlyphRun.h"
 #include "SystemImage.h"
+#include "TransformationMatrix.h"
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -147,6 +148,11 @@ void GraphicsContext::drawRaisedEllipse(const FloatRect& rect, const Color& elli
     drawEllipse(rect);
 
     restore();
+}
+
+void GraphicsContext::concatProjection(const TransformationMatrix& transform)
+{
+    concatCTM(transform.toAffineTransform());
 }
 
 void GraphicsContext::beginTransparencyLayer(float)
@@ -311,7 +317,7 @@ ImageDrawResult GraphicsContext::drawTiledImage(Image& image, const FloatRect& d
     }
 
     InterpolationQualityMaintainer interpolationQualityForThisScope(*this, options.interpolationQuality());
-    return image.drawTiled(*this, destination, source, tileScaleFactor, hRule, vRule, { options.compositeOperator() });
+    return image.drawTiled(*this, destination, source, tileScaleFactor, hRule, vRule, options);
 }
 
 RefPtr<NativeImage> GraphicsContext::nativeImageForDrawing(ImageBuffer& imageBuffer)

@@ -230,7 +230,7 @@ void BitmapImage::drawPattern(GraphicsContext& context, const FloatRect& destina
     else if (context.drawLuminanceMask())
         drawLuminanceMaskPattern(context, destinationRect, tileRect, transform, phase, spacing, options);
     else
-        Image::drawPattern(context, destinationRect, tileRect, transform, phase, spacing, { options, ImageOrientation::Orientation::FromImage });
+        Image::drawPattern(context, destinationRect, tileRect, transform, phase, spacing, options);
 }
 
 void BitmapImage::drawLuminanceMaskPattern(GraphicsContext& context, const FloatRect& destinationRect, const FloatRect& tileRect, const AffineTransform& transform, const FloatPoint& phase, const FloatSize& spacing, ImagePaintingOptions options)
@@ -248,7 +248,7 @@ void BitmapImage::drawLuminanceMaskPattern(GraphicsContext& context, const Float
     setImageObserver(nullptr);
 
     auto bufferRect = FloatRect { { }, buffer->logicalSize() };
-    draw(buffer->context(), bufferRect, tileRect, { options, DecodingMode::Synchronous, ImageOrientation::Orientation::FromImage });
+    draw(buffer->context(), bufferRect, tileRect, { options, DecodingMode::Synchronous });
 
     setImageObserver(WTF::move(observer));
     buffer->convertToLuminanceMask();

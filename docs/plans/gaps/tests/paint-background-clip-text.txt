@@ -1,0 +1,9 @@
+wpt-reftest	css/css-backgrounds/background-clip/clip-border-area-complex-color.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-blend-mode.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-constrain-geometry.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-multiline-background-image.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-multiline-linebreak.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-relative-child.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-stacking-context-child-002.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-stacking-context-child.html
+wpt-reftest	css/css-backgrounds/background-clip/clip-text-text-decorations.html

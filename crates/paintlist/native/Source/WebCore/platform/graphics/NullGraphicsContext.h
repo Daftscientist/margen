@@ -97,6 +97,7 @@ private:
     void rotate(float) final { }
     void translate(float, float) final { }
     void concatCTM(const AffineTransform&) final { }
+    void concatProjection(const TransformationMatrix&) final { }
     void setCTM(const AffineTransform&) final { }
     AffineTransform getCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const final { return { }; }
     void clearRect(const FloatRect&) final { }

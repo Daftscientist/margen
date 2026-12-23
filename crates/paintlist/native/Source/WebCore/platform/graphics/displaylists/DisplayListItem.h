@@ -52,6 +52,7 @@ class ClipOutToPath;
 class ClipPath;
 class ClipToImageBuffer;
 class ConcatenateCTM;
+class ConcatenateProjection;
 class DrawControlPart;
 class DrawDotsForDocumentMarker;
 class DrawEllipse;
@@ -172,6 +173,7 @@ using Item = Variant
     , EndPage
     , SetURLForRect
     , DrawPreparedGlyphRun
+    , ConcatenateProjection
 >;
 
 enum class AsTextFlag : uint8_t {

@@ -1028,7 +1028,7 @@ Measure each crate's release archive to locate growth and separately measure the
 - **Release profile, not debug.** The crates' tests under the sanitizers build with `--release`, as `margen-build` does: a debug build (WebKit's assertions on) does not link today, because the logging the assertions use (`WebCore::notImplementedLoggingChannel`, `operator<<` for `ScrollBehavior`) is not in any crate. WebKit's assertions are therefore not exercised. Recorded in [STUBS.md](STUBS.md).
 - **A suppression list for known, harmless undefined behaviour (`.depot/ubsan.supp`), and no `-fno-sanitize` flags.** Running every crate's tests and the fuzz targets found seven kinds of report, in WTF, in layout and in the CSS parser, that are undefined by the standard and harmless on the supported CPUs: null pointers passed to `memcpy` with size 0, misaligned loads in the fast string comparison, a misaligned `String` reference in the inline display box, the hash tables' "deleted" address cast to a pointer, and a NaN converted to `long`, a number too large for `int` in the CSS number pool. A flag such as `-fno-sanitize=nonnull-attribute` would silence that check everywhere, including the places where a null really is a bug. The list names the files, says why, and says what removes each entry; the fixes are in `margen-wtf` and the layout code, not owned by this work. The build is not made with `-fno-sanitize-recover`, so that a suppressed report lets the program go on; `halt_on_error=1` stops it on every other report. Alternative: fix the three sites now (rejected for this work: they are in files another package owns).
 - **Findings that are not fixed here are reported with a patch, not worked around.** The first fuzz run found two bugs in Margen's own FFI shims (property-name lookup in `cssparse`, and `Document::create_element` in `domtree`; described in [FUZZING.md](FUZZING.md)). The owners applied the fixes in #139 and moved the input to `fuzz/regressions/css_values/`.
-- **CI needs three Depot settings and skips without them.** The jobs print a notice and stop, rather than fail, in a clone or fork that has no Depot account. Fork pull requests are not run (they have no secrets).
+- **CI needs three Depot settings and skips without them.** The jobs print a notice and stop, rather than fail, in a clone or fork that has no Depot account. Fork pull requests are not run (they have no secrets). *Replaced on 2026-12-22: the jobs need no secret and never skip themselves ("every check runs on GitHub's own runners", below).*
 - **OSS-Fuzz files are ready, not submitted.** `fuzz/oss-fuzz/` has the three files OSS-Fuzz asks for. They need a maintainer's contact address (left empty) and a pull request to google/oss-fuzz; `build.sh` follows the Depot job and has not been run in OSS-Fuzz's own image. Only AddressSanitizer is listed there: UndefinedBehaviorSanitizer would report the sites above until they are fixed, because OSS-Fuzz cannot read `.depot/ubsan.supp`.
 - **`upstream-sync.py` maps files, it does not merge.** It reads where a file lives from its path and `PROVENANCE.tsv`, creates one patch per file and commit, and applies it with `git apply` if it fits, with the surrounding lines ignored if it nearly fits, and not at all otherwise (it writes the patch for a person). Alternatives: `git cherry-pick` or `git merge` of an upstream remote (rejected: the file paths and the history differ, so git cannot match the files up), or a rebase of the whole tree onto each WebKit release (rejected: Margen has cut and changed too much of WebCore for that to be cheaper than going through the security fixes). What counts as a security fix is decided from the commit message's wording, because WebKit's own security advisories name CVEs but not commits; the report asks for a person to read the commits it did not select.
 
@@ -2032,6 +2032,18 @@ Fixes that also change normal grids. The first four and the last were each confi
 
 **Result.** 471 more tests of `css/css-grid` pass (2,540 of 2,601) and 23 of `css/css-flexbox`. The 61 that remain are in groups 110 to 114 of the [gap list](plans/conformance-gaps.md).
 
+## 2026-12-22: every check runs on GitHub's own runners
+
+The examples, fuzz and sanitizer jobs asked for a Depot secret that the repository does not have and will not get (the owner's decision), skipped themselves and showed green. The release workflow could not run at all. They now build on GitHub-hosted runners, as the engine and bindings jobs do.
+
+- **No job skips itself.** A job runs its work or fails. Each one checks for a result of every step, crate, fuzz target or release file it was asked for, so a missing result is a failure and not a pass. This paid off at once: the first complete sanitizer run found three defects ([FUZZING.md](FUZZING.md#what-the-run-of-every-crate-found-2026-12-22)).
+- **Fuzzers and sanitizers run nightly and by hand, not on each push to `main`.** On four cores they take from half an hour, with a full cache, to several hours. A pull request that changes the fuzzers or their tools runs a short form.
+- **Two kinds of compiler cache.** The examples and the release compile the library that the bindings job compiles, with the same compiler and flags, so all three share its cache and add almost nothing to it. A sanitized build shares nothing with a normal one; each of its four jobs has a cache directory of its own, stored as one archive (at most 1 GB for the crates' tests and 512 MB for each other job), because fetching thousands of objects one by one is slower. Rejected: one entry per object for these too, which would fill the repository's 10 GB with small entries and push out the others.
+- **A run that is cut off is not lost.** The shared cache stores each object when it is compiled. The security jobs stop building after five of the six hours a job may take, save their cache and fail; the next run goes on from there. The tests of the whole engine have a job of their own: they compile the engine a second time, and the first run from an empty cache did not finish them after the crates in five hours. Apart, each fits.
+- **The steps are scripts,** in `scripts/gha-build/` (`examples.sh`, `security.sh`, `release.sh`), so that GitHub's runners and the Depot images can run the same files.
+- **A release rehearsal can publish nothing.** Its job may only read: the repository, and the packages on ghcr.io, so it builds its toolchain image each time instead of storing it. Publishing needs the push of a release tag. A manual run never publishes; before, one started on a release tag would have.
+- **PyPI gets the wheel only.** The publish job pointed PyPI's action at the folder with every file of the release, and that action uploads the whole folder.
+
 ## 2026-12-22: block layout next to floats (gap-block-floats)
 
 **Problem.** A block beside a float has to choose its width, its position and whether it fits, and these three used three different rules for margins. Clearance was decided before all collapsing margins were known. Several web-platform-tests in this area contradict browsers, LayoutTests or each other.
@@ -2140,6 +2152,29 @@ Fixes that also change normal grids. The first four and the last were each confi
 - The padding of a cell is not added to its percentage width in a table with `table-layout: fixed`. WebKit does it since a later version, so this changes when the pinned LayoutTests move.
 
 **What belongs together.** `RenderTableSection` as a block needs the changes to `RenderBoxModelObject` and `RenderBox`: without them sticky table headers stop sticking and `overflow` clips row groups.
+
+## 2026-12-22: painting 3D transforms without a compositor, and what the painting tests settled (gap-paint)
+
+**Problem.** WebKit draws 3D scenes in its compositor. The engine has none, and WebKit's software painter flattens every transform: no perspective, no shared space, no depth order, no hidden back faces. Other painting tests failed for smaller reasons, and some of them ask for something that WebKit's own tests contradict.
+
+**Decision.**
+
+- **The painter draws a 3D rendering context itself.** Each layer in it becomes a plane. Planes that cross are split, all are sorted from back to front (`DepthSortedPlanes.h`), and planes in the same place keep the order CSS paints them in. If every plane is in one place, the flat code runs.
+- **Perspective is a separate state of the graphics context, not part of its matrix.** `GraphicsContext::concatProjection()` applies a projection after the current matrix, which is affine and cannot hold one. Code that reads or restores the matrix keeps working on the projected plane. A display list records it as an item of its own (`concatenate-projection`), and a context that cannot project draws the affine part.
+- **A transform on the root element does not move the background of the canvas** (CSS Transforms 1, 3).
+- **Gradient stops keep colours outside sRGB until they are mixed.** Only the mixed colour is clamped. A component that is `none` takes the value of the neighbouring stop, so a stop can have one colour towards each side.
+- **A `<mask>` element in `mask-image` is a layer of its own kind.** It has its own region, and the properties that place, size, repeat and clip an image do not apply to it.
+- **The corners of a spread shadow follow CSS Borders 4.** The rule is in the shadow painter and not in the shared shape code, because outlines and margin boxes grow by other rules. Putting it in the shared code broke them.
+- **`clip-path` on an inline of several lines keeps WebKit's box,** the rectangle around all its boxes. The specification does not say which box to take. Four web-platform-tests want the first line's box and one LayoutTest wants WebKit's; the list of passing LayoutTests only grows.
+
+**Alternatives.**
+
+- Turning on WebKit's compositor in software. Rejected: a display list has to hold the scene without layer backings, and the compositor belongs to hosts that draw on a GPU.
+- Making the current matrix a 4x4 matrix. Rejected: every painter and every backend reads it as an affine one.
+- Drawing each plane into a bitmap and warping it. Rejected: text and shapes would lose their edges, and the display list would hold pictures in place of drawing.
+- Turning on the layer-based SVG engine so that SVG has 3D transforms too. Rejected here: "drawing SVG" above keeps WebKit's default engine.
+
+**Result.** 138 more web-platform-tests pass (21,732 of 22,820), and 3 more LayoutTests, with no regression in the web-platform-tests or the render tree dumps. One LayoutTest regressed: `svg/compositing/svg-poster-circle.html` compares an SVG scene with an HTML scene and passed while both were drawn flat ([STUBS.md](STUBS.md#painting-gaps-2026-12-22)). It left `tests/layouttests/pass.txt` as KI-15 of [KNOWN-ISSUES.md](KNOWN-ISSUES.md). With the package's changes to files outside its paths, 21,791 web-platform-tests and 1,879 of 2,133 LayoutTests pass.
 
 ## 2026-12-22: second names, second colours and a size that is not the page size (gap-css-e)
 
