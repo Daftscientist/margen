@@ -2,12 +2,12 @@
 
 Compiling Margen's C++ takes more CPU, memory and disk than a laptop comfortably has, so the two build tools run their work on a remote machine and bring back only the results:
 
-- [`scripts/margen-build`](../scripts/margen-build) builds and tests crates, each on its own.
+- [`scripts/margen-build`](../scripts/margen-build) builds and tests crates, each on its own, on Linux, macOS or Windows, or builds them for a target with no operating system.
 - [`scripts/margen-engine`](../scripts/margen-engine) builds the integrated engine and runs its checks: the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests ([TESTING.md](TESTING.md)).
 
 Each has two backends, Depot and GitHub Actions. They take the same command line, run the same commands in the same image, write the same files and exit with the same codes, so a script that calls the tools does not need to know which one ran.
 
-Contents: [Choosing a backend](#choosing-a-backend) · [Depot](#depot) · [GitHub Actions](#github-actions) · [What both write](#what-both-write) · [Caches](#caches) · [Times](#times) · [The engine workflow](#the-engine-workflow) · [Troubleshooting](#troubleshooting)
+Contents: [Choosing a backend](#choosing-a-backend) · [Depot](#depot) · [GitHub Actions](#github-actions) · [Other systems](#other-systems) · [What both write](#what-both-write) · [Caches](#caches) · [Times](#times) · [The engine workflow](#the-engine-workflow) · [The Platforms and Size workflows](#the-platforms-and-size-workflows) · [Troubleshooting](#troubleshooting)
 
 ## Choosing a backend
 
@@ -37,7 +37,7 @@ The tools run `depot build` on [`.depot/cargo.Dockerfile`](../.depot/cargo.Docke
 |---|---|
 | `DEPOT_PROJECT` | what `~/bin/margen-depot-project` prints, if you have such a script (it can spread checkouts over several projects), else `id` in `depot.json` |
 | `DEPOT_TOKEN`, `DEPOT_ORG` | `api_token` and `org_id` in `~/.config/depot/depot.yaml`, written by `depot login` |
-| `DEPOT_BIN` | `depot` on the `PATH`, else `~/.depot/bin/depot`. A wrapper set here (such as [`scripts/size-report.py`](../scripts/size-report.py)) always means Depot. |
+| `DEPOT_BIN` | `depot` on the `PATH`, else `~/.depot/bin/depot`. Set to another CLI or a wrapper around it, it always means Depot. |
 | `MARGEN_ENGINE_CACHE_NS` | none: a suffix for the engine's cache mounts, to try a change to the engine stage on a separate build tree |
 
 ## GitHub Actions
@@ -73,6 +73,23 @@ On the runner, the workflow uses the same images as Depot: the toolchain stage o
 
 To use it from a fork, enable Actions on the fork and keep its `main` up to date with this repository; the tool pushes to your fork's `origin` and runs the fork's workflow.
 
+### Other systems
+
+`MARGEN_BUILD_SYSTEM` chooses what `margen-build` builds for. The default is `linux`:
+
+| Value | What happens | Runner |
+|---|---|---|
+| `linux` | Builds and tests the crates, on either backend | Ubuntu 24.04, in the toolchain image |
+| `macos` | Builds and tests them | macOS 15 on Apple silicon |
+| `windows` | Builds and tests them | Windows Server 2022, x86-64 |
+| `thumbv7em-none-eabihf`, `wasm32-unknown-unknown` | Builds them for a target with no operating system, C++ included, without the ready-made platform host. Nothing can run the tests, so the result line says `test=NONE` | Ubuntu 24.04 |
+
+```bash
+MARGEN_BUILD_SYSTEM=windows scripts/margen-build cssparse htmlparse
+```
+
+All but `linux` always build on GitHub Actions, because Depot's builders run Linux; with `MARGEN_BUILDER=depot` the tool refuses. macOS and Windows have no container image to build in, so [`scripts/gha-build/system.sh`](../scripts/gha-build/system.sh) installs the compiler and the libraries on the runner first, and the same [`crates.sh`](../scripts/gha-build/crates.sh) runs after it. What works on each system is in [PLATFORMS.md](PLATFORMS.md).
+
 ### What becomes public
 
 Everyone who can read the repository can see what this backend pushes, and this repository is public. That also holds when the tool falls back to GitHub Actions by itself; set `MARGEN_BUILDER=depot` to rule that out. What is pushed:
@@ -86,7 +103,7 @@ Deleting the throwaway ref does not erase the commit. GitHub can go on serving i
 
 | Tool | Directory | Files |
 |---|---|---|
-| `margen-build` | `.margen-build/` | `<crate>.build.log`, `<crate>.test.log`, `results.txt` (the result lines printed at the end), `sccache.txt` (compiler cache statistics), and the remote run's log: `depot.log` or `gha.log` (with the run's address) |
+| `margen-build` | `.margen-build/` | `<crate>.build.log`, `<crate>.test.log`, `results.txt` (the result lines printed at the end), `sizes.tsv` (the size of what each crate built, in bytes), `sccache.txt` (compiler cache statistics), and the remote run's log: `depot.log` or `gha.log` (with the run's address) |
 | `margen-engine` | `build/.margen-engine/` | `result/` with `summary.txt` (one line per step, then `result: PASS` or `FAIL`) and the step logs and results that [TESTING.md](TESTING.md#running-it-yourself) lists, and the remote run's log, `depot.log` or `gha.log` |
 
 Exit codes are the same on both. `margen-build`: 0 when every crate built and passed its tests, 1 when one did not or the remote build did not finish, 2 for a usage or setup error. `margen-engine`: 0 when every step passed, 1 when a step failed, 2 for a usage or infrastructure error.
@@ -96,6 +113,7 @@ Exit codes are the same on both. `margen-build`: 0 when every crate built and pa
 | Cache | Depot | GitHub Actions |
 |---|---|---|
 | Crates' compiler cache (sccache, Rust and C++) | Depot Cache | GitHub Actions cache (`SCCACHE_GHA_ENABLED`) |
+| The same for the [other systems](#other-systems) | not built there | GitHub Actions cache, as one archive per system (100 to 150 MB): restored at the start, saved at the end, older entries deleted |
 | Cargo registry | a cache mount on the builder | GitHub Actions cache, keyed by `Cargo.lock` |
 | Crates' `target/` | none: each run starts empty and the compiler cache fills it | none, for the same results and because a fresh checkout's file times make Cargo rebuild the workspace crates anyway |
 | Engine build tree | kept on the builder | none: each run configures afresh |
@@ -103,7 +121,7 @@ Exit codes are the same on both. `margen-build`: 0 when every crate built and pa
 | Test-suite checkouts (WPT, LayoutTests) | kept on the builder | GitHub Actions cache, keyed by the pinned revisions and saved only once completely fetched |
 | Toolchain images | Depot's layer cache | `ghcr.io/<owner>/<repository>-<cargo, engine or bindings>-toolchain:<hash of the Dockerfile>` |
 
-A GitHub Actions cache entry written on one branch can be read only on that branch, and entries written on `main` everywhere. That is why the tools start the workflow on `main`. A pull request's engine run reads `main`'s caches. The repository's cache space is limited (10 GB) and the oldest entries go first, so the engine job keeps only the two newest of its compiler caches.
+A GitHub Actions cache entry written on one branch can be read only on that branch, and entries written on `main` everywhere. That is why the tools start the workflow on `main`. A pull request reads `main`'s caches. Its crate builds add nothing to them, because only its own later runs could use what they add. The repository's cache space is limited (10 GB) and the oldest entries go first, so the engine job keeps only the two newest of its compiler caches.
 
 Every cache on GitHub Actions belongs to a named set, `shared` unless `MARGEN_GHA_CACHE` names another. A new name starts with empty caches; that is how the cold times below were measured.
 
@@ -132,6 +150,13 @@ Both backends gave the same results: the same tests passed in each crate, and th
 ## The engine workflow
 
 The [engine workflow](../.github/workflows/engine.yml) runs on every pull request to `main` and every push to `main`. With the repository secret `DEPOT_TOKEN` and the variable `DEPOT_PROJECT` it runs `scripts/margen-engine` on Depot. Without them, including for pull requests from forks, and also when Depot gives no result at all (a token that no longer works, an ended plan), it runs the engine job of the remote build workflow on a GitHub-hosted runner instead, with the shared caches of `main`. Either backend fails the workflow when a step fails. Either way the results are kept as the `engine-results` artifact, shown in the job summary and, after a push to `main`, written into the README.
+
+## The Platforms and Size workflows
+
+Both build through the same remote build workflow, on GitHub-hosted runners with no secret, on every pull request and every push to `main`:
+
+- The [Platforms workflow](../.github/workflows/platforms.yml) builds the core crates on all five [systems](#other-systems) and tests them on the three that can run them. A pull request builds the crates its changes can affect: those with a changed file and every crate that uses one of them ([`core-crates.py`](../scripts/gha-build/core-crates.py)). A change to something all crates share, such as `Cargo.lock` or the build scripts, builds all of them. To run it by hand on any commit: `gh workflow run platforms.yml -f sha=<commit>`.
+- The [Size workflow](../.github/workflows/size.yml) builds every package and compares its size with the [budget](SIZE.md). The engine is measured on `main` and in manual runs only.
 
 ## Troubleshooting
 
