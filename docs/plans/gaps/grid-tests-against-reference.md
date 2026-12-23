@@ -1,10 +1,10 @@
-# Grid tests whose reference does not follow the specification or needs another font
+# Grid and flexbox tests whose reference does not follow the specification or needs another font
 
 A package brief from the [conformance gap list](../conformance-gaps.md). Package id: `gap-grid-tests-against-reference`. Opened by the package `gap-grid-lanes` (2026-12-22) with tests of `css/css-grid` that were in no group.
 
 | | |
 |---|---|
-| Tests in this group | 24 (2 WPT cases and 22 WPT reftests); the list is [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
+| Tests in this group | 35 (2 WPT cases and 33 WPT reftests); the list is [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
 | First goal (stage) | harness issue |
 | Crates | none (the test lists) |
 | Effort estimate | 1 days |
@@ -33,6 +33,17 @@ Each of these was compared with its reference and with the specification. None i
 | `row-item-minmax-img-002` | Is a normal grid that is 4px wide around an image that is 104px wide: the image counts with the width that its zero height gives, and is then laid out with its natural width. The grid lanes container is as wide as the image. |
 | `subgrid-item-with-margin-left-auto` | Has another sentence of text than the test. |
 | `grid-template-{columns,rows}-intrinsic-auto-repeat-computed-withcontent`, one case each | Keeps three repeated tracks open for one item that spans one track. The other `auto-fit` cases of the same files collapse all tracks but one, and pass. |
+
+Moved here from groups 110, 113 and 118 by `gap-layout-f` (2026-12-23):
+
+| Tests | What the reference does |
+|---|---|
+| `grid-item-content-baseline-001` to `-004` | Moves the content of an item with the opposite block direction by a margin on the wrong side. `-003` also expects the added space inside the padding. |
+| `grid-item-mixed-baseline-001` | Has `align-self: baseline` on an item that has `self-start` in the test. |
+| `grid-baseline-justify-001` | Aligns vertical text by its alphabetic baseline; vertical text has a central one. Chrome gives the same page as ours. |
+| `grid-lanes-grid-item-content-baseline-001` | Aligns baselines in the stacking axis, which CSS Grid 3 (section 6.5) excludes. |
+| `flex-abspos-align-self-safe-outer-cb-001`, `-002` | In the two containers with vertical text, applies `safe` to the other axis than the one that `align-self` works in. Chrome does the same. Ours keeps the box from going past the start edge ([CSS Align 3, section 4.4.1.2](https://drafts.csswg.org/css-align-3/#auto-safety-position)). |
+| `column-subgrid-orthogonal-writing-mode-001`, `-002` | Forces a line break in vertical text that has room for one line ([CSS Writing Modes 4, section 7.3](https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto)). Chrome passes the first and fails the second. |
 
 1. When the WPT revision is moved, compare these tests again and take the ones whose reference changed out of this list.
 2. The anti-aliasing cases have the cause of [group 44](wpt-ref-subpixel-text-offset.md); check them when that one changes.

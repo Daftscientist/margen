@@ -97,7 +97,7 @@ Three things to know before you start one:
 | 214 | [offset-path: url() to a shape, and ray()](gaps/css-motion-path.md) | 12 | 2 | 6.0 | style | cssstyle, svgdom | probable |
 | 215 | [Intrinsic sizes: aspect ratios, min-content heights, and the ch and ic units](gaps/css-sizing-other.md) | 24 | 4 | 6.0 | layout | boxlayout, rendertree, cssstyle | unconfirmed |
 | 216 | [Anchor positioning: transforms, columns, and interestfor](gaps/css-anchor-position-other.md) | 22 | 4 | 5.5 | layout | rendertree, cssstyle | unconfirmed |
-| 217 | [Columns: grid containers that break between columns](gaps/css-break-grid.md) | 40 | 7 | 5.7 | layout | rendertree, boxlayout | probable |
+| 217 | [Columns: grid containers that break between columns](gaps/css-break-grid.md) | 41 | 7 | 5.9 | layout | rendertree, boxlayout | probable |
 | 218 | [baseline-shift and alignment-baseline outside SVG](gaps/css-baseline-shift.md) | 10 | 2 | 5.0 | layout | boxlayout, cssstyle | checked |
 | 219 | [calc-size()](gaps/css-calc-size.md) | 20 | 4 | 5.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 220 | [Eighteen tests with causes of their own](gaps/css-singletons.md) | 18 | 4 | 4.5 | style | cssstyle, domtree, boxlayout | unconfirmed |

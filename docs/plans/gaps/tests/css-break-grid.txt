@@ -38,3 +38,4 @@ wpt-reftest	css/css-break/grid/monolithic-overflow-009.html
 wpt-reftest	css/css-break/grid/subgrid/subgrid-container-fragmentation-003.html
 wpt-reftest	css/css-break/grid/subgrid/subgrid-container-fragmentation-004.html
 wpt-reftest	css/css-break/grid/subgrid/subgrid-container-fragmentation-005.html
+wpt-reftest	css/css-grid/alignment/grid-item-mixed-baseline-004.html

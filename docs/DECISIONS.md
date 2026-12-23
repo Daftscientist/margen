@@ -2197,3 +2197,25 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 - Leaving out modules Margen has not started, such as gap decorations (493 failures). Rejected: they are in scope, and the scope file is the place to say when something is not.
 - Showing conformance with and without the new tests. Rejected: two figures for one thing. The date and the reason are beside the figure instead.
 - Running the full tier of `scripts/run-reftests.sh` in the engine job. Rejected: it has its own list of directories and expected results, and most of its tests are now in the subset.
+
+## 2026-12-23: positioning, flexbox and grid baselines: what follows the specification, and what stays WebKit's way (gap-layout-f)
+
+**Problem.** Nine groups of the [conformance gap list](plans/conformance-gaps.md) were about where positioned boxes, flex items and grid items go. For some tests, the specification, the reference page and the browsers do not agree with each other.
+
+**Decision.**
+
+- **An absolutely positioned box starts on the side of the text it is in.** Its static position comes from the bidi run around it, not from the direction of the container.
+- **The containing block that a positioned inline makes goes from its first line box to its last one** (CSS Positioned Layout 3). WebKit took the box around all lines. On one line nothing changes.
+- **`order` sorts the layers of flex and grid items,** as it sorts the items that have no layer.
+- **Baseline alignment of the content of a grid item is space inside the item,** before or after its content, and counts in the size of its row. The item itself does not move.
+- **A grid with vertical text works out its widths twice.** The second time it knows the height that the rows give the text. A grid lanes container does not take the heights that an earlier layout stretched its items to: they would keep a first width that was too small.
+- **A flex item with a small `width` still counts with that width in the `max-content` and `min-content` size of its container.** The specification counts its content when the item can grow. WebKit and Chrome do not, and every page with such an item in a container that shrinks to fit would change. The two tests are in [group 150](plans/gaps/css-flexbox-content-contributions.md).
+- **Overlay scroll bars stay,** as in WebKitGTK. One test needs scroll bars that take up space ([group 151](plans/gaps/tests-with-classic-scrollbars.md)).
+- **A test whose reference contradicts the specification is not a goal.** It goes on running, and [group 114](plans/gaps/grid-tests-against-reference.md) says what is wrong with each reference.
+
+**Layout tests of our own.** The packages before this one left handwritten pages that check floats and grid lanes. Those that check something no enrolled test checks became four pages in `tests/layouttests/dumps/own/`, each with several cases and its render tree as the expected result ([README](../tests/layouttests/dumps/README.md#our-own-pages)). A dump shows each position in numbers, and does not depend on fonts or painting. The pages that change a grid lanes container after its first layout need a program that edits a live page, because the dump program runs no script. They are cases of the engine's own check of the renderers (`g5_family_plumbing.cpp`), in the package's patch to files outside its paths. The pages that only looked for crashes, and the ones that check scripts and not layout, were left out: enrolled crash tests and the script tests do that already.
+
+**Alternatives.**
+
+- Following the specification for the flex container sizes. Rejected for now: `css/css-flexbox/intrinsic-size/row-compat-001.html` guards the behaviour of the browsers.
+- Reference tests for our own pages. Rejected: a reference has to be written with other layout code, and floats beside floats have none that is simpler.
