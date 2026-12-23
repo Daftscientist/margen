@@ -443,23 +443,6 @@ class CallbackTests(Common):
         with self.assertRaises(TypeError):
             div.add_event_listener("x", 5)
 
-    def test_the_method_of_a_listener_is_looked_up_at_each_call(self):
-        div = margen.Window().document.create_element("div")
-        heard = []
-
-        class Listener:
-            def handle_event(self, event):
-                heard.append("first")
-
-        listener = Listener()
-        div.add_event_listener("x", listener)
-        div.dispatch_event(margen.Event("x"))
-        listener.handle_event = lambda event: heard.append("second")
-        div.dispatch_event(margen.Event("x"))
-        div.remove_event_listener("x", listener)
-        div.dispatch_event(margen.Event("x"))
-        self.assertEqual(heard, ["first", "second"])
-
     def test_listener_may_mutate_the_tree(self):
         document = margen.Window().document
         div = document.create_element("div")

@@ -236,6 +236,23 @@ class Engine(Common):
         self.assertEqual(order, [("ping", "A", margen.Event.BUBBLING_PHASE)])
         self.assertIsInstance(margen.Event("x").time_stamp, float)
 
+    def test_the_method_of_a_listener_is_looked_up_at_each_call(self):
+        heard = []
+
+        class Listener:
+            def handle_event(self, event):
+                heard.append("first")
+
+        listener = Listener()
+        ping = lambda: self.card.dispatch_event(margen.Event("ping"))   # noqa: E731
+        self.card.add_event_listener("ping", listener)
+        ping()
+        listener.handle_event = lambda event: heard.append("second")
+        ping()
+        self.card.remove_event_listener("ping", listener)
+        ping()
+        self.assertEqual(heard, ["first", "second"])
+
     def test_removing_a_listener_finds_it_by_identity(self):
         @dataclasses.dataclass(unsafe_hash=True)
         class Counter:
