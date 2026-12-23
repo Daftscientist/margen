@@ -342,6 +342,11 @@ public:
     inline void setBorderImageWidth(Style::BorderImageWidth&&);
     static inline Style::BorderImageWidth initialBorderImageWidth();
 
+    // 'box-decoration-break'
+    inline BoxDecorationBreak boxDecorationBreak() const;
+    inline void setBoxDecorationBreak(BoxDecorationBreak);
+    static constexpr BoxDecorationBreak initialBoxDecorationBreak();
+
     // 'box-shadow'
     inline const Style::BoxShadows& boxShadow() const;
     inline void setBoxShadow(Style::BoxShadows&&);
@@ -771,6 +776,11 @@ public:
     inline ImageRendering imageRendering() const;
     inline void setImageRendering(ImageRendering);
     static constexpr ImageRendering initialImageRendering();
+
+    // 'initial-letter'
+    inline const Style::WebkitInitialLetter& initialLetter() const;
+    inline void setInitialLetter(Style::WebkitInitialLetter&&);
+    static constexpr Style::WebkitInitialLetter initialInitialLetter();
 
     // 'input-security'
     inline InputSecurity inputSecurity() const;
@@ -1591,11 +1601,6 @@ public:
     inline void setBoxAlign(BoxAlignment);
     static constexpr BoxAlignment initialBoxAlign();
 
-    // '-webkit-box-decoration-break'
-    inline BoxDecorationBreak boxDecorationBreak() const;
-    inline void setBoxDecorationBreak(BoxDecorationBreak);
-    static constexpr BoxDecorationBreak initialBoxDecorationBreak();
-
     // '-webkit-box-direction'
     inline BoxDirection boxDirection() const;
     inline void setBoxDirection(BoxDirection);
@@ -1660,11 +1665,6 @@ public:
     inline Style::HyphenateLimitEdge hyphenateLimitBefore() const;
     inline void setHyphenateLimitBefore(Style::HyphenateLimitEdge);
     static constexpr Style::HyphenateLimitEdge initialHyphenateLimitBefore();
-
-    // '-webkit-initial-letter'
-    inline const Style::WebkitInitialLetter& initialLetter() const;
-    inline void setInitialLetter(Style::WebkitInitialLetter&&);
-    static constexpr Style::WebkitInitialLetter initialInitialLetter();
 
     // '-webkit-line-align'
     inline LineAlign lineAlign() const;

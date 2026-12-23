@@ -206,6 +206,11 @@ inline const Style::BorderImageWidth& ComputedStyleProperties::borderImageWidth(
     return m_nonInheritedData->surroundData->border.borderImage->borderImage.borderImageWidth;
 }
 
+inline BoxDecorationBreak ComputedStyleProperties::boxDecorationBreak() const
+{
+    return static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak);
+}
+
 inline const Style::BoxShadows& ComputedStyleProperties::boxShadow() const
 {
     return m_nonInheritedData->miscData->boxShadow;
@@ -629,6 +634,11 @@ inline Style::ImageOrientation ComputedStyleProperties::imageOrientation() const
 inline ImageRendering ComputedStyleProperties::imageRendering() const
 {
     return static_cast<ImageRendering>(m_inheritedRareData->imageRendering);
+}
+
+inline const Style::WebkitInitialLetter& ComputedStyleProperties::initialLetter() const
+{
+    return m_nonInheritedData->rareData->initialLetter;
 }
 
 inline InputSecurity ComputedStyleProperties::inputSecurity() const
@@ -1456,11 +1466,6 @@ inline BoxAlignment ComputedStyleProperties::boxAlign() const
     return static_cast<BoxAlignment>(m_nonInheritedData->miscData->deprecatedFlexibleBox->boxAlign);
 }
 
-inline BoxDecorationBreak ComputedStyleProperties::boxDecorationBreak() const
-{
-    return static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak);
-}
-
 inline BoxDirection ComputedStyleProperties::boxDirection() const
 {
     return static_cast<BoxDirection>(m_inheritedFlags.boxDirection);
@@ -1524,11 +1529,6 @@ inline Style::HyphenateLimitEdge ComputedStyleProperties::hyphenateLimitAfter() 
 inline Style::HyphenateLimitEdge ComputedStyleProperties::hyphenateLimitBefore() const
 {
     return m_inheritedRareData->hyphenateLimitBefore;
-}
-
-inline const Style::WebkitInitialLetter& ComputedStyleProperties::initialLetter() const
-{
-    return m_nonInheritedData->rareData->initialLetter;
 }
 
 inline LineAlign ComputedStyleProperties::lineAlign() const
