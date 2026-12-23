@@ -679,12 +679,16 @@ function load(thunksPath, apiPath) {
   }, { args: ['u64_fast', 'u64_fast'], returns: 'void' });
 
   const filterTrampoline = new ffi.JSCallback((userData, nodePointer) => {
-    // The filter threw: the engine cannot be told, so it goes on, and skipping every node leaves the walker where it was.
-    if (pendingException) return 2;
     const target = callbackTargets.get(Number(userData));
     const node = retained(Number(nodePointer), 'margen_node');
     const cb = enterCallback('node-filter', Number(userData), [{ h: traceId(Number(nodePointer)) }]);
     try {
+      if (pendingException) {
+        // The filter threw before. The engine cannot be told, so it goes on; skipping every node leaves the walker
+        // where it was, and the page's function is not called again.
+        if (cb) cb.returned = 2;
+        return 2;
+      }
       const result = typeof target === 'function' ? target(node) : target.acceptNode(node);
       const n = toNumber('u16', result);
       if (cb) cb.returned = n;
