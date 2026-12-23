@@ -72,7 +72,7 @@ const JOBS: &[(&str, Proof, &str)] = &[
     ("Make a PNG in your code", Proof::Program("picture"), "pictures"),
     ("Drive your own renderer", Proof::Program("renderer"), "pictures"),
     ("Step animations", Proof::Program("animate"), "parts"),
-    // The home page's first tile leads here: its badge has the same proof.
+    // The home page's first tile leads to this row: its badge has the same proof.
     ("Show an app interface", INTERFACES, ""),
 ];
 
@@ -200,7 +200,7 @@ fn jobs(docs: &Docs) -> Piece {
     html.push_str("</tr></thead><tbody>");
     writeln!(md, "\n|---|---|---|---|---|---|").unwrap();
     for (job, proof, guides) in JOBS {
-        write!(html, "<tr><th scope=\"row\">{}</th>", escape(job)).unwrap();
+        write!(html, "<tr id=\"{}\"><th scope=\"row\"><span>{}</span></th>", markdown::slug(job), escape(job)).unwrap();
         write!(md, "| {job} |").unwrap();
         for lang in Lang::SHOWN {
             let works = proof.holds(docs, lang);

@@ -786,7 +786,7 @@ mod tests {
         let links = Links::from([("Event".to_string(), "Event.html".to_string())]);
         let html = signature_html(Lang::Bun, "addEventListener(type: string, event: Event): void", &links);
         assert_eq!(html.matches("<a ").count(), 1, "{html}");
-        assert!(html.contains("add<wbr>Event<wbr>Listener</span>") && html.contains(": <a href=\"Event.html\">Event</a>"), "{html}");
+        assert!(html.contains("add<wbr>Event<wbr>Listener</span>") && html.contains("event: <span class=\"t\"><a href=\"Event.html\">Event</a></span>"), "{html}");
     }
 
     #[test]

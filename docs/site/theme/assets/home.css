@@ -214,15 +214,19 @@ a.tile:active > div { scale: .985; }
   .hero { padding-inline: 0; }
   h1 { font-size: 13vw; }
   .langs { flex-wrap: wrap; }
-  .sheet { --s: .29; --grow: .09; }
+  /* As large as a thumb needs its lemon, and to the right, so that its title stays whole. */
+  .see .sheet { --s: .27; --grow: .065; translate: calc(16px * var(--open)); }
+  .lines { --code-lines: 180px; }
   .pull { padding: 0 4px; font-size: 13px; }
   .pull input { width: 50px; }
   .pull button { padding: 0 4px; }
-  .chip { font-size: 13px; }
+  .stage .chip { width: max-content; max-width: 158px; padding: 3px 10px; font-size: 13px; line-height: 1.25; text-align: center; text-wrap: balance; white-space: normal; }
   .tab .file { display: none; }
   .tab .read { font-size: 12.5px; padding-inline: 6px; }
   .uses .tile > div, .flow, .go { grid-template-columns: minmax(0, 1fr); }
   .tile:is(:has(> .g1), :has(> .g4), :has(> .g5)) { grid-column: auto; }
+  .uses .tile > div { padding-left: 16px; }
+  .uses h3 { font-size: 21px; }
   .im { flex-wrap: wrap; }
   .im a { flex: 1 0 44px; }
 }
@@ -283,10 +287,10 @@ a.tile:active > div { scale: .985; }
   .see { --mid: 252px; --rest: 525px; --drop: 36px; order: 0; height: 613px; }
   .sheet { --s: .8; }
   /* Beside the picture there is room for all the code, and the highlight glides from line to line. */
-  .glide { display: block; position: absolute; inset: 0 0 auto; background: #2E381C; border-left: 4px solid var(--acid); transition: transform .38s var(--ease), height .2s; }
+  .glide { display: block; position: absolute; inset: 0 0 auto; background: #2E381C; transition: transform .38s var(--ease), height .2s; }
   .js .ln[aria-pressed] { background: none; }
   /* Until the script has measured the lines, the chosen one is its own highlight. */
-  .js .glide:not([style]) ~ .ln[aria-pressed=true] { background: #2E381C; box-shadow: inset 4px 0 var(--acid); }
+  .js .glide:not([style]) ~ .ln[aria-pressed=true] { background: #2E381C; }
   .ln { padding-block: 19px 18px; min-height: 82px; align-items: start; }
   .js .ln .each, .js .ln[aria-pressed=true] .each { height: auto; opacity: 1; }
   .js .ln b { padding-block: 0; transition: none; }

@@ -179,6 +179,9 @@ td:first-child code { white-space: nowrap; }
 .names td a { display: block; width: fit-content; }
 .names td :is(code, a) + :is(code, a) { margin-top: 5px; }
 tr:target td:first-child code { background: var(--acid); color: var(--ink); }
+/* A job of the status page that a link names stands in the middle of the screen, among the others. */
+.jobs tr { scroll-margin-top: 38vh; }
+.jobs tr:target th span { display: inline-block; background: var(--acid); color: var(--ink); border-radius: 6px; box-shadow: 0 0 0 5px var(--acid); }
 table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.45; }
 th { text-align: left; font-weight: 650; }
 :is(td, tbody th) { border-top: 1px solid var(--hair); padding: 12px 14px 12px 0; vertical-align: top; }
@@ -545,11 +548,11 @@ p.names code { display: block; width: fit-content; margin-top: 6px; }
 @media (min-width: 961px) and (pointer: fine) { .pages li a, .pages summary, .elsewhere a { min-height: 36px; padding-block: 6px; } }
 /* Where the system chooses the colours, what a background said is said by a line. */
 @media (forced-colors: active) {
-  dialog, .code, .sig, .languages a, .langs a, .your-language div a, .thumb { border: 1px solid CanvasText; }
+  dialog, .code, .sig, .ed, .languages a, .langs a, .your-language div a, .thumb { border: 1px solid CanvasText; }
   /* The logos are made for white. */
   .languages a, .langs a, .your-language div a { forced-color-adjust: none; background: #fff; color: var(--ink); }
   .languages .away img[src$="rust.svg"] { filter: none; }
-  .hits a[aria-selected=true], .languages [aria-current], .pages [aria-current], :is(.languages, .langs) a:is([data-saved=python] [data-lang=python], [data-saved=bun] [data-lang=bun], [data-saved=rust] [data-lang=rust], [data-saved=cpp] [data-lang=cpp], [data-saved=c] [data-lang=c]), .langs [aria-pressed=true] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .hits a[aria-selected=true], .languages [aria-current], .pages [aria-current], :is(.languages, .langs) a:is([data-saved=python] [data-lang=python], [data-saved=bun] [data-lang=bun], [data-saved=rust] [data-lang=rust], [data-saved=cpp] [data-lang=cpp], [data-saved=c] [data-lang=c]), .langs [aria-pressed=true], .js .ln[aria-pressed=true] { outline: 3px solid Highlight; outline-offset: -3px; }
   .toc [data-here] { border-color: Highlight; }
   .arrow::before, .steps li + li::before, .no::before { forced-color-adjust: none; background: CanvasText; }
   .yes::before { forced-color-adjust: none; }

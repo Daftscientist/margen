@@ -126,7 +126,7 @@ for (const [language, query, address] of [["python", "get_attribute", "getAttrib
   });
 }
 
-for (const [language, query, title] of [["python", "ModuleNotFoundError", "Install"], ["cpp", "find_package", "CMake"], ["rust", "getBoundingClientRect", "Measure a page"], ["c", "margen_str", "margen_str"], ["c", "margen_last_error_message", "margen_last_error_message"], ["bun", "compile", "One file to ship"], ["python", "libmargen.so: cannot open shared object file: No such file or directory", "Install"], ["python", "add class", "Change a page"], ["c", "margen_element_append_child", "margen_node_append_child"], ["rust", "set_te", "set_text_content"]]) {
+for (const [language, query, title] of [["python", "ModuleNotFoundError", "Install"], ["cpp", "find_package", "CMake"], ["rust", "getBoundingClientRect", "Measure a page"], ["c", "margen_str", "margen_str"], ["c", "margen_last_error_message", "margen_last_error_message"], ["bun", "compile", "One file to ship"], ["python", "libmargen.so: cannot open shared object file: No such file or directory", "Install"], ["python", "add class", "Change a page"], ["c", "margen_element_append_child", "margen_node_append_child"], ["rust", "set_te", "set_text_content"], ["cpp", "text", "text_content"], ["c", "set_text", "margen_node_set_text_content"]]) {
   await visit(`the ${language} search leads from ${query} to ${title}`, PHONE, `${language}/index.html`, async (tab) => {
     await tab.click(".top .find");
     await tab.until("document.querySelector('#search-hits a')");
@@ -304,6 +304,7 @@ await visit("the language you chose stays on the pages that have none", PHONE, "
   await tab.click(".thumb [data-open=languages]");
   await tab.click(".drawer .languages [data-lang=cpp]");
   await at(tab, "/cpp/index.html");
+  await tab.until("localStorage.getItem('margen-language') === 'cpp'");
   await tab.go(`${site.url}learn/threads.html`);
   assert.equal(await tab.run("document.querySelector('.thumb [data-open=languages]').innerText.trim()"), "C++");
   await tab.click(".thumb [data-open=languages]");

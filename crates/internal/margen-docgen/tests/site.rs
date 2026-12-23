@@ -150,8 +150,10 @@ fn switching_the_language_keeps_the_page() {
     }
     // A page the other language does not have leads to that language's home.
     assert!(text("c/memory.html").contains("href=\"../rust/index.html\" data-lang=\"rust\" class=\"away\""));
-    // The button at the thumb says which language you are in; "Learn Margen" is in none.
-    assert!(text("c/memory.html").contains("aria-label=\"Language: C\"") && text("learn/threads.html").contains("</svg>Language</a>"));
+    // The button at the thumb says which language you are in; "Learn Margen" is in none, and has every name for the one you
+    // chose before.
+    assert!(text("c/memory.html").contains("aria-label=\"Language: C\""));
+    assert!(text("learn/threads.html").contains("</svg>Language</span><span data-pick=\"python\">"));
 }
 
 #[test]

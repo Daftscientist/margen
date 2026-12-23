@@ -272,7 +272,10 @@ function entryOf([title, url, kind, text, web, type]) {
   const guide = kind === "Guide" || kind === "Learn";
   const led = guide || kind === "Status";
   // A function of C is also found without its object: `set_text` for `margen_node_set_text`.
-  return { title, url, kind, text, guide, lacks: kind.startsWith("Not in "), names: [plain(title), led ? "" : plain(web), title.startsWith(`${kind}_`) ? plain(title.slice(kind.length)) : ""].filter(Boolean), owner: plain(kind), type: plain(type), words: led ? wordsOf(web) : [], all: `${title} ${kind} ${text} ${web}`.toLowerCase() };
+  const names = [plain(title), led ? "" : plain(web), title.startsWith(`${kind}_`) ? plain(title.slice(kind.length)) : ""].filter(Boolean);
+  // Who looks for the text of a page wants that of any node, before the `text` of an option or a link.
+  if (url.endsWith("/Node.html#textContent")) names.push(names.at(-1).replace("content", ""), names[0].replace("content", ""));
+  return { title, url, kind, text, guide, lacks: kind.startsWith("Not in "), names, owner: plain(kind), type: plain(type), words: led ? wordsOf(web) : [], all: `${title} ${kind} ${text} ${web}`.toLowerCase() };
 }
 
 /** How well an entry fits. `owners` are the object in `Element.id`: its member comes before the others of that name. */
