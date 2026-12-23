@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021 Igalia S.L.
+ * Copyright (C) 2023-2025 Apple Inc. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -22,6 +23,8 @@
 
 #include "AccessibilityObject.h"
 #include "AccessibilityObjectInlines.h"
+#include "RenderObjectInlines.h"
+#include "RenderText.h"
 
 namespace WebCore {
 
@@ -87,6 +90,29 @@ String accessibleText(AccessibilityObject& object)
         return value;
 
     return object.textUnderElement(TextUnderElementMode(TextUnderElementMode::Children::IncludeAllChildren));
+}
+
+unsigned AccessibilityObject::getLengthForTextRange() const
+{
+    // FIXME: this should probably be in sync with the text that a platform bridge gives for the object (AccessibilityObjectAtspi::text()).
+    unsigned textLength = text().length();
+    if (textLength)
+        return textLength;
+
+    Node* node = this->node();
+    RenderObject* renderer = node ? node->renderer() : nullptr;
+    if (is<RenderText>(renderer))
+        textLength = downcast<RenderText>(*renderer).text().length();
+
+    if (!textLength && allowsTextRanges())
+        textLength = textUnderElement(TextUnderElementMode(TextUnderElementMode::Children::IncludeAllChildren)).length();
+
+    return textLength;
+}
+
+bool AccessibilityObject::allowsTextRanges() const
+{
+    return true;
 }
 
 static bool shouldIncludeOrientationState(const AXCoreObject& coreObject)

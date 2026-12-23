@@ -53,6 +53,7 @@ accessibility/AccessibilityMenuListPopup.cpp @header:RenderStyleGetters
 accessibility/AccessibilityMockObject.cpp
 accessibility/AccessibilityNodeObject.cpp @header:RenderStyleGetters
 accessibility/AccessibilityObject.cpp @header:RenderStyleGetters
+accessibility/AccessibilityObjectInclusion.cpp @header:RenderStyleGetters
 accessibility/AccessibilityProgressIndicator.cpp @header:RenderStyleGetters
 accessibility/AccessibilityRenderObject.cpp @header:RenderStyleGetters
 accessibility/AccessibilitySVGObject.cpp @header:RenderStyleGetters

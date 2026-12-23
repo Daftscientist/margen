@@ -70,7 +70,7 @@ cargo test -p axtree
 | What | Why not here |
 |---|---|
 | `Object::bounds()` | A rectangle comes from layout. The layout of the render tree is in no crate yet: it runs in the whole engine ([`rendertree`](../rendertree/README.md#what-works-today-and-what-is-planned)). Here `bounds()` is `None` |
-| Whether an object is on screen (`State::Showing`), the text of a list item's marker, and leaving out images of a pixel or less | They also come from layout. Everything else in the tree is the same: both tests build one page and expect the same objects |
+| Whether an object is on screen (`State::Showing`), the text of a list item's marker, and leaving out images and canvases of a pixel or less | They also come from layout. Everything else in the tree is the same: both tests build one page and expect the same objects |
 | The tree of a document that a page shows: focus, selection, frames, scrolling to an object, editing | The page runtime answers these. A document without a page gets WebKit's answers for a document without a frame |
 | The AT-SPI bridge for Linux | It is a platform adapter, in `webkit/Source/WebCore/accessibility/atspi`, and is installed by the program |
 
@@ -110,20 +110,21 @@ Trees and objects can be used from any thread: every native call runs on the pro
 
 ## Inside: the C++ it owns
 
-91 C++ files, about 34,000 lines, under [native/Source](native/Source), at the paths they have in WebKit:
+92 C++ files, about 34,000 lines, under [native/Source](native/Source), at the paths they have in WebKit:
 
 | Files in `WebCore/accessibility/` | What |
 |---|---|
 | `AXObjectCache` | The tree's cache: makes and removes objects, and turns changes of the document into changes of the tree |
 | `AXCoreObject`, `AccessibilityObject`, `AccessibilityNodeObject`, `AccessibilityRenderObject` | An object: role, name, description, value, states, children |
+| `AccessibilityObjectInclusion` | What the tree leaves out or keeps beyond the general rules, as WebKitGTK does it for AT-SPI |
 | `Accessibility*` (menus, sliders, spin buttons, tables, SVG, MathML, scroll views) | Kinds of object with rules of their own |
 | `AXTextMarker`, `AXSearchManager`, `AXStitch*` | Positions in text, search, and text that is split over several elements |
 | `AXObjectProperties` | The name, description, text and states as they are given to the outside: used by the AT-SPI bridge and by the Rust API |
 | `AXDocumentTree`, `AXDetachedRuntimeHost` | The tree of a document without a page, and the answers to what a page would be asked |
-| `AXPlatformBridge.h` | The interface a platform's bridge implements |
+| `AXPlatformBridge` | The interface a platform's bridge implements, and the calls that tell the bridge what changed |
 | `AXTreeDump` | The tree as text, as `margen_drive` prints it |
 
-`Margen/axtree_plumbing.cpp` is the test on the whole engine. [native/sources.txt](native/sources.txt) lists the 40 translation units; this crate's build and the engine job compile all of them. [native/forwarding.tsv](native/forwarding.tsv) names every header, and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK. The code under `native/` is this crate's own source: edit it here.
+`Margen/axtree_plumbing.cpp` is the test on the whole engine. [native/sources.txt](native/sources.txt) lists the 41 translation units; this crate's build and the engine job compile all of them. [native/forwarding.tsv](native/forwarding.tsv) names every header, and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK. The code under `native/` is this crate's own source: edit it here.
 
 The crate defines nothing in place of another crate's code. Two operations need the page runtime and are called through an interface that the whole engine fills (`AccessibilityPageFreeOperations` in `domtree`): scrolling an object into view, and extending a selection to the end of its line. The Rust API calls neither.
 

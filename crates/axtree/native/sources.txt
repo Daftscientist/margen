@@ -28,6 +28,7 @@ native/Source/WebCore/accessibility/AccessibilityMenuListPopup.cpp
 native/Source/WebCore/accessibility/AccessibilityMockObject.cpp
 native/Source/WebCore/accessibility/AccessibilityNodeObject.cpp
 native/Source/WebCore/accessibility/AccessibilityObject.cpp
+native/Source/WebCore/accessibility/AccessibilityObjectInclusion.cpp
 native/Source/WebCore/accessibility/AccessibilityProgressIndicator.cpp
 native/Source/WebCore/accessibility/AccessibilityRenderObject.cpp
 native/Source/WebCore/accessibility/AccessibilitySVGObject.cpp
