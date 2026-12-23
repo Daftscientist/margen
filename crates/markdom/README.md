@@ -72,7 +72,7 @@ Like `domtree`'s, the Rust API is a thin test surface.
 |---|---|
 | Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`htmlparse`](../htmlparse/README.md), [`domtree`](../domtree/README.md), [`margen-abi`](../internal/margen-abi/README.md) (the C conventions of the generated web API) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU), and libxml2 for the XML parser. GLib, HarfBuzz and libxml2 headers must be installed. |
+| System libraries | That of `margen-wtf` (ICU), and libxml2 for the XML parser. HarfBuzz and libxml2 headers must be installed. |
 
 ## Inside: the C++ it compiles
 
@@ -98,7 +98,7 @@ cargo build -p markdom   # compiles
 cargo test -p markdom    # links and passes
 ```
 
-Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
+Setup (clang 20 and the ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/parse.rs](tests/parse.rs) covers implied document structure, error recovery, `innerHTML` in different contexts, character references and raw text, XML case and namespaces, and XHTML. The example above runs as a documentation test.
 

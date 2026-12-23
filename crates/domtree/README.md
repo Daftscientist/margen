@@ -130,7 +130,7 @@ A translated message that is a `printf` format (`"Value must be less than or equ
 |---|---|
 | Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (also for the engine thread), [`webnames`](../internal/webnames/README.md) (the name tables, built by the `DOM` initializer), [`cssparse`](../cssparse/README.md), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../internal/margen-abi/README.md) (the C conventions of `include/margen/localization.h`), [`fontcore`](../support/fontcore/README.md) (`FontCascade` in form controls, with no font backend). No paint crate: images, drag images and SVG filter effects are handles the paint layer fills ([docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md#crate-dependencies)) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
+| System libraries | That of `margen-wtf` (ICU). HarfBuzz and libxml2 headers must be installed. |
 
 ## Inside: the C++ it compiles
 
@@ -163,7 +163,7 @@ cargo build -p domtree   # compiles
 cargo test -p domtree    # links and passes
 ```
 
-Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
+Setup (clang 20 and the ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/tree.rs](tests/tree.rs) covers building and serializing, mutation and its errors, attributes and clones, selectors, and the text-control path. [tests/localization.rs](tests/localization.rs) covers the English and plain-locale defaults, a user-strings provider and a locale provider used by the engine, translated formats with the wrong conversions refused, providers released once, the `<details>` shadow style sheet, and [tests/c/localization_test.c](tests/c/localization_test.c), the same through the C header. The localization tests call the engine through a test-only library ([tests/fixture](tests/fixture)). The examples in this file run as documentation tests.
 
