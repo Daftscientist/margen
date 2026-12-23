@@ -1,3 +1,10 @@
+# Release sizes against their budget (docs/SIZE.md).
+#
+# Where the products are built (docs/BUILDING.md):
+# - On Depot, when the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG are set.
+# - Otherwise on GitHub-hosted runners, through remote-build.yml, which builds in the same image and needs no secret. The
+#   crates are measured there on every run. The engine is measured on main and in manual runs only, because its build
+#   without a warm cache takes an hour and a half; a pull request says so in a notice and skips it.
 name: Size
 
 on:
@@ -22,8 +29,29 @@ jobs:
   checks:
     name: Budget coverage and ICU data
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      depot: ${{ steps.backend.outputs.depot }}
+      packages: ${{ steps.backend.outputs.packages }}
     steps:
       - uses: actions/checkout@v4
+      - name: Choose where to build
+        id: backend
+        env:
+          DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+          DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+          DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "packages=$(python3 scripts/size-report.py --packages)" >> "$GITHUB_OUTPUT"
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then
+            echo "depot=true" >> "$GITHUB_OUTPUT"; exit
+          fi
+          echo "depot=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::No Depot credentials (DEPOT_TOKEN, DEPOT_PROJECT, DEPOT_ORG): the crates are measured on a GitHub-hosted runner."
+          if [ "$EVENT" = pull_request ]; then
+            echo "::notice::The engine's size is not checked in this run: without Depot it is measured after the merge to main."
+          fi
       - run: python3 scripts/size-report.py --selftest
       - name: Check both ICU packages
         run: |
@@ -31,14 +59,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends libicu-dev icu-devtools
           python3 scripts/size-report.py --icu full >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/size-report.py --icu trimmed >> "$GITHUB_STEP_SUMMARY"
-      - name: Explain fork coverage
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
-        run: echo "::notice::Forks have no Depot credentials. Binary sizes are checked on push to main."
 
   sizes:
-    name: Release sizes (${{ matrix.product }})
+    name: Release sizes on Depot (${{ matrix.product }})
     needs: checks
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: needs.checks.outputs.depot == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -54,10 +79,9 @@ jobs:
           DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
           DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
           DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+          PACKAGES: ${{ needs.checks.outputs.packages }}
         run: |
-          : "${DEPOT_ORG:?Set the DEPOT_ORG repository variable for the compiler cache}"
-          packages=$(python3 scripts/size-report.py --packages)
-          DEPOT_BIN="$PWD/scripts/size-report.py" scripts/margen-build $packages
+          DEPOT_BIN="$PWD/scripts/size-report.py" scripts/margen-build $PACKAGES
           python3 scripts/size-report.py --check-crates .margen-build | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Measure the linked engine from this revision on Depot
         if: matrix.product == 'engine'
@@ -87,3 +111,60 @@ jobs:
             build/.margen-engine/result/exec.log
           if-no-files-found: warn
           retention-days: 30
+
+  crates-gha:
+    name: Release crates on GitHub
+    needs: checks
+    if: needs.checks.outputs.depot != 'true'
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    uses: ./.github/workflows/remote-build.yml
+    with:
+      mode: crates
+      crates: ${{ needs.checks.outputs.packages }}
+      artifact: size-build-crates
+
+  engine-gha:
+    name: Release engine on GitHub
+    needs: checks
+    if: needs.checks.outputs.depot != 'true' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    uses: ./.github/workflows/remote-build.yml
+    with:
+      mode: engine
+      steps: build,exec
+      exec: |
+        set -eu
+        grep -qx "CMAKE_BUILD_TYPE:STRING=Release" "$B/CMakeCache.txt"
+        grep -qx "MARGEN_PROFILE_CORE:BOOL=OFF" "$B/CMakeCache.txt"
+        grep -qx "USE_SKIA_ENCODERS:BOOL=ON" "$B/CMakeCache.txt"
+        strip -o /tmp/render "$B/bin/margen_render"
+        stat --printf="margen_render\t%s\n" /tmp/render
+      artifact: size-build-engine
+
+  sizes-gha:
+    name: Release sizes on GitHub (${{ matrix.product }})
+    needs: [checks, crates-gha, engine-gha]
+    # Also when the build failed: the report then says which product is missing.
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.depot != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ${{ fromJSON(github.event_name == 'pull_request' && '["crates"]' || '["crates", "engine"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: size-build-${{ matrix.product }}
+          path: sizes
+      - name: Compare with the budget
+        env:
+          PRODUCT: ${{ matrix.product }}
+        run: python3 scripts/size-report.py "--check-$PRODUCT" sizes | tee -a "$GITHUB_STEP_SUMMARY"

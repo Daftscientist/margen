@@ -29,7 +29,8 @@
 #   MARGEN_BUILDER            depot or gha; unset: depot when a Depot login is set up, else gha, and gha also when the
 #                             Depot build gives no result and the GitHub CLI is logged in
 #   MARGEN_BUILD_SYSTEM       linux (default), macos or windows: the system scripts/margen-build builds and tests the crates
-#                             on. Depot has Linux builders only, so the other two always build on GitHub Actions.
+#                             on; or thumbv7em-none-eabihf or wasm32-unknown-unknown, a target with no operating system,
+#                             which it only builds them for. All but linux always build on GitHub Actions.
 #   MARGEN_GHA_REMOTE         the git remote to push to (default: origin)
 #   MARGEN_GHA_REPO           owner/name of the GitHub repository (default: from the remote's URL)
 #   MARGEN_GHA_WORKFLOW_REF   the branch whose remote-build.yml runs (default: main). Another branch runs that branch's
@@ -71,11 +72,11 @@ margen_choose_builder() {
   local tool=$1 missing=$2 system=${MARGEN_BUILD_SYSTEM:-linux}
   case "$system" in
     linux) ;;
-    macos|windows)
+    macos|windows|thumbv7em-none-eabihf|wasm32-unknown-unknown)
       if [ "$tool" != margen-build ]; then echo "$tool: MARGEN_BUILD_SYSTEM=$system is for margen-build only" >&2; exit 2; fi
-      if [ "${MARGEN_BUILDER:-gha}" != gha ]; then echo "$tool: MARGEN_BUILD_SYSTEM=$system needs GitHub Actions; Depot builds on Linux only" >&2; exit 2; fi
+      if [ "${MARGEN_BUILDER:-gha}" != gha ]; then echo "$tool: MARGEN_BUILD_SYSTEM=$system needs GitHub Actions; the Depot backend builds for Linux only" >&2; exit 2; fi
       echo gha; return ;;
-    *) echo "$tool: MARGEN_BUILD_SYSTEM must be linux, macos or windows, not '$system'" >&2; exit 2 ;;
+    *) echo "$tool: MARGEN_BUILD_SYSTEM must be linux, macos, windows, thumbv7em-none-eabihf or wasm32-unknown-unknown, not '$system'" >&2; exit 2 ;;
   esac
   case "${MARGEN_BUILDER:-}" in
     depot|gha) echo "$MARGEN_BUILDER"; return ;;
