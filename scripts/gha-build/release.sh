@@ -61,7 +61,7 @@ steps() {
 }
 
 on_runner() {
-  local tag=$1 commit=$2 out=build/.release bindings_image
+  local tag=$1 commit=$2 out=build/.release bindings_image attempt
   rm -rf "$WORK/built" "$out"; mkdir -p "$WORK/built/out" "$WORK/cargo-registry" "$WORK/target" "$out"
   # The library is the one the bindings workflow's engine job compiles, with the same compiler, so both use one compiler
   # cache (runner.sh bindings gives it this name).
@@ -76,9 +76,16 @@ on_runner() {
   # stage is replaced by the directory the container above wrote, so the library is not built a second time. The last stage
   # exports what was built and the result of every clean image.
   if grep -q "^smoke-source=OK" "$WORK/built/out/summary.txt" 2>/dev/null; then
-    docker buildx build -f .depot/release.Dockerfile --build-context "build=$WORK/built" --build-arg TAG="$tag" \
-      --progress plain --output "type=local,dest=$out" . > "$WORK/clean-images.log" 2>&1 ||
-      { echo "::error::trying the packages in clean images did not finish"; tail -40 "$WORK/clean-images.log"; }
+    # A package that fails its tests is recorded in its result file and does not stop this build; a download that fails (a
+    # distribution package, Rust, Bun) does. So it is tried three times: what was finished is kept, and no failed test is run
+    # again.
+    for attempt in 1 2 3; do
+      docker buildx build -f .depot/release.Dockerfile --build-context "build=$WORK/built" --build-arg TAG="$tag" \
+        --progress plain --output "type=local,dest=$out" . > "$WORK/clean-images.log" 2>&1 && break
+      tail -40 "$WORK/clean-images.log"
+      if [ "$attempt" = 3 ]; then echo "::error::trying the packages in clean images did not finish"
+      else echo "::warning::the clean images were not built (attempt $attempt of 3)"; sleep 60; fi
+    done
   fi
   # Without the clean images' export (a step failed), what there is, for the check below to report on.
   [ -f "$out/summary.txt" ] || cp -a "$WORK/built/out/." "$out/"
