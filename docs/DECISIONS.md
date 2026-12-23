@@ -2212,10 +2212,10 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 
 ## 2026-12-23: what the script test layer supplies, and what it leaves failing
 
-**Problem.** The script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/` had 8,448 tests where "the engine gave another answer". Many of those answers came from the layer between Bun and the C interface.
+**Problem.** The script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/` had 8,448 tests where "the engine gave another answer". The failures are sorted into groups 300 to 346 of the [gap list](plans/gaps/script-dom-html.md). Many of those answers came from the layer between Bun and the C interface.
 
 **Decision.**
 
 - **The layer does what a browser's JavaScript bindings do, and no more.** That is: handler attributes such as `onclick`, the window as a target in an event's path, `window.event`, names of `dataset`, forms, collections and attribute maps, `null` and `undefined` for strings, `[PutForwards]`, `length` of methods, and the order of microtasks. None of these can live in a C interface.
-- **What a program cannot get from the C interface stays failing.** `composedPath()`, processing instruction attributes and `document.someName` could be imitated in the layer, but then a test would pass that no program could repeat.
+- **What a program cannot get from the C interface stays failing.** `composedPath()` and `document.someName` could be imitated in the layer, but then a test would pass that no program could repeat.
 - **Setting names that WebKit has switched off stay off.** Reflection of ARIA attributes as enumerations (1,180 tests) contradicts the standard's own test, `aria-attribute-reflection.html`, which passes.

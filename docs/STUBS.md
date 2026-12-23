@@ -913,14 +913,15 @@ What the package `gap-paint` left out. The full list, test by test, is groups 12
 
 ## The DOM and HTML through the `Window` (2026-12-23)
 
-What a program meets when it uses the document of a `Window`, found with the script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/`. The tests behind each row are in groups 200 to 245 of the [conformance gap list](plans/conformance-gaps.md#script-tests-of-the-dom-and-html).
+What a program meets when it uses the document of a `Window`, found with the script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/`. The tests behind each row are in groups 300 to 346 of the [conformance gap list](plans/conformance-gaps.md#script-tests-of-the-dom-and-html).
 
 | What | Status |
 |---|---|
-| Tasks and microtasks that the engine queues | They wait for WebKit's run loop, and `libmargen` has no call that runs it. So `toggle` events, `slotchange` events and the delivery of mutation records do not come. Records can be taken with `takeRecords()`. Removed by a C function that runs the waiting work ([group 204](plans/gaps/script-dom-html.md#204)). |
-| Date, time, colour, month and week inputs on a `Window` | Behave as text inputs, because the window's document has WebCore's own defaults and not the settings WebKitGTK ships with. The whole engine has them. Removed by [group 201](plans/gaps/script-dom-html.md#201). |
-| `popover="hint"` | Behaves as `manual`: WebKit has it, switched off. Removed by [group 202](plans/gaps/script-dom-html.md#202). |
-| `<template shadowrootmode>` in the HTML given to a `Window` | Stays a template. `setHTMLUnsafe()` makes the shadow tree. Removed by [group 203](plans/gaps/script-dom-html.md#203). |
+| Tasks and microtasks that the engine queues | They wait for WebKit's run loop, and `libmargen` has no call that runs it. So `toggle` events, `slotchange` events and the delivery of mutation records do not come. Records can be taken with `takeRecords()`. Removed by a C function that runs the waiting work ([group 304](plans/gaps/script-dom-html.md#304)). |
+| Date, time, colour, month and week inputs on a `Window` | Behave as text inputs, because the window's document has WebCore's own defaults and not the settings WebKitGTK ships with. The whole engine has them. Removed by [group 301](plans/gaps/script-dom-html.md#301). |
+| `popover="hint"` | Behaves as `manual`: WebKit has it, switched off. Removed by [group 302](plans/gaps/script-dom-html.md#302). |
+| `<template shadowrootmode>` in the HTML given to a `Window` | Stays a template. `setHTMLUnsafe()` makes the shadow tree. Removed by [group 303](plans/gaps/script-dom-html.md#303). |
 | Submitting a form | Fires its events and builds the entry list; nothing is sent. By design ([DECISIONS.md](DECISIONS.md)). |
 | Moving the focus with the Tab key | There is no keyboard. `focus()`, `blur()`, `autofocus` in dialogs and popovers, and `document.activeElement` work. By design until the event engine's input functions are on the `Window`. |
-| Processing instruction attributes, `composedPath()`, `document.someName`, reading a `FormData` | In the engine, not in the C interface yet. Removed when the C interface has them ([groups 220 to 224](plans/gaps/script-dom-html.md#220)). |
+| `composedPath()`, `document.someName`, reading a `FormData` | In the engine, not in the C interface yet. Removed when the C interface has them ([groups 321 to 324](plans/gaps/script-dom-html.md#321)). |
+| Attributes of processing instructions | Not in WebKit 2.54.3 ([group 346](plans/gaps/script-dom-html.md#346)). |

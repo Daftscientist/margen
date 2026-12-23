@@ -268,6 +268,22 @@ Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platfo
 
 `gap-paint` made 138 reftests of the painting area pass that failed when the area was enrolled, and 195 with its changes outside its paths, with no regression in the web-platform-tests and one in the LayoutTests (`svg/compositing/svg-poster-circle.html`, group 129). It also sorted the 206 that remain by cause: most need a property that is not parsed yet, the shapes of `BorderShape`, or the SVG renderer.
 
+## Script tests of the DOM and HTML
+
+The groups above are failures of the engine tests. Groups 300 to 346 are failures of the [script tests](../TESTING.md#running-a-page-under-bun): pages of JavaScript that Bun runs on Margen's window. They sort the largest cause, "The engine gave another answer than the test expects", for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/` into what has to change. [gaps/script-dom-html.md](gaps/script-dom-html.md) has the counts, the cause of each group and how to count again.
+
+<!-- script-groups:begin -->
+| Whose | Groups | Failed before | Tests failing |
+|---|---|---|---|
+| Engine | 300, 301, 302, 303, 305, 306 | 3,331 | 1,644 |
+| C interface | 304, 321, 322, 323, 324 | 190 | 181 |
+| Test layer | 310, 311, 312, 333 | 444 | 31 |
+| Left out on purpose | 330, 331, 334, 335 | 2,168 | 2,147 |
+| Layout | 332 | 206 | 211 |
+| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,738 | 1,609 |
+| **All** | | **8,077** | **5,823** |
+<!-- script-groups:end -->
+
 ## By stage
 
 | Stage | Groups | Tests | Effort (days) |
