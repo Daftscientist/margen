@@ -529,3 +529,4 @@ native/Source/WebCore/fileapi/File.cpp
 native/Source/WebCore/fileapi/FileList.cpp
 native/Source/WebCore/platform/FileChooser.cpp
 native/Source/WebCore/platform/graphics/Icon.cpp
+native/Source/WebCore/platform/text/TextBoundaries.cpp

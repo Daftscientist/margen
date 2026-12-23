@@ -157,6 +157,11 @@ private:
 #endif
 };
 
+class AXPlatformBridge;
+
+// The accessibility tree's bridge to AT-SPI, for installAXPlatformBridge (AXPlatformBridge.h).
+WEBCORE_EXPORT AXPlatformBridge& atspiAccessibilityBridge();
+
 } // namespace WebCore
 
 #endif // USE(ATSPI)
