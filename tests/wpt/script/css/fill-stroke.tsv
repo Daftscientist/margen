@@ -1,0 +1,347 @@
+# Expected results of the script tests in css/fill-stroke/ (scripts/verify/wpt_script_baseline.py has the format).
+animation/fill-interpolation.html	12/192	-x9S7HVTAbO8DqHMOgUGRmOcRuOyUqYEWeXDdBRymREbpJeK
+	F	CSS Animations: property…(0, 0, 255)]~RZbr
+	F	CSS Animations: property…(0, 0, 255)]~h2YC
+	F	CSS Animations: property…(0, 0, 255)]~n_Jr
+	F	CSS Animations: property…(0, 0, 255)]~xxy9
+	F	CSS Animations: property…(0, 128, 0)]~OE9A
+	F	CSS Animations: property…(0, 128, 0)]~oXrG
+	F	CSS Animations: property…(0, 128, 0)]~r8wW
+	F	CSS Animations: property…(0, 128, 0)]~v0xn
+	F	CSS Animations: property…(0, 192, 0)]~GHmZ
+	F	CSS Animations: property…(0, 192, 0)]~XGRF
+	F	CSS Animations: property…(0, 192, 0)]~iY0x
+	F	CSS Animations: property…(77, 50, 0)]~X7-2
+	F	CSS Animations: property…0, 38, 179)]~76WC
+	F	CSS Animations: property…0, 38, 179)]~jtRg
+	F	CSS Animations: property…0, 77, 102)]~A7no
+	F	CSS Animations: property…0, 77, 102)]~HL0j
+	F	CSS Animations: property…02, 179, 0)]~Cw1h
+	F	CSS Animations: property…153, 99, 0)]~HPRd
+	F	CSS Animations: property…55, 165, 0)]~3a10
+	F	CSS Animations: property…55, 248, 0)]~wJee
+	F	CSS Animations: property…79, 217, 0)]~mm-l
+	F	CSS Animations: property…ab(0.3 0 0)]~mhy_
+	F	CSS Animations: property…ab(0.3 0 0)]~n98l
+	F	CSS Animations: property…ab(0.3 0 0)]~uxWC
+	F	CSS Animations: property…ab(0.6 0 0)]~bwKl
+	F	CSS Animations: property…ab(0.6 0 0)]~tm92
+	F	CSS Animations: property…ab(0.6 0 0)]~trQ8
+	F	CSS Animations: property…b(0, 38, 0)]~ie4h
+	F	CSS Animations: property…b(0, 65, 0)]~ESQz
+	F	CSS Animations: property…b(0, 77, 0)]~JBPf
+	F	CSS Animations: property…gb(0, 0, 0)]~8Fja
+	F	CSS Animations: property…gb(0, 0, 0)]~X_tU
+	F	CSS Animations: property…gb(0, 0, 0)]~tQTN
+	F	CSS Animations: property…gb(0, 0, 0)]~vAO0
+	F	CSS Animations: property…klab(0 0 0)]~Mhzu
+	F	CSS Animations: property…klab(0 0 0)]~YG4e
+	F	CSS Animations: property…klab(0 0 0)]~btBZ
+	F	CSS Animations: property…klab(0 0 0)]~eS_6
+	F	CSS Animations: property…klab(0 0 0)]~eukH
+	F	CSS Animations: property…klab(0 0 0)]~j3om
+	F	CSS Animations: property…klab(1 0 0)]~2c81
+	F	CSS Animations: property…klab(1 0 0)]~3geV
+	F	CSS Animations: property…klab(1 0 0)]~4dQr
+	F	CSS Animations: property…klab(1 0 0)]~96aQ
+	F	CSS Animations: property…klab(1 0 0)]~ivTI
+	F	CSS Animations: property…klab(1 0 0)]~qKV3
+	F	CSS Transitions with tra…(0, 0, 255)]~4J2B
+	F	CSS Transitions with tra…(0, 0, 255)]~7-TD
+	F	CSS Transitions with tra…(0, 0, 255)]~Nag2
+	F	CSS Transitions with tra…(0, 0, 255)]~Xwkd
+	F	CSS Transitions with tra…(0, 192, 0)]~I2Cz
+	F	CSS Transitions with tra…(0, 192, 0)]~jW2B
+	F	CSS Transitions with tra…(0, 192, 0)]~pcqq
+	F	CSS Transitions with tra…(77, 50, 0)]~nQI0
+	F	CSS Transitions with tra…0, 38, 179)]~fSIb
+	F	CSS Transitions with tra…0, 38, 179)]~zM6i
+	F	CSS Transitions with tra…0, 77, 102)]~-GKF
+	F	CSS Transitions with tra…0, 77, 102)]~GUcM
+	F	CSS Transitions with tra…02, 179, 0)]~bzCf
+	F	CSS Transitions with tra…153, 99, 0)]~uxiq
+	F	CSS Transitions with tra…55, 248, 0)]~R68L
+	F	CSS Transitions with tra…55, 255, 0)]~Dc-D
+	F	CSS Transitions with tra…55, 255, 0)]~QofK
+	F	CSS Transitions with tra…79, 217, 0)]~BWml
+	F	CSS Transitions with tra…ab(0.3 0 0)]~I-BP
+	F	CSS Transitions with tra…ab(0.3 0 0)]~Tb07
+	F	CSS Transitions with tra…ab(0.3 0 0)]~vdt1
+	F	CSS Transitions with tra…ab(0.6 0 0)]~-V4O
+	F	CSS Transitions with tra…ab(0.6 0 0)]~PIG_
+	F	CSS Transitions with tra…ab(0.6 0 0)]~nYHA
+	F	CSS Transitions with tra…b(0, 38, 0)]~mRv2
+	F	CSS Transitions with tra…b(0, 65, 0)]~KES5
+	F	CSS Transitions with tra…b(0, 77, 0)]~YKam
+	F	CSS Transitions with tra…gb(0, 0, 0)]~47tL
+	F	CSS Transitions with tra…gb(0, 0, 0)]~OhgK
+	F	CSS Transitions with tra…gb(0, 0, 0)]~y4tB
+	F	CSS Transitions with tra…gb(0, 0, 0)]~zKue
+	F	CSS Transitions with tra…klab(0 0 0)]~1Wvj
+	F	CSS Transitions with tra…klab(0 0 0)]~2-7v
+	F	CSS Transitions with tra…klab(0 0 0)]~6T-f
+	F	CSS Transitions with tra…klab(0 0 0)]~AMjc
+	F	CSS Transitions with tra…klab(0 0 0)]~_46l
+	F	CSS Transitions with tra…klab(0 0 0)]~nvgh
+	F	CSS Transitions with tra…klab(1 0 0)]~I5UW
+	F	CSS Transitions with tra…klab(1 0 0)]~IJN_
+	F	CSS Transitions with tra…klab(1 0 0)]~ITmw
+	F	CSS Transitions with tra…klab(1 0 0)]~RcpO
+	F	CSS Transitions with tra…klab(1 0 0)]~cKCy
+	F	CSS Transitions with tra…klab(1 0 0)]~sAn5
+	F	CSS Transitions: propert…(0, 0, 255)]~7B0Z
+	F	CSS Transitions: propert…(0, 0, 255)]~_ULK
+	F	CSS Transitions: propert…(0, 0, 255)]~iIOK
+	F	CSS Transitions: propert…(0, 0, 255)]~sxjc
+	F	CSS Transitions: propert…(0, 192, 0)]~Qs6V
+	F	CSS Transitions: propert…(0, 192, 0)]~Vboh
+	F	CSS Transitions: propert…(0, 192, 0)]~jQaF
+	F	CSS Transitions: propert…(77, 50, 0)]~IXeD
+	F	CSS Transitions: propert…0, 38, 179)]~7ttO
+	F	CSS Transitions: propert…0, 38, 179)]~s7-E
+	F	CSS Transitions: propert…0, 77, 102)]~mlws
+	F	CSS Transitions: propert…0, 77, 102)]~qdx7
+	F	CSS Transitions: propert…02, 179, 0)]~fjEq
+	F	CSS Transitions: propert…153, 99, 0)]~wJTw
+	F	CSS Transitions: propert…55, 248, 0)]~R0Px
+	F	CSS Transitions: propert…55, 255, 0)]~MxaA
+	F	CSS Transitions: propert…55, 255, 0)]~zAOI
+	F	CSS Transitions: propert…79, 217, 0)]~ZftE
+	F	CSS Transitions: propert…ab(0.3 0 0)]~7rSz
+	F	CSS Transitions: propert…ab(0.3 0 0)]~FgVw
+	F	CSS Transitions: propert…ab(0.3 0 0)]~XseV
+	F	CSS Transitions: propert…ab(0.6 0 0)]~eVJl
+	F	CSS Transitions: propert…ab(0.6 0 0)]~jgBn
+	F	CSS Transitions: propert…ab(0.6 0 0)]~mUkc
+	F	CSS Transitions: propert…b(0, 38, 0)]~qpJg
+	F	CSS Transitions: propert…b(0, 65, 0)]~KQ5Y
+	F	CSS Transitions: propert…b(0, 77, 0)]~QuCS
+	F	CSS Transitions: propert…gb(0, 0, 0)]~6ulP
+	F	CSS Transitions: propert…gb(0, 0, 0)]~GGyc
+	F	CSS Transitions: propert…gb(0, 0, 0)]~GQ8E
+	F	CSS Transitions: propert…gb(0, 0, 0)]~bWW5
+	F	CSS Transitions: propert…klab(0 0 0)]~7HOt
+	F	CSS Transitions: propert…klab(0 0 0)]~DvQN
+	F	CSS Transitions: propert…klab(0 0 0)]~Mm-n
+	F	CSS Transitions: propert…klab(0 0 0)]~NkPB
+	F	CSS Transitions: propert…klab(0 0 0)]~VE4F
+	F	CSS Transitions: propert…klab(0 0 0)]~wZ4a
+	F	CSS Transitions: propert…klab(1 0 0)]~MZh6
+	F	CSS Transitions: propert…klab(1 0 0)]~SIuK
+	F	CSS Transitions: propert…klab(1 0 0)]~ZzPB
+	F	CSS Transitions: propert…klab(1 0 0)]~rm9G
+	F	CSS Transitions: propert…klab(1 0 0)]~u-Dt
+	F	CSS Transitions: propert…klab(1 0 0)]~v65W
+	F	Web Animations: property…(0, 0, 255)]~6PIc
+	F	Web Animations: property…(0, 0, 255)]~9CXy
+	F	Web Animations: property…(0, 0, 255)]~KMDO
+	F	Web Animations: property…(0, 0, 255)]~nMez
+	F	Web Animations: property…(0, 128, 0)]~9nxs
+	F	Web Animations: property…(0, 128, 0)]~Oo3m
+	F	Web Animations: property…(0, 128, 0)]~cLUJ
+	F	Web Animations: property…(0, 128, 0)]~oeHE
+	F	Web Animations: property…(0, 192, 0)]~PgPc
+	F	Web Animations: property…(0, 192, 0)]~VUts
+	F	Web Animations: property…(0, 192, 0)]~nSYd
+	F	Web Animations: property…(77, 50, 0)]~tFXW
+	F	Web Animations: property…0, 38, 179)]~ih5N
+	F	Web Animations: property…0, 38, 179)]~qThI
+	F	Web Animations: property…0, 77, 102)]~9Nie
+	F	Web Animations: property…0, 77, 102)]~D8Dt
+	F	Web Animations: property…02, 179, 0)]~nUL6
+	F	Web Animations: property…153, 99, 0)]~UphV
+	F	Web Animations: property…55, 165, 0)]~MVDF
+	F	Web Animations: property…55, 248, 0)]~_IUR
+	F	Web Animations: property…55, 255, 0)]~AU9k
+	F	Web Animations: property…55, 255, 0)]~aznT
+	F	Web Animations: property…79, 217, 0)]~kMqq
+	F	Web Animations: property…ab(0.3 0 0)]~cdZ6
+	F	Web Animations: property…ab(0.3 0 0)]~d_SA
+	F	Web Animations: property…ab(0.3 0 0)]~u9IY
+	F	Web Animations: property…ab(0.6 0 0)]~1pyg
+	F	Web Animations: property…ab(0.6 0 0)]~6_9Z
+	F	Web Animations: property…ab(0.6 0 0)]~xT2q
+	F	Web Animations: property…b(0, 38, 0)]~DAMc
+	F	Web Animations: property…b(0, 65, 0)]~Tw49
+	F	Web Animations: property…b(0, 77, 0)]~5EK1
+	F	Web Animations: property…gb(0, 0, 0)]~28GV
+	F	Web Animations: property…gb(0, 0, 0)]~NVJP
+	F	Web Animations: property…gb(0, 0, 0)]~Xnli
+	F	Web Animations: property…gb(0, 0, 0)]~wEGk
+	F	Web Animations: property…klab(0 0 0)]~4zsk
+	F	Web Animations: property…klab(0 0 0)]~7KEW
+	F	Web Animations: property…klab(0 0 0)]~NNh1
+	F	Web Animations: property…klab(0 0 0)]~O0y4
+	F	Web Animations: property…klab(0 0 0)]~cII_
+	F	Web Animations: property…klab(0 0 0)]~qlIc
+	F	Web Animations: property…klab(1 0 0)]~8wj9
+	F	Web Animations: property…klab(1 0 0)]~BhVY
+	F	Web Animations: property…klab(1 0 0)]~CiVt
+	F	Web Animations: property…klab(1 0 0)]~bsWZ
+	F	Web Animations: property…klab(1 0 0)]~sPd6
+	F	Web Animations: property…klab(1 0 0)]~seS9
+animation/stroke-color-interpolation.html	16/172	-B0xE54vHdzQKIvCLBABLwikMLV5W_E4aWxGammjdjm1eVERfXxdhzo3iDrVk9KH
+	F	CSS Animations: property… 102, 0.63)]~V48m
+	F	CSS Animations: property… 170, 0.56)]~e08t
+	F	CSS Animations: property… 255, 0.38)]~Ga3k
+	F	CSS Animations: property… be [orange]~IvrA
+	F	CSS Animations: property…(0, 128, 0)]~-qoT
+	F	CSS Animations: property…(0, 128, 0)]~GWaL
+	F	CSS Animations: property…(0, 128, 0)]~VNSh
+	F	CSS Animations: property…(0, 128, 0)]~aHY7
+	F	CSS Animations: property…(0, 128, 0)]~r_7L
+	F	CSS Animations: property…(0, 192, 0)]~3pEG
+	F	CSS Animations: property…(0, 192, 0)]~r1gz
+	F	CSS Animations: property…(0, 192, 0)]~sbNZ
+	F	CSS Animations: property…, 201, 102)]~sygf
+	F	CSS Animations: property…, 205, 167)]~3Im0
+	F	CSS Animations: property…, 205, 167)]~FKqW
+	F	CSS Animations: property…, 228, 179)]~nTDq
+	F	CSS Animations: property…, 238, 238)]~qivK
+	F	CSS Animations: property…, 238, 238)]~xPyj
+	F	CSS Animations: property…, 255, 0.5)]~N9qC
+	F	CSS Animations: property…, 255, 255)]~a4hj
+	F	CSS Animations: property…, 255, 255)]~d7eL
+	F	CSS Animations: property…, 47, 0.69)]~dUbp
+	F	CSS Animations: property…0, 0, 0, 0)]~36tL
+	F	CSS Animations: property…0, 0, 0, 0)]~ABkh
+	F	CSS Animations: property…0, 0, 0, 0)]~k90Q
+	F	CSS Animations: property…0, 0, 0, 0)]~v1Rp
+	F	CSS Animations: property…28, 0, 0.3)]~AW2N
+	F	CSS Animations: property…28, 0, 0.3)]~MblI
+	F	CSS Animations: property…28, 0, 0.6)]~GoOX
+	F	CSS Animations: property…28, 0, 0.6)]~MHgd
+	F	CSS Animations: property…5, 0, 0.75)]~9xh8
+	F	CSS Animations: property…5, 0, 0.88)]~KP7m
+	F	CSS Animations: property…5, 172, 95)]~PeXk
+	F	CSS Animations: property…5, 172, 95)]~W1HN
+	F	CSS Animations: property…55, 120, 0)]~Nfvq
+	F	CSS Animations: property…b(0, 38, 0)]~tpBg
+	F	CSS Animations: property…b(0, 73, 0)]~i2dA
+	F	CSS Animations: property…b(0, 73, 0)]~q3hE
+	F	CSS Animations: property…b(0, 77, 0)]~HzmS
+	F	CSS Animations: property…d be [white]~OWMe
+	F	CSS Animations: property…d be [white]~Vf0x
+	F	CSS Transitions with tra… 102, 0.63)]~8In9
+	F	CSS Transitions with tra… 170, 0.56)]~4C6q
+	F	CSS Transitions with tra… 255, 0.38)]~xSGi
+	F	CSS Transitions with tra…(0, 192, 0)]~CQlT
+	F	CSS Transitions with tra…(0, 192, 0)]~DWeo
+	F	CSS Transitions with tra…(0, 192, 0)]~afC1
+	F	CSS Transitions with tra…, 201, 102)]~_xar
+	F	CSS Transitions with tra…, 205, 167)]~Tm9_
+	F	CSS Transitions with tra…, 205, 167)]~hWQd
+	F	CSS Transitions with tra…, 228, 179)]~qmHy
+	F	CSS Transitions with tra…, 238, 238)]~GV_4
+	F	CSS Transitions with tra…, 238, 238)]~OOfk
+	F	CSS Transitions with tra…, 255, 0.5)]~KMgH
+	F	CSS Transitions with tra…, 255, 255)]~0kj9
+	F	CSS Transitions with tra…, 255, 255)]~sbUX
+	F	CSS Transitions with tra…, 47, 0.69)]~OBIF
+	F	CSS Transitions with tra…0, 0, 0, 0)]~U69K
+	F	CSS Transitions with tra…0, 0, 0, 0)]~bb6z
+	F	CSS Transitions with tra…0, 0, 0, 0)]~mQ_Z
+	F	CSS Transitions with tra…0, 0, 0, 0)]~yvBQ
+	F	CSS Transitions with tra…28, 0, 0.3)]~7TuW
+	F	CSS Transitions with tra…28, 0, 0.3)]~o6bj
+	F	CSS Transitions with tra…28, 0, 0.6)]~eTGO
+	F	CSS Transitions with tra…28, 0, 0.6)]~uFwA
+	F	CSS Transitions with tra…5, 0, 0.88)]~gmfN
+	F	CSS Transitions with tra…5, 172, 95)]~Pcn2
+	F	CSS Transitions with tra…5, 172, 95)]~ndcH
+	F	CSS Transitions with tra…55, 120, 0)]~devB
+	F	CSS Transitions with tra…b(0, 38, 0)]~dLP6
+	F	CSS Transitions with tra…b(0, 73, 0)]~IjqN
+	F	CSS Transitions with tra…b(0, 73, 0)]~QK-A
+	F	CSS Transitions with tra…b(0, 77, 0)]~5tZn
+	F	CSS Transitions with tra…d be [white]~WRKv
+	F	CSS Transitions with tra…d be [white]~l6v8
+	F	CSS Transitions with tra…gb(0, 0, 0)]~kRLR
+	F	CSS Transitions with tra…gb(0, 0, 0)]~p5af
+	F	CSS Transitions: propert… 102, 0.63)]~USO3
+	F	CSS Transitions: propert… 170, 0.56)]~jWzp
+	F	CSS Transitions: propert… 255, 0.38)]~j8Lm
+	F	CSS Transitions: propert…(0, 192, 0)]~0_O-
+	F	CSS Transitions: propert…(0, 192, 0)]~Myu9
+	F	CSS Transitions: propert…(0, 192, 0)]~iqFf
+	F	CSS Transitions: propert…, 201, 102)]~gJd7
+	F	CSS Transitions: propert…, 205, 167)]~Jmtm
+	F	CSS Transitions: propert…, 205, 167)]~KV7z
+	F	CSS Transitions: propert…, 228, 179)]~Ev2j
+	F	CSS Transitions: propert…, 238, 238)]~hess
+	F	CSS Transitions: propert…, 238, 238)]~y8-z
+	F	CSS Transitions: propert…, 255, 0.5)]~-PZt
+	F	CSS Transitions: propert…, 255, 255)]~0lSj
+	F	CSS Transitions: propert…, 255, 255)]~yqTW
+	F	CSS Transitions: propert…, 47, 0.69)]~NqgM
+	F	CSS Transitions: propert…0, 0, 0, 0)]~HkK8
+	F	CSS Transitions: propert…0, 0, 0, 0)]~MA7-
+	F	CSS Transitions: propert…0, 0, 0, 0)]~c5mh
+	F	CSS Transitions: propert…0, 0, 0, 0)]~cLix
+	F	CSS Transitions: propert…28, 0, 0.3)]~uN6m
+	F	CSS Transitions: propert…28, 0, 0.3)]~v166
+	F	CSS Transitions: propert…28, 0, 0.6)]~TRi-
+	F	CSS Transitions: propert…28, 0, 0.6)]~ty8R
+	F	CSS Transitions: propert…5, 0, 0.88)]~j_J-
+	F	CSS Transitions: propert…5, 172, 95)]~EuDl
+	F	CSS Transitions: propert…5, 172, 95)]~KAK8
+	F	CSS Transitions: propert…55, 120, 0)]~NDGl
+	F	CSS Transitions: propert…b(0, 38, 0)]~5GHf
+	F	CSS Transitions: propert…b(0, 73, 0)]~C1zB
+	F	CSS Transitions: propert…b(0, 73, 0)]~EwK9
+	F	CSS Transitions: propert…b(0, 77, 0)]~Nz2j
+	F	CSS Transitions: propert…d be [white]~1WlY
+	F	CSS Transitions: propert…d be [white]~XxNd
+	F	CSS Transitions: propert…gb(0, 0, 0)]~4M3f
+	F	CSS Transitions: propert…gb(0, 0, 0)]~chUH
+	F	Web Animations: property… 102, 0.63)]~Amoe
+	F	Web Animations: property… 170, 0.56)]~ZaS2
+	F	Web Animations: property… 255, 0.38)]~vQde
+	F	Web Animations: property… be [orange]~aoGQ
+	F	Web Animations: property…(0, 128, 0)]~OM5P
+	F	Web Animations: property…(0, 128, 0)]~QFwG
+	F	Web Animations: property…(0, 128, 0)]~WgDF
+	F	Web Animations: property…(0, 128, 0)]~fcPU
+	F	Web Animations: property…(0, 128, 0)]~j2ir
+	F	Web Animations: property…(0, 192, 0)]~VOCv
+	F	Web Animations: property…(0, 192, 0)]~bhh4
+	F	Web Animations: property…(0, 192, 0)]~fQVO
+	F	Web Animations: property…, 201, 102)]~EBPQ
+	F	Web Animations: property…, 205, 167)]~CWm1
+	F	Web Animations: property…, 205, 167)]~dZ7q
+	F	Web Animations: property…, 228, 179)]~ekxW
+	F	Web Animations: property…, 238, 238)]~-r-m
+	F	Web Animations: property…, 238, 238)]~w1YQ
+	F	Web Animations: property…, 255, 0.5)]~oyRJ
+	F	Web Animations: property…, 255, 255)]~CGci
+	F	Web Animations: property…, 255, 255)]~qHCu
+	F	Web Animations: property…, 47, 0.69)]~fRk5
+	F	Web Animations: property…0, 0, 0, 0)]~53Mz
+	F	Web Animations: property…0, 0, 0, 0)]~Fmh9
+	F	Web Animations: property…0, 0, 0, 0)]~UXKc
+	F	Web Animations: property…0, 0, 0, 0)]~bIs1
+	F	Web Animations: property…28, 0, 0.3)]~B3-Z
+	F	Web Animations: property…28, 0, 0.3)]~dmKQ
+	F	Web Animations: property…28, 0, 0.6)]~T6pk
+	F	Web Animations: property…28, 0, 0.6)]~vSCD
+	F	Web Animations: property…5, 0, 0.75)]~FVkU
+	F	Web Animations: property…5, 0, 0.88)]~Pc3X
+	F	Web Animations: property…5, 172, 95)]~6kw6
+	F	Web Animations: property…5, 172, 95)]~F_XM
+	F	Web Animations: property…55, 120, 0)]~zl1A
+	F	Web Animations: property…b(0, 38, 0)]~UP3c
+	F	Web Animations: property…b(0, 73, 0)]~bsCN
+	F	Web Animations: property…b(0, 73, 0)]~l91k
+	F	Web Animations: property…b(0, 77, 0)]~Lbhk
+	F	Web Animations: property…d be [white]~N2YU
+	F	Web Animations: property…d be [white]~ZBRt
+	F	Web Animations: property…gb(0, 0, 0)]~LID8
+	F	Web Animations: property…gb(0, 0, 0)]~eObe
+inheritance.html	0/4	3YvNEwuzQVh7pLSr
+text-decoration-fill/text-decoration-fill-computed.tentative.svg	0/7	9LAkD0RcbU3bjwFim_lOqswErKMT
+text-decoration-fill/text-decoration-fill-invalid.svg	0/5	4FlJ8LmAO9tHcRe5spq4
+text-decoration-fill/text-decoration-fill-valid.svg	0/7	2Oc54jwQCVyIaYD8jimSmsn9p5dk
+text-decoration-stroke/text-decoration-stroke-computed.tentative.svg	0/7	0vDMGaOIaFvbiqltuxxixSesyWHa
+text-decoration-stroke/text-decoration-stroke-invalid.svg	0/5	PzbWj7hHoLBioyrOu1kj
+text-decoration-stroke/text-decoration-stroke-valid.svg	0/7	3R3Y9C7zBM93Sh-qgkUHnbKmzTU-
+webkit-text-stroke-computed.html	3/3	QEb8dPLqnCIM

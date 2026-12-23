@@ -1,0 +1,399 @@
+# Expected results of the script tests in css/css-properties-values-api/ (scripts/verify/wpt_script_baseline.py has the format).
+animate-invalid.html	0/1	zpYY
+animation/custom-property-animation-angle-comma-list.html	0/6	CrsgDKySEuolfCG5mYZosS7n
+animation/custom-property-animation-angle-space-list.html	0/6	RZNRhzUBlG6ss6j9tVKOzWEx
+animation/custom-property-animation-angle.html	0/5	0iKpFioTQgaTw3djzDuM
+animation/custom-property-animation-color-comma-list.html	0/6	3DL3IPz0PX7bfyxvh1rYvYxe
+animation/custom-property-animation-color-space-list.html	0/6	EWm8EwlTRsTDac8AbFcLnL2o
+animation/custom-property-animation-color.html	0/6	-tuv3I0Z52Ns9VLQPAR7jNQv
+animation/custom-property-animation-custom-ident.html	0/3	OO6zYhgZgcy3
+animation/custom-property-animation-image.html	0/3	4hWYo7TRsCy3
+animation/custom-property-animation-inherited-used-by-standard-property.html	0/1	ZPfZ
+animation/custom-property-animation-integer-comma-list.html	0/6	1dTb7VEHCMPqVOnfYIl7rOoZ
+animation/custom-property-animation-integer-space-list.html	0/6	-D72D8WkVve_mD5XskdpuMXb
+animation/custom-property-animation-integer.html	0/5	-ieGA9Q7B11L_44XgiYd
+animation/custom-property-animation-length-comma-list.html	0/6	3s49HCirO74KYqWIc1x3vgg5
+animation/custom-property-animation-length-percentage-comma-list.html	0/6	KpxZesdggrVLqRDOsCzAttxP
+animation/custom-property-animation-length-percentage-space-list.html	0/6	1eZd4JDV5S2-akAoswriwrbc
+animation/custom-property-animation-length-percentage.html	0/5	0hHE7rCbHCBsPji0WBbr
+animation/custom-property-animation-length-space-list.html	0/6	6u4nDCIRV_gp_3-JoGGUuA9T
+animation/custom-property-animation-length.html	0/5	8UF5FFZaa6s5hxYljTwv
+animation/custom-property-animation-list-type-mismatch.html	0/7	8ML7Cr08GRpATz88WMyItM02vAji
+animation/custom-property-animation-non-inherited-used-by-standard-property.html	0/1	lAW0
+animation/custom-property-animation-number-comma-list.html	0/6	67QC6l20b62aoKlothTjtnXM
+animation/custom-property-animation-number-space-list.html	0/6	0tyfAFg5C90aYenOi89yu2lT
+animation/custom-property-animation-number.html	0/5	0GLgYdUgnFzaqoWzyyaR
+animation/custom-property-animation-percentage-comma-list.html	0/6	5NEbR5aqZcegkSi1vF8PzUoV
+animation/custom-property-animation-percentage-space-list.html	0/6	8UvnI6DuIkqbYErCioaaoBtK
+animation/custom-property-animation-percentage.html	0/5	28naSBACmTn2pR7vsL7L
+animation/custom-property-animation-resolution-comma-list.html	0/6	3D7q3F145lsCQ3KuvocIvuuc
+animation/custom-property-animation-resolution-space-list.html	0/6	E4GZF2c2IhyVPpFrTFWmjaHh
+animation/custom-property-animation-resolution.html	0/5	H0vzNNXcNj5ep0rMw4Sw
+animation/custom-property-animation-time-comma-list.html	0/6	61uI7O97W7n_XJq7ny4jtUgd
+animation/custom-property-animation-time-space-list.html	0/6	1nz3PwlibEmEc3f9dao0uXCB
+animation/custom-property-animation-time.html	0/5	0tJVEeyrJswQhryJyrOr
+animation/custom-property-animation-transform-function.html	0/5	1vNvIx9yR_MJawHHhOqz
+animation/custom-property-animation-transform-list-multiple-values.html	0/11	-Mw40oqr53aaBYzzFl1gKVGqPBM6WxqzXVN8bujSfpfk
+animation/custom-property-animation-transform-list-single-values.html	0/5	12LO4ysGL_yHhkcGouK2
+animation/custom-property-animation-transform-none.tentative.html	0/2	OhInrh_F
+animation/custom-property-animation-url.html	0/3	1IeWpO4suVmg
+animation/custom-property-animation-used-in-shorthand.html	0/1	9nUp
+animation/custom-property-animation-with-zoom.html	0/3	Q5NZbIPHgp3t
+animation/custom-property-transition-angle.html	0/1	0yll
+animation/custom-property-transition-color.html	0/1	3BC3
+animation/custom-property-transition-custom-ident.html	0/1	W64D
+animation/custom-property-transition-image.html	0/1	lwJJ
+animation/custom-property-transition-inherited-used-by-standard-property.html	0/1	To2e
+animation/custom-property-transition-integer.html	0/1	xYfc
+animation/custom-property-transition-length-percentage.html	0/1	KehK
+animation/custom-property-transition-length.html	0/2	9ANaesth
+animation/custom-property-transition-mismatched-inherited-property-numbers.html	0/1	t-fQ
+animation/custom-property-transition-mismatched-list.html	0/24	1lDq57nU6HJW8B3e8DRxAGDCCEHyFRgsHPvqHXa0PbIiRPibXpeGYBygYNnE_AFu_G2FakRwbQHvcSEtgl9RpuKaqa19w999
+animation/custom-property-transition-mismatched-property-numbers.html	0/1	BnYq
+animation/custom-property-transition-non-inherited-used-by-standard-property.html	0/1	9G-t
+animation/custom-property-transition-number-percentage.html	0/1	awe_
+animation/custom-property-transition-number.html	0/2	esthr1IV
+animation/custom-property-transition-percentage.html	0/1	I9oc
+animation/custom-property-transition-property-all.html	0/1	If_g
+animation/custom-property-transition-resolution.html	0/1	9e1W
+animation/custom-property-transition-time.html	0/1	h-Cc
+animation/custom-property-transition-transform-function-box-size.tentative.html	0/1	mEvu
+animation/custom-property-transition-transform-function-matrix.html	0/1	Bx04
+animation/custom-property-transition-transform-function-none.tentative.html	0/1	dzwj
+animation/custom-property-transition-transform-function-to-list.html	0/1	_8ih
+animation/custom-property-transition-transform-function.html	0/1	Q6Lg
+animation/custom-property-transition-transform-list-box-size.tentative.html	0/1	gOQa
+animation/custom-property-transition-transform-list-matrix.html	0/1	qCtn
+animation/custom-property-transition-transform-list-none.tentative.html	0/1	FH3w
+animation/custom-property-transition-transform-list.html	0/1	DqGS
+animation/custom-property-transition-url.html	0/1	XXIF
+animation/registered-neutral-keyframe.html	0/1	Lr1q
+animation/registered-var-to-registered-animating.html	0/1	wVGU
+at-property-animation.html	1/19	sZ3N
+	F	@keyframes picks up the …the document~sFtg
+	F	@keyframes works with @property
+	F	CSS animation setting "c… the parent.~G9N-
+	F	CSS animation setting "i… the parent.~sw4H
+	F	JS-originated animation … the parent.~jzIx
+	F	JS-originated animation … the parent.~lqXD
+	F	No transition when removing @property rule
+	F	Ongoing animation matche…registration~6K8A
+	F	Ongoing animation picks …g of 'unset'~miDY
+	F	Ongoing animation picks …intial value~-YEq
+	F	Ongoing animation picks …nherits flag~uzPD
+	F	Ongoing animation picks …tom property~vk9k
+	F	Ongoing transition rever…nitial state~e1Rh
+	F	Registered properties re…e correctly.~3geP
+	F	Transition triggered by …value change~dFD_
+	F	Transitioning from initial value
+	F	Transitioning from specified value
+	F	Unregistered properties …e correctly.~Rw5s
+at-property-cssom.html	33/68	-67H0LRE1bcz2Vhk8d6CBKtVCNnBELAaGXWQJ-4SKiJ2L7m8LUzHLdu5MKaOPIyePcumTncRZulQcRJYdwgneT6VgoqDgs87i86CislDktsUlsGFo1NEpAymtHP9vXlZzuxj
+	F	Rule for --inherits-only…cted cssText~bTD9
+	F	Rule for --inherits-only…initialValue~pAGv
+	F	Rule for --inherits-only…rtyRule.name~GTwB
+	F	Rule for --inherits-only…ule.inherits~neFB
+	F	Rule for --inherits-only…yRule.syntax~PVgl
+	F	Rule for --initial-value…cted cssText~TkR5
+	F	Rule for --initial-value…initialValue~dtcw
+	F	Rule for --initial-value…rtyRule.name~QoDG
+	F	Rule for --initial-value…ule.inherits~bRH7
+	F	Rule for --initial-value…yRule.syntax~k8zO
+	F	Rule for --no-descriptor…cted cssText~8ve4
+	F	Rule for --no-descriptor…initialValue~8yHm
+	F	Rule for --no-descriptor…rtyRule.name~M4bn
+	F	Rule for --no-descriptor…ule.inherits~NBpv
+	F	Rule for --no-descriptor…yRule.syntax~O1Qf
+	F	Rule for --no-inherits h…cted cssText~1IA9
+	F	Rule for --no-inherits r…initialValue~hc0Y
+	F	Rule for --no-inherits r…rtyRule.name~pFk3
+	F	Rule for --no-inherits r…ule.inherits~dDgV
+	F	Rule for --no-inherits r…yRule.syntax~IGRd
+	F	Rule for --no-initial-co…cted cssText~zWtN
+	F	Rule for --no-initial-co…initialValue~i2Sa
+	F	Rule for --no-initial-co…rtyRule.name~D4xP
+	F	Rule for --no-initial-co…ule.inherits~niqG
+	F	Rule for --no-initial-co…yRule.syntax~1N1l
+	F	Rule for --no-syntax has expected cssText
+	F	Rule for --no-syntax ret…initialValue~xwli
+	F	Rule for --no-syntax ret…rtyRule.name~MN68
+	F	Rule for --no-syntax ret…ule.inherits~xLjz
+	F	Rule for --no-syntax ret…yRule.syntax~Kz96
+	F	Rule for --syntax-only h…cted cssText~S7L_
+	F	Rule for --syntax-only r…initialValue~zErI
+	F	Rule for --syntax-only r…rtyRule.name~B6Me
+	F	Rule for --syntax-only r…ule.inherits~Nrxp
+	F	Rule for --syntax-only r…yRule.syntax~3F89
+at-property-optional-initial-value.html	1/1	2wHc
+at-property-shadow.html	0/1	Xuz6
+at-property-stylesheets.html	5/5	A3kWSYxNW4obenC0sveC
+at-property-typedom.html	0/2	A10YZ4yH
+at-property-viewport-units-dynamic.html	0/1	-QOe
+at-property-viewport-units.html	0/24	0mq_1LIy6AnvDGlxE1qUFkeOGPhrGxwUK0F_RoA4Stc7XOPqbJxVcwQUdCYxf1Tlf4oQfP92ixAHq0W8rH4ruWkSubZQwgLs
+at-property.html	55/107	-RQ_115T1S6B1g092fj142dh43g37mqZ8I9G8XuJB3GeB4j5BKetBcouDvT0EPVmElrhGVi0GerRHg5RIlJXJVItJfxgJzmRLi7uLwaKM5_rMA-JNONmO3zmPqjIQ4fGROGFRiWzSobKUK9jYLBnYfCbZfTrZi8lZmTOaN8lbhqubsRtcehxexjOfVSIiyJfl0V3uXqEuyHbvDLDvrpWz3pcz6cP
+	F	Attribute 'inherits' ret… for [false]~hEj9
+	F	Attribute 'inherits' ret…e for [true]~lDPo
+	F	Attribute 'initial-value…e for [10px]~71Qe
+	F	Attribute 'initial-value…gb(1, 2, 3)]~-Lpu
+	F	Attribute 'initial-value…or [foo(){}]~3Yv7
+	F	Attribute 'initial-value…ue for [foo]~FEcE
+	F	Attribute 'initial-value…ue for [red]~mgF9
+	F	Attribute 'syntax' retur… <length>#"]~jrXx
+	F	Attribute 'syntax' retur… [" * "] (2)~NZ8G
+	F	Attribute 'syntax' retur… ["<color>"]~LiOj
+	F	Attribute 'syntax' retur… bar | baz"]~KMS7
+	F	Attribute 'syntax' retur… for [" * "]~V2oH
+	F	Attribute 'syntax' retur… for ["red"]~8snF
+	F	Attribute 'syntax' retur…e for ["* "]~l7l5
+	F	Attribute 'syntax' retur…ge> | none"]~EJFu
+	F	Attribute 'syntax' retur…notasyntax"]~dGYl
+	F	Attribute 'syntax' retur…or> | none"]~VaYg
+	F	Attribute 'syntax' retur…ue for ["*"]~oAEc
+	F	Inherited properties inherit
+	F	Invalid 'inherits' is ignored for ["true"]
+	F	Invalid 'inherits' is ignored for [0]
+	F	Invalid 'inherits' is ignored for [1]
+	F	Invalid 'inherits' is ignored for [none]
+	F	Invalid 'inherits' is ig…or ["false"]~m5dQ
+	F	Invalid 'inherits' is ig…or [calc(0)]~2Xkn
+	F	Invalid 'syntax' is ignored for ["Revert"]
+	F	Invalid 'syntax' is ignored for ["Unset"]
+	F	Invalid 'syntax' is ignored for ["revert"]
+	F	Invalid 'syntax' is ignored for ["unset"]
+	F	Invalid 'syntax' is ignored for [<color>]
+	F	Invalid 'syntax' is igno… ["Default"]~O3xy
+	F	Invalid 'syntax' is igno… ["Inherit"]~2Sit
+	F	Invalid 'syntax' is igno… ["Initial"]~dB9y
+	F	Invalid 'syntax' is igno… ["default"]~Ep-S
+	F	Invalid 'syntax' is igno… ["foo bar"]~Bcke
+	F	Invalid 'syntax' is igno… ["inherit"]~EltB
+	F	Invalid 'syntax' is igno… ["initial"]~zup2
+	F	Invalid 'syntax' is igno… [foo | bar]~r8Cq
+	F	Invalid 'syntax' is igno…"|<length>"]~VeD5
+	F	Invalid 'syntax' is igno…255, 0, 0)"]~ISFW
+	F	Invalid 'syntax' is igno…["foo, bar"]~jseK
+	F	Invalid 'syntax' is igno…ercentage>"]~5C0W
+	F	Invalid 'syntax' is igno…o <length>"]~y2Hi
+	F	Invalid 'syntax' is igno…vert-layer"]~3JoK
+	F	Invalid 'syntax' is igno…vert-layer"]~tBCI
+	F	Invalid final initial-va… declaration~L3pj
+	F	Non-inherited properties do not inherit
+	F	Non-universal registrati…e is omitted~vfYE
+	F	Registration inherits wh…s is omitted~HLaB
+	F	Rule applied [<color>, green, undefined]
+	F	Rule applied [<gandalf>, grey, false]
+	F	Rule applied [undefined, green, false]
+conditional-rules.html	3/3	9v1JodB7qPb1
+custom-property-explicit-inherit-invalidation.html	1/2	L0RI
+	F	inherit() on a non-inher…s the parent~QsOt
+determine-registration.html	12/15	0aPT9PP3Gn-2HpG4NpnVQj1HSAFF_MXY_xFlgGSWgd1Sxetj
+	F	Later @property rule app…s is omitted~MIYx
+	F	Later @property rule use…e is omitted~LQR4
+	F	Later @property rule use…x is omitted~YA5R
+font-size-animation.html	0/1	kJoM
+get-computed-style-enumeration.html	5/5	1ztqR987YhrPeKN2wGii
+initial-value-unit-arithmetic.html	1/1	f4KQ
+invalid-at-computed-value-time.html	1/5	bG0Q
+	F	Syntax-incompatible fall…he property.~qf0W
+	F	Syntax-incompatible refe…he property.~VQCU
+	F	Undefined reference resu…he property.~RNC7
+	F	Universal syntax: Undefi…valid value.~Xhbf
+non-computed-unit-cycles.html	8/8	JNmpL4TsMsEmYn_hZ2c-dGj3oAsZsrAU
+property-cascade.html	1/2	RMpf
+	F	Registering a property d…fect parsing~aC6O
+register-property-sign-mixed-lengths.html	6/6	2Nik2nKWDhRZNgdvU9qfk0Ta
+register-property-syntax-parsing.html	245/246	
+	+	-OxUnz4
+	+	0HSjNJKcSFdQQeHPlpImQd
+	+	1CSoF0aw3z
+	+	27G5GyAKJd
+	+	32XtKZOW6V
+	+	4Tkyaes
+	+	5Y-d
+	+	6EaCc5Mfq3
+	+	82HC5vEt1Qzw1
+	+	93cc6w4Gc0kQszU1
+	+	ADsRMBFS14
+	+	BCHaEccSgDYzl_CL_ucm0M
+	+	CcwkeZyhzY
+	+	DLPEPhwkMGkfWmLD
+	+	EE9fhHHyjG
+	+	Fls0
+	+	GNms_CAwY-xZ-
+	+	H8QQLOXOfLWsemAA
+	+	I4_5BprG2pHep
+	+	J1iY4LJDeLLjjM1Z
+	+	KJX8XYNdVDyW8
+	+	L-e61Ep1O7DWqYjNZQQZwXnyv
+	+	MEMGMn4N1fdwr
+	+	OC_3_nLpyY
+	+	P-Nd43Yzuv
+	+	QKLu
+	+	R6ZHDjTTLxY3SjaIpSo
+	+	S0Iw9_3ZkTvul
+	+	T9gxLrcYNOszXxqd
+	+	U5LiAWhTrwxBY
+	+	V79gGqkUv_eNAyuC
+	+	W82FRwISEQyI9
+	+	XRmsnoq
+	+	Y8ApROjbq7
+	+	ZGomz9v
+	+	_G09boFgstjC0rjl
+	+	aAOZPvnRvkSlGSphmF0rUrvJb
+	+	b3b8jGkyKm
+	+	cGKFSG8mO7
+	+	d9-zJGZKeKpPVvpP
+	+	e7ppWzc
+	+	f-XS1yRWGWh_wo6HxYh
+	+	gZYql86mYosPhywV
+	+	hfcclRwqNy
+	+	i0tDJkzQ3EQda
+	+	j7Q1m8sv99vpb
+	+	k3VuErcF8dOuWRwZdmzjC1sP_
+	+	lDb4Pe0S8gSIQbCv
+	+	mkcGtb1ymzzT_
+	+	n47p7_kDQ1pBKxjD
+	+	oLlAcfWoLH
+	+	p5aeAsgE3gZeB_3A_uYdQxi7t
+	+	qAKUCWhG-tK3WV9HoVg
+	+	rdhUtSPuU8wb9
+	+	s7vkgmL
+	+	t3oaFITb0DgPh
+	+	uS_Im6f
+	+	vAiFYP3oMm
+	+	w67w89hYhy
+	+	xP8EUFQr2syBo
+	+	yE5IK6ORHcSL3
+	+	za7R
+	F	syntax:'null', initialVa…ll' is valid~ObYK
+register-property.html	2/7	2XUoFDrp
+	F	registerProperty allows …r any syntax~EYxP
+	F	registerProperty defaults inherits to true
+	F	registerProperty default…teed-invalid~Sg7v
+	F	registerProperty require…operty-name>~8K25
+	F	registerProperty require…tionary type~vHzj
+registered-properties-inheritance.html	3/8	L_h1Tvr4gvJp
+	F	Calc expressions are res… inheritance~sLPQ
+	F	Explicitly inheriting fr… that value.~r56z
+	F	Font-relative units are … inheritance~SFEl
+	F	Reference to syntax-inco…erited value~MNx5
+	F	Reference to undefined v…erited value~Pz2A
+registered-property-change-style-001.html	2/2	8jx8CBxl
+registered-property-computation.html	70/75	
+	+	16No
+	+	25ZJWvBnt7
+	+	3zBP
+	+	4V6w
+	+	5TOm
+	+	6YSgkqZnTA
+	+	8ITzmB7
+	+	AEBDb8k
+	+	BVQc
+	+	CYTI
+	+	DWZE
+	+	EJam
+	+	FyAT
+	+	H1sc
+	+	K9lvV38
+	+	MXZ1
+	+	O9oPK6ziB8
+	+	P1_-Mym
+	+	SaXamGM
+	+	TczL
+	+	WJS5QPO
+	+	ZO81
+	+	_G_7
+	+	aPWfcPld19
+	+	bMj-TWc
+	+	eu97
+	+	fQvGnQ-
+	+	gZrbsdX
+	+	hD-gYiS
+	+	i-0M19S
+	+	j4sRK16MKd
+	+	kZm9uSmxMvyjm
+	+	lSVL
+	+	mWfLfTS
+	+	nQkU
+	+	omsu
+	+	p-8r
+	+	sJ47nMO
+	+	t3i_SzAYSy
+	+	uN_n
+	+	wAIp
+	+	zK2I
+	F	<length-percentage># val…max  , 22px]~23qD
+	F	<length-percentage>+ val…10vmax 22px]~H2qy
+	F	<length> values are comp…7em + 10vh)]~r4nI
+	F	<length> values are comp…ectly [13vw]~yvD7
+	F	<length> values are comp…tly [15vmin]~qd4J
+registered-property-crosstalk.html	1/1	mjfT
+registered-property-cssom.html	8/8	EUdVGWNdOB7SYxr0_Rjj_zYyi0onzLhs
+registered-property-dependency-through-fallback.html	2/2	pBwbqe35
+registered-property-ident-function.html	0/1	cmVh
+registered-property-initial.html	15/29	22t95XPlKAQyRSM4W76BYDo2aViMbhPyi0bpitiGoNEwtKKWtYAhvcQbzdPt
+	F	Initial inherited value …rple, color]~eu2l
+	F	Initial non-inherited va… + 10), --x]~9cSA
+	F	Initial non-inherited va… + 2)), --x]~Kk5G
+	F	Initial non-inherited va… + 37), --x]~UZyb
+	F	Initial non-inherited va… 15px), --x]~GND-
+	F	Initial non-inherited va… 1px)), --x]~-L-3
+	F	Initial non-inherited va… 1turn, --x]~_PgG
+	F	Initial non-inherited va… 37px), --x]~nm7L
+	F	Initial non-inherited va… pink , --x]~xdGf
+	F	Initial non-inherited va…+ 37%), --x]~PjMH
+	F	Initial non-inherited va…2000ms, --x]~sZEj
+	F	Initial non-inherited va…[ foo , --x]~MAeI
+	F	Initial non-inherited va…[ test, --x]~IutP
+	F	Initial non-inherited va…round-color]~4c9v
+registered-property-revert.html	2/4	Qi-Hqj6T
+	F	Inherited registered cus…in animation~EV7Y
+	F	Non-inherited registered…in animation~vzhc
+resolved-color-value.html	1/1	V3JO
+self-utils.html	2/3	0spHi4y7
+	F	Generated properties respect inherits flag
+typedom.html	0/2	47DEgLjG
+unit-cycles.html	1/27	zSRJ
+	F	Fallback may not use font-relative units
+	F	Fallback may not use lin…lative units~PiEm
+	F	Fallback not triggered w…h unit cycle~Azrk
+	F	Fallback not triggered w…h unit cycle~N5t-
+	F	Fallback not triggered w…m unit cycle~C5kZ
+	F	Fallback not triggered w…x unit cycle~EhI_
+	F	Font-dependent unregiste…in font-size~NOdy
+	F	Font-dependent unregiste…in font-size~p_kF
+	F	Inherited lengths with c… may be used~gm28
+	F	Inherited lengths with e… may be used~6tRw
+	F	Inherited lengths with e… may be used~RGXe
+	F	Inherited lengths with l… may be used~-iTe
+	F	Lengths with ch units ar…r references~kgjc
+	F	Lengths with ch units ma…om font-size~gwlX
+	F	Lengths with em units ar…r references~eHx_
+	F	Lengths with em units ma…om font-size~uxFK
+	F	Lengths with ex units ar…r references~0V0n
+	F	Lengths with ex units ma…om font-size~3jUj
+	F	Lengths with lh units ar…r references~e9j8
+	F	Lengths with lh units ma… line-height~5Gyh
+	F	Lengths with lh units ma…om font-size~hjyR
+	F	Lengths with rem units a…r references~8DpL
+	F	Lengths with rem units m…root element~Eo-3
+	F	Lengths with rem units m…root element~W-I4
+	F	Non-font-dependent varia…in font-size~oG1i
+	F	Registered universal var…in font-size~-9fp
+url-resolution.html	0/18	0eTb1eiw5_0a8MhsBTHzDaAWLevbLiRNOivSTOnxTtCkVu9aZc1PfF_Pmfdoo7WRyNlpzDfN
+var-reference-registered-properties-002.html	0/1	U_Ma
+var-reference-registered-properties-cycles.html	5/5	3ScnC3frDBxBSA0AcKXD
+var-reference-registered-properties.html	5/16	4VfLKVdrOAaxovFUoySs
+	F	Calc expressions are res…substituting~0t_g
+	F	Empty universal custom p…d with var()~vTD8
+	F	Font-relative units are …substituting~wW5h
+	F	Invalid fallback doesn't…ar(--novar)]~gj26
+	F	Invalid fallback doesn't…e, nolength]~pvkt
+	F	Invalid fallback doesn't…ength>, red]~qke_
+	F	Lists with relative unit…substituting~DDi8
+	F	Valid fallback does not … none, none]~GVol
+	F	Valid fallback does not …color>, red]~LCdx
+	F	Valid fallback does not …ngth>, 10px]~L83d
+	F	Values are absolutized w…ersal syntax~BIDd
+var-reference-unit-cycles.html	1/2	8CFK
+	F	Unregistered property in…its fallback~g-l-

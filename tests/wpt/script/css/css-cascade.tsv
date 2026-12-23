@@ -1,0 +1,327 @@
+# Expected results of the script tests in css/css-cascade/ (scripts/verify/wpt_script_baseline.py has the format).
+all-prop-revert-layer-noop.html	114/114	
+	+	-Zj-jfe
+	+	0HvOZOvqi_
+	+	19wFLNv
+	+	2Ayb
+	+	3cbin0b
+	+	4O6LgiC
+	+	5b8feI5
+	+	6EbPVkMjvX
+	+	7aFcmf5
+	+	AKnkwGE
+	+	BDpxzl9
+	+	C_6T
+	+	DKscU_EW5A
+	+	EqWR
+	+	F2yl8FfI3pgVX
+	+	G1LzsqA
+	+	HN0VgWE
+	+	IaAnjhQw2D
+	+	JBky
+	+	K7i_VjU_-T
+	+	LKae
+	+	M2B0PyexEu
+	+	N6AC
+	+	OYmRm6w
+	+	P7RWiPo
+	+	Qc9nf_Y
+	+	STurbpHpHu
+	+	Udsl
+	+	V82lpTQ
+	+	WKbW
+	+	XN4Pv8y
+	+	YL6YgHr
+	+	ZViD
+	+	_vvb
+	+	a94LUAYVJSyIo
+	+	btiR
+	+	c7Nn
+	+	deMJht6
+	+	eBe7W6A
+	+	gduO
+	+	hDk6KR_
+	+	iFA2JOTh7t
+	+	jjXCkT7
+	+	l_tfenh
+	+	m37M8Yu
+	+	ny5t
+	+	o5vsRp1
+	+	pFfo
+	+	q8pNvIy
+	+	rNsTOp3uOv
+	+	saNtbG9pgU
+	+	tfkK
+	+	uROBikp
+	+	vjhd
+	+	w-LX
+	+	y4brGhyWxtpeBuZi
+	+	zKqsTWif_V
+all-prop-revert-layer.html	363/363	
+	+	-LEM_oLas8ecReqPm8Yqii
+	+	0HlYO9ze4Lhu1mRi
+	+	18Pe97CA8_CpbDFhP_iTILaL1h0Wjer
+	+	23cmLR4SC7WovZm4yYEyff
+	+	37uI8M3IdCNMkTN4TzDZJFazxooYpR4sDw
+	+	44njD60
+	+	5PvkT_M_9-
+	+	610P7QCew4qE-
+	+	77YEFaxUkrXAC
+	+	82YNbD5cByltS
+	+	90-iEpWGmAOyjSz5WbHchWdAFmTT
+	+	ALALTANfwkurF
+	+	BLRvUwpY0opIz
+	+	C-GsHCUHPKhQUz33
+	+	DLh6Q9aawcf57nFe
+	+	E4zY8YlDh-YYzeAdeYnhZmv5wxpt
+	+	F8pyBtsVLpkai
+	+	G0Bv6Rs6dXFt6Ku6PDGQR3RYrzb_
+	+	HJ-bYHmaascZzjw3kFCpffv7t
+	+	I5ZCHnwP9oVBhZQXiGu
+	+	J0ha2rS9i1wQvxZ2
+	+	K1ut2WE6Pp8E0FqIGUQG_BHIDIxfZvPbBadlf
+	+	L0Bz9kUBF5CWMF7HJxoPbqQpvXEWYsZ_ERft-gwuk3U
+	+	M-uKXyGmOC
+	+	N6ZIAbbLbkcw7g-EiTT
+	+	OPZ0aagafeeD1jHlx7l
+	+	PA-CBPAE61TD1gKQut-zeX
+	+	Q68NKPXQIOSJLyca
+	+	RIYmJSQR98UNJ_KTah2gSRjYJnGdoF3qTu
+	+	S7NDJ0DXNX
+	+	TO2yhIdvyQ
+	+	U34qBvcWK_deofYOfxQirBoX5ryqsoc
+	+	V4lmCWBEr7kcv
+	+	WbsOkUkplb
+	+	XJTFg20llYsrD
+	+	Y4M34pnE4TTX-uOz
+	+	Z4EM5BaAWhGBGIdnU_npX3
+	+	a835Ta-VIcXTW
+	+	b4ZA7s3RYiUPA
+	+	ca9pd-Vxib
+	+	dBe1ChNCi8EJUF82MSoqfiuYM
+	+	e7CA8LDExSTj0ZuWeQ_
+	+	f0Ll9aQIrMS-zWlB
+	+	g-454SvD_nEBSb_TdlyjNZo4S
+	+	h5vmDvQEZIO5tl_Wmuvu42
+	+	i1L_2LyBNsSSKk-h
+	+	j3cR9K5NeqirTkjN
+	+	k3Og8SrKhXLm0Rx_ScmTpMf_V
+	+	lAUzGSaZtLechr9U
+	+	meLW
+	+	nTPi
+	+	o_oAfzkiOBt5P
+	+	pSs5
+	+	q9oWCNZbskbumiFOo6q
+	+	rBSzM66NUyZoLhBCiroqzz
+	+	s2AxBVEExyHtPQJfTqoVgGs1dtCstoP
+	+	tAh0CyAD5hJMvQHOi--ij6
+	+	u1IeqhnqzB
+	+	vB45FEzZzspt2tpCvlb
+	+	w3G_BycW1Pfjszt5
+	+	x-I553JMfqT_x
+	+	y6agBAWE2qK_rQPrqrZsdU
+	+	zA16NOKUKXdtzh5V
+all-prop-revert-noop.html	114/114	
+	+	-Zj-jfe
+	+	0HvOZOvqi_
+	+	19wFLNv
+	+	2Ayb
+	+	3cbin0b
+	+	4O6LgiC
+	+	5b8feI5
+	+	6EbPVkMjvX
+	+	7aFcmf5
+	+	AKnkwGE
+	+	BDpxzl9
+	+	C_6T
+	+	DKscU_EW5A
+	+	EqWR
+	+	F2yl8FfI3pgVX
+	+	G1LzsqA
+	+	HN0VgWE
+	+	IaAnjhQw2D
+	+	JBky
+	+	K7i_VjU_-T
+	+	LKae
+	+	M2B0PyexEu
+	+	N6AC
+	+	OYmRm6w
+	+	P7RWiPo
+	+	Qc9nf_Y
+	+	STurbpHpHu
+	+	Udsl
+	+	V82lpTQ
+	+	WKbW
+	+	XN4Pv8y
+	+	YL6YgHr
+	+	ZViD
+	+	_vvb
+	+	a94LUAYVJSyIo
+	+	btiR
+	+	c7Nn
+	+	deMJht6
+	+	eBe7W6A
+	+	gduO
+	+	hDk6KR_
+	+	iFA2JOTh7t
+	+	jjXCkT7
+	+	l_tfenh
+	+	m37M8Yu
+	+	ny5t
+	+	o5vsRp1
+	+	pFfo
+	+	q8pNvIy
+	+	rNsTOp3uOv
+	+	saNtbG9pgU
+	+	tfkK
+	+	uROBikp
+	+	vjhd
+	+	w-LX
+	+	y4brGhyWxtpeBuZi
+	+	zKqsTWif_V
+at-scope-parsing.html	43/43	17-h3CaJ4eP_70jpA8n1AG2JAgOACxxWDwCGE0YeHuPAI06aInNdKRaYLj9-NCkbR3OFUEP0WkPWYZz_Zuc2_GRw_e1db-8feLasercGhN5viHemkiOWkuV6m2vsmQbtnyeUp5C1qk4Yr4-5rsUfslbgtluqxfkjxmmrz0NzzdAR
+at-scope-relative-syntax.html	8/8	1zpj4DLiAkASCL1oEPAyXMbpmPAKpC0a
+declaration-context.html	10/28	18YWCn0JHONvMNKgMfse_zhBp2z6qZVBuFHUxP5s
+	F	@position-try cssText set in stylesheet
+	F	@position-try cssText se…@layer inner~MeIb
+	F	@position-try cssText se…cope (:root)~LzgN
+	F	@position-try declaratio…@layer inner~5nqy
+	F	@position-try declaratio…@layer inner~kl3s
+	F	@position-try declaratio…@layer inner~p2kh
+	F	@position-try declaratio…cope (:root)~2j57
+	F	@position-try declaratio…cope (:root)~QJ_K
+	F	@position-try declaratio…cope (:root)~hnRn
+	F	@position-try declaratio…h stylesheet~CIla
+	F	@position-try declaratio…n stylesheet~7wEY
+	F	@position-try declaratio…o stylesheet~TDWj
+	F	@position-try inside @sc…declarations~MI_V
+	F	@position-try inside @sc…operties set~keB2
+	F	@position-try properties set in stylesheet
+	F	@position-try properties…@layer inner~W_ot
+	F	@position-try properties…cope (:root)~teH5
+	F	@scope cannot relax page…restrictions~lbS9
+duplicate-stylesheets.html	17/17	-y0_7v5TD7O9F8qiMb5JOIQYWl0WZMT4c010c29phtDCkZIZpl1xvFsfvJMyxjKKyZqW
+important-vs-inline-001.html	4/4	QOVFUMvwY6bmoMh2
+important-vs-inline-002.html	4/4	QOVFUMvwY6bmoMh2
+important-vs-inline-003.html	1/1	Y6bm
+inherit-initial.html	4/4	58P3MejJT92Kpjqr
+inline-style-background.html	1/1	EXGo
+layer-basic.html	34/34	-9d90UTq36qv3X2-5FO_5PFx7dQLB04gHEwxHcsqJZGvMtnoOndrVzblWwAHWxXZYDwbZrtNbL_fbxvRceaAe1gkg6wBgPy6hFZDhHHfmF64nAKBnalaq8M_qAP2rzWPxRxXznTo
+layer-counter-style-override.html	4/4	QBWjWYaqYTXeg3gL
+layer-cssom-insert-after-style.html	11/12	9HGCBnUtCYUUF4URGQaNIRmNIxpHRbBs_0QsfIdifjNI
+	F	Inserting a layer block …sting layers~ufF9
+layer-cssom-order-reverse-at-property.html	2/2	T0YGeVtr
+layer-cssom-order-reverse.html	4/4	JEakM2yTuVYlwYAS
+layer-font-face-override.html	0/4	P1rteB1KePkZeZnU
+layer-important.html	9/9	U-6PWyQXXIHkYtGNlEpJqX4orP6buPafzk2M
+layer-keyframes-override.html	0/4	TX88c6QtnhcXxSg-
+layer-order-invalidation-shadow-dom.html	2/3	_TATqwS9
+	F	::part() styles update a…order change~gjZ-
+layer-property-override.html	4/4	3nR2XE11b9WzoXEs
+layer-replaceSync-clears-stale.html	0/1	FG7Y
+layer-rule-invalid-name.html	4/4	P616YNx1doeivdON
+layer-rules-cssom.html	6/10	0a4sQ1v_mvKLqrp1rxh8z7r2
+	T	
+	T	Import into anonymous layer
+	N	Import into named layer
+	N	Import without layer
+layer-stylesheet-multi-adoption.html	0/1	MTiZ
+layer-vs-inline-style.html	1/4	a7uq
+	F	Important inline style >…ayered style~EtO7
+	F	Important inline style >…ayered style~zrbO
+	F	Normal inline style > normal layered style
+layers-basic.html	1/1	ZGkF
+parsing/layer-import-parsing.html	13/13	7rSZCcJpEnxyFfxjZLgjcDFMd5sAdOA7el1PgmCYvUxcvWoVxQWz
+parsing/layer.html	11/11	1Wh75FXX8eI3ELoZG5-lO2m4YT7WYnLXaV8Dnag1xJlP
+parsing/supports-import-parsing.html	24/24	2t1R3b9_5EB68lXKBYRxFInnIxNNJOGNJ_oSJhF9LEYjNwc3VtvaWHRha7Zwcw8ze19YhRsgjKvCkO-4ky2KtKT-uOuMzCrK
+presentational-hints-cascade.html	3/3	0KfNXchwczFL
+presentational-hints-rollback.html	0/16	-UJh4UKD5_-GCkSUPte7Y6v8Z59iarPIaukMbdcFbkkQfA2Ok516mzlrpVpit158
+revert-layer-008.html	0/1	csiq
+revert-rule-basic.html	4/4	4Bv_8nhQRKj9uUDt
+revert-rule-custom-property.html	1/1	l8Ez
+revert-rule-cycle.tentative.html	0/2	EF43Re5U
+revert-rule-important.html	3/3	56ildR5cqFLi
+revert-rule-layer.html	2/2	chZogJ8V
+revert-rule-revert-layer.html	5/5	Fmc3OhHbSIXrdKyfs5QL
+revert-rule-shadow.html	12/12	03Nc9SMWCuBTEJoNIInlOaIGVOIpXzMo_Gfij4NZnkfbuolA
+revert-val-003.html	0/1	CfEV
+revert-val-004.html	1/1	Talk
+revert-val-005.html	2/2	75RaSfb9
+revert-val-006.html	0/1	YDPt
+revert-val-007.html	0/1	Fu8m
+revert-val-008.html	0/1	MEy8
+revert-val-009.html	0/1	3yK-
+revert-val-010.html	0/1	aa4B
+revert-val-011.html	3/3	-AKBZXmVgfkg
+scope-container.html	0/1	p4Yr
+scope-cssom.html	13/13	5jDC7KMk984sHporMWMjMnhjMocINeA3QkUBbxCodhLrlQwnvBro
+scope-declarations.html	5/5	0WKg1Nsa1kMRZ5VeZMvS
+scope-deep.html	1/1	h3JD
+scope-evaluation.html	24/26	3ugm6YyaBV3rDJnSEmTlGgEHH3E4NT9lOIh1P98WQHfAWG6nYgHUf2E8fYWfh8AelKG8lQsIm1M4mfafp58qqj5TuluQx3dB
+	F	Nested scopes, :has(:sco…rom-selector~fLZw
+	F	Nested scopes, inner sco… outer scope~GHd7
+scope-focus.html	0/4	1dNb6_EjBXdZncUi
+scope-hover.html	0/4	0QITLzrIZ-K7orh6
+scope-implicit-constructed-document.html	2/14	NicRcGQf
+	F	& with a descendant comb…y a document~uc4d
+	F	Child combinator in impl…root element~jghw
+	F	Explicit :scope with a d…y a document~OMvD
+	F	Implicit @scope in a con… descendants~n4g6
+	F	Implicit @scope in a con… shadow root~kwTp
+	F	Implicit @scope in a con…by proximity~6sOB
+	F	Implicit @scope in a con…by proximity~I5dH
+	F	Implicit @scope in a con…er adopts it~ChcA
+	F	Implicit @scope in a con…root element~Brem
+	F	Implicit @scope in a con…shadow trees~LFM-
+	F	Implicit @scope with a s…y a document~yzFy
+	F	Nested @scope inside imp…y a document~GiXP
+scope-implicit-remove-sheet.html	2/2	HfYXVFvH
+scope-implicit-sibling-mutations.html	1/1	j2pa
+scope-implicit.html	0/11	0OKw420G9F_39idfPa7AQi-8VbzrkV5jmomSoF-3uzpf
+scope-import-implicit.html	1/2	Q9AF
+	F	Scope-imported rule appl…plicit scope~oGRE
+scope-import-inner-scope.html	1/2	ynyg
+	F	@scope within scope-impo…heet matches~kx4u
+scope-import-multiple.html	1/2	pJUQ
+	F	A stylesheet may be impo… differently~nNRo
+scope-import-parent-pseudo.html	0/2	X0Pg_tkD
+scope-import-scope-end.html	1/2	TkyL
+	F	Scope-imported rule appl… above limit~cHt5
+scope-import-scope-pseudo.html	0/1	2iLc
+scope-import-scope-start.html	1/2	pJUQ
+	F	Scope-imported rule applies within scope
+scope-insert-rule.html	2/5	7tognlu9
+	F	Inserted implicit @scope…d be removed~wZQ-
+	F	Inserting an implicit @s…e owner node~3Q5k
+	F	Inserting an implicit @s…rouping rule~5FAc
+scope-invalidation.html	31/31	0KmL0bML1nk17hMd9qesAWDMDFMkGz8mHwMMKFCGLIJvOx3QQRxPRPB6RzDTSrsXStKFYgHU_KeMdjl8ezaqf06GgTfPnSTcp2DFqpRrsRiPvLtXwr_mx7NUxGpr
+scope-layer.html	1/1	31O3
+scope-media.html	1/1	F1i8
+scope-name-defining-rules.html	0/4	KJEOKuwlY3qZn9XT
+scope-nesting.html	9/24	1BSW8iJcG5kGPpwuQ14b_xWAvmZfvv19yoek
+	F	@scope nested within style rule
+	F	Implicit (prelude-less) …d group rule~eCe2
+	F	Implicit :scope in <scope-end>
+	F	Insert a CSSNestedDeclar…level @scope~ud0N
+	F	Insert a nested style ru…cope, :scope~-ZjB
+	F	Insert a nested style ru…in @scope, &~zbOQ
+	F	Modifying selectorText i…eclarations)~uUCH
+	F	Modifying selectorText i…scoped rules~wZkk
+	F	Mutating selectorText on… specificity~cxLb
+	F	Nested nesting-selectors…e scope root~NDP1
+	F	Nesting-selector in <scope-end>
+	F	Nesting-selector within :scope rule
+	F	Nesting-selector within …uble nested)~QqUh
+	F	Relative selectors in <scope-end>
+	F	Scoped nested within another scope
+scope-overlapping-has.html	1/1	aDgx
+scope-proximity.html	0/5	7pKyHV2PUJXpdT6Yi2Tt
+scope-rule-attr-with-colons.html	1/1	tygf
+scope-shadow.html	0/9	89wDADdCKbtXNB-4Y3YziGj2mvoGnFRovNeu
+scope-specificity.html	11/11	-rpm2qSW3VrrGDuNMHsqUZUAY9K7_gjBku8Mu-NyuMOZ
+scope-starting-style.html	0/1	IK2p
+scope-style-sharing-001.html	0/13	2cj_2jpn88AtMvkXN3pmRA7aS5iicmw9evOCnNsZrR3Ny63WzL-7
+scope-style-sharing-002.html	0/17	-sZY00gp4oRc94soBsSAIJ_oLmdCOHEuSAJgUCatX3-bbVAtbiMle0VGgTv6t1GZxmnl
+scope-supports.html	1/1	D4UL
+scope-visited-cssom.html	0/16	-Yat-mTF9BZC9M_WAMJYBPZ7DrJBIj6PPwyZSC8fVA1IZIV7ZofvbuLDeFDvxy9v
+unset-value-storage.html	1/1	KNJb
