@@ -288,3 +288,16 @@ WebCore/ViewportArguments.h	Source/WebCore/dom/ViewportArguments.h
 WebCore/Widget.h	Source/WebCore/platform/Widget.h
 WebCore/WindowServices.h	Source/WebCore/dom/WindowServices.h
 WebCore/XMLDocument.h	Source/WebCore/dom/XMLDocument.h
+WebCore/AXTextChange.h	Source/WebCore/dom/AXTextChange.h
+WebCore/LocalNameWithNamespace.h	Source/WebCore/dom/LocalNameWithNamespace.h
+WebCore/SelectionGeometryGatherer.h	Source/WebCore/editing/SelectionGeometryGatherer.h
+WebCore/TextChecking.h	Source/WebCore/platform/text/TextChecking.h
+WebCore/TextCheckerClient.h	Source/WebCore/platform/text/TextCheckerClient.h
+WebCore/TextCheckingRequestIdentifier.h	Source/WebCore/platform/text/TextCheckingRequestIdentifier.h
+WebCore/AccessibilityLayer.h	Source/WebCore/dom/AccessibilityLayer.h
+WebCore/ActivityState.h	Source/WebCore/dom/ActivityState.h
+WebCore/AccessibilityRole.h	Source/WebCore/dom/AccessibilityRole.h
+WebCore/InputType.h	Source/WebCore/html/InputType.h
+WebCore/VisibleSelection.h	Source/WebCore/dom/editing/VisibleSelection.h
+WebCore/EditableRootWalk.h	Source/WebCore/dom/EditableRootWalk.h
+WebCore/TextBoundaries.h	Source/WebCore/platform/text/TextBoundaries.h

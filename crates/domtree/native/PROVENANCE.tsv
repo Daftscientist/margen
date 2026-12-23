@@ -1,6 +1,4 @@
 file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
-native/Source/WebCore/dom/DOMStringMap.h	webkit/Source/WebCore/dom/DOMStringMap.h	identical	-	-
-native/Source/WebCore/html/ValidityState.h	webkit/Source/WebCore/html/ValidityState.h	identical	-	-
 native/Source/WebCore/Modules/highlight/Highlight.h	webkit/Source/WebCore/Modules/highlight/Highlight.h	modified	webkit/Source/WebCore/Modules/highlight/Highlight.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
 native/Source/WebCore/Modules/highlight/HighlightRegistry.h	webkit/Source/WebCore/Modules/highlight/HighlightRegistry.h	modified	webkit/Source/WebCore/Modules/highlight/HighlightRegistry.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
 native/Source/WebCore/Modules/highlight/HighlightVisibility.h	webkit/Source/WebCore/Modules/highlight/HighlightVisibility.h	identical	-	-
@@ -12,6 +10,7 @@ native/Source/WebCore/dom/ARIARoles.h	webkit/Source/WebCore/dom/ARIARoles.h	adde
 native/Source/WebCore/dom/AXNotificationSink.cpp	webkit/Source/WebCore/dom/AXNotificationSink.cpp	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider; 5e766c5f P0b: load-complete sink operations and dom-level AX mode reads
 native/Source/WebCore/dom/AXNotificationSink.h	webkit/Source/WebCore/dom/AXNotificationSink.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider; e95c4345 P0b: expose model editing, quirks and viewport facts; 7dc5bf8f P0b: expose AX text-line paint notifications; 74789ad4 Z-B interface: remove operations without a lower-layer caller; +3 more commits
 native/Source/WebCore/dom/AXNotifications.h	webkit/Source/WebCore/dom/AXNotifications.h	moved	webkit/Source/WebCore/accessibility/AXNotifications.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers
+native/Source/WebCore/dom/AXTextChange.h	webkit/Source/WebCore/dom/AXTextChange.h	added	-	03e7fcecc P0b: AXTextReplacement carries the replaced index range; 76fab0ab2 G7 P0A: accessibility layer, runtime host, sink operations, ARIA roles
 native/Source/WebCore/dom/AbortController.cpp	webkit/Source/WebCore/dom/AbortController.cpp	modified	webkit/Source/WebCore/dom/AbortController.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 7788a64b M7 WIP: JavaScriptCore out of the build graph; agents editing dom, page, html, css, loader, platform
 native/Source/WebCore/dom/AbortController.h	webkit/Source/WebCore/dom/AbortController.h	modified	webkit/Source/WebCore/dom/AbortController.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 7788a64b M7 WIP: JavaScriptCore out of the build graph; agents editing dom, page, html, css, loader, platform
 native/Source/WebCore/dom/AbortSignal.cpp	webkit/Source/WebCore/dom/AbortSignal.cpp	modified	webkit/Source/WebCore/dom/AbortSignal.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 7788a64b M7 WIP: JavaScriptCore out of the build graph; agents editing dom, page, html, css, loader, platform
@@ -126,6 +125,7 @@ native/Source/WebCore/dom/DOMRenderLayer.h	webkit/Source/WebCore/dom/DOMRenderLa
 native/Source/WebCore/dom/DOMSVGLayers.h	webkit/Source/WebCore/dom/DOMSVGLayers.h	added	-	66403133 P0b: SV2 wiring (RenderSVGDOMUpdates, StyleSVGDOMServices, DOMSVGLayers.h; skeleton files); 39eb00b8 P0b: SV2 interface (DOMSVGRenderLayer, DOMSVGStyleLayer, ElementRendererUpdate::SVG* notifications); 18372b7b P0b: preserve lazy SVG cached-image reads across the render seam; 11f18024 P0b: expose SVG bounding boxes, CTM and guarded renderer facts; +6 more commits
 native/Source/WebCore/dom/DOMStringList.cpp	webkit/Source/WebCore/dom/DOMStringList.cpp	identical	-	-
 native/Source/WebCore/dom/DOMStringList.h	webkit/Source/WebCore/dom/DOMStringList.h	modified	webkit/Source/WebCore/dom/DOMStringList.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/dom/DOMStringMap.h	webkit/Source/WebCore/dom/DOMStringMap.h	identical	-	-
 native/Source/WebCore/dom/DOMStyleLayer.h	webkit/Source/WebCore/dom/DOMStyleLayer.h	added	-	30dab12f G3 P0: DOM layer interfaces, registry, null implementations and renderer-factory dispatch; 439f345f P0b: dom operations that Element needs from the render, style and SVG layers; 5e8810ee P0b: DocumentLayoutQueries::innerTextOfContents, ResolveComputedStyleMode declared opaque in DOMStyleLayer.h; e9c94510 P0b: D1 font state operations on the style layer; +9 more commits
 native/Source/WebCore/dom/DOMTZoneImpls.cpp	webkit/Source/WebCore/dom/DOMTZoneImpls.cpp	identical	-	-
 native/Source/WebCore/dom/DataTransfer.cpp	webkit/Source/WebCore/dom/DataTransfer.cpp	modified	webkit/Source/WebCore/dom/DataTransfer.cpp	51510ff5 P2: invert DOM registry, clipboard, decoding and gesture runtime access; e8b2906b D2: migrate DOM services to layer queries and opaque capture state; 43bdf149 G3 Z: DataTransfer, EventDispatcher, FallbackPopupMenu, HTMLFormElement and HTMLSelectElement keep and read the frame view through the host and the layout queries (Z12, Z43)
@@ -331,6 +331,7 @@ native/Source/WebCore/dom/LinkLoaderHandle.h	webkit/Source/WebCore/dom/LinkLoade
 native/Source/WebCore/dom/LiveNodeList.cpp	webkit/Source/WebCore/dom/LiveNodeList.cpp	identical	-	-
 native/Source/WebCore/dom/LiveNodeList.h	webkit/Source/WebCore/dom/LiveNodeList.h	identical	-	-
 native/Source/WebCore/dom/LiveNodeListInlines.h	webkit/Source/WebCore/dom/LiveNodeListInlines.h	identical	-	-
+native/Source/WebCore/dom/LocalNameWithNamespace.h	webkit/Source/WebCore/dom/LocalNameWithNamespace.h	identical	webkit/Source/WebCore/dom/LocalNameWithNamespace.h	-
 native/Source/WebCore/dom/MediaCanStartListener.h	webkit/Source/WebCore/dom/MediaCanStartListener.h	moved	webkit/Source/WebCore/page/MediaCanStartListener.h	fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b)
 native/Source/WebCore/dom/MediaProducer.h	webkit/Source/WebCore/dom/MediaProducer.h	moved	webkit/Source/WebCore/page/MediaProducer.h	fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b)
 native/Source/WebCore/dom/Microtasks.cpp	webkit/Source/WebCore/dom/Microtasks.cpp	modified	webkit/Source/WebCore/dom/Microtasks.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 7788a64b M7 WIP: JavaScriptCore out of the build graph; agents editing dom, page, html, css, loader, platform
@@ -882,6 +883,7 @@ native/Source/WebCore/dom/selectors/SelectorMatchSupport.cpp	webkit/Source/WebCo
 native/Source/WebCore/dom/selectors/SelectorMatchSupport.h	webkit/Source/WebCore/dom/selectors/SelectorMatchSupport.h	added	-	17dcaa7d D3: dom/selectors support types for selector matching (O4)
 native/Source/WebCore/dom/selectors/SelectorRelations.h	webkit/Source/WebCore/dom/selectors/SelectorRelations.h	added	-	17dcaa7d D3: dom/selectors support types for selector matching (O4)
 native/Source/WebCore/dom/selectors/StyleScrollbarState.h	webkit/Source/WebCore/dom/selectors/StyleScrollbarState.h	moved	webkit/Source/WebCore/style/StyleScrollbarState.h	17dcaa7d D3: dom/selectors support types for selector matching (O4)
+native/Source/WebCore/editing/SelectionGeometryGatherer.h	webkit/Source/WebCore/editing/SelectionGeometryGatherer.h	identical	webkit/Source/WebCore/editing/SelectionGeometryGatherer.h	-
 native/Source/WebCore/fileapi/Blob.cpp	webkit/Source/WebCore/fileapi/Blob.cpp	modified	webkit/Source/WebCore/fileapi/Blob.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); af388cb1 docs: decision, viewer ships full default interaction layer; 041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); e168d340 resload: the resource loading crate, below cssparse (#98)
 native/Source/WebCore/fileapi/Blob.h	webkit/Source/WebCore/fileapi/Blob.h	modified	webkit/Source/WebCore/fileapi/Blob.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); af388cb1 docs: decision, viewer ships full default interaction layer
 native/Source/WebCore/fileapi/BlobBuilder.cpp	webkit/Source/WebCore/fileapi/BlobBuilder.cpp	modified	webkit/Source/WebCore/fileapi/BlobBuilder.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); af388cb1 docs: decision, viewer ships full default interaction layer
@@ -1186,6 +1188,7 @@ native/Source/WebCore/html/ValidatedFormListedElement.cpp	webkit/Source/WebCore/
 native/Source/WebCore/html/ValidatedFormListedElement.h	webkit/Source/WebCore/html/ValidatedFormListedElement.h	modified	webkit/Source/WebCore/html/ValidatedFormListedElement.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
 native/Source/WebCore/html/ValidationMessage.cpp	webkit/Source/WebCore/html/ValidationMessage.cpp	modified	webkit/Source/WebCore/html/ValidationMessage.cpp	35c07929 P3: migrate HTML navigation, forms, frame owners and view geometry; 1aa50e72 P3: restore own-header-first includes and licence placement (review 8); fbd5ddd0 G3 H1: input elements, input types, text controls and their shadow parts through the layer interfaces; 4c6c32e6 G3 Z: Node renderBox/renderBoxModelObject/setRenderer and ContainerNode::renderer leave dom (Z03); closing plumbing check (Z13)
 native/Source/WebCore/html/ValidationMessage.h	webkit/Source/WebCore/html/ValidationMessage.h	modified	webkit/Source/WebCore/html/ValidationMessage.h	35c07929 P3: migrate HTML navigation, forms, frame owners and view geometry
+native/Source/WebCore/html/ValidityState.h	webkit/Source/WebCore/html/ValidityState.h	identical	-	-
 native/Source/WebCore/html/VoidCallback.h	webkit/Source/WebCore/html/VoidCallback.h	identical	-	-
 native/Source/WebCore/html/WeekInputType.cpp	webkit/Source/WebCore/html/WeekInputType.cpp	modified	webkit/Source/WebCore/html/WeekInputType.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
 native/Source/WebCore/html/WeekInputType.h	webkit/Source/WebCore/html/WeekInputType.h	modified	webkit/Source/WebCore/html/WeekInputType.h	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
@@ -1280,6 +1283,8 @@ native/Source/WebCore/platform/UserAgent.h	webkit/Source/WebCore/platform/UserAg
 native/Source/WebCore/platform/Widget.h	webkit/Source/WebCore/platform/Widget.h	identical	-	-
 native/Source/WebCore/platform/WindowsKeyboardCodes.h	webkit/Source/WebCore/platform/WindowsKeyboardCodes.h	identical	-	-
 native/Source/WebCore/platform/glib/SelectionData.h	webkit/Source/WebCore/platform/glib/SelectionData.h	identical	-	-
+native/Source/WebCore/platform/graphics/Icon.cpp	webkit/Source/WebCore/platform/graphics/Icon.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/Icon.h	webkit/Source/WebCore/platform/graphics/Icon.h	identical	-	-
 native/Source/WebCore/platform/margen/HostLocalization.cpp	-	added	-	-
 native/Source/WebCore/platform/margen/HostLocalization.h	-	added	-	-
 native/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	webkit/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	identical	-	-
@@ -1292,7 +1297,11 @@ native/Source/WebCore/platform/text/LocaleNone.cpp	webkit/Source/WebCore/platfor
 native/Source/WebCore/platform/text/PlatformLocale.cpp	webkit/Source/WebCore/platform/text/PlatformLocale.cpp	modified	webkit/Source/WebCore/platform/text/PlatformLocale.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
 native/Source/WebCore/platform/text/PlatformLocale.h	webkit/Source/WebCore/platform/text/PlatformLocale.h	identical	-	-
 native/Source/WebCore/platform/text/StringWithDirection.h	webkit/Source/WebCore/platform/text/StringWithDirection.h	identical	-	-
+native/Source/WebCore/platform/text/TextBoundaries.cpp	webkit/Source/WebCore/platform/text/TextBoundaries.cpp	modified	webkit/Source/WebCore/platform/text/TextBoundaries.cpp	-
 native/Source/WebCore/platform/text/TextBoundaries.h	webkit/Source/WebCore/platform/text/TextBoundaries.h	identical	-	-
+native/Source/WebCore/platform/text/TextCheckerClient.h	webkit/Source/WebCore/platform/text/TextCheckerClient.h	identical	webkit/Source/WebCore/platform/text/TextCheckerClient.h	-
+native/Source/WebCore/platform/text/TextChecking.h	webkit/Source/WebCore/platform/text/TextChecking.h	identical	webkit/Source/WebCore/platform/text/TextChecking.h	-
+native/Source/WebCore/platform/text/TextCheckingRequestIdentifier.h	webkit/Source/WebCore/platform/text/TextCheckingRequestIdentifier.h	identical	webkit/Source/WebCore/platform/text/TextCheckingRequestIdentifier.h	-
 native/Source/WebCore/platform/text/UnicodeHelpers.h	webkit/Source/WebCore/platform/text/UnicodeHelpers.h	identical	-	-
 native/Source/WebCore/style/values/box/StylePadding.h	webkit/Source/WebCore/style/values/box/StylePadding.h	identical	-	-
 native/generated/WebCore/DerivedSources/DocumentSyncData.h	build:WebCore/DerivedSources/DocumentSyncData.h	generated	-	-
@@ -1304,5 +1313,3 @@ native/generated/WebCore/DerivedSources/HTMLElementTypeHelpers.h	build:WebCore/D
 native/generated/WebCore/DerivedSources/Settings.cpp	build:WebCore/DerivedSources/Settings.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentStyleSheets.h	build:WebCore/DerivedSources/UserAgentStyleSheets.h	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentStyleSheetsData.cpp	build:WebCore/DerivedSources/UserAgentStyleSheetsData.cpp	generated	-	-
-native/Source/WebCore/platform/graphics/Icon.h	webkit/Source/WebCore/platform/graphics/Icon.h	identical	-	-
-native/Source/WebCore/platform/graphics/Icon.cpp	webkit/Source/WebCore/platform/graphics/Icon.cpp	identical	-	-

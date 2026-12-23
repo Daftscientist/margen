@@ -249,6 +249,15 @@ WEBKIT_EXECUTABLE(margen_stylecompose_plumbing)
 set_target_properties(margen_stylecompose_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_stylecompose_plumbing PRIVATE -Wall -Wextra -Werror)
 
+# The accessibility tree's check (crates/axtree): the tree of a document without a page, with a real layout, before and after changes.
+set(margen_axtree_plumbing_SOURCES axtree_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_axtree_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_axtree_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_axtree_plumbing)
+WEBKIT_EXECUTABLE(margen_axtree_plumbing)
+set_target_properties(margen_axtree_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_axtree_plumbing PRIVATE -Wall -Wextra -Werror)
+
 # The painters' check (crates/paintcompose): a window or one element recorded into a display list is the picture the engine paints.
 set(margen_paintcompose_plumbing_SOURCES paintcompose_plumbing.cpp ${margen_COMMON_SOURCES})
 set(margen_paintcompose_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})

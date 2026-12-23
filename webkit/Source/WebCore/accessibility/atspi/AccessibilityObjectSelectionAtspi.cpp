@@ -105,7 +105,7 @@ AccessibilityObjectAtspi* AccessibilityObjectAtspi::selectedChild(unsigned index
     auto selectedItems = m_coreObject->selectedChildren();
     if (index >= selectedItems.size())
         return nullptr;
-    return selectedItems[index]->wrapper();
+    return atspiWrapper(selectedItems[index]);
 }
 
 bool AccessibilityObjectAtspi::setChildSelected(unsigned index, bool selected) const

@@ -2198,6 +2198,28 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 - Showing conformance with and without the new tests. Rejected: two figures for one thing. The date and the reason are beside the figure instead.
 - Running the full tier of `scripts/run-reftests.sh` in the engine job. Rejected: it has its own list of directories and expected results, and most of its tests are now in the subset.
 
+## 2026-12-23: axtree, the accessibility tree, is a crate
+
+**Problem.** The accessibility tree was built in `webkit/` with the page, and parts of it were defined in the files of the AT-SPI bridge, so it could not be compiled without GLib and an accessibility bus. It must work for a document without a page, know no platform, and use the crates below it.
+
+**Decision.**
+
+- **A platform is a bridge that the program installs.** `AXPlatformBridge` gives an object a companion on the platform's side and is told what changed. Without a bridge the tree is the same. The AT-SPI bridge implements it and stays outside the crate.
+- **One place says what an object is called.** The name, the description and the states of an object were computed in the AT-SPI bridge. They are in `AXObjectProperties` now, and the bridge and the Rust API both use them, so a test sees what a screen reader hears.
+- **The caller owns the render tree.** `AccessibilityTree::build` needs a document with a render tree and never makes one. A program that has a render tree does not get a second one, and it is clear what to update first.
+- **The layout-dependent editing model is `rendertree`'s.** `VisiblePosition`, `TextIterator` and `VisibleUnits` read renderers and their lines and nothing above them. The one part that asks the compositor (`computeEnclosingLayer`) was split off and stays in `webkit/`.
+- **Without a layout the tree has the same objects, and no bounds.** WebKit makes a block an object when its lines show something, so a document that was never laid out would lose its paragraphs. Then the renderers that would be on the lines are asked. Bounds are `None`, not a rectangle of zeros.
+- **The render tree tells the accessibility tree what it does.** The crate's own updater (`crates/rendertree/shim/standalone_render_tree.cpp`) reports new renderers and changed styles to the document's accessibility sink, as the style composer does in the whole engine. Without it an element that was hidden and shown again had an object without a renderer.
+- **One thread.** The copy of the tree for a second thread was compiled out here, and is deleted with its locks and timeouts.
+
+**Alternatives.**
+
+- Building the tree with AccessKit, or writing one in Rust. Rejected: roles and names are thousands of rules that WebKit has right and tests. AccessKit's place is above the tree, as a bridge to the platforms.
+- A crate for the editing model. Rejected for now: its users are all above `rendertree`, and it needs all of the renderers.
+- Making the render tree inside `AccessibilityTree::build`. Rejected: a document can have one render tree, so it would fail exactly in the programs that have one.
+
+**Result.** The crate builds and passes its tests on its own. The accessibility dumps of 1,798 pages (samples, web-platform-tests and LayoutTests) from the whole engine are byte for byte the same as before. What the crate does not do alone is in [plans/axtree.md](plans/axtree.md).
+
 ## 2026-12-22: second names, second colours and a size that is not the page size (gap-css-e)
 
 **Context.** Nine small groups of the conformance gap list ask for a standard name next to a prefixed one, for values that newer drafts added or removed, or for a property that was not there. Four of them need storage in the style data headers of `svgdom` or code in other crates, so they come as a patch (`gap-css-e.needs-outside.patch`).

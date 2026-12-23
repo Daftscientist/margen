@@ -44,7 +44,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 |---|---|---|
 | [`docshot`](../crates/docshot/README.md) | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers. Today the format and codec exist; capturing a live document comes later |
 | `pagerun` (planned) | A laid-out document and your input events | A live page: events, focus, selection, editing, forms, scrolling, observers. No windows of its own |
-| `axtree` (planned) | A laid-out document | The accessibility tree, for a platform bridge in your program |
+| [`axtree`](../crates/axtree/README.md) | A document with a render tree | The accessibility tree: roles, names, values and states, for a test, a tool, or a platform bridge in your program. Bounds need a layout, so they are in the whole engine only today |
 
 ## The web API
 

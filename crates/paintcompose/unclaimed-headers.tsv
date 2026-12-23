@@ -1,7 +1,7 @@
 # Headers the painters include that no crate owns yet: they are still in webkit/, which a crate's own build cannot
 # see. They are why `cargo build -p paintcompose` compiles none of the painters' C++ yet (README.md); the render tree's
-# own build compiles the renderers since rendertree v2. What is left is theme drawing, compositing and editing
-# (RenderTheme.h, RenderLayerBacking.h, VisiblePosition.h), the paint vocabulary (PaintInfo.h), the layout helpers that
+# own build compiles the renderers since rendertree v2. What is left is theme drawing, and compositing
+# (RenderTheme.h, RenderLayerBacking.h), the paint vocabulary (PaintInfo.h), the layout helpers that
 # `boxlayout` has yet to take, and headers of painter code that stays in webkit/: CSSFilterRenderer.h,
 # GlyphDisplayListCache.h, RenderLayerFilters.h, TextBoxPainter.h, SVGTextBoxPainter.h and SVGFilterRenderer.h
 # (docs/STUBS.md, "paintcompose (2026-12-22)"). SVGFilterRenderer.h was reached through a render tree header before
@@ -30,12 +30,8 @@ RenderLayerBacking.h	Source/WebCore/rendering/RenderLayerBacking.h	BackgroundPai
 RenderLayerCompositor.h	Source/WebCore/rendering/RenderLayerCompositor.h	IntegratedCompositing.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderTreeAsTextPaint.cpp
 RenderLayerFilters.h	Source/WebCore/rendering/RenderLayerFilters.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp
 RenderTheme.h	Source/WebCore/rendering/RenderTheme.h	BorderPainter.cpp, OutlinePainter.cpp, RenderBlockPaint.cpp, RenderBoxPaint.cpp, RenderElementPaint.cpp, RenderFileUploadControlPaint.cpp, RenderImagePaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerScrollableAreaPaint.cpp, RenderListBoxPaint.cpp, RenderObjectPaint.cpp, RenderReplacedPaint.cpp, RenderTableCellPaint.cpp, TextPaintStyle.cpp
-RenderedPosition.h	Source/WebCore/rendering/RenderedPosition.h	RenderObjectPaint.cpp
 TextBoxPainter.h	Source/WebCore/rendering/TextBoxPainter.h	BackgroundPainter.cpp, LayoutIntegrationInlineContentPainter.cpp, RenderBoxModelPaint.cpp, TextDecorationPainter.cpp, TextPainter.cpp
 TextBoxTrimmer.h	Source/WebCore/rendering/TextBoxTrimmer.h	RenderBlockFlowPaint.cpp
-TextDecorationStyles.h	Source/WebCore/rendering/TextDecorationStyles.h	TextDecorationPainter.h
-VisiblePosition.h	Source/WebCore/rendering/editing/VisiblePosition.h	RenderBlockFlowPaint.cpp, RenderFileUploadControlPaint.cpp, RenderReplacedPaint.cpp, RenderSVGTextPaint.cpp
-VisibleUnits.h	Source/WebCore/rendering/editing/VisibleUnits.h	RenderObjectPaint.cpp
 G4InlineTextBoxStyle.h	Source/WebCore/rendering/line/G4InlineTextBoxStyle.h	TextDecorationPainter.cpp, TextDecorationPainter.h
 SVGContainerLayout.h	Source/WebCore/rendering/svg/SVGContainerLayout.h	RenderSVGContainerPaint.cpp, RenderSVGResourceMaskerPaint.cpp, RenderSVGRootPaint.cpp
 SVGLayerTransformUpdater.h	Source/WebCore/rendering/svg/SVGLayerTransformUpdater.h	RenderSVGContainerPaint.cpp, RenderSVGRootPaint.cpp
