@@ -12564,7 +12564,7 @@ css/css-masking/clip-path/clip-path-inline-005.html	PASS
 css/css-masking/clip-path/clip-path-inline-006.html	PASS
 css/css-masking/clip-path/clip-path-inline-007.html	FAIL
 css/css-masking/clip-path/clip-path-inline-008.html	PASS
-css/css-masking/clip-path/clip-path-inline-009.html	FAIL
+css/css-masking/clip-path/clip-path-inline-009.html	PASS
 css/css-masking/clip-path/clip-path-inline-010.html	FAIL
 css/css-masking/clip-path/clip-path-inset-round-percent.html	PASS
 css/css-masking/clip-path/clip-path-inset-round-rendering.html	PASS

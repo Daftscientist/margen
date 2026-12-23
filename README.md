@@ -20,7 +20,7 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 96.2%: 21,957 of 22,820 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-96.2%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 96.2%: 21,958 of 22,820 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-96.2%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 25.6%: 10,486 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-25.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -122,13 +122,13 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | CSS block and inline layout | 5,330 | 5,526 | 96.5% | 3,242 | 11,569 | 28.0% |
 | CSS flexbox, grid, tables and columns | 4,121 | 4,297 | 95.9% | 3,128 | 7,149 | 43.8% |
 | CSS text and fonts | 1,583 | 1,586 | 99.8% | 178 | 4,525 | 3.9% |
-| CSS painting and effects | 3,590 | 3,825 | 93.9% | 2,550 | 5,818 | 43.8% |
+| CSS painting and effects | 3,591 | 3,825 | 93.9% | 2,550 | 5,818 | 43.8% |
 | Animations and transitions | 2,666 | 2,713 | 98.3% | 99 | 1,751 | 5.7% |
 | CSSOM and CSSOM View | 0 | 0 | n/a | 0 | 968 | 0.0% |
 | SVG | 913 | 1,061 | 86.1% | 631 | 883 | 71.5% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **21,957** | **22,820** | **96.2%** | **10,486** | **41,030** | **25.6%** |
+| **All** | **21,958** | **22,820** | **96.2%** | **10,486** | **41,030** | **25.6%** |
 
 Measured on 2026-12-23 at commit [`52d3d457`](https://github.com/Daftscientist/margen/commit/52d3d45738de3e5cc4d7fa5c81feba0b9156119e), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
