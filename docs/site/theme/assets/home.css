@@ -18,7 +18,7 @@ body { overflow-x: clip; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --tile-rim: none; --picked: 0 0 0 3px var(--bg), 0 0 0 6px #fff; --band: #222A17; --github: #2A341B; } }
 .hero { text-align: center; padding: 24px 4px 26px; }
 h1 { font-size: clamp(2.35rem, 11.6vw, 3.2rem); line-height: 1.04; }
-.hero p { font-size: clamp(1.12rem, 1.7vw, 1.4rem); line-height: 1.45; color: var(--mut); margin: 13px auto 0; max-width: 19em; }
+.hero p { font-size: clamp(1.12rem, 1.7vw, 1.4rem); line-height: 1.45; color: var(--mut); margin: 13px auto 0; max-width: 19em; text-wrap: balance; }
 main > section { padding-top: clamp(84px, 10vw, 140px); }
 main > section > h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); line-height: 1.04; }
 
@@ -39,19 +39,28 @@ main > section > h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); line-height: 1.04
 /* The demo: code on one side, the page it makes on the other */
 .stage { background: var(--acid); color: var(--ink); border-radius: 32px; margin: 0 -8px; padding: 40px 10px 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: center; overflow: clip; position: relative; }
 .ed { background: var(--ink); color: #EEF4DA; border-radius: 24px; overflow: hidden; box-shadow: 0 34px 60px -26px rgba(30, 45, 0, .65); position: relative; z-index: 3; }
-.tab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 8px 0 20px; font-weight: 550; border-bottom: 1px solid #323A24; color: #C9D3AE; }
+.tab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 14px 0 20px; font-weight: 550; border-bottom: 1px solid #323A24; color: #C9D3AE; }
 .tab img { width: 21px; height: 21px; object-fit: contain; }
 .tab img[src$="rust.svg"] { filter: invert(1); }
-.read { margin-left: auto; min-height: 44px; display: flex; align-items: center; padding: 0 15px; border-radius: 13px; background: var(--acid); color: var(--ink); font-size: 15px; font-weight: 650; white-space: nowrap; transition: background .2s; }
+.read { position: relative; margin-left: auto; height: 36px; display: flex; align-items: center; padding: 0 13px; border-radius: 11px; background: var(--acid); color: var(--ink); font-size: 14.5px; font-weight: 650; white-space: nowrap; transition: background .2s; }
+/* A finger may land a little beside it. */
+.read::before { content: ""; position: absolute; inset: -4px; }
 .read:active { background: #A5CB2F; }
 .lines { position: relative; }
-.glide { position: absolute; inset: 0 0 auto; background: #2E381C; border-left: 4px solid var(--acid); transition: transform .38s var(--ease), height .2s; }
-.ln { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 11px; align-items: start; width: 100%; text-align: left; padding: 14px 13px 14px 17px; min-height: 72px; line-height: 1.5; }
+.glide { display: none; }
+.ln { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 11px; align-items: center; width: 100%; text-align: left; padding: 8px 13px 8px 17px; min-height: 56px; line-height: 1.5; transition: background .25s, box-shadow .25s; }
+/* The highlight answers a press; the line itself stays as it is. */
+.ln:active { scale: none; }
+/* Where the code stands below the picture, only the line you are at shows its code: so both fit on one screen. Every
+   line opens to the same height, and nothing below the demo moves. */
+.js .ln .each { height: 0; opacity: 0; overflow: hidden; transition: height .38s var(--ease), opacity .2s; }
+.js .ln[aria-pressed=true] .each { height: var(--code-lines, 54px); opacity: 1; }
+.js .ln[aria-pressed=true] { background: #2E381C; box-shadow: inset 4px 0 var(--acid); }
 .ln svg { width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: #2D3520; color: #C9D3AE; transition: background .25s, color .25s; }
 .ln b { display: block; font-weight: 600; font-size: 16px; }
 .ln code { display: block; font-size: 12px; color: #A9B58C; overflow-wrap: anywhere; }
-.ln:active { background: rgba(185, 224, 63, .12); }
 .ln code span { white-space: nowrap; }
+.ln code .call { display: inline-block; max-width: 100%; white-space: normal; }
 .ln i { font-style: normal; color: #FFD36B; } .ln u { text-decoration: none; color: #FF9C7E; }
 .ln[aria-pressed=true] svg { background: var(--acid); color: var(--ink); }
 .ed :focus-visible { outline-color: var(--acid); outline-offset: -3px; }
@@ -59,21 +68,19 @@ main > section > h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); line-height: 1.04
 /* A flat sheet leaves a strip free above it, under the buttons, for the chip: --rest is
    its middle, and --mid the middle of the sheet. */
 .see { --mid: 164px; --rest: 17px; order: -1; height: 352px; position: relative; perspective: 2600px; }
-/* On a phone the sheet stays in view while you go through the lines, if the screen is tall enough for both. */
-@media (max-width: 699px) and (min-height: 540px) { .see { position: sticky; top: var(--bar); z-index: 4; background: var(--acid); } }
 
 /* The sheet: one real page, taken apart by depth. --open says how far, from 0 (flat) to 1. */
 .sheet, .sheet * { transform-style: preserve-3d; }
-.sheet { --s: .425; position: absolute; left: 50%; top: var(--mid); width: 470px; height: 600px; margin: -300px 0 0 -235px; padding: 26px; border-radius: 26px; background: #fff; color: var(--ink); line-height: 1.2;
-  transform: scale(var(--s)) rotateX(calc(55deg * var(--open) + 1deg * var(--ty))) rotateZ(calc(-36deg * var(--open) + 1deg * var(--tx)));
+.sheet { --s: .425; --grow: 0; position: absolute; left: 50%; top: var(--mid); width: 470px; height: 600px; margin: -300px 0 0 -235px; padding: 26px; border-radius: 26px; background: #fff; color: var(--ink); line-height: 1.2;
+  transform: scale(calc(var(--s) + var(--grow) * var(--open))) rotateX(calc(55deg * var(--open) + 1deg * var(--ty))) rotateZ(calc(-36deg * var(--open) + 1deg * var(--tx)));
   transition: --open 1.05s var(--ease), --tx .5s ease-out, --ty .5s ease-out;
   box-shadow: -1px 1px #d8dec6, -2px 2px #d8dec6, -3px 3px #d8dec6, -4px 4px #d8dec6, -5px 5px #d8dec6, -6px 6px #d8dec6, -7px 7px #cdd4b8, -8px 8px #cdd4b8, -60px 70px 70px rgba(52, 76, 0, .38); }
-.sheet.drag { transition: none; }
+.sheet.drag { transition: --open .1s linear; }
 /* It waits flat for the script, which then lifts it. */
 .js .sheet { --open: 0; }
 .lay { position: relative; display: block; width: 100%; border-radius: 18px; transform: translateZ(calc(var(--z) * var(--open))); transition: --z .5s var(--ease), opacity .3s; text-align: left; }
 .lay::before { content: ""; position: absolute; inset: 6px; border-radius: inherit; opacity: var(--open); transform: translateZ(calc(var(--z) * var(--open) * -.96)); box-shadow: 0 0 22px 8px rgba(45, 56, 20, .2); background: rgba(45, 56, 20, .13); }
-.slab { position: relative; display: flex; height: 100%; border-radius: inherit; font-family: "Shop", "Instrument Sans", sans-serif; font-weight: 700; background: var(--c); box-shadow: -1px 1px var(--e), -2px 2px var(--e), -3px 3px var(--e), -4px 4px var(--e), -5px 5px var(--e), -6px 6px var(--e), -7px 7px var(--e), 0 0 0 var(--halo, 0) var(--acid); transition: background .25s, color .25s; }
+.slab { position: relative; display: flex; height: 100%; border-radius: inherit; font-family: "Shop", "Instrument Sans", sans-serif; font-weight: 700; background: var(--c); box-shadow: -1px 1px var(--e), -2px 2px var(--e), -3px 3px var(--e), -4px 4px var(--e), -5px 5px var(--e), -6px 6px var(--e), -7px 7px var(--e), var(--focus, 0 0 transparent); transition: background .25s, color .25s; }
 .head { --z: 172px; height: 118px; margin-bottom: 46px; }
 .head .slab { --c: #FF6B45; --e: #C9431F; align-items: center; padding: 0 28px; font-size: 45px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -91,13 +98,14 @@ main > section > h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); line-height: 1.04
 [data-step=tap] .a { cursor: pointer; }
 [data-step=tap] .a .slab { outline: 5px solid var(--ink); outline-offset: 3px; }
 .sheet .a:focus-visible { outline: 0; }
-.sheet .a:focus-visible .slab { --halo: 14px; }
+.sheet .a:focus-visible .slab { --focus: 0 0 0 13px #fff, 0 0 0 20px var(--ink); }
 .sold .a .slab { --c: #1B2112; --e: #000; color: #fff; }
-/* What Margen drew is laid over the flat sheet from left to right: the left part of an 800 pixels wide picture. */
-.drawn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left; border-radius: inherit; clip-path: inset(0 100% 0 0); transform: translateZ(4px); transition: clip-path .2s ease-out; pointer-events: none; }
-[data-step=draw] .drawn { clip-path: inset(0); transition: clip-path .5s ease-out 1s; }
-.chip { position: absolute; z-index: 7; left: 50%; top: var(--rest); translate: -50% -50%; scale: .8; opacity: 0; background: #fff; border-radius: 14px; padding: 6px 11px; font-size: 14px; font-weight: 650; white-space: nowrap; pointer-events: none; box-shadow: 0 12px 24px -10px rgba(40, 60, 0, .55); transition: opacity .2s, scale .3s var(--ease); }
-[data-step=draw] .chip, [data-step=add] .chip, [data-step=tap] .chip { opacity: 1; scale: 1; }
+/* What Margen drew fades in over the sheet once it lies flat (home.js), and fades out before the sheet lifts: the left
+   part of an 800 pixels wide picture. */
+.drawn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left; border-radius: inherit; opacity: 0; transform: translateZ(4px); transition: opacity .14s linear; pointer-events: none; }
+.stage.flat .drawn { opacity: 1; transition-duration: .25s; }
+.chip { position: absolute; z-index: 7; left: 50%; top: var(--rest); translate: -50% -50%; scale: .9; opacity: 0; background: #fff; border-radius: 14px; padding: 6px 11px; font-size: 14px; font-weight: 650; white-space: nowrap; pointer-events: none; box-shadow: 0 12px 24px -10px rgba(40, 60, 0, .55); transition: opacity .1s, scale .1s; }
+.chip.on { opacity: 1; scale: 1; transition: opacity .2s, scale .3s var(--ease); }
 .pull { position: absolute; z-index: 6; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 8px; border-radius: 18px; background: #fff; font-weight: 600; white-space: nowrap; box-shadow: 0 12px 26px -12px rgba(40, 60, 0, .5); }
 html:not(.js) .pull { display: none; }
 .pull input { width: 150px; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; }
@@ -148,6 +156,8 @@ a.tile:active > div { scale: .985; }
 /* The whole tile leads to your language's quickstart, and each logo to its own. */
 .g1 h3 a { display: block; margin: -10px 0; padding: 10px 0; }
 .g1 h3 a::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.g1 h3 a:focus-visible { outline: 0; }
+.tile:has(> .g1 h3 a:focus-visible) { outline: 3px solid var(--moss); outline-offset: 3px; border-radius: 26px; }
 .go .tile > .g1 { min-height: 172px; } .go .tile > .g4 { padding-bottom: 0; }
 .im { display: flex; gap: 8px; }
 .im a { position: relative; flex: 1; height: 56px; border-radius: 17px; background: #fff; display: grid; place-items: center; }
@@ -176,12 +186,21 @@ a.tile:active > div { scale: .985; }
   .im a:hover { box-shadow: 0 0 0 3px var(--ink); }
 }
 
+@media (max-width: 374px) {
+  .lines { --code-lines: 72px; }
+}
 @media (max-width: 359px) {
+  .langs { gap: 5px; }
+  .langs a { width: 54px; font-size: 12px; }
   .im { gap: 6px; }
   .see { --mid: 142px; height: 306px; }
   .sheet { --s: .36; }
   .pull input { width: 116px; }
   .tab .read { font-size: 14px; padding-inline: 10px; }
+}
+@media (min-width: 540px) {
+  .see { --mid: 215px; height: 440px; }
+  .sheet { --s: .56; }
 }
 @media (min-width: 700px) {
   .hero { padding: 52px 0 34px; }
@@ -195,8 +214,11 @@ a.tile:active > div { scale: .985; }
   .sheet { --s: .71; }
   .chip { font-size: 17px; padding: 9px 15px; }
   .pull { height: 56px; }
-  .ln { padding: 19px 20px 18px 24px; min-height: 82px; gap: 14px; }
+  .tab { padding-right: 17px; }
+  .lines { --code-lines: 42px; }
+  .ln { padding: 12px 20px 12px 24px; min-height: 66px; gap: 14px; }
   .ln code { font-size: 14px; }
+  .tile:has(> .g1 h3 a:focus-visible) { border-radius: 32px; }
   .uses { grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 44px; }
   .uses .tile > div { grid-template-columns: 1fr; padding: 28px 28px 0; border-radius: 36px; min-height: 300px; }
   .uses h3 { font-size: 30px; }
@@ -225,13 +247,36 @@ a.tile:active > div { scale: .985; }
 }
 @media (min-width: 1000px) {
   .flow { grid-template-columns: repeat(4, 1fr); }
-  .flow::before { content: ""; position: absolute; left: 8%; right: 8%; top: 118px; border-top: 4px dotted #6F8242; clip-path: inset(-9px 100% -9px 0); transition: clip-path 1.2s ease-out; }
-  .flow.in::before, html:not(.js) .flow::before { clip-path: inset(-9px 0 -9px 0); }
 }
 @media (min-width: 1080px) {
   .stage { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); padding: 84px 40px 40px; gap: 12px; }
   .see { --mid: 300px; --rest: 30px; order: 0; height: 600px; }
   .sheet { --s: .8; }
+  /* Beside the picture there is room for all the code, and the highlight glides from line to line. */
+  .glide { display: block; position: absolute; inset: 0 0 auto; background: #2E381C; border-left: 4px solid var(--acid); transition: transform .38s var(--ease), height .2s; }
+  .js .ln[aria-pressed] { background: none; box-shadow: none; }
+  .ln { padding-block: 19px 18px; min-height: 82px; align-items: start; }
+  .js .ln .each, .js .ln[aria-pressed=true] .each { height: auto; opacity: 1; }
   .uses .tile > div { grid-template-columns: .8fr 1fr; gap: 10px; padding: 34px 0 0 34px; }
 }
-@media (prefers-reduced-motion: reduce) { .flow::before { clip-path: none; } }
+/* A short phone: the button that leads on is on the first screen, and the whole demo fits below the bar. */
+@media (max-width: 539px) and (max-height: 760px) {
+  .hero { padding-block: 14px 18px; }
+  .langs { margin-bottom: -34px; }
+  .langs a { height: 68px; }
+  .stage { padding-top: 36px; gap: 6px; }
+  .see { --mid: 124px; --rest: 15px; height: 262px; }
+  .sheet { --s: .29; --grow: .08; }
+  .pull { height: 44px; }
+  .chip { font-size: 13px; padding: 4px 10px; }
+  .tab { min-height: 50px; }
+}
+/* A phone on its side: the code and the page stand side by side. */
+@media (min-width: 540px) and (max-height: 539px) {
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 56px 14px 14px; gap: 12px; }
+  .see { --mid: 142px; --rest: 17px; order: 0; height: 306px; position: sticky; top: calc(var(--bar) + 6px); align-self: start; }
+  .sheet { --s: .36; }
+  .chip { font-size: 14px; padding: 6px 11px; }
+  .pull { height: 50px; }
+  .ln { padding: 8px 13px 8px 17px; min-height: 56px; }
+}

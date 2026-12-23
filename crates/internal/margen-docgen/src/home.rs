@@ -7,6 +7,7 @@
 use crate::lang::Lang;
 use crate::markdown::escape;
 use crate::Docs;
+use margen_bindgen::naming;
 use std::fmt::Write;
 
 /// The steps of the demo, as marked in each `demo` program: the mark, then what the button says.
@@ -25,12 +26,15 @@ pub fn fill(docs: &Docs, template: &str) -> Result<String, String> {
     let mut tabs = Vec::new();
     let mut codes: Vec<Vec<String>> = vec![Vec::new(); STEPS.len()];
     let mut tiles = Vec::new();
+    // Longest first: `margen_event_target_` before `margen_event_`.
+    let mut objects: Vec<String> = docs.surface.interfaces(Lang::C).iter().map(|i| format!("margen_{}_", naming::snake(i))).collect();
+    objects.sort_by_key(|o| std::cmp::Reverse(o.len()));
     for lang in Lang::SHOWN {
         let (slug, title) = (lang.slug(), lang.title());
         let demo = docs.programs.get(lang, "demo").ok_or_else(|| format!("docs/site/programs: no `demo` program for {title}"))?;
         for ((name, _), codes) in STEPS.iter().zip(&mut codes) {
             let code = demo.steps.iter().find(|(s, _)| s == name).map(|(_, code)| code.replace('\n', " ")).ok_or_else(|| format!("{}: no [step {name}] mark", demo.file))?;
-            codes.push(format!("<code data-for=\"{slug}\">{}</code>", paint(&code)));
+            codes.push(format!("<code data-for=\"{slug}\">{}</code>", paint(&code, &objects)));
         }
         write!(buttons, "<a href=\"{slug}/index.html\" data-lang=\"{slug}\"><img src=\"assets/logos/{slug}.svg\" alt=\"\">{title}</a>").unwrap();
         write!(quickstarts, "<a href=\"{slug}/quickstart.html\" aria-label=\"{title} quickstart\"><img src=\"assets/logos/{slug}.svg\" alt=\"\"></a>").unwrap();
@@ -62,15 +66,19 @@ pub fn fill(docs: &Docs, template: &str) -> Result<String, String> {
         .replace("{{size}}", size.trim()))
 }
 
-/// A name of this length or more may break after a `_`; a shorter one stays whole on the next line.
-const LONG_NAME: usize = 36;
+/// The lengths from which a call's name moves to a line of its own, and from which it does not even fit that: then it
+/// breaks once, between the object and what it does.
+const LONG_NAME: usize = 26;
+const TOO_LONG_NAME: usize = 36;
 
 /// Colours a line of the demo and lets it break where a reader would break it: before a call and after its bracket, but
-/// not inside a name or an option such as `--width`.
-fn paint(code: &str) -> String {
+/// not inside a name, in `S("text")` or in an option such as `--width`. `objects` are the beginnings of C's names, such as
+/// `margen_element_`.
+fn paint(code: &str, objects: &[String]) -> String {
     let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
     let mut out = String::new();
     let mut rest = code;
+    let mut previous = 0;
     while let Some(first) = rest.chars().next() {
         let length = |more: &dyn Fn(char) -> bool| rest.find(|c| !more(c)).unwrap_or(rest.len());
         let end = match first {
@@ -88,14 +96,16 @@ fn paint(code: &str) -> String {
             // An option in a command, whole.
             '"' => write!(out, "<i>{}</i>", shown.split(' ').map(|w| if w.contains("--") { format!("<span>{w}</span>") } else { w.into() }).collect::<Vec<_>>().join(" ")).unwrap(),
             '-' if piece.len() > 2 => write!(out, "<span>{shown}</span>").unwrap(),
-            '(' if !after.starts_with(')') => write!(out, "{shown}<wbr>").unwrap(),
+            '(' if !after.starts_with(')') && previous != 1 => write!(out, "{shown}<wbr>").unwrap(),
             '.' | '-' | ':' if calls(after) => write!(out, "<wbr>{shown}").unwrap(),
-            c if word(c) => {
-                let name = if piece.len() >= LONG_NAME { shown.replace('_', "_<wbr>") } else { shown };
-                if calls(rest) { write!(out, "<u>{name}</u>").unwrap() } else { out.push_str(&name) }
+            c if word(c) && calls(rest) => {
+                let start = objects.iter().find(|o| piece.len() >= LONG_NAME && piece.starts_with(o.as_str())).map_or(0, |o| o.len());
+                let name = if start > 0 { format!("{}<wbr>{}", &piece[..start], &piece[start..]) } else { shown };
+                if start > 0 && piece.len() < TOO_LONG_NAME { write!(out, "<span class=\"call\"><u>{name}</u></span>").unwrap() } else { write!(out, "<u>{name}</u>").unwrap() }
             }
             _ => out.push_str(&shown),
         }
+        previous = if word(first) { piece.len() } else { 0 };
         rest = after;
     }
     out
@@ -113,15 +123,16 @@ pub fn markdown() -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::paint;
-
     #[test]
     fn code_breaks_where_a_reader_would_break_it() {
+        let paint = |code| super::paint(code, &["margen_event_target_".to_string(), "margen_window_".to_string()]);
         assert_eq!(paint("page.add(\"a b\")"), "page<wbr>.<u>add</u>(<wbr><i>&quot;a b&quot;</i>)");
         assert_eq!(paint("a::new() x->id"), "a<wbr>::<u>new</u>() x-&gt;id");
         assert_eq!(paint("draw in.html --width 800"), "draw in.html <span>--width</span> 800");
         assert_eq!(paint("\"draw --scale 2\""), "<i>&quot;draw <span>--scale</span> 2&quot;</i>");
         assert_eq!(paint("margen_window_new(w)"), "<u>margen_window_new</u>(<wbr>w)");
-        assert_eq!(paint("margen_event_target_add_event_listener(b)"), "<u>margen_<wbr>event_<wbr>target_<wbr>add_<wbr>event_<wbr>listener</u>(<wbr>b)");
+        assert_eq!(paint("f(S(\"a\"))"), "<u>f</u>(<u>S</u>(<i>&quot;a&quot;</i>))");
+        assert_eq!(paint("margen_window_get_style_now(w)"), "<span class=\"call\"><u>margen_window_<wbr>get_style_now</u></span>(<wbr>w)");
+        assert_eq!(paint("margen_event_target_add_event_listener(b)"), "<u>margen_event_target_<wbr>add_event_listener</u>(<wbr>b)");
     }
 }
