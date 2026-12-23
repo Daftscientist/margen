@@ -41,6 +41,10 @@ class NotInApi(Exception):
     """The Python API has no way to make this call."""
 
 
+class Difference(Exception):
+    """The replayer cannot go on as the page did: Python gave it another kind of object, or takes other arguments."""
+
+
 def python_name(name):
     """The package's name for a web name (docs/BINDINGS.md): `innerHTML` is `inner_html`, `is` is `is_`."""
     if name == "toString":
@@ -82,7 +86,7 @@ def object_as(v, interface):
         return None
     wrapper = objects[v["o"]]
     if not isinstance(wrapper, class_of(interface)):
-        raise TypeError("a %s where Bun has a %s" % (type(wrapper).__name__, interface))
+        raise Difference("a %s where Bun has a %s" % (type(wrapper).__name__, interface))
     return wrapper
 
 
@@ -108,9 +112,15 @@ def json_number(v):
 mutation_callbacks = {}   # callback number -> the function given to MutationObserver
 
 
+# What C has in a struct's member that nothing was written to.
+UNSET = {"bool": False, "string": "", "u16": 0, "i32": 0, "u32": 0, "f32": 0.0, "f64": 0.0}
+
+
 def to_python(t, v):
     """The Python value for the argument `v` of the type `t` (api.json)."""
     kind = t["kind"]
+    if kind == "dictionary":
+        return to_dictionary(t["name"], v)
     if v is None:
         return None
     if kind == "interface":
@@ -125,8 +135,6 @@ def to_python(t, v):
         return ENUMS[t["name"]][v]
     if kind == "sequence":
         return [to_python(t["of"], x) for x in v]
-    if kind == "dictionary":
-        return to_dictionary(t["name"], v)
     if kind == "union":
         return to_python(UNIONS[t["name"]]["members"][v["u"]]["type"], v["v"])
     if kind == "bool":
@@ -137,9 +145,27 @@ def to_python(t, v):
 
 
 def to_dictionary(name, v):
-    """An IDL dictionary, whose members the trace names as the C struct does."""
-    return {python_name(field["name"]): to_python(field["type"], v[field["c"]])
-            for field in DICTIONARIES[name]["fields"] if field["c"] in v}
+    """The dictionary that gives the C function what the trace says it got, whose members have their C names there.
+
+    A trace is of calls into C, where a member that nothing was written to has a value all the same: false, 0 or the null
+    string, which the engine reads as the empty one. The page's test layer lets a required member be left out like this.
+    Python does not (it raises TypeError, as a browser does), so here such a member is given with the value that C had.
+    A required object or enumeration has no such value. It stays out, and Python's TypeError is compared with the
+    engine's.
+    """
+    fields = DICTIONARIES[name]["fields"]
+    if v is None and not any(field["required"] for field in fields):
+        return None
+    v = v or {}
+    result = {}
+    for field in fields:
+        given, value = field["c"] in v, v.get(field["c"])
+        kind = field["type"]["kind"]
+        if value is None and (field["required"] or (given and field["default"] not in (None, "null"))) and kind in UNSET:
+            result[python_name(field["name"])] = UNSET[kind]
+        elif given:
+            result[python_name(field["name"])] = to_python(field["type"], value)
+    return result
 
 
 def from_python(t, value):
@@ -156,7 +182,7 @@ def from_python(t, value):
         for tag, member in enumerate(members):
             if is_member(member["type"], value):
                 return {"u": tag, "v": from_python(member["type"], value)}
-        raise TypeError("a %s, which is no member of %s" % (type(value).__name__, t["name"]))
+        raise Difference("a %s, which is no member of %s" % (type(value).__name__, t["name"]))
     return json_number(value)
 
 
@@ -241,7 +267,7 @@ class Member:
         elif self.function["document"]:
             first, args = [object_as(args[0], "Document")], args[1:]
         if len(args) != len(self.types):
-            raise TypeError("%d arguments where the member has %d" % (len(args), len(self.types)))
+            raise Difference("%d arguments where the member has %d" % (len(args), len(self.types)))
         values = [to_python(t, a) for t, a in zip(self.types, args)]
         options = (values.pop() or {}) if self.keywords else {}
         if self.variadic:
@@ -306,6 +332,9 @@ def serve(inside_callback=False):
             answer = {"x": {"name": e.name}}
         except NotInApi as e:
             answer = {"skip": str(e)}
+        except TypeError as e:
+            # The package refused an argument before the call, where C has the engine refuse it: one TypeError to a program.
+            answer = {"x": {"name": "TypeError", "message": str(e)}}
         except Exception as e:   # noqa: BLE001  (a failure of the replayer or of the package, reported as such)
             answer = {"err": "%s: %s" % (type(e).__name__, e)}
         write(answer)

@@ -4347,7 +4347,7 @@ class HTMLFormControlsCollection(HTMLCollection):
 
     def named_item(self, name):
         """`(RadioNodeList or Element)? namedItem(DOMString name)`"""
-        result = RadioNodeListOrElementResultC()
+        result = abi.RadioNodeListOrElementResultC()
         check(_c.margen_html_form_controls_collection_named_item(self._ptr, str_arg(name), byref(result)))
         return RADIO_NODE_LIST_OR_ELEMENT.take(result)
 
@@ -4473,7 +4473,7 @@ class HTMLFormElement(HTMLElement):
 
     def named_item(self, name):
         """`(RadioNodeList or Element)? namedItem(DOMString name)`"""
-        result = RadioNodeListOrElementResultC()
+        result = abi.RadioNodeListOrElementResultC()
         check(_c.margen_html_form_element_named_item(self._ptr, str_arg(name), byref(result)))
         return RADIO_NODE_LIST_OR_ELEMENT.take(result)
 

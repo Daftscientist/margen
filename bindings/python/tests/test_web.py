@@ -5,10 +5,13 @@ Without it the tests that need the engine are skipped. bindings/conformance/run-
 """
 
 import ast
+import builtins
+import dis
 import gc
 import inspect
 import subprocess
 import sys
+import types
 import unittest
 from pathlib import Path
 
@@ -45,6 +48,20 @@ class TheModule(unittest.TestCase):
         for function in _web_abi.SIGNATURES:
             if not function.endswith(("_retain", "_release", "_downcast", "_default", "_new")):
                 self.assertIn(f"_c.{function}", source)
+
+    def test_every_name_the_module_uses_exists(self):
+        """A name that is wrong in the generated code fails only when that member is called."""
+        def missing(code):
+            for instruction in dis.get_instructions(code):
+                name = instruction.argval
+                if instruction.opname == "LOAD_GLOBAL" and not hasattr(web, name) and not hasattr(builtins, name):
+                    yield name
+            for constant in code.co_consts:
+                if isinstance(constant, types.CodeType):
+                    yield from missing(constant)
+
+        code = compile(Path(web.__file__).read_text(encoding="utf-8"), web.__file__, "exec")
+        self.assertEqual(sorted(set(missing(code))), [])
 
 
 @unittest.skipUnless(ENGINE, "needs the real library: set MARGEN_LIBRARY to libmargen")
@@ -157,6 +174,15 @@ class Engine(Common):
         with self.assertRaisesRegex(TypeError, "needs 'mode'"):
             card.attach_shadow({})
         self.assertEqual(self.document.ready_state, "complete")
+
+    def test_a_union_as_a_result(self):
+        form = self.document.create_element("form")
+        form.inner_html = "<input name=q><input type=radio name=r value=1><input type=radio name=r value=2 checked>"
+        self.assertIs(form.elements.named_item("q"), form.first_child)
+        choices = form.elements.named_item("r")
+        self.assertIsInstance(choices, margen.RadioNodeList)
+        self.assertEqual((len(choices), choices.value), (2, "2"))
+        self.assertIsNone(form.elements.named_item("nothing"))
 
     def test_a_filter_answers_and_its_error_reaches_the_caller(self):
         walker = self.document.create_tree_walker(

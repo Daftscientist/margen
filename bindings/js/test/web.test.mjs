@@ -209,6 +209,17 @@ await engineCheck('unions and enumerations', () => {
   assert.deepEqual([sheet.media.mediaText, sheet.disabled], ['print', true]);
 });
 
+await engineCheck('a union as a result', () => {
+  const { document } = page();
+  const form = document.createElement('form');
+  form.innerHTML = '<input name=q><input type=radio name=r value=1><input type=radio name=r value=2 checked>';
+  assert.equal(form.elements.namedItem('q'), form.firstChild);
+  const choices = form.elements.namedItem('r');
+  assert.ok(choices instanceof margen.RadioNodeList);
+  assert.deepEqual([choices.length, choices.value], [2, '2']);
+  assert.equal(form.elements.namedItem('nothing'), null);
+});
+
 await engineCheck('lists of strings', () => {
   const { document } = page();
   const sheet = new margen.CSSStyleSheet(document);

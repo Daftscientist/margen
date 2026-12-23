@@ -93,6 +93,13 @@ fn ctype_of(t: &Ty, c: &str) -> String {
     }
 }
 
+/// The class of the ctypes object that receives a result of type `t`, as web.py names it. The structs of unions are in
+/// `_web_abi`, which web.py imports as `abi`; the others it imports by name.
+fn result_class(t: &Ty, c: &str) -> String {
+    let class = ctype_of(t, c);
+    if class == struct_class(c) { format!("abi.{class}") } else { class }
+}
+
 /// The expression that converts the Python value `x` for a parameter or member of type `t`. `omittable`: `None` stands for
 /// an argument that was left out, or for null.
 fn arg(t: &Ty, x: &str, omittable: bool) -> String {
@@ -223,7 +230,7 @@ fn call(o: &mut String, f: &Function, pad: &str, constructor: bool) {
         let _ = writeln!(o, "{pad}check(_c.{}({}))", f.c_name, args.join(", "));
     } else {
         args.push("byref(result)".into());
-        let _ = writeln!(o, "{pad}result = {}()", ctype_of(&f.ret, &abi::c_out(&f.ret)));
+        let _ = writeln!(o, "{pad}result = {}()", result_class(&f.ret, &abi::c_out(&f.ret)));
         let _ = writeln!(o, "{pad}check(_c.{}({}))", f.c_name, args.join(", "));
         let _ = writeln!(o, "{pad}return {}", finish(if is_simple(&f.ret) { "result.value" } else { "result" }));
     }
@@ -797,6 +804,14 @@ pub fn all(m: &Model, plan: &Plan, decls: &Decls) -> Vec<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_union_result_is_received_by_a_struct_of_the_abi_module() {
+        assert_eq!(result_class(&Ty::Bool, "bool"), "c_bool");
+        assert_eq!(result_class(&Ty::Interface("Node".into()), "margen_node*"), "c_void_p");
+        let c = "margen_radio_node_list_or_element_result";
+        assert_eq!(result_class(&Ty::Undefined, c), "abi.RadioNodeListOrElementResultC");
+    }
 
     #[test]
     fn python_names() {
