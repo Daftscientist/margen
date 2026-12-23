@@ -252,6 +252,29 @@ await engineCheck('mutation records', () => {
   observer.disconnect();
 });
 
+await engineCheck('an assignment to a forwarding attribute reaches its target', () => {
+  const { document, card } = page();
+  card.style = 'color: red';
+  assert.deepEqual([card.style.cssText, card.getAttribute('style')], ['color: red;', 'color: red;']);
+  card.classList = 'a b';
+  assert.deepEqual([card.className, [...card.classList]], ['a b', ['a', 'b']]);
+  const media = document.styleSheets[0].cssRules[1];
+  media.media = 'print';
+  assert.equal(media.media.mediaText, 'print');
+});
+
+await engineCheck('listeners are told apart by identity', () => {
+  const { card } = page();
+  const calls = [];
+  const [first, second] = ['first', 'second'].map((name) => ({ handleEvent() { calls.push(name); } }));
+  card.addEventListener('ping', first);
+  card.addEventListener('ping', second);
+  card.dispatchEvent(new margen.Event('ping'));
+  card.removeEventListener('ping', first);
+  card.dispatchEvent(new margen.Event('ping'));
+  assert.deepEqual(calls, ['first', 'second', 'second']);
+});
+
 await engineCheck('events', () => {
   const { document } = page();
   const order = [];

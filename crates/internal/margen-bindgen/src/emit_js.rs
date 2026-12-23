@@ -336,6 +336,9 @@ fn class(o: &mut String, s: &Scope, name: &str) {
             let _ = writeln!(body, "\n  /** {} */\n  get {web}() {{", doc(f));
             call(&mut body, f, "    ");
             body.push_str("  }\n");
+            if let Some(to) = s.forwarded(f) {
+                let _ = writeln!(body, "\n  set {web}(value) {{\n    this.{web}.{} = value;\n  }}", to.idl_name);
+            }
         }
         if let Some(f) = m.setter {
             let _ = writeln!(body, "\n  set {web}(value) {{");
@@ -651,7 +654,7 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
                 t => t,
             };
             let _ = writeln!(o, "  /** {} */", doc(f));
-            match m.setter.map(|s| ts(&s.params[0].ty, false)) {
+            match m.setter.or_else(|| s.forwarded(f)).map(|s| ts(&s.params[0].ty, false)) {
                 None => {
                     let _ = writeln!(o, "  readonly {web}: {t};");
                 }

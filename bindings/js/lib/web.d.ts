@@ -828,11 +828,13 @@ export class Element extends Node {
   /** `attribute DOMString className; (getter)` */
   className: string;
   /** `attribute DOMTokenList classList; (getter)` */
-  readonly classList: DOMTokenList;
+  get classList(): DOMTokenList;
+  set classList(value: string);
   /** `attribute DOMString slot; (getter)` */
   slot: string;
   /** `attribute DOMTokenList part; (getter)` */
-  readonly part: DOMTokenList;
+  get part(): DOMTokenList;
+  set part(value: string);
   /** `boolean hasAttributes()` */
   hasAttributes(): boolean;
   hasAttributesAsync(): Promise<boolean>;
@@ -1556,7 +1558,8 @@ export class HTMLElement extends Element {
   blur(): void;
   blurAsync(): Promise<void>;
   /** `attribute CSSStyleProperties style; (getter)` */
-  readonly style: CSSStyleProperties;
+  get style(): CSSStyleProperties;
+  set style(value: string);
 }
 
 /** `HTMLAnchorElement`. */
@@ -1593,7 +1596,8 @@ export class HTMLAnchorElement extends HTMLElement {
   /** `attribute DOMString text; (getter)` */
   text: string;
   /** `attribute DOMTokenList relList; (getter)` */
-  readonly relList: DOMTokenList;
+  get relList(): DOMTokenList;
+  set relList(value: string);
   /** `attribute DOMString referrerPolicy; (getter)` */
   referrerPolicy: string;
   /** `attribute USVString origin; (getter)` */
@@ -1644,7 +1648,8 @@ export class HTMLAreaElement extends HTMLElement {
   /** `attribute DOMString referrerPolicy; (getter)` */
   referrerPolicy: string;
   /** `attribute DOMTokenList relList; (getter)` */
-  readonly relList: DOMTokenList;
+  get relList(): DOMTokenList;
+  set relList(value: string);
   /** `attribute USVString origin; (getter)` */
   readonly origin: string;
   /** `attribute USVString protocol; (getter)` */
@@ -1917,7 +1922,8 @@ export class HTMLFormElement extends HTMLElement {
   /** `attribute DOMString rel; (getter)` */
   rel: string;
   /** `attribute DOMTokenList relList; (getter)` */
-  readonly relList: DOMTokenList;
+  get relList(): DOMTokenList;
+  set relList(value: string);
   /** `attribute HTMLFormControlsCollection elements; (getter)` */
   readonly elements: HTMLFormControlsCollection;
   /** `attribute unsigned long length; (getter)` */
@@ -2244,7 +2250,8 @@ export class HTMLLinkElement extends HTMLElement {
   /** `attribute DOMString as; (getter)` */
   as: string;
   /** `attribute DOMTokenList relList; (getter)` */
-  readonly relList: DOMTokenList;
+  get relList(): DOMTokenList;
+  set relList(value: string);
   /** `attribute DOMString media; (getter)` */
   media: string;
   /** `attribute DOMString integrity; (getter)` */
@@ -2254,7 +2261,8 @@ export class HTMLLinkElement extends HTMLElement {
   /** `attribute DOMString type; (getter)` */
   type: string;
   /** `attribute DOMTokenList sizes; (getter)` */
-  readonly sizes: DOMTokenList;
+  get sizes(): DOMTokenList;
+  set sizes(value: string);
   /** `attribute DOMString imageSrcset; (getter)` */
   imageSrcset: string;
   /** `attribute DOMString imageSizes; (getter)` */
@@ -2262,7 +2270,8 @@ export class HTMLLinkElement extends HTMLElement {
   /** `attribute DOMString referrerPolicy; (getter)` */
   referrerPolicy: string;
   /** `attribute DOMTokenList blocking; (getter)` */
-  readonly blocking: DOMTokenList;
+  get blocking(): DOMTokenList;
+  set blocking(value: string);
   /** `attribute boolean disabled; (getter)` */
   disabled: boolean;
   /** `attribute DOMString fetchPriority; (getter)` */
@@ -2429,7 +2438,8 @@ export class HTMLOutputElement extends HTMLElement {
   /** `object` as this interface, or null if it is not one. */
   static downcast(object: EventTarget): HTMLOutputElement | null;
   /** `attribute DOMTokenList htmlFor; (getter)` */
-  readonly htmlFor: DOMTokenList;
+  get htmlFor(): DOMTokenList;
+  set htmlFor(value: string);
   /** `attribute HTMLFormElement? form; (getter)` */
   readonly form: HTMLFormElement | null;
   /** `attribute DOMString name; (getter)` */
@@ -2674,7 +2684,8 @@ export class HTMLStyleElement extends HTMLElement {
   /** `attribute DOMString type; (getter)` */
   type: string;
   /** `attribute DOMTokenList blocking; (getter)` */
-  readonly blocking: DOMTokenList;
+  get blocking(): DOMTokenList;
+  set blocking(value: string);
   /** `attribute CSSStyleSheet? sheet; (getter)` */
   readonly sheet: CSSStyleSheet | null;
 }
@@ -3269,7 +3280,8 @@ export class CSSImportRule extends CSSRule {
   /** `attribute USVString href; (getter)` */
   readonly href: string;
   /** `attribute MediaList media; (getter)` */
-  readonly media: MediaList;
+  get media(): MediaList;
+  set media(value: string | null);
   /** `attribute CSSStyleSheet? styleSheet; (getter)` */
   readonly styleSheet: CSSStyleSheet | null;
   /** `attribute CSSOMString? layerName; (getter)` */
@@ -3286,7 +3298,8 @@ export class CSSKeyframeRule extends CSSRule {
   /** `attribute CSSOMString keyText; (getter)` */
   keyText: string;
   /** `attribute CSSStyleProperties style; (getter)` */
-  readonly style: CSSStyleProperties;
+  get style(): CSSStyleProperties;
+  set style(value: string);
 }
 
 /** `CSSKeyframesRule`. */
@@ -3340,7 +3353,8 @@ export class CSSMediaRule extends CSSConditionRule {
   /** `object` as this interface, or null if it is not one. */
   static downcast(object: CSSRule): CSSMediaRule | null;
   /** `attribute MediaList media; (getter)` */
-  readonly media: MediaList;
+  get media(): MediaList;
+  set media(value: string | null);
 }
 
 /** `CSSNamespaceRule`. */
@@ -3360,7 +3374,8 @@ export class CSSNestedDeclarations extends CSSRule {
   /** `object` as this interface, or null if it is not one. */
   static downcast(object: CSSRule): CSSNestedDeclarations | null;
   /** `attribute CSSStyleProperties style; (getter)` */
-  readonly style: CSSStyleProperties;
+  get style(): CSSStyleProperties;
+  set style(value: string);
 }
 
 /** `CSSPageDescriptors`. */
@@ -3378,7 +3393,8 @@ export class CSSPageRule extends CSSRule {
   /** `attribute CSSOMString selectorText; (getter)` */
   selectorText: string;
   /** `attribute CSSPageDescriptors style; (getter)` */
-  readonly style: CSSPageDescriptors;
+  get style(): CSSPageDescriptors;
+  set style(value: string);
 }
 
 /** `CSSPositionTryDescriptors`. */
@@ -3460,7 +3476,8 @@ export class CSSStyleRule extends CSSRule {
   /** `attribute DOMString selectorText; (getter)` */
   selectorText: string;
   /** `attribute CSSStyleProperties style; (getter)` */
-  readonly style: CSSStyleProperties;
+  get style(): CSSStyleProperties;
+  set style(value: string);
   /** `attribute CSSRuleList cssRules; (getter)` */
   readonly cssRules: CSSRuleList;
   /** `unsigned long insertRule(CSSOMString rule, optional unsigned long index = 0)` */
@@ -3485,7 +3502,8 @@ export class StyleSheet {
   /** `attribute DOMString? title; (getter)` */
   readonly title: string | null;
   /** `attribute MediaList? media; (getter)` */
-  readonly media: MediaList | null;
+  get media(): MediaList | null;
+  set media(value: string | null);
   /** `attribute boolean disabled; (getter)` */
   disabled: boolean;
   /** Whether `other` is the same object of the engine; `===` says the same. */

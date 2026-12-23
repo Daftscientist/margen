@@ -30,6 +30,10 @@ card.style.background_color = "red"
 color: str = window.get_computed_style(card).background_color
 init: CSSStyleSheetInit = {"media": "print"}
 
+card.style = "color: red"
+card.class_list = "card active"
+
 card.append_child(5)  # type: ignore[arg-type]
 card.nothing  # type: ignore[attr-defined]
 card.id = 5  # type: ignore[assignment]
+card.style = 5  # type: ignore[assignment]

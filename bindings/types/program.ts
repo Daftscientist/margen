@@ -29,10 +29,14 @@ document.createTreeWalker(card, NodeFilter.SHOW_ELEMENT, () => NodeFilter.FILTER
 card.style.backgroundColor = 'red';
 const color: string = window.getComputedStyle(card).backgroundColor;
 const init: CSSStyleSheetInit = { media: 'print' };
+card.style = 'color: red';
+card.classList = 'card active';
 new CSSStyleSheet(document, init);
 
 // @ts-expect-error a number is no node
 card.appendChild(5);
+// @ts-expect-error a style is assigned as text
+card.style = 5;
 // @ts-expect-error there is no such member
 card.nothing;
 // @ts-expect-error an unknown mode

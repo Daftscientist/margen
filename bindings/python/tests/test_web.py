@@ -6,6 +6,7 @@ Without it the tests that need the engine are skipped. bindings/conformance/run-
 
 import ast
 import builtins
+import dataclasses
 import dis
 import gc
 import inspect
@@ -89,6 +90,19 @@ class Engine(Common):
         self.assertEqual(window.get_computed_style(card, "::before").content, "none")
         self.assertTrue(window.has_engine(margen.Style))
         self.assertFalse(window.has_engine(margen.Layout))
+
+    def test_an_assignment_to_a_forwarding_attribute(self):
+        """`element.style = text` sets `element.style.css_text`, as on the web."""
+        card = self.card
+        card.style = "color: red"
+        self.assertEqual((card.style.css_text, card.get_attribute("style")), ("color: red;", "color: red;"))
+        card.class_list = "a b"
+        self.assertEqual((card.class_name, list(card.class_list)), ("a b", ["a", "b"]))
+        media = self.document.style_sheets[0].css_rules[1]
+        media.media = "print"
+        self.assertEqual(media.media.media_text, "print")
+        with self.assertRaises(TypeError):
+            card.style = 5
 
     def test_objects_are_of_their_most_specific_class(self):
         kinds = {
@@ -221,6 +235,41 @@ class Engine(Common):
         link.dispatch_event(margen.Event("ping", bubbles=True))
         self.assertEqual(order, [("ping", "A", margen.Event.BUBBLING_PHASE)])
         self.assertIsInstance(margen.Event("x").time_stamp, float)
+
+    def test_removing_a_listener_finds_it_by_identity(self):
+        @dataclasses.dataclass(unsafe_hash=True)
+        class Counter:
+            count: int = 0
+
+            def handle_event(self, event):
+                self.count += 1
+
+            def heard(self, event):
+                self.count += 1
+
+        first, second = Counter(), Counter()
+        ping = lambda: self.card.dispatch_event(margen.Event("ping"))   # noqa: E731
+        # Twice: the second registration must not find anything of the first.
+        for _ in range(2):
+            first.count = second.count = 0   # equal, with one hash, when they are added
+            self.card.add_event_listener("ping", first)
+            self.card.add_event_listener("ping", second)
+            ping()
+            self.assertEqual((first.count, second.count), (1, 1))
+            self.card.remove_event_listener("ping", first)   # its hash is no longer the one it was added with
+            ping()
+            self.assertEqual((first.count, second.count), (1, 2))
+            self.card.remove_event_listener("ping", second)
+        # `first.heard` and `seen.append` are new objects each time they are read, and still the same listener.
+        seen, other = [], []
+        self.card.add_event_listener("ping", first.heard)
+        self.card.add_event_listener("ping", seen.append)
+        self.card.add_event_listener("ping", other.append)
+        self.card.remove_event_listener("ping", first.heard)
+        self.card.remove_event_listener("ping", seen.append)
+        ping()
+        self.assertEqual((first.count, len(seen), len(other)), (1, 0, 1))
+        self.card.remove_event_listener("ping", other.append)   # `other` holds an event, and the event holds the card
 
     def test_constructors_take_the_document_the_web_gets_from_the_page(self):
         text = margen.Text(self.document, "hello")

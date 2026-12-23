@@ -1525,6 +1525,10 @@ class Element extends Node {
     return rt.wrap(_c.margen_element_class_list(rt.self(this)), DOMTokenList);
   }
 
+  set classList(value) {
+    this.classList.value = value;
+  }
+
   /** `attribute DOMString slot; (getter)` */
   get slot() {
     return rt.text(_c.margen_element_slot(rt.self(this)));
@@ -1537,6 +1541,10 @@ class Element extends Node {
   /** `attribute DOMTokenList part; (getter)` */
   get part() {
     return rt.wrap(_c.margen_element_part(rt.self(this)), DOMTokenList);
+  }
+
+  set part(value) {
+    this.part.value = value;
   }
 
   /** `boolean hasAttributes()` */
@@ -3214,6 +3222,10 @@ class HTMLElement extends Element {
   get style() {
     return rt.wrap(_c.margen_html_element_style(rt.self(this)), CSSStyleProperties);
   }
+
+  set style(value) {
+    this.style.cssText = value;
+  }
 }
 rt.define(HTMLElement, _c, { c: "margen_html_element", downcast: true });
 
@@ -3355,6 +3367,10 @@ class HTMLAnchorElement extends HTMLElement {
   /** `attribute DOMTokenList relList; (getter)` */
   get relList() {
     return rt.wrap(_c.margen_html_anchor_element_rel_list(rt.self(this)), DOMTokenList);
+  }
+
+  set relList(value) {
+    this.relList.value = value;
   }
 
   /** `attribute DOMString referrerPolicy; (getter)` */
@@ -3553,6 +3569,10 @@ class HTMLAreaElement extends HTMLElement {
   /** `attribute DOMTokenList relList; (getter)` */
   get relList() {
     return rt.wrap(_c.margen_html_area_element_rel_list(rt.self(this)), DOMTokenList);
+  }
+
+  set relList(value) {
+    this.relList.value = value;
   }
 
   /** `attribute USVString origin; (getter)` */
@@ -4269,6 +4289,10 @@ class HTMLFormElement extends HTMLElement {
   /** `attribute DOMTokenList relList; (getter)` */
   get relList() {
     return rt.wrap(_c.margen_html_form_element_rel_list(rt.self(this)), DOMTokenList);
+  }
+
+  set relList(value) {
+    this.relList.value = value;
   }
 
   /** `attribute HTMLFormControlsCollection elements; (getter)` */
@@ -5285,6 +5309,10 @@ class HTMLLinkElement extends HTMLElement {
     return rt.wrap(_c.margen_html_link_element_rel_list(rt.self(this)), DOMTokenList);
   }
 
+  set relList(value) {
+    this.relList.value = value;
+  }
+
   /** `attribute DOMString media; (getter)` */
   get media() {
     return rt.text(_c.margen_html_link_element_media(rt.self(this)));
@@ -5326,6 +5354,10 @@ class HTMLLinkElement extends HTMLElement {
     return rt.wrap(_c.margen_html_link_element_sizes(rt.self(this)), DOMTokenList);
   }
 
+  set sizes(value) {
+    this.sizes.value = value;
+  }
+
   /** `attribute DOMString imageSrcset; (getter)` */
   get imageSrcset() {
     return rt.text(_c.margen_html_link_element_image_srcset(rt.self(this)));
@@ -5356,6 +5388,10 @@ class HTMLLinkElement extends HTMLElement {
   /** `attribute DOMTokenList blocking; (getter)` */
   get blocking() {
     return rt.wrap(_c.margen_html_link_element_blocking(rt.self(this)), DOMTokenList);
+  }
+
+  set blocking(value) {
+    this.blocking.value = value;
   }
 
   /** `attribute boolean disabled; (getter)` */
@@ -5794,6 +5830,10 @@ class HTMLOutputElement extends HTMLElement {
   /** `attribute DOMTokenList htmlFor; (getter)` */
   get htmlFor() {
     return rt.wrap(_c.margen_html_output_element_html_for(rt.self(this)), DOMTokenList);
+  }
+
+  set htmlFor(value) {
+    this.htmlFor.value = value;
   }
 
   /** `attribute HTMLFormElement? form; (getter)` */
@@ -6398,6 +6438,10 @@ class HTMLStyleElement extends HTMLElement {
   /** `attribute DOMTokenList blocking; (getter)` */
   get blocking() {
     return rt.wrap(_c.margen_html_style_element_blocking(rt.self(this)), DOMTokenList);
+  }
+
+  set blocking(value) {
+    this.blocking.value = value;
   }
 
   /** `attribute CSSStyleSheet? sheet; (getter)` */
@@ -7789,6 +7833,10 @@ class CSSImportRule extends CSSRule {
     return rt.wrap(_c.margen_css_import_rule_media(rt.self(this)), MediaList);
   }
 
+  set media(value) {
+    this.media.mediaText = value;
+  }
+
   /** `attribute CSSStyleSheet? styleSheet; (getter)` */
   get styleSheet() {
     return rt.wrap(_c.margen_css_import_rule_style_sheet(rt.self(this)), CSSStyleSheet);
@@ -7823,6 +7871,10 @@ class CSSKeyframeRule extends CSSRule {
   /** `attribute CSSStyleProperties style; (getter)` */
   get style() {
     return rt.wrap(_c.margen_css_keyframe_rule_style(rt.self(this)), CSSStyleProperties);
+  }
+
+  set style(value) {
+    this.style.cssText = value;
   }
 }
 rt.define(CSSKeyframeRule, _c, { c: "margen_css_keyframe_rule", downcast: true });
@@ -7912,6 +7964,10 @@ class CSSMediaRule extends CSSConditionRule {
   get media() {
     return rt.wrap(_c.margen_css_media_rule_media(rt.self(this)), MediaList);
   }
+
+  set media(value) {
+    this.media.mediaText = value;
+  }
 }
 rt.define(CSSMediaRule, _c, { c: "margen_css_media_rule", downcast: true });
 
@@ -7941,6 +7997,10 @@ class CSSNestedDeclarations extends CSSRule {
   get style() {
     return rt.wrap(_c.margen_css_nested_declarations_style(rt.self(this)), CSSStyleProperties);
   }
+
+  set style(value) {
+    this.style.cssText = value;
+  }
 }
 rt.define(CSSNestedDeclarations, _c, { c: "margen_css_nested_declarations", downcast: true });
 
@@ -7968,6 +8028,10 @@ class CSSPageRule extends CSSRule {
   /** `attribute CSSPageDescriptors style; (getter)` */
   get style() {
     return rt.wrap(_c.margen_css_page_rule_style(rt.self(this)), CSSPageDescriptors);
+  }
+
+  set style(value) {
+    this.style.cssText = value;
   }
 }
 rt.define(CSSPageRule, _c, { c: "margen_css_page_rule", downcast: true });
@@ -8082,6 +8146,10 @@ class CSSStyleRule extends CSSRule {
     return rt.wrap(_c.margen_css_style_rule_style(rt.self(this)), CSSStyleProperties);
   }
 
+  set style(value) {
+    this.style.cssText = value;
+  }
+
   /** `attribute CSSRuleList cssRules; (getter)` */
   get cssRules() {
     return rt.wrap(_c.margen_css_style_rule_css_rules(rt.self(this)), CSSRuleList);
@@ -8135,6 +8203,10 @@ class StyleSheet extends rt.Handle {
   /** `attribute MediaList? media; (getter)` */
   get media() {
     return rt.wrap(_c.margen_style_sheet_media(rt.self(this)), MediaList);
+  }
+
+  set media(value) {
+    this.media.mediaText = value;
   }
 
   /** `attribute boolean disabled; (getter)` */

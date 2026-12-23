@@ -907,6 +907,8 @@ class Element(Node):
     @property
     def class_list(self) -> DOMTokenList:
         """`attribute DOMTokenList classList; (getter)`"""
+    @class_list.setter
+    def class_list(self, value: str) -> None: ...
     @property
     def slot(self) -> str:
         """`attribute DOMString slot; (getter)`"""
@@ -915,6 +917,8 @@ class Element(Node):
     @property
     def part(self) -> DOMTokenList:
         """`attribute DOMTokenList part; (getter)`"""
+    @part.setter
+    def part(self, value: str) -> None: ...
     def has_attributes(self) -> bool:
         """`boolean hasAttributes()`"""
     async def has_attributes_async(self) -> bool: ...
@@ -1865,6 +1869,8 @@ class HTMLElement(Element):
     @property
     def style(self) -> CSSStyleProperties:
         """`attribute CSSStyleProperties style; (getter)`"""
+    @style.setter
+    def style(self, value: str) -> None: ...
 
 class HTMLAnchorElement(HTMLElement):
     """`HTMLAnchorElement`"""
@@ -1944,6 +1950,8 @@ class HTMLAnchorElement(HTMLElement):
     @property
     def rel_list(self) -> DOMTokenList:
         """`attribute DOMTokenList relList; (getter)`"""
+    @rel_list.setter
+    def rel_list(self, value: str) -> None: ...
     @property
     def referrer_policy(self) -> str:
         """`attribute DOMString referrerPolicy; (getter)`"""
@@ -2056,6 +2064,8 @@ class HTMLAreaElement(HTMLElement):
     @property
     def rel_list(self) -> DOMTokenList:
         """`attribute DOMTokenList relList; (getter)`"""
+    @rel_list.setter
+    def rel_list(self, value: str) -> None: ...
     @property
     def origin(self) -> str:
         """`attribute USVString origin; (getter)`"""
@@ -2482,6 +2492,8 @@ class HTMLFormElement(HTMLElement):
     @property
     def rel_list(self) -> DOMTokenList:
         """`attribute DOMTokenList relList; (getter)`"""
+    @rel_list.setter
+    def rel_list(self, value: str) -> None: ...
     @property
     def elements(self) -> HTMLFormControlsCollection:
         """`attribute HTMLFormControlsCollection elements; (getter)`"""
@@ -3074,6 +3086,8 @@ class HTMLLinkElement(HTMLElement):
     @property
     def rel_list(self) -> DOMTokenList:
         """`attribute DOMTokenList relList; (getter)`"""
+    @rel_list.setter
+    def rel_list(self, value: str) -> None: ...
     @property
     def media(self) -> str:
         """`attribute DOMString media; (getter)`"""
@@ -3097,6 +3111,8 @@ class HTMLLinkElement(HTMLElement):
     @property
     def sizes(self) -> DOMTokenList:
         """`attribute DOMTokenList sizes; (getter)`"""
+    @sizes.setter
+    def sizes(self, value: str) -> None: ...
     @property
     def image_srcset(self) -> str:
         """`attribute DOMString imageSrcset; (getter)`"""
@@ -3115,6 +3131,8 @@ class HTMLLinkElement(HTMLElement):
     @property
     def blocking(self) -> DOMTokenList:
         """`attribute DOMTokenList blocking; (getter)`"""
+    @blocking.setter
+    def blocking(self, value: str) -> None: ...
     @property
     def disabled(self) -> bool:
         """`attribute boolean disabled; (getter)`"""
@@ -3384,6 +3402,8 @@ class HTMLOutputElement(HTMLElement):
     @property
     def html_for(self) -> DOMTokenList:
         """`attribute DOMTokenList htmlFor; (getter)`"""
+    @html_for.setter
+    def html_for(self, value: str) -> None: ...
     @property
     def form(self) -> HTMLFormElement | None:
         """`attribute HTMLFormElement? form; (getter)`"""
@@ -3755,6 +3775,8 @@ class HTMLStyleElement(HTMLElement):
     @property
     def blocking(self) -> DOMTokenList:
         """`attribute DOMTokenList blocking; (getter)`"""
+    @blocking.setter
+    def blocking(self, value: str) -> None: ...
     @property
     def sheet(self) -> CSSStyleSheet | None:
         """`attribute CSSStyleSheet? sheet; (getter)`"""
@@ -4606,6 +4628,8 @@ class CSSImportRule(CSSRule):
     @property
     def media(self) -> MediaList:
         """`attribute MediaList media; (getter)`"""
+    @media.setter
+    def media(self, value: str | None) -> None: ...
     @property
     def style_sheet(self) -> CSSStyleSheet | None:
         """`attribute CSSStyleSheet? styleSheet; (getter)`"""
@@ -4629,6 +4653,8 @@ class CSSKeyframeRule(CSSRule):
     @property
     def style(self) -> CSSStyleProperties:
         """`attribute CSSStyleProperties style; (getter)`"""
+    @style.setter
+    def style(self, value: str) -> None: ...
 
 class CSSKeyframesRule(CSSRule):
     """`CSSKeyframesRule`"""
@@ -4691,6 +4717,8 @@ class CSSMediaRule(CSSConditionRule):
     @property
     def media(self) -> MediaList:
         """`attribute MediaList media; (getter)`"""
+    @media.setter
+    def media(self, value: str | None) -> None: ...
 
 class CSSNamespaceRule(CSSRule):
     """`CSSNamespaceRule`"""
@@ -4712,6 +4740,8 @@ class CSSNestedDeclarations(CSSRule):
     @property
     def style(self) -> CSSStyleProperties:
         """`attribute CSSStyleProperties style; (getter)`"""
+    @style.setter
+    def style(self, value: str) -> None: ...
 
 class CSSPageDescriptors(CSSStyleDeclaration):
     """`CSSPageDescriptors`"""
@@ -4732,6 +4762,8 @@ class CSSPageRule(CSSRule):
     @property
     def style(self) -> CSSPageDescriptors:
         """`attribute CSSPageDescriptors style; (getter)`"""
+    @style.setter
+    def style(self, value: str) -> None: ...
 
 class CSSPositionTryDescriptors(CSSStyleDeclaration):
     """`CSSPositionTryDescriptors`"""
@@ -4815,6 +4847,8 @@ class CSSStyleRule(CSSRule):
     @property
     def style(self) -> CSSStyleProperties:
         """`attribute CSSStyleProperties style; (getter)`"""
+    @style.setter
+    def style(self, value: str) -> None: ...
     @property
     def css_rules(self) -> CSSRuleList:
         """`attribute CSSRuleList cssRules; (getter)`"""
@@ -4845,6 +4879,8 @@ class StyleSheet:
     @property
     def media(self) -> MediaList | None:
         """`attribute MediaList? media; (getter)`"""
+    @media.setter
+    def media(self, value: str | None) -> None: ...
     @property
     def disabled(self) -> bool:
         """`attribute boolean disabled; (getter)`"""

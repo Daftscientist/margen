@@ -1685,6 +1685,10 @@ class Element(Node):
         """`attribute DOMTokenList classList; (getter)`"""
         return wrap(_c.margen_element_class_list(self._ptr), DOMTokenList)
 
+    @class_list.setter
+    def class_list(self, value):
+        self.class_list.value = value
+
     @property
     def slot(self):
         """`attribute DOMString slot; (getter)`"""
@@ -1698,6 +1702,10 @@ class Element(Node):
     def part(self):
         """`attribute DOMTokenList part; (getter)`"""
         return wrap(_c.margen_element_part(self._ptr), DOMTokenList)
+
+    @part.setter
+    def part(self, value):
+        self.part.value = value
 
     def has_attributes(self):
         """`boolean hasAttributes()`"""
@@ -3361,6 +3369,10 @@ class HTMLElement(Element):
         """`attribute CSSStyleProperties style; (getter)`"""
         return wrap(_c.margen_html_element_style(self._ptr), CSSStyleProperties)
 
+    @style.setter
+    def style(self, value):
+        self.style.css_text = value
+
 
 class HTMLAnchorElement(HTMLElement):
     """`interface HTMLAnchorElement : HTMLElement`"""
@@ -3508,6 +3520,10 @@ class HTMLAnchorElement(HTMLElement):
     def rel_list(self):
         """`attribute DOMTokenList relList; (getter)`"""
         return wrap(_c.margen_html_anchor_element_rel_list(self._ptr), DOMTokenList)
+
+    @rel_list.setter
+    def rel_list(self, value):
+        self.rel_list.value = value
 
     @property
     def referrer_policy(self):
@@ -3709,6 +3725,10 @@ class HTMLAreaElement(HTMLElement):
     def rel_list(self):
         """`attribute DOMTokenList relList; (getter)`"""
         return wrap(_c.margen_html_area_element_rel_list(self._ptr), DOMTokenList)
+
+    @rel_list.setter
+    def rel_list(self, value):
+        self.rel_list.value = value
 
     @property
     def origin(self):
@@ -4454,6 +4474,10 @@ class HTMLFormElement(HTMLElement):
     def rel_list(self):
         """`attribute DOMTokenList relList; (getter)`"""
         return wrap(_c.margen_html_form_element_rel_list(self._ptr), DOMTokenList)
+
+    @rel_list.setter
+    def rel_list(self, value):
+        self.rel_list.value = value
 
     @property
     def elements(self):
@@ -5489,6 +5513,10 @@ class HTMLLinkElement(HTMLElement):
         """`attribute DOMTokenList relList; (getter)`"""
         return wrap(_c.margen_html_link_element_rel_list(self._ptr), DOMTokenList)
 
+    @rel_list.setter
+    def rel_list(self, value):
+        self.rel_list.value = value
+
     @property
     def media(self):
         """`attribute DOMString media; (getter)`"""
@@ -5530,6 +5558,10 @@ class HTMLLinkElement(HTMLElement):
         """`attribute DOMTokenList sizes; (getter)`"""
         return wrap(_c.margen_html_link_element_sizes(self._ptr), DOMTokenList)
 
+    @sizes.setter
+    def sizes(self, value):
+        self.sizes.value = value
+
     @property
     def image_srcset(self):
         """`attribute DOMString imageSrcset; (getter)`"""
@@ -5561,6 +5593,10 @@ class HTMLLinkElement(HTMLElement):
     def blocking(self):
         """`attribute DOMTokenList blocking; (getter)`"""
         return wrap(_c.margen_html_link_element_blocking(self._ptr), DOMTokenList)
+
+    @blocking.setter
+    def blocking(self, value):
+        self.blocking.value = value
 
     @property
     def disabled(self):
@@ -6020,6 +6056,10 @@ class HTMLOutputElement(HTMLElement):
     def html_for(self):
         """`attribute DOMTokenList htmlFor; (getter)`"""
         return wrap(_c.margen_html_output_element_html_for(self._ptr), DOMTokenList)
+
+    @html_for.setter
+    def html_for(self, value):
+        self.html_for.value = value
 
     @property
     def form(self):
@@ -6646,6 +6686,10 @@ class HTMLStyleElement(HTMLElement):
     def blocking(self):
         """`attribute DOMTokenList blocking; (getter)`"""
         return wrap(_c.margen_html_style_element_blocking(self._ptr), DOMTokenList)
+
+    @blocking.setter
+    def blocking(self, value):
+        self.blocking.value = value
 
     @property
     def sheet(self):
@@ -8098,6 +8142,10 @@ class CSSImportRule(CSSRule):
         """`attribute MediaList media; (getter)`"""
         return wrap(_c.margen_css_import_rule_media(self._ptr), MediaList)
 
+    @media.setter
+    def media(self, value):
+        self.media.media_text = value
+
     @property
     def style_sheet(self):
         """`attribute CSSStyleSheet? styleSheet; (getter)`"""
@@ -8135,6 +8183,10 @@ class CSSKeyframeRule(CSSRule):
     def style(self):
         """`attribute CSSStyleProperties style; (getter)`"""
         return wrap(_c.margen_css_keyframe_rule_style(self._ptr), CSSStyleProperties)
+
+    @style.setter
+    def style(self, value):
+        self.style.css_text = value
 
 
 class CSSKeyframesRule(CSSRule):
@@ -8238,6 +8290,10 @@ class CSSMediaRule(CSSConditionRule):
         """`attribute MediaList media; (getter)`"""
         return wrap(_c.margen_css_media_rule_media(self._ptr), MediaList)
 
+    @media.setter
+    def media(self, value):
+        self.media.media_text = value
+
 
 class CSSNamespaceRule(CSSRule):
     """`interface CSSNamespaceRule : CSSRule`"""
@@ -8271,6 +8327,10 @@ class CSSNestedDeclarations(CSSRule):
         """`attribute CSSStyleProperties style; (getter)`"""
         return wrap(_c.margen_css_nested_declarations_style(self._ptr), CSSStyleProperties)
 
+    @style.setter
+    def style(self, value):
+        self.style.css_text = value
+
 
 class CSSPageDescriptors(CSSStyleDeclaration):
     """`interface CSSPageDescriptors : CSSStyleDeclaration`"""
@@ -8302,6 +8362,10 @@ class CSSPageRule(CSSRule):
     def style(self):
         """`attribute CSSPageDescriptors style; (getter)`"""
         return wrap(_c.margen_css_page_rule_style(self._ptr), CSSPageDescriptors)
+
+    @style.setter
+    def style(self, value):
+        self.style.css_text = value
 
 
 class CSSPositionTryDescriptors(CSSStyleDeclaration):
@@ -8438,6 +8502,10 @@ class CSSStyleRule(CSSRule):
         """`attribute CSSStyleProperties style; (getter)`"""
         return wrap(_c.margen_css_style_rule_style(self._ptr), CSSStyleProperties)
 
+    @style.setter
+    def style(self, value):
+        self.style.css_text = value
+
     @property
     def css_rules(self):
         """`attribute CSSRuleList cssRules; (getter)`"""
@@ -8490,6 +8558,10 @@ class StyleSheet(Handle):
     def media(self):
         """`attribute MediaList? media; (getter)`"""
         return wrap(_c.margen_style_sheet_media(self._ptr), MediaList)
+
+    @media.setter
+    def media(self, value):
+        self.media.media_text = value
 
     @property
     def disabled(self):

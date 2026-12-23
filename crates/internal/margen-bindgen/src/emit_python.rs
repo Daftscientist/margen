@@ -671,6 +671,10 @@ fn class(o: &mut String, s: &Scope, name: &str) {
         if let Some(f) = g.getter {
             let _ = writeln!(o, "\n    @property\n    def {}(self):\n        \"\"\"{}\"\"\"", ident(&web), doc(f));
             call(o, f, "        ", false);
+            if let Some(to) = s.forwarded(f) {
+                let n = ident(&web);
+                let _ = writeln!(o, "\n    @{n}.setter\n    def {n}(self, value):\n        self.{n}.{} = value", ident(&to.idl_name));
+            }
         }
         if let Some(f) = g.setter {
             let n = ident(&web);
@@ -766,7 +770,7 @@ fn stubs(s: &Scope) -> String {
             if let Some(f) = g.getter {
                 let _ = writeln!(o, "    @property\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
             }
-            if let Some(f) = g.setter {
+            if let Some(f) = g.setter.or_else(|| g.getter.and_then(|f| s.forwarded(f))) {
                 let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", hint(&f.params[0].ty, false));
             }
             if !g.operations.is_empty() {

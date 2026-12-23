@@ -3,6 +3,7 @@
 
 use crate::decls::Decls;
 use crate::groups;
+use crate::idl::MemberKind;
 use crate::model::Model;
 use crate::plan::{FnKind, Function, Plan};
 use crate::types::{self, Ty, Union};
@@ -172,6 +173,18 @@ impl<'a> Scope<'a> {
         };
         of("length", FnKind::Getter)?;
         of("item", FnKind::Operation).filter(|f| f.params.len() == 1)
+    }
+
+    /// Where an assignment to a read-only attribute with `[PutForwards]` goes: `element.style = "color: red"` sets
+    /// `element.style.cssText`. Gives the setter of that attribute. A language with properties writes the assignment; C, C++
+    /// and Rust call the setter.
+    pub fn forwarded(&self, getter: &Function) -> Option<&'a Function> {
+        let is_it = |m: &MemberKind| matches!(m, MemberKind::Attribute { name, .. } if *name == getter.idl_name);
+        let attribute = self.m.interfaces.get(&getter.iface)?.members.iter().find(|im| is_it(&im.member.kind))?;
+        let target = attribute.member.ext.get("PutForwards")?;
+        let Ty::Interface(class) = getter.ret.inner() else { return None };
+        let setters = || self.functions.iter().map(|i| &self.plan.functions[*i]).filter(|f| f.kind == FnKind::Setter && f.idl_name == target);
+        std::iter::successors(Some(class.clone()), |c| self.parent(c)).find_map(|c| setters().find(|f| f.iface == c))
     }
 
     /// The constants of an interface: web names and values.
