@@ -1,6 +1,6 @@
 # More of web-platform-tests: what was enrolled, what was not, and what fails
 
-On 2026-12-23 every reference test and crash test in Margen's scope that needs no script joined the [web-platform-tests subset](../../tests/wpt/README.md). This page says what that added and what it costs, and lists the new failures in groups, each with a brief that can be handed to an agent as a package.
+On 2026-12-23 every reference test and crash test in Margen's scope that the engine can run without a script, a browser layer or a server joined the [web-platform-tests subset](../../tests/wpt/README.md). This page says what that added and what it costs, and lists the new failures in groups, each with a brief that can be handed to an agent as a package.
 
 ## What changed
 
@@ -44,7 +44,7 @@ The groups continue the numbers of the [conformance gap list](conformance-gaps.m
 Three things to know before you start one:
 
 - **Several groups wait for another.** Fragmentation (the groups named "Columns") shares its code with groups 103 to 108. Ruby structure comes after pairing.
-- **Two groups are faults of the test programs**, not of the engine: pages in other encodings, and addresses that name a directory. Both are half a day.
+- **Two groups are faults of the test programs**, not of the engine: pages in other encodings (176), and addresses that name a directory (221). Both are half a day. A third, 181, is about faces that the test fonts do not have.
 - **The largest group is one missing CSS module**, gap decorations: 493 tests, almost a fifth of the new failures.
 
 <!-- groups: begin -->
