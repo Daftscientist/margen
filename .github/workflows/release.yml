@@ -3,13 +3,14 @@
 #
 #   vX.Y.Z        a release: everything below, then publishing (GitHub release, PyPI, npm, crates.io)
 #   test-vX.Y.Z   a rehearsal: everything but publishing. Run it on any commit to see what a release would do
-#   (manual run)  a rehearsal on the branch you pick, tagged test-v<version of Cargo.toml>
+#   (manual run)  a rehearsal on the branch you pick, named test-v<version of Cargo.toml>; it creates no tag
 #
 # X.Y.Z must be the version of the workspace (Cargo.toml). The design is docs/DISTRIBUTION.md; how a user installs the results is
 # docs/INSTALL.md; the credentials and settings this workflow needs are listed at the end of docs/DISTRIBUTION.md.
 #
-# The engine is built on a Depot builder, like the engine and bindings workflows (it needs the secret DEPOT_TOKEN and the variables
-# DEPOT_PROJECT and DEPOT_ORG); the same build is `distribution/dry-run` on a developer's machine.
+# The engine is built on a GitHub-hosted runner (scripts/gha-build/release.sh), with the compiler cache of the bindings workflow,
+# which compiles the same library. A rehearsal needs no secret and has no permission to write anything but its own artifact and
+# that cache. On a developer's machine with a Depot login, `distribution/dry-run` takes the same steps.
 
 name: Release
 
@@ -43,9 +44,10 @@ jobs:
         run: |
           if [ "$REF_TYPE" = tag ]; then tag=$REF_NAME
           else tag=test-v$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])'); fi
-          python3 distribution/package.py plan --tag "$tag" | tee -a "$GITHUB_OUTPUT"
-          # Only a pushed release tag publishes: a rehearsal, or a manual run, never does.
-          if [ "$REF_TYPE" != tag ]; then sed -i 's/^publish=.*/publish=false/' "$GITHUB_OUTPUT"; fi
+          python3 distribution/package.py plan --tag "$tag" > plan.txt
+          # Only the push of a release tag publishes: a rehearsal never does, nor does a manual run, also not one on a release tag.
+          if [ "$GITHUB_EVENT_NAME" != push ] || [ "$REF_TYPE" != tag ]; then sed -i 's/^publish=.*/publish=false/' plan.txt; fi
+          tee -a "$GITHUB_OUTPUT" < plan.txt
       - name: The tools of the release are what the repository says they are
         run: |
           python3 distribution/notices.py --check
@@ -55,27 +57,47 @@ jobs:
     name: Build, pack and try every package
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # With the bindings workflow's cache the library takes minutes; from an empty one, hours.
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      # Read only, so that a rehearsal writes to no registry: the toolchain image is built in the run.
+      packages: read
     env:
-      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
-      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
-      DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+      CACHE_NAME: shared
     steps:
       - uses: actions/checkout@v4
-      - name: Check the Depot credentials
-        run: |
-          [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ] && exit 0
-          echo "::error::The secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG must be set: the engine is built on Depot."
-          exit 1
-      - uses: depot/setup-action@v1
+        with:
+          # The checkout is mounted into the build container: keep the token out of .git/config.
+          persist-credentials: false
+      - name: Choose a disk with room
+        run: scripts/gha-build/runner.sh prepare 40
+      - name: Get the toolchain image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image release
+      - name: Restore the Cargo registry
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WORK }}/cargo-registry
+          key: cargo-registry-shared-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-registry-shared-
+      - name: Give sccache the cache service
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const v of ['ACTIONS_RESULTS_URL', 'ACTIONS_RUNTIME_TOKEN', 'ACTIONS_CACHE_URL'])
+              if (process.env[v]) core.exportVariable(v, process.env[v]);
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
       - name: Build, pack and try
         env:
           TAG: ${{ needs.plan.outputs.tag }}
-        run: distribution/dry-run "$TAG"
+        run: scripts/gha-build/release.sh "$TAG" "$(git rev-parse HEAD)"
       - name: Summarize
         if: always()
         run: |
-          { echo "## Release ${{ needs.plan.outputs.tag }}"; echo; echo '```'
+          { echo "## Release ${{ needs.plan.outputs.tag }} (${{ needs.plan.outputs.publish == 'true' && 'to be published' || 'a rehearsal: nothing is published' }})"
+            echo; echo '```'
             cat build/.release/summary.txt build/.release/smoke-*.txt 2>/dev/null
             echo '```'; echo; echo '```'; cat build/.release/release.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
@@ -88,11 +110,13 @@ jobs:
             build/.release/*.log
             build/.release/*.txt
           if-no-files-found: error
+          # build/.release is a hidden directory.
+          include-hidden-files: true
           compression-level: 0
 
   publish:
     name: Publish
-    if: needs.plan.outputs.publish == 'true'
+    if: needs.plan.outputs.publish == 'true' && github.event_name == 'push' && github.ref_type == 'tag'
     needs: [plan, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -124,10 +148,14 @@ jobs:
           cd artifacts/release
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes ./*.tar.gz ./*.tar.gz.sha256 ./*.whl ./*.tgz ./*.crate SHA256SUMS
 
+      # The action uploads every file of the directory it is given, so the wheel gets one of its own.
+      - name: The wheel by itself
+        run: mkdir artifacts/pypi && cp artifacts/release/*.whl artifacts/pypi/
+
       - name: PyPI (trusted publishing)
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages-dir: artifacts/release
+          packages-dir: artifacts/pypi
           skip-existing: true
 
       # The platform package before the package that depends on it.

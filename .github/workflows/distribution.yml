@@ -1,6 +1,7 @@
 # The checks of the release tooling that need no engine build: the packaging tool's own tests, the third-party notices file against
 # Cargo's list of what the library is made of, and the release configuration. A release itself (building libmargen, packing it,
-# trying every package in a clean image) is release.yml, which runs on a version tag or by hand; docs/DISTRIBUTION.md says how.
+# trying every package in a clean image) is release.yml, which runs on a version tag, or by hand as a rehearsal that publishes
+# nothing; docs/DISTRIBUTION.md says how.
 name: Distribution
 
 on:
@@ -11,6 +12,7 @@ on:
       - '.github/workflows/release.yml'
       - '.github/workflows/distribution.yml'
       - '.depot/release.Dockerfile*'
+      - 'scripts/gha-build/release.sh'
       - 'THIRD_PARTY_NOTICES.md'
       - 'Cargo.toml'
       - 'Cargo.lock'

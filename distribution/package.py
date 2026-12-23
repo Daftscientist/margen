@@ -13,6 +13,7 @@ the files each language needs beside it, per target:
     npm         the npm package with the JavaScript bindings
     rust        the two crates.io packages (margen-abi, margen): Rust sources and the build script that fetches the SDK
     sums        SHA256SUMS of every file in a folder
+    verify      check that a folder holds every file a release publishes, and that each matches SHA256SUMS
 
 The design, and why each piece is as it is: docs/DISTRIBUTION.md. How to use the results: docs/INSTALL.md.
 
@@ -490,9 +491,13 @@ def native_package_name(target):
     return f"{package['npm_native_scope']}/{package['npm_native_name']}-{config['npm_os']}-{config['npm_cpu']}"
 
 
+def npm_file_name(name, version):
+    return f"{name.replace('@', '').replace('/', '-')}-{version}.tgz"
+
+
 def pack_npm(stage, output, name, version):
     """npm's tarball format: `package/` and the files, as `npm pack` writes it, but deterministic."""
-    file = output / f"{name.replace('@', '').replace('/', '-')}-{version}.tgz"
+    file = output / npm_file_name(name, version)
     write_tar(stage, file, "package")
     return file
 
@@ -743,10 +748,40 @@ def rust(args):
 
 
 def sums(args):
+    # Only the files of the folder itself are published. The unpacked SDK beside them is what the archive was made from.
     folder = Path(args.folder).resolve()
-    lines = [f"{sha256_file(p)}  {p.relative_to(folder).as_posix()}" for p in sorted(folder.rglob("*")) if p.is_file() and p.name != "SHA256SUMS"]
+    lines = [f"{sha256_file(p)}  {p.relative_to(folder).as_posix()}" for p in sorted(folder.iterdir()) if p.is_file() and p.name != "SHA256SUMS"]
     (folder / "SHA256SUMS").write_text("\n".join(lines) + "\n")
     print(f"sums: {len(lines)} files")
+
+
+def release_files(version):
+    """The names of the files a release publishes: the SDK, wheel and npm package of each target, and what all targets share."""
+    package = CONFIG["packages"]["margen"]
+    wheel_name = package["python"].replace("-", "_")
+    files = [npm_file_name(package["npm"], version), f"margen-abi-{version}.crate", f"{package['crate']}-{version}.crate"]
+    for target, config in CONFIG["targets"].items():
+        files += [f"margen-{version}-{target}.tar.gz", f"margen-{version}-{target}.tar.gz.sha256",
+                  f"{wheel_name}-{version}-py3-none-{config['wheel_platform']}.whl", npm_file_name(native_package_name(target), version)]
+    return sorted(files)
+
+
+def verify(args):
+    folder = Path(args.folder).resolve()
+    if not (folder / "SHA256SUMS").is_file():
+        die(f"{folder} has no SHA256SUMS")
+    sums = {name: digest for digest, name in (line.split("  ", 1) for line in (folder / "SHA256SUMS").read_text().splitlines())}
+    files = release_files(args.version or workspace_version())
+    missing = [name for name in files if name not in sums or not (folder / name).is_file()]
+    if missing:
+        die(f"{folder} lacks {', '.join(missing)}")
+    unpublished = [name for name in sums if name not in files]
+    if unpublished:
+        die(f"SHA256SUMS lists files that no release publishes: {', '.join(unpublished)}")
+    wrong = [name for name in sums if not (folder / name).is_file() or sha256_file(folder / name) != sums[name]]
+    if wrong:
+        die(f"not the files SHA256SUMS lists: {', '.join(wrong)}")
+    print(f"verify: the {len(files)} files of a release are there, and {len(sums)} files match SHA256SUMS")
 
 
 def main():
@@ -767,6 +802,7 @@ def main():
     command("npm", npm, output=required, version={})
     command("rust", rust, tag=required, commit=required, archives=required, ffi_abi=required, ffi_window=required, output=required, version={})
     command("sums", sums, folder=required)
+    command("verify", verify, folder=required, version={})
     args = parser.parse_args()
     args.function(args)
 

@@ -1,0 +1,17 @@
+wpt-reftest	css/css-masking/clip-path/clip-path-element-userSpaceOnUse-003.html
+wpt-reftest	css/css-masking/clip-path/clip-path-element-userSpaceOnUse-004.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-001.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-002.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-003.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-004.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-005.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-006.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-007.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-009.html
+wpt-reftest	css/css-masking/clip-path/clip-path-inline-010.html
+wpt-reftest	css/css-masking/clip-path/clip-path-path-with-zoom-002.html
+wpt-reftest	css/css-masking/clip-path/clip-path-rect-003.html
+wpt-reftest	css/css-masking/clip-path/clip-path-reference-box-004.html
+wpt-reftest	css/css-masking/clip-path/clip-path-round-zero-size.html
+wpt-reftest	css/css-masking/clip-path/clip-path-with-transform-and-zoom.html
+wpt-reftest	css/css-masking/clip-path/clip-path-xywh-003.html

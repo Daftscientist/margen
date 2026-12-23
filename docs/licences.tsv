@@ -7634,6 +7634,7 @@ crates/paintcompose/native/Source/WebCore/paint/g5/e/RenderViewTransitionCapture
 crates/paintcompose/native/Source/WebCore/paint/g5/e/RenderWidgetPaint.cpp	LGPL-2.0-or-later	copyleft	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/f/RenderFlexibleBoxPaint.cpp	BSD-3-Clause	permissive	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/g/RenderGridPaint.cpp	BSD-2-Clause	permissive	header	webkit	paintcompose
+crates/paintcompose/native/Source/WebCore/paint/g5/h/DepthSortedPlanes.h	BSD-2-Clause	permissive	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerCompositing.cpp	LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only	copyleft	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerPaint.cpp	LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only	copyleft	header	webkit	paintcompose
 crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerSVGAdditionsPaint.cpp	LGPL-2.1-or-later	copyleft	header	webkit	paintcompose
