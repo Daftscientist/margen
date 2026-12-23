@@ -1968,6 +1968,7 @@ rendering/line/G4InlineTextBoxStyle.cpp @no-unify
 rendering/anchors/G4AnchorGeometry.cpp
 rendering/anchors/G4AnchorScrollSnapshots.cpp
 rendering/editing/EditingLayout.cpp @header:RenderStyleGetters
+rendering/editing/EnclosingLayer.cpp @header:RenderStyleGetters
 rendering/editing/FragmentDirectiveGenerator.cpp
 rendering/editing/HitTestResultEditing.cpp @no-unify
 rendering/editing/MarkupVisualAppearance.cpp @header:RenderStyleGetters
