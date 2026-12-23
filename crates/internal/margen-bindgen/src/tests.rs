@@ -472,6 +472,47 @@ fn an_assignment_to_a_forwarding_attribute_reaches_its_target() {
 }
 
 #[test]
+fn overloads_that_only_the_number_of_arguments_tells_apart() {
+    let b = bind(
+        "dictionary MoveOptions { double left; };
+         interface Widget { undefined move(optional MoveOptions options = {}); undefined move(double x, double y); };",
+    );
+    let python = crate::emit_python::all(&b.model, &b.plan, &b.decls);
+    let js = crate::emit_js::all(&crate::scope::Scope::new(&b.model, &b.plan, &b.decls), &b.decls);
+    let module = package_file(python, "web.py");
+    let method = "    def move(self, x=MISSING, y=MISSING, **options):\n";
+    let body = "        if x is MISSING and y is MISSING:
+            check(_c.margen_widget_move(self._ptr, MOVE_OPTIONS.optional_arg(options)))
+            return
+        if options or x is MISSING or y is MISSING:
+            raise TypeError(\"move takes x and y, or keyword arguments\")
+        check(_c.margen_widget_move_x_y(self._ptr, number(x), number(y)))
+";
+    assert!(module.contains(method) && module.contains(body), "{module}");
+    let module = package_file(js, "bun/web.js");
+    let body = "    if (arguments.length <= 1) {
+      rt.check(_c.margen_widget_move(rt.self(this), MOVE_OPTIONS.arg(x)));
+      return;
+    }
+    rt.check(_c.margen_widget_move_x_y(rt.self(this), Number(x), Number(y)));
+";
+    assert!(module.contains(body), "{module}");
+}
+
+#[test]
+fn a_number_that_may_be_left_out_is_not_zero() {
+    let b = bind("interface Widget { undefined scale(optional double x = 1, optional double y); };");
+    let python = crate::emit_python::all(&b.model, &b.plan, &b.decls);
+    let js = crate::emit_js::all(&crate::scope::Scope::new(&b.model, &b.plan, &b.decls), &b.decls);
+    let module = package_file(python, "web.py");
+    assert!(module.contains("check(_c.margen_widget_scale(self._ptr, number(x), OptionalF64.make(y)))"), "{module}");
+    let module = package_file(js.clone(), "bun/web.js");
+    assert!(module.contains("rt.check(_c.margen_widget_scale(rt.self(this), Number(x), rt.optionalF64(y)));"), "{module}");
+    let abi = package_file(js, "bun/abi.js");
+    assert!(abi.contains(r#"margen_widget_scale: ["status", "ptr", "f64", "optional_f64"]"#), "{abi}");
+}
+
+#[test]
 fn escaped_identifiers_and_custom_constructors() {
     let b = bind("interface Widget { [Custom] constructor(); static Widget _any(sequence<Widget> widgets); };");
     // WebIDL's leading underscore escapes a keyword and is not part of the name.
