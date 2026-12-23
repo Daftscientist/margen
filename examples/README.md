@@ -94,7 +94,7 @@ sh examples/run.sh target/release/libmargen.so build/examples       # every exam
 
 `run.sh` runs each language in turn and keeps what each example printed in `build/examples/<language>/<example>.txt`. Each language also has a `run.sh` of its own (`sh examples/c/run.sh target/release/libmargen.so`); [docs/EXAMPLES.md](../docs/EXAMPLES.md#run-them) lists what each needs.
 
-They run on every pull request, against an engine built on a remote builder ([`.github/workflows/examples.yml`](../.github/workflows/examples.yml)); the same workflow checks that the output on this page and in docs/EXAMPLES.md is what the examples print.
+They run on every pull request, against an engine built on GitHub's runners ([`.github/workflows/examples.yml`](../.github/workflows/examples.yml)); the same workflow checks that the output on this page and in docs/EXAMPLES.md is what the examples print.
 
 ## Other examples
 

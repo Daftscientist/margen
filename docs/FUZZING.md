@@ -8,12 +8,34 @@ Margen reads input that its users do not control: HTML, XML, CSS, and soon image
 
 | Check | What | Where it runs |
 |---|---|---|
-| Fuzzing | Seven libFuzzer targets in [`fuzz/`](../fuzz/README.md): `html_tokenizer`, `html_document`, `xml_document`, `css_stylesheet`, `css_values`, `selector_match`, `style_compute`. Each starts from a seed corpus in the repository, with a dictionary, and replays the inputs of past bugs first | `scripts/margen-fuzz` on Depot, with AddressSanitizer or UndefinedBehaviorSanitizer. In CI ([`security.yml`](../.github/workflows/security.yml)): 60 seconds per target on a push to `main` and on pull requests from this repository, 15 minutes nightly, both sanitizers |
-| Sanitized tests | The tests of the crates run with their C++ compiled with AddressSanitizer and UndefinedBehaviorSanitizer (the Rust tests and doc tests are the inputs) | `scripts/margen-sanitize <crate...>` or `--all` on Depot. In CI: the parsers and the style engine on a push to `main`, every crate with C++ nightly |
+| Fuzzing | Seven libFuzzer targets in [`fuzz/`](../fuzz/README.md): `html_tokenizer`, `html_document`, `xml_document`, `css_stylesheet`, `css_values`, `selector_match`, `style_compute`. Each starts from a seed corpus in the repository, with a dictionary, and replays the inputs of past bugs first | The [Security workflow](#on-github-the-security-workflow): nightly, 15 minutes per target under each sanitizer. By hand on Depot: `scripts/margen-fuzz`, with AddressSanitizer or UndefinedBehaviorSanitizer |
+| Sanitized tests | The tests of the crates run with their C++ compiled with AddressSanitizer and UndefinedBehaviorSanitizer (the Rust tests and doc tests are the inputs) | The [Security workflow](#on-github-the-security-workflow): nightly, every crate with C++. By hand on Depot: `scripts/margen-sanitize <crate...>` or `--all` |
 | Upstream fixes | WebKit's security fixes, mapped to the crates' files | `scripts/upstream-sync.py`, described in [SECURITY.md](../SECURITY.md#keeping-up-with-webkits-security-fixes) |
 | OSS-Fuzz | The same targets, built by OSS-Fuzz | Files ready in [`fuzz/oss-fuzz/`](../fuzz/oss-fuzz/); not submitted yet |
 
 The engine's C++ is what the sanitizers instrument (clang's `-fsanitize`), because that is where memory and undefined-behaviour bugs can happen; the Rust code is safe Rust except for the calls into it. A report stops the program (`halt_on_error`). Reports for undefined behaviour that is known and harmless are listed in [`.depot/ubsan.supp`](../.depot/ubsan.supp), each with its reason; nothing is suppressed for AddressSanitizer. The build is the release profile (WebKit's assertions are off).
+
+### On GitHub: the Security workflow
+
+[`security.yml`](../.github/workflows/security.yml) builds the engine's C++ with the sanitizers on GitHub's own runners and needs no secret. It has four jobs: the crates' tests, the tests of the whole engine (`engine-tests`), the fuzzers under AddressSanitizer, and the fuzzers under UndefinedBehaviorSanitizer. The steps are in [`scripts/gha-build/security.sh`](../scripts/gha-build/security.sh).
+
+| When | Crates' tests | Fuzzers |
+|---|---|---|
+| Every night at 02:17 UTC, on `main` | Every crate that has C++ | 15 minutes per target |
+| By hand | Every crate, or the ones you name | 5 minutes per target, or the time you give |
+| A pull request that changes `fuzz/`, the sanitizer or fuzzer images, or the workflow | `htmlparse` and `cssparse` | 1 minute per target |
+
+Other pull requests and pushes to `main` do not start it, because the runs are long. If you changed a parser, selector matching or style computation, start it by hand for your branch:
+
+```bash
+gh workflow run security.yml --ref <branch>                                        # everything
+gh workflow run security.yml --ref <branch> -f run=sanitizers -f crates="cssparse"   # one crate's tests
+gh workflow run security.yml --ref <branch> -f run=fuzzers -f fuzz_seconds=60
+```
+
+A job fails unless every crate or target it was asked for ran and passed, so a green job means that the work was done. The log shows the first report of each failure; the logs, and the inputs that crashed a fuzzer, are the run's artifacts.
+
+Each job keeps what it compiled in the GitHub Actions cache. Without that cache (the first run, or one that comes after a week without runs), or after a change to a header that most files include, it compiles nearly everything, which takes hours. A build that is not finished after five hours stops, saves what it has and fails; run it again and it goes on from there.
 
 ### What the first runs found (2026-12-21)
 
@@ -21,6 +43,16 @@ Two real bugs, both in Margen's own FFI shims and not in WebKit's code, found by
 
 1. **`cssparse::parse_value` read out of bounds for a property name with non-ASCII bytes** (target `css_values`). `margen_css_parse_value` (`crates/cssparse/shim/cssparse_ffi.cpp`) passed the bytes of the property name straight to `findCSSProperty`, the generated perfect-hash lookup. That lookup indexes a table of 129 entries with each byte it reads, so any byte above 128 read past the end of the table (UndefinedBehaviorSanitizer: "index 189 out of bounds for type 'const unsigned short[129]'"; AddressSanitizer: global-buffer-overflow). WebKit's own callers go through `cssPropertyID`, which rejects names that are too long or not ASCII and lowercases the rest, and the shim now does the same. Before the fix, a program that passed a property name from untrusted input (a style sheet it was editing, a scripting layer) could make Margen read up to about 250 bytes past the end of a table: a read, not a write, but a memory-safety bug. The input is kept as [`fuzz/regressions/css_values/property-name-with-non-ascii-bytes`](../fuzz/regressions/css_values/property-name-with-non-ascii-bytes), and `crates/cssparse/tests/parse.rs` covers it.
 2. **`Document::create_element("template")` (and `select`, `script`, `textarea`...) made an object of the wrong class** (target `html_document`, with `create_element` contexts). `margen_dom_create_element` (`crates/domtree/shim/domtree_ffi.cpp`) always built a plain `HTMLElement`, so WebCore's code, which tells a template by its tag name and casts to `HTMLTemplateElement`, then read members that a plain `HTMLElement` does not have: a heap-buffer-overflow read in `HTMLTemplateElement::content()` from `markdom::set_inner_html`. The same applied to every element class that WebCore casts by tag name. Reproducer: `doc.create_element("template")` then `markdom::set_inner_html(&element, "<p>x</p>")`. The shim now creates elements through the document's element factory, so each tag gets its own class; the test in `crates/markdom/tests/parse.rs` covers `create_element`. The `html_document` target takes its context elements from the HTML parser (the way a page gets them), so that a bug like this one does not stop it from reaching the fragment parser.
+
+### What the run of every crate found (2026-12-22)
+
+Twenty of the 24 crates passed. The other four stopped at three defects, which nobody had seen because the job on GitHub skipped itself while it needed Depot credentials.
+
+1. **An uninitialised flag in the cache of text widths** (`boxlayout`'s tests; `TextMeasurementCache.h` in `fontcore`). `m_hasSeenIdeograph` has no initial value and is read before it is written, so with `text-spacing` or `text-autospace` it was up to the memory's old contents whether widths were cached. The result is slower or the same, not wrong. Fix: it starts as `false`.
+2. **A reference made from a null pointer** (`cssstyle`'s and `animtimeline`'s tests; `StyleBuilderState.h` in `cssstyle`). The initial value of an `@property` rule is parsed for no element, so there is no parent style, and the code that keeps a pointer to it went through a reference. Compilers in use give back the null pointer. Fix: the pointer is passed as a pointer.
+3. **The crate's own render tree is built without telling the document** (`rendertree`'s tests; `standalone_render_tree.cpp`). WebKit's quote renderer asserts that the document is in a render tree update, a check that is compiled in only with AddressSanitizer. The flag also keeps a style change from being recorded in the middle of the update. Fix: the flag is set for the update, as the integrated engine does.
+
+**Status: fixed.** With the three fixes all 24 crates pass.
 
 #### Undefined behaviour in WebKit's own code
 

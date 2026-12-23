@@ -127,6 +127,8 @@ public:
 
     const ComputedStyle& parentStyle() const { return *m_context.parentStyle; }
     const Style::ComputedStyle& parentRenderStyle() const LIFETIME_BOUND { return *m_context.parentStyle; }
+    // Null for a state made to parse a value that depends on no element, such as the initial value of an @property rule.
+    const Style::ComputedStyle* parentRenderStyleIfExists() const LIFETIME_BOUND { return m_context.parentStyle; }
 
     Builder* callingContextBuilder() const { return m_context.callingContextBuilder; }
 
