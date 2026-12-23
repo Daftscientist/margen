@@ -27,6 +27,7 @@
 #include "StyleImageRenderer.h"
 #include "BorderPainter.h"
 
+#include "BackgroundPainter.h"
 #include "BorderData.h"
 #include "BorderEdge.h"
 #include "BorderShape.h"
@@ -134,20 +135,28 @@ static bool NODELETE decorationHasAllSimpleEdges(const RectEdges<BorderEdge>& ed
     return true;
 }
 
+// Whether a corner is not the quarter ellipse of border-radius.
+static bool hasCornerShape(const Style::ComputedStyle& style)
+{
+    auto& border = style.border();
+    return std::ranges::any_of(std::array { &border.topLeftCornerShape(), &border.topRightCornerShape(), &border.bottomLeftCornerShape(), &border.bottomRightCornerShape() }, [](auto* shape) {
+        return shape->superellipse->value != 1;
+    });
+}
+
 BorderPainter::BorderPainter(const RenderElement& renderer, const PaintInfo& paintInfo)
     : m_renderer(renderer)
     , m_paintInfo(paintInfo)
 {
 }
 
-std::optional<Path> BorderPainter::pathForBorderArea(const LayoutRect& rect, const Style::ComputedStyle& style, float deviceScaleFactor, RectEdges<bool> closedEdges)
+std::optional<BorderShape> BorderPainter::shapeOfFilledBorderArea(const LayoutRect& rect, const Style::ComputedStyle& style, float deviceScaleFactor, RectEdges<bool> closedEdges)
 {
     auto edges = borderEdges(style, deviceScaleFactor, closedEdges);
     if (!decorationHasAllSimpleEdges(edges))
         return std::nullopt;
 
-    auto borderShape = BorderShape::shapeForBorderRect(style, rect, closedEdges);
-    return borderShape.pathForBorderArea(deviceScaleFactor);
+    return BorderShape::shapeForBorderRect(style, rect, closedEdges);
 }
 
 static LayoutRect calculateSideRect(const LayoutRect& outerBorderRect, const BorderEdges& edges, BoxSide side)
@@ -341,7 +350,14 @@ void BorderPainter::paintSides(const BorderShape& borderShape, const Sides& side
         ASSERT(!sides.outerEdgeIsRectangular || haveAlphaColor);
 
         auto path = borderShape.pathForOuterShape(deviceScaleFactor);
-        borderShape.addInnerShapeToPath(path, deviceScaleFactor);
+
+        GraphicsContextStateSaver cornerShapeStateSaver(graphicsContext, false);
+        if (hasCornerShape(m_renderer->style())) {
+            // The inner edge can cross the outer one. What it encloses outside of the box is no border.
+            cornerShapeStateSaver.save();
+            borderShape.clipOutInnerShape(graphicsContext, deviceScaleFactor);
+        } else
+            borderShape.addInnerShapeToPath(path, deviceScaleFactor);
 
         graphicsContext.setFillRule(WindRule::EvenOdd);
         graphicsContext.setFillColor(sides.edges.at(*firstVisibleSide).color());
@@ -456,7 +472,7 @@ bool BorderPainter::paintNinePieceImageImpl(const LayoutRect& rect, const Style:
     rectWithOutsets.expand(style.imageOutsets(ninePieceImage, deviceScaleFactor));
     LayoutRect destination = LayoutRect(snapRectToDevicePixels(rectWithOutsets, deviceScaleFactor));
 
-    auto source = modelObject->calculateImageIntrinsicDimensions(image.get(), destination.size(), RenderBoxModelObject::ScaleByUsedZoom::No);
+    auto source = BackgroundPainter::orientedImageSize(*modelObject, *image, destination.size(), RenderBoxModelObject::ScaleByUsedZoom::No);
 
     // If both values are ‘auto’ then the intrinsic width and/or height of the image should be used, if any.
     StyleImageRenderer(*image).setContainerContextForRenderer(m_renderer, source, style.usedZoom());

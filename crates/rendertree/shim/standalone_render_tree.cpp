@@ -88,9 +88,12 @@ public:
     {
     }
 
-    void run()
+    // `inRenderTreeUpdate` is the document's flag, which only StandaloneRenderTree can reach. It is set once the styles are
+    // known and only renderers change, as in RenderDocumentUpdateDriver::applyRenderTreeUpdate.
+    void run(bool& inRenderTreeUpdate)
     {
         computeStyles();
+        SetForScope updatingRenderers(inRenderTreeUpdate, true);
         updateViewStyle();
         replaceParentsThatMustBeRebuilt();
         updateRenderers();
@@ -737,7 +740,7 @@ void StandaloneRenderTree::update()
         element->updateUserAgentShadowTree();
 
     m_frameView->updateViewportSize();
-    TreeUpdate { m_document.get(), *m_view }.run();
+    TreeUpdate { m_document.get(), *m_view }.run(m_document->m_inRenderTreeUpdate);
 }
 
 } // namespace WebCore

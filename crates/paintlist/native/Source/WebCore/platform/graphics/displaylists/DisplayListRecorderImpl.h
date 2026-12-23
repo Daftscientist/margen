@@ -55,6 +55,7 @@ public:
     void scale(const FloatSize&) final;
     void setCTM(const AffineTransform&) final;
     void concatCTM(const AffineTransform&) final;
+    void concatProjection(const TransformationMatrix&) final;
     void setLineCap(LineCap) final;
     void setLineDash(const DashArray&, float dashOffset) final;
     void setLineJoin(LineJoin) final;

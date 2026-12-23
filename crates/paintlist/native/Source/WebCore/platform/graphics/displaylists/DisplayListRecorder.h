@@ -94,6 +94,7 @@ protected:
         void rotate(float angleInRadians);
         void scale(const FloatSize&);
         void NODELETE concatCTM(const AffineTransform&);
+        void concatProjection(const TransformationMatrix&);
         void NODELETE setCTM(const AffineTransform&);
     };
 
@@ -109,6 +110,7 @@ protected:
     [[nodiscard]] WEBCORE_EXPORT bool updateStateForRotate(float angleInRadians);
     [[nodiscard]] WEBCORE_EXPORT bool updateStateForScale(const FloatSize&);
     [[nodiscard]] WEBCORE_EXPORT bool NODELETE updateStateForConcatCTM(const AffineTransform&);
+    WEBCORE_EXPORT void updateStateForConcatProjection(const TransformationMatrix&);
     WEBCORE_EXPORT void NODELETE updateStateForSetCTM(const AffineTransform&);
     WEBCORE_EXPORT void updateStateForBeginTransparencyLayer(float opacity);
     WEBCORE_EXPORT void updateStateForBeginTransparencyLayer(CompositeOperator, BlendMode);

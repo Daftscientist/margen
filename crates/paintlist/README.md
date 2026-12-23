@@ -46,7 +46,7 @@ cargo test -p paintlist
 
 **Works today** (the first part, tested on its own):
 
-- Recording rectangles, colour and full state changes, transforms, clips and saved states, paths, gradients (linear, radial, conic), glyphs and images, and dumping a list as text.
+- Recording rectangles, colour and full state changes, transforms (in the C++ API also a projection, for content seen in perspective), clips and saved states, paths, gradients (linear, radial, conic), glyphs and images, and dumping a list as text.
 - Replaying a list into another context, including a nested list and a context that sends every call to two others.
 - Paths, answered without a rasteriser for lines and curves.
 - Drawing text: a string shaped with a font of `fontcore` (the `textshape` backend installed) is recorded as glyphs and replayed after the font's handles are gone.

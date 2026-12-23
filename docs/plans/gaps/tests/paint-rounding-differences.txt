@@ -1,0 +1,17 @@
+wpt-reftest	css/compositing/mix-blend-mode/mix-blend-mode-blended-element-overflow-hidden-and-border-radius.html
+wpt-reftest	css/compositing/mix-blend-mode/mix-blend-mode-filter.html
+wpt-reftest	css/compositing/mix-blend-mode/mix-blend-mode-parent-with-3D-transform.html
+wpt-reftest	css/compositing/mix-blend-mode/mix-blend-mode-plus-lighter-basic.html
+wpt-reftest	css/compositing/mix-blend-mode/mix-blend-mode-rotated-clip.html
+wpt-reftest	css/compositing/mix-blend-mode/mix-blend-mode-stacking-context-001.html
+wpt-reftest	css/compositing/root-element-background-transparency.html
+wpt-reftest	css/css-backgrounds/background-origin/origin-border-box_with_radius.html
+wpt-reftest	css/css-backgrounds/background-origin/origin-content-box_with_radius.html
+wpt-reftest	css/css-backgrounds/background-origin/origin-padding-box_with_radius.html
+wpt-reftest	css/css-borders/border-radius-clip-002.htm
+wpt-reftest	css/css-borders/border-radius-greater-than-width.html
+wpt-reftest	css/css-color/clip-opacity-out-of-flow.html
+wpt-reftest	css/css-color/t32-opacity-offscreen-b.xht
+wpt-reftest	css/css-color/t32-opacity-offscreen-multiple-boxes-1-c.xht
+wpt-reftest	css/css-color/t32-opacity-offscreen-multiple-boxes-2-c.xht
+wpt-reftest	css/css-transforms/transform-percent-008.html
