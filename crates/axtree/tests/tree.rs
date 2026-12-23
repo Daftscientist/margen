@@ -256,6 +256,18 @@ fn the_tree_a_layout_gives() {
         Cell
 "#;
     assert_eq!(page.tree.outline(), expected);
+
+    // The halves of the number field's spin button have no node, and are in the tree while the field is.
+    let field = page.object("#count");
+    let halves = field.children();
+    assert_eq!(halves.len(), 2);
+    for half in &halves {
+        assert!(half.exists() && half.node().is_none());
+        assert_eq!(half.parent().unwrap(), field);
+    }
+    page.node("#count").set_attribute("hidden", "").unwrap();
+    page.update();
+    assert!(!field.exists() && halves.iter().all(|half| !half.exists()));
 }
 
 /// A block of text is an object, and one that shows nothing is not. A browser asks the lines of the block; without a layout

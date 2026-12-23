@@ -80,7 +80,20 @@ bool AXDocumentTree::contains(const AccessibilityObject& object)
     if (object.isDetached())
         return false;
     RefPtr document = object.document();
-    return document && renderViewOf(*document) && !object.isIgnored();
+    if (!document || !renderViewOf(*document))
+        return false;
+    if (!object.isIgnored())
+        return true;
+
+    // An object that is left out has its children in its place, and nobody asks them again whether they are left out too. The
+    // two halves of a number field's spin button are such children: they have no node or renderer, and answer what the spin
+    // button answers. So what the parent lists decides for them.
+    if (!object.isMockObject())
+        return false;
+    RefPtr parent = AXDocumentTree::parent(object);
+    return parent && children(*parent).containsIf([&](auto& child) {
+        return child.ptr() == &object;
+    });
 }
 
 RefPtr<AccessibilityObject> AXDocumentTree::parent(const AccessibilityObject& object)

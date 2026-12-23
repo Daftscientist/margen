@@ -154,6 +154,15 @@ String states(AccessibilityObject& object)
     return out.toString();
 }
 
+// Every object that the tree lists is in the tree.
+void checkListedObjects(AccessibilityObject& parent)
+{
+    for (auto& child : AXDocumentTree::children(parent)) {
+        CHECK(AXDocumentTree::contains(child));
+        checkListedObjects(child);
+    }
+}
+
 void checkRefusals()
 {
     Ref bare = HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, Settings::create(), URL { "http://app.test/bare"_s });
@@ -235,6 +244,7 @@ void checkRolesAndNames()
       Row
         Cell
 )TREE");
+    checkListedObjects(*tree->root());
     std::puts("axtree roles and names: GREEN");
 }
 
