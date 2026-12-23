@@ -27,9 +27,11 @@
 #include "DatasetDOMStringMap.h"
 
 #include "ElementInlines.h"
+#include "NameValidation.h"
 #include <wtf/ASCIICType.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>
+#include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -199,7 +201,13 @@ ExceptionOr<void> DatasetDOMStringMap::setNamedItem(const String& name, const At
 {
     if (!isValidPropertyName(name))
         return Exception { ExceptionCode::SyntaxError };
-    return protect(element())->setAttribute(convertPropertyNameToAttributeName(name), value);
+    auto attributeName = convertPropertyNameToAttributeName(name);
+    if (!NameValidation::isValidAttributeName(attributeName))
+        return Exception { ExceptionCode::InvalidCharacterError, makeString("Invalid attribute name: '"_s, attributeName, '\'') };
+    // An attribute of the same qualified name in a namespace is another attribute, and stays as it is
+    // (https://html.spec.whatwg.org/#dom-domstringmap-setitem, "set an attribute value").
+    protect(element())->setAttribute(QualifiedName { nullAtom(), attributeName, nullAtom() }, value);
+    return { };
 }
 
 bool DatasetDOMStringMap::deleteNamedProperty(const String& name)

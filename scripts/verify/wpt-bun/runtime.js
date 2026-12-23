@@ -583,7 +583,8 @@ function load(thunksPath, apiPath) {
       let value = args[j];
       if (input.idl.variadic) value = args.slice(j);
       else if (value === undefined && !input.idl.optional && j >= args.length && fn.kind !== 'setter') {
-        throw new TypeError(`${fn.iface}.${fn.member}: ${inputs.length} argument${inputs.length > 1 ? 's' : ''} required, but only ${args.length} present.`);
+        const required = requiredCount(fn);
+        throw new TypeError(`${fn.iface}.${fn.member}: ${required} argument${required > 1 ? 's' : ''} required, but only ${args.length} present.`);
       }
       // An attribute whose type is an enumeration ignores a value that is not one of them.
       if (fn.kind === 'setter' && input.kind.startsWith('enum:') && !api.enums[input.kind.slice(5)].includes(toDOMString(value))) return undefined;
@@ -773,6 +774,17 @@ function load(thunksPath, apiPath) {
     byMember.get(key).push(name);
   }
 
+  /** The number of arguments a call must give. */
+  function requiredCount(fn) {
+    const first = fn.inputs.findIndex((input) => input.idl.optional || input.idl.variadic);
+    return first < 0 ? fn.inputs.length : first;
+  }
+
+  /** The `length` of an operation's function object: the arguments its shortest overload must be given. */
+  function withLength(method, names) {
+    return Object.defineProperty(method, 'length', { value: Math.min(...names.map((n) => requiredCount(api.functions[n]))), configurable: true });
+  }
+
   /** Chooses among overloads by the number and types of the arguments given. */
   function chooseOverload(names, args) {
     if (names.length === 1) return names[0];
@@ -850,7 +862,7 @@ function load(thunksPath, apiPath) {
         const idl = api.functions[names[0]].iface;
         holder = staticHolders[idl] || (staticHolders[idl] = {});
       }
-      Object.defineProperty(holder, member, { value: function (...args) { return call(chooseOverload(names, args), null, args, currentDocument); }, writable: true, configurable: true });
+      Object.defineProperty(holder, member, { value: withLength(function (...args) { return call(chooseOverload(names, args), null, args, currentDocument); }, names), writable: true, configurable: true });
       continue;
     }
     if (!cls || kind === 'constructor') continue;
@@ -862,7 +874,7 @@ function load(thunksPath, apiPath) {
       Object.defineProperty(proto, member, d);
     } else if (kind === 'operation') {
       const method = { [member](...args) { return call(chooseOverload(names, args), this, args); } }[member];
-      Object.defineProperty(proto, member, { value: method, writable: true, enumerable: true, configurable: true });
+      Object.defineProperty(proto, member, { value: withLength(method, names), writable: true, enumerable: true, configurable: true });
     }
   }
   // [PutForwards]: assigning an attribute whose value is a list or a style sets the text of that object. Any other
