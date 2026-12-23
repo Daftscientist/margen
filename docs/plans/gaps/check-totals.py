@@ -4,7 +4,8 @@
 """Check that every failing test is in exactly one gap group.
 
 Reads the group lists in docs/plans/gaps/tests/*.txt (one line per test: a kind,
-a tab and the test id; kinds are wpt-case, wpt-reftest and layouttest) and checks
+a tab and the test id; kinds are wpt-case, wpt-reftest, which is a page of
+web-platform-tests: a reference test or a crash test, and layouttest) and checks
 that no test is in two groups and that every group has a brief next to it. When the
 engine result of a run is there (build/.margen-engine/result/wpt/results.tsv and
 layouttests/results.tsv), it also checks that the lists hold exactly the tests that
@@ -48,7 +49,7 @@ def failing(result):
     if wpt.exists():
         for line in wpt.read_text().splitlines():
             cols = line.split("\t")
-            if len(cols) >= 3 and cols[2] == "FAIL":
+            if len(cols) >= 3 and cols[2] != "PASS":  # FAIL, ERROR, CRASH or TIMEOUT
                 out.add(("wpt-case" if " | " in cols[0] else "wpt-reftest", cols[0]))
     lt = result / "layouttests" / "results.tsv"
     if lt.exists():

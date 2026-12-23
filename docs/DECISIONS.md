@@ -2140,3 +2140,24 @@ Fixes that also change normal grids. The first four and the last were each confi
 - The padding of a cell is not added to its percentage width in a table with `table-layout: fixed`. WebKit does it since a later version, so this changes when the pinned LayoutTests move.
 
 **What belongs together.** `RenderTableSection` as a block needs the changes to `RenderBoxModelObject` and `RenderBox`: without them sticky table headers stop sticking and `overflow` clips row groups.
+
+## 2026-12-23: the web-platform-tests subset takes every test in scope that can run, and conformance falls
+
+**Problem.** The engine tests took their reference tests from a list of directories in `wpt.py`. A directory joined when somebody worked on it, so the ones with whole features missing were not on it. Coverage was 48.4%, and the 95.4% conformance described the directories Margen had already worked on.
+
+**Decision.**
+
+- **The scope file chooses the directories, and rules choose the tests.** Every reference test and crash test in a directory that `tests/wpt/scope.tsv` marks `in` is enrolled, unless a rule that reads the file leaves it out: it needs a script, a frame, media, a canvas, another host, a printer or WPT's own server. A result is never a reason to enroll a test or to leave it out.
+- **Conformance falls, and the README says so.** 12,448 tests joined, 9,748 of them pass, and conformance went from 95.4% to 89.3%. No test that passed before fails.
+- **Crash tests are tests.** They pass when the page is loaded, laid out and painted and the program does not stop. 603 of 607 pass. Twenty pages share a process; when it stops they run again one at a time.
+- **Every test left out is counted with its reason** in `tests/wpt/left-out.tsv`, for each directory. The tool writes the file, so it cannot drift from the rules.
+- **Two lists written by hand stay small.** They name the pages without a `<script>` whose event handler decides what they show: five for this subset, two for the full tier. A test goes there for what its handler does, never because it fails.
+- **The cost is about a minute.** The `wpt` step of the engine job took 46 seconds and takes 92 to 130. The tests run in one job; splitting them is not worth a second machine yet.
+- **The new failures are baseline, in groups.** They are in 55 groups from 170 on ([plans/wpt-coverage.md](plans/wpt-coverage.md)). Each brief says whether the cause was checked or is a guess.
+
+**Alternatives.**
+
+- Adding directories as before, when an area is ready. Rejected: the number then rises because of what is measured, not because of what works.
+- Leaving out modules Margen has not started, such as gap decorations (493 failures). Rejected: they are in scope, and the scope file is the place to say when something is not.
+- Showing conformance with and without the new tests. Rejected: two figures for one thing. The date and the reason are beside the figure instead.
+- Running the full tier of `scripts/run-reftests.sh` in the engine job. Rejected: it has its own list of directories and expected results, and most of its tests are now in the subset.

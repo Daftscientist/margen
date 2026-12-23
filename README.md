@@ -107,6 +107,8 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 
 The web's own conformance tests, [web-platform-tests](https://web-platform-tests.org/), run on Margen. Page comparisons run on the whole engine. Script tests either have their data read and checked through the engine's DOM and CSSOM, or run as written in Bun on Margen's window ([below](#one-test-suite-five-languages)). [What each area contains](tests/wpt/README.md).
 
+The engine tests take every page comparison and crash test in Margen's scope that needs no script, chosen by what the files contain and never by whether they pass. That rule is from 23 December 2026. It added 12,448 tests, many of features Margen does not have yet, so conformance fell from 95.4% to 89.3% that day while coverage rose from 48.4% to 78.4%. No test that passed before stopped passing. [What fails and why](docs/plans/wpt-coverage.md).
+
 <details>
 <summary><b>Results for each area</b></summary>
 

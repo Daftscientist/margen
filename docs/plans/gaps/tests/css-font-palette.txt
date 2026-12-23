@@ -1,0 +1,13 @@
+wpt-reftest	css/css-fonts/font-palette-13.html
+wpt-reftest	css/css-fonts/font-palette-16.html
+wpt-reftest	css/css-fonts/font-palette-17.html
+wpt-reftest	css/css-fonts/font-palette-18.html
+wpt-reftest	css/css-fonts/font-palette-19.html
+wpt-reftest	css/css-fonts/font-palette-22.html
+wpt-reftest	css/css-fonts/font-palette-3.html
+wpt-reftest	css/css-fonts/font-palette-4.html
+wpt-reftest	css/css-fonts/font-palette-5.html
+wpt-reftest	css/css-fonts/font-palette-6.html
+wpt-reftest	css/css-fonts/font-palette-7.html
+wpt-reftest	css/css-fonts/font-palette-8.html
+wpt-reftest	css/css-fonts/font-palette-9.html

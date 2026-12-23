@@ -29,20 +29,20 @@ A failed step fails the job; the steps after a failed build are skipped. Results
 
 ### On every pull request, not nightly
 
-The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) has its times on GitHub's runners, where a pull request runs it. On Depot's 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The test steps take seconds: the web-platform-tests subset about 3 seconds and the LayoutTests about 6: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner.
+The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) has its times on GitHub's runners, where a pull request runs it. On Depot's 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The LayoutTests take about 6 seconds: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner. The web-platform-tests subset is the longest test step: 92 and 130 seconds in two runs on GitHub's runners on 2026-12-23, 46 seconds before the tests of that day joined.
 
 ## Results
 
-Measured on 2026-12-22 by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
+Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23), except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 21,600 of 22,820 pass (94.7%) |
+| Web-platform-tests, engine tests | 31,508 of 35,268 pass (89.3%). It was 95.4% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
-| Web-platform-tests, coverage | 20,077 of 41,488 applicable test files are enrolled (48.4%): 10,486 by the engine tests, and 9,591 more by the script tests |
+| Web-platform-tests, coverage | 32,525 of 41,488 applicable test files are enrolled (78.4%): 22,934 by the engine tests, and 9,591 more by the script tests |
 | LayoutTests reftests | 1,865 of 2,133 tests pass (87.4%) |
 | LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
@@ -52,7 +52,7 @@ The [README's table](../README.md#web-platform-tests-results) is the current one
 
 The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `mask`, `initial-letter`). The argument checks that WebKit's script bindings make (an infinite delay, an invalid easing string, keyframe offsets out of order) are done in the engine, so the timing tests pass. The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
 
-The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/cssom/` is part of the CSSOM area and has no reftest in the selection. `css/css-variables/` is part of the cascade area.
+The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/css-variables/` is part of the cascade area.
 
 The generated content area (added 2026-12-22 with the `stylecompose` crate) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
@@ -111,7 +111,7 @@ A reftest is a page with a reference page that must look the same (`rel=match`) 
 
 **A pass.** A test passes when every `rel=mismatch` reference differs and at least one `rel=match` reference is equal and, if that reference has references of its own, they hold too. References may loop back: `text-indent-115.xht` matches a reference that matches a second one that matches the first again. Reaching a file that is already on the chain ends the chain there, so a loop passes when every comparison in it passes, and a failing comparison or a mismatch that holds the wrong way inside a loop still fails the test.
 
-**Which directories.** The script names the directories it scans: 39 modules of `css/`, `html/rendering/`, `svg/` and `web-animations/`. Since 2026-12-22 [`scripts/fetch-wpt.sh`](../scripts/fetch-wpt.sh) also fetches every other directory in the [scope](#the-scope), 35 of them in `css/`, for the script tests that run under Bun. Their reftests are not in the full tier, which would otherwise have grown without anyone deciding so. The list includes `css-borders` and `compositing` (286 reftests), which the engine job's painting area already ran and `fetch-suites.sh` fetched; with a checkout made by `fetch-wpt.sh` alone they are new to the full tier. A directory joins by being added to the script's list, with its rows of `excluded.tsv`.
+**Which directories.** The script names the directories it scans: 39 modules of `css/`, `html/rendering/`, `svg/` and `web-animations/`. Since 2026-12-22 [`scripts/fetch-wpt.sh`](../scripts/fetch-wpt.sh) also fetches every other directory in the [scope](#the-scope), 35 of them in `css/`, for the script tests that run under Bun. Their reftests are not in the full tier, which would otherwise have grown without anyone deciding so. The list includes `css-borders` and `compositing` (286 reftests), which the engine job's painting area already ran and `fetch-suites.sh` fetched; with a checkout made by `fetch-wpt.sh` alone they are new to the full tier. A directory joins by being added to the script's list, with its rows of `excluded.tsv`. This list is for the full tier, which is run by hand. The engine job's subset uses the same rules on every directory in scope ([below](#which-engine-tests-are-enrolled)).
 
 **The quick sample.** [`tests/reftests/quick.txt`](../tests/reftests/quick.txt) is a fixed sample. When the manifest is regenerated it keeps the sample and drops only the tests that are no longer selected; `--resample-quick` draws it again.
 
@@ -149,6 +149,22 @@ The units differ, deliberately. WPT does not say how many checks a testharness.j
 | `out` | Margen will not do it: the JavaScript language, media, WebGL, WebGPU, WebRTC, service workers, the network stack, device hardware; or the directory holds only support files | No |
 
 A directory that moves from `later` to `in` lowers coverage on the day it moves, because the applicable total grows. That is the point of the number.
+
+### Which engine tests are enrolled
+
+[`scripts/verify/wpt.py`](../scripts/verify/wpt.py) takes the engine tests from the directories marked `in`. It never looks at a result to choose one:
+
+- **Reference tests:** every one, except those a rule leaves out. The rules are those of [`scripts/reftest-manifest.py`](#reftests-which-are-run-and-how-one-is-judged) (a script, a frame, media, a canvas, another host, a printed page) and one more: a page that WPT's own server has to fill in. A page whose event handler decides what it shows is left out by name, in [`tests/wpt/needs-script.tsv`](../tests/wpt/needs-script.tsv) or the full tier's list.
+- **Crash tests:** every one without a script, by the same rules. The page is loaded, laid out and painted, and passes when the program does not stop. Twenty pages share a process. When a process stops, its pages run again one by one, so only the page at fault fails.
+- **Tests whose data can be read without a script:** [`wpt_cases.py`](../scripts/verify/wpt_cases.py) reads them, as [tests/wpt/README.md](../tests/wpt/README.md#how-the-other-tests-run-without-javascript) describes.
+
+Until 2026-12-23 the reference tests came from a list of directories, added one by one as Margen worked on them. The list made conformance look better than it was, because the directories with whole features missing were not on it. Taking every directory in scope added 12,448 tests. Coverage rose from 48.4% to 78.4%, and conformance fell from 95.4% to 89.3%. No test that passed before fails. [plans/wpt-coverage.md](plans/wpt-coverage.md) groups the new failures by cause.
+
+[`tests/wpt/left-out.tsv`](../tests/wpt/left-out.tsv) says for every directory how many applicable tests are not enrolled and why. After a change of the scope, the rules or the pinned revision, write it again (it needs the checkout and no engine):
+
+```bash
+scripts/verify/wpt.py --write-left-out
+```
 
 ### What counts as one test
 
