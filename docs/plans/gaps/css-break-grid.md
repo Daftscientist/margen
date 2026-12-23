@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 41 (41 WPT reftests); the list is [tests/css-break-grid.txt](tests/css-break-grid.txt) |
+| Tests in this group | 39 (39 WPT reftests); the list is [tests/css-break-grid.txt](tests/css-break-grid.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 7 days |
@@ -18,6 +18,8 @@ As for flex containers: the rows are sized for one long column and then cut. Row
 Examples: `css/css-break/grid/grid-container-fragmentation-010.html`, `css/css-break/grid/grid-item-fragmentation-046.html`.
 
 `css/css-grid/alignment/grid-item-mixed-baseline-004.html` joined from group 110 on 2026-12-23: its items should break at the column with a first and a last baseline in each part, and are sliced. Chrome passes it.
+
+`grid-item-oof-009.html` and `grid-item-oof-010.html` pass since 2026-12-23 (`gap-layout-f`) and left the list: an absolutely positioned child of a grid in columns is aligned in the grid before its column is chosen.
 
 ### Brief
 

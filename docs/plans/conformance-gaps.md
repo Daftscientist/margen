@@ -139,7 +139,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 110 | [Baseline content alignment in grid items: align-content: baseline](gaps/grid-baseline-content-alignment.md) **(done: 3 of 12 pass, 9 moved)** (opened 2026-12-22) | 12 |  | 12 |  | 4 | 3.0 | layout | rendertree, boxlayout | checked |
 | 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) **(done: 9 of 9 pass)** | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
 | 112 | [Form controls as grid and flex items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | style | cssstyle | checked |
-| 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
+| 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) **(3 of 9 pass)** | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
 | 114 | [Grid and flexbox tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 36 | 2 | 34 |  | 1 | 36.0 | harness issue | - | checked |
 | 115 | [Tables: collapsed borders of spanning cells and groups](gaps/css-tables-collapsed-borders.md) (opened 2026-12-22) | 4 |  | 4 |  | 3 | 1.3 | layout | rendertree, boxpaint | checked |
 | 116 | [Tables: white space, collapsed tracks and overflow](gaps/css-tables-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 4 | 1.8 | layout | rendertree | checked |
@@ -261,6 +261,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 117. Flexbox: aspect ratios, form controls and intrinsic sizes of items | `gap-layout-f` (2026-12-23) | Done. 6 of 12 pass; the other six have causes outside flex layout and moved to groups 112 (3), 150 (2) and 151 (1). ([brief](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md)) |
 | 118. Flexbox: safe alignment, paint order, vertical -webkit-box and text at fractions of a pixel | `gap-layout-f` (2026-12-23) | Done. 3 of 9 pass; the others moved to groups 44 (3), 114 (2) and 152 (1). ([brief](gaps/css-flexbox-other.md)) |
 | 110. Baseline content alignment in grid items: align-content: baseline | `gap-layout-f` (2026-12-23) | Done. Baseline content alignment works. 3 of 12 pass; the references of 7 do not follow the specification (group 114), one differs in the edge pixels of its text (group 44), and one needs grids that break between columns (group 217). ([brief](gaps/grid-baseline-content-alignment.md)) |
+| 113. Grid: sizes that depend on each other across the two axes | `gap-layout-f` (2026-12-23) | Partly done. 3 of 9 pass, and 3 moved to group 114. The 3 that are left need another order of sizing for subgrids that a grid lanes container places itself. ([brief](gaps/grid-track-sizing-cycles.md)) |
 | 111. The baselines and heights of multi-column containers | `gap-flex-table-columns` (2026-12-22), `gap-layout-f` (2026-12-23) | Done. 9 of 9 pass. ([brief](gaps/multicol-container-baselines.md)) |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
@@ -1883,10 +1884,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 ### 113. Grid: sizes that depend on each other across the two axes
 
 - **Tests:** 9 (9 WPT reftests). List: [gaps/tests/grid-track-sizing-cycles.txt](gaps/tests/grid-track-sizing-cycles.txt). Opened 2026-12-22 by `gap-grid-lanes`.
+- **Status:** 3 of 9 pass; 3 moved to group 114. The list holds the 3 that pass and the 3 that are left (`gap-layout-f`, 2026-12-23).
 - **Examples:**
-  - WPT reftest: `css/css-grid/firefox-bug-1881495.html`
   - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-004.html`
-- **Cause:** A width that depends on a height that depends on the same width: nested subgrids with aspect-ratio items, grids with vertical text, a subgrid in a scroll container. Each needs one more, or one differently ordered, sizing pass.
+  - WPT reftest: `css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/row-auto-placed-subgrid-standalone-columns-005.html`
+- **Cause:** A width that depends on a height that depends on the same width. What is left: an item with an aspect ratio, three subgrids deep in a grid lanes container that places the subgrids itself. Its size in one axis is measured before the tracks of the other axis are final, and is not measured again.
 - **Crates:** `rendertree`, `boxlayout`
 - **Files:** `webkit/Source/WebCore/rendering/GridTrackSizingAlgorithm.cpp`; `webkit/Source/WebCore/rendering/GridMasonryLayout.cpp`
 - **Stage:** layout. **Effort:** 5 days; 1.8 tests per day. **Cause is:** checked.

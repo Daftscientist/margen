@@ -8,7 +8,8 @@ body { margin: 0 }
 .g > * { background: #9cf }
 </style>
 
-<!-- Dense packing puts an item in the first place it fits; a subgrid goes where any other item of its span goes. -->
+<!-- Dense packing puts an item in the first place it fits; a subgrid goes where any other item of its span goes, and has the tracks
+     of that place. (Chrome 159 puts the subgrid there too, but gives its children the widths of the first two tracks.) -->
 <div class="g" style="grid-lanes-pack:dense;grid-template-columns:60px 40px 40px 60px 50px">
   <div style="grid-column:5;height:100px"></div>
   <div style="grid-column:3 / span 3;height:20px"></div>

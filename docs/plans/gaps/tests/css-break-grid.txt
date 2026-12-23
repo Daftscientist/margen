@@ -24,8 +24,6 @@ wpt-reftest	css/css-break/grid/grid-item-fragmentation-048.html
 wpt-reftest	css/css-break/grid/grid-item-oof-004.html
 wpt-reftest	css/css-break/grid/grid-item-oof-005.html
 wpt-reftest	css/css-break/grid/grid-item-oof-007.html
-wpt-reftest	css/css-break/grid/grid-item-oof-009.html
-wpt-reftest	css/css-break/grid/grid-item-oof-010.html
 wpt-reftest	css/css-break/grid/grid-item-overflow-001.html
 wpt-reftest	css/css-break/grid/monolithic-overflow-001.tentative.html
 wpt-reftest	css/css-break/grid/monolithic-overflow-002.tentative.html
