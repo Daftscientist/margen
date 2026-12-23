@@ -381,8 +381,21 @@ public:
         //    these other color types, we can unconditionally convert them to their "reference" color, as
         //    either they have already been handled by a ColorConversion specialization or this will
         //    get us closer to the final conversion.
-        else if constexpr (!IsRGBType<Input> && !IsXYZA<Input>)
+        else if constexpr (!IsRGBType<Input> && !IsXYZA<Input>) {
+            // A colour outside the gamut with the lightness of white or black is that white or black (CSS Color 4, 13.2).
+            // Clipping its channels would keep a strong hue.
+            if constexpr (IsRGBBoundedType<Output> && (std::is_same_v<Input, Lab<float>> || std::is_same_v<Input, OKLab<float>>)) {
+                constexpr float white = std::is_same_v<Input, Lab<float>> ? 100 : 1;
+                // Room for the rounding of percentages and calc().
+                constexpr float tolerance = white / 100000;
+                auto [lightness, a, b, alpha] = color.resolved();
+                if (lightness >= white - tolerance)
+                    return makeFromComponents<Output>(ColorComponents<float, 4> { 1.0f, 1.0f, 1.0f, alpha });
+                if (lightness <= tolerance)
+                    return makeFromComponents<Output>(ColorComponents<float, 4> { 0.0f, 0.0f, 0.0f, alpha });
+            }
             return convertColor<Output>(convertColor<typename Input::Reference>(color));
+        }
         else if constexpr (!IsRGBType<Output> && !IsXYZA<Output>)
             return convertColor<Output>(convertColor<typename Output::Reference>(color));
 

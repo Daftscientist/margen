@@ -102,7 +102,7 @@ void LegacyRenderSVGImage::paintForeground(PaintInfo& paintInfo)
         return;
 
     FloatRect destRect = m_objectBoundingBox;
-    FloatRect srcRect(0, 0, image->width(), image->height());
+    FloatRect srcRect({ }, image->size(imageOrientation()));
 
     imageElement().preserveAspectRatio().transformRect(destRect, srcRect);
 

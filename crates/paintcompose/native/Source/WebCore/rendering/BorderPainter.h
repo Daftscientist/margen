@@ -43,7 +43,8 @@ public:
 
     static void drawLineForBoxSide(GraphicsContext&, const Document&, const FloatRect&, BoxSide, Color, BorderStyle, float adjacentWidth1, float adjacentWidth2, bool antialias = false);
 
-    static std::optional<Path> pathForBorderArea(const LayoutRect&, const Style::ComputedStyle&, float deviceScaleFactor, RectEdges<bool> closedEdges = { true });
+    // The shape of the border, if its styles fill the whole area between the outer and the inner edge.
+    static std::optional<BorderShape> shapeOfFilledBorderArea(const LayoutRect&, const Style::ComputedStyle&, float deviceScaleFactor, RectEdges<bool> closedEdges = { true });
 
     static bool shouldAntialiasLines(GraphicsContext&);
     static bool NODELETE decorationHasAllSolidEdges(const RectEdges<BorderEdge>&);

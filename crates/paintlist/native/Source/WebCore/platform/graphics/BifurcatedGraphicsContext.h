@@ -124,6 +124,7 @@ public:
     void translate(float x, float y) final;
 
     void concatCTM(const AffineTransform&) final;
+    void concatProjection(const TransformationMatrix&) final;
     void setCTM(const AffineTransform&) final;
 
     AffineTransform getCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const final;
