@@ -18,7 +18,12 @@
 
 using namespace skia_private;
 
-#if defined(SK_BUILD_FOR_WIN)
+#if defined(SK_USE_MARGEN_PLATFORM)
+    #include <margen/platform.h>
+    static int num_cores() {
+        return (int)margen_platform_processor_count();
+    }
+#elif defined(SK_BUILD_FOR_WIN)
     #include "src/core/SkLeanWindows.h"
     static int num_cores() {
         SYSTEM_INFO sysinfo;

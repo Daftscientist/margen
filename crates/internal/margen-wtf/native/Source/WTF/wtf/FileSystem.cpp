@@ -40,11 +40,15 @@
 #include <wtf/text/ParsingUtilities.h>
 #include <wtf/text/StringBuilder.h>
 
+/* Margen: on margen-platform only this file's string functions are compiled; the functions that touch files are in
+   margen/FileSystemMargen.cpp. */
+#if !USE(MARGEN_PLATFORM)
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/param.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 #if HAVE(STD_FILESYSTEM) || HAVE(STD_EXPERIMENTAL_FILESYSTEM)
 #include <wtf/StdFilesystem.h>
@@ -256,6 +260,8 @@ void removeTrailingSlash(String& path)
         path = path.left(path.length() - 1);
 }
 
+#if !USE(MARGEN_PLATFORM)
+
 bool filesHaveSameVolume(const String& fileA, const String& fileB)
 {
     if (fileA.isNull() || fileB.isNull())
@@ -272,6 +278,7 @@ bool filesHaveSameVolume(const String& fileA, const String& fileB)
     return result;
 }
 
+#endif // !USE(MARGEN_PLATFORM)
 
 void setMetadataURL(const String&, const String&, const String&)
 {
@@ -309,6 +316,7 @@ bool markPurgeable(const String&)
     return false;
 }
 
+#if !USE(MARGEN_PLATFORM)
 
 std::optional<MappedFileData> mapFile(const String& filePath, MappedFileMode mode)
 {
@@ -464,6 +472,8 @@ void deleteAllFilesModifiedSince(const String& directory, WallTime time)
 
     FileSystem::deleteEmptyDirectory(directory);
 }
+
+#endif // !USE(MARGEN_PLATFORM)
 
 #if HAVE(STD_FILESYSTEM) || HAVE(STD_EXPERIMENTAL_FILESYSTEM)
 

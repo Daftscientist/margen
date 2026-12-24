@@ -2,13 +2,11 @@
 
 The [Size workflow](../.github/workflows/size.yml) checks release products against [byte limits](../scripts/size-budget.tsv). The most useful numbers for an application are the stripped executables. A library archive includes Rust metadata and bundled native objects. The linker can discard much of that code, and system libraries are separate. Adding archive sizes will overstate the size of a program.
 
-> **The measurements do not run at the moment.** The workflow's measuring jobs still build on [Depot](BUILDING.md#depot-optional), which the project no longer has, and the list of limits is missing the newest crates. The numbers below are from December 2026.
-
 ## Linked programs
 
 | Program | Stripped bytes | What was measured |
 |---|---:|---|
-| [html-to-png](../examples/html-to-png/README.md) | 18,434,752 | Cargo release at `220d87966`, from parsing HTML through painting a PNG |
+| [html-to-png](../examples/html-to-png/README.md) | 21,461,696 | Cargo release on 2026-12-23, from parsing HTML through painting a PNG |
 | `margen_render` | 31,456,864 | Full integrated Release build, 41,855,488 bytes before stripping |
 
 On 2026-12-21 we measured the cached `bin/margen_render` of a remote build with GNU strip 2.42 on Linux x86-64. The build used clang 20.1.2 with `MARGEN_PROFILE_CORE=OFF` and Skia encoders enabled. The reassembled engine sources and configuration matched `9165068a4`. The only difference from the size branch at `ca32a020e` was the order of two entries in WebCore's `Sources.txt`. The [bundle generator](../webkit/Source/WTF/Scripts/generate-unified-source-bundles.py) sorts those entries by filename. This binary predates the WTF platform changes in the Cargo run below.
@@ -19,7 +17,7 @@ The engine limit is **33,029,708 bytes**, 5% above the measured size, rounded up
 
 ## Cargo measurements
 
-A remote build on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
+These are the first measurements; what changed since is [below](#limits-added-and-raised-on-2026-12-23). A remote build on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
 
 | Package | Bytes | Build (s) |
 |---|---:|---:|
@@ -65,20 +63,56 @@ Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-
 
 `paintcompose` joined the workspace on 2026-12-22 in the same way and was measured on its own that day: 6,246 bytes, so its limit is 22,630 bytes. Measure it again when the crate gets its build script.
 
+### Limits added and raised on 2026-12-23
+
+The check needed a Depot login that the repository does not have, so it measured nothing. Crates had joined without a limit and others had grown past theirs. All packages were measured again on GitHub's runners, on Linux x86-64, together with part 3 of the platforms work ([DECISIONS.md](DECISIONS.md)). Each new limit is the measurement plus 5% or 16 KiB, whichever is larger. The other limits stay as they were.
+
+Seven packages had no limit:
+
+| Package | Bytes | What it is |
+|---|---:|---|
+| `axtree` | 5,181,922 | The accessibility tree |
+| `fontcore` | 1,255,938 | The fonts with no font backend, split from `textshape` |
+| `fontvalues` | 859,612 | The font values of CSS, split from `textshape` too |
+| `load-files` | 57,358 | The loader's adapter for local files |
+| `loader` | 1,061,106 | How a page asks its host for files |
+| `margen` | 151,812 | The `Window`; the engine is in the crates below it |
+| `margen-fonts` | 6,758,274 | The bundled fonts |
+
+Nine were over their limit:
+
+| Package | Bytes on 2026-12-21 | Bytes now | What was added in between |
+|---|---:|---:|---|
+| `rendertree` | 1,309,716 | 15,923,704 | The render tree itself: before, the crate held only the contract between the render stages |
+| `markdom` | 1,324,588 | 6,282,372 | The generated web API of the HTML elements |
+| `domtree` | 20,619,468 | 22,976,850 | The generated web API of the DOM |
+| `cssstyle` | 15,617,482 | 17,866,792 | The generated web API of the CSS object model, and new CSS features |
+| `margen-bindgen` | 4,493,078 | 6,147,702 | The generators for Python and Bun, and the whole API. A build tool: not in a program |
+| `pixpaint` | 1,458,636 | 1,778,082 | 3D transforms, masks, gradients and shaped corners |
+| `margen-abi` | 345,430 | 438,140 | Calls from any thread |
+| `margen-platform` | 260,788 | 404,182 | Files, the time zone, memory and processors |
+| `margen-host-std` | 318,522 | 397,640 | The same, answered with Rust's standard library |
+
+The stripped `html-to-png` program went over too, from 18,434,752 to 21,461,696 bytes. It links the crates above. How much each of them adds to it has not been measured.
+
+On 2026-12-24 `margen-docgen` went over as well, when the new docs site merged: from 3,789,036 to 6,013,334 bytes. It is the tool that writes the site, now with a reference for each language, and is not in a program. Its limit is 6,314,001 bytes, 5% above.
+
+The same day `boxlayout` and `margen` went over when a `Window` learned to lay out (#212). `boxlayout` grew from 2,599,080 to 3,762,088 bytes: it now holds the generated web API that reads positions and sizes. `margen` grew from 151,812 to 170,662 bytes, for the `Layout` engine's interface. Their limits are 3,950,193 bytes (5% above) and 187,046 bytes (16 KiB above). The stripped `html-to-png` program grew by 16,384 bytes and stayed within its limit.
+
 ## Reproduce and review a change
 
-Run from the repository root with Python 3.11 or later, Cargo and a [Depot](BUILDING.md#depot-optional) account, with `depot` on the path.
+Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):
 
 ```bash
 python3 scripts/size-report.py --selftest
 packages=$(python3 scripts/size-report.py --packages)
-DEPOT_BIN="$PWD/scripts/size-report.py" scripts/margen-build $packages
+scripts/margen-build $packages
 python3 scripts/size-report.py --check-crates .margen-build
 ```
 
-The [reporter](../scripts/size-report.py) uses the runner's `DEPOT_BIN` hook. It adds a final measurement step to a temporary copy of the Cargo recipe, keeps its upload allowlist and leaves the build flags and tests alone. Depot exports the byte counts, compiler versions and the usual results. A subsequent run replaces `.margen-build`.
+[`margen-build`](BUILDING.md) writes the size of what each package builds to `.margen-build/sizes.tsv`, whichever machine it builds on, and the [reporter](../scripts/size-report.py) compares that file with the limits. A later run replaces `.margen-build`. `margen-examples` has no row: it is many small programs around the library that is measured already.
 
-CI runs on pull requests to main, pushes to main and manual dispatch. The remote jobs need the `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable used by the engine workflow, plus the `DEPOT_ORG` variable for the Cargo compiler cache. Fork pull requests run the budget coverage checks, self-tests and ICU measurements. Their remote checks run after merge because forks lack credentials. For an engine artifact downloaded from CI, pass the directory containing `summary.txt` and `exec.log` to `python3 scripts/size-report.py --check-engine`.
+CI measures on GitHub's own runners, with no secret, so this also works for pull requests from forks. The packages are measured for every pull request to `main` and every push to `main`. The engine is measured on `main` and in manual runs only, because its build takes an hour and a half without a warm compiler cache; a pull request says so in a notice. For an engine artifact downloaded from CI, pass the directory that holds `summary.txt` and `exec.log` to `python3 scripts/size-report.py --check-engine`.
 
 Each TSV row gives a name, a tab and an inclusive maximum in bytes. CI rejects missing, extra or repeated products, invalid measurements, failed builds or tests and any overrun. The first Cargo limits add 5% rounded up or 16 KiB, whichever is larger. The floor allows small archives to change metadata. Limits stay fixed across commits so small increases accumulate.
 

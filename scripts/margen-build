@@ -21,8 +21,9 @@
 #
 # Output: full logs in ./.margen-build/<crate>.{build,test}.log, the remote run's log in ./.margen-build/depot.log or
 # gha.log; on failure the end of the failing log is printed. Exit status 0 only if every crate built and passed its
-# tests, 1 if one did not or the remote build did not finish, 2 on a usage or setup error. One run at a time per
-# checkout (it waits).
+# tests, 1 if one did not or the remote build did not finish, 2 on a usage or setup error. For a target with no operating
+# system there is nothing to run the tests on: the result lines say test=NONE, and 0 means that every crate built. One run
+# at a time per checkout (it waits).
 set -uo pipefail
 [ $# -ge 1 ] || { echo "usage: margen-build <crate...>" >&2; exit 2; }
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "margen-build: run inside a Margen checkout" >&2; exit 2; }
@@ -73,12 +74,17 @@ if [ ! -f "$out/results.txt" ]; then
   tail -20 "$log"; exit 1
 fi
 cat "$out/results.txt"
+# What a good result line says about the tests: nothing can run them for a target with no operating system.
+case "${MARGEN_BUILD_SYSTEM:-linux}" in
+  thumbv7em-none-eabihf|wasm32-unknown-unknown) tested="test=NONE" ;;
+  *) tested="test=OK" ;;
+esac
 status=0
 while read -r crate build _ test _ _; do
   if [ "$build" != build=OK ]; then
     status=1; echo "--- $crate: build failed (end of log)"
     grep -E "error:|undefined symbol" "$out/$crate.build.log" | head -30; tail -5 "$out/$crate.build.log"
-  elif [ "$test" != test=OK ]; then
+  elif [ "$test" != "$tested" ]; then
     status=1; echo "--- $crate: tests failed (end of log)"
     grep -E "error|FAILED|panicked|undefined symbol" "$out/$crate.test.log" | head -30
   fi
