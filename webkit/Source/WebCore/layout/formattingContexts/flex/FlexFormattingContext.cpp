@@ -644,7 +644,7 @@ FlexFormattingContext::SizeList FlexFormattingContext::computeCrossSizeForFlexIt
             if (FlexFormattingUtils::alignmentForFlexItem(m_flexBox, flexItem) == ItemPosition::Stretch && !FlexFormattingUtils::hasAutoMarginsInCrossAxis(m_flexBox, flexItem))
                 flexItemsCrossSizeList[flexItemIndex] = applyStretchAlignmentToFlexItem(flexItems[flexItemIndex], flexLinesCrossSizeList[lineIndex], crossContentExtent);
             else
-                flexItemsCrossSizeList[flexItemIndex] = flexFormattingUtils().crossAxisExtentForFlexItem(flexItem);
+                flexItemsCrossSizeList[flexItemIndex] = fitFlexItemIntoColumnLine(flexItems[flexItemIndex], flexLinesCrossSizeList[lineIndex]);
         }
     }
     return flexItemsCrossSizeList;
@@ -1025,8 +1025,17 @@ LayoutUnit FlexFormattingContext::flexBaseSizeForFlexItem(const FlexLayoutItem& 
 
     // We don't need to add scrollbarLogicalWidth here because the preferred
     // width includes the scrollbar, even for overflow: auto.
-    RenderFlexibleBox::ScopedCrossAxisOverrideForFlexItem crossSizeScope(m_flexBox, flexItem, RenderFlexibleBox::ScopedCrossAxisOverrideForFlexItem::InvalidateContentWidths::Yes);
-    auto mainAxisExtent = flexItem.maxContentLogicalWidthContribution();
+    // The cached widths of an item with a min or max width have those applied. The flex base size does not, so compute it
+    // apart from the cache (see RenderBox::constrainIntrinsicLogicalWidthsByMinMax()).
+    auto hasMinOrMaxMainSize = !flexItem.style().logicalMinWidth().isAuto() || !flexItem.style().logicalMaxWidth().isNone();
+    if (hasMinOrMaxMainSize)
+        flexItem.invalidateContentLogicalWidths(MarkingBehavior::MarkOnlyThis);
+    auto mainAxisExtent = [&] {
+        RenderFlexibleBox::ScopedCrossAxisOverrideForFlexItem crossSizeScope(m_flexBox, flexItem, RenderFlexibleBox::ScopedCrossAxisOverrideForFlexItem::InvalidateContentWidths::Yes);
+        return flexItem.maxContentLogicalWidthContribution();
+    }();
+    if (hasMinOrMaxMainSize)
+        flexItem.invalidateContentLogicalWidths(MarkingBehavior::MarkOnlyThis);
     auto mainAxisBorderAndPadding = m_constraints.isHorizontalFlow ? flexItem.horizontalBorderAndPaddingExtent() : flexItem.verticalBorderAndPaddingExtent();
     return mainAxisExtent - mainAxisBorderAndPadding;
 }
@@ -1067,13 +1076,14 @@ std::pair<LayoutUnit, LayoutUnit> FlexFormattingContext::computeFlexItemMinMaxMa
     auto maxExtent = computeUsedMaxMainSize(flexLayoutItem);
     auto resolvedMax = maxExtent.value_or(LayoutUnit::max());
 
+    auto min = FlexFormattingUtils::minMainSizeLengthForFlexItem(m_flexBox, flexItem);
     // useContentBasedMinimumSize covers both auto-equivalent cases: min:auto with
     // non-scrollable overflow (§ 4.5) and block-axis intrinsic keywords (CSS Sizing
-    // 3 § 5.2 makes those behave like auto, regardless of overflow).
+    // 3 § 5.2 makes those behave like auto, regardless of overflow). Only the automatic
+    // minimum is limited by the maximum size: a minimum that the author sets wins over it.
     if (FlexFormattingUtils::useContentBasedMinimumSize(m_flexBox, flexItem))
-        return { computeContentBasedMinMainSize(flexLayoutItem, maxExtent), resolvedMax };
+        return { computeContentBasedMinMainSize(flexLayoutItem, min.isAuto() ? maxExtent : std::nullopt), resolvedMax };
 
-    auto min = FlexFormattingUtils::minMainSizeLengthForFlexItem(m_flexBox, flexItem);
     if (!min.isAuto())
         return { computeUsedNonAutoMinMainSize(flexLayoutItem, min), resolvedMax };
 
@@ -1555,6 +1565,27 @@ bool FlexFormattingContext::updateAutoMarginsInCrossAxis(FlexLayoutItem& flexLay
         return true;
     }
     return false;
+}
+
+LayoutUnit FlexFormattingContext::fitFlexItemIntoColumnLine(const FlexLayoutItem& flexLayoutItem, LayoutUnit lineCrossAxisExtent)
+{
+    auto& flexItem = flexLayoutItem.renderer.get();
+    auto crossSize = flexFormattingUtils().crossAxisExtentForFlexItem(flexItem);
+    // An item with an automatic width that does not stretch is as wide as its content, but not wider than what is available.
+    // That was the width of the container so far. A wider item on the same line can make the line wider than the container,
+    // and then the width of the line is what is available. See https://github.com/w3c/csswg-drafts/issues/11784
+    if (flexLayoutItem.mainAxisIsInlineAxis || !m_constraints.isMultiline || !flexItem.style().logicalWidth().isAuto()
+        || flexItem.isRenderReplaced() || FlexFormattingUtils::flexItemHasAspectRatio(flexItem))
+        return crossSize;
+
+    auto availableSize = lineCrossAxisExtent - FlexFormattingUtils::crossAxisMarginExtentForFlexItem(m_flexBox, flexItem);
+    auto fitContentSize = std::min(availableSize, flexItem.maxContentLogicalWidthContribution());
+    if (fitContentSize <= crossSize)
+        return crossSize;
+
+    auto flexLayoutScope = m_flexBox.scopedAfterCrossAxisItemSizing();
+    m_flexBox.relayoutFlexItemForStretchedCrossSize(flexItem, fitContentSize, LogicalBoxAxis::Inline);
+    return fitContentSize;
 }
 
 LayoutUnit FlexFormattingContext::applyStretchAlignmentToFlexItem(const FlexLayoutItem& flexLayoutItem, LayoutUnit lineCrossAxisExtent, LayoutUnit crossContentExtent)

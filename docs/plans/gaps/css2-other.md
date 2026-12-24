@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 41 (41 WPT reftests); the list is [tests/css2-other.txt](tests/css2-other.txt) |
+| Tests in this group | 40 (40 WPT reftests); the list is [tests/css2-other.txt](tests/css2-other.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout`, `stylecompose` |
 | Effort estimate | 4 days |
@@ -15,6 +15,8 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 Small groups of their own: `::first-letter` takes the quote and not the letter after it when the quote is generated or in another box; `overflow: hidden` on a table with a caption does not clip the table; `::first-line` is not passed on in some nested blocks. About a third differ by one pixel in the place of text.
 
 Examples: `css/CSS2/bidi-text/bidi-003.xht`, `css/CSS2/fonts/fonts-012.xht`.
+
+`abspos-inline-007.xht` passes since 2026-12-23 (`gap-layout-f`) and left the list: the containing block that a positioned inline makes goes from its first line box to its last one.
 
 ### Brief
 

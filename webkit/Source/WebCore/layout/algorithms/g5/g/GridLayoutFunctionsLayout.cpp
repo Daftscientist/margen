@@ -40,6 +40,7 @@
 #include "RenderStyleConstants.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleGridTrackSizingDirection.h"
+#include <WebCore/G4GridPositionsResolver.h>
 
 namespace WebCore {
 
@@ -89,10 +90,28 @@ bool hasRelativeOrKeywordOrAutoSizeForGridItem(const RenderBox& gridItem, Style:
     return gridItem.hasRelativeLogicalHeight() || gridItem.style().logicalHeight().isSizingKeywordOrAuto();
 }
 
+// The scroll bar of the subgrid that takes room from its tracks of the direction, before the first or after the last one.
+static ExtraMarginsFromSubgrids scrollbarOfSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection direction)
+{
+    bool isForColumns = direction == Style::GridTrackSizingDirection::Columns;
+    auto width = LayoutUnit { isForColumns ? subgrid.scrollbarLogicalWidth() : subgrid.scrollbarLogicalHeight() };
+    if (!width)
+        return { };
+    auto writingMode = subgrid.writingMode();
+    bool isFlipped = isForColumns ? writingMode.isInlineFlipped() : writingMode.isBlockFlipped();
+    bool isHorizontalScrollbar = isForColumns != writingMode.isHorizontal();
+    // A horizontal scroll bar is at the bottom, a vertical one on the right or the left.
+    bool isAtStart = isHorizontalScrollbar ? isFlipped : isFlipped != subgrid.shouldPlaceVerticalScrollbarOnLeft();
+    if (isAtStart)
+        return { { width, 0_lu } };
+    return { { 0_lu, width } };
+}
+
 ExtraMarginsFromSubgrids marginBorderPaddingOfSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection direction)
 {
+    auto scrollbar = scrollbarOfSubgrid(subgrid, direction);
     if (direction == Style::GridTrackSizingDirection::Columns)
-        return { { subgrid.marginAndBorderAndPaddingStart(), subgrid.marginAndBorderAndPaddingEnd() } };
+        return { { subgrid.marginAndBorderAndPaddingStart() + scrollbar.extraTrackStartMargin(), subgrid.marginAndBorderAndPaddingEnd() + scrollbar.extraTrackEndMargin() } };
 
     auto& parent = downcast<RenderGrid>(*subgrid.parent());
     auto marginBefore = subgrid.marginBefore();
@@ -104,10 +123,10 @@ ExtraMarginsFromSubgrids marginBorderPaddingOfSubgrid(const RenderGrid& subgrid,
         if (parent.writingMode().blockDirection() != subgrid.writingMode().blockDirection())
             std::swap(marginBefore, marginAfter);
     }
-    return { { marginBefore + subgrid.borderAndPaddingBefore(), marginAfter + subgrid.borderAndPaddingAfter() } };
+    return { { marginBefore + subgrid.borderAndPaddingBefore() + scrollbar.extraTrackStartMargin(), marginAfter + subgrid.borderAndPaddingAfter() + scrollbar.extraTrackEndMargin() } };
 }
 
-static ExtraMarginsFromSubgrids extraMarginForSubgrid(const RenderGrid& parent, unsigned startLine, unsigned endLine, Style::GridTrackSizingDirection direction)
+static ExtraMarginsFromSubgrids extraMarginForSubgrid(const RenderGrid& parent, unsigned startLine, unsigned endLine, Style::GridTrackSizingDirection direction, bool canBeAtBothEdges)
 {
     unsigned numTracks = parent.numTracks(direction);
     if (!numTracks || !parent.isSubgrid(direction))
@@ -120,12 +139,12 @@ static ExtraMarginsFromSubgrids extraMarginForSubgrid(const RenderGrid& parent, 
     RenderGrid& grandParent = downcast<RenderGrid>(*parent.parent());
     auto edges = marginBorderPaddingOfSubgrid(parent, direction);
     ExtraMarginsFromSubgrids extraMargins;
-    if (!startLine)
+    if (!startLine || canBeAtBothEdges)
         extraMargins.addTrackStartMargin(edges.extraTrackStartMargin());
     else
         extraMargins.addTrackStartMargin((parent.gridGap(direction, availableSpace) - grandParent.gridGap(direction)) / 2);
 
-    if (endLine == numTracks)
+    if (endLine == numTracks || canBeAtBothEdges)
         extraMargins.addTrackEndMargin(edges.extraTrackEndMargin());
     else
         extraMargins.addTrackEndMargin((parent.gridGap(direction, availableSpace) - grandParent.gridGap(direction)) / 2);
@@ -133,14 +152,25 @@ static ExtraMarginsFromSubgrids extraMarginForSubgrid(const RenderGrid& parent, 
     return extraMargins;
 }
 
+// Whether the subgrid is a grid lanes container that picks the tracks of this child, which it does after the tracks are sized.
+static bool isAutoPlacedInLanesOfSubgrid(const RenderGrid& subgrid, const RenderBox& child, Style::GridTrackSizingDirection direction)
+{
+    return subgrid.isMasonry() && Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(subgrid, child, direction).isIndefinite();
+}
+
 ExtraMarginsFromSubgrids extraMarginForSubgridAncestors(Style::GridTrackSizingDirection direction, const RenderBox& gridItem, const RenderGrid* gridWithTracks)
 {
     ExtraMarginsFromSubgrids extraMargins;
+    CheckedPtr<const RenderBox> childOfAncestor = &gridItem;
     for (auto& currentAncestorSubgrid : ancestorSubgridsOfGridItem(gridItem, direction)) {
         if (&currentAncestorSubgrid == gridWithTracks)
             break;
+        // While the tracks are sized, an item that is not placed yet counts with both edges of the subgrid, because it can
+        // still get to either of them: https://drafts.csswg.org/css-grid-3/#subgrids
+        bool canBeAtBothEdges = gridWithTracks && isAutoPlacedInLanesOfSubgrid(currentAncestorSubgrid, *childOfAncestor, direction);
         GridSpan span = currentAncestorSubgrid.gridSpanForGridItem(gridItem, direction);
-        extraMargins += extraMarginForSubgrid(currentAncestorSubgrid, span.startLine(), span.endLine(), direction);
+        extraMargins += extraMarginForSubgrid(currentAncestorSubgrid, span.startLine(), span.endLine(), direction, canBeAtBothEdges);
+        childOfAncestor = &currentAncestorSubgrid;
     }
     return extraMargins;
 }
@@ -154,7 +184,8 @@ LayoutUnit marginLogicalSizeForGridItem(const RenderGrid& grid, Style::GridTrack
         margin += extraMarginForSubgridAncestors(subgridDirection, gridItem, &grid).extraTotalMargin();
     }
 
-    return margin;
+    // The tracks have to hold the item where its baseline puts it.
+    return margin + grid.selfBaselineOffsetFromContentAlignedItems(gridItem, direction);
 }
 
 bool isAspectRatioBlockSizeDependentGridItem(const RenderBox& gridItem)

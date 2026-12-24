@@ -380,6 +380,18 @@ bool FlexFormattingUtils::needToStretchFlexItemLogicalHeight(const RenderBox& fl
         && flexItem.style().logicalHeight().isAuto();
 }
 
+// The inner height of a row container with an automatic height that is a flex item itself, once its own container has
+// flexed or stretched it to a size that counts as definite: https://drafts.csswg.org/css-flexbox/#definite-sizes
+static std::optional<LayoutUnit> definiteInnerHeightOfFlexedContainer(const RenderFlexibleBox& flexBox)
+{
+    if (!flexBox.isFlexItem() || flexBox.isOutOfFlowPositioned() || !flexBox.style().logicalHeight().isAuto())
+        return { };
+    auto usedHeight = downcast<RenderFlexibleBox>(*flexBox.parent()).usedFlexItemOverridingLogicalHeightForPercentageResolution(flexBox);
+    if (!usedHeight)
+        return { };
+    return flexBox.contentBoxLogicalHeight(*usedHeight);
+}
+
 LayoutUnit FlexFormattingUtils::innerCrossSizeForFlexItem(const RenderFlexibleBox& flexBox, const RenderBox& flexItem)
 {
     if (isColumnFlow(flexBox))
@@ -387,6 +399,9 @@ LayoutUnit FlexFormattingUtils::innerCrossSizeForFlexItem(const RenderFlexibleBo
 
     // Keep this sync'ed with hasDefiniteCrossSizeForFlexItem().
     auto flexContainerInnerCrossSize = [&] {
+        if (auto innerHeight = definiteInnerHeightOfFlexedContainer(flexBox))
+            return *innerHeight;
+
         auto isHorizontal = isHorizontalFlow(flexBox);
         auto size = isHorizontal ? flexBox.style().height() : flexBox.style().width();
         auto innerCrossSize = LayoutUnit { };
@@ -646,7 +661,7 @@ bool FlexFormattingUtils::hasDefiniteCrossSizeForFlexItem(const RenderFlexibleBo
             return true;
         // This must be kept in sync with computeMainSizeFromAspectRatioUsing().
         auto& crossSize = isHorizontalFlow(flexBox) ? flexBox.style().height() : flexBox.style().width();
-        if (crossSize.isFixed())
+        if (crossSize.isFixed() || definiteInnerHeightOfFlexedContainer(flexBox))
             return true;
         if (crossSize.isPercent() && flexBox.availableLogicalHeightForPercentageComputation())
             return true;

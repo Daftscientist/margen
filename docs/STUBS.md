@@ -888,10 +888,10 @@ Grid lanes (`display: grid-lanes`, CSS Grid 3) lay out as the draft of the pinne
 
 | What | Status |
 |---|---|
-| `align-content: baseline` and `last baseline` on a grid item | Behave as `start`. WebKit has no baseline alignment of the content of an item, only of the item itself. Removed by [gap group 110](plans/gaps/grid-baseline-content-alignment.md). |
+| ~~`align-content: baseline` and `last baseline` on a grid item~~ | ~~Behave as `start`.~~ Done 2026-12-23 ([gap group 110](plans/gaps/grid-baseline-content-alignment.md)). In grid lanes it works for the rows or columns that have tracks, as for the item itself, and not in the stacking axis: CSS Grid 3 has no baseline alignment there. |
 | The `grid-lanes` shorthand | Not parsed. The longhands `grid-template-columns`, `grid-template-rows`, `grid-lanes-direction` and `grid-lanes-pack` are. Its tests are in `css/css-grid/tentative/parsing/`, which the runner does not read. Removed when the shorthand is added to `CSSProperties.json`. |
-| A check box or radio button as a stretched grid item | Keeps its 12px: the theme writes the size into the computed style. Removed by [gap group 112](plans/gaps/grid-form-control-items.md). |
-| Vertical text in a grid with a fixed height | The minimum content width of the grid is computed as if the height had no limit, so the text does not wrap there. It wraps in the layout itself. Removed by [gap group 113](plans/gaps/grid-track-sizing-cycles.md). |
+| A check box or radio button as a stretched grid or flex item | Keeps its 12px: the theme writes the size into the computed style. Removed by [gap group 112](plans/gaps/grid-form-control-items.md). |
+| ~~Vertical text in a grid with a fixed height~~ | ~~The minimum content width of the grid is computed as if the height had no limit.~~ Done 2026-12-23: the widths are computed a second time with the height that the rows give the vertical text ([gap group 113](plans/gaps/grid-track-sizing-cycles.md)). |
 
 ## Block layout next to floats (2026-12-22)
 
@@ -927,7 +927,9 @@ What the engine does in another way than the specification. Every failing web-pl
 | `column-fill: auto` with a `max-height`, when the last column holds a box moved by `position: relative`, or ends in a margin after content that cannot be split | The offset or the margin counts as content, so the container can be taller than its tallest column. Removed when only in-flow content counts there. |
 | `flex-wrap: balance`, `flex-line-count` | Do not parse. Removed by [group 120](plans/gaps/css-flex-wrap-balance.md). |
 | `columns` with a column height (`columns: 2 / 10em`) | Does not parse; `column-height` alone does. Removed by [group 106](plans/gaps/css-multicol-columns-shorthand-height.md). |
-| Static position of an absolutely positioned box in text of the other direction | At the edge that belongs to the direction of the container. Removed by [group 121](plans/gaps/css-position-static-position-rtl.md). |
+| ~~Static position of an absolutely positioned box in text of the other direction~~ | ~~At the edge that belongs to the direction of the container.~~ Done 2026-12-23 ([group 121](plans/gaps/css-position-static-position-rtl.md)). |
+| `width: max-content` or `min-content` on a flex container with an item that has a small `width` and wider content | The item counts with its `width`, as in WebKit and Chrome. The specification counts the content when the item can grow. Kept on purpose ([group 150](plans/gaps/css-flexbox-content-contributions.md)). |
+| `-webkit-box` in a vertical writing mode | Laid out with horizontal text. Removed by [group 152](plans/gaps/css-webkit-box-vertical.md). |
 
 ## Painting gaps (2026-12-22)
 
