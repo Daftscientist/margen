@@ -175,8 +175,8 @@ standalone = document.xmlStandalone
 
 ## timeline
 
-The document's default animation timeline. Its current time is the window's clock, so it moves when you call
-`window.advance(ms)`.
+The document's default animation timeline. Its current time is the window's clock, which nothing
+moves yet.
 
 Returns: the `DocumentTimeline`.
 
@@ -498,8 +498,7 @@ count = document.childElementCount
 
 ## activeElement
 
-The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
-(`pointer`, `key`) moves it, as a click or the Tab key would.
+The element that has focus. Focus moves when you call `focus()` on an element.
 
 Returns: the focused element; `<body>` when nothing is focused; null when there is no body either.
 

@@ -12,6 +12,8 @@ short: You never free anything. When Python drops the last object, Margen lets g
 
 The window, and every element you hold. When the last one goes, the page goes.
 
+For now, a page with a `<title>`, or one you searched with {{Document.querySelectorAll}}, stays in memory until your program ends.
+
 ## One loop to avoid
 
 A listener lives as long as its element. If the listener's function also holds that element, the two keep each other alive.

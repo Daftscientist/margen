@@ -25,4 +25,6 @@ Append an element again and it moves. {{Node.cloneNode}} makes a copy.
 
 An attribute without a value, such as `disabled`, is an empty string.
 
-{{DOMTokenList.add}} takes as many classes as you like. {{HTMLElement.dataset}} holds the `data-` attributes: `card.dataset.price = "3"`.
+{{DOMTokenList.add}} takes as many classes as you like.
+
+{{HTMLElement.dataset}} holds the `data-` attributes: `card.dataset.price = "3"`. A name that is not there reads as `""`.

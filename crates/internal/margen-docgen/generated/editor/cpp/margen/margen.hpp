@@ -2826,8 +2826,7 @@ public:
      */
     bool composed() const;
     /**
-     * Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
-     * the constructor and `dispatchEvent`.
+     * Whether the engine made the event, rather than your code with the constructor and `dispatchEvent`.
      *
      * @return true for events the engine dispatched itself.
      *
@@ -2842,7 +2841,7 @@ public:
      */
     bool is_trusted() const;
     /**
-     * When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+     * When the event was made, in milliseconds on the window's clock. Nothing moves that clock yet, so it is 0.
      *
      * @return the time in milliseconds.
      *
@@ -2925,8 +2924,8 @@ public:
  * it, or passes through it on the way to a descendant.
  *
  * Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
- * run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
- * `key` input), on the thread that made that call.
+ * run synchronously, from inside the call that caused them (`dispatchEvent` or `click()`), on the thread that
+ * made that call.
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/EventTarget.html
  * @see https://dom.spec.whatwg.org/#interface-eventtarget
@@ -9030,8 +9029,8 @@ public:
      */
     void aria_notify(std::string_view announcement, const AriaNotifyOptions& options);
     /**
-     * The document's default animation timeline. Its current time is the window's clock, so it moves when you call
-     * `window.advance(ms)`.
+     * The document's default animation timeline. Its current time is the window's clock, which nothing
+     * moves yet.
      *
      * @return the `DocumentTimeline`.
      *
@@ -9856,8 +9855,7 @@ public:
      */
     std::optional<Element> get_element_by_id(std::string_view element_id);
     /**
-     * The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
-     * (`pointer`, `key`) moves it, as a click or the Tab key would.
+     * The element that has focus. Focus moves when you call `focus()` on an element.
      *
      * @return the focused element; `<body>` when nothing is focused; null when there is no body either.
      *

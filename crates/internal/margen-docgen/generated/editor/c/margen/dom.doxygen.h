@@ -2701,8 +2701,7 @@ margen_status margen_document_query_selector_all(margen_document* self, margen_s
 margen_status margen_document_get_element_by_id(margen_document* self, margen_str element_id, margen_element** result);
 
 /**
- * The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
- * (`pointer`, `key`) moves it, as a click or the Tab key would.
+ * The element that has focus. Focus moves when you call `focus()` on an element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -8498,8 +8497,7 @@ bool margen_event_default_prevented(margen_event* self);
 bool margen_event_composed(margen_event* self);
 
 /**
- * Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
- * the constructor and `dispatchEvent`.
+ * Whether the engine made the event, rather than your code with the constructor and `dispatchEvent`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -8527,7 +8525,7 @@ bool margen_event_composed(margen_event* self);
 bool margen_event_is_trusted(margen_event* self);
 
 /**
- * When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+ * When the event was made, in milliseconds on the window's clock. Nothing moves that clock yet, so it is 0.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -8690,8 +8688,8 @@ margen_status margen_event_set_return_value(margen_event* self, bool value);
  * it, or passes through it on the way to a descendant.
  *
  * Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
- * run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
- * `key` input), on the thread that made that call.
+ * run synchronously, from inside the call that caused them (`dispatchEvent` or `click()`), on the thread that
+ * made that call.
  *
  * @see https://daftscientist.github.io/margen/c/reference/EventTarget.html
  * @see https://dom.spec.whatwg.org/#interface-eventtarget

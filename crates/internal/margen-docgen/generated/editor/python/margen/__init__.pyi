@@ -775,8 +775,7 @@ class Event:
         ...
     @property
     def is_trusted(self) -> bool:
-        """Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
-        the constructor and `dispatchEvent`.
+        """Whether the engine made the event, rather than your code with the constructor and `dispatchEvent`.
 
         Returns: true for events the engine dispatched itself.
 
@@ -792,7 +791,7 @@ class Event:
         ...
     @property
     def time_stamp(self) -> float:
-        """When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+        """When the event was made, in milliseconds on the window's clock. Nothing moves that clock yet, so it is 0.
 
         Returns: the time in milliseconds.
 
@@ -863,8 +862,8 @@ class EventTarget:
     it, or passes through it on the way to a descendant.
 
     Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
-    run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
-    `key` input), on the thread that made that call.
+    run synchronously, from inside the call that caused them (`dispatchEvent` or `click()`), on the thread that
+    made that call.
 
     See: https://daftscientist.github.io/margen/python/reference/EventTarget.html
     See: https://dom.spec.whatwg.org/#interface-eventtarget
@@ -3820,8 +3819,8 @@ class Document(Node):
         ...
     @property
     def timeline(self) -> DocumentTimeline:
-        """The document's default animation timeline. Its current time is the window's clock, so it moves when you call
-        `window.advance(ms)`.
+        """The document's default animation timeline. Its current time is the window's clock, which nothing
+        moves yet.
 
         Returns: the `DocumentTimeline`.
 
@@ -4554,8 +4553,7 @@ class Document(Node):
         ...
     @property
     def active_element(self) -> Element | None:
-        """The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
-        (`pointer`, `key`) moves it, as a click or the Tab key would.
+        """The element that has focus. Focus moves when you call `focus()` on an element.
 
         Returns: the focused element; `<body>` when nothing is focused; null when there is no body either.
 

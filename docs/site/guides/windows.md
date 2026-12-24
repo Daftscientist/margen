@@ -30,4 +30,6 @@ Open as many as you like. Each has its own page, and they share nothing.
 
 A window goes away when you let go of it. An element you still hold keeps its page alive.
 
+For now, a page with a `<title>`, or one you searched for a list of elements, stays in memory until your program ends.
+
 {{in-your-language settings}}

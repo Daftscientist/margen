@@ -528,8 +528,8 @@ margen_string margen_css_animation_animation_name(margen_css_animation* self);
 margen_string margen_css_transition_transition_property(margen_css_transition* self);
 
 /**
- * The document's default animation timeline. Its current time is the window's clock, so it moves when you call
- * `window.advance(ms)`.
+ * The document's default animation timeline. Its current time is the window's clock, which nothing
+ * moves yet.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
