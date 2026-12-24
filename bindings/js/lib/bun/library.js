@@ -71,6 +71,7 @@ class Memory {
     this.address = ffi.ptr(bytes);
     this.length = length;
     this.keep = keep;
+    this.words = null;   // see addressOfPair
   }
 
   /** To read and write members. Only for what `memory` made. */
@@ -239,7 +240,7 @@ function placeArguments(kinds) {
     const name = `a${index}`;
     const words = wordsOf(kind);
     if (kind === 'str' || kind === 'slice') {
-      if (IS_WINDOWS) place([{ type: ADDRESS, value: `copyOfPair(${name})` }]);
+      if (IS_WINDOWS) place([{ type: ADDRESS, value: `addressOfPair(${name})` }]);
       else place([{ type: ADDRESS, value: `${name}.address` }, { type: ADDRESS, value: `${name}.length` }]);
     } else if (kind === 'optional_f64' && !IS_WINDOWS && !IS_ARM64) {
       if (registers.length >= available || doubles.length >= 8) throw new Error('an optional double on the stack is not supported');
@@ -264,13 +265,13 @@ function placeArguments(kinds) {
   return [...registers, ...stack, ...doubles];
 }
 
-/** On Windows a string is passed as the address of its two words. */
-function copyOfPair(pair) {
-  const words = new BigUint64Array(2);
-  words[0] = BigInt(pair.address);
-  words[1] = BigInt(pair.length);
-  pair.keep = [pair.keep, words];
-  return ffi.ptr(words);
+/**
+ * On Windows a string is passed as the address of its two words. They are made once and stay with the `Memory`, which never
+ * changes its address or length: one `Memory` serves many calls (see `encodeText`).
+ */
+function addressOfPair(pair) {
+  pair.words ??= BigUint64Array.of(BigInt(pair.address), BigInt(pair.length));
+  return ffi.ptr(pair.words);
 }
 
 function open(name, args, returns) {
@@ -303,7 +304,7 @@ function makeFunction(name, [result, ...kinds]) {
   }[result] ?? 'r';
   // The function is written out, instead of looping over the arguments on every call, because it is the hot path.
   const body = `return (${parameters}) => { const r = ${call}; ${uses.join(' ')} return ${finish}; };`;
-  return new Function('native', 'use', 'copyOfPair', 'takeText', 'lastLength', body)(native, use, copyOfPair, takeText, core.lastLength);
+  return new Function('native', 'use', 'addressOfPair', 'takeText', 'lastLength', body)(native, use, addressOfPair, takeText, core.lastLength);
 }
 
 let used = null;
@@ -363,6 +364,7 @@ function returnThroughMemory(name, types, size) {
  * - A node: to make the JavaScript object for it, the package must know its type, its name and whether it is an HTML
  *   element. Each question would be a call that waits for the engine's thread; `call_for_node` asks them all in one go
  *   there, straight after the call that returned the node. `first_cast` tries several casts in one go.
+ * - References: `release_extra` gives back several of one object.
  *
  * Where it cannot be compiled, `helpers` stays null, and `describesNodes` stays false where the library lacks a function the
  * questions need; then each is a call of its own.
@@ -473,6 +475,25 @@ const HELPERS = `
     run(try_casts, &casts);
     return casts.found;
   }
+
+  struct releases { word function, object; int count; };
+
+  static void release_each(void *context)
+  {
+    struct releases *releases = context;
+    for (int i = 0; i < releases->count; i++)
+      ((void (*)(word))releases->function)(releases->object);
+  }
+
+  /*
+   * Gives back several references to an object. The caller must keep one: what a job on the engine's thread frees is freed on
+   * that thread, and the JavaScript functions of the object's listeners can only be freed on their own.
+   */
+  void release_extra(word function, word object, int count)
+  {
+    struct releases releases = { function, object, count };
+    run(release_each, &releases);
+  }
 `;
 
 let helpers = null;
@@ -490,6 +511,7 @@ function compileHelpers() {
       read_string: { args: words(2), returns: 'i32' },
       call_for_node: { args: words(8), returns: 'ptr' },
       first_cast: { args: [ADDRESS, ADDRESS, 'i32'], returns: 'i32' },
+      release_extra: { args: [ADDRESS, ADDRESS, 'i32'], returns: 'void' },
     });
     const answer = memory(16 + 64 + 16);
     let questions = [0, 0, 0, 0, 0, 0];
@@ -580,6 +602,18 @@ function firstCast(address, names) {
 }
 const castLists = new WeakMap();
 
+/**
+ * Calls the release function `name` on an object `count` times in one hand-over, or returns false when the calls must be made
+ * one by one. The caller must own one more reference than it gives back here (see `release_extra`).
+ */
+function releaseExtra(name, address, count) {
+  if (!describesNodes) return false;
+  if (!releaseAddresses.has(name)) releaseAddresses.set(name, addressOf(name));
+  helpers.release_extra(releaseAddresses.get(name), address, count);
+  return true;
+}
+const releaseAddresses = new Map();
+
 const zeroEnded = (text) => encoder.encode(`${text}\0`);
 let findAddress = null;
 
@@ -643,7 +677,7 @@ function openLibrary(chosen) {
     const placed = placeArguments(['str', ...extra]);
     const native = open(name, placed.map((argument) => argument.type), 'void');
     return IS_WINDOWS
-      ? (address, length, ...rest) => native(copyOfPair({ address, length }), ...rest)
+      ? (address, length, ...rest) => native(addressOfPair({ address, length }), ...rest)
       : (address, length, ...rest) => native(address, length, ...rest);
   };
   // Two functions of the C library, found through ours, which links it. (Windows looks only in the file itself.) Not
@@ -665,7 +699,6 @@ function openLibrary(chosen) {
     lastErrorCode: open('margen_last_error_code', [], 'i32'),
     lastErrorName: open('margen_last_error_name', [], 'ptr'),
     lastErrorMessage: open('margen_last_error_message', [], 'ptr'),
-    releaseLater: open('margen_release_later', [ADDRESS, ADDRESS], 'void'),
     drainReleaseQueue: open('margen_drain_release_queue', [], ADDRESS),
   };
   return core;
@@ -676,6 +709,7 @@ module.exports = {
   NULL,
   Result,
   addressOf,
+  addressOfPair,
   copyOf,
   compileHelpers,
   encodeText,
@@ -688,6 +722,7 @@ module.exports = {
   openLibrary,
   placeArguments,
   pointersAt,
+  releaseExtra,
   takeDescription,
   takeText,
   takeTexts,

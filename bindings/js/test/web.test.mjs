@@ -5,12 +5,16 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const margen = require('../lib');
 const web = require('../lib/bun/web');
 const { SIGNATURES } = require('../lib/bun/abi');
+const library = require('../lib/bun/library');
 const { Window, Style } = margen;
 const { dlopen } = require('bun:ffi');
 
@@ -70,6 +74,19 @@ await check('every class is in the types', () => {
   const classes = Object.entries(web).filter(([, value]) => typeof value === 'function');
   assert.ok(classes.length > 130);
   for (const [name] of classes) assert.match(types, new RegExp(`(class|const) ${name}\\b`));
+});
+
+await check('a string that is passed again and again keeps the same memory', () => {
+  const text = library.encodeText('a repeated name');
+  const address = library.addressOfPair(text);   // how Windows passes it
+  const { keep, words } = text;
+  assert.deepEqual([...words], [BigInt(text.address), BigInt(text.length)]);
+  for (let i = 0; i < 100; i += 1) {
+    assert.equal(library.encodeText('a repeated name'), text);
+    assert.equal(library.addressOfPair(text), address);
+  }
+  assert.equal(text.words, words, 'the two words are made once');
+  assert.equal(text.keep, keep, 'and nothing else is added to what the string holds');
 });
 
 // ---- With the engine ----
@@ -436,6 +453,61 @@ await engineCheck('nothing is left after much use', async () => {
   assert.ok(counters.margen_testing_live_objects() < 40, `${counters.margen_testing_live_objects()} objects left`);
   assert.equal(counters.margen_testing_live_strings(), 0, 'strings leaked');
   assert.equal(counters.margen_testing_wrong_thread_calls(), 0, 'calls were made from the wrong thread');
+});
+
+// Last: a worker that ends leaves its document behind, which the count above would see.
+await engineCheck('workers drop nodes with listeners at the same time, and each frees its own', async () => {
+  // The engine frees a listener with its node, on the JavaScript thread whose call released the node. It must be the thread
+  // that made the listener: bun:ffi cannot take a call from another one, and the process crashes.
+  const NODES = 300;
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'margen-workers-'));
+  const workers = [];
+  try {
+    const script = path.join(directory, 'worker.cjs');
+    fs.writeFileSync(script, `
+      const margen = require(${JSON.stringify(path.join(here, '..', 'lib'))});
+      let freed = 0;
+      const listeners = new FinalizationRegistry(() => { freed += 1; });
+      const listen = (node) => {
+        const listener = () => {};
+        listeners.register(listener);
+        node.addEventListener('ping', listener);
+      };
+      const use = (document) => {
+        for (let n = 0; n < 10; n += 1) {
+          const parent = document.createElement('p');
+          parent.append(document.createElement('b'));
+          listen(parent.firstChild);
+          for (let i = 0; i < 70; i += 1) parent.firstChild;   // enough references for the wrapper to give some back
+        }
+      };
+      self.onmessage = async () => {
+        const { document } = new margen.Window({ html: '<p>' });
+        for (let made = 0; made < ${NODES}; made += 10) {
+          use(document);
+          Bun.gc(true);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        for (let i = 0; i < 200 && freed < ${NODES}; i += 1) {
+          Bun.gc(true);
+          await new Promise((resolve) => setTimeout(resolve, 1));
+        }
+        postMessage(freed);
+      };
+    `);
+    const freed = await Promise.all(Array.from({ length: 6 }, () => new Promise((resolve, reject) => {
+      const worker = new Worker(script);
+      workers.push(worker);
+      worker.onmessage = (message) => resolve(message.data);
+      worker.onerror = (error) => reject(new Error(error.message));
+      worker.postMessage('start');
+    })));
+    // The collector may still find a few addresses on the stack.
+    for (const count of freed) assert.ok(count > NODES * 0.9, `${count} of ${NODES} listeners were freed`);
+  } finally {
+    for (const worker of workers) worker.terminate();
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 console.log(`bun web API: ${passed} checks passed${engine ? '' : ' (the engine is not in this library: its checks were skipped)'}`);

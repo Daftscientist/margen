@@ -201,7 +201,12 @@ function numbers(values) {
 
 /**
  * The references a wrapper owns: one, and one more for every later time the engine returned the same object. They are
- * dropped together when the wrapper is collected.
+ * dropped when the wrapper is collected.
+ *
+ * The last one is given back by a call of its own, from this thread. It can end the object and every node below it, with
+ * their listeners, and the engine frees a listener on the thread whose call ended it: that must be this one (see
+ * `callbacks`). So nothing here goes into the library's release queue (`margen_release_later`), which all threads share
+ * and any of them may run.
  */
 class Reference {
   constructor(address, info) {
@@ -210,47 +215,32 @@ class Reference {
     this.count = 1;
   }
 
-  /** Gives back `count` references in one hand-over: the library's queue takes them, and draining it is one call. */
-  release(count) {
-    this.queue(count);
-    core.drainReleaseQueue();
+  /** Gives back all references but one. The object stays, so nothing is freed and this is one hand-over. */
+  releaseExtra() {
+    const extra = this.count - 1;
+    if (extra === 0) return;
+    this.count = 1;
+    const { functions, c } = this.info;
+    if (library.releaseExtra(`${c}_release`, this.address, extra)) return;
+    for (let i = 0; i < extra; i++) functions[`${c}_release`](this.address);
   }
 
-  /** Gives back every reference, before the event loop's next turn. */
-  releaseLater() {
-    this.queue(this.count);
-    drainSoon();
-  }
-
-  queue(count) {
-    this.count -= count;
-    this.info.releaseAddress ??= library.addressOf(`${this.info.c}_release`);
-    for (let i = 0; i < count; i++) core.releaseLater(this.address, this.info.releaseAddress);
+  /** Gives back every reference. */
+  release() {
+    this.releaseExtra();
+    this.count = 0;
+    this.info.functions[`${this.info.c}_release`](this.address);
   }
 }
 
-/** The most extra references a wrapper collects before it gives them back. */
+/** The most references a wrapper collects before it gives back all but one. */
 const MOST_REFERENCES = 64;
-
-/**
- * What a collection finds is released together: the library's queue takes the releases without waiting for the engine's
- * thread, and draining it, in the same turn of the event loop, is one call.
- */
-let draining = false;
-function drainSoon() {
-  if (draining) return;
-  draining = true;
-  queueMicrotask(() => {
-    draining = false;
-    core.drainReleaseQueue();
-  });
-}
 
 const collected = new FinalizationRegistry((reference) => {
   const { live } = reference.info.root;
   if (live.get(reference.address)?.deref() === undefined) live.delete(reference.address);
   try {
-    reference.releaseLater();
+    reference.release();
   } catch {
     // A finalizer must not throw; the object stays alive, which the leak counters of the tests would show.
   }
@@ -324,7 +314,7 @@ function wrap(address, Class) {
   if (known !== undefined) {
     const reference = known[kReference];
     reference.count += 1;
-    if (reference.count >= MOST_REFERENCES) reference.release(MOST_REFERENCES - 1);
+    if (reference.count >= MOST_REFERENCES) reference.releaseExtra();
     return known;
   }
   return adopt(address, info, (classFrom(description) ?? mostSpecific(address, info)).Class.prototype);
