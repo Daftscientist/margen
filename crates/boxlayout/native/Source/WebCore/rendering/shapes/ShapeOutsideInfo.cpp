@@ -38,7 +38,7 @@
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
-#include "RenderBoxStageClients.h"
+#include <WebCore/RenderBoxStageClients.h>
 #include "RenderFragmentContainer.h"
 #include "RenderImage.h"
 #include "RenderView.h"
