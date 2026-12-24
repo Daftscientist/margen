@@ -102,6 +102,14 @@ void SVGFEImageElement::buildPendingResource()
     if (!isConnected())
         return;
 
+    // The fragment of another file belongs to that file: it is not the id of an element in this document.
+    Ref document = this->document();
+    if (document->encodingParseURL(href()).protocolIsData() || SVGURIReference::isExternalURIReference(href(), document)) {
+        requestImageResource();
+        updateSVGRendererForElementChange();
+        return;
+    }
+
     auto target = SVGURIReference::targetElementFromIRIString(href(), treeScopeForSVGReferences());
     if (!target.element) {
         if (target.identifier.isEmpty())

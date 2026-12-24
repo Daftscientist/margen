@@ -243,8 +243,12 @@ void RenderReplaced::paintImplementation(PaintInfo& paintInfo, const LayoutPoint
         drawSelectionTint = false;
     }
 
+    // An SVG root that clips one axis only has no corners to round (CSS Overflow 3, 3.1).
+    bool hasRoundedCorners = style().border().hasBorderRadius()
+        && (!isRenderOrLegacyRenderSVGRoot() || (effectiveOverflowX() == Overflow::Visible) == (effectiveOverflowY() == Overflow::Visible));
+
     bool completelyClippedOut = false;
-    if (style().border().hasBorderRadius()) {
+    if (hasRoundedCorners) {
         completelyClippedOut = borderBoxSize().isEmpty();
         if (!completelyClippedOut) {
             // Push a clip if we have a border radius, since we want to round the foreground content that gets painted.
@@ -257,7 +261,7 @@ void RenderReplaced::paintImplementation(PaintInfo& paintInfo, const LayoutPoint
         if (!isSkippedContentRoot(*this))
             paintReplaced(paintInfo, adjustedPaintOffset);
 
-        if (style().border().hasBorderRadius())
+        if (hasRoundedCorners)
             paintInfo.context().restore();
     }
         

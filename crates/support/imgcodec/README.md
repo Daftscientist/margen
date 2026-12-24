@@ -13,7 +13,7 @@ When WebKit shows an image it hands the bytes it has received to a decoder, whic
 | The bytes of an image file received so far, and whether that is all | The format, how far decoding got, the size, the frame count, each frame's duration, alpha and EXIF orientation, the loop count, a cursor's hot spot |
 | A frame index | The frame's pixels: width by height by 4 bytes, blue, green, red, alpha, in sRGB. For GIF and animated WebP a frame is the whole picture at that point of the animation |
 
-PNG and JPEG pixels with an embedded ICC profile are converted to sRGB. The AVIF and JPEG XL decoders are not built, as in the engine's build configuration ([docs/STUBS.md](../../../docs/STUBS.md)).
+PNG and JPEG pixels with an embedded ICC profile are converted to sRGB. A PNG file that ends too early gives the rows it has: `decode_frame` returns them and `frame_is_complete` says no, as while a file is still arriving. The AVIF and JPEG XL decoders are not built, as in the engine's build configuration ([docs/STUBS.md](../../../docs/STUBS.md)).
 
 ## Rust API
 

@@ -75,12 +75,29 @@ FloatRect SVGLengthContext::resolveRectangle(const SVGElement* context, SVGUnitT
 {
     ASSERT(type != SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN);
     if (type != SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE) {
+        // The sides of the bounding box are 1 long in its own coordinates. Lengths that depend on a font, and calc(), are
+        // resolved there; for the others valueAsPercentage() is exact.
+        SVGLengthContext boundingBoxContext(context);
+        boundingBoxContext.m_viewportSize = FloatSize { 1, 1 };
+        auto fractionOfBoundingBox = [&](const SVGLengthValue& length) -> double {
+            switch (length.lengthType()) {
+            case SVGLengthType::Unknown: // calc()
+            case SVGLengthType::Ems:
+            case SVGLengthType::Exs:
+            case SVGLengthType::Lh:
+            case SVGLengthType::Ch:
+                return length.value(boundingBoxContext);
+            default:
+                return length.valueAsPercentage();
+            }
+        };
+
         auto viewportSize = viewport.size();
         return FloatRect(
-            clampTo<float>(convertValueFromPercentageToUserUnits(x.valueAsPercentage(), x.lengthMode(), viewportSize) + viewport.x()),
-            clampTo<float>(convertValueFromPercentageToUserUnits(y.valueAsPercentage(), y.lengthMode(), viewportSize) + viewport.y()),
-            clampTo<float>(convertValueFromPercentageToUserUnits(width.valueAsPercentage(), width.lengthMode(), viewportSize)),
-            clampTo<float>(convertValueFromPercentageToUserUnits(height.valueAsPercentage(), height.lengthMode(), viewportSize)));
+            clampTo<float>(convertValueFromPercentageToUserUnits(fractionOfBoundingBox(x), x.lengthMode(), viewportSize) + viewport.x()),
+            clampTo<float>(convertValueFromPercentageToUserUnits(fractionOfBoundingBox(y), y.lengthMode(), viewportSize) + viewport.y()),
+            clampTo<float>(convertValueFromPercentageToUserUnits(fractionOfBoundingBox(width), width.lengthMode(), viewportSize)),
+            clampTo<float>(convertValueFromPercentageToUserUnits(fractionOfBoundingBox(height), height.lengthMode(), viewportSize)));
     }
 
     SVGLengthContext lengthContext(context, viewport.size());

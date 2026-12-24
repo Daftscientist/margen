@@ -95,11 +95,19 @@ bool Filter::clampFilterRegionIfNeeded()
 {
     auto scaledFilterRegion = scaledByFilterScale(m_geometry.filterRegion);
 
-    FloatSize clampingScale(1, 1);
-    if (!ImageBuffer::sizeNeedsClamping(scaledFilterRegion.size(), clampingScale))
+    // A picture of the region covers whole pixels, so it can be up to two pixels wider and higher than the region.
+    // An effect gives up on a picture that is larger than the limit, even by one row.
+    auto pictureSize = [&](float reduction) {
+        return scaledFilterRegion.size() * reduction + FloatSize { 2, 2 };
+    };
+
+    float reduction = 1;
+    for (FloatSize clampingScale(1, 1); ImageBuffer::sizeNeedsClamping(pictureSize(reduction), clampingScale); clampingScale = { 1, 1 })
+        reduction *= clampingScale.width() * 0.999f;
+    if (reduction == 1)
         return false;
 
-    m_geometry.scale = m_geometry.scale * clampingScale;
+    m_geometry.scale = m_geometry.scale * reduction;
     return true;
 }
 

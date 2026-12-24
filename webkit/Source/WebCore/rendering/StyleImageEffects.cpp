@@ -58,6 +58,7 @@
 #include "GradientImage.h"
 #include "HostWindow.h"
 #include "ImageBuffer.h"
+#include "ImageQualityController.h"
 #include "MIMETypeRegistry.h"
 #include "NamedImageGeneratedImage.h"
 #include "NodeRenderStyle.h"
@@ -175,7 +176,9 @@ RefPtr<WebCore::Image> StyleImageRenderer::image(const Style::FilterImage& descr
         return &WebCore::Image::nullImage();
 
     auto filteredImage = sourceImage->filteredNativeImage(*cssFilter, [&](GraphicsContext& context) {
-        context.drawImage(*image, sourceImageRect);
+        // The image is brought to its final size here, before the filter, so this is where `image-rendering` counts.
+        auto interpolationQuality = ImageQualityController::interpolationQualityFromStyle(renderer->style()).value_or(InterpolationQuality::Default);
+        context.drawImage(*image, sourceImageRect, { interpolationQuality });
     });
     if (!filteredImage)
         return &WebCore::Image::nullImage();

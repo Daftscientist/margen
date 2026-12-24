@@ -1285,35 +1285,48 @@ std::optional<GlyphData> FontCascade::getEmphasisMarkGlyphData(const AtomString&
         character = mark[0];
 
     std::optional<GlyphData> glyphData(glyphDataForCharacter(character, false, FontVariant::EmphasisMark));
-    return glyphData.value().isValid() ? glyphData : std::nullopt;
+    if (glyphData->isValid())
+        return glyphData;
+
+    // A mark that no font has is drawn as the box that such a character has in text.
+    RefPtr markFont = primaryFont().variantFont(m_fontDescription, FontVariant::EmphasisMark);
+    return markFont ? std::optional { GlyphData { 0, markFont.get() } } : std::nullopt;
 }
 
-int FontCascade::emphasisMarkAscent(const AtomString& mark) const
+// The room above and below the baseline that a mark is drawn on. A mark sits where the same character would be as ruby text.
+// The line of ruby text in vertical text is built around its middle (FontBaseline::Ideographic), for the font of the mark and
+// for the primary font, and its characters are drawn on the alphabetic baseline of the primary font, on a whole pixel.
+static float distanceFromMiddleToAlphabeticBaseline(const FontMetrics& metrics)
 {
-    std::optional<GlyphData> markGlyphData = getEmphasisMarkGlyphData(mark);
-    if (!markGlyphData)
-        return 0;
-
-    RefPtr markFontData = markGlyphData.value().font.get();
-    ASSERT(markFontData);
-    if (!markFontData)
-        return 0;
-
-    return markFontData->fontMetrics().intAscent();
+    return metrics.ascent() - metrics.ascent(FontBaseline::Ideographic);
 }
 
-int FontCascade::emphasisMarkDescent(const AtomString& mark) const
+float FontCascade::emphasisMarkAscent(const AtomString& mark) const
 {
-    std::optional<GlyphData> markGlyphData = getEmphasisMarkGlyphData(mark);
-    if (!markGlyphData)
+    RefPtr markFont = fontForEmphasisMark(mark);
+    if (!markFont)
         return 0;
 
-    RefPtr markFontData = markGlyphData.value().font.get();
-    ASSERT(markFontData);
-    if (!markFontData)
+    RefPtr primaryMarkFont = m_fontDescription.orientation() == FontOrientation::Vertical ? primaryFont().variantFont(m_fontDescription, FontVariant::EmphasisMark) : nullptr;
+    if (!primaryMarkFont)
+        return markFont->fontMetrics().intAscent();
+
+    auto& primaryMetrics = primaryMarkFont->fontMetrics();
+    return std::floor(std::max(markFont->fontMetrics().ascent(FontBaseline::Ideographic), primaryMetrics.ascent(FontBaseline::Ideographic)) + distanceFromMiddleToAlphabeticBaseline(primaryMetrics));
+}
+
+float FontCascade::emphasisMarkDescent(const AtomString& mark) const
+{
+    RefPtr markFont = fontForEmphasisMark(mark);
+    if (!markFont)
         return 0;
 
-    return markFontData->fontMetrics().intDescent();
+    RefPtr primaryMarkFont = m_fontDescription.orientation() == FontOrientation::Vertical ? primaryFont().variantFont(m_fontDescription, FontVariant::EmphasisMark) : nullptr;
+    if (!primaryMarkFont)
+        return markFont->fontMetrics().intDescent();
+
+    auto& primaryMetrics = primaryMarkFont->fontMetrics();
+    return std::ceil(std::max(markFont->fontMetrics().descent(FontBaseline::Ideographic), primaryMetrics.descent(FontBaseline::Ideographic)) - distanceFromMiddleToAlphabeticBaseline(primaryMetrics));
 }
 
 const Font* FontCascade::fontForEmphasisMark(const AtomString& mark) const

@@ -67,6 +67,16 @@ static float deviceScaleFactor(const RenderElement& renderer)
     return protect(renderer.document())->deviceScaleFactor();
 }
 
+// The rectangle grown by `amount` on every side. A negative amount shrinks it, each dimension on its own and only down to
+// `minimumSize`: an outline drawn far inside its box stays twice as wide and as high as its line (CSS UI 4, 3.4).
+static LayoutRect outsetRect(const LayoutRect& rect, LayoutUnit amount, LayoutUnit minimumSize)
+{
+    LayoutSize growth { std::max(amount, (minimumSize - rect.width()) / 2), std::max(amount, (minimumSize - rect.height()) / 2) };
+    auto result = rect;
+    result.inflate(amount >= 0 ? LayoutSize { amount, amount } : growth);
+    return result;
+}
+
 void OutlinePainter::paintOutline(const RenderElement& renderer, const LayoutRect& paintRect) const
 {
     ASSERT(renderer.hasOutline());
@@ -97,9 +107,7 @@ void OutlinePainter::paintOutline(const RenderElement& renderer, const LayoutRec
     auto outlineWidth = Style::evaluate<LayoutUnit>(styleToUse->usedOutlineWidth(), zoom, deviceScaleFactor(renderer));
     auto outlineOffset = Style::evaluate<LayoutUnit>(styleToUse->usedOutlineOffset(), zoom);
 
-    auto outerRect = paintRect;
-    outerRect.inflate(outlineOffset + outlineWidth);
-    // FIXME: This prevents outlines from painting inside the object http://webkit.org/b/12042.
+    auto outerRect = outsetRect(paintRect, outlineOffset + outlineWidth, 2 * outlineWidth);
     if (outerRect.isEmpty())
         return;
 
@@ -212,8 +220,11 @@ void OutlinePainter::paintOutlineWithLineRects(const RenderInline& renderer, con
         auto rect = lineRects[index];
 
         rect.moveBy(paintOffset);
-        rect.inflate(outlineOffset + outlineWidth / 2);
-        pixelSnappedRects.append(snapRectToDevicePixels(rect, deviceScaleFactor));
+        rect = outsetRect(rect, LayoutUnit { outlineOffset + outlineWidth }, LayoutUnit { 2 * outlineWidth });
+        // The outer edge is on whole pixels. The path is the middle of the line, which is stroked with the outline's width.
+        auto middleOfLine = snapRectToDevicePixels(rect, deviceScaleFactor);
+        middleOfLine.inflate(-outlineWidth / 2);
+        pixelSnappedRects.append(middleOfLine);
     }
     auto path = pathWithShrinkWrappedRects(pixelSnappedRects, styleToUse->border().radii, outlineOffset, styleToUse->writingMode(), zoom, deviceScaleFactor);
     if (path.isEmpty()) {
@@ -424,6 +435,15 @@ bool OutlinePainter::collectFocusRingRectsForBlock(const RenderBlock& renderer, 
 
         for (CheckedRef box : childrenOfType<RenderBox>(renderer))
             collectFocusRingRectsForChildBox(box, rects, additionalOffset, paintContainer);
+
+        // An inline element can be taller than its line, and can hold boxes of its own.
+        for (CheckedRef renderInline : childrenOfType<RenderInline>(renderer)) {
+            if (renderInline->style().pseudoElementType())
+                continue;
+            // As in collectFocusRingRectsForInline(): what a layer holds is relative to the container of the layer.
+            auto offset = renderInline->hasLayer() ? flooredLayoutPoint(renderInline->localToContainerPoint(FloatPoint(), paintContainer)) : additionalOffset;
+            collectFocusRingRectsForInline(renderInline, rects, offset, paintContainer);
+        }
     }
 
     return true;

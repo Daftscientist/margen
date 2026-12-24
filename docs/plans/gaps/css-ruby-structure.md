@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 54 (54 WPT reftests); the list is [tests/css-ruby-structure.txt](tests/css-ruby-structure.txt) |
+| Tests in this group | 55 (55 WPT reftests); the list is [tests/css-ruby-structure.txt](tests/css-ruby-structure.txt) |
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `stylecompose`, `cssparse` |
 | Effort estimate | 5 days |
@@ -12,7 +12,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 ### Cause
 
-The tests of CSS Ruby beside overhang: the anonymous boxes a ruby makes, `ruby-align` when the base is wider, lines that break inside a base, white space between bases, and `ruby-merge`, which is not in `CSSProperties.json`. Many depend on pairing (group 190).
+The tests of CSS Ruby beside overhang: the anonymous boxes a ruby makes, `ruby-align` when the base is wider, lines that break inside a base, white space between bases, and `ruby-merge`, which is not in `CSSProperties.json`. Many depend on pairing (group 190). The reference of `css/css-text-decor/text-emphasis-style-008.html` needs the white space between bases to disappear; the emphasis marks of that test are right (added by `gap-paint-2`, 2026-12-24).
 
 Examples: `css/css-ruby/break-within-bases/basic.html`, `css/css-ruby/ruby-box-generation-002.html`.
 

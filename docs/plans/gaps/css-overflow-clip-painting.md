@@ -4,11 +4,11 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 32 (32 WPT reftests); the list is [tests/css-overflow-clip-painting.txt](tests/css-overflow-clip-painting.txt) |
+| Tests in this group | 32 (32 WPT reftests) when it was opened; 2 left in [tests/css-overflow-clip-painting.txt](tests/css-overflow-clip-painting.txt) |
 | First goal (stage) | paint |
 | Crates | `paintcompose`, `rendertree`, `cssparse` |
 | Effort estimate | 3 days |
-| How sure the cause is | probable (tests and rendered pages read; the engine code was not followed to the line) |
+| How sure the cause is | checked (tests, rendered pages and engine code read) |
 | Related groups | 91 in the [conformance gap list](../conformance-gaps.md) |
 
 ### Cause
@@ -34,3 +34,22 @@ Examples: `css/css-overflow/clip-008.html`, `css/css-overflow/overflow-clip-marg
 - `crates/rendertree/native/Source/WebCore/rendering/RenderBox.cpp`
 - `crates/paintcompose/native/Source/WebCore/rendering/`
 - tests next to the code you change, and this brief if the cause turns out to be different
+
+### Result (`gap-paint-2`, 2026-12-24)
+
+25 of 32 pass with the package's changes outside its paths, 3 without them.
+
+Checked causes, and what was done:
+
+- **The clip was made at the padding box**, whatever box `overflow-clip-margin` named. `RenderBox::overflowClipShape()` now computes the edge once, on each side, with corners that grow as those of a shadow do. Painting, clip rectangles and visual overflow use it, for blocks, `<svg>` elements and columns.
+- **A box that clips one axis only** had rounded corners. It has none now.
+- **An inline element with a layer** cut off what overflows from the inline blocks in it.
+
+What is left:
+
+| Test | Cause |
+|---|---|
+| `overflow-clip-margin-010.html` | 2 pixels, at most 4 of 255: smoothing at the corner |
+| `overflow-clip-margin-border-radius.html` | 8 pixels, at most 8 of 255: a clip is smoothed a little differently from a filled shape, which the reference has |
+| `overflow-img.html`, `-border-radius`, `-object-position`, `-svg` | `overflow: visible` on images is not built: moved to group 240 ([replaced elements](css-overflow-replaced.md)) |
+| `overflow-img-scroll-non-replaced.html` | The `alt` text of an image is not laid out as text: moved to group 240 |

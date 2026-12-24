@@ -108,6 +108,12 @@ void RenderImage::paintIncompleteImageOutline(PaintInfo& paintInfo, LayoutPoint 
     context.drawRect(snapRectToDevicePixels(LayoutRect({ paintOffset.x() + borderWidths.left() + padding.left(), paintOffset.y() + borderWidths.top() + padding.top() }, contentSize), protect(document())->deviceScaleFactor()), borderWidth);
 }
 
+// An image that is made here, such as filter() or a gradient, has no file.
+static bool hasImageToPaint(const RenderImageResource& resource)
+{
+    return resource.cachedImage() || resource.imagePtr();
+}
+
 static bool NODELETE isDeferredImage(Element* element)
 {
     auto* image = dynamicDowncast<HTMLImageElement>(element);
@@ -245,7 +251,7 @@ void RenderImage::paintReplacedImplementation(PaintInfo& paintInfo, const Layout
         return;
     }
 
-    if (!imageResource().cachedImage() || shouldDisplayBrokenImageIcon()) {
+    if (!hasImageToPaint(imageResource()) || shouldDisplayBrokenImageIcon()) {
         paintMissingImageState(paintInfo, paintOffset);
         return;
     }
@@ -352,7 +358,7 @@ void RenderImage::paintAreaElementFocusRing(PaintInfo& paintInfo, const LayoutPo
 
 ImageDrawResult RenderImage::paintIntoRect(PaintInfo& paintInfo, const FloatRect& rect)
 {
-    if (!imageResource().cachedImage() || imageResource().errorOccurred() || rect.width() <= 0 || rect.height() <= 0)
+    if (!hasImageToPaint(imageResource()) || imageResource().errorOccurred() || rect.width() <= 0 || rect.height() <= 0)
         return ImageDrawResult::DidNothing;
 
     RefPtr<Image> img = imageResource().image(flooredIntSize(rect.size()));
@@ -386,8 +392,8 @@ ImageDrawResult RenderImage::paintIntoRect(PaintInfo& paintInfo, const FloatRect
     if (drawResult == ImageDrawResult::DidNothing)
         drawResult = paintInfo.context().drawImage(*img, rect, options);
 
-    if (drawResult == ImageDrawResult::DidRequestDecoding)
-        protect(imageResource().cachedImage())->addClientWaitingForAsyncDecoding(protect(cachedImageClient()));
+    if (RefPtr cachedImage = imageResource().cachedImage(); cachedImage && drawResult == ImageDrawResult::DidRequestDecoding)
+        cachedImage->addClientWaitingForAsyncDecoding(protect(cachedImageClient()));
 
 #if USE(SYSTEM_PREVIEW)
     RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element());
