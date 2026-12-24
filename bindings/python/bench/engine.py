@@ -9,12 +9,15 @@ each call waits for the engine's. The loop around the calls is measured too and 
 """
 
 import gc
+import os
 import statistics
 import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+# MARGEN_BINDINGS is a bindings folder to measure the package of (another commit's), instead of the one next to this file.
+BINDINGS = Path(os.environ.get("MARGEN_BINDINGS") or Path(__file__).resolve().parents[2])
+sys.path.insert(0, str(BINDINGS / "python" / "src"))
 
 import margen  # noqa: E402
 

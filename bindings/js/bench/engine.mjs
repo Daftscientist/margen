@@ -16,7 +16,8 @@ if (where === 'direct') {
   const { symbols } = dlopen(process.env.MARGEN_LIBRARY, { margen_init_document_thread: { args: [], returns: 'bool' } });
   if (!symbols.margen_init_document_thread()) throw new Error('the engine already has a thread');
 }
-const margen = createRequire(import.meta.url)('../lib');
+// MARGEN_BINDINGS is a bindings folder to measure the package of (another commit's), instead of the one next to this file.
+const margen = createRequire(import.meta.url)(process.env.MARGEN_BINDINGS ? `${process.env.MARGEN_BINDINGS}/js/lib` : '../lib');
 
 const ROUNDS = 9;
 const ROUND_MILLISECONDS = 50;

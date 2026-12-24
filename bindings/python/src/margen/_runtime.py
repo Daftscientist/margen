@@ -689,12 +689,6 @@ _element_classes: Dict[str, type] = {}
 
 def _most_specific(pointer: int, cls):
     """The most specific class of an object known to be a `cls`, by the library's checked casts."""
-    if not cls._children:
-        return cls
-    return run_on_document_thread(lambda: _search_class(pointer, cls))   # one hand-over for all the questions
-
-
-def _search_class(pointer: int, cls):
     while cls._children:
         if cls._c_name in ("margen_element", "margen_html_element"):
             return _element_class(pointer, cls)
@@ -731,7 +725,10 @@ def _element_class(pointer: int, cls):
     if html is not cls and not html._is(pointer):
         return cls
 
-    _element_classes[name] = found = next((child for child in html._children if child._is(pointer)), html)
+    def search():
+        return next((child for child in html._children if child._is(pointer)), html)
+
+    _element_classes[name] = found = run_on_document_thread(search)   # one hand-over for all the casts
     return found
 
 
