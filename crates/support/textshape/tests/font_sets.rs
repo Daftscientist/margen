@@ -190,3 +190,22 @@ fn text_widths_have_no_rounding_error() {
         assert_eq!(font.width("12345678"), 8.0 * width, "at {size}px");
     }
 }
+
+/// `font-kerning` is not part of what the engine chooses fonts by, but it changes the width of a text. The widths of
+/// two live cascades that differ only in it must not mix, whichever is measured first (WebKit bug 160251).
+#[test]
+fn cascades_that_differ_only_in_kerning_share_no_widths() {
+    textshape::install();
+    let font = |kerning| {
+        let mut desc = description("serif");
+        desc.set_kerning(kerning);
+        FontCascade::new(&desc)
+    };
+    let (kerned, unkerned, auto) = (font(Some(true)), font(Some(false)), font(None));
+    for text in ["AVAVA", "To"] {
+        let width = kerned.width(text);
+        assert!(width < unkerned.width(text), "{text}: {width} and {}", unkerned.width(text));
+        assert_eq!(auto.width(text), width, "{text}");
+        assert_eq!(kerned.width(text), width, "{text}");
+    }
+}

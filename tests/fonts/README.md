@@ -20,7 +20,7 @@ The whole engine finds fonts through Fontconfig. The [WPT runner](../../scripts/
 
 The faces in `extra/` are unchanged files of the Noto fonts (SIL Open Font License 1.1), from the Debian package `fonts-noto-core` 20201225.
 
-- **Noto Sans Bold, Noto Serif Bold, Noto Sans Mono Bold.** The bundle has regular weights only, and WebCore makes a bold by drawing the regular twice. Pages that set `font-synthesis: none`, or compare text split over several boxes, need a real bold face. So the reference tests draw bold text from a file, and a program with only the bundle draws a synthetic bold.
+- **Noto Sans Bold, Noto Serif Bold, Noto Sans Mono Bold.** The bundle has regular weights only, and the engine makes a bold by thickening the outlines of the regular. Pages that set `font-synthesis: none`, or compare text split over several boxes, need a real bold face. So the reference tests draw bold text from a file, and a program with only the bundle draws a synthetic bold.
 - **Noto Serif Ahom and Noto Sans Grantha.** Two LayoutTests check the shaping of these scripts.
 
 A family that is not installed must stay unanswered in the configuration. Skia takes a substitute with a strong binding as the family it asked for, and the rest of the page's `font-family` list is then never tried. The check covers this.
@@ -45,6 +45,9 @@ The other 15 of the full run are not in the subset:
 
 - **The old pass was wrong (3).** `white-space/trailing-ideographic-space-003`, `-006` and `-008` showed missing-glyph boxes for Japanese text. With the text drawn, the line breaks before the space that should hang.
 - **No font for the text (8).** `CSS2/fonts/font-family-013` and `fonts-013` need Times New Roman, Arial and Courier New. `font-feature-settings-tibetan`, `css3-text-line-break-opclns-201` and `letter-spacing-ligatures-004` need Tibetan or Khmer, `font-variant-emoji-1` a colour emoji font next to a text one, `matching/font-unicode-PUA-primary-font` an Arial, and `font-variant-ligatures-11` the Arabic presentation forms that the bundled Arabic subset leaves out.
-- **A small difference with the new font (4).** In `tab-size-inheritance-001` and `white-space-pre-wrap-trailing-spaces-021` a box is one pixel higher or lower than in the reference with Noto Sans Mono. In `css3-counter-styles-016` and `text-combine-upright-rtl-002` the Hebrew text looks the same and differs in some pixels at its edges. The cause in the engine was not looked into.
+- **A small difference with the new font (4).** The causes were found on 2026-12-23:
+  - `tab-size-inheritance-001` puts an empty 20px box after a tab in 20px `monospace`. The ascent of Noto Sans Mono is 21px, so the box sits one pixel lower than the plain block of the reference. The layout is right; the test passes with a font whose ascent is at most its size.
+  - `white-space-pre-wrap-trailing-spaces-021` has 32px `monospace` in lines of 40px. The text area of Noto Sans Mono is 44px tall, so the background of the text covers a pixel of the border. The reference clips its content. The layout is right for this font.
+  - `css3-counter-styles-016` and `text-combine-upright-rtl-002` measured Hebrew text in another direction than they painted it, so the width had the kerning of other pairs of letters. That was a fault of the engine, fixed on 2026-12-23.
 
 Of the 28 gained, 8 are counter styles in scripts such as Georgian and Myanmar. The bundle has no font for them, so both pages show missing-glyph boxes: these passes say little.

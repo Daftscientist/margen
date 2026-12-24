@@ -140,12 +140,9 @@ inline bool computeSyntheticItalic(bool hasSlopeVariationAxis, const FontDescrip
     // No explicit font-style descriptor (auto): the variable font's slnt/ital axis handles slope, so don't synthesize.
     if (hasSlopeVariationAxis && !explicitlyDeclaredSlope)
         return false;
-    auto declaredSlopeMax = explicitlyDeclaredSlope
-        .transform([](auto range) { return range.maximum; })
-        .value_or(normalItalicValue());
+    auto declaredSlope = explicitlyDeclaredSlope.value_or(FontSelectionRange { normalItalicValue() });
     return fontDescription.allowsItalicOrObliqueFontSynthesisStyle()
-        && isItalic(fontDescription.fontStyleSlope())
-        && !isItalic(declaredSlopeMax);
+        && needsSyntheticOblique(fontDescription.fontStyleSlope(), declaredSlope.minimum, declaredSlope.maximum);
 }
 
 } // namespace WebCore

@@ -66,6 +66,14 @@ let bold = FontRequest { weight: 600.0, ..FontRequest::default() };
 assert_eq!(select_face(bold, &faces), Some(1));
 ```
 
+## Slant and weight that a font does not have
+
+- **Oblique.** A font with no slope of its own is slanted by the angle of `font-style: oblique <angle>`, 14 degrees for `italic`. Vertical text is slanted along its line.
+- **Bold.** Skia thickens the outline of a font that has no bold face.
+- **SVG glyphs.** Glyphs that a font draws with SVG are drawn by Skia's SVG module, which `install` switches on.
+
+Upright glyphs in vertical text are still placed with the metrics of horizontal text ([STUBS.md](../../../docs/STUBS.md)).
+
 The C++ API for the paint backend is `FontSkia.h` (a font's `SkFont`, a text blob of its glyphs) and `FontRenderOptionsSkia.h` (the font render options in Skia's types).
 
 ## Crates it pulls in

@@ -71,4 +71,4 @@ Keep a set across jobs by retaining its handle. Restore the previous set on ever
 
 ## Reference tests
 
-The [two-host comparison](../tests/fonts/README.md) checks glyph identifiers, families and advance bits. The Rust layout, paint and PNG tests also use the bundle. The separate WPT and LayoutTests runners still include system fonts. The [private Fontconfig file](../tests/fonts/README.md#whole-engine-reference-tests) is ready for those runners. A change to a subset or a shaping library can change glyph numbers or metrics, so review reference output when updating either.
+The [two-host comparison](../tests/fonts/README.md) checks glyph identifiers, families and advance bits. The Rust layout, paint and PNG tests also use the bundle. The WPT and LayoutTests runners give the whole engine the same fonts through a [private Fontconfig file](../tests/fonts/README.md#whole-engine-reference-tests), and never read the fonts of the machine. A change to a subset or a shaping library can change glyph numbers or metrics, so review reference output when updating either.

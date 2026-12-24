@@ -3,7 +3,6 @@ wpt-reftest	css/css-fonts/cluster-matching-canonical-equivalence-001.html
 wpt-reftest	css/css-fonts/cluster-matching-canonical-equivalence-002.html
 wpt-reftest	css/css-fonts/cluster-matching-canonical-equivalence-003.html
 wpt-reftest	css/css-fonts/font-face-unicode-range-nbsp.html
-wpt-reftest	css/css-fonts/font-feature-resolution-002.html
 wpt-reftest	css/css-fonts/font-feature-settings-tibetan.html
 wpt-reftest	css/css-fonts/font-kerning-03.html
 wpt-reftest	css/css-fonts/font-size-adjust-metrics-override.html
@@ -27,6 +26,4 @@ wpt-reftest	css/css-fonts/metrics-override-small-lineheight.html
 wpt-reftest	css/css-fonts/separators.html
 wpt-reftest	css/css-fonts/synthetic-bold-combining-mark-001.html
 wpt-reftest	css/css-fonts/synthetic-bold-combining-mark-002.html
-wpt-reftest	css/css-fonts/test-synthetic-italic-2.html
-wpt-reftest	css/css-fonts/test-synthetic-italic-3.html
 wpt-reftest	css/css-fonts/variations/ital-variable.html

@@ -2246,6 +2246,24 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 
 **Result.** The crate builds and passes its tests on its own. The accessibility dumps of 1,798 pages (samples, web-platform-tests and LayoutTests) from the whole engine are byte for byte the same as before. What the crate does not do alone is in [plans/axtree.md](plans/axtree.md).
 
+## 2026-12-23: fonts: the angle of an oblique, what shaped text is shared by, and tests that need macOS
+
+**Problem.** Groups 50, 58, 59 and 66 of the conformance gap list had causes that nobody had confirmed, and `font-style: oblique <angle>` ignored its angle.
+
+**Decision.**
+- **A synthetic oblique has the angle of the page.** A face is slanted when the page asks for a slope and the face has less than that and less than italic text. WebKit slants from 14 degrees up, always by 14, and never to the left. CSS Fonts 4 asks for the angle, and the web-platform-tests `test-synthetic-italic-2` and `-3` check it. A face that leans to one side is not slanted to the other, because it is an oblique face already.
+- **In vertical text the slant goes along the line**, as WebKit's Core Text code and the web-platform-tests have it. Skia cannot slant a font that way, so the text is drawn one glyph at a time with a rotation and a scale that add up to the slant. Text that is horizontal or upright keeps the usual path.
+- **Kerning is part of the key by which font cascades share shaped text.** It is not part of `FontDescription`, which also chooses fonts and would then load each font twice.
+- **Skia's decoder for SVG glyphs is installed with the font backend.** WebKitGTK does it in the `main()` of its web process, which Margen does not have.
+- **A test that needs a font or a drawing of macOS stays failing, with its cause in its brief.** No font is added for one test, and no reference is changed.
+
+**Alternatives.**
+- Add kerning to `FontDescription`. Rejected: every font with and without kerning would be a font of its own in the caches.
+- Slant vertical text by drawing each glyph as a path. Rejected: colour glyphs have no path.
+- Take British hyphenation patterns from a browser installed on the machine. Rejected: they are in a compiled form without their source or licence text.
+
+**Result.** 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,511 tests.
+
 ## 2026-12-23: a document without a browser acts as a top-level page
 
 **Problem.** The document of a `Window` has no browser behind it: no page, no frame, nothing that tells it whether it has the keyboard focus. WebKit asks those things before it shows a popover, moves the focus, submits a form or fires `invalid` events, and took "no answer" for "no". So on a `Window` popovers did not open, `focus()` did nothing and forms never fired `submit`.

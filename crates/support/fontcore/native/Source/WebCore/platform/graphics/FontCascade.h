@@ -283,15 +283,7 @@ private:
         return m_fontDescription.textRenderingMode() != TextRenderingMode::OptimizeSpeed;
     }
 
-    bool computeEnableKerning() const
-    {
-        auto kerning = m_fontDescription.kerning();
-        if (kerning == Kerning::Normal)
-            return true;
-        if (kerning == Kerning::NoShift)
-            return false;
-        return advancedTextRenderingMode();
-    }
+    bool computeEnableKerning() const { return m_fontDescription.enablesKerning(); }
 
     bool computeRequiresShaping() const
     {

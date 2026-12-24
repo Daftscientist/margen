@@ -2921,10 +2921,11 @@ void Document::implicitClose()
 
 RefPtr<FontLoadRequest> Document::fontLoadRequest(const String& url, bool isSVG, bool isInitiatingElementInUserAgentShadowTree, LoadedFromOpaqueSource loadedFromOpaqueSource)
 {
-    RefPtr cachedFont = protect(fontLoader())->cachedFont(encodingParseURL(url), isSVG, isInitiatingElementInUserAgentShadowTree, loadedFromOpaqueSource);
+    auto fontURL = encodingParseURL(url);
+    RefPtr cachedFont = protect(fontLoader())->cachedFont(URL { fontURL }, isSVG, isInitiatingElementInUserAgentShadowTree, loadedFromOpaqueSource);
     if (!cachedFont)
         return nullptr;
-    return CachedFontLoadRequest::create(*cachedFont, *this);
+    return CachedFontLoadRequest::create(*cachedFont, *this, fontURL.fragmentIdentifier().toString());
 }
 
 void Document::beginLoadingFontSoon(FontLoadRequest& request)

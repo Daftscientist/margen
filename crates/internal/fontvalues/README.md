@@ -23,7 +23,7 @@ It also holds the system font table: the family, size and weight of the CSS syst
 
 ## Rust API
 
-The Rust API is a window onto the engine for tests and tools; the crates above use the C++ types directly. It is in [src/lib.rs](src/lib.rs): `select_face`, `bolder_weight`, `lighter_weight`, `script_for_locale`, `GenericFamilies`, `FontDescription`, `family_names_equal`, `size_adjust_aspect`, `size_adjusted`, `feature_settings`, `spacing_class`. `fontcore` and `textshape` re-export them. All calls run on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)). The crate does no I/O.
+The Rust API is a window onto the engine for tests and tools; the crates above use the C++ types directly. It is in [src/lib.rs](src/lib.rs): `select_face`, `bolder_weight`, `lighter_weight`, `needs_synthetic_oblique`, `script_for_locale`, `GenericFamilies`, `FontDescription`, `family_names_equal`, `size_adjust_aspect`, `size_adjusted`, `feature_settings`, `spacing_class`. `fontcore` and `textshape` re-export them. All calls run on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)). The crate does no I/O.
 
 ```rust
 use fontvalues::{script_for_locale, select_face, FaceCapabilities, FontRequest};

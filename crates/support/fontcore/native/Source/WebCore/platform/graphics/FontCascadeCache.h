@@ -223,14 +223,16 @@ struct FontCascadeCacheKey {
     unsigned fontSelectorId { 0 };
     unsigned fontSelectorVersion { 0 };
     bool hasComplexFontSelector { true };
-
+    // FontCascadeFonts caches the widths and glyphs of shaped text, and those depend on kerning, which is not part of
+    // the FontDescription.
+    bool enablesKerning { true };
 
     friend bool operator==(const FontCascadeCacheKey&, const FontCascadeCacheKey&) = default;
 };
 
 inline void add(Hasher& hasher, const FontCascadeCacheKey& key)
 {
-    add(hasher, key.fontDescriptionKey, key.families, key.fontSelectorId, key.fontSelectorVersion);
+    add(hasher, key.fontDescriptionKey, key.families, key.fontSelectorId, key.fontSelectorVersion, key.enablesKerning);
 }
 
 struct FontCascadeCacheEntry {

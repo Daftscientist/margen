@@ -17,6 +17,8 @@ The lines that `text-align: justify-all` and `text-align-last` should stretch co
 
 Examples: `css/css-text/text-align/text-align-justify-block-in-inline.html`, `css/css-text/text-align/text-align-last-justify-br.html`.
 
+Found 2026-12-23 by the package `gap-text-fonts-g`: `text-align-match-parent-05` needs `text-align` to set `text-align-last` too. In WebKit `text-align` is the property that CSS Text 4 calls `text-align-all`.
+
 ### Brief
 
 1. Fix the three in the code that gives out the free space of a line.

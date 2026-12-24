@@ -74,6 +74,9 @@ FontBackendKey skiaFontBackendKey();
 // the font's scale when the font has subpixel positions. Shaping and font metrics both measure with this, so they agree.
 void skiaGlyphAdvances(const SkFont&, std::span<const SkGlyphID>, std::span<SkScalar> advances);
 
+// What a font at this size carries besides its face. A synthetic oblique gets the angle the description asks for.
+FontMetadata skiaFontMetadata(float size, const FontDescription&, bool syntheticBold, bool syntheticOblique);
+
 // The face the default font and the generic family `serif` use. The bundled fonts include it; with fontconfig it is
 // chosen when it is installed, else fontconfig's `serif`.
 constexpr ASCIILiteral defaultSerifFamily = "Noto Serif"_s;
@@ -98,6 +101,10 @@ public:
     static const SkiaFontFace& face(const FontPlatformData&);
 
     const SkFont& skFont() const LIFETIME_BOUND { return m_font; }
+    // How far upright glyphs of vertical text are sheared for a synthetic oblique: the distance a point moves down per
+    // unit to the right. The SkFont can only shear along the baseline, so buildTextBlob() applies this. Zero for
+    // horizontal text, whose shear is in the SkFont.
+    float verticalObliqueSkew() const { return m_verticalObliqueSkew; }
     SkiaHarfBuzzFont& harfBuzzFont() const { return m_hbFont.get(); }
     // The HarfBuzz font at this face's size.
     hb_font_t* hbFont() const;
@@ -108,6 +115,7 @@ public:
     // FontBackendFace
     FontBackendKey backendKey() const final;
     Ref<FontBackendFace> copyWithSize(float) const final;
+    Ref<FontBackendFace> copyWithOrientation(FontOrientation) const final;
     unsigned hash() const final;
     bool isEqual(const FontBackendFace&) const final;
     String familyName() const final;
@@ -130,6 +138,7 @@ private:
     const Ref<SkiaHarfBuzzFont> m_hbFont;
     Vector<hb_feature_t> m_features;
     const VerticalMetrics m_verticalMetrics;
+    float m_verticalObliqueSkew { 0 };
 };
 
 class SkiaFontCache final : public FontCacheBackend {

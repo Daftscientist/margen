@@ -146,7 +146,14 @@ def suite_fonts(out):
     os.makedirs(out, exist_ok=True)
     layouttest_dumps.webkit_font_env(out)
     names = os.path.join(layouttest_dumps.CHECKOUT, layouttest_dumps.WEBKIT_FONTS, "fonts.conf")
-    return [os.path.join(out, "fonts")], [os.path.join(ROOT, "tests", "layouttests", "fonts.conf"), names]
+    # FontWithFeatures, the font of the tests of OpenType features: only the macOS runner installs it, and
+    # fast/text/multiple-feature-properties.html compares nothing without it.
+    features = os.path.join(out, "feature-fonts")
+    os.makedirs(features, exist_ok=True)
+    for name in ("FontWithFeatures.otf", "FontWithFeatures.ttf"):
+        if not os.path.lexists(os.path.join(features, name)):
+            os.symlink(os.path.join(LAYOUT_TESTS, "css3", "resources", name), os.path.join(features, name))
+    return [os.path.join(out, "fonts"), features], [os.path.join(ROOT, "tests", "layouttests", "fonts.conf"), names]
 
 
 def run(out, workers, update):

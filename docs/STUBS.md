@@ -802,11 +802,23 @@ These values parse, compute and serialize as the specifications say, and the web
 | `outline-color: auto` | Always computes to `currentcolor`; the specification keeps `auto` where `outline-style` is `auto` too. Removed when the value is kept. |
 | `user-select: contain` | Selects like `text`: a selection that starts in the element can leave it. The property is inherited, as in WebKit, where the specification derives the used value of `auto` from the parent. Removed when selection respects the element. |
 
+## Fonts: angles, vertical text and font data (2026-12-23)
+
+What the font crates leave out after groups 50, 58, 59 and 66 of the [conformance gap list](plans/conformance-gaps.md). Nothing was stubbed.
+
+| What | Status |
+|---|---|
+| Upright glyphs in vertical text | Drawn from their horizontal origin and advanced by their horizontal width, and the vertical forms of the font are used only in text that needs shaping. The same in WebKitGTK. Removed by [group 160](plans/gaps/lt-upright-vertical-origin.md). |
+| `font-style: oblique <angle>` | A face with no slope of its own is slanted by the angle, up to 80 degrees. A face that leans is not slanted to the other side. |
+| Glyphs that differ by language | Work with a font that has rules for the language. The bundled fonts have none: the Chinese and Japanese subset has one design for all regions. |
+| Synthetic bold | Skia thickens the outline. Core Graphics draws the glyph twice, so a few pixels differ from WebKit on macOS. Not a goal. |
+| Outlines of upright vertical text in a made-up oblique | The drawn glyphs are slanted along the line, but outlines taken from the same font (`skiaPathForGlyph`) are upright. No enrolled test shows it. Removed when that function applies the same slant. |
+
 ## Hyphenation (2026-12-22)
 
 | What | Status |
 |---|---|
-| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`, and with `-webkit-locale` set to `en`, `en-US` or `en_US`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
+| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`, and with `-webkit-locale` set to `en`, `en-US` or `en_US`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. British patterns (`hyph-en-gb`) are not in the repository or the pinned suites; adding them needs the file, with a licence that allows shipping it. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
 | `hyphens: auto` in any other language | Does nothing, as in a browser without a dictionary for the language. `hyphens: manual` and soft hyphens work in every language. Removed when a host can supply patterns, or when more languages are built in ([DECISIONS.md](DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
 | Line breaks equal to those of macOS | Not a goal. Four LayoutTests have them written into the reference and still fail ([group 66](plans/gaps/lt-hyphenation.md#result)). |
 
