@@ -2836,6 +2836,8 @@ path = [
     "**/ImageAdapter.cpp",
     "**/ImageAdapter.h",
     "**/ImageAdapterGLib.cpp",
+    "**/ImageAlpha.cpp",
+    "**/ImageAlpha.h",
     "**/ImageAnalysisQueue.cpp",
     "**/ImageAnalysisQueue.h",
     "**/ImageBackingStore.h",
