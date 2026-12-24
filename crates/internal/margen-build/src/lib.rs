@@ -21,7 +21,7 @@
 use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 mod ffi;
 pub mod lto;
@@ -214,9 +214,14 @@ impl Native {
         dirs.push(forward);
         // Last, so that nothing a crate vendors is shadowed by a published directory.
         dirs.extend(self.published.include.iter().cloned());
+        // Windows allows a command 32,767 characters, and the crates high in the graph name over 400 directories. From
+        // the crate's own directory, where Cargo runs build scripts and so the compiler, their names are a third shorter,
+        // and as long in every checkout. (A response file would not do: sccache does not cache a command that has one, or
+        // reads it and starts the compiler with the long command after all.)
+        let here = if cfg!(windows) { std::env::current_dir().ok() } else { None };
         for d in dirs {
             if d.is_dir() {
-                build.include(d);
+                build.include(here.as_deref().and_then(|here| relative_to(here, &d)).unwrap_or(d));
             }
         }
         for (name, value) in &self.published.defines {
@@ -387,6 +392,22 @@ pub fn merge_roots(entries: &[PathBuf]) -> Vec<PathBuf> {
         out.push((*root).clone());
     }
     out
+}
+
+/// The path that leads from the directory `from` to `to`, both absolute; `None` when there is none, because they are on
+/// different drives of a Windows machine, or when one of them holds a `..`, which a link could make mean something else.
+fn relative_to(from: &Path, to: &Path) -> Option<PathBuf> {
+    if !from.is_absolute() || !to.is_absolute() || from.components().chain(to.components()).any(|c| c == Component::ParentDir) {
+        return None;
+    }
+    let shared = from.components().zip(to.components()).take_while(|(a, b)| a == b).count();
+    // The drive is the first component on Windows; on other systems `/` is, which all absolute paths share.
+    if shared == 0 {
+        return None;
+    }
+    let up = from.components().skip(shared).map(|_| Component::ParentDir);
+    let path: PathBuf = up.chain(to.components().skip(shared)).collect();
+    Some(if path.as_os_str().is_empty() { PathBuf::from(".") } else { path })
 }
 
 fn collect_dirs(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -600,6 +621,20 @@ mod tests {
     #[should_panic(expected = "cannot be published")]
     fn defines_with_whitespace_are_refused() {
         defines_value(&[("A", Some("two words"))]);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn relative_paths_lead_from_one_directory_to_another() {
+        let relative = |from: &str, to: &str| relative_to(Path::new(from), Path::new(to));
+        assert_eq!(relative("/m/crates/boxlayout", "/m/crates/svgdom/native/Source"), Some(PathBuf::from("../svgdom/native/Source")));
+        assert_eq!(relative("/m/crates/boxlayout", "/m/crates/boxlayout/native"), Some(PathBuf::from("native")));
+        // A name that only starts the same is another directory.
+        assert_eq!(relative("/m/crates/svg", "/m/crates/svgdom"), Some(PathBuf::from("../svgdom")));
+        assert_eq!(relative("/m/crates", "/usr/include"), Some(PathBuf::from("../../usr/include")));
+        assert_eq!(relative("/m", "/m"), Some(PathBuf::from(".")));
+        assert_eq!(relative("/m/link/../crates", "/m/native"), None);
+        assert_eq!(relative("crates", "/m/native"), None);
     }
 
     #[test]
