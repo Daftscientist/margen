@@ -40,7 +40,7 @@ Examples: `css/css-text/hanging-punctuation/hanging-punctuation-last-001.xht`, `
 
 Checked causes, and what was done:
 
-- **Other space separators hang** at the end of a line: U+1680, U+2000 to U+200A, U+202F, U+205F and U+3000 (`OtherSpaceSeparators.h`). With `white-space: break-spaces` they take room and there is a break after each.
+- **Other space separators hang** at the end of a line: U+1680, U+2000 to U+200A, U+202F, U+205F and U+3000 (`OtherSpaceSeparators.h`). With `white-space: break-spaces` they take room, and there is a break after each except U+2007 and U+202F, which never allow one.
 - **A collapsible space within a sequence that hangs hangs too**, and does not end the line.
 - **A carriage return is treated like a space**, as CSS Text says.
 - **`white-space-trim: discard-inner`** removes the white space at both ends of a block.

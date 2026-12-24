@@ -310,11 +310,29 @@ fn a_space_inside_unbreakable_content_does_not_make_it_fit() {
 }
 
 #[test]
+fn the_same_text_hangs_its_spaces_whatever_style_it_had_before() {
+    // Where a text can break is remembered for other boxes with the same text. In the "pre" box no space hangs, in the second one they do.
+    let text = "aa\u{3000}\u{3000}bb\u{3000}cc dd";
+    let first_line_left = |before: &str| {
+        let (doc, layout) =
+            laid_out(&format!("{before}<div id=d style='width: 40px; text-align: right; white-space: pre-wrap'>{text}</div>"));
+        text_fragments(&doc, &layout, "#d")[0].0 .0
+    };
+    assert_eq!(first_line_left(&format!("<div style='white-space: pre'>{text}</div>")), 20.0);
+    assert_eq!(first_line_left(""), 20.0);
+}
+
+#[test]
 fn a_long_text_with_space_separators_and_no_break_is_laid_out_in_linear_time() {
     // U+202F is a space that does not break. The text may not be searched to its end for every one of them, which takes many minutes here.
-    let count = 100_000;
-    let start = std::time::Instant::now();
-    let (doc, layout) = laid_out_render_tree(&format!("<div id=d style='width: 100px'>{}</div>", "a\u{202f}".repeat(count)));
-    assert_eq!(border_box(&doc, &layout, "#d").3, 10.0);
-    assert!(start.elapsed().as_secs() < 60, "{:?}", start.elapsed());
+    let height = |style: &str| {
+        let start = std::time::Instant::now();
+        let text = "a\u{202f}".repeat(100_000);
+        let (doc, layout) = laid_out_render_tree(&format!("<div id=d style='width: 100px; {style}'>{text}</div>"));
+        assert!(start.elapsed().as_secs() < 60, "{style}: {:?}", start.elapsed());
+        border_box(&doc, &layout, "#d").3
+    };
+    assert_eq!(height(""), 10.0);
+    // Not even one line for every ten letters: the spaces take room too.
+    assert!(height("overflow-wrap: anywhere") > 100_000.0);
 }

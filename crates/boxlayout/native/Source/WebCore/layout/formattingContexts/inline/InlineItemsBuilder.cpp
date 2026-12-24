@@ -1103,11 +1103,10 @@ void InlineItemsBuilder::computeInlineTextItemWidthsAndTextSpacing(InlineItemLis
     inlineContentCache().setTrimmableTextSpacings(WTF::move(trimmableTextSpacings));
 }
 
-static bool mayHaveOtherSpaceSeparatorItems(const InlineTextBox& inlineTextBox)
+static OtherSpaceSeparators::ItemSplitting otherSpaceSeparatorSplitting(const InlineTextBox& inlineTextBox)
 {
-    // Without hanging and wrapping they are characters like any other.
-    auto& style = inlineTextBox.style();
-    return !inlineTextBox.content().is8Bit() && (OtherSpaceSeparators::hang(style) || style.whiteSpaceCollapse() == WhiteSpaceCollapse::BreakSpaces);
+    // Text in Latin-1 has none of these characters.
+    return inlineTextBox.content().is8Bit() ? OtherSpaceSeparators::ItemSplitting::None : OtherSpaceSeparators::itemSplitting(inlineTextBox.style());
 }
 
 bool InlineItemsBuilder::buildInlineItemListForTextFromBreakingPositionsCache(const InlineTextBox& inlineTextBox, InlineItemList& inlineItemList)
@@ -1130,7 +1129,7 @@ bool InlineItemsBuilder::buildInlineItemListForTextFromBreakingPositionsCache(co
     auto singleSpaceWidth = !deferWhitespaceMeasurement ? std::optional(std::max(0.f, TextUtil::singleSpaceWidth(fontCascade.get(), inlineTextBox.canUseSimplifiedContentMeasuring()))) : std::nullopt;
     auto mayHaveGlyphOverflow = !inlineTextBox.canUseSimpleFontCodePath() || fontCascade->primaryFont().origin() == FontOrigin::Remote;
 
-    auto handlesOtherSpaceSeparators = mayHaveOtherSpaceSeparatorItems(inlineTextBox);
+    auto mayHaveOtherSpaceSeparatorItems = otherSpaceSeparatorSplitting(inlineTextBox) != OtherSpaceSeparators::ItemSplitting::None;
 
     inlineItemList.reserveCapacity(inlineItemList.size() + breakingPositions->size());
     size_t previousPosition = 0;
@@ -1166,7 +1165,7 @@ bool InlineItemsBuilder::buildInlineItemListForTextFromBreakingPositionsCache(co
         }
 
         ASSERT(endPosition);
-        if (handlesOtherSpaceSeparators && OtherSpaceSeparators::isOtherSpaceSeparator(character))
+        if (mayHaveOtherSpaceSeparatorItems && OtherSpaceSeparators::isOtherSpaceSeparator(character))
             m_hasUnbreakableTextItemBoundaries = true;
         auto hasTrailingSoftHyphen = text[endPosition - 1] == softHyphen;
         auto length = endPosition - startPosition;
@@ -1208,7 +1207,7 @@ void InlineItemsBuilder::handleTextContent(const InlineTextBox& inlineTextBox, I
     auto shouldPreserveSpacesAndTabs = TextUtil::shouldPreserveSpacesAndTabs(inlineTextBox);
     auto shouldPreserveNewline = TextUtil::shouldPreserveNewline(inlineTextBox);
     auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { text, lineBreakLocale(style.get()), TextUtil::lineBreakIteratorMode(style->lineBreak()), TextUtil::contentAnalysis(style->wordBreak()) };
-    auto handlesOtherSpaceSeparators = mayHaveOtherSpaceSeparatorItems(inlineTextBox);
+    auto spaceSeparatorSplitting = otherSpaceSeparatorSplitting(inlineTextBox);
     auto currentPosition = partialContentOffset.value_or(0lu);
     ASSERT(currentPosition <= contentLength);
 
@@ -1284,18 +1283,29 @@ void InlineItemsBuilder::handleTextContent(const InlineTextBox& inlineTextBox, I
             } while (style->hyphens() == Hyphens::None && nextBreakablePosition < contentLength && text[nextBreakablePosition - 1] == softHyphen);
         }
 
+        using enum OtherSpaceSeparators::ItemSplitting;
+        auto isSpaceSeparator = [&](auto character) {
+            return spaceSeparatorSplitting != None && OtherSpaceSeparators::isOtherSpaceSeparator(character);
+        };
+        auto isWrapOpportunityAfterEach = [&](auto character) {
+            return spaceSeparatorSplitting == AfterEach && isSpaceSeparator(character) && !OtherSpaceSeparators::isNonBreaking(character);
+        };
         auto endPosition = startPosition + 1;
-        if (handlesOtherSpaceSeparators && OtherSpaceSeparators::isOtherSpaceSeparator(text[startPosition])) {
+        if (isSpaceSeparator(text[startPosition])) {
             // Other space separators get their own items, as they hang at the end of the line, or wrap one by one.
             m_hasUnbreakableTextItemBoundaries = true;
-            while (style->whiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces && endPosition < contentLength && OtherSpaceSeparators::isOtherSpaceSeparator(text[endPosition]))
-                ++endPosition;
+            if (!isWrapOpportunityAfterEach(text[startPosition])) {
+                while (endPosition < contentLength && isSpaceSeparator(text[endPosition]) && !isWrapOpportunityAfterEach(text[endPosition]))
+                    ++endPosition;
+            }
         } else {
-            auto startsAnotherItem = [&](auto character) {
-                return ForcedLineBreak::isForcedLineBreakRegardlessOfStyle(character) || (handlesOtherSpaceSeparators && OtherSpaceSeparators::isOtherSpaceSeparator(character));
-            };
-            while (endPosition < nextBreakablePosition && !startsAnotherItem(text[endPosition]))
+            while (endPosition < nextBreakablePosition && !ForcedLineBreak::isForcedLineBreakRegardlessOfStyle(text[endPosition]) && !isWrapOpportunityAfterEach(text[endPosition]))
                 ++endPosition;
+            if (spaceSeparatorSplitting == AtWrapOpportunities) {
+                // Those in the middle stay in the item. No line ends there, and an item for each of them would make unbreakable text expensive.
+                while (isSpaceSeparator(text[endPosition - 1]))
+                    --endPosition;
+            }
         }
         auto hasTrailingSoftHyphen = style->hyphens() != Hyphens::None && text[endPosition - 1] == softHyphen;
         ASSERT_IMPLIES(style->hyphens() == Hyphens::None, !hasTrailingSoftHyphen);

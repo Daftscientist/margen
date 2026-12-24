@@ -340,7 +340,7 @@ static inline bool endsWithSoftWrapOpportunity(const InlineTextItem& previousInl
         // 'break-spaces': "A soft wrap opportunity exists after every preserved white space character and after every other space separator".
         // The two that are glue, U+2007 and U+202F, stay unbreakable.
         auto separator = previousInlineTextItem.inlineTextBox().content()[previousInlineTextItem.end() - 1];
-        if (u_getIntPropertyValue(separator, UCHAR_LINE_BREAK) != U_LB_GLUE)
+        if (!OtherSpaceSeparators::isNonBreaking(separator))
             return true;
     }
     if (OtherSpaceSeparators::isOtherSpaceSeparator(nextInlineTextItem))
