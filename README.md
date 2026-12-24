@@ -141,7 +141,7 @@ Two results, which test different things and are not added together:
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | **All** | **32,165 of 35,268** | **91.2%** | **212,968 of 323,438** | **65.8%** | **32,597 of 41,488** | **78.6%** |
 
-Measured on 2026-12-24 at commit [`71b426eb`](https://github.com/Daftscientist/margen/commit/71b426eb8076c640b126929eded3b94ce305eb17), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-24 at commit [`28958430`](https://github.com/Daftscientist/margen/commit/289584307d388859bbc624ad8fb72bdb071200f8), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
