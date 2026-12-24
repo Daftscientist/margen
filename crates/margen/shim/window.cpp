@@ -95,6 +95,20 @@ Ref<Settings> createWindowSettings()
     settings->setInteractiveFormValidationEnabled(true);
     // In the HTML standard and in WebKit, but not on in WebKit's ports yet. Without it, popover="hint" is a manual popover.
     settings->setPopoverHintEnabled(true);
+    // The CSS features WebKit ships switched off whose parser and computed style are done, as in the whole engine
+    // (enableCompleteCSSFeatures() in webkit/Source/Margen/Engine.cpp; docs/DECISIONS.md, "CSS feature flags"). Keep the two
+    // lists the same: a style sheet has to mean the same in a window and in an engine page.
+    settings->setCSSRhythmicSizingEnabled(true);
+    settings->setCSSOverflowClipMarginEnabled(true);
+    settings->setCSSLineClampEnabled(true);
+    settings->setCSSFontSynthesisStyleObliqueOnlyEnabled(true);
+    settings->setCSSWordBreakAutoPhraseEnabled(true);
+    settings->setCSSTextSpacingTrimEnabled(true);
+    settings->setCSSTextGroupAlignEnabled(true);
+    settings->setCSSScrollbarColorEnabled(true);
+    settings->setCSSTextJustifyEnabled(true);
+    settings->setCSSRubyDisplayTypesInAuthorStylesEnabled(true);
+    settings->setCSSCornerShapeEnabled(true);
     return settings;
 }
 

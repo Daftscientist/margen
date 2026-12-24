@@ -659,7 +659,7 @@ How Margen reaches a user without compiling WebKit is in [DISTRIBUTION.md](DISTR
 
 ## CSS feature flags (2026-12-22)
 
-The engine turns on a CSS property that WebKit ships behind an off-by-default flag when its parser and computed value are complete for what it accepts (docs/DECISIONS.md, 2026-12-22 "CSS feature flags"; `enableCompleteCSSFeatures` in `webkit/Source/Margen/Engine.cpp`). What each one still lacks:
+The engine turns on a CSS property that WebKit ships behind an off-by-default flag when its parser and computed value are complete for what it accepts (docs/DECISIONS.md, 2026-12-22 "CSS feature flags"; `enableCompleteCSSFeatures` in `webkit/Source/Margen/Engine.cpp`). Since 2026-12-24 a `Window` turns on the same ones (`crates/margen/shim/window.cpp`). What each one still lacks:
 
 | What | Status |
 |---|---|
