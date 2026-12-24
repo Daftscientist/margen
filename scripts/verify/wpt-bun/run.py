@@ -62,12 +62,13 @@ NOT_THE_ENGINE = [
 ]
 
 # Why an enrolled test did not pass: the first cause whose pattern is found in "<test name> \n <message>".
+ANIMATIONS = "An animation or a transition gives another answer than the test expects"
 CAUSES = [
-    ("Animations and transitions do not run in the window",
+    (ANIMATIONS,
      r"^(CSS (Animations|Transitions)|Web Animations|Compositing (CSS|Web) Animations)\b|Web Animations should be supported"
      r"|KeyframeEffect|\.animate\b|getAnimations|(Document|Scroll|View)Timeline|pauseAnimations"),
-    ("The window has no layout, so no positions and sizes",
-     r"getBoundingClientRect|getClientRects|(offset|client|scroll)(Left|Top|Width|Height)\b|scroll(To|By|IntoView)\b"
+    ("The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points",
+     r"the Layout engine|getBoundingClientRect|getClientRects|(offset|client|scroll)(Left|Top|Width|Height)\b|scroll(To|By|IntoView)\b"
      r"|data-(expected|offset|total)-|(elements?|caretPosition)FromPoint|getBBox|get(ComputedText|Total)Length"),
     ("An interface or member is not in the C interface yet",
      r"Can't find variable|\b\w+ is not defined\b|is not a function|is not a constructor|Illegal constructor"

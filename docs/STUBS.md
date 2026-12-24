@@ -947,7 +947,7 @@ A `Window` whose engines are `Style` and `Layout` answers `getBoundingClientRect
 | Used values in `getComputedStyle()` | `width: auto` and percentages read as they were computed, not as laid out, also with `Layout` in the window | `cssstyle` asks for the layout, as the engine does |
 | Incremental layout | The first question after a change lays the whole document out again. Questions with no change between them use the same layout | `boxlayout`'s incremental layout ("boxlayout" above) |
 | A document that outlives its window | Its geometry is still right, but every call lays the document out: a kept layout would keep the document alive for ever | not planned: keep the window while you ask for geometry |
-| The script tests of web-platform-tests | They run in a window with `Style` only (`scripts/verify/wpt-bun`), and their layer over the C interface leaves out the geometry members, so the tests that need positions and sizes still fail there (19% of those that do not pass) | the test layer reads `margen/cssom_view.h`, its window lists `Layout`, the replayers do the same, and the expected results are recorded again |
+| ~~The script tests of web-platform-tests~~ | ~~They run in a window with `Style` only.~~ Done 2026-12-24: their window runs `Style`, `Layout` and `Animations`, their layer has the geometry members, and the four languages replay them. A page whose document `boxlayout` cannot lay out gets the error of the first row, also when it reads `offsetTop` only to bring styles up to date | |
 
 ## The Animations engine on the Window (2026-12-24)
 
@@ -963,6 +963,7 @@ A `Window` whose engines are `Style` and `Animations` runs CSS animations, CSS t
 | `ViewTimeline.startOffset` and `endOffset`, `Animation.frameRate` and custom effects | Left out: the first two are CSS Typed OM objects, the others are extensions that WebKit keeps behind a setting | CSS Typed OM values, for the first two |
 | Animations of a pseudo-element | Its style, and so its animation, is worked out when it is read, not at every `advance` | the renderer-free style pass resolves pseudo-elements |
 | Transforms and geometry | An animated `width` moves what is around it in a window with `Layout` too. An animated `transform` does not, because `boxlayout` does not apply transforms | `boxlayout` applies them |
+| One element's style and the transitions of others | Reading `getComputedStyle()` of an element works out the styles of that element and its ancestors, and starts their transitions. The other elements of the page start theirs at the next `advance`. A browser starts them all together | the renderer-free style pass resolves the whole document at once |
 | When to call `advance` next | `advance` does not say whether anything is still moving. `document.getAnimations()` tells | a program asks for it |
 
 ## Painting gaps (2026-12-22)
