@@ -23,7 +23,7 @@
   <br>
   <!-- wpt-badge:begin -->
   <a href="#web-platform-tests-results"><img alt="WPT conformance 91.2%: 32,165 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-91.2%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT script tests 64.0%: 206,482 of 322,804 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-64.0%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT script tests 64.0%: 206,740 of 322,898 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-64.0%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 78.4%: 32,525 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.4%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -100,7 +100,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Style | Works: selectors, the cascade and computed styles. Animations have a first part |
 | Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. Layout and drawing from a `Window` are next |
+| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
 
 [The full status](docs/STATUS.md) covers every crate, and the [roadmap](docs/ROADMAP.md) says what comes next.
@@ -118,7 +118,7 @@ The engine tests take every page comparison and crash test in Margen's scope tha
 Two results, which test different things and are not added together:
 
 - **Engine tests: 32,165 of 35,268 pass (91.2%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
-- **Script tests: 206,482 of 322,804 pass (64.0%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 116,322 that do not pass, grouped by their messages: animations and transitions do not run in the window (40%); the window has no layout, so no positions and sizes (19%); the engine gave another answer than the test expects (18%); an interface or member is not in the C interface yet (18%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
+- **Script tests: 206,740 of 322,898 pass (64.0%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 116,158 that do not pass, grouped by their messages: animations and transitions do not run in the window (40%); the window has no layout, so no positions and sizes (19%); the engine gave another answer than the test expects (18%); an interface or member is not in the C interface yet (18%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
@@ -126,19 +126,19 @@ Two results, which test different things and are not added together:
 |---|---:|---:|---:|---:|---:|---:|
 | HTML parsing and serialization | 1,950 of 1,960 | 99.5% | 3,272 of 5,673 | 57.7% | 321 of 554 | 57.9% |
 | DOM | 967 of 967 | 100.0% | 55,518 of 66,831 | 83.1% | 826 of 1,257 | 65.7% |
-| HTML elements and rendering | 387 of 463 | 83.6% | 69,806 of 85,195 | 81.9% | 1,774 of 2,666 | 66.5% |
-| CSS selectors | 501 of 549 | 91.3% | 5,016 of 5,810 | 86.3% | 674 of 1,127 | 59.8% |
-| CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,644 of 17,491 | 60.9% | 1,535 of 1,860 | 82.5% |
+| HTML elements and rendering | 387 of 463 | 83.6% | 69,808 of 85,195 | 81.9% | 1,774 of 2,666 | 66.5% |
+| CSS selectors | 501 of 549 | 91.3% | 5,020 of 5,810 | 86.4% | 674 of 1,127 | 59.8% |
+| CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,698 of 17,586 | 60.8% | 1,536 of 1,860 | 82.6% |
 | CSS block and inline layout | 10,164 of 10,914 | 93.1% | 18,804 of 33,851 | 55.5% | 9,853 of 11,569 | 85.2% |
-| CSS flexbox, grid, tables and columns | 5,091 of 6,198 | 82.1% | 4,169 of 23,859 | 17.5% | 6,454 of 7,149 | 90.3% |
-| CSS text and fonts | 4,398 of 5,044 | 87.2% | 6,173 of 13,334 | 46.3% | 4,146 of 4,526 | 91.6% |
-| CSS painting and effects | 4,382 of 4,650 | 94.2% | 27,705 of 52,803 | 52.5% | 4,179 of 5,934 | 70.4% |
+| CSS flexbox, grid, tables and columns | 5,091 of 6,198 | 82.1% | 4,165 of 23,859 | 17.5% | 6,454 of 7,149 | 90.3% |
+| CSS text and fonts | 4,398 of 5,044 | 87.2% | 6,176 of 13,334 | 46.3% | 4,146 of 4,526 | 91.6% |
+| CSS painting and effects | 4,382 of 4,650 | 94.2% | 27,914 of 52,803 | 52.9% | 4,179 of 5,934 | 70.4% |
 | Animations and transitions | 2,717 of 2,741 | 99.1% | 2,436 of 8,652 | 28.2% | 915 of 1,754 | 52.2% |
-| CSSOM and CSSOM View | none | n/a | 2,124 of 4,250 | 50.0% | 478 of 968 | 49.4% |
-| SVG | 949 of 1,075 | 88.3% | 480 of 3,470 | 13.8% | 986 of 1,221 | 80.8% |
+| CSSOM and CSSOM View | none | n/a | 2,124 of 4,249 | 50.0% | 477 of 968 | 49.3% |
+| SVG | 949 of 1,075 | 88.3% | 470 of 3,470 | 13.5% | 986 of 1,221 | 80.8% |
 | Events, selection and observers | none | n/a | 334 of 1,584 | 21.1% | 351 of 835 | 42.0% |
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
-| **All** | **32,165 of 35,268** | **91.2%** | **206,482 of 322,804** | **64.0%** | **32,525 of 41,488** | **78.4%** |
+| **All** | **32,165 of 35,268** | **91.2%** | **206,740 of 322,898** | **64.0%** | **32,525 of 41,488** | **78.4%** |
 
 Measured on 2026-12-24 at commit [`84801ce5`](https://github.com/Daftscientist/margen/commit/84801ce5b0f369aacf6efac34a67c4ecd4edc52b), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -174,8 +174,8 @@ Replayed on 2026-12-23 at commit [`b4f782bf`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,059 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C059-536F0A?labelColor=181B17">
-  <img alt="1,237,366 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C237%2C366-536F0A?labelColor=181B17">
+  <img alt="1,075 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C075-536F0A?labelColor=181B17">
+  <img alt="1,241,013 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C241%2C013-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-24" src="https://img.shields.io/badge/counted-2026--12--24-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

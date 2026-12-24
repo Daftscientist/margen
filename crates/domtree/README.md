@@ -49,6 +49,7 @@ cargo test -p domtree
 - Selectors: `querySelector`, `querySelectorAll` (as a count) and `matches`.
 - Serializing back to markup (`outerHTML`, `innerHTML`), and the value of a text control such as `<textarea>`.
 - Your program's own words and number formats for the text the engine shows (see below).
+- The geometry of elements (`offsetTop`, `getBoundingClientRect()` and the like) from a layout engine that a crate above registers with `domtree::geometry`; without one every size is 0.
 - It works alone, with no style, layout or painting code linked.
 
 **Planned:**

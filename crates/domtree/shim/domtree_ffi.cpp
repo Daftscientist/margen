@@ -106,7 +106,7 @@ int margen_dom_error_code(uint8_t exceptionCode)
 // and a markup layer that registers (markdom) parses it with the HTML parser. It owns a Settings object that outlives it; both are
 // released by margen_dom_release_document.
 struct margen_dom_document {
-    Ref<Settings> settings;
+    Ref<const Settings> settings;
     Ref<Document> document;
 };
 
@@ -115,6 +115,13 @@ margen_dom_document* margen_dom_document_new(const char* url, size_t urlLength)
     Ref settings = Settings::create();
     Ref<Document> document = HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings.get(), URL { fromUTF8(url, urlLength) });
     return new margen_dom_document { WTF::move(settings), WTF::move(document) };
+}
+
+// Another handle to the document a node belongs to; the document's own settings are the ones it was made with.
+margen_dom_document* margen_dom_document_of(Node* node)
+{
+    Ref document = node->document();
+    return new margen_dom_document { document->settings(), document.get() };
 }
 
 void margen_dom_release_document(margen_dom_document* document)

@@ -155,16 +155,17 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
         }),
         errors,
         badge: match (engine, docs.examples.failure(lang, interface, web)) {
-            (Engine::Layout, _) => Some(NEEDS_LAYOUT),
+            (Engine::LayoutLater, _) => Some(NEEDS_LAYOUT),
             (_, Some(Failure::SwitchedOff)) => Some(SWITCHED_OFF),
             (_, Some(Failure::Broken)) => Some(BROKEN),
             (Engine::Style, None) => Some("Needs the style engine"),
+            (Engine::Layout, None) => Some("Needs the layout engine"),
             (Engine::None, None) => None,
         },
         import: Some(first.home.replace("margen::", "")).filter(|h| !h.is_empty()).map(|h| format!("use margen::{h};")),
         ownership: if lang == Lang::C { member.map(|m| m.functions.iter().flat_map(pages::c_ownership).fold(Vec::new(), |mut all, line| { if !all.contains(&line) { all.push(line) } all })).unwrap_or_default() } else { Vec::new() },
         // Without layout a member may answer, but not with the truth.
-        example: docs.examples.shown(lang, interface, web).filter(|_| engine != Engine::Layout),
+        example: docs.examples.shown(lang, interface, web).filter(|_| engine != Engine::LayoutLater),
         spec: match (iface, member) {
             (Some(i), Some(m)) if !i.margen_only => pages::member_spec(i, m, description),
             _ => String::new(),
@@ -684,9 +685,8 @@ pub fn index_page(docs: &Docs, lang: Lang) -> Page {
         writeln!(md, "\n## Under all of it {{#library}}\n\n- [{title}]({}.md): {sentence}", crate::library::SLUG).unwrap();
         headings.push(Heading { level: 2, id: "library".into(), text: "Under all of it".into() });
     }
-    if let Some((words, page)) = example_page(docs, lang) {
-        let title = "The page in the examples";
-        write!(html, "<details class=\"fold\"><summary>{title}</summary><p>{}</p>{}</details>", markdown::inline(&words), page::code_html("html", "fruit.html", &page, "")).unwrap();
+    for (title, words, page) in example_pages(docs) {
+        write!(html, "<details class=\"fold\"><summary>{title}</summary><p>{}</p>{}</details>", markdown::inline(words), page::code_html("html", "fruit.html", page, "")).unwrap();
         writeln!(md, "\n## {title}\n\n{words}\n\n```html\n{page}\n```").unwrap();
     }
     html.push_str("<p>What does not work yet is on the <a href=\"../../status.html\">status page</a>.</p>");
@@ -702,16 +702,13 @@ pub fn index_page(docs: &Docs, lang: Lang) -> Page {
     }
 }
 
-/// The page that every example of a language starts from, and what an example calls its parts.
-fn example_page(docs: &Docs, lang: Lang) -> Option<(String, String)> {
-    if matches!(lang, Lang::Python | Lang::Bun) {
-        // Their program holds the page itself, where it runs the examples one by one.
-        let source = docs.programs.source(lang, "reference")?;
-        let page = source.rsplit_once("html='").or_else(|| source.rsplit_once("html: '"))?.1.split('\'').next()?;
-        return Some(("`document` is this page, and `element` its first element.".into(), page.to_string()));
-    }
-    let page = docs.programs.file("pages/reference.html")?;
-    Some(("`document` is this page, and `element` its `.card`.".into(), page.to_string()))
+/// The pages that the examples start from: a title, what an example calls their parts, and the page.
+fn example_pages(docs: &Docs) -> Vec<(&'static str, &'static str, &str)> {
+    let pages = [
+        ("The page in the examples", "`document` is this page, and `element` its `.card`.", "pages/reference.html"),
+        ("The page in examples of layout", "Examples that need the layout engine start from this page. Its window has both engines.", "pages/boxes.html"),
+    ];
+    pages.into_iter().filter_map(|(title, words, path)| Some((title, words, docs.programs.file(path)?))).collect()
 }
 
 /// What a writer must fix: members without a sentence, sentences nobody reads, arguments without words.

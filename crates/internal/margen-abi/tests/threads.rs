@@ -1,6 +1,14 @@
 //! The document thread and the release queue.
 mod common;
 use common::*;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+/// The release queue and the count of live objects belong to the process, and tests run at the same time: a test that
+/// uses them holds this, or it would drain what another test has queued.
+fn release_queue() -> MutexGuard<'static, ()> {
+    static QUEUE: Mutex<()> = Mutex::new(());
+    QUEUE.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 #[test]
 fn only_the_first_thread_becomes_the_document_thread() {
@@ -15,6 +23,7 @@ fn only_the_first_thread_becomes_the_document_thread() {
 
 #[test]
 fn releases_from_other_threads_wait_for_the_drain() {
+    let _queue = release_queue();
     // Create objects on the document thread and hand their raw handles to other threads, as a garbage collector
     // that finalises on its own thread would.
     let (before, handles) = on_document_thread(|| {
@@ -39,6 +48,7 @@ fn releases_from_other_threads_wait_for_the_drain() {
 
 #[test]
 fn the_untyped_queue_takes_any_release_function() {
+    let _queue = release_queue();
     unsafe extern "C" fn release_root(handle: *mut std::ffi::c_void) {
         margen_test_root_release(handle.cast());
     }

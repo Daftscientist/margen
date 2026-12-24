@@ -7,8 +7,11 @@
 #include "AttributeChangeInvalidation.h"
 #include "ChildChangeInvalidation.h"
 #include "ClassChangeInvalidation.h"
+#include "ElementInlines.h"
 #include "IdChangeInvalidation.h"
 #include "PseudoClassChangeInvalidation.h"
+#include "RendererFreeDocumentUpdateDriver.h"
+#include "StyleDocumentScope.h"
 #include "StyleInvalidator.h"
 #include <variant>
 #include <wtf/NeverDestroyed.h>
@@ -16,7 +19,23 @@
 
 namespace WebCore {
 
-// One pooled scope: empty (std::monostate) or one of today's style invalidation objects, constructed in place.
+// A state of an element changes in a document that no render tree can exist for. Such a document keeps the styles it computed
+// until its tree version, an inline style or a style sheet changes; a state (:checked, :focus) is none of these.
+class RendererFreeStateChange {
+    WTF_MAKE_NONCOPYABLE(RendererFreeStateChange);
+public:
+    explicit RendererFreeStateChange(Document& document)
+        : m_document(document)
+    {
+    }
+    ~RendererFreeStateChange() { Style::documentScope(m_document.get()).discardRendererFreeComputedStyles(); }
+
+private:
+    const Ref<Document> m_document;
+};
+
+// One pooled scope: empty (std::monostate) or one of today's style invalidation objects, constructed in place, or the
+// change of a state in a document without a render tree.
 class StyleInvalidationSlot {
     WTF_MAKE_TZONE_ALLOCATED(StyleInvalidationSlot);
 public:
@@ -25,7 +44,8 @@ public:
         Style::AttributeChangeInvalidation,
         Style::ClassChangeInvalidation,
         Style::IdChangeInvalidation,
-        Style::ChildChangeInvalidation> invalidation;
+        Style::ChildChangeInvalidation,
+        RendererFreeStateChange> invalidation;
 };
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleInvalidationSlot);
@@ -78,6 +98,16 @@ auto StyleDOMInvalidationClient::beginPseudoClassChangesAnyValue(Element& elemen
 {
     auto token = takeSlot();
     slot(token).invalidation.emplace<Style::PseudoClassChangeInvalidation>(element, pseudoClasses, Style::PseudoClassChangeInvalidation::AnyValue);
+    return token;
+}
+
+auto StyleDOMInvalidationClient::beginPseudoClassChangeWithoutRenderTree(Element& element) -> Token
+{
+    Ref document = element.document();
+    if (!isRendererFree(document))
+        return 0;
+    auto token = takeSlot();
+    slot(token).invalidation.emplace<RendererFreeStateChange>(document);
     return token;
 }
 

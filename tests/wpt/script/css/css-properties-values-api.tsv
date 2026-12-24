@@ -190,6 +190,47 @@ determine-registration.html	12/15	0aPT9PP3Gn-2HpG4NpnVQj1HSAFF_MXY_xFlgGSWgd1Sxe
 	F	Later @property rule app…s is omitted~MIYx
 	F	Later @property rule use…e is omitted~LQR4
 	F	Later @property rule use…x is omitted~YA5R
+font-property-unit-cycles.tentative.html	55/95	-bGQ2m7V2o9f3hkL3pNE4R7l6PJt8-p-8Um29NCd9Vep9ZUGA4CNBDhRCJrlD1NSEO6qEWZ5EaudEtOnILeAIcszJISkJQeOK6aYRaBPU7cVWNJ-YIE-ZH-b_Oh4_P1_bCYydYGfeszkfDxnhVWBi39Ii8GdipgojTcFkxzll0m2m1C9mAiJoA1wqSX7uIBEuy8kw23hwrxGwyoRy3tRzMS2z_c5
+	F	<integer> registered cus… element cap~5HxU
+	F	<integer> registered cus…s element ch~MArg
+	F	<integer> registered cus…s element ex~LAs7
+	F	<integer> registered cus…s element ic~iMli
+	F	<length> registered cust… element cap~zQr6
+	F	<length> registered cust…s element ch~5NRn
+	F	<length> registered cust…s element em~7aFD
+	F	<length> registered cust…s element ex~M7v8
+	F	<length> registered cust…s element ic~_1Fk
+	F	<number> registered cust… element cap~8trO
+	F	<number> registered cust…s element ch~7hDm
+	F	<number> registered cust…s element ex~vnoW
+	F	<number> registered cust…s element ic~jVNp
+	F	font-feature-settings ca…es parent ch~erWM
+	F	font-feature-settings ca…s parent cap~bVZJ
+	F	font-size calc() with re…es parent ch~9Ub6
+	F	font-size calc() with re…es parent em~VQmJ
+	F	font-size calc() with re…es parent ex~v9FS
+	F	font-size calc() with re…es parent ic~gPe3
+	F	font-size calc() with re…s parent cap~nfh4
+	F	font-stretch calc() with ch uses parent ch
+	F	font-stretch calc() with…es parent ch~TxIa
+	F	font-stretch calc() with…es parent ex~7MAr
+	F	font-stretch calc() with…es parent ic~VxXW
+	F	font-stretch calc() with…s parent cap~Pfej
+	F	font-stretch calc() with…s parent cap~p89P
+	F	font-style calc() with cap uses parent cap
+	F	font-style calc() with ch uses parent ch
+	F	font-style calc() with r…es parent ch~rwsN
+	F	font-style calc() with r…es parent ex~MD3q
+	F	font-style calc() with r…es parent ic~MvK4
+	F	font-style calc() with r…s parent cap~7Crm
+	F	font-variation-settings …es parent ch~C6En
+	F	font-variation-settings …es parent ex~Yl41
+	F	font-variation-settings …es parent ic~ebDp
+	F	font-variation-settings …s parent cap~2CCM
+	F	font-weight calc() with ch uses parent ch
+	F	font-weight calc() with …es parent ch~2H90
+	F	font-weight calc() with …s parent cap~8NkE
+	F	font-weight calc() with …s parent cap~TnwL
 font-size-animation.html	0/1	kJoM
 get-computed-style-enumeration.html	5/5	1ztqR987YhrPeKN2wGii
 initial-value-unit-arithmetic.html	1/1	f4KQ

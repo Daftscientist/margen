@@ -11,6 +11,8 @@ namespace WebCore {
 // G3 D6: DOM-level RAII style invalidation scopes, with the constructors of the style classes they replace
 // (Style::PseudoClassChangeInvalidation and siblings). The needsStyleInvalidation() short-circuit stays
 // inline; everything else goes to DOMLayerRegistry::style().invalidation() (StyleChangeInvalidation.cpp).
+// A pseudo-class change in a document without a render tree has its own path (beginWithoutRenderTree()): there is no style
+// recalculation to schedule, but styles computed on demand are out of date, and the tree version does not say so.
 // With no style layer registered nothing is invalidated. Lower callers switch from Style::X to X;
 // the Style:: classes stay for style-internal callers (D15).
 class StyleChangeInvalidationScope {
@@ -48,24 +50,32 @@ public:
     {
         if (element.needsStyleInvalidation())
             m_token = begin(element, pseudoClass, value, invalidationScope);
+        else if (element.isConnected() && !element.inRenderedDocument())
+            m_token = beginWithoutRenderTree(element);
     }
 
     PseudoClassChangeInvalidation(Element& element, CSSSelector::PseudoClass pseudoClass, AnyValueTag)
     {
         if (element.needsStyleInvalidation())
             m_token = beginAnyValue(element, pseudoClass);
+        else if (element.isConnected() && !element.inRenderedDocument())
+            m_token = beginWithoutRenderTree(element);
     }
 
     PseudoClassChangeInvalidation(Element& element, std::initializer_list<std::pair<CSSSelector::PseudoClass, bool>> pseudoClasses)
     {
         if (element.needsStyleInvalidation())
             m_token = begin(element, pseudoClasses);
+        else if (element.isConnected() && !element.inRenderedDocument())
+            m_token = beginWithoutRenderTree(element);
     }
 
     PseudoClassChangeInvalidation(Element& element, std::initializer_list<CSSSelector::PseudoClass> pseudoClasses, AnyValueTag)
     {
         if (element.needsStyleInvalidation())
             m_token = beginAnyValue(element, pseudoClasses);
+        else if (element.isConnected() && !element.inRenderedDocument())
+            m_token = beginWithoutRenderTree(element);
     }
 
 private:
@@ -73,6 +83,7 @@ private:
     static Token beginAnyValue(Element&, CSSSelector::PseudoClass);
     static Token begin(Element&, std::initializer_list<std::pair<CSSSelector::PseudoClass, bool>>);
     static Token beginAnyValue(Element&, std::initializer_list<CSSSelector::PseudoClass>);
+    static Token beginWithoutRenderTree(Element&);
 };
 
 // As Style::emplace(): std::optional::emplace cannot deduce a braced list of pairs.

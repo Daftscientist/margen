@@ -11,7 +11,7 @@ that window.
 
 Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
 make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
-Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
 everything else works on a DOM-only window.
 
 A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
@@ -189,6 +189,8 @@ timeline = document.timeline
 The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
 
 Returns: that element, or null if it does not exist.
+
+Engine: none
 
 ```example
 scroller = document.scrollingElement
@@ -745,7 +747,7 @@ there. The point is in CSS pixels from the top left of the viewport.
 
 Returns: a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
 
-Engine: Layout
+Engine: Layout, later
 
 Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
 
@@ -767,7 +769,9 @@ document.ariaNotify("Saved")
 The text position under a point in the viewport: the node and the offset in it where a caret would go if the user
 clicked there. The point is in CSS pixels from the top left of the viewport.
 
-Returns: a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+Returns: null for a point outside the viewport.
+
+Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
 
 Engine: Layout
 
@@ -1020,6 +1024,8 @@ top left of the viewport; elements with `pointer-events: none` are skipped.
 
 Returns: the element, or null if the point is outside the viewport.
 
+Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+
 Engine: Layout
 
 ```example
@@ -1031,6 +1037,8 @@ hit = document.elementFromPoint(120, 48)
 Every element under a point in the viewport, from the topmost down to the root element.
 
 Returns: a list of elements; empty if the point is outside the viewport.
+
+Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
 
 Engine: Layout
 

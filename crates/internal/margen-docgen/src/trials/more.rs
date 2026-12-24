@@ -278,3 +278,184 @@ fn window_batch(window: &Window) -> Result<(), DomException> {
     show_finished();
     Ok(())
 }
+
+fn dom_matrix_constructor(window: &Window) -> Result<(), DomException> {
+    let document = window.document();
+    // [example DOMMatrix.constructor]
+    let css = StringOrF64sequence::String("rotate(90deg)".into());
+    let matrix = DomMatrix::new(&document, Some(&css))?;
+    let b = matrix.b();
+    show_number("b", b);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_matrix_from_matrix(_: &Window) -> Result<(), DomException> {
+    // [example DOMMatrix.fromMatrix]
+    let numbers = DomMatrixInit { e: Some(10.0), f: Some(20.0), ..Default::default() };
+    let matrix = DomMatrix::from_matrix(Some(&numbers))?;
+    let e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_matrix_read_only_constructor(window: &Window) -> Result<(), DomException> {
+    let document = window.document();
+    // [example DOMMatrixReadOnly.constructor]
+    let css = StringOrF64sequence::String("rotate(90deg)".into());
+    let matrix = DomMatrixReadOnly::new(&document, Some(&css))?;
+    let b = matrix.b();
+    show_number("b", b);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_matrix_read_only_from_matrix(_: &Window) -> Result<(), DomException> {
+    // [example DOMMatrixReadOnly.fromMatrix]
+    let numbers = DomMatrixInit { e: Some(10.0), f: Some(20.0), ..Default::default() };
+    let matrix = DomMatrixReadOnly::from_matrix(Some(&numbers))?;
+    let e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_matrix_multiply_self(window: &Window) -> Result<(), DomException> {
+    let matrix = make_dom_matrix(window)?;
+    // [example DOMMatrix.multiplySelf]
+    let twice = DomMatrixInit { a: Some(2.0), d: Some(2.0), ..Default::default() };
+    matrix.multiply_self(Some(&twice))?;
+    let e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_matrix_pre_multiply_self(window: &Window) -> Result<(), DomException> {
+    let matrix = make_dom_matrix(window)?;
+    // [example DOMMatrix.preMultiplySelf]
+    let twice = DomMatrixInit { a: Some(2.0), d: Some(2.0), ..Default::default() };
+    matrix.pre_multiply_self(Some(&twice))?;
+    let e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_matrix_read_only_multiply(window: &Window) -> Result<(), DomException> {
+    let matrix = make_dom_matrix_read_only(window)?;
+    // [example DOMMatrixReadOnly.multiply]
+    let twice = DomMatrixInit { a: Some(2.0), d: Some(2.0), ..Default::default() };
+    let bigger = matrix.multiply(Some(&twice))?;
+    let a = bigger.a();
+    show_number("a", a);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_matrix_read_only_transform_point(window: &Window) -> Result<(), DomException> {
+    let matrix = make_dom_matrix_read_only(window)?;
+    // [example DOMMatrixReadOnly.transformPoint]
+    let corner = DomPointInit { x: 1.0, y: 1.0, ..Default::default() };
+    let moved = matrix.transform_point(Some(&corner))?;
+    let x = moved.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_point_from_point(_: &Window) -> Result<(), DomException> {
+    // [example DOMPoint.fromPoint]
+    let point = DomPoint::from_point(Some(&DomPointInit { x: 10.0, y: 20.0, ..Default::default() }))?;
+    let x = point.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_point_read_only_from_point(_: &Window) -> Result<(), DomException> {
+    // [example DOMPointReadOnly.fromPoint]
+    let point = DomPointReadOnly::from_point(Some(&DomPointInit { x: 10.0, y: 20.0, ..Default::default() }))?;
+    let x = point.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_point_read_only_matrix_transform(window: &Window) -> Result<(), DomException> {
+    let point = make_dom_point_read_only(window)?;
+    // [example DOMPointReadOnly.matrixTransform]
+    let right = DomMatrixInit { e: Some(5.0), ..Default::default() };
+    let moved = point.matrix_transform(Some(&right))?;
+    let x = moved.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_quad_constructor(_: &Window) -> Result<(), DomException> {
+    // [example DOMQuad.constructor]
+    let at = |x, y| DomPointInit { x, y, ..Default::default() };
+    let quad = DomQuad::new(Some(&at(50.0, 0.0)), Some(&at(100.0, 50.0)), Some(&at(50.0, 100.0)), Some(&at(0.0, 50.0)))?;
+    let width = quad.get_bounds()?.width();
+    show_number("width", width);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_quad_from_rect(_: &Window) -> Result<(), DomException> {
+    // [example DOMQuad.fromRect]
+    let size = DomRectInit { width: 100.0, height: 50.0, ..Default::default() };
+    let quad = DomQuad::from_rect(Some(&size))?;
+    let width = quad.get_bounds()?.width();
+    show_number("width", width);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_quad_from_quad(_: &Window) -> Result<(), DomException> {
+    // [example DOMQuad.fromQuad]
+    let right = DomPointInit { x: 100.0, ..Default::default() };
+    let quad = DomQuad::from_quad(Some(&DomQuadInit { p2: Some(Box::new(right)), ..Default::default() }))?;
+    let width = quad.get_bounds()?.width();
+    show_number("width", width);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_rect_from_rect(_: &Window) -> Result<(), DomException> {
+    // [example DOMRect.fromRect]
+    let place = DomRectInit { x: 10.0, width: 100.0, height: 50.0, ..Default::default() };
+    let rect = DomRect::from_rect(Some(&place))?;
+    let right = rect.right();
+    show_number("right", right);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn dom_rect_read_only_from_rect(_: &Window) -> Result<(), DomException> {
+    // [example DOMRectReadOnly.fromRect]
+    let place = DomRectInit { x: 10.0, width: 100.0, height: 50.0, ..Default::default() };
+    let rect = DomRectReadOnly::from_rect(Some(&place))?;
+    let right = rect.right();
+    show_number("right", right);
+    // [example end]
+    show_finished();
+    Ok(())
+}
