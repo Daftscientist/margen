@@ -78,7 +78,7 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
         ("scrollbar-color", "rgb(255, 0, 0) rgb(0, 0, 255)"),
         ("text-justify", "inter-word"),
         ("display", "ruby"),
-        ("corner-top-left-shape", "scoop"),
+        ("corner-top-left-shape", "superellipse(-1)"),
     ] {
         assert_eq!(style.get_property_value(name).unwrap(), value, "{name}");
     }
