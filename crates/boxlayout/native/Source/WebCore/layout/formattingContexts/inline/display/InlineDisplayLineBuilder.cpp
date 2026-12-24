@@ -262,7 +262,7 @@ static AtomString truncateBlockEllipsis(const AtomString& blockEllipsis, const A
     auto hasVisibleText = false;
     auto isFull = false;
     // The visible part of each directional run, from the start of the line.
-    Vector<String> visibleRuns;
+    StringBuilder result;
     for (int32_t index = 0; index < runCount && !isFull; ++index) {
         int32_t runStart = 0;
         int32_t runLength = 0;
@@ -292,27 +292,15 @@ static AtomString truncateBlockEllipsis(const AtomString& blockEllipsis, const A
         if (!visibleLength)
             continue;
 
-        StringBuilder visibleRun;
-        // The painter orders the string once more, as a left-to-right one. The direction of what is left must not depend on what is gone.
-        visibleRun.append(runIsLeftToRight ? leftToRightOverride : rightToLeftOverride);
+        // The painter orders the string once more, in the direction of the line. The direction of what is left must not depend on what is gone.
+        result.append(runIsLeftToRight ? leftToRightOverride : rightToLeftOverride);
         for (auto character : run.substring(startsWithLogicalStart ? 0 : run.length() - visibleLength, visibleLength).codeUnits()) {
             if (!u_hasBinaryProperty(character, UCHAR_BIDI_CONTROL))
-                visibleRun.append(character);
+                result.append(character);
         }
-        visibleRun.append(popDirectionalFormatting, leftToRightMark);
-        visibleRuns.append(visibleRun.toString());
+        result.append(popDirectionalFormatting, isLeftToRightDirection ? leftToRightMark : rightToLeftMark);
     }
-
-    StringBuilder result;
-    if (isLeftToRightDirection) {
-        for (auto& visibleRun : visibleRuns)
-            result.append(visibleRun);
-        result.append(textOverflowMarker);
-    } else {
-        result.append(textOverflowMarker, leftToRightMark);
-        for (auto& visibleRun : visibleRuns | std::views::reverse)
-            result.append(visibleRun);
-    }
+    result.append(textOverflowMarker);
     return result.toAtomString();
 }
 
