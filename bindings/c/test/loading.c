@@ -124,8 +124,8 @@ static void answer_from_directory(void* user_data, const margen_load_request* re
     margen_load_request_url(request, url, sizeof url - 1);
     const char* name = url + strlen("https://example.com/");
     check(pthread_equal(page->thread, pthread_self()), "the hook runs on the thread that waits for the page");
-    if (page->count < 64)
-        snprintf(page->asked[page->count++], 64, "%s", name);
+    if (check(page->count < 64 && strlen(name) < sizeof page->asked[0], "a request of the page"))
+        strcpy(page->asked[page->count++], name);
     size_t length = 0;
     char* body = read_file(name, &length);
     margen_load_response* response = margen_load_response_new(body ? 200 : 404);

@@ -1926,7 +1926,8 @@ void Document::updateTitle(const StringWithDirection& title)
     m_title.string = canonicalizedTitle(*this, title.string);
     m_title.direction = title.direction;
 
-    if (!m_updateTitleTaskScheduled) {
+    // The task holds the document until it runs. A document without a host has nobody to tell, and no loop may ever run it.
+    if (!m_updateTitleTaskScheduled && boundHost()) {
         eventLoop().queueTask(TaskSource::DOMManipulation, [protectedThis = Ref { *this }, this]() mutable {
             m_updateTitleTaskScheduled = false;
             if (RefPtr host = boundHostIfCurrentDocument())
