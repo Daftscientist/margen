@@ -69,6 +69,10 @@ void InlineContentPainter::paintDisplayBox(const InlineDisplay::Box& box)
 {
     auto hasDamage = [&](auto& box) {
         auto rect = enclosingLayoutRect(box.inkOverflow());
+        if (auto& emphasisStyle = box.style().textEmphasisStyle(); box.isText() && !emphasisStyle.isNone()) {
+            // The ink overflow of a text box does not have its emphasis marks, which can show without the text.
+            rect.inflate(LayoutUnit::fromFloatCeil(box.style().fontCascade().floatEmphasisMarkHeight(emphasisStyle.markString())));
+        }
         root().flipForWritingMode(rect);
         // FIXME: This should test for intersection but horizontal ink overflow is miscomputed in a few cases (like with negative letter-spacing).
         return m_damageRect.maxY() > rect.y() && m_damageRect.y() < rect.maxY();
