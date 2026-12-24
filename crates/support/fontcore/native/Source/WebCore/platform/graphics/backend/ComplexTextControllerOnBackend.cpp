@@ -87,6 +87,16 @@ static std::optional<UScriptCode> characterScript(char32_t character)
     return script;
 }
 
+// OpenType has one script tag for both kinds of kana, so fonts have rules, such as kerning, between the two, and Japanese
+// text that mixes them is shaped as one run.
+static bool isSameOpenTypeScript(UScriptCode a, UScriptCode b)
+{
+    auto isKana = [](UScriptCode script) {
+        return script == USCRIPT_HIRAGANA || script == USCRIPT_KATAKANA || script == USCRIPT_KATAKANA_OR_HIRAGANA;
+    };
+    return a == b || (isKana(a) && isKana(b));
+}
+
 struct ScriptRun {
     unsigned startIndex;
     unsigned endIndex;
@@ -132,7 +142,7 @@ static std::optional<ScriptRun> findNextRun(std::span<const char16_t> characters
             continue;
         }
 
-        if (currentScript != nextScript && !uscript_hasScript(character, currentScript.value()))
+        if (!isSameOpenTypeScript(*currentScript, *nextScript) && !uscript_hasScript(character, currentScript.value()))
             return std::optional<ScriptRun>({ startIndex, textIterator.currentIndex(), currentScript.value() });
     }
 

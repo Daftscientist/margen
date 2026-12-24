@@ -71,10 +71,21 @@ void Font::platformInit()
         return;
 
     auto metrics = face->metrics();
+    auto& metricsOverride = m_platformData.metadata().metricsOverride;
+    if (metricsOverride.ascent)
+        metrics.ascent = *metricsOverride.ascent * m_platformData.size();
+    if (metricsOverride.descent)
+        metrics.descent = *metricsOverride.descent * m_platformData.size();
+    if (metricsOverride.lineGap)
+        metrics.lineGap = *metricsOverride.lineGap * m_platformData.size();
     m_fontMetrics.setAscent(metrics.ascent);
     m_fontMetrics.setDescent(metrics.descent);
     m_fontMetrics.setLineGap(metrics.lineGap);
-    m_fontMetrics.setLineSpacing(lroundf(metrics.ascent) + lroundf(metrics.descent) + lroundf(metrics.lineGap));
+    // The sum of the metrics that a page sets is rounded once: 12.5% twice and 25% make half the font size, not a pixel more.
+    if (metricsOverride.isEmpty())
+        m_fontMetrics.setLineSpacing(lroundf(metrics.ascent) + lroundf(metrics.descent) + lroundf(metrics.lineGap));
+    else
+        m_fontMetrics.setLineSpacing(lroundf(metrics.ascent + metrics.descent + metrics.lineGap));
     m_fontMetrics.setCapHeight(metrics.capHeight);
     if (metrics.underlinePosition)
         m_fontMetrics.setUnderlinePosition(*metrics.underlinePosition);
