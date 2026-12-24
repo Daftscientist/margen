@@ -27,6 +27,10 @@ PAGE = """<!doctype html>
 <form><input name="q" value="one"><select><option>a<option selected>b</select></form><p>text</p>"""
 
 
+# What a member of a class can be: written in Python, or compiled (margen._native).
+MEMBER_TYPES = (property, staticmethod, types.FunctionType, types.GetSetDescriptorType, types.MethodDescriptorType)
+
+
 class TheModule(unittest.TestCase):
     """The generated files agree with each other; no library is needed."""
 
@@ -37,7 +41,7 @@ class TheModule(unittest.TestCase):
         classes = {n: c for n, c in vars(web).items() if inspect.isclass(c) and c.__module__ == web.__name__ and not issubclass(c, dict)}
         self.assertGreater(len(classes), 130)
         for name, cls in classes.items():
-            members = {m for m, v in vars(cls).items() if isinstance(v, (property, staticmethod)) or inspect.isfunction(v)}
+            members = {m for m, v in vars(cls).items() if isinstance(v, MEMBER_TYPES)}
             members -= {"__new__", "__bool__"}
             declared = stubs[name] - {"__init__", "downcast"}
             if name == "DOMStringMap":

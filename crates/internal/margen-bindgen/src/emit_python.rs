@@ -188,7 +188,7 @@ fn hint(t: &Ty, out: bool) -> String {
 }
 
 /// An IDL default as a Python literal.
-fn literal(v: &Value) -> String {
+pub(crate) fn literal(v: &Value) -> String {
     match v.to_string().as_str() {
         "true" => "True".into(),
         "false" => "False".into(),
@@ -199,7 +199,7 @@ fn literal(v: &Value) -> String {
 }
 
 /// Is the last parameter an options dictionary that may be left out? Its members are keyword arguments then.
-fn keyword_dictionary(f: &Function) -> Option<&Param> {
+pub(crate) fn keyword_dictionary(f: &Function) -> Option<&Param> {
     f.params.last().filter(|p| matches!(p.ty.inner(), Ty::Dictionary(_)) && (p.optional || f.kind == FnKind::Constructor))
 }
 
@@ -249,7 +249,7 @@ fn param_name(f: &Function, p: &Param) -> String {
 
 /// The parameter list of `f` for the module (`stub`: false) or the stubs. `extra`: how many leading parameters every
 /// overload has; the ones after are marked `MISSING` when left out.
-fn parameters(s: &Scope, f: &Function, stub: bool, common: usize) -> Vec<String> {
+pub(crate) fn parameters(s: &Scope, f: &Function, stub: bool, common: usize) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     if f.explicit_document && !needs_document_of_event(f) {
         out.push(if stub { "document: Document".into() } else { "document".into() });
@@ -310,7 +310,7 @@ fn parameters(s: &Scope, f: &Function, stub: bool, common: usize) -> Vec<String>
     out
 }
 
-fn doc(f: &Function) -> String {
+pub(crate) fn doc(f: &Function) -> String {
     let mut d = format!("`{}`", f.idl.replace('\n', " ").trim_end_matches(';'));
     if needs_document_of_event(f) {
         d.push_str(", measured from the time origin of the target's document");
@@ -366,7 +366,7 @@ fn method(o: &mut String, s: &Scope, name: &str, fs: &[&Function]) {
     }
 }
 
-fn method_name(web: &str) -> String {
+pub(crate) fn method_name(web: &str) -> String {
     match web {
         "toString" => "__str__".into(),
         w => ident(w),

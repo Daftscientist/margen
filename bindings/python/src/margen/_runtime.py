@@ -33,6 +33,19 @@ from typing import Any, Callable, Dict, Optional
 
 from .errors import exception_for
 
+try:
+    # The members programs call most, compiled (bindings/python/native). Where it was not built, or cannot be loaded (the
+    # free-threaded build of Python, versions before 3.10), every member goes through ctypes, with the same results.
+    # The environment variable is for tests: MARGEN_NATIVE=0 leaves the module out, 1 insists on it.
+    if os.environ.get("MARGEN_NATIVE") == "0":
+        _native = None
+    else:
+        from . import _native
+except ImportError:
+    if os.environ.get("MARGEN_NATIVE") == "1":
+        raise
+    _native = None
+
 #: The ABI version these bindings were written for. The library's `margen_abi_version()` must equal it.
 ABI_VERSION = 1
 
@@ -138,6 +151,8 @@ def load(path: Optional[str] = None) -> ctypes.CDLL:
         library.margen_init.argtypes = []
         if not library.margen_init():
             raise RuntimeError("the Margen engine could not start: another thread of this process is its document thread")
+        if _native is not None:
+            _native.use_library(library._handle)
         _library = library
         return library
 
@@ -439,6 +454,8 @@ def _on_collection(phase: str, _info: dict) -> None:
 
 
 gc.callbacks.append(_on_collection)
+if _native is not None:
+    gc.callbacks.append(_native.note_collection)
 
 
 def release_handle(pointer: int, release, count: int = 1) -> None:
@@ -505,7 +522,13 @@ _wrappers_lock = threading.RLock()
 _MOST_REFERENCES = 64
 
 
-class Handle:
+class _Owner:
+    """What a wrapper holds: the address of its object and the references it owns. `margen._native.Handle` is the same in C."""
+
+    __slots__ = ("_ptr", "_reference", "__weakref__")
+
+
+class Handle(_Owner if _native is None else _native.Handle):
     """Base class of every interface: owns references to one object of the engine.
 
     Subclasses are generated, one per interface. Python's inheritance mirrors the IDL's: an `Element` is a `Node` is an
@@ -516,7 +539,7 @@ class Handle:
     object is released when the wrapper is garbage collected.
     """
 
-    __slots__ = ("_ptr", "_reference", "__weakref__")
+    __slots__ = ()
 
     # Set by each generated class: its C functions and the start of their names, and the checked cast from the root class.
     _library: Library
@@ -543,6 +566,8 @@ class Handle:
         for name, function in list(cls.__dict__.items()):
             if isinstance(function, FunctionType) and not name.startswith("_"):
                 setattr(cls, name + "_async", _async_variant(function))
+        if _native is not None:
+            _native.install(cls)
 
     @classmethod
     def _function(cls, operation: str):
@@ -600,6 +625,8 @@ def wrap(pointer, cls):
     The wrapper is of the most specific class (`query_selector("a")` gives an `HTMLAnchorElement`), and the same one as
     last time while the program still holds it.
     """
+    if _native is not None:
+        return _native.wrap(pointer, cls)
     if _collected:
         _release_collected()
     if not pointer:
@@ -625,6 +652,7 @@ def wrap(pointer, cls):
 
 
 def _known_wrapper(pointer, cls):
+    """The live wrapper of the object, which takes over the reference; None if it has none."""
     surplus = 0
     with _wrappers_lock:
         wrapper = cls._wrappers.get(pointer)
@@ -661,6 +689,12 @@ _element_classes: Dict[str, type] = {}
 
 def _most_specific(pointer: int, cls):
     """The most specific class of an object known to be a `cls`, by the library's checked casts."""
+    if not cls._children:
+        return cls
+    return run_on_document_thread(lambda: _search_class(pointer, cls))   # one hand-over for all the questions
+
+
+def _search_class(pointer: int, cls):
     while cls._children:
         if cls._c_name in ("margen_element", "margen_html_element"):
             return _element_class(pointer, cls)
@@ -697,10 +731,7 @@ def _element_class(pointer: int, cls):
     if html is not cls and not html._is(pointer):
         return cls
 
-    def search():
-        return next((child for child in html._children if child._is(pointer)), html)
-
-    _element_classes[name] = found = run_on_document_thread(search)   # one hand-over for all the casts
+    _element_classes[name] = found = next((child for child in html._children if child._is(pointer)), html)
     return found
 
 
@@ -1003,6 +1034,8 @@ class CallbackInterface:
         # for it. Changed only on the document thread.
         self._held: Dict[Any, tuple] = {}
         self._invoke = ctypes.CFUNCTYPE(result, c_void_p, *arguments)(self._report if result is None else self._answer)
+        if _native is not None and name == "EventListener":
+            self._invoke = _native.hear   # the same as `_report` for a listener, in C
 
     def _report(self, user_data, *arguments):
         _run_callback(user_data, lambda: self._convert(*arguments))
@@ -1080,3 +1113,7 @@ def document_of_event(event) -> _Kept:
     if document is None:
         raise exception_for(11, "InvalidStateError", "the event has no document to measure its time from")
     return _Kept(document)
+
+
+if _native is not None:
+    _native.use_runtime(sys.modules[__name__])
