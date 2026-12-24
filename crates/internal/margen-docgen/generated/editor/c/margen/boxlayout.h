@@ -165,13 +165,16 @@ MARGEN_API margen_status margen_boxlayout_boxes(margen_window_or_element target,
 
 /**
  * The layout engine, from the `margen-boxlayout` package. With it (and `Style`, which it builds on) in a window's
- * engines, the window lays out the document in its viewport: block, inline, flex and grid layout, text shaping and line
- * breaking. Geometry members such as `getBoundingClientRect`, `offsetWidth` and `elementFromPoint` need it, and so do
- * the output functions `boxes`, `record` and `rasterize`.
+ * engines, the window lays out the document in its viewport: block and inline layout, floats, tables, positioning, text
+ * shaping and line breaking. Geometry members need it: `getBoundingClientRect`, `getClientRects`, and the `offset`,
+ * `client` and `scroll` sizes and positions, such as `offsetWidth`. The output functions `boxes`, `record` and
+ * `rasterize` will need it too.
  *
  * Designed, not implemented yet.
  *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+ * @note "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out yet (a flex or grid container, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling and `elementFromPoint` for a point in the viewport fail the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+ *
+ * @note the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
  * @see https://daftscientist.github.io/margen/c/reference/Layout.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
