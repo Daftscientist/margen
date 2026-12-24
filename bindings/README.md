@@ -8,7 +8,7 @@ Margen's web APIs (DOM, CSSOM, events and the rest) for the languages that use t
 |---|---|---|
 | JavaScript on **Bun** (first) | [js](js/README.md) | `bun:ffi`: no addon to compile, works in a `bun build --compile` executable |
 | JavaScript on Node.js | [js](js/README.md) | a Node-API addon written in C |
-| Python | [python](python/README.md) | `ctypes` |
+| Python | [python](python/README.md) | a compiled module for the most used members, `ctypes` for the rest (and for all of them without the module) |
 | Go | [go](go/README.md) | cgo |
 | C# | [csharp](csharp/README.md) | P/Invoke |
 | Swift | [swift](swift/README.md) | a C module in SwiftPM |
