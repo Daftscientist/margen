@@ -6,6 +6,7 @@ import re
 
 ENGINE, LAYER, API, LAYOUT = "engine", "test layer", "C interface", "layout"
 PURPOSE, WEBKIT = "left out on purpose", "not in WebKit 2.54.3"
+FLAG = "switched off in WebKit"
 
 # The pages about animations.
 PAGES = re.compile(r"(^|/)animations?/|^css/css-(animations|transitions)/|^web-animations/|^scroll-animations/")
@@ -16,6 +17,7 @@ GROUPS = {
     381: ("Rules in the gaps of a grid or a flex container", WEBKIT, None),
     382: ("Other properties and values that WebKit does not read", WEBKIT, None),
     383: ("Animation triggers and newer parts of scroll-driven animations", WEBKIT, None),
+    395: ("Properties that WebKit reads only with a setting on", FLAG, None),
     384: ("WebKit animates the value in another way than the test asks", WEBKIT, None),
     385: ("Scroll and view timelines: nothing scrolls in a window", LAYOUT, None),
     386: ("Values that `getComputedStyle()` takes from the layout", LAYOUT, None),
@@ -42,6 +44,7 @@ RULES = [
     (389, r"", r"CSS\.\w+ is not a function|CSSMathSum|CSSNumericValue|computedStyleMap|percentage of a scroll-driven|actual\.unit"
                 r"|'actual' unit type|C API does not provide"),
     (385, r"^scroll-animations/", r""),
+    (395, r"object-view-box|baseline-source|color-hdr", UNREAD),
     (382, r"", UNREAD),
     (393, r"dialog|iframe|before-load|display-none-transition-finished|document-timelines|container-queries/get-animations", r""),
     (391, r"pseudo|KeyframeEffect/target|KeyframeEffect-target", r""),
@@ -49,9 +52,10 @@ RULES = [
     (390, r"starting-style|after-change|reparent|disconnected-element|canceling|display-none|replacement|width\.html"
           r"|properties-value-002", r""),
     (392, r"clamping|KeyframeEffect/(constructor|setKeyframes|processing)|opacity-auto", r""),
-    (386, r"(perspective|transform)-origin|width-(interpolation|composition)|calc-interpolation|translate-composition"
-          r"|composited-transform|applying-interpolated|missing-values|box-(size|sizing)|move-after|responsive/"
-          r"|transform-function-matrix|iteration-composite|commitStyles", r""),
-    (384, r"interpolation|composition|discrete|transform|font-|text-decoration-inset|random|clip-path|aspect-ratio|outline", r""),
+    # WebKit fails these two like Margen: the rounding of an angle, and a matrix taken apart in another order.
+    (384, r"/rotate-(composition|interpolation)|transform-interpolation-005", r""),
+    (386, r"css-transforms/|transform|width-(interpolation|composition)|calc-interpolation|missing-values|box-sizing"
+          r"|move-after|responsive/|iteration-composite|commitStyles", r""),
+    (384, r"interpolation|composition|discrete|font-|text-decoration-inset|random|clip-path|aspect-ratio|outline", r""),
     (394, r"", r""),
 ]
