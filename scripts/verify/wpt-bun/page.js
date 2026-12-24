@@ -19,9 +19,10 @@
  *     `add_completion_callback`. A `.any.js` or `.window.js` test is wrapped in the page WPT's server would serve.
  *     Each script's top-level declarations are made global first (classic.js), as a browser shares them between the
  *     scripts of a page.
- *  2. `DOMContentLoaded` is dispatched on the document, then `load` on the window (and `<body onload>`).
- *  3. Mutation observers get their records after each script, timer and frame, and after promise reactions, as at a
- *     browser's microtask checkpoint (the engine queues them; its C interface has no event loop to deliver them).
+ *  2. `DOMContentLoaded` is dispatched on the document, then `load` on the window. Event handlers (`onclick`), the
+ *     window as an event target and `window.event` are JavaScript's, not the engine's: events.js has them.
+ *  3. Mutation observers get their records in a microtask, as in a browser (the engine queues them; its C interface has
+ *     no event loop to deliver them).
  *  4. Timers, `requestAnimationFrame` and `performance.now()` run on a virtual clock that only moves when nothing else
  *     is left to run, so promise tests and timeouts finish at once and in the same order every time. Frames are 1/60 s
  *     apart. The page ends when testharness.js reports completion, or when the clock passes the harness timeout.
@@ -36,6 +37,7 @@ const path = require('path');
 const vm = require('vm');
 const { load } = require('./runtime.js');
 const { rewrite } = require('./classic.js');
+const events = require('./events.js');
 
 const STATUS = ['PASS', 'FAIL', 'TIMEOUT', 'NOTRUN', 'PRECONDITION_FAILED'];
 const HARNESS = ['OK', 'ERROR', 'TIMEOUT', 'PRECONDITION_FAILED'];
@@ -101,10 +103,10 @@ async function main() {
   const timers = new Map();       // id -> { at, fn, args, interval }
   let frameCallbacks = new Map(); // id -> fn
   const realSetImmediate = setImmediate;
+  const errors = [];   // the first uncaught errors, kept in the result to say why a page failed
 
   // ---- The window ------------------------------------------------------------------------------------------------
   const g = globalThis;
-  const listeners = new Map();    // type -> [{ fn, capture, once }]
   const windowObject = g;
   let done = null;
 
@@ -153,19 +155,6 @@ async function main() {
     clearInterval: (id) => timers.delete(id),
     requestAnimationFrame: (fn) => { const id = nextTimer++; frameCallbacks.set(id, fn); return id; },
     cancelAnimationFrame: (id) => frameCallbacks.delete(id),
-    addEventListener(type, fn, options) {
-      if (!fn) return;
-      const capture = typeof options === 'boolean' ? options : !!(options && options.capture);
-      const list = listeners.get(type) || [];
-      if (!list.some((l) => l.fn === fn && l.capture === capture)) list.push({ fn, capture, once: !!(options && options.once) });
-      listeners.set(type, list);
-    },
-    removeEventListener(type, fn, options) {
-      const capture = typeof options === 'boolean' ? options : !!(options && options.capture);
-      const list = listeners.get(type) || [];
-      listeners.set(type, list.filter((l) => !(l.fn === fn && l.capture === capture)));
-    },
-    dispatchEvent(event) { fireWindowEvent(event.type, event); return true; },
     postMessage() {},
     focus() {}, blur() {}, scrollTo() {}, scrollBy() {}, scroll() {},
   };
@@ -173,8 +162,6 @@ async function main() {
     Object.defineProperty(g, k, { value: v, writable: true, configurable: true, enumerable: true });
   }
   g.performance = { now: () => now, timeOrigin: 0, mark() {}, measure() {} };
-  g.onerror = null;
-  g.onload = null;
 
   function addTimer(fn, ms, rest, interval) {
     const id = nextTimer++;
@@ -183,31 +170,29 @@ async function main() {
     return id;
   }
 
-  function fireWindowEvent(type, event) {
-    for (const l of [...(listeners.get(type) || [])]) {
-      if (l.once) windowObject.removeEventListener(type, l.fn, l.capture);
-      try {
-        if (typeof l.fn === 'function') l.fn.call(windowObject, event); else l.fn.handleEvent(event);
-      } catch (e) { reportError(e); }
-    }
-    const handler = g['on' + type];
-    if (typeof handler === 'function' && type !== 'error') {
-      try { handler.call(windowObject, event); } catch (e) { reportError(e); }
-    }
+  // Events, event handlers and the window as an event target (events.js).
+  const eventLayer = events.install({
+    window: g, document, reportError, isWrapper: rt.isWrapper,
+    prototypeOf: (idl) => [...rt.classes.values()].find((cls) => cls.name === idl).prototype,
+  });
+  rt.setAroundListener(eventLayer.withCurrentEvent);
+  for (const [k, v] of Object.entries({ addEventListener: eventLayer.addToWindow, removeEventListener: eventLayer.removeFromWindow,
+    dispatchEvent: eventLayer.dispatchToWindow })) {
+    Object.defineProperty(g, k, { value: v, writable: true, configurable: true, enumerable: true });
   }
 
-  const errors = [];   // the first uncaught errors, kept in the result to say why a page failed
+  let reporting = false;
   function reportError(error) {
     const message = error && error.message !== undefined ? String(error.message) : String(error);
     if (errors.length < 5) errors.push(String(error && error.stack ? error.stack : message).slice(0, 600));
-    if (typeof g.onerror === 'function') {
-      try { g.onerror(message, '', 0, 0, error); } catch (e) { /* as a browser does: an error in onerror is dropped */ }
-    }
-    fireWindowEvent('error', { type: 'error', message, error, filename: '', lineno: 0, colno: 0, preventDefault() {} });
+    if (reporting) return;   // as a browser does: an error of an error listener is not reported to them again
+    reporting = true;
+    eventLayer.dispatchToWindow({ type: 'error', message, error, filename: '', lineno: 0, colno: 0, preventDefault() {} });
+    reporting = false;
   }
   rt.setExceptionReporter(reportError);
   process.on('unhandledRejection', (reason, promise) => {
-    fireWindowEvent('unhandledrejection', { type: 'unhandledrejection', reason, promise, preventDefault() {} });
+    eventLayer.dispatchToWindow({ type: 'unhandledrejection', reason, promise, preventDefault() {} });
   });
   process.on('uncaughtException', (e) => reportError(e));
 
@@ -259,6 +244,7 @@ async function main() {
     get() { return this === document ? runningScript : null; }, configurable: true,
   });
   const scripts = [...document.querySelectorAll('script')];
+  eventLayer.scanPage(html);
   const ran = [];
   for (const script of scripts) {
     const type = (script.getAttribute('type') || '').trim().toLowerCase();
@@ -278,6 +264,7 @@ async function main() {
       code = script.textContent;
       name = args.page + ' (inline script)';
     }
+    if (document.body && document.body.contains(script)) eventLayer.bodyParsed();
     runningScript = script;
     try {
       vm.runInThisContext(rewrite(code), { filename: name });
@@ -288,19 +275,16 @@ async function main() {
     await settle();
   }
 
+  eventLayer.bodyParsed();
+
   // ---- Loading ends ----------------------------------------------------------------------------------------------
   try {
     document.dispatchEvent(new PageEvent('DOMContentLoaded', { bubbles: true }));
   } catch (e) { reportError(e); }
   await settle();
-  const body = document.body;
-  const onload = body ? body.getAttribute('onload') : null;
   let loadEvent;
   try { loadEvent = new PageEvent('load'); } catch (e) { loadEvent = { type: 'load' }; }
-  fireWindowEvent('load', loadEvent);
-  if (onload) {
-    try { new Function('event', onload).call(windowObject, loadEvent); } catch (e) { reportError(e); }
-  }
+  eventLayer.dispatchToWindow(loadEvent);
 
   // ---- The event loop on the virtual clock -----------------------------------------------------------------------
   const realDeadline = started + args.timeoutMs;

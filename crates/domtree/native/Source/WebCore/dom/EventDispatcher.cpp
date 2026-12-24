@@ -31,12 +31,16 @@
 #include "EventContext.h"
 #include "EventNames.h"
 #include "EventPath.h"
+#include "HTMLButtonElement.h"
 #include "HTMLInputElement.h"
+#include "HTMLLabelElement.h"
+#include "HTMLSummaryElement.h"
 #include "InputEvent.h"
 #include "KeyboardEvent.h"
 #include "Logging.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
+#include "NodeInlinesLight.h"
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
@@ -57,7 +61,35 @@ void EventDispatcher::dispatchScopedEvent(Node& node, Event& event)
     ScopedEventQueue::singleton().enqueueEvent({ event, *target });
 }
 
-static void callDefaultEventHandlersInBubblingOrder(Event& event, const EventPath& path)
+static bool hasActivationBehavior(Element& element)
+{
+    // The controls that an element makes for itself, such as the button of a file input, act for that element.
+    if (element.isInUserAgentShadowTree() && !is<HTMLSummaryElement>(element))
+        return false;
+    if (auto* label = dynamicDowncast<HTMLLabelElement>(element))
+        return !!label->control();
+    if (auto* summary = dynamicDowncast<HTMLSummaryElement>(element))
+        return summary->isActiveSummary();
+    return element.isLink() || isAnyOf<HTMLButtonElement, HTMLInputElement>(element);
+}
+
+// The one element that acts on a click: the nearest in the path with an activation behavior ("activationTarget" in
+// https://dom.spec.whatwg.org/#concept-event-dispatch). It is chosen before the listeners run, which may change the tree.
+static RefPtr<Element> findActivationTarget(const Event& event, const EventPath& path)
+{
+    // Not for auxclick: its default handlers all run, as the one of a link around the target, which opens it.
+    if (event.type() != eventNames().clickEvent && event.type() != eventNames().DOMActivateEvent)
+        return nullptr;
+
+    size_t size = event.bubbles() ? path.size() : std::min<size_t>(path.size(), 1);
+    for (size_t i = 0; i < size; ++i) {
+        if (RefPtr element = dynamicDowncast<Element>(path.contextAt(i).node()); element && hasActivationBehavior(*element))
+            return element;
+    }
+    return nullptr;
+}
+
+static void callDefaultEventHandlersInBubblingOrder(Event& event, const EventPath& path, const Element* activationTarget)
 {
     if (path.isEmpty())
         return;
@@ -66,14 +98,14 @@ static void callDefaultEventHandlersInBubblingOrder(Event& event, const EventPat
     Ref rootNode { *path.contextAt(0).node() };
     rootNode->defaultEventHandler(event);
 
-    if (event.defaultHandled() || !event.bubbles() || event.defaultPrevented())
+    if (event.defaultHandled() || !event.bubbles() || event.defaultPrevented() || rootNode.ptr() == activationTarget)
         return;
 
     size_t size = path.size();
     for (size_t i = 1; i < size; ++i) {
         Ref currentNode { *path.contextAt(i).node() };
         currentNode->defaultEventHandler(event);
-        if (event.defaultPrevented() || event.defaultHandled())
+        if (event.defaultPrevented() || event.defaultHandled() || currentNode.ptr() == activationTarget)
             return;
     }
 }
@@ -130,17 +162,6 @@ static bool shouldSuppressEventDispatchInDOM(Node& node, Event& event)
         return textEvent->isKeyboard() || textEvent->isComposition();
 
     return isAnyOf<CompositionEvent, InputEvent, KeyboardEvent>(event);
-}
-
-static HTMLInputElement* NODELETE findInputElementInEventPath(const EventPath& path)
-{
-    size_t size = path.size();
-    for (size_t i = 0; i < size; ++i) {
-        auto& eventContext = path.contextAt(i);
-        if (auto* inputElement = dynamicDowncast<HTMLInputElement>(eventContext.currentTarget()))
-            return inputElement;
-    }
-    return nullptr;
 }
 
 static Document::EventListenerCounts eventListenerCounts(const Document& document, const Event& event)
@@ -233,8 +254,9 @@ void EventDispatcher::dispatchEvent(Node& node, Event& event)
     clickHandlingState.trusted = event.isTrusted();
 
     RefPtr inputForLegacyPreActivationBehavior = dynamicDowncast<HTMLInputElement>(node);
-    if (!inputForLegacyPreActivationBehavior && event.bubbles() && isAnyClick(event))
-        inputForLegacyPreActivationBehavior = findInputElementInEventPath(eventPath);
+    RefPtr activationTarget = findActivationTarget(event, eventPath);
+    if (!inputForLegacyPreActivationBehavior && isAnyClick(event))
+        inputForLegacyPreActivationBehavior = dynamicDowncast<HTMLInputElement>(activationTarget.get());
     if (inputForLegacyPreActivationBehavior
         && (!event.isTrusted() || !inputForLegacyPreActivationBehavior->isDisabledFormControl())) {
         inputForLegacyPreActivationBehavior->willDispatchEvent(event, clickHandlingState);
@@ -258,7 +280,7 @@ void EventDispatcher::dispatchEvent(Node& node, Event& event)
         // We should research this, and remove this code if possible.
         RefPtr finalTarget = event.target();
         event.setTarget(RefPtr { EventPath::eventTargetRespectingTargetRules(node) });
-        callDefaultEventHandlersInBubblingOrder(event, eventPath);
+        callDefaultEventHandlersInBubblingOrder(event, eventPath, activationTarget.get());
         event.setTarget(WTF::move(finalTarget));
     }
 

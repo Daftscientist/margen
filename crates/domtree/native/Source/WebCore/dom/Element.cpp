@@ -1580,8 +1580,13 @@ void Element::parserNotifyAttributeAdded(const QualifiedName& name, const AtomSt
 
 void Element::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason reason)
 {
-    if (oldValue == newValue)
+    if (oldValue == newValue) {
+        // Setting the attribute again, even to the same text, takes back an element that was set through the property that
+        // reflects it: such an element leaves the attribute empty.
+        if (auto* map = explicitlySetAttrElementsMapIfExists())
+            map->remove(name);
         return;
+    }
 
     switch (name.nodeName()) {
     case AttributeNames::classAttr:
@@ -2981,9 +2986,11 @@ ExceptionOr<RefPtr<Attr>> Element::setAttributeNode(Attr& attrNode)
 
         attachAttributeNodeIfNeeded(attrNode);
 
-        if (attribute.name().matches(attrNode.qualifiedName()))
+        if (attribute.name().matches(attrNode.qualifiedName())) {
+            if (attribute.prefix() != attrNode.qualifiedName().prefix())
+                ensureUniqueElementData().attributeAt(existingAttributeIndex).setPrefix(attrNode.qualifiedName().prefix());
             setAttributeInternal(existingAttributeIndex, attrNode.qualifiedName(), attrNodeValue, InSynchronizationOfLazyAttribute::No);
-        else {
+        } else {
             removeAttributeInternal(existingAttributeIndex, InSynchronizationOfLazyAttribute::No);
             setAttributeInternal(ensureUniqueElementData().findAttributeIndexByName(attrNode.qualifiedName()), attrNode.qualifiedName(), attrNodeValue, InSynchronizationOfLazyAttribute::No);
         }
@@ -3020,7 +3027,9 @@ ExceptionOr<RefPtr<Attr>> Element::setAttributeNodeNS(Attr& attrNode)
             if (oldAttrNode)
                 detachAttrNodeFromElementWithValue(oldAttrNode.get(), elementData->attributeAt(index).value());
             else
-                oldAttrNode = Attr::create(protect(document()), attrNode.qualifiedName(), elementData->attributeAt(index).value());
+                oldAttrNode = Attr::create(protect(document()), elementData->attributeAt(index).name(), elementData->attributeAt(index).value());
+            if (elementData->attributeAt(index).prefix() != attrNode.qualifiedName().prefix())
+                elementData->attributeAt(index).setPrefix(attrNode.qualifiedName().prefix());
         }
     }
 
@@ -3304,8 +3313,8 @@ void Element::focus(const FocusOptions& options)
     } else if (!isProgramaticallyFocusable(*newTarget))
         return;
 
-    if (RefPtr host = document->host()) {
-        if (!host->hasHadUserInteraction() && !UserGestureIndicator::processingUserGesture() && !host->isMainFrame() && !protect(document->topOrigin())->isSameOriginDomain(protect(document->securityOrigin())))
+    if (RefPtr host = document->host(); host || document->isTopLevelWithoutHost()) {
+        if (host && !host->hasHadUserInteraction() && !UserGestureIndicator::processingUserGesture() && !host->isMainFrame() && !protect(document->topOrigin())->isSameOriginDomain(protect(document->securityOrigin())))
             return;
 
         FocusOptions optionsWithVisibility = options;
@@ -3319,7 +3328,10 @@ void Element::focus(const FocusOptions& options)
         // Focus and change event handlers can cause us to lose our last ref.
         // If a focus event handler changes the focus to a different node it
         // does not make sense to continue and update appearence.
-        if (!host->interaction().setFocusedElement(newTarget.get(), optionsWithVisibility, BroadcastFocusedElement::Yes))
+        // Without a host there is no other document whose focus would have to be taken away first.
+        bool didFocus = host ? host->interaction().setFocusedElement(newTarget.get(), optionsWithVisibility, BroadcastFocusedElement::Yes)
+            : document->setFocusedElement(newTarget.get(), optionsWithVisibility, BroadcastFocusedElement::Yes);
+        if (!didFocus)
             return;
     }
 

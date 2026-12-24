@@ -393,9 +393,7 @@ grid/grid-lanes/row-breaks-018.html	0/2	5YR9vOUQ
 hit-test-hidden-overflow.html	0/4	04ejJlJIKveQbL1G
 hit-test-transformed-inline.html	0/4	EPjaLhiOk5DXust7
 hit-test-transformed.html	0/17	0N0X30-s85WSB1tPFCmVGsNzNIxaQ9NmQUqX_FGqamHvbWbqbbfYitokkc-gsdsuyTCm
-inheritance.html	10/12	-p-V0qMJIWrsO0JkOQORYAyAYr-T_VyXcccBkr9o
-	F	Property box-decoration-… not inherit~zKpk
-	F	Property box-decoration-… value slice~vQoR
+inheritance.html	12/12	-p-V0qMJIWrsO0JkOQORYAyAYr-T_VyXcccBkr9ovQoRzKpk
 inline-with-float-003.html	0/6	3qL7fBV3gbxYi2qln-LjqoCY
 offset-top-block-in-inline.html	1/1	0qP8
 out-of-flow-in-multicolumn-108.html	0/1	Wa-R
@@ -405,9 +403,9 @@ page-break-legacy-shorthands.html	4/7	4rW_EL82IAhDro1F
 	F	Legacy shorthands really…e references~GMUE
 	F	Legacy values of the sho… as expected~JJZ7
 	F	New values work on the n…y shorthands~aK-e
-parsing/box-decoration-break-computed.html	0/2	_KOGkyL3
+parsing/box-decoration-break-computed.html	2/2	_KOGkyL3
 parsing/box-decoration-break-invalid.html	2/2	36zE4zpW
-parsing/box-decoration-break-valid.html	0/2	-3Aj-wdc
+parsing/box-decoration-break-valid.html	2/2	-3Aj-wdc
 parsing/break-after-computed.html	10/12	1yUJFFpSPjyCadx_bm6Jc4wTpGLMqEJnvamXy_bk
 	F	Property break-after value 'avoid-region'
 	F	Property break-after value 'region'

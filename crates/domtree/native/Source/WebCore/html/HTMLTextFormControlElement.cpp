@@ -454,7 +454,7 @@ unsigned HTMLTextFormControlElement::computeSelectionStart() const
     ASSERT(isTextField());
     RefPtr host { document().boundHost() };
     if (!host)
-        return 0;
+        return m_cachedSelectionStart; // No editor holds the selection: the cached one is the selection, focused or not.
 
     return indexForPosition(document().editing().selection().start());
 }
@@ -473,7 +473,7 @@ unsigned HTMLTextFormControlElement::computeSelectionEnd() const
     ASSERT(isTextField());
     RefPtr host { document().boundHost() };
     if (!host)
-        return 0;
+        return m_cachedSelectionEnd; // No editor holds the selection: the cached one is the selection, focused or not.
 
     return indexForPosition(document().editing().selection().end());
 }
@@ -511,7 +511,7 @@ TextFieldSelectionDirection HTMLTextFormControlElement::computeSelectionDirectio
     ASSERT(isTextField());
     auto* host = document().boundHost();
     if (!host)
-        return SelectionHasNoDirection;
+        return cachedSelectionDirection();
 
     const VisibleSelection& selection = document().editing().selection();
     return selection.directionality() == Directionality::Strong ? (selection.isBaseFirst() ? SelectionHasForwardDirection : SelectionHasBackwardDirection) : SelectionHasNoDirection;

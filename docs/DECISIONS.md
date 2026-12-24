@@ -2300,6 +2300,28 @@ Package stylecompose-2; decided by the worker.
 
 **Result.** 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,511 tests.
 
+## 2026-12-23: a document without a browser acts as a top-level page
+
+**Problem.** The document of a `Window` has no browser behind it: no page, no frame, nothing that tells it whether it has the keyboard focus. WebKit asks those things before it shows a popover, moves the focus, submits a form or fires `invalid` events, and took "no answer" for "no". So on a `Window` popovers did not open, `focus()` did nothing and forms never fired `submit`.
+
+**Decision.**
+
+- **A document that a program made as a window's document is a top-level page.** `Document::isTopLevelWithoutHost()` says so: the document has no host and was not made by a script (`new Document()`, `createHTMLDocument()`, `DOMParser`). It counts as fully active and as having the system's focus. Documents made by scripts stay inactive, as the standard says.
+- **Submitting a form does everything up to the request.** It validates, fires `invalid`, `submit` and `formdata`, and resets forms. `method=dialog` fires the same events and does nothing else, because `<dialog>` is not implemented. Nothing is sent and the document stays: navigation belongs to a program, not to Margen.
+- **An option that is disabled is not selected by default.** A `<select>` whose options are all disabled has no selection, as the standard says. WebKit fell back to the first one. When one of them is enabled, it is selected. A selection that a script cleared (`selectedIndex = -1`) stays cleared.
+
+**Alternatives.** Giving such a document a `DocumentHost` that says yes. Rejected: a host has 169 operations, most about frames, loading and the pointer, and the code that asks needs one answer.
+
+## 2026-12-23: what the script test layer supplies, and what it leaves failing
+
+**Problem.** The script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/` had 8,448 tests where "the engine gave another answer". 371 of them turned out to need simulated input or WPT's server, which is a cause of its own now. The other 8,077 are sorted into groups 300 to 346 of the [gap list](plans/gaps/script-dom-html.md). Many of those answers came from the layer between Bun and the C interface.
+
+**Decision.**
+
+- **The layer does what a browser's JavaScript bindings do, and no more.** That is: handler attributes such as `onclick`, the window as a target in an event's path, `window.event`, names of `dataset`, forms, collections and attribute maps, `null` and `undefined` for strings, `[PutForwards]`, `length` of methods, and the order of microtasks. None of these can live in a C interface.
+- **What a program cannot get from the C interface stays failing.** `composedPath()` and `document.someName` could be imitated in the layer, but then a test would pass that no program could repeat.
+- **Setting names that WebKit has switched off stay off.** Reflection of ARIA attributes as enumerations (1,180 tests) contradicts the standard's own test, `aria-attribute-reflection.html`, which passes.
+
 ## 2026-12-23: positioning, flexbox and grid baselines: what follows the specification, and what stays WebKit's way (gap-layout-f)
 
 **Problem.** Nine groups of the [conformance gap list](plans/conformance-gaps.md) were about where positioned boxes, flex items and grid items go. For some tests, the specification, the reference page and the browsers do not agree with each other.

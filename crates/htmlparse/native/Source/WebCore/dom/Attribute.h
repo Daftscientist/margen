@@ -66,6 +66,9 @@ public:
 
     void setValue(const AtomString& value) { m_value = value; }
 
+    // Replacing an attribute node keeps the attribute's namespace and local name, but its prefix may be another.
+    void setPrefix(const AtomString& prefix) { m_name = QualifiedName { prefix, m_name.localName(), m_name.namespaceURI() }; }
+
     // Note: This API is only for HTMLTreeBuilder.  It is not safe to change the
     // name of an attribute once parseAttribute has been called as DOM
     // elements may have placed the Attribute in a hash by name.

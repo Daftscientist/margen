@@ -540,7 +540,7 @@ The CSS object model on the crate's own engine ([DECISIONS.md](DECISIONS.md), "c
 | What | Status |
 |---|---|
 | The designed parts of the `Window` API (`boxes`, `record`, `rasterize`) | Not on the site: a reference page shows only what the bindings have, and the status page lists the rest. They stay described in `docs/reference/` and `margen.idl`, and in the editor files. They appear on the site by themselves when a binding has them ("Bindings on the real engine" below). |
-| Calls without an example | Every call that works has an example that ran on the real engine (`docs/site/programs/`), except the 55 constants, which are only names for numbers. The 47 calls that exist and do not do their job in any language (25 switched off, 15 the layout engine does not answer, 4 that answer without layout, 3 for popovers) have a badge and no example, and the status page lists them. They get one when they work. `margen-docgen check` prints them. |
+| Calls without an example | Every call that works has an example that ran on the real engine (`docs/site/programs/`), except the 55 constants, which are only names for numbers. The 37 calls that exist and do not do their job in any language (18 switched off, 15 the layout engine does not answer, 4 that answer without layout) have a badge and no example, and the status page lists them. They get one when they work. `margen-docgen check` prints them. |
 | The programs on GitHub | The docs workflow builds the engine on GitHub's own runner, runs every program and compares the results with the site, on pull requests and on `main`. It needs no secret. It does not run on a push to a branch without a pull request. The job takes 20 to 50 minutes, depending on what the compiler cache holds. |
 | Editor files show the designed API | The declarations in `generated/editor/` come from the WebIDL and hold more than the bindings do. In C++ some names differ from the binding's own header (`Event::create`, `get_target`), so the C++ examples are compiled against either. Removed when the bindings carry these comments themselves ("Editor comments in the bindings" below). |
 
@@ -1023,3 +1023,16 @@ What the package `gap-paint-2` left out. The tests that wait for each point are 
 | `backdrop-filter` on a very large element | Above about 16.7 million device pixels, the filter works on fewer pixels, so the backdrop looks soft. The size counted is that of the whole box, also when only a part of it shows, because a blur mirrors the backdrop at the edges of the box. |
 | `backdrop-filter` on a context that cannot read its pixels | Not drawn. This is true of a GPU canvas; the raster surfaces of `pixpaint` can be read. |
 | PNG files with PQ or HLG colours (`cICP`) | A `cICP` chunk is followed for the SDR colour spaces, and wins over `iCCP` and `gAMA`. The two HDR transfer functions are recognised and the pixels are left as they are: tone mapping is not built. |
+
+## The DOM and HTML through the `Window` (2026-12-23)
+
+What a program meets when it uses the document of a `Window`, found with the script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/`. The tests behind each row are in groups 300 to 346 of the [conformance gap list](plans/conformance-gaps.md#script-tests-of-the-dom-and-html).
+
+| What | Status |
+|---|---|
+| Tasks and microtasks that the engine queues | They wait for WebKit's run loop, and `libmargen` has no call that runs it. So `toggle` events, `slotchange` events and the delivery of mutation records do not come. Records can be taken with `takeRecords()`. Removed by a C function that runs the waiting work ([group 304](plans/gaps/script-dom-html.md#304)). |
+| Submitting a form | Fires its events and builds the entry list; nothing is sent. By design ([DECISIONS.md](DECISIONS.md)). |
+| Moving the focus with the Tab key | There is no keyboard. `focus()`, `blur()`, `autofocus` in popovers, and `document.activeElement` work. By design until the event engine's input functions are on the `Window`. |
+| `<dialog>` | An unknown element (`HTMLUnknownElement`). The style sheet of the engine hides it, and shows it in place when it has the `open` attribute. It has no `open` property, no `show()`, `showModal()` or `close()`, and no `close` event; a form with `method=dialog` fires its events and does nothing else. Removed on purpose in M7 ([DECISIONS.md](DECISIONS.md)); the tests are in [group 336](plans/gaps/script-dom-html.md#336). A popover works. |
+| `composedPath()`, `document.someName`, reading a `FormData` | In the engine, not in the C interface yet. Removed when the C interface has them ([groups 321 to 324](plans/gaps/script-dom-html.md#321)). |
+| Attributes of processing instructions | Not in WebKit 2.54.3 ([group 346](plans/gaps/script-dom-html.md#346)). |
