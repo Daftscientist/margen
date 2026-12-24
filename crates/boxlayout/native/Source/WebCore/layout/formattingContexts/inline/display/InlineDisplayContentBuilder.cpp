@@ -530,7 +530,9 @@ void InlineDisplayContentBuilder::processNonBidiContent(const LineLayoutResult& 
 
         if (lineRun.isOutOfFlow()) {
             if (layoutBox->style().originalDisplay().isInlineType()) {
-                formattingContext().geometryForBox(layoutBox).setTopLeft({ lineBox.logicalRect().left() + lineBox.logicalRectForRootInlineBox().left() + lineRun.logicalLeft(), lineBox.logicalRect().top() });
+                auto& boxGeometry = formattingContext().geometryForBox(layoutBox);
+                boxGeometry.setTopLeft({ lineBox.logicalRect().left() + lineBox.logicalRectForRootInlineBox().left() + lineRun.logicalLeft(), lineBox.logicalRect().top() });
+                boxGeometry.setStaticPositionDirection(lineLayoutResult.directionality.inlineBaseDirection);
                 continue;
             }
             blockLevelOutOfFlowBoxList.append(index);
@@ -895,8 +897,16 @@ void InlineDisplayContentBuilder::processBidiContent(const LineLayoutResult& lin
 
             if (lineRun.isOutOfFlow()) {
                 if (layoutBox->style().originalDisplay().isInlineType()) {
-                    // Note that out-of-flow handling (render tree integration) really only needs logical coords (not even "content in inline direction visual order").
-                    formattingContext().geometryForBox(layoutBox).setTopLeft({ lineBox.logicalRect().left() + lineBox.logicalRectForRootInlineBox().left() + lineRun.logicalLeft(), lineBox.logicalRect().top() });
+                    // The box starts where its run is in visual order, and extends in the direction of that run. The render tree
+                    // integration needs the distance of this position from the start edge of the formatting root.
+                    auto mirrored = [&](InlineLayoutUnit position) {
+                        return InlineLayoutUnit { constraints().visualLeft() + constraints().horizontal().logicalRight() } - position;
+                    };
+                    auto lineLeftEdge = lineLayoutResult.directionality.inlineBaseDirection == TextDirection::LTR ? lineBoxLogicalRect.left() : mirrored(lineBoxLogicalRect.right());
+                    auto visualPosition = lineLeftEdge + contentLineRightEdge;
+                    auto& boxGeometry = formattingContext().geometryForBox(layoutBox);
+                    boxGeometry.setTopLeft({ LayoutUnit { writingMode.isBidiLTR() ? visualPosition : mirrored(visualPosition) }, LayoutUnit { lineBoxLogicalRect.top() } });
+                    boxGeometry.setStaticPositionDirection(lineRun.bidiLevel() % 2 ? TextDirection::RTL : TextDirection::LTR);
                     continue;
                 }
                 blockLevelOutOfFlowBoxList.append(index);
@@ -1128,23 +1138,30 @@ static inline size_t NODELETE runIndex(auto i, auto listSize, auto isBidiLTR)
 
 static inline void setGeometryForOutOfFlowBoxes(const Vector<size_t>& indexListOfOutOfFlowBoxes, std::optional<size_t> firstOutOfFlowIndexWithPreviousInflowSibling, const Line::RunList& lineRuns, const Vector<int32_t>& visualOrderList, InlineFormattingContext& formattingContext, const LineBox& lineBox, const ConstraintsForInlineContent& constraints)
 {
-    auto isBidiLTR = formattingContext.root().writingMode().isBidiLTR();
+    auto rootWritingMode = formattingContext.root().writingMode();
+    auto isBidiLTR = rootWritingMode.isBidiLTR();
     auto outOfFlowBoxListSize = indexListOfOutOfFlowBoxes.size();
 
     auto outOfFlowBox = [&](size_t i) -> const Box& {
         auto outOfFlowRunIndex = indexListOfOutOfFlowBoxes[runIndex(i, outOfFlowBoxListSize, isBidiLTR)];
         return (visualOrderList.isEmpty() ? lineRuns[outOfFlowRunIndex] : lineRuns[visualOrderList[outOfFlowRunIndex]]).layoutBox();
     };
+    auto setGeometry = [&](size_t i, LayoutPoint logicalTopLeft) {
+        // Block-level boxes start at the start edge of the block container, whatever the direction of the text around them is.
+        auto& boxGeometry = formattingContext.geometryForBox(outOfFlowBox(i));
+        boxGeometry.setTopLeft(logicalTopLeft);
+        boxGeometry.setStaticPositionDirection(rootWritingMode.bidiDirection());
+    };
     // Set geometry on "before inflow content" boxes first, followed by the "after inflow content" list.
     auto beforeAfterBoundary = firstOutOfFlowIndexWithPreviousInflowSibling.value_or(outOfFlowBoxListSize);
     // These out of flow boxes "sit" on the line start (they are before any inflow content e.g. <div><div class=out-of-flow></div>some text<div>)
     auto logicalTopLeft = LayoutPoint { constraints.horizontal().logicalLeft, lineBox.logicalRect().top() };
     for (size_t i = 0; i < beforeAfterBoundary; ++i)
-        formattingContext.geometryForBox(outOfFlowBox(i)).setTopLeft(logicalTopLeft);
+        setGeometry(i, logicalTopLeft);
     // These out of flow boxes are all _after_ an inflow content and get "wrapped" to the next line.
     logicalTopLeft.setY(lineBox.logicalRect().bottom());
     for (size_t i = beforeAfterBoundary; i < outOfFlowBoxListSize; ++i)
-        formattingContext.geometryForBox(outOfFlowBox(i)).setTopLeft(logicalTopLeft);
+        setGeometry(i, logicalTopLeft);
 }
 
 void InlineDisplayContentBuilder::setGeometryForBlockLevelOutOfFlowBoxes(const Vector<size_t>& indexListOfOutOfFlowBoxes, const Line::RunList& lineRuns, const Vector<int32_t>& visualOrderList)

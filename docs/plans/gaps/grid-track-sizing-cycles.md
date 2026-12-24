@@ -4,11 +4,12 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 9 (9 WPT reftests); the list is [tests/grid-track-sizing-cycles.txt](tests/grid-track-sizing-cycles.txt) |
+| Tests in this group | 6 (6 WPT reftests); the list is [tests/grid-track-sizing-cycles.txt](tests/grid-track-sizing-cycles.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 5 days |
-| How sure the cause is | checked (the test, its reference and the engine code were read) |
+| How sure the cause is | checked (the test, its reference and the engine code were read, and variants of the pages laid out) |
+| Result | Partly done. 3 of 9 pass (`gap-layout-f`, 2026-12-23), 3 moved to [group 114](grid-tests-against-reference.md), 3 are left. |
 
 ### Cause
 
@@ -16,18 +17,20 @@ A width that depends on a height that depends on the same width: nested subgrids
 
 ### Brief
 
-Nine tests with several cycles. What was found by tracing the track sizes, and by rendering the same pages with `display: grid` and `display: block`:
+Three tests are left. All of them have a leaf with `aspect-ratio: 1` three subgrids deep, in grid lanes containers that choose the tracks of the subgrids themselves:
 
 | Tests | What happens |
 |---|---|
-| `row-auto-placed-subgrid-standalone-columns-005`, `-006` | The leaf has `aspect-ratio: 1` and sits three subgrids deep. Its width is measured while row 2 already has its 100px minimum, so it stretches to 92px there, and the ratio brings 92px back as its contribution to every row. The first row becomes 100px; its minimum height gives 72px. The contribution of an item to a row must not see the size of another row. |
-| `column-auto-placed-subgrid-standalone-rows-004`, `-005` | The same nesting with a vertical subgrid in the middle: the lanes container gives the subgrids no height from the leaf, so the leaf overflows them. The same page with normal grids is right, so the height is lost in the placement of `GridMasonryLayout`. |
-| `row-subgrid-with-scrollbar-001` | A stretched item needs a vertical scroll bar only until the horizontal one has made the rows shorter, but the vertical one stays. A normal grid with `overflow: auto` in a row of fixed height does the same, a block does not. |
-| `column-subgrid-orthogonal-writing-mode-001`, `-002` | The text of a vertical subgrid (`A B`) does not wrap; the references force the line break with `<br>`. Our normal grid gives the same unwrapped line for the same markup, so the available size of the vertical text is the question, not grid lanes. |
-| `grid-with-orthogonal-child-within-flexbox` | The grid is 100px high and its item is vertical text. The minimum content width is computed with an unlimited height, so the text does not wrap: 50px instead of 100px. Before the columns are sized, the rows have to be estimated from the definite height of the grid ([grid sizing algorithm](https://drafts.csswg.org/css-grid-2/#algo-grid-sizing), step 1). |
-| `firefox-bug-1881495` | Not a grid problem: an inline box with a right margin of -1px at the end of a line. The same content in a block breaks the same way, so the cause is in inline layout. |
+| `row-auto-placed-subgrid-standalone-columns-005`, `-006` | The tests expect a first row of 72px: the 60px minimum height of the leaf and three borders. We get 108px. The leaf is measured while its subgrid is in a row that already has its 100px minimum, so it stretches to 96px there, and those 96px are then its contribution to the first row too. The contribution of an item to a row must not see the size of another row. Hiding the unfinished tracks from an auto-placed subgrid (`AllowUnfinishedTracks::No` in `copyUsedTrackSizesForSubgrid()`) was tried and changes nothing. |
+| `column-auto-placed-subgrid-standalone-rows-004` | The subgrid in the middle has vertical text. The row of the leaf is sized while the column of the leaf has no width, so the ratio gives a height of 0. The column gets its 192px later, the leaf becomes 192px high, and the row stays 0. The page is right without the ratio, without `min-height: 0` on the leaf, and with `display: grid` on the outer subgrid, which sizes its rows again after its columns. `GridMasonryLayout::layoutItemInTracks()` lays the item out only once. |
 
-Start with `grid-with-orthogonal-child-within-flexbox`: it is the only one in plain grid layout and the specification says what to do.
+### What was done
+
+- `grid-with-orthogonal-child-within-flexbox`: a grid of definite height with vertical text computes its intrinsic widths a second time, with the height that the rows give the text.
+- `row-subgrid-with-scrollbar-001`: a horizontal scroll bar takes its room from the rows of a stretched grid, and the scroll bar of a subgrid counts in the size of the tracks around it.
+- `column-auto-placed-subgrid-standalone-rows-005`: an item in a subgrid that has no place yet counts the margin, border and padding at both edges of the subgrid.
+
+Three tests are in [group 114](grid-tests-against-reference.md) now, which says what is wrong with their references: `firefox-bug-1881495` and `column-subgrid-orthogonal-writing-mode-001` and `-002`.
 
 ### Done when
 

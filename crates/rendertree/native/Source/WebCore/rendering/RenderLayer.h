@@ -260,6 +260,8 @@ public:
     void dirtyNormalFlowList();
     void dirtyZOrderLists();
     void dirtyStackingContextZOrderLists();
+    // The 'order' of a flex or grid item inside this layer changed.
+    void dirtyListsOfOrderedDescendants();
     void dirtyHiddenStackingContextAncestorZOrderLists();
 
     bool normalFlowListDirty() const { return m_normalFlowListDirty; }
@@ -840,7 +842,15 @@ public:
     LayoutUnit staticInlinePosition() const { return m_offsetForPosition.width(); }
     LayoutUnit staticBlockPosition() const { return m_offsetForPosition.height(); }
    
-    void setStaticInlinePosition(LayoutUnit position) { m_offsetForPosition.setWidth(position); }
+    // The direction in which an out-of-flow box extends from its static position, when it comes from the text around the
+    // box. Not set when the block container's direction applies.
+    std::optional<TextDirection> staticInlinePositionDirection() const { return m_staticInlinePositionDirection; }
+
+    void setStaticInlinePosition(LayoutUnit position, std::optional<TextDirection> direction = { })
+    {
+        m_offsetForPosition.setWidth(position);
+        m_staticInlinePositionDirection = direction;
+    }
     void setStaticBlockPosition(LayoutUnit position) { m_offsetForPosition.setHeight(position); }
 
     inline bool isTransformed() const;
@@ -1137,6 +1147,8 @@ private:
     void updateZOrderLists();
     void rebuildZOrderLists();
     void rebuildZOrderLists(std::unique_ptr<Vector<RenderLayer*>>&, std::unique_ptr<Vector<RenderLayer*>>&, OptionSet<Compositing>&);
+    // Flex and grid items, and what is inside them, come in the order that 'order' gives them, without reflections.
+    Vector<RenderLayer*> childrenInOrderModifiedDocumentOrder() const;
     void collectLayers(std::unique_ptr<Vector<RenderLayer*>>&, std::unique_ptr<Vector<RenderLayer*>>&, OptionSet<Compositing>&);
     void clearZOrderLists();
 
@@ -1561,6 +1573,7 @@ private:
 
     // Our current relative or absolute position offset.
     LayoutSize m_offsetForPosition;
+    std::optional<TextDirection> m_staticInlinePositionDirection;
 
     // Our (x,y) coordinates are in our parent layer's coordinate space.
     LayoutPoint m_topLeft;

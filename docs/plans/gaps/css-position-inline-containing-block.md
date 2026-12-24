@@ -9,6 +9,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | Crates | `rendertree` |
 | Effort estimate | 3 days |
 | How sure the cause is | checked (tests, rendered pages and engine code read) |
+| Result | Done. 10 of 10 pass (`gap-layout-f`, 2026-12-23). |
 
 ### Cause
 
@@ -18,6 +19,10 @@ The containing block of an absolutely positioned box in a relatively positioned 
 
 1. Compute the start and end edges from the first and the last box of the inline, in the code of `PositionedLayoutConstraints` that handles a `RenderInline` container; a negative size is 0.
 2. The tests with columns also need the position of each edge in its column.
+
+### What was done
+
+`originOfInlineContainingBlock()` and `lineStartOfInlineContainingBlock()` in `RenderInline.cpp` give the start edge from the first line box of the inline and the end edge from the last one, each in its own column. `PositionedLayoutConstraints` uses them, and a negative size is 0. An inline that is on one line has the same containing block as before.
 
 ### Done when
 

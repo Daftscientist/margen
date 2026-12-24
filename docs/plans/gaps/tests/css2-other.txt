@@ -21,7 +21,6 @@ wpt-reftest	css/CSS2/fonts/font-size-121.xht
 wpt-reftest	css/CSS2/fonts/fonts-012.xht
 wpt-reftest	css/CSS2/fonts/fonts-013.xht
 wpt-reftest	css/CSS2/positioning/abspos-024.xht
-wpt-reftest	css/CSS2/positioning/abspos-inline-007.xht
 wpt-reftest	css/CSS2/selectors/first-letter-nested-006.xht
 wpt-reftest	css/CSS2/selectors/first-letter-quote-002.xht
 wpt-reftest	css/CSS2/selectors/first-letter-quote-003.xht

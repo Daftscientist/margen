@@ -32,6 +32,7 @@
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderObjectInlines.h"
+#include "RenderTable.h"
 #include "StyleImage.h"
 #include "StyleImageRenderer.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -153,6 +154,19 @@ static void verifyDefiniteHeightConsistencyBetweenStyleAndContainingBlockChain(c
 }
 #endif
 
+// The containing block of a table cell, row or row group is its parent in the table, not the block that contains it. The
+// table gives these parts their height after layout, so a percentage counts only against the height the parent's style
+// specifies. Returns nothing when the parent specifies none.
+static std::optional<LayoutUnit> specifiedContentHeightOfTableParent(const RenderBox& parent)
+{
+    ASSERT(parent.isHorizontalWritingMode());
+    if (auto fixedHeight = parent.style().logicalHeight().tryFixed())
+        return parent.adjustContentBoxLogicalHeightForBoxSizing(LayoutUnit { fixedHeight->resolveZoom(parent.style().usedZoomForLength()) });
+    if (CheckedPtr table = dynamicDowncast<RenderTable>(parent); table && table->hasDefiniteLogicalHeightForPercentageResolutionFromStyle())
+        return table->contentBoxHeight();
+    return { };
+}
+
 LayoutSize RenderBoxModelObject::relativePositionOffsetImplementation() const
 {
     auto containingBlockSkippingAnonymous = [&] {
@@ -217,6 +231,27 @@ LayoutSize RenderBoxModelObject::relativePositionOffsetImplementation() const
     if (top.isAuto() && bottom.isAuto())
         return offset;
 
+    auto evaluateVerticalOffsets = [&](bool percentagesAreResolvable, auto&& availableHeight) {
+        if (!top.isAuto() && (!top.isPercentOrCalculated() || percentagesAreResolvable)) {
+            // FIXME: The computation of the available height is repeated later for "bottom".
+            // We could refactor this and move it to some common code for both ifs, however moving it outside of the ifs
+            // is not possible as it'd cause performance regressions.
+            offset.expand(0_lu, Style::evaluate<LayoutUnit>(top, !top.isFixed() ? availableHeight() : 0_lu, style.usedZoomForLength()));
+        } else if (!bottom.isAuto() && (!bottom.isPercentOrCalculated() || percentagesAreResolvable)) {
+            // FIXME: Check comment above for "top", it applies here too.
+            offset.expand(0_lu, -Style::evaluate<LayoutUnit>(bottom, !bottom.isFixed() ? availableHeight() : 0_lu, style.usedZoomForLength()));
+        }
+    };
+
+    if (isRenderTableCell() || isRenderTableRow() || isRenderTableSection()) {
+        // In a vertical table the height of the parts is their inline size, which is always definite.
+        if (CheckedPtr tableParent = dynamicDowncast<RenderBox>(parent()); tableParent && tableParent->isHorizontalWritingMode()) {
+            auto specifiedHeight = specifiedContentHeightOfTableParent(*tableParent);
+            evaluateVerticalOffsets(!!specifiedHeight, [&] { return *specifiedHeight; });
+            return offset;
+        }
+    }
+
     auto containingBlockHasDefiniteHeight = containingBlock->hasDefiniteLogicalHeightForPercentageResolutionFromStyle();
 #if ASSERT_ENABLED
     verifyDefiniteHeightConsistencyBetweenStyleAndContainingBlockChain(*containingBlock, containingBlockHasDefiniteHeight);
@@ -233,15 +268,7 @@ LayoutSize RenderBoxModelObject::relativePositionOffsetImplementation() const
         }
         return **containingBlockContentHeight;
     };
-    if (!top.isAuto() && (!top.isPercentOrCalculated() || containingBlockHasDefiniteHeight)) {
-        // FIXME: The computation of the available height is repeated later for "bottom".
-        // We could refactor this and move it to some common code for both ifs, however moving it outside of the ifs
-        // is not possible as it'd cause performance regressions.
-        offset.expand(0_lu, Style::evaluate<LayoutUnit>(top, !top.isFixed() ? availableHeight() : 0_lu, style.usedZoomForLength()));
-    } else if (!bottom.isAuto() && (!bottom.isPercentOrCalculated() || containingBlockHasDefiniteHeight)) {
-        // FIXME: Check comment above for "top", it applies here too.
-        offset.expand(0_lu, -Style::evaluate<LayoutUnit>(bottom, !bottom.isFixed() ? availableHeight() : 0_lu, style.usedZoomForLength()));
-    }
+    evaluateVerticalOffsets(containingBlockHasDefiniteHeight, availableHeight);
     return offset;
 }
 

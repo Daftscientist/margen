@@ -39,7 +39,8 @@ public:
     virtual bool isChildEligibleForMarginTrim(const RenderFlexibleBox& renderer, Style::MarginTrimSide marginTrimSide, const RenderBox& flexItem) = 0;
     virtual std::optional<LayoutUnit> usedFlexItemOverridingLogicalHeightForPercentageResolution(RenderFlexibleBox& renderer, const RenderBox& flexItem) = 0;
     virtual bool canUseFlexItemForPercentageResolution(RenderFlexibleBox& renderer, const RenderBox& flexItem) = 0;
-    virtual bool setStaticPositionForPositionedLayout(RenderFlexibleBox& renderer, const RenderBox& flexItem) = 0;
+    virtual LayoutUnit staticPositionOffsetForPositionedChild(const RenderFlexibleBox& renderer, const RenderBox& child, LogicalBoxAxis axis, LayoutUnit freeSpace) = 0;
+    virtual bool hasSafeStaticPosition(const RenderFlexibleBox& renderer, const RenderBox& child, LogicalBoxAxis axis) = 0;
     virtual bool useContentBasedMinimumBlockSize(const RenderFlexibleBox& renderer, const RenderBox& flexItem) = 0;
     virtual bool hasStretchedFlexItemWithAspectRatio(const RenderFlexibleBox& renderer) = 0;
     virtual bool isHorizontalFlow(const RenderFlexibleBox& renderer) = 0;

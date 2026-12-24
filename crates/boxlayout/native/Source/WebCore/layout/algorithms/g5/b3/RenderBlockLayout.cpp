@@ -741,6 +741,14 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
     auto needsLayout = [&] {
         if (relayoutChildren == RelayoutChildren::Yes)
             return true;
+        if (CheckedPtr parentFlexBox = dynamicDowncast<RenderFlexibleBox>(outOfFlowBox.parent())) {
+            // The box moves when the size or the alignment of the flex container changes. Its layer has only the start corner of the
+            // content box as the static position, which stays the same then. A box that is at the start now may have been
+            // elsewhere before (justify-content: center to flex-start, for example), so the alignment does not say that it stays.
+            auto isHorizontal = parentFlexBox->isHorizontalWritingMode();
+            if (outOfFlowBoxStyle.hasStaticInlinePosition(isHorizontal) || outOfFlowBoxStyle.hasStaticBlockPosition(isHorizontal))
+                return true;
+        }
         if (outOfFlowBox.parent() == this)
             return false;
         if (outOfFlowBoxStyle.hasStaticBlockPosition(isHorizontalWritingMode()))
@@ -782,19 +790,19 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
     }
 
     outOfFlowBox.layoutIfNeeded();
-    
-    auto* parent = outOfFlowBox.parent();
-    bool layoutChanged = false;
-    if (auto* flexibleBox = dynamicDowncast<RenderFlexibleBox>(*parent); flexibleBox && flexibleBox->setStaticPositionForPositionedLayout(outOfFlowBox)) {
-        // The static position of an abspos child of a flexbox depends on its size
-        // (for example, they can be centered). So we may have to reposition the
-        // item after layout.
-        // FIXME: We could probably avoid a layout here and just reposition?
-        layoutChanged = true;
+
+    // The size of the box decides in which column a box that is centred, for example, starts.
+    auto staticPositionChanged = false;
+    if (outOfFlowBox.parent() != this && (is<RenderFlexibleBox>(outOfFlowBox.parent()) || is<RenderGrid>(outOfFlowBox.parent()))) {
+        auto position = PositionedLayoutConstraints { outOfFlowBox, LogicalBoxAxis::Inline }.alignedStaticBlockPositionInColumns();
+        if (position && *position != outOfFlowBox.layer()->staticBlockPosition()) {
+            outOfFlowBox.layer()->setStaticBlockPosition(*position);
+            staticPositionChanged = true;
+        }
     }
 
     // Lay out again if our estimate was wrong.
-    if (layoutChanged || (needsBlockDirectionLocationSetBeforeLayout && logicalTopForChild(outOfFlowBox) != oldLogicalTop)) {
+    if (staticPositionChanged || (needsBlockDirectionLocationSetBeforeLayout && logicalTopForChild(outOfFlowBox) != oldLogicalTop)) {
         outOfFlowBox.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
         outOfFlowBox.layoutIfNeeded();
     }
