@@ -179,7 +179,7 @@ The examples use only the public API. Where a package does not have a member of 
 
 | Gap | What the examples do about it |
 |---|---|
-| **No boxes, display list or pictures from a `Window`**. The geometry of elements works: with the `Style` and `Layout` engines, `getBoundingClientRect()`, `offsetTop` and the other members answer ([what they do not answer yet](STUBS.md#the-layout-engine-on-the-window-2026-12-22)) | There is no example of geometry yet, and none of pictures from a window. [`html-to-png`](../examples/html-to-png/README.md) goes from HTML to a PNG through the crates directly |
+| **No boxes, display list or pictures from a `Window`**. The geometry of elements works: with the `Style` and `Layout` engines, `getBoundingClientRect()`, `offsetTop` and the other members answer ([what they do not answer yet](STUBS.md#the-layout-engine-on-the-window-2026-12-22)) | None of the examples here uses geometry; the site's guide [Measure boxes](site/guides/python/measure.md) does. There is none of pictures from a window. [`html-to-png`](../examples/html-to-png/README.md) goes from HTML to a PNG through the crates directly |
 | **Nothing is loaded** (the loader is planned) and a window has only Margen's bundled **fonts**: there is no setting to choose others | The page carries its style sheet, and no example reads a value that needs font metrics (`ex`, `ch`) |
 
 ## How the examples are checked

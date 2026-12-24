@@ -954,7 +954,7 @@ margen_status margen_dom_token_list_set_value(margen_dom_token_list* self, marge
  *
  * Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
  * make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
- * Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+ * Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
  * everything else works on a DOM-only window.
  *
  * A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
@@ -2200,7 +2200,7 @@ margen_status margen_document_set_xml_standalone(margen_document* self, bool val
  * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
  * there. The point is in CSS pixels from the top left of the viewport.
  *
- * Needs the Layout engine (and Style) in the window.
+ * Not finished: it answers without the layout, also in a window with the Layout engine.
  *
  * @note `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
  *
@@ -2745,6 +2745,9 @@ margen_element* margen_document_active_element(margen_document* self);
  *
  * @return the element, or null if the point is outside the viewport.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` for a point in the viewport: the layout engine does not find what is there yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_document* document)
@@ -2780,6 +2783,9 @@ margen_status margen_document_element_from_point(margen_document* self, double x
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a list of elements; empty if the point is outside the viewport.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` for a point in the viewport: the layout engine does not find what is there yet.
  *
  * @par Example
  * ```c
@@ -3099,7 +3105,7 @@ margen_status margen_document_type_remove(margen_document_type* self);
  * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
  * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
  *
- * Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+ * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
  * Everything else works on a DOM-only window.
  *
  * @par Example
@@ -10942,7 +10948,7 @@ margen_status margen_range_intersects_node(margen_range* self, margen_node* node
 /**
  * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
  *
- * Needs the Layout engine (and Style) in the window.
+ * Not finished: it answers without the layout, also in a window with the Layout engine.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *

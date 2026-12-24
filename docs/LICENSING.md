@@ -117,8 +117,8 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `margen-abi` (`crates/internal/margen-abi`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 27 | 0 | 2 |
 | `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 351 | 0 | 40 |
 | `margen-build` (`crates/internal/margen-build`) | `MIT OR Apache-2.0` | 6 | 0 | 0 |
-| `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 127 | 0 | 42 |
-| `margen-docs-programs` (`docs/site/programs/rust`) | `MIT OR Apache-2.0` | 28 | 0 | 0 |
+| `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 129 | 0 | 42 |
+| `margen-docs-programs` (`docs/site/programs/rust`) | `MIT OR Apache-2.0` | 30 | 0 | 0 |
 | `margen-examples` (`examples/rust`) | `MIT OR Apache-2.0` | 9 | 0 | 0 |
 | `margen-fonts` (`crates/support/margen-fonts`) | `CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 10 | 11 | 0 |
 | `margen-fuzz` (`fuzz`) | `MIT OR Apache-2.0` | 533 | 0 | 0 |

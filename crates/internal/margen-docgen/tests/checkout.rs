@@ -142,8 +142,8 @@ fn the_c_reference_has_its_strings_and_errors() {
 #[test]
 fn search_finds_types_errors_and_what_is_not_there_yet() {
     let python = text("python/search.json");
-    assert!(python.contains("[\"offsetWidth\",\"status.html#what-works-in-each-language\",\"Not in Python yet\",\"\",\"\"]"));
-    assert!(!python.contains("[\"querySelector\",\"status.html"));
+    assert!(python.contains("[\"requestAnimationFrame\",\"status.html#what-works-in-each-language\",\"Not in Python yet\",\"\",\"\"]"));
+    assert!(!python.contains("[\"querySelector\",\"status.html") && !python.contains("[\"offsetWidth\",\"status.html"));
     assert!(python.contains("ModuleNotFoundError"), "the words of an error lead to its guide");
     let rust = text("rust/search.json");
     assert!(rust.contains("[\"EventInit\",\"rust/reference/") && rust.contains("downcast"));

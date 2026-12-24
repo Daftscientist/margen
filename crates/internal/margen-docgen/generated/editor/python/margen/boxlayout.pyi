@@ -142,16 +142,14 @@ class CaretPosition:
 class DOMMatrixReadOnly:
     """The `DOMMatrixReadOnly` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html
     See: https://drafts.fxtf.org/geometry/#interface-dommatrixreadonly
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrixReadOnly
     """
     def __init__(self, document: Document, init: str | Sequence[float] | None = None) -> None:
         """The `constructor` constructor of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-dommatrixreadonly
         """
         ...
@@ -159,9 +157,7 @@ class DOMMatrixReadOnly:
     def from_matrix(*, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrixReadOnly:
         """The `fromMatrix` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#fromMatrix
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-frommatrix
         """
         ...
@@ -169,9 +165,7 @@ class DOMMatrixReadOnly:
     def a(self) -> float:
         """The `a` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#a
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-a
         """
         ...
@@ -179,9 +173,7 @@ class DOMMatrixReadOnly:
     def b(self) -> float:
         """The `b` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#b
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-b
         """
         ...
@@ -189,9 +181,7 @@ class DOMMatrixReadOnly:
     def c(self) -> float:
         """The `c` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#c
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-c
         """
         ...
@@ -199,9 +189,7 @@ class DOMMatrixReadOnly:
     def d(self) -> float:
         """The `d` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#d
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-d
         """
         ...
@@ -209,9 +197,7 @@ class DOMMatrixReadOnly:
     def e(self) -> float:
         """The `e` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#e
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-e
         """
         ...
@@ -219,9 +205,7 @@ class DOMMatrixReadOnly:
     def f(self) -> float:
         """The `f` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#f
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-f
         """
         ...
@@ -229,9 +213,7 @@ class DOMMatrixReadOnly:
     def m11(self) -> float:
         """The `m11` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m11
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m11
         """
         ...
@@ -239,9 +221,7 @@ class DOMMatrixReadOnly:
     def m12(self) -> float:
         """The `m12` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m12
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m12
         """
         ...
@@ -249,9 +229,7 @@ class DOMMatrixReadOnly:
     def m13(self) -> float:
         """The `m13` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m13
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m13
         """
         ...
@@ -259,9 +237,7 @@ class DOMMatrixReadOnly:
     def m14(self) -> float:
         """The `m14` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m14
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m14
         """
         ...
@@ -269,9 +245,7 @@ class DOMMatrixReadOnly:
     def m21(self) -> float:
         """The `m21` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m21
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m21
         """
         ...
@@ -279,9 +253,7 @@ class DOMMatrixReadOnly:
     def m22(self) -> float:
         """The `m22` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m22
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m22
         """
         ...
@@ -289,9 +261,7 @@ class DOMMatrixReadOnly:
     def m23(self) -> float:
         """The `m23` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m23
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m23
         """
         ...
@@ -299,9 +269,7 @@ class DOMMatrixReadOnly:
     def m24(self) -> float:
         """The `m24` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m24
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m24
         """
         ...
@@ -309,9 +277,7 @@ class DOMMatrixReadOnly:
     def m31(self) -> float:
         """The `m31` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m31
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m31
         """
         ...
@@ -319,9 +285,7 @@ class DOMMatrixReadOnly:
     def m32(self) -> float:
         """The `m32` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m32
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m32
         """
         ...
@@ -329,9 +293,7 @@ class DOMMatrixReadOnly:
     def m33(self) -> float:
         """The `m33` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m33
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m33
         """
         ...
@@ -339,9 +301,7 @@ class DOMMatrixReadOnly:
     def m34(self) -> float:
         """The `m34` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m34
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m34
         """
         ...
@@ -349,9 +309,7 @@ class DOMMatrixReadOnly:
     def m41(self) -> float:
         """The `m41` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m41
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m41
         """
         ...
@@ -359,9 +317,7 @@ class DOMMatrixReadOnly:
     def m42(self) -> float:
         """The `m42` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m42
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m42
         """
         ...
@@ -369,9 +325,7 @@ class DOMMatrixReadOnly:
     def m43(self) -> float:
         """The `m43` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m43
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m43
         """
         ...
@@ -379,9 +333,7 @@ class DOMMatrixReadOnly:
     def m44(self) -> float:
         """The `m44` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#m44
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m44
         """
         ...
@@ -389,9 +341,7 @@ class DOMMatrixReadOnly:
     def is_2d(self) -> bool:
         """The `is2D` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#is2D
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-is2d
         """
         ...
@@ -399,144 +349,112 @@ class DOMMatrixReadOnly:
     def is_identity(self) -> bool:
         """The `isIdentity` property of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#isIdentity
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-isidentity
         """
         ...
     def translate(self, tx: float = 0, ty: float = 0, tz: float = 0) -> DOMMatrix:
         """The `translate` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#translate
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-translate
         """
         ...
     def scale(self, scale_x: float = 1, scale_y: float | None = None, scale_z: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
         """The `scale` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#scale
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale
         """
         ...
     def scale3d(self, scale: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
         """The `scale3d` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#scale3d
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale3d
         """
         ...
     def scale_non_uniform(self, scale_x: float = 1, scale_y: float = 1) -> DOMMatrix:
         """The `scaleNonUniform` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#scaleNonUniform
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scalenonuniform
         """
         ...
     def rotate(self, rot_x: float = 0, rot_y: float | None = None, rot_z: float | None = None) -> DOMMatrix:
         """The `rotate` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#rotate
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotate
         """
         ...
     def rotate_from_vector(self, x: float = 0, y: float = 0) -> DOMMatrix:
         """The `rotateFromVector` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#rotateFromVector
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotatefromvector
         """
         ...
     def rotate_axis_angle(self, x: float = 0, y: float = 0, z: float = 0, angle: float = 0) -> DOMMatrix:
         """The `rotateAxisAngle` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#rotateAxisAngle
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotateaxisangle
         """
         ...
     def skew_x(self, sx: float = 0) -> DOMMatrix:
         """The `skewX` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#skewX
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewx
         """
         ...
     def skew_y(self, sy: float = 0) -> DOMMatrix:
         """The `skewY` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#skewY
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewy
         """
         ...
     def multiply(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
         """The `multiply` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#multiply
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-multiply
         """
         ...
     def flip_x(self) -> DOMMatrix:
         """The `flipX` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#flipX
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipx
         """
         ...
     def flip_y(self) -> DOMMatrix:
         """The `flipY` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#flipY
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipy
         """
         ...
     def inverse(self) -> DOMMatrix:
         """The `inverse` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#inverse
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-inverse
         """
         ...
     def transform_point(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> DOMPoint:
         """The `transformPoint` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#transformPoint
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-transformpoint
         """
         ...
     def __str__(self) -> str:
         """The `toString` method of `DOMMatrixReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrixReadOnly.html#toString
         See: https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-tostring
         """
         ...
@@ -544,16 +462,14 @@ class DOMMatrixReadOnly:
 class DOMPointReadOnly:
     """The `DOMPointReadOnly` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html
     See: https://drafts.fxtf.org/geometry/#interface-dompointreadonly
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMPointReadOnly
     """
     def __init__(self, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
         """The `constructor` constructor of `DOMPointReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-dompointreadonly-dompointreadonly
         """
         ...
@@ -561,9 +477,7 @@ class DOMPointReadOnly:
     def from_point(*, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> DOMPointReadOnly:
         """The `fromPoint` method of `DOMPointReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html#fromPoint
         See: https://drafts.fxtf.org/geometry/#dom-dompointreadonly-frompoint
         """
         ...
@@ -571,9 +485,7 @@ class DOMPointReadOnly:
     def x(self) -> float:
         """The `x` property of `DOMPointReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html#x
         See: https://drafts.fxtf.org/geometry/#dom-dompointreadonly-x
         """
         ...
@@ -581,9 +493,7 @@ class DOMPointReadOnly:
     def y(self) -> float:
         """The `y` property of `DOMPointReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html#y
         See: https://drafts.fxtf.org/geometry/#dom-dompointreadonly-y
         """
         ...
@@ -591,9 +501,7 @@ class DOMPointReadOnly:
     def z(self) -> float:
         """The `z` property of `DOMPointReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html#z
         See: https://drafts.fxtf.org/geometry/#dom-dompointreadonly-z
         """
         ...
@@ -601,18 +509,14 @@ class DOMPointReadOnly:
     def w(self) -> float:
         """The `w` property of `DOMPointReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html#w
         See: https://drafts.fxtf.org/geometry/#dom-dompointreadonly-w
         """
         ...
     def matrix_transform(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMPoint:
         """The `matrixTransform` method of `DOMPointReadOnly`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPointReadOnly.html#matrixTransform
         See: https://drafts.fxtf.org/geometry/#dom-dompointreadonly-matrixtransform
         """
         ...
@@ -620,16 +524,14 @@ class DOMPointReadOnly:
 class DOMQuad:
     """The `DOMQuad` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html
     See: https://drafts.fxtf.org/geometry/#interface-domquad
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMQuad
     """
     def __init__(self, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
         """The `constructor` constructor of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-domquad-domquad
         """
         ...
@@ -637,9 +539,7 @@ class DOMQuad:
     def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMQuad:
         """The `fromRect` method of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#fromRect
         See: https://drafts.fxtf.org/geometry/#dom-domquad-fromrect
         """
         ...
@@ -647,9 +547,7 @@ class DOMQuad:
     def from_quad(*, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, p4: DOMPointInit | None = None) -> DOMQuad:
         """The `fromQuad` method of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#fromQuad
         See: https://drafts.fxtf.org/geometry/#dom-domquad-fromquad
         """
         ...
@@ -657,9 +555,7 @@ class DOMQuad:
     def p1(self) -> DOMPoint:
         """The `p1` property of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#p1
         See: https://drafts.fxtf.org/geometry/#dom-domquad-p1
         """
         ...
@@ -667,9 +563,7 @@ class DOMQuad:
     def p2(self) -> DOMPoint:
         """The `p2` property of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#p2
         See: https://drafts.fxtf.org/geometry/#dom-domquad-p2
         """
         ...
@@ -677,9 +571,7 @@ class DOMQuad:
     def p3(self) -> DOMPoint:
         """The `p3` property of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#p3
         See: https://drafts.fxtf.org/geometry/#dom-domquad-p3
         """
         ...
@@ -687,18 +579,14 @@ class DOMQuad:
     def p4(self) -> DOMPoint:
         """The `p4` property of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#p4
         See: https://drafts.fxtf.org/geometry/#dom-domquad-p4
         """
         ...
     def get_bounds(self) -> DOMRect:
         """The `getBounds` method of `DOMQuad`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#getBounds
         See: https://drafts.fxtf.org/geometry/#dom-domquad-getbounds
         """
         ...
@@ -706,7 +594,7 @@ class DOMQuad:
 class DOMRectList:
     """The `DOMRectList` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMRectList.html
     See: https://drafts.fxtf.org/geometry/#interface-domrectlist
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectList
     """
@@ -716,7 +604,7 @@ class DOMRectList:
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectList.html#length
         See: https://drafts.fxtf.org/geometry/#dom-domrectlist-length
         """
         ...
@@ -725,7 +613,7 @@ class DOMRectList:
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectList.html#item
         See: https://drafts.fxtf.org/geometry/#dom-domrectlist-item
         """
         ...
@@ -743,14 +631,12 @@ class DOMRectReadOnly:
     right = rect.right
     ```
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html
     See: https://drafts.fxtf.org/geometry/#interface-domrectreadonly
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly
     """
     def __init__(self, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> None:
         """Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
-
-        Needs the Layout engine (and Style) in the window.
 
         Returns: a new rectangle.
 
@@ -759,7 +645,7 @@ class DOMRectReadOnly:
         rect = DOMRectReadOnly(10, 20, 100, 50)
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
         """
@@ -768,8 +654,6 @@ class DOMRectReadOnly:
     def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMRectReadOnly:
         """Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: a new rectangle.
 
         Example:
@@ -777,7 +661,7 @@ class DOMRectReadOnly:
         rect = DOMRectReadOnly.from_rect({"x": 10, "y": 20, "width": 100, "height": 50})
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#fromRect
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
         """
@@ -786,8 +670,6 @@ class DOMRectReadOnly:
     def x(self) -> float:
         """The horizontal position of the rectangle's origin, in CSS pixels.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the position.
 
         Example:
@@ -795,7 +677,7 @@ class DOMRectReadOnly:
         x = rect.x
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#x
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
         """
@@ -804,8 +686,6 @@ class DOMRectReadOnly:
     def y(self) -> float:
         """The vertical position of the rectangle's origin, in CSS pixels.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the position.
 
         Example:
@@ -813,7 +693,7 @@ class DOMRectReadOnly:
         y = rect.y
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#y
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
         """
@@ -822,8 +702,6 @@ class DOMRectReadOnly:
     def width(self) -> float:
         """The width in CSS pixels; negative if the rectangle extends left of its origin.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the width.
 
         Example:
@@ -831,7 +709,7 @@ class DOMRectReadOnly:
         width = rect.width
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#width
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
         """
@@ -840,8 +718,6 @@ class DOMRectReadOnly:
     def height(self) -> float:
         """The height in CSS pixels; negative if the rectangle extends above its origin.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the height.
 
         Example:
@@ -849,7 +725,7 @@ class DOMRectReadOnly:
         height = rect.height
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#height
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
         """
@@ -858,8 +734,6 @@ class DOMRectReadOnly:
     def top(self) -> float:
         """The top edge: the smaller of `y` and `y + height`.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the edge's position.
 
         Example:
@@ -867,7 +741,7 @@ class DOMRectReadOnly:
         top = rect.top
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#top
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
         """
@@ -876,8 +750,6 @@ class DOMRectReadOnly:
     def right(self) -> float:
         """The right edge: the larger of `x` and `x + width`.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the edge's position.
 
         Example:
@@ -885,7 +757,7 @@ class DOMRectReadOnly:
         right = rect.right
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#right
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
         """
@@ -894,8 +766,6 @@ class DOMRectReadOnly:
     def bottom(self) -> float:
         """The bottom edge: the larger of `y` and `y + height`.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the edge's position.
 
         Example:
@@ -903,7 +773,7 @@ class DOMRectReadOnly:
         bottom = rect.bottom
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#bottom
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
         """
@@ -912,8 +782,6 @@ class DOMRectReadOnly:
     def left(self) -> float:
         """The left edge: the smaller of `x` and `x + width`.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the edge's position.
 
         Example:
@@ -921,7 +789,7 @@ class DOMRectReadOnly:
         left = rect.left
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRectReadOnly.html#left
         See: https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
         """
@@ -955,16 +823,14 @@ def boxes(target: Window | Element) -> BoxTree:
 class DOMMatrix(DOMMatrixReadOnly):
     """The `DOMMatrix` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html
     See: https://drafts.fxtf.org/geometry/#interface-dommatrix
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix
     """
     def __init__(self, document: Document, init: str | Sequence[float] | None = None) -> None:
         """The `constructor` constructor of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-dommatrix
         """
         ...
@@ -972,9 +838,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def from_matrix(*, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
         """The `fromMatrix` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#fromMatrix
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-frommatrix
         """
         ...
@@ -982,9 +846,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def a(self) -> float:
         """The `a` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#a
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-a
         """
         ...
@@ -995,9 +857,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def b(self) -> float:
         """The `b` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#b
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-b
         """
         ...
@@ -1008,9 +868,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def c(self) -> float:
         """The `c` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#c
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-c
         """
         ...
@@ -1021,9 +879,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def d(self) -> float:
         """The `d` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#d
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-d
         """
         ...
@@ -1034,9 +890,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def e(self) -> float:
         """The `e` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#e
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-e
         """
         ...
@@ -1047,9 +901,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def f(self) -> float:
         """The `f` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#f
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-f
         """
         ...
@@ -1060,9 +912,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m11(self) -> float:
         """The `m11` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m11
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
         """
         ...
@@ -1073,9 +923,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m12(self) -> float:
         """The `m12` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m12
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
         """
         ...
@@ -1086,9 +934,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m13(self) -> float:
         """The `m13` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m13
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
         """
         ...
@@ -1099,9 +945,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m14(self) -> float:
         """The `m14` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m14
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
         """
         ...
@@ -1112,9 +956,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m21(self) -> float:
         """The `m21` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m21
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
         """
         ...
@@ -1125,9 +967,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m22(self) -> float:
         """The `m22` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m22
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
         """
         ...
@@ -1138,9 +978,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m23(self) -> float:
         """The `m23` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m23
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
         """
         ...
@@ -1151,9 +989,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m24(self) -> float:
         """The `m24` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m24
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
         """
         ...
@@ -1164,9 +1000,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m31(self) -> float:
         """The `m31` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m31
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
         """
         ...
@@ -1177,9 +1011,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m32(self) -> float:
         """The `m32` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m32
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
         """
         ...
@@ -1190,9 +1022,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m33(self) -> float:
         """The `m33` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m33
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
         """
         ...
@@ -1203,9 +1033,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m34(self) -> float:
         """The `m34` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m34
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
         """
         ...
@@ -1216,9 +1044,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m41(self) -> float:
         """The `m41` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m41
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
         """
         ...
@@ -1229,9 +1055,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m42(self) -> float:
         """The `m42` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m42
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
         """
         ...
@@ -1242,9 +1066,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m43(self) -> float:
         """The `m43` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m43
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
         """
         ...
@@ -1255,9 +1077,7 @@ class DOMMatrix(DOMMatrixReadOnly):
     def m44(self) -> float:
         """The `m44` property of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#m44
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
         """
         ...
@@ -1267,108 +1087,84 @@ class DOMMatrix(DOMMatrixReadOnly):
     def multiply_self(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
         """The `multiplySelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#multiplySelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-multiplyself
         """
         ...
     def pre_multiply_self(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
         """The `preMultiplySelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#preMultiplySelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-premultiplyself
         """
         ...
     def translate_self(self, tx: float = 0, ty: float = 0, tz: float = 0) -> DOMMatrix:
         """The `translateSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#translateSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-translateself
         """
         ...
     def scale_self(self, scale_x: float = 1, scale_y: float | None = None, scale_z: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
         """The `scaleSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#scaleSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-scaleself
         """
         ...
     def scale3d_self(self, scale: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
         """The `scale3dSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#scale3dSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-scale3dself
         """
         ...
     def rotate_self(self, rot_x: float = 0, rot_y: float | None = None, rot_z: float | None = None) -> DOMMatrix:
         """The `rotateSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#rotateSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateself
         """
         ...
     def rotate_from_vector_self(self, x: float = 0, y: float = 0) -> DOMMatrix:
         """The `rotateFromVectorSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#rotateFromVectorSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-rotatefromvectorself
         """
         ...
     def rotate_axis_angle_self(self, x: float = 0, y: float = 0, z: float = 0, angle: float = 0) -> DOMMatrix:
         """The `rotateAxisAngleSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#rotateAxisAngleSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateaxisangleself
         """
         ...
     def skew_x_self(self, sx: float = 0) -> DOMMatrix:
         """The `skewXSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#skewXSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-skewxself
         """
         ...
     def skew_y_self(self, sy: float = 0) -> DOMMatrix:
         """The `skewYSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#skewYSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-skewyself
         """
         ...
     def invert_self(self) -> DOMMatrix:
         """The `invertSelf` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#invertSelf
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-invertself
         """
         ...
     def set_matrix_value(self, document: Document, transform_list: str) -> DOMMatrix:
         """The `setMatrixValue` method of `DOMMatrix`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMMatrix.html#setMatrixValue
         See: https://drafts.fxtf.org/geometry/#dom-dommatrix-setmatrixvalue
         """
         ...
@@ -1376,16 +1172,14 @@ class DOMMatrix(DOMMatrixReadOnly):
 class DOMPoint(DOMPointReadOnly):
     """The `DOMPoint` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMPoint.html
     See: https://drafts.fxtf.org/geometry/#interface-dompoint
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMPoint
     """
     def __init__(self, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
         """The `constructor` constructor of `DOMPoint`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPoint.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-dompoint-dompoint
         """
         ...
@@ -1393,9 +1187,7 @@ class DOMPoint(DOMPointReadOnly):
     def from_point(*, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> DOMPoint:
         """The `fromPoint` method of `DOMPoint`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPoint.html#fromPoint
         See: https://drafts.fxtf.org/geometry/#dom-dompoint-frompoint
         """
         ...
@@ -1403,9 +1195,7 @@ class DOMPoint(DOMPointReadOnly):
     def x(self) -> float:
         """The `x` property of `DOMPoint`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPoint.html#x
         See: https://drafts.fxtf.org/geometry/#dom-dompoint-x
         """
         ...
@@ -1416,9 +1206,7 @@ class DOMPoint(DOMPointReadOnly):
     def y(self) -> float:
         """The `y` property of `DOMPoint`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPoint.html#y
         See: https://drafts.fxtf.org/geometry/#dom-dompoint-y
         """
         ...
@@ -1429,9 +1217,7 @@ class DOMPoint(DOMPointReadOnly):
     def z(self) -> float:
         """The `z` property of `DOMPoint`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPoint.html#z
         See: https://drafts.fxtf.org/geometry/#dom-dompoint-z
         """
         ...
@@ -1442,9 +1228,7 @@ class DOMPoint(DOMPointReadOnly):
     def w(self) -> float:
         """The `w` property of `DOMPoint`, as the specification defines it.
 
-        Needs the Layout engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMPoint.html#w
         See: https://drafts.fxtf.org/geometry/#dom-dompoint-w
         """
         ...
@@ -1465,14 +1249,12 @@ class DOMRect(DOMRectReadOnly):
     rect.width = 200
     ```
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/DOMRect.html
     See: https://drafts.fxtf.org/geometry/#interface-domrect
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
     """
     def __init__(self, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> None:
         """Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
-
-        Needs the Layout engine (and Style) in the window.
 
         Returns: a new rectangle.
 
@@ -1481,7 +1263,7 @@ class DOMRect(DOMRectReadOnly):
         rect = DOMRect(0, 0, 100, 50)
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#constructor
         See: https://drafts.fxtf.org/geometry/#dom-domrect-domrect
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
         """
@@ -1490,8 +1272,6 @@ class DOMRect(DOMRectReadOnly):
     def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMRect:
         """Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: a new rectangle.
 
         Example:
@@ -1499,7 +1279,7 @@ class DOMRect(DOMRectReadOnly):
         rect = DOMRect.from_rect({"width": 100, "height": 50})
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#fromRect
         See: https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
         """
@@ -1508,16 +1288,15 @@ class DOMRect(DOMRectReadOnly):
     def x(self) -> float:
         """The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the position.
 
         Example:
         ```python
-        rect.x = 10
+        rect.x = 30
+        right = rect.right
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#x
         See: https://drafts.fxtf.org/geometry/#dom-domrect-x
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
         """
@@ -1529,16 +1308,15 @@ class DOMRect(DOMRectReadOnly):
     def y(self) -> float:
         """The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the position.
 
         Example:
         ```python
-        rect.y = 10
+        rect.y = 40
+        bottom = rect.bottom
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#y
         See: https://drafts.fxtf.org/geometry/#dom-domrect-y
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
         """
@@ -1550,16 +1328,15 @@ class DOMRect(DOMRectReadOnly):
     def width(self) -> float:
         """The width in CSS pixels. Setting it keeps `x` and moves the right edge.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the width.
 
         Example:
         ```python
         rect.width = 200
+        right = rect.right
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#width
         See: https://drafts.fxtf.org/geometry/#dom-domrect-width
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
         """
@@ -1571,16 +1348,15 @@ class DOMRect(DOMRectReadOnly):
     def height(self) -> float:
         """The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: the height.
 
         Example:
         ```python
         rect.height = 80
+        bottom = rect.bottom
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/DOMRect.html#height
         See: https://drafts.fxtf.org/geometry/#dom-domrect-height
         See: https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
         """

@@ -2779,7 +2779,7 @@ declare module "margen" {
         /**
          * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
          *
-         * Needs the Layout engine (and Style) in the window.
+         * Not finished: it answers without the layout, also in a window with the Layout engine.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Range.html#expand
          * @see https://dom.spec.whatwg.org/#dom-range-expand
@@ -2826,7 +2826,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Range.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#getClientRects
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
          */
         getClientRects(): DOMRectList;
@@ -2835,7 +2835,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Range.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Range.html#getBoundingClientRect
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
          */
         getBoundingClientRect(): DOMRect;
@@ -2940,11 +2940,11 @@ declare module "margen" {
      * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
      *
      * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-     * or laid out. Add `Style` for computed styles.
+     * or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
      *
      * Designed, not implemented yet.
      *
-     * Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+     * Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
      *
      * @example
      * ```ts
@@ -3403,7 +3403,7 @@ declare module "margen" {
      *
      * Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
      * make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
-     * Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+     * Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
      * everything else works on a DOM-only window.
      *
      * A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
@@ -3949,7 +3949,7 @@ declare module "margen" {
          * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
          * there. The point is in CSS pixels from the top left of the viewport.
          *
-         * Needs the Layout engine (and Style) in the window.
+         * Not finished: it answers without the layout, also in a window with the Layout engine.
          *
          * Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
          *
@@ -4012,8 +4012,6 @@ declare module "margen" {
         /**
          * The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
          * @returns that element, or null if it does not exist.
          *
          * @example
@@ -4021,7 +4019,7 @@ declare module "margen" {
          * const scroller = document.scrollingElement;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#scrollingElement
          * @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
          */
@@ -4032,14 +4030,16 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @returns a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+         * @returns null for a point outside the viewport.
+         *
+         * @throws `DOMException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
          *
          * @example
          * ```ts
          * const position = document.caretPositionFromPoint(120, 48);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#caretPositionFromPoint
          * @see https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
          */
@@ -4696,6 +4696,8 @@ declare module "margen" {
          *
          * @returns the element, or null if the point is outside the viewport.
          *
+         * @throws `DOMException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+         *
          * @example
          * ```ts
          * const hit = document.elementFromPoint(120, 48);
@@ -4712,6 +4714,8 @@ declare module "margen" {
          * Needs the Layout engine (and Style) in the window.
          *
          * @returns a list of elements; empty if the point is outside the viewport.
+         *
+         * @throws `DOMException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
          *
          * @example
          * ```ts
@@ -4922,7 +4926,7 @@ declare module "margen" {
      * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
      * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
      *
-     * Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+     * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
      * Everything else works on a DOM-only window.
      *
      * @example
@@ -5569,25 +5573,33 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * Note: transforms are not applied: a rectangle is where the box is before its `transform`.
+         *
          * @returns a `DOMRectList`; empty for an element with no box.
+         *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
          *
          * @example
          * ```ts
          * const rects = element.getClientRects();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getClientRects
          * @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
          */
         getClientRects(): DOMRectList;
         /**
          * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-         * viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
+         * viewport.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * Note: transforms are not applied: it is where the box is before its `transform`.
+         *
          * @returns a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+         *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
          *
          * @example
          * ```ts
@@ -5595,7 +5607,7 @@ declare module "margen" {
          * const width = rect.width;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getBoundingClientRect
          * @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
          */
@@ -5604,16 +5616,18 @@ declare module "margen" {
          * Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
          * hidden by `visibility`, `opacity: 0` or `content-visibility`.
          *
-         * Needs the Style engine in the window.
+         * Needs the Layout engine (and Style) in the window.
          *
          * @returns true if the element is visible by the checks asked for.
+         *
+         * @throws `DOMException` named `NotSupportedError`: the layout engine does not answer it yet.
          *
          * @example
          * ```ts
          * const visible = element.checkVisibility();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#checkVisibility
          * @see https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
          */
@@ -5625,12 +5639,14 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         *
          * @example
          * ```ts
          * element.scrollIntoView();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollIntoView
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
          */
@@ -5641,12 +5657,14 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         *
          * @example
          * ```ts
          * element.scroll(0, 400);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scroll
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
          */
@@ -5657,12 +5675,14 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         *
          * @example
          * ```ts
          * element.scroll(0, 400);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scroll
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
          */
@@ -5672,12 +5692,14 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         *
          * @example
          * ```ts
          * element.scrollTo(0, 0);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollTo
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
          */
@@ -5687,12 +5709,14 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         *
          * @example
          * ```ts
          * element.scrollTo(0, 0);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollTo
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
          */
@@ -5702,12 +5726,14 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         *
          * @example
          * ```ts
          * element.scrollBy(0, 100);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollBy
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
          */
@@ -5717,49 +5743,52 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         *
          * @example
          * ```ts
          * element.scrollBy(0, 100);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollBy
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
          */
         scrollBy(x: number, y: number): void;
         /**
-         * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
-         * scrollable range.
+         * How far the element's content is scrolled down, in CSS pixels.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @returns the scroll offset; 0 for an element that does not scroll.
+         * @returns 0, because nothing scrolls yet.
+         *
+         * @throws `DOMException` named `NotSupportedError` when you set it, and without the layout engine.
          *
          * @example
          * ```ts
          * const offset = element.scrollTop;
-         * element.scrollTop = 0;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollTop
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
          */
         scrollTop: number;
         /**
-         * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
-         * scrollable range.
+         * How far the element's content is scrolled to the side, in CSS pixels.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @returns the scroll offset; 0 for an element that does not scroll.
+         * @returns 0, because nothing scrolls yet.
+         *
+         * @throws `DOMException` named `NotSupportedError` when you set it, and without the layout engine.
          *
          * @example
          * ```ts
-         * element.scrollLeft = 120;
+         * const offset = element.scrollLeft;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollLeft
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
          */
@@ -5771,12 +5800,14 @@ declare module "margen" {
          *
          * @returns the width; the same as `clientWidth` when nothing overflows.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const width = element.scrollWidth;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollWidth
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
          */
@@ -5788,12 +5819,14 @@ declare module "margen" {
          *
          * @returns the height; the same as `clientHeight` when nothing overflows.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const height = element.scrollHeight;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollHeight
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
          */
@@ -5805,12 +5838,14 @@ declare module "margen" {
          *
          * @returns the border width; 0 for inline elements.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const border = element.clientTop;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientTop
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
          */
@@ -5822,12 +5857,14 @@ declare module "margen" {
          *
          * @returns the width; 0 for inline elements.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const border = element.clientLeft;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientLeft
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
          */
@@ -5840,12 +5877,14 @@ declare module "margen" {
          *
          * @returns the width; 0 for inline elements and elements with no box.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const width = element.clientWidth;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientWidth
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
          */
@@ -5858,12 +5897,14 @@ declare module "margen" {
          *
          * @returns the height; 0 for inline elements and elements with no box.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const height = element.clientHeight;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#clientHeight
          * @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
          */
@@ -5871,32 +5912,35 @@ declare module "margen" {
         /**
          * The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
          *
-         * Needs the Style engine in the window.
+         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the zoom factor, 1 when nothing is zoomed.
+         *
+         * @throws `DOMException` named `NotSupportedError`: the layout engine does not answer it yet.
          *
          * @example
          * ```ts
          * const zoom = element.currentCSSZoom;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#currentCSSZoom
          * @see https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
          */
         readonly currentCSSZoom: number;
         /**
-         * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
-         * `centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
+         * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible. Prefer `scrollIntoView`.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
          *
          * @example
          * ```ts
          * element.scrollIntoViewIfNeeded();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#scrollIntoViewIfNeeded
          * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
          */
@@ -7253,7 +7297,7 @@ declare module "margen" {
          * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
          * elements.
          *
-         * Needs the Layout engine (and Style) in the window.
+         * Not finished: it answers without the layout, also in a window with the Layout engine.
          *
          * Note: `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
          *
@@ -7390,7 +7434,7 @@ declare module "margen" {
          * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
          * text.
          *
-         * Needs the Layout engine (and Style) in the window.
+         * Not finished: it answers without the layout, also in a window with the Layout engine.
          *
          * @returns the rendered text, as `innerText`.
          *
@@ -7429,12 +7473,14 @@ declare module "margen" {
          *
          * @returns that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const parent = element.offsetParent;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetParent
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
          */
@@ -7445,16 +7491,18 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * Note: use `getBoundingClientRect` for fractional positions and for elements with transforms.
+         * Note: use `getBoundingClientRect` for fractional positions.
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
+         *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
          *
          * @example
          * ```ts
          * const top = element.offsetTop;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetTop
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
          */
@@ -7467,12 +7515,14 @@ declare module "margen" {
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const left = element.offsetLeft;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetLeft
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
          */
@@ -7485,12 +7535,14 @@ declare module "margen" {
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const width = element.offsetWidth;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetWidth
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
          */
@@ -7503,12 +7555,14 @@ declare module "margen" {
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
          *
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         *
          * @example
          * ```ts
          * const height = element.offsetHeight;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLElement.html#offsetHeight
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
          * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
          */
@@ -9152,7 +9206,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#x
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
          */
         readonly x: number;
@@ -9161,7 +9215,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#y
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
          */
         readonly y: number;
@@ -12350,7 +12404,7 @@ declare module "@margen/boxlayout" {
     /**
      * The `DOMMatrixReadOnly` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html
      * @see https://drafts.fxtf.org/geometry/#interface-dommatrixreadonly
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrixReadOnly
      */
@@ -12358,369 +12412,287 @@ declare module "@margen/boxlayout" {
         /**
          * The `constructor` constructor of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-dommatrixreadonly
          */
         constructor(document: Document, init?: string | number[]);
         /**
          * The `fromMatrix` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#fromMatrix
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-frommatrix
          */
         static fromMatrix(other?: DOMMatrixInit): DOMMatrixReadOnly;
         /**
          * The `a` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#a
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-a
          */
         readonly a: number;
         /**
          * The `b` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#b
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-b
          */
         readonly b: number;
         /**
          * The `c` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#c
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-c
          */
         readonly c: number;
         /**
          * The `d` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#d
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-d
          */
         readonly d: number;
         /**
          * The `e` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#e
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-e
          */
         readonly e: number;
         /**
          * The `f` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#f
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-f
          */
         readonly f: number;
         /**
          * The `m11` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m11
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m11
          */
         readonly m11: number;
         /**
          * The `m12` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m12
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m12
          */
         readonly m12: number;
         /**
          * The `m13` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m13
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m13
          */
         readonly m13: number;
         /**
          * The `m14` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m14
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m14
          */
         readonly m14: number;
         /**
          * The `m21` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m21
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m21
          */
         readonly m21: number;
         /**
          * The `m22` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m22
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m22
          */
         readonly m22: number;
         /**
          * The `m23` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m23
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m23
          */
         readonly m23: number;
         /**
          * The `m24` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m24
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m24
          */
         readonly m24: number;
         /**
          * The `m31` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m31
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m31
          */
         readonly m31: number;
         /**
          * The `m32` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m32
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m32
          */
         readonly m32: number;
         /**
          * The `m33` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m33
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m33
          */
         readonly m33: number;
         /**
          * The `m34` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m34
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m34
          */
         readonly m34: number;
         /**
          * The `m41` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m41
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m41
          */
         readonly m41: number;
         /**
          * The `m42` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m42
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m42
          */
         readonly m42: number;
         /**
          * The `m43` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m43
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m43
          */
         readonly m43: number;
         /**
          * The `m44` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#m44
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m44
          */
         readonly m44: number;
         /**
          * The `is2D` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#is2D
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-is2d
          */
         readonly is2D: boolean;
         /**
          * The `isIdentity` property of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#isIdentity
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-isidentity
          */
         readonly isIdentity: boolean;
         /**
          * The `translate` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#translate
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-translate
          */
         translate(tx?: number, ty?: number, tz?: number): DOMMatrix;
         /**
          * The `scale` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#scale
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale
          */
         scale(scaleX?: number, scaleY?: number, scaleZ?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
         /**
          * The `scale3d` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#scale3d
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale3d
          */
         scale3d(scale?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
         /**
          * The `scaleNonUniform` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#scaleNonUniform
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scalenonuniform
          */
         scaleNonUniform(scaleX?: number, scaleY?: number): DOMMatrix;
         /**
          * The `rotate` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#rotate
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotate
          */
         rotate(rotX?: number, rotY?: number, rotZ?: number): DOMMatrix;
         /**
          * The `rotateFromVector` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#rotateFromVector
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotatefromvector
          */
         rotateFromVector(x?: number, y?: number): DOMMatrix;
         /**
          * The `rotateAxisAngle` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#rotateAxisAngle
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotateaxisangle
          */
         rotateAxisAngle(x?: number, y?: number, z?: number, angle?: number): DOMMatrix;
         /**
          * The `skewX` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#skewX
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewx
          */
         skewX(sx?: number): DOMMatrix;
         /**
          * The `skewY` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#skewY
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewy
          */
         skewY(sy?: number): DOMMatrix;
         /**
          * The `multiply` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#multiply
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-multiply
          */
         multiply(other?: DOMMatrixInit): DOMMatrix;
         /**
          * The `flipX` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#flipX
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipx
          */
         flipX(): DOMMatrix;
         /**
          * The `flipY` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#flipY
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipy
          */
         flipY(): DOMMatrix;
         /**
          * The `inverse` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#inverse
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-inverse
          */
         inverse(): DOMMatrix;
         /**
          * The `transformPoint` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#transformPoint
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-transformpoint
          */
         transformPoint(point?: DOMPointInit): DOMPoint;
         /**
          * The `toString` method of `DOMMatrixReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrixReadOnly.html#toString
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-tostring
          */
         toString(): string;
@@ -12729,7 +12701,7 @@ declare module "@margen/boxlayout" {
     /**
      * The `DOMPointReadOnly` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html
      * @see https://drafts.fxtf.org/geometry/#interface-dompointreadonly
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPointReadOnly
      */
@@ -12737,63 +12709,49 @@ declare module "@margen/boxlayout" {
         /**
          * The `constructor` constructor of `DOMPointReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-dompointreadonly
          */
         constructor(x?: number, y?: number, z?: number, w?: number);
         /**
          * The `fromPoint` method of `DOMPointReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html#fromPoint
          * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-frompoint
          */
         static fromPoint(other?: DOMPointInit): DOMPointReadOnly;
         /**
          * The `x` property of `DOMPointReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html#x
          * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-x
          */
         readonly x: number;
         /**
          * The `y` property of `DOMPointReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html#y
          * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-y
          */
         readonly y: number;
         /**
          * The `z` property of `DOMPointReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html#z
          * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-z
          */
         readonly z: number;
         /**
          * The `w` property of `DOMPointReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html#w
          * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-w
          */
         readonly w: number;
         /**
          * The `matrixTransform` method of `DOMPointReadOnly`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPointReadOnly.html#matrixTransform
          * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-matrixtransform
          */
         matrixTransform(matrix?: DOMMatrixInit): DOMPoint;
@@ -12802,7 +12760,7 @@ declare module "@margen/boxlayout" {
     /**
      * The `DOMQuad` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html
      * @see https://drafts.fxtf.org/geometry/#interface-domquad
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMQuad
      */
@@ -12810,72 +12768,56 @@ declare module "@margen/boxlayout" {
         /**
          * The `constructor` constructor of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-domquad
          */
         constructor(p1?: DOMPointInit, p2?: DOMPointInit, p3?: DOMPointInit, p4?: DOMPointInit);
         /**
          * The `fromRect` method of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#fromRect
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromrect
          */
         static fromRect(other?: DOMRectInit): DOMQuad;
         /**
          * The `fromQuad` method of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#fromQuad
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromquad
          */
         static fromQuad(other?: DOMQuadInit): DOMQuad;
         /**
          * The `p1` property of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#p1
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-p1
          */
         readonly p1: DOMPoint;
         /**
          * The `p2` property of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#p2
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-p2
          */
         readonly p2: DOMPoint;
         /**
          * The `p3` property of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#p3
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-p3
          */
         readonly p3: DOMPoint;
         /**
          * The `p4` property of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#p4
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-p4
          */
         readonly p4: DOMPoint;
         /**
          * The `getBounds` method of `DOMQuad`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMQuad.html#getBounds
          * @see https://drafts.fxtf.org/geometry/#dom-domquad-getbounds
          */
         getBounds(): DOMRect;
@@ -12884,7 +12826,7 @@ declare module "@margen/boxlayout" {
     /**
      * The `DOMRectList` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMRectList.html
      * @see https://drafts.fxtf.org/geometry/#interface-domrectlist
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectList
      */
@@ -12894,7 +12836,7 @@ declare module "@margen/boxlayout" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectList.html#length
          * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-length
          */
         readonly length: number;
@@ -12903,7 +12845,7 @@ declare module "@margen/boxlayout" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectList.html#item
          * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-item
          */
         item(index: number): DOMRect | null;
@@ -12922,15 +12864,13 @@ declare module "@margen/boxlayout" {
      * const right = rect.right;
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html
      * @see https://drafts.fxtf.org/geometry/#interface-domrectreadonly
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly
      */
     export class DOMRectReadOnly {
         /**
          * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns a new rectangle.
          *
@@ -12939,15 +12879,13 @@ declare module "@margen/boxlayout" {
          * const rect = new DOMRectReadOnly(10, 20, 100, 50);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
          */
         constructor(x?: number, y?: number, width?: number, height?: number);
         /**
          * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns a new rectangle.
          *
@@ -12956,15 +12894,13 @@ declare module "@margen/boxlayout" {
          * const rect = DOMRectReadOnly.fromRect({ x: 10, y: 20, width: 100, height: 50 });
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#fromRect
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
          */
         static fromRect(other?: DOMRectInit): DOMRectReadOnly;
         /**
          * The horizontal position of the rectangle's origin, in CSS pixels.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the position.
          *
@@ -12973,15 +12909,13 @@ declare module "@margen/boxlayout" {
          * const x = rect.x;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#x
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
          */
         readonly x: number;
         /**
          * The vertical position of the rectangle's origin, in CSS pixels.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the position.
          *
@@ -12990,15 +12924,13 @@ declare module "@margen/boxlayout" {
          * const y = rect.y;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#y
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
          */
         readonly y: number;
         /**
          * The width in CSS pixels; negative if the rectangle extends left of its origin.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the width.
          *
@@ -13007,15 +12939,13 @@ declare module "@margen/boxlayout" {
          * const width = rect.width;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#width
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
          */
         readonly width: number;
         /**
          * The height in CSS pixels; negative if the rectangle extends above its origin.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the height.
          *
@@ -13024,15 +12954,13 @@ declare module "@margen/boxlayout" {
          * const height = rect.height;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#height
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
          */
         readonly height: number;
         /**
          * The top edge: the smaller of `y` and `y + height`.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the edge's position.
          *
@@ -13041,15 +12969,13 @@ declare module "@margen/boxlayout" {
          * const top = rect.top;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#top
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
          */
         readonly top: number;
         /**
          * The right edge: the larger of `x` and `x + width`.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the edge's position.
          *
@@ -13058,15 +12984,13 @@ declare module "@margen/boxlayout" {
          * const right = rect.right;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#right
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
          */
         readonly right: number;
         /**
          * The bottom edge: the larger of `y` and `y + height`.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the edge's position.
          *
@@ -13075,15 +12999,13 @@ declare module "@margen/boxlayout" {
          * const bottom = rect.bottom;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#bottom
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
          */
         readonly bottom: number;
         /**
          * The left edge: the smaller of `x` and `x + width`.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns the edge's position.
          *
@@ -13092,7 +13014,7 @@ declare module "@margen/boxlayout" {
          * const left = rect.left;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRectReadOnly.html#left
          * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
          */
@@ -13139,7 +13061,7 @@ declare module "@margen/boxlayout" {
     /**
      * The `DOMMatrix` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html
      * @see https://drafts.fxtf.org/geometry/#interface-dommatrix
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix
      */
@@ -13147,324 +13069,252 @@ declare module "@margen/boxlayout" {
         /**
          * The `constructor` constructor of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-dommatrix
          */
         constructor(document: Document, init?: string | number[]);
         /**
          * The `fromMatrix` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#fromMatrix
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-frommatrix
          */
         static fromMatrix(other?: DOMMatrixInit): DOMMatrix;
         /**
          * The `a` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#a
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-a
          */
         a: number;
         /**
          * The `b` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#b
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-b
          */
         b: number;
         /**
          * The `c` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#c
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-c
          */
         c: number;
         /**
          * The `d` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#d
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-d
          */
         d: number;
         /**
          * The `e` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#e
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-e
          */
         e: number;
         /**
          * The `f` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#f
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-f
          */
         f: number;
         /**
          * The `m11` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m11
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
          */
         m11: number;
         /**
          * The `m12` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m12
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
          */
         m12: number;
         /**
          * The `m13` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m13
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
          */
         m13: number;
         /**
          * The `m14` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m14
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
          */
         m14: number;
         /**
          * The `m21` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m21
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
          */
         m21: number;
         /**
          * The `m22` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m22
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
          */
         m22: number;
         /**
          * The `m23` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m23
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
          */
         m23: number;
         /**
          * The `m24` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m24
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
          */
         m24: number;
         /**
          * The `m31` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m31
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
          */
         m31: number;
         /**
          * The `m32` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m32
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
          */
         m32: number;
         /**
          * The `m33` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m33
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
          */
         m33: number;
         /**
          * The `m34` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m34
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
          */
         m34: number;
         /**
          * The `m41` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m41
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
          */
         m41: number;
         /**
          * The `m42` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m42
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
          */
         m42: number;
         /**
          * The `m43` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m43
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
          */
         m43: number;
         /**
          * The `m44` property of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#m44
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
          */
         m44: number;
         /**
          * The `multiplySelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#multiplySelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-multiplyself
          */
         multiplySelf(other?: DOMMatrixInit): DOMMatrix;
         /**
          * The `preMultiplySelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#preMultiplySelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-premultiplyself
          */
         preMultiplySelf(other?: DOMMatrixInit): DOMMatrix;
         /**
          * The `translateSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#translateSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-translateself
          */
         translateSelf(tx?: number, ty?: number, tz?: number): DOMMatrix;
         /**
          * The `scaleSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#scaleSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scaleself
          */
         scaleSelf(scaleX?: number, scaleY?: number, scaleZ?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
         /**
          * The `scale3dSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#scale3dSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scale3dself
          */
         scale3dSelf(scale?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
         /**
          * The `rotateSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#rotateSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateself
          */
         rotateSelf(rotX?: number, rotY?: number, rotZ?: number): DOMMatrix;
         /**
          * The `rotateFromVectorSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#rotateFromVectorSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotatefromvectorself
          */
         rotateFromVectorSelf(x?: number, y?: number): DOMMatrix;
         /**
          * The `rotateAxisAngleSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#rotateAxisAngleSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateaxisangleself
          */
         rotateAxisAngleSelf(x?: number, y?: number, z?: number, angle?: number): DOMMatrix;
         /**
          * The `skewXSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#skewXSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewxself
          */
         skewXSelf(sx?: number): DOMMatrix;
         /**
          * The `skewYSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#skewYSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewyself
          */
         skewYSelf(sy?: number): DOMMatrix;
         /**
          * The `invertSelf` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#invertSelf
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-invertself
          */
         invertSelf(): DOMMatrix;
         /**
          * The `setMatrixValue` method of `DOMMatrix`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMMatrix.html#setMatrixValue
          * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-setmatrixvalue
          */
         setMatrixValue(document: Document, transformList: string): DOMMatrix;
@@ -13473,7 +13323,7 @@ declare module "@margen/boxlayout" {
     /**
      * The `DOMPoint` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMPoint.html
      * @see https://drafts.fxtf.org/geometry/#interface-dompoint
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPoint
      */
@@ -13481,54 +13331,42 @@ declare module "@margen/boxlayout" {
         /**
          * The `constructor` constructor of `DOMPoint`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPoint.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-dompoint-dompoint
          */
         constructor(x?: number, y?: number, z?: number, w?: number);
         /**
          * The `fromPoint` method of `DOMPoint`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPoint.html#fromPoint
          * @see https://drafts.fxtf.org/geometry/#dom-dompoint-frompoint
          */
         static fromPoint(other?: DOMPointInit): DOMPoint;
         /**
          * The `x` property of `DOMPoint`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPoint.html#x
          * @see https://drafts.fxtf.org/geometry/#dom-dompoint-x
          */
         x: number;
         /**
          * The `y` property of `DOMPoint`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPoint.html#y
          * @see https://drafts.fxtf.org/geometry/#dom-dompoint-y
          */
         y: number;
         /**
          * The `z` property of `DOMPoint`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPoint.html#z
          * @see https://drafts.fxtf.org/geometry/#dom-dompoint-z
          */
         z: number;
         /**
          * The `w` property of `DOMPoint`, as the specification defines it.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMPoint.html#w
          * @see https://drafts.fxtf.org/geometry/#dom-dompoint-w
          */
         w: number;
@@ -13547,15 +13385,13 @@ declare module "@margen/boxlayout" {
      * rect.width = 200;
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html
      * @see https://drafts.fxtf.org/geometry/#interface-domrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
      */
     export class DOMRect extends DOMRectReadOnly {
         /**
          * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns a new rectangle.
          *
@@ -13564,15 +13400,13 @@ declare module "@margen/boxlayout" {
          * const rect = new DOMRect(0, 0, 100, 50);
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#constructor
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-domrect
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
          */
         constructor(x?: number, y?: number, width?: number, height?: number);
         /**
          * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
-         *
-         * Needs the Layout engine (and Style) in the window.
          *
          * @returns a new rectangle.
          *
@@ -13581,7 +13415,7 @@ declare module "@margen/boxlayout" {
          * const rect = DOMRect.fromRect({ width: 100, height: 50 });
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#fromRect
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
          */
@@ -13589,16 +13423,15 @@ declare module "@margen/boxlayout" {
         /**
          * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
          * @returns the position.
          *
          * @example
          * ```ts
-         * rect.x = 10;
+         * rect.x = 30;
+         * const right = rect.right;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#x
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
          */
@@ -13606,16 +13439,15 @@ declare module "@margen/boxlayout" {
         /**
          * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
          * @returns the position.
          *
          * @example
          * ```ts
-         * rect.y = 10;
+         * rect.y = 40;
+         * const bottom = rect.bottom;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#y
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
          */
@@ -13623,16 +13455,15 @@ declare module "@margen/boxlayout" {
         /**
          * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
          * @returns the width.
          *
          * @example
          * ```ts
          * rect.width = 200;
+         * const right = rect.right;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#width
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
          */
@@ -13640,16 +13471,15 @@ declare module "@margen/boxlayout" {
         /**
          * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
          *
-         * Needs the Layout engine (and Style) in the window.
-         *
          * @returns the height.
          *
          * @example
          * ```ts
          * rect.height = 80;
+         * const bottom = rect.bottom;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/DOMRect.html#height
          * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
          * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
          */

@@ -91,11 +91,11 @@ await visit("a member that the other language lacks is named, with the way to th
   await at(tab, "/status.html");
 });
 
-await visit("a page the other language lacks leads to its home", DESK, "rust/measure.html", async (tab) => {
+await visit("a page the other language lacks leads to its home", DESK, "rust/pictures.html", async (tab) => {
   assert.ok(await tab.run("document.querySelector('.languages [data-lang=python]').matches('.away')"), "its tile says so");
   await tab.click(".languages [data-lang=python]");
   await at(tab, "/python/index.html");
-  await tab.until("document.querySelector('.lacks')?.textContent.startsWith('Python has no page “Measure a page”')");
+  await tab.until("document.querySelector('.lacks')?.textContent.startsWith('Python has no page “Make a picture”')");
   await tab.go(`${site.url}python/index.html`);
   assert.equal(await tab.run("document.querySelector('.lacks')"), null, "it is said once");
 });

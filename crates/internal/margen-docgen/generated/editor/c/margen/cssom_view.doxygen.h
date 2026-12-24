@@ -19,15 +19,13 @@ extern "C" {
  * @struct margen_dom_matrix
  * The `DOMMatrix` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html
  * @see https://drafts.fxtf.org/geometry/#interface-dommatrix
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix
  */
 
 /**
  * The `constructor` constructor of `DOMMatrix`, as the specification defines it.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note document is borrowed: the document the new object belongs to.
  *
@@ -37,7 +35,7 @@ extern "C" {
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-dommatrix
  */
 margen_status margen_dom_matrix_new(margen_document* document, const margen_string_or_f64_sequence* init, margen_dom_matrix** result);
@@ -45,15 +43,13 @@ margen_status margen_dom_matrix_new(margen_document* document, const margen_stri
 /**
  * The `fromMatrix` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#fromMatrix
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-frommatrix
  */
 margen_status margen_dom_matrix_from_matrix(const margen_dom_matrix_init* other, margen_dom_matrix** result);
@@ -61,13 +57,11 @@ margen_status margen_dom_matrix_from_matrix(const margen_dom_matrix_init* other,
 /**
  * The `a` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#a
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-a
  */
 double margen_dom_matrix_a(margen_dom_matrix* self);
@@ -75,13 +69,11 @@ double margen_dom_matrix_a(margen_dom_matrix* self);
 /**
  * The `a` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#a
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-a
  */
 margen_status margen_dom_matrix_set_a(margen_dom_matrix* self, double value);
@@ -89,13 +81,11 @@ margen_status margen_dom_matrix_set_a(margen_dom_matrix* self, double value);
 /**
  * The `b` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#b
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-b
  */
 double margen_dom_matrix_b(margen_dom_matrix* self);
@@ -103,13 +93,11 @@ double margen_dom_matrix_b(margen_dom_matrix* self);
 /**
  * The `b` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#b
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-b
  */
 margen_status margen_dom_matrix_set_b(margen_dom_matrix* self, double value);
@@ -117,13 +105,11 @@ margen_status margen_dom_matrix_set_b(margen_dom_matrix* self, double value);
 /**
  * The `c` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#c
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-c
  */
 double margen_dom_matrix_c(margen_dom_matrix* self);
@@ -131,13 +117,11 @@ double margen_dom_matrix_c(margen_dom_matrix* self);
 /**
  * The `c` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#c
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-c
  */
 margen_status margen_dom_matrix_set_c(margen_dom_matrix* self, double value);
@@ -145,13 +129,11 @@ margen_status margen_dom_matrix_set_c(margen_dom_matrix* self, double value);
 /**
  * The `d` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#d
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-d
  */
 double margen_dom_matrix_d(margen_dom_matrix* self);
@@ -159,13 +141,11 @@ double margen_dom_matrix_d(margen_dom_matrix* self);
 /**
  * The `d` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#d
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-d
  */
 margen_status margen_dom_matrix_set_d(margen_dom_matrix* self, double value);
@@ -173,13 +153,11 @@ margen_status margen_dom_matrix_set_d(margen_dom_matrix* self, double value);
 /**
  * The `e` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#e
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-e
  */
 double margen_dom_matrix_e(margen_dom_matrix* self);
@@ -187,13 +165,11 @@ double margen_dom_matrix_e(margen_dom_matrix* self);
 /**
  * The `e` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#e
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-e
  */
 margen_status margen_dom_matrix_set_e(margen_dom_matrix* self, double value);
@@ -201,13 +177,11 @@ margen_status margen_dom_matrix_set_e(margen_dom_matrix* self, double value);
 /**
  * The `f` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#f
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-f
  */
 double margen_dom_matrix_f(margen_dom_matrix* self);
@@ -215,13 +189,11 @@ double margen_dom_matrix_f(margen_dom_matrix* self);
 /**
  * The `f` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#f
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-f
  */
 margen_status margen_dom_matrix_set_f(margen_dom_matrix* self, double value);
@@ -229,13 +201,11 @@ margen_status margen_dom_matrix_set_f(margen_dom_matrix* self, double value);
 /**
  * The `m11` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m11
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
  */
 double margen_dom_matrix_m11(margen_dom_matrix* self);
@@ -243,13 +213,11 @@ double margen_dom_matrix_m11(margen_dom_matrix* self);
 /**
  * The `m11` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m11
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
  */
 margen_status margen_dom_matrix_set_m11(margen_dom_matrix* self, double value);
@@ -257,13 +225,11 @@ margen_status margen_dom_matrix_set_m11(margen_dom_matrix* self, double value);
 /**
  * The `m12` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m12
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
  */
 double margen_dom_matrix_m12(margen_dom_matrix* self);
@@ -271,13 +237,11 @@ double margen_dom_matrix_m12(margen_dom_matrix* self);
 /**
  * The `m12` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m12
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
  */
 margen_status margen_dom_matrix_set_m12(margen_dom_matrix* self, double value);
@@ -285,13 +249,11 @@ margen_status margen_dom_matrix_set_m12(margen_dom_matrix* self, double value);
 /**
  * The `m13` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m13
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
  */
 double margen_dom_matrix_m13(margen_dom_matrix* self);
@@ -299,13 +261,11 @@ double margen_dom_matrix_m13(margen_dom_matrix* self);
 /**
  * The `m13` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m13
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
  */
 margen_status margen_dom_matrix_set_m13(margen_dom_matrix* self, double value);
@@ -313,13 +273,11 @@ margen_status margen_dom_matrix_set_m13(margen_dom_matrix* self, double value);
 /**
  * The `m14` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m14
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
  */
 double margen_dom_matrix_m14(margen_dom_matrix* self);
@@ -327,13 +285,11 @@ double margen_dom_matrix_m14(margen_dom_matrix* self);
 /**
  * The `m14` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m14
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
  */
 margen_status margen_dom_matrix_set_m14(margen_dom_matrix* self, double value);
@@ -341,13 +297,11 @@ margen_status margen_dom_matrix_set_m14(margen_dom_matrix* self, double value);
 /**
  * The `m21` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m21
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
  */
 double margen_dom_matrix_m21(margen_dom_matrix* self);
@@ -355,13 +309,11 @@ double margen_dom_matrix_m21(margen_dom_matrix* self);
 /**
  * The `m21` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m21
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
  */
 margen_status margen_dom_matrix_set_m21(margen_dom_matrix* self, double value);
@@ -369,13 +321,11 @@ margen_status margen_dom_matrix_set_m21(margen_dom_matrix* self, double value);
 /**
  * The `m22` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m22
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
  */
 double margen_dom_matrix_m22(margen_dom_matrix* self);
@@ -383,13 +333,11 @@ double margen_dom_matrix_m22(margen_dom_matrix* self);
 /**
  * The `m22` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m22
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
  */
 margen_status margen_dom_matrix_set_m22(margen_dom_matrix* self, double value);
@@ -397,13 +345,11 @@ margen_status margen_dom_matrix_set_m22(margen_dom_matrix* self, double value);
 /**
  * The `m23` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m23
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
  */
 double margen_dom_matrix_m23(margen_dom_matrix* self);
@@ -411,13 +357,11 @@ double margen_dom_matrix_m23(margen_dom_matrix* self);
 /**
  * The `m23` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m23
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
  */
 margen_status margen_dom_matrix_set_m23(margen_dom_matrix* self, double value);
@@ -425,13 +369,11 @@ margen_status margen_dom_matrix_set_m23(margen_dom_matrix* self, double value);
 /**
  * The `m24` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m24
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
  */
 double margen_dom_matrix_m24(margen_dom_matrix* self);
@@ -439,13 +381,11 @@ double margen_dom_matrix_m24(margen_dom_matrix* self);
 /**
  * The `m24` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m24
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
  */
 margen_status margen_dom_matrix_set_m24(margen_dom_matrix* self, double value);
@@ -453,13 +393,11 @@ margen_status margen_dom_matrix_set_m24(margen_dom_matrix* self, double value);
 /**
  * The `m31` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m31
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
  */
 double margen_dom_matrix_m31(margen_dom_matrix* self);
@@ -467,13 +405,11 @@ double margen_dom_matrix_m31(margen_dom_matrix* self);
 /**
  * The `m31` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m31
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
  */
 margen_status margen_dom_matrix_set_m31(margen_dom_matrix* self, double value);
@@ -481,13 +417,11 @@ margen_status margen_dom_matrix_set_m31(margen_dom_matrix* self, double value);
 /**
  * The `m32` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m32
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
  */
 double margen_dom_matrix_m32(margen_dom_matrix* self);
@@ -495,13 +429,11 @@ double margen_dom_matrix_m32(margen_dom_matrix* self);
 /**
  * The `m32` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m32
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
  */
 margen_status margen_dom_matrix_set_m32(margen_dom_matrix* self, double value);
@@ -509,13 +441,11 @@ margen_status margen_dom_matrix_set_m32(margen_dom_matrix* self, double value);
 /**
  * The `m33` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m33
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
  */
 double margen_dom_matrix_m33(margen_dom_matrix* self);
@@ -523,13 +453,11 @@ double margen_dom_matrix_m33(margen_dom_matrix* self);
 /**
  * The `m33` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m33
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
  */
 margen_status margen_dom_matrix_set_m33(margen_dom_matrix* self, double value);
@@ -537,13 +465,11 @@ margen_status margen_dom_matrix_set_m33(margen_dom_matrix* self, double value);
 /**
  * The `m34` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m34
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
  */
 double margen_dom_matrix_m34(margen_dom_matrix* self);
@@ -551,13 +477,11 @@ double margen_dom_matrix_m34(margen_dom_matrix* self);
 /**
  * The `m34` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m34
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
  */
 margen_status margen_dom_matrix_set_m34(margen_dom_matrix* self, double value);
@@ -565,13 +489,11 @@ margen_status margen_dom_matrix_set_m34(margen_dom_matrix* self, double value);
 /**
  * The `m41` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m41
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
  */
 double margen_dom_matrix_m41(margen_dom_matrix* self);
@@ -579,13 +501,11 @@ double margen_dom_matrix_m41(margen_dom_matrix* self);
 /**
  * The `m41` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m41
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
  */
 margen_status margen_dom_matrix_set_m41(margen_dom_matrix* self, double value);
@@ -593,13 +513,11 @@ margen_status margen_dom_matrix_set_m41(margen_dom_matrix* self, double value);
 /**
  * The `m42` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m42
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
  */
 double margen_dom_matrix_m42(margen_dom_matrix* self);
@@ -607,13 +525,11 @@ double margen_dom_matrix_m42(margen_dom_matrix* self);
 /**
  * The `m42` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m42
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
  */
 margen_status margen_dom_matrix_set_m42(margen_dom_matrix* self, double value);
@@ -621,13 +537,11 @@ margen_status margen_dom_matrix_set_m42(margen_dom_matrix* self, double value);
 /**
  * The `m43` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m43
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
  */
 double margen_dom_matrix_m43(margen_dom_matrix* self);
@@ -635,13 +549,11 @@ double margen_dom_matrix_m43(margen_dom_matrix* self);
 /**
  * The `m43` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m43
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
  */
 margen_status margen_dom_matrix_set_m43(margen_dom_matrix* self, double value);
@@ -649,13 +561,11 @@ margen_status margen_dom_matrix_set_m43(margen_dom_matrix* self, double value);
 /**
  * The `m44` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m44
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
  */
 double margen_dom_matrix_m44(margen_dom_matrix* self);
@@ -663,13 +573,11 @@ double margen_dom_matrix_m44(margen_dom_matrix* self);
 /**
  * The `m44` property of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#m44
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
  */
 margen_status margen_dom_matrix_set_m44(margen_dom_matrix* self, double value);
@@ -677,8 +585,6 @@ margen_status margen_dom_matrix_set_m44(margen_dom_matrix* self, double value);
 /**
  * The `multiplySelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
@@ -687,7 +593,7 @@ margen_status margen_dom_matrix_set_m44(margen_dom_matrix* self, double value);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#multiplySelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-multiplyself
  */
 margen_status margen_dom_matrix_multiply_self(margen_dom_matrix* self, const margen_dom_matrix_init* other, margen_dom_matrix** result);
@@ -695,8 +601,6 @@ margen_status margen_dom_matrix_multiply_self(margen_dom_matrix* self, const mar
 /**
  * The `preMultiplySelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
@@ -705,7 +609,7 @@ margen_status margen_dom_matrix_multiply_self(margen_dom_matrix* self, const mar
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#preMultiplySelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-premultiplyself
  */
 margen_status margen_dom_matrix_pre_multiply_self(margen_dom_matrix* self, const margen_dom_matrix_init* other, margen_dom_matrix** result);
@@ -713,15 +617,13 @@ margen_status margen_dom_matrix_pre_multiply_self(margen_dom_matrix* self, const
 /**
  * The `translateSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#translateSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-translateself
  */
 margen_status margen_dom_matrix_translate_self(margen_dom_matrix* self, double tx, double ty, double tz, margen_dom_matrix** result);
@@ -729,15 +631,13 @@ margen_status margen_dom_matrix_translate_self(margen_dom_matrix* self, double t
 /**
  * The `scaleSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#scaleSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scaleself
  */
 margen_status margen_dom_matrix_scale_self(margen_dom_matrix* self, double scale_x, margen_optional_f64 scale_y, double scale_z, double origin_x, double origin_y, double origin_z, margen_dom_matrix** result);
@@ -745,15 +645,13 @@ margen_status margen_dom_matrix_scale_self(margen_dom_matrix* self, double scale
 /**
  * The `scale3dSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#scale3dSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scale3dself
  */
 margen_status margen_dom_matrix_scale3d_self(margen_dom_matrix* self, double scale, double origin_x, double origin_y, double origin_z, margen_dom_matrix** result);
@@ -761,15 +659,13 @@ margen_status margen_dom_matrix_scale3d_self(margen_dom_matrix* self, double sca
 /**
  * The `rotateSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#rotateSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateself
  */
 margen_status margen_dom_matrix_rotate_self(margen_dom_matrix* self, double rot_x, margen_optional_f64 rot_y, margen_optional_f64 rot_z, margen_dom_matrix** result);
@@ -777,15 +673,13 @@ margen_status margen_dom_matrix_rotate_self(margen_dom_matrix* self, double rot_
 /**
  * The `rotateFromVectorSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#rotateFromVectorSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotatefromvectorself
  */
 margen_status margen_dom_matrix_rotate_from_vector_self(margen_dom_matrix* self, double x, double y, margen_dom_matrix** result);
@@ -793,15 +687,13 @@ margen_status margen_dom_matrix_rotate_from_vector_self(margen_dom_matrix* self,
 /**
  * The `rotateAxisAngleSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#rotateAxisAngleSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateaxisangleself
  */
 margen_status margen_dom_matrix_rotate_axis_angle_self(margen_dom_matrix* self, double x, double y, double z, double angle, margen_dom_matrix** result);
@@ -809,15 +701,13 @@ margen_status margen_dom_matrix_rotate_axis_angle_self(margen_dom_matrix* self, 
 /**
  * The `skewXSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#skewXSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewxself
  */
 margen_status margen_dom_matrix_skew_x_self(margen_dom_matrix* self, double sx, margen_dom_matrix** result);
@@ -825,15 +715,13 @@ margen_status margen_dom_matrix_skew_x_self(margen_dom_matrix* self, double sx, 
 /**
  * The `skewYSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#skewYSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewyself
  */
 margen_status margen_dom_matrix_skew_y_self(margen_dom_matrix* self, double sy, margen_dom_matrix** result);
@@ -841,23 +729,19 @@ margen_status margen_dom_matrix_skew_y_self(margen_dom_matrix* self, double sy, 
 /**
  * The `invertSelf` method of `DOMMatrix`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#invertSelf
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-invertself
  */
 margen_status margen_dom_matrix_invert_self(margen_dom_matrix* self, margen_dom_matrix** result);
 
 /**
  * The `setMatrixValue` method of `DOMMatrix`, as the specification defines it.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -869,7 +753,7 @@ margen_status margen_dom_matrix_invert_self(margen_dom_matrix* self, margen_dom_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrix.html#setMatrixValue
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-setmatrixvalue
  */
 margen_status margen_dom_matrix_set_matrix_value(margen_document* document, margen_dom_matrix* self, margen_str transform_list, margen_dom_matrix** result);
@@ -878,15 +762,13 @@ margen_status margen_dom_matrix_set_matrix_value(margen_document* document, marg
  * @struct margen_dom_matrix_read_only
  * The `DOMMatrixReadOnly` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html
  * @see https://drafts.fxtf.org/geometry/#interface-dommatrixreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrixReadOnly
  */
 
 /**
  * The `constructor` constructor of `DOMMatrixReadOnly`, as the specification defines it.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note document is borrowed: the document the new object belongs to.
  *
@@ -896,7 +778,7 @@ margen_status margen_dom_matrix_set_matrix_value(margen_document* document, marg
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-dommatrixreadonly
  */
 margen_status margen_dom_matrix_read_only_new(margen_document* document, const margen_string_or_f64_sequence* init, margen_dom_matrix_read_only** result);
@@ -904,15 +786,13 @@ margen_status margen_dom_matrix_read_only_new(margen_document* document, const m
 /**
  * The `fromMatrix` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_read_only_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#fromMatrix
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-frommatrix
  */
 margen_status margen_dom_matrix_read_only_from_matrix(const margen_dom_matrix_init* other, margen_dom_matrix_read_only** result);
@@ -920,13 +800,11 @@ margen_status margen_dom_matrix_read_only_from_matrix(const margen_dom_matrix_in
 /**
  * The `a` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#a
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-a
  */
 double margen_dom_matrix_read_only_a(margen_dom_matrix_read_only* self);
@@ -934,13 +812,11 @@ double margen_dom_matrix_read_only_a(margen_dom_matrix_read_only* self);
 /**
  * The `b` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#b
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-b
  */
 double margen_dom_matrix_read_only_b(margen_dom_matrix_read_only* self);
@@ -948,13 +824,11 @@ double margen_dom_matrix_read_only_b(margen_dom_matrix_read_only* self);
 /**
  * The `c` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#c
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-c
  */
 double margen_dom_matrix_read_only_c(margen_dom_matrix_read_only* self);
@@ -962,13 +836,11 @@ double margen_dom_matrix_read_only_c(margen_dom_matrix_read_only* self);
 /**
  * The `d` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#d
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-d
  */
 double margen_dom_matrix_read_only_d(margen_dom_matrix_read_only* self);
@@ -976,13 +848,11 @@ double margen_dom_matrix_read_only_d(margen_dom_matrix_read_only* self);
 /**
  * The `e` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#e
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-e
  */
 double margen_dom_matrix_read_only_e(margen_dom_matrix_read_only* self);
@@ -990,13 +860,11 @@ double margen_dom_matrix_read_only_e(margen_dom_matrix_read_only* self);
 /**
  * The `f` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#f
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-f
  */
 double margen_dom_matrix_read_only_f(margen_dom_matrix_read_only* self);
@@ -1004,13 +872,11 @@ double margen_dom_matrix_read_only_f(margen_dom_matrix_read_only* self);
 /**
  * The `m11` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m11
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m11
  */
 double margen_dom_matrix_read_only_m11(margen_dom_matrix_read_only* self);
@@ -1018,13 +884,11 @@ double margen_dom_matrix_read_only_m11(margen_dom_matrix_read_only* self);
 /**
  * The `m12` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m12
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m12
  */
 double margen_dom_matrix_read_only_m12(margen_dom_matrix_read_only* self);
@@ -1032,13 +896,11 @@ double margen_dom_matrix_read_only_m12(margen_dom_matrix_read_only* self);
 /**
  * The `m13` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m13
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m13
  */
 double margen_dom_matrix_read_only_m13(margen_dom_matrix_read_only* self);
@@ -1046,13 +908,11 @@ double margen_dom_matrix_read_only_m13(margen_dom_matrix_read_only* self);
 /**
  * The `m14` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m14
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m14
  */
 double margen_dom_matrix_read_only_m14(margen_dom_matrix_read_only* self);
@@ -1060,13 +920,11 @@ double margen_dom_matrix_read_only_m14(margen_dom_matrix_read_only* self);
 /**
  * The `m21` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m21
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m21
  */
 double margen_dom_matrix_read_only_m21(margen_dom_matrix_read_only* self);
@@ -1074,13 +932,11 @@ double margen_dom_matrix_read_only_m21(margen_dom_matrix_read_only* self);
 /**
  * The `m22` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m22
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m22
  */
 double margen_dom_matrix_read_only_m22(margen_dom_matrix_read_only* self);
@@ -1088,13 +944,11 @@ double margen_dom_matrix_read_only_m22(margen_dom_matrix_read_only* self);
 /**
  * The `m23` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m23
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m23
  */
 double margen_dom_matrix_read_only_m23(margen_dom_matrix_read_only* self);
@@ -1102,13 +956,11 @@ double margen_dom_matrix_read_only_m23(margen_dom_matrix_read_only* self);
 /**
  * The `m24` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m24
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m24
  */
 double margen_dom_matrix_read_only_m24(margen_dom_matrix_read_only* self);
@@ -1116,13 +968,11 @@ double margen_dom_matrix_read_only_m24(margen_dom_matrix_read_only* self);
 /**
  * The `m31` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m31
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m31
  */
 double margen_dom_matrix_read_only_m31(margen_dom_matrix_read_only* self);
@@ -1130,13 +980,11 @@ double margen_dom_matrix_read_only_m31(margen_dom_matrix_read_only* self);
 /**
  * The `m32` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m32
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m32
  */
 double margen_dom_matrix_read_only_m32(margen_dom_matrix_read_only* self);
@@ -1144,13 +992,11 @@ double margen_dom_matrix_read_only_m32(margen_dom_matrix_read_only* self);
 /**
  * The `m33` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m33
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m33
  */
 double margen_dom_matrix_read_only_m33(margen_dom_matrix_read_only* self);
@@ -1158,13 +1004,11 @@ double margen_dom_matrix_read_only_m33(margen_dom_matrix_read_only* self);
 /**
  * The `m34` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m34
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m34
  */
 double margen_dom_matrix_read_only_m34(margen_dom_matrix_read_only* self);
@@ -1172,13 +1016,11 @@ double margen_dom_matrix_read_only_m34(margen_dom_matrix_read_only* self);
 /**
  * The `m41` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m41
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m41
  */
 double margen_dom_matrix_read_only_m41(margen_dom_matrix_read_only* self);
@@ -1186,13 +1028,11 @@ double margen_dom_matrix_read_only_m41(margen_dom_matrix_read_only* self);
 /**
  * The `m42` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m42
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m42
  */
 double margen_dom_matrix_read_only_m42(margen_dom_matrix_read_only* self);
@@ -1200,13 +1040,11 @@ double margen_dom_matrix_read_only_m42(margen_dom_matrix_read_only* self);
 /**
  * The `m43` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m43
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m43
  */
 double margen_dom_matrix_read_only_m43(margen_dom_matrix_read_only* self);
@@ -1214,13 +1052,11 @@ double margen_dom_matrix_read_only_m43(margen_dom_matrix_read_only* self);
 /**
  * The `m44` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#m44
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m44
  */
 double margen_dom_matrix_read_only_m44(margen_dom_matrix_read_only* self);
@@ -1228,13 +1064,11 @@ double margen_dom_matrix_read_only_m44(margen_dom_matrix_read_only* self);
 /**
  * The `is2D` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#is2D
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-is2d
  */
 bool margen_dom_matrix_read_only_is_2d(margen_dom_matrix_read_only* self);
@@ -1242,13 +1076,11 @@ bool margen_dom_matrix_read_only_is_2d(margen_dom_matrix_read_only* self);
 /**
  * The `isIdentity` property of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#isIdentity
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-isidentity
  */
 bool margen_dom_matrix_read_only_is_identity(margen_dom_matrix_read_only* self);
@@ -1256,15 +1088,13 @@ bool margen_dom_matrix_read_only_is_identity(margen_dom_matrix_read_only* self);
 /**
  * The `translate` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#translate
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-translate
  */
 margen_status margen_dom_matrix_read_only_translate(margen_dom_matrix_read_only* self, double tx, double ty, double tz, margen_dom_matrix** result);
@@ -1272,15 +1102,13 @@ margen_status margen_dom_matrix_read_only_translate(margen_dom_matrix_read_only*
 /**
  * The `scale` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#scale
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale
  */
 margen_status margen_dom_matrix_read_only_scale(margen_dom_matrix_read_only* self, double scale_x, margen_optional_f64 scale_y, double scale_z, double origin_x, double origin_y, double origin_z, margen_dom_matrix** result);
@@ -1288,15 +1116,13 @@ margen_status margen_dom_matrix_read_only_scale(margen_dom_matrix_read_only* sel
 /**
  * The `scale3d` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#scale3d
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale3d
  */
 margen_status margen_dom_matrix_read_only_scale3d(margen_dom_matrix_read_only* self, double scale, double origin_x, double origin_y, double origin_z, margen_dom_matrix** result);
@@ -1304,15 +1130,13 @@ margen_status margen_dom_matrix_read_only_scale3d(margen_dom_matrix_read_only* s
 /**
  * The `scaleNonUniform` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#scaleNonUniform
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scalenonuniform
  */
 margen_status margen_dom_matrix_read_only_scale_non_uniform(margen_dom_matrix_read_only* self, double scale_x, double scale_y, margen_dom_matrix** result);
@@ -1320,15 +1144,13 @@ margen_status margen_dom_matrix_read_only_scale_non_uniform(margen_dom_matrix_re
 /**
  * The `rotate` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#rotate
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotate
  */
 margen_status margen_dom_matrix_read_only_rotate(margen_dom_matrix_read_only* self, double rot_x, margen_optional_f64 rot_y, margen_optional_f64 rot_z, margen_dom_matrix** result);
@@ -1336,15 +1158,13 @@ margen_status margen_dom_matrix_read_only_rotate(margen_dom_matrix_read_only* se
 /**
  * The `rotateFromVector` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#rotateFromVector
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotatefromvector
  */
 margen_status margen_dom_matrix_read_only_rotate_from_vector(margen_dom_matrix_read_only* self, double x, double y, margen_dom_matrix** result);
@@ -1352,15 +1172,13 @@ margen_status margen_dom_matrix_read_only_rotate_from_vector(margen_dom_matrix_r
 /**
  * The `rotateAxisAngle` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#rotateAxisAngle
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotateaxisangle
  */
 margen_status margen_dom_matrix_read_only_rotate_axis_angle(margen_dom_matrix_read_only* self, double x, double y, double z, double angle, margen_dom_matrix** result);
@@ -1368,15 +1186,13 @@ margen_status margen_dom_matrix_read_only_rotate_axis_angle(margen_dom_matrix_re
 /**
  * The `skewX` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#skewX
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewx
  */
 margen_status margen_dom_matrix_read_only_skew_x(margen_dom_matrix_read_only* self, double sx, margen_dom_matrix** result);
@@ -1384,23 +1200,19 @@ margen_status margen_dom_matrix_read_only_skew_x(margen_dom_matrix_read_only* se
 /**
  * The `skewY` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#skewY
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewy
  */
 margen_status margen_dom_matrix_read_only_skew_y(margen_dom_matrix_read_only* self, double sy, margen_dom_matrix** result);
 
 /**
  * The `multiply` method of `DOMMatrixReadOnly`, as the specification defines it.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1410,7 +1222,7 @@ margen_status margen_dom_matrix_read_only_skew_y(margen_dom_matrix_read_only* se
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#multiply
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-multiply
  */
 margen_status margen_dom_matrix_read_only_multiply(margen_dom_matrix_read_only* self, const margen_dom_matrix_init* other, margen_dom_matrix** result);
@@ -1418,15 +1230,13 @@ margen_status margen_dom_matrix_read_only_multiply(margen_dom_matrix_read_only* 
 /**
  * The `flipX` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#flipX
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipx
  */
 margen_status margen_dom_matrix_read_only_flip_x(margen_dom_matrix_read_only* self, margen_dom_matrix** result);
@@ -1434,15 +1244,13 @@ margen_status margen_dom_matrix_read_only_flip_x(margen_dom_matrix_read_only* se
 /**
  * The `flipY` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#flipY
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipy
  */
 margen_status margen_dom_matrix_read_only_flip_y(margen_dom_matrix_read_only* self, margen_dom_matrix** result);
@@ -1450,23 +1258,19 @@ margen_status margen_dom_matrix_read_only_flip_y(margen_dom_matrix_read_only* se
 /**
  * The `inverse` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_matrix_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#inverse
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-inverse
  */
 margen_status margen_dom_matrix_read_only_inverse(margen_dom_matrix_read_only* self, margen_dom_matrix** result);
 
 /**
  * The `transformPoint` method of `DOMMatrixReadOnly`, as the specification defines it.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1476,7 +1280,7 @@ margen_status margen_dom_matrix_read_only_inverse(margen_dom_matrix_read_only* s
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#transformPoint
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-transformpoint
  */
 margen_status margen_dom_matrix_read_only_transform_point(margen_dom_matrix_read_only* self, const margen_dom_point_init* point, margen_dom_point** result);
@@ -1484,15 +1288,13 @@ margen_status margen_dom_matrix_read_only_transform_point(margen_dom_matrix_read
 /**
  * The `toString` method of `DOMMatrixReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a margen_string you own: free it with margen_string_free exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMMatrixReadOnly.html#toString
  * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-tostring
  */
 margen_status margen_dom_matrix_read_only_to_string(margen_dom_matrix_read_only* self, margen_string* result);
@@ -1501,7 +1303,7 @@ margen_status margen_dom_matrix_read_only_to_string(margen_dom_matrix_read_only*
  * @struct margen_dom_point
  * The `DOMPoint` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html
  * @see https://drafts.fxtf.org/geometry/#interface-dompoint
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPoint
  */
@@ -1509,13 +1311,11 @@ margen_status margen_dom_matrix_read_only_to_string(margen_dom_matrix_read_only*
 /**
  * The `constructor` constructor of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note On success *result is a new reference you own: release it with margen_dom_point_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-dompoint
  */
 margen_status margen_dom_point_new(double x, double y, double z, double w, margen_dom_point** result);
@@ -1523,15 +1323,13 @@ margen_status margen_dom_point_new(double x, double y, double z, double w, marge
 /**
  * The `fromPoint` method of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_point_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#fromPoint
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-frompoint
  */
 margen_status margen_dom_point_from_point(const margen_dom_point_init* other, margen_dom_point** result);
@@ -1539,13 +1337,11 @@ margen_status margen_dom_point_from_point(const margen_dom_point_init* other, ma
 /**
  * The `x` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-x
  */
 double margen_dom_point_x(margen_dom_point* self);
@@ -1553,13 +1349,11 @@ double margen_dom_point_x(margen_dom_point* self);
 /**
  * The `x` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-x
  */
 margen_status margen_dom_point_set_x(margen_dom_point* self, double value);
@@ -1567,13 +1361,11 @@ margen_status margen_dom_point_set_x(margen_dom_point* self, double value);
 /**
  * The `y` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-y
  */
 double margen_dom_point_y(margen_dom_point* self);
@@ -1581,13 +1373,11 @@ double margen_dom_point_y(margen_dom_point* self);
 /**
  * The `y` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-y
  */
 margen_status margen_dom_point_set_y(margen_dom_point* self, double value);
@@ -1595,13 +1385,11 @@ margen_status margen_dom_point_set_y(margen_dom_point* self, double value);
 /**
  * The `z` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#z
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-z
  */
 double margen_dom_point_z(margen_dom_point* self);
@@ -1609,13 +1397,11 @@ double margen_dom_point_z(margen_dom_point* self);
 /**
  * The `z` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#z
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-z
  */
 margen_status margen_dom_point_set_z(margen_dom_point* self, double value);
@@ -1623,13 +1409,11 @@ margen_status margen_dom_point_set_z(margen_dom_point* self, double value);
 /**
  * The `w` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#w
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-w
  */
 double margen_dom_point_w(margen_dom_point* self);
@@ -1637,13 +1421,11 @@ double margen_dom_point_w(margen_dom_point* self);
 /**
  * The `w` property of `DOMPoint`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPoint.html#w
  * @see https://drafts.fxtf.org/geometry/#dom-dompoint-w
  */
 margen_status margen_dom_point_set_w(margen_dom_point* self, double value);
@@ -1652,7 +1434,7 @@ margen_status margen_dom_point_set_w(margen_dom_point* self, double value);
  * @struct margen_dom_point_read_only
  * The `DOMPointReadOnly` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html
  * @see https://drafts.fxtf.org/geometry/#interface-dompointreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPointReadOnly
  */
@@ -1660,13 +1442,11 @@ margen_status margen_dom_point_set_w(margen_dom_point* self, double value);
 /**
  * The `constructor` constructor of `DOMPointReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note On success *result is a new reference you own: release it with margen_dom_point_read_only_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-dompointreadonly
  */
 margen_status margen_dom_point_read_only_new(double x, double y, double z, double w, margen_dom_point_read_only** result);
@@ -1674,15 +1454,13 @@ margen_status margen_dom_point_read_only_new(double x, double y, double z, doubl
 /**
  * The `fromPoint` method of `DOMPointReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_point_read_only_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html#fromPoint
  * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-frompoint
  */
 margen_status margen_dom_point_read_only_from_point(const margen_dom_point_init* other, margen_dom_point_read_only** result);
@@ -1690,13 +1468,11 @@ margen_status margen_dom_point_read_only_from_point(const margen_dom_point_init*
 /**
  * The `x` property of `DOMPointReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-x
  */
 double margen_dom_point_read_only_x(margen_dom_point_read_only* self);
@@ -1704,13 +1480,11 @@ double margen_dom_point_read_only_x(margen_dom_point_read_only* self);
 /**
  * The `y` property of `DOMPointReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-y
  */
 double margen_dom_point_read_only_y(margen_dom_point_read_only* self);
@@ -1718,13 +1492,11 @@ double margen_dom_point_read_only_y(margen_dom_point_read_only* self);
 /**
  * The `z` property of `DOMPointReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html#z
  * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-z
  */
 double margen_dom_point_read_only_z(margen_dom_point_read_only* self);
@@ -1732,21 +1504,17 @@ double margen_dom_point_read_only_z(margen_dom_point_read_only* self);
 /**
  * The `w` property of `DOMPointReadOnly`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html#w
  * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-w
  */
 double margen_dom_point_read_only_w(margen_dom_point_read_only* self);
 
 /**
  * The `matrixTransform` method of `DOMPointReadOnly`, as the specification defines it.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1756,7 +1524,7 @@ double margen_dom_point_read_only_w(margen_dom_point_read_only* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMPointReadOnly.html#matrixTransform
  * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-matrixtransform
  */
 margen_status margen_dom_point_read_only_matrix_transform(margen_dom_point_read_only* self, const margen_dom_matrix_init* matrix, margen_dom_point** result);
@@ -1765,7 +1533,7 @@ margen_status margen_dom_point_read_only_matrix_transform(margen_dom_point_read_
  * @struct margen_dom_quad
  * The `DOMQuad` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html
  * @see https://drafts.fxtf.org/geometry/#interface-domquad
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMQuad
  */
@@ -1773,15 +1541,13 @@ margen_status margen_dom_point_read_only_matrix_transform(margen_dom_point_read_
 /**
  * The `constructor` constructor of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note p1, p2, p3, p4 are borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_quad_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-domquad
  */
 margen_status margen_dom_quad_new(const margen_dom_point_init* p1, const margen_dom_point_init* p2, const margen_dom_point_init* p3, const margen_dom_point_init* p4, margen_dom_quad** result);
@@ -1789,15 +1555,13 @@ margen_status margen_dom_quad_new(const margen_dom_point_init* p1, const margen_
 /**
  * The `fromRect` method of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_quad_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#fromRect
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromrect
  */
 margen_status margen_dom_quad_from_rect(const margen_dom_rect_init* other, margen_dom_quad** result);
@@ -1805,15 +1569,13 @@ margen_status margen_dom_quad_from_rect(const margen_dom_rect_init* other, marge
 /**
  * The `fromQuad` method of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_quad_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#fromQuad
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromquad
  */
 margen_status margen_dom_quad_from_quad(const margen_dom_quad_init* other, margen_dom_quad** result);
@@ -1821,15 +1583,13 @@ margen_status margen_dom_quad_from_quad(const margen_dom_quad_init* other, marge
 /**
  * The `p1` property of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a new reference you own: release it with margen_dom_point_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#p1
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-p1
  */
 margen_dom_point* margen_dom_quad_p1(margen_dom_quad* self);
@@ -1837,15 +1597,13 @@ margen_dom_point* margen_dom_quad_p1(margen_dom_quad* self);
 /**
  * The `p2` property of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a new reference you own: release it with margen_dom_point_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#p2
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-p2
  */
 margen_dom_point* margen_dom_quad_p2(margen_dom_quad* self);
@@ -1853,15 +1611,13 @@ margen_dom_point* margen_dom_quad_p2(margen_dom_quad* self);
 /**
  * The `p3` property of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a new reference you own: release it with margen_dom_point_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#p3
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-p3
  */
 margen_dom_point* margen_dom_quad_p3(margen_dom_quad* self);
@@ -1869,15 +1625,13 @@ margen_dom_point* margen_dom_quad_p3(margen_dom_quad* self);
 /**
  * The `p4` property of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a new reference you own: release it with margen_dom_point_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#p4
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-p4
  */
 margen_dom_point* margen_dom_quad_p4(margen_dom_quad* self);
@@ -1885,15 +1639,13 @@ margen_dom_point* margen_dom_quad_p4(margen_dom_quad* self);
 /**
  * The `getBounds` method of `DOMQuad`, as the specification defines it.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_rect_release (or the release function of any interface it inherits from) exactly once.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMQuad.html#getBounds
  * @see https://drafts.fxtf.org/geometry/#dom-domquad-getbounds
  */
 margen_status margen_dom_quad_get_bounds(margen_dom_quad* self, margen_dom_rect** result);
@@ -1926,15 +1678,13 @@ margen_status margen_dom_quad_get_bounds(margen_dom_quad* self, margen_dom_rect*
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
  */
 
 /**
  * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_rect_release (or the release function of any interface it inherits from) exactly once.
  *
@@ -1959,7 +1709,7 @@ margen_status margen_dom_quad_get_bounds(margen_dom_quad* self, margen_dom_rect*
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-domrect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
  */
@@ -1967,8 +1717,6 @@ margen_status margen_dom_rect_new(double x, double y, double width, double heigh
 
 /**
  * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
@@ -1990,7 +1738,7 @@ margen_status margen_dom_rect_new(double x, double y, double width, double heigh
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#fromRect
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
  */
@@ -1999,8 +1747,6 @@ margen_status margen_dom_rect_from_rect(const margen_dom_rect_init* other, marge
 /**
  * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
@@ -2012,17 +1758,19 @@ margen_status margen_dom_rect_from_rect(const margen_dom_rect_init* other, marge
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double right = 0;
  *
- *     status = margen_dom_rect_set_x(rect, 10);
+ *     status = margen_dom_rect_set_x(rect, 30);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     right = margen_dom_rect_read_only_right(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
  */
@@ -2031,8 +1779,6 @@ double margen_dom_rect_x(margen_dom_rect* self);
 /**
  * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
@@ -2044,17 +1790,19 @@ double margen_dom_rect_x(margen_dom_rect* self);
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double right = 0;
  *
- *     status = margen_dom_rect_set_x(rect, 10);
+ *     status = margen_dom_rect_set_x(rect, 30);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     right = margen_dom_rect_read_only_right(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
  */
@@ -2063,8 +1811,6 @@ margen_status margen_dom_rect_set_x(margen_dom_rect* self, double value);
 /**
  * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
@@ -2076,17 +1822,19 @@ margen_status margen_dom_rect_set_x(margen_dom_rect* self, double value);
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double bottom = 0;
  *
- *     status = margen_dom_rect_set_y(rect, 10);
+ *     status = margen_dom_rect_set_y(rect, 40);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     bottom = margen_dom_rect_read_only_bottom(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
  */
@@ -2095,8 +1843,6 @@ double margen_dom_rect_y(margen_dom_rect* self);
 /**
  * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
@@ -2108,17 +1854,19 @@ double margen_dom_rect_y(margen_dom_rect* self);
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double bottom = 0;
  *
- *     status = margen_dom_rect_set_y(rect, 10);
+ *     status = margen_dom_rect_set_y(rect, 40);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     bottom = margen_dom_rect_read_only_bottom(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
  */
@@ -2127,8 +1875,6 @@ margen_status margen_dom_rect_set_y(margen_dom_rect* self, double value);
 /**
  * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
  * @note Returns a plain value: nothing to free. Never fails.
@@ -2140,17 +1886,19 @@ margen_status margen_dom_rect_set_y(margen_dom_rect* self, double value);
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double right = 0;
  *
  *     status = margen_dom_rect_set_width(rect, 200);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     right = margen_dom_rect_read_only_right(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#width
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
  */
@@ -2159,8 +1907,6 @@ double margen_dom_rect_width(margen_dom_rect* self);
 /**
  * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
  *
- * Needs the Layout engine (and Style) in the window.
- *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
@@ -2172,17 +1918,19 @@ double margen_dom_rect_width(margen_dom_rect* self);
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double right = 0;
  *
  *     status = margen_dom_rect_set_width(rect, 200);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     right = margen_dom_rect_read_only_right(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#width
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
  */
@@ -2190,8 +1938,6 @@ margen_status margen_dom_rect_set_width(margen_dom_rect* self, double value);
 
 /**
  * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2204,17 +1950,19 @@ margen_status margen_dom_rect_set_width(margen_dom_rect* self, double value);
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double bottom = 0;
  *
  *     status = margen_dom_rect_set_height(rect, 80);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     bottom = margen_dom_rect_read_only_bottom(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#height
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
  */
@@ -2222,8 +1970,6 @@ double margen_dom_rect_height(margen_dom_rect* self);
 
 /**
  * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2236,17 +1982,19 @@ double margen_dom_rect_height(margen_dom_rect* self);
  * static margen_status example(margen_dom_rect* rect)
  * {
  *     margen_status status = MARGEN_OK;
+ *     double bottom = 0;
  *
  *     status = margen_dom_rect_set_height(rect, 80);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     bottom = margen_dom_rect_read_only_bottom(margen_dom_rect_as_dom_rect_read_only(rect));
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRect.html#height
  * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
  */
@@ -2256,7 +2004,7 @@ margen_status margen_dom_rect_set_height(margen_dom_rect* self, double value);
  * @struct margen_dom_rect_list
  * The `DOMRectList` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectList.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrectlist
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectList
  */
@@ -2270,7 +2018,7 @@ margen_status margen_dom_rect_set_height(margen_dom_rect* self, double value);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectList.html#length
  * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-length
  */
 uint32_t margen_dom_rect_list_length(margen_dom_rect_list* self);
@@ -2286,7 +2034,7 @@ uint32_t margen_dom_rect_list_length(margen_dom_rect_list* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectList.html#item
  * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-item
  */
 margen_status margen_dom_rect_list_item(margen_dom_rect_list* self, uint32_t index, margen_dom_rect** result);
@@ -2318,15 +2066,13 @@ margen_status margen_dom_rect_list_item(margen_dom_rect_list* self, uint32_t ind
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrectreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly
  */
 
 /**
  * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_rect_read_only_release (or the release function of any interface it inherits from) exactly once.
  *
@@ -2351,7 +2097,7 @@ margen_status margen_dom_rect_list_item(margen_dom_rect_list* self, uint32_t ind
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#constructor
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
  */
@@ -2359,8 +2105,6 @@ margen_status margen_dom_rect_read_only_new(double x, double y, double width, do
 
 /**
  * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note other is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
@@ -2384,7 +2128,7 @@ margen_status margen_dom_rect_read_only_new(double x, double y, double width, do
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#fromRect
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
  */
@@ -2392,8 +2136,6 @@ margen_status margen_dom_rect_read_only_from_rect(const margen_dom_rect_init* ot
 
 /**
  * The horizontal position of the rectangle's origin, in CSS pixels.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2414,7 +2156,7 @@ margen_status margen_dom_rect_read_only_from_rect(const margen_dom_rect_init* ot
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#x
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
  */
@@ -2422,8 +2164,6 @@ double margen_dom_rect_read_only_x(margen_dom_rect_read_only* self);
 
 /**
  * The vertical position of the rectangle's origin, in CSS pixels.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2444,7 +2184,7 @@ double margen_dom_rect_read_only_x(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#y
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
  */
@@ -2452,8 +2192,6 @@ double margen_dom_rect_read_only_y(margen_dom_rect_read_only* self);
 
 /**
  * The width in CSS pixels; negative if the rectangle extends left of its origin.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2474,7 +2212,7 @@ double margen_dom_rect_read_only_y(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#width
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
  */
@@ -2482,8 +2220,6 @@ double margen_dom_rect_read_only_width(margen_dom_rect_read_only* self);
 
 /**
  * The height in CSS pixels; negative if the rectangle extends above its origin.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2504,7 +2240,7 @@ double margen_dom_rect_read_only_width(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#height
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
  */
@@ -2512,8 +2248,6 @@ double margen_dom_rect_read_only_height(margen_dom_rect_read_only* self);
 
 /**
  * The top edge: the smaller of `y` and `y + height`.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2534,7 +2268,7 @@ double margen_dom_rect_read_only_height(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#top
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
  */
@@ -2542,8 +2276,6 @@ double margen_dom_rect_read_only_top(margen_dom_rect_read_only* self);
 
 /**
  * The right edge: the larger of `x` and `x + width`.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2564,7 +2296,7 @@ double margen_dom_rect_read_only_top(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#right
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
  */
@@ -2572,8 +2304,6 @@ double margen_dom_rect_read_only_right(margen_dom_rect_read_only* self);
 
 /**
  * The bottom edge: the larger of `y` and `y + height`.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2594,7 +2324,7 @@ double margen_dom_rect_read_only_right(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#bottom
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
  */
@@ -2602,8 +2332,6 @@ double margen_dom_rect_read_only_bottom(margen_dom_rect_read_only* self);
 
 /**
  * The left edge: the smaller of `x` and `x + width`.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2624,7 +2352,7 @@ double margen_dom_rect_read_only_bottom(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/DOMRectReadOnly.html#left
  * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
  */
@@ -2632,8 +2360,6 @@ double margen_dom_rect_read_only_left(margen_dom_rect_read_only* self);
 
 /**
  * The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
- *
- * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -2657,7 +2383,7 @@ double margen_dom_rect_read_only_left(margen_dom_rect_read_only* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Document.html
+ * @see https://daftscientist.github.io/margen/c/reference/Document.html#scrollingElement
  * @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
  */
@@ -2677,7 +2403,10 @@ margen_element* margen_document_scrolling_element(margen_document* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+ * @return null for a point outside the viewport.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` for a point in the viewport: the layout engine does not find what is there yet.
  *
  * @par Example
  * ```c
@@ -2696,7 +2425,7 @@ margen_element* margen_document_scrolling_element(margen_document* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Document.html
+ * @see https://daftscientist.github.io/margen/c/reference/Document.html#caretPositionFromPoint
  * @see https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
  */
@@ -2708,6 +2437,8 @@ margen_status margen_document_caret_position_from_point(margen_document* self, d
  *
  * Needs the Layout engine (and Style) in the window.
  *
+ * @note transforms are not applied: a rectangle is where the box is before its `transform`.
+ *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note On success *result is a new reference you own: release it with margen_dom_rect_list_release (or the release function of any interface it inherits from) exactly once.
@@ -2715,6 +2446,9 @@ margen_status margen_document_caret_position_from_point(margen_document* self, d
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a `DOMRectList`; empty for an element with no box.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
  *
  * @par Example
  * ```c
@@ -2733,7 +2467,7 @@ margen_status margen_document_caret_position_from_point(margen_document* self, d
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#getClientRects
  * @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
  */
@@ -2741,9 +2475,11 @@ margen_status margen_element_get_client_rects(margen_element* self, margen_dom_r
 
 /**
  * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
- * viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
+ * viewport.
  *
  * Needs the Layout engine (and Style) in the window.
+ *
+ * @note transforms are not applied: it is where the box is before its `transform`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2752,6 +2488,9 @@ margen_status margen_element_get_client_rects(margen_element* self, margen_dom_r
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
  *
  * @par Example
  * ```c
@@ -2772,7 +2511,7 @@ margen_status margen_element_get_client_rects(margen_element* self, margen_dom_r
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#getBoundingClientRect
  * @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
  */
@@ -2782,7 +2521,7 @@ margen_status margen_element_get_bounding_client_rect(margen_element* self, marg
  * Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
  * hidden by `visibility`, `opacity: 0` or `content-visibility`.
  *
- * Needs the Style engine in the window.
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2791,6 +2530,9 @@ margen_status margen_element_get_bounding_client_rect(margen_element* self, marg
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return true if the element is visible by the checks asked for.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine does not answer it yet.
  *
  * @par Example
  * ```c
@@ -2808,7 +2550,7 @@ margen_status margen_element_get_bounding_client_rect(margen_element* self, marg
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#checkVisibility
  * @see https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
  */
@@ -2827,6 +2569,9 @@ margen_status margen_element_check_visibility(margen_element* self, const margen
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -2842,7 +2587,7 @@ margen_status margen_element_check_visibility(margen_element* self, const margen
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollIntoView
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
  */
@@ -2860,6 +2605,9 @@ margen_status margen_element_scroll_into_view(margen_element* self, const margen
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -2875,7 +2623,7 @@ margen_status margen_element_scroll_into_view(margen_element* self, const margen
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scroll
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
  */
@@ -2891,6 +2639,9 @@ margen_status margen_element_scroll(margen_element* self, const margen_scroll_to
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -2906,7 +2657,7 @@ margen_status margen_element_scroll(margen_element* self, const margen_scroll_to
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scroll
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
  */
@@ -2923,6 +2674,9 @@ margen_status margen_element_scroll_x_y(margen_element* self, double x, double y
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -2938,7 +2692,7 @@ margen_status margen_element_scroll_x_y(margen_element* self, double x, double y
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTo
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
  */
@@ -2953,6 +2707,9 @@ margen_status margen_element_scroll_to(margen_element* self, const margen_scroll
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -2968,7 +2725,7 @@ margen_status margen_element_scroll_to(margen_element* self, const margen_scroll
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTo
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
  */
@@ -2985,6 +2742,9 @@ margen_status margen_element_scroll_to_x_y(margen_element* self, double x, doubl
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -3000,7 +2760,7 @@ margen_status margen_element_scroll_to_x_y(margen_element* self, double x, doubl
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollBy
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
  */
@@ -3015,6 +2775,9 @@ margen_status margen_element_scroll_by(margen_element* self, const margen_scroll
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -3030,15 +2793,14 @@ margen_status margen_element_scroll_by(margen_element* self, const margen_scroll
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollBy
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
  */
 margen_status margen_element_scroll_by_x_y(margen_element* self, double x, double y);
 
 /**
- * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
- * scrollable range.
+ * How far the element's content is scrolled down, in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3046,7 +2808,10 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return the scroll offset; 0 for an element that does not scroll.
+ * @return 0, because nothing scrolls yet.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
  *
  * @par Example
  * ```c
@@ -3058,24 +2823,20 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
  *     status = margen_element_scroll_top(element, &offset);
  *     if (status != MARGEN_OK)
  *         goto done;
- *     status = margen_element_set_scroll_top(element, 0);
- *     if (status != MARGEN_OK)
- *         goto done;
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTop
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
  */
 margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
 
 /**
- * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
- * scrollable range.
+ * How far the element's content is scrolled down, in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3083,7 +2844,10 @@ margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @return the scroll offset; 0 for an element that does not scroll.
+ * @return 0, because nothing scrolls yet.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
  *
  * @par Example
  * ```c
@@ -3095,24 +2859,20 @@ margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
  *     status = margen_element_scroll_top(element, &offset);
  *     if (status != MARGEN_OK)
  *         goto done;
- *     status = margen_element_set_scroll_top(element, 0);
- *     if (status != MARGEN_OK)
- *         goto done;
  *
  * done:
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollTop
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
  */
 margen_status margen_element_set_scroll_top(margen_element* self, int32_t value);
 
 /**
- * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
- * scrollable range.
+ * How far the element's content is scrolled to the side, in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3120,15 +2880,19 @@ margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return the scroll offset; 0 for an element that does not scroll.
+ * @return 0, because nothing scrolls yet.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
  *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
+ *     int32_t offset = 0;
  *
- *     status = margen_element_set_scroll_left(element, 120);
+ *     status = margen_element_scroll_left(element, &offset);
  *     if (status != MARGEN_OK)
  *         goto done;
  *
@@ -3137,15 +2901,14 @@ margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
  */
 margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
 
 /**
- * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
- * scrollable range.
+ * How far the element's content is scrolled to the side, in CSS pixels.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3153,15 +2916,19 @@ margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @return the scroll offset; 0 for an element that does not scroll.
+ * @return 0, because nothing scrolls yet.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
  *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
  * {
  *     margen_status status = MARGEN_OK;
+ *     int32_t offset = 0;
  *
- *     status = margen_element_set_scroll_left(element, 120);
+ *     status = margen_element_scroll_left(element, &offset);
  *     if (status != MARGEN_OK)
  *         goto done;
  *
@@ -3170,7 +2937,7 @@ margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
  */
@@ -3186,6 +2953,9 @@ margen_status margen_element_set_scroll_left(margen_element* self, int32_t value
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the width; the same as `clientWidth` when nothing overflows.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
  *
  * @par Example
  * ```c
@@ -3203,7 +2973,7 @@ margen_status margen_element_set_scroll_left(margen_element* self, int32_t value
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollWidth
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
  */
@@ -3219,6 +2989,9 @@ margen_status margen_element_scroll_width(margen_element* self, int32_t* result)
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the height; the same as `clientHeight` when nothing overflows.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
  *
  * @par Example
  * ```c
@@ -3236,7 +3009,7 @@ margen_status margen_element_scroll_width(margen_element* self, int32_t* result)
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollHeight
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
  */
@@ -3252,6 +3025,9 @@ margen_status margen_element_scroll_height(margen_element* self, int32_t* result
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the border width; 0 for inline elements.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
  *
  * @par Example
  * ```c
@@ -3269,7 +3045,7 @@ margen_status margen_element_scroll_height(margen_element* self, int32_t* result
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientTop
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
  */
@@ -3285,6 +3061,9 @@ margen_status margen_element_client_top(margen_element* self, int32_t* result);
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the width; 0 for inline elements.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
  *
  * @par Example
  * ```c
@@ -3302,7 +3081,7 @@ margen_status margen_element_client_top(margen_element* self, int32_t* result);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
  */
@@ -3320,6 +3099,9 @@ margen_status margen_element_client_left(margen_element* self, int32_t* result);
  *
  * @return the width; 0 for inline elements and elements with no box.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -3336,7 +3118,7 @@ margen_status margen_element_client_left(margen_element* self, int32_t* result);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientWidth
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
  */
@@ -3354,6 +3136,9 @@ margen_status margen_element_client_width(margen_element* self, int32_t* result)
  *
  * @return the height; 0 for inline elements and elements with no box.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_element* element)
@@ -3370,7 +3155,7 @@ margen_status margen_element_client_width(margen_element* self, int32_t* result)
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#clientHeight
  * @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
  */
@@ -3379,13 +3164,16 @@ margen_status margen_element_client_height(margen_element* self, int32_t* result
 /**
  * The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
  *
- * Needs the Style engine in the window.
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return the zoom factor, 1 when nothing is zoomed.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine does not answer it yet.
  *
  * @par Example
  * ```c
@@ -3403,21 +3191,23 @@ margen_status margen_element_client_height(margen_element* self, int32_t* result
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#currentCSSZoom
  * @see https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
  */
 margen_status margen_element_current_css_zoom(margen_element* self, double* result);
 
 /**
- * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
- * `centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
+ * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible. Prefer `scrollIntoView`.
  *
  * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
  *
  * @par Example
  * ```c
@@ -3434,7 +3224,7 @@ margen_status margen_element_current_css_zoom(margen_element* self, double* resu
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html#scrollIntoViewIfNeeded
  * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
  */
@@ -3454,6 +3244,9 @@ margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bo
  *
  * @return that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_html_element* element)
@@ -3471,7 +3264,7 @@ margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bo
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetParent
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
  */
@@ -3483,13 +3276,16 @@ margen_status margen_html_element_offset_parent(margen_html_element* self, marge
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note use `getBoundingClientRect` for fractional positions and for elements with transforms.
+ * @note use `getBoundingClientRect` for fractional positions.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
  *
  * @par Example
  * ```c
@@ -3507,7 +3303,7 @@ margen_status margen_html_element_offset_parent(margen_html_element* self, marge
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetTop
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
  */
@@ -3525,6 +3321,9 @@ margen_status margen_html_element_offset_top(margen_html_element* self, int32_t*
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_html_element* element)
@@ -3541,7 +3340,7 @@ margen_status margen_html_element_offset_top(margen_html_element* self, int32_t*
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetLeft
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
  */
@@ -3559,6 +3358,9 @@ margen_status margen_html_element_offset_left(margen_html_element* self, int32_t
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_html_element* element)
@@ -3575,7 +3377,7 @@ margen_status margen_html_element_offset_left(margen_html_element* self, int32_t
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetWidth
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
  */
@@ -3593,6 +3395,9 @@ margen_status margen_html_element_offset_width(margen_html_element* self, int32_
  *
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ *
  * @par Example
  * ```c
  * static margen_status example(margen_html_element* element)
@@ -3609,7 +3414,7 @@ margen_status margen_html_element_offset_width(margen_html_element* self, int32_
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLElement.html#offsetHeight
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
  */
@@ -3624,7 +3429,7 @@ margen_status margen_html_element_offset_height(margen_html_element* self, int32
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#x
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
  */
 margen_status margen_html_image_element_x(margen_html_image_element* self, int32_t* result);
@@ -3638,7 +3443,7 @@ margen_status margen_html_image_element_x(margen_html_image_element* self, int32
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#y
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
  */
 margen_status margen_html_image_element_y(margen_html_image_element* self, int32_t* result);
@@ -3654,7 +3459,7 @@ margen_status margen_html_image_element_y(margen_html_image_element* self, int32
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Range.html
+ * @see https://daftscientist.github.io/margen/c/reference/Range.html#getClientRects
  * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
  */
 margen_status margen_range_get_client_rects(margen_range* self, margen_dom_rect_list** result);
@@ -3670,7 +3475,7 @@ margen_status margen_range_get_client_rects(margen_range* self, margen_dom_rect_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Range.html
+ * @see https://daftscientist.github.io/margen/c/reference/Range.html#getBoundingClientRect
  * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
  */
 margen_status margen_range_get_bounding_client_rect(margen_range* self, margen_dom_rect** result);

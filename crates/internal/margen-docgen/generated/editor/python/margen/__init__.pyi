@@ -2590,7 +2590,7 @@ class Range(AbstractRange):
     def expand(self, unit: str | None = None) -> None:
         """Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
 
-        Needs the Layout engine (and Style) in the window.
+        Not finished: it answers without the layout, also in a window with the Layout engine.
 
         See: https://daftscientist.github.io/margen/python/reference/Range.html#expand
         See: https://dom.spec.whatwg.org/#dom-range-expand
@@ -2613,7 +2613,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/Range.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#getClientRects
         See: https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
         """
         ...
@@ -2622,7 +2622,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/Range.html
+        See: https://daftscientist.github.io/margen/python/reference/Range.html#getBoundingClientRect
         See: https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
         """
         ...
@@ -2724,11 +2724,11 @@ class Window(EventTarget):
     use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
 
     A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-    or laid out. Add `Style` for computed styles.
+    or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
 
     Designed, not implemented yet.
 
-    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
 
     Example:
     ```python
@@ -3207,7 +3207,7 @@ class Document(Node):
 
     Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
     make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
-    Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+    Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
     everything else works on a DOM-only window.
 
     A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
@@ -3771,7 +3771,7 @@ class Document(Node):
         """The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
         there. The point is in CSS pixels from the top left of the viewport.
 
-        Needs the Layout engine (and Style) in the window.
+        Not finished: it answers without the layout, also in a window with the Layout engine.
 
         Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
 
@@ -3838,8 +3838,6 @@ class Document(Node):
     def scrolling_element(self) -> Element | None:
         """The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
 
-        Needs the Layout engine (and Style) in the window.
-
         Returns: that element, or null if it does not exist.
 
         Example:
@@ -3847,7 +3845,7 @@ class Document(Node):
         scroller = document.scrolling_element
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#scrollingElement
         See: https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
         """
@@ -3858,14 +3856,16 @@ class Document(Node):
 
         Needs the Layout engine (and Style) in the window.
 
-        Returns: a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+        Returns: null for a point outside the viewport.
+
+        Raises: `margen.NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
 
         Example:
         ```python
         position = document.caret_position_from_point(120, 48)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#caretPositionFromPoint
         See: https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
         """
@@ -4575,6 +4575,8 @@ class Document(Node):
 
         Returns: the element, or null if the point is outside the viewport.
 
+        Raises: `margen.NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+
         Example:
         ```python
         hit = document.element_from_point(120, 48)
@@ -4591,6 +4593,8 @@ class Document(Node):
         Needs the Layout engine (and Style) in the window.
 
         Returns: a list of elements; empty if the point is outside the viewport.
+
+        Raises: `margen.NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
 
         Example:
         ```python
@@ -4804,7 +4808,7 @@ class Element(Node):
     HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
     `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
 
-    Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+    Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
     Everything else works on a DOM-only window.
 
     Example:
@@ -5473,25 +5477,33 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Note: transforms are not applied: a rectangle is where the box is before its `transform`.
+
         Returns: a `DOMRectList`; empty for an element with no box.
+
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
 
         Example:
         ```python
         rects = element.get_client_rects()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getClientRects
         See: https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
         """
         ...
     def get_bounding_client_rect(self) -> DOMRect:
         """The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-        viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
+        viewport.
 
         Needs the Layout engine (and Style) in the window.
 
+        Note: transforms are not applied: it is where the box is before its `transform`.
+
         Returns: a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
 
         Example:
         ```python
@@ -5499,7 +5511,7 @@ class Element(Node):
         width = rect.width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getBoundingClientRect
         See: https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
         """
@@ -5508,16 +5520,18 @@ class Element(Node):
         """Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
         hidden by `visibility`, `opacity: 0` or `content-visibility`.
 
-        Needs the Style engine in the window.
+        Needs the Layout engine (and Style) in the window.
 
         Returns: true if the element is visible by the checks asked for.
+
+        Raises: `margen.NotSupportedError`: the layout engine does not answer it yet.
 
         Example:
         ```python
         visible = element.check_visibility()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#checkVisibility
         See: https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
         """
@@ -5529,12 +5543,14 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+
         Example:
         ```python
         element.scroll_into_view()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollIntoView
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
         """
@@ -5546,12 +5562,14 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+
         Example:
         ```python
         element.scroll(0, 400)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scroll
         See: https://drafts.csswg.org/cssom-view/#dom-element-scroll
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
         """
@@ -5563,12 +5581,14 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+
         Example:
         ```python
         element.scroll(0, 400)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scroll
         See: https://drafts.csswg.org/cssom-view/#dom-element-scroll
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
         """
@@ -5579,12 +5599,14 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+
         Example:
         ```python
         element.scroll_to(0, 0)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTo
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollto
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
         """
@@ -5595,12 +5617,14 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+
         Example:
         ```python
         element.scroll_to(0, 0)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTo
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollto
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
         """
@@ -5611,12 +5635,14 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+
         Example:
         ```python
         element.scroll_by(0, 100)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollBy
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollby
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
         """
@@ -5627,32 +5653,34 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+
         Example:
         ```python
         element.scroll_by(0, 100)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollBy
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollby
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
         """
         ...
     @property
     def scroll_top(self) -> int:
-        """How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
-        scrollable range.
+        """How far the element's content is scrolled down, in CSS pixels.
 
         Needs the Layout engine (and Style) in the window.
 
-        Returns: the scroll offset; 0 for an element that does not scroll.
+        Returns: 0, because nothing scrolls yet.
+
+        Raises: `margen.NotSupportedError` when you set it, and without the layout engine.
 
         Example:
         ```python
         offset = element.scroll_top
-        element.scroll_top = 0
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTop
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
         """
@@ -5662,19 +5690,20 @@ class Element(Node):
         ...
     @property
     def scroll_left(self) -> int:
-        """How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
-        scrollable range.
+        """How far the element's content is scrolled to the side, in CSS pixels.
 
         Needs the Layout engine (and Style) in the window.
 
-        Returns: the scroll offset; 0 for an element that does not scroll.
+        Returns: 0, because nothing scrolls yet.
+
+        Raises: `margen.NotSupportedError` when you set it, and without the layout engine.
 
         Example:
         ```python
-        element.scroll_left = 120
+        offset = element.scroll_left
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollLeft
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
         """
@@ -5690,12 +5719,14 @@ class Element(Node):
 
         Returns: the width; the same as `clientWidth` when nothing overflows.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         width = element.scroll_width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollWidth
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
         """
@@ -5708,12 +5739,14 @@ class Element(Node):
 
         Returns: the height; the same as `clientHeight` when nothing overflows.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         height = element.scroll_height
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollHeight
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
         """
@@ -5726,12 +5759,14 @@ class Element(Node):
 
         Returns: the border width; 0 for inline elements.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         border = element.client_top
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientTop
         See: https://drafts.csswg.org/cssom-view/#dom-element-clienttop
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
         """
@@ -5744,12 +5779,14 @@ class Element(Node):
 
         Returns: the width; 0 for inline elements.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         border = element.client_left
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientLeft
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientleft
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
         """
@@ -5763,12 +5800,14 @@ class Element(Node):
 
         Returns: the width; 0 for inline elements and elements with no box.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         width = element.client_width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientWidth
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
         """
@@ -5782,12 +5821,14 @@ class Element(Node):
 
         Returns: the height; 0 for inline elements and elements with no box.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         height = element.client_height
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientHeight
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientheight
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
         """
@@ -5796,32 +5837,35 @@ class Element(Node):
     def current_css_zoom(self) -> float:
         """The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
 
-        Needs the Style engine in the window.
+        Needs the Layout engine (and Style) in the window.
 
         Returns: the zoom factor, 1 when nothing is zoomed.
+
+        Raises: `margen.NotSupportedError`: the layout engine does not answer it yet.
 
         Example:
         ```python
         zoom = element.current_css_zoom
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#currentCSSZoom
         See: https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
         """
         ...
     def scroll_into_view_if_needed(self, center_if_needed: bool = True) -> None:
-        """WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
-        `centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
+        """WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible. Prefer `scrollIntoView`.
 
         Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError`: nothing scrolls yet.
 
         Example:
         ```python
         element.scroll_into_view_if_needed()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollIntoViewIfNeeded
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
         """
@@ -7413,7 +7457,7 @@ class HTMLElement(Element):
         white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
         elements.
 
-        Needs the Layout engine (and Style) in the window.
+        Not finished: it answers without the layout, also in a window with the Layout engine.
 
         Note: `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
 
@@ -7570,7 +7614,7 @@ class HTMLElement(Element):
         """Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
         text.
 
-        Needs the Layout engine (and Style) in the window.
+        Not finished: it answers without the layout, also in a window with the Layout engine.
 
         Returns: the rendered text, as `innerText`.
 
@@ -7617,12 +7661,14 @@ class HTMLElement(Element):
 
         Returns: that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         parent = element.offset_parent
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetParent
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
         """
@@ -7634,16 +7680,18 @@ class HTMLElement(Element):
 
         Needs the Layout engine (and Style) in the window.
 
-        Note: use `getBoundingClientRect` for fractional positions and for elements with transforms.
+        Note: use `getBoundingClientRect` for fractional positions.
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
+
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
 
         Example:
         ```python
         top = element.offset_top
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetTop
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
         """
@@ -7657,12 +7705,14 @@ class HTMLElement(Element):
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         left = element.offset_left
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetLeft
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
         """
@@ -7676,12 +7726,14 @@ class HTMLElement(Element):
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         width = element.offset_width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetWidth
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
         """
@@ -7695,12 +7747,14 @@ class HTMLElement(Element):
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
 
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
         Example:
         ```python
         height = element.offset_height
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetHeight
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
         """
@@ -9825,7 +9879,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#x
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
         """
         ...
@@ -9835,7 +9889,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#y
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
         """
         ...
