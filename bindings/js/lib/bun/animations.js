@@ -10,68 +10,17 @@
 const rt = require('./runtime');
 const { Animation, AnimationEffect } = require('./web');
 const { AbortError } = require('../errors');
+const { Promises } = require('./promises');
 
 const ABORTED = 20;   // the number of an AbortError in the C API
 
-/** A promise with what settles it. */
-class Settling {
-  constructor() {
-    this.settled = false;
-    this.promise = new Promise((resolve, reject) => Object.assign(this, { give: resolve, refuse: reject }));
-    // As the specification says: an animation that is canceled and that nobody waits for is not an unhandled error.
-    this.promise.catch(() => {});
-  }
-
-  resolve(value) {
-    this.settled = true;
-    this.give(value);
-  }
-
-  reject(error) {
-    this.settled = true;
-    this.refuse(error);
-  }
-}
+const canceled = () => new AbortError(ABORTED, 'AbortError', 'the animation was canceled');
 
 /** The promises of each animation whose `ready` or `finished` was read. */
 const known = new WeakMap();
 
 /** The windows that are open, each with the animations that a program may be waiting for, which stay alive for that. */
 const windows = new Set();
-
-class Promises {
-  constructor(animation) {
-    this.ready = new Settling();
-    this.finished = new Settling();
-    this.idle = animation.playState === 'idle';
-    if (!animation.pending) this.ready.resolve(animation);
-    if (animation.playState === 'finished') this.finished.resolve(animation);
-  }
-
-  update(animation) {
-    const { pending, playState } = animation;
-    const idle = playState === 'idle';
-    if (idle && !this.idle) {
-      const canceled = () => new AbortError(ABORTED, 'AbortError', 'the animation was canceled');
-      if (!this.ready.settled) this.ready.reject(canceled());
-      if (!this.finished.settled) this.finished.reject(canceled());
-      this.ready = new Settling();
-      this.finished = new Settling();
-    }
-    this.idle = idle;
-    if (pending && this.ready.settled) this.ready = new Settling();
-    if (!pending && !this.ready.settled) this.ready.resolve(animation);
-    if (playState === 'finished') {
-      if (!this.finished.settled) this.finished.resolve(animation);
-    } else if (this.finished.settled) {
-      this.finished = new Settling();
-    }
-  }
-
-  get waiting() {
-    return !this.ready.settled || !this.finished.settled;
-  }
-}
 
 /** The entry of the open window that shows the animation's element, or of the window made last. */
 function entryOf(animation) {
@@ -83,17 +32,17 @@ function entryOf(animation) {
 function promisesOf(animation) {
   let promises = known.get(animation);
   if (!promises) {
-    promises = new Promises(animation);
+    promises = new Promises(animation, canceled);
     known.set(animation, promises);
     if (promises.waiting) entryOf(animation)?.animations.add(animation);
   }
   return promises;
 }
 
-function update(animation) {
+function update(animation, options) {
   const promises = known.get(animation);
   if (!promises) return;
-  promises.update(animation);
+  promises.update(options);
   if (promises.waiting) entryOf(animation)?.animations.add(animation);
 }
 
@@ -116,7 +65,7 @@ const promise = (name) => Object.defineProperty(Animation.prototype, name, {
   get() {
     rt.self(this);
     const promises = promisesOf(this);
-    promises.update(this);
+    promises.update();
     return promises[name].promise;
   },
   enumerable: true,
@@ -141,7 +90,7 @@ function followed(prototype, name, animationOf) {
 }
 
 for (const name of ['cancel', 'finish', 'play', 'pause', 'reverse', 'updatePlaybackRate', 'effect', 'timeline', 'startTime', 'currentTime', 'playbackRate']) {
-  followed(Animation.prototype, name, update);
+  followed(Animation.prototype, name, (animation) => update(animation, { now: name === 'finish' }));
   const asynchronous = `${name}Async`;
   if (asynchronous in Animation.prototype) {
     const { value } = Object.getOwnPropertyDescriptor(Animation.prototype, name);
@@ -154,7 +103,7 @@ for (const name of ['cancel', 'finish', 'play', 'pause', 'reverse', 'updatePlayb
 }
 // A change of an effect's timing can finish its animation.
 followed(AnimationEffect.prototype, 'updateTiming', () => {
-  for (const { animations } of windows) animations.forEach(update);
+  for (const { animations } of windows) animations.forEach((animation) => update(animation));
 });
 
 module.exports = { advanced, attach };

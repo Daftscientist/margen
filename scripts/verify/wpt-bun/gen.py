@@ -23,7 +23,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import capi  # noqa: E402
 
 # How many words each kind takes in a thunk's input array. Unions are a tag and two words, dictionaries a pointer to a
-# block of DICT_STRIDE words per member (set, then the member's value), slices an address and a length.
+# block of DICT_STRIDE words per member (set, then the member's value), slices an address and a length. A dictionary the
+# engine returns, and the items of an array, go to the pool of words one after the other (aux_lines), whatever is in them.
 UNION_WORDS = 3
 DICT_STRIDE = 1 + 1 + UNION_WORDS   # room for the largest member, a nullable union
 
@@ -93,6 +94,9 @@ def slice_in(model, elem, w):
     if elem.startswith("union:"):
         # An array of unions is rebuilt from blocks of UNION_WORDS words.
         return "mwt_union_slice_%s(%s)" % (elem.split(":", 1)[1], w)
+    if elem.startswith("dict:"):
+        # And one of dictionaries from the addresses of their blocks.
+        return "mwt_dict_slice_%s(%s)" % (elem.split(":", 1)[1], w)
     return "(%s){ (void*)(uintptr_t)(%s)[0], (size_t)(%s)[1] }" % (st, w, w)
 
 
@@ -106,7 +110,7 @@ def emit_union_builders(model, out):
         for i, f in enumerate(members):
             if f.kind.startswith("dict:"):
                 d = f.kind.split(":", 1)[1]
-                expr = "w[1] ? mwt_dict_%s((const uint64_t*)(uintptr_t)w[1], &mwt_dict_space_%s) : NULL" % (d, d)
+                expr = "mwt_dict_%s((const uint64_t*)(uintptr_t)w[1], (%s*)mwt_scratch(sizeof(%s)))" % (d, d, d)
             else:
                 expr = c_in(model, f.kind, "(w + 1)")
             out.append("    case %d: u.value.%s = %s; break;" % (i, f.name, expr))
@@ -126,11 +130,24 @@ def emit_union_builders(model, out):
 def emit_dict_builders(model, out):
     # Declarations first: a dictionary may hold another, and unions may hold dictionaries.
     for name in sorted(model.dicts):
-        out.append("static %s mwt_dict_space_%s;" % (name, name))
         out.append("static const %s* mwt_dict_%s(const uint64_t* b, %s* d);" % (name, name, name))
+    for ctype in sorted(set(model.slices.values())):
+        elem = capi.element_kind(model, ctype)
+        if elem.startswith("dict:"):
+            out.append("static %s mwt_dict_slice_%s(const uint64_t* w);" % (slice_c_type(model, elem), elem.split(":", 1)[1]))
 
 
 def emit_dict_bodies(model, out):
+    for ctype in sorted(set(model.slices.values())):
+        elem = capi.element_kind(model, ctype)
+        if elem.startswith("dict:"):
+            name, st = elem.split(":", 1)[1], slice_c_type(model, elem)
+            out.append("static %s mwt_dict_slice_%s(const uint64_t* w) {" % (st, name))
+            out.append("    size_t n = (size_t)w[1]; const uint64_t* blocks = (const uint64_t*)(uintptr_t)w[0];")
+            out.append("    %s* items = (%s*)mwt_scratch(n * sizeof(%s));" % (name, name, name))
+            out.append("    for (size_t i = 0; i < n; i++) mwt_dict_%s((const uint64_t*)(uintptr_t)blocks[i], &items[i]);" % name)
+            out.append("    return (%s){ items, n };" % st)
+            out.append("}")
     for name, fields in sorted(model.dicts.items()):
         out.append("static const %s* mwt_dict_%s(const uint64_t* b, %s* d) {" % (name, name, name))
         out.append("    if (!b) return NULL;")
@@ -158,6 +175,42 @@ def emit_dict_bodies(model, out):
         out.append("}")
 
 
+def array_free(model, elem):
+    if elem == "string":
+        return "margen_string_array_free"
+    if elem in NUM_C:
+        return "margen_%s_array_free" % elem
+    return [n for n, t in model.arrays.items() if capi.element_kind(model, t) == elem][0] + "_free"
+
+
+def aux_lines(model, kind, var, depth=0):
+    """C statements that append the value of C variable `var` (of `kind`) to the pool of words, for runtime.js to read in the
+    same order. Nothing is freed: what holds the value is."""
+    k, _, arg = kind.partition(":")
+    if k == "handle":
+        return ["mwt_aux_push((uint64_t)(uintptr_t)%s_retain(%s));" % (arg, var)]
+    if k == "string":
+        return ["mwt_aux_push(mwt_out_string_keep(%s));" % var]
+    if k in ("f32", "f64"):
+        return ["mwt_aux_push(mwt_bits((double)%s));" % var]
+    if k in NUM_C or k == "enum":
+        return ["mwt_aux_push((uint64_t)(int64_t)%s);" % var]
+    if k in ("opt", "opt-enum"):
+        return ["mwt_aux_push(%s.has_value);" % var] + aux_lines(model, arg if k == "opt" else "enum:" + arg, var + ".value")
+    if k == "array":
+        i = "ijk"[depth]
+        return (["mwt_aux_push((uint64_t)%s.len);" % var, "for (size_t %s = 0; %s < %s.len; %s++) {" % (i, i, var, i)]
+                + ["    " + line for line in aux_lines(model, arg, "%s.items[%s]" % (var, i), depth + 1)] + ["}"])
+    if k == "record":
+        return [line for f in model.records[arg] for line in aux_lines(model, f.kind, "%s.%s" % (var, f.name), depth)]
+    if k == "union-result":
+        lines = ["mwt_aux_push((uint64_t)(int64_t)%s.tag);" % var, "switch ((int64_t)%s.tag) {" % var]
+        for i, f in enumerate(model.unions[arg]):
+            lines.append("case %d: %s break;" % (i, " ".join(aux_lines(model, f.kind, "%s.value.%s" % (var, f.name), depth))))
+        return lines + ["}"]
+    raise ValueError(kind)
+
+
 def out_lines(model, kind, var, slot):
     """C statements that write the value of C variable `var` (of `kind`) into the result words at `slot`."""
     k, _, arg = kind.partition(":")
@@ -173,21 +226,10 @@ def out_lines(model, kind, var, slot):
         val = "mwt_bits((double)%s.value)" % var if arg in ("f32", "f64") else "(uint64_t)(int64_t)%s.value" % var
         return ["r[%d] = %s.has_value; r[%d] = %s;" % (slot, var, slot + 1, val)]
     if k == "array":
-        elem = arg
-        lines = ["r[%d] = (uint64_t)%s.len;" % (slot, var), "for (size_t i = 0; i < %s.len; i++) {" % var]
-        if elem == "string":
-            lines.append("    mwt_aux_push(mwt_out_string_keep(%s.items[i]));" % var)
-            lines += ["}", "margen_string_array_free(%s);" % var]
-        elif elem.startswith("handle:"):
-            iface = elem.split(":", 1)[1]
-            lines.append("    mwt_aux_push((uint64_t)(uintptr_t)%s_retain(%s.items[i]));" % (iface, var))
-            free = [n for n, t in model.arrays.items() if capi.element_kind(model, t) == elem][0]
-            lines += ["}", "%s_free(%s);" % (free, var)]
-        else:
-            conv = "mwt_bits((double)%s.items[i])" if elem in ("f32", "f64") else "(uint64_t)(int64_t)%s.items[i]"
-            lines.append("    mwt_aux_push(%s);" % (conv % var))
-            lines += ["}", "margen_%s_array_free(%s);" % (elem, var)]
-        return lines
+        length, *items = aux_lines(model, kind, var)
+        return ["r[%d] = (uint64_t)%s.len;" % (slot, var)] + items + ["%s(%s);" % (array_free(model, arg), var)]
+    if k == "record":
+        return aux_lines(model, kind, var) + ["%s_clear(&%s);" % (arg, var)]
     if k == "union-result":
         members = model.unions[arg]
         lines = ["r[%d] = (uint64_t)(int64_t)%s.tag;" % (slot, var), "switch ((int64_t)%s.tag) {" % var]
@@ -227,7 +269,7 @@ def c_out_type(model, kind):
         if arg in NUM_C:
             return "margen_%s_array" % arg
         return [n for n, t in model.arrays.items() if capi.element_kind(model, t) == arg][0]
-    if k == "union-result":
+    if k in ("union-result", "record"):
         return arg
     raise ValueError(kind)
 
@@ -296,7 +338,8 @@ MWT_EXPORT void mwt_last_error(uint64_t* r) {
 /* Makes the calling thread the document thread, so its calls are direct. Every call of this layer comes from Bun's one
    JavaScript thread; without this each would be handed to the engine's thread, which made the longest pages time out. */
 MWT_EXPORT uint64_t mwt_start(void) { return margen_init_document_thread(); }
-/* A window made from HTML: in = html (2 words), url (2), width, height, whether to run the style engine, content type (2). */
+/* A window made from HTML: in = html (2 words), url (2), width, height, whether to run the style engine, content type (2),
+   whether to run the animations engine. */
 MWT_EXPORT int32_t mwt_window_new(const uint64_t* a, uint64_t* r) {
     mwt_reset(r);
     margen_window_init init; margen_window_init_default(&init);
@@ -304,8 +347,10 @@ MWT_EXPORT int32_t mwt_window_new(const uint64_t* a, uint64_t* r) {
     if (a[7]) init.content_type = mwt_str(a + 7);
     if (a[4]) init.width = (uint32_t)a[4];
     if (a[5]) init.height = (uint32_t)a[5];
-    margen_engine style = MARGEN_ENGINE_STYLE;
-    if (a[6]) { init.engines = &style; init.engine_count = 1; }
+    margen_engine engines[2];
+    if (a[6]) engines[init.engine_count++] = MARGEN_ENGINE_STYLE;
+    if (a[9]) engines[init.engine_count++] = MARGEN_ENGINE_ANIMATIONS;
+    init.engines = engines;
     margen_window* w = NULL;
     margen_status s = margen_window_new(&init, &w);
     r[0] = (uint64_t)(uintptr_t)w;
@@ -320,6 +365,14 @@ MWT_EXPORT int32_t mwt_window_get_computed_style(const uint64_t* a, uint64_t* r)
     struct margen_css_style_declaration* d = NULL;
     margen_status s = margen_window_get_computed_style((margen_window*)(uintptr_t)a[0], (struct margen_element*)(uintptr_t)a[1], mwt_str(a + 2), &d);
     r[0] = (uint64_t)(uintptr_t)d;
+    mwt_finish(r);
+    return s;
+}
+/* Moves the window's clock: in = window, milliseconds. */
+MWT_EXPORT int32_t mwt_window_advance(const uint64_t* a, uint64_t* r) {
+    /* The listeners of the events make calls of their own, which use the pools. */
+    margen_status s = margen_window_advance((margen_window*)(uintptr_t)a[0], mwt_f64(a[1]));
+    mwt_reset(r);
     mwt_finish(r);
     return s;
 }
@@ -475,7 +528,7 @@ def camel(snake_name):
 
 
 def describe(model):
-    api = {"interfaces": [], "functions": {}, "dicts": {}, "unions": {}, "enums": {}, "union_words": UNION_WORDS,
+    api = {"interfaces": [], "functions": {}, "dicts": {}, "records": {}, "unions": {}, "enums": {}, "union_words": UNION_WORDS,
            "dict_stride": DICT_STRIDE}
     for iface in model.interfaces.values():
         api["interfaces"].append({"c": iface.c, "idl": iface.idl, "parent": iface.parent, "downcast": iface.downcast,
@@ -504,6 +557,8 @@ def describe(model):
         api["dicts"][name] = [{"kind": f.kind, "name": f.name, "js": camel(f.name), "required": f.note == "required",
                                "nullable": "null" in f.note} for f in fields
                               if not (f.name.startswith("has_") and f.name[4:] in names)]
+    for name, fields in model.records.items():
+        api["records"][name] = [{"kind": f.kind, "name": f.name, "js": camel(f.name)} for f in fields]
     for name, members in model.unions.items():
         api["unions"][name] = [{"kind": f.kind, "name": f.name} for f in members]
     for name, values in model.enums.items():

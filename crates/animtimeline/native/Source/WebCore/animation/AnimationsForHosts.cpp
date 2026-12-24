@@ -39,7 +39,7 @@ ExceptionOr<Ref<WebAnimation>> AnimationsForHosts::animate(Element& element, Vec
         animation->setBindingsRangeStart(WTF::move(members->rangeStart));
         animation->setBindingsRangeEnd(WTF::move(members->rangeEnd));
     } else
-        animation->setId(emptyString());
+        animation->setId(String { emptyString() });
 
     if (auto result = animation->play(); result.hasException())
         return result.releaseException();

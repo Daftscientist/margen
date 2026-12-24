@@ -494,7 +494,7 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
             }
         }
     }
-    if f.animations {
+    if f.needs_animations() {
         assert!(release.is_empty(), "{} takes a callback and needs animations", f.c_name);
         let doc = if f.explicit_document { "documentImpl" } else { document_of(m, &f.iface) };
         let _ = writeln!(o, "    if (auto s = needsAnimations({doc}, \"{}\"_s))\n        return s;", member_name(f));
@@ -536,7 +536,7 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
     };
     let call = match &f.result_field {
         Some(field) => format!("{call}.{field}"),
-        None if f.number => format!("asNumber({call})"),
+        None if f.is_number() => format!("asNumber({call})"),
         None => call,
     };
     if let Some(i) = f.return_value_arg {

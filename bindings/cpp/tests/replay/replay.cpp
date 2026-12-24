@@ -242,12 +242,17 @@ void run(const json* step)
         init.width = static_cast<uint32_t>(rp_int(json_get(step, "width")));
         init.height = static_cast<uint32_t>(rp_int(json_get(step, "height")));
         if (rp_bool(json_get(step, "style")))
-            init.engines = { Engine::Style };
+            init.engines.push_back(Engine::Style);
+        if (rp_bool(json_get(step, "animations")))
+            init.engines.push_back(Engine::Animations);
         window.emplace(init);
         rp_put_obj<EventTarget>(window->document());
     } else if (op == "computed_style") {
         std::optional<std::string> pseudo = rp_opt_string(&args->items[1]);
         rp_put_obj<CSSStyleDeclaration>(window->get_computed_style(rp_cast(Element::downcast(rp_obj<EventTarget>(&args->items[0]))), rp_view(pseudo)));
+    } else if (op == "advance") {
+        window->advance(rp_num(json_get(step, "ms")));
+        rp_put_raw("null");
     } else if (op == "listener") {
         int64_t id = rp_int(json_get(step, "cb"));
         rp_put_obj<EventListener>(EventListener::create([id](const Event& event) {

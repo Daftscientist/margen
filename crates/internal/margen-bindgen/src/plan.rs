@@ -129,14 +129,24 @@ pub struct Function {
     pub setting: Option<(Vec<String>, bool)>,
     /// The member reads or changes what only layout or a render tree knows.
     pub geometry: Option<Geometry>,
-    /// The member needs the document's animations to run (see `ANIMATIONS`).
-    pub animations: bool,
-    /// The result is a `CSSNumberish` of which the C API gives the number (see `NUMBERS`).
-    pub number: bool,
     /// `[Conditional]` features that are on (the glue checks them at compile time).
     pub conditional: Vec<String>,
     /// The C function was renamed to avoid a collision; the header says so.
     pub renamed_from: Option<String>,
+}
+
+impl Function {
+    /// The member needs the document's animations to run (see `ANIMATIONS`).
+    pub fn needs_animations(&self) -> bool {
+        // A copy of an effect is made without a document: whatever the effect came from had the engine.
+        let is_copy = self.kind == FnKind::Constructor && !self.explicit_document;
+        listed(ANIMATIONS, &self.iface, &self.idl_name) && !is_copy
+    }
+
+    /// The result is a `CSSNumberish` of which the C API gives the number (see `NUMBERS`).
+    pub fn is_number(&self) -> bool {
+        self.kind == FnKind::Getter && listed(NUMBERS, &self.iface, &self.idl_name)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -811,8 +821,7 @@ fn make_function(
     };
 
     let geometry = geometry(iface, idl_name, kind);
-    // A copy of an effect is made without a document: whatever the effect came from had the engine.
-    let animations = listed(ANIMATIONS, iface, idl_name) && (node || explicit_document);
+    let animations = listed(ANIMATIONS, iface, idl_name);
     let status = match kind {
         FnKind::Getter => ext.has("GetterMayThrowException") || setting.is_some() || explicit_document || geometry.is_some() || animations || number || is_optional_double(&ret_ty),
         _ => true,
@@ -847,8 +856,6 @@ fn make_function(
         return_value_arg,
         setting,
         geometry,
-        animations,
-        number,
         conditional,
         renamed_from: None,
     })

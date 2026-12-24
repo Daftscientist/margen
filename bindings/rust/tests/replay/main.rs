@@ -24,7 +24,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead, Write};
 
 use margen::dom::{EventListener, MutationObserver, NodeFilter};
-// `dom`, `html` and `cssom` (the crate's modules) are imported by the call table included below.
+// `dom`, `html`, `cssom` and `web_animations` (the crate's modules) are imported by the call table included below.
 use margen::{DomException, Engine, Window, WindowInit};
 use serde_json::Value as Json;
 
@@ -194,13 +194,15 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
     match op {
         "window" => {
             let opt = |key: &str| rp_key(step, key).and_then(Json::as_str).map(str::to_owned);
+            let asked = |key: &str| rp_bool(rp_key(step, key).unwrap_or(&NULL));
+            let engines = [("style", Engine::Style), ("animations", Engine::Animations)];
             let init = WindowInit {
                 html: opt("html"),
                 base_url: opt("url"),
                 content_type: opt("type"),
                 width: rp_int(rp_key(step, "width").unwrap_or(&NULL)) as u32,
                 height: rp_int(rp_key(step, "height").unwrap_or(&NULL)) as u32,
-                engines: if rp_bool(rp_key(step, "style").unwrap_or(&NULL)) { vec![Engine::Style] } else { Vec::new() },
+                engines: engines.into_iter().filter(|(key, _)| asked(key)).map(|(_, engine)| engine).collect(),
                 ..WindowInit::default()
             };
             let window = Window::new(init).map_err(Answer::Exception)?;
@@ -216,6 +218,11 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
                 .with(|w| w.borrow().as_ref().expect("a window").get_computed_style(&element, pseudo.as_deref()))
                 .map_err(Answer::Exception)?;
             rp_put_obj(out, style.as_raw() as usize, &style);
+        }
+        "advance" => {
+            let milliseconds = rp_num(rp_key(step, "ms").unwrap_or(&NULL));
+            WINDOW.with(|w| w.borrow().as_ref().expect("a window").advance(milliseconds)).map_err(Answer::Exception)?;
+            rp_put_raw(out, "null");
         }
         "listener" => {
             let id = rp_int(rp_key(step, "cb").unwrap_or(&NULL));

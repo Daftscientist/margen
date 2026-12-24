@@ -9,7 +9,7 @@
  *   bun page.js --thunks libwptthunks.so --api api.json --wpt WPT_ROOT --page dom/nodes/Node-cloneNode.html
  *               [--trace FILE] [--timeout-ms 60000]
  *
- * The page is parsed into a Margen window (the style engine on, nothing loaded), and its `window` and `document` are
+ * The page is parsed into a Margen window (the style and animations engines on, nothing loaded), and its `window` and `document` are
  * Bun's globals, with every interface of the web API (runtime.js). Elements with an id are window properties, and
  * `document.fonts` is a font set with nothing to load. Then, as a browser does after parsing:
  *
@@ -25,7 +25,11 @@
  *     no event loop to deliver them).
  *  4. Timers, `requestAnimationFrame` and `performance.now()` run on a virtual clock that only moves when nothing else
  *     is left to run, so promise tests and timeouts finish at once and in the same order every time. Frames are 1/60 s
- *     apart. The page ends when testharness.js reports completion, or when the clock passes the harness timeout.
+ *     apart. Each moves the window's clock (`margen_window_advance`), which updates the animations and dispatches their
+ *     events, and then calls the `requestAnimationFrame` callbacks: the order of a browser's rendering update. Nothing
+ *     looks at the real time. The page ends when testharness.js reports completion, when the clock passes the harness
+ *     timeout, or when nothing but frames was left for QUIET_MS. `animation.ready` and `animation.finished` are
+ *     JavaScript's: animations.js has them.
  *
  * With --trace, every call into Margen's C interface (and every callback out of it, and what only JavaScript did) is
  * written to FILE as JSON lines: the trace the binding replayers read (docs/TESTING.md, "One test suite, five
@@ -38,10 +42,13 @@ const vm = require('vm');
 const { load } = require('./runtime.js');
 const { rewrite } = require('./classic.js');
 const events = require('./events.js');
+const animations = require('./animations.js');
 
 const STATUS = ['PASS', 'FAIL', 'TIMEOUT', 'NOTRUN', 'PRECONDITION_FAILED'];
 const HARNESS = ['OK', 'ERROR', 'TIMEOUT', 'PRECONDITION_FAILED'];
 const FRAME_MS = 1000 / 60;
+/** How long a page without a timer or a frame callback may wait, on the virtual clock, for the event of an animation. */
+const QUIET_MS = 10000;
 const ORIGIN = 'http://web-platform.test:8000';
 
 function parseArgs(argv) {
@@ -99,9 +106,11 @@ async function main() {
 
   // ---- The clock -------------------------------------------------------------------------------------------------
   let now = 0;
+  let frame = 0;                  // the frames so far: the last one was at frame * FRAME_MS
   let nextTimer = 1;
   const timers = new Map();       // id -> { at, fn, args, interval }
-  let frameCallbacks = new Map(); // id -> fn
+  let frameCallbacks = new Map(); // id -> fn, for the next frame
+  let calledNow = frameCallbacks; // those of the frame in progress
   const realSetImmediate = setImmediate;
   const errors = [];   // the first uncaught errors, kept in the result to say why a page failed
 
@@ -154,7 +163,7 @@ async function main() {
     clearTimeout: (id) => timers.delete(id),
     clearInterval: (id) => timers.delete(id),
     requestAnimationFrame: (fn) => { const id = nextTimer++; frameCallbacks.set(id, fn); return id; },
-    cancelAnimationFrame: (id) => frameCallbacks.delete(id),
+    cancelAnimationFrame: (id) => { frameCallbacks.delete(id); calledNow.delete(id); },
     postMessage() {},
     focus() {}, blur() {}, scrollTo() {}, scrollBy() {}, scroll() {},
   };
@@ -175,7 +184,11 @@ async function main() {
     window: g, document, reportError, isWrapper: rt.isWrapper,
     prototypeOf: (idl) => [...rt.classes.values()].find((cls) => cls.name === idl).prototype,
   });
-  rt.setAroundListener(eventLayer.withCurrentEvent);
+  const animationLayer = animations.install({
+    advance: (ms) => rt.advance(windowPointer, ms), DOMException, reportError,
+    prototypeOf: (idl) => [...rt.classes.values()].find((cls) => cls.name === idl).prototype,
+  });
+  rt.setAroundListener((event, target, run) => animationLayer.aroundListener(() => eventLayer.withCurrentEvent(event, target, run)));
   for (const [k, v] of Object.entries({ addEventListener: eventLayer.addToWindow, removeEventListener: eventLayer.removeFromWindow,
     dispatchEvent: eventLayer.dispatchToWindow })) {
     Object.defineProperty(g, k, { value: v, writable: true, configurable: true, enumerable: true });
@@ -288,20 +301,16 @@ async function main() {
 
   // ---- The event loop on the virtual clock -----------------------------------------------------------------------
   const realDeadline = started + args.timeoutMs;
+  let quietUntil = now + QUIET_MS;
   while (!done && Date.now() < realDeadline) {
     await settle();
     if (done) break;
     let next = null;
     for (const [id, t] of timers) if (!next || t.at < next[1].at || (t.at === next[1].at && t.order < next[1].order)) next = [id, t];
-    const nextFrame = frameCallbacks.size ? (Math.floor(now / FRAME_MS) + 1) * FRAME_MS : Infinity;
-    if (!next && nextFrame === Infinity) break;
-    if (nextFrame < (next ? next[1].at : Infinity)) {
-      now = nextFrame;
-      const callbacks = frameCallbacks;
-      frameCallbacks = new Map();
-      for (const fn of callbacks.values()) {
-        try { fn(now); } catch (e) { reportError(e); }
-      }
+    if (next || frameCallbacks.size) quietUntil = now + QUIET_MS;
+    else if (now >= quietUntil) break;
+    if (!next || (frame + 1) * FRAME_MS < next[1].at) {
+      await runFrame();
       continue;
     }
     const [id, t] = next;
@@ -328,6 +337,30 @@ async function main() {
   writeResult(args, result);
   rt.releaseWindow(windowPointer);
   process.exit(0);
+
+  /**
+   * One frame, in the order of the HTML standard's "update the rendering": the animations and their events, then the
+   * callbacks of requestAnimationFrame. An animation the page started since the last frame is ready in that one, whose time
+   * the window still has: `ready` is resolved before the time moves on.
+   */
+  async function runFrame() {
+    if (animationLayer.startsAnimations) {
+      animationLayer.moveClock(0);
+      await settle();
+      if (done) return;
+    }
+    const last = frame * FRAME_MS;
+    frame++;
+    now = frame * FRAME_MS;
+    animationLayer.moveClock(now - last);
+    await settle();
+    calledNow = frameCallbacks;
+    frameCallbacks = new Map();
+    for (const fn of calledNow.values()) {
+      try { fn(now); } catch (e) { reportError(e); }
+      animations.drainMicrotasks();
+    }
+  }
 
   /**
    * Lets every queued promise reaction run (a real macrotask turn of Bun's own loop), then delivers the mutation

@@ -65,7 +65,8 @@ path = "$root/bindings/rust/tests/replay/main.rs"
 
 [dependencies]
 margen = { path = "$root/crates/margen" }
-serde_json = "1"
+# The exact number, not one next to it: the clock adds up the steps it was moved by.
+serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [workspace]
 END
