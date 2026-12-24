@@ -97,12 +97,13 @@ Ref<Settings> createWindowSettings()
     settings->setPopoverHintEnabled(true);
     // The CSS features WebKit ships switched off whose parser and computed style are done, as in the whole engine
     // (enableCompleteCSSFeatures() in webkit/Source/Margen/Engine.cpp; docs/DECISIONS.md, "CSS feature flags"). Keep the two
-    // lists the same: a style sheet has to mean the same in a window and in an engine page.
+    // lists the same: a style sheet has to mean the same in a window and in an engine page. One is missing here,
+    // CSSWordBreakAutoPhraseEnabled: its setter also restyles the pages that are open, so it is defined with the page's
+    // half of the settings, which is in no crate.
     settings->setCSSRhythmicSizingEnabled(true);
     settings->setCSSOverflowClipMarginEnabled(true);
     settings->setCSSLineClampEnabled(true);
     settings->setCSSFontSynthesisStyleObliqueOnlyEnabled(true);
-    settings->setCSSWordBreakAutoPhraseEnabled(true);
     settings->setCSSTextSpacingTrimEnabled(true);
     settings->setCSSTextGroupAlignEnabled(true);
     settings->setCSSScrollbarColorEnabled(true);

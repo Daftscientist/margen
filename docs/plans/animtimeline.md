@@ -28,6 +28,14 @@ Left, and who has it: ~~a `Window` crate that calls `advance`~~ (done on 2026-12
 
 The "Animations and transitions" area of the WPT subset (`css/css-animations`, `css/css-transitions`, `web-animations`; [tests/wpt/README.md](../../tests/wpt/README.md)) runs in the engine job on every pull request, 2,452 of its 2,710 tests passing on 2026-12-22, with every test in `tests/wpt/baseline.tsv`. Its clock is not `advance`: the cases set each animation's `currentTime`, as the tests do, because `advance` refuses a document that has a window and an engine page has one ([DECISIONS.md](../DECISIONS.md), "the WPT runner sets the current time"). What the area leaves out and why it fails is in [STUBS.md](../STUBS.md) ("animtimeline", 2026-12-22).
 
+## Status 2026-12-24: the `Window` runs animations
+
+`Animations` is an engine in a window's list, and `Window::advance(ms)` steps its clock ([DECISIONS.md](../DECISIONS.md), "the Window runs Animations"; limits in [STUBS.md](../STUBS.md#the-animations-engine-on-the-window-2026-12-24)):
+
+- **The web's own API.** This crate compiles the `web_animations` group of the C interface (`webapi/margen/web_animations.h`), and Rust, C, C++, Python and Bun use it. What WebKit does in its script bindings, such as taking a keyframes argument apart, is in `AnimationsForHosts.cpp`.
+- **`advance` first applies what the program did**, at the time it still is, and then takes the step. Geometry follows an animated size.
+- **Corrected on the way, all in the path without a render tree:** elements below a hidden one (their animations end), an animation on a timeline that does not exist, keyframes with a shorthand or without offsets, and effects that read an older style of their element.
+- **The script tests of the web-platform-tests run on it.** What still fails is sorted into groups in [gaps/script-animations.md](gaps/script-animations.md).
 
 ## Purpose
 

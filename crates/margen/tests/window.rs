@@ -63,7 +63,7 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
     // flags"). One property of each switch.
     p.set_attribute(
         "style",
-        "block-step-size: 10px; overflow-clip-margin: 5px; max-lines: 3; font-synthesis-style: oblique-only; word-break: auto-phrase; \
+        "block-step-size: 10px; overflow-clip-margin: 5px; max-lines: 3; font-synthesis-style: oblique-only; \
          text-spacing-trim: trim-all; text-group-align: center; scrollbar-color: red blue; text-justify: inter-word; display: ruby; \
          corner-top-left-shape: scoop",
     )
@@ -73,7 +73,6 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
         ("overflow-clip-margin", "5px"),
         ("max-lines", "3"),
         ("font-synthesis-style", "oblique-only"),
-        ("word-break", "auto-phrase"),
         ("text-spacing-trim", "trim-all"),
         ("text-group-align", "center"),
         ("scrollbar-color", "rgb(255, 0, 0) rgb(0, 0, 255)"),
