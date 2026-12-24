@@ -77,7 +77,8 @@ static bool hasActivationBehavior(Element& element)
 // https://dom.spec.whatwg.org/#concept-event-dispatch). It is chosen before the listeners run, which may change the tree.
 static RefPtr<Element> findActivationTarget(const Event& event, const EventPath& path)
 {
-    if (!isAnyClick(event) && event.type() != eventNames().DOMActivateEvent)
+    // Not for auxclick: its default handlers all run, as the one of a link around the target, which opens it.
+    if (event.type() != eventNames().clickEvent && event.type() != eventNames().DOMActivateEvent)
         return nullptr;
 
     size_t size = event.bubbles() ? path.size() : std::min<size_t>(path.size(), 1);
