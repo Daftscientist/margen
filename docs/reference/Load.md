@@ -81,12 +81,23 @@ margen::Load load([](const margen::load::Request& request) {
 ```
 
 ```c
-/* A hook that has no files: every request is answered with 404. */
+#include <margen/loader.h>
+#include <string.h>
+
 static void answer(void* user_data, const margen_load_request* request, margen_load_reply* reply)
 {
     (void)user_data;
-    (void)request;
-    margen_load_reply_send(reply, margen_load_response_new(404));
+    char url[256] = "";
+    margen_load_request_url(request, url, sizeof url);
+    if (strcmp(url, "https://example.com/app.css") != 0) {
+        margen_load_reply_send(reply, margen_load_response_new(404));
+        return;
+    }
+    static const char css[] = "h1 { color: green }";
+    margen_load_response* response = margen_load_response_new(200);
+    margen_load_response_set_header(response, margen_str_from_cstr("Content-Type"), margen_str_from_cstr("text/css"));
+    margen_load_response_set_body(response, (const uint8_t*)css, sizeof css - 1);
+    margen_load_reply_send(reply, response);
 }
 
 static margen_load_hook* make_hook(void)
