@@ -43,6 +43,7 @@
 #include <WebCore/DocumentInlines.h>
 #include <WebCore/ElementInlines.h>
 #include <WebCore/NodeInlines.h>
+#include <WebCore/NodeTraversal.h>
 #include <WebCore/VisitedLinkStore.h>
 #include <WebCore/WebAnimation.h>
 #include <WebCore/WebAnimationTime.h>
@@ -266,6 +267,13 @@ void Page::Impl::settleAndLayout()
     };
     auto rebuildWhileLoading = [&] {
         for (int pass = 0; pass < 3 && document && rebuildAfterLoads; ++pass) {
+            // The renderer of a content-visibility: auto element takes along that its contents were shown, but only after the
+            // new style was computed with them shown. Forget it first, or the style and the new renderer disagree and the
+            // contents get no layout when they are shown again.
+            for (RefPtr<Node> node = document.get(); node; node = NodeTraversal::next(*node)) {
+                if (RefPtr element = dynamicDowncast<Element>(*node); element && element->isRelevantToUser())
+                    element->setContentRelevancy({ });
+            }
             if (RefPtr root = document->documentElement())
                 root->invalidateStyleAndRenderersForSubtree();
             document->updateLayoutIgnorePendingStylesheets();
