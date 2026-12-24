@@ -277,7 +277,8 @@ String FormListedElement::validationMessage() const
 
 void FormListedElement::setCustomValidity(const String& error)
 {
-    m_customValidationMessage = error;
+    // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-cva-setcustomvalidity
+    m_customValidationMessage = makeStringByReplacingAll(makeStringByReplacingAll(error, "\r\n"_s, "\n"_s), '\r', '\n');
 }
 
 void FormListedElement::resetFormAttributeTargetObserver()

@@ -296,9 +296,7 @@ container-queries/pseudo-elements-013.html	1/3	aVOi
 	F	text-decoration-thicknes…d in a query~SzvE
 	F	text-decoration-thicknes…on container~gP7g
 container-queries/query-container-name-dynamic.html	3/3	NRQcTEBGsty0
-container-queries/query-container-name.html	3/5	Go4WPOs_akAh
-	F	match named container in outer scope
-	F	match named container in shadow
+container-queries/query-container-name.html	5/5	Go4WPOs_akAhcOiEvvHA
 container-queries/query-content-box.html	0/6	3xSv9jTdIZLdYG3fes6GtVVr
 container-queries/query-evaluation-style.html	91/91	
 	+	-ElZsch
@@ -437,7 +435,8 @@ container-queries/size-query-with-var.html	5/11	D8HvI1Xp_lmSnXzXpuLo
 	F	Matching --match-unregistered-number-zero
 	F	Matching --match-zero
 container-queries/style-change-in-container.html	0/1	6HxZ
-container-queries/style-container-for-shadow-dom.html	0/12	3IZK5U_xDFE6De-WJZZfL5P7TewHWOIhWhCkX2s6gfkHt0_p
+container-queries/style-container-for-shadow-dom.html	11/12	3IZK5U_xDFE6De-WJZZfL5P7TewHWOIhWhCkX2s6gfkH
+	F	Match the ::part as a co…art elements~t0_p
 container-queries/style-container-invalidation-inheritance.html	2/2	83_mXrDg
 container-queries/style-not-sharing-float.html	0/1	foC6
 container-queries/style-query-attr-change-svg.html	3/3	0VjG1rUl_TUR

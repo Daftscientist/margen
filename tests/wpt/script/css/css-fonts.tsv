@@ -2547,7 +2547,75 @@ font-palette-vs-shorthand.html	4/4	DV9iT8WTd0_gzlHx
 font-shorthand-serialization-001.html	1/1	pTve
 font-shorthand-serialization-font-stretch.html	3/4	-RAwQ12ghlVs
 	F	calc() transformation into keywords
-font-shorthand-serialization-prevention.html	6/6	1eZrGp-CKt8ZQjARv89Jwllc
+font-shorthand-serialization-prevention.html	195/202	
+	+	-C6jtCf
+	+	0QtJUTx
+	+	12hjDEcYqueZr
+	+	29tVCplG1IeRM
+	+	33MR6tyTGz
+	+	44xeBPUTrmWYzatd
+	+	5-khpNSrih
+	+	64IvD-1LJh
+	+	79KxHclHx1K8nP4WQfCyDu
+	+	8FYIFmqYGBsa4sqMu3N
+	+	9H-pjHbupO
+	+	A10KBuDfeTqvQ
+	+	CMJ0RlzyQO
+	+	DIFXOe3S70cZx
+	+	Eqm9rsYvv4
+	+	F5XQGKx
+	+	GAIcp-CwVm
+	+	Hl0L
+	+	I8o2VJ8_UQ
+	+	JGJ_jQZqGs
+	+	KKxnTazt8Z
+	+	L8UkRRN
+	+	MLRSUzLscn
+	+	NkPw
+	+	O80Sjzt
+	+	PEasYx3v7L
+	+	QXgahMujAR
+	+	R6KY9RvI4inyPrRd
+	+	STE6W7ie6q
+	+	T15GGaXis0xYv
+	+	UkDE
+	+	V-mK0DT6CbIvJ
+	+	WMmdgJczOX
+	+	X0rFEYRkVMp3TtXy
+	+	ZgDqq7y
+	+	_PmEWuJ
+	+	b4-DXUzlKz
+	+	cIlE
+	+	d0Av8F2XrX
+	+	e-p-zzr
+	+	f0028S9EbypM7ymo
+	+	ghus
+	+	hSIelQIxQK
+	+	iLRdNUrRiYWAYZlDuC-
+	+	j3wdBupHx1
+	+	k4pgJSl
+	+	l8gWNfr
+	+	m5xeqqXym6
+	+	noczpu1vbB
+	+	oDKFODHT-wbMp
+	+	pLI3lFjtZYzqX
+	+	q4Dn6yCAJsLd3R6zZBClT5loI
+	+	rFW1ulMz_k
+	+	s7CwXhWb3H
+	+	tO6LXRG
+	+	ugcNi6x
+	+	v89JdBy
+	+	wPD7llc
+	+	x2ntEXh
+	+	y3Dt6ink7e
+	+	z7rUFiPG-FLI7Qzm_WXjujlQ4oWO
+	F	Setting font-language-ov…cified style~-q2q
+	F	Setting font-language-ov…cified style~1I18
+	F	Setting font-language-ov…cified style~IUoo
+	F	Setting font-language-ov…cified style~Ofom
+	F	Setting font-language-ov…cified style~_8Z7
+	F	Setting font-language-ov…cified style~cVOx
+	F	Setting font-language-ov…mputed style~p_sO
 font-shorthand-subproperties-reset.html	11/12	PityQDRnTPDxU2DXZGuy__MedBiVfsBPv06bwBEsyjDU
 	F	Property font-language-o…itial value.~67Eo
 font-size-adjust-interpolation-math-functions.html	4/48	3ifM_QhRgeNytqQk
@@ -2597,10 +2665,8 @@ font-size-adjust-interpolation-math-functions.html	4/48	3ifM_QhRgeNytqQk
 	F	Web Animations: property…uld be [260]~dTAb
 font-size-computed-keyword.html	16/16	4DJo4M-B4dSwNFLrSNI1UnW7Vq6ic_ncf2NjmKzmmfE1tcIUvQyKxcvMy52jyrhM
 font-size-computed-no-child.html	0/3	30jQY80opzbM
-font-size-computed.html	22/25	2ZUG4k-NCxizDl8eGK2sHnCTI_pRId82LYsIMwamRO_WSBNJVx-faydcgjoXh_iVmBsomjolt1eAtQ2gwFfzxBZ6
+font-size-computed.html	24/25	2ZUG4k-NCxizDl8eGK2sHnCTI_pRId82LYsIMwamRO_WSBNJVx-fZvWQaydcbzpigjoXh_iVmBsomjolt1eAtQ2gwFfzxBZ6
 	F	box3
-	F	parent 200%, inline width:1em
-	F	parent 50%, inline width:1em
 font-size-relative-across-calc-ff-bug-001.html	1/1	sE6y
 font-size-sign-function.html	1/1	r-kN
 font-size-zero-ligatures.html	1/4	Wq4z
@@ -3074,22 +3140,7 @@ variations/font-parse-numeric-stretch-style-weight.html	29/81	-P5E7cIN7rZ38kuLCl
 	F	Value ultra-expannnned m… @font-face.~aXuZ
 variations/font-shorthand.html	22/22	1WFmFUbKG5kMIOXzLt8wLvOQQc_LRNamVaUw_RRxaDaDeq2EetfBgTkPhMzbhhe4kXCLnSdmuVL4vPW2z8pwzxt7
 variations/font-stretch.html	50/50	-dnB0LEm1Qxm2tmd6RAw7U977Uw_9TyY9uRIActRBPX5ByGyByZQIwj_JRiJKwUOMgZ0NTZ7NliLO7GbOTyZOuMxOvZCPFkiPt2nQtH9SQMbSc9aWOMUXSwGXirmYPCbZggB_E6Nan1DdrqtevmQf-Xcg83ShQ8jkkqDlpRJoiJXqkPgtiJ-tsrytv54wHpuwW5EzLSZ
-variations/font-style-parsing.html	28/43	0V4h3h6N4XFy6_jw6fM26twc8LXm9o0ZAC1LFqmYJ16HJuEPMwqpObSgQ7dGShhhUsd0YYVL_C1Jf7QLhOHSjXfCon9ksIwduLxgxFWhxLBjzSAg
-	F	Font-style (computed): 'italic' is valid
-	F	Font-style (computed): 'oblique' is valid
-	F	Font-style (computed): '…alc is valid~f76r
-	F	Font-style (computed): '…ans is valid~-XEy
-	F	Font-style (computed): '…ans is valid~XtdP
-	F	Font-style (computed): '…computation)~2qsW
-	F	Font-style (computed): '…computation)~IcO1
-	F	Font-style (computed): '…computation)~uCDr
-	F	Font-style (computed): '…ees is valid~ErKT
-	F	Font-style (computed): '…gle is valid~5uCN
-	F	Font-style (computed): '…gle is valid~JYrn
-	F	Font-style (computed): '…gle is valid~Umkr
-	F	Font-style (computed): '…gle is valid~dDMY
-	F	Font-style (computed): '…gle is valid~tmnq
-	F	Font-style (computed): '…rns is valid~JsKc
+variations/font-style-parsing.html	43/43	-XEy0V4h2qsW3h6N4XFy5uCN6_jw6fM26twc8LXm9o0ZAC1LErKTFqmYIcO1J16HJYrnJsKcJuEPMwqpObSgP0FQQ7dGShhhTsNeUmkrUsd0XtdPYYVL_C1JdDMYf76rf7QLhOHSjXfCon9ksIwdtmnquCDruLxgxFWhxLBjzSAg
 variations/font-variation-settings-inherit.html	3/3	DMfZUIeShs7k
 variations/font-weight-lighter-bolder.html	22/22	-dnS0Fnc3eUQ8X_BBhxHEiGSHXWkNcGJO0zvQ-mvRBQbSFR5UPfq_8BXb9GCck_YoFkssMdZtvwquEjTwx5lzFU1
 variations/font-weight-matching-installed-fonts.html	0/6	7ycpTQwYnIAPrdgVvPOwxebS

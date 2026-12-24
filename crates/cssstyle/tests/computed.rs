@@ -51,6 +51,18 @@ fn a_computed_style_lists_every_property_and_the_custom_ones_last() {
 }
 
 #[test]
+fn font_relative_units_at_font_size_zero_are_zero() {
+    // No font backend is installed here, so the units come from an empty face of size zero.
+    let doc = document(
+        "<!DOCTYPE html><p id=p style='font-size: 0; margin: 1ex 2ch 3cap 4ic'>text</p>",
+    );
+    let style = get_computed_style(&element(&doc, "#p"), "").unwrap();
+    for side in ["margin-top", "margin-right", "margin-bottom", "margin-left"] {
+        assert_eq!(style.property(side).unwrap(), "0px", "{side}");
+    }
+}
+
+#[test]
 fn a_computed_style_stays_up_to_date() {
     let doc = document("<!DOCTYPE html><style>#d { color: red }</style><div id=d><span id=s>text</span></div>");
     let (d, s) = (element(&doc, "#d"), element(&doc, "#s"));

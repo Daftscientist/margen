@@ -1,10 +1,9 @@
 # Expected results of the script tests in css/css-nesting/ (scripts/verify/wpt_script_baseline.py has the format).
 block-skipping.html	0/1	OBaA
-cssom.html	10/14	49hP5gF69B5eDZh2PV4zbvAHdH5ikmw8omDvpu4b
+cssom.html	11/14	49hP5gF69B5eDZh2PV4zbvAHdH5ikmw8oJ_bomDvpu4b
 	F	CSSStyleRule is a CSSGroupingRule
 	F	Manipulation of nested d…hrough CSSOM~xK5E
 	F	Mutating the selectorTex… inner rules~ehio
-	F	Simple CSSOM manipulation of subrules 8
 implicit-nesting-ident-recovery.html	2/2	vqKTy3E0
 implicit-nesting-ident.html	1/1	r1_6
 invalid-inner-rules.html	2/2	bvAHdH5i
@@ -13,7 +12,7 @@ invalidation-002.html	1/1	8RNh
 invalidation-003.html	1/1	75JA
 invalidation-004.html	1/1	tH6L
 mixed-declarations-rules.html	1/1	gNWd
-nested-declarations-cssom-whitespace.html	0/2	qKRkv74n
+nested-declarations-cssom-whitespace.html	2/2	qKRkv74n
 nested-declarations-cssom.html	12/12	-QkA3h3x4UYq7ZDL7tHnGuLDX8yyYc_1diMDqGooxIoYzyfy
 nested-declarations-matching.html	11/11	-uDTBeXjPfUlXSahc8GmcPJacyIMk0Q1lBcdnaH8q37b
 nested-error-recovery.html	4/4	1Ky12oTbHQ1Wyopc
