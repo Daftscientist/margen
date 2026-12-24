@@ -515,7 +515,7 @@ def cpp_value(t, v, ctx):
         if root == t:
             return t, "rp_obj<%s>(%s)" % (t, v)
         if not ctx[5].interfaces[classes[t]].downcast:
-            raise Untranslatable("%s has no downcast" % t)
+            return t, "rp_derived<%s>(%s)" % (t, v)
         return t, "rp_cast(%s::downcast(rp_obj<%s>(%s)))" % (t, root, v)
     if t in enums:
         return t, "static_cast<%s>(rp_int(%s))" % (t, v)
@@ -539,6 +539,10 @@ def cpp_value(t, v, ctx):
                 st, expr = cpp_value(ft, "x", ctx)
             sets.append("if (const json* x = rp_key(d, \"%s\")) r.%s = %s;" % (fname, fname, expr))
         return t, "[&](const json* d) { (void)d; %s r{}; %s return r; }(%s)" % (t, " ".join(sets), v)
+    m = re.match(r"std::shared_ptr<const (\w+)>$", t)   # a dictionary in a dictionary
+    if m:
+        inner_t, inner = cpp_value(m.group(1), v, ctx)
+        return t, "std::make_shared<const %s>(%s)" % (inner_t, inner)
     m = re.match(r"std::vector<(.+)>$", t)
     if m:
         inner_t, inner = cpp_value(m.group(1), "x", ctx)
@@ -590,7 +594,10 @@ def cpp_put(t, var, ctx, depth=0):
     if t == "std::string":
         return "rp_put_str(%s);" % var
     if t in classes:
-        return "rp_put_obj<%s>(%s);" % (cpp_root(t, ctx), var)
+        root = cpp_root(t, ctx)
+        # A DOMRect is a DOMRectReadOnly, but no cast leads back: programs never need one. It is kept as both.
+        both = root != t and not ctx[5].interfaces[classes[t]].downcast
+        return "rp_put_obj<%s>(%s);" % (root, var) + (" rp_keep_derived<%s>(%s);" % (t, var) if both else "")
     if t in enums:
         return "rp_put_int((int64_t)%s);" % var
     if t in structs:   # a returned dictionary
@@ -692,6 +699,9 @@ def rust_value(t, v, ctx):
     m = re.match(r"Option<(.+)>$", t)
     if m:
         return "(if rp_null(%s) { None } else { Some(%s) })" % (v, rust_value(m.group(1), v, ctx))
+    m = re.match(r"Box<(\w+)>$", t)   # a dictionary in a dictionary
+    if m:
+        return "Box::new(%s)" % rust_value(m.group(1), v, ctx)
     m = re.match(r"Vec<(.+)>$", t)
     if m:
         return "rp_items(%s).iter().map(|x| %s).collect::<Vec<_>>()" % (v, rust_value(m.group(1), "x", ctx))
@@ -702,7 +712,7 @@ def rust_value(t, v, ctx):
         if root == t:
             return "rp_obj::<%s>(%s)" % (qualified[t], v)
         if not ctx[-1].interfaces[classes[t]].downcast:
-            raise Untranslatable("%s has no downcast" % t)
+            return "rp_derived::<%s>(%s)" % (qualified[t], v)
         return "%s::downcast(&rp_obj::<%s>(%s)).expect(\"an object of the type the call takes\")" % (
             qualified[t], qualified[root], v)
     if t in enums:
@@ -765,7 +775,10 @@ def rust_put(t, var, ctx):
         return "rp_put_str(out, &%s);" % var
     if t in classes:
         root = qualified[rust_root(t, ctx)]
-        return "{ let root: &%s = &%s; rp_put_obj(out, root.as_raw() as usize, root); }" % (root, var)
+        # A DomRect is a DomRectReadOnly, but no cast leads back: programs never need one. It is kept as both.
+        both = root != qualified[t] and not ctx[-1].interfaces[classes[t]].downcast
+        return "{ let root: &%s = &%s; rp_put_obj(out, root.as_raw() as usize, root); %s}" % (
+            root, var, "rp_keep_derived(root.as_raw() as usize, &%s); " % var if both else "")
     if t in enums:
         return "rp_put_int(out, %s.to_c() as i64);" % var
     if t in structs:   # a returned dictionary
