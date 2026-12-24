@@ -7469,6 +7469,7 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/linux/HighPriorityThreads.h	LGP
 crates/internal/margen-wtf/native/Source/WTF/wtf/linux/MemoryFootprintLinux.cpp	BSD-2-Clause	permissive	header	webkit	margen-wtf
 crates/internal/margen-wtf/native/Source/WTF/wtf/linux/ProcessMemoryFootprint.h	BSD-2-Clause	permissive	header	webkit	margen-wtf
 crates/internal/margen-wtf/native/Source/WTF/wtf/malloc_heap_breakdown/malloc/malloc.h	BSD-2-Clause	permissive	header	webkit	margen-wtf
+crates/internal/margen-wtf/native/Source/WTF/wtf/margen/FileSystemMargen.cpp	BSD-2-Clause	permissive	header	webkit	margen-wtf
 crates/internal/margen-wtf/native/Source/WTF/wtf/margen/OSAllocatorMargen.cpp	BSD-2-Clause	permissive	header	webkit	margen-wtf
 crates/internal/margen-wtf/native/Source/WTF/wtf/margen/ThreadingMargen.cpp	BSD-3-Clause	permissive	header	webkit	margen-wtf
 crates/internal/margen-wtf/native/Source/WTF/wtf/persistence/PersistentCoders.cpp	BSD-2-Clause	permissive	header	webkit	margen-wtf
