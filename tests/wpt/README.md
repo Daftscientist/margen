@@ -70,7 +70,9 @@ What needs more than that is not tested:
 - a page that WPT sends with a Content-Security-Policy *header* is left out, because a window takes the page's text only. Policies in `<meta>` are tested;
 - `fetch()`, `XMLHttpRequest`, frames and navigation are a browser's, so the tests of `fetch/`, `xhr/` and `cors/` do not apply ([`scope.tsv`](scope.tsv)).
 
-The calls of these pages are not replayed in the other languages, because a replay has no files to give to its window.
+A replay has no files to give to its window. So these pages run a second time, in a window that loads nothing, and the calls of that run are replayed in the other languages.
+
+Five pages about images that wait until they are scrolled into view still run without files (`WAITS_FOR_SCROLLING` in `run.py`), as they did before `Load` existed. A window is never scrolled, so with `Load` it asks for `loading=lazy` images at once, and these pages say that it must not. The other pages about lazy images do run with files, and the baseline lists what fails.
 
 ### The expected results of the script tests
 
