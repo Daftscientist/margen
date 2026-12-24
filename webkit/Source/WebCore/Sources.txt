@@ -2000,7 +2000,6 @@ rendering/stage/svg-res/SVGStages.cpp @no-unify
 rendering/stage/svg-geo/SvgGeometryStages.cpp @no-unify
 rendering/stage/ud/TreeStages.cpp @no-unify
 rendering/style-inputs/StyleComputedValueAdapter.cpp @no-unify
-rendering/style-inputs/StyleQueryFactsAdapter.cpp @no-unify
 rendering/style-inputs/StyleRenderValueOverloads.cpp @no-unify
 style/values/size-adjust/AutosizeStatus.cpp @header:RenderStyleGetters
 style/values/borders/BorderData.cpp
@@ -2584,6 +2583,7 @@ animation/StyleAnimationCoordinator.cpp @no-unify
 stylecompose/StyleComputedStyleServices.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
 stylecompose/StylePipelineUpdate.cpp @no-unify
+stylecompose/StyleQueryFactsAdapter.cpp @no-unify
 stylecompose/StyleResolutionSessionAssembly.cpp @no-unify
 stylecompose/StyleResolverInputsAdapter.cpp @no-unify
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify

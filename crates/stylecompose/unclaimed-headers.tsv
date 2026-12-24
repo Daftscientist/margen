@@ -1,13 +1,7 @@
-# Headers the style composer includes that no crate owns yet: they are still in webkit/, which a crate's own build
-# cannot see. They are why `cargo build -p stylecompose` compiles none of the composer's C++ yet:
-# `rendertree`, which it builds on, compiles and links the renderers on its own since rendertree v2 (README.md).
-# 33 rows were deleted on 2026-12-22 when `rendertree` took their headers (rendertree v1 and v2); 5 are left.
+# Headers the style composer includes that no crate owns: none.
+# A row here would name a header that is still in webkit/, which this crate's own build cannot see. The last five were
+# resolved on 2026-12-22: three were unused includes, RenderLayerCompositor.h is replaced by the interface below it
+# (LayerTreeCompositor.h, rendertree), and StyleQueryFactsAdapter moved into this crate, its only user.
 # tests/boundary.rs fails when a composer file includes a header that is in no crate and is not listed here.
-# When a crate below the composer takes one of these headers, delete its row (the test prints the rows it found stale).
 #
-# header	where it was on 2026-12-22 (under webkit/)	the composer files that include it
-AppHighlightStorage.h	Source/WebCore/Modules/highlight/AppHighlightStorage.h	DocumentUpdateDriver.cpp
-ContentfulPaintChecker.h	Source/WebCore/rendering/ContentfulPaintChecker.h	DocumentUpdateDriver.cpp
-RenderLayerCompositor.h	Source/WebCore/rendering/RenderLayerCompositor.h	DocumentUpdateDriver.cpp
-TextIterator.h	Source/WebCore/rendering/editing/TextIterator.h	DocumentUpdateDriver.cpp
-StyleQueryFactsAdapter.h	Source/WebCore/rendering/style-inputs/StyleQueryFactsAdapter.h	StyleScopeInvalidationAdapter.cpp
+# header	where it is (under webkit/)	the composer files that include it

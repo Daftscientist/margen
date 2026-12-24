@@ -92,7 +92,7 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. Builds, walks and updates the tree of a document on its own, without layout | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
 | | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
-| | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once 5 headers it includes have a crate | yes |
+| | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. `Composer` runs it on a document from Rust; with layout it runs in the whole engine | yes |
 | | `paintcompose` | Paints a laid-out document into a display list: WebKit's own painters (layer painting, the paint halves of the renderers, backgrounds, borders, shadows, images, text and its decorations, SVG) and the entry that records a window or one element, which `paintlist`'s `record` asks. Draws into `paintlist`'s graphics context and never names a rasteriser. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once the headers it includes that no crate owns yet have one | yes |
 | Extras | `axtree` | The accessibility tree: builds, walks and updates the tree of a document that has a render tree, on its own. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | yes |
 | | `docshot` | Structured snapshot of a laid-out document. So far the format and codec, in pure Rust; capturing a live document comes later | yes |
@@ -171,7 +171,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `boxlayout`, `textshape` | — | — |
 | `loader` | `margen-platform`, `margen-abi`, `domtree`, `cssparse`, `cssstyle`, `margen-wtf` | — | — |
 | `load-files` | `loader` | — | — |
-| `stylecompose` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `stylecompose` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `rendertree`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `paintcompose` | — | `margen-skia`, `pixpaint`, `fontconfig` | — |
 | `boxpaint` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `docshot` | — | — | — |
