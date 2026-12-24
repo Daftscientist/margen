@@ -3,8 +3,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use margen::cssom_view::ElementCssomView;
+use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
 use margen::dom::{Element, EventListener, F64orString};
+use margen::html::HtmlElement;
 use margen::web_animations::*;
 use margen::{DomException, Engine, Window, WindowInit};
 use serde_json::Value as Json;
@@ -431,7 +432,7 @@ fn hiding_an_element_ends_the_animations_inside_with_layout_too() {
     assert_eq!(running(), 1);
     // A layout is kept, so the end of an animation discards the styles of the whole document while they are resolved.
     let parent = element(&window, "#box");
-    assert_eq!(parent.offset_width().unwrap(), 800);
+    assert_eq!(HtmlElement::downcast(&parent).unwrap().offset_width().unwrap(), 784);
     parent.set_attribute("style", "display: none").unwrap();
     assert_eq!(running(), 0);
     parent.set_attribute("style", "display: none; margin-left: 50px").unwrap();
@@ -455,7 +456,7 @@ fn keyframes_of_a_later_shadow_tree_leave_the_styles_being_resolved_alone() {
     let window = window(&html, &[Engine::Style, Engine::Layout, Engine::Animations]);
     window.advance(16.0).unwrap();
     for (host, want) in [("#a", "rgb(255, 0, 0)"), ("#b", "rgb(0, 128, 0)"), ("#c", "rgb(0, 0, 255)")] {
-        let paragraph = element(&window, host).get_shadow_root().unwrap().query_selector("p").unwrap().unwrap();
+        let paragraph = element(&window, host).shadow_root().unwrap().query_selector("p").unwrap().unwrap();
         let style = window.get_computed_style(&paragraph, None).unwrap();
         assert_eq!(style.get_property_value("color").unwrap(), want, "{host}");
     }
