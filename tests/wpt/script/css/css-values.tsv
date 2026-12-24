@@ -377,7 +377,7 @@ calc-parentheses.html	6/6	AZPOBdHtNmZSZmOu_Porq-8F
 calc-percentage-in-number-functions.html	0/21	-Rv73aAa3j2vDUPwE3xOGj8WMsDmRb8vTUTvT_GvWzn7XEbMagj7i_OejlhOlkv0od1mqBA0vie_xoNPykas
 calc-percentage-position.html	8/8	AHyzet7CiEVojP2zlgLysl8otf19ttca
 calc-rgb-percent-001.html	1/1	c6o1
-calc-rounds-to-integer.html	112/112	
+calc-rounds-to-integer.html	120/120	
 	+	-Vf6wOJ
 	+	0DhoJfe
 	+	1uIC
@@ -386,7 +386,8 @@ calc-rounds-to-integer.html	112/112
 	+	5GJr
 	+	6-VBucI
 	+	873SkDs
-	+	B8dX
+	+	9z63
+	+	B8dXmJ3
 	+	CRNf
 	+	D2CV
 	+	E3Qw95r
@@ -395,12 +396,12 @@ calc-rounds-to-integer.html	112/112
 	+	JE17I5hZxq
 	+	KJ2_f-5
 	+	LHZL
-	+	M5AT
+	+	M5ATqIz
 	+	NJdhU5lYQi
 	+	OmPK
 	+	PhDCiIr
 	+	QBDgKrihM4wTV
-	+	R4ntT0Q
+	+	R4ntT0QWrY
 	+	S7TAsCl
 	+	TCkWOCGOjM
 	+	U5tY
@@ -410,13 +411,14 @@ calc-rounds-to-integer.html	112/112
 	+	Z_j2wYV
 	+	_BTP
 	+	aG3Rvet
-	+	bHf0rvR
+	+	bHf0UuirvR
 	+	cPr5jTrk-8
 	+	df6n
 	+	e0BKoImzTp
 	+	f3tTB1S
+	+	gtSq
 	+	hKUvULZa1C
-	+	i8fkHdPPbgzas
+	+	i8fkHdPPbgsuOzas
 	+	j8MGU0n
 	+	kUlF
 	+	l1VG8o6evDjQ1
@@ -428,6 +430,7 @@ calc-rounds-to-integer.html	112/112
 	+	rYuh
 	+	sLoaUOF
 	+	tsTp
+	+	vRJb
 	+	w1hMDP7wFFz8l
 	+	xUmc
 	+	yC5SF-hh-2
@@ -3470,8 +3473,7 @@ using-font-relative-units-in-font-properties.html	2/9	Xkt6bzDf
 	F	Property font-variation-…(1em / 1px)'~c27n
 	F	Property font-weight val…(1em / 1px)'~9_yk
 	F	Property font-width valu…/ 1px * 1%)'~JWCJ
-various-values-important.html	3/4	JYxhMtvJnjx1
-	F	CSS Values: !important flag parsing 1
+various-values-important.html	4/4	JYxhMtvJQhLYnjx1
 viewport-relative-lengths-scaled-viewport.html	0/1	QCTB
 viewport-units-after-font-load.html	0/1	5zn9
 viewport-units-compute.html	0/35	2zdW3Mfb47DE4KSd6Jdg6WoO6zBR9nucA_TIApvUBjtwD181DOPeFZCQHZBNI-93LJPvLag1MCVxR2m7TJW4TskqWHcLaitpbxNRcqVDkbdbmxmHoGRjr7gSrqyDvT0DwuSvx8aWzbFo

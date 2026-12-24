@@ -1,62 +1,62 @@
 {
- "commit": "338b8307b",
+ "commit": "27edc868768e52886623542b36d7d3cfa4868f01",
  "date": "2026-12-24",
  "languages": {
   "c": {
-   "callbacks": 4139,
+   "callbacks": 4141,
    "delivered": 149,
-   "engine_steps": 9869575,
-   "js_only": 1188270,
-   "known": 1587,
+   "engine_steps": 9858482,
+   "js_only": 1183662,
+   "known": 1438,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9665,
-   "traces_complete": 9665,
+   "traces": 9663,
+   "traces_complete": 9663,
    "traces_with_mismatches": 0,
-   "translated": 9869575
+   "translated": 9858482
   },
   "cpp": {
-   "callbacks": 4139,
+   "callbacks": 4141,
    "delivered": 149,
-   "engine_steps": 9869575,
-   "js_only": 1188270,
-   "known": 1578,
+   "engine_steps": 9858482,
+   "js_only": 1183662,
+   "known": 1689,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9665,
-   "traces_complete": 9665,
+   "traces": 9663,
+   "traces_complete": 9663,
    "traces_with_mismatches": 0,
-   "translated": 9869575
+   "translated": 9858482
   },
   "python": {
-   "callbacks": 4139,
+   "callbacks": 4141,
    "delivered": 149,
-   "engine_steps": 9869575,
-   "js_only": 1188270,
-   "known": 1486,
+   "engine_steps": 9858482,
+   "js_only": 1183662,
+   "known": 1758,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9665,
-   "traces_complete": 9665,
+   "traces": 9663,
+   "traces_complete": 9663,
    "traces_with_mismatches": 0,
-   "translated": 9869575
+   "translated": 9858482
   },
   "rust": {
-   "callbacks": 4139,
+   "callbacks": 4141,
    "delivered": 149,
-   "engine_steps": 9869575,
-   "js_only": 1188270,
-   "known": 1467,
+   "engine_steps": 9858482,
+   "js_only": 1183662,
+   "known": 1610,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9665,
-   "traces_complete": 9665,
+   "traces": 9663,
+   "traces_complete": 9663,
    "traces_with_mismatches": 0,
-   "translated": 9869575
+   "translated": 9858482
   }
  }
 }

@@ -27,19 +27,19 @@ The first number is `main` before the package, the second is after it. "Days lef
 | [324](#324) | `FormData` to read, element reflection of ARIA and other members | C interface | 28 | 25 | 2 |
 | [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,813 | 1,809 | - |
 | [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 334 | 317 | - |
-| [332](#332) | Needs layout or rendering | layout | 202 | 204 | - |
+| [332](#332) | Needs layout or rendering | layout | 202 | 203 | - |
 | [333](#333) | Needs simulated keys and mouse, or WPT's server | test layer | 2 | 2 | - |
 | [334](#334) | Decoding bytes, and parsing with scripts switched on | left out on purpose | 18 | 18 | - |
 | [335](#335) | Events of devices, messages, storage and touch | left out on purpose | 22 | 22 | - |
 | [336](#336) | `<dialog>` and the Fullscreen API | left out on purpose | 47 | 36 | - |
 | [340](#340) | ARIA attributes reflected as enumerations | not in WebKit 2.54.3 | 1,180 | 1,160 | - |
-| [341](#341) | Customizable `<select>` | not in WebKit 2.54.3 | 101 | 96 | - |
+| [341](#341) | Customizable `<select>` | not in WebKit 2.54.3 | 101 | 94 | - |
 | [342](#342) | Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups | not in WebKit 2.54.3 | 297 | 148 | - |
 | [343](#343) | Streaming and positional HTML insertion | not in WebKit 2.54.3 | 28 | 28 | - |
 | [344](#344) | Observables | not in WebKit 2.54.3 | 5 | 5 | - |
 | [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 126 | 119 | - |
 | [346](#346) | Attributes of processing instructions | not in WebKit 2.54.3 | 1 | 1 | - |
-| | **All** | | **8,077** | **4,271** | |
+| | **All** | | **8,077** | **4,268** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
@@ -193,7 +193,7 @@ These are for the package that completes the C interface.
 
 ## Result
 
-8,077 failures became 4,271. In all script tests 6,158 more pass (206,482 to 212,640), because the fixes also help the pages of `css/`, `svg/` and `pointerevents/`; 74 more pages are enrolled. Four tests went from PASS to FAIL, all of which had passed for the wrong reason ([KI-20, KI-22 and KI-23](../../KNOWN-ISSUES.md)).
+8,077 failures became 4,268. In all script tests 6,158 more pass (206,482 to 212,640), because the fixes also help the pages of `css/`, `svg/` and `pointerevents/`; 74 more pages are enrolled. Four tests went from PASS to FAIL, all of which had passed for the wrong reason ([KI-20, KI-22 and KI-23](../../KNOWN-ISSUES.md)).
 
 | Done in | What |
 |---|---|

@@ -287,7 +287,7 @@ scroll-animations	script	50
 selection	no-result	65
 selection	print	1
 selection	script	56
-shadow-dom	no-result	48
+shadow-dom	no-result	49
 shadow-dom	script	65
 svg	frame	9
 svg	missing	1

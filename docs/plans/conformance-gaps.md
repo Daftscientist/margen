@@ -317,9 +317,9 @@ The groups above are failures of the engine tests. Groups 300 to 346 are failure
 | C interface | 304, 321, 322, 323, 324 | 178 | 170 |
 | Test layer | 310, 311, 312, 333 | 444 | 30 |
 | Left out on purpose | 330, 331, 334, 335, 336 | 2,234 | 2,202 |
-| Layout | 332 | 202 | 204 |
-| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,738 | 1,557 |
-| **All** | | **8,077** | **4,271** |
+| Layout | 332 | 202 | 203 |
+| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,738 | 1,555 |
+| **All** | | **8,077** | **4,268** |
 <!-- script-groups:end -->
 
 ## By stage

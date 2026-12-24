@@ -223,52 +223,14 @@ focus-visible-005.html	0/1	CJar
 focus-visible-006.html	0/1	EFeg
 focus-visible-007.html	0/2	47DEeA3I
 focus-visible-008.html	0/2	47DEykKx
-focus-visible-010.html	0/1	rUmg
+focus-visible-010.html	1/1	rUmg
 focus-visible-011.html	0/1	h_IZ
 focus-visible-013.html	0/2	47DEkElJ
-focus-visible-014.html	0/1	hU4M
+focus-visible-014.html	1/1	hU4M
 focus-visible-015.html	0/2	47DEeLQk
 focus-visible-016.html	0/2	47DEns3-
-focus-visible-017-2.html	1/38	oIq3
-	F	By default initial progr…style: auto'~0Ix8
-	F	By default initial progr…style: auto'~0PK6
-	F	By default initial progr…style: auto'~5ckg
-	F	By default initial progr…style: auto'~7TzD
-	F	By default initial progr…style: auto'~Epaq
-	F	By default initial progr…style: auto'~F9M5
-	F	By default initial progr…style: auto'~GT9r
-	F	By default initial progr…style: auto'~IdTU
-	F	By default initial progr…style: auto'~MrkQ
-	F	By default initial progr…style: auto'~NVLk
-	F	By default initial progr…style: auto'~Pmm8
-	F	By default initial progr…style: auto'~Q8Mh
-	F	By default initial progr…style: auto'~QX9x
-	F	By default initial progr…style: auto'~SaiF
-	F	By default initial progr…style: auto'~SdXv
-	F	By default initial progr…style: auto'~UqWd
-	F	By default initial progr…style: auto'~XDjD
-	F	By default initial progr…style: auto'~XKZQ
-	F	By default initial progr…style: auto'~XU4Z
-	F	By default initial progr…style: auto'~XVXw
-	F	By default initial progr…style: auto'~_5Au
-	F	By default initial progr…style: auto'~bRcF
-	F	By default initial progr…style: auto'~bShO
-	F	By default initial progr…style: auto'~bhJi
-	F	By default initial progr…style: auto'~e0mQ
-	F	By default initial progr…style: auto'~hloj
-	F	By default initial progr…style: auto'~jziH
-	F	By default initial progr…style: auto'~lIxQ
-	F	By default initial progr…style: auto'~mB4v
-	F	By default initial progr…style: auto'~mJZZ
-	F	By default initial progr…style: auto'~oQA9
-	F	By default initial progr…style: auto'~rlr1
-	F	By default initial progr…style: auto'~t2ss
-	F	By default initial progr…style: auto'~tIYt
-	F	By default initial progr…style: auto'~uc4d
-	F	By default initial progr…style: auto'~wNwR
-	F	By default initial progr…style: auto'~xrGz
-focus-visible-017.html	1/2	oIq3
-	F	By default initial progr…style: auto'~WrfV
+focus-visible-017-2.html	38/38	0Ix80PK65ckg7TzDEpaqF9M5GT9rIdTUMrkQNVLkPmm8Q8MhQX9xSaiFSdXvUqWdXDjDXKZQXU4ZXVXw_5AubRcFbShObhJie0mQhlojjziHlIxQmB4vmJZZoIq3oQA9rlr1t2sstIYtuc4dwNwRxrGz
+focus-visible-017.html	2/2	WrfVoIq3
 focus-visible-018-2.html	1/39	oIq3
 	T	
 	F	Mouse focus does not sho… element BDI~_4ks
@@ -317,8 +279,7 @@ focus-visible-020.html	2/2	DYCuoIq3
 focus-visible-021.html	1/2	oIq3
 	F	Ctrl key doesn't make an…ocus-visible~iRcM
 focus-visible-022.tentative.html	0/1	qlB5
-focus-visible-023.html	1/2	oIq3
-	F	:focus-visible stop matching after blur
+focus-visible-023.html	2/2	0l_SoIq3
 focus-visible-024.html	1/3	oIq3
 	F	:focus-visible matches a…ey on BUTTON~zlGV
 	F	:focus-visible matches a…sskey on DIV~MKhH
@@ -329,8 +290,7 @@ focus-visible-026.html	1/2	oIq3
 	F	:focus-visible does NOT …ciated label~ZRnM
 focus-visible-027.html	0/1	gAnW
 focus-visible-028.html	0/1	cMUM
-focus-visible-script-focus-001.html	1/2	oIq3
-	F	Script focus without any…ocus-visible~SLzW
+focus-visible-script-focus-001.html	2/2	SLzWoIq3
 focus-visible-script-focus-002.tentative.html	1/3	oIq3
 	T	
 	F	Script focus after mouse…ocus-visible~Lm-0
@@ -385,11 +345,7 @@ focus-visible-script-focus-019.html	1/3	oIq3
 focus-visible-script-focus-020.html	1/3	oIq3
 	T	
 	F	Double script focus afte…ocus-visible~qV-j
-focus-within-009.html	8/12	4E_MbD6KeGjFm9DMrmWUuA2avr0dxkoz
-	F	Focus 'target1' for the last time
-	F	Focus 'target2'
-	F	Focus 'target2' again
-	F	Focus 'target2' once again
+focus-within-009.html	12/12	4E_MTYg9af52bD6KeGjFkvxWm9DMmHbormWUuA2avr0dxkoz
 focus-within-display-none-001.html	0/2	m3_etU5L
 focus-within-focus-move.html	1/1	NctH
 focus-within-removal.html	1/1	Qtv7
@@ -583,8 +539,7 @@ invalidation/empty-pseudo-in-has-display-none.html	6/14	-GBMCowpPHtEQ-ZdbvpVdorf
 invalidation/empty-pseudo-in-has.html	6/6	1N5cILOVV92Tf1KzmaRSt3JE
 invalidation/enabled-disabled.html	2/2	UG3wrGpn
 invalidation/first-child-last-child.html	2/2	P_3Ilmql
-invalidation/focus-pseudo-classes-when-ancestor-changes.html	4/5	5JU2HThZXXWyZ_3O
-	F	Descendant :focus when a…lass changes~j4fb
+invalidation/focus-pseudo-classes-when-ancestor-changes.html	5/5	5JU2HThZXXWyZ_3Oj4fb
 invalidation/fullscreen-pseudo-class-in-has.html	0/2	6JHKpSER
 invalidation/has-complexity.html	7/7	EI3fPgsGdIAkiXy_ouU9vzeewF22
 invalidation/has-css-nesting-shared.html	12/12	7Qv0BGNnFU1HHlIKHyhWegt0hQfxkFu2kJiIoib7vexAxWRT
@@ -1048,11 +1003,7 @@ invalidation/is-pseudo-containing-complex-in-has.html	476/476
 	+	y2Ve3aW4cc7M0CKyKOoKxeNNPRcoU1HlnLpYM
 	+	z6VaFW8IpPORN_4f_H4t87
 invalidation/is-pseudo-containing-sibling-relationship-in-has.html	21/21	2_4-4seH5Mb15SWu7GtTFNCrJd-OTyQoVvg4a94Nb3bacR7tdJgFdSwEjWvdjw6UkCk5qqjVrAbJrtMYzsLG
-invalidation/is-where-pseudo-containing-hard-pseudo-and-never-matching.html	8/12	7ivn8m20MtnrOBs0UqlFZLCGfhqRuKvm
-	F	subject1 color after focus is red
-	F	subject2 color after focus is orangered
-	F	subject3 color after focus is darkred
-	F	subject4 color after focus is pink
+invalidation/is-where-pseudo-containing-hard-pseudo-and-never-matching.html	12/12	7ivn8m209lfcHsAPHvKyMtnrOBs0UqlFXTWsZLCGfhqRuKvm
 invalidation/is-where-pseudo-containing-hard-pseudo.html	20/20	1ToQ30zP7Cux7ivn8m20C17HCd6GF9t6MtnrTNOiTviNUqlFX6IUYrSIce1kf8PUnVexo5HAqVAlzP48
 invalidation/is.html	7/7	0EzLPjghWr_GXTJDZicJa3QftBVG
 invalidation/link-pseudo-class-in-has.html	2/2	H3qcfq2H

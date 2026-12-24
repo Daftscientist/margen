@@ -424,11 +424,9 @@ medialist-mutation-after-owner-gc.html	3/10	THKOXWcIpxEf
 	N	CSSStyleSheet media: med…ter owner GC~Wssk
 nested-import-namespace-invalid.html	4/4	0MoDhBD5iIH0orUB
 overflow-serialization.html	10/10	7ezZJAy9N7ZsNyOoOWgnO_8zit4PmDtcmnE-oD7L
-page-descriptors.html	5/21	Qck4aplYlltVo766voQL
+page-descriptors.html	7/21	JpHzQck4SOueaplYlltVo766voQL
 	F	@page page-orientation d… from script~3PMX
 	F	@page page-orientation d…zed from CSS~MZ_c
-	F	@page size descriptor ca… from script~SOue
-	F	@page size descriptor is…zed from CSS~JpHz
 	F	CSSPageDescriptors does … descriptors~Y66D
 	F	CSSPageDescriptors exposes "margin"
 	F	CSSPageDescriptors exposes "margin-bottom"

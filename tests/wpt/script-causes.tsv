@@ -1,10 +1,10 @@
 # Why script tests do not pass, by their messages (scripts/verify/wpt-bun/run.py): cause, tests, pages
-Animations and transitions do not run in the window	46241	960
-The window has no layout, so no positions and sizes	22985	2298
+Animations and transitions do not run in the window	46212	960
+The window has no layout, so no positions and sizes	23212	2360
 An interface or member is not in the C interface yet	19491	1703
-The engine gave another answer than the test expects	16643	1764
-Timed out, or never started because an earlier test did not end	3491	194
+The engine gave another answer than the test expects	16126	1670
+Timed out, or never started because an earlier test did not end	3490	193
 Switched off by a setting of the engine	1049	64
 Needs simulated keys and mouse, or WPT's own server	537	283
-The page itself ended with an error or ran out of time	283	283
+The page itself ended with an error or ran out of time	282	282
 Needs a document in a frame or another window	71	46

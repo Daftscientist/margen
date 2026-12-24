@@ -187,45 +187,47 @@ determine-registration.html	12/15	0aPT9PP3Gn-2HpG4NpnVQj1HSAFF_MXY_xFlgGSWgd1Sxe
 	F	Later @property rule app…s is omitted~MIYx
 	F	Later @property rule use…e is omitted~LQR4
 	F	Later @property rule use…x is omitted~YA5R
-font-property-unit-cycles.tentative.html	51/95	-bGQ2CCM3pNE4R7l5HxU5NRn6PJt7aFD7hDm8-p-8Um28trO9Vep9ZUGA4CNBDhREO6qEWZ5EaudIcszJISkK6aYLAs7M7v8MArgPfejRaBPU7cVZH-b_1Fk_Oh4_P1_bCYybVZJebDperWMfDxnhVWBi39IiMlijVNpkxzlm1C9mAiJp89Puy8kvnoWwrxGwyoRzMS2zQr6
+font-property-unit-cycles.tentative.html	49/95	-bGQ2CCM2m7V3pNE4R7l5NRn6PJt7aFD7hDm8-p-8Um28trO9Vep9ZUGA4CNBDhRC6EnEO6qEaudIcszJISkJQeOK6aYM7v8RaBPU7cVYl41ZH-b_1Fk_Oh4_P1_bCYyebDpfDxnhVWBi39Ii8GdiMlijVNpm1C9mAiJqSX7uy8kvnoWw23hwrxGwyoRzMS2zQr6
+	F	<integer> registered cus… element cap~5HxU
+	F	<integer> registered cus…s element ch~MArg
+	F	<integer> registered cus…s element ex~LAs7
+	F	font-feature-settings ca…es parent ch~erWM
+	F	font-feature-settings ca…s parent cap~bVZJ
 	F	font-size calc() with re…es parent ch~9Ub6
 	F	font-size calc() with re…es parent em~VQmJ
 	F	font-size calc() with re…es parent ex~v9FS
 	F	font-size calc() with re…es parent ic~gPe3
 	F	font-size calc() with re…s parent cap~nfh4
 	F	font-size-adjust calc() …es parent ch~YIE-
-	F	font-size-adjust calc() …es parent ch~qSX7
 	F	font-size-adjust calc() …es parent em~EtOn
 	F	font-size-adjust calc() …es parent em~ipgo
 	F	font-size-adjust calc() …es parent ex~2o9f
-	F	font-size-adjust calc() …es parent ex~JQeO
 	F	font-size-adjust calc() …es parent ic~CJrl
+	F	font-size-adjust calc() …s parent cap~EWZ5
 	F	font-stretch calc() with ch uses parent ch
 	F	font-stretch calc() with em uses parent em
-	F	font-stretch calc() with ex uses parent ex
 	F	font-stretch calc() with…es parent ch~TxIa
 	F	font-stretch calc() with…es parent em~WNJ-
 	F	font-stretch calc() with…es parent ex~7MAr
 	F	font-stretch calc() with…es parent ic~VxXW
+	F	font-stretch calc() with…s parent cap~Pfej
+	F	font-stretch calc() with…s parent cap~p89P
 	F	font-style calc() with cap uses parent cap
 	F	font-style calc() with ch uses parent ch
 	F	font-style calc() with em uses parent em
-	F	font-style calc() with ex uses parent ex
 	F	font-style calc() with r…es parent ch~rwsN
 	F	font-style calc() with r…es parent em~9NCd
 	F	font-style calc() with r…es parent ex~MD3q
 	F	font-style calc() with r…es parent ic~MvK4
 	F	font-style calc() with r…s parent cap~7Crm
-	F	font-variation-settings …es parent ch~C6En
 	F	font-variation-settings …es parent ch~l0m2
 	F	font-variation-settings …es parent em~ILeA
 	F	font-variation-settings …es parent em~eszk
-	F	font-variation-settings …es parent ex~Yl41
 	F	font-variation-settings …es parent ex~dYGf
 	F	font-variation-settings …es parent ic~jTcF
+	F	font-variation-settings …s parent cap~kxzl
 	F	font-weight calc() with ch uses parent ch
 	F	font-weight calc() with em uses parent em
-	F	font-weight calc() with ex uses parent ex
 	F	font-weight calc() with …es parent ch~2H90
 	F	font-weight calc() with …es parent em~y3tR
 	F	font-weight calc() with …es parent ex~z_c5
