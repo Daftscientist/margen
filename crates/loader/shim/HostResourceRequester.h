@@ -30,9 +30,10 @@
 #include <WebCore/ResourceLoadDriver.h>
 #include <margen/loader.h>
 #include <wtf/Function.h>
-#include <wtf/HashSet.h>
+#include <wtf/HashMap.h>
 #include <wtf/RefCounted.h>
 #include <wtf/WeakPtr.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 class Document;
@@ -66,6 +67,11 @@ public:
     size_t poll();
     // Requests started and not ended (including fonts waiting to start), as the document's load event counts them.
     unsigned pendingCount() const { return m_requestCount; }
+    // How many loads have ended so far, whatever way: when it has changed, the document may look different.
+    uint64_t endedCount() const { return m_endedCount; }
+    // The document's owner is going away: what is waiting ends as cancelled, without an event, and what the document asks
+    // for later is refused. The loader is released now, though the document may live on and keep this requester.
+    void close();
     // Called each time the count of pending requests drops to zero.
     void setWhenIdle(Function<void()>&& whenIdle) { m_whenIdle = WTF::move(whenIdle); }
     margen_loader* loader() const { return m_loader; }
@@ -133,7 +139,12 @@ private:
     margen_loader* m_loader { nullptr };
     Policy m_policy;
     unsigned m_requestCount { 0 };
+    uint64_t m_endedCount { 0 };
+    bool m_isClosed { false };
     Function<void()> m_whenIdle;
+    // What the document already asked for and still uses, so that an address used twice is asked for once
+    // (CachedResourceLoader's m_documentResources). Keyed by reuseKey().
+    HashMap<String, WeakPtr<WebCore::CachedResource>> m_resources;
     RefPtr<WebCore::KeepaliveRequestTracker> m_keepaliveRequestTracker;
 };
 

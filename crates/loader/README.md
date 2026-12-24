@@ -37,6 +37,8 @@ margen-build loader          # or: cargo test -p loader
 |---|---|
 | `Request`, `Response`, `Kind` | A request has a URL, a method, a kind (style, font, image, object, SVG document, other), a CORS mode, headers and, for a cross-origin CORS request, its origin. |
 | `Hook`, `hook::from_fn`, `hook::from_future` | The host's function. It answers through a `Reply`, which can be moved to another thread. A Rust future can be a hook too. |
+| `Load` | What a window is given: the hook, whether CORS and the page's Content-Security-Policy are enforced, and the limits. |
+| `Session` | One window's requests on their way to the hook. They wait here, and the thread that waits for the page takes them, so the engine never calls a hook. |
 | `Loader` | The requests of one document. Answers are applied when the document thread calls `poll()`, never inside the hook, so the host's event loop decides when they land. `wait()` and the `loaded()` future wait for all of them. |
 | `Controls` | A wrapper around any hook: allow and deny rules by scheme, host, URL pattern and kind; blocking of private and local addresses (on by default); limits on bytes per response and in total, requests, redirects, concurrent requests and time; a shared `Cache`; recording; a request log. |
 | `Recording` | Every answer the controls saw, saved to bytes and loaded back. `replay()` is a hook that answers from the recording and never reaches the network, so a page loads the same way twice. |
@@ -53,10 +55,10 @@ Works and is tested:
 - The engine side, called directly as WebKit's code calls it: a style sheet, an `@import` sheet, fonts with and without CORS headers, images, `data:` URLs, CSP refusals before the hook is asked, redirects (including too many), and a document with no hook (`tests/engine.rs`).
 - Controls between a page's requester and its hook: private and local addresses refused before the source is asked, rules by host and kind, limits on bytes, requests and the redirects the engine follows, and a page recorded, saved to bytes, read back and replayed with the same answers and no second request to the source (`tests/engine.rs`).
 
+- In a `Window` (the `Load` engine of the [`margen`](../margen/README.md) crate): one page with sheets, `@import`, fonts and images, loaded, recorded and played back in Rust, C, C++, Python and Bun ([bindings/conformance/loading](../../bindings/conformance/loading)), and hooks that misbehave ([crates/margen/tests/loading.rs](../margen/tests/loading.rs)).
+
 Not done yet (listed in [docs/STUBS.md](../../docs/STUBS.md), "The loader"; the guide for users is [docs/LOADING.md](../../docs/LOADING.md)):
 
-- Attaching the requester to a `Window` document (the `Load` engine in `engines`), so that `<link>` and `@import` in parsed markup load, the page restyles and relayouts, and the load event and `ready_state` follow the requests. This needs a per-document requester in `domtree` and the `Window` code in `margen`; both are outside this crate.
-- The `Load` engine in Python and Bun (a coroutine or promise as the hook).
 - SVG documents referenced by URL (`<use href=other.svg#id>`) and `<object>` data: refused with a message.
 - Cookies and credentials: requests carry no cookies; a hook that needs them adds its own headers.
 

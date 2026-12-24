@@ -253,7 +253,9 @@ void HostLoad::answered(const margen_load_outcome* outcome)
     if (!margen_load_outcome_ok(outcome)) {
         auto message = readText([&](char* destination, size_t capacity) { return margen_load_outcome_error_message(outcome, destination, capacity); });
         auto kind = margen_load_outcome_error_kind(outcome);
-        auto type = kind == MARGEN_LOAD_ERROR_CANCELLED ? ResourceError::Type::Cancellation : kind == MARGEN_LOAD_ERROR_TIMEOUT ? ResourceError::Type::Timeout : ResourceError::Type::General;
+        // A hook that drops a request without answering has failed it, and the element gets its error event. Only a load
+        // that this side ends, because the document or its owner goes, is a cancellation, which fires none.
+        auto type = kind == MARGEN_LOAD_ERROR_CANCELLED && m_requester->m_isClosed ? ResourceError::Type::Cancellation : kind == MARGEN_LOAD_ERROR_TIMEOUT ? ResourceError::Type::Timeout : ResourceError::Type::General;
         fail(loadError(m_request.url(), message, type));
         return;
     }
@@ -402,6 +404,14 @@ HostResourceRequester::~HostResourceRequester()
         margen_loader_release(std::exchange(m_loader, nullptr));
 }
 
+void HostResourceRequester::close()
+{
+    Ref protectedThis { *this };
+    m_isClosed = true;
+    if (m_loader)
+        margen_loader_release(std::exchange(m_loader, nullptr));
+}
+
 void HostResourceRequester::giveDocumentTheOriginOfItsURL(Document& document)
 {
     const URL& url = document.url();
@@ -442,6 +452,7 @@ void HostResourceRequester::decrementRequestCount(const CachedResource& resource
 
 void HostResourceRequester::requestEnded()
 {
+    ++m_endedCount;
     ASSERT(m_requestCount);
     if (m_requestCount && !--m_requestCount && m_whenIdle)
         m_whenIdle();
@@ -500,10 +511,20 @@ std::optional<ResourceError> HostResourceRequester::checkRequest(CachedResourceT
     return std::nullopt;
 }
 
+// Two requests of one document may share a resource when they agree on everything that can change the answer or how it is
+// read (CachedResourceLoader::determineRevalidationPolicy compares the same things).
+static String reuseKey(CachedResourceType type, const CachedResourceRequest& request)
+{
+    return makeString(static_cast<unsigned>(type), ' ', static_cast<unsigned>(request.options().mode), ' ', static_cast<unsigned>(request.options().credentials), ' ', request.charset(), ' ', request.resourceRequest().url().string());
+}
+
 ResourceErrorOr<Ref<CachedResource>> HostResourceRequester::requestResource(CachedResourceType type, CachedResourceRequest&& request)
 {
     if (auto error = checkRequest(type, request))
         return makeUnexpected(WTF::move(*error));
+    auto key = reuseKey(type, request);
+    if (RefPtr known = m_resources.get(key); known && !known->loadFailedOrCanceled())
+        return known.releaseNonNull();
     request.setAcceptHeaderIfNone(type);
     auto session = PAL::SessionID::defaultSessionID();
     RefPtr<CachedResource> resource;
@@ -521,9 +542,10 @@ ResourceErrorOr<Ref<CachedResource>> HostResourceRequester::requestResource(Cach
     default:
         return makeUnexpected(loadError(request.resourceRequest().url(), "this kind of resource is not loaded by Margen"_s));
     }
-    // Fonts start when the font loader asks (beginLoadFont); everything else starts now.
-    if (!resource->stillNeedsLoad() || type == CachedResourceType::ImageResource)
-        resource->load(*this);
+    m_resources.removeIf([](auto& entry) { return !entry.value; });
+    m_resources.set(key, *resource);
+    // A font is only marked as waiting here: it starts when text uses it (beginLoadFont). Everything else starts now.
+    resource->load(*this);
     return resource.releaseNonNull();
 }
 
@@ -633,6 +655,10 @@ void HostResourceRequester::startResourceLoad(CachedResource& resource, Resource
 
 void HostResourceRequester::startHostRequest(HostLoad& load)
 {
+    if (m_isClosed) {
+        load.fail(loadError(load.url(), makeString("the window that loaded for this document is gone; "_s, load.url().string(), " is not loaded"_s), ResourceError::Type::Cancellation));
+        return;
+    }
     if (!m_loader) {
         load.fail(loadError(load.url(), makeString("nothing is loaded without a load hook: give the window a Load engine with a hook to load "_s, load.url().string()), ResourceError::Type::AccessControl));
         return;

@@ -119,6 +119,7 @@
 #include "ElementIterator.h"
 #include "ElementRareData.h"
 #include "ElementTraversal.h"
+#include "EventPath.h"
 #include "EmptyHTMLCollection.h"
 #include "ExtensionStyleSheets.h"
 #include "FocusEvent.h"
@@ -155,6 +156,7 @@
 #include "HTTPParsers.h"
 #include "HashChangeEvent.h"
 #include <WebCore/HighlightRegistry.h>
+#include "ImageLoader.h"
 #include "ImportNodeOptions.h"
 #include "IntDegrees.h"
 #include "IntersectionObserver.h"
@@ -782,6 +784,18 @@ ResourceRequester& Document::ensureResourceRequester()
     m_resourceRequester = DocumentServicesProvider::current().createResourceRequester(*this, boundHost());
     m_resourceRequester->setDocument(this);
     return *m_resourceRequester;
+}
+
+void Document::setResourceRequester(Ref<ResourceRequester>&& requester)
+{
+    ASSERT(!boundHost());
+    ASSERT(!m_resourceRequester || !hasChildNodes());
+    if (RefPtr previous = std::exchange(m_resourceRequester, nullptr))
+        previous->setDocument(nullptr);
+    m_resourceRequester = WTF::move(requester);
+    m_resourceRequester->setDocument(this);
+    m_hasOwnResourceRequester = true;
+    m_loadsWithoutHost = true;
 }
 
 ExtensionStyleSheets& Document::ensureExtensionStyleSheets()
@@ -1647,7 +1661,7 @@ void Document::setReadyState(ReadyState readyState)
 
     m_readyState = readyState;
 
-    if (hasFrame())
+    if (hasFrame() || m_hasOwnResourceRequester)
         dispatchEvent(Event::create(eventNames().readystatechangeEvent, Event::CanBubble::No, Event::IsCancelable::No));
 
     setVisualUpdatesAllowed(readyState);
@@ -3001,6 +3015,10 @@ void Document::explicitClose()
     if (RefPtr parser = m_parser)
         parser->finish();
 
+    // Its owner knows when loading has completed, and calls finishLoadingWithoutHost().
+    if (!hasFrame() && m_hasOwnResourceRequester)
+        return;
+
     if (!hasFrame()) {
         // Because we have no frame, we don't know if all loading has completed,
         // so we just call implicitClose() immediately. FIXME: This might fire
@@ -3011,6 +3029,42 @@ void Document::explicitClose()
     }
 
     checkCompleted();
+}
+
+void Document::finishLoadingWithoutHost()
+{
+    ASSERT(m_hasOwnResourceRequester);
+    if (boundHost() || parsing() || !m_parser)
+        return;
+    Ref protectedThis { *this };
+    setReadyState(ReadyState::Complete);
+    implicitClose();
+}
+
+bool Document::dispatchPendingLoadEventsWithoutHost()
+{
+    Ref protectedThis { *this };
+    if (RefPtr fontLoader = m_fontLoader.get())
+        fontLoader->loadPendingFonts();
+    bool dispatched = HTMLLinkElement::dispatchPendingLoadEvents(*this);
+    dispatched |= HTMLStyleElement::dispatchPendingLoadEvents(*this);
+    dispatched |= ImageLoader::dispatchPendingLoadEvents(*this);
+    m_elementsToReleaseAfterLoadEvents.clear();
+    return dispatched;
+}
+
+void Document::stopLoadingWithoutHost()
+{
+    Ref protectedThis { *this };
+    m_loadsWithoutHost = false;
+    // Image loaders keep their elements while an event is due. They fire none in a document that does not load, and let go.
+    ImageLoader::dispatchPendingLoadEvents(*this);
+    m_elementsToReleaseAfterLoadEvents.clear();
+}
+
+void Document::releaseElementAfterLoadEvents(Ref<Element>&& element)
+{
+    m_elementsToReleaseAfterLoadEvents.append(WTF::move(element));
 }
 
 void Document::setParsing(bool b)
@@ -4683,14 +4737,39 @@ void Document::dispatchWindowEvent(Event& event, EventTarget* target)
     ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
     if (RefPtr window = m_window)
         window->dispatchEvent(event, target);
+    else if (RefPtr window = m_hostlessWindowEventTarget)
+        dispatchEventOnHostlessWindow(*window, event, target);
+}
+
+// As LocalDOMWindow::dispatchEvent: the window is the event's path and current target, and the target may be the document.
+void Document::dispatchEventOnHostlessWindow(EventTarget& window, Event& event, EventTarget* target)
+{
+    event.setTarget(target ? target : &window);
+    EventPath eventPath { window };
+    event.setCurrentTarget(&window);
+    event.setEventPhase(Event::AT_TARGET);
+    event.resetBeforeDispatch();
+    event.setEventPath(eventPath);
+    window.fireEventListeners(event, EventInvokePhase::Capturing);
+    window.fireEventListeners(event, EventInvokePhase::Bubbling);
+    event.resetAfterDispatch();
+}
+
+void Document::setHostlessWindowEventTarget(RefPtr<EventTarget>&& target)
+{
+    ASSERT(!m_window);
+    m_hostlessWindowEventTarget = WTF::move(target);
 }
 
 void Document::dispatchWindowLoadEvent()
 {
     ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
-    if (!m_window)
+    if (!m_window && !m_hasOwnResourceRequester)
         return;
-    Ref { *m_window }->dispatchLoadEvent();
+    if (RefPtr window = m_window)
+        window->dispatchLoadEvent();
+    else
+        dispatchWindowEvent(Event::create(eventNames().loadEvent, Event::CanBubble::No, Event::IsCancelable::No), this);
     m_loadEventFinished = true;
     Ref { resourceRequester() }->documentDidFinishLoadEvent();
 }

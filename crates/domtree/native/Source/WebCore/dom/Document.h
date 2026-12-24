@@ -1008,6 +1008,26 @@ public:
     void takeDOMWindowFrom(Document&);
 
     ResourceRequester& resourceRequester() { return m_resourceRequester ? *m_resourceRequester : ensureResourceRequester(); }
+    // Gives a document without a host the requester that loads its style sheets, fonts and images, instead of the one the
+    // process's DocumentServicesProvider would make. Set it before the document has content. The document then behaves as
+    // one being loaded: closing its parser does not complete it, and its owner calls finishLoadingWithoutHost() once
+    // everything it asked for has arrived.
+    WEBCORE_EXPORT void setResourceRequester(Ref<ResourceRequester>&&);
+    bool hasOwnResourceRequester() const { return m_hasOwnResourceRequester; }
+    // Whether the document loads what its markup and styles refer to although it has no host: it was given a requester, and
+    // stopLoadingWithoutHost() has not been called.
+    bool loadsWithoutHost() const { return m_loadsWithoutHost; }
+    // What a document with a host has timers for: asks for the fonts that text was measured with, fires the load and error
+    // events of <link>, <style> and image elements that are due, and lets go of those elements. Returns whether any was due.
+    WEBCORE_EXPORT bool dispatchPendingLoadEventsWithoutHost();
+    // The end of loading: the ready state becomes complete and the load event fires on the window's event target. Does
+    // nothing while the document is being parsed or after the first call for one open().
+    WEBCORE_EXPORT void finishLoadingWithoutHost();
+    // The owner is going away: nothing more is loaded, and the events still due are dropped.
+    WEBCORE_EXPORT void stopLoadingWithoutHost();
+    // Keeps an element until dispatchPendingLoadEventsWithoutHost() has returned to the owner, for image loaders, which must
+    // not be destroyed inside their own functions.
+    void releaseElementAfterLoadEvents(Ref<Element>&&);
     AXNotificationSink* axSink() const { return hasEverCreatedAnAXSink ? existingAXSinkSlow() : nullptr; }
     WEBCORE_EXPORT AXNotificationSink* ensureAXSink() const;
     // Installs the accessibility sink of a document that is not in a frame, for which no services provider makes one
@@ -1015,7 +1035,10 @@ public:
     // (ensureAXSink) and must not be given one; neither may a document that already has a sink.
     WEBCORE_EXPORT void setAXSink(std::unique_ptr<AXNotificationSink>);
     WindowServices* windowServices() const { return m_window.get(); }
-    EventTarget* windowEventTarget() const { return m_window ? &m_window->eventTarget() : nullptr; }
+    EventTarget* windowEventTarget() const { return m_window ? &m_window->eventTarget() : m_hostlessWindowEventTarget.get(); }
+    // The event target that stands for the window of a document without a host: events that bubble past the document reach
+    // it, and the load event fires on it. Null (the default) for a document with no window.
+    WEBCORE_EXPORT void setHostlessWindowEventTarget(RefPtr<EventTarget>&&);
     DocumentHost* host() const { return m_host.get(); }
     // Page services remain reachable after hostWillDetachPage(), until Frame::detachFromPage().
     DocumentHost* pageHost() const
@@ -1988,6 +2011,7 @@ private:
     DocumentHost* boundHostIfCurrentDocument() const; // The bound frame, when this is its current document.
 
     void commonTeardown();
+    static void dispatchEventOnHostlessWindow(EventTarget& window, Event&, EventTarget* target);
 
     WEBCORE_EXPORT Quirks& ensureQuirks();
     WEBCORE_EXPORT ResourceRequester& ensureResourceRequester();
@@ -2132,11 +2156,15 @@ private:
     LocalFrameViewBase* m_hostlessFrameView { nullptr }; // Not owned; see setHostlessFrameView().
     WeakPtr<DocumentHost> m_frameBinding; // Frame binding; cleared by detachFromFrame(). Backs frame().
     RefPtr<WindowServices> m_window;
+    RefPtr<EventTarget> m_hostlessWindowEventTarget; // See setHostlessWindowEventTarget().
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_contextDocument;
     OptionSet<ParserContentPolicy> m_parserContentPolicy;
     AsyncNodeDeletionQueue m_asyncNodeDeletionQueue;
 
     RefPtr<ResourceRequester> m_resourceRequester;
+    bool m_hasOwnResourceRequester { false }; // The requester came from setResourceRequester().
+    bool m_loadsWithoutHost { false };
+    Vector<Ref<Element>> m_elementsToReleaseAfterLoadEvents;
     RefPtr<DocumentParser> m_parser;
 
     // Document URLs.
