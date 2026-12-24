@@ -15,9 +15,10 @@ include=$("$python" -c 'import sysconfig; print(sysconfig.get_path("include"))')
 mkdir -p "$out"
 flags="-shared -fPIC"
 [ "$(uname)" != Darwin ] || flags="-bundle -undefined dynamic_lookup"
+# margen/abi.h, margen/margen.h, and the headers of the web's interfaces, which are in the crates that implement them.
+includes="-I$include -I$here -I$crates/margen/include -I$crates/internal/margen-abi/include"
+for headers in "$crates"/*/webapi; do includes="$includes -I$headers"; done
 # shellcheck disable=SC2086
-${CC:-cc} -std=gnu11 ${CFLAGS:--O2} -Wall -Wextra -Werror -fvisibility=hidden $flags \
-    -I"$include" -I"$here" -I"$crates/margen/include" -I"$crates/domtree/webapi" -I"$crates/markdom/webapi" \
-    -I"$crates/cssstyle/webapi" -I"$crates/internal/margen-abi/include" \
+${CC:-cc} -std=gnu11 ${CFLAGS:--O2} -Wall -Wextra -Werror -fvisibility=hidden $flags $includes \
     -o "$out/_native.abi3.so" "$here/native.c" ${LDFLAGS:-}
 echo "$out/_native.abi3.so"

@@ -88,7 +88,7 @@ On Bun, the same conformance file also runs against the engine's library, `libma
 | `test/` | Tests. `testdouble_addon.c` is test-only support and is never shipped. |
 | `bench/` | The per-call cost benchmark (`../bench.py`). |
 
-Why Bun needs more than a table of functions: `bun:ffi` has no structs passed or returned by value, and the ABI passes strings as two-word structs. Strings go in as two integer arguments, which is how the platform conventions pass such a struct, and a string coming back is read as its address plus its length from `margen_last_string_length()`. The reasoning is in `docs/DECISIONS.md` and `docs/BINDINGS.md` (sections 3 and 21).
+Why Bun needs more than a table of functions: `bun:ffi` has no structs passed or returned by value, and the ABI passes strings as two-word structs. Strings go in as two integer arguments, which is how the platform conventions pass such a struct. For what comes back, the package hands Bun's own C compiler a few lines of C when it loads (`HELPERS` in `lib/bun/library.js`): they read a string in one call, and ask what class a node has in the hand-over of the call that returned it. This takes a few milliseconds once, needs no compiler on the machine, and works in a compiled executable. The reasoning is in `docs/DECISIONS.md` and `docs/BINDINGS.md` (sections 3 and 21).
 
 ## How the web platform maps to JavaScript
 
@@ -116,11 +116,28 @@ There is almost nothing to learn: names are the web platform's.
 
 ## Rules to know
 
-- **Any thread, and promises.** Call the API from any JavaScript thread: the engine has a thread of its own and a call is handed to it and waits for the result (a few microseconds, see [bindings/README.md](../README.md#on-and-off-the-document-thread)). Every JavaScript thread, the main one or a worker, may load the package and use documents of its own. A document cannot be shared between workers: a wrapper belongs to the thread that made it, and there is no way to pass one to another. A wrapper that JavaScript collects is released at once. Every operation has a promise variant (`await element.setAttributeAsync("a", "b")`) and `runAsync(() => ...)` runs several calls in one turn. A promise variant runs its call in a later turn of the event loop, in the order the calls were started, so timers and other promises run between them; it does not run the engine in parallel with your JavaScript (the call itself still blocks the thread while it waits). A listener runs on the thread whose call caused it. `drainReleaseQueue()` remains only for a program that queued releases itself.
+- **Any thread, and promises.** Call the API from any JavaScript thread: the engine has a thread of its own and a call is handed to it and waits for the result (a few microseconds, see [bindings/README.md](../README.md#on-and-off-the-document-thread)). Every JavaScript thread, the main one or a worker, may load the package and use documents of its own. A document cannot be shared between workers: a wrapper belongs to the thread that made it, and there is no way to pass one to another. The wrappers that JavaScript collects are released together, before the event loop's next turn. Every operation has a promise variant (`await element.setAttributeAsync("a", "b")`) and `runAsync(() => ...)` runs several calls in one turn. A promise variant runs its call in a later turn of the event loop, in the order the calls were started, so timers and other promises run between them; it does not run the engine in parallel with your JavaScript (the call itself still blocks the thread while it waits). A listener runs on the thread whose call caused it. `drainReleaseQueue()` remains only for a program that queued releases itself.
 - **Handles are references.** Each wrapper owns one reference to an engine object and releases it when JavaScript collects the wrapper. That happens some time after you drop the last name for it, not at once; call `global.gc()` (`node --expose-gc`) or `Bun.gc(true)` in tests that count objects.
 - **Listeners and loops.** The engine keeps a listener's function alive until the listener dies, and a listener lives while its target does. A function that reaches its own target makes a loop that neither the JavaScript collector nor the engine can see, so neither is ever freed. JavaScript gives all closures made in one function the same scope object: a listener created in a function also keeps alive every variable that *any other* closure of that function mentions. Create listeners in a small function of their own, and hold the target through a `WeakRef` inside the listener, as the tests do.
 - **Exceptions in callbacks** are reported through `setCallbackErrorHandler(fn)` (default: `console.error`) and do not reach the engine; the next listener still runs, as in a browser.
 - **Callback arguments** are wrapped with a reference of their own, so you may keep an `event` after the callback returns.
+
+## What a call costs in Bun
+
+Nanoseconds for one call on the real engine without the hand-over to its thread (GitHub-hosted runner, AMD EPYC 9V74, Bun 1.1.38, 2026-12-24; now is commit `8a83b2eac`, before is `6e9ad648e`). The engine's own work, which C pays too, is in the first column:
+
+| Call | In C | Bun now | Bun before |
+|---|---:|---:|---:|
+| `node.nodeType` | 10 | 29 | 43 |
+| `element.tagName` | 45 | 111 | 291 |
+| `element.getAttribute("title")` | 128 | 340 | 690 |
+| `element.setAttribute("title", "hello, world")` | 131 | 267 | 475 |
+| `element.firstChild` | 20 | 111 | 155 |
+| `document.querySelector("p")` | 105 | 299 | 502 |
+| `document.createElement("p")` | 96 | 849 | 1,465 |
+| an event with one listener | 91 | 586 | 1,013 |
+
+In your program the hand-over comes on top of every call: 5 to 9 microseconds on that machine. There is no `batch` in JavaScript, so prefer one call that does much (`innerHTML`, `querySelectorAll`) to many small ones. Making an element took three hand-overs and now takes one: 7 microseconds instead of 23. All the measurements, and where the time goes, are in [bindings/README.md](../README.md#cost-of-a-call).
 
 ## Running the tests
 
