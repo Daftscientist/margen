@@ -10,7 +10,7 @@ SPDX-FileCopyrightText = "The WebKit project authors"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
 
 [[annotations]]
-path = ["README.md", "REUSE.toml", "make.py", "tests.txt"]
+path = ["README.md", "REUSE.toml", "changes.txt", "make.py", "tests.txt"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Margen contributors"
 SPDX-License-Identifier = "MIT OR Apache-2.0"

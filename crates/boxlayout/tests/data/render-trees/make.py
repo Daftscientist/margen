@@ -5,7 +5,8 @@
 
   make.py pages LAYOUTTESTS_DIR   write the pages of tests.txt, prepared from WebKit's LayoutTests
   make.py list                    print the input of margen_treedump for these pages
-  make.py dumps TREEDUMP_OUTPUT   write the -expected.txt files from what margen_treedump printed
+  make.py dumps TREEDUMP_OUTPUT   write the -expected.txt files from what margen_treedump printed, for the pages as they were
+                                  loaded and for the changes of changes.txt
 
 Preparing a page changes only what the test cannot do. Its scripts are dropped, because neither program runs one. The style
 sheets it links to are put into the page, because the test loads no files. The style sheet below comes first, so that text is
@@ -60,12 +61,16 @@ def main(arguments):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(prepare(pathlib.Path(arguments[1]) / test))
     elif len(arguments) == 2 and arguments[0] == "dumps":
+        changes = (HERE / "changes.txt").read_text().splitlines()
         for line in pathlib.Path(arguments[1]).read_text().splitlines():
             test, kind, text = line.split("\t", 2)
-            if kind != "DUMP":
+            if kind == "ERROR":
                 sys.exit(f"{test}: {text}")
+            if kind != "DUMP" and f"{test}\t{kind}" not in changes:
+                continue
+            suffix = "" if kind == "DUMP" else f"-{kind}"
             text = re.sub(r"\\(.)", lambda m: "\n" if m.group(1) == "n" else m.group(1), text)
-            (HERE / test).with_name(pathlib.Path(test).stem + "-expected.txt").write_text(text)
+            (HERE / test).with_name(pathlib.Path(test).stem + f"{suffix}-expected.txt").write_text(text)
     else:
         sys.exit(__doc__)
 

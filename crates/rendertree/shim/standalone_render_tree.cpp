@@ -27,6 +27,8 @@
 #include "RenderElementInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderInline.h"
+#include "RenderMultiColumnFlow.h"
+#include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderObjectInlines.h"
 #include "RenderQuote.h"
 #include "RenderText.h"
@@ -542,20 +544,34 @@ private:
         return parent.hasPrecedingInFlowChild;
     }
 
+    // The parent a renderer had when its siblings were made. A box that spans columns (column-span: all) moves out of it once the
+    // columns are built, and leaves a placeholder.
+    static RenderElement* parentInContentOrder(const RenderObject& renderer)
+    {
+        auto* parent = renderer.parent();
+        auto* container = dynamicDowncast<RenderBlockFlow>(parent);
+        auto* box = dynamicDowncast<RenderBox>(renderer);
+        if (!container || !container->multiColumnFlow() || !box)
+            return parent;
+        auto* placeholder = container->multiColumnFlow()->findColumnSpannerPlaceholder(*box);
+        return placeholder ? placeholder->parent() : parent;
+    }
+
     static bool wouldBeFirstInlineContentOfBlock(const RenderElement& parentRenderer, const RenderObject* previous)
     {
         if (!parentRenderer.isRenderBlock())
             return false;
         if (!previous)
             return !parentRenderer.childrenInline();
-        if (previous->parent() == &parentRenderer) {
+        auto* previousParent = parentInContentOrder(*previous);
+        if (previousParent == &parentRenderer) {
             if (!parentRenderer.childrenInline())
                 return !previous->isInline();
             if (parentRenderer.isAnonymous())
                 return false;
             return !previous->isInline() && !previous->isOutOfFlowPositioned() && !previous->isFloating();
         }
-        if (auto* previousParent = previous->parent(); previousParent && previousParent->isAnonymous())
+        if (previousParent && previousParent->isAnonymous())
             return !previousParent->childrenInline() && !previous->isInline();
         return false;
     }

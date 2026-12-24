@@ -80,8 +80,8 @@ layer at (0,462) size 800x328
         text run at (0,64) width 752: "Orthogonal green row track assumed as infinity,"
         text run at (0,80) width 800: "hence 10px for the column track. Actual row tracks"
         text run at (0,96) width 592: "size is different, hence overflowing."
-layer at (0,590) size 40x200
-  RenderGrid (relative positioned) {DIV} at (0,128) size 40x200 [bgcolor=#808080]
+layer at (0,590) size 70x200
+  RenderGrid (relative positioned) {DIV} at (0,128) size 70x200 [bgcolor=#808080]
     RenderBlock {DIV} at (0,0) size 30x50 [bgcolor=#0000FF]
       RenderText {#text} at (0,0) size 30x50
         text run at (0,0) width 20: "XX"
@@ -130,13 +130,12 @@ layer at (0,806) size 800x360
         text run at (0,96) width 768: "infinity, sized as 10px. Since actual row tracks"
         text run at (0,112) width 784: "size is different, green column track will occupy"
         text run at (0,128) width 720: "some space initally assigned to the blue one."
-layer at (0,966) size 160x200
-  RenderGrid (relative positioned) {DIV} at (0,160) size 160x200 [bgcolor=#808080]
-    RenderBlock {DIV} at (0,0) size 120x20 [bgcolor=#0000FF]
-      RenderText {#text} at (0,0) size 120x20
-        text run at (0,0) width 120: "XX XXX X XXX"
-        text run at (0,10) width 20: "XX"
-    RenderBlock {DIV} at (120,0) size 40x105 [bgcolor=#00FF00]
+layer at (0,966) size 190x200
+  RenderGrid (relative positioned) {DIV} at (0,160) size 190x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 40x105 [bgcolor=#00FF00]
       RenderText {#text} at (0,0) size 40x100
         text run at (0,0) width 80: "X XXX XX"
         text run at (10,0) width 80: "XXXXX XX"
@@ -175,13 +174,12 @@ layer at (0,1182) size 800x328
         text run at (0,64) width 800: "Since we use assumed row tracks sizes, minimum and"
         text run at (0,80) width 768: "maximum will be the same, hence fit-content will"
         text run at (0,96) width 656: "produce the same result than max-content."
-layer at (0,1310) size 160x200
-  RenderGrid (relative positioned) {DIV} at (0,128) size 160x200 [bgcolor=#808080]
-    RenderBlock {DIV} at (0,0) size 120x20 [bgcolor=#0000FF]
-      RenderText {#text} at (0,0) size 120x20
-        text run at (0,0) width 120: "XX XXX X XXX"
-        text run at (0,10) width 20: "XX"
-    RenderBlock {DIV} at (120,0) size 40x105 [bgcolor=#00FF00]
+layer at (0,1310) size 190x200
+  RenderGrid (relative positioned) {DIV} at (0,128) size 190x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 40x105 [bgcolor=#00FF00]
       RenderText {#text} at (0,0) size 40x100
         text run at (0,0) width 80: "X XXX XX"
         text run at (10,0) width 80: "XXXXX XX"
@@ -423,13 +421,12 @@ layer at (0,4058) size 800x312
       RenderText {#text} at (0,64) size 800x32
         text run at (0,64) width 800: "Since container is sized under max-content, tracks"
         text run at (0,80) width 416: "will use its maximum size."
-layer at (0,4170) size 160x200
-  RenderGrid (relative positioned) {DIV} at (0,112) size 160x200 [bgcolor=#808080]
-    RenderBlock {DIV} at (0,0) size 120x20 [bgcolor=#0000FF]
-      RenderText {#text} at (0,0) size 120x20
-        text run at (0,0) width 120: "XX XXX X XXX"
-        text run at (0,10) width 20: "XX"
-    RenderBlock {DIV} at (120,0) size 40x105 [bgcolor=#00FF00]
+layer at (0,4170) size 190x200
+  RenderGrid (relative positioned) {DIV} at (0,112) size 190x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 40x105 [bgcolor=#00FF00]
       RenderText {#text} at (0,0) size 40x100
         text run at (0,0) width 80: "X XXX XX"
         text run at (10,0) width 80: "XXXXX XX"

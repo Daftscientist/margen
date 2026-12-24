@@ -5,6 +5,7 @@ mod common;
 
 use boxlayout::TreeLayout;
 use common::{all_nodes, document};
+use domtree::{Document, Node};
 use std::path::PathBuf;
 
 struct Page {
@@ -36,7 +37,7 @@ fn difference(expected: &str, actual: &str) -> String {
     for index in 0..expected.len().max(actual.len()) {
         let (want, have) = (expected.get(index).unwrap_or(&""), actual.get(index).unwrap_or(&""));
         if want != have {
-            text += &format!("    line {}\n      engine: {want}\n      here:   {have}\n", index + 1);
+            text += &format!("    line {}\n      expected: {want}\n      here:     {have}\n", index + 1);
         }
     }
     text
@@ -85,56 +86,61 @@ fn replaced_elements() {
     check("fast/replaced/");
 }
 
-/// A layout that is brought up to date gives what a new layout of the changed document gives: after the viewport changes and
-/// changes back, which lays out everything again, and after boxes change size, come and go.
+/// The changes that are made to every page, one after the other, with the names `margen_treedump --changes yes` gives them.
+const CHANGES: [(&str, fn(&Document)); 5] = [
+    ("narrow", |doc| cssstyle::set_viewport(doc, 500, 400)),
+    ("wide", |doc| cssstyle::set_viewport(doc, 800, 600)),
+    // The last element with a style attribute gets a size.
+    ("resized", |doc| {
+        if let Some(last) = all_nodes(doc).into_iter().rev().find(|node| node.attribute("style").is_some()) {
+            last.set_attribute("style", "width: 37px; height: 23px").unwrap();
+        }
+    }),
+    // A box comes before the content of the body, and goes.
+    ("grown", |doc| {
+        let added = doc.create_element("div").unwrap();
+        added.set_attribute("style", "height: 11px").unwrap();
+        let body = body(doc);
+        body.insert_before(&added, body.first_child().as_ref()).unwrap();
+    }),
+    ("shrunk", |doc| {
+        let body = body(doc);
+        body.remove_child(&body.first_child().unwrap()).unwrap();
+    }),
+];
+
+fn body(doc: &Document) -> Node {
+    doc.node().query_selector("body").unwrap().unwrap()
+}
+
+/// After every change, a layout that is brought up to date is the one a new layout of the changed document gives.
+///
+/// In a few pages WebKit's layout depends on the layout before it (a percentage height that is resolved in one and not in the
+/// other, for example). For them, listed in changes.txt, the updated layout is compared with what the whole engine has after
+/// the same changes.
 #[test]
 fn an_update_gives_the_layout_of_the_changed_document() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/render-trees");
     let mut failures = String::new();
     for directory in ["fast/flexbox/", "fast/css-grid-layout/", "fast/table/", "fast/multicol/", "fast/replaced/"] {
         for page in pages(directory) {
             let doc = document(&page.html, 800, 600);
             let mut layout = TreeLayout::build(&doc).unwrap();
-            let mut update = |change: &str| {
+            for (index, (name, change)) in CHANGES.iter().enumerate() {
+                change(&doc);
                 layout.update().unwrap();
-                layout.dump().lines().map(|line| line.to_owned() + "\n").collect::<String>() + change
-            };
-            cssstyle::set_viewport(&doc, 500, 400);
-            let narrow = update("the viewport shrinks");
-            cssstyle::set_viewport(&doc, 800, 600);
-            let wide = update("the viewport grows back");
-            // The last element of the body gets a size, then a box comes before it, then it goes.
-            let body = doc.node().query_selector("body").unwrap().unwrap();
-            let last = all_nodes(&doc).into_iter().rev().find(|node| node.attribute("style").is_some());
-            if let Some(last) = &last {
-                last.set_attribute("style", "width: 37px; height: 23px").unwrap();
-            }
-            let resized = update("an element changes size");
-            let added = doc.create_element("div").unwrap();
-            added.set_attribute("style", "height: 11px").unwrap();
-            body.insert_before(&added, body.first_child().as_ref()).unwrap();
-            let grown = update("an element is added");
-            body.remove_child(&added).unwrap();
-            let shrunk = update("the element is removed");
-            drop(layout);
-
-            let mut expect = |change: &str, actual: &str, prepare: &dyn Fn()| {
-                prepare();
-                let fresh = TreeLayout::build(&doc).unwrap().dump() + change;
-                let problem = difference(&fresh, actual);
+                let engine = root.join(format!("{}-{name}-expected.txt", page.name.strip_suffix(".html").unwrap()));
+                let expected = std::fs::read_to_string(engine).unwrap_or_else(|_| {
+                    let changed = document(&page.html, 800, 600);
+                    CHANGES[..=index].iter().for_each(|(_, change)| change(&changed));
+                    TreeLayout::build(&changed).unwrap().dump()
+                });
+                let problem = difference(&expected, &layout.dump());
                 if !problem.is_empty() {
-                    failures += &format!("  {}: {change}\n{problem}", page.name);
+                    failures += &format!("  {}, {name}:\n{problem}", page.name);
                 }
-            };
-            expect("the element is removed", &shrunk, &|| ());
-            expect("an element changes size", &resized, &|| ());
-            expect("an element is added", &grown, &|| body.insert_before(&added, body.first_child().as_ref()).unwrap());
-            let original = document(&page.html, 800, 600);
-            let fresh = TreeLayout::build(&original).unwrap().dump();
-            failures += &difference(&(fresh + "the viewport grows back"), &wide);
-            cssstyle::set_viewport(&original, 500, 400);
-            let fresh = TreeLayout::build(&original).unwrap().dump();
-            failures += &difference(&(fresh + "the viewport shrinks"), &narrow);
+            }
         }
     }
-    assert!(failures.is_empty(), "layouts after an update that differ from a new one:\n{failures}");
+    assert!(failures.is_empty(), "layouts after an update that differ from the expected ones:\n{failures}");
 }
