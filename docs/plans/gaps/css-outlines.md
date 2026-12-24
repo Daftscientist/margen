@@ -4,11 +4,11 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 14 (14 WPT reftests); the list is [tests/css-outlines.txt](tests/css-outlines.txt) |
+| Tests in this group | 14 (14 WPT reftests) when it was opened; 2 left in [tests/css-outlines.txt](tests/css-outlines.txt) |
 | First goal (stage) | paint |
 | Crates | `boxpaint`, `paintcompose` |
 | Effort estimate | 1.5 days |
-| How sure the cause is | probable (tests and rendered pages read; the engine code was not followed to the line) |
+| How sure the cause is | checked (tests, rendered pages and engine code read) |
 
 ### Cause
 
@@ -32,3 +32,20 @@ Examples: `css/css-ui/negative-outline-offset.html`, `css/css-ui/outline-026.htm
 
 - `webkit/Source/WebCore/paint/`
 - tests next to the code you change, and this brief if the cause turns out to be different
+
+### Result (`gap-paint-2`, 2026-12-24)
+
+12 of 14 pass.
+
+Checked causes, and what was done:
+
+- **A negative offset** stops at an outline that is twice as wide and as high as its line, each direction on its own.
+- **SVG containers** drew their outline in a paint phase that SVG never reaches. They draw it after their content now, as shapes do.
+- **The outline of an inline element** goes around the taller boxes in it, and its edges are on whole pixels.
+
+What is left:
+
+| Test | Cause |
+|---|---|
+| `outline-020.html` | One pixel. The smoothed edge of a letter reaches into the outline. The outline is drawn on top, as it should be; the reference uses borders, which are drawn below the text |
+| `resize-child-will-change-transform.html` | The resize handle is painted with its box, below a child with a layer of its own (KI-8 in [KNOWN-ISSUES.md](../../KNOWN-ISSUES.md)) |

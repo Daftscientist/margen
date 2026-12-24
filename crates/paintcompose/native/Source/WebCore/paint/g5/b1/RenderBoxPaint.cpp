@@ -328,6 +328,10 @@ bool RenderBox::foregroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect
     if (!maxDepthToTest)
         return false;
 
+    // The children cover nothing outside the clip of this box, such as the background under a transparent border.
+    if (hasNonVisibleOverflow() && !overflowClipRect({ }).contains(localRect))
+        return false;
+
     for (auto& childBox : childrenOfType<RenderBox>(*this)) {
         if (!isCandidateForOpaquenessTest(childBox))
             continue;
@@ -642,8 +646,12 @@ bool RenderBox::pushContentsClip(PaintInfo& paintInfo, const LayoutPoint& accumu
     float deviceScaleFactor = protect(document())->deviceScaleFactor();
     FloatRect clipRect = snapRectToDevicePixels((isControlClip ? controlClipRect(accumulatedOffset) : overflowClipRect(accumulatedOffset, OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, paintInfo.phase)), deviceScaleFactor);
     paintInfo.context().save();
-    if (style().border().hasBorderRadius())
-        clipToPaddingBoxShape(paintInfo.context(), accumulatedOffset, deviceScaleFactor);
+    if (style().border().hasBorderRadius()) {
+        if (isControlClip)
+            clipToPaddingBoxShape(paintInfo.context(), accumulatedOffset, deviceScaleFactor);
+        else if (auto clipShape = overflowClipShape({ accumulatedOffset, borderBoxSize() }))
+            clipShape->clipToInnerShape(paintInfo.context(), deviceScaleFactor);
+    }
 
     paintInfo.context().clip(clipRect);
 

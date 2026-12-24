@@ -91,6 +91,13 @@ namespace WebCore {
             return (index < m_frameBufferCache.size() && m_frameBufferCache[index].isComplete());
         }
 
+        // Whether some of the frame has been decoded, but not all of it.
+        bool isPartialAtIndex(size_t index) const
+        {
+            assertIsHeld(m_lock);
+            return index < m_frameBufferCache.size() && m_frameBufferCache[index].isPartial();
+        }
+
         ScalableImageDecoderFrame* firstFrameBuffer();
 
     private:
@@ -138,6 +145,8 @@ namespace WebCore {
         unsigned m_delayDenominator;
         unsigned m_dispose;
         unsigned m_blend;
+        // The numbers of a cICP chunk: colour primaries, transfer function, matrix coefficients and whether the range is full.
+        std::optional<std::array<uint8_t, 4>> m_codingIndependentCodePoints;
         std::array<png_byte, 12 + 13> m_dataIHDR;
         std::array<png_byte, 12 + 256 * 3> m_dataPLTE;
         std::array<png_byte, 12 + 256> m_datatRNS;

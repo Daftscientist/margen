@@ -154,7 +154,9 @@ void LegacyRenderSVGShape::fillStrokeMarkers(PaintInfo& childPaintInfo)
 
 void LegacyRenderSVGShape::paintImplementation(PaintInfo& paintInfo, const LayoutPoint&)
 {
-    if (style().usedVisibility() != Visibility::Visible || isEmpty())
+    // An SVG filter can paint something for a shape that is hidden: a flood, for example.
+    bool isHidden = style().usedVisibility() != Visibility::Visible;
+    if (isEmpty() || (isHidden && (!style().filter().hasReferenceFilter() || paintInfo.phase == PaintPhase::EventRegion)))
         return;
 
     if (paintInfo.phase == PaintPhase::EventRegion) {
@@ -176,7 +178,7 @@ void LegacyRenderSVGShape::paintImplementation(PaintInfo& paintInfo, const Layou
     if (childPaintInfo.phase == PaintPhase::Foreground) {
         SVGRenderingContext renderingContext(*this, childPaintInfo);
 
-        if (renderingContext.isRenderingPrepared()) {
+        if (renderingContext.isRenderingPrepared() && !isHidden) {
             if (style().shapeRendering() == ShapeRendering::CrispEdges)
                 childPaintInfo.context().setShouldAntialias(false);
 
@@ -186,7 +188,7 @@ void LegacyRenderSVGShape::paintImplementation(PaintInfo& paintInfo, const Layou
         }
     }
 
-    if (style().usedOutlineWidth())
+    if (style().usedOutlineWidth() && !isHidden)
         paintOutline(childPaintInfo, IntRect(boundingBox));
 }
 

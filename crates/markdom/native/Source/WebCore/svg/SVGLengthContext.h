@@ -52,7 +52,8 @@ public:
     template<typename T>
     static FloatRect resolveRectangle(const SVGElement* context, T& element, SVGUnitTypes::SVGUnitType type, const FloatRect& viewport)
     {
-        return resolveRectangle(context, type, viewport, element.x(), element.y(), element.width(), element.height());
+        // User space is that of the element which refers to `element`. In a bounding box, an `em` is the font of `element`.
+        return resolveRectangle(type == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE ? context : &element, type, viewport, element.x(), element.y(), element.width(), element.height());
     }
 
     template<typename T>
