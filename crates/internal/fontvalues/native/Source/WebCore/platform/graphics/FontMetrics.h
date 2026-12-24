@@ -22,9 +22,28 @@
 
 #include <WebCore/FontBaseline.h>
 #include <wtf/Markable.h>
+#include <optional>
+#include <wtf/Hasher.h>
 #include <wtf/MathExtras.h>
 
 namespace WebCore {
+
+// The ascent-override, descent-override and line-gap-override descriptors of an @font-face rule, as multiples of the
+// used font size. A value that is absent (the descriptor is "normal") is the font's own.
+// https://drafts.csswg.org/css-fonts-4/#font-metrics-override-desc
+struct FontMetricsOverride {
+    std::optional<float> ascent;
+    std::optional<float> descent;
+    std::optional<float> lineGap;
+
+    bool isEmpty() const { return !ascent && !descent && !lineGap; }
+    friend bool operator==(const FontMetricsOverride&, const FontMetricsOverride&) = default;
+};
+
+inline void add(Hasher& hasher, const FontMetricsOverride& metricsOverride)
+{
+    add(hasher, metricsOverride.ascent, metricsOverride.descent, metricsOverride.lineGap);
+}
 
 class FontMetrics {
 public:
