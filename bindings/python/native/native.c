@@ -278,7 +278,21 @@ static PyMemberDef handle_members[] = {
     { NULL, 0, 0, 0, NULL },
 };
 
+// Every wrapper is made by `adopt`, with an object in it, so the functions of members.h need not look for one that is empty.
+// With this, Python refuses object.__new__(Element) as well.
+static PyObject *refuse_empty(PyTypeObject *type, PyObject *arguments, PyObject *names)
+{
+    (void)arguments;
+    (void)names;
+    PyObject *name = PyObject_GetAttrString((PyObject *)type, "__name__");
+    if (name)
+        PyErr_Format(PyExc_TypeError, "%U cannot be created directly; get one from the API that returns it", name);
+    Py_XDECREF(name);
+    return NULL;
+}
+
 static PyType_Slot handle_slots[] = {
+    { Py_tp_new, refuse_empty },
     { Py_tp_dealloc, handle_dealloc },
     { Py_tp_getset, handle_attributes },
     { Py_tp_members, handle_members },

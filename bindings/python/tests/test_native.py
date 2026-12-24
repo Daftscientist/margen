@@ -132,6 +132,18 @@ class Compiled(Common):
             with self.assertRaises(TypeError):
                 vars(web.Element)["get_attribute"](wrong, "id")
 
+    def test_there_is_no_wrapper_without_an_object(self):
+        """The compiled members pass the address on without looking at it."""
+        for make in (object.__new__, _runtime.Handle.__new__, _runtime._native.Handle.__new__, lambda cls: cls()):
+            with self.assertRaises(TypeError):
+                make(web.Element)
+
+        class Derived(web.Element):
+            pass
+
+        with self.assertRaises(TypeError):
+            object.__new__(Derived)
+
     def test_wrappers_keep_their_identity_while_others_come_and_go(self):
         document = margen.Window().document
         before = live_objects()
