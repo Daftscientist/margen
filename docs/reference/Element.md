@@ -1308,8 +1308,6 @@ its descendants too.
 
 Returns: a list of `Animation` objects.
 
-Engine: Style
-
 ```example
 animations = element.getAnimations()
 ```

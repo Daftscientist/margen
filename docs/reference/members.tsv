@@ -660,3 +660,60 @@ DOMMatrix.multiplySelf	Does another transform first, then this one. It changes t
 DOMMatrix.preMultiplySelf	Does this transform first, then another one. It changes this transform and gives it back.
 DOMMatrix.invertSelf	Turns the transform into the one that undoes it, or into `NaN` numbers if nothing can.
 DOMMatrix.setMatrixValue	Replaces the transform with one written as CSS.
+# --- animations
+Element.animate	Starts an animation from keyframes and gives it back.
+ShadowRoot.getAnimations	The animations of the elements in this tree.
+Animation.constructor	Makes an animation of an effect. It does not start until you play it.
+Animation.id	A name of your own for the animation.
+Animation.effect	What the animation changes, or null.
+Animation.timeline	The clock the animation follows, or null.
+Animation.startTime	When it started, in milliseconds on its clock. Null while it waits or is paused.
+Animation.currentTime	How far it is, in milliseconds. Set it to jump there.
+Animation.playbackRate	How fast it runs: 1 is normal, 2 is twice as fast, -1 is backwards.
+Animation.overallProgress	How far it is, from 0 to 1 over all repeats.
+Animation.playState	Whether it is `idle`, `running`, `paused` or `finished`.
+Animation.replaceState	Whether a later animation has taken its place.
+Animation.pending	Whether it is waiting for the next `advance` to start or pause.
+Animation.cancel	Stops it and takes away everything it did.
+Animation.finish	Jumps to its end.
+Animation.play	Starts it or goes on, from the start again if it had finished.
+Animation.pause	Holds it where it is.
+Animation.updatePlaybackRate	Changes its speed without a jump.
+Animation.reverse	Plays it the other way.
+Animation.persist	Keeps it when a later animation takes its place.
+Animation.commitStyles	Writes what it shows now into the `style` attribute of its element.
+Animation.rangeStart	Where on a scroll clock it starts.
+Animation.rangeEnd	Where on a scroll clock it ends.
+AnimationEffect.getTiming	The timing as you gave it: duration, delay, repeats and so on.
+AnimationEffect.getComputedTiming	The timing worked out, with how far the effect is now.
+AnimationEffect.updateTiming	Changes the parts of the timing that you give.
+KeyframeEffect.constructor	Makes an effect from an element and its keyframes, or a copy of another effect.
+KeyframeEffect.target	The element that it changes, or null.
+KeyframeEffect.pseudoElement	The part of the element that it changes, such as `::before`, or null.
+KeyframeEffect.composite	Whether its values replace the ones below, or are added to them.
+KeyframeEffect.iterationComposite	Whether each repeat starts over or builds on the one before.
+KeyframeEffect.getKeyframes	Its keyframes, with every offset filled in.
+KeyframeEffect.setKeyframes	Gives it other keyframes.
+AnimationTimeline.currentTime	The time of the clock in milliseconds, or null while it has none.
+AnimationTimeline.duration	How long the clock runs, or null for one without an end.
+DocumentTimeline.constructor	Makes another clock for the page, with a start of its own.
+ScrollTimeline.constructor	Makes a clock from the scrolling of an element.
+ScrollTimeline.source	The element whose scrolling it follows, or null.
+ScrollTimeline.axis	The direction of scrolling that it follows.
+ViewTimeline.constructor	Makes a clock from the place of an element in what scrolls it.
+ViewTimeline.subject	The element that it follows, or null.
+CSSAnimation.animationName	The name of its `@keyframes` rule.
+CSSTransition.transitionProperty	The CSS property that changes.
+AnimationEvent.constructor	Makes such an event yourself.
+AnimationEvent.animation	The animation that it is about, or null.
+AnimationEvent.animationName	The name of the `@keyframes` rule.
+AnimationEvent.elapsedTime	How long the animation had run, in seconds.
+AnimationEvent.pseudoElement	The part of the element that was animated, such as `::before`, or empty.
+TransitionEvent.constructor	Makes such an event yourself.
+TransitionEvent.animation	The transition that it is about, or null.
+TransitionEvent.propertyName	The CSS property that changed.
+TransitionEvent.elapsedTime	How long the transition had run, in seconds.
+TransitionEvent.pseudoElement	The part of the element that changed, such as `::before`, or empty.
+AnimationPlaybackEvent.constructor	Makes such an event yourself.
+AnimationPlaybackEvent.currentTime	How far the animation was, in milliseconds, or null.
+AnimationPlaybackEvent.timelineTime	The time of its clock, in milliseconds, or null.
