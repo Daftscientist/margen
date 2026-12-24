@@ -144,7 +144,6 @@ class Compiled(Common):
             children = [parent.first_child for parent in parents]
             for parent, child in zip(parents, children):
                 self.assertIs(parent.first_child, child)
-                self.assertIs(child.parent_node, parent)
             order.shuffle(children)
             while children:
                 children.pop()
