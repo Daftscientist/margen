@@ -1025,7 +1025,8 @@ interactivity-inert-all.html	1/1	Lpn7
 interactivity-inert-animated.html	0/1	LKpE
 interactivity-inert-click.html	1/2	cKm5
 	F	Click event should work …ivity change~XBV9
-interactivity-inert-focus.html	0/3	DM38bOQBhlvc
+interactivity-inert-focus.html	2/3	DM38hlvc
+	F	Focus non-inert input in…ert ancestry~bOQB
 interactivity-inert-fullscreen-ua.html	0/5	7mtACSWFVE2KYcC4iI_B
 interactivity-inert-html-attribute-ua.html	1/4	Otls
 	F	Author interactivity:aut…ement itself~di7_
@@ -1034,18 +1035,7 @@ interactivity-inert-html-attribute-ua.html	1/4	Otls
 interactivity-inert-modal-dialog-ua.html	0/6	47DEKLi4Uw01_8f9gHkok2Wy
 outline-017.html	0/3	MV1YRa72aHUx
 outline-018.html	0/1	t6EG
-outline-width-rounding.tentative.html	1/12	rDP_
-	F	0.1px
-	F	0.25px
-	F	0.5px
-	F	0.9px
-	F	0px
-	F	1.25px
-	F	1.5px
-	F	1px
-	F	2.75px
-	F	2.99px
-	F	2px
+outline-width-rounding.tentative.html	12/12	4zFADwivM6PJPwAyQgz1Szg7Z3krdHYUim7wk-IGrDP_w8wy
 parsing/canonical-order-outline-sub-properties-001.html	11/26	5SHU8GBE8fc4GzsPMVVBdtjWknL9q94iv6YGxU-SykTr
 	F	testing outline: 4px
 	F	testing outline: 4px dotted invert

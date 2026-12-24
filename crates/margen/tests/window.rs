@@ -2,6 +2,7 @@
 //!
 //! One test, which makes its windows on its own thread (tests/threads.rs makes them on others).
 
+use margen::html::HtmlSelectElement;
 use margen::{Engine, Window, WindowInit};
 
 fn window(html: &str, engines: Vec<Engine>) -> Window {
@@ -81,6 +82,33 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
     let script = doc.query_selector("script").unwrap().unwrap();
     assert_eq!(script.text_content().as_deref(), Some("document.body.textContent = 'changed'"));
     assert_eq!(page.get_computed_style(&b, None).unwrap().get_property_value("color").unwrap(), "rgb(0, 128, 0)", "inline style applies");
+
+    // What a page in a WebKit browser has: date inputs, and shadow trees written in the HTML.
+    let page = window(
+        "<input type=date min=2026-02-01 value=2026-01-01><div><template shadowrootmode=open><p>in the shadow tree</p></template></div>",
+        vec![],
+    );
+    assert!(page.document().query_selector("input:out-of-range").unwrap().is_some(), "the date is before the first one allowed");
+    assert!(page.document().query_selector("template").unwrap().is_none(), "the template became the shadow tree of the <div>");
+
+    // Enabling an option selects it when the drop-down had only disabled ones; a selection that was cleared stays cleared.
+    let page = window("<select><option>a</option><option disabled>b</option></select><select><option disabled>a</option></select><select></select>", vec![]);
+    let selects = page.document().query_selector_all("select").unwrap();
+    let select = |i| HtmlSelectElement::downcast(&selects.item(i).unwrap().unwrap()).unwrap();
+    let option = |select: &HtmlSelectElement| select.query_selector("option[disabled]").unwrap().unwrap();
+    let (cleared, all_disabled) = (select(0), select(1));
+    cleared.set_selected_index(-1).unwrap();
+    option(&cleared).remove_attribute("disabled").unwrap();
+    cleared.query_selector("option").unwrap().unwrap().set_attribute("disabled", "").unwrap();
+    assert_eq!(cleared.selected_index(), -1);
+    assert_eq!(all_disabled.selected_index(), -1, "a disabled option is not selected by default");
+    option(&all_disabled).remove_attribute("disabled").unwrap();
+    assert_eq!(all_disabled.selected_index(), 0);
+    let (filled, group) = (select(2), page.document().create_element("optgroup", None).unwrap());
+    group.append_child(&page.document().create_element("option", None).unwrap()).unwrap();
+    filled.append_child(&group).unwrap();
+    group.set_attribute("disabled", "").unwrap();
+    assert_eq!(filled.selected_index(), 0, "an option that is disabled after it was selected stays selected");
 
     // The other content types.
     let xhtml = Window::new(WindowInit { html: Some("<html xmlns='http://www.w3.org/1999/xhtml'><body><p>x</p></body></html>".into()), content_type: Some("application/xhtml+xml".into()), ..Default::default() }).unwrap();

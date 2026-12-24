@@ -1,6 +1,7 @@
 # Expected results of the script tests in css/css-highlight-api/ (scripts/verify/wpt_script_baseline.py has the format).
 Highlight-iteration-with-modifications.html	0/6	69HNK-n1Rb4bhD4lkPuiv3bD
 Highlight-iteration.html	0/25	1_t73seb5MAF6vO3AdmRFcWzGYA2GkZUI9LgIOd7PQi8QI-SS4ejSfoMY6AxariebHXAcd-ZdL1OdmAOgVEGiZApjwcQnGx3wJQw
+Highlight-setlike-tampered-Set-prototype.html	0/2	47DE9Vyh
 Highlight-setlike.html	0/29	2wj-2x5O6ZRP74DJ8Yc6AE58ALrsAiXMD4BkDYYJE6p3EZ4TGBkwLnRnMPnGMZ4-PyybTilCWAz9dPrkebhXgJXGj8ANk_auo2v0pUNyu9kCuHKNzLUb
 HighlightRegistry-highlightsFromPoint-ranges.html	0/1	Mckw
 HighlightRegistry-highlightsFromPoint.html	1/8	E_q3

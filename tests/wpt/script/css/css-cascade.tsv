@@ -57,18 +57,18 @@ all-prop-revert-layer-noop.html	114/114
 	+	w-LX
 	+	y4brGhyWxtpeBuZi
 	+	zKqsTWif_V
-all-prop-revert-layer.html	363/363	
+all-prop-revert-layer.html	366/366	
 	+	-LEM_oLas8ecReqPm8Yqii
 	+	0HlYO9ze4Lhu1mRi
 	+	18Pe97CA8_CpbDFhP_iTILaL1h0Wjer
-	+	23cmLR4SC7WovZm4yYEyff
+	+	23cmLR4SC7WovZm4meGyYEyff
 	+	37uI8M3IdCNMkTN4TzDZJFazxooYpR4sDw
 	+	44njD60
 	+	5PvkT_M_9-
 	+	610P7QCew4qE-
 	+	77YEFaxUkrXAC
 	+	82YNbD5cByltS
-	+	90-iEpWGmAOyjSz5WbHchWdAFmTT
+	+	90-iEpWGmAOyjQQUSz5WbHchWdAFmTT
 	+	ALALTANfwkurF
 	+	BLRvUwpY0opIz
 	+	C-GsHCUHPKhQUz33
@@ -107,7 +107,7 @@ all-prop-revert-layer.html	363/363
 	+	j3cR9K5NeqirTkjN
 	+	k3Og8SrKhXLm0Rx_ScmTpMf_V
 	+	lAUzGSaZtLechr9U
-	+	meLW
+	+	mEvseLW
 	+	nTPi
 	+	o_oAfzkiOBt5P
 	+	pSs5
@@ -226,10 +226,7 @@ layer-rules-cssom.html	6/10	0a4sQ1v_mvKLqrp1rxh8z7r2
 	N	Import into named layer
 	N	Import without layer
 layer-stylesheet-multi-adoption.html	0/1	MTiZ
-layer-vs-inline-style.html	1/4	a7uq
-	F	Important inline style >…ayered style~EtO7
-	F	Important inline style >…ayered style~zrbO
-	F	Normal inline style > normal layered style
+layer-vs-inline-style.html	4/4	EtO7I8kaa7uqzrbO
 layers-basic.html	1/1	ZGkF
 parsing/layer-import-parsing.html	13/13	7rSZCcJpEnxyFfxjZLgjcDFMd5sAdOA7el1PgmCYvUxcvWoVxQWz
 parsing/layer.html	11/11	1Wh75FXX8eI3ELoZG5-lO2m4YT7WYnLXaV8Dnag1xJlP
@@ -317,7 +314,8 @@ scope-nesting.html	9/24	1BSW8iJcG5kGPpwuQ14b_xWAvmZfvv19yoek
 scope-overlapping-has.html	1/1	aDgx
 scope-proximity.html	0/5	7pKyHV2PUJXpdT6Yi2Tt
 scope-rule-attr-with-colons.html	1/1	tygf
-scope-shadow.html	0/9	89wDADdCKbtXNB-4Y3YziGj2mvoGnFRovNeu
+scope-shadow.html	8/9	89wDADdCKbtXNB-4Y3YziGj2mvoGnFRo
+	F	Implicit @scope in construted stylesheet
 scope-specificity.html	11/11	-rpm2qSW3VrrGDuNMHsqUZUAY9K7_gjBku8Mu-NyuMOZ
 scope-starting-style.html	0/1	IK2p
 scope-style-sharing-001.html	0/13	2cj_2jpn88AtMvkXN3pmRA7aS5iicmw9evOCnNsZrR3Ny63WzL-7

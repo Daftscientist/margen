@@ -4240,5 +4240,8 @@ transform_translate_min.html	1/1	99J3
 transform_translate_neg.html	0/1	K_fG
 transform_translate_second_omited.html	0/1	ifWP
 transform_translate_zero.html	0/1	kKJm
-transforms-support-calc.html	0/7	CTFQSqE8W2AydiG-s8-wso2pzxx4
+transforms-support-calc.html	4/7	SqE8W2AydiG-zxx4
+	F	perspective-origin supports calc
+	F	transform supports calc
+	F	transform-origin supports calc
 translate-getComputedStyle.html	1/1	lGT4

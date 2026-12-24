@@ -552,6 +552,14 @@ void ManualSlotAssignment::slotManualAssignmentDidChange(HTMLSlotElement& slot, 
     DOMLayerRegistry::render().tearDownRenderersAfterSlotChange(*shadowRootHost);
     shadowRootHost->invalidateStyleForSubtree();
 
+    // A slot with dir=auto takes its direction from the nodes assigned to it.
+    for (Ref affectedSlot : affectedSlots) {
+        if (affectedSlot->selfOrPrecedingNodesAffectDirAuto())
+            affectedSlot->updateEffectiveTextDirection();
+    }
+    if (slot.selfOrPrecedingNodesAffectDirAuto())
+        slot.updateEffectiveTextDirection();
+
     if (!shadowRoot.shouldFireSlotchangeEvent())
         return;
 
