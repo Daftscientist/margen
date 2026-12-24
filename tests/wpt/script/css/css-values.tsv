@@ -3426,7 +3426,8 @@ tree-counting/sibling-index-keyframe-transform-dynamic.html	0/2	2-lci0zE
 tree-counting/sibling-index-keyframe-value-dynamic.html	0/2	2-lci0zE
 tree-counting/sibling-index-linear-gradient-gcs.html	2/3	V3Ejf4TZ
 	F	Check that sibling-index…cross-fade()~L7JW
-tree-counting/tree-scoped-sibling-function.html	0/2	AyW0k6Fn
+tree-counting/tree-scoped-sibling-function.html	1/2	AyW0
+	F	sibling-index() and sibl… with ::part~k6Fn
 tree-counting/trig-functions-in-gradient-position.html	1/1	81QW
 tree-counting/trig-functions-with-runtime-angle-arguments.html	3/4	44-TAsuexZJ2
 	F	transform rotate(): cos(…s to radians~dohI

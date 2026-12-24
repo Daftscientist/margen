@@ -314,7 +314,8 @@ scope-nesting.html	9/24	1BSW8iJcG5kGPpwuQ14b_xWAvmZfvv19yoek
 scope-overlapping-has.html	1/1	aDgx
 scope-proximity.html	0/5	7pKyHV2PUJXpdT6Yi2Tt
 scope-rule-attr-with-colons.html	1/1	tygf
-scope-shadow.html	0/9	89wDADdCKbtXNB-4Y3YziGj2mvoGnFRovNeu
+scope-shadow.html	8/9	89wDADdCKbtXNB-4Y3YziGj2mvoGnFRo
+	F	Implicit @scope in construted stylesheet
 scope-specificity.html	11/11	-rpm2qSW3VrrGDuNMHsqUZUAY9K7_gjBku8Mu-NyuMOZ
 scope-starting-style.html	0/1	IK2p
 scope-style-sharing-001.html	0/13	2cj_2jpn88AtMvkXN3pmRA7aS5iicmw9evOCnNsZrR3Ny63WzL-7

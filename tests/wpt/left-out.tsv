@@ -147,7 +147,7 @@ css/css-position	no-result	11
 css/css-position	print	3
 css/css-position	script	145
 css/css-position	server	2
-css/css-properties-values-api	no-result	3
+css/css-properties-values-api	no-result	2
 css/css-properties-values-api	script	6
 css/css-pseudo	no-result	13
 css/css-pseudo	reference	6
@@ -157,7 +157,7 @@ css/css-rhythm	frame	3
 css/css-rhythm	media	1
 css/css-ruby	frame	2
 css/css-ruby	script	29
-css/css-shadow	no-result	33
+css/css-shadow	no-result	32
 css/css-shadow	script	80
 css/css-shapes	no-result	1
 css/css-shapes	script	9
@@ -217,7 +217,7 @@ css/geometry	no-result	27
 css/mediaqueries	no-result	28
 css/mediaqueries	script	10
 css/motion	script	10
-css/selectors	no-result	13
+css/selectors	no-result	11
 css/selectors	remote	4
 css/selectors	script	117
 css/selectors	server	3
@@ -254,7 +254,7 @@ html/rendering	script	78
 html/rendering	server	3
 html/semantics	frame	1
 html/semantics	media	1
-html/semantics	no-result	297
+html/semantics	no-result	296
 html/semantics	print	2
 html/semantics	script	298
 html/semantics	server	8
@@ -284,7 +284,7 @@ resize-observer	server	1
 scroll-animations	no-result	56
 scroll-animations	print	2
 scroll-animations	script	50
-selection	no-result	67
+selection	no-result	65
 selection	print	1
 selection	script	56
 shadow-dom	no-result	48

@@ -37,15 +37,15 @@ Every crate runs its engine code on one engine thread, started on first use, so 
 
 ## Web-platform-tests
 
-Two results, measured on 2026-12-23. They test different things on different builds, so they are not added together:
+Two results, measured on 2026-12-24. They test different things on different builds, so they are not added together:
 
 | Tests | Passing | What they say |
 |---|---:|---|
 | Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 31,719 of 35,268 (89.9%) | How well Margen renders and computes styles |
-| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 210,987 of 323,257 (65.3%) | How much of the web API works for a program today. Of those that do not pass, 41% need running animations and 20% layout, which the engine has and the `Window` does not reach yet; 17% need an interface that is not in the C interface yet; and in 16% the engine gave another answer ([all groups](TESTING.md#running-a-page-under-bun)) |
+| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 212,640 of 323,431 (65.7%) | How much of the web API works for a program today. Of those that do not pass, 42% need running animations and 21% layout, which the engine has and the `Window` does not reach yet; 18% need an interface that is not in the C interface yet; and in 15% the engine gave another answer ([all groups](TESTING.md#running-a-page-under-bun)) |
 
-Together they enroll 32,592 of 41,488 applicable test files (78.6% coverage).
+Together they enroll 32,599 of 41,488 applicable test files (78.6% coverage).
 
-**One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Rust, C and C++ make every call and get what Bun got, but for differences that are listed with their reasons. Python has the whole API since 2026-12-23 and makes every call too: all 9,865,840 calls of the 9,658 enrolled pages. The `margen` package for Bun is not what runs the pages, so they do not test it.
+**One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Rust, C and C++ make every call and get what Bun got, but for differences that are listed with their reasons. Python has the whole API since 2026-12-23 and makes every call too: all 9,869,575 calls of the 9,665 enrolled pages. The `margen` package for Bun is not what runs the pages, so they do not test it.
 
 The results per area are in the [README](../README.md#web-platform-tests-results), and [TESTING.md](TESTING.md#web-platform-tests-conformance-and-coverage) says how they are measured.

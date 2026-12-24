@@ -11,10 +11,10 @@ The first number is `main` before the package, the second is after it. "Days lef
 <!-- script-groups:begin -->
 | Group | What | Whose | Failed before | Tests failing | Days left |
 |---|---|---|---|---|---|
-| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 287 | 16 | 1 |
-| [301](#301) | The window's document has WebCore's bare settings: no date, time, colour, month and week inputs | engine | 708 | 705 | 0.5 |
-| [302](#302) | `popover="hint"` is switched off | engine | 2,100 | 772 | 0.2 |
-| [303](#303) | `<template shadowrootmode>` in a window's HTML makes no shadow tree | engine | 56 | 48 | 0.2 |
+| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 287 | 18 | 1 |
+| [301](#301) | The window's document has WebCore's bare settings: no date, time, colour, month and week inputs | engine | 708 | 83 | 0.5 |
+| [302](#302) | `popover="hint"` is switched off | engine | 2,100 | 2 | 0.2 |
+| [303](#303) | `<template shadowrootmode>` in a window's HTML makes no shadow tree | engine | 56 | 4 | 0.2 |
 | [304](#304) | Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers | C interface | 65 | 70 | 2 |
 | [305](#305) | Single defects | engine | 42 | 1 | 2 |
 | [306](#306) | A click activated more than one element of its path | engine | 88 | 0 | - |
@@ -27,19 +27,19 @@ The first number is `main` before the package, the second is after it. "Days lef
 | [324](#324) | `FormData` to read, element reflection of ARIA and other members | C interface | 28 | 25 | 2 |
 | [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,813 | 1,809 | - |
 | [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 334 | 317 | - |
-| [332](#332) | Needs layout or rendering | layout | 202 | 205 | - |
+| [332](#332) | Needs layout or rendering | layout | 202 | 204 | - |
 | [333](#333) | Needs simulated keys and mouse, or WPT's server | test layer | 2 | 2 | - |
 | [334](#334) | Decoding bytes, and parsing with scripts switched on | left out on purpose | 18 | 18 | - |
 | [335](#335) | Events of devices, messages, storage and touch | left out on purpose | 22 | 22 | - |
-| [336](#336) | `<dialog>` and the Fullscreen API | left out on purpose | 47 | 40 | - |
+| [336](#336) | `<dialog>` and the Fullscreen API | left out on purpose | 47 | 36 | - |
 | [340](#340) | ARIA attributes reflected as enumerations | not in WebKit 2.54.3 | 1,180 | 1,160 | - |
 | [341](#341) | Customizable `<select>` | not in WebKit 2.54.3 | 101 | 96 | - |
-| [342](#342) | Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups | not in WebKit 2.54.3 | 297 | 194 | - |
+| [342](#342) | Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups | not in WebKit 2.54.3 | 297 | 148 | - |
 | [343](#343) | Streaming and positional HTML insertion | not in WebKit 2.54.3 | 28 | 28 | - |
 | [344](#344) | Observables | not in WebKit 2.54.3 | 5 | 5 | - |
-| [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 126 | 125 | - |
+| [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 126 | 119 | - |
 | [346](#346) | Attributes of processing instructions | not in WebKit 2.54.3 | 1 | 1 | - |
-| | **All** | | **8,077** | **5,762** | |
+| | **All** | | **8,077** | **4,271** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
@@ -73,15 +73,15 @@ What is left, 16 tests:
 
 ### 301
 
-**The window's document has WebCore's bare settings.** `Settings::create()` leaves date, time, colour, month and week inputs, `<datalist>` and form validation messages off; WebKitGTK turns them on. Such an input behaves as a text input. The fix is a short list of settings in `crates/margen/shim/window.cpp`, a file this package may only read, so it was handed over as a patch ([Result](#result)).
+**The window's document has WebCore's bare settings.** `Settings::create()` leaves date, time, colour, month and week inputs, `<datalist>` and form validation messages off; WebKitGTK turns them on. Such an input behaved as a text input. **Done:** `createWindowSettings()` in `crates/margen/shim/window.cpp` turns them on. Most of the tests that are left use the newer colour syntax of `<input type=color>`.
 
 ### 302
 
-**`popover="hint"` is a setting that WebKit has off.** The feature is complete in WebKit 2.54.3 and in the standard. The same patch turns it on.
+**`popover="hint"` is a setting that WebKit has off.** The feature is complete in WebKit 2.54.3 and in the standard. **Done:** the window turns it on.
 
 ### 303
 
-**`<template shadowrootmode>` in the HTML given to a `Window` stays a template.** The window parses its HTML without the policy that a page has. The same patch passes it. Many tests of shadow trees fail only because their page is written that way.
+**`<template shadowrootmode>` in the HTML given to a `Window` stays a template.** The window parsed its HTML without the policy that a page has. **Done:** it makes a shadow tree now. Many tests of shadow trees failed only because their page is written that way.
 
 ### 305
 
@@ -193,13 +193,13 @@ These are for the package that completes the C interface.
 
 ## Result
 
-8,077 failures became 5,762 on 2026-12-23. In all script tests 4,505 more pass (206,482 to 210,987), because the fixes in the test layer also help the pages of `css/`, `svg/` and `pointerevents/`; 67 more pages are enrolled. Two tests went from PASS to FAIL, both of which had passed for the wrong reason, and one page with 1 passing test left the expected results because it now reaches a crash ([KI-20, KI-21 and KI-22](../../KNOWN-ISSUES.md)).
+8,077 failures became 4,271. In all script tests 6,158 more pass (206,482 to 212,640), because the fixes also help the pages of `css/`, `svg/` and `pointerevents/`; 74 more pages are enrolled. Four tests went from PASS to FAIL, all of which had passed for the wrong reason ([KI-20, KI-22 and KI-23](../../KNOWN-ISSUES.md)).
 
 | Done in | What |
 |---|---|
 | The engine (`domtree`, `markdom`) | Groups 300 and 306, and the single defects of 305 |
+| The window (`margen`) | Its settings and its parser policy: groups 301, 302 and 303 |
+| `fontcore` | The crash of KI-21 |
 | The test layer | Groups 310 and 311 |
 
-**Handed over as a patch**, with tests, because the files belong to other packages: the window's settings and its parser policy (groups 301, 302 and 303, 1,525 tests in this list), and the crash of KI-21 in `fontcore`. A run of every script test with the patch gave 212,640 passes, 1,653 more, and left 4,271 failures in this list: 83 in group 301, most of them colours in the newer syntax of `<input type=color>`, 2 in group 302 and 4 in group 303.
-
-**Next, by tests per day of work:** that patch; then a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). More than half of what is left, 3,815 tests, is left out on purpose or not in WebKit 2.54.3.
+**Next, by tests per day of work:** a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). Most of what is left, 3,759 tests, is left out on purpose or not in WebKit 2.54.3.

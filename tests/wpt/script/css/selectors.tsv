@@ -203,10 +203,7 @@ class-prefix-selector-queryselector.tentative.html	4/6	CvEe_djhlHKCn-A6
 class-selector-change.html	1/1	Xs_1
 class-selector-escape-exclamation.html	1/1	BM1k
 dir-pseudo-on-bdi-element.html	5/5	5t9pCJKzRAEfqHwTroS5
-dir-pseudo-on-input-element.html	17/20	93H_EwDrH7EgJOO3LQxCTm9xZBgFd6Eyj0iSk5gZlDS6nR84oZYWsKeUtNdfvIfFz0pL
-	F	input element whose type… color state~6_SY
-	F	input element whose type…e date state~JJKi
-	F	input element whose type…e time state~Sah7
+dir-pseudo-on-input-element.html	20/20	6_SY93H_EwDrH7EgJJKiJOO3LQxCSah7Tm9xZBgFd6Eyj0iSk5gZlDS6nR84oZYWsKeUtNdfvIfFz0pL
 dir-selector-auto.html	22/22	1C1e3rOaB27dBWbGGEVgHzLKK7gDKORaUEC0Xv09bMIhdxmsen3WjhpYl5oApEN6peqRqfF3rQOGw1YVwfuvzK5V
 dir-selector-querySelector.html	4/4	Rc-3SmjNUqq5yqJu
 featureless-006.html	44/46	01dC0cvR6XBg7Wz98wu9DOQ2Fv2bFz7IG1vtHlXzIIJWJBBdK558L-xsL5exLvPvMv1dN9VpPrHsRY1RTjxgUKp4V-iWV7WmWJRO_8B8_Tyg_zYqaby8b4DybgSMcbeCcfP7jsHOlAx_mpzAo6lVr8oOtXWIuRC8vCihytD3z1uUzVod
@@ -907,6 +904,7 @@ invalidation/has-with-nth-child.html	5/5	5SWu6lpmDONtTerZmef8
 invalidation/has-with-pseudo-class.html	40/41	-KO--Oah0i-w2Cvp4TBIBQq9BTT7CCTmDdpkE5aPEQr-H1HcH81zKqQmLX1SLsXYQJbbRz6BTMDSTv4mU57RURDlUdI6WF6IWKY2ZNvf_SBHaU-Ne1yDgH-Uia_ulmqgp-cTp85jpNPwpjUAqEz2rKcFsrIzufCP
 	F	Set checked on checkbox, testing subject
 invalidation/heading-pseudo-class-in-has-with-headingoffset.html	56/56	-0AC-pUA254l2BkH2TkB2tE94VU54xBG63ML9g-yAPNCAZzIApIAB0cFBuZqDJh_DvV9G0M6GQorI3QpM7IfML3YPDbxQ4LDQuBOR3PsSSkNSmw2SqDAVm1CW0LfWPUcZTE7Ze0oZpPga70Wb9DhbQeJbYZrbrrDbv67dKfDh6OajdT6lD8Mlzp_nHJJnan2nwR7ojJmpumNvEBKvZ4Evh7Sw-srwDLj
+invalidation/heading-pseudo-class-in-has-with-slot-reassignment.html	39/39	0VtN0mjd1Xcm1Zom2IRb3b9y4p-J4sMEAhNfBPyhCJtsCronDJh_GcZhIclCLTQILk_HN99NO9stPDbxQpARR3PsRZvaShXQXCMjZ4dWZBdCaFQYbr-8eL8AgCSmj8fDj8kijvtUk-03o3lJsNCMvh7SxsEe
 invalidation/heading-pseudo-class-in-has.html	72/72	
 	+	-lwS
 	+	0_NDtT-
@@ -956,8 +954,25 @@ invalidation/heading-pseudo-class-in-has.html	72/72
 invalidation/host-context-pseudo-class-in-has.html	4/6	72ZaEKUnGaCvgp67
 	F	After adding 'a' to #hos…bject1 color~76sx
 	F	After adding 'a' to #hos…bject2 color~jzmD
-invalidation/host-has-shadow-tree-element-at-subject-position.html	1/2	vmPw
-	E	
+invalidation/host-has-shadow-tree-element-at-nonsubject-position.html	10/26	13tq4E4YVRWJcdL6eBBtgjlLheTLl_9_sNIEvmPw
+	F	Add .ancestor to #shadow….descendant)~rI6K
+	F	Add .child to #shadow_child
+	F	Add .child to #shadow_ch….descendant)~rRar
+	F	Add .descendant to #shadow_child
+	F	Add .descendant to #shadow_descendant
+	F	Add .descendant to #shad….grand_child~Z8JX
+	F	Add .grand_child to #shadow_descendant
+	F	Add .host_context to #host
+	F	Insert #child_in_middle.…shadow_child~0DNj
+	F	Insert #first_child.desc… shadow root~rWno
+	F	Insert #grand_child.desc…w_descendant~FcIu
+	F	Insert #last_child.desce… shadow root~XOCL
+	F	Remove .ancestor from #s….descendant)~JJfW
+	F	Remove .child from #shad….descendant)~P3wA
+	F	Remove .descendant from ….grand_child~H1H4
+	F	Remove .grand_child from…w_descendant~Uyqt
+invalidation/host-has-shadow-tree-element-at-subject-position.html	25/26	0DNj13tq2faJ4E4YFcIuH1H4JJfWP3wAUyqtVRWJXOCLZ8JXcdL6eBBtgjlLheTLjUR6lSEHl_9_rI6KrRarrWnosNIEvmPwyUcZ
+	F	Add .grand_child to #shadow_descendant
 invalidation/host-pseudo-class-in-has.html	2/4	nnptqCyu
 	F	After adding 'a' to #hos…bject1 color~epFY
 	F	After adding 'a' to #hos…bject2 color~tdu7

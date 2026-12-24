@@ -44,8 +44,8 @@ Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23),
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 31,711 of 35,268 pass (89.9%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
-| Web-platform-tests, script tests under Bun | 210,987 of 323,257 pass (65.3%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
-| Web-platform-tests, coverage | 32,592 of 41,488 applicable test files are enrolled (78.6%): 22,934 by the engine tests, and 9,658 more by the script tests |
+| Web-platform-tests, script tests under Bun | 212,640 of 323,431 pass (65.7%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
+| Web-platform-tests, coverage | 32,599 of 41,488 applicable test files are enrolled (78.6%): 22,934 by the engine tests, and 9,665 more by the script tests |
 | LayoutTests reftests | 1,902 of 2,133 tests pass (89.2%) |
 | LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
@@ -131,7 +131,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. Its `Window` has no layout and no running animations yet |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 31,711 of 35,268 (89.9%) | 210,987 of 323,257 (65.3%) |
+| Result | 31,719 of 35,268 (89.9%) | 212,640 of 323,431 (65.7%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 
@@ -233,18 +233,18 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-23, 12,037 pages were run and 9,658 enrolled, with 323,257 cases, of which 210,987 pass. Of the other pages, 1,699 came to no result and 680 did not test the engine. The run sorts the 112,270 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
+In the run of 2026-12-24, 12,037 pages were run and 9,665 enrolled, with 323,431 cases, of which 212,640 pass. Of the other pages, 1,692 came to no result and 680 did not test the engine. The run sorts the 110,791 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
 
 | Why cases do not pass | Cases | Share | Pages |
 |---|---:|---:|---:|
-| Animations and transitions do not run in the window | 46,237 | 41.2% | 958 |
-| The window has no layout, so no positions and sizes | 22,914 | 20.4% | 2,290 |
-| An interface or member is not in the C interface yet | 19,413 | 17.3% | 1,694 |
-| The engine gave another answer than the test expects | 18,226 | 16.2% | 1,856 |
-| Timed out, or never started because an earlier test did not end | 3,468 | 3.1% | 193 |
-| Switched off by a setting of the engine | 1,116 | 1.0% | 64 |
-| Needs simulated keys and mouse, or WPT's own server | 535 | 0.5% | 281 |
-| The page itself ended with an error or ran out of time | 290 | 0.3% | 290 |
+| Animations and transitions do not run in the window | 46,241 | 41.7% | 960 |
+| The window has no layout, so no positions and sizes | 22,985 | 20.7% | 2,298 |
+| An interface or member is not in the C interface yet | 19,491 | 17.6% | 1,703 |
+| The engine gave another answer than the test expects | 16,643 | 15.0% | 1,764 |
+| Timed out, or never started because an earlier test did not end | 3,491 | 3.2% | 194 |
+| Switched off by a setting of the engine | 1,049 | 0.9% | 64 |
+| Needs simulated keys and mouse, or WPT's own server | 537 | 0.5% | 283 |
+| The page itself ended with an error or ran out of time | 283 | 0.3% | 283 |
 | Needs a document in a frame or another window | 71 | 0.1% | 46 |
 
 Animations and layout are parts of the engine that the `Window` of `libmargen` does not reach yet; the whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer. For the DOM and HTML they are sorted by what has to change in [plans/gaps/script-dom-html.md](plans/gaps/script-dom-html.md).
@@ -281,12 +281,12 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,658 | 9,658 | 9,865,840 | 3,830 | 1,202,847 | 0 | 1,700 | 0 |
-| Rust | 9,658 | 9,658 | 9,865,840 | 3,830 | 1,202,847 | 0 | 1,458 | 0 |
-| C | 9,658 | 9,658 | 9,865,840 | 3,830 | 1,202,847 | 0 | 1,772 | 0 |
-| C++ | 9,658 | 9,658 | 9,865,840 | 3,830 | 1,202,847 | 0 | 1,642 | 0 |
+| Python | 9,665 | 9,665 | 9,869,575 | 4,139 | 1,188,270 | 0 | 1,486 | 0 |
+| Rust | 9,665 | 9,665 | 9,869,575 | 4,139 | 1,188,270 | 0 | 1,467 | 0 |
+| C | 9,665 | 9,665 | 9,869,575 | 4,139 | 1,188,270 | 0 | 1,587 | 0 |
+| C++ | 9,665 | 9,665 | 9,869,575 | 4,139 | 1,188,270 | 0 | 1,578 | 0 |
 
-Replayed on 2026-12-23 at commit [`be153969`](https://github.com/Daftscientist/margen/commit/be1539690865a4fd40f95da41ec7951a5ecd86f3) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,772 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-24 at commit [`338b8307`](https://github.com/Daftscientist/margen/commit/338b8307b) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,587 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 149 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 <!-- replay-results:end -->
 

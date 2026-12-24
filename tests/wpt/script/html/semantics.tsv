@@ -669,90 +669,64 @@ forms/attributes-common-to-form-controls/formAction_document_address.html	6/7	5k
 	E	
 forms/attributes-common-to-form-controls/formaction.html	8/8	9aZaBN5mFwtMTgxtbwZ-euXLw5D4z73k
 forms/beforeinput.tentative.html	0/16	0ExY29D289l48NGrJus9LLRuMKAub4rjgKwTh0KmjJXglwyAo98-qfuQu2ZavJb3
-forms/constraints/form-validation-checkValidity.html	92/123	
-	+	0CtH
+forms/constraints/form-validation-checkValidity.html	122/123	
+	+	-MBjw5-
+	+	0CtHNU-
 	+	1PhEkVk
-	+	3NsXpXN
+	+	32LeNsXXxbpXN
 	+	43FhOyv
 	+	5LPk
-	+	68CJY0XczL
+	+	68CJY0XczLlfTuH2
 	+	7jNW
 	+	8IGbgjS
 	+	9OiB
-	+	AtOh
+	+	AEbhtOh
 	+	CeCpzSk
-	+	DD_ZKduWN4_dGhZltwC
+	+	DAcXD_ZKduWN4_dGhZlpljtwC
 	+	E3UmkBR
 	+	FUE9hl5ncX
-	+	G0AuZFV
-	+	H81ECKg
+	+	G0AuT7wZFV
+	+	H-LV81ECKg
 	+	I-saAS8
-	+	JORO
+	+	JOROhDlnft
 	+	KEtwcRN
+	+	LBrm
 	+	N1MaHsE
 	+	OjDT
 	+	Qre1
 	+	RgBL
-	+	S47pHmSeAJs1O
+	+	S47pHmS_A2eAJs1OyBp
 	+	T4gZHUc
 	+	UGjY
-	+	VN2u
-	+	WgQp
-	+	XxUk
-	+	YVtZnYEwh9
-	+	ZSFLtlt
-	+	a08miFf
-	+	bUqi
+	+	VHWzN2ucpQ
+	+	WgQpzFm
+	+	XWWCxUk
+	+	YRJZVtZnYEwh9
+	+	ZSFLkkWtlt
+	+	a08miFflM4
+	+	bFVfUqi
 	+	cBU0EE4VZ3
-	+	d-B27jAbfp
+	+	d-B27jAB1Zbfp
 	+	eVAeljsxLn
 	+	h9LlPcfhBg
 	+	jtp9
 	+	khqz
-	+	l12R1aPSaWWCXdUR
+	+	l12R1aPSaWWCXXlCdUR
 	+	n3JKTr3W2PpMzsFn
 	+	o46V
 	+	qD3E
 	+	r-Qq
 	+	t0jCqbU
-	+	xH8ErsW
+	+	v8F_
+	+	wYhd
+	+	xH8EqqbrsW
 	E	
-	F	[INPUT in DATE status] s… (in a form)~-MBj
-	F	[INPUT in DATE status] s… (in a form)~AEbh
-	F	[INPUT in DATE status] s… (in a form)~JhDl
-	F	[INPUT in DATE status] s… an overflow~6uH2
-	F	[INPUT in DATE status] s…an underflow~alM4
-	F	[INPUT in DATE status] s…tep mismatch~DAcX
-	F	[INPUT in DATETIME-LOCAL… (in a form)~VHWz
-	F	[INPUT in DATETIME-LOCAL… (in a form)~YRJZ
-	F	[INPUT in DATETIME-LOCAL… (in a form)~lXlC
-	F	[INPUT in DATETIME-LOCAL… an overflow~dB1Z
-	F	[INPUT in DATETIME-LOCAL…an underflow~VcpQ
-	F	[INPUT in DATETIME-LOCAL…tep mismatch~0NU-
-	F	[INPUT in MONTH status] … (in a form)~32Le
-	F	[INPUT in MONTH status] … (in a form)~6lfT
-	F	[INPUT in MONTH status] … (in a form)~bFVf
-	F	[INPUT in MONTH status] … an overflow~ZkkW
-	F	[INPUT in MONTH status] …an underflow~xqqb
-	F	[INPUT in MONTH status] …tep mismatch~SyBp
-	F	[INPUT in TIME status] s… (in a form)~GT7w
-	F	[INPUT in TIME status] s… (in a form)~Jnft
-	F	[INPUT in TIME status] s… (in a form)~LBrm
-	F	[INPUT in TIME status] s… an overflow~3Xxb
-	F	[INPUT in TIME status] s…an underflow~WzFm
-	F	[INPUT in TIME status] s…tep mismatch~S_A2
-	F	[INPUT in WEEK status] s… (in a form)~-w5-
-	F	[INPUT in WEEK status] s… (in a form)~Dplj
-	F	[INPUT in WEEK status] s… (in a form)~v8F_
-	F	[INPUT in WEEK status] s… an overflow~H-LV
-	F	[INPUT in WEEK status] s…an underflow~wYhd
-	F	[INPUT in WEEK status] s…tep mismatch~XWWC
-forms/constraints/form-validation-reportValidity.html	0/123	
+forms/constraints/form-validation-reportValidity.html	122/123	
 	+	-MBjw5-
 	+	0CtHNU-
 	+	1PhEkVk
 	+	32LeNsXXxbpXN
-	+	43Fh7DEOyv
+	+	43FhOyv
 	+	5LPk
 	+	68CJY0XczLlfTuH2
 	+	7jNW
@@ -798,11 +772,8 @@ forms/constraints/form-validation-reportValidity.html	0/123
 	+	v8F_
 	+	wYhd
 	+	xH8EqqbrsW
-forms/constraints/form-validation-validate.html	4/8	-QIeBNV3SoNJwPfz
-	F	Check the reportValidity…eldset child~tidI
-	F	If all of the submittabl…must be true~cJ3o
-	F	If there is any invalid …ust be false~N7cU
-	F	The invalid event must b…lid controls~boyz
+	E	
+forms/constraints/form-validation-validate.html	8/8	-QIeBNV3N7cUSoNJboyzcJ3otidIwPfz
 forms/constraints/form-validation-validity-badInput.html	11/11	3XPOG3yfLu6sVQmtVlZvWRZuYx-macQybXETgF_IlyFN
 forms/constraints/form-validation-validity-customError.html	4/5	79EsLnOVW6NvrDvN
 	E	
@@ -859,50 +830,11 @@ forms/constraints/form-validation-validity-patternMismatch.html	78/85
 	F	[INPUT in TEL status] In…gets ignored~DeEQ
 	F	[INPUT in TEXT status] I…gets ignored~FOA7
 	F	[INPUT in URL status] In…gets ignored~Nwqd
-forms/constraints/form-validation-validity-rangeOverflow-weekmonth.html	15/19	00BX4hlb7d1C8YNjBE4tExnAFhV0GxYlIJ8GSHVxWYtyXIU6k-XYkBCJoUS-
-	F	[INPUT in MONTH status] …ax attribute~XsCQ
-	F	[INPUT in MONTH status] …ld be valid)~fw6I
-	F	[INPUT in WEEK status] T…ax attribute~PWxg
-	F	[INPUT in WEEK status] T…ld be valid)~Q5AV
-forms/constraints/form-validation-validity-rangeOverflow.html	36/49	-tM01Uxj28ec3BN13oyr7Ukt8Jkw8yzKActMAsxEDSEtKfv1LJoCOxquReVGSjFEU-f2Uw-wYERlYdtJYoW8ZS-z_DzwbQbUdcI4eU_ciiNrkp6vmV6omu4MnQVPpFb4ra17tVpUwct4z9hw
-	F	[INPUT in DATE status] T…ax attribute~lfzs
-	F	[INPUT in DATE status] T…ld be valid)~1vbn
-	F	[INPUT in DATETIME-LOCAL… in 1 digit)~UEPt
-	F	[INPUT in DATETIME-LOCAL…in 2 digits)~iogV
-	F	[INPUT in DATETIME-LOCAL…in 3 digits)~18Au
-	F	[INPUT in DATETIME-LOCAL…ld be valid)~BqD8
-	F	[INPUT in DATETIME-LOCAL…ter than max~Iosf
-	F	[INPUT in TIME status] T… in 1 digit)~pwM8
-	F	[INPUT in TIME status] T… in 2 digit)~P4Ae
-	F	[INPUT in TIME status] T… in 3 digit)~gICV
-	F	[INPUT in TIME status] T…art is valid~oiY-
-	F	[INPUT in TIME status] T…ax attribute~jrLP
-	F	[INPUT in TIME status] T…versed range~Y6XR
-forms/constraints/form-validation-validity-rangeUnderflow-weekmonth.html	15/19	-UHP4hlb5BSF7d1C8YNj8ZxmCER8ExnAFTOsFhV0LwhMk-XYkBCJoUS-xwfH
-	F	[INPUT in MONTH status] …in attribute~7_Fn
-	F	[INPUT in MONTH status] …ld be valid)~gQtx
-	F	[INPUT in WEEK status] T…in attribute~HJIG
-	F	[INPUT in WEEK status] T…ld be valid)~h2By
-forms/constraints/form-validation-validity-rangeUnderflow.html	34/47	--f3-wwQ1Uxj28ec3BN17UktAPHSActMBrtpCY2rDSEtFaY9HwJmIosfOyBzQCKfRo2bXhApYERlYoW8bQbUdcI4gZwCj8xbmR5NnsvoosqNpHQHra17squbtVpUvIpmyN70z9hw
-	F	[INPUT in DATE status] T…in attribute~f7UD
-	F	[INPUT in DATE status] T…ld be valid)~YfoH
-	F	[INPUT in DATETIME-LOCAL… in 1 digit)~RpWD
-	F	[INPUT in DATETIME-LOCAL…ess than min~vQNf
-	F	[INPUT in DATETIME-LOCAL…in 2 digits)~HwHK
-	F	[INPUT in DATETIME-LOCAL…in 3 digits)~PeFq
-	F	[INPUT in DATETIME-LOCAL…ld be valid)~wdOj
-	F	[INPUT in TIME status] T… in 1 digit)~6Byp
-	F	[INPUT in TIME status] T… in 2 digit)~6nEJ
-	F	[INPUT in TIME status] T… in 3 digit)~aCHX
-	F	[INPUT in TIME status] T…art is valid~oiY-
-	F	[INPUT in TIME status] T…in attribute~XKEV
-	F	[INPUT in TIME status] T…versed range~Y6XR
-forms/constraints/form-validation-validity-stepMismatch.html	23/28	-8VU-PiO0iWy1BQi4va49XeLBNKmCpM5DAqBF74eHmjXI5mMJ9iOLLlxOZedTyjFYgY8grUUh2xoklbTmQuxn_4Dut9a
-	F	[INPUT in DATE status] T…tch the step~0Y4g
-	F	[INPUT in DATETIME-LOCAL…tch the step~o3EM
-	F	[INPUT in MONTH status] …tch the step~ugj4
-	F	[INPUT in TIME status] T…tch the step~odY6
-	F	[INPUT in WEEK status] T…tch the step~H_NB
+forms/constraints/form-validation-validity-rangeOverflow-weekmonth.html	19/19	00BX4hlb7d1C8YNjBE4tExnAFhV0GxYlIJ8GPWxgQ5AVSHVxWYtyXIU6XsCQfw6Ik-XYkBCJoUS-
+forms/constraints/form-validation-validity-rangeOverflow.html	49/49	-tM018Au1Uxj1vbn28ec3BN13oyr7Ukt8Jkw8yzKActMAsxEBqD8DSEtIosfKfv1LJoCOxquP4AeReVGSjFEU-f2UEPtUw-wY6XRYERlYdtJYoW8ZS-z_DzwbQbUdcI4eU_cgICViiNriogVjrLPkp6vlfzsmV6omu4MnQVPoiY-pFb4pwM8ra17tVpUwct4z9hw
+forms/constraints/form-validation-validity-rangeUnderflow-weekmonth.html	19/19	-UHP4hlb5BSF7_Fn7d1C8YNj8ZxmCER8ExnAFTOsFhV0HJIGLwhMgQtxh2Byk-XYkBCJoUS-xwfH
+forms/constraints/form-validation-validity-rangeUnderflow.html	47/47	--f3-wwQ1Uxj28ec3BN16Byp6nEJ7UktAPHSActMBrtpCY2rDSEtFaY9HwHKHwJmIosfOyBzPeFqQCKfRo2bRpWDXKEVXhApY6XRYERlYfoHYoW8aCHXbQbUdcI4f7UDgZwCj8xbmR5NnsvooiY-osqNpHQHra17squbtVpUvIpmvQNfwdOjyN70z9hw
+forms/constraints/form-validation-validity-stepMismatch.html	28/28	-8VU-PiO0Y4g0iWy1BQi4va49XeLBNKmCpM5DAqBF74eH_NBHmjXI5mMJ9iOLLlxOZedTyjFYgY8grUUh2xoklbTmQuxn_4Do3EModY6ugj4ut9a
 forms/constraints/form-validation-validity-textarea-defaultValue.html	2/5	8oB-GL54
 	F	Calling textarea.replace…r validation~fz68
 	F	Setting textarea.default…r validation~aIB2
@@ -910,53 +842,56 @@ forms/constraints/form-validation-validity-textarea-defaultValue.html	2/5	8oB-GL
 forms/constraints/form-validation-validity-tooLong.html	63/63	-lzs0gkp0lSG1C7x2-8_2gYQ3avO4UIp5m5p7pak81CN9A1x9L4fC_lMD475G6mnGFDrGXCBGp4NJ0fRKgTiMDlPMmuTN_pAOqJxOzz8PMmPPXiORtZtUjS7Uqd3V6UvVd4HWgTTWk0iWoOJYkWiZ4CwZy6MaJ8tcxqTgR_khDVghJjfhSh1hWGoiVLembe_o1Spo3EToEo4oVa0ogKUpnhzqh8FqwGar5IGuBzSue5vukRCyoExyvWFz9Q7
 forms/constraints/form-validation-validity-tooShort.html	63/63	-1jz-i0Z0TSe0bSa0d0Q2L7O3avO4k-Z67Lq7ILQ8L_V8pxj9Jub9L4fBJFrCm28DglTDlj1GGHYGuyaJ38zKEDHKfexKgTiLx6tNPiRNwLNOLAzOV9jOzz8PVMvPXiOPa2vPfKQR9b3RuTQSax4T_0XUNGJWgTTXPova3r8c5RydQ1geoSSgLhUi4vtkzLPlSidmdmLn2b-n5-AnjeHpyUsqCi3qwGarOK5rZLDt-mrt6k3tVGjwLYiy27h
 forms/constraints/form-validation-validity-typeMismatch.html	11/11	CCvVD6L5DjSiEMYQFmyTWr0gcpNfd8z2k3zPr_bTu6eM
-forms/constraints/form-validation-validity-valid-weekmonth.html	2/8	-hBbVbdC
-	F	[INPUT in MONTH status] …atch is true~gb0d
-	F	[INPUT in MONTH status] …flow is true~Kxvm
-	F	[INPUT in MONTH status] …flow is true~QQm2
-	F	[INPUT in WEEK status] v…atch is true~N1Vq
-	F	[INPUT in WEEK status] v…flow is true~J9hE
-	F	[INPUT in WEEK status] v…flow is true~gmzy
-forms/constraints/form-validation-validity-valid.html	24/34	0-iE0buq1lcX1vkq2-MzCsXQD1QXDdZcG-p7Ij2lQjyuW1hPWe-gbud0g5xcgIeFiJX4nFe4olhQpqs5q0qEqV4HrMeUt2Y7
+forms/constraints/form-validation-validity-valid-weekmonth.html	8/8	-hBbJ9hEKxvmN1VqQQm2VbdCgb0dgmzy
+forms/constraints/form-validation-validity-valid.html	33/34	0-iE0buq1lcX1vkq2-Mz8gNn9OAxCsXQD1QXDdZcG-p7G1vFIj2lQjyuW1hPWe-g_7IF_eRJbud0dGj4g5xcgIeFiJX4ip0_k64EnFe4olhQpqs5q0qEqV4HrMeUt2Y7uN56
 	E	
-	F	[INPUT in DATE status] v…atch is true~_7IF
-	F	[INPUT in DATE status] v…flow is true~_eRJ
-	F	[INPUT in DATE status] v…flow is true~ip0_
-	F	[INPUT in DATETIME-LOCAL…atch is true~k64E
-	F	[INPUT in DATETIME-LOCAL…flow is true~9OAx
-	F	[INPUT in DATETIME-LOCAL…flow is true~G1vF
-	F	[INPUT in TIME status] v…atch is true~8gNn
-	F	[INPUT in TIME status] v…flow is true~dGj4
-	F	[INPUT in TIME status] v…flow is true~uN56
-forms/constraints/form-validation-validity-valueMissing-weekmonth.html	9/19	0u7W6UsI7MpuCGsrDzv3KC4hV7PmcAnsxnRh
-	F	[INPUT in MONTH status] … Date object~CC1d
-	F	[INPUT in MONTH status] …ber(1234567)~gu3k
-	F	[INPUT in MONTH status] …ing(2000-99)~BBPc
-	F	[INPUT in MONTH status] …ing(2000/01)~wopN
-	F	[INPUT in MONTH status] …tring(37-01)~y4rT
-	F	[INPUT in WEEK status] I…ng(2000-W99)~kDqE
-	F	[INPUT in WEEK status] T… Date object~ZgTN
-	F	[INPUT in WEEK status] T…ber(1234567)~YUSW
-	F	[INPUT in WEEK status] i…ng(2000-W00)~6HK-
-	F	[INPUT in WEEK status] i…ng(2000-w01)~fwzC
-forms/constraints/form-validation-validity-valueMissing.html	55/72	-7g80mqP29Jo2BDT3lwb4wMh5KJm5oHD6jvE7EwI8sunAaGZC4OaCBnFCpM5DHpfDlxeDsyAEaWDIvEwJLrbJmGxLAoTLYA-NXJpO3iYOcsQPUpJPilfQ_qeQb1qS-GLTPpUU5C_WWzHaTW3ceS8dEfjewNRfO4_f_4-gP_agdD2k4VVlyo7muTcnHBbnKkYnWJhotdWq5bkqqWNtYfcuxFczc70
+forms/constraints/form-validation-validity-valueMissing-weekmonth.html	19/19	0u7W6HK-6UsI7MpuBBPcCC1dCGsrDzv3KC4hV7PmYUSWZgTNcAnsfwzCgu3kkDqEwopNxnRhy4rT
+forms/constraints/form-validation-validity-valueMissing.html	71/72	
+	+	-7g8
+	+	0mqP
+	+	1oJE
+	+	29JoBDT
+	+	3lwb
+	+	4wMh
+	+	5KJmoHDp1a
+	+	6jvE
+	+	7EwIJQR
+	+	8sun
+	+	9V9Z
+	+	AaGZdvl
+	+	C4OaBnFpM5
+	+	DHpflxesyA
+	+	EaWD
+	+	HfPp
+	+	I4WTvEw
+	+	JLrbmGx
+	+	LAoTYA-
+	+	NXJp
+	+	O3iYcsQ
+	+	PUpJilf
+	+	QK09_qeb1q
+	+	S-GL
+	+	TPpU
+	+	U5C_
+	+	WWzH
+	+	aTW3
+	+	cbTMeS8
+	+	dEfjTBw
+	+	eIXJorowNR
+	+	fO4_XRF_4-
+	+	gP_adD2
+	+	k4VV
+	+	lyo7
+	+	muTc
+	+	nHBbKkYWJh
+	+	otdW
+	+	q5bkqWN
+	+	s26bY-N
+	+	tYfc
+	+	uxFc
+	+	xLkC
+	+	zc70
 	E	
-	F	[INPUT in DATE status] I…(2000/01/01)~sY-N
-	F	[INPUT in DATE status] I…(9999-99-99)~eoro
-	F	[INPUT in DATE status] I…ng(37-01-01)~QK09
-	F	[INPUT in DATE status] T… Date object~cbTM
-	F	[INPUT in DATE status] T…ber(1234567)~9V9Z
-	F	[INPUT in DATETIME-LOCAL… Date object~HfPp
-	F	[INPUT in DATETIME-LOCAL… string(abc)~xLkC
-	F	[INPUT in DATETIME-LOCAL… white space~5p1a
-	F	[INPUT in DATETIME-LOCAL…10-99 99:99)~I4WT
-	F	[INPUT in DATETIME-LOCAL…ber(1234567)~fXRF
-	F	[INPUT in TIME status] I…2:00:00:001)~1oJE
-	F	[INPUT in TIME status] I…ng(12:00:60)~7JQR
-	F	[INPUT in TIME status] I…ng(12:60:00)~Advl
-	F	[INPUT in TIME status] I…ng(25:00:00)~s26b
-	F	[INPUT in TIME status] T… time object~eIXJ
-	F	[INPUT in TIME status] T…ber(1234567)~dTBw
 forms/constraints/form-validation-willValidate-datalist.html	17/17	-tTj2Smq39-Q3zxW4W5u7AYG8Qb2BsufJ8LeJxlNVsTUY6jpZk3gf7W9nOZ-rEzYtwmM
 forms/constraints/form-validation-willValidate.html	66/68	
 	+	-PVLnEC
@@ -1012,7 +947,7 @@ forms/constraints/input-pattern-dynamic-value.html	1/1	wxY1
 forms/constraints/inputwillvalidate.html	2/2	2Hbt8oJw
 forms/constraints/radio-group-valueMissing.html	2/2	UJOgrQju
 forms/constraints/radio-valueMissing.html	6/6	6xQIFBEHMVBx_dEgnwHFzJx9
-forms/constraints/using-form-attribute.html	0/1	7VK-
+forms/constraints/using-form-attribute.html	1/1	7VK-
 forms/customizable-combobox/customizable-combobox-beforefilter.tentative.html	0/1	qu5l
 forms/customizable-combobox/customizable-combobox-filtered-pseudo.tentative.html	0/2	Fuyto3RP
 forms/customizable-combobox/customizable-combobox-keyboard-behavior.tentative.html	0/4	4g9kEXDbNTgPRqvb
@@ -1126,7 +1061,7 @@ forms/form-submission-0/implicit-submission.optional.html	0/3	3hRWD202Zpiy
 forms/form-submission-0/newline-normalization.html	0/12	6n0NFt6XHUWqMjWkQMECR7bWVhyQaHjNbS-PffXtrLbMsG6f
 forms/form-submission-0/reparent-form-during-planned-navigation-task.html	0/1	vhoS
 forms/form-submission-0/submission-checks.window.js	0/3	FCWnI1C9bG_D
-forms/form-submission-0/submit-event-shadow-host.html	0/1	MRED
+forms/form-submission-0/submit-event-shadow-host.html	1/1	MRED
 forms/form-submission-0/submit-event.html	3/3	2Xmw5AO5GDjP
 forms/form-submission-target/form-target-blank-useractivation-multi-globals.html	0/2	MbCuQg0D
 forms/form-submission-target/form-target-blank-useractivation.html	0/3	MbCuQg0Dx9Ch
@@ -1163,8 +1098,7 @@ forms/textfieldselection/selection-not-application.html	63/71	0AFN17oy1cLv1j9r2_
 forms/textfieldselection/selection-preserved-after-text-password-type-change.html	0/6	-FVG3X1e88w9THmgdaiehYTH
 forms/textfieldselection/selection-readonly-keyboard.tentative.html	0/5	7SV28gYvSX2_pJ2itFqp
 forms/textfieldselection/selection-set-value-after-focus.html	0/1	CUxb
-forms/textfieldselection/selection-start-end-extra.html	10/11	1XCr6Jmc7saDN-nSZTpHgRjGhR8jjKutmVC5rvlu
-	F	Shortening value by turn…n{Start,End}~zKH4
+forms/textfieldselection/selection-start-end-extra.html	11/11	1XCr6Jmc7saDN-nSZTpHgRjGhR8jjKutmVC5rvluzKH4
 forms/textfieldselection/selection-start-end.html	27/46	8k-79-_09ey09xbQCVnTCs6MFV0XHfikJRkNLh_IPjqTQ5UsWjCUZ-O8_J44adT2bPg_d4vfehuFej5IkOmoojugpC_cq7udrNYmtc89zFK7
 	T	
 	N	onselect should fire whe…d-prefocused~1y6-
@@ -1348,7 +1282,7 @@ forms/the-form-element/form-elements-matches.html	2/2	ArV0TDTw
 forms/the-form-element/form-elements-nameditem-01.html	3/3	4L0I5JNuGVBf
 forms/the-form-element/form-elements-nameditem-02.html	1/1	32gl
 forms/the-form-element/form-elements-sameobject.html	1/1	zT9H
-forms/the-form-element/form-indexed-element-shadow.html	0/1	niPJ
+forms/the-form-element/form-indexed-element-shadow.html	1/1	niPJ
 forms/the-form-element/form-indexed-element.html	2/2	J6owW-5c
 forms/the-form-element/form-indexed-property-names.html	1/1	JktK
 forms/the-form-element/form-length.html	1/1	hYRR
@@ -1398,22 +1332,10 @@ forms/the-input-element/checkbox.html	6/6	6zQLKKIfK_JkRIsRrL-DzNT-
 forms/the-input-element/checked.xhtml	1/1	5Fhi
 forms/the-input-element/clone.html	19/19	-8Y52GBy45JD4CYJ6ktr8_IqGQ6DHXyzLmeMNxIFS881XMEG_waueoxxgUMglJMWsrrltUqZzkd2
 forms/the-input-element/color-attributes.window.js	0/2	ZYHo_bNH
-forms/the-input-element/color.html	1/27	kJws
-	F	Empty value should return #000000
-	F	Invalid color: PILE OF POO (U+1F4A9)
-	F	Invalid color: keyword inherit
-	F	Invalid color: keyword transparent
-	F	Invalid color: trailing ;
-	F	Invalid color: trailing Null (U+0000)
-	F	Invalid simple color: 8 characters long
-	F	Invalid simple color: foobar
-	F	Invalid simple color: no starting # sign
-	F	Invalid simple color: non ASCII hex digits
-	F	Missing value should return #000000
+forms/the-input-element/color.html	15/27	0REm29pu5IEb9we2EFENH56_HOXkLKOtVsgJaj25dq-iiFh4kJwskbsXzXCK
 	F	System colors are parsed
 	F	Valid color: color(display-p3 .5 0 0)
 	F	Valid color: color(display-p3 1 0 0)
-	F	Valid color: currentColor
 	F	Valid color: hsl(150deg 100 53.5)
 	F	Valid color: keyword bisque
 	F	Valid color: keyword crimson
@@ -1422,9 +1344,7 @@ forms/the-input-element/color.html	1/27	kJws
 	F	Valid color: rgb(1,1,1)
 	F	Valid color: rgb(1,1,1,1)
 	F	Valid color: trailing space
-	F	Valid simple color (cont…I lowercase)~5IEb
 	F	Valid simple color: 4 characters long
-	F	Zero-padding
 forms/the-input-element/color.window.js	0/196	
 	+	-5uuSatTeKk7q
 	+	0CmSlXu
@@ -1489,48 +1409,56 @@ forms/the-input-element/color.window.js	0/196
 	+	y2OzH5cJnEaj7
 	+	zYGNoxo
 forms/the-input-element/date-readonly-keyboard.html	0/1	URC5
-forms/the-input-element/date.html	3/6	EihRgRT1j8M9
-	F	Number of days
-	F	User agents must not all…date string.~6poV
-	F	date type support on input element
-forms/the-input-element/datetime-local-trailing-zeros.html	0/1	iRoH
+forms/the-input-element/date.html	6/6	-gFQ6poVEihRcRfNgRT1j8M9
+forms/the-input-element/datetime-local-trailing-zeros.html	1/1	iRoH
 forms/the-input-element/datetime-local-valueasdate.html	0/1	ios8
-forms/the-input-element/datetime-local.html	2/17	3O4VBQfi
-	F	Value < min attribute
-	F	Value <= max attribute
-	F	Value > max attribute
-	F	Value >= min attribute
-	F	datetime-local input val…hout min/max~5WOG
-	F	datetime-local input val…hout min/max~6Zgg
-	F	datetime-local input val…hout min/max~Q8Mj
-	F	datetime-local input val…hout min/max~beVc
-	F	datetime-local input val…hout min/max~yZcG
-	F	invalid datetime-local input value 1
-	F	invalid datetime-local input value 2
-	F	invalid datetime-local input value 3
-	F	invalid datetime-local input value 4
-	F	invalid datetime-local input value 5
-	F	invalid datetime-local input value 6
-forms/the-input-element/datetime-weekmonth.html	12/14	7VwH7eSC8nWY9bYSCZBSGgxOKuTpKui5YLVXm8lyoJmookXq
-	F	month type support on input element
-	F	week type support on input element
-forms/the-input-element/datetime.html	18/21	-bEj-pA01LMG1qHQ6D0Y7uRODTaIF1yTM8aYQx4JUSmeUgjcf3oFg8x-j6QonxdWsIn3y8HQ
-	F	[time] time type support on input element
-	F	date type support on input element
-	F	datetime-local type supp…nput element~xs-F
-forms/the-input-element/default-type.html	60/72	-4Jj0DxD0oHP0vHd349h3B2T3zM06b9E7SzT8osf9KBQABMnB1C3BZbNCkldDhMMEidPEtiUGk0IIjhXKiNIMlYjOPqCPVs5Pi71QW0QR0j6SEUlSWikSzg7XDivXUcg_HPiasB-bC3vbK-hcrhgdR43fum6gED9hJPThKzTkOpCkiKll3wPmJOzmkV3nCaWo6VIoefcogQ1qDlKrQnAru-Yt5yev1_OvWZyw2lgwW61yjrZ
-	F	color should be recogniz… type (HTML)~RF3z
-	F	color should be recogniz…t type (DOM)~9bk5
-	F	date should be recognize… type (HTML)~HVuc
-	F	date should be recognize…t type (DOM)~5UPd
-	F	datetime-local should be… type (HTML)~BPaR
-	F	datetime-local should be…t type (DOM)~DYq5
-	F	month should be recogniz… type (HTML)~_8qg
-	F	month should be recogniz…t type (DOM)~8P67
-	F	time should be recognize… type (HTML)~dc2r
-	F	time should be recognize…t type (DOM)~X-MN
-	F	week should be recognize… type (HTML)~mcZv
-	F	week should be recognize…t type (DOM)~OP3M
+forms/the-input-element/datetime-local.html	17/17	3O4V5WOG6Zgg9fXUBQfiEuecGWXXHHJOPlSVQ8MjQD9fT90uWvrJbeVcrDR2ty1tyZcG
+forms/the-input-element/datetime-weekmonth.html	14/14	7VwH7eSC8nWY9bYSCZBSEWI-GgxOKuTpKui5LVPrYLVXm8lyoJmookXq
+forms/the-input-element/datetime.html	21/21	-bEj-gFQ-pA01LMG1qHQ6D0Y7uRODTaIF1yTM8aYPeDgQx4JUSmeUgjcf3oFg8x-j6QonxdWsIn3xs-Fy8HQ
+forms/the-input-element/default-type.html	72/72	
+	+	-4Jj
+	+	0DxDoHPvHd
+	+	349hB2TzM0
+	+	5UPd
+	+	6b9E
+	+	7SzT
+	+	8P67osf
+	+	9KBQbk5
+	+	ABMn
+	+	B1C3PaRZbN
+	+	Ckld
+	+	DYq5hMM
+	+	EidPtiU
+	+	Gk0I
+	+	HVuc
+	+	IjhX
+	+	KiNI
+	+	MlYj
+	+	OP3MPqC
+	+	PVs5i71
+	+	QW0Q
+	+	R0j6F3z
+	+	SEUlWikzg7
+	+	X-MNDivUcg
+	+	_8qgHPi
+	+	asB-
+	+	bC3vK-h
+	+	crhg
+	+	dR43c2r
+	+	fum6
+	+	gED9
+	+	hJPTKzT
+	+	kOpCiKl
+	+	l3wP
+	+	mJOzcZvkV3
+	+	nCaW
+	+	o6VIefcgQ1
+	+	qDlK
+	+	rQnAu-Y
+	+	t5ye
+	+	v1_OWZy
+	+	w2lgW61
+	+	yjrZ
 forms/the-input-element/defaultValue-clobbering.html	0/2	KrIrxf9-
 forms/the-input-element/email-set-value.html	0/1	bvWS
 forms/the-input-element/email-value-idn.html	0/4	9Y6WV3ahgnvbxiyh
@@ -1575,53 +1503,17 @@ forms/the-input-element/input-disabled-fieldset-dynamic.html	0/1	z1m_
 forms/the-input-element/input-height.html	1/1	hYRR
 forms/the-input-element/input-labels.html	1/1	hYRR
 forms/the-input-element/input-list.html	6/6	4regMt9_TnUqcTDBigQ5wrEy
-forms/the-input-element/input-seconds-leading-zeroes.html	4/12	HTg8TD74d_pnetoE
-	F	Expected valueAsNumber=4… 12:30:00.04~9Q7k
-	F	Expected valueAsNumber=4…12:30:00.003~fKOD
-	F	Expected valueAsNumber=4…m 12:30:00.5~5tTx
-	F	Expected valueAsNumber=4…rom 12:30:01~mABp
-	F	Expected valueAsNumber=9…-01T12:30:01~ChmF
-	F	Expected valueAsNumber=9…12:30:00.003~zV0V
-	F	Expected valueAsNumber=9…1T12:30:00.5~NY5j
-	F	Expected valueAsNumber=9…T12:30:00.04~hK3b
+forms/the-input-element/input-seconds-leading-zeroes.html	12/12	5tTx9Q7kChmFHTg8NY5jTD74d_pnetoEfKODhK3bmABpzV0V
 forms/the-input-element/input-setcustomvalidity.html	1/1	zB7n
 forms/the-input-element/input-step-float.html	1/1	qRJ3
 forms/the-input-element/input-step-realignment.html	1/1	wJ-c
 forms/the-input-element/input-stepdown-02.html	6/6	9ghMK-_IONxmqisJsvkBwpXE
-forms/the-input-element/input-stepdown-weekmonth.html	0/2	0iLcrvDr
-forms/the-input-element/input-stepdown.html	2/5	hYRRrGN9
-	F	Calling stepDown() on in…odify value.~4_VW
-	F	Calling stepDown() on in…odify value.~LunQ
-	F	Calling stepDown() on in…odify value.~Z9Xi
-forms/the-input-element/input-stepup.html	28/53	0owT3z4U80axCNnwF951GF5yIXHCMRBGOU13VeUNVtZwX4QOXXTaYSORYSPn_LSo_U3o_ZMlcUAGt96Vtp_huQJmukrlvFFWwjPox2ivxsOGygVr
-	F	Step delta from stepUp o… with step=0~ReRJ
-	F	Step delta from stepUp o… with step=0~Tsxa
-	F	Step delta from stepUp o… with step=0~alQd
-	F	Step delta from stepUp o… with step=0~pblu
-	F	Step delta from stepUp o… with step=0~vF3a
-	F	Step delta from stepUp o… with step=2~KrtI
-	F	Step delta from stepUp o… with step=2~k9L4
-	F	Step delta from stepUp o… with step=2~wG_C
-	F	Step delta from stepUp o… with step=2~zD3e
-	F	Step delta from stepUp o… with step=2~zwML
-	F	Step delta from stepUp o…ep attribute~6qwy
-	F	Step delta from stepUp o…ep attribute~KasV
-	F	Step delta from stepUp o…ep attribute~PjrH
-	F	Step delta from stepUp o…ep attribute~_flU
-	F	Step delta from stepUp o…ep attribute~w3UM
-	F	Step delta from stepUp o…h step=bogus~5rjJ
-	F	Step delta from stepUp o…h step=bogus~WYZE
-	F	Step delta from stepUp o…h step=bogus~Z7wo
-	F	Step delta from stepUp o…h step=bogus~eZGY
-	F	Step delta from stepUp o…h step=bogus~zGZK
-	F	Step delta from stepUp o…with step=-2~2xtc
-	F	Step delta from stepUp o…with step=-2~KE9w
-	F	Step delta from stepUp o…with step=-2~M-Ss
-	F	Step delta from stepUp o…with step=-2~TWha
-	F	Step delta from stepUp o…with step=-2~zMHc
+forms/the-input-element/input-stepdown-weekmonth.html	2/2	0iLcrvDr
+forms/the-input-element/input-stepdown.html	5/5	4_VWLunQZ9XihYRRrGN9
+forms/the-input-element/input-stepup.html	53/53	0owT2xtc3z4U5rjJ6qwy80axCNnwF951GF5yIXHCKE9wKasVKrtIM-SsMRBGOU13PjrHReRJTWhaTsxaVeUNVtZwWYZEX4QOXXTaYSORYSPnZ7wo_LSo_U3o_ZMl_flUalQdcUAGeZGYk9L4pblut96Vtp_huQJmukrlvF3avFFWw3UMwG_CwjPox2ivxsOGygVrzD3ezGZKzMHczwML
 forms/the-input-element/input-type-button.html	4/5	HHF3O_RvPeP7jJmB
 	F	label value
-forms/the-input-element/input-type-change-value.html	0/2	R4Rau1nX
+forms/the-input-element/input-type-change-value.html	2/2	R4Rau1nX
 forms/the-input-element/input-type-checkbox-switch-activation.window.js	0/9	6wrpByC2GajxW02YX6ZubM3zdBs5i0Siv6Og
 forms/the-input-element/input-type-checkbox-switch-drag.optional.window.js	0/11	3zwE5QhxC9aoDiedI16AP9NsV3CJXoC2aHcObp10t1dK
 forms/the-input-element/input-type-checkbox-switch.window.js	0/4	JW4IJpoYPkZdt9qt
@@ -1633,7 +1525,7 @@ forms/the-input-element/input-value-invalidstateerr.html	1/1	hYRR
 forms/the-input-element/input-valueasdate-invalidstateerr.html	0/1	hYRR
 forms/the-input-element/input-valueasdate-null.html	0/4	Hn1Umbeen8c7nA6R
 forms/the-input-element/input-valueasdate-stepping.html	0/4	aszns7vBwUgSwdFJ
-forms/the-input-element/input-valueasdate-typeerror.html	0/5	47DE7RV9KZ3OTjxXof0X
+forms/the-input-element/input-valueasdate-typeerror.html	0/4	O-4uPCCtoxxEvwMT
 forms/the-input-element/input-valueasdate.html	4/30	7f2aDoyfFLx2k4gl
 	F	valueAsDate getter on ty… "0000-W50")~FSYH
 	F	valueAsDate getter on ty… "2019-W00")~XUdL
@@ -1663,60 +1555,16 @@ forms/the-input-element/input-valueasdate.html	4/30	7f2aDoyfFLx2k4gl
 	F	valueAsDate setter on ty…0:00.000Z"))~vnZw
 forms/the-input-element/input-valueasnumber-invalidstateerr.html	1/1	hYRR
 forms/the-input-element/input-valueasnumber-nan.html	0/1	wuq9
-forms/the-input-element/input-valueasnumber-stepping.html	2/7	Jsg1YNBr
-	F	date should step correctly
-	F	datetime-local should step correctly
-	F	month should step correctly
-	F	time should step correctly
-	F	week should step correctly
+forms/the-input-element/input-valueasnumber-stepping.html	7/7	Jsg1YNBrasznkruFs7vBwUgSwdFJ
 forms/the-input-element/input-valueasnumber-typeerror.html	0/4	0TZH0Z1lhGZZxAV1
-forms/the-input-element/input-valueasnumber.html	36/64	-4jk0A-H1qg637JM3Pfs6aOD7eMf9kLqAE3lB8MyBqJdJ4vFKT3uLhE_MM7XO2EhOz9fQs8JTJ3bUYFAV8qWWug3Wx7E_Nmp_ykcb-1PbBvrdfrgeHcredR5g7-bimKKmM0ArAPStawiyaLU
-	F	valueAsNumber getter on …20217600000)~dsfx
-	F	valueAsNumber getter on …56704000000)~uHQa
-	F	valueAsNumber getter on …75849600000)~-44W
-	F	valueAsNumber getter on …75936000000)~1fEs
-	F	valueAsNumber getter on …75936000000)~L-pA
-	F	valueAsNumber getter on …75979200000)~i4bE
-	F	valueAsNumber getter on …AsNumber: 0)~dnVZ
-	F	valueAsNumber getter on …Number: 599)~2mIa
-	F	valueAsNumber getter on …r: 43200000)~Weki
-	F	valueAsNumber getter on …r: 86340000)~wlCH
-	F	valueAsNumber getter on …sNumber: -1)~15AO
-	F	valueAsNumber setter on … 1970-01-01)~JGt1
-	F	valueAsNumber setter on … 2016-02-29)~_r_K
-	F	valueAsNumber setter on … 2019-12-10)~_VRu
-	F	valueAsNumber setter on …0:54:10.944)~7EuD
-	F	valueAsNumber setter on …12-10T00:00)~boMv
-	F	valueAsNumber setter on …12-10T12:00)~Veg1
-	F	valueAsNumber setter on …12-31T00:00)~5DdM
-	F	valueAsNumber setter on …alue: 00:00)~pJ8f
-	F	valueAsNumber setter on …alue: 12:00)~w0Di
-	F	valueAsNumber setter on …alue: 23:00)~xIt7
-	F	valueAsNumber setter on …alue: 23:59)~9Wx0
-	F	valueAsNumber setter on …e: 1969-W20)~BTHw
-	F	valueAsNumber setter on …e: 1970-W01)~oGPX
-	F	valueAsNumber setter on …e: 2019-W50)~vTX_
-	F	valueAsNumber setter on …ted value: )~h-fh
-	F	valueAsNumber setter on …ue: 1969-12)~xdae
-	F	valueAsNumber setter on …ue: 2019-12)~blsb
+forms/the-input-element/input-valueasnumber.html	64/64	-44W-4jk0A-H15AO1fEs1qg62mIa37JM3Pfs5DdM6aOD7EuD7eMf9Wx09kLqAE3lB8MyBTHwBqJdJ4vFJGt1KT3uL-pALhE_MM7XO2EhOz9fQs8JTJ3bUYFAV8qWVeg1WekiWug3Wx7E_Nmp_VRu_r_K_ykcb-1PbBvrblsbboMvdfrgdnVZdsfxeHcredR5g7-bh-fhi4bEimKKmM0AoGPXpJ8frAPStawiuHQavTX_w0DiwlCHxIt7xdaeyaLU
 forms/the-input-element/input-whitespace.html	0/1	H_wL
 forms/the-input-element/input-width.html	1/1	hYRR
 forms/the-input-element/input-willvalidate.html	1/1	hYRR
 forms/the-input-element/maxlength-number.html	0/1	JZvn
 forms/the-input-element/maxlength.html	5/5	6jCgVGguWIh9_4BymUS_
 forms/the-input-element/minlength.html	5/5	3zz9DCAzRKQtRqEQmUS_
-forms/the-input-element/month.html	4/15	MBnpZWVjjL2msyIN
-	F	Month should be <= 13: I…ing instead.~n1Cr
-	F	Month should be > 0: If …ng instead.>~jQdK
-	F	Month should be two digi…ng instead.>~fGGx
-	F	Month should be two digi…ng instead.>~vjVn
-	F	User agents must not all…onth string.~0RbI
-	F	Value should be two part…ng instead.>~hkUt
-	F	When step attribute is g…lue instead.~NaxV
-	F	When value attribute has…mpty string.~Su3R
-	F	When value is set with i…mpty string.~HmgI
-	F	Year should be > 0: If t…ng instead.>~XYB8
-	F	month type support on input element
+forms/the-input-element/month.html	15/15	0RbIHmgILVPrMBnpNaxVSu3RXYB8ZWVjfGGxhkUtjL2mjQdKn1CrsyINvjVn
 forms/the-input-element/number-constraint-validation.html	2/5	0BOSSv0T
 	F	Unparsable number user i…t to be set.~2wCJ
 	F	Unparsable number user i…uired input.~um6H
@@ -1750,7 +1598,7 @@ forms/the-input-element/radio-groupname-case.html	7/7	0Q6RM8LkPSR7PSam_7CDiaMMvA
 forms/the-input-element/radio-input-cancel.html	2/2	3NWbcOoP
 forms/the-input-element/radio-keyboard-navigation-order.html	0/1	4eN0
 forms/the-input-element/radio-morphed.html	1/1	oHdb
-forms/the-input-element/radio-multiple-selected.html	0/1	Cu_d
+forms/the-input-element/radio-multiple-selected.html	1/1	Cu_d
 forms/the-input-element/radio.html	12/12	8fVl9HqhCmIXKERoM8jiMupnNoW3_uzjfm9qpU55v91rz0Zx
 forms/the-input-element/range-2.html	5/5	Bzw6PybjQDDGUJmbZPeC
 forms/the-input-element/range-drag-after-selection.html	0/2	IAMRcik6
@@ -1758,63 +1606,21 @@ forms/the-input-element/range.html	25/25	4LgL88XpAIemAKBKCXwBDOrsFdmHH78VK2inQpM
 forms/the-input-element/required_attribute.html	1/1	jEXO
 forms/the-input-element/reset.html	6/6	MNzuYUDfd39sfocegBshrKUV
 forms/the-input-element/search_input.html	2/2	KOA2VopA
-forms/the-input-element/selection-weekmonth.html	2/6	8SQ1zN9e
-	F	input type month should …ect() method~oGeW
-	F	input type month should …h selections~7DWQ
-	F	input type week should n…h selections~EfrG
-	F	input type week should s…ect() method~AoxM
-forms/the-input-element/selection.html	34/42	-QUe-_S1-rSn4lDF8SQ1DinjEx9yIEGVJEjoKNPHLNw9NhNzQYS3V-gMVCD6W6jVW8nTYzp5_bjxaH-Ge1mLeEoNfna2gZJEioNilNnblej9mZh0qjWsswCUyWDGz0N9zN9ezqss
-	F	input type color should …ect() method~p0-f
-	F	input type color should …h selections~Y0SW
-	F	input type date should n…h selections~KJIP
-	F	input type date should s…ect() method~pdHX
-	F	input type datetime-loca…ect() method~s4dy
-	F	input type datetime-loca…h selections~QGyj
-	F	input type time should n…h selections~eckR
-	F	input type time should s…ect() method~mVi4
+forms/the-input-element/selection-weekmonth.html	6/6	7DWQ8SQ1AoxMEfrGoGeWzN9e
+forms/the-input-element/selection.html	42/42	-QUe-_S1-rSn4lDF8SQ1DinjEx9yIEGVJEjoKJIPKNPHLNw9NhNzQGyjQYS3V-gMVCD6W6jVW8nTY0SWYzp5_bjxaH-Ge1mLeEoNeckRfna2gZJEioNilNnblej9mVi4mZh0p0-fpdHXqjWss4dyswCUyWDGz0N9zN9ezqss
 forms/the-input-element/telephone.html	13/13	-rmo0TvO3-kHBj0INh3MPEzQPcELXF8VaP0KfruJsiebtJBAzE6D
 forms/the-input-element/text.html	14/18	-hGe-nJ61f8RBuARD-YlDLHRF8hSIke4Qo0YTzNVYtWinVjnuvqVyXqW
 	F	files attribute must return null for text
 	F	files attribute must ret…l for search~kOru
 	F	valueAsDate attribute mu…l for search~rJQ6
 	F	valueAsDate attribute mu…ull for text~Ybn1
-forms/the-input-element/time-2.html	10/17	9fXUBQfiGs9ONH_LPlSVQD9fT90ubZhrcmxktqkT
-	F	Invalid value: fraction …uld be empty~q9rA
-	F	Invalid value: hour > 23…uld be empty~d6nV
-	F	Invalid value: hour shou…uld be empty~TH6v
-	F	Invalid value: minute > …uld be empty~eo6S
-	F	Invalid value: minutes s…uld be empty~9-I4
-	F	Invalid value: second > …uld be empty~aiJr
-	F	Invalid value: seconds s…uld be empty~B_XW
+forms/the-input-element/time-2.html	17/17	9-I49fXUBQfiB_XWGs9ONH_LPlSVQD9fT90uTH6vaiJrbZhrcmxkd6nVeo6Sq9rAtqkT
 forms/the-input-element/time-datalist-crash.html	1/1	4914
 forms/the-input-element/time-focus-dynamic-value-change.html	1/1	ymtc
-forms/the-input-element/time.html	9/32	1bV-AKBKFdmHM_r6RfSbTZbHbSJod-MLfG-X
-	F	empty value of stepUp
-	F	set value on not time format value
-	F	stepDown argument 2 times
-	F	stepDown on step value 24 hour
-	F	stepDown on step value hour
-	F	stepDown on step value minus
-	F	stepDown on step value second
-	F	stepDown on step value w…onal seconds~OTJY
-	F	stepDown on step value zero
-	F	stepDown step value empt…t step value~o8x5
-	F	stepDown stop so lower t…inimum value~QLR5
-	F	stepUp argument 2 times
-	F	stepUp on step value 24 hour
-	F	stepUp on step value hour
-	F	stepUp on step value minus
-	F	stepUp on step value second
-	F	stepUp on step value wit…onal seconds~uB_t
-	F	stepUp on step value zero
-	F	stepUp step value empty …t step value~sENY
-	F	stepUp stop because it e…aximum value~YsEI
-	F	stop at border on stepDown
-	F	stop at border on stepUp
-	F	type attribute support on input element
+forms/the-input-element/time.html	32/32	1BUT1bV-AKBKAUQBE0AOFdmHK7ECKZbCKavqM_r6OTJYQLR5RfSbTZbHYsEI_cKzbSJod-MLfG-XiMCqjgVvjgXoo8x5ob2toziKpn4iqdDAsENYuB_twgGHxd4nxua1
 forms/the-input-element/type-change-file-to-text-crash.html	1/1	w9nx
 forms/the-input-element/type-change-in-keypress-listener.html	0/1	Xv1p
-forms/the-input-element/type-change-state-weekmonth.html	0/82	
+forms/the-input-element/type-change-state-weekmonth.html	82/82	
 	+	1Y6Q
 	+	2JsZdui
 	+	3-jY4W6
@@ -1861,232 +1667,76 @@ forms/the-input-element/type-change-state-weekmonth.html	0/82
 	+	x0f4jl-mg3
 	+	yypC
 	+	zIAx
-forms/the-input-element/type-change-state.html	240/380	
+forms/the-input-element/type-change-state.html	380/380	
 	+	-F29heV
-	+	0Gs9
-	+	1TjDm1T
-	+	2CNl_kFweY
-	+	3IysbdjnUn
-	+	407m71S8m-xEX
-	+	5Kc0uB-
-	+	6nWU
-	+	7WdKakOct_
-	+	80W89xmG7nH_OKYNMAihfn
+	+	0BXOGs9cq0d5NvyX
+	+	1TEnTjDcpoiBGm1T
+	+	2CNlEViLONPJiSyy_kFweY
+	+	3IysbdjiFanUntdF
+	+	407m71S8m-CCEpI9xEX
+	+	50YtFDcK9dKc0c5dn4_uB-
+	+	6nWUo4X
+	+	7WdKakOct_hXynVi
+	+	80W85tB9xmG7nH_OKYNMAig0bhfn
 	+	9EOGRYCsB-zD1zwI
-	+	AV3BgmR
-	+	B1God48
-	+	C75Z7IFTQ6
-	+	EXs_w4SzWg
-	+	FcCrwDV
-	+	G4dP525aLZt-cxZIyDr
-	+	H44NDqQHp1IvXVREe4J
-	+	I5nr8r2LUUWKdWSprPV
-	+	J-4V1vXaGoxmSz8B
-	+	Kp_Vzqc
-	+	LB4TF3QFktl_1lfdmMt
-	+	MSB0Wdm_8BlmAycg
-	+	NEdBoUJ
-	+	O3X_DTsOfHQ8M
-	+	P45Q6S58YNoNB
-	+	Q3wO9rbHxoNHNYMWbMNhr5n29
-	+	R4rh9UqGVpIg7
-	+	S7hJEchGIikzgldmnO2qpsrZD
-	+	T4X8CqvPVoSI5gHe
-	+	U3B-f1D
+	+	A-ZJUZNV3BcXOgmR
+	+	B1God48omY
+	+	C50075Z7IFTQ6
+	+	Dzmm
+	+	E9X5PQxXs_w4SzWg
+	+	F8PicCrwDV
+	+	G4dP525Mh0UiwaLZdGxt-cxEGxZIyDr
+	+	H44NDqQHp1IvXVREe4JmZt
+	+	I5nr8r2HsfLUUWKdWSpg07rPV
+	+	J-4V1vXCo-aGoxmSz8B
+	+	KnFKp_Vqiszqc
+	+	L4TPB4TF3QFktNSqhzsl_1lfdmMt
+	+	M0HODC_R_FSB0Wdm_8Bl8NlmAmAhycg
+	+	NEdBN8iextoUJpE-r1r
+	+	O3X_DTsDlkM8WOfHQ8Md1i
+	+	P45Q6S58YNNpvoNB
+	+	Q3wO9rbHxoLM0NHNYMW_tybMNhr5n29
+	+	R2jN4rh9UqGVpIg7SMvcxX
+	+	S7hJEchGIiGr9kzgldmnO2qpsrZD
+	+	T4X8ALGCqvPVoSI5gHelJe
+	+	U3B-GpEf1Doot
 	+	VZsX
-	+	W8xaN0GXbteXahTwsyb
-	+	X73-DvTKGyme-psY
-	+	YQBDu7-ui0z3h
-	+	ZZDie4eq3Zz2D
-	+	_C29H5FL5P
-	+	a9rXDTZVI4pB1
-	+	bMZBanUcqAnp5sgh
-	+	c5J-KarhF0
-	+	d2Dk6p8Ux4_Vv
-	+	eGdM
-	+	fA6gCf_EfeYNBd72kyul0l
-	+	g0VzM35oVg
-	+	hPqNVm_uWLu_s
-	+	iP_SqFpsKgvZF
-	+	jLysnrz
-	+	k08NAhmEjfX8FdWDo_rvNU
+	+	W6Zm8xa9hLN0GXbteXahTwsyb
+	+	X73-7A0DvTHdbKGyN-5me-psY
+	+	Y0y2QBDu7-ui0z3h
+	+	ZZDie4efhZq3Zz2D
+	+	_C29H5FL5PqqkwOB
+	+	a9rXDTZVI4pB1zbo
+	+	b2mMMZBUv-anUcqAfW3np5oMysght5x
+	+	c5J-BD2KarhF0
+	+	d2Dk6FD6p8ClBFTwUx4_Vvunk
+	+	eGdMHSE
+	+	fA6gCf_EfeYNBd72kyul0lwgG
+	+	g0Vz7_-EhGM35XC2oVg
+	+	h72KIg3PqNUGaVm_WLAhm2uWLu_s
+	+	iLG8P_SqFpsKgvZF
+	+	jLysl6PnrzpVGx89
+	+	k08N6WyAhmEjfX8FdWDe5uo_rvNU
 	+	l-dqgYi
-	+	mRNzVqolbXz8K
-	+	n3fFYTCkm_u7Gx4y
+	+	mAd2NhuRNzVqolbXz8K
+	+	n3fFEamRKcXPxYTCkm_txIu7Gx4y
 	+	oQwuf8Vh4e
 	+	p1nMgx3lWnpODwlM
-	+	qL2oRKOmaz
-	+	rFj_agCv5o
-	+	szuY
-	+	t2hcG-hJPvnkx
-	+	uHAPXy2cnAt4t
-	+	vFBuKIeKa4eKuoU8rSk
-	+	w09r2U6XG_uWb
-	+	xStYaoyxAnyec
-	+	yXaDeg1nh6wns
-	+	z-cLEyui6i
-	F	change state from button to color
-	F	change state from button to date
-	F	change state from button to datetime-local
-	F	change state from button to time
-	F	change state from checkbox to color
-	F	change state from checkbox to date
-	F	change state from checkbox to time
-	F	change state from checkb…tetime-local~mAd2
-	F	change state from color to button
-	F	change state from color to checkbox
-	F	change state from color to date
-	F	change state from color to datetime-local
-	F	change state from color to email
-	F	change state from color to file
-	F	change state from color to hidden
-	F	change state from color to image
-	F	change state from color to number
-	F	change state from color to password
-	F	change state from color to radio
-	F	change state from color to range
-	F	change state from color to reset
-	F	change state from color to search
-	F	change state from color to submit
-	F	change state from color to tel
-	F	change state from color to text
-	F	change state from color to time
-	F	change state from color to url
-	F	change state from date to button
-	F	change state from date to checkbox
-	F	change state from date to color
-	F	change state from date to datetime-local
-	F	change state from date to email
-	F	change state from date to file
-	F	change state from date to hidden
-	F	change state from date to image
-	F	change state from date to number
-	F	change state from date to password
-	F	change state from date to radio
-	F	change state from date to range
-	F	change state from date to reset
-	F	change state from date to search
-	F	change state from date to submit
-	F	change state from date to tel
-	F	change state from date to text
-	F	change state from date to time
-	F	change state from date to url
-	F	change state from datetime-local to button
-	F	change state from datetime-local to color
-	F	change state from datetime-local to date
-	F	change state from datetime-local to email
-	F	change state from datetime-local to file
-	F	change state from datetime-local to hidden
-	F	change state from datetime-local to image
-	F	change state from datetime-local to number
-	F	change state from datetime-local to radio
-	F	change state from datetime-local to range
-	F	change state from datetime-local to reset
-	F	change state from datetime-local to search
-	F	change state from datetime-local to submit
-	F	change state from datetime-local to tel
-	F	change state from datetime-local to text
-	F	change state from datetime-local to time
-	F	change state from datetime-local to url
-	F	change state from dateti… to checkbox~A-ZJ
-	F	change state from dateti… to password~1TEn
-	F	change state from email to color
-	F	change state from email to date
-	F	change state from email to datetime-local
-	F	change state from email to time
-	F	change state from file to color
-	F	change state from file to date
-	F	change state from file to datetime-local
-	F	change state from file to time
-	F	change state from hidden to color
-	F	change state from hidden to date
-	F	change state from hidden to datetime-local
-	F	change state from hidden to time
-	F	change state from image to color
-	F	change state from image to date
-	F	change state from image to datetime-local
-	F	change state from image to time
-	F	change state from number to color
-	F	change state from number to date
-	F	change state from number to datetime-local
-	F	change state from number to time
-	F	change state from password to color
-	F	change state from password to date
-	F	change state from password to time
-	F	change state from passwo…tetime-local~wd4O
-	F	change state from radio to color
-	F	change state from radio to date
-	F	change state from radio to datetime-local
-	F	change state from radio to time
-	F	change state from range to color
-	F	change state from range to date
-	F	change state from range to datetime-local
-	F	change state from range to time
-	F	change state from reset to color
-	F	change state from reset to date
-	F	change state from reset to datetime-local
-	F	change state from reset to time
-	F	change state from search to color
-	F	change state from search to date
-	F	change state from search to datetime-local
-	F	change state from search to time
-	F	change state from submit to color
-	F	change state from submit to date
-	F	change state from submit to datetime-local
-	F	change state from submit to time
-	F	change state from tel to color
-	F	change state from tel to date
-	F	change state from tel to datetime-local
-	F	change state from tel to time
-	F	change state from text to color
-	F	change state from text to date
-	F	change state from text to datetime-local
-	F	change state from text to time
-	F	change state from time to button
-	F	change state from time to checkbox
-	F	change state from time to color
-	F	change state from time to date
-	F	change state from time to datetime-local
-	F	change state from time to email
-	F	change state from time to file
-	F	change state from time to hidden
-	F	change state from time to image
-	F	change state from time to number
-	F	change state from time to password
-	F	change state from time to radio
-	F	change state from time to range
-	F	change state from time to reset
-	F	change state from time to search
-	F	change state from time to submit
-	F	change state from time to tel
-	F	change state from time to text
-	F	change state from time to url
-	F	change state from url to color
-	F	change state from url to date
-	F	change state from url to datetime-local
-	F	change state from url to time
+	+	qFJRL2oRKOmazmm5
+	+	rFj_HW0agCi7Hv5o
+	+	s5BXI1CNpeO37Yg0zuY
+	+	t2hcG-hGGYJPvY_tnkx
+	+	uHAPR-aXy2cnAt4t
+	+	vFBuKIeKa4NCleKuoU8rSk
+	+	w-e009r2U66BbJnWL4XXG_d4OuWb
+	+	xNy1Oi_StYaoyefTxAnyec
+	+	yE9hXaDa6Oeg1nh6sq-wns
+	+	z-cLEN6EyubDki6iizhsn-
 forms/the-input-element/type-change-text-to-file-to-text.html	0/3	DP2Je8KBosfT
 forms/the-input-element/url.html	4/4	3FwHPcELTr84aIG3
-forms/the-input-element/valueMode-weekmonth.html	0/4	34J17vj59wOsMpFk
-forms/the-input-element/valueMode.html	32/40	14_06U9i6aKs7OsSAgeKFGN8HVJeHi6UKmlwMg_mNIcrRXWgRi3mSEvoSr6yVEZsgBY9ggPHh2kRiNUAjPoAlF_qmb96mn4Nnkw1oh3zq-a1t-uZtlpByNe9ywuCzL-p
-	F	value IDL attribute of i…ue attribute~5oIa
-	F	value IDL attribute of i…ue attribute~FZam
-	F	value IDL attribute of i…ue attribute~GR-l
-	F	value IDL attribute of i…ue attribute~U1cG
-	F	value IDL attribute of i…ue attribute~eNEE
-	F	value IDL attribute of i…ue attribute~hLCw
-	F	value IDL attribute of i…ue attribute~jIcN
-	F	value IDL attribute of i…ue attribute~k4vq
-forms/the-input-element/week.html	7/16	9fXU9h1qBQfiGgyqPlSVQD9fT90u
-	F	2014 has 52 weeks: Value should be empty
-	F	Invalid value: incorrect…' at the end~38t5
-	F	Invalid value: no '-' (U+002D)
-	F	Invalid value: no week number
-	F	Invalid value: should be…l letter 'W'~URxV
-	F	Invalid value: value should be two parts
-	F	Invalid value: year only
-	F	Invalid value: yearless week
-	F	Invalid value: yearless …'-' (U+002D)~AdL8
+forms/the-input-element/valueMode-weekmonth.html	4/4	34J17vj59wOsMpFk
+forms/the-input-element/valueMode.html	40/40	14_05oIa6U9i6aKs7OsSAgeKFGN8FZamGR-lHVJeHi6UKmlwMg_mNIcrRXWgRi3mSEvoSr6yU1cGVEZseNEEgBY9ggPHh2kRhLCwiNUAjIcNjPoAk4vqlF_qmb96mn4Nnkw1oh3zq-a1t-uZtlpByNe9ywuCzL-p
+forms/the-input-element/week.html	16/16	38t58VIc9fXU9h1qAdL8BQfiGgyqMhnDNXPfPlSVQD9fR-ztT90uURxVmL8qslfn
 forms/the-label-element/clicking-interactive-content.html	32/36	14Nw5WUv87JLD8H0GdCgKbxuKy-rQKZ2T7q6UY-2YoKfZNVJ_8OO_RlYaCsFc551cRE_dnl0eE2letUWg4awjJgzm5rJoz8Np92-tQj7tzVTxI49yNkXzDHDzDT6zWfV
 	F	interactive content <aud…nder <label>~CRsk
 	F	interactive content <emb…nder <label>~tDYj
@@ -2452,7 +2102,7 @@ interactive-elements/the-dialog-element/dialog-open-2.html	0/1	kKc0
 interactive-elements/the-dialog-element/dialog-open-movebefore-setup.html	0/1	s3mZ
 interactive-elements/the-dialog-element/dialog-open.html	0/3	eoeAlwbMoWkp
 interactive-elements/the-dialog-element/dialog-overlay.html	0/2	7P5rchmu
-interactive-elements/the-dialog-element/dialog-popover-closedby-complex.html	0/21	-Ajw0vGn1G5v1Jh138Be47DE6Ivn7dvI8GdGD0hjSozyVkzf_P0N_YI1hJLuk3nVl6uhqk0NrMCGrerDulJA
+interactive-elements/the-dialog-element/dialog-popover-closedby-complex.html	0/41	-Ajw-QSJ0vGn1G5v1Jh138Be47DE5CQN6Ivn7dvI8GdGApGiD0hjFbHjFlDCJ1HjJbJyJk66M-1JMQWqMbopN2_6SozyTjNPVG54VMudVkzf_P0N_YI1fix8hJLuha6gk3nVl6uhqVlIqk0NrMCGrerDsUcculJAzBg9
 interactive-elements/the-dialog-element/dialog-popover-closedby-simple.html	0/7	47DE6I8270OqJx3bX-YvXYYNcwA7
 interactive-elements/the-dialog-element/dialog-requestclose-2.html	0/1	CqOt
 interactive-elements/the-dialog-element/dialog-requestclose-3.html	0/1	3CZd
@@ -2968,28 +2618,31 @@ popovers/popover-attribute-all-elements.html	0/1101
 	+	xAA_ISmKC0NuUTv-YFMZ27b2of2ZfvxhPFkRyspuuY8yAu
 	+	y3BFBFOF15G8WQC1S8m_LGeyRiE6lbCn4vrVGwUo
 	+	z4_g5VS79EBL_C9TKCPKLRLwLN47RhrWopc3ycqFdBUeqxmlIoPsqvmvTxxwU
-popovers/popover-attribute-basic.html	99/249	
+popovers/popover-attribute-basic.html	110/249	
 	+	-RrU__i
 	+	04ML
+	+	1sB3
 	+	2XKm
 	+	4y_y
 	+	5ch-yJp
-	+	6e8UuIk
-	+	7Dvzr6H
+	+	6On5e8UuIk
+	+	7DvzfokmBVr6H
 	+	91vVJ9T
+	+	Cfet
 	+	D7HJcG7
-	+	E3VZl6n
+	+	E3VZkJxl6n
 	+	F0kA11T22v
 	+	G9koDwrVlAvo0
 	+	HKpa
-	+	Ipyv
+	+	IbPZpyv
 	+	J5A1
 	+	LHn3N6N
 	+	NfNeun7xMz
+	+	P7Nz
 	+	Q2YGLbV
 	+	R4uVCyMGC5
 	+	Tdd7rTw
-	+	UG_jKP4N7Scr8lw8plL
+	+	UCLUG_jKP4N7Scr8lw8plL
 	+	VtZb
 	+	WF2D
 	+	X6FUp39
@@ -3002,7 +2655,7 @@ popovers/popover-attribute-basic.html	99/249
 	+	e2YeDwDvRH
 	+	fCxVbSP
 	+	gNmZbFTrSn
-	+	hIJv
+	+	hIJvPMh
 	+	iKD_hW6oUW
 	+	j2dHG5g
 	+	kDt3EN5
@@ -3015,7 +2668,7 @@ popovers/popover-attribute-basic.html	99/249
 	+	sL-dtYP
 	+	tL6KcYK
 	+	uCEYgj0
-	+	v1JCUz_gRU
+	+	v1JCCRBUz_gRU
 	+	w7ksKQfmFewRR
 	+	yFat
 	F	Changing a popover from …oggle' works~-fQx
@@ -3023,7 +2676,6 @@ popovers/popover-attribute-basic.html	99/249
 	F	Changing a popover from …oggle' works~1ARf
 	F	Changing a popover from …oggle' works~1OQR
 	F	Changing a popover from …oggle' works~1oWz
-	F	Changing a popover from …oggle' works~1sB3
 	F	Changing a popover from …oggle' works~27H7
 	F	Changing a popover from …oggle' works~3-To
 	F	Changing a popover from …oggle' works~3-ne
@@ -3036,11 +2688,8 @@ popovers/popover-attribute-basic.html	99/249
 	F	Changing a popover from …oggle' works~5pt5
 	F	Changing a popover from …oggle' works~5qqB
 	F	Changing a popover from …oggle' works~5s0w
-	F	Changing a popover from …oggle' works~6On5
 	F	Changing a popover from …oggle' works~6b4G
 	F	Changing a popover from …oggle' works~6nKa
-	F	Changing a popover from …oggle' works~7fok
-	F	Changing a popover from …oggle' works~7mBV
 	F	Changing a popover from …oggle' works~98YL
 	F	Changing a popover from …oggle' works~9Nzi
 	F	Changing a popover from …oggle' works~9Z8k
@@ -3051,18 +2700,15 @@ popovers/popover-attribute-basic.html	99/249
 	F	Changing a popover from …oggle' works~BE3I
 	F	Changing a popover from …oggle' works~CR1R
 	F	Changing a popover from …oggle' works~CfLU
-	F	Changing a popover from …oggle' works~Cfet
 	F	Changing a popover from …oggle' works~D0ah
 	F	Changing a popover from …oggle' works~DHE5
 	F	Changing a popover from …oggle' works~Dahs
 	F	Changing a popover from …oggle' works~EIDj
 	F	Changing a popover from …oggle' works~EZJG
-	F	Changing a popover from …oggle' works~EkJx
 	F	Changing a popover from …oggle' works~ElhP
 	F	Changing a popover from …oggle' works~EqSJ
 	F	Changing a popover from …oggle' works~GT7x
 	F	Changing a popover from …oggle' works~IONP
-	F	Changing a popover from …oggle' works~IbPZ
 	F	Changing a popover from …oggle' works~Jx1-
 	F	Changing a popover from …oggle' works~K0-n
 	F	Changing a popover from …oggle' works~KhKG
@@ -3074,7 +2720,6 @@ popovers/popover-attribute-basic.html	99/249
 	F	Changing a popover from …oggle' works~O5Qm
 	F	Changing a popover from …oggle' works~OP5n
 	F	Changing a popover from …oggle' works~OlU_
-	F	Changing a popover from …oggle' works~P7Nz
 	F	Changing a popover from …oggle' works~PoAq
 	F	Changing a popover from …oggle' works~Q-X1
 	F	Changing a popover from …oggle' works~Q2-a
@@ -3109,7 +2754,6 @@ popovers/popover-attribute-basic.html	99/249
 	F	Changing a popover from …oggle' works~gAGu
 	F	Changing a popover from …oggle' works~hDmH
 	F	Changing a popover from …oggle' works~hER8
-	F	Changing a popover from …oggle' works~hPMh
 	F	Changing a popover from …oggle' works~hrve
 	F	Changing a popover from …oggle' works~iaBv
 	F	Changing a popover from …oggle' works~inHk
@@ -3139,7 +2783,6 @@ popovers/popover-attribute-basic.html	99/249
 	F	Changing a popover from …oggle' works~tTdK
 	F	Changing a popover from …oggle' works~uabq
 	F	Changing a popover from …oggle' works~uh0Z
-	F	Changing a popover from …oggle' works~vCRB
 	F	Changing a popover from …oggle' works~vGFT
 	F	Changing a popover from …oggle' works~vSvM
 	F	Changing a popover from …oggle' works~w6Hh
@@ -3150,7 +2793,6 @@ popovers/popover-attribute-basic.html	99/249
 	F	Changing a popover from …oggle' works~xa-T
 	F	Changing a popover from …oggle' works~yyUp
 	F	Changing attribute value… should work~ZPNH
-	F	Changing attribute value…pen popovers~UCLU
 	F	Popover attribute value … insensitive~v_q6
 	F	The element <article pop…s a popover.~2Tcb
 	F	The element <dialog open…s a popover.~3JUb
@@ -3185,6 +2827,7 @@ popovers/popover-focus-inside-slot.html	0/1	VZMC
 popovers/popover-focus-invoker-inside-popover.html	0/1	sAI4
 popovers/popover-focus-invoker-with-children.tentative.html	0/2	MkGYpf0j
 popovers/popover-focus-overflow-visible.html	0/1	L6Xm
+popovers/popover-focus-slotted.html	0/2	Cs2dwWey
 popovers/popover-focus-source-contenteditable.html	0/1	akIH
 popovers/popover-focus-tabindex.html	0/1	5r8P
 popovers/popover-focus.html	1/30	-iiv
@@ -3217,15 +2860,13 @@ popovers/popover-focus.html	1/30	-iiv
 	F	Popover focus test: auto…mpty popover~yhHs
 	F	Popover focus test: auto…ple children~H-9K
 	F	Popover focus test: defa… not focused~DaLF
-popovers/popover-hint-hierarchy.html	1/5	_Ecd
+popovers/popover-hint-hierarchy.html	3/5	1qOoOR4Z_Ecd
 	F	Clicking outside consist…nt popovers.~h1vo
-	F	Hiding an auto popover c…ld popovers.~1qOo
-	F	Opening a hint popover c…nt popovers.~OR4Z
 	F	Opening an auto popover …des to hint.~kt8y
 popovers/popover-hint-loseinterest-show-child.html	0/1	JQzF
 popovers/popover-hover-active-ancestors.html	0/3	1ru99fxNpVnJ
 popovers/popover-invoker-reset.html	1/1	2tod
-popovers/popover-invoking-attribute-hint.html	0/700	
+popovers/popover-invoking-attribute-hint.html	700/700	
 	+	-0Y01fTETzMBZNf4PvZSumckmnnv
 	+	0739B8eBohC2lJNoLuCUlWb6-gIPhLoiwon0QqCqyxiz6u
 	+	134zIuJJebMk4eBTgvxhHSjqGk0itnpvZLxLN
@@ -3358,14 +2999,14 @@ popovers/popover-invoking-attribute.html	1400/1402
 	F	Clicking a popovertarget…vent counts)~3RkK
 	F	Clicking a popovertarget…vent counts)~qZ-M
 popovers/popover-light-dismiss-command-edge-cases.html	0/11	310y3bOU65fo6ThgTkWH_aDxcOS9e-Dbg-XBknz7yo16
-popovers/popover-light-dismiss-command.html	3/13	R32wmCrny233
-	E	
+popovers/popover-light-dismiss-command.html	4/14	R32wmCrnoXAuy233
 	F	A popover inside an invo…cestor chain~fsFo
 	F	Clicking on command/comm…exactly once~FeDU
 	F	Clicking on invoking ele… invocation)~nvyk
 	F	Clicking on invoking ele… its popover~VkZz
 	F	Clicking on invoking ele… its popover~gnBW
 	F	Clicking on invoking ele…nested case)~gorI
+	F	Clicking outside a shado…that popover~V3iT
 	F	Moving focus back to the… the popover~-rYJ
 	F	Pointer down in one docu…miss popover~4wy4
 	F	Pointer down inside invo…miss popover~18pM
@@ -3383,14 +3024,14 @@ popovers/popover-light-dismiss-hint.html	1/10	vi7t
 	F	Mixed auto/hint light di…ick on hint2~7uqE
 	F	Mixed auto/hint light di…n innerhint1~SQhu
 	F	Mixed auto/hint light di…n innerhint2~VpyR
-popovers/popover-light-dismiss-input-button.html	3/13	R32wmCrny233
-	E	
+popovers/popover-light-dismiss-input-button.html	4/14	R32wmCrnoXAuy233
 	F	A popover inside an invo…cestor chain~fsFo
 	F	Clicking on input button…exactly once~Zpft
 	F	Clicking on invoking ele… invocation)~nvyk
 	F	Clicking on invoking ele… its popover~VkZz
 	F	Clicking on invoking ele… its popover~gnBW
 	F	Clicking on invoking ele…nested case)~gorI
+	F	Clicking outside a shado…that popover~V3iT
 	F	Moving focus back to the… the popover~-rYJ
 	F	Pointer down in one docu…miss popover~4wy4
 	F	Pointer down inside invo…miss popover~18pM
@@ -3398,8 +3039,7 @@ popovers/popover-light-dismiss-input-text.html	0/1	hTWi
 popovers/popover-light-dismiss-on-scroll.html	0/1	MgHJ
 popovers/popover-light-dismiss-scroll-within.html	0/1	kE9E
 popovers/popover-light-dismiss-touch-scroll.html	0/1	aPJU
-popovers/popover-light-dismiss.html	9/32	R32wRy5jTVhWcJotmCrno-jPoVHtxvPjy233
-	E	
+popovers/popover-light-dismiss.html	10/33	R32wRy5jTVhWcJotmCrno-jPoVHtoXAuxvPjy233
 	F	A popover inside an invo…cestor chain~fsFo
 	F	Canceling pointer events…ing popovers~dtp0
 	F	Clicking inside a child …ther popover~GqEm
@@ -3411,6 +3051,7 @@ popovers/popover-light-dismiss.html	9/32	R32wRy5jTVhWcJotmCrno-jPoVHtxvPjy233
 	F	Clicking on invoking ele…nested case)~gorI
 	F	Clicking on popovertarge…exactly once~Ettg
 	F	Clicking outside a popov… the popover~aV8y
+	F	Clicking outside a shado…that popover~V3iT
 	F	Dragging from an open po…popover open~BIA5
 	F	Moving focus back to the… the popover~-rYJ
 	F	Moving focus outside the… the popover~_jxt
@@ -3425,8 +3066,7 @@ popovers/popover-light-dismiss.html	9/32	R32wRy5jTVhWcJotmCrno-jPoVHtxvPjy233
 popovers/popover-manual-hide-does-not-close-auto.html	2/2	Y9z_xJH3
 popovers/popover-minimum-role.html	0/2	Jz5bosFm
 popovers/popover-move-documents.html	0/3	Qpk3SO8Wj192
-popovers/popover-nested-in-button.html	3/4	Ab2zDcWnGsKm
-	F	invoker inside popover s…a shadowroot~I54J
+popovers/popover-nested-in-button.html	4/4	Ab2zDcWnGsKmI54J
 popovers/popover-not-keyboard-focusable.html	0/1	eOZ6
 popovers/popover-open-in-beforetoggle.html	3/5	4RUfOMFMf2V2
 	F	Open double-nested popov… dialog open~o0fJ
@@ -3434,18 +3074,16 @@ popovers/popover-open-in-beforetoggle.html	3/5	4RUfOMFMf2V2
 popovers/popover-open-overflow-display-2.html	6/6	2tbRED9VE_SqHMGkiFaDt6zj
 popovers/popover-overlay.html	0/4	HOnWXxEgfANIzKFz
 popovers/popover-removal-2.html	0/1	RvQn
-popovers/popover-removal-hides.html	5/6	1IvXC4TtEI9ihZ0Mq9p-
-	F	Removing a showing popov…r=hint child~QS0e
+popovers/popover-removal-hides.html	6/6	1IvXC4TtEI9iQS0ehZ0Mq9p-
 popovers/popover-removal.html	1/1	tLG9
 popovers/popover-remove-attribute-during-focusing-steps.html	0/1	nv-b
 popovers/popover-self-invoke.html	1/3	rmxz
 	F	mouse on a popover butto…uld open it.~NVND
 	F	touch on a popover butto…uld open it.~27o9
 popovers/popover-shadow-dom.html	0/3	NdSnOlGlzVAq
-popovers/popover-shadowhost-focus.html	1/4	stjo
+popovers/popover-shadowhost-focus.html	2/4	HbgAstjo
 	F	autofocus=false, delegatesfocus=false
 	F	autofocus=false, delegatesfocus=true
-	F	autofocus=true, delegatesfocus=true
 popovers/popover-stacking.html	4/6	388a9WNXHkiWk2eN
 	F	dialogs should not be closed by popovers
 	F	popovers should be closed by dialogs
@@ -3465,12 +3103,7 @@ popovers/popover-top-layer-interactions.html	1/9	7qdB
 popovers/popover-top-layer-nesting-anchor.tentative.html	0/20	-BrZ196t1kZR4KcE57lQL-BzQLclUYk2WCwBWoNcXl8UYqjaZbAAc3Ktc4O6gZVxhB6zlqStpEtzuovF
 popovers/popover-top-layer-nesting-hints.html	0/20	0c_N1ygC5e0r5riaAK6tDFTUE0FFE2fREIxhLNAANPs5NSHwTGE2g2WHgIiUi8OBlVJpnUXyoPCVvYIt
 popovers/popover-top-layer-nesting.html	0/20	-BrZ196t1kZR4KcE57lQL-BzQLclUYk2WCwBWoNcXl8UYqjaZbAAc3Ktc4O6gZVxhB6zlqStpEtzuovF
-popovers/popover-types-with-hints.html	2/7	KpOgSGB-
-	F	If you: a) show a popove…o is hidden)~d3V4
-	F	Opening an auto popover …des to hint.~kt8y
-	F	When showing an auto pop…to popovers.~FZy1
-	F	You can nest hint popovers
-	F	autos close hints but not manuals
+popovers/popover-types-with-hints.html	7/7	90HCFZy1IDPdKpOgSGB-d3V4kt8y
 popovers/popover-types.html	1/1	SGB-
 popovers/popovertarget-disabled-fieldset.html	1/1	G5Sr
 popovers/popovertarget-reflection.html	1/1	azWz
@@ -3480,35 +3113,14 @@ rellist-feature-detection.html	3/4	HPdjWLe9ZZuf
 	F	Make sure that relList b…g for <link>~WHFp
 sections/headingoffset-and-headingreset.html	60/61	-AsJ-sBB04kH0Ou31xdZ32jr3iPm6G266seN6v_27DW3BQl2CHEWELqvHfT5JUgfM2ahNygENzlfPBoARBoKRVxkRsvLT6cITrd5TsabUSwZUxBfXigiYfJ9ZDtz_S8n_kcobX--binqgc9bhgyGiG17j86AjCF0jgpUjm2EkRUJlhfgmDzMmEylnJ3xnsrIoR8bqpoPqqJ7qy_nrR3YrcrnueNhvt0xwtDRxJZSxYYDzzEE
 	F	headingoffset should not…t containers~kjnT
-sections/headingoffset-mutations.html	18/46	2a4d2bei314y4tei8wNlAw5SCPqeD7zlGH7xGdKvLwDDT0JKXbSreD60noDPowXRsdrIzyI-
+sections/headingoffset-mutations.html	39/46	0Fp21AZl2ESJ2a4d2bei314y4-uG4tei8wNlAw5SCPqeD7zlGH7xGdKvLwDDPMi0SkxRT0JKXbSranOVb2BVdpkHeD60eFXQjtq8lrMenf7snoDPo4d0owXRpZPyrQT4rnAVsQO4sdrIwkmlz3IJzTERzyI-
 	F	collecting a shadow root…evel updates~Ge0_
-	F	default-to-named slot tr…ading levels~z3IJ
-	F	headingoffset attribute … shadow DOMs~wkml
-	F	headingoffset attribute …DOM headings~lrMe
-	F	headingoffset attribute …f shadow DOM~sQO4
-	F	headingoffset attribute …ndependently~rnAV
-	F	headingoffset attribute …o shadow DOM~pZPy
-	F	headingoffset attribute …shadow roots~2ESJ
-	F	headingoffset attribute …te correctly~jtq8
-	F	headingoffset attribute …ted headings~nf7s
-	F	headingoffset property m…DOM headings~SkxR
-	F	headingoffset property m…f shadow DOM~zTER
-	F	headingoffset property m…ndependently~dpkH
-	F	headingoffset property m…o shadow DOM~1AZl
-	F	headingoffset property m…shadow roots~4-uG
-	F	headingoffset property m…te correctly~PMi0
-	F	headingoffset property m…ted headings~0Fp2
-	F	headingoffset property p… shadow DOMs~b2BV
-	F	non-HTML elements (SVG) …a host chain~eFXQ
 	F	removing a heading from …es its level~nkgn
 	F	removing a shadow host f…ading levels~NffC
 	F	removing a subtree from …ading levels~mYLY
 	F	removing a subtree from …ading levels~uBfE
 	F	removing a subtree keeps…oved subtree~xN6-
 	F	replaceChildren() update…ading levels~vOoY
-	F	slot element removal and…ading levels~rQT4
-	F	slot name attribute chan…ading levels~o4d0
-	F	swapping slot names does…ading levels~anOV
 selectors/case-sensitivity/values.window.js	276/276	
 	+	-cblsSFteL
 	+	0IuYdsxgBop3ZsAMsGnsr_wiF
@@ -3589,9 +3201,9 @@ selectors/pseudo-classes/indeterminate-radio.html	1/1	Fcj8
 selectors/pseudo-classes/indeterminate-type-change.html	1/1	5aj8
 selectors/pseudo-classes/indeterminate.html	6/6	0U0VBjz7EQMgH-RpN19tj4PT
 selectors/pseudo-classes/input-checkbox-switch.window.js	0/6	7fnA8RtK9SMPLAIONqtaqMA6
-selectors/pseudo-classes/inrange-outofrange-time-reversed.html	0/4	M42pUvlAVHqfaVHY
+selectors/pseudo-classes/inrange-outofrange-time-reversed.html	4/4	M42pUvlAVHqfaVHY
 selectors/pseudo-classes/inrange-outofrange-type-change.html	2/2	0ahHsFy4
-selectors/pseudo-classes/inrange-outofrange.html	0/6	OQSpORN-P2L9YLD8cex1qn6V
+selectors/pseudo-classes/inrange-outofrange.html	6/6	OQSpORN-P2L9YLD8cex1qn6V
 selectors/pseudo-classes/invalid-after-clone.html	0/1	VH4_
 selectors/pseudo-classes/link.html	1/1	tPd5
 selectors/pseudo-classes/placeholder-shown-type-change.html	1/1	szS1
@@ -3671,7 +3283,7 @@ the-button-element/command-and-commandfor/button-event-dispatch.html	37/57	2xEx3
 the-button-element/command-and-commandfor/button-type-behavior.html	23/23	2Bo43PqSBYoWEPcmEpPYL6mELNEWMN-RUIxlXIHBYdv0iR3olHOdqLbSrOHvu0HVujz7vsijxE8cxgbCyJfOzKjJzd_t
 the-button-element/command-and-commandfor/button-type-reflection.html	27/27	-960-xw21A-28vpZ8zZVA8ZjBiBCPDiJPP4eQl2JU9Z_Wi1NY962ZHXBZkh1a0l-b6s7dCXOfTL4hdgSitGjloPNp4qGvDnQwTOryLjuzzK0
 the-button-element/command-and-commandfor/command-reflection.html	16/16	8t9o9hPzFuuPJ2KGKbYbOgL8Zki__pizdOrui9J9lVF0pR-3txXEuM1Xyk0Oze42
-the-button-element/command-and-commandfor/commandfor-shadow-host.html	0/5	2mBJX5I5YEinYbYUt_xc
+the-button-element/command-and-commandfor/commandfor-shadow-host.html	0/6	2mBJ47DEX5I5YEinYbYUt_xc
 the-button-element/command-and-commandfor/event-dispatch-shadow.html	0/1	dPnD
 the-button-element/command-and-commandfor/event-interface.html	3/23	CW1VF3duhCO7
 	F	CommandEventInit properties set value
@@ -3785,4 +3397,6 @@ the-button-element/command-and-commandfor/on-scroll-behavior.tentative.html	15/3
 	F	scroll command on overfl…does nothing~aAfj
 the-button-element/command-and-commandfor/on-video-behavior.tentative.html	0/13	47DE72PZ9IdqDFDvDGVLNBs0UUENY26tekndj-qstaLYtpUpwTDa
 the-button-element/command-and-commandfor/source-attribute-retargeting.html	0/3	8cmNDnG5VcKR
-the-button-element/command-and-commandfor/toggleevent-source-attribute-retargeting.html	0/3	3q2xIWs1JVFq
+the-button-element/command-and-commandfor/toggleevent-source-attribute-retargeting.html	1/3	IWs1
+	F	ToggleEvent.source shoul…nt dispatch.~3q2x
+	F	ToggleEvent.source shoul…t ShadowDOM.~JVFq

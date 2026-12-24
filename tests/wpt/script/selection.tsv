@@ -55,22 +55,30 @@ selection-modify-extend-word-generated-content.html	0/2	bYNSwcCg
 selection-range-after-editinghost-removed.html	0/4	8P8UeOaMjva6pAvE
 selection-range-after-textcontrol-removed.html	0/2	SoScW2a4
 selection-range-in-shadow-after-the-shadow-removed.tentative.html	0/4	_HhqbbiMn47PxZgq
-shadow-dom/selection-at-nodes-not-part-of-flattened-tree.html	1/16	Rsoi
+shadow-dom/cross-shadow-boundary-extend.html	0/1	_Dha
+shadow-dom/selection-at-nodes-not-part-of-flattened-tree.html	2/24	RsoizLTJ
 	F	Collapse selection after…attened tree~Snuh
+	F	Collapse selection to en…default text~E1Nh
 	F	Extend selection from en… of the host~O2m3
+	F	Extend selection from en…default span~GUdS
 	F	Extend selection from st… of the host~QQv3
+	F	Extend selection from st…default span~zQIs
+	F	Select all children of the default span
 	F	Select all children of the host
 	F	Select set base to end o… of the host~eO_E
+	F	Select set base to end o…default span~TzRg
 	F	Select set base to start… of the host~Z_9-
-	F	Test Selection API worki…tened tree 1~zLTJ
+	F	Select set base to start…default span~k9sE
 	F	containsNode of non-assi…is selected)~I7dM
 	F	containsNode of non-assi…is selected)~RQs8
 	F	containsNode of non-assi…is selected)~fFCM
 	F	containsNode of non-assi…is selected)~nOpG
+	F	containsNode of the defa…is selected)~ne4G
 	F	getRangeAt(0).comparePoi…is selected)~-9Lg
 	F	getRangeAt(0).comparePoi…is selected)~6ImR
 	F	getRangeAt(0).comparePoi…is selected)~H9fi
 	F	getRangeAt(0).comparePoi…is selected)~_0e1
+	F	getRangeAt(0).comparePoi…is selected)~_gQn
 shadow-dom/tentative/Range-isPointInRange.html	0/2	qP6FsQll
 shadow-dom/tentative/Selection-anchor-focus-rescoping.tentative.html	0/22	-2qe1doP3Unj47DE7gCXCHTLIRf1IaFPQikUUfnFYJfedHb0hBqchgprkCx-pCQZs2k8srqUtN8gverBwFmowSxV
 shadow-dom/tentative/Selection-collapse-and-extend.html	0/4	YaRhcgJ0fP_Gxxfh
@@ -80,6 +88,7 @@ shadow-dom/tentative/Selection-getComposedRanges-collapsed.html	0/1	nFYL
 shadow-dom/tentative/Selection-getComposedRanges-dom-mutations-removal.html	0/6	1wnx6Cqm6Zp9H2J1NKa5c5gP
 shadow-dom/tentative/Selection-getComposedRanges-slot.html	0/3	I4YMKlqrahwv
 shadow-dom/tentative/Selection-getComposedRanges.html	0/12	0FXW5EdO6yiLHes9QVAnVVvyYQaIb0wJip11klWFneovuFEk
+shadow-dom/tentative/Selection-isCollapsed.html	0/4	Pi61QXbnb6KppkL8
 textcontrols/click-input-after-iframe-focus.html	0/1	M2rE
 textcontrols/initial-selection-during-focus-event-propagation.html	0/1	y5VO
 textcontrols/onselectionchange-content-attribute.html	2/2	l3gkseV9

@@ -1165,7 +1165,8 @@ done
 popover_target_element = None
 done
 == HTMLButtonElement.reportValidity
-! NotSupportedError: HTMLButtonElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLButtonElement.setCustomValidity
 message = "Not yet"
 done
@@ -1259,7 +1260,7 @@ done
 reset = false
 done
 == HTMLElement.hidePopover
-! InvalidStateError: Invalid for popovers within documents that are not fully active
+done
 == HTMLElement.inert
 inert = false
 done
@@ -1285,7 +1286,7 @@ done
 kind = None
 done
 == HTMLElement.showPopover
-! InvalidStateError: Invalid for popovers within documents that are not fully active
+done
 == HTMLElement.spellcheck
 check = true
 done
@@ -1298,7 +1299,8 @@ done
 hint = "A card"
 done
 == HTMLElement.togglePopover
-! InvalidStateError: Invalid for popovers within documents that are not fully active
+open = true
+done
 == HTMLElement.translate
 translatable = true
 done
@@ -1321,7 +1323,8 @@ done
 name = "fruit"
 done
 == HTMLFieldSetElement.reportValidity
-! NotSupportedError: HTMLFieldSetElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLFieldSetElement.setCustomValidity
 done
 == HTMLFieldSetElement.type
@@ -1391,7 +1394,8 @@ done
 rel_list = DomTokenList
 done
 == HTMLFormElement.reportValidity
-! NotSupportedError: HTMLFormElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLFormElement.requestSubmit
 done
 == HTMLFormElement.reset
@@ -1613,7 +1617,8 @@ done
 read_only = true
 done
 == HTMLInputElement.reportValidity
-! NotSupportedError: HTMLInputElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLInputElement.required
 required = true
 done
@@ -1889,7 +1894,8 @@ done
 name = "fruit"
 done
 == HTMLOutputElement.reportValidity
-! NotSupportedError: HTMLOutputElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLOutputElement.setCustomValidity
 done
 == HTMLOutputElement.type
@@ -1995,7 +2001,8 @@ done
 count = 2
 done
 == HTMLSelectElement.reportValidity
-! NotSupportedError: HTMLSelectElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLSelectElement.required
 required = true
 done
@@ -2325,7 +2332,8 @@ done
 read_only = true
 done
 == HTMLTextAreaElement.reportValidity
-! NotSupportedError: HTMLTextAreaElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLTextAreaElement.required
 required = true
 done
