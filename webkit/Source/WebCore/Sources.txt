@@ -1844,6 +1844,7 @@ rendering/HitTestLocation.cpp
 rendering/HitTestRequestStyle.cpp @header:RenderStyleGetters @cost:4
 rendering/HitTestResult.cpp @header:RenderStyleGetters @cost:7
 rendering/HitTestingTransformState.cpp
+rendering/ImageAlpha.cpp @no-unify
 rendering/ImageQualityController.cpp @header:RenderStyleGetters @cost:5
 rendering/InlineBoxPainter.cpp @header:RenderStyleGetters @cost:6
 rendering/LayerAncestorClippingStack.cpp

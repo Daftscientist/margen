@@ -963,6 +963,7 @@ A `Window` whose engines are `Style` and `Layout` answers `getBoundingClientRect
 | What | Today | Removed when |
 |---|---|---|
 | Documents with a box `boxlayout` does not build | Every geometry member of such a document fails, and the message names the element and what it needs (`display: flex`, for example). The list is "boxlayout, part 2" above | `boxlayout` builds the box |
+| Documents with `content-visibility: auto` or `hidden` | Every geometry member fails and names the element, since 2026-12-24. Before that the property was ignored and the positions were those of a page without it | the window uses `TreeLayout` |
 | Scrolling | Nothing scrolls. `scrollLeft` and `scrollTop` are 0; setting them, `scroll()`, `scrollTo()`, `scrollBy()`, `scrollIntoView()` and `scrollIntoViewIfNeeded()` fail | a window keeps scroll positions (the scrollable areas of the render layers) |
 | What is at a point | `elementFromPoint()`, `elementsFromPoint()` and `caretPositionFromPoint()` fail for a point in the viewport. Outside it they give the web's answer, nothing | hit testing works on `boxlayout`'s boxes or on the render tree |
 | Geometry of things that are not elements, and three smaller members | `getClientRects()` and `getBoundingClientRect()` of a `Range`, `x` and `y` of an `<img>`, `checkVisibility()` and `currentCSSZoom` fail (`currentCSSZoom` because a runtime setting switches it off) | `boxlayout` answers them (its text fragments already have what a range needs) |
@@ -971,7 +972,7 @@ A `Window` whose engines are `Style` and `Layout` answers `getBoundingClientRect
 | Used values in `getComputedStyle()` | `width: auto` and percentages read as they were computed, not as laid out, also with `Layout` in the window | `cssstyle` asks for the layout, as the engine does |
 | Incremental layout | The first question after a change lays the whole document out again. Questions with no change between them use the same layout | `boxlayout`'s incremental layout ("boxlayout" above) |
 | A document that outlives its window | Its geometry is still right, but every call lays the document out: a kept layout would keep the document alive for ever | not planned: keep the window while you ask for geometry |
-| The script tests of web-platform-tests | They run in a window with `Style` only (`scripts/verify/wpt-bun`), and their layer over the C interface leaves out the geometry members, so the tests that need positions and sizes still fail there (19% of those that do not pass) | the test layer reads `margen/cssom_view.h`, its window lists `Layout`, the replayers do the same, and the expected results are recorded again |
+| The script tests of web-platform-tests | They run in a window with `Style` only (`scripts/verify/wpt-bun`), and their layer over the C interface leaves out the geometry members, so the tests that need positions and sizes still fail there (21% of those that do not pass) | the test layer reads `margen/cssom_view.h`, its window lists `Layout`, the replayers do the same, and the expected results are recorded again |
 
 ## Painting gaps (2026-12-22)
 
@@ -992,7 +993,7 @@ What the package `gap-paint` left out. The full list, test by test, is groups 12
 
 | What | Status |
 |---|---|
-| Bounds, `State::Showing`, the text of list markers, and leaving out images and canvases of a pixel or less, without the whole engine | They come from layout, and the layout of the render tree is in no crate yet. The crate answers that there is none (`bounds()` is `None`), and keeps every image. Which blocks have text, which WebKit reads from the lines, is read from the renderers instead. Removed when a crate lays out a render tree |
+| Bounds, `State::Showing`, the text of list markers, and leaving out images and canvases of a pixel or less, without the whole engine | They come from layout. `boxlayout` lays out a render tree since 2026-12-24 (`TreeLayout`), but `axtree` does not read it yet: it answers that there are no bounds (`bounds()` is `None`), and keeps every image. Which blocks have text, which WebKit reads from the lines, is read from the renderers instead. Removed when `axtree` reads the layout of `TreeLayout` |
 | A tree from a `Window` | `AccessibilityTree::build` takes a `domtree` document with a render tree. The public API is the web's, from one `Window` ([BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21)). Removed with `Layout` on the `Window` |
 | Telling a program which objects changed | The Rust API brings the tree up to date at `update()` and does not report changes. In the engine a platform bridge gets them (`AXPlatformBridge.h`). Removed when the Rust API gets a listener |
 | Scrolling to an object and extending a selection to the end of its line, without a page | `AccessibilityPageFreeOperations`, implemented by the page runtime (`LocalFrameView`, `FrameSelection`). Without one nothing registers it; the Rust API calls neither. Removed when `pagerun` is a crate |

@@ -180,7 +180,8 @@ private:
     RenderStageStatus m_status;
 };
 // P0 bootstrap hooks called by RenderObject's normal creation/destruction path.
-// With no upper installer registered (native use), they do nothing. The first
+// With no upper installer registered (native use), they bind a renderer only when
+// its document has a context (RenderTreeStageScope). The first
 // integrated renderer creates a shared context for its Document; the last
 // renderer removes document lookup and shuts it down. No Document reference is
 // retained, and detach runs before derived renderer destruction.

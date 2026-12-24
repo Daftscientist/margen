@@ -107,7 +107,7 @@ public:
     // Update contents and clipping structure.
     void updateDrawsContent();
     
-    void updateAfterLayout(bool needsClippingUpdate, bool needsFullRepaint);
+    void updateAfterLayout(bool needsClippingUpdate, bool needsFullRepaint) final;
     
     GraphicsLayer* graphicsLayer() const { return m_graphicsLayer.get(); }
 

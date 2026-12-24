@@ -100,7 +100,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 |---|---|
 | Document | Works on its own: parse, search, change and write HTML |
 | Style | Works: selectors, the cascade and computed styles. Animations have a first part |
-| Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
+| Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
 | Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
