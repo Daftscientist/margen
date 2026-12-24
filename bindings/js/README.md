@@ -125,20 +125,20 @@ There is almost nothing to learn: names are the web platform's.
 
 ## What a call costs in Bun
 
-Nanoseconds for one call on the real engine without the hand-over to its thread (GitHub-hosted runner, AMD EPYC 9V74, Bun 1.1.38, 2026-12-24; now is commit `8a83b2eac`, before is `6e9ad648e`). The engine's own work, which C pays too, is in the first column:
+Nanoseconds for one call on the real engine without the hand-over to its thread (GitHub-hosted runner, AMD EPYC 9V74, Bun 1.1.38, 2026-12-24; now is commit `fbeb137e4`, before is `6e9ad648e`). The engine's own work, which C pays too, is in the first column:
 
 | Call | In C | Bun now | Bun before |
 |---|---:|---:|---:|
-| `node.nodeType` | 10 | 29 | 43 |
-| `element.tagName` | 45 | 111 | 291 |
-| `element.getAttribute("class")` | 128 | 340 | 690 |
-| `element.setAttribute("title", "hello, world")` | 131 | 267 | 475 |
-| `element.firstChild` | 20 | 111 | 155 |
-| `document.querySelector("p")` | 105 | 299 | 502 |
-| `document.createElement("p")` | 96 | 849 | 1,465 |
-| an event with one listener | 91 | 586 | 1,013 |
+| `node.nodeType` | 9 | 29 | 43 |
+| `element.tagName` | 45 | 110 | 301 |
+| `element.getAttribute("class")` | 129 | 336 | 705 |
+| `element.setAttribute("title", "hello, world")` | 133 | 269 | 489 |
+| `element.firstChild` | 18 | 101 | 157 |
+| `document.querySelector("p")` | 103 | 308 | 526 |
+| `document.createElement("p")` | 97 | 927 | 1,507 |
+| an event with one listener | 111 | 618 | 1,059 |
 
-In your program the hand-over comes on top of every call: 5 to 9 microseconds on that machine. There is no `batch` in JavaScript, so prefer one call that does much (`innerHTML`, `querySelectorAll`) to many small ones. Making an element took three hand-overs and now takes one: 7 microseconds instead of 23. All the measurements, and where the time goes, are in [bindings/README.md](../README.md#cost-of-a-call).
+In your program the hand-over comes on top of every call: 4 to 9 microseconds on that machine. There is no `batch` in JavaScript, so prefer one call that does much (`innerHTML`, `querySelectorAll`) to many small ones. Making an element took four hand-overs and now takes two, one to make it and one to release it after a garbage collection: 8 microseconds instead of 22. All the measurements, and where the time goes, are in [bindings/README.md](../README.md#cost-of-a-call).
 
 ## Running the tests
 

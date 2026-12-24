@@ -84,20 +84,20 @@ card.click()
 
 ## What a call costs
 
-Nanoseconds for one call inside `window.batch`, on the real engine (GitHub-hosted runner, AMD EPYC 9V74, CPython 3.12.3, 2026-12-24; now is commit `8a83b2eac`, before is `6e9ad648e`). The engine's own work, which C pays too, is in the first column:
+Nanoseconds for one call inside `window.batch`, on the real engine (GitHub-hosted runner, AMD EPYC 9V74, CPython 3.12.3, 2026-12-24; now is commit `fbeb137e4`, before is `6e9ad648e`). The engine's own work, which C pays too, is in the first column:
 
 | Call | In C | Python now | Python before |
 |---|---:|---:|---:|
-| `node.node_type` | 10 | 29 | 198 |
-| `element.tag_name` | 45 | 65 | 1,162 |
-| `element.get_attribute("class")` | 128 | 172 | 2,179 |
-| `element.set_attribute("title", "hello, world")` | 131 | 175 | 1,565 |
-| `element.first_child` | 20 | 59 | 966 |
-| `document.query_selector("p")` | 105 | 171 | 2,113 |
-| `document.create_element("p")` | 96 | 384 | 6,722 |
-| an event with one listener | 91 | 203 | 2,951 |
+| `node.node_type` | 9 | 30 | 219 |
+| `element.tag_name` | 45 | 66 | 1,135 |
+| `element.get_attribute("class")` | 129 | 173 | 2,163 |
+| `element.set_attribute("title", "hello, world")` | 133 | 178 | 1,608 |
+| `element.first_child` | 18 | 59 | 971 |
+| `document.query_selector("p")` | 103 | 173 | 2,130 |
+| `document.create_element("p")` | 97 | 399 | 6,850 |
+| an event with one listener | 111 | 224 | 2,940 |
 
-Without the compiled module, a call costs what it did before. Outside a batch, each call also waits for the engine's thread: 5 to 9 microseconds on that machine. So put a loop of many calls in a batch. All the measurements, and how to repeat them, are in [bindings/README.md](../README.md#cost-of-a-call).
+Without the compiled module, a call costs what it did before. Outside a batch, each call also waits for the engine's thread: 4 to 9 microseconds on that machine. So put a loop of many calls in a batch. All the measurements, and how to repeat them, are in [bindings/README.md](../README.md#cost-of-a-call).
 
 ## Running the tests
 

@@ -89,18 +89,18 @@ Nanoseconds per operation (the best of four timed runs), each language built the
 
 `python3 bench.py --engine LIBRARY` times eight calls in C, Python and Bun against `libmargen` ([`c/bench/engine.c`](c/bench/engine.c), [`python/bench/engine.py`](python/bench/engine.py), [`js/bench/engine.mjs`](js/bench/engine.mjs)). C has no binding to speak of, so its column is the engine's own work, and **what a language adds is its column minus C's**. `--compare FOLDER` adds the columns of another `bindings` folder, such as one of an older commit. The engine job of the Bindings workflow runs it and puts the table in the run's summary; started by hand, it takes a commit to compare with.
 
-Best and median of the timed runs, in nanoseconds per call, on 2026-12-24. A GitHub-hosted runner (AMD EPYC 9V74, 4 virtual cores, Linux x86-64), Python 3.12.3, Bun 1.1.38. "Now" is commit `8a83b2eac`, "before" is `6e9ad648e`, on the same library in the same run. **On the engine's thread, with no hand-over:**
+Best and median of the timed runs, in nanoseconds per call, on 2026-12-24. A GitHub-hosted runner (AMD EPYC 9V74, 4 virtual cores, Linux x86-64), Python 3.12.3, Bun 1.1.38. "Now" is commit `fbeb137e4`, "before" is `6e9ad648e`, on the same library in the same run. **On the engine's thread, with no hand-over:**
 
 | Call | C | Python now | Python before | Bun now | Bun before |
 |---|---:|---:|---:|---:|---:|
-| read a number (`node.nodeType`) | 10 / 10 | 29 / 29 | 198 / 199 | 29 / 29 | 43 / 43 |
-| read a tag name | 45 / 45 | 65 / 65 | 1,162 / 1,167 | 111 / 111 | 291 / 294 |
-| read an attribute | 128 / 128 | 172 / 174 | 2,179 / 2,187 | 340 / 344 | 690 / 695 |
-| set an attribute | 131 / 132 | 175 / 175 | 1,565 / 1,567 | 267 / 270 | 475 / 477 |
-| read a child | 20 / 20 | 59 / 60 | 966 / 971 | 111 / 112 | 155 / 156 |
-| `querySelector` | 105 / 105 | 171 / 174 | 2,113 / 2,120 | 299 / 302 | 502 / 507 |
-| make an element | 96 / 96 | 384 / 386 | 6,722 / 6,737 | 849 / 1,113 | 1,465 / 1,927 |
-| call a listener | 91 / 91 | 203 / 204 | 2,951 / 2,965 | 586 / 605 | 1,013 / 1,037 |
+| read a number (`node.nodeType`) | 9 / 9 | 30 / 30 | 219 / 219 | 29 / 29 | 43 / 44 |
+| read a tag name | 45 / 45 | 66 / 68 | 1,135 / 1,140 | 110 / 111 | 301 / 307 |
+| read an attribute | 129 / 130 | 173 / 174 | 2,163 / 2,168 | 336 / 340 | 705 / 713 |
+| set an attribute | 133 / 133 | 178 / 179 | 1,608 / 1,610 | 269 / 273 | 489 / 490 |
+| read a child | 18 / 19 | 59 / 60 | 971 / 973 | 101 / 103 | 157 / 159 |
+| `querySelector` | 103 / 103 | 173 / 174 | 2,130 / 2,144 | 308 / 312 | 526 / 530 |
+| make an element | 97 / 97 | 399 / 401 | 6,850 / 6,887 | 927 / 1,009 | 1,507 / 1,870 |
+| call a listener | 111 / 112 | 224 / 225 | 2,940 / 2,948 | 618 / 755 | 1,059 / 1,084 |
 
 Python gets there in `window.batch`. A Bun program cannot (see below): the benchmark makes Bun's own thread the engine's, which the package does not offer, to show what the binding costs by itself.
 
@@ -109,10 +109,10 @@ Python gets there in `window.batch`. A Bun program cannot (see below): the bench
 | Language | Target | Measured | |
 |---|---|---:|---|
 | Rust | a direct call | 42 ns (`element.id()` in a batch, the engine's work included) | met |
-| C, C++ | a direct call | 10 ns for a number, the engine's work included | met |
-| Python | 30 to 40 ns | 19 ns added to a number, 20 ns to a tag name; 29 and 33 ns on a slower runner | **met** |
-| Bun | 10 to 20 ns | 19 ns added to a number; 24 ns on a slower runner | **met** for numbers and booleans on the machine above, just missed on the slower one |
-| Bun, a string | 10 to 20 ns | 66 ns added to a tag name | **missed** |
+| C, C++ | a direct call | 9 ns for a number, the engine's work included | met |
+| Python | 30 to 40 ns | 21 ns added to a number and to a tag name; 29 and 33 ns on a slower runner | **met** |
+| Bun | 10 to 20 ns | 20 ns added to a number; 24 ns on a slower runner | **met** for numbers and booleans on the machine above, just missed on the slower one |
+| Bun, a string | 10 to 20 ns | 65 ns added to a tag name | **missed** |
 
 The slower runner is an AMD EPYC 7763, on which commit `abc6ce1fa` was measured later the same day: C 11 ns for a number and 57 for a tag name, Python 40 and 90, Bun 35 and 133. GitHub gives a job whichever machine is free, so compare columns of one run, not runs.
 
@@ -120,25 +120,25 @@ Where the rest of the time goes, measured one step at a time in Bun 1.3.8 on the
 
 - **A string in Bun**: 36 ns to make a JavaScript string from the bytes (`latin1Slice`; 72 ns where the text is not ASCII). The rest is the call and the length. `bun:ffi` has no way to hand over a string without this copy.
 - **An object in Bun** (a child, a query): 82 ns to find the wrapper that exists already, through a `Map` and a `WeakRef`, so that `===` works. An object seen for the first time costs 64 ns for the property that holds its address and 24 ns to register it with the garbage collector, besides the wrapper itself.
-- **An object in Python**: about 40 ns for finding the wrapper and counting the reference. An object seen for the first time (288 ns added to "make an element") is a Python object that is made, entered in a table and freed again.
+- **An object in Python**: about 40 ns for finding the wrapper and counting the reference. An object seen for the first time (302 ns added to "make an element") is a Python object that is made, entered in a table and freed again.
 - **A listener**: the library calls back into the language, which finds the function, the event's wrapper and, in Bun, `this`.
 
 **From any other thread, which includes your program's main thread,** the hand-over is nearly all there is. The same run, the same calls:
 
 | Call | C | Python now | Python before | Bun now | Bun before |
 |---|---:|---:|---:|---:|---:|
-| read a number | 8,393 / 8,462 | 5,524 / 8,470 | 7,717 / 9,037 | 8,504 / 8,659 | 6,001 / 6,024 |
-| read a tag name | 8,295 / 8,471 | 8,659 / 8,797 | 9,886 / 9,918 | 6,022 / 6,078 | 6,851 / 7,315 |
-| read an attribute | 8,469 / 8,765 | 8,437 / 8,746 | 10,406 / 11,083 | 5,465 / 6,558 | 8,237 / 8,575 |
-| set an attribute | 8,719 / 8,783 | 8,809 / 8,872 | 10,457 / 10,524 | 4,823 / 6,476 | 6,471 / 6,899 |
-| read a child | 10,513 / 11,277 | 8,764 / 8,824 | 9,810 / 10,107 | 6,659 / 6,784 | 6,353 / 6,535 |
-| `querySelector` | 13,559 / 16,146 | 8,424 / 8,981 | 11,431 / 11,506 | 6,614 / 6,892 | 7,052 / 7,177 |
-| make an element | 16,040 / 16,433 | 16,493 / 17,401 | 36,528 / 41,640 | 7,163 / 7,350 | 23,372 / 24,635 |
-| call a listener | 44,345 / 45,009 | 42,989 / 44,226 | 65,832 / 66,352 | 60,980 / 61,682 | 67,892 / 69,045 |
+| read a number | 7,989 / 8,376 | 8,742 / 8,907 | 9,042 / 9,098 | 3,681 / 7,013 | 4,178 / 6,109 |
+| read a tag name | 8,185 / 8,438 | 8,859 / 8,893 | 10,156 / 10,292 | 7,085 / 7,288 | 7,247 / 7,510 |
+| read an attribute | 8,492 / 8,569 | 8,480 / 9,178 | 11,009 / 11,137 | 6,712 / 8,375 | 8,510 / 8,873 |
+| set an attribute | 8,545 / 8,630 | 9,138 / 9,214 | 10,374 / 10,480 | 6,343 / 6,991 | 7,312 / 7,587 |
+| read a child | 15,716 / 16,827 | 6,299 / 9,236 | 10,221 / 10,419 | 6,941 / 6,964 | 5,992 / 6,464 |
+| `querySelector` | 16,569 / 16,896 | 9,486 / 9,529 | 10,068 / 11,291 | 7,265 / 7,415 | 7,088 / 7,432 |
+| make an element | 11,576 / 11,762 | 12,458 / 18,118 | 39,424 / 42,093 | 8,165 / 8,376 | 22,110 / 26,061 |
+| call a listener | 44,670 / 45,269 | 47,707 / 49,283 | 65,952 / 66,177 | 60,158 / 61,120 | 68,166 / 69,113 |
 
-One hand-over takes 5 to 9 microseconds on this machine, and how long depends on when the system wakes the waiting thread, so the binding's nanoseconds disappear in it: that is why a column can be below C's, and why Bun's "read a number" came out higher than before with less work in it. What does show is the number of hand-overs. Making an element took four in Bun, the one that releases it after a garbage collection included, and takes two; a listener took three and takes two. (`margen_testing_handed_over_calls` counts them.)
+One hand-over takes 4 to 9 microseconds on this machine, and how long depends on when the system wakes the waiting thread, so the binding's nanoseconds disappear in it: that is why a column can be below C's, and why Bun's "read a child" came out higher than before with less work in it. What does show is the number of hand-overs. Making an element took four in Bun, the one that releases it after a garbage collection included, and takes two; a listener took three and takes two. (`margen_testing_handed_over_calls` counts them.) The one that releases is short, because many follow each other and both threads are still awake.
 
-**What `batch` gives.** `window.batch(function)` hands the whole function over once, and each call in it has the cost of the first table: a tag name in Python takes 65 ns in a batch and 8,700 ns outside, some 130 times less. With 9 microseconds for the hand-over, a batch is worth it from the second call. Rust, C and C++ have it too. JavaScript does not, because a JavaScript function cannot run on another thread: in Bun, prefer one call that does much (`innerHTML`, `querySelectorAll`) to many small ones.
+**What `batch` gives.** `window.batch(function)` hands the whole function over once, and each call in it has the cost of the first table: a tag name in Python takes 66 ns in a batch and 8,900 ns outside, some 130 times less. With 9 microseconds for the hand-over, a batch is worth it from the second call. Rust, C and C++ have it too. JavaScript does not, because a JavaScript function cannot run on another thread: in Bun, prefer one call that does much (`innerHTML`, `querySelectorAll`) to many small ones.
 
 What is left is in [STUBS.md](../docs/STUBS.md#calls-from-python-and-bun-2026-12-24).
 
