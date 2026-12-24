@@ -1,9 +1,9 @@
 [package]
 name = "boxlayout"
-description = "WebKit's layout algorithms: the layout box tree, block, inline and table formatting contexts, floats, positioning and line geometry, laying out a styled DOM document without a render tree, page or painter"
+description = "WebKit's layout: block, inline, flex, grid, table, multi-column, replaced and SVG layout of a styled DOM document, giving the position and size of every box and line of text without a page or a painter"
 version.workspace = true
 edition.workspace = true
-license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)"
+license = "LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)"
 repository.workspace = true
 links = "margen_boxlayout"
 build = "build.rs"

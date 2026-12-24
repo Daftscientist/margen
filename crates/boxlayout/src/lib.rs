@@ -1,5 +1,14 @@
-//! WebKit's layout algorithms (the layout formatting contexts: block, inline and table layout, floats, positioning,
-//! margin collapsing and line building) laying out a [`domtree`] document styled by [`cssstyle`], in a viewport the caller gives.
+//! WebKit's layout: the position and size of every box and every line of text of a [`domtree`] document styled by [`cssstyle`],
+//! in a viewport the caller gives.
+//!
+//! There are two ways to lay out a document:
+//!
+//! - [`TreeLayout`] builds the document's render tree and lays it out with the layout code of WebKit's renderers, as a browser
+//!   does: block and inline layout, flexbox, grid, tables, columns, positioned and replaced elements, form controls, lists,
+//!   generated content and SVG. It can be brought up to date after the document changes.
+//! - [`layout`] lays out simpler documents without building a render tree (see below).
+//!
+//! Both give the same geometry through [`Layout`].
 //!
 //! ```
 //! use domtree::Document;
@@ -19,7 +28,10 @@
 //!
 //! # What is laid out
 //!
-//! The engine lays out a render tree that the style composer builds from the DOM. Neither is a crate yet, so
+//! [`TreeLayout`] lays out everything the render tree has. Three things need another part of the engine while layout runs, and are
+//! reported as [`LayoutError::Unsupported`] with the element: anchor positioning, `container-type: size` and `inline-size`, and
+//! a floating box whose `shape-outside` is an image. No images are loaded, and the viewport has no scrollbars.
+//!
 //! [`layout`] builds the layout boxes straight from the DOM and the computed style of its elements, following the
 //! render tree's rules for the boxes it supports, and runs the layout formatting contexts on them from the initial
 //! containing block (the viewport). Supported: block containers (`block`, `flow-root`, `list-item` without its

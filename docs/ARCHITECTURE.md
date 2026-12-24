@@ -189,7 +189,7 @@ Margen does not decide how a document reaches the screen. It offers three levels
 | Level | What you get | Crates |
 |---|---|---|
 | Geometry | The position and size of every box and line of text | `boxlayout` |
-| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
+| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out without a render tree, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
 | Pixels | A bitmap, drawn by Skia on the CPU | `pixpaint` |
 
 The display list is the main contract: a GPU renderer, a terminal renderer, a remote viewer or a game engine can replay it with its own backend, the same way `pixpaint` replays it with Skia. `paintlist` never depends on `pixpaint` or Skia.
