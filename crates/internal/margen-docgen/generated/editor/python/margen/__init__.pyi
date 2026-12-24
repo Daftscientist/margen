@@ -400,7 +400,7 @@ class DOMTokenList:
         """Adds one or more tokens to the end of the list, skipping any that are already there, then writes the attribute.
         Calling it with no tokens still normalises the attribute: duplicates and extra spaces are removed.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if a token is the empty string; `InvalidCharacterError` (`margen.InvalidCharacterError`) if a token contains a space, tab or newline.
+        Raises: `margen.DOMSyntaxError` if a token is the empty string; `margen.InvalidCharacterError` if a token contains a space, tab or newline.
 
         Example:
         ```python
@@ -415,7 +415,7 @@ class DOMTokenList:
     def remove(self, *tokens: str) -> None:
         """Removes one or more tokens wherever they appear, ignoring any that are absent, then writes the attribute.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if a token is the empty string; `InvalidCharacterError` (`margen.InvalidCharacterError`) if a token contains whitespace.
+        Raises: `margen.DOMSyntaxError` if a token is the empty string; `margen.InvalidCharacterError` if a token contains whitespace.
 
         Example:
         ```python
@@ -433,7 +433,7 @@ class DOMTokenList:
 
         Returns: true if the token is in the list afterwards.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the token is the empty string; `InvalidCharacterError` (`margen.InvalidCharacterError`) if it contains whitespace.
+        Raises: `margen.DOMSyntaxError` if the token is the empty string; `margen.InvalidCharacterError` if it contains whitespace.
 
         Example:
         ```python
@@ -452,7 +452,7 @@ class DOMTokenList:
 
         Returns: true if the old token was found and replaced, false if it was not in the list (and nothing changed).
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if either token is the empty string; `InvalidCharacterError` (`margen.InvalidCharacterError`) if either contains whitespace.
+        Raises: `margen.DOMSyntaxError` if either token is the empty string; `margen.InvalidCharacterError` if either contains whitespace.
 
         Example:
         ```python
@@ -474,7 +474,7 @@ class DOMTokenList:
 
         Example:
         ```python
-        ok = list.supports("preload")
+        ok = rel.supports("preload")
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/DOMTokenList.html#supports
@@ -520,7 +520,7 @@ class Engine:
     engines = window.engines
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/Engine.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     @property
@@ -536,7 +536,7 @@ class Engine:
         name = engine.name
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Engine.html#name
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -775,8 +775,7 @@ class Event:
         ...
     @property
     def is_trusted(self) -> bool:
-        """Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
-        the constructor and `dispatchEvent`.
+        """Whether the engine made the event, rather than your code with the constructor and `dispatchEvent`.
 
         Returns: true for events the engine dispatched itself.
 
@@ -792,7 +791,7 @@ class Event:
         ...
     @property
     def time_stamp(self) -> float:
-        """When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+        """When the event was made, in milliseconds on the window's clock. Nothing moves that clock yet, so it is 0.
 
         Returns: the time in milliseconds.
 
@@ -863,8 +862,8 @@ class EventTarget:
     it, or passes through it on the way to a descendant.
 
     Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
-    run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
-    `key` input), on the thread that made that call.
+    run synchronously, from inside the call that caused them (`dispatchEvent` or `click()`), on the thread that
+    made that call.
 
     See: https://daftscientist.github.io/margen/python/reference/EventTarget.html
     See: https://dom.spec.whatwg.org/#interface-eventtarget
@@ -894,9 +893,7 @@ class EventTarget:
         listener promises not to call `preventDefault`) and `signal` (an `AbortSignal` that removes the listener when it is
         aborted).
 
-        Note: a listener is a function in Python, Rust, C++ and JavaScript, or an object with a `handleEvent` method in JavaScript. In C it is a `margen_event_listener` handle made with `margen_event_listener_new` from a function pointer and user data; the engine calls `free_user_data` once when it lets go of the listener.
-
-        Note: an exception or panic inside a listener is reported and does not reach the engine or the caller of `dispatchEvent`, as on the web.
+        Note: An error inside a listener is reported. It does not reach the caller of `dispatchEvent`.
 
         Example:
         ```python
@@ -916,7 +913,7 @@ class EventTarget:
         """Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
         `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
 
-        Note: in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different listener.
+        Note: Keep the listener you added, so that you can take it away later. A new one made from the same function is another listener.
 
         Example:
         ```python
@@ -929,13 +926,13 @@ class EventTarget:
         """
         ...
     def dispatch_event(self, event: Event) -> bool:
-        """Sends an event to this target: it travels down from the window through each ancestor (capture), reaches the target,
+        """Sends an event to this target. It travels down from the window through each ancestor (capture), reaches the target,
         then travels back up (bubble) if the event `bubbles`. Each listener on the path runs in turn. The call returns when
-        every listener has run.
+        every listener has run. A listener stops what a cancelable event would do with `preventDefault`.
 
-        Returns: false if a listener called `preventDefault` on a cancelable event, true otherwise.
+        Returns: false if a listener stopped what the event would do, true otherwise.
 
-        Raises: `InvalidStateError` (`margen.InvalidStateError`) if the event is already being dispatched, or was never initialised.
+        Raises: `margen.InvalidStateError` if the event is already being dispatched, or was never initialised.
 
         Example:
         ```python
@@ -973,7 +970,7 @@ class FontSource:
     window = Window(html=html, fonts=[fonts.directory("brand/fonts"), fonts.system()])
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/FontSource.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
     """
 
@@ -1589,14 +1586,14 @@ def file(path: str) -> FontSource:
 
     Returns: a `FontSource` for the file.
 
-    Raises: `NotFoundError` (`margen.NotFoundError`) when the window is made, if the file cannot be read; `DataError` (`margen.DataError`) if it is not a font.
+    Raises: `margen.NotFoundError` when the window is made, if the file cannot be read; `margen.DataError` if it is not a font.
 
     Example:
     ```python
     source = file("fonts/Inter-Regular.ttf")
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/fonts.html#file
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     ...
@@ -1607,14 +1604,14 @@ def directory(path: str) -> FontSource:
 
     Returns: a `FontSource` for the directory.
 
-    Raises: `NotFoundError` (`margen.NotFoundError`) when the window is made, if the directory cannot be read.
+    Raises: `margen.NotFoundError` when the window is made, if the directory cannot be read.
 
     Example:
     ```python
     source = directory("fonts")
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/fonts.html#directory
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     ...
@@ -1625,7 +1622,7 @@ def bytes(data: Sequence[int]) -> FontSource:
 
     Returns: a `FontSource` for the data.
 
-    Raises: `DataError` (`margen.DataError`) when the window is made, if the data is not a font.
+    Raises: `margen.DataError` when the window is made, if the data is not a font.
 
     Example:
     ```python
@@ -1634,7 +1631,7 @@ def bytes(data: Sequence[int]) -> FontSource:
     source = fonts.bytes(open("fonts/Inter-Regular.ttf", "rb").read())
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/fonts.html#bytes
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     ...
@@ -1653,7 +1650,7 @@ def system() -> FontSource:
     source = system()
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/fonts.html#system
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     ...
@@ -1685,7 +1682,7 @@ class AbortSignal(EventTarget):
 class CommandEvent(Event):
     """The `CommandEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CommandEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-commandevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/CommandEvent
     """
@@ -1693,7 +1690,7 @@ class CommandEvent(Event):
 class CustomEvent(Event):
     """The `CustomEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CustomEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-customevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent
     """
@@ -1828,7 +1825,7 @@ class Load(Engine):
 
     Note: designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
 
-    See: https://daftscientist.github.io/margen/python/reference/Load.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
     """
     def __init__(self, hook: Callable[[LoadRequest], LoadResponse], *, cors: bool = True, csp: bool = True) -> None:
@@ -1871,7 +1868,7 @@ class Load(Engine):
         window.loaded()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Load.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -1930,8 +1927,8 @@ class Node(EventTarget):
         ...
     @property
     def node_name(self) -> str:
-        """A name for the node that depends on its kind: the tag name in upper case for HTML elements (`"DIV"`), `"#text"` for
-        text, `"#comment"` for comments, `"#document"` for the document.
+        """A name for the node that depends on its kind: the tag name, in upper case for HTML elements in HTML documents
+        (`"DIV"`), `"#text"` for text, `"#comment"` for comments, `"#document"` for the document.
 
         Returns: the name.
 
@@ -1948,7 +1945,7 @@ class Node(EventTarget):
     @property
     def base_uri(self) -> str:
         """The absolute URL relative links in this node's document are resolved against: the document's `<base href>` if it has
-        one, otherwise the window's `baseURL`.
+        one, otherwise the base URL of the window.
 
         Returns: the URL.
 
@@ -2203,7 +2200,7 @@ class Node(EventTarget):
 
         Returns: the copy.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) for a shadow root, which cannot be cloned this way.
+        Raises: `margen.NotSupportedError` for a shadow root, which cannot be cloned this way.
 
         Example:
         ```python
@@ -2331,13 +2328,13 @@ class Node(EventTarget):
         """
         ...
     def insert_before(self, node: Node, child: Node | None) -> Node:
-        """Inserts a node as a child of this one, just before `child`; with `child` null it goes at the end, like `appendChild`.
+        """Inserts a node as a child of this one, just before `child`. Without `child` it goes at the end, like `appendChild`.
         If the node is already somewhere in a tree it is moved, not copied. A document fragment inserts all its children
         instead of itself and is left empty.
 
         Returns: the inserted node.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of this node.
+        Raises: `margen.HierarchyRequestError` if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `margen.NotFoundError` if `child` is not a child of this node.
 
         Example:
         ```python
@@ -2356,7 +2353,7 @@ class Node(EventTarget):
 
         Returns: the added node.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
+        Raises: `margen.HierarchyRequestError` if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
 
         Example:
         ```python
@@ -2375,7 +2372,7 @@ class Node(EventTarget):
 
         Returns: the replaced child, now detached.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would be an invalid tree; `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of this node.
+        Raises: `margen.HierarchyRequestError` if the result would be an invalid tree; `margen.NotFoundError` if `child` is not a child of this node.
 
         Example:
         ```python
@@ -2392,7 +2389,7 @@ class Node(EventTarget):
 
         Returns: the removed child.
 
-        Raises: `NotFoundError` (`margen.NotFoundError`) if it is not a child of this node.
+        Raises: `margen.NotFoundError` if it is not a child of this node.
 
         Example:
         ```python
@@ -2425,7 +2422,7 @@ class RadioNodeList(NodeList):
         ...
 
 class Range(AbstractRange):
-    """The `Range` interface, as the specification defines it.
+    """A part of a document between two points.
 
     See: https://daftscientist.github.io/margen/python/reference/Range.html
     See: https://dom.spec.whatwg.org/#interface-range
@@ -2591,10 +2588,13 @@ class Range(AbstractRange):
         """
         ...
     def expand(self, unit: str | None = None) -> None:
-        """The `expand` method of `Range`, as the specification defines it.
+        """Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
+
+        Needs the Layout engine (and Style) in the window.
 
         See: https://daftscientist.github.io/margen/python/reference/Range.html#expand
         See: https://dom.spec.whatwg.org/#dom-range-expand
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Range/expand
         """
         ...
     def compare_node(self, node: Node) -> int:
@@ -2613,7 +2613,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/Range.html#getClientRects
+        See: https://daftscientist.github.io/margen/python/reference/Range.html
         See: https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
         """
         ...
@@ -2622,7 +2622,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/Range.html#getBoundingClientRect
+        See: https://daftscientist.github.io/margen/python/reference/Range.html
         See: https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
         """
         ...
@@ -2724,12 +2724,11 @@ class Window(EventTarget):
     use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
 
     A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-    or laid out. Add `Style` for computed styles and `Layout` for geometry; the output functions (`boxes`, `record`,
-    `rasterize`) need both.
+    or laid out. Add `Style` for computed styles.
 
     Designed, not implemented yet.
 
-    Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet. The signatures on this page are the design; the bindings do not provide them so far.
+    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
 
     Example:
     ```python
@@ -2751,30 +2750,18 @@ class Window(EventTarget):
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     def __init__(self, *, html: str | None = None, url: str | None = None, content_type: str = "text/html", base_url: str | None = None, width: int = 1280, height: int = 720, device_pixel_ratio: float = 1, media_type: MediaType = "screen", color_scheme: ColorScheme = "light", fonts: Sequence[FontSource] | None = None, user_style_sheets: Sequence[str] = (), engines: Sequence[Engine] = ()) -> None:
-        """Makes a window from a `WindowInit`: the content (`html`, or `url` with `baseURL`), the settings and the engines. Every
-        setting has a default, so the smallest window is just some HTML: 1280 by 720 CSS pixels, a pixel ratio of 1, `screen`
-        media and the `light` colour scheme, with no engines.
+        """Opens a page: your HTML, the size of the window, and the engines to run on it.
 
-        `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
-        `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
-        XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
-        engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
-
-        `fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
-        Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
-        installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
-        would (a print theme, or defaults for unstyled pages).
-
-        Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
-        used, and scripts never run (see `Document`).
+        Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
+        sheets and pictures named by an address are not fetched, and scripts never run.
 
         Designed, not implemented yet.
 
         Note: `engines` is the only way to choose what runs. Listing an engine twice is allowed and has no extra effect.
 
-        Returns: the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled and laid out on first use.
+        Returns: the new window, with its document parsed.
 
-        Raises: `TypeError` if neither `html` nor `url` is given, or both are; `SyntaxError` (`margen.DOMSyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`margen.NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` (`margen.NotFoundError`) or `DataError` (`margen.DataError`) if a font source cannot be read.
+        Raises: `ValueError` for a size or a pixel ratio of zero; `TypeError` for an unknown content type, media type or colour scheme; `margen.DOMSyntaxError` for a base URL that is not one; `margen.NotSupportedError` for an engine this version does not have.
 
         Example:
         ```python
@@ -2816,7 +2803,7 @@ class Window(EventTarget):
         engines = window.engines
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html#engines
+        See: https://daftscientist.github.io/margen/python/reference/Window.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -2859,7 +2846,7 @@ class Window(EventTarget):
     @property
     def device_pixel_ratio(self) -> float:
         """How many device pixels make one CSS pixel. It decides which images `srcset` picks, what the `resolution` media
-        feature matches, and the default scale of `rasterize`.
+        feature matches.
 
         Designed, not implemented yet.
 
@@ -2887,7 +2874,7 @@ class Window(EventTarget):
 
         Returns: a read-only `CSSStyleDeclaration`. Read single properties with `getPropertyValue`; resolved values are in absolute units where the specification says so (`font-size` in `px`, colours as `rgb()`).
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the window has no `Style` engine.
+        Raises: `margen.NotSupportedError` if the window does not run the style engine.
 
         Example:
         ```python
@@ -2919,7 +2906,7 @@ class Window(EventTarget):
         window.advance(16)  # runs step
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html#requestAnimationFrame
+        See: https://daftscientist.github.io/margen/python/reference/Window.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -2934,7 +2921,7 @@ class Window(EventTarget):
         window.cancel_animation_frame(handle)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html#cancelAnimationFrame
+        See: https://daftscientist.github.io/margen/python/reference/Window.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -2945,14 +2932,14 @@ class Window(EventTarget):
 
         Designed, not implemented yet.
 
-        Raises: `RangeError` (`ValueError`) if `ms` is negative or not a finite number.
+        Raises: `ValueError` if `ms` is negative or not a finite number.
 
         Example:
         ```python
         window.advance(16)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html#advance
+        See: https://daftscientist.github.io/margen/python/reference/Window.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -2965,7 +2952,7 @@ class Window(EventTarget):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the window has no `Layout` engine, since finding the element under a point needs geometry.
+        Raises: `margen.NotSupportedError` if the window has no `Layout` engine, since finding the element under a point needs geometry.
 
         Example:
         ```python
@@ -2973,7 +2960,7 @@ class Window(EventTarget):
         window.pointer({"type": "up", "x": 120, "y": 40})
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html#pointer
+        See: https://daftscientist.github.io/margen/python/reference/Window.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -2989,26 +2976,20 @@ class Window(EventTarget):
         window.key({"type": "down", "key": "Enter", "code": "Enter"})
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html#key
+        See: https://daftscientist.github.io/margen/python/reference/Window.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
     def batch(self, callback: Callable[[], None]) -> None:
-        """Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
-        thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
-        whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
+        """Runs a function on Margen's own thread, where every call is quicker. Margen works on a thread of its own. A call from
+        your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
+        for hundreds of calls in a row. It returns when the function has finished.
 
         Designed, not implemented yet.
 
-        Note: the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
+        Note: do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
 
-        Note: Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
-
-        Note: C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
-
-        Note: Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
-
-        Raises: whatever the function raises is raised again by `batch`.
+        Raises: whatever your function raises, `batch` raises again.
 
         Example:
         ```python
@@ -3041,7 +3022,7 @@ class Window(EventTarget):
         window.loaded()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html#loaded
+        See: https://daftscientist.github.io/margen/python/reference/Window.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -3428,13 +3409,13 @@ class Document(Node):
         """
         ...
     def create_element(self, local_name: str, options: str | ElementCreationOptions | None = None) -> Element:
-        """Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+        """Makes a new element with the given tag name, not yet in the document. Add it with `appendChild`.
         In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
         a `<div>` that is an `HTMLDivElement`.
 
         Returns: the new element.
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not a valid element name (it is empty or contains a space, for example).
+        Raises: `margen.InvalidCharacterError` if the name is not a valid element name (it is empty or contains a space, for example).
 
         Example:
         ```python
@@ -3452,7 +3433,7 @@ class Document(Node):
 
         Returns: the new element.
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen.NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+        Raises: `margen.InvalidCharacterError` if the name is not valid; `margen.NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
 
         Example:
         ```python
@@ -3472,6 +3453,7 @@ class Document(Node):
         Example:
         ```python
         paragraphs = document.get_elements_by_tag_name("p")
+        count = paragraphs.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByTagName
@@ -3486,7 +3468,8 @@ class Document(Node):
 
         Example:
         ```python
-        circles = document.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle")
+        items = document.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "li")
+        count = items.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByTagNameNS
@@ -3501,7 +3484,8 @@ class Document(Node):
 
         Example:
         ```python
-        cards = document.get_elements_by_class_name("card active")
+        items = document.get_elements_by_class_name("item")
+        count = items.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByClassName
@@ -3543,13 +3527,15 @@ class Document(Node):
     def create_cdata_section(self, data: str) -> CDATASection:
         """Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
 
-        Returns: the new `CDATASection`.
+        Returns: the new CDATA section.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) in an HTML document; `InvalidCharacterError` (`margen.InvalidCharacterError`) if the data contains `]]>`.
+        Raises: `margen.NotSupportedError` in an HTML document; `margen.InvalidCharacterError` if the data contains `]]>`.
 
         Example:
         ```python
-        section = document.create_cdata_section("a < b")
+        factory = document.implementation
+        drawing = factory.create_document("http://www.w3.org/2000/svg", "svg")
+        section = drawing.create_cdata_section("a < b")
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#createCDATASection
@@ -3577,7 +3563,7 @@ class Document(Node):
 
         Returns: the new `ProcessingInstruction`.
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the target is not a valid name or the data contains `?>`.
+        Raises: `margen.InvalidCharacterError` if the target is not a valid name or the data contains `?>`.
 
         Example:
         ```python
@@ -3596,7 +3582,7 @@ class Document(Node):
 
         Returns: the copy, not yet in the document.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the node is a document or a shadow root.
+        Raises: `margen.NotSupportedError` if the node is a document or a shadow root.
 
         Example:
         ```python
@@ -3614,7 +3600,7 @@ class Document(Node):
 
         Returns: the same node.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the node is a document; `HierarchyRequestError` (`margen.HierarchyRequestError`) if it is a shadow root.
+        Raises: `margen.NotSupportedError` if the node is a document; `margen.HierarchyRequestError` if it is a shadow root.
 
         Example:
         ```python
@@ -3632,7 +3618,7 @@ class Document(Node):
 
         Returns: the new `Attr`.
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid.
+        Raises: `margen.InvalidCharacterError` if the name is not valid.
 
         Example:
         ```python
@@ -3649,7 +3635,7 @@ class Document(Node):
 
         Returns: the new `Attr`.
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen.NamespaceError`) if the prefix and namespace do not fit together.
+        Raises: `margen.InvalidCharacterError` if the name is not valid; `margen.NamespaceError` if the prefix and namespace do not fit together.
 
         Example:
         ```python
@@ -3663,11 +3649,11 @@ class Document(Node):
         ...
     def create_event(self, type: str) -> Event:
         """The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
-        call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+        start it with its own old method before you send it. Prefer the constructor of the event.
 
         Returns: a new, uninitialised event of that interface.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the name is not an interface this method knows.
+        Raises: `margen.NotSupportedError` if the name is not an interface this method knows.
 
         Example:
         ```python
@@ -3833,8 +3819,8 @@ class Document(Node):
         ...
     @property
     def timeline(self) -> DocumentTimeline:
-        """The document's default animation timeline. Its current time is the window's clock, so it moves when you call
-        `window.advance(ms)`.
+        """The document's default animation timeline. Its current time is the window's clock, which nothing
+        moves yet.
 
         Returns: the `DocumentTimeline`.
 
@@ -3843,7 +3829,7 @@ class Document(Node):
         timeline = document.timeline
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#timeline
+        See: https://daftscientist.github.io/margen/python/reference/Document.html
         See: https://drafts.csswg.org/web-animations-1/#dom-document-timeline
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
         """
@@ -3861,7 +3847,7 @@ class Document(Node):
         scroller = document.scrolling_element
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#scrollingElement
+        See: https://daftscientist.github.io/margen/python/reference/Document.html
         See: https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
         """
@@ -3879,7 +3865,7 @@ class Document(Node):
         position = document.caret_position_from_point(120, 48)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#caretPositionFromPoint
+        See: https://daftscientist.github.io/margen/python/reference/Document.html
         See: https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
         """
@@ -3970,7 +3956,7 @@ class Document(Node):
 
         Returns: the body element, or null if there is none.
 
-        Raises: setting it raises `HierarchyRequestError` (`margen.HierarchyRequestError`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+        Raises: setting it raises `margen.HierarchyRequestError` if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
 
         Example:
         ```python
@@ -4106,6 +4092,7 @@ class Document(Node):
         Example:
         ```python
         fields = document.get_elements_by_name("email")
+        count = fields.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementsByName
@@ -4132,7 +4119,7 @@ class Document(Node):
     def close(self) -> None:
         """Ends a stream of `document.write` calls started with `document.open`, so the parser finishes the document.
 
-        Raises: `InvalidStateError` (`margen.InvalidStateError`) in an XML document.
+        Raises: `margen.InvalidStateError` in an XML document.
 
         Example:
         ```python
@@ -4149,7 +4136,7 @@ class Document(Node):
         on a document that has finished loading, as Margen documents usually have, it first clears the whole document, so it is
         rarely what you want: use `innerHTML`, `insertAdjacentHTML` or `append` instead.
 
-        Raises: `InvalidStateError` (`margen.InvalidStateError`) in an XML document.
+        Raises: `margen.InvalidStateError` in an XML document.
 
         Example:
         ```python
@@ -4164,7 +4151,7 @@ class Document(Node):
     def writeln(self, *text: str) -> None:
         """The same as `write`, followed by a newline.
 
-        Raises: `InvalidStateError` (`margen.InvalidStateError`) in an XML document.
+        Raises: `margen.InvalidStateError` in an XML document.
 
         Example:
         ```python
@@ -4374,7 +4361,7 @@ class Document(Node):
         selection = document.get_selection()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#getSelection
+        See: https://daftscientist.github.io/margen/python/reference/Document.html
         See: https://w3c.github.io/selection-api/#dom-document-getselection
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
         """
@@ -4447,7 +4434,7 @@ class Document(Node):
         """Inserts nodes or strings before the first child. A string becomes a text node. For a document, the result must still
         have at most one element and one doctype.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would not be a valid document (two root elements, for example).
+        Raises: `margen.HierarchyRequestError` if the result would not be a valid document (two root elements, for example).
 
         Example:
         ```python
@@ -4464,7 +4451,7 @@ class Document(Node):
         """Inserts nodes or strings after the last child. A string becomes a text node. For a document, the result must still
         have at most one element and one doctype.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would not be a valid document (two root elements, or text at the top level).
+        Raises: `margen.HierarchyRequestError` if the result would not be a valid document (two root elements, or text at the top level).
 
         Example:
         ```python
@@ -4480,7 +4467,7 @@ class Document(Node):
     def replace_children(self, *nodes: Node | str) -> None:
         """Removes every child and inserts the given nodes or strings in their place.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the result would not be a valid document.
+        Raises: `margen.HierarchyRequestError` if the result would not be a valid document.
 
         Example:
         ```python
@@ -4498,7 +4485,7 @@ class Document(Node):
         the end for null). Unlike removing and inserting it again, the node keeps its state: focus, running animations and
         the like are not reset.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the move would make an invalid document or the node is not in the same document; `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of the document.
+        Raises: `margen.HierarchyRequestError` if the move would make an invalid document or the node is not in the same document; `margen.NotFoundError` if `child` is not a child of the document.
 
         Example:
         ```python
@@ -4515,11 +4502,12 @@ class Document(Node):
 
         Returns: the first match, or null.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
-        main = document.query_selector("main")
+        title = document.query_selector("h1")
+        text = title.text_content
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#querySelector
@@ -4533,11 +4521,12 @@ class Document(Node):
 
         Returns: a `NodeList` in document order; empty if nothing matches.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
-        items = document.query_selector_all("li.done")
+        items = document.query_selector_all("li.item")
+        count = items.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#querySelectorAll
@@ -4553,7 +4542,8 @@ class Document(Node):
 
         Example:
         ```python
-        main = document.get_element_by_id("main")
+        list = document.get_element_by_id("list")
+        name = list.tag_name
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Document.html#getElementById
@@ -4563,8 +4553,7 @@ class Document(Node):
         ...
     @property
     def active_element(self) -> Element | None:
-        """The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
-        (`pointer`, `key`) moves it, as a click or the Tab key would.
+        """The element that has focus. Focus moves when you call `focus()` on an element.
 
         Returns: the focused element; `<body>` when nothing is focused; null when there is no body either.
 
@@ -4626,7 +4615,7 @@ class Document(Node):
         animations = document.get_animations()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#getAnimations
+        See: https://daftscientist.github.io/margen/python/reference/Document.html
         See: https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
         """
@@ -4940,15 +4929,14 @@ class Element(Node):
         ...
     @property
     def class_list(self) -> DOMTokenList:
-        """The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
-        work on single classes.
+        """The element's classes as a list. A change to the list changes the `class` attribute, and the other way round.
 
-        Returns: the element's class list (always the same object).
+        Returns: a live view of the element's classes: it changes when the element does.
 
         Example:
         ```python
         classes = element.class_list
-        classes.toggle("active")
+        classes.add("active")
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#classList
@@ -5045,9 +5033,9 @@ class Element(Node):
         ...
     def get_attribute(self, qualified_name: str) -> str | None:
         """The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
-        `getAttribute("HREF")` finds `href`.
+        `"HREF"` finds `href`.
 
-        Note: an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
+        Note: this gives what was written. For the `href` attribute of a link that may be `"/about"`, where the link's own address is the whole URL.
 
         Returns: the value as written, or null if the element has no such attribute.
 
@@ -5081,7 +5069,7 @@ class Element(Node):
         """Sets an attribute's value, adding the attribute if it is missing. In an HTML document the name is lowered for HTML
         elements.
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
+        Raises: `margen.InvalidCharacterError` if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
 
         Example:
         ```python
@@ -5096,7 +5084,7 @@ class Element(Node):
     def set_attribute_ns(self, namespace_uri: str | None, qualified_name: str, value: str) -> None:
         """Sets an attribute in a namespace. `qualifiedName` may have a prefix (`xlink:href`).
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen.NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
+        Raises: `margen.InvalidCharacterError` if the name is not valid; `margen.NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
 
         Example:
         ```python
@@ -5140,7 +5128,7 @@ class Element(Node):
 
         Returns: true if the attribute is present afterwards.
 
-        Raises: `InvalidCharacterError` (`margen.InvalidCharacterError`) if the name is not a valid attribute name.
+        Raises: `margen.InvalidCharacterError` if the name is not a valid attribute name.
 
         Example:
         ```python
@@ -5217,7 +5205,7 @@ class Element(Node):
 
         Returns: the attribute node it replaced, or null.
 
-        Raises: `InUseAttributeError` (`margen.InUseAttributeError`) if the attribute belongs to another element.
+        Raises: `margen.InUseAttributeError` if the attribute belongs to another element.
 
         Example:
         ```python
@@ -5234,7 +5222,7 @@ class Element(Node):
 
         Returns: the attribute node it replaced, or null.
 
-        Raises: `InUseAttributeError` (`margen.InUseAttributeError`) if the attribute belongs to another element.
+        Raises: `margen.InUseAttributeError` if the attribute belongs to another element.
 
         Example:
         ```python
@@ -5251,7 +5239,7 @@ class Element(Node):
 
         Returns: the removed attribute node.
 
-        Raises: `NotFoundError` (`margen.NotFoundError`) if the attribute is not one of this element's.
+        Raises: `margen.NotFoundError` if the attribute is not one of this element's.
 
         Example:
         ```python
@@ -5270,7 +5258,7 @@ class Element(Node):
 
         Returns: the new shadow root.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
+        Raises: `margen.NotSupportedError` if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
 
         Example:
         ```python
@@ -5320,7 +5308,7 @@ class Element(Node):
 
         Returns: the matching element, or null if neither it nor any ancestor matches.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
@@ -5337,11 +5325,11 @@ class Element(Node):
 
         Returns: true if it matches.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
-        active = element.matches(".card.active")
+        is_card = element.matches(".card")
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#matches
@@ -5354,11 +5342,11 @@ class Element(Node):
 
         Returns: true if the element matches.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
-        active = element.webkit_matches_selector(".active")
+        is_card = element.webkit_matches_selector(".card")
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#webkitMatchesSelector
@@ -5374,7 +5362,8 @@ class Element(Node):
 
         Example:
         ```python
-        links = element.get_elements_by_tag_name("a")
+        images = element.get_elements_by_tag_name("img")
+        count = images.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByTagName
@@ -5389,7 +5378,8 @@ class Element(Node):
 
         Example:
         ```python
-        circles = element.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle")
+        buttons = element.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "button")
+        count = buttons.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByTagNameNS
@@ -5404,7 +5394,8 @@ class Element(Node):
 
         Example:
         ```python
-        cards = element.get_elements_by_class_name("card active")
+        prices = element.get_elements_by_class_name("price")
+        count = prices.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#getElementsByClassName
@@ -5418,7 +5409,7 @@ class Element(Node):
 
         Returns: the inserted element, or null if it could not be placed (before or after an element with no parent).
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if `where` is not one of the four positions.
+        Raises: `margen.DOMSyntaxError` if `where` is not one of the four positions.
 
         Example:
         ```python
@@ -5434,7 +5425,7 @@ class Element(Node):
     def insert_adjacent_text(self, where: str, data: str) -> None:
         """Inserts text relative to this element, at one of the same four positions as `insertAdjacentElement`.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if `where` is not one of the four positions.
+        Raises: `margen.DOMSyntaxError` if `where` is not one of the four positions.
 
         Example:
         ```python
@@ -5489,7 +5480,7 @@ class Element(Node):
         rects = element.get_client_rects()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#getClientRects
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
         """
@@ -5508,7 +5499,7 @@ class Element(Node):
         width = rect.width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#getBoundingClientRect
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
         """
@@ -5526,7 +5517,7 @@ class Element(Node):
         visible = element.check_visibility()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#checkVisibility
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
         """
@@ -5543,7 +5534,7 @@ class Element(Node):
         element.scroll_into_view()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollIntoView
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
         """
@@ -5560,7 +5551,7 @@ class Element(Node):
         element.scroll(0, 400)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scroll
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scroll
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
         """
@@ -5577,7 +5568,7 @@ class Element(Node):
         element.scroll(0, 400)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scroll
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scroll
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
         """
@@ -5593,7 +5584,7 @@ class Element(Node):
         element.scroll_to(0, 0)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTo
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollto
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
         """
@@ -5609,7 +5600,7 @@ class Element(Node):
         element.scroll_to(0, 0)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTo
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollto
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
         """
@@ -5625,7 +5616,7 @@ class Element(Node):
         element.scroll_by(0, 100)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollBy
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollby
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
         """
@@ -5641,7 +5632,7 @@ class Element(Node):
         element.scroll_by(0, 100)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollBy
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollby
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
         """
@@ -5661,7 +5652,7 @@ class Element(Node):
         element.scroll_top = 0
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollTop
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
         """
@@ -5683,7 +5674,7 @@ class Element(Node):
         element.scroll_left = 120
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollLeft
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
         """
@@ -5704,7 +5695,7 @@ class Element(Node):
         width = element.scroll_width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollWidth
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
         """
@@ -5722,7 +5713,7 @@ class Element(Node):
         height = element.scroll_height
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollHeight
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
         """
@@ -5740,7 +5731,7 @@ class Element(Node):
         border = element.client_top
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientTop
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-clienttop
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
         """
@@ -5758,7 +5749,7 @@ class Element(Node):
         border = element.client_left
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientLeft
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientleft
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
         """
@@ -5777,7 +5768,7 @@ class Element(Node):
         width = element.client_width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientWidth
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
         """
@@ -5796,7 +5787,7 @@ class Element(Node):
         height = element.client_height
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#clientHeight
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-clientheight
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
         """
@@ -5814,7 +5805,7 @@ class Element(Node):
         zoom = element.current_css_zoom
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#currentCSSZoom
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
         """
@@ -5830,7 +5821,7 @@ class Element(Node):
         element.scroll_into_view_if_needed()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#scrollIntoViewIfNeeded
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
         """
@@ -5842,7 +5833,7 @@ class Element(Node):
 
         Returns: the HTML.
 
-        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) when setting it on an element whose parent is the document.
+        Raises: `margen.NoModificationAllowedError` when setting it on an element whose parent is the document.
 
         Example:
         ```python
@@ -5861,7 +5852,7 @@ class Element(Node):
         """Parses a string as HTML and inserts the result relative to this element, at one of the four positions of
         `insertAdjacentElement`, without touching the element's existing children.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if `position` is not one of the four positions; `NoModificationAllowedError` (`margen.NoModificationAllowedError`) for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+        Raises: `margen.DOMSyntaxError` if `position` is not one of the four positions; `margen.NoModificationAllowedError` for `"beforebegin"` or `"afterend"` when the element's parent is the document.
 
         Example:
         ```python
@@ -5877,14 +5868,14 @@ class Element(Node):
         """Sends all further events of one pointer to this element until it is released, wherever the pointer moves: what a
         slider or drag handle needs.
 
-        Raises: `NotFoundError` (`margen.NotFoundError`) if `pointerId` is not an active pointer; `InvalidStateError` (`margen.InvalidStateError`) if the element is not connected.
+        Raises: `margen.NotFoundError` if `pointerId` is not an active pointer; `margen.InvalidStateError` if the element is not connected.
 
         Example:
         ```python
         element.set_pointer_capture(1)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#setPointerCapture
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://w3c.github.io/pointerevents/#dom-element-setpointercapture
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture
         """
@@ -5892,14 +5883,14 @@ class Element(Node):
     def release_pointer_capture(self, pointer_id: int) -> None:
         """Ends a pointer capture set with `setPointerCapture`.
 
-        Raises: `NotFoundError` (`margen.NotFoundError`) if `pointerId` is not an active pointer.
+        Raises: `margen.NotFoundError` if `pointerId` is not an active pointer.
 
         Example:
         ```python
         element.release_pointer_capture(1)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#releasePointerCapture
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://w3c.github.io/pointerevents/#dom-element-releasepointercapture
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/releasePointerCapture
         """
@@ -5914,7 +5905,7 @@ class Element(Node):
         captured = element.has_pointer_capture(1)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#hasPointerCapture
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://w3c.github.io/pointerevents/#dom-element-haspointercapture
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/hasPointerCapture
         """
@@ -6788,7 +6779,7 @@ class Element(Node):
         animations = element.get_animations()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html#getAnimations
+        See: https://daftscientist.github.io/margen/python/reference/Element.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
         """
@@ -6796,7 +6787,7 @@ class Element(Node):
     def before(self, *nodes: Node | str) -> None:
         """Inserts nodes, or strings as text, just before this element, as siblings.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+        Raises: `margen.HierarchyRequestError` if a node cannot go there.
 
         Example:
         ```python
@@ -6811,7 +6802,7 @@ class Element(Node):
     def after(self, *nodes: Node | str) -> None:
         """Inserts nodes, or strings as text, just after this element, as siblings.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+        Raises: `margen.HierarchyRequestError` if a node cannot go there.
 
         Example:
         ```python
@@ -6827,7 +6818,7 @@ class Element(Node):
     def replace_with(self, *nodes: Node | str) -> None:
         """Replaces this element, in its parent, with nodes or strings (as text).
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+        Raises: `margen.HierarchyRequestError` if a node cannot go there.
 
         Example:
         ```python
@@ -6952,7 +6943,7 @@ class Element(Node):
     def prepend(self, *nodes: Node | str) -> None:
         """Inserts nodes, or strings as text, before the element's first child.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+        Raises: `margen.HierarchyRequestError` if a node cannot go there.
 
         Example:
         ```python
@@ -6968,7 +6959,7 @@ class Element(Node):
         """Inserts nodes, or strings as text, after the element's last child. Unlike `appendChild`, it takes any number of
         arguments and plain strings.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+        Raises: `margen.HierarchyRequestError` if a node cannot go there.
 
         Example:
         ```python
@@ -6984,7 +6975,7 @@ class Element(Node):
     def replace_children(self, *nodes: Node | str) -> None:
         """Replaces all the element's children with nodes or strings (as text). With no arguments it removes every child.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if a node cannot go there.
+        Raises: `margen.HierarchyRequestError` if a node cannot go there.
 
         Example:
         ```python
@@ -6997,10 +6988,10 @@ class Element(Node):
         """
         ...
     def move_before(self, node: Node, child: Node | None) -> None:
-        """Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+        """Moves a node to just before `child` inside this element (or to the end without `child`), keeping its state: unlike
         removing and inserting it, it does not reset focus, animations or iframes.
 
-        Raises: `HierarchyRequestError` (`margen.HierarchyRequestError`) if the move is not allowed, including moving between documents; `NotFoundError` (`margen.NotFoundError`) if `child` is not a child of this element.
+        Raises: `margen.HierarchyRequestError` if the move is not allowed, including moving between documents; `margen.NotFoundError` if `child` is not a child of this element.
 
         Example:
         ```python
@@ -7018,11 +7009,12 @@ class Element(Node):
 
         Returns: the first match, or null.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
-        link = element.query_selector("a[href]")
+        price = element.query_selector(".price")
+        text = price.text_content
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#querySelector
@@ -7036,12 +7028,12 @@ class Element(Node):
 
         Returns: a `NodeList` in document order; empty if nothing matches.
 
-        Raises: `SyntaxError` (`margen.DOMSyntaxError`) if the selector is not valid CSS.
+        Raises: `margen.DOMSyntaxError` if the selector is not valid CSS.
 
         Example:
         ```python
-        items = element.query_selector_all("li.done")
-        count = items.length
+        parts = element.query_selector_all("p, img")
+        count = parts.length
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#querySelectorAll
@@ -7080,7 +7072,7 @@ class Element(Node):
         """
         ...
     def get_html(self, *, serializable_shadow_roots: bool = False, shadow_roots: Sequence[ShadowRoot] = ()) -> str:
-        """The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
+        """The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots.
 
         Returns: the HTML.
 
@@ -7137,7 +7129,7 @@ class Comment(CharacterData):
 class HTMLDocument(Document):
     """The `HTMLDocument` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/HTMLDocument.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://html.spec.whatwg.org/#interface-htmldocument
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDocument
     """
@@ -7322,7 +7314,7 @@ class HTMLElement(Element):
         ...
     @property
     def access_key(self) -> str:
-        """The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+        """The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
 
         Returns: the attribute's value, or the empty string.
 
@@ -7503,10 +7495,11 @@ class HTMLElement(Element):
     def show_popover(self, *, source: HTMLElement | None = None) -> None:
         """Shows a popover element (one with the `popover` attribute) in the top layer, above everything else.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen.InvalidStateError`) if it is not in the document or is already shown as a dialog.
+        Raises: `margen.NotSupportedError` if the element is not a popover; `margen.InvalidStateError` if it is not in the document or is already shown as a dialog.
 
         Example:
         ```python
+        element.popover = "auto"
         element.show_popover()
         ```
 
@@ -7518,10 +7511,12 @@ class HTMLElement(Element):
     def hide_popover(self) -> None:
         """Hides a popover element that is showing. Hiding one that is already hidden does nothing.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen.InvalidStateError`) if it is not in the document.
+        Raises: `margen.NotSupportedError` if the element is not a popover; `margen.InvalidStateError` if it is not in the document.
 
         Example:
         ```python
+        element.popover = "auto"
+        element.show_popover()
         element.hide_popover()
         ```
 
@@ -7536,10 +7531,11 @@ class HTMLElement(Element):
 
         Returns: true if the popover is showing afterwards.
 
-        Raises: `NotSupportedError` (`margen.NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen.InvalidStateError`) if it is not in the document.
+        Raises: `margen.NotSupportedError` if the element is not a popover; `margen.InvalidStateError` if it is not in the document.
 
         Example:
         ```python
+        element.popover = "auto"
         open = element.toggle_popover()
         ```
 
@@ -7578,7 +7574,7 @@ class HTMLElement(Element):
 
         Returns: the rendered text, as `innerText`.
 
-        Raises: setting it raises `NoModificationAllowedError` (`margen.NoModificationAllowedError`) if the element has no parent.
+        Raises: setting it raises `margen.NoModificationAllowedError` if the element has no parent.
 
         Example:
         ```python
@@ -7626,7 +7622,7 @@ class HTMLElement(Element):
         parent = element.offset_parent
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetParent
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
         """
@@ -7647,7 +7643,7 @@ class HTMLElement(Element):
         top = element.offset_top
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetTop
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
         """
@@ -7666,7 +7662,7 @@ class HTMLElement(Element):
         left = element.offset_left
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetLeft
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
         """
@@ -7685,7 +7681,7 @@ class HTMLElement(Element):
         width = element.offset_width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetWidth
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
         """
@@ -7704,7 +7700,7 @@ class HTMLElement(Element):
         height = element.offset_height
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html#offsetHeight
+        See: https://daftscientist.github.io/margen/python/reference/HTMLElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
         See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
         """
@@ -7716,7 +7712,7 @@ class HTMLElement(Element):
 
         Returns: one of those strings; `"inherit"` when the attribute is missing.
 
-        Raises: setting it raises `SyntaxError` (`margen.DOMSyntaxError`) for any other value.
+        Raises: setting it raises `margen.DOMSyntaxError` for any other value.
 
         Example:
         ```python
@@ -7794,8 +7790,6 @@ class HTMLElement(Element):
         """The element's `data-*` attributes as a map of names to strings. The names lose their `data-` prefix and become camel
         case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes the attribute.
 
-        Note: in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and `remove`.
-
         Returns: a `DOMStringMap`, the same object every time.
 
         Example:
@@ -7869,8 +7863,8 @@ class HTMLElement(Element):
     def tab_index(self, value: int) -> None:
         ...
     def focus(self, *, prevent_scroll: bool = False, focus_visible: bool | None = None) -> None:
-        """Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
-        on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+        """Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+        element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
         unless `preventScroll` is set in the options.
 
         Note: an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.
@@ -8034,7 +8028,7 @@ class ShadowRoot(DocumentFragment):
     def get_animations(self) -> list[Animation]:
         """The `getAnimations` method of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#getAnimations
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html
         See: https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
         """
         ...
@@ -8113,7 +8107,7 @@ class Text(CharacterData):
 class XMLDocument(Document):
     """The `XMLDocument` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/XMLDocument.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-xmldocument
     See: https://developer.mozilla.org/en-US/docs/Web/API/XMLDocument
     """
@@ -8121,7 +8115,7 @@ class XMLDocument(Document):
 class CDATASection(Text):
     """The `CDATASection` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CDATASection.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-cdatasection
     See: https://developer.mozilla.org/en-US/docs/Web/API/CDATASection
     """
@@ -9523,7 +9517,7 @@ class HTMLHRElement(HTMLElement):
 class HTMLHeadElement(HTMLElement):
     """The `HTMLHeadElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/HTMLHeadElement.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://html.spec.whatwg.org/#interface-htmlheadelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLHeadElement
     """
@@ -9831,7 +9825,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#x
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
         """
         ...
@@ -9841,7 +9835,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#y
+        See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
         """
         ...
@@ -11362,7 +11356,7 @@ class HTMLParagraphElement(HTMLElement):
 class HTMLPictureElement(HTMLElement):
     """The `HTMLPictureElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/HTMLPictureElement.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://html.spec.whatwg.org/#interface-htmlpictureelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLPictureElement
     """
@@ -11815,7 +11809,7 @@ class HTMLSelectElement(HTMLElement):
 class HTMLSelectedContentElement(HTMLElement):
     """The `HTMLSelectedContentElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/HTMLSelectedContentElement.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://html.spec.whatwg.org/#interface-htmlselectedcontentelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectedContentElement
     """
@@ -11948,7 +11942,7 @@ class HTMLSourceElement(HTMLElement):
 class HTMLSpanElement(HTMLElement):
     """The `HTMLSpanElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/HTMLSpanElement.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://html.spec.whatwg.org/#interface-htmlspanelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLSpanElement
     """
@@ -13141,7 +13135,7 @@ class HTMLUListElement(HTMLElement):
 class HTMLUnknownElement(HTMLElement):
     """The `HTMLUnknownElement` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/HTMLUnknownElement.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://html.spec.whatwg.org/#interface-htmlunknownelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLUnknownElement
     """

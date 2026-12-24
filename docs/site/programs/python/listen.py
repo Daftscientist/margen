@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Copyright (c) 2026 Margen contributors
+
+from margen import Window
+
+button = Window(html="<button>Buy</button>").document.query_selector("button")
+
+def on_click(event):
+    print("clicked", event.target.text_content)
+
+button.add_event_listener("click", on_click)
+button.click()

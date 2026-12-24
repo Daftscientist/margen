@@ -11288,6 +11288,7 @@ path = [
     "crates/internal/margen-bindgen/src/emit_hpp.rs",
     "crates/internal/margen-bindgen/src/emit_rust.rs",
     "crates/internal/margen-docgen/src/editor.rs",
+    "crates/internal/margen-docgen/src/programs.rs",
     "scripts/crate-licence.py",
     "scripts/gen-feature-images.py",
     "scripts/gen-webkit-defaults.py",

@@ -1,0 +1,2 @@
+<html data-theme="light"><head></head><body><h1>Hello</h1></body></html>
+<html data-theme="dark"><head></head><body><h1>Hello</h1></body></html>

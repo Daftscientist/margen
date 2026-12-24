@@ -171,7 +171,7 @@ class CSSStyleDeclaration:
 
         Returns: the declarations as text.
 
-        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) when setting it on a computed style, which is read-only.
+        Raises: `margen.NoModificationAllowedError` when setting it on a computed style, which is read-only.
 
         Example:
         ```python
@@ -270,7 +270,7 @@ class CSSStyleDeclaration:
 
         Note: custom properties (`--name`) accept any value and keep it as written.
 
-        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) on a computed style, which is read-only.
+        Raises: `margen.NoModificationAllowedError` on a computed style, which is read-only.
 
         Example:
         ```python
@@ -288,7 +288,7 @@ class CSSStyleDeclaration:
 
         Returns: the value the property had, or the empty string if it was not declared.
 
-        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) on a computed style, which is read-only.
+        Raises: `margen.NoModificationAllowedError` on a computed style, which is read-only.
 
         Example:
         ```python
@@ -595,7 +595,7 @@ class CSSCounterStyleRule(CSSRule):
 class CSSFontFaceDescriptors(CSSStyleDeclaration):
     """The `CSSFontFaceDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFontFaceDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfontfacedescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFaceDescriptors
     """
@@ -678,7 +678,7 @@ class CSSFontPaletteValuesRule(CSSRule):
 class CSSFunctionDeclarations(CSSRule):
     """The `CSSFunctionDeclarations` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFunctionDeclarations.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfunctiondeclarations
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionDeclarations
     """
@@ -686,7 +686,7 @@ class CSSFunctionDeclarations(CSSRule):
 class CSSFunctionDescriptors(CSSStyleDeclaration):
     """The `CSSFunctionDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFunctionDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfunctiondescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionDescriptors
     """
@@ -918,7 +918,7 @@ class CSSNestedDeclarations(CSSRule):
 class CSSPageDescriptors(CSSStyleDeclaration):
     """The `CSSPageDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPageDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspagedescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPageDescriptors
     """
@@ -953,7 +953,7 @@ class CSSPageRule(CSSRule):
 class CSSPositionTryDescriptors(CSSStyleDeclaration):
     """The `CSSPositionTryDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPositionTryDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspositiontrydescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPositionTryDescriptors
     """
@@ -961,7 +961,7 @@ class CSSPositionTryDescriptors(CSSStyleDeclaration):
 class CSSPositionTryRule(CSSRule):
     """The `CSSPositionTryRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPositionTryRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspositiontryrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPositionTryRule
     """
@@ -1009,7 +1009,7 @@ class CSSPropertyRule(CSSRule):
 class CSSStyleProperties(CSSStyleDeclaration):
     """The `CSSStyleProperties` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSStyleProperties.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssstyleproperties
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleProperties
     """
@@ -1171,7 +1171,7 @@ class Style(Engine):
 
     Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
 
-    See: https://daftscientist.github.io/margen/python/reference/Style.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     def __init__(self) -> None:
@@ -1186,7 +1186,7 @@ class Style(Engine):
         style = Style()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Style.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -1210,7 +1210,7 @@ class CSSConditionRule(CSSGroupingRule):
 class CSSFunctionRule(CSSGroupingRule):
     """The `CSSFunctionRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFunctionRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfunctionrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionRule
     """
@@ -1258,7 +1258,7 @@ class CSSScopeRule(CSSGroupingRule):
 class CSSStartingStyleRule(CSSGroupingRule):
     """The `CSSStartingStyleRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSStartingStyleRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssstartingstylerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStartingStyleRule
     """
@@ -1306,7 +1306,7 @@ class CSSMediaRule(CSSConditionRule):
 class CSSSupportsRule(CSSConditionRule):
     """The `CSSSupportsRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSSupportsRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csssupportsrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSSupportsRule
     """

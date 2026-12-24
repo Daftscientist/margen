@@ -33,7 +33,7 @@ typedef struct margen_style margen_style;
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Style.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_style* margen_style_retain(margen_style* self);
@@ -68,7 +68,7 @@ MARGEN_INLINE margen_engine* margen_style_as_engine(margen_style* self) { return
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Style.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_style_new(margen_style** result);
