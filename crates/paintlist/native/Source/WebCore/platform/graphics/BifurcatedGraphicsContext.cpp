@@ -487,6 +487,18 @@ void BifurcatedGraphicsContext::concatProjection(const TransformationMatrix& tra
     m_secondaryContext.concatProjection(transform);
 }
 
+void BifurcatedGraphicsContext::captureBackdrop(Filter& filter, const FloatRect& area, const FloatBoxExtent& mirroredMargin)
+{
+    m_primaryContext.captureBackdrop(filter, area, mirroredMargin);
+    m_secondaryContext.captureBackdrop(filter, area, mirroredMargin);
+}
+
+void BifurcatedGraphicsContext::drawBackdrop(const Path& shape)
+{
+    m_primaryContext.drawBackdrop(shape);
+    m_secondaryContext.drawBackdrop(shape);
+}
+
 void BifurcatedGraphicsContext::concatCTM(const AffineTransform& transform)
 {
     m_primaryContext.concatCTM(transform);

@@ -283,6 +283,27 @@ void DrawFilteredImageBuffer::dump(TextStream& ts, OptionSet<AsTextFlag> flags) 
     ts.dumpProperty("source-image-rect"_s, sourceImageRect());
 }
 
+void CaptureBackdrop::apply(GraphicsContext& context) const
+{
+    context.captureBackdrop(m_filter, m_area, m_mirroredMargin);
+}
+
+void CaptureBackdrop::dump(TextStream& ts, OptionSet<AsTextFlag>) const
+{
+    ts.dumpProperty("area"_s, area());
+    ts.dumpProperty("mirrored-margin"_s, mirroredMargin());
+}
+
+void DrawBackdrop::apply(GraphicsContext& context) const
+{
+    context.drawBackdrop(m_shape);
+}
+
+void DrawBackdrop::dump(TextStream& ts, OptionSet<AsTextFlag>) const
+{
+    ts.dumpProperty("shape"_s, shape());
+}
+
 void DrawGlyphs::apply(GraphicsContext& context) const
 {
     context.drawGlyphs(m_font, m_glyphs.span(), m_advances.span(), m_localAnchor, m_fontSmoothingMode);

@@ -328,6 +328,10 @@ bool RenderBox::foregroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect
     if (!maxDepthToTest)
         return false;
 
+    // The children cover nothing outside the clip of this box, such as the background under a transparent border.
+    if (hasNonVisibleOverflow() && !overflowClipRect({ }).contains(localRect))
+        return false;
+
     for (auto& childBox : childrenOfType<RenderBox>(*this)) {
         if (!isCandidateForOpaquenessTest(childBox))
             continue;
@@ -642,7 +646,9 @@ bool RenderBox::pushContentsClip(PaintInfo& paintInfo, const LayoutPoint& accumu
     float deviceScaleFactor = protect(document())->deviceScaleFactor();
     FloatRect clipRect = snapRectToDevicePixels((isControlClip ? controlClipRect(accumulatedOffset) : overflowClipRect(accumulatedOffset, OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, paintInfo.phase)), deviceScaleFactor);
     paintInfo.context().save();
-    if (style().border().hasBorderRadius())
+    // A box that clips the overflow of one axis only has no corners to round (CSS Overflow 3, 3.1).
+    bool clipsBothAxes = isControlClip || (effectiveOverflowX() != Overflow::Visible && effectiveOverflowY() != Overflow::Visible);
+    if (clipsBothAxes && style().border().hasBorderRadius())
         clipToPaddingBoxShape(paintInfo.context(), accumulatedOffset, deviceScaleFactor);
 
     paintInfo.context().clip(clipRect);

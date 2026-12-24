@@ -98,6 +98,8 @@ private:
     void translate(float, float) final { }
     void concatCTM(const AffineTransform&) final { }
     void concatProjection(const TransformationMatrix&) final { }
+    void captureBackdrop(Filter&, const FloatRect&, const FloatBoxExtent&) final { }
+    void drawBackdrop(const Path&) final { }
     void setCTM(const AffineTransform&) final { }
     AffineTransform getCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const final { return { }; }
     void clearRect(const FloatRect&) final { }

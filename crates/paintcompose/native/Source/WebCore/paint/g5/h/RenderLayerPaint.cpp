@@ -70,6 +70,7 @@
 #include "Element.h"
 #include "ElementInlines.h"
 #include "FEColorMatrix.h"
+#include "FEGaussianBlur.h"
 #include "FEMerge.h"
 #include "FloatConversion.h"
 #include "FloatPoint3D.h"
@@ -196,9 +197,20 @@ public:
     static bool paintsAs3DRenderingContext(RenderLayer&, const RenderLayer::LayerPaintingInfo&);
     static void paint3DRenderingContext(RenderLayer& root, const TransformationMatrix&, GraphicsContext&, const RenderLayer::LayerPaintingInfo&, OptionSet<RenderLayer::PaintLayerFlag>);
     static TransformationMatrix perspectiveFromParent(const RenderLayer&, const RenderLayer* rootLayer, const LayoutSize& translationOffset);
+    static LayoutRect boundsOfChildrenInPerspective(const RenderLayer&, const RenderLayer::LayerPaintingInfo&, const LayoutRect& flatBounds);
     static bool sharesSpaceWithParent(const RenderLayer&);
 
+    // `backdrop-filter` (Filter Effects 2). A compositor filters what it has composed behind a layer. Here the painter copies
+    // what has been painted so far, filters it and draws it where the layer begins.
+    struct Backdrop;
+    static std::optional<Backdrop> captureBackdrop(RenderLayer&, GraphicsContext&, const RenderLayer::LayerPaintingInfo&, const LayerFragments&);
+    static void drawBackdrop(RenderLayer&, const Backdrop&, GraphicsContext&, const RenderLayer::LayerPaintingInfo&, OptionSet<PaintBehavior>, const LayerFragments&);
+    static bool paintsBackdropFilter(const RenderLayer&);
+    static bool hasBackdropFilterWithRoot(const RenderLayer& root);
+
 private:
+    static Path backdropShape(const RenderLayer&, const RenderLayer::LayerPaintingInfo&, const LayerFragments&);
+
     struct PlaneContent;
     struct PlaneCollection;
     static void collectPlanes(RenderLayer&, const TransformationMatrix&, const RenderLayer::LayerPaintingInfo&, PlaneCollection&);
@@ -249,7 +261,7 @@ void RenderLayer::beginTransparencyLayers(GraphicsContext& context, const LayerP
     if (paintsWithTransparency(paintingInfo.paintBehavior)) {
         ASSERT(isStackingContext());
         m_usedTransparency = true;
-        if (canPaintTransparencyWithSetOpacity()) {
+        if (canPaintTransparencyWithSetOpacity() && !hasBackdropFilter()) {
             m_savedAlphaForTransparency = context.alpha();
             context.setAlpha(context.alpha() * renderer().opacity());
             return;
@@ -316,6 +328,13 @@ void RenderLayer::clipToRect(GraphicsContext& context, GraphicsContextStateSaver
         applyAncestorClippingForBorderRadius(context, paintingInfo, paintBehavior, rule);
 }
 
+// A box that clips one axis only has no corners to round (CSS Overflow 3, 3.1).
+static bool overflowClipHasRoundedCorners(const RenderLayerModelObject& renderer)
+{
+    return renderer.hasNonVisibleOverflow() && renderer.style().border().hasBorderRadius()
+        && renderer.effectiveOverflowX() != Overflow::Visible && renderer.effectiveOverflowY() != Overflow::Visible;
+}
+
 void RenderLayer::applyAncestorClippingForBorderRadius(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintBehavior> paintBehavior, BorderRadiusClippingRule rule)
 {
     float deviceScaleFactor = renderer().document().deviceScaleFactor();
@@ -327,7 +346,7 @@ void RenderLayer::applyAncestorClippingForBorderRadius(GraphicsContext& context,
         if (paintBehavior.contains(PaintBehavior::CompositedOverflowScrollContent) && layer->usesCompositedScrolling())
             break;
 
-        if (layer->renderer().hasNonVisibleOverflow() && layer->renderer().style().border().hasBorderRadius() && ancestorLayerIsInContainingBlockChain(*layer)) {
+        if (overflowClipHasRoundedCorners(layer->renderer()) && ancestorLayerIsInContainingBlockChain(*layer)) {
             auto adjustedClipRect = LayoutRect { LayoutPoint { layer->offsetFromAncestor(paintingInfo.rootLayer, AdjustForColumns) }, layer->rendererBorderBoxRect().size() };
             adjustedClipRect.move(paintingInfo.subpixelOffset);
             auto borderShape = BorderShape::shapeForBorderRect(layer->renderer().style(), adjustedClipRect);
@@ -734,6 +753,7 @@ GraphicsContext* RenderLayer::setupFilters(GraphicsContext& destinationContext, 
     filterRepaintRect.move(offsetFromRoot);
 
     auto rootRelativeBounds = calculateLayerBounds(paintingInfo.rootLayer, offsetFromRoot, { });
+    rootRelativeBounds.unite(IntegratedRenderLayerPaint::boundsOfChildrenInPerspective(*this, paintingInfo, rootRelativeBounds));
 
     // When the filter is applied via a transparency layer directly on the destination context (e.g. CG drop-shadow),
     // the switcher doesn't consult applyFilters's clipToRect path, so the ancestor border-radius clip would be lost.
@@ -775,6 +795,152 @@ void RenderLayer::applyFilters(GraphicsContext& originalContext, const LayerPain
     }
 
     filters->applyFilterEffect(originalContext);
+}
+
+struct IntegratedRenderLayerPaint::Backdrop {
+    // The copy is made and drawn in coordinates that begin here, so that its pixels are those of the picture.
+    FloatPoint origin;
+    // Where to draw it, when that is not the shape of the layer.
+    std::optional<FloatRect> wholePixels;
+};
+
+bool IntegratedRenderLayerPaint::paintsBackdropFilter(const RenderLayer& layer)
+{
+    // Behind the root element there is only the canvas.
+    return layer.hasBackdropFilter() && !layer.renderer().isDocumentElementRenderer() && layer.renderer().style().usedVisibility() == Visibility::Visible;
+}
+
+// The border boxes of the layer in all its fragments. Outside of them the backdrop is not filtered.
+Path IntegratedRenderLayerPaint::backdropShape(const RenderLayer& layer, const RenderLayer::LayerPaintingInfo& paintingInfo, const LayerFragments& fragments)
+{
+    CheckedPtr renderer = dynamicDowncast<RenderBoxModelObject>(layer.renderer());
+    if (!renderer)
+        return { };
+
+    auto deviceScaleFactor = renderer->document().deviceScaleFactor();
+    Path path;
+    for (auto& fragment : fragments) {
+        if (!fragment.shouldPaintContent)
+            continue;
+        Vector<LayoutRect, 1> boxes;
+        if (CheckedPtr inlineRenderer = dynamicDowncast<RenderInline>(*renderer)) {
+            for (auto box = InlineIterator::lineLeftmostInlineBoxFor(*inlineRenderer); box; box.traverseInlineBoxLineRightward())
+                boxes.append(LayoutRect { box->visualRect() });
+        } else
+            boxes.append(layer.rendererBorderBoxRect());
+
+        for (auto box : boxes) {
+            box.moveBy(fragment.layerBounds().location() + paintingInfo.subpixelOffset);
+            if (fragments.size() == 1 && boxes.size() == 1)
+                return BorderShape::shapeForBorderRect(renderer->style(), box).pathForOuterShape(deviceScaleFactor);
+            // drawBackdrop() clips a single fragment. Several are drawn at once, each cut to what shows of it.
+            box.intersect(fragment.dirtyBackgroundRect().rect());
+            path.addRect(snapRectToDevicePixels(box, deviceScaleFactor));
+        }
+    }
+    return path;
+}
+
+// Returns nothing when there is nothing to filter.
+std::optional<IntegratedRenderLayerPaint::Backdrop> IntegratedRenderLayerPaint::captureBackdrop(RenderLayer& layer, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, const LayerFragments& fragments)
+{
+    auto& renderer = layer.renderer();
+    auto bounds = backdropShape(layer, paintingInfo, fragments).boundingRect();
+    if (bounds.isEmpty())
+        return std::nullopt;
+
+    auto scale = context.scaleFactor();
+    if (scale.isEmpty())
+        return std::nullopt;
+
+    RefPtr filter = CSSFilterRenderer::create(renderer, renderer.style().backdropFilter(), { .referenceBox = { { }, bounds.size() }, .filterRegion = { { }, bounds.size() }, .scale = scale }, renderer.viewHost().preferredFilterRenderingModes(context), FilterRenderingOption::SourceTaintsOrigin, context);
+    if (!filter)
+        return std::nullopt;
+
+    FloatSize blur;
+    for (auto& function : filter->functions()) {
+        if (RefPtr effect = dynamicDowncast<FEGaussianBlur>(function))
+            blur.expand(effect->stdDeviationX(), effect->stdDeviationY());
+    }
+
+    auto matrix = context.getCTM();
+    auto area = bounds;
+    std::optional<FloatRect> wholePixels;
+    if (!matrix.b() && !matrix.c() && matrix.a() > 0 && matrix.d() > 0) {
+        auto pixels = enclosingIntRect(matrix.mapRect(bounds));
+        // A pixel that an edge cuts shows some of what lies next to the box. A blur would spread that over the whole box, so
+        // the box takes the pixel or leaves it.
+        auto roundedPixels = roundedIntRect(matrix.mapRect(bounds));
+        if (!blur.isZero() && !roundedPixels.isEmpty())
+            pixels = roundedPixels;
+        area = matrix.inverse()->mapRect(FloatRect { pixels });
+        CheckedPtr box = dynamicDowncast<RenderBox>(renderer);
+        if (!blur.isZero() && box && fragments.size() == 1 && BorderShape::shapeForBorderRect(box->style(), box->borderBoxRect()).outerShapeIsRectangular())
+            wholePixels = area;
+    } else if (blur.isZero())
+        area.inflate(2 / std::min(scale.width(), scale.height())); // For the pixels that the edge cuts.
+
+    // A blur takes nothing from outside the box: it sees the backdrop mirrored at the edges.
+    FloatBoxExtent mirroredMargin;
+    if (!blur.isZero()) {
+        // Nothing that is blurred this much has details left, so fewer pixels show the same.
+        static constexpr float maximumBlurInPixels = 100;
+        auto reduceScale = [](float scale, float blur, float length) {
+            if (blur * scale <= maximumBlurInPixels)
+                return scale;
+            auto reducedScale = maximumBlurInPixels / blur;
+            // Whole pixels for the box, as long as it has any.
+            return length * reducedScale < 1 ? reducedScale : std::round(length * reducedScale) / length;
+        };
+        if (!renderer.style().backdropFilter().hasReferenceFilter()) {
+            scale = { reduceScale(scale.width(), blur.width(), area.width()), reduceScale(scale.height(), blur.height(), area.height()) };
+            filter->setFilterScale(scale);
+        }
+        auto outsets = FEGaussianBlur::calculateOutsets(blur * scale);
+        mirroredMargin = { outsets.top() / scale.height(), outsets.right() / scale.width(), outsets.bottom() / scale.height(), outsets.left() / scale.width() };
+    }
+
+    // The coordinates of the filter begin at the area, while the box may begin inside its first pixel.
+    Backdrop backdrop { area.location(), wholePixels };
+    area.setLocation({ });
+    auto filterRegion = area;
+    filterRegion.expand(mirroredMargin);
+    filter->setFilterRegion(filterRegion); // Lowers the scale when the picture would be too large.
+
+    GraphicsContextStateSaver stateSaver(context);
+    context.translate(backdrop.origin);
+    context.captureBackdrop(*filter, area, mirroredMargin);
+    return backdrop;
+}
+
+void IntegratedRenderLayerPaint::drawBackdrop(RenderLayer& layer, const Backdrop& backdrop, GraphicsContext& context, const RenderLayer::LayerPaintingInfo& paintingInfo, OptionSet<PaintBehavior> paintBehavior, const LayerFragments& fragments)
+{
+    Path shape;
+    if (backdrop.wholePixels)
+        shape.addRect(*backdrop.wholePixels);
+    else
+        shape = backdropShape(layer, paintingInfo, fragments);
+    GraphicsContextStateSaver stateSaver(context);
+    GraphicsContextStateSaver clipStateSaver(context, false);
+    if (fragments.size() == 1) {
+        RegionContextStateSaver regionContextStateSaver(paintingInfo.regionContext);
+        layer.clipToRect(context, clipStateSaver, regionContextStateSaver, paintingInfo, paintBehavior, fragments[0].dirtyBackgroundRect(), DoNotIncludeSelfForBorderRadius);
+    }
+    context.translate(backdrop.origin);
+    shape.translate(-toFloatSize(backdrop.origin));
+    context.drawBackdrop(shape);
+}
+
+// Whether a layer below `root` filters what has been painted since `root` began, and nothing before.
+bool IntegratedRenderLayerPaint::hasBackdropFilterWithRoot(const RenderLayer& root)
+{
+    for (auto* child = root.firstChild(); child; child = child->nextSibling()) {
+        if (paintsBackdropFilter(*child))
+            return true;
+        if (!child->canBeBackdropRoot() && hasBackdropFilterWithRoot(*child))
+            return true;
+    }
+    return false;
 }
 
 void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, std::optional<WTF::Range<unsigned>> svgPaintOrderItemRange)
@@ -939,6 +1105,26 @@ void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, con
         return paintBehavior;
     }();
 
+    // The backdrop is what was painted before this layer, so it is copied before anything of the layer starts, its
+    // transparency included.
+    std::optional<IntegratedRenderLayerPaint::Backdrop> backdrop;
+    if (shouldPaintContent && isPaintingCompositedBackground && !selectionOnly && !selectionAndBackgroundsOnly && !context.paintingDisabled() && IntegratedRenderLayerPaint::paintsBackdropFilter(*this)) {
+        // Opacity on an ancestor makes it the root of the backdrop.
+        if (haveTransparency) {
+            if (auto* ancestor = transparentPaintingAncestor(paintingInfo))
+                ancestor->beginTransparencyLayers(context, paintingInfo, paintingInfo.paintDirtyRect);
+        }
+        LayerFragments fragments;
+        auto clipRectOptions = isPaintingOverflowContents ? clipRectOptionsForPaintingOverflowContents : clipRectDefaultOptions;
+        if (shouldHaveFiltersForPainting(context, paintFlags, paintBehavior))
+            clipRectOptions.add(ClipRectsOption::OutsideFilter);
+        if (localPaintFlags & PaintLayerFlag::TemporaryClipRects)
+            clipRectOptions.add(ClipRectsOption::Temporary);
+        collectFragments(fragments, paintingInfo.rootLayer, paintingInfo.paintDirtyRect, ExcludeCompositedPaginatedLayers, PaintingClipRects, clipRectOptions, offsetFromRoot);
+        updatePaintingInfoForFragments(fragments, paintingInfo, localPaintFlags, shouldPaintContent, offsetFromRoot);
+        backdrop = IntegratedRenderLayerPaint::captureBackdrop(*this, context, paintingInfo, fragments);
+    }
+
     { // Scope for filter-related state changes.
         ClipRect backgroundRect;
 
@@ -1022,6 +1208,21 @@ void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, con
             updatePaintingInfoForFragments(layerFragments, localPaintingInfo, localPaintFlags, shouldPaintContent, offsetFromRoot);
         }
         
+        if (backdrop) {
+            if (haveTransparency)
+                beginTransparencyLayers(context, paintingInfo, paintingInfo.paintDirtyRect);
+            if (filterContext)
+                filterContext->takeBackdropFrom(context);
+            IntegratedRenderLayerPaint::drawBackdrop(*this, *backdrop, currentContext, localPaintingInfo, paintBehavior, layerFragments);
+        }
+
+        // Below a backdrop root, a backdrop holds nothing that was painted before the root. Opacity, blending, masks and
+        // filters give the layer a picture of its own anyway, but the root's own backdrop is in there too.
+        bool isolatesBackdrops = isPaintingCompositedBackground && isPaintingCompositedForeground && !context.paintingDisabled()
+            && canBeBackdropRoot() && !isRenderViewLayer() && (backdrop || (!paintsWithTransparency(paintingInfo.paintBehavior) && !filterContext)) && IntegratedRenderLayerPaint::hasBackdropFilterWithRoot(*this);
+        if (isolatesBackdrops)
+            currentContext.beginTransparencyLayer(1);
+
         if (isPaintingCompositedBackground) {
             // Paint only the backgrounds for all of the fragments of the layer.
             if (shouldPaintContent && !selectionOnly) {
@@ -1074,6 +1275,9 @@ void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, con
             if (isPaintingOverlayScrollbars && m_scrollableArea->hasScrollbars())
                 paintOverflowControlsForFragments(layerFragments, currentContext, localPaintingInfo);
         }
+
+        if (isolatesBackdrops)
+            currentContext.endTransparencyLayer();
 
         if (filterContext) {
             applyFilters(context, paintingInfo, paintBehavior, backgroundRect);
@@ -1202,6 +1406,44 @@ TransformationMatrix IntegratedRenderLayerPaint::perspectiveFromParent(const Ren
     perspective.applyPerspective(distance);
     perspective.translate(-origin.x(), -origin.y());
     return perspective;
+}
+
+// Where the children show that have the perspective of a layer. The bounds of the layer have them without it.
+LayoutRect IntegratedRenderLayerPaint::boundsOfChildrenInPerspective(const RenderLayer& layer, const RenderLayer::LayerPaintingInfo& paintingInfo, const LayoutRect& flatBounds)
+{
+    if (layer.renderer().style().perspective().isNone() || flatBounds.isEmpty())
+        return { };
+
+    // A child that comes close to the eye covers any distance. This is far more than a page shows, unless the page itself
+    // is seen in perspective, and a filter can still make a picture of it.
+    const LayoutUnit furthest { 8192 };
+    auto limit = flatBounds;
+    limit.inflate(furthest);
+    limit.intersect(paintingInfo.paintDirtyRect);
+
+    FloatRect bounds;
+    for (CheckedPtr child = layer.firstChild(); child; child = child->nextSibling()) {
+        if (child->renderer().style().opacity().isTransparent())
+            continue;
+        auto perspective = perspectiveFromParent(*child, paintingInfo.rootLayer, paintingInfo.subpixelOffset);
+        if (perspective.isIdentity())
+            continue;
+        auto offset = child->offsetFromAncestor(paintingInfo.rootLayer) + paintingInfo.subpixelOffset;
+        auto placement = placeTransformedLayer(*child, transformForPainting(*child, paintingInfo.paintBehavior), offset);
+        // Without the part that is behind the eye.
+        Polygon4D shape(FloatRect { child->calculateLayerBounds(child.get(), { }, { }) }, perspective * placement.transform);
+        for (unsigned i = 0; i < shape.numberOfVertices(); ++i) {
+            const auto& vertex = shape.vertexAt(i);
+            // A corner at the eye itself is infinitely far away.
+            auto w = std::max(vertex.w, 1.0 / (1 << 14));
+            FloatPoint point { clampTo<float>(vertex.x / w), clampTo<float>(vertex.y / w) };
+            if (bounds.isEmpty())
+                bounds = { point, FloatSize { 1, 1 } };
+            else
+                bounds.extend(point);
+        }
+    }
+    return intersection(enclosingLayoutRect(bounds), limit);
 }
 
 // Whether a layer has a plane of its own in the 3D rendering context of its parent.

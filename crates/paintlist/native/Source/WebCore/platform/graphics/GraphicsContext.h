@@ -297,6 +297,18 @@ public:
     WEBCORE_EXPORT virtual void drawVideoFrame(const VideoFrame&, const FloatRect& destination, ImageOrientation, bool shouldDiscardAlpha);
 #endif
 
+    // Backdrops (Filter Effects 2, `backdrop-filter`)
+
+    // Keeps a filtered copy of what has been drawn so far under `area`, in the current transparency layer or, outside of
+    // one, in the whole picture. The copy has the resolution of the filter's scale. It reaches as far outside `area` as
+    // `mirroredMargin` says, with the drawing in `area` mirrored at its edges, so that a blur takes nothing from outside.
+    // The context keeps one copy, until drawBackdrop() or the next call.
+    WEBCORE_EXPORT virtual void captureBackdrop(Filter&, const FloatRect& area, const FloatBoxExtent& mirroredMargin);
+    // Draws the copy inside `shape`, in its place, and lets it go. The matrix has to be the one it was captured with.
+    WEBCORE_EXPORT virtual void drawBackdrop(const Path& shape);
+    // Takes over the copy of a context with the same coordinates.
+    WEBCORE_EXPORT void takeBackdropFrom(GraphicsContext&);
+
     // Clipping
 
     virtual void resetClip() = 0;
@@ -366,6 +378,8 @@ public:
     // projection applies to the drawing after the CTM, and code that reads, changes or puts back the CTM works on
     // the projected plane as on any other. A context that cannot project draws the affine part of the transform.
     WEBCORE_EXPORT virtual void concatProjection(const TransformationMatrix&);
+    // Whether drawing goes through a projection (concatProjection()), which the matrix does not tell.
+    virtual bool hasProjection() const { return false; }
 
     // This function applies the device scale factor to the context, making the context capable of
     // acting as a base-level context for a HiDPI environment.
@@ -415,8 +429,15 @@ protected:
     };
     RectsAndStrokeColor computeRectsAndStrokeColorForLinesForText(const FloatPoint& origin, float thickness, std::span<const FloatSegment>, bool isPrinting, bool doubleLines, StrokeStyle);
 
+    // What captureBackdrop() copies, before the filter. A context that cannot read what was drawn returns nullptr, and
+    // backdrops are then not drawn.
+    virtual RefPtr<ImageBuffer> copyOfDrawing(const FloatRect& area, const FloatSize& scale, const FloatBoxExtent& mirroredMargin);
+
     GraphicsContextState m_state;
 private:
+    struct Backdrop;
+    std::unique_ptr<Backdrop> m_backdrop;
+
     Vector<GraphicsContextState, 1> m_stack;
 
     unsigned m_transparencyLayerCount { 0 };
