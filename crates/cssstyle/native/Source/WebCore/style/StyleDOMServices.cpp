@@ -324,14 +324,16 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
 
     Ref document = target.document();
     Style::documentScope(document.get()).flushPendingUpdate();
-    // A renderer-free document gets no style invalidation (DocumentScope::discardStaleRendererFreeComputedStyles()).
-    if (!m_updateDriverProvider)
+    // A renderer-free document gets no style invalidation (DocumentScope::discardStaleRendererFreeComputedStyles()). With a
+    // style composer registered, documents it does not compose are renderer-free still.
+    bool rendererFree = isRendererFree(document.get());
+    if (rendererFree)
         Style::documentScope(document.get()).discardStaleRendererFreeComputedStyles();
 
     // Without an update driver nothing keeps the style of a renderer up to date with the document (a program that builds a
     // render tree itself updates it when it asks to), so only the styles resolved here count.
     auto existingStyleOf = [&](const Element& element) -> const Style::ComputedStyle* {
-        if (m_updateDriverProvider)
+        if (!rendererFree)
             return element.existingComputedStyle();
         return element.hasRareData() ? element.elementRareData()->computedStyle() : nullptr;
     };
