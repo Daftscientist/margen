@@ -225,14 +225,16 @@ async function main() {
 
   const PageEvent = g.Event;   // a page may delete or replace the global
 
-  // Elements with an id are properties of the window, as in a browser (named access on the Window object). The ids
-  // are those the page has when its scripts start.
-  for (const element of document.querySelectorAll('[id]')) {
-    const id = element.getAttribute('id');
+  // Elements with an id are properties of the window, as in a browser (named access on the Window object). The names are
+  // the ids the page has when its scripts start and those its text gives elsewhere: in a template, in markup that a
+  // script writes, in `element.id = 'target'`. Such a name is undefined as long as no element has it.
+  const ids = new Set([...document.querySelectorAll('[id]')].map((element) => element.getAttribute('id')));
+  for (const [, id] of html.matchAll(/\bid\s*=\s*\\?["'`]?([A-Za-z_$][\w$]*)/g)) ids.add(id);
+  for (const id of ids) {
     if (id && !(id in g)) {
       // A script that assigns the name (a `var` or a function of the same name) replaces it, as in a browser.
       Object.defineProperty(g, id, {
-        get: () => document.getElementById(id),
+        get: () => document.getElementById(id) ?? undefined,
         set: (value) => Object.defineProperty(g, id, { value, writable: true, configurable: true, enumerable: true }),
         configurable: true,
       });

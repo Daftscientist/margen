@@ -5,7 +5,8 @@
 On the web every supported CSS property is an attribute of `CSSStyleProperties`. The C API has one function for all of
 them, `margen_css_style_declaration_get_property_value`, so margen-bindgen has no members to generate; the names come from
 WebCore's CSSProperties.json instead. Properties the engine keeps to itself (`internal-only`) and those behind a build
-switch (`enable-if`) that Margen's build has off are left out: `get_property_value(name)` reads any property.
+switch (`enable-if`) that Margen's build has off are left out: `get_property_value(name)` reads any property. The older
+names of a property (`font-stretch` of `font-width`, `-webkit-transform` of `transform`) are attributes too, as on the web.
 
 Usage: css_properties.py [--check]
 """
@@ -27,39 +28,47 @@ def switched_on(source=SWITCHES):
     return set(re.findall(r"^#define (\w+) 1$", source.read_text(encoding="utf-8"), re.M))
 
 
-def properties(source=SOURCE):
-    """The names of the properties, sorted (`background-color`)."""
-    on = switched_on()
-
+def built_variants(value, on):
+    """The parts of a property's description that the build has: line-height has one for a switch, one for its opposite."""
     def is_built(variant):
-        """Whether the build has this variant of a property: line-height has one for a switch, and one for its opposite."""
         switch = variant.get("enable-if", "")
         return not switch or (switch.lstrip("!") in on) != switch.startswith("!")
 
-    names = []
+    details = value.get("codegen-properties", {})
+    return [v for v in (details if isinstance(details, list) else [details]) if is_built(v)]
+
+
+def described(source=SOURCE):
+    """{name: (its description in CSSProperties.json, its variants)} of every property offered. An older name of a property
+    is described as the property is."""
+    on, found = switched_on(), {}
     for name, value in json.loads(source.read_text(encoding="utf-8"))["properties"].items():
-        details = value.get("codegen-properties", {})
-        variants = [v for v in (details if isinstance(details, list) else [details]) if is_built(v)]
+        variants = built_variants(value, on)
         if not variants or any(v.get("internal-only") or v.get("skip-codegen") for v in variants):
             continue
-        names.append(name)
-    return sorted(names)
+        for each in [name] + [alias for v in variants for alias in v.get("aliases", [])]:
+            found.setdefault(each, (value, variants))
+    return found
 
 
-def not_animatable(names, source=SOURCE):
-    """Those of `names` that no animation changes, so that a keyframe with one leaves it out: the engine says so of the
+def properties():
+    """The names of the properties, sorted (`background-color`)."""
+    return sorted(described())
+
+
+def not_animatable():
+    """The properties that no animation changes, so that a keyframe with one leaves it out: the engine says so of the
     property itself, or of every longhand of a shorthand."""
-    described = json.loads(source.read_text(encoding="utf-8"))["properties"]
+    every = described()
 
     def ignored(name):
-        details = described[name].get("codegen-properties", {})
-        variants = details if isinstance(details, list) else [details]
+        value, variants = every[name]
         longhands = next((v["longhands"] for v in variants if v.get("longhands")), None)
         if longhands and name not in longhands:  # `all` names itself: it stands for every property
-            return all(ignored(longhand) for longhand in longhands)
-        return described[name].get("animation-type", "").startswith("not animatable")
+            return all(ignored(longhand) for longhand in longhands if longhand in every)
+        return value.get("animation-type", "").startswith("not animatable")
 
-    return [name for name in names if ignored(name)]
+    return [name for name in sorted(every) if ignored(name)]
 
 
 def python_name(css):
@@ -74,7 +83,7 @@ def js_name(css):
 
 
 def outputs(names):
-    ignored = "\n".join(f'    "{n}",' for n in not_animatable(names))
+    ignored = "\n".join(f'    "{n}",' for n in not_animatable())
     python = "\n".join(f'    "{n}",' for n in names)
     stubs = "\n".join(f"    {python_name(n)}: str" for n in names)
     script = "\n".join(f'    "{n}",' for n in names)
