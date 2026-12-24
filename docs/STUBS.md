@@ -796,7 +796,7 @@ The host hook, the controls, record and replay, and the files adapter are built 
 | SVG documents by URL (`<use href="other.svg#id">`, filters, masks and clip paths in another file) | Not loaded: nothing is asked for. `CachedSVGDocument.cpp` is unclaimed by any crate. |
 | `<object>`, `<embed>`, `<iframe>` | Nothing is asked for. They hold documents of their own, which is a page layer's job. |
 | What a browser shows for a broken image | Not modelled. An `<img>` whose file failed and that has no size is 0 by 0. With an `alt` text, which a browser would show, geometry fails with `NotSupportedError` and names the element. |
-| `loading=lazy` | The image is asked for at once: a window has no scrolling view yet that would bring it near. |
+| `loading=lazy` | The image is asked for at once: a window has no scrolling view yet that would bring it near. The `loading` member of `<img>` is off in every window (a `NotSupportedError`); the attribute can be read and written. |
 | A `fetch` helper of the loader in JavaScript, and `Load` in Node | `margen.loader.fetch` asks a hook directly, without a page. JavaScript has no such function, because it would block the thread that promises need. `Load` is for Bun; under Node it throws a `NotSupportedError`. |
 | Preloads (`<link rel=preload>`, `prefetch`, `modulepreload`), icons and manifests | Not asked for: they are hints for a browser, and a window shows none of them. |
 

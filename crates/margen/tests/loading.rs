@@ -516,6 +516,18 @@ fn an_image_with_several_sources_asks_for_the_one_that_fits() {
     assert_eq!(*asked.lock().unwrap(), ["normal.png", "one.png"]);
 }
 
+/// A window is never scrolled, so nothing would bring a lazy image into view: it is asked for with the others.
+#[test]
+fn a_lazy_image_is_loaded_with_the_page() {
+    let window = window(
+        "<!doctype html><body style='margin: 0'><p style='height: 9000px'></p><img loading=lazy src=a.png>",
+        from_fn(|_| Ok(Response::ok("image/png", std::fs::read(site().join("square.png")).unwrap()))),
+    );
+    window.loaded().unwrap();
+    let image = HtmlImageElement::downcast(&element(&window.document(), "img")).unwrap();
+    assert_eq!(image.natural_width(), 8);
+}
+
 // ---- After the page has loaded, and windows that do not load ----------------------------------------------------
 
 #[test]

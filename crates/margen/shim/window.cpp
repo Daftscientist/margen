@@ -161,9 +161,6 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
 
     // The document keeps its settings.
     Ref settings = createWindowSettings();
-    // An image with loading=lazy waits until it is about to be seen, and a window is never scrolled.
-    if (load)
-        settings->setLazyImageLoadingEnabled(false);
     RefPtr document = createDocument(values.content_type, settings.get(), url);
     if (!document)
         return notSupported("content_type must be \"text/html\", \"application/xhtml+xml\" or \"application/xml\""_s);
