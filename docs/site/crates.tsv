@@ -7,6 +7,7 @@ cssparse	Reads and writes style sheets
 cssstyle	Works out which styles win
 animtimeline	Steps animations by a clock you hold
 rendertree	Decides which boxes a page needs
+stylecompose	After a change, redoes only the styles and boxes it touches
 boxlayout	Gives every box a place and a size
 boxpaint	Turns boxes into drawing commands
 paintlist	Records drawing commands and plays them back
