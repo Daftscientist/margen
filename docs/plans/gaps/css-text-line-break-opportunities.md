@@ -44,7 +44,7 @@ Checked causes, and what was done:
 
 - **No break between an inline block and a character that glues** (Unicode classes GL, WJ and ZWJ), except U+00A0, which has always allowed one.
 - **`word-break: keep-all`** takes breaks away between letters only, and `manual` those that need a dictionary. `break-all` leaves the rules for punctuation alone.
-- **U+2028, U+2029 and U+0085 end a line** with every value of `white-space`; form feeds and other control characters do not.
+- **U+2028 and U+2029 end a line** with every value of `white-space`; U+0085, form feeds and other control characters do not.
 - **The line breaking rules follow the language** of the text and `line-break`.
 - **An absolutely positioned box in front of a word goes to the next line with it**, when its place is worked out from the text.
 

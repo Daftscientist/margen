@@ -40,6 +40,7 @@ Checked causes, and what was done:
 
 - **`ruby-overhang: spaces` works.** An annotation that is wider than its base reaches over white space, and over the blank half of full-width punctuation, and what follows moves back by as much.
 - **The overhang is worked out while the line is built**, so the width of the line and its breaks count it. At the end of a line the base gets its full width back.
+- **Right-to-left lines are not built this way yet.** Their boxes are moved when the line is complete, as before: an annotation goes over spaces by at most half of its letter size, and the line does not get shorter.
 - **The preferred width of a block counts it too.** It came from a walk over the renderers, which gives an annotation all of its width. The line builder works it out now for blocks with such a ruby. Almost every page of this group shrinks its boxes to fit.
 
 What is left:

@@ -674,7 +674,7 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 | `text-group-align` | Parsed and computed; no layout reads it. Removed when inline layout aligns line groups. |
 | `text-justify` | `none` turns justification off (2026-12-24, `gap-text-layout`). `inter-word`, `inter-character` and `distribute` behave like `auto`: space between all characters needs `FontCascade`, which has the switch for it off. Removed with [group 188](plans/gaps/css-text-justify-and-align.md). |
 | `scrollbar-color` | Parsed, computed and animated; WebKit's Adwaita scrollbar painter reads it, and no test here checks the painted colours. |
-| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. `ruby-overhang: spaces` works in left-to-right lines (2026-12-24, `gap-text-layout`); in right-to-left lines an annotation stays over its base ([group 178](plans/gaps/css-ruby-overhang.md)). |
+| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. `ruby-overhang: spaces` works in left-to-right lines (2026-12-24, `gap-text-layout`); in right-to-left lines the annotation goes over spaces by at most half of its letter size, and the line does not get shorter ([group 178](plans/gaps/css-ruby-overhang.md)). |
 
 ## Selectors (2026-12-22)
 | Stub | Reason | Removed by / Phase 2 restores |
@@ -1043,7 +1043,7 @@ What the package `gap-text-layout` left out. The tests that wait for each point 
 
 | What | Status |
 |---|---|
-| Content after a clamped box (`line-clamp`) | The last visible line has no ellipsis when its text ends exactly there and a block follows it. Inline layout asks for this (`mayHaveContentAfterFormattingContext` in `BlockLayoutState.h`), and nothing answers yet ([group 172](plans/gaps/css-line-clamp-layout.md)). |
+| Content after a clamped box (`line-clamp`) | The last visible line always ends with an ellipsis, also when the text ends exactly there and nothing follows it. The ellipsis then takes room from the line, so the last word can move behind the clamp point and disappear. Inline layout asks whether anything follows (`mayHaveContentAfterFormattingContext` in `BlockLayoutState.h`). Nothing answers yet, so it assumes yes. `-webkit-line-clamp` in a `-webkit-box` is not affected ([group 172](plans/gaps/css-line-clamp-layout.md)). |
 | The block ellipsis on a `::first-line` | It has the style of `::first-line`. The draft gives it the style of the block ([group 172](plans/gaps/css-line-clamp-layout.md)). |
 | An ellipsis in vertical text | Painted without the rotation of its line ([groups 172](plans/gaps/css-line-clamp-layout.md) and [179](plans/gaps/css-text-overflow-layout.md)). |
 | Cut text whose direction is not the one of its block (`unicode-bidi: plaintext`) | The marker of `text-overflow` is at the right end; which letters stay visible follows the direction of the block ([group 179](plans/gaps/css-text-overflow-layout.md)). |
