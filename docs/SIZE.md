@@ -95,6 +95,8 @@ Nine were over their limit:
 
 The stripped `html-to-png` program went over too, from 18,434,752 to 21,461,696 bytes. It links the crates above. How much each of them adds to it has not been measured.
 
+On 2026-12-24 `margen-docgen` went over as well, when the new docs site merged: from 3,789,036 to 6,013,334 bytes. It is the tool that writes the site, now with a reference for each language, and is not in a program. Its limit is 6,314,001 bytes, 5% above.
+
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):
