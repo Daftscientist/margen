@@ -41,9 +41,10 @@ class FontCreationContext;
 class CachedFontLoadRequest final : public FontLoadRequest, public CachedFontClient, public RefCounted<CachedFontLoadRequest> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(CachedFontLoadRequest, Loader);
 public:
-    static Ref<CachedFontLoadRequest> create(CachedFont& font, ScriptExecutionContext& context)
+    // itemInCollection is the fragment of the requested URL, which names a font of a font collection.
+    static Ref<CachedFontLoadRequest> create(CachedFont& font, ScriptExecutionContext& context, const String& itemInCollection)
     {
-        return adoptRef(*new CachedFontLoadRequest(font, context));
+        return adoptRef(*new CachedFontLoadRequest(font, context, itemInCollection));
     }
 
     ~CachedFontLoadRequest()
@@ -59,9 +60,10 @@ public:
     CachedFont& cachedFont() const { return *m_font; }
 
 private:
-    CachedFontLoadRequest(CachedFont& font, ScriptExecutionContext& context)
+    CachedFontLoadRequest(CachedFont& font, ScriptExecutionContext& context, const String& itemInCollection)
         : m_font(&font)
         , m_context(context)
+        , m_itemInCollection(font.type() == CachedResource::Type::FontResource ? itemInCollection : String()) // The fragment of an SVG font names an element.
     {
     }
 
@@ -80,11 +82,15 @@ private:
                 context->addConsoleMessage(MessageSource::Security, MessageLevel::Info, message);
             }
         }
+        if (result && !m_itemInCollection.isEmpty())
+            return font->ensureCustomFontDataForItem(m_itemInCollection);
         return result;
     }
 
     RefPtr<Font> createFont(const FontDescription& description, const FontCreationContext& fontCreationContext) final
     {
+        if (!m_itemInCollection.isEmpty())
+            return protect(m_font)->createFontForItem(m_itemInCollection, description, fontCreationContext);
         return protect(m_font)->createFont(description, fontCreationContext);
     }
 
@@ -113,6 +119,7 @@ private:
     CachedResourceHandle<CachedFont> m_font;
     WeakPtr<FontLoadRequestClient> m_fontLoadRequestClient;
     WeakPtr<ScriptExecutionContext> m_context;
+    const String m_itemInCollection;
     bool m_fontLoadedProcessed { false };
 };
 

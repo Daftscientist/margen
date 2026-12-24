@@ -177,6 +177,32 @@ bool CachedFont::ensureCustomFontData(SharedBuffer* data)
     return m_fontCustomPlatformData.get();
 }
 
+RefPtr<FontCustomPlatformData> CachedFont::customFontDataForItem(const String& itemInCollection)
+{
+    ASSERT(!itemInCollection.isEmpty());
+    if (errorOccurred() || isLoading() || !m_data)
+        return nullptr;
+    return m_fontCustomPlatformDataForItems.ensure(itemInCollection, [&] {
+        bool wrapping = false;
+        auto fontData = createCustomFontDataWithPolicy(m_data->makeContiguous(), itemInCollection, wrapping, m_fontParsingPolicy);
+        if (fontData && wrapping)
+            m_hasCreatedFontDataWrappingResource = true;
+        return fontData;
+    }).iterator->value;
+}
+
+bool CachedFont::ensureCustomFontDataForItem(const String& itemInCollection)
+{
+    return !!customFontDataForItem(itemInCollection);
+}
+
+RefPtr<Font> CachedFont::createFontForItem(const String& itemInCollection, const FontDescription& fontDescription, const FontCreationContext& fontCreationContext)
+{
+    RefPtr fontCustomPlatformData = customFontDataForItem(itemInCollection);
+    ASSERT(fontCustomPlatformData);
+    return Font::create(platformDataFromCustomData(*fontCustomPlatformData, fontDescription, fontCreationContext), Font::Origin::Remote);
+}
+
 RefPtr<FontCustomPlatformData> CachedFont::createCustomFontData(SharedBuffer& bytes, const String& itemInCollection, bool& wrapping, DownloadableBinaryFontTrustedTypes trustedTypes)
 {
     return createCustomFontDataWithPolicy(bytes, itemInCollection, wrapping, fontBinaryParsingPolicy(bytes.span(), trustedTypes));
@@ -232,6 +258,7 @@ FontPlatformData CachedFont::platformDataFromCustomData(FontCustomPlatformData& 
 void CachedFont::allClientsRemoved()
 {
     m_fontCustomPlatformData = nullptr;
+    m_fontCustomPlatformDataForItems.clear();
 }
 
 void CachedFont::checkNotify(const NetworkLoadMetrics&, LoadWillContinueInAnotherProcess)

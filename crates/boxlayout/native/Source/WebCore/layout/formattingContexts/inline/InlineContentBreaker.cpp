@@ -513,6 +513,22 @@ static std::optional<size_t> hyphenPositionBefore(StringView content, const Styl
     return { };
 }
 
+// Whether the word that this text belongs to has a soft hyphen. Such a word breaks only at its soft hyphens, not where the
+// hyphenation patterns allow it (https://drafts.csswg.org/css-text-3/#valdef-hyphens-auto).
+static bool wordHasSoftHyphen(const InlineTextItem& inlineTextItem)
+{
+    auto content = StringView { inlineTextItem.inlineTextBox().content() };
+    for (size_t index = inlineTextItem.start(); index && !isUnicodeWhitespace(content[index - 1]); --index) {
+        if (content[index - 1] == softHyphen)
+            return true;
+    }
+    for (size_t index = inlineTextItem.start(); index < content.length() && !isUnicodeWhitespace(content[index]); ++index) {
+        if (content[index] == softHyphen)
+            return true;
+    }
+    return false;
+}
+
 struct CandidateTextRunForBreaking {
     size_t index { 0 };
     bool isOverflowingRun { true };
@@ -595,7 +611,7 @@ std::optional<InlineContentBreaker::PartialRun> InlineContentBreaker::tryBreakin
         return tryBreakingAtArbitraryPositionWithinWords();
     }
 
-    if (breakRules.contains(WordBreakRule::AtHyphenationOpportunities)) {
+    if (breakRules.contains(WordBreakRule::AtHyphenationOpportunities) && !wordHasSoftHyphen(inlineTextItem)) {
         auto tryBreakingAtHyphenationOpportunity = [&]() -> std::optional<PartialRun> {
             auto hyphenWidth = TextUtil::hyphenWidth(style);
             auto hyphenLocation = [&] {
@@ -783,6 +799,8 @@ std::optional<InlineContentBreaker::OverflowingTextContent::BreakingPosition> In
         content.append(inlineTextItem->content());
         overflowingRunStartPosition += index < overflowingRunIndex ? inlineTextItem->length() : 0;
     }
+    if (StringView { content }.contains(softHyphen))
+        return { };
     // Only non-whitespace text runs with same style.
     CheckedRef fontCascade = style->fontCascade();
     auto hyphenWidth = TextUtil::hyphenWidth(style.get());

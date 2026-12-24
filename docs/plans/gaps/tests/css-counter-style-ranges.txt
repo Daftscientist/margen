@@ -3,7 +3,6 @@ wpt-reftest	css/css-counter-styles/counter-style-at-rule/descriptor-calc.html
 wpt-reftest	css/css-counter-styles/counter-style-at-rule/disclosure-styles.html
 wpt-reftest	css/css-counter-styles/counter-suffix.html
 wpt-reftest	css/css-counter-styles/hebrew/counter-hebrew-nested.html
-wpt-reftest	css/css-counter-styles/hebrew/css3-counter-styles-016.html
 wpt-reftest	css/css-counter-styles/japanese-formal/counter-japanese-formal-extended-range.optional.html
 wpt-reftest	css/css-counter-styles/japanese-formal/counter-japanese-formal-extended.html
 wpt-reftest	css/css-counter-styles/japanese-informal/counter-japanese-informal-extended-range.optional.html

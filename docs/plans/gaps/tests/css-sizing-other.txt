@@ -1,8 +1,5 @@
 wpt-reftest	css/css-sizing/aspect-ratio/flex-aspect-ratio-038.html
-wpt-reftest	css/css-sizing/aspect-ratio/grid-aspect-ratio-017.html
 wpt-reftest	css/css-sizing/aspect-ratio/grid-aspect-ratio-041.html
-wpt-reftest	css/css-sizing/aspect-ratio/intrinsic-size-014.html
-wpt-reftest	css/css-sizing/aspect-ratio/intrinsic-size-015.html
 wpt-reftest	css/css-sizing/block-size-with-min-or-max-content-2.html
 wpt-reftest	css/css-sizing/block-size-with-min-or-max-content-4.html
 wpt-reftest	css/css-sizing/hori-block-size-small-or-larger-than-container-with-min-or-max-content-1.html

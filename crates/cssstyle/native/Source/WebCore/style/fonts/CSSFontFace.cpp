@@ -86,7 +86,7 @@ static RefPtr<FontLoadRequest> fontLoadRequest(CSSFontFaceSrcResourceValue& sour
 {
     if (RefPtr resourceSlot = source.resourceSlot()) {
         if (RefPtr cachedFont = WebCore::cachedFont(*resourceSlot))
-            return CachedFontLoadRequest::create(*cachedFont, context);
+            return CachedFontLoadRequest::create(*cachedFont, context, source.location().resolved.fragmentIdentifier().toString());
     }
 
     auto& location = source.location();

@@ -8,17 +8,30 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | paint |
 | Crates | `textshape` |
 | Effort estimate | 3 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference, and the engine code read; see the result below) |
 
 ### Cause
 
-Eight separate font features; several depend on a font the machine lacks.
+Separate causes, one for each feature. The result below names them.
 
 ### Brief
 
-1. Triage after fonts-determinism.
+1. Nothing to build in the engine. Two tests need the drawing or the fonts of macOS, one a canvas and a script.
 
-Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+### Result
+
+Worked through on 2026-12-23 (package `gap-text-fonts-g`): `font-kerning` passes, and `ch-unit-synthetic-bold` and `postscript-bold` since the test fonts. So do `font-collection`, `font-collection-2` and `multiple-feature-properties`.
+
+| Test | Cause | State |
+|---|---|---|
+| `font-kerning` | Two texts that differed only in `font-kerning` shared the cached widths and glyphs of the one that was shaped first. The key of the cache has the kerning now. | Passes. |
+| `font-collection`, `font-collection-2` | `url(file.ttc#Name)` names a face of a collection. Over HTTP the memory cache drops the fragment, and it was read from there, so the first face was always used. The request keeps the fragment now. | Pass. |
+| `multiple-feature-properties` | Two causes. `text-rendering: optimizeSpeed` did not turn off the ligatures that `font-variant-ligatures` asks for; it does now. The test needs WebKit's font `FontWithFeatures`, which only the macOS test runner installs. | Passes; our runner installs the font now. |
+| `otsvg-spacing` | A script draws the text into a canvas, and the reftest runner runs no scripts. In a page, glyphs that a font draws with SVG were blank: the engine had Skia's decoder for them and did not install it. It does now. | Fails. |
+| `synthetic-bold-transformed` | The reference is how Core Graphics makes a bold: the glyph drawn twice, one pixel apart. Skia thickens the outline. Both look bold, and the pixels differ. | Fails. |
+| `international/synthesized-italic-vertical` | The glyph is slanted along the vertical line now, as the test asks. It checks that a rectangle stays empty, 32 pixels from the corner, and that needs a font with lines as high as its size, and the right vertical origin ([group 160](lt-upright-vertical-origin.md)). | Fails. |
+
+`font-style: oblique` with an angle was fixed with this group: a face with no slope of its own is slanted by the angle of the page, also a small or a negative one. Before, every angle from 14 degrees up gave 14 degrees, and the others gave none.
 
 ### Done when
 
