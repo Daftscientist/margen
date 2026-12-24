@@ -10,11 +10,11 @@ Measured on 2026-12-24 by the engine job. These numbers are separate from those 
 
 | Result | Tests | Meaning |
 |---|---:|---|
-| Exact | 1,987 of 2,070 | The dump is WebKit's, character for character. Only this is a pass |
-| Same tree | 67 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
+| Exact | 1,981 of 2,070 | The dump is WebKit's, character for character. Only this is a pass |
+| Same tree | 73 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
 | Failed | 16 | The boxes or layers differ |
 
-Why the other 83 tests do not pass:
+Why the other 89 tests do not pass:
 
 | Tests | Cause | What would fix it |
 |---:|---|---|
@@ -22,7 +22,7 @@ Why the other 83 tests do not pass:
 | 35 | SMIL animations do not run: [out of scope](../../../docs/PROJECT.md), see [plans/svgdom.md](../../../docs/plans/svgdom.md#what-does-not-work). 6 of the failed tests are here | The owner's decision on SMIL |
 | 1 | `fast/text/hyphenate-locale.html`: the expected result was made with other dictionaries. It breaks "reciproc-ity" where the TeX patterns give "reci-procity", and it hyphenates `en_GB` | British patterns would fix the `en_GB` lines; the other break stays ([hyphenation brief](../../../docs/plans/gaps/lt-hyphenation.md#render-tree-dump-tests)) |
 | 1 | `fast/text/hyphenate-limit-lines.html`: Margen breaks "Re-public", because it finds the breaks of a word in any letter case. libhyphen, which WebKitGTK uses, does not match a capital | Nothing: a [deliberate difference](../../../docs/DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in) |
-| 2 | White space follows CSS Text and the web-platform-tests, a [deliberate difference](../../../docs/DECISIONS.md) ("white space where a dump disagrees with the web-platform-tests") | Nothing: the change is wanted |
+| 8 | White space follows CSS Text and the web-platform-tests, a [deliberate difference](../../../docs/DECISIONS.md) ("white space where a dump disagrees with the web-platform-tests") | Nothing: the change is wanted |
 | 3 | Emphasis marks take the room that ruby text would, also marks that no font has, as the web-platform-tests ask. A [deliberate difference](../../../docs/KNOWN-ISSUES.md) (KI-31) | Nothing: the change is wanted |
 | 2 | List numbers come from the CSS `list-item` counter, a [deliberate change](../../../docs/DECISIONS.md) ("the list item number comes from the counter tree") | Nothing: the change is wanted |
 | 1 | A visited link is matched by `:not(:link)`, as `fast/selectors/061.html` itself asks for ("should have a green background"); WebKit's dump has red. A [deliberate difference](../../../docs/DECISIONS.md) | Nothing: the change is wanted |

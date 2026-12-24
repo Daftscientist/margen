@@ -26,7 +26,13 @@ fast/text/emphasis-overlap.html
 fast/text/emphasis-vertical.html
 fast/text/hyphenate-limit-lines.html
 fast/text/hyphenate-locale.html
+fast/text/international/002.html
+fast/text/international/bidi-linebreak-001.html
+fast/text/international/bidi-linebreak-002.html
+fast/text/international/bidi-linebreak-003.html
+fast/text/international/hindi-whitespace.html
 fast/text/international/unicode-bidi-plaintext-in-textarea.html
+fast/text/khmer-lao-font.html
 fast/text/svg-font-face-with-kerning.html
 fast/text/whitespace/018.html
 fast/text/whitespace/nowrap-clear-float.html
