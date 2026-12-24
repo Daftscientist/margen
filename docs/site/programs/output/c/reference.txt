@@ -3294,3 +3294,35 @@ done
 == DOMRectReadOnly.fromRect
 right = 110
 done
+== Load.constructor
+color = "rgb(0, 128, 0)"
+done
+== Window.loaded
+complete = true
+done
+== Window.pollLoaded
+loaded = true
+done
+== Window.eventTarget
+fired = true
+done
+== Controls.constructor
+loaded = false
+done
+== Controls.log
+https://example.com/a.css: 200
+done
+== Recording.constructor
+done
+== Recording.save
+saved = true
+done
+== Recording.load
+answers = 1
+done
+== Recording.replay
+color = "rgb(0, 128, 0)"
+done
+== Cache.constructor
+responses = 1
+done

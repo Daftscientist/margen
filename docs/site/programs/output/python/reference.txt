@@ -3304,3 +3304,39 @@ done
 == DOMRectReadOnly.fromRect
 right = 110.0
 done
+== Window.loaded
+state = "complete"
+done
+== Window.addEventListener
+seen = ["load"]
+done
+== Window.removeEventListener
+seen = 0 items
+done
+== Window.dispatchEvent
+allowed = False
+done
+== Load.constructor
+color = "rgb(0, 128, 0)"
+done
+== Controls.constructor
+reason = "refused"
+done
+== Controls.log
+url = "https://example.com/a.css"
+status = 200
+done
+== Recording.constructor
+answers = 1
+done
+== Recording.save
+done
+== Recording.load
+answers = 1
+done
+== Recording.replay
+color = "rgb(0, 128, 0)"
+done
+== Cache.constructor
+from_cache = True
+done
