@@ -268,6 +268,7 @@ fn keyframes_are_read_back_and_replaced() {
     assert_eq!(offsets, [(None, 0.0), (None, 0.375), (Some(0.75), 0.75), (None, 1.0)]);
     let first: Vec<_> = read[0].properties.iter().flatten().map(|p| (p.name.as_str(), p.value.as_str())).collect();
     assert!(matches!(first.as_slice(), [("--size", _), ("margin-left", "0px")]), "{first:?}");
+    assert!(read[2].properties.as_ref().is_some_and(Vec::is_empty), "a keyframe without properties has an empty list");
     assert_eq!(read[0].easing, "ease-out");
     assert_eq!((read[0].composite, read[1].composite), (CompositeOperationOrAuto::Auto, CompositeOperationOrAuto::Add));
 

@@ -758,7 +758,13 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
                         Ty::Dictionary(d) => format!("{}::copy_result(&*r.{cn}.items.add(i))", rty(d)),
                         _ => format!("*r.{cn}.items.add(i)"),
                     };
-                    format!("if r.{cn}.items.is_null() {{ None }} else {{ Some((0..r.{cn}.len).map(|i| {item}).collect()) }}")
+                    let list = format!("Some((0..r.{cn}.len).map(|i| {item}).collect())");
+                    // A list that is empty by default is never absent, and an empty list has no items to point to.
+                    if optional || f.ty.is_nullable() {
+                        format!("if r.{cn}.items.is_null() {{ None }} else {{ {list} }}")
+                    } else {
+                        list
+                    }
                 }
                 Ty::Union(_) | Ty::Nullable(_) if matches!(f.ty.inner(), Ty::Union(_)) => {
                     let Ty::Union(u) = f.ty.inner() else { unreachable!() };

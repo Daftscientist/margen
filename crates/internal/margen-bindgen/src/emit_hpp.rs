@@ -741,8 +741,10 @@ fn emit_dict_defs(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool) {
                         p if p.is_plain() => scalar_from_c(p, &format!("{v}.items[i]")),
                         _ => continue,
                     };
+                    // A list that is empty by default is never absent, and an empty list has no items to point to.
+                    let given = if optional || f.ty.is_nullable() { format!("if ({v}.items) ") } else { String::new() };
                     format!(
-                        "if ({v}.items) {{ std::vector<{}> items; for (std::size_t i = 0; i < {v}.len; ++i) items.push_back({item}); out_.{n} = std::move(items); }}",
+                        "{given}{{ std::vector<{}> items; for (std::size_t i = 0; i < {v}.len; ++i) items.push_back({item}); out_.{n} = std::move(items); }}",
                         owned_elem(e)
                     )
                 }

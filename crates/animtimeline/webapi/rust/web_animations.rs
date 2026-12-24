@@ -2061,7 +2061,7 @@ impl ComputedKeyframe {
         out.offset = if r.offset.has_value { Some(r.offset.value) } else { None };
         out.easing = borrowed_str(ffi_runtime::margen_str { data: r.easing.data, len: r.easing.len }).unwrap_or_default();
         out.composite = CompositeOperationOrAuto::from_c(r.composite);
-        out.properties = if r.properties.items.is_null() { None } else { Some((0..r.properties.len).map(|i| KeyframeProperty::copy_result(&*r.properties.items.add(i))).collect()) };
+        out.properties = Some((0..r.properties.len).map(|i| KeyframeProperty::copy_result(&*r.properties.items.add(i))).collect());
         out.computed_offset = r.computed_offset;
         out
     }

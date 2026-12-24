@@ -10346,7 +10346,7 @@ inline ComputedKeyframe ComputedKeyframe::copy_result(const margen_computed_keyf
     if (result.offset.has_value) out_.offset = result.offset.value;
     out_.easing = std::string(detail::view(result.easing));
     out_.composite = static_cast<CompositeOperationOrAuto>(result.composite);
-    if (result.properties.items) { std::vector<KeyframeProperty> items; for (std::size_t i = 0; i < result.properties.len; ++i) items.push_back(KeyframeProperty::copy_result(result.properties.items[i])); out_.properties = std::move(items); }
+    { std::vector<KeyframeProperty> items; for (std::size_t i = 0; i < result.properties.len; ++i) items.push_back(KeyframeProperty::copy_result(result.properties.items[i])); out_.properties = std::move(items); }
     out_.computed_offset = result.computed_offset;
     return out_;
 }
