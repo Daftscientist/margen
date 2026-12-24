@@ -61,6 +61,12 @@ public:
 
     virtual RefPtr<Font> createFont(const FontDescription&, const FontCreationContext&);
 
+    // The same two for the font with this name in a font collection. Requests for `fonts.ttc#One` and `fonts.ttc#Two` share one
+    // CachedFont, whose URL has no fragment (MemoryCache::removeFragmentIdentifierIfNeeded), so each request names its font.
+    // False before the file is loaded, and when the collection has no such font.
+    virtual bool ensureCustomFontDataForItem(const String& itemInCollection);
+    virtual RefPtr<Font> createFontForItem(const String& itemInCollection, const FontDescription&, const FontCreationContext&);
+
     bool didRefuseToParseCustomFontWithSafeFontParser() const { return m_didRefuseToParseCustomFont; }
 
 protected:
@@ -74,6 +80,7 @@ private:
     static RefPtr<FontCustomPlatformData> createCustomFontDataSafeFontParser(SharedBuffer&, const String& itemInCollection, bool& wrapping);
 
     String calculateItemInCollection() const;
+    RefPtr<FontCustomPlatformData> customFontDataForItem(const String& itemInCollection);
 
     void checkNotify(const NetworkLoadMetrics&, LoadWillContinueInAnotherProcess = LoadWillContinueInAnotherProcess::No) override;
     bool NODELETE mayTryReplaceEncodedData() const override;
@@ -96,6 +103,7 @@ private:
     bool m_didRefuseToParseCustomFont { false };
 
     RefPtr<FontCustomPlatformData> m_fontCustomPlatformData;
+    HashMap<String, RefPtr<FontCustomPlatformData>> m_fontCustomPlatformDataForItems;
 
     friend class MemoryCache;
 };

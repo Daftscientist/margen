@@ -1,0 +1,4 @@
+layouttest	fast/text/multiple-codeunit-vertical-upright-2.html
+layouttest	fast/text/multiple-codeunit-vertical-upright.html
+wpt-reftest	css/css-fonts/test-synthetic-italic-2.html
+wpt-reftest	css/css-fonts/test-synthetic-italic-3.html

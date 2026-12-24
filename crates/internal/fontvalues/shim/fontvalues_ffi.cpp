@@ -183,6 +183,12 @@ float margen_fontvalues_lighter_weight(float weight)
     return static_cast<float>(FontCascadeDescription::lighterWeight(FontSelectionValue { weight }));
 }
 
+// Whether a face with slopes from `slope_min` to `slope_max` degrees is slanted by the engine for the requested slope.
+bool margen_fontvalues_needs_synthetic_oblique(float requested, float slope_min, float slope_max)
+{
+    return needsSyntheticOblique(FontSelectionValue { requested }, FontSelectionValue { slope_min }, FontSelectionValue { slope_max });
+}
+
 // The script a BCP 47 locale is written in, as WebKit chooses fonts for it (USCRIPT_COMMON when it does not know).
 int32_t margen_fontvalues_locale_script(const char* locale, size_t length)
 {
@@ -260,6 +266,14 @@ void margen_fontvalues_description_set_style(FontCascadeDescription* description
     description->setWeight(FontSelectionValue { request->weight });
     description->setWidth(FontSelectionValue { request->width });
     description->setFontStyleSlope(request->has_slope ? std::optional { FontSelectionValue { request->slope } } : std::nullopt);
+}
+
+// `font-kerning`: 0 auto, 1 normal, 2 none.
+void margen_fontvalues_description_set_kerning(FontCascadeDescription* description, uint8_t kerning)
+{
+    static constexpr std::array values { Kerning::Auto, Kerning::Normal, Kerning::NoShift };
+    RELEASE_ASSERT(kerning < values.size());
+    description->setKerning(values[kerning]);
 }
 
 void margen_fontvalues_description_set_locale(FontCascadeDescription* description, const char* locale, size_t length)

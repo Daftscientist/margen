@@ -89,6 +89,19 @@ public:
     bool useFixedDefaultSize() const { return familyCount() == 1 && firstFamily().name == monospaceFamily; }
 
     Kerning kerning() const { return static_cast<Kerning>(m_kerning); }
+    // Whether text is shaped with kerning: `font-kerning: auto` leaves it to the text rendering mode.
+    bool enablesKerning() const
+    {
+        switch (kerning()) {
+        case Kerning::Normal:
+            return true;
+        case Kerning::NoShift:
+            return false;
+        case Kerning::Auto:
+            break;
+        }
+        return textRenderingMode() != TextRenderingMode::OptimizeSpeed;
+    }
     // The CSS keyword size (1 for xx-small to 8 for xxx-large, 0 for none). css/FontKeywordSizeInlines.h converts it to and
     // from the CSS keyword.
     unsigned keywordSize() const { return m_keywordSize; }

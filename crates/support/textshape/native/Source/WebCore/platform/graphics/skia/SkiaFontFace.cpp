@@ -37,7 +37,9 @@
 #include "FontVariationsSkia.h"
 #include "OpenTypeTypes.h"
 #include "SharedBuffer.h"
+#include <cmath>
 #include <wtf/Hasher.h>
+#include <wtf/MathExtras.h>
 #include <wtf/NeverDestroyed.h>
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
@@ -90,7 +92,16 @@ SkiaFontFace::SkiaFontFace(sk_sp<SkTypeface>&& typeface, const FontMetadata& met
 {
     // FontPlatformData::platformDataInit() of the Skia port.
     m_font.setEmbolden(m_metadata.isSyntheticBold);
-    m_font.setSkewX(m_metadata.isSyntheticOblique ? -SK_Scalar1 / 4 : 0);
+    if (m_metadata.isSyntheticOblique) {
+        // A tangent grows without bound towards 90 degrees, which CSS allows.
+        constexpr float steepestAngle = 80;
+        float skew = std::tan(deg2rad(std::clamp(m_metadata.syntheticObliqueAngle, -steepestAngle, steepestAngle)));
+        // Text is slanted across its line: vertical text down to the right, as FontCascadeCoreText.cpp does.
+        if (m_metadata.orientation == FontOrientation::Vertical)
+            m_verticalObliqueSkew = skew;
+        else
+            m_font.setSkewX(-skew);
+    }
 
     auto& options = FontRenderOptions::singleton();
     bool useSubpixelPositioning = options.useSubpixelPositioning();
@@ -198,6 +209,13 @@ Ref<FontBackendFace> SkiaFontFace::copyWithSize(float size) const
 {
     auto metadata = m_metadata;
     metadata.pointSize = size;
+    return SkiaFontFace::create(m_font.refTypeface(), metadata, Vector<hb_feature_t> { m_features }, m_verticalMetrics);
+}
+
+Ref<FontBackendFace> SkiaFontFace::copyWithOrientation(FontOrientation orientation) const
+{
+    auto metadata = m_metadata;
+    metadata.orientation = orientation;
     return SkiaFontFace::create(m_font.refTypeface(), metadata, Vector<hb_feature_t> { m_features }, m_verticalMetrics);
 }
 
@@ -327,9 +345,20 @@ float SkiaFontFace::advanceForGlyph(Glyph glyph) const
     return SkScalarToFloat(width);
 }
 
+// The bounds of a glyph sheared down to the right about the middle of its advance (buildTextBlob() draws it so).
+static void shearBoundsVertically(SkRect& bounds, float skew, SkScalar advance)
+{
+    auto left = skew * (bounds.left() - advance / 2);
+    auto right = skew * (bounds.right() - advance / 2);
+    bounds.fTop += std::min(left, right);
+    bounds.fBottom += std::max(left, right);
+}
+
 FloatRect SkiaFontFace::boundsForGlyph(Glyph glyph) const
 {
     SkRect bounds = m_font.getBounds(glyph, nullptr);
+    if (m_verticalObliqueSkew)
+        shearBoundsVertically(bounds, m_verticalObliqueSkew, advanceForGlyph(glyph));
     if (!m_font.isSubpixel()) {
         SkIRect rect;
         bounds.roundOut(&rect);
@@ -346,6 +375,8 @@ void SkiaFontFace::boundsForGlyphs(std::span<const Glyph> glyphs, std::span<Floa
     m_font.getBounds(glyphs, bounds.mutableSpan(), nullptr);
     for (size_t i = 0; i < glyphs.size(); ++i) {
         SkRect rect = bounds[i];
+        if (m_verticalObliqueSkew)
+            shearBoundsVertically(rect, m_verticalObliqueSkew, advanceForGlyph(glyphs[i]));
         if (!m_font.isSubpixel()) {
             SkIRect rounded;
             rect.roundOut(&rounded);

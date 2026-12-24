@@ -173,8 +173,16 @@ static std::pair<bool, bool> computeSynthesisProperties(const SkTypeface& typefa
     bool allowsSyntheticBold = fontDescription.hasAutoFontSynthesisWeight() && !synthesisOptions.contains(FontLookupOptions::DisallowBoldSynthesis);
     bool syntheticBold = allowsSyntheticBold && isFontWeightBold(fontDescription.weight()) && !typeface.isBold();
     bool allowsSyntheticOblique = fontDescription.allowsItalicOrObliqueFontSynthesisStyle() && !synthesisOptions.contains(FontLookupOptions::DisallowObliqueSynthesis);
-    bool syntheticOblique = allowsSyntheticOblique && isItalic(fontDescription.fontStyleSlope()) && !typeface.isItalic();
+    bool syntheticOblique = allowsSyntheticOblique && needsSyntheticOblique(fontDescription.fontStyleSlope(), normalItalicValue(), normalItalicValue()) && !typeface.isItalic();
     return { syntheticBold, syntheticOblique };
+}
+
+FontMetadata skiaFontMetadata(float size, const FontDescription& description, bool syntheticBold, bool syntheticOblique)
+{
+    FontMetadata metadata { size, description.orientation(), description.widthVariant(), description.textRenderingMode(), syntheticBold, syntheticOblique };
+    if (auto slope = description.fontStyleSlope(); slope && syntheticOblique)
+        metadata.syntheticObliqueAngle = static_cast<float>(*slope);
+    return metadata;
 }
 
 std::optional<FontPlatformData> SkiaFontCache::systemFallbackForCharacterCluster(const FontDescription& description, bool isEmoji, StringView stringView)
@@ -202,7 +210,7 @@ std::optional<FontPlatformData> SkiaFontCache::systemFallbackForCharacterCluster
 
     // @font-face size-adjust does not affect fallback font sizes, but font-size-adjust does, which the font cache
     // applies to the computed size used here.
-    FontMetadata metadata { description.computedSize(), description.orientation(), description.widthVariant(), description.textRenderingMode(), syntheticBold, syntheticOblique };
+    auto metadata = skiaFontMetadata(description.computedSize(), description, syntheticBold, syntheticOblique);
     return FontPlatformData(SkiaFontFace::create(WTF::move(typeface), metadata, WTF::move(features)), metadata);
 }
 
@@ -230,7 +238,7 @@ std::optional<FontPlatformData> SkiaFontCache::lastResortFallbackFont(const Font
     }
 
     auto [syntheticBold, syntheticOblique] = computeSynthesisProperties(*typeface, fontDescription, { });
-    FontMetadata metadata { fontDescription.computedSize(), fontDescription.orientation(), fontDescription.widthVariant(), fontDescription.textRenderingMode(), syntheticBold, syntheticOblique };
+    auto metadata = skiaFontMetadata(fontDescription.computedSize(), fontDescription, syntheticBold, syntheticOblique);
     return FontPlatformData(SkiaFontFace::create(WTF::move(typeface), metadata, computeFeatures(fontDescription, { })), metadata);
 }
 
@@ -297,30 +305,16 @@ Vector<hb_feature_t> SkiaFontCache::computeFeatures(const FontDescription& fontD
         featuresToBeApplied.set(newFeature.key, newFeature.value);
 
     // 4. Feature settings determined by properties other than ‘font-variant’ or ‘font-feature-settings’.
-    bool optimizeSpeed = fontDescription.textRenderingMode() == TextRenderingMode::OptimizeSpeed;
-    bool shouldDisableLigaturesForSpacing = fontDescription.shouldDisableLigaturesForSpacing();
-
-    // clig and liga are on by default in HarfBuzz.
-    auto commonLigatures = fontDescription.variantCommonLigatures();
-    if (shouldDisableLigaturesForSpacing || (commonLigatures == FontVariantLigatures::No || (commonLigatures == FontVariantLigatures::Normal && optimizeSpeed))) {
+    // `text-rendering: optimizeSpeed` and letter spacing turn off ligatures and contextual alternates, also those that
+    // `font-variant-ligatures` asks for, as in WebKit's Core Text code (UnrealizedCoreTextFont.cpp).
+    // `font-feature-settings` can turn them on again.
+    if (fontDescription.textRenderingMode() == TextRenderingMode::OptimizeSpeed || fontDescription.shouldDisableLigaturesForSpacing()) {
         featuresToBeApplied.set(fontFeatureTag("liga"), 0);
         featuresToBeApplied.set(fontFeatureTag("clig"), 0);
-    }
-
-    // dlig is off by default in HarfBuzz.
-    auto discretionaryLigatures = fontDescription.variantDiscretionaryLigatures();
-    if (!shouldDisableLigaturesForSpacing && discretionaryLigatures == FontVariantLigatures::Yes)
-        featuresToBeApplied.set(fontFeatureTag("dlig"), 1);
-
-    // hlig is off by default in HarfBuzz.
-    auto historicalLigatures = fontDescription.variantHistoricalLigatures();
-    if (!shouldDisableLigaturesForSpacing && historicalLigatures == FontVariantLigatures::Yes)
-        featuresToBeApplied.set(fontFeatureTag("hlig"), 1);
-
-    // calt is on by default in HarfBuzz.
-    auto contextualAlternates = fontDescription.variantContextualAlternates();
-    if (shouldDisableLigaturesForSpacing || (contextualAlternates == FontVariantLigatures::No || (contextualAlternates == FontVariantLigatures::Normal && optimizeSpeed)))
+        featuresToBeApplied.set(fontFeatureTag("dlig"), 0);
+        featuresToBeApplied.set(fontFeatureTag("hlig"), 0);
         featuresToBeApplied.set(fontFeatureTag("calt"), 0);
+    }
 
     switch (fontDescription.widthVariant()) {
     case FontWidthVariant::RegularWidth:
@@ -471,7 +465,7 @@ std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const Font
     auto size = fontDescription.adjustedSizeForFontFace(fontCreationContext.sizeAdjust());
     auto features = computeFeatures(fontDescription, fontCreationContext);
     auto [syntheticBold, syntheticOblique] = computeSynthesisProperties(*typeface, fontDescription, options);
-    FontMetadata metadata { size, fontDescription.orientation(), fontDescription.widthVariant(), fontDescription.textRenderingMode(), syntheticBold, syntheticOblique };
+    auto metadata = skiaFontMetadata(size, fontDescription, syntheticBold, syntheticOblique);
     return FontPlatformData(SkiaFontFace::create(WTF::move(typeface), metadata, WTF::move(features), verticalMetrics), metadata);
 }
 

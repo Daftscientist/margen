@@ -61,6 +61,42 @@ const SkFont* skiaFont(const Font& font)
     return face ? &face->skFont() : nullptr;
 }
 
+// The glyphs of upright vertical text, each sheared down to the right about the middle of its advance, as CSS Writing Modes
+// wants a synthetic oblique in vertical text. A text blob can place a glyph with a rotation and a scale, and an SkFont can
+// stretch and shear along the baseline. The shear by `skew` down the page is the product of the two:
+//
+//   | 1     0 |   | 1     -skew |   | 1   skew / (1 + skew * skew) |
+//   | skew  1 | = | skew   1    | * | 0   1 / (1 + skew * skew)    |
+static sk_sp<SkTextBlob> buildVerticalObliqueTextBlob(const SkFont& font, SkFont::Edging edging, float skew, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances)
+{
+    Vector<SkGlyphID, 64> glyphIDs(glyphs.size());
+    for (size_t i = 0; i < glyphs.size(); ++i)
+        glyphIDs[i] = glyphs[i];
+    Vector<SkScalar, 64> widths(glyphs.size());
+    skiaGlyphAdvances(font, glyphIDs.span(), widths.mutableSpan());
+
+    auto squaredLength = 1 + skew * skew;
+    SkFont stretchedFont = font;
+    stretchedFont.setEdging(edging);
+    stretchedFont.setSize(font.getSize() / squaredLength);
+    stretchedFont.setScaleX(font.getScaleX() * squaredLength);
+    stretchedFont.setSkewX(skew);
+
+    SkTextBlobBuilder builder;
+    const auto& buffer = builder.allocRunRSXform(stretchedFont, glyphs.size());
+    auto bufferGlyphs = unsafeMakeSpan<SkGlyphID>(buffer.glyphs, glyphs.size());
+    auto bufferTransforms = unsafeMakeSpan<SkRSXform>(buffer.xforms(), glyphs.size());
+
+    FloatSize glyphPosition;
+    for (size_t i = 0; i < glyphs.size(); ++i) {
+        glyphPosition += advances[i];
+        bufferGlyphs[i] = glyphIDs[i];
+        bufferTransforms[i] = SkRSXform::Make(1, skew, glyphPosition.height(), glyphPosition.width() - skew * widths[i] / 2);
+    }
+
+    return builder.make();
+}
+
 sk_sp<SkTextBlob> buildTextBlob(const Font& webFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothingMode)
 {
     auto* skFont = skiaFont(webFont);
@@ -70,6 +106,9 @@ sk_sp<SkTextBlob> buildTextBlob(const Font& webFont, std::span<const GlyphBuffer
     const auto& font = *skFont;
     auto edging = webFont.allowsAntialiasing() ? edgingForFontSmoothingMode(font, smoothingMode) : SkFont::Edging::kAlias;
     bool isVertical = webFont.platformData().orientation() == FontOrientation::Vertical;
+
+    if (auto* face = SkiaFontFace::faceIfSkia(webFont.platformData()); isVertical && face->verticalObliqueSkew())
+        return buildVerticalObliqueTextBlob(font, edging, face->verticalObliqueSkew(), glyphs, advances);
 
     SkTextBlobBuilder builder;
     const auto& buffer = [&]() {
