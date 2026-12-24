@@ -201,6 +201,8 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     // Geometry comes from the layout engine margen_init registered, for a window that asked for it. Without it the geometry
     // members fail and say so.
     margen_dom_set_document_layout(document.get(), layout ? MARGEN_DOM_LAYOUT_KEPT : MARGEN_DOM_LAYOUT_OFF);
+    if (layout && animations)
+        margen_animtimeline_set_keeps_layout(document.get(), 1);
 
     // The first frame, at time 0: the animations the style sheets ask for start here.
     if (animations)

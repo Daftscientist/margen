@@ -457,3 +457,22 @@ fn the_range_of_a_scroll_driven_animation_is_css_text() {
     assert_eq!(timeline.axis(), ScrollAxis::Block);
     assert!(timeline.source() == Some(element(&w, "#a")));
 }
+
+#[test]
+fn a_new_time_of_an_animation_moves_the_layout_at_once() {
+    let html = "<!doctype html><style>html { font-size: 10px } body { margin: 0 } #a { width: 1rem; height: 1rem }</style><div id=a></div>";
+    let w = window(html, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let a = element(&w, "#a");
+    let width = || a.get_bounding_client_rect().unwrap().width();
+    // The root's animation changes the size of the box only through the unit that counts from it.
+    for (target, property, from, to, at_half) in [("#a", "width", "100px", "200px", 150.0), ("html", "font-size", "10px", "30px", 20.0)] {
+        assert_eq!(width(), 10.0);
+        let keyframes = [keyframe(None, &[(property, from)]), keyframe(None, &[(property, to)])];
+        let animation = element(&w, target).animate(&keyframes, Some(&F64orKeyframeAnimationOptions::F64(1000.0))).unwrap();
+        animation.pause().unwrap();
+        animation.set_current_time(Some(500.0)).unwrap();
+        assert_eq!(width(), at_half, "{property}");
+        animation.cancel().unwrap();
+        assert_eq!(width(), 10.0, "{property}");
+    }
+}

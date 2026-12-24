@@ -301,6 +301,14 @@ void margen_animtimeline_set_runs_animations(Node* documentNode, int runs)
         DocumentAnimationExtension::setRunsAnimations(*document, runs);
 }
 
+// Whether a layout of the document is kept between its uses (1) or not (0, the default). It says that an animated value
+// has to be seen as a change of the document's styles, so that the layout is made again.
+void margen_animtimeline_set_keeps_layout(Node* documentNode, int keeps)
+{
+    if (RefPtr document = documentOf(documentNode))
+        DocumentAnimationExtension::setKeepsLayout(*document, keeps);
+}
+
 // Whether the document's animations need another update step: some are running or have events to send. 0 or 1.
 int margen_animtimeline_needs_update(Node* documentNode)
 {

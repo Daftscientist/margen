@@ -63,6 +63,7 @@
 #include "Settings.h"
 #include "StyleAdjuster.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StyleDocumentScope.h"
 #include "StyleEasingFunction.h"
 #include "StyleInterpolation.h"
 #include "StylePendingResources.h"
@@ -129,7 +130,16 @@ static inline void invalidateElement(const std::optional<const Styleable>& style
     // Without a render tree no style update follows the invalidation: the computed styles of the element and its
     // descendants are discarded instead, so that the next read resolves them with the new animated values. Not while
     // such a style is being animated: the effect is then applied to the style being resolved.
-    if (!element->document().hasLivingRenderTree() && !DocumentAnimationLayer::isAnimatingRendererFreeStyle())
+    if (element->document().hasLivingRenderTree() || DocumentAnimationLayer::isAnimatingRendererFreeStyle())
+        return;
+    // A layout kept for the document was made from those styles. Its owner looks at how often the styles of the whole
+    // document were discarded, so that is what has to happen; the next layout needs all of them anyway. Once is enough for
+    // all the effects of a frame: while the root has no style, no layout was made since the last time.
+    Ref document = element->document();
+    RefPtr root = document->documentElement();
+    if (root && root->existingComputedStyle() && DocumentAnimationExtension::keepsLayout(document))
+        Style::documentScope(document.get()).discardRendererFreeComputedStyles();
+    else
         element->resetComputedStyle();
 }
 

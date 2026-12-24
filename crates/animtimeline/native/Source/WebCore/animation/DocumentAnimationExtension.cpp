@@ -169,6 +169,18 @@ void DocumentAnimationExtension::setRunsAnimations(Document& document, bool runs
         ensure(document).m_runsAnimations = runs;
 }
 
+bool DocumentAnimationExtension::keepsLayout(Document& document)
+{
+    auto* extension = resolve(document);
+    return extension && extension->m_keepsLayout;
+}
+
+void DocumentAnimationExtension::setKeepsLayout(Document& document, bool keeps)
+{
+    if (keepsLayout(document) != keeps)
+        ensure(document).m_keepsLayout = keeps;
+}
+
 // The pseudo-elements of an element that have a box of their own, and so animations of their own.
 static void resolveBoxPseudoElementStyles(Element& element, const Style::ComputedStyle& elementStyle)
 {

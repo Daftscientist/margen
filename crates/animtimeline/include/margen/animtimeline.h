@@ -195,6 +195,13 @@ int margen_animtimeline_update(margen_dom_node* document_node, double time);
 void margen_animtimeline_set_runs_animations(margen_dom_node* document_node, int runs);
 
 /*
+ * Whether a layout of the document is kept between its uses (1) or not (0, the default): margen_dom_set_document_layout()
+ * with MARGEN_DOM_LAYOUT_KEPT. An animated value is then a change of the document's styles, so that the next question
+ * about its geometry lays it out again.
+ */
+void margen_animtimeline_set_keeps_layout(margen_dom_node* document_node, int keeps);
+
+/*
  * Whether the document's animations need another update step: some are running or have events to send. 0 or 1.
  */
 int margen_animtimeline_needs_update(margen_dom_node* document_node);

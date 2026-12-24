@@ -68,6 +68,11 @@ public:
     static bool runsAnimations(Document&);
     static void setRunsAnimations(Document&, bool);
 
+    // Whether a layout is made from the document's styles and kept while they do not change. No by default: an animation
+    // then only discards the styles that it changes, of its target and what is in it, and nothing hears of that.
+    static bool keepsLayout(Document&);
+    static void setKeepsLayout(Document&, bool);
+
     // A style change event for the whole of a document without a render tree: the computed style of every element that is
     // not in a display: none subtree, and of its ::before, ::after and ::marker, resolved where it is missing or out of
     // date. Style is otherwise resolved only when it is read; resolving it is what starts and stops CSS animations and
@@ -81,6 +86,7 @@ private:
     const std::unique_ptr<AnimationTimelinesController> m_timelinesController;
     const std::unique_ptr<StyleOriginatedTimelinesController> m_styleOriginatedTimelinesController;
     bool m_runsAnimations { true };
+    bool m_keepsLayout { false };
 };
 
 // G3 D12: the animation data of an element, hung off ElementRareData's extension slot
