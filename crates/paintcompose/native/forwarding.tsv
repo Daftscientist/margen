@@ -2,6 +2,7 @@ WebCore/BackgroundPainter.h	Source/WebCore/rendering/BackgroundPainter.h
 WebCore/BorderPainter.h	Source/WebCore/rendering/BorderPainter.h
 WebCore/DepthSortedPlanes.h	Source/WebCore/paint/g5/h/DepthSortedPlanes.h
 WebCore/EllipsisBoxPainter.h	Source/WebCore/rendering/EllipsisBoxPainter.h
+WebCore/ImageAlpha.h	Source/WebCore/rendering/ImageAlpha.h
 WebCore/ImageQualityController.h	Source/WebCore/rendering/ImageQualityController.h
 WebCore/InlineBoxPainter.h	Source/WebCore/rendering/InlineBoxPainter.h
 WebCore/IntegratedCompositing.h	Source/WebCore/paint/compose/IntegratedCompositing.h

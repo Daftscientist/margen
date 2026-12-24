@@ -1,0 +1,31 @@
+layer at (0,0) size 800x672
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x672
+  RenderBlock {HTML} at (0,0) size 800x672
+    RenderBody {BODY} at (8,16) size 784x648
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "This test checks that we resolve named grid areas"
+          text run at (0,16) width 352: "per the specification."
+layer at (8,64) size 784x300
+  RenderBlock (relative positioned) {DIV} at (0,48) size 784x300
+    RenderGrid {DIV} at (0,0) size 784x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (120,50) size 160x100
+      RenderBlock {DIV} at (40,50) size 80x100
+      RenderBlock {DIV} at (0,50) size 40x100
+      RenderBlock {DIV} at (120,0) size 160x50
+      RenderBlock {DIV} at (40,0) size 80x50
+      RenderBlock {DIV} at (0,0) size 40x50
+      RenderBlock {DIV} at (40,50) size 240x100
+      RenderBlock {DIV} at (0,0) size 40x150
+layer at (8,364) size 784x300
+  RenderBlock (relative positioned) {DIV} at (0,348) size 784x300
+    RenderGrid {DIV} at (0,0) size 784x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (280,300) size 0x0
+      RenderBlock {DIV} at (280,300) size 0x0
+      RenderBlock {DIV} at (0,50) size 120x100
+      RenderBlock {DIV} at (120,0) size 160x150
+      RenderBlock {DIV} at (40,0) size 80x50
+      RenderBlock {DIV} at (0,0) size 40x50
+      RenderBlock {DIV} at (40,50) size 240x100
+      RenderBlock {DIV} at (0,0) size 40x150

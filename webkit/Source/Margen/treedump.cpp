@@ -12,9 +12,13 @@
 // Input (stdin), one page per line:  id <TAB> path below --root
 // Output (stdout, flushed per page): id <TAB> DUMP <TAB> the dump, with \ and newline escaped as \\ and \n
 //                                    id <TAB> ERROR <TAB> why there is no dump
+//   and with --changes yes also      id <TAB> narrow|wide|resized|grown|shrunk <TAB> the dump after a change to the page
 // A driver that sees the process die knows that the first page without a result line was the culprit.
 //
-// Usage: margen_treedump --root DIR
+// Usage: margen_treedump --root DIR [--text test|screen] [--changes yes]
+//   --text test    glyph advances are whole pixels, as in WebKit's expected results (the default)
+//   --text screen  glyph advances are what a page on a screen gets, as in the tests of crates/boxlayout
+//   --changes yes  also change the page and dump it again (changePage())
 
 #include "config.h"
 #include "FileProvider.h"
@@ -25,6 +29,9 @@
 #include "DocumentView.h"
 #include "Element.h"
 #include "FontRenderOptions.h"
+#include "HTMLBodyElement.h"
+#include "HTMLDivElement.h"
+#include "HTMLNames.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
@@ -33,6 +40,7 @@
 #include "Settings.h"
 #include "SystemSettings.h"
 #include "TextResourceDecoder.h"
+#include "TypedElementDescendantIteratorInlines.h"
 
 #include <cstdio>
 #include <cstring>
@@ -41,6 +49,7 @@
 #include <iterator>
 #include <span>
 #include <string>
+#include <vector>
 #include <wtf/text/Base64.h>
 #include <wtf/text/MakeString.h>
 
@@ -133,12 +142,57 @@ void useTestSystemFont()
     WebCore::SystemSettings::singleton().updateSettings(state);
 }
 
-// Loads the page and dumps its render tree; false with the reason in `result` when there is none.
-bool dumpPage(const std::string& root, const std::string& path, std::string& result)
+struct Dump {
+    const char* kind; // DUMP for the page as it was loaded, else the change that was made to it.
+    std::string text;
+};
+
+// Makes the changes of the update test of crates/boxlayout (tests/render_trees.rs) one after the other, and dumps the render
+// tree after each: the view shrinks and grows back, the last element with a style attribute gets a size, a box comes before
+// the content of the body, and goes.
+void changePage(Margen::Page& page, WebCore::LocalFrame& frame, std::vector<Dump>& dumps)
+{
+    auto dumpAfter = [&](const char* change) {
+        page.layout();
+        dumps.push_back({ change, toUTF8(WebCore::externalRepresentation(&frame)) });
+    };
+
+    RefPtr view = frame.view();
+    auto size = view->size();
+    view->resize(WebCore::IntSize(500, 400));
+    dumpAfter("narrow");
+    view->resize(size);
+    dumpAfter("wide");
+
+    using namespace WebCore::HTMLNames;
+    Ref document = *frame.document();
+    RefPtr<WebCore::Element> last;
+    for (auto& element : WebCore::descendantsOfType<WebCore::Element>(document.get())) {
+        if (element.hasAttribute(styleAttr))
+            last = &element;
+    }
+    if (last)
+        last->setAttribute(styleAttr, "width: 37px; height: 23px"_s);
+    dumpAfter("resized");
+
+    RefPtr body = document->body();
+    if (!body)
+        return;
+    Ref box = WebCore::HTMLDivElement::create(document.get());
+    box->setAttribute(styleAttr, "height: 11px"_s);
+    RefPtr first = body->firstChild();
+    body->insertBefore(box, WTF::move(first));
+    dumpAfter("grown");
+    body->removeChild(box);
+    dumpAfter("shrunk");
+}
+
+// Loads the page and dumps its render tree; false with the reason in `problem` when there is none.
+bool dumpPage(const std::string& root, const std::string& path, bool withChanges, std::vector<Dump>& dumps, std::string& problem)
 {
     std::string content;
     if (!readFile(root + "/" + path, content)) {
-        result = "cannot read the page";
+        problem = "cannot read the page";
         return false;
     }
     auto mimeType = mimeTypeOfPage(path);
@@ -154,24 +208,26 @@ bool dumpPage(const std::string& root, const std::string& path, std::string& res
     bool isW3CSVGTest = path.find("svg/W3C-SVG-1.1") != std::string::npos;
     auto page = Margen::toolEngine().createPage(path, isW3CSVGTest ? 480 : 800, isW3CSVGTest ? 360 : 600, 1.0f);
     if (!page) {
-        result = "cannot create a page";
+        problem = "cannot create a page";
         return false;
     }
     page->setForceStandardsMode(false);
     auto url = std::string(origin) + "/" + path;
     if (!page->loadHTML(content, url, mimeType)) {
-        result = "cannot load the page";
+        problem = "cannot load the page";
         return false;
     }
     auto frame = frameWithURL(url);
     if (!frame) {
-        result = "the page has no document";
+        problem = "the page has no document";
         return false;
     }
     if (isVisuallyOrdered)
         frame->document()->setVisuallyOrdered(); // As DocumentWriter does when it decodes the page itself.
     layoutWithTestSettings(*page, *frame);
-    result = toUTF8(WebCore::externalRepresentation(frame.get()));
+    dumps.push_back({ "DUMP", toUTF8(WebCore::externalRepresentation(frame.get())) });
+    if (withChanges)
+        changePage(*page, *frame, dumps);
     return true;
 }
 
@@ -195,17 +251,24 @@ std::string escaped(const std::string& text)
 int main(int argc, char** argv)
 {
     std::string root;
+    std::string text = "test";
+    bool withChanges = false;
     for (int i = 1; i + 1 < argc; i += 2) {
         if (!std::strcmp(argv[i], "--root"))
             root = argv[i + 1];
+        else if (!std::strcmp(argv[i], "--text"))
+            text = argv[i + 1];
+        else if (!std::strcmp(argv[i], "--changes"))
+            withChanges = !std::strcmp(argv[i + 1], "yes");
     }
-    if (root.empty()) {
-        std::fprintf(stderr, "usage: margen_treedump --root DIR\n");
+    if (root.empty() || (text != "test" && text != "screen")) {
+        std::fprintf(stderr, "usage: margen_treedump --root DIR [--text test|screen] [--changes yes]\n");
         return 2;
     }
     // WebKitTestRunner's DisableFontHintingForTesting: glyph advances are whole pixels, as in the expected results. Must
-    // come before the first font.
-    WebCore::FontRenderOptions::singleton().disableHintingForTesting();
+    // come before the first font. With --text screen they are what a page on a screen gets (fractions of a pixel).
+    if (text == "test")
+        WebCore::FontRenderOptions::singleton().disableHintingForTesting();
     useTestSystemFont();
     Margen::setResourceProvider(Margen::makeFileProvider(root, origin));
     Margen::toolEngine();
@@ -214,9 +277,12 @@ int main(int argc, char** argv)
         auto tab = line.find('\t');
         if (tab == std::string::npos)
             continue;
-        std::string result;
-        bool dumped = dumpPage(root, line.substr(tab + 1), result);
-        std::printf("%s\t%s\t%s\n", line.substr(0, tab).c_str(), dumped ? "DUMP" : "ERROR", escaped(result).c_str());
+        std::vector<Dump> dumps;
+        std::string problem;
+        if (!dumpPage(root, line.substr(tab + 1), withChanges, dumps, problem))
+            dumps = { { "ERROR", problem } };
+        for (auto& dump : dumps)
+            std::printf("%s\t%s\t%s\n", line.substr(0, tab).c_str(), dump.kind, escaped(dump.text).c_str());
         std::fflush(stdout);
     }
     return 0;

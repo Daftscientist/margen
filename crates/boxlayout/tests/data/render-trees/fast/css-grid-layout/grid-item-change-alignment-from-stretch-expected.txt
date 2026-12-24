@@ -1,0 +1,15 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x294
+  RenderBlock {HTML} at (0,0) size 800x294
+    RenderBody {BODY} at (8,16) size 784x270
+      RenderBlock {P} at (0,0) size 784x54
+        RenderText {#text} at (0,4) size 772x50
+          text run at (0,4) width 772: "Test to verify that grid item's stretched size is"
+          text run at (0,22) width 704: "reset when changing to a different alignment"
+          text run at (0,38) width 96: "value."
+layer at (8,86) size 100x200
+  RenderGrid (relative positioned) {DIV} at (0,70) size 100x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x200
+      RenderText {#text} at (0,0) size 50x10
+        text run at (0,0) width 50: "XXXXX"

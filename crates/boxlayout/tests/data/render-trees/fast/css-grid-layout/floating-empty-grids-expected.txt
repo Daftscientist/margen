@@ -1,0 +1,31 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x398
+  RenderBlock {HTML} at (0,0) size 800x398
+    RenderBody {BODY} at (8,16) size 784x366
+      RenderBlock {P} at (0,0) size 784x64
+        RenderText {#text} at (100,0) size 288x16
+          text run at (100,0) width 288: "In this paragraph "
+        RenderGrid (floating) {SPAN} at (0,0) size 100x100 [bgcolor=#008000]
+        RenderText {#text} at (388,0) size 240x16
+          text run at (388,0) width 240: "there should be"
+        RenderGrid (floating) {SPAN} at (684,0) size 100x100 [bgcolor=#008000]
+        RenderText {#text} at (100,16) size 544x48
+          text run at (100,16) width 272: "two empty grids. "
+          text run at (372,16) width 272: "One will float to"
+          text run at (100,32) width 544: "the left and one will float to the"
+          text run at (100,48) width 112: "right. "
+          text run at (212,48) width 416: "They should both be empty."
+      RenderBlock (anonymous) at (0,80) size 784x20
+        RenderBR {BR} at (100,0) size 0x16
+      RenderBlock {P} at (0,116) size 784x16
+        RenderText {#text} at (0,0) size 704x16
+          text run at (0,0) width 704: "This grid should be positioned to the right."
+      RenderBlock {P} at (0,247) size 784x119
+        RenderBlock (floating) {SPAN} at (0,0) size 100x100 [bgcolor=#FFA500]
+        RenderGrid {SPAN} at (100,0) size 100x100 [bgcolor=#008000]
+        RenderText {#text} at (0,87) size 712x32
+          text run at (200,87) width 512: " The green grid should be to the"
+          text run at (0,103) width 528: "right of the floating orange box."
+layer at (692,148) size 100x100
+  RenderGrid (positioned) {SPAN} at (692,148) size 100x100 [bgcolor=#008000]

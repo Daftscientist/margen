@@ -1,0 +1,30 @@
+layer at (0,0) size 800x1080
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x1080
+  RenderBlock {HTML} at (0,0) size 800x1080
+    RenderBody {BODY} at (8,8) size 784x1064
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 784x48
+          text run at (0,0) width 784: "Test that resolving percent lengths on grid items"
+          text run at (0,16) width 720: "works properly on a fixed grid with different"
+          text run at (0,32) width 464: "writing modes in quirks mode."
+      RenderGrid {DIV} at (0,64) size 784x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x15 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (100,0) size 15x50 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (0,50) size 100x150 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,50) size 300x150 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,264) size 200x400 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 50x15 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (0,100) size 15x300 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (50,0) size 150x100 [bgcolor=#800080]
+        RenderBlock {DIV} at (50,100) size 150x300 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,664) size 784x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x15 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (100,0) size 15x50 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (0,50) size 100x150 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,50) size 300x150 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,864) size 784x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x15 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (100,0) size 15x50 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (0,50) size 100x150 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,50) size 300x150 [bgcolor=#FFA500]

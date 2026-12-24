@@ -36,7 +36,6 @@ c	rendering/stage/c/NativeControlStageClients.h	rendertree	.*	typed C1 output (n
 c	rendering/stage/c/NativeControlSharedMetrics.h	rendertree	.*	typed C1 output: constants and node measurements that the file upload layout and paint halves share
 c	rendering/stage/c/TextControlStageClients.h	rendertree	.*	typed C2 output (text control layout family interface)
 c	layout/algorithms/g5/c/NativeControlLayoutFamily.cpp	boxlayout	.*	typed C output (integrated C1 layout family (forwards to the private ...Implementation members))
-c	layout/algorithms/g5/c/RenderButtonLayout.cpp	boxlayout	.*	typed C output (RenderButton layout moved unchanged (iOS))
 c	layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp	boxlayout	.*	typed C output (RenderFileUploadControl intrinsic widths moved unchanged)
 c	layout/algorithms/g5/c/RenderListBoxLayout.cpp	boxlayout	.*	typed C output (RenderListBox layout, intrinsic widths and height moved unchanged)
 c	layout/algorithms/g5/c/RenderListItemLayout.cpp	boxlayout	.*	typed C output (RenderListItem intrinsic width contributions moved unchanged)

@@ -610,6 +610,7 @@ public:
     bool foregroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&, unsigned) final { ++m_log.opacity; return true; }
     bool computeBackgroundIsKnownToBeObscured(RenderBox&, const LayoutPoint&) final { ++m_log.opacity; return true; }
     bool hitTestReferenceClipContent(const RenderBox&, Element&, const LayoutPoint&) final { ++m_log.clipHits; return false; }
+    Vector<uint8_t> shapeImageAlpha(const RenderBox&, const Style::Image&, const FloatSize&, const IntSize&) final { return { }; }
     void rootLayerConfigurationChanged(RenderBox&) final { ++m_log.compositor; }
     void rootOrBodyStyleChanged(RenderBox&, const Style::ComputedStyle*) final { ++m_log.compositor; }
 private:

@@ -1,0 +1,87 @@
+layer at (0,0) size 800x1116
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x1116
+  RenderBlock {HTML} at (0,0) size 800x1116
+    RenderBody {BODY} at (0,16) size 800x1100
+      RenderBlock {DIV} at (0,0) size 800x0
+      RenderBlock {P} at (0,0) size 800x32
+        RenderText {#text} at (0,0) size 768x32
+          text run at (0,0) width 768: "This test checks auto-margins alignment respects"
+          text run at (0,16) width 352: "the specified margins."
+      RenderBlock {P} at (0,48) size 800x16
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "margin: 5px 7px 11px 13px | "
+        RenderInline {B} at (448,0) size 272x16
+          RenderText {#text} at (448,0) size 272x16
+            text run at (448,0) width 272: "margin-left: auto"
+        RenderText {#text} at (0,0) size 0x0
+      RenderBlock {P} at (0,196) size 800x16
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "margin: 5px 7px 11px 13px | "
+        RenderInline {B} at (448,0) size 288x16
+          RenderText {#text} at (448,0) size 288x16
+            text run at (448,0) width 288: "margin-right: auto"
+        RenderText {#text} at (0,0) size 0x0
+      RenderBlock {P} at (0,344) size 800x32
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "margin: 5px 7px 11px 13px | "
+        RenderInline {B} at (448,0) size 272x16
+          RenderText {#text} at (448,0) size 272x16
+            text run at (448,0) width 272: "margin-left: auto"
+        RenderText {#text} at (720,0) size 64x16
+          text run at (720,0) width 64: " and"
+        RenderInline {B} at (0,16) size 288x16
+          RenderText {#text} at (0,16) size 288x16
+            text run at (0,16) width 288: "margin-right: auto"
+      RenderBlock {P} at (0,508) size 800x16
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "margin: 5px 7px 11px 13px | "
+        RenderInline {B} at (448,0) size 256x16
+          RenderText {#text} at (448,0) size 256x16
+            text run at (448,0) width 256: "margin-top: auto"
+        RenderText {#text} at (0,0) size 0x0
+      RenderBlock {P} at (0,656) size 800x16
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "margin: 5px 7px 11px 13px | "
+        RenderInline {B} at (448,0) size 304x16
+          RenderText {#text} at (448,0) size 304x16
+            text run at (448,0) width 304: "margin-bottom: auto"
+        RenderText {#text} at (0,0) size 0x0
+      RenderBlock {P} at (0,804) size 800x32
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "margin: 5px 7px 11px 13px | "
+        RenderInline {B} at (448,0) size 304x16
+          RenderText {#text} at (448,0) size 304x16
+            text run at (448,0) width 304: "margin-bottom: auto"
+        RenderText {#text} at (0,16) size 64x16
+          text run at (0,16) width 64: "and "
+        RenderInline {B} at (64,16) size 256x16
+          RenderText {#text} at (64,16) size 256x16
+            text run at (64,16) width 256: "margin-top: auto"
+      RenderBlock {P} at (0,968) size 800x16
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "margin: 5px 7px 11px 13px | "
+        RenderInline {B} at (448,0) size 192x16
+          RenderText {#text} at (448,0) size 192x16
+            text run at (448,0) width 192: "margin: auto"
+layer at (0,96) size 100x100
+  RenderGrid (relative positioned) {DIV} at (0,80) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (73,5) size 20x40 [bgcolor=#00FF00]
+layer at (0,244) size 100x100
+  RenderGrid (relative positioned) {DIV} at (0,228) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (13,5) size 20x40 [bgcolor=#00FF00]
+layer at (0,408) size 100x100
+  RenderGrid (relative positioned) {DIV} at (0,392) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (40,5) size 20x40 [bgcolor=#00FF00]
+layer at (0,556) size 100x100
+  RenderGrid (relative positioned) {DIV} at (0,540) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (13,49) size 20x40 [bgcolor=#00FF00]
+layer at (0,704) size 100x100
+  RenderGrid (relative positioned) {DIV} at (0,688) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (13,5) size 20x40 [bgcolor=#00FF00]
+layer at (0,868) size 100x100
+  RenderGrid (relative positioned) {DIV} at (0,852) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (13,30) size 20x40 [bgcolor=#00FF00]
+layer at (0,1016) size 100x100
+  RenderGrid (relative positioned) {DIV} at (0,1000) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (40,30) size 20x40 [bgcolor=#00FF00]

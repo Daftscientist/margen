@@ -1,0 +1,87 @@
+layer at (0,0) size 800x2694
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x82
+  RenderBlock {HTML} at (0,0) size 800x82
+    RenderBody {BODY} at (8,16) size 784x58
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "This test checks that the justify-self property"
+          text run at (0,16) width 336: "is applied correctly."
+layer at (8,64) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,48) size 10x10
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (100,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (190,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (45,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (190,200) size 10x20 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (100,200) size 10x20 [bgcolor=#FFA500]
+layer at (8,464) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,400) size 10x10
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (90,0) size 10x20 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (100,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (190,200) size 10x20 [bgcolor=#FFA500]
+layer at (8,474) size 10x400
+  RenderBlock (relative positioned) {DIV} at (0,410) size 10x400
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (45,0) size 10x20 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (145,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (190,200) size 10x20 [bgcolor=#FFA500]
+layer at (8,874) size 10x400
+  RenderBlock (relative positioned) {DIV} at (0,810) size 10x400
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (100,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (190,200) size 10x20 [bgcolor=#FFA500]
+layer at (8,1274) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,1210) size 10x10
+    RenderGrid {DIV} at (0,0) size 400x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 200x100 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,100) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,180) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (200,40) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (200,180) size 10x20 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (200,100) size 10x20 [bgcolor=#FFA500]
+layer at (8,1474) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,200) size 10x10
+    RenderGrid {DIV} at (0,0) size 400x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,80) size 10x20 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,100) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (200,0) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (200,180) size 10x20 [bgcolor=#FFA500]
+layer at (8,1484) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,210) size 10x10
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (90,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (145,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (90,200) size 10x20 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,200) size 10x20 [bgcolor=#FFA500]
+layer at (8,1884) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,400) size 10x10
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (100,0) size 10x20 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (90,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (190,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,200) size 10x20 [bgcolor=#FFA500]
+layer at (8,1894) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,410) size 10x10
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (100,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (190,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (45,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (190,200) size 10x20 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (100,200) size 10x20 [bgcolor=#FFA500]
+layer at (8,2294) size 10x10
+  RenderBlock (relative positioned) {DIV} at (0,400) size 10x10
+    RenderGrid {DIV} at (0,0) size 200x400 [bgcolor=#808080]
+      RenderBlock {DIV} at (90,0) size 10x20 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (100,0) size 10x20 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (90,200) size 10x20 [bgcolor=#800080]
+      RenderBlock {DIV} at (100,200) size 10x20 [bgcolor=#FFA500]

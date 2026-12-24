@@ -1,0 +1,31 @@
+layer at (0,0) size 800x888
+  RenderView at (0,0) size 800x600
+layer at (480,0) size 320x600
+  RenderBlock {HTML} at (0,0) size 320x600
+    RenderBody {BODY} at (8,8) size 304x584
+layer at (488,8) size 304x584
+  RenderBlock {DIV} at (0,0) size 304x584 [border: (2px solid #0000FF)]
+    RenderMultiColumnSet at (2,2) size 300x580
+layer at (140,10) size 650x282
+  RenderMultiColumnFlowThread at (2,2) size 650x282
+    RenderBlock {P} at (16,0) size 192x282
+      RenderText {#text} at (0,0) size 48x272
+        text run at (0,0) width 272: "This image should"
+        text run at (16,0) width 192: "not be split"
+        text run at (32,0) width 240: "across columns."
+      RenderBR {BR} at (32,240) size 16x0
+      RenderText {#text} at (48,0) size 144x272
+        text run at (48,0) width 208: "The reason it"
+        text run at (64,0) width 208: "should not be"
+        text run at (80,0) width 272: "split is that the"
+        text run at (96,0) width 256: "line contains no"
+        text run at (112,0) width 224: "text and so we"
+        text run at (128,0) width 272: "should be willing"
+        text run at (144,0) width 224: "to allow it to"
+        text run at (160,0) width 272: "sit at the top of"
+        text run at (176,0) width 176: "a new page."
+    RenderBlock (anonymous) at (224,0) size 426x282
+      RenderBlock {DIV} at (76,0) size 300x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 0x0
+      RenderBlock {DIV} at (376,0) size 50x282 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 0x0

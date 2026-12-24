@@ -1,0 +1,37 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x478
+  RenderBlock {HTML} at (0,0) size 800x478
+    RenderBody {BODY} at (8,16) size 784x454
+      RenderBlock {P} at (0,0) size 784x38
+        RenderText {#text} at (0,4) size 772x34
+          text run at (0,4) width 772: "This test grid item's first-letter pseudo-element"
+          text run at (0,22) width 256: "should be valid."
+      RenderGrid {DIV} at (0,54) size 784x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 784x100
+          RenderInline (generated) at (0,42) size 16x16
+            RenderText at (0,42) size 16x16
+              text run at (0,42) width 16: "T"
+          RenderText {#text} at (16,42) size 224x16
+            text run at (16,42) width 224: "he first item."
+        RenderBlock {DIV} at (0,100) size 784x100
+          RenderInline (generated) at (0,42) size 16x16
+            RenderText at (0,42) size 16x16
+              text run at (0,42) width 16: "T"
+          RenderText {#text} at (16,42) size 240x16
+            text run at (16,42) width 240: "he second item."
+      RenderBlock (anonymous) at (0,254) size 784x200
+        RenderGrid {DIV} at (0,0) size 256x200 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 256x100
+            RenderInline (generated) at (0,42) size 16x16
+              RenderText at (0,42) size 16x16
+                text run at (0,42) width 16: "T"
+            RenderText {#text} at (16,42) size 224x16
+              text run at (16,42) width 224: "he first item."
+          RenderBlock {DIV} at (0,100) size 256x100
+            RenderInline (generated) at (0,42) size 16x16
+              RenderText at (0,42) size 16x16
+                text run at (0,42) width 16: "T"
+            RenderText {#text} at (16,42) size 240x16
+              text run at (16,42) width 240: "he second item."
+        RenderText {#text} at (0,0) size 0x0

@@ -1,0 +1,38 @@
+layer at (0,0) size 800x613
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x613
+  RenderBlock {HTML} at (0,0) size 800x613
+    RenderBody {BODY} at (8,8) size 784x80
+      RenderBlock {DIV} at (0,0) size 784x80
+        RenderText {#text} at (0,0) size 768x32
+          text run at (0,0) width 768: "The test shows 6 grids each of them with 3 items"
+          text run at (0,16) width 480: "sorted differently in the DOM."
+        RenderBR {BR} at (480,16) size 0x16
+        RenderText {#text} at (0,32) size 656x48
+          text run at (0,32) width 656: "Grid items should be painted from lighter"
+          text run at (0,48) width 656: "(bottom) to darker (top) according to DOM"
+          text run at (0,64) width 144: "ordering."
+      RenderGrid (floating) {DIV} at (0,80) size 300x175
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#CCCCCC]
+        RenderBlock {DIV} at (10,60) size 100x100 [bgcolor=#999999]
+        RenderBlock {DIV} at (20,20) size 100x100 [bgcolor=#333333]
+      RenderGrid (floating) {DIV} at (300,80) size 300x175
+        RenderBlock {DIV} at (10,60) size 100x100 [bgcolor=#CCCCCC]
+        RenderBlock {DIV} at (20,20) size 100x100 [bgcolor=#999999]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#333333]
+      RenderGrid (floating) {DIV} at (0,255) size 300x175
+        RenderBlock {DIV} at (20,20) size 100x100 [bgcolor=#CCCCCC]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#999999]
+        RenderBlock {DIV} at (10,60) size 100x100 [bgcolor=#333333]
+      RenderGrid (floating) {DIV} at (300,255) size 300x175
+        RenderBlock {DIV} at (10,60) size 100x100 [bgcolor=#CCCCCC]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#999999]
+        RenderBlock {DIV} at (20,20) size 100x100 [bgcolor=#333333]
+      RenderGrid (floating) {DIV} at (0,430) size 300x175
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#CCCCCC]
+        RenderBlock {DIV} at (20,20) size 100x100 [bgcolor=#999999]
+        RenderBlock {DIV} at (10,60) size 100x100 [bgcolor=#333333]
+      RenderGrid (floating) {DIV} at (300,430) size 300x175
+        RenderBlock {DIV} at (20,20) size 100x100 [bgcolor=#CCCCCC]
+        RenderBlock {DIV} at (10,60) size 100x100 [bgcolor=#999999]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#333333]

@@ -1,0 +1,29 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x124
+  RenderBlock {HTML} at (0,0) size 800x124
+    RenderBody {BODY} at (8,8) size 784x108
+      RenderTable {TABLE} at (0,0) size 646x54
+        RenderBlock {CAPTION} at (0,0) size 646x32
+          RenderText {#text} at (67,0) size 512x32
+            text run at (67,0) width 512: "The next line should have yellow"
+            text run at (235,16) width 176: "background."
+        RenderTableCol {COLGROUP} at (0,0) size 0x0
+          RenderTableCol {COL} at (0,0) size 0x0 [bgcolor=#FFFF00]
+        RenderTableSection {TBODY} at (0,32) size 646x22
+          RenderTableRow {TR} at (0,2) size 646x18
+            RenderTableCell {TD} at (2,2) size 642x18 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 640x16
+                text run at (1,1) width 640: "This line should have yellow background."
+      RenderTable {TABLE} at (0,54) size 646x54
+        RenderBlock {CAPTION} at (0,0) size 646x32
+          RenderText {#text} at (67,0) size 512x32
+            text run at (67,0) width 512: "The next line should have yellow"
+            text run at (235,16) width 176: "background."
+        RenderTableCol {COLGROUP} at (0,0) size 0x0
+          RenderTableCol {COL} at (0,0) size 0x0 [bgcolor=#FFFF00]
+        RenderTableSection {TBODY} at (0,32) size 646x22
+          RenderTableRow {TR} at (0,2) size 646x18
+            RenderTableCell {TD} at (2,2) size 642x18 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 640x16
+                text run at (1,1) width 640: "This line should have yellow background."
