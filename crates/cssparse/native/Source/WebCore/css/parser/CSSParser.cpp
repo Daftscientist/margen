@@ -42,6 +42,7 @@
 #include "CSSParserObserver.h"
 #include "CSSParserObserverWrapper.h"
 #include "CSSParserToken.h"
+#include "CSSPlatformColorResolutionState.h"
 #include "CSSPropertyParser.h"
 #include "CSSPropertyParserConsumer+Animations.h"
 #include "CSSPropertyParserConsumer+CounterStyles.h"
