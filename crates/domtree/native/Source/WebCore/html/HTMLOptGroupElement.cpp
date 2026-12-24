@@ -222,9 +222,8 @@ void HTMLOptGroupElement::attributeChanged(const QualifiedName& name, const Atom
     if (name == disabledAttr) {
         bool newDisabled = !newValue.isNull();
         if (m_isDisabled != newDisabled) {
-            // Asked while the options of this group are still disabled.
-            RefPtr select = newDisabled ? nullptr : ownerSelectElement();
-            bool selectHadNothingToSelect = select && select->hasNothingToSelect();
+            RefPtr select = ownerSelectElement();
+            bool selectHadNothingToSelect = select && select->hasNothingToSelect(); // Before the options of this group change.
 
             PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled }, { CSSSelector::PseudoClass::Enabled, !newDisabled } });
 

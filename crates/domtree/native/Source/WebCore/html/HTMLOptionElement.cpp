@@ -407,9 +407,8 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
     case AttributeNames::disabledAttr: {
         bool newDisabled = !newValue.isNull();
         if (m_disabled != newDisabled) {
-            // Asked while this option is still disabled.
-            RefPtr select = newDisabled ? nullptr : ownerSelectElement();
-            bool selectHadNothingToSelect = select && select->hasNothingToSelect();
+            RefPtr select = ownerSelectElement();
+            bool selectHadNothingToSelect = select && select->hasNothingToSelect(); // Before this option changes.
 
             PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled },  { CSSSelector::PseudoClass::Enabled, !newDisabled } });
             m_disabled = newDisabled;
