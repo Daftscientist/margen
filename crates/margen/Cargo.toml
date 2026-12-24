@@ -18,7 +18,7 @@ default = ["std-host"]
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses. libmargen (the cdylib)
 # needs it, or a program of your own that supplies a panic handler and a global allocator.
-std-host = ["margen-wtf/std-host", "margen-abi/std-host", "domtree/std-host", "markdom/std-host", "cssstyle/std-host", "svgdom/std-host", "boxlayout/std-host", "textshape/std-host"]
+std-host = ["margen-wtf/std-host", "margen-abi/std-host", "domtree/std-host", "markdom/std-host", "cssstyle/std-host", "svgdom/std-host", "boxlayout/std-host", "textshape/std-host", "loader/std-host", "imgcodec/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
@@ -37,6 +37,10 @@ boxlayout = { path = "../boxlayout", default-features = false }
 # The font backend text is measured with: Skia, with the fonts it bundles. No system font is used, so a document has the
 # same layout on every machine.
 textshape = { path = "../support/textshape", default-features = false }
+# The Load engine: the hook, its limits and recordings (margen/loader.h), and the document's requester that asks it.
+loader = { path = "../loader", default-features = false, features = ["engine"] }
+# The natural size of a loaded image.
+imgcodec = { path = "../support/imgcodec", default-features = false }
 # The SVG namespace, which the style layer styles (the window's native code includes its headers).
 svgdom = { path = "../svgdom", default-features = false }
 

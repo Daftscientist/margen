@@ -71,12 +71,12 @@ C: `margen_window_new` with a `margen_window_init`, then the web API as `margen_
 |---|---|
 | The content: `html` (parsed as a browser parses a page; leave it out for an empty document to build with the DOM), `content_type` (`text/html`, `application/xhtml+xml` or `application/xml`) and `base_url` | `window.document`, a document made from it; relative URLs resolve against the base URL |
 | The settings of a browser window: `width` and `height` (the viewport in CSS pixels), `device_pixel_ratio`, `media_type` (`screen` or `print`), `color_scheme` (`light` or `dark`) | `inner_width`, `inner_height`, `device_pixel_ratio`; media queries, viewport units and `light-dark()` follow them |
-| The engines to run: `Style`, `Layout` (which needs `Style`) | `Style`: `get_computed_style(element)`, live: it follows changes to the document and its style sheets. `Layout`: where elements are (`get_bounding_client_rect`, `offset_top`), also live |
+| The engines to run: `Style`, `Layout` (which needs `Style`), `Load` with your hook | `Style`: `get_computed_style(element)`, live: it follows changes to the document and its style sheets. `Layout`: where elements are (`get_bounding_client_rect`, `offset_top`), also live. `Load`: the page's style sheets, `@import`, fonts and images, each from your hook; `loaded()` waits for them |
 | Calls of the web API | The DOM, the HTML elements, the CSS object model and the geometry of elements, as generated from WebIDL (some 1,600 functions); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
 
 A setting the window refuses fails with the web's error for it: `TypeError` for an unknown colour scheme, `NotSupportedError` for `Layout` without `Style`. A member whose engine is not in the list fails with `NotSupportedError`, naming the engine to add.
 
-**Nothing is fetched and no script runs** ([DECISIONS.md](../../docs/DECISIONS.md), "fonts, style sheets and other resources, and scripts"). Style sheets, fonts and images named by URL are not loaded; inline `<style>`, `style` attributes and `data:` URLs apply. `<script>` elements stay in the document as inert elements, with their text, and `onclick` and the other handler attributes stay attributes. The window's own test checks all of this ([tests/window.rs](tests/window.rs)).
+**Nothing is fetched on its own and no script runs** ([DECISIONS.md](../../docs/DECISIONS.md), "fonts, style sheets and other resources, and scripts"). Without the `Load` engine, style sheets, fonts and images named by URL are not loaded; inline `<style>`, `style` attributes and `data:` URLs apply. With it, a function of yours answers each request ([docs/LOADING.md](../../docs/LOADING.md), tested in [tests/loading.rs](tests/loading.rs)). `<script>` elements stay in the document as inert elements, with their text, and `onclick` and the other handler attributes stay attributes. The window's own test checks all of this ([tests/window.rs](tests/window.rs)).
 
 ## The languages
 
@@ -110,7 +110,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 **Planned** (each listed with its owner in [docs/STUBS.md](../../docs/STUBS.md), "Bindings on the real engine"):
 
 - The output functions `boxes`, `record` and `rasterize`, when the painting crates join the window.
-- The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), a choice of `fonts` (today the bundled ones), and a clock on the window.
+- A choice of `fonts` (today the bundled ones, and those a page loads with `@font-face` through the `Load` engine), and a clock on the window.
 - One package per crate, as the design asks; today `margen` holds everything.
 - Python as a generated CPython extension, for speed.
 - Windows and macOS builds of the library.

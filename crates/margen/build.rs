@@ -15,11 +15,15 @@ fn main() {
     // crates it builds documents with.
     // The init struct borrows its strings, so its Rust type carries their lifetime, which bindgen cannot write.
     let ffi = margen_build::Ffi::new("window")
+        .header("window_loading.h")
+        .callback_structs(&["margen_window_loading_functions"])
         .dep("margen_abi", "margen_abi::sys")
         .dep("margen_cssstyle", "cssstyle::sys")
         .replace("margen_window_init", WINDOW_INIT);
     let mut build = cc::Build::new();
     margen_build::Native::new()
+        .dep("margen_loader")
+        .dep("margen_imgcodec")
         .dep("margen_cssstyle")
         .dep("margen_svgdom")
         .dep("margen_markdom")
@@ -30,11 +34,14 @@ fn main() {
     for dir in &webapi {
         build.include(dir);
     }
-    build.include(manifest.join("include")).include(&abi);
+    let loader = dep("DEP_MARGEN_LOADER_INCLUDE");
+    build.include(manifest.join("include")).include(&abi).include(&loader).include(dep("DEP_MARGEN_LOADER_SHIM"));
     build.define("BUILDING_WebCore", None);
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
-    build.file(manifest.join("shim/window.cpp"));
+    for file in ["window.cpp", "window_loading.cpp", "window_images.cpp"] {
+        build.file(manifest.join("shim").join(file));
+    }
     build.compile("margen_window");
     ffi.generate();
 
@@ -43,6 +50,7 @@ fn main() {
     // (a response file of --undefined options) and then exported by a version script; everything else in the library
     // stays local. -z defs makes a symbol that nothing defines an error when the library is linked, not when it is loaded.
     let mut headers = vec![abi.join("margen/abi.h"), manifest.join("include/margen/margen.h"), manifest.join("include/margen/window.h")];
+    headers.push(loader.join("margen/loader.h"));
     headers.push(webapi[2].join("margen/common.h"));
     headers.push(webapi[2].join("margen/dom.h"));
     headers.push(webapi[1].join("margen/html.h"));
@@ -93,6 +101,10 @@ pub struct margen_window_init<'a> {
     pub color_scheme: margen_abi::Str<'a>,
     pub engines: *const margen_engine,
     pub engine_count: usize,
+    pub load_hook: *mut margen_load_hook,
+    pub load_cors: bool,
+    pub load_csp: bool,
+    pub load_limits: [u64; 7],
 }
 ";
 

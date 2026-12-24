@@ -22,10 +22,14 @@
 #ifndef MARGEN_MARGEN_HPP
 #define MARGEN_MARGEN_HPP
 
+#include <margen/loader.hpp>
 #include <margen/margen.h>
 #include <margen/web.hpp>
 
+#include <algorithm>
+#include <array>
 #include <exception>
+#include <memory>
 #include <optional>
 #include <type_traits>
 #include <utility>
@@ -66,11 +70,84 @@ template<typename F> auto run_on_document_thread(F&& f) -> std::invoke_result_t<
    the web API without a window. Any thread may call it. False only if the engine cannot run. */
 inline bool init() { return margen_init(); }
 
-/* An engine a window runs. Without engines a window has the DOM only. */
-enum class Engine : margen_engine {
-    Style = MARGEN_ENGINE_STYLE, /* computed styles (get_computed_style), from the cssstyle crate */
-    Layout = MARGEN_ENGINE_LAYOUT, /* geometry (get_bounding_client_rect, offset_top, ...), from the boxlayout crate; needs Style */
+/* The Load engine: a page asks `hook` for its style sheets, @import sheets, fonts and images (margen/loader.hpp has the
+   hooks, and controls, caches and recordings to put around one).
+
+       margen::Load load([](const margen::load::Request& request) {
+           return margen::load::Response(200).header("Content-Type", "text/css").body("p { color: green }");
+       });
+       margen::Window window({ .html = page, .base_url = "https://example.com/", .engines = { margen::Engine::Style, load } });
+       window.loaded(); */
+class Load {
+public:
+    explicit Load(load::Hook hook)
+        : m_hook(std::move(hook))
+    {
+        margen_window_init defaults;
+        margen_window_init_default(&defaults);
+        std::copy(std::begin(defaults.load_limits), std::end(defaults.load_limits), m_limits.begin());
+    }
+    /* A function that returns the Response to a request, or one that takes a Reply too and answers later. */
+    template<typename F>
+        requires(!std::is_same_v<std::remove_cvref_t<F>, load::Hook> && !std::is_same_v<std::remove_cvref_t<F>, Load>
+            && (std::is_invocable_r_v<load::Response, F&, const load::Request&> || std::is_invocable_v<F&, const load::Request&, load::Reply>))
+    explicit Load(F function)
+        : Load(make_hook(std::move(function)))
+    {
+    }
+
+    /* Whether cross-origin fonts and CORS requests are checked as a browser does; on by default. */
+    Load& cors(bool enforce) & { m_cors = enforce; return *this; }
+    Load&& cors(bool enforce) && { return std::move(cors(enforce)); }
+    /* Whether the document's Content-Security-Policy applies to its requests; on by default. */
+    Load& csp(bool enforce) & { m_csp = enforce; return *this; }
+    Load&& csp(bool enforce) && { return std::move(csp(enforce)); }
+    /* Changes one of the limits on what a page may load. The defaults are in margen/window.h (margen_window_init);
+       MARGEN_WINDOW_LOAD_NO_LIMIT turns one off. */
+    Load& limit(margen_load_limit which, uint64_t value) & { m_limits[which] = value; return *this; }
+    Load&& limit(margen_load_limit which, uint64_t value) && { return std::move(limit(which, value)); }
+
+private:
+    friend class Window;
+    template<typename F> static load::Hook make_hook(F function)
+    {
+        if constexpr (std::is_invocable_r_v<load::Response, F&, const load::Request&>)
+            return load::Hook(std::move(function));
+        else
+            return load::Hook(load::Hook::Function(std::move(function)));
+    }
+
+    load::Hook m_hook;
+    bool m_cors = true;
+    bool m_csp = true;
+    std::array<uint64_t, MARGEN_WINDOW_LOAD_LIMIT_COUNT> m_limits {};
 };
+
+/* An engine a window runs: Engine::Style, Engine::Layout or a Load. Without engines a window has the DOM only. */
+class Engine {
+public:
+    static const Engine Style; /* computed styles (get_computed_style), from the cssstyle crate */
+    static const Engine Layout; /* geometry (get_bounding_client_rect, offset_top, ...), from the boxlayout crate; needs Style */
+    /* what the page refers to by URL, from the loader crate */
+    Engine(Load load) /* implicit, so that a Load can stand in a list of engines */
+        : m_value(MARGEN_ENGINE_LOAD)
+        , m_load(std::make_shared<const Load>(std::move(load)))
+    {
+    }
+
+private:
+    friend class Window;
+    constexpr explicit Engine(margen_engine value)
+        : m_value(value)
+    {
+    }
+
+    margen_engine m_value;
+    std::shared_ptr<const Load> m_load {};
+};
+
+inline constinit const Engine Engine::Style { MARGEN_ENGINE_STYLE };
+inline constinit const Engine Engine::Layout { MARGEN_ENGINE_LAYOUT };
 
 /* What a Window is made from. An empty std::optional means the default. */
 struct WindowInit {
@@ -88,7 +165,8 @@ struct WindowInit {
 };
 
 /* The object a browser gives a page: a document made from the content and settings in a WindowInit, with the engines it
-   lists. Copying takes a new reference; the destructor releases it. Nothing is fetched and no script runs. */
+   lists. Copying takes a new reference; the destructor releases it. No script runs, and without a Load nothing named by
+   URL is loaded. */
 class Window {
 public:
     /* Parses init.html into a new document, as a browser would, and checks the engine list. Throws DomException:
@@ -105,8 +183,19 @@ public:
         raw.device_pixel_ratio = init.device_pixel_ratio;
         raw.media_type = detail::str(init.media_type);
         raw.color_scheme = detail::str(init.color_scheme);
-        raw.engines = reinterpret_cast<const margen_engine*>(init.engines.data());
-        raw.engine_count = init.engines.size();
+        std::vector<margen_engine> engines;
+        engines.reserve(init.engines.size());
+        for (const Engine& engine : init.engines) {
+            engines.push_back(engine.m_value);
+            if (!engine.m_load)
+                continue;
+            raw.load_hook = engine.m_load->m_hook.raw(); /* the window takes a reference of its own */
+            raw.load_cors = engine.m_load->m_cors;
+            raw.load_csp = engine.m_load->m_csp;
+            std::copy(engine.m_load->m_limits.begin(), engine.m_load->m_limits.end(), std::begin(raw.load_limits));
+        }
+        raw.engines = engines.data();
+        raw.engine_count = engines.size();
         detail::check(margen_window_new(&raw, &m_raw));
     }
 
@@ -129,8 +218,26 @@ public:
     uint32_t inner_height() const { return margen_window_inner_height(m_raw); }
     /* window.devicePixelRatio */
     double device_pixel_ratio() const { return margen_window_device_pixel_ratio(m_raw); }
-    /* Whether the window runs `engine`. */
-    bool has_engine(Engine engine) const { return margen_window_has_engine(m_raw, static_cast<margen_engine>(engine)); }
+    /* Whether the window runs `engine` (for a Load, with whatever hook). */
+    bool has_engine(const Engine& engine) const { return margen_window_has_engine(m_raw, engine.m_value); }
+
+    /* Loads the page: waits until everything it asked for has arrived or failed. document.get_ready_state() is then
+       complete, and the load event has fired on event_target(). The hook runs on this thread while the engine is free,
+       so it may use the window; an answer it gives later, from any thread, ends the wait. Call it again after a change that
+       needs something new. Without a Load it returns at once. Throws DomException: InvalidStateError when the hook itself
+       or a listener of an event that loading fires calls it, TimeoutError for a page that asks for more and more after its
+       time limit. */
+    void loaded() const { detail::check(margen_window_loaded(m_raw)); }
+    /* The same without waiting, for a program with an event loop: calls the hook for what is asked for now, applies what
+       has been answered, and returns whether the page has everything. */
+    bool poll_loaded() const
+    {
+        bool result;
+        detail::check(margen_window_poll_loaded(m_raw, &result));
+        return result;
+    }
+    /* window as an event target: events that bubble past the document reach it, and the page's load event fires on it. */
+    EventTarget event_target() const { return EventTarget::from_owned(margen_window_event_target(m_raw)); }
 
     /* window.getComputedStyle(element, pseudoElement): the live computed style of an element of this window's document.
        Needs Engine::Style. */

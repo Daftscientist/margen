@@ -81,12 +81,41 @@
 //! assert_eq!(ids.len(), 20);
 //! ```
 //!
+//! # Loading
+//!
+//! The library has no network, file or cookie code. With [`Engine::Load`] a page asks a function of yours, the hook, for
+//! each style sheet, font and image it needs, and [`Window::loaded`] waits until it has them all:
+//!
+//! ```
+//! use margen::cssom_view::ElementCssomView;
+//! use margen::loader::{hook, Request, Response};
+//! use margen::{Engine, Load, Window, WindowInit};
+//!
+//! let load = Load::new(hook::from_fn(|request: &Request| match request.url.as_str() {
+//!     "https://example.com/style.css" => Ok(Response::ok("text/css", "div { width: 120px; height: 30px }")),
+//!     url => Ok(Response::with_status(404, format!("{url} is not here"))),
+//! }));
+//! let window = Window::new(WindowInit {
+//!     html: Some("<!doctype html><link rel=stylesheet href=style.css><div></div>".into()),
+//!     base_url: Some("https://example.com/".into()),
+//!     engines: vec![Engine::Style, Engine::Layout, Engine::Load(load)],
+//!     ..Default::default()
+//! })
+//! .unwrap();
+//! window.loaded().unwrap();
+//! let div = window.document().query_selector("div").unwrap().unwrap();
+//! assert_eq!(div.get_bounding_client_rect().unwrap().width(), 120.0);
+//! ```
+//!
+//! The hook runs on the thread that calls [`Window::loaded`], while the engine is free, so it may use the window. The
+//! [`loader`] module has the hooks, answers that come later or from other threads, limits, and recordings.
+//!
 //! # What runs
 //!
-//! Nothing is fetched and no script runs: style sheets, fonts and images named by URL are not loaded (inline `<style>`,
-//! `style` attributes and `data:` URLs apply), and `<script>` elements stay in the document as inert elements. The
-//! engines a window runs are the ones you list: [`Engine::Style`] for computed styles and [`Engine::Layout`] for
-//! geometry. A member that needs an engine the window does not run fails with an error that says what to add.
+//! No script runs: `<script>` elements stay in the document as inert elements. Without [`Engine::Load`] nothing named by
+//! URL is loaded (inline `<style>`, `style` attributes and `data:` URLs apply). The engines a window runs are the ones
+//! you list: [`Engine::Style`] for computed styles, [`Engine::Layout`] for geometry and [`Engine::Load`] for what a page
+//! refers to. A member that needs an engine the window does not run fails with an error that says what to add.
 
 #![no_std]
 
@@ -99,9 +128,13 @@ use core::ptr::NonNull;
 use margen_abi::Str;
 
 mod layout;
+mod loading;
 
 pub use boxlayout::web::cssom_view;
 pub use cssstyle::web::{cssom, dom, html, runtime};
+/// Hooks, requests and responses, limits, caches and recordings, for [`Engine::Load`].
+pub use loader;
+pub use loader::Load;
 pub use runtime::DomException;
 
 /// The C declarations of `include/margen/window.h`, generated from it (see `margen_build::Ffi`).
@@ -125,6 +158,7 @@ pub fn init() -> bool {
             markdom::MARKUP_LAYER.ensure();
             cssstyle::STYLE_LAYER.ensure();
             layout::register();
+            loading::register();
         })
     })
     .is_ok()
@@ -137,7 +171,7 @@ pub extern "C" fn margen_init() -> bool {
 }
 
 /// An engine a [`Window`] runs, named by the highest stage it adds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug)]
 pub enum Engine {
     /// Computed styles (`getComputedStyle`), from the `cssstyle` crate.
     Style,
@@ -146,13 +180,18 @@ pub enum Engine {
     /// When it holds something the engine cannot lay out yet (a flex container, for example), those members fail with a
     /// `NotSupportedError` that names it.
     Layout,
+    /// The page's style sheets, `@import` sheets, fonts and images, each answered by the hook in the [`Load`], from the
+    /// `loader` crate. [`Window::loaded`] waits for them. Images of styles are asked for with [`Engine::Style`], and fonts
+    /// when text is measured with them, so they need [`Engine::Layout`].
+    Load(Load),
 }
 
 impl Engine {
-    fn raw(self) -> sys::margen_engine {
+    fn raw(&self) -> sys::margen_engine {
         match self {
             Engine::Style => sys::MARGEN_ENGINE_STYLE as sys::margen_engine,
             Engine::Layout => sys::MARGEN_ENGINE_LAYOUT as sys::margen_engine,
+            Engine::Load(_) => sys::MARGEN_ENGINE_LOAD as sys::margen_engine,
         }
     }
 }
@@ -214,6 +253,13 @@ impl Window {
             return Err(engine_unavailable());
         }
         let engines: Vec<sys::margen_engine> = init.engines.iter().map(|e| e.raw()).collect();
+        // As in the C interface, the last one counts when an engine is listed twice.
+        let load = init.engines.iter().rev().find_map(|engine| match engine {
+            Engine::Load(load) => Some(load),
+            _ => None,
+        });
+        // The window takes a reference of its own; this one goes when the call has returned.
+        let hook = load.map(|load| OwnedHook(loader::ffi::hook_handle(load.hook().clone())));
         let raw = sys::margen_window_init {
             struct_size: core::mem::size_of::<sys::margen_window_init>(),
             html: Str::from_option(init.html.as_deref()),
@@ -226,6 +272,10 @@ impl Window {
             color_scheme: Str::from_option(init.color_scheme.as_deref()),
             engines: engines.as_ptr(),
             engine_count: engines.len(),
+            load_hook: hook.as_ref().map_or(core::ptr::null_mut(), |hook| hook.0.cast()),
+            load_cors: load.is_none_or(Load::enforces_cors),
+            load_csp: load.is_none_or(Load::enforces_csp),
+            load_limits: loading::limits_to_c(&load.map_or(loader::Limits::safe_defaults(), Load::current_limits)),
         };
         let mut window = core::ptr::null_mut();
         // SAFETY: every string and the engine list outlive the call; the call is handed to the document thread when made elsewhere.
@@ -256,7 +306,7 @@ impl Window {
         unsafe { sys::margen_window_device_pixel_ratio(self.0.as_ptr()) }
     }
 
-    /// Whether the window runs `engine`.
+    /// Whether the window runs `engine` (for [`Engine::Load`], with whatever hook).
     pub fn has_engine(&self, engine: Engine) -> bool {
         unsafe { sys::margen_window_has_engine(self.0.as_ptr(), engine.raw()) }
     }
@@ -272,6 +322,39 @@ impl Window {
         Ok(unsafe { cssom::CssStyleDeclaration::from_owned(result.cast()) }.expect("a style declaration on success"))
     }
 
+    /// Loads the page: waits until everything it asked for has arrived or failed. `document.readyState` is then
+    /// `"complete"` and the load event has fired on [`Window::event_target`].
+    ///
+    /// The hook runs on this thread, while the engine is free, so it may use the window; an answer it gives later, from any
+    /// thread, ends the wait. A request that fails does not fail the page: its element gets an `error` event. Call it
+    /// again after a change that needs something new, such as an image you added. Without [`Engine::Load`] it returns at
+    /// once.
+    ///
+    /// Fails with `InvalidStateError` when the hook itself calls it, or a listener of an event that loading fires, because
+    /// each would wait for itself, and inside [`Window::batch`], which keeps the engine busy; and with `TimeoutError` when a page asks for more and more after its time limit
+    /// ([`loader::Limits`]). A panic in the hook is resumed here.
+    pub fn loaded(&self) -> Result<(), DomException> {
+        // SAFETY: `self` holds a reference to the window.
+        runtime::check(unsafe { loading::loaded(self.0.as_ptr()) })
+    }
+
+    /// [`Window::loaded`] for a program with an event loop: calls the hook for what the page asks for now, applies what has
+    /// been answered, and returns at once whether the page has everything. While it is false, call it again when the
+    /// hook has answered, and now and then for the time limits.
+    pub fn poll_loaded(&self) -> Result<bool, DomException> {
+        // SAFETY: `self` holds a reference to the window.
+        unsafe { loading::poll(self.0.as_ptr()) }.map_err(|status| runtime::check(status).expect_err("a failure has a status"))
+    }
+
+    /// `window` as an event target, for `add_event_listener` and `dispatch_event`. Events that bubble past the document
+    /// reach it, and the page's `load` event fires on it.
+    ///
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread).
+    pub fn event_target(&self) -> dom::EventTarget {
+        // SAFETY: a new reference to the window's event target.
+        unsafe { dom::EventTarget::from_owned(sys::margen_window_event_target(self.0.as_ptr()).cast()) }.expect("the document thread can be reached from this thread")
+    }
+
     /// Runs `f` on the document thread, with the window's document, and returns its result; waits for it when called from
     /// another thread. Inside `f` every call is direct, and the callbacks it causes run on the document thread, so many
     /// calls in a row cost one hand-over instead of one each. Fails with `InvalidStateError` only when the engine cannot
@@ -284,6 +367,16 @@ impl Window {
     /// The raw handle, for the C functions of `margen/window.h`. The window keeps its reference.
     pub fn as_raw(&self) -> *mut sys::margen_window {
         self.0.as_ptr()
+    }
+}
+
+/// A hook handle for one call of `margen_window_new`.
+struct OwnedHook(*mut loader::ffi::HookHandle);
+
+impl Drop for OwnedHook {
+    fn drop(&mut self) {
+        // SAFETY: the reference made by hook_handle, released once.
+        unsafe { loader::ffi::margen_load_hook_release(self.0) }
     }
 }
 
@@ -314,5 +407,7 @@ pub fn drain_release_queue() -> usize {
     margen_abi::drain_release_queue()
 }
 
-// The Window's C++ calls the SVG classes through the style engine; naming the crate keeps its library in the link.
+// The Window's C++ calls the SVG classes through the style engine, and the image decoders; naming the crates keeps their
+// libraries in the link.
+extern crate imgcodec;
 extern crate svgdom;

@@ -8,9 +8,10 @@
  * window has (viewport size, device pixel ratio, colour scheme, media type) and the list of engines it runs. From the
  * document on, everything is the standard DOM and CSSOM of margen/dom.h, margen/html.h and margen/cssom.h.
  *
- * Nothing is loaded and nothing runs: style sheets, fonts and images named by URL are not fetched (only inline
- * <style>, style attributes and data: URLs apply), <script> elements are kept in the document as inert elements and
- * event handler attributes as plain attributes.
+ * The library has no network, file or cookie code. A window with MARGEN_ENGINE_LOAD asks a function of yours, the load
+ * hook (margen/loader.h), for each style sheet, font and image its page needs; without it nothing named by URL is loaded
+ * (inline <style>, style attributes and data: URLs apply). No script runs: <script> elements are kept in the document as
+ * inert elements and event handler attributes as plain attributes.
  *
  * Every function follows margen/abi.h: a window is a reference-counted handle released with margen_window_release,
  * strings are UTF-8 with a length, and a function that can fail returns a margen_status and sets the last error. Any
@@ -34,6 +35,9 @@ extern "C" {
 struct margen_document;
 struct margen_element;
 struct margen_css_style_declaration;
+struct margen_event_target;
+/* What answers a page's requests (margen/loader.h). */
+struct margen_load_hook;
 
 typedef struct margen_window margen_window;
 
@@ -46,11 +50,21 @@ typedef struct margen_window margen_window;
  *                          asked for, and again after it changed. A document with content the engine cannot lay out yet
  *                          (a flex container, for example) makes those members fail with MARGEN_NOT_SUPPORTED_ERR and a
  *                          message that names it.
+ *   MARGEN_ENGINE_LOAD     the page's style sheets, @import sheets, fonts and images, each answered by the hook in
+ *                          margen_window_init.load_hook, from the loader crate. They are asked for while
+ *                          margen_window_loaded or margen_window_poll_loaded runs. Images of styles need
+ *                          MARGEN_ENGINE_STYLE too; fonts are asked for when a layout measures text with them, so they
+ *                          need MARGEN_ENGINE_LAYOUT.
  * Unknown values are refused with MARGEN_TYPE_ERROR.
  */
 typedef int32_t margen_engine;
 #define MARGEN_ENGINE_STYLE 1
 #define MARGEN_ENGINE_LAYOUT 2
+#define MARGEN_ENGINE_LOAD 3
+
+/* How many limits margen_window_init.load_limits holds, and the value for a limit that is off. */
+#define MARGEN_WINDOW_LOAD_LIMIT_COUNT 7
+#define MARGEN_WINDOW_LOAD_NO_LIMIT UINT64_MAX
 
 /*
  * What a window is made from. Initialise it with margen_window_init_default, then set what you need; a null string
@@ -69,6 +83,15 @@ typedef struct margen_window_init {
     margen_str color_scheme;       /* the host's preference: "light" (the default) or "dark" */
     const margen_engine* engines;  /* the engines to run, in any order; default: none */
     size_t engine_count;
+    /* For MARGEN_ENGINE_LOAD, which needs load_hook. */
+    struct margen_load_hook* load_hook; /* answers each request (margen_load_hook_new); the window takes a reference of
+                                           its own, so release yours when you like */
+    bool load_cors;                /* check cross-origin fonts and CORS requests as a browser does; default: true */
+    bool load_csp;                 /* apply the document's Content-Security-Policy to requests; default: true */
+    uint64_t load_limits[MARGEN_WINDOW_LOAD_LIMIT_COUNT]; /* what a page may use, indexed by margen_load_limit
+                                      (margen/loader.h). The defaults, in that order: 32 MiB for one response, 256 MiB for
+                                      all, 2000 requests, 20 redirects in a row, no limit on requests at once, 30000 ms
+                                      for a request, 120000 ms for the page. MARGEN_WINDOW_LOAD_NO_LIMIT turns one off */
 } margen_window_init;
 
 /* Sets struct_size and every member to its default. */
@@ -99,6 +122,32 @@ MARGEN_API double margen_window_device_pixel_ratio(margen_window* self);
 
 /* Whether the window runs `engine`. */
 MARGEN_API bool margen_window_has_engine(margen_window* self, margen_engine engine);
+
+/*
+ * Loads the page: waits until everything it asked for has arrived or failed, then returns. The document's readyState is
+ * then "complete" and its load event has fired. The hook is called on this thread, never while the engine is busy, so a
+ * hook may use the window; what it answers later, from any thread, ends the wait. A request that fails does not fail the page: its element gets an
+ * error event. Call it again after a change that needs something new (an image added by the program). Without
+ * MARGEN_ENGINE_LOAD it returns at once.
+ *
+ * Fails with MARGEN_INVALID_STATE_ERR when it is called by the hook itself or by a listener of an event it fires, which
+ * would wait for themselves, or inside a job of margen_run_on_document_thread, which keeps the engine busy; and with
+ * MARGEN_TIMEOUT_ERR for a page that asks for more and more after its time limit.
+ */
+MARGEN_API margen_status margen_window_loaded(margen_window* self);
+
+/*
+ * The same without waiting, for programs with an event loop: calls the hook for what is asked for now, applies what has
+ * been answered, and sets *loaded to whether the page has everything. While it is false, call it again after the hook
+ * has answered, and at least now and then so that time limits are noticed.
+ */
+MARGEN_API margen_status margen_window_poll_loaded(margen_window* self, bool* loaded);
+
+/*
+ * window as an event target: a new reference. Events that bubble past the document reach it, and the page's load event
+ * fires on it (target: the document). Use it with margen_event_target_add_event_listener (margen/dom.h).
+ */
+MARGEN_API struct margen_event_target* margen_window_event_target(margen_window* self);
 
 /*
  * window.getComputedStyle(element, pseudoElement): the live computed style of an element of this window's document,
