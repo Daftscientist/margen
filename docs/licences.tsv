@@ -8897,6 +8897,8 @@ crates/stylecompose/native/Source/WebCore/stylecompose/StylePipeline.cpp	LGPL-2.
 crates/stylecompose/native/Source/WebCore/stylecompose/StylePipeline.h	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
 crates/stylecompose/native/Source/WebCore/stylecompose/StylePipelineUpdate.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
 crates/stylecompose/native/Source/WebCore/stylecompose/StylePipelineUpdate.h	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
+crates/stylecompose/native/Source/WebCore/stylecompose/StyleQueryFactsAdapter.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
+crates/stylecompose/native/Source/WebCore/stylecompose/StyleQueryFactsAdapter.h	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
 crates/stylecompose/native/Source/WebCore/stylecompose/StyleResolutionSessionAssembly.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
 crates/stylecompose/native/Source/WebCore/stylecompose/StyleResolutionSessionAssembly.h	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
 crates/stylecompose/native/Source/WebCore/stylecompose/StyleResolverInputsAdapter.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	stylecompose
@@ -13980,8 +13982,6 @@ webkit/Source/WebCore/rendering/shapes/RectangleLayoutShape.h	BSD-2-Clause	permi
 webkit/Source/WebCore/rendering/shapes/ShapeInterval.h	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/rendering/shapes/ShapeOutsideInfo.cpp	BSD-2-Clause	permissive	header	webkit	-
 webkit/Source/WebCore/rendering/stage/BoxLayoutNativeAPI.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
-webkit/Source/WebCore/rendering/style-inputs/StyleQueryFactsAdapter.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	-
-webkit/Source/WebCore/rendering/style-inputs/StyleQueryFactsAdapter.h	LGPL-2.1-or-later	copyleft	tag	webkit	-
 webkit/Source/WebCore/rendering/svg/SVGContainerLayout.h	LGPL-2.0-or-later	copyleft	header	webkit	-
 webkit/Source/WebCore/rendering/svg/SVGLayerTransformUpdater.h	LGPL-2.0-or-later	copyleft	header	webkit	-
 webkit/Source/WebCore/rendering/svg/SVGTextBoxPainter.cpp	BSD-2-Clause	permissive	header	webkit	-

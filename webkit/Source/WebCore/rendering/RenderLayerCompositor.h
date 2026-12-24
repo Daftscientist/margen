@@ -173,7 +173,7 @@ public:
     bool usesCompositing() const { return m_compositing; }
     // This will make a compositing layer at the root automatically, and hook up to
     // the native view/window system.
-    void enableCompositingMode(bool enable = true);
+    void enableCompositingMode(bool enable = true) final;
 
     bool inForcedCompositingMode() const { return m_forceCompositingMode; }
 
@@ -183,7 +183,7 @@ public:
     // Returns true if the accelerated compositing is enabled
     bool hasAcceleratedCompositing() const { return m_hasAcceleratedCompositing; }
 
-    bool NODELETE canRender3DTransforms() const;
+    bool NODELETE canRender3DTransforms() const final;
 
     void willRecalcStyle();
 
@@ -195,7 +195,7 @@ public:
     void notifyFlushRequired(const GraphicsLayer*) override;
     void notifySubsequentFlushRequired(const GraphicsLayer*) override;
     void flushPendingLayerChanges(bool isFlushRoot = true);
-    void NODELETE setRenderingIsSuppressed(bool);
+    void NODELETE setRenderingIsSuppressed(bool) final;
 
     // Called when the GraphicsLayer for the given RenderLayer has flushed changes inside of flushPendingLayerChanges().
     void didChangePlatformLayerForLayer(RenderLayer&, const GraphicsLayer*);
@@ -213,7 +213,7 @@ public:
     void cancelCompositingLayerUpdate();
 
     // Update event regions, which only needs to happen once per rendering update.
-    void updateEventRegions();
+    void updateEventRegions() final;
     void updateEventRegionsRecursive(RenderLayer&);
 
     struct RequiresCompositingData {

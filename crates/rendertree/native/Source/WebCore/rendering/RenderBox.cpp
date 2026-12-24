@@ -2764,4 +2764,14 @@ bool RenderBox::shouldComputeLogicalHeightFromAspectRatio() const
     return boxLayoutClient().shouldComputeLogicalHeightFromAspectRatio(*this);
 }
 
+bool RenderBox::sizesLogicalWidthToFitContent() const
+{
+    return boxLayoutClient().sizesLogicalWidthToFitContent(*this);
+}
+
+LayoutUnit RenderBox::containingBlockLogicalHeightForContent(AvailableLogicalHeightType heightType) const
+{
+    return boxLayoutClient().containingBlockLogicalHeightForContent(*this, heightType);
+}
+
 } // namespace WebCore

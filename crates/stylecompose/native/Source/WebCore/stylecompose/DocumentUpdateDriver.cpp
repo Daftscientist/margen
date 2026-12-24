@@ -92,7 +92,6 @@
 #include "CompositionEvent.h"
 #include "ConstantPropertyMap.h"
 #include "ContentVisibilityDocumentState.h"
-#include "ContentfulPaintChecker.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementRegistry.h"
 #include "CustomEvent.h"
@@ -171,6 +170,7 @@
 #include "IntersectionObserver.h"
 #include "KeyboardEvent.h"
 #include "KeyframeEffect.h"
+#include "LayerTreeCompositor.h"
 #include "LayoutDisallowedScope.h"
 #include "LazyLoadImageObserver.h"
 #include "LegacySchemeRegistry.h"
@@ -206,11 +206,12 @@
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderInline.h"
-#include "RenderLayerCompositor.h"
+#include "RenderLayer.h"
 #include "RenderLayerModelObject.h"
 #include "RenderLayoutState.h"
 #include "RenderLineBreak.h"
 #include "RenderObjectInlines.h"
+#include "RenderStageServices.h"
 #include "RenderTreeTeardown.h"
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
@@ -263,7 +264,6 @@
 #include "StyleRenderValueOverloads.h"
 #include "TextAutoSizing.h"
 #include "TextEvent.h"
-#include "TextIterator.h"
 #include "TextNodeTraversal.h"
 #include "TouchAction.h"
 #include "TransformSource.h"
@@ -304,10 +304,6 @@
 #include <wtf/text/StringBuffer.h>
 #include <wtf/text/TextPosition.h>
 #include <wtf/text/TextStream.h>
-
-#if ENABLE(APP_HIGHLIGHTS)
-#include <WebCore/AppHighlightStorage.h>
-#endif
 
 #if ENABLE(DEVICE_ORIENTATION)
 #include "DeviceMotionData.h"
@@ -352,6 +348,7 @@
 #include "RenderDocumentExtension.h"
 #include "StyleDocumentExtension.h"
 #include "StyleDOMServices.h"
+#include "RendererFreeDocumentUpdateDriver.h"
 #include <WebCore/DocumentUpdateDriver.h>
 #include <wtf/HashMap.h>
 
@@ -476,13 +473,18 @@ if (RefPtr view = m_document.frameView()) view->host().setIsInWindow(false);
     void viewTransitionStateChanged(bool active) final
     {
 if (CheckedPtr view = renderViewOf(m_document)) {
-    if (active) view->compositor().enableCompositingMode();
-    else view->layer()->setNeedsCompositingConfigurationUpdate();
+    if (!active)
+        view->layer()->setNeedsCompositingConfigurationUpdate();
+    else if (auto* compositor = view->layerTreeCompositor())
+        compositor->enableCompositingMode();
 }
     }
     void suppressRenderingForViewTransition(bool suppressed) final
     {
-if (CheckedPtr view = renderViewOf(m_document)) view->compositor().setRenderingIsSuppressed(suppressed);
+if (CheckedPtr view = renderViewOf(m_document)) {
+    if (auto* compositor = view->layerTreeCompositor())
+        compositor->setRenderingIsSuppressed(suppressed);
+}
     }
     void serviceScrollAnimations() final
     {
@@ -609,6 +611,14 @@ void RenderDocumentUpdateDriver::applyRenderTreeUpdate(std::unique_ptr<Style::Up
     }
 }
 
+// Whether the document has a render tree and a layout engine to lay it out. Without one (a document composed by this crate
+// on its own) the tree has styles and no sizes, and every step below that would run layout is skipped.
+static bool canLayOut(const Document& document)
+{
+    auto* view = renderViewOf(document);
+    return view && !layoutServiceNeverInstalled(*view);
+}
+
 void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
 {
     auto& document = m_document;
@@ -695,7 +705,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
 
                     driver.applyRenderTreeUpdate(WTF::move(styleUpdate), client);
 
-                    if (frameView.layoutContext().needsLayout())
+                    if (frameView.layoutContext().needsLayout() && canLayOut(document))
                         frameView.layoutContext().interleavedLayout();
                 }
 
@@ -729,7 +739,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
 
         updatedCompositingLayers = frameView->layoutContext().updateCompositingLayersAfterStyleChange();
 
-        if (renderState.renderView->needsLayout())
+        if (renderState.renderView->needsLayout() && canLayOut(document))
             frameView->layoutContext().scheduleLayout();
 
         ++document.m_styleRecalcCount;
@@ -888,7 +898,7 @@ auto RenderDocumentUpdateDriver::updateLayout(OptionSet<LayoutOptions> layoutOpt
 
         StackStats::LayoutCheckPoint layoutCheckPoint;
 
-        if (frameView && renderViewOf(document)) {
+        if (frameView && canLayOut(document)) {
 
             CheckedRef layoutContext = frameView->layoutContext();
             auto runForcedLayoutOnSkippedContentIfNeeded = [&] {
@@ -1057,7 +1067,7 @@ bool RenderDocumentUpdateDriver::updateLayoutIfDimensionsOutOfDate(Element& elem
         }
     }
 
-    if (!element.renderer() || !frameView->layoutContext().needsLayout()) {
+    if (!element.renderer() || !frameView->layoutContext().needsLayout() || !canLayOut(document)) {
         // Tree is clean, we don't need to walk the ancestor chain to figure out whether we have a sufficiently clean subtree.
         return false;
     }
@@ -1192,8 +1202,8 @@ void RenderDocumentUpdateDriver::destroyRenderTree()
     auto& renderState = RenderDocumentExtension::ensure(document);
     auto& styleState = StyleDocumentExtension::ensure(document);
     ASSERT(document.hasLivingRenderTree());
-    ASSERT(document.boundHostIfCurrentDocument());
-    ASSERT(document.host());
+    // A document without a host is composed on its own (composeDocument()).
+    ASSERT(!document.hasHost() || document.boundHostIfCurrentDocument());
 
     // Prevent Widget tree changes from committing until the RenderView is dead and gone.
     WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
@@ -1354,8 +1364,8 @@ void RenderDocumentUpdateDriver::updateEventRegions()
     auto& document = m_document;
     // FIXME: Move updateTouchEventRegions() here, but it should only happen for the top document.
     if (CheckedPtr view = renderViewOf(document)) {
-        if (view->usesCompositing())
-            view->compositor().updateEventRegions();
+        if (auto* compositor = view->usesCompositing() ? view->layerTreeCompositor() : nullptr)
+            compositor->updateEventRegions();
     }
 }
 
@@ -1734,19 +1744,78 @@ void Document::updateRenderTree(std::unique_ptr<Style::Update> update)
 
 // Declared in G4StyleServices.h; called by the composition root (Margen::composeEngine) before the DOM layers are
 // registered, so the first document that gets render state already finds its driver.
-void StyleCompose::registerUpdateDriver()
+static bool everyDocumentIsComposed;
+
+static void attachDriver(RenderDocumentExtension& extension, Document& document)
 {
-    RenderDocumentExtension::setInitializer([](RenderDocumentExtension& extension, Document& document) {
-        extension.driver = makeUniqueWithoutFastMallocCheck<RenderDocumentUpdateDriver>(document);
-        // A document with render state has the live style services (render facts, actions, scope invalidation).
-        StyleCompose::bindDocumentStyleServices(document);
-    });
-    StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
-        return *RenderDocumentExtension::ensure(document).driver;
-    });
-    // The CSS animations and transitions this composer creates are cancelled when the render tree tears their renderers down.
+    extension.driver = makeUniqueWithoutFastMallocCheck<RenderDocumentUpdateDriver>(document);
+    // A document with render state has the live style services (render facts, actions, scope invalidation).
+    StyleCompose::bindDocumentStyleServices(document);
+}
+
+// The CSS animations and transitions this composer creates are cancelled when the render tree tears their renderers down.
+static void registerAnimationCanceller()
+{
     RenderTreeTeardown::setStyleOriginatedAnimationCanceller([](const Styleable& styleable) {
         StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
     });
+}
+
+void StyleCompose::registerUpdateDriver()
+{
+    everyDocumentIsComposed = true;
+    RenderDocumentExtension::setInitializer(attachDriver);
+    StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
+        return *RenderDocumentExtension::ensure(document).driver;
+    });
+    registerAnimationCanceller();
+}
+
+void StyleCompose::registerUpdateDriverForComposedDocuments()
+{
+    if (everyDocumentIsComposed)
+        return;
+    StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
+        auto* renderState = static_cast<RenderDocumentExtension*>(document.extension(DocumentExtensionSlot::Render));
+        if (renderState && renderState->driver)
+            return *renderState->driver;
+        return RendererFreeDocumentUpdateDriver::singleton();
+    });
+    registerAnimationCanceller();
+}
+
+// Drops the styles that were resolved and kept on the elements themselves, in shadow trees too. The renderer-free driver
+// and the composer keep them up to date in different ways, so neither may find a style the other left.
+static void forgetComputedStyles(ContainerNode& root)
+{
+    for (Ref element : descendantsOfType<Element>(root)) {
+        element->resetComputedStyle();
+        if (RefPtr shadowRoot = element->shadowRoot())
+            forgetComputedStyles(*shadowRoot);
+    }
+}
+
+void StyleCompose::startComposingDocument(Document& document)
+{
+    RELEASE_ASSERT(document.frameView() && !renderViewOf(document));
+    auto& renderState = RenderDocumentExtension::ensure(document);
+    if (!renderState.driver)
+        attachDriver(renderState, document);
+    forgetComputedStyles(document);
+    renderState.driver->createRenderTree();
+}
+
+void StyleCompose::stopComposingDocument(Document& document)
+{
+    auto& renderState = RenderDocumentExtension::ensure(document);
+    RELEASE_ASSERT(renderState.driver && renderState.renderView);
+    renderState.driver->destroyRenderTree();
+    if (everyDocumentIsComposed)
+        return;
+
+    // The document goes back to the renderer-free driver, which resolves styles on demand. It shares no style with the tree.
+    renderState.driver = { };
+    Style::documentScope(document).exchangeServices(nullptr);
+    forgetComputedStyles(document);
 }
 } // namespace WebCore

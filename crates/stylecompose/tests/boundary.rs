@@ -1,14 +1,13 @@
 //! The style composer's boundary, checked on the source text of the crates.
 //!
 //! The composer is the layer above style, animation and the render tree: it may use them, and none of them may use
-//! it. Its C++ is not compiled by this crate's own build yet (it builds renderers, and the renderer classes are not
-//! in a crate), so nothing else would notice a wrong-direction include until the whole engine is linked. These tests
-//! notice it at once:
+//! it. This crate's own build and link fail when the composer reaches above it; nothing there fails when a crate below
+//! starts to use the composer, or when a file is in the crate and in no list. These tests notice both, without a build:
 //!
 //! - every file of the crate is recorded once (`native/PROVENANCE.tsv`, `native/sources.txt`, `native/forwarding.tsv`);
 //! - no other crate includes one of the composer's headers or names its namespace;
-//! - the composer includes only its own headers, headers of the crates it will depend on, and the headers listed in
-//!   `unclaimed-headers.tsv`, which are still in `webkit/` and which a crate below the composer has yet to take.
+//! - the composer includes only its own headers and headers of the crates it depends on. A header that is still in
+//!   `webkit/` would have to be listed in `unclaimed-headers.tsv` with its reason; none is.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -255,7 +254,7 @@ fn unclaimed_headers() -> BTreeSet<String> {
 #[test]
 fn every_file_is_recorded_once() {
     let files: BTreeSet<String> = native_files().into_iter().collect();
-    assert!(files.len() >= 32, "the crate holds the composer: {} files", files.len());
+    assert!(files.len() >= 34, "the crate holds the composer: {} files", files.len());
     for file in &files {
         assert!(file.starts_with(COMPOSER) || file == ENGINE_TEST, "{file} is not composer code");
     }
@@ -268,8 +267,7 @@ fn every_file_is_recorded_once() {
     }
     assert_eq!(rows, files, "PROVENANCE.tsv lists exactly the crate's files");
 
-    // sources.txt names the crate's translation units. The engine build compiles them today; this crate's build script
-    // will read the same list.
+    // sources.txt names the crate's translation units: this crate's build script and the engine build both read it.
     let sources = fs::read_to_string(crate_dir().join("native/sources.txt")).unwrap();
     let units: Vec<&str> = sources.lines().filter(|l| !l.is_empty()).collect();
     let listed: BTreeSet<String> = units.iter().map(|l| l.strip_prefix("native/").unwrap().to_string()).collect();
@@ -382,7 +380,7 @@ fn the_composer_includes_only_what_is_below_it() {
     if !stale.is_empty() {
         println!("unclaimed-headers.tsv: {} row(s) can be deleted: {stale:?}", stale.len());
     }
-    println!("the composer waits for {} header(s) that no crate owns yet", waiting.len());
+    println!("the composer includes {} header(s) that no crate owns", waiting.len());
 }
 
 #[test]
