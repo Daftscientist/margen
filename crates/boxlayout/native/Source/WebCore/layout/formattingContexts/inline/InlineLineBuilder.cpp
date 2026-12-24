@@ -591,7 +591,10 @@ bool LineBuilder::isRemainingContentWiderThanLine(const InlineItemRange& layoutR
             trailingWhitespaceWidth += itemWidth;
             continue;
         }
-        contentWidth += std::exchange(trailingWhitespaceWidth, { }) + itemWidth;
+        // White space in front of the end of an inline box is trimmed too when nothing follows it on the line.
+        if (!inlineItem.isInlineBoxStartOrEnd())
+            contentWidth += std::exchange(trailingWhitespaceWidth, { });
+        contentWidth += itemWidth;
         if (contentWidth > availableWidth)
             return mayBreakWithinWords(inlineItem.style()) || hasContentAfterFirstWrapOpportunity(layoutRange);
     }

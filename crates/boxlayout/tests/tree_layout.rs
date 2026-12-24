@@ -174,6 +174,16 @@ fn generated_content_text_transform_and_ruby_take_their_space() {
 }
 
 #[test]
+fn white_space_at_the_end_of_clamped_content_makes_no_room_for_an_ellipsis() {
+    // The second line is "b c" and a tab, 40px. The space behind the tab goes away at the end of the line.
+    let (doc, layout) = laid_out_render_tree(
+        "<div style='line-clamp: 2; width: 40px; tab-size: 4'>\
+         <span>aaaa b c<span id=t style='white-space: pre'>\t</span> </span></div>",
+    );
+    assert_eq!(border_box(&doc, &layout, "#t"), (30.0, 10.0, 10.0, 10.0));
+}
+
+#[test]
 fn a_sticky_box_stays_in_the_flow_and_moves_in_from_the_edge_of_the_viewport() {
     let (doc, layout) = laid_out_render_tree(
         "<div style='height: 100px'><div id=s style='position: sticky; top: 15px; height: 10px'></div><div id=after>a</div></div>",
