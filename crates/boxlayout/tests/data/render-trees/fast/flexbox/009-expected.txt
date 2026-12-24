@@ -1,0 +1,17 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x80
+        RenderText {#text} at (0,0) size 784x80
+          text run at (0,0) width 720: "You should see a 100x100 olive-bordered green"
+          text run at (0,16) width 640: "square below with a vertical scrollbar. "
+          text run at (640,16) width 48: "The"
+          text run at (0,32) width 784: "scrollable area should all be green and should be"
+          text run at (0,48) width 304: "about 1000px tall. "
+          text run at (304,48) width 480: "If you do not see a scrollbar,"
+          text run at (0,64) width 400: "then the test has failed."
+layer at (8,104) size 104x104 clip at (10,106) size 85x100 scrollHeight 1000
+  RenderDeprecatedFlexibleBox {DIV} at (0,96) size 104x104 [bgcolor=#008000] [border: (2px solid #808000)]
+    RenderBlock {DIV} at (2,2) size 85x1000

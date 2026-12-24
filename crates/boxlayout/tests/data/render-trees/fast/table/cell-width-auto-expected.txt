@@ -1,0 +1,77 @@
+layer at (0,0) size 800x804
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x804
+  RenderBlock {HTML} at (0,0) size 800x804
+    RenderBody {BODY} at (8,16) size 784x780
+      RenderBlock {DIV} at (0,0) size 600x780
+        RenderBlock {P} at (0,0) size 600x32
+          RenderText {#text} at (0,0) size 544x32
+            text run at (0,0) width 544: "The following two tables should be"
+            text run at (0,16) width 144: "the same."
+        RenderBlock {P} at (0,48) size 600x16
+          RenderText {#text} at (0,0) size 368x16
+            text run at (0,0) width 368: "Table 1: width in <COL>"
+        RenderTable {TABLE} at (0,80) size 284x326
+          RenderTableCol {COLGROUP} at (0,0) size 0x0
+            RenderTableCol {COL} at (0,0) size 0x0
+            RenderTableCol {COL} at (0,0) size 0x0
+          RenderTableSection {TBODY} at (0,0) size 284x326
+            RenderTableRow {TR} at (0,2) size 284x322
+              RenderTableCell {TD} at (2,2) size 178x322 [bgcolor=#FFFF00] [r=0 c=0 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 176x320
+                  text run at (1,1) width 64: "Cras"
+                  text run at (1,17) width 144: "tincidunt"
+                  text run at (1,33) width 128: "bibendum"
+                  text run at (1,49) width 176: "nunc. Morbi"
+                  text run at (1,65) width 176: "condimentum"
+                  text run at (1,81) width 112: "aliquet"
+                  text run at (1,97) width 80: "diam."
+                  text run at (1,113) width 144: "Phasellus"
+                  text run at (1,129) width 144: "pulvinar,"
+                  text run at (1,145) width 112: "nisl at"
+                  text run at (1,161) width 96: "tempor"
+                  text run at (1,177) width 112: "auctor,"
+                  text run at (1,193) width 160: "dolor pede"
+                  text run at (1,209) width 160: "vestibulum"
+                  text run at (1,225) width 96: "risus,"
+                  text run at (1,241) width 128: "placerat"
+                  text run at (1,257) width 144: "malesuada"
+                  text run at (1,273) width 128: "dui enim"
+                  text run at (1,289) width 128: "nec est."
+                  text run at (1,305) width 160: "Nulla leo."
+              RenderTableCell {TD} at (182,146) size 100x34 [bgcolor=#008000] [r=0 c=1 rs=1 cs=1]
+                RenderText {#text} at (1,145) size 80x32
+                  text run at (1,1) width 80: "Lorem"
+                  text run at (1,17) width 80: "ipsum"
+        RenderBlock {P} at (0,422) size 600x16
+          RenderText {#text} at (0,0) size 352x16
+            text run at (0,0) width 352: "Table 2: width in <TD>"
+        RenderTable {TABLE} at (0,454) size 286x326
+          RenderTableSection {TBODY} at (0,0) size 286x326
+            RenderTableRow {TR} at (0,2) size 286x322
+              RenderTableCell {TD} at (2,2) size 178x322 [bgcolor=#FFFF00] [r=0 c=0 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 176x320
+                  text run at (1,1) width 64: "Cras"
+                  text run at (1,17) width 144: "tincidunt"
+                  text run at (1,33) width 128: "bibendum"
+                  text run at (1,49) width 176: "nunc. Morbi"
+                  text run at (1,65) width 176: "condimentum"
+                  text run at (1,81) width 112: "aliquet"
+                  text run at (1,97) width 80: "diam."
+                  text run at (1,113) width 144: "Phasellus"
+                  text run at (1,129) width 144: "pulvinar,"
+                  text run at (1,145) width 112: "nisl at"
+                  text run at (1,161) width 96: "tempor"
+                  text run at (1,177) width 112: "auctor,"
+                  text run at (1,193) width 160: "dolor pede"
+                  text run at (1,209) width 160: "vestibulum"
+                  text run at (1,225) width 96: "risus,"
+                  text run at (1,241) width 128: "placerat"
+                  text run at (1,257) width 144: "malesuada"
+                  text run at (1,273) width 128: "dui enim"
+                  text run at (1,289) width 128: "nec est."
+                  text run at (1,305) width 160: "Nulla leo."
+              RenderTableCell {TD} at (182,146) size 102x34 [bgcolor=#008000] [r=0 c=1 rs=1 cs=1]
+                RenderText {#text} at (1,145) size 80x32
+                  text run at (1,1) width 80: "Lorem"
+                  text run at (1,17) width 80: "ipsum"

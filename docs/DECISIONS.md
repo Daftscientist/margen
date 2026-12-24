@@ -2395,3 +2395,35 @@ Package stylecompose-2; decided by the worker.
 - Skia's own backdrop layers (`SaveLayerRec::fBackdrop`). Rejected: WebKit's filters are its own graph of effects, only some of which have a Skia filter, and other backends than Skia could not take part.
 
 **Result.** 166 more web-platform-tests pass, and 273 with the changes outside the package's paths. The six groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+
+## 2026-12-24: boxlayout lays out the render tree with the renderers' own layout code (boxlayout-3)
+
+**Problem.** `rendertree` builds a document's renderers on its own, but had nobody to lay them out: the renderers' layout code (`layout/algorithms/g5/` and what only it uses) was in `webkit/` and compiled with the whole engine only. So a program made from the crates had no flex, grid, columns, table captions, inline tables, form controls, list markers or generated content.
+
+**Decisions.**
+
+- **`boxlayout` depends on `rendertree`, and takes the code instead of writing it again.** The layout halves of all renderer families, `LayoutIntegration`, the grid and table algorithms, the frame view's layout and the SVG text layout moved into the crate: 172 files, as renames. `rendertree` does not know `boxlayout`: renderers ask for layout through the typed families of the stage contract, as before. In the whole engine the same files are compiled into the same program.
+- **Each document gets its own layout services** (`Layout::RenderTreeDocumentLayout`). The whole engine registers one installer for the process, which gives every document all of its stages. In a program made from crates that would make every tree a tree with layout, also one that is only built and read. So `TreeLayout::build` installs the layout families for its document, then builds the tree; renderers bind to the services of their document when they are created. A tree made by `rendertree` alone stays as it was.
+- **What layout asked of upper layers is answered below, or not asked.** What stood in the way, by cause:
+
+  | Cause | What was done |
+  |---|---|
+  | Helpers only layout uses sat in `rendering/` (table and grid algorithms, line clamp, text box trimming, SVG text layout) | Moved with the layout code |
+  | The sizes of form controls came from `RenderTheme`, which also paints them | `RenderTreeTheme` (in `rendertree`) has the metrics; `RenderTheme` overrides them, so there is one table of numbers |
+  | Layout told the compositor and layer backings about moved and resized boxes | Through `LayerTreeCompositor` and `LayerBacking`, the interfaces `rendertree` already had |
+  | `shape-outside` with an image reads the image's pixels | An operation of the painting stage, `RenderBoxPaintClient::shapeImageAlpha`; `LayoutShape` takes the pixels' alpha values |
+  | About 40 files included painting, filter and graphics headers they no longer used | Includes removed |
+  | Branches for iOS, macOS and Windows in 11 files | Removed, as in the files `rendertree` took |
+
+- **One set of geometry functions for both layouts.** `layout()` lays out the document alone and `TreeLayout` lays out its render tree; both give a `Layout` with the same functions. The crate's tests lay out every document both ways and compare all geometry, so the two cannot drift apart where both work. `layout()` stays: it builds nothing but layout boxes, and `boxpaint` and the `Window` use it.
+- **What needs another stage is an error, not a guess.** Without the style composer, anchor positioning and size container queries have no answer, without a painter a `shape-outside` image has no pixels, and without a page nothing says which elements with `content-visibility: auto` are on the screen. A document that uses one of them gets `LayoutError::Unsupported` with the element and the reason.
+- **The document-only layout was corrected where the comparison showed it wrong.** `Layout` now gives the margins a box has of its own (not collapsed ones), the cell padding of tables from the style, no padding on rows and row groups, offsets of 0 for `<body>` and `<br>`, the border box as a table's client size, and a scroll size that leaves out floats of an outer formatting context. The whole engine says the same in all of these.
+- **The viewport has no scrollbars in the crates.** Whether a page scrolls is for the program that shows it, so the initial containing block is the viewport the caller gave. Boxes with `overflow: scroll` do have scrollbars, with the size `::-webkit-scrollbar` or the theme gives them.
+- **`RenderTreeTheme` answers for form controls without a painter.** The parts inside a text field or a menu get their own style as in the whole engine, so controls have the same sizes with and without the paint crates.
+- **Tests compare with the whole engine, not with typed numbers.** The expected render trees are what `margen_treedump` made of the same pages; it gave the same before and after the move. Updates are compared too: with a new layout of the changed document, and with the whole engine where WebKit's result depends on the layout before ([crates/boxlayout/tests/data/render-trees](../crates/boxlayout/tests/data/render-trees/README.md)). WebKit's own `-expected.txt` files could not be used: they hold the widths of fonts the crate's tests do not have.
+
+**Alternatives.**
+
+- Extending the layout core's flex and grid formatting contexts so that the document-only layout covers them. Rejected: it would be a second implementation next to the one that passes the tests today.
+- Registering the engine's process-wide installer in the crates. Rejected for the reason above, and because it installs painting and compositing too.
+- Replacing the document-only layout now. Not done: `boxpaint`'s example and the `Window` use it. It can go when both read a `TreeLayout`.

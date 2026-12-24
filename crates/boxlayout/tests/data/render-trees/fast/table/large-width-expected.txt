@@ -1,0 +1,15 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderTable {TABLE} at (0,0) size 784x92 [border: (1px outset #000000)]
+        RenderTableSection {TBODY} at (1,1) size 782x90
+          RenderTableRow {TR} at (0,2) size 782x86
+            RenderTableCell {TD} at (2,34) size 22x22 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (26,2) size 755x86 [border: (1px inset #000000)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (11,11) size 720x64
+                text run at (11,11) width 640: "This is a very long line of text, but it"
+                text run at (11,27) width 688: "should be wrapped. It should not extend all"
+                text run at (11,43) width 720: "the way off the right side of the window, but"
+                text run at (11,59) width 592: "rather be broken into multiple lines."

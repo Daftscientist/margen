@@ -1,0 +1,133 @@
+layer at (0,0) size 1188x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+layer at (8,8) size 784x404
+  RenderBlock {DIV} at (0,0) size 784x404 [border: (2px solid #000000)]
+    RenderMultiColumnSet at (2,2) size 780x400
+layer at (10,10) size 382x1184 backgroundClip at (0,0) size 1188x600 clip at (0,0) size 1188x600
+  RenderMultiColumnFlowThread at (2,2) size 382x1184
+    RenderBlock (anonymous) at (0,0) size 382x160
+      RenderText {#text} at (0,0) size 288x16
+        text run at (0,0) width 288: "This is some text."
+      RenderBR {BR} at (288,0) size 0x16
+      RenderText {#text} at (0,16) size 288x16
+        text run at (0,16) width 288: "This is some text."
+      RenderBR {BR} at (288,16) size 0x16
+      RenderText {#text} at (0,32) size 288x16
+        text run at (0,32) width 288: "This is some text."
+      RenderBR {BR} at (288,32) size 0x16
+      RenderText {#text} at (0,48) size 288x16
+        text run at (0,48) width 288: "This is some text."
+      RenderBR {BR} at (288,48) size 0x16
+      RenderText {#text} at (0,64) size 288x16
+        text run at (0,64) width 288: "This is some text."
+      RenderBR {BR} at (288,64) size 0x16
+      RenderText {#text} at (0,80) size 288x16
+        text run at (0,80) width 288: "This is some text."
+      RenderBR {BR} at (288,80) size 0x16
+      RenderText {#text} at (0,96) size 288x16
+        text run at (0,96) width 288: "This is some text."
+      RenderBR {BR} at (288,96) size 0x16
+      RenderText {#text} at (0,112) size 288x16
+        text run at (0,112) width 288: "This is some text."
+      RenderBR {BR} at (288,112) size 0x16
+      RenderText {#text} at (0,128) size 288x16
+        text run at (0,128) width 288: "This is some text."
+      RenderBR {BR} at (288,128) size 0x16
+      RenderText {#text} at (0,144) size 288x16
+        text run at (0,144) width 288: "This is some text."
+      RenderBR {BR} at (288,144) size 0x16
+    RenderImage {IMG} at (0,400) size 250x300 [bgcolor=#008000]
+    RenderBlock (anonymous) at (0,700) size 382x484
+      RenderText {#text} at (0,0) size 288x16
+        text run at (0,0) width 288: "This is some text."
+      RenderBR {BR} at (288,0) size 0x16
+      RenderText {#text} at (0,16) size 288x16
+        text run at (0,16) width 288: "This is some text."
+      RenderBR {BR} at (288,16) size 0x16
+      RenderText {#text} at (0,32) size 288x16
+        text run at (0,32) width 288: "This is some text."
+      RenderBR {BR} at (288,32) size 0x16
+      RenderText {#text} at (0,48) size 288x16
+        text run at (0,48) width 288: "This is some text."
+      RenderBR {BR} at (288,48) size 0x16
+      RenderText {#text} at (0,64) size 288x16
+        text run at (0,64) width 288: "This is some text."
+      RenderBR {BR} at (288,64) size 0x16
+      RenderText {#text} at (0,80) size 288x16
+        text run at (0,80) width 288: "This is some text."
+      RenderBR {BR} at (288,80) size 0x16
+      RenderText {#text} at (0,100) size 288x16
+        text run at (0,100) width 288: "This is some text."
+      RenderBR {BR} at (288,100) size 0x16
+      RenderText {#text} at (0,116) size 288x16
+        text run at (0,116) width 288: "This is some text."
+      RenderBR {BR} at (288,116) size 0x16
+      RenderText {#text} at (0,132) size 288x16
+        text run at (0,132) width 288: "This is some text."
+      RenderBR {BR} at (288,132) size 0x16
+      RenderText {#text} at (0,148) size 288x16
+        text run at (0,148) width 288: "This is some text."
+      RenderBR {BR} at (288,148) size 0x16
+      RenderText {#text} at (0,164) size 288x16
+        text run at (0,164) width 288: "This is some text."
+      RenderBR {BR} at (288,164) size 0x16
+      RenderText {#text} at (0,180) size 288x16
+        text run at (0,180) width 288: "This is some text."
+      RenderBR {BR} at (288,180) size 0x16
+      RenderText {#text} at (0,196) size 288x16
+        text run at (0,196) width 288: "This is some text."
+      RenderBR {BR} at (288,196) size 0x16
+      RenderText {#text} at (0,212) size 288x16
+        text run at (0,212) width 288: "This is some text."
+      RenderBR {BR} at (288,212) size 0x16
+      RenderText {#text} at (0,228) size 288x16
+        text run at (0,228) width 288: "This is some text."
+      RenderBR {BR} at (288,228) size 0x16
+      RenderText {#text} at (0,244) size 288x16
+        text run at (0,244) width 288: "This is some text."
+      RenderBR {BR} at (288,244) size 0x16
+      RenderText {#text} at (0,260) size 288x16
+        text run at (0,260) width 288: "This is some text."
+      RenderBR {BR} at (288,260) size 0x16
+      RenderText {#text} at (0,276) size 288x16
+        text run at (0,276) width 288: "This is some text."
+      RenderBR {BR} at (288,276) size 0x16
+      RenderText {#text} at (0,292) size 288x16
+        text run at (0,292) width 288: "This is some text."
+      RenderBR {BR} at (288,292) size 0x16
+      RenderText {#text} at (0,308) size 288x16
+        text run at (0,308) width 288: "This is some text."
+      RenderBR {BR} at (288,308) size 0x16
+      RenderText {#text} at (0,324) size 288x16
+        text run at (0,324) width 288: "This is some text."
+      RenderBR {BR} at (288,324) size 0x16
+      RenderText {#text} at (0,340) size 288x16
+        text run at (0,340) width 288: "This is some text."
+      RenderBR {BR} at (288,340) size 0x16
+      RenderText {#text} at (0,356) size 288x16
+        text run at (0,356) width 288: "This is some text."
+      RenderBR {BR} at (288,356) size 0x16
+      RenderText {#text} at (0,372) size 288x16
+        text run at (0,372) width 288: "This is some text."
+      RenderBR {BR} at (288,372) size 0x16
+      RenderText {#text} at (0,388) size 288x16
+        text run at (0,388) width 288: "This is some text."
+      RenderBR {BR} at (288,388) size 0x16
+      RenderText {#text} at (0,404) size 288x16
+        text run at (0,404) width 288: "This is some text."
+      RenderBR {BR} at (288,404) size 0x16
+      RenderText {#text} at (0,420) size 288x16
+        text run at (0,420) width 288: "This is some text."
+      RenderBR {BR} at (288,420) size 0x16
+      RenderText {#text} at (0,436) size 288x16
+        text run at (0,436) width 288: "This is some text."
+      RenderBR {BR} at (288,436) size 0x16
+      RenderText {#text} at (0,452) size 288x16
+        text run at (0,452) width 288: "This is some text."
+      RenderBR {BR} at (288,452) size 0x16
+      RenderText {#text} at (0,468) size 288x16
+        text run at (0,468) width 288: "This is some text."
+      RenderBR {BR} at (288,468) size 0x16

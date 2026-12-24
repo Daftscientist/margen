@@ -1,0 +1,12 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderTable {TABLE} at (0,0) size 784x44 [border: (2px outset #000000)]
+        RenderTableSection {TBODY} at (2,2) size 780x40
+          RenderTableRow {TR} at (0,2) size 780x36
+            RenderTableCell {TD} at (2,2) size 776x36 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (2,2) size 752x32
+                text run at (2,2) width 752: "The hspace attribute should be ignored and this"
+                text run at (2,18) width 400: "table should be centered."

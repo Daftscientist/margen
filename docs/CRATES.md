@@ -26,8 +26,8 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`rendertree`](../crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out: built, walked and updated on its own, from Rust; laid out in the whole engine |
-| [`boxlayout`](../crates/boxlayout/README.md) | A document with computed styles and a viewport size | Positions and sizes of boxes and text lines, and the geometry elements report to script: block and inline layout, floats, positioning, tables and sized replaced elements today; flex, grid and columns are planned |
+| [`rendertree`](../crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out: built, walked and updated on its own, from Rust; `boxlayout` lays it out |
+| [`boxlayout`](../crates/boxlayout/README.md) | A document with computed styles and a viewport size | Positions and sizes of boxes and text lines, and the geometry elements report to script: block, inline, flex, grid, table and column layout, positioned and replaced elements, form controls and SVG |
 
 ## 4. Boxes into pixels
 
@@ -44,7 +44,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 |---|---|---|
 | [`docshot`](../crates/docshot/README.md) | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers. Today the format and codec exist; capturing a live document comes later |
 | `pagerun` (planned) | A laid-out document and your input events | A live page: events, focus, selection, editing, forms, scrolling, observers. No windows of its own |
-| [`axtree`](../crates/axtree/README.md) | A document with a render tree | The accessibility tree: roles, names, values and states, for a test, a tool, or a platform bridge in your program. Bounds need a layout, so they are in the whole engine only today |
+| [`axtree`](../crates/axtree/README.md) | A document with a render tree | The accessibility tree: roles, names, values and states, for a test, a tool, or a platform bridge in your program. Bounds are in the whole engine only today: the crate does not read a layout yet |
 | [`loader`](../crates/loader/README.md) | A page that names other files, and your load hook | Its style sheets, fonts and images, fetched your way, with limits and record and replay. Not attached to the `Window` yet |
 | [`load-files`](../crates/adapters/load-files/README.md) | A folder | A ready-made load hook that answers from it |
 
@@ -65,8 +65,8 @@ The crates the steps share live in [`crates/support/`](../crates/support/README.
 | Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) |
 | Parse CSS | `cssparse` |
 | Computed styles, no layout | `markdom` + `cssstyle` |
-| Box geometry for your own renderer | Block, inline and table layout and positioning today: `markdom` + `cssstyle` + `boxlayout`. Flex, grid and columns: + `rendertree` and `stylecompose` |
-| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `rendertree`, `stylecompose` and `paintcompose`, once `paintcompose` builds on its own and the render tree can be laid out in a program built from the crates |
+| Box geometry for your own renderer | `markdom` + `cssstyle` + `boxlayout` (which builds the render tree with `rendertree`) |
+| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `rendertree`, `stylecompose` and `paintcompose`, once `paintcompose` builds on its own; `boxlayout` lays out the render tree already |
 | The web API from your language | `margen`: the `Window`, the DOM, the HTML elements and computed styles, in Rust or through `libmargen` from C, C++, Python and Bun |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |
 | 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) |

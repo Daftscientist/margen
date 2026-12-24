@@ -1,0 +1,105 @@
+layer at (0,0) size 800x6062
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x6062
+  RenderBlock {HTML} at (0,0) size 800x6062
+    RenderBody {BODY} at (8,16) size 784x6038
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 768x32
+          text run at (0,0) width 768: "This test checks that we resolve named grid line"
+          text run at (0,16) width 352: "per the specification."
+layer at (8,64) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,48) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,0) size 300x50
+layer at (8,414) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,398) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,150) size 50x200
+layer at (8,764) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,748) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 355x50
+layer at (8,1114) size 784x355
+  RenderBlock (relative positioned) {DIV} at (0,1098) size 784x355
+    RenderGrid {DIV} at (0,0) size 784x355 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 50x355
+layer at (8,1469) size 784x355
+  RenderBlock (relative positioned) {DIV} at (0,1453) size 784x355
+    RenderGrid {DIV} at (0,0) size 784x355 [bgcolor=#808080]
+      RenderBlock {DIV} at (355,150) size 10x205
+layer at (8,1824) size 784x410
+  RenderBlock (relative positioned) {DIV} at (0,1808) size 784x410
+    RenderGrid {DIV} at (0,0) size 784x410 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 5x10
+layer at (8,2234) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,2218) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 150x50
+layer at (8,2584) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,2568) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,50) size 50x300
+layer at (8,2934) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,2918) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (355,0) size 10x50
+layer at (8,3284) size 784x360
+  RenderBlock (relative positioned) {DIV} at (0,3268) size 784x360
+    RenderGrid {DIV} at (0,0) size 784x360 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 50x160
+layer at (8,3644) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,3628) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (355,0) size 5x50
+layer at (8,3994) size 784x360
+  RenderBlock (relative positioned) {DIV} at (0,3978) size 784x360
+    RenderGrid {DIV} at (0,0) size 784x360 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 50x360
+layer at (8,4354) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,4338) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,0) size 300x50
+layer at (8,4704) size 784x350
+  RenderBlock (relative positioned) {DIV} at (0,4688) size 784x350
+    RenderGrid {DIV} at (0,0) size 784x350 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,50) size 50x300
+layer at (8,5054) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5038) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (60,0) size 40x100
+layer at (8,5154) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5138) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (100,0) size 50x100
+layer at (8,5254) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5238) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (30,0) size 330x100
+layer at (8,5354) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5338) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (30,0) size 120x100
+layer at (8,5454) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5438) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (150,0) size 210x100
+layer at (8,5554) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5538) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 10x100
+layer at (8,5654) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5638) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (100,0) size 260x100
+layer at (8,5754) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5738) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (100,0) size 50x100
+layer at (8,5854) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5838) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (280,0) size 80x100
+layer at (8,5954) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,5938) size 784x100
+    RenderGrid {DIV} at (0,0) size 784x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (100,0) size 50x100

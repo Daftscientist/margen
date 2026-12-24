@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 //
-// C ABI over the layout of a document without a render tree (Layout::RendererFreeDocumentLayout): lay a document out
-// once, then read the geometry of the boxes its nodes generate. Documents and nodes are the raw `WebCore::Node*` handles
+// C ABI over the two layouts: of a document without a render tree (Layout::RendererFreeDocumentLayout), and of a render tree
+// (Layout::RenderTreeDocumentLayout). Lay a document out, then read the geometry of the boxes its nodes generate. Documents and nodes are the raw `WebCore::Node*` handles
 // of domtree's C ABI; a layout is an opaque handle owned by the caller. Every function runs on the process's engine
 // thread (margen_wtf::engine), after the cssstyle crate's style layer is registered.
 #include "config.h"
 #include "Document.h"
+#include "DocumentGeometry.h"
 #include "Element.h"
 #include "Node.h"
+#include "RenderTreeDocumentLayout.h"
 #include "RendererFreeDocumentLayout.h"
 #include <cstdlib>
 #include <cstring>
@@ -18,21 +20,37 @@
 #define MARGEN_DOMTREE_HANDLE_TYPES
 typedef WebCore::Node margen_dom_node;
 #define MARGEN_BOXLAYOUT_HANDLE_TYPES
-typedef WebCore::Layout::RendererFreeDocumentLayout margen_boxlayout;
+typedef WebCore::Layout::DocumentGeometry margen_boxlayout;
 #include <margen/boxlayout.h>
 
 // Every C function defined here is declared in margen/boxlayout.h, which the compiler checks it against.
 #pragma clang diagnostic error "-Wmissing-prototypes"
 
 using namespace WebCore;
-using DocumentLayout = Layout::RendererFreeDocumentLayout;
+using Layout::DocumentGeometry;
+using Layout::RenderTreeDocumentLayout;
+using Layout::RendererFreeDocumentLayout;
+
+namespace {
+
+// A UTF-8 copy the caller frees with margen_boxlayout_string_free().
+void copyOut(const String& string, char** out, size_t* length)
+{
+    auto utf8 = string.utf8();
+    *out = static_cast<char*>(std::malloc(utf8.length() + 1));
+    std::memcpy(*out, utf8.data(), utf8.length());
+    (*out)[utf8.length()] = 0;
+    *length = utf8.length();
+}
+
+} // namespace
 
 extern "C" {
 
 // Lays out the document `documentNode`. Returns the layout (free it with margen_boxlayout_free), or null with `status`
 // set: 1 when the node is not a document, 2 when the document has no viewport, 3 when it needs a box this layout does
 // not build yet (then `detail` is a UTF-8 explanation; free it with margen_boxlayout_string_free()).
-DocumentLayout* margen_boxlayout_layout(Node* documentNode, int* status, char** detail, size_t* detailLength)
+DocumentGeometry* margen_boxlayout_layout(Node* documentNode, int* status, char** detail, size_t* detailLength)
 {
     *status = 0;
     *detail = nullptr;
@@ -42,36 +60,74 @@ DocumentLayout* margen_boxlayout_layout(Node* documentNode, int* status, char** 
         *status = 1;
         return nullptr;
     }
-    auto layoutStatus = DocumentLayout::Status::Ok;
+    using Status = RendererFreeDocumentLayout::Status;
+    auto layoutStatus = Status::Ok;
     String explanation;
-    auto layout = DocumentLayout::layout(*document, layoutStatus, explanation);
+    auto layout = RendererFreeDocumentLayout::layout(*document, layoutStatus, explanation);
     switch (layoutStatus) {
-    case DocumentLayout::Status::Ok:
+    case Status::Ok:
         return layout.release();
-    case DocumentLayout::Status::NoViewport:
+    case Status::NoViewport:
         *status = 2;
         return nullptr;
-    case DocumentLayout::Status::Unsupported: {
+    case Status::Unsupported:
         *status = 3;
-        auto utf8 = explanation.utf8();
-        *detail = static_cast<char*>(std::malloc(utf8.length() + 1));
-        std::memcpy(*detail, utf8.data(), utf8.length());
-        (*detail)[utf8.length()] = 0;
-        *detailLength = utf8.length();
+        copyOut(explanation, detail, detailLength);
         return nullptr;
-    }
     }
     RELEASE_ASSERT_NOT_REACHED();
 }
 
-void margen_boxlayout_free(DocumentLayout* layout)
+// Gives a document the layout services of the render tree it will have (see RenderTreeDocumentLayout).
+DocumentGeometry* margen_boxlayout_attach(Node* documentNode, int* status)
+{
+    *status = 0;
+    RefPtr document = dynamicDowncast<Document>(documentNode);
+    if (!document) {
+        *status = 1;
+        return nullptr;
+    }
+    auto layout = RenderTreeDocumentLayout::create(*document);
+    if (!layout)
+        *status = 4;
+    return layout.release();
+}
+
+// Lays out the render tree. `layout` is one margen_boxlayout_attach() made; the Rust side has a type of its own for those.
+int margen_boxlayout_run(DocumentGeometry* layout, char** detail, size_t* detailLength)
+{
+    *detail = nullptr;
+    *detailLength = 0;
+    using Status = RenderTreeDocumentLayout::Status;
+    String explanation;
+    switch (static_cast<RenderTreeDocumentLayout*>(layout)->layout(explanation)) {
+    case Status::Ok:
+        return 0;
+    case Status::Unsupported:
+        copyOut(explanation, detail, detailLength);
+        return 3;
+    case Status::NoRenderTree:
+        return 5;
+    }
+    RELEASE_ASSERT_NOT_REACHED();
+}
+
+// `layout` is one margen_boxlayout_attach() made, as for margen_boxlayout_run().
+char* margen_boxlayout_dump(DocumentGeometry* layout, size_t* length)
+{
+    char* text = nullptr;
+    copyOut(static_cast<RenderTreeDocumentLayout*>(layout)->dump(), &text, length);
+    return text;
+}
+
+void margen_boxlayout_free(DocumentGeometry* layout)
 {
     delete layout;
 }
 
 // The geometry of the box `node` generates, as 16 floats: the border box (x, y, width, height), then the margins, the
 // borders and the padding, each as top, right, bottom, left. Returns 0 when the node generates no box.
-int margen_boxlayout_box(DocumentLayout* layout, Node* node, float* out)
+int margen_boxlayout_box(DocumentGeometry* layout, Node* node, float* out)
 {
     auto geometry = layout->boxGeometry(*node);
     if (!geometry)
@@ -88,7 +144,7 @@ int margen_boxlayout_box(DocumentLayout* layout, Node* node, float* out)
 
 // The fragments of a text node or an inline box, as an array (free it with margen_boxlayout_fragments_free()); `*out` is
 // null when there are none.
-size_t margen_boxlayout_fragments(DocumentLayout* layout, Node* node, margen_boxlayout_fragment** out)
+size_t margen_boxlayout_fragments(DocumentGeometry* layout, Node* node, margen_boxlayout_fragment** out)
 {
     auto fragments = layout->fragments(*node);
     *out = nullptr;
@@ -104,7 +160,7 @@ size_t margen_boxlayout_fragments(DocumentLayout* layout, Node* node, margen_box
 
 // The line boxes of an element that lays out inline content, as an array of (x, y, width, height) floats (free it with
 // margen_boxlayout_lines_free()); returns the number of lines, and `*out` is null when there are none.
-size_t margen_boxlayout_lines(DocumentLayout* layout, Node* node, float** out)
+size_t margen_boxlayout_lines(DocumentGeometry* layout, Node* node, float** out)
 {
     auto lines = layout->lineBoxes(*node);
     *out = nullptr;
@@ -121,7 +177,7 @@ size_t margen_boxlayout_lines(DocumentLayout* layout, Node* node, float** out)
 
 // getClientRects() of an element: the border boxes of its box's pieces, as an array of (x, y, width, height) floats (free it
 // with margen_boxlayout_rects_free()); returns the number of rectangles, and `*out` is null when there are none.
-size_t margen_boxlayout_client_rects(DocumentLayout* layout, Node* node, float** out)
+size_t margen_boxlayout_client_rects(DocumentGeometry* layout, Node* node, float** out)
 {
     auto rects = layout->clientRects(*node);
     *out = nullptr;
@@ -138,7 +194,7 @@ size_t margen_boxlayout_client_rects(DocumentLayout* layout, Node* node, float**
 
 // The CSSOM View geometry of an element. Returns 0 when the node is not an element; an element without a box gets zeros.
 // A non-null `out->offset_parent` carries a reference the caller takes over.
-int margen_boxlayout_element_metrics(DocumentLayout* layout, Node* node, margen_boxlayout_metrics* out)
+int margen_boxlayout_element_metrics(DocumentGeometry* layout, Node* node, margen_boxlayout_metrics* out)
 {
     auto metrics = layout->elementMetrics(*node);
     if (!metrics)

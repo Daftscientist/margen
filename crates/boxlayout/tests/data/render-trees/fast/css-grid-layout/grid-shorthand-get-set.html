@@ -1,0 +1,474 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+<html>
+<head>
+<style>
+.grid {
+    display: grid;
+    background-color: grey;
+}
+
+.inline-grid {
+    display: inline-grid;
+    background-color: grey;
+}
+
+.firstRowFirstColumn {
+    background-color: blue;
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.onlyFirstRowOnlyFirstColumn {
+    background-color: blue;
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+}
+
+.firstRowSecondColumn {
+    background-color: lime;
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.onlyFirstRowOnlySecondColumn {
+    background-color: lime;
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+}
+
+.firstRowThirdColumn {
+    background-color: magenta;
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.firstRowFourthColumn {
+    background-color: green;
+    grid-column: 4;
+    grid-row: 1;
+}
+
+.secondRowFirstColumn {
+    background-color: purple;
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.onlySecondRowOnlyFirstColumn {
+    background-color: purple;
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+}
+
+.secondRowSecondColumn {
+    background-color: orange;
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.onlySecondRowOnlySecondColumn {
+    background-color: orange;
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
+}
+
+.endSecondRowEndSecondColumn {
+    background-color: orange;
+    grid-column-end: 3;
+    grid-row-end: 3;
+}
+
+.secondRowThirdColumn {
+    background-color: navy;
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.secondRowFourthColumn {
+    background-color: pink;
+    grid-column: 4;
+    grid-row: 2;
+}
+
+.thirdRowFirstColumn {
+    background-color: olive;
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.thirdRowSecondColumn {
+    background-color: maroon;
+    grid-column: 2;
+    grid-row: 3;
+}
+
+.thirdRowThirdColumn {
+    background-color: yellow;
+    grid-column: 3;
+    grid-row: 3;
+}
+
+.fourthRowFirstColumn {
+    background-color: red;
+    grid-column: 1;
+    grid-row: 4;
+}
+
+.fourthRowSecondColumn {
+    background-color: aqua;
+    grid-column: 2;
+    grid-row: 4;
+}
+
+.firstRowThirdColumn {
+    background-color: magenta;
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.secondRowThirdColumn {
+    background-color: navy;
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.firstRowFourthColumn {
+    background-color: green;
+    grid-column: 4;
+    grid-row: 1;
+}
+
+.secondRowFourthColumn {
+    background-color: pink;
+    grid-column: 4;
+    grid-row: 2;
+}
+
+.firstAutoRowSecondAutoColumn {
+    grid-row: 1 / auto;
+    grid-column: 2 / auto;
+}
+
+.autoLastRowAutoLastColumn {
+    grid-row: auto / -1;
+    grid-column: auto / -1;
+}
+
+.autoSecondRowAutoFirstColumn {
+    grid-row: auto / 2;
+    grid-column: auto / 1;
+}
+
+.firstRowBothColumn {
+    grid-row: 1;
+    grid-column: 1 / -1;
+}
+
+.secondRowBothColumn {
+    grid-row: 2;
+    grid-column: 1 / -1;
+}
+
+.bothRowFirstColumn {
+    grid-row: 1 / -1;
+    grid-column: 1;
+}
+
+.bothRowSecondColumn {
+    grid-row: 1 / -1;
+    grid-column: 2;
+}
+
+.bothRowBothColumn {
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+}
+
+/* Auto column / row. */
+.autoRowAutoColumn {
+    background-color: pink;
+    grid-column: auto;
+    grid-row: auto;
+}
+
+.firstRowAutoColumn {
+    background-color: blue;
+    grid-column: auto;
+    grid-row: 1;
+}
+
+.secondRowAutoColumn {
+    background-color: purple;
+    grid-column: auto;
+    grid-row: 2;
+}
+
+.thirdRowAutoColumn {
+    background-color: navy;
+    grid-column: auto;
+    grid-row: 3;
+}
+
+.autoRowFirstColumn {
+    background-color: lime;
+    grid-column: 1;
+    grid-row: auto;
+}
+
+.autoRowSecondColumn {
+    background-color: orange;
+    grid-column: 2;
+    grid-row: auto;
+}
+
+.autoRowThirdColumn {
+    background-color: magenta;
+    grid-column: 3;
+    grid-row: auto;
+}
+
+.autoRowAutoColumnSpanning2 {
+    background-color: maroon;
+    grid-column: span 2;
+    grid-row: auto;
+}
+
+.autoRowSpanning2AutoColumn {
+    background-color: aqua;
+    grid-column: auto;
+    grid-row: span 2;
+}
+
+.autoRowSpanning2AutoColumnSpanning3 {
+    background-color: olive;
+    grid-column: span 3;
+    grid-row: span 2;
+}
+
+.autoRowSpanning3AutoColumnSpanning2 {
+    background-color: indigo;
+    grid-column: span 2;
+    grid-row: span 3;
+}
+
+.autoRowFirstColumnSpanning2 {
+    background-color: maroon;
+    grid-column: 1 / span 2;
+    grid-row: auto;
+}
+
+.autoRowSecondColumnSpanning2 {
+    background-color: olive;
+    grid-column: 2 / span 2;
+    grid-row: auto;
+}
+
+.firstRowSpanning2AutoColumn {
+    background-color: maroon;
+    grid-column: auto;
+    grid-row: 1 / span 2;
+    height: 100%;
+}
+
+.secondRowSpanning2AutoColumn {
+    background-color: olive;
+    grid-column: auto;
+    grid-row: 2 / span 2;
+    height: 100%;
+}
+
+/* Grid element flow. */
+.gridAutoFlowColumnSparse {
+    grid-auto-flow: column;
+}
+
+.gridAutoFlowColumnDense {
+    grid-auto-flow: column dense;
+}
+
+.gridAutoFlowRowSparse {
+    grid-auto-flow: row;
+}
+
+.gridAutoFlowRowDense {
+    grid-auto-flow: row dense;
+}
+
+/* This rule makes sure the container is smaller than any grid items to avoid distributing any extra logical space to them. */
+.constrainedContainer {
+    width: 10px;
+    height: 10px;
+}
+
+.unconstrainedContainer {
+    width: 1000px;
+    height: 1000px;
+}
+
+.sizedToGridArea {
+    font: 10px/1 Ahem;
+    /* Make us fit our grid area. */
+    width: 100%;
+    height: 100%;
+}
+
+.verticalRL {
+    writing-mode: vertical-rl;
+    -webkit-writing-mode: vertical-rl;
+}
+.verticalLR {
+    writing-mode: vertical-lr;
+    -webkit-writing-mode: vertical-lr;
+}
+.horizontalTB {
+    writing-mode: horizontal-tb;
+    -webkit-writing-mode: horizontal-tb;
+}
+.horizontalBT {
+    writing-mode: horizontal-bt;
+    -webkit-writing-mode: horizontal-bt;
+}
+.directionRTL {
+    direction: rtl;
+}
+.directionLTR {
+    direction: ltr;
+}
+</style>
+<style>
+#gridWithNone {
+    grid: none;
+}
+.gridWithTemplate {
+    grid: 10px / 15px;
+}
+.gridWithInherit {
+    grid: inherit;
+}
+#gridColumnsAndAutoFlow {
+    grid: auto-flow / 10px;
+}
+#gridWithAutoFlowAndAutoRows {
+    grid: auto-flow 10px / none;
+}
+#gridWithAutoFlowColumnDense {
+    grid: none / auto-flow dense;
+}
+#gridWithAutoFlowDenseRow {
+    grid: auto-flow dense / none;
+}
+#gridWithAutoFlowAndAutoRowsAndColumns {
+    grid: auto-flow 10px / 20px;
+}
+#gridWithAutoFlowAndMultipleAutoTracks {
+    grid: auto-flow 20px 10px / 100px 50px;
+}
+#gridWithRowsAndAutoFlow {
+    grid: 10px / auto-flow;
+}
+#gridWithRowsNoneAndAutoFlowAndAutoColumn {
+    grid: none / auto-flow 10px;
+}
+#gridWithRowsAndAutoFlowDenseColumn {
+    grid: 10px / auto-flow dense;
+}
+#gridWithColumnsAndDenseAutoFlow {
+    grid: dense auto-flow / 10px;
+}
+#gridWithRowsAndAutoFlowAndAutoColumns {
+    grid: 20px / auto-flow 10px;
+}
+#gridWithRowsAndAutoFlowAndMultipleAutoTracks {
+    grid: 100px 50px / auto-flow 20px 10px;
+}
+
+/* Bad values. */
+
+#gridWithMisplacedAutoColumn {
+    grid: 10px / 20px auto-flow;
+}
+#gridWithMisplacedNone1 {
+    grid: auto-flow 10px / none 20px;
+}
+#gridWithMisplacedNone2 {
+    grid: 10px / 20px none;
+}
+#gridWithMisplacedDense {
+    grid: dense 10px / auto-flow 20px;
+}
+#gridWithDuplicatedDense {
+    grid: dense auto-flow dense / 10px;
+}
+#gridWithOnlyDense {
+    grid: dense / 10px;
+}
+#gridWithoutColumnInfo {
+    grid: auto-flow dense 10px;
+}
+#gridWithTwoAutoFlow {
+    grid: auto-flow / auto-flow 20px;
+}
+#gridWithImplicitAndNoExplicit {
+    grid: column 20px / 10px;
+}
+#gridWithExtraIdBeforeAutoFlowColumn {
+    grid: 10px / a auto-flow 20px;
+}
+#gridWithExtraIdBeforeAutoFlowRow {
+    grid: a auto-flow 10px / 20px;
+}
+#gridWithExtraIdBeforeAutoColumn {
+    grid: 10px / auto-flow a 20px;
+}
+#gridWithExtraIdAfterAutoColumn {
+    grid: 10px / auto-flow 20px a;
+}
+#gridWithExtraIdBeforeAutoRow {
+   grid: auto-flow a 20px / 10px;
+}
+#gridWithExtraIdAfterAutoRow {
+   grid: auto-flow 20px a / 10px;
+}
+</style>
+
+</head>
+<body>
+<div class="grid" id="gridWithNone"></div>
+<div class="grid gridWithTemplate" id="gridWithTemplate"></div>
+<div class="grid gridWithTemplate">
+    <div class="grid gridWithInherit" id="gridInherit"></div>
+</div>
+<div class="grid" class="gridWithTemplate">
+    <div><div class="grid gridWithInherit" id="gridNoInherit"></div></div>
+</div-->
+<div class="grid" id="gridColumnsAndAutoFlow"></div>
+<div class="grid" id="gridWithAutoFlowAndAutoRows"></div>
+<div class="grid" id="gridWithAutoFlowColumnDense"></div>
+<div class="grid" id="gridWithAutoFlowDenseRow"></div>
+<div class="grid" id="gridWithAutoFlowAndAutoRowsAndColumns"></div>
+<div class="grid" id="gridWithAutoFlowAndMultipleAutoTracks"></div>
+<div class="grid" id="gridWithRowsAndAutoFlow"></div>
+<div class="grid" id="gridWithRowsNoneAndAutoFlowAndAutoColumn"></div>
+<div class="grid" id="gridWithRowsAndAutoFlowDenseColumn"></div>
+<div class="grid" id="gridWithColumnsAndDenseAutoFlow"></div>
+<div class="grid" id="gridWithRowsAndAutoFlowAndAutoColumns"></div>
+<div class="grid" id="gridWithRowsAndAutoFlowAndMultipleAutoTracks"></div>
+<div class="grid" id="gridWithMisplacedAutoColumn"></div>
+<div class="grid" id="gridWithMisplacedNone1"></div>
+<div class="grid" id="gridWithMisplacedNone2"></div>
+<div class="grid" id="gridWithMisplacedDense"></div>
+<div class="grid" id="gridWithDuplicatedDense"></div>
+<div class="grid" id="gridWithOnlyDense"></div>
+<div class="grid" id="gridWithoutColumnInfo"></div>
+<div class="grid" id="gridWithTwoAutoFlow"></div>
+<div class="grid" id="gridWithImplicitAndNoExplicit"></div>
+<div class="grid" id="gridWithExtraIdBeforeAutoFlowColumn"></div>
+<div class="grid" id="gridWithExtraIdBeforeAutoFlowRow"></div>
+<div class="grid" id="gridWithExtraIdBeforeAutoColumn"></div>
+<div class="grid" id="gridWithExtraIdAfterAutoColumn"></div>
+<div class="grid" id="gridWithExtraIdBeforeAutoRow"></div>
+<div class="grid" id="gridWithExtraIdAfterAutoRow"></div>
+
+
+</body>
+</html>

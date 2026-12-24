@@ -1,0 +1,108 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 560x16
+          text run at (0,0) width 560: "This tests for a regression against"
+        RenderInline {I} at (0,16) size 720x48
+          RenderInline {A} at (0,16) size 704x32 [color=#0000EE]
+            RenderText {#text} at (0,16) size 704x32
+              text run at (0,16) width 704: "http://bugzilla.opendarwin.org/show_bug.cgi?"
+              text run at (0,32) width 112: "id=6888"
+          RenderText {#text} at (0,32) size 720x32
+            text run at (111,32) width 609: " Collapsed borders appear on the wrong"
+            text run at (0,48) width 624: "side or on the wrong cell in RTL tables"
+        RenderText {#text} at (623,48) size 17x16
+          text run at (623,48) width 17: "."
+      RenderBlock {P} at (0,80) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "The RTL table should be a mirror image of the LTR"
+          text run at (0,16) width 96: "table."
+      RenderTable {TABLE} at (0,138) size 373x68
+        RenderTableSection {TBODY} at (0,0) size 373x68
+          RenderTableRow {TR} at (0,0) size 373x24
+            RenderTableCell {TD} at (0,0) size 187x24 [border: none (1px solid #000000) none] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (69,4) size 48x16
+                text run at (69,4) width 48: "RTL"
+            RenderTableCell {TD} at (187,0) size 186x24 [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (69,4) size 48x16
+                text run at (69,4) width 48: "LTR"
+          RenderTableRow {TR} at (0,24) size 373x44
+            RenderTableCell {TD} at (0,24) size 187x44 [border: none (1px solid #000000) none] [r=1 c=0 rs=1 cs=1]
+              RenderTable {TABLE} at (4,4) size 178x36 [border: none (1px solid #0000FF) none (1px solid #FF0000)]
+                RenderTableCol {COLGROUP} at (0,0) size 0x0
+                  RenderTableCol {COL} at (0,0) size 0x0
+                  RenderTableCol {COL} at (0,0) size 0x0
+                  RenderTableCol {COL} at (0,0) size 0x0 [bgcolor=#FFFF00] [border: none (2px dotted #008000) none (1px solid #000000)]
+                  RenderTableCol {COL} at (0,0) size 0x0 [bgcolor=#C0C0C0]
+                RenderTableSection {TBODY} at (1,0) size 176x36
+                  RenderTableRow {TR} at (0,0) size 176x18
+                    RenderTableCell {TD} at (140,0) size 36x18 [border: none] [r=0 c=0 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32 RTL: "  "
+                    RenderTableCell {TD} at (105,0) size 35x18 [border: none] [r=0 c=1 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32 RTL: "  "
+                    RenderTableCell {TD} at (35,0) size 70x18 [border: none] [r=0 c=2 rs=1 cs=2]
+                      RenderText {#text} at (36,1) size 32x16
+                        text run at (36,1) width 32 RTL: "  "
+                    RenderTableCell {TD} at (0,0) size 35x18 [border: none] [r=0 c=4 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32 RTL: "  "
+                  RenderTableRow {TR} at (0,18) size 176x18
+                    RenderTableCell {TD} at (140,18) size 36x18 [border: none (2px solid #800000) none] [r=1 c=0 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 32x16
+                        text run at (1,1) width 32 RTL: "  "
+                    RenderTableCell {TD} at (105,18) size 35x18 [border: none] [r=1 c=1 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32 RTL: "  "
+                    RenderTableCell {TD} at (69,18) size 36x18 [border: none] [r=1 c=2 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32 RTL: "  "
+                    RenderTableCell {TD} at (35,18) size 34x18 [r=1 c=3 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 32x16
+                        text run at (1,1) width 32 RTL: "  "
+                    RenderTableCell {TD} at (0,18) size 35x18 [border: none] [r=1 c=4 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32 RTL: "  "
+            RenderTableCell {TD} at (187,24) size 186x44 [r=1 c=1 rs=1 cs=1]
+              RenderTable {TABLE} at (4,4) size 178x36 [border: none (1px solid #FF0000) none (1px solid #0000FF)]
+                RenderTableCol {COLGROUP} at (0,0) size 0x0
+                  RenderTableCol {COL} at (0,0) size 0x0
+                  RenderTableCol {COL} at (0,0) size 0x0
+                  RenderTableCol {COL} at (0,0) size 0x0 [bgcolor=#FFFF00] [border: none (1px solid #000000) none (2px dotted #008000)]
+                  RenderTableCol {COL} at (0,0) size 0x0 [bgcolor=#C0C0C0]
+                RenderTableSection {TBODY} at (1,0) size 176x36
+                  RenderTableRow {TR} at (0,0) size 176x18
+                    RenderTableCell {TD} at (0,0) size 36x18 [border: none] [r=0 c=0 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32: "  "
+                    RenderTableCell {TD} at (36,0) size 35x18 [border: none] [r=0 c=1 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 32x16
+                        text run at (1,1) width 32: "  "
+                    RenderTableCell {TD} at (71,0) size 70x18 [border: none] [r=0 c=2 rs=1 cs=2]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32: "  "
+                    RenderTableCell {TD} at (141,0) size 35x18 [border: none] [r=0 c=4 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 32x16
+                        text run at (1,1) width 32: "  "
+                  RenderTableRow {TR} at (0,18) size 176x18
+                    RenderTableCell {TD} at (0,18) size 36x18 [border: none (2px solid #800000)] [r=1 c=0 rs=1 cs=1]
+                      RenderText {#text} at (3,1) size 32x16
+                        text run at (3,1) width 32: "  "
+                    RenderTableCell {TD} at (36,18) size 35x18 [border: none] [r=1 c=1 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 32x16
+                        text run at (1,1) width 32: "  "
+                    RenderTableCell {TD} at (71,18) size 35x18 [border: none] [r=1 c=2 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32: "  "
+                    RenderTableCell {TD} at (106,18) size 35x18 [border: none] [r=1 c=3 rs=1 cs=1]
+                      RenderText {#text} at (2,1) size 32x16
+                        text run at (2,1) width 32: "  "
+                    RenderTableCell {TD} at (141,18) size 35x18 [border: none] [r=1 c=4 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 32x16
+                        text run at (1,1) width 32: "  "
+layer at (8,136) size 784x2 clip at (0,0) size 0x0
+  RenderBlock {HR} at (0,128) size 784x2 [color=#808080] [border: (1px inset #808080)]

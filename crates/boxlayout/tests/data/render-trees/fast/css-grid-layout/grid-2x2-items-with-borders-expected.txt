@@ -1,0 +1,18 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x136
+  RenderBlock {HTML} at (0,0) size 800x136
+    RenderBody {BODY} at (8,8) size 784x120
+      RenderGrid {DIV} at (0,0) size 784x120
+        RenderBlock {DIV} at (0,0) size 374x44 [border: (2px solid #008000) (4px solid #008000) (6px solid #008000) (8px solid #008000)]
+          RenderText {#text} at (8,2) size 20x20
+            text run at (8,2) width 20: "x"
+        RenderBlock {DIV} at (374,0) size 410x44 [border: (10px solid #FFFF00) (12px solid #FFFF00) (14px solid #FFFF00) (16px solid #FFFF00)]
+          RenderText {#text} at (16,10) size 40x20
+            text run at (16,10) width 40: "xx"
+        RenderBlock {DIV} at (0,44) size 374x76 [border: (18px solid #FFFF00) (20px solid #FFFF00) (22px solid #FFFF00) (24px solid #FFFF00)]
+          RenderText {#text} at (24,18) size 60x20
+            text run at (24,18) width 60: "xxx"
+        RenderBlock {DIV} at (374,44) size 410x76 [border: (26px solid #008000) (28px solid #008000) (30px solid #008000) (32px solid #008000)]
+          RenderText {#text} at (32,26) size 80x20
+            text run at (32,26) width 80: "xxxx"

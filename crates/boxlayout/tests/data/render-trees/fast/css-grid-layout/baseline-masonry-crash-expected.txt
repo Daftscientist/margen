@@ -1,0 +1,23 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x16
+        RenderText {#text} at (0,0) size 608x16
+          text run at (0,0) width 608: "This test passes if it does not crash."
+      RenderBlock (anonymous) at (0,32) size 784x64
+        RenderGrid {GRID} at (0,0) size 96x64
+          RenderBlock (anonymous) at (0,0) size 96x16
+            RenderText {#text} at (0,0) size 16x16
+              text run at (0,0) width 16: "<"
+          RenderBlock {ITEM} at (0,16) size 96x16
+            RenderText {#text} at (0,0) size 16x16
+              text run at (0,0) width 16: "3"
+          RenderBlock (anonymous) at (0,32) size 96x16
+            RenderText {#text} at (0,0) size 96x16
+              text run at (0,0) width 96: "/item>"
+          RenderBlock {ITEM} at (0,48) size 96x16
+            RenderText {#text} at (0,0) size 16x16
+              text run at (0,0) width 16: "4"
+          RenderBlock {ITEM} at (0,64) size 96x0

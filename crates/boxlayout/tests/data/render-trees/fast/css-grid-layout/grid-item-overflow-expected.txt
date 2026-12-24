@@ -1,0 +1,36 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x340
+  RenderBlock {HTML} at (0,0) size 800x340
+    RenderBody {BODY} at (8,16) size 784x316
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 720x48
+          text run at (0,0) width 720: "This test checks that implied minimum size of"
+          text run at (0,16) width 656: "grid items is only applied if overflow is"
+          text run at (0,32) width 128: "visible."
+      RenderBlock {P} at (0,64) size 784x76
+        RenderText {#text} at (0,0) size 752x74
+          text run at (0,0) width 720: "The test passes if in the first grid the item"
+          text run at (0,16) width 752: "overflows, in the second one it has scrollbars,"
+          text run at (0,36) width 724: "and in the third one the item doesn't overflow"
+          text run at (0,58) width 484: "but it doesn't have scrollbars."
+      RenderBlock (anonymous) at (0,156) size 784x160
+        RenderGrid {DIV} at (50,50) size 60x60 [border: (5px solid #000000)]
+          RenderBlock {DIV} at (5,5) size 100x100 [color=#00FFFF] [bgcolor=#FF00FF]
+            RenderText {#text} at (0,0) size 100x100
+              text run at (0,0) width 100: "X"
+        RenderText {#text} at (160,122) size 16x16
+          text run at (160,122) width 16: " "
+        RenderGrid {DIV} at (226,50) size 60x60 [border: (5px solid #000000)]
+        RenderText {#text} at (336,122) size 16x16
+          text run at (336,122) width 16: " "
+        RenderGrid {DIV} at (402,50) size 60x60 [border: (5px solid #000000)]
+        RenderText {#text} at (0,0) size 0x0
+layer at (239,227) size 50x50 clip at (239,227) size 35x35 scrollWidth 100 scrollHeight 100
+  RenderBlock {DIV} at (5,5) size 50x50 [color=#00FFFF] [bgcolor=#FF00FF]
+    RenderText {#text} at (0,0) size 100x100
+      text run at (0,0) width 100: "X"
+layer at (415,227) size 50x50 scrollWidth 100 scrollHeight 100
+  RenderBlock {DIV} at (5,5) size 50x50 [color=#00FFFF] [bgcolor=#FF00FF]
+    RenderText {#text} at (0,0) size 100x100
+      text run at (0,0) width 100: "X"

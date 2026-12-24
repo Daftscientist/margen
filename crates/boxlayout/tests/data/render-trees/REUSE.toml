@@ -1,0 +1,16 @@
+# The pages here are WebKit's LayoutTests, prepared for this crate's tests (README.md), and the expected files are what the
+# engine makes of them. The pages carry no notice of their own, so they take the licence the project gives WebKit's files without
+# a notice (scripts/crate-licence.py). The rest is Margen's.
+version = 1
+
+[[annotations]]
+path = ["**/*.html", "**/*-expected.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "The WebKit project authors"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+[[annotations]]
+path = ["README.md", "REUSE.toml", "changes.txt", "make.py", "tests.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Margen contributors"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

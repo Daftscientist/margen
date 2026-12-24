@@ -1,0 +1,14 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x187
+  RenderBlock {HTML} at (0,0) size 800x187
+    RenderBody {BODY} at (8,16) size 784x163
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "This test passes if you see a 100x100px green box"
+          text run at (0,16) width 448: "and scrollbars are disabled."
+layer at (8,64) size 115x115 clip at (8,64) size 100x100
+  RenderGrid {DIV} at (0,48) size 115x115
+    RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 64x16
+        text run at (0,0) width 64: "item"

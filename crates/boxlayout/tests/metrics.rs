@@ -57,7 +57,8 @@ fn a_static_body_measures_from_the_root() {
     assert_eq!((m.offset_left, m.offset_top), (11, 11));
     let body = layout.element_metrics(&doc.node().query_selector("body").unwrap().unwrap()).unwrap();
     assert!(body.offset_parent.is_none());
-    assert_eq!((body.offset_left, body.offset_top), (8, 8));
+    // The body element itself has no offset (CSSOM View 7).
+    assert_eq!((body.offset_left, body.offset_top), (0, 0));
 }
 
 fn laid_out_with_body_margin() -> (domtree::Document, boxlayout::Layout) {

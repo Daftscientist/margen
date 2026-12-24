@@ -1,0 +1,31 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x148
+  RenderBlock {HTML} at (0,0) size 800x148
+    RenderBody {BODY} at (8,16) size 784x116
+      RenderTable {TABLE} at (16,0) size 162x56 [border: (3px solid #FF0000)]
+        RenderTableSection {TBODY} at (3,3) size 156x50
+          RenderTableRow {TR} at (0,2) size 156x46
+            RenderTableCell {TD} at (2,2) size 152x46 [r=0 c=0 rs=1 cs=1]
+              RenderTable {TABLE} at (1,1) size 150x22 [color=#FFFFFF] [bgcolor=#800080]
+                RenderTableSection {TBODY} at (0,0) size 150x22
+                  RenderTableRow {TR} at (0,2) size 150x18
+                    RenderTableCell {TD} at (2,2) size 146x18 [r=0 c=0 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 144x16
+                        text run at (1,1) width 144: "Table One"
+              RenderTable {TABLE} at (1,23) size 150x22 [color=#FFFFFF] [bgcolor=#800080]
+                RenderTableSection {TBODY} at (0,0) size 150x22
+                  RenderTableRow {TR} at (0,2) size 150x18
+                    RenderTableCell {TD} at (2,2) size 146x18 [r=0 c=0 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 144x16
+                        text run at (1,1) width 144: "Table Two"
+      RenderTable {TABLE} at (16,72) size 124x44 [border: (3px solid #FF0000)]
+        RenderTableSection {TBODY} at (3,3) size 118x38
+          RenderTableRow {TR} at (0,2) size 118x34
+            RenderTableCell {TD} at (2,2) size 114x34 [r=0 c=0 rs=1 cs=1]
+              RenderBlock {DIV} at (1,1) size 112x16 [color=#FFFFFF] [bgcolor=#800080]
+                RenderText {#text} at (0,0) size 112x16
+                  text run at (0,0) width 112: "Div One"
+              RenderBlock {DIV} at (1,17) size 112x16 [color=#FFFFFF] [bgcolor=#800080]
+                RenderText {#text} at (0,0) size 112x16
+                  text run at (0,0) width 112: "Div Two"

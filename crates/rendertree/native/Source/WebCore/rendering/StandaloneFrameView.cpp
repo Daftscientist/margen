@@ -4,9 +4,11 @@
 #include "StandaloneFrameView.h"
 
 #include "DocumentInlines.h"
+#include "LocalFrameViewLayoutContext.h"
 #include "RenderTreeAsText.h"
 #include "RenderView.h"
 #include "RenderViewOf.h"
+#include "ScrollableArea.h"
 #include "StyleEnvironment.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -38,6 +40,30 @@ LayoutRect StandaloneFrameViewHost::layoutViewportRectIncludingObscuredInsets() 
     return environment ? LayoutRect { environment->layoutViewportRect() } : LayoutRect { };
 }
 
+void StandaloneFrameViewHost::adjustViewSize()
+{
+    RefPtr frameView = m_document->frameView();
+    CheckedPtr view = renderView();
+    if (!frameView || !view)
+        return;
+    IntRect documentRect = view->documentRect();
+    // This host answers for one kind of view only.
+    static_cast<StandaloneFrameView&>(*frameView).setDocumentRect(documentRect);
+}
+
+void StandaloneFrameViewHost::didLayout(SingleThreadWeakPtr<RenderElement>, bool canDeferUpdateLayerPositions)
+{
+    if (RefPtr frameView = m_document->frameView())
+        frameView->layoutContext().didLayout(canDeferUpdateLayerPositions);
+}
+
+// For the boxes that scroll (`overflow: scroll`), as every browser window answers.
+void StandaloneFrameViewHost::ensureScrollbarsController(ScrollableArea& area, bool update) const
+{
+    if (!update)
+        area.ScrollableArea::createScrollbarsController();
+}
+
 StandaloneFrameView::StandaloneFrameView(Document& document)
     : m_document(document)
     , m_host(document)
@@ -51,6 +77,12 @@ void StandaloneFrameView::updateViewportSize()
 {
     if (auto* environment = m_document->styleEnvironment())
         setFrameRect({ { }, environment->layoutSizeForMediaQueries() });
+}
+
+void StandaloneFrameView::setDocumentRect(const IntRect& rect)
+{
+    setScrollOrigin(IntPoint(-rect.x(), -rect.y()), false, false);
+    setContentsSize(rect.size());
 }
 
 void StandaloneFrameView::writeRenderTreeAsText(TextStream& stream, OptionSet<RenderAsTextFlag> behavior)

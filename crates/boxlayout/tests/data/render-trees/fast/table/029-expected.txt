@@ -1,0 +1,23 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderTable {TABLE} at (0,0) size 784x70
+        RenderTableSection {TBODY} at (0,0) size 784x70
+          RenderTableRow {TR} at (0,0) size 784x70
+layer at (8,8) size 150x70
+  RenderTableCell {TD} at (0,0) size 150x70 [r=0 c=0 rs=1 cs=1]
+    RenderTable {TABLE} at (0,0) size 150x70 [border: (10px outset #000000)]
+      RenderTableSection {TBODY} at (10,10) size 130x50
+        RenderTableRow {TR} at (0,0) size 130x50
+layer at (18,18) size 130x50 clip at (19,19) size 128x48
+  RenderTableCell {TD} at (0,0) size 130x50 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+    RenderText {#text} at (1,1) size 112x48
+      text run at (1,1) width 64: "left"
+      text run at (1,17) width 96: "column"
+      text run at (1,33) width 112: "content"
+layer at (158,8) size 634x70
+  RenderTableCell {TD} at (150,27) size 634x16 [r=0 c=1 rs=1 cs=1]
+    RenderText {#text} at (0,27) size 176x16
+      text run at (0,0) width 176: "second cell"

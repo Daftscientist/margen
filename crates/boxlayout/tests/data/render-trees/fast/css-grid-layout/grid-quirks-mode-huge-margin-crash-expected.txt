@@ -1,0 +1,8 @@
+layer at (0,0) size 800x33554432
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x33554431
+  RenderBlock {HTML} at (0,0) size 800x33554431
+    RenderBody {BODY} at (8,33554431) size 784x0
+      RenderBlock {P} at (0,33554431) size 784x0
+        RenderText {#text} at (0,4) size 644x16
+          text run at (0,4) width 644: "This test has PASSED if it doesn't CRASH."

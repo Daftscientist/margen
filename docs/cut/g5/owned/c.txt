@@ -1,5 +1,4 @@
 layout/algorithms/g5/c/NativeControlLayoutFamily.cpp
-layout/algorithms/g5/c/RenderButtonLayout.cpp
 layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp
 layout/algorithms/g5/c/RenderListBoxLayout.cpp
 layout/algorithms/g5/c/RenderListItemLayout.cpp

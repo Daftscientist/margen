@@ -287,6 +287,10 @@ FloatRect LegacyRenderSVGShape::strokeBoundingBox() const
 FloatRect LegacyRenderSVGShape::calculateStrokeBoundingBox() const
 {
     ASSERT(m_path);
+    // The outline of a stroke is the painter's to work out. A tree without one takes the estimate that repainting uses.
+    if (paintServiceNeverInstalled(*this))
+        return SVGRenderSupport::calculateApproximateStrokeBoundingBox(*this);
+
     FloatRect strokeBoundingBox = m_fillBoundingBox;
 
     if (!style().stroke().isNone()) {

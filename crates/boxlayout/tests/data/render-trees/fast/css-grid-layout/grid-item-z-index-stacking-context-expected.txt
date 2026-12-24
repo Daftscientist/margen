@@ -1,0 +1,29 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x462 layerType: background only
+layer at (8,244) size 200x100
+  RenderBlock zI: -5 {DIV} at (0,0) size 200x100 [bgcolor=#FF0000]
+layer at (8,354) size 200x100
+  RenderBlock zI: -5 {DIV} at (0,0) size 200x100 [bgcolor=#FF0000]
+layer at (208,354) size 200x100
+  RenderBlock zI: -5 {DIV} at (200,0) size 200x100 [bgcolor=#FF0000]
+layer at (0,0) size 800x462 layerType: foreground only
+  RenderBlock {HTML} at (0,0) size 800x462
+    RenderBody {BODY} at (8,16) size 784x438
+      RenderBlock {P} at (0,0) size 784x54
+        RenderText {#text} at (0,4) size 776x50
+          text run at (0,4) width 776: "This test checks that grid items with 'z-index' do"
+          text run at (0,22) width 768: "produce a stacking context and that we honor the"
+          text run at (0,38) width 144: "property."
+      RenderBlock {P} at (0,70) size 784x32
+        RenderText {#text} at (0,0) size 720x32
+          text run at (0,0) width 720: "For this test to pass, there should be no red"
+          text run at (0,16) width 96: "below."
+      RenderGrid {DIV} at (0,118) size 400x100 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 200x100 [bgcolor=#FF0000]
+      RenderGrid {DIV} at (0,228) size 400x100 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 200x100 [bgcolor=#008000]
+      RenderGrid {DIV} at (0,338) size 400x100 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 400x100 [bgcolor=#008000]
+layer at (8,134) size 200x100
+  RenderBlock zI: 10 {DIV} at (0,0) size 200x100 [bgcolor=#008000]

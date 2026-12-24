@@ -1,0 +1,12 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x316
+  RenderBlock {HTML} at (0,0) size 800x316
+    RenderBody {BODY} at (8,8) size 784x300
+      RenderBlock {DIV} at (0,0) size 784x0
+      RenderGrid {DIV} at (0,0) size 784x300
+layer at (8,8) size 784x300 clip at (8,8) size 769x285 scrollHeight 800
+  RenderBlock {DIV} at (0,0) size 784x300
+    RenderBlock {DIV} at (0,0) size 769x800
+      RenderText {#text} at (0,0) size 48x16
+        text run at (0,0) width 48: "AAA"

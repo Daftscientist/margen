@@ -1,0 +1,27 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (680,0) size 120x600
+  RenderBlock {HTML} at (0,0) size 120x600
+    RenderBody {BODY} at (8,8) size 104x584
+      RenderBlock (anonymous) at (0,0) size 32x584
+        RenderText {#text} at (0,0) size 32x544
+          text run at (0,0) width 544: "This test should have two centered"
+          text run at (16,0) width 464: "tables and two centered divs."
+      RenderTable {TABLE} at (32,50) size 20x484 [border: (1px outset #000000)]
+        RenderTableSection {TBODY} at (1,1) size 18x482
+          RenderTableRow {TR} at (0,0) size 18x482
+            RenderTableCell {TD} at (0,0) size 18x482 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 16x480
+                text run at (1,1) width 480: "This table is aligned \"center\""
+      RenderTable {TABLE} at (52,50) size 20x484 [border: (1px outset #000000)]
+        RenderTableSection {TBODY} at (1,1) size 18x482
+          RenderTableRow {TR} at (0,0) size 18x482
+            RenderTableCell {TD} at (0,0) size 18x482 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 16x480
+                text run at (1,1) width 480: "This table is aligned \"CENTER\""
+      RenderBlock {DIV} at (72,0) size 16x584
+        RenderText {#text} at (0,68) size 16x448
+          text run at (0,68) width 448: "This div is aligned \"center\""
+      RenderBlock {DIV} at (88,0) size 16x584
+        RenderText {#text} at (0,68) size 16x448
+          text run at (0,68) width 448: "This div is aligned \"CENTER\""

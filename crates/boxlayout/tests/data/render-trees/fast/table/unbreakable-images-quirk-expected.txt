@@ -1,0 +1,76 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock (anonymous) at (0,0) size 784x16
+        RenderText {#text} at (0,0) size 208x16
+          text run at (0,0) width 208: "No line break"
+      RenderTable {TABLE} at (0,16) size 206x59 [bgcolor=#C0C0C0]
+        RenderTableSection {TBODY} at (0,0) size 206x59
+          RenderTableRow {TR} at (0,2) size 206x55
+            RenderTableCell {TD} at (2,2) size 202x55 [r=0 c=0 rs=1 cs=1]
+              RenderImage {IMG} at (1,1) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (21,38) size 160x16
+                text run at (21,38) width 160: "loremipsum"
+              RenderImage {IMG} at (181,1) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (0,0) size 0x0
+      RenderBlock (anonymous) at (0,93) size 784x16
+        RenderText {#text} at (0,0) size 208x16
+          text run at (0,0) width 208: "No line break"
+      RenderTable {TABLE} at (0,109) size 186x59 [bgcolor=#C0C0C0]
+        RenderTableSection {TBODY} at (0,0) size 186x59
+          RenderTableRow {TR} at (0,2) size 186x55
+            RenderTableCell {TD} at (2,2) size 182x55 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,38) size 160x16
+                text run at (1,38) width 160: "loremipsum"
+              RenderImage {IMG} at (161,1) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (0,0) size 0x0
+      RenderBlock (anonymous) at (0,186) size 784x16
+        RenderText {#text} at (0,0) size 400x16
+          text run at (0,0) width 400: "Line break after the \"a\"."
+      RenderTable {TABLE} at (0,202) size 186x75 [bgcolor=#C0C0C0]
+        RenderTableSection {TBODY} at (0,0) size 186x75
+          RenderTableRow {TR} at (0,2) size 186x71
+            RenderTableCell {TD} at (2,2) size 182x71 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 160x69
+                text run at (1,1) width 16: "a"
+                text run at (1,54) width 160: "loremipsum"
+              RenderImage {IMG} at (161,17) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (0,0) size 0x0
+      RenderBlock (anonymous) at (0,295) size 784x16
+        RenderText {#text} at (0,0) size 400x16
+          text run at (0,0) width 400: "Line break after the \"a\"."
+      RenderTable {TABLE} at (0,311) size 206x112 [bgcolor=#C0C0C0]
+        RenderTableSection {TBODY} at (0,0) size 206x112
+          RenderTableRow {TR} at (0,2) size 206x108
+            RenderTableCell {TD} at (2,2) size 202x108 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,38) size 32x16
+                text run at (1,38) width 32: "a "
+              RenderImage {IMG} at (33,1) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (1,91) size 160x16
+                text run at (1,91) width 160: "loremipsum"
+              RenderImage {IMG} at (161,54) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (0,0) size 0x0
+      RenderBlock (anonymous) at (0,441) size 784x16
+        RenderText {#text} at (0,0) size 448x16
+          text run at (0,0) width 448: "Line break after \"wideword\"."
+      RenderTable {TABLE} at (0,457) size 206x112 [bgcolor=#C0C0C0]
+        RenderTableSection {TBODY} at (0,0) size 206x112
+          RenderTableRow {TR} at (0,2) size 206x108
+            RenderTableCell {TD} at (2,2) size 202x108 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,38) size 144x16
+                text run at (1,38) width 144: "wideword "
+              RenderImage {IMG} at (145,1) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (1,91) size 160x16
+                text run at (1,91) width 160: "loremipsum"
+              RenderImage {IMG} at (161,54) size 20x50 [bgcolor=#ADD8E6]
+              RenderText {#text} at (0,0) size 0x0
+layer at (8,91) size 784x2 clip at (0,0) size 0x0
+  RenderBlock {HR} at (0,83) size 784x2 [color=#808080] [border: (1px inset #808080)]
+layer at (8,184) size 784x2 clip at (0,0) size 0x0
+  RenderBlock {HR} at (0,176) size 784x2 [color=#808080] [border: (1px inset #808080)]
+layer at (8,293) size 784x2 clip at (0,0) size 0x0
+  RenderBlock {HR} at (0,285) size 784x2 [color=#808080] [border: (1px inset #808080)]
+layer at (8,439) size 784x2 clip at (0,0) size 0x0
+  RenderBlock {HR} at (0,431) size 784x2 [color=#808080] [border: (1px inset #808080)]

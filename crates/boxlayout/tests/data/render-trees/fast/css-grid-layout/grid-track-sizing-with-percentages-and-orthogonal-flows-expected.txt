@@ -1,0 +1,95 @@
+layer at (0,0) size 800x1280
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x1280
+  RenderBlock {HTML} at (0,0) size 800x1280
+    RenderBody {BODY} at (0,16) size 800x1264
+      RenderBlock {DIV} at (0,0) size 800x0
+      RenderBlock {P} at (0,0) size 800x48
+        RenderText {#text} at (0,0) size 800x48
+          text run at (0,0) width 752: "This test checks that grid tracks are correctly"
+          text run at (0,16) width 800: "sized when using percentage lengths and orthogonal"
+          text run at (0,32) width 96: "flows."
+      RenderBlock {P} at (0,64) size 800x16
+        RenderText {#text} at (0,0) size 752x16
+          text run at (0,0) width 752: "HORIZONTAL-TB container with VERTICAL-LR items."
+      RenderBlock {P} at (0,372) size 800x16
+        RenderText {#text} at (0,0) size 752x16
+          text run at (0,0) width 752: "HORIZONTAL-TB container with VERTICAL-RL items."
+      RenderBlock {P} at (0,680) size 800x16
+        RenderText {#text} at (0,0) size 752x16
+          text run at (0,0) width 752: "VERTICAL-LR container with HORIZONTAL-TB items."
+      RenderBlock {P} at (0,848) size 800x16
+        RenderText {#text} at (0,0) size 752x16
+          text run at (0,0) width 752: "VERTICAL-RL container with HORIZONTAL-TB items."
+      RenderBlock {P} at (0,1016) size 800x32
+        RenderText {#text} at (0,0) size 800x32
+          text run at (0,0) width 800: "HORIZONTAL-TB container with VERTICAL-LR item with"
+          text run at (0,16) width 256: "percentage gaps."
+      RenderGrid {DIV} at (0,1064) size 100x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 10x170 [bgcolor=#00FFFF]
+          RenderText {#text} at (0,0) size 10x100
+            text run at (0,0) width 100: "XXXX XXXXX"
+layer at (0,112) size 800x260
+  RenderBlock (relative positioned) {DIV} at (0,96) size 800x260
+    RenderGrid {DIV} at (0,0) size 120x260 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 10x50
+          text run at (0,0) width 50: "X X X"
+      RenderBlock {DIV} at (100,0) size 10x110 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 10x110
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (0,130) size 10x110 [bgcolor=#800080]
+        RenderText {#text} at (0,0) size 10x110
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (100,130) size 20x150 [bgcolor=#FFA500]
+        RenderText {#text} at (0,0) size 20x150
+          text run at (0,0) width 150: "X X X X X X X X"
+          text run at (10,0) width 70: "X X X X"
+layer at (0,420) size 800x260
+  RenderBlock (relative positioned) {DIV} at (0,404) size 800x260
+    RenderGrid {DIV} at (0,0) size 120x260 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 10x50
+          text run at (0,0) width 50: "X X X"
+      RenderBlock {DIV} at (100,0) size 10x110 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 10x110
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (0,130) size 10x110 [bgcolor=#800080]
+        RenderText {#text} at (0,0) size 10x110
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (100,130) size 20x150 [bgcolor=#FFA500]
+        RenderText {#text} at (0,0) size 20x150
+          text run at (0,0) width 150: "X X X X X X X X"
+          text run at (10,0) width 70: "X X X X"
+layer at (0,728) size 800x120
+  RenderBlock (relative positioned) {DIV} at (0,712) size 800x120
+    RenderGrid {DIV} at (0,0) size 260x120 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 50x10 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 50x10
+          text run at (0,0) width 50: "X X X"
+      RenderBlock {DIV} at (0,100) size 110x10 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 110x10
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (130,0) size 110x10 [bgcolor=#800080]
+        RenderText {#text} at (0,0) size 110x10
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (130,100) size 150x20 [bgcolor=#FFA500]
+        RenderText {#text} at (0,0) size 150x20
+          text run at (0,0) width 150: "X X X X X X X X"
+          text run at (0,10) width 70: "X X X X"
+layer at (0,896) size 800x120
+  RenderBlock (relative positioned) {DIV} at (0,880) size 800x120
+    RenderGrid {DIV} at (0,0) size 260x120 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 50x10 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 50x10
+          text run at (0,0) width 50: "X X X"
+      RenderBlock {DIV} at (0,100) size 110x10 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 110x10
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (130,0) size 110x10 [bgcolor=#800080]
+        RenderText {#text} at (0,0) size 110x10
+          text run at (0,0) width 110: "X X X X X X"
+      RenderBlock {DIV} at (130,100) size 150x20 [bgcolor=#FFA500]
+        RenderText {#text} at (0,0) size 150x20
+          text run at (0,0) width 150: "X X X X X X X X"
+          text run at (0,10) width 70: "X X X X"

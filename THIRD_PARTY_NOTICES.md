@@ -10,7 +10,8 @@ Each crate's `native/` folder holds the C++ it compiles, most of it WebKit's Web
 
 | Crate | Version | Licence of the crate | Files of WebKit or third-party origin, by licence |
 |---|---|---|---|
-| `boxlayout` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0) | BSD-2-Clause: 150; LGPL-2.1-or-later: 4; BSD-2-Clause AND FSFAP: 1; CC0-1.0: 1; LGPL-2.0-or-later: 1 |
+| `animtimeline` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 120; LGPL-2.1-or-later: 5; LGPL-2.0-or-later: 2 |
+| `boxlayout` | 0.0.1 | LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0) | BSD-2-Clause: 222; LGPL-2.0-or-later: 81; LGPL-2.1-or-later: 14; BSD-3-Clause: 5; LGPL-2.0-only: 5; LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only: 2; BSD-2-Clause AND FSFAP: 1; CC0-1.0: 1 |
 | `cssparse` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 960; LGPL-2.0-or-later: 95; BSD-3-Clause: 58; LGPL-2.1-or-later: 6 |
 | `cssstyle` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 334; LGPL-2.0-or-later: 68; LGPL-2.1-or-later: 29; BSD-3-Clause: 16 |
 | `domtree` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 774; LGPL-2.0-or-later: 309; BSD-3-Clause: 148; LGPL-2.1-or-later: 72; LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only: 2; (LGPL-2.0-or-later OR MPL-1.1 OR GPL-2.0-only) AND LGPL-2.1-or-later: 1 |
@@ -26,6 +27,7 @@ Each crate's `native/` folder holds the C++ it compiles, most of it WebKit's Web
 | `margen-skia` | 0.0.1 | BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT | BSD-3-Clause: 3002; MIT: 2; BSD-2-Clause: 1; CC0-1.0: 1 |
 | `margen-wtf` | 0.0.1 | LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND MPL-1.1 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT | BSD-2-Clause: 664; LGPL-2.0-or-later: 84; BSD-3-Clause: 66; BSD-2-Clause AND MIT: 5; LGPL-2.1-or-later: 5; Apache-2.0: 3; CC0-1.0 AND MIT: 3; MPL-1.1: 3; MIT: 2; (LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only) AND BSD-3-Clause: 1; Apache-2.0 AND MIT: 1; ISC: 1; LGPL-2.0-only: 1; LGPL-2.1-only OR MPL-1.1 OR GPL-2.0-only: 1 |
 | `markdom` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 79; LGPL-2.0-or-later: 22; BSD-3-Clause: 2; LGPL-2.1-or-later: 2 |
+| `rendertree` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | LGPL-2.1-or-later: 299; BSD-2-Clause: 238; LGPL-2.0-or-later: 188; BSD-3-Clause: 24; LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only: 4 |
 | `resload` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 93; LGPL-2.0-or-later: 18; LGPL-2.1-or-later: 14; BSD-3-Clause: 9 |
 | `svgdom` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | LGPL-2.0-or-later: 308; BSD-2-Clause: 223; LGPL-2.1-or-later: 21; BSD-3-Clause: 6 |
 | `textshape` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0) | BSD-2-Clause: 21; LGPL-2.1-or-later: 3; CC0-1.0: 1; LGPL-2.0-or-later: 1; OFL-1.1: 1 |

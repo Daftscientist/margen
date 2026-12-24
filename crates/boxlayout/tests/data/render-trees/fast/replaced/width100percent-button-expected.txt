@@ -1,0 +1,53 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock (anonymous) at (0,0) size 784x16
+        RenderText {#text} at (0,0) size 784x16
+          text run at (0,0) width 784: "The following sets of buttons should not overlap."
+      RenderTable {TABLE} at (0,16) size 784x29
+        RenderTableSection {TBODY} at (0,0) size 784x29
+          RenderTableRow {TR} at (0,1) size 784x27
+            RenderTableCell {TD} at (1,1) size 146x27 [r=0 c=0 rs=1 cs=1]
+              RenderButton {INPUT} at (1,1) size 144x25 [color=#000000CC] [bgcolor=#C0C0C0] [border: (2px outset #C0C0C0)]
+                RenderBlock (anonymous) at (8,4) size 128x16
+                  RenderText at (0,0) size 128x16
+                    text run at (0,0) width 128: "New Mail"
+            RenderTableCell {TD} at (148,1) size 98x27 [r=0 c=1 rs=1 cs=1]
+              RenderButton {INPUT} at (1,1) size 96x25 [color=#000000CC] [bgcolor=#C0C0C0] [border: (2px outset #C0C0C0)]
+                RenderBlock (anonymous) at (8,4) size 80x16
+                  RenderText at (0,0) size 80x16
+                    text run at (0,0) width 80: "Reply"
+            RenderTableCell {TD} at (247,1) size 162x27 [r=0 c=2 rs=1 cs=1]
+              RenderButton {INPUT} at (1,1) size 160x25 [color=#000000CC] [bgcolor=#C0C0C0] [border: (2px outset #C0C0C0)]
+                RenderBlock (anonymous) at (8,4) size 144x16
+                  RenderText at (0,0) size 144x16
+                    text run at (0,0) width 144: "Reply All"
+            RenderTableCell {TD} at (410,5) size 373x19 [r=0 c=3 rs=1 cs=1]
+              RenderText {#text} at (1,5) size 16x17
+                text run at (1,1) width 16: " "
+      RenderBlock (anonymous) at (0,45) size 784x32
+        RenderBR {BR} at (0,0) size 0x16
+        RenderBR {BR} at (0,16) size 0x16
+      RenderTable {TABLE} at (0,77) size 784x29
+        RenderTableSection {TBODY} at (0,0) size 784x29
+          RenderTableRow {TR} at (0,1) size 784x27
+            RenderTableCell {TD} at (1,1) size 146x27 [r=0 c=0 rs=1 cs=1]
+              RenderButton {INPUT} at (1,1) size 144x25 [color=#000000CC] [bgcolor=#C0C0C0] [border: (2px outset #C0C0C0)]
+                RenderBlock (anonymous) at (8,4) size 128x16
+                  RenderText at (0,0) size 128x16
+                    text run at (0,0) width 128: "New Mail"
+            RenderTableCell {TD} at (148,1) size 98x27 [r=0 c=1 rs=1 cs=1]
+              RenderButton {INPUT} at (1,1) size 96x25 [color=#000000CC] [bgcolor=#C0C0C0] [border: (2px outset #C0C0C0)]
+                RenderBlock (anonymous) at (8,4) size 80x16
+                  RenderText at (0,0) size 80x16
+                    text run at (0,0) width 80: "Reply"
+            RenderTableCell {TD} at (247,1) size 162x27 [r=0 c=2 rs=1 cs=1]
+              RenderButton {INPUT} at (1,1) size 160x25 [color=#000000CC] [bgcolor=#C0C0C0] [border: (2px outset #C0C0C0)]
+                RenderBlock (anonymous) at (8,4) size 144x16
+                  RenderText at (0,0) size 144x16
+                    text run at (0,0) width 144: "Reply All"
+            RenderTableCell {TD} at (410,5) size 373x19 [r=0 c=3 rs=1 cs=1]
+              RenderText {#text} at (1,5) size 16x17
+                text run at (1,1) width 16: " "
