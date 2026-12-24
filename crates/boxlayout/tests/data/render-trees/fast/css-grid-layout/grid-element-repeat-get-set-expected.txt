@@ -1,0 +1,24 @@
+layer at (0,0) size 808x6110
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x6110
+  RenderBlock {HTML} at (0,0) size 800x6110
+    RenderBody {BODY} at (8,8) size 784x6094
+      RenderGrid {DIV} at (0,0) size 800x600 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,600) size 0x18 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,618) size 800x600 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,1218) size 800x600 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 33x44
+        RenderBlock {DIV} at (400,44) size 66x77
+      RenderGrid {DIV} at (0,1818) size 800x600 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 33x44
+        RenderBlock {DIV} at (33,10) size 66x77
+      RenderGrid {DIV} at (0,2418) size 800x600 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 33x44
+        RenderBlock {DIV} at (33,10) size 66x77
+      RenderGrid {DIV} at (0,3018) size 800x600 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,3618) size 800x600 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,4218) size 800x600 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,4818) size 800x600 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 33x44
+      RenderGrid {DIV} at (0,5418) size 800x600 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,6018) size 784x76 [bgcolor=#808080]

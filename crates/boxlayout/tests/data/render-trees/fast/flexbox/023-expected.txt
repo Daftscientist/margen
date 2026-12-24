@@ -1,0 +1,23 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x112
+        RenderText {#text} at (0,0) size 784x112
+          text run at (0,0) width 704: "You should see a single 100x100 green square"
+          text run at (0,16) width 736: "below. If your browser supports the display of"
+          text run at (0,32) width 768: "ALT text, you should see the word \"Image\" inside"
+          text run at (0,48) width 288: "the green square. "
+          text run at (288,48) width 448: "If you see any red, then the"
+          text run at (0,64) width 272: "test has failed. "
+          text run at (272,64) width 464: "This test is checking to make"
+          text run at (0,80) width 784: "sure replaced elements inside boxes get stretched"
+          text run at (0,96) width 80: "when "
+        RenderInline {CODE} at (80,96) size 288x16
+          RenderText {#text} at (80,96) size 288x16
+            text run at (80,96) width 288: "box-align: stretch"
+        RenderText {#text} at (368,96) size 224x16
+          text run at (368,96) width 224: " is specified."
+      RenderDeprecatedFlexibleBox {DIV} at (0,128) size 100x100 [bgcolor=#FF0000]
+        RenderImage {IMG} at (0,0) size 100x100 [bgcolor=#008000]

@@ -1,0 +1,25 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x588
+  RenderBlock {HTML} at (0,0) size 800x588
+    RenderBody {BODY} at (8,16) size 784x564
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 704: "Test that specifying the track breadth sizes"
+          text run at (0,16) width 768: "works properly with all the allowed length types"
+          text run at (0,32) width 496: "and in different writing modes."
+      RenderGrid {DIV} at (0,64) size 784x160 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x60 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (100,0) size 80x60 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (0,60) size 100x100 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,60) size 80x100 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,224) size 160x180 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 60x100 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (0,100) size 60x80 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (60,0) size 100x100 [bgcolor=#800080]
+        RenderBlock {DIV} at (60,100) size 100x80 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,404) size 784x160 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x60 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (100,0) size 80x60 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (0,60) size 100x100 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,60) size 80x100 [bgcolor=#FFA500]

@@ -1,0 +1,21 @@
+layer at (0,0) size 800x656
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x656
+  RenderBlock {HTML} at (0,0) size 800x656
+    RenderBody {BODY} at (8,8) size 784x640
+      RenderGrid {DIV} at (0,0) size 160x160 [border: (5px dashed #FF00FF)]
+        RenderBlock {DIV} at (5,5) size 150x150 [border: (50px solid #00FFFA80)]
+          RenderText {#text} at (50,50) size 50x50
+            text run at (50,50) width 50: "X"
+      RenderGrid {DIV} at (0,160) size 160x160 [border: (5px dashed #FF00FF)]
+        RenderBlock {DIV} at (5,5) size 150x150 [border: (50px solid #00FFFA80)]
+          RenderText {#text} at (50,50) size 50x50
+            text run at (50,50) width 50: "X"
+      RenderGrid {DIV} at (0,320) size 160x160 [border: (5px dashed #FF00FF)]
+        RenderBlock {DIV} at (5,5) size 150x150 [border: (50px solid #00FFFA80)]
+          RenderText {#text} at (50,50) size 50x50
+            text run at (50,50) width 50: "X"
+      RenderGrid {DIV} at (0,480) size 160x160 [border: (5px dashed #FF00FF)]
+        RenderBlock {DIV} at (5,5) size 150x150 [border: (50px solid #00FFFA80)]
+          RenderText {#text} at (50,50) size 50x50
+            text run at (50,50) width 50: "X"

@@ -89,6 +89,7 @@ dependencies = [
  "margen-build",
  "margen-wtf",
  "markdom",
+ "rendertree",
  "resload",
  "svgdom",
  "textshape",

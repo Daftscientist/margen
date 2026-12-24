@@ -1,0 +1,24 @@
+layer at (0,0) size 1008x3054
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x3054
+  RenderBlock {HTML} at (0,0) size 800x3054
+    RenderBody {BODY} at (8,8) size 784x3038
+      RenderBlock {DIV} at (0,0) size 784x38
+        RenderText {#text} at (0,0) size 704x36
+          text run at (0,0) width 704: "This test checks that negative grid position"
+          text run at (0,20) width 436: "indexes don't make us crash."
+      RenderBlock {DIV} at (0,38) size 1000x1000
+        RenderGrid {DIV} at (0,0) size 1000x10 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 120x10
+            RenderText {#text} at (0,0) size 120x10
+              text run at (0,0) width 120: "XXXXX XXXXXX"
+      RenderBlock {DIV} at (0,1038) size 1000x1000
+        RenderGrid {DIV} at (0,0) size 1000x10 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 120x10
+            RenderText {#text} at (0,0) size 120x10
+              text run at (0,0) width 120: "XXXXX XXXXXX"
+      RenderBlock {DIV} at (0,2038) size 1000x1000
+        RenderGrid {DIV} at (0,0) size 1000x10 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 120x10
+            RenderText {#text} at (0,0) size 120x10
+              text run at (0,0) width 120: "XXXXX XXXXXX"

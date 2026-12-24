@@ -1,0 +1,10 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+<style>
+*:not(style):not(script) {
+    display: grid-lanes;
+    grid-template-rows: subgrid repeat(auto-fill, []) repeat(4, []);
+}
+</style>
+
+<p>This test passes if it does not crash.</p>
+<fieldset><legend><div></div></legend></fieldset>

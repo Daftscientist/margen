@@ -1,0 +1,57 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x520
+  RenderBlock {HTML} at (0,0) size 800x520
+    RenderBody {BODY} at (8,16) size 784x494
+      RenderBlock {DIV} at (0,0) size 784x0
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 736x48
+          text run at (0,0) width 688: "This test checks that percentage tracks are"
+          text run at (0,16) width 736: "properly resolved for absolute positioned grid"
+          text run at (0,32) width 176: "containers."
+layer at (18,80) size 100x100
+  RenderBlock (relative positioned) {DIV} at (10,64) size 100x100
+layer at (18,80) size 30x10
+  RenderGrid (positioned) {DIV} at (0,0) size 30x10 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (18,190) size 100x100
+  RenderBlock (relative positioned) {DIV} at (10,174) size 100x100
+layer at (18,190) size 100x100
+  RenderGrid (positioned) {DIV} at (0,0) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (18,300) size 100x100
+  RenderBlock (relative positioned) {DIV} at (10,284) size 100x100
+layer at (18,300) size 60x20
+  RenderGrid (positioned) {DIV} at (0,0) size 60x20 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 36x5 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (36,0) size 24x5 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (0,5) size 36x15 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (36,5) size 24x15 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (18,410) size 100x100
+  RenderBlock (relative positioned) {DIV} at (10,394) size 100x100
+layer at (18,410) size 100x100
+  RenderGrid (positioned) {DIV} at (0,0) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 60x25 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (60,0) size 40x25 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (0,25) size 60x75 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (60,25) size 40x75 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"

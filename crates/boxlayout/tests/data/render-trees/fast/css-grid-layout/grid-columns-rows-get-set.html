@@ -1,0 +1,801 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+<html>
+<head>
+<style>
+/*
+    Take every possible line break so the box width is the width of largest
+    unbreakable line box.
+*/
+.min-content {
+    /* Webkit, but not actually implemented outside deprecated flexbox */
+    width: min-intrinsic;
+    width: -webkit-min-content;
+    width: -moz-min-content;
+    width: min-content;
+}
+
+.max-content {
+    width: -webkit-max-content;
+    width: -moz-max-content;
+    width: max-content;
+}
+
+/*
+    Identical to auto except for elements with an instrinsic width like an
+    img where this overrides the intrinsic width to get regular block "auto".
+*/
+.fill-available {
+    width: -webkit-fill-available;
+    /* Firefox is missing the fill- prefix because they followed an older spec */
+    width: -moz-available;
+    width: fill-available;
+}
+
+/*
+   Shrink wrap just like floating.
+   max(min-content, min(max-content, fill-available))
+*/
+.fit-content {
+    /* Webkit, but only outside a deprecated flexbox. */
+    width: intrinsic;
+    width: -webkit-fit-content;
+    width: -moz-fit-content;
+    width: fit-content;
+}
+
+.max-width-min-content {
+    max-width: -webkit-min-content;
+    max-width: -moz-min-content;
+    max-width: min-content;
+}
+
+.max-width-max-content {
+    max-width: -webkit-max-content;
+    max-width: -moz-max-content;
+    max-width: max-content;
+}
+
+.max-width-fill-available {
+    max-width: -webkit-fill-available;
+    max-width: -moz-available;
+    max-width: fill-available;
+}
+
+.max-width-fit-content {
+    max-width: intrinsic;
+    max-width: -webkit-fit-content;
+    max-width: -moz-fit-content;
+    max-width: fit-content;
+}
+
+.min-width-min-content {
+    min-width: -webkit-min-content;
+    min-width: -moz-min-content;
+    min-width: min-content;
+}
+
+.min-width-max-content {
+    min-width: -webkit-max-content;
+    min-width: -moz-max-content;
+    min-width: max-content;
+}
+
+.min-width-fill-available {
+    min-width: -webkit-fill-available;
+    min-width: -moz-available;
+    min-width: fill-available;
+}
+
+.min-width-fit-content {
+    min-width: intrinsic;
+    min-width: -webkit-fit-content;
+    min-width: -moz-fit-content;
+    min-width: fit-content;
+}
+</style>
+<style>
+.grid {
+    display: grid;
+    background-color: grey;
+}
+
+.inline-grid {
+    display: inline-grid;
+    background-color: grey;
+}
+
+.firstRowFirstColumn {
+    background-color: blue;
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.onlyFirstRowOnlyFirstColumn {
+    background-color: blue;
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+}
+
+.firstRowSecondColumn {
+    background-color: lime;
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.onlyFirstRowOnlySecondColumn {
+    background-color: lime;
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+}
+
+.firstRowThirdColumn {
+    background-color: magenta;
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.firstRowFourthColumn {
+    background-color: green;
+    grid-column: 4;
+    grid-row: 1;
+}
+
+.secondRowFirstColumn {
+    background-color: purple;
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.onlySecondRowOnlyFirstColumn {
+    background-color: purple;
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+}
+
+.secondRowSecondColumn {
+    background-color: orange;
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.onlySecondRowOnlySecondColumn {
+    background-color: orange;
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
+}
+
+.endSecondRowEndSecondColumn {
+    background-color: orange;
+    grid-column-end: 3;
+    grid-row-end: 3;
+}
+
+.secondRowThirdColumn {
+    background-color: navy;
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.secondRowFourthColumn {
+    background-color: pink;
+    grid-column: 4;
+    grid-row: 2;
+}
+
+.thirdRowFirstColumn {
+    background-color: olive;
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.thirdRowSecondColumn {
+    background-color: maroon;
+    grid-column: 2;
+    grid-row: 3;
+}
+
+.thirdRowThirdColumn {
+    background-color: yellow;
+    grid-column: 3;
+    grid-row: 3;
+}
+
+.fourthRowFirstColumn {
+    background-color: red;
+    grid-column: 1;
+    grid-row: 4;
+}
+
+.fourthRowSecondColumn {
+    background-color: aqua;
+    grid-column: 2;
+    grid-row: 4;
+}
+
+.firstRowThirdColumn {
+    background-color: magenta;
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.secondRowThirdColumn {
+    background-color: navy;
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.firstRowFourthColumn {
+    background-color: green;
+    grid-column: 4;
+    grid-row: 1;
+}
+
+.secondRowFourthColumn {
+    background-color: pink;
+    grid-column: 4;
+    grid-row: 2;
+}
+
+.firstAutoRowSecondAutoColumn {
+    grid-row: 1 / auto;
+    grid-column: 2 / auto;
+}
+
+.autoLastRowAutoLastColumn {
+    grid-row: auto / -1;
+    grid-column: auto / -1;
+}
+
+.autoSecondRowAutoFirstColumn {
+    grid-row: auto / 2;
+    grid-column: auto / 1;
+}
+
+.firstRowBothColumn {
+    grid-row: 1;
+    grid-column: 1 / -1;
+}
+
+.secondRowBothColumn {
+    grid-row: 2;
+    grid-column: 1 / -1;
+}
+
+.bothRowFirstColumn {
+    grid-row: 1 / -1;
+    grid-column: 1;
+}
+
+.bothRowSecondColumn {
+    grid-row: 1 / -1;
+    grid-column: 2;
+}
+
+.bothRowBothColumn {
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+}
+
+/* Auto column / row. */
+.autoRowAutoColumn {
+    background-color: pink;
+    grid-column: auto;
+    grid-row: auto;
+}
+
+.firstRowAutoColumn {
+    background-color: blue;
+    grid-column: auto;
+    grid-row: 1;
+}
+
+.secondRowAutoColumn {
+    background-color: purple;
+    grid-column: auto;
+    grid-row: 2;
+}
+
+.thirdRowAutoColumn {
+    background-color: navy;
+    grid-column: auto;
+    grid-row: 3;
+}
+
+.autoRowFirstColumn {
+    background-color: lime;
+    grid-column: 1;
+    grid-row: auto;
+}
+
+.autoRowSecondColumn {
+    background-color: orange;
+    grid-column: 2;
+    grid-row: auto;
+}
+
+.autoRowThirdColumn {
+    background-color: magenta;
+    grid-column: 3;
+    grid-row: auto;
+}
+
+.autoRowAutoColumnSpanning2 {
+    background-color: maroon;
+    grid-column: span 2;
+    grid-row: auto;
+}
+
+.autoRowSpanning2AutoColumn {
+    background-color: aqua;
+    grid-column: auto;
+    grid-row: span 2;
+}
+
+.autoRowSpanning2AutoColumnSpanning3 {
+    background-color: olive;
+    grid-column: span 3;
+    grid-row: span 2;
+}
+
+.autoRowSpanning3AutoColumnSpanning2 {
+    background-color: indigo;
+    grid-column: span 2;
+    grid-row: span 3;
+}
+
+.autoRowFirstColumnSpanning2 {
+    background-color: maroon;
+    grid-column: 1 / span 2;
+    grid-row: auto;
+}
+
+.autoRowSecondColumnSpanning2 {
+    background-color: olive;
+    grid-column: 2 / span 2;
+    grid-row: auto;
+}
+
+.firstRowSpanning2AutoColumn {
+    background-color: maroon;
+    grid-column: auto;
+    grid-row: 1 / span 2;
+    height: 100%;
+}
+
+.secondRowSpanning2AutoColumn {
+    background-color: olive;
+    grid-column: auto;
+    grid-row: 2 / span 2;
+    height: 100%;
+}
+
+/* Grid element flow. */
+.gridAutoFlowColumnSparse {
+    grid-auto-flow: column;
+}
+
+.gridAutoFlowColumnDense {
+    grid-auto-flow: column dense;
+}
+
+.gridAutoFlowRowSparse {
+    grid-auto-flow: row;
+}
+
+.gridAutoFlowRowDense {
+    grid-auto-flow: row dense;
+}
+
+/* This rule makes sure the container is smaller than any grid items to avoid distributing any extra logical space to them. */
+.constrainedContainer {
+    width: 10px;
+    height: 10px;
+}
+
+.unconstrainedContainer {
+    width: 1000px;
+    height: 1000px;
+}
+
+.sizedToGridArea {
+    font: 10px/1 Ahem;
+    /* Make us fit our grid area. */
+    width: 100%;
+    height: 100%;
+}
+
+.verticalRL {
+    writing-mode: vertical-rl;
+    -webkit-writing-mode: vertical-rl;
+}
+.verticalLR {
+    writing-mode: vertical-lr;
+    -webkit-writing-mode: vertical-lr;
+}
+.horizontalTB {
+    writing-mode: horizontal-tb;
+    -webkit-writing-mode: horizontal-tb;
+}
+.horizontalBT {
+    writing-mode: horizontal-bt;
+    -webkit-writing-mode: horizontal-bt;
+}
+.directionRTL {
+    direction: rtl;
+}
+.directionLTR {
+    direction: ltr;
+}
+</style>
+<style>
+/* align-self */
+.alignSelfAuto { align-self: auto; }
+.alignSelfStretch { align-self: stretch; }
+.alignSelfStart { align-self: start; }
+.alignSelfEnd { align-self: end; }
+.alignSelfCenter { align-self: center; }
+.alignSelfRight { align-self: right; }
+.alignSelfLeft { align-self: left; }
+
+.alignSelfFlexStart { align-self: flex-start; }
+.alignSelfFlexEnd { align-self: flex-end; }
+
+.alignSelfSelfStart { align-self: self-start; }
+.alignSelfSelfEnd { align-self: self-end; }
+
+.alignSelfCenterSafe { align-self: safe center; }
+.alignSelfCenterUnsafe { align-self: unsafe center; }
+.alignSelfEndSafe { align-self: safe end; }
+.alignSelfEndUnsafe { align-self: unsafe end; }
+
+.alignSelfBaseline { align-self: baseline; }
+
+/* align-items */
+.alignItemsAuto { align-items: auto; }
+.alignItemsStretch { align-items: stretch; }
+.alignItemsStart { align-items: start; }
+.alignItemsCenter { align-items: center; }
+.alignItemsEnd { align-items: end; }
+.alignItemsBaseline { align-items: baseline; }
+
+.alignItemsCenterSafe { align-items: safe center; }
+.alignItemsCenterUnsafe { align-items: unsafe center; }
+.alignItemsEndSafe { align-items: safe end; }
+.alignItemsEndUnsafe { align-items: unsafe end; }
+
+/* align-content */
+.alignContentBaseline { align-content: baseline; }
+.alignContentLastBaseline { align-content: last-baseline; }
+.alignContentStart { align-content: start; }
+.alignContentEnd { align-content: end; }
+.alignContentCenter { align-content: center; }
+.alignContentLeft { align-content: left; }
+.alignContentRight { align-content: right; }
+.alignContentFlexStart { align-content: flex-start; }
+.alignContentFlexEnd { align-content: flex-end; }
+.alignContentSpaceBetween { align-content: space-between; }
+.alignContentSpaceAround { align-content: space-around; }
+.alignContentSpaceEvenly { align-content: space-evenly; }
+.alignContentStretch { align-content: stretch; }
+
+/* justify-self */
+.justifySelfAuto { justify-self: auto; }
+.justifySelfStretch { justify-self: stretch; }
+.justifySelfStart { justify-self: start; }
+.justifySelfCenter { justify-self: center; }
+.justifySelfEnd { justify-self: end; }
+.justifySelfRight { justify-self: right; }
+.justifySelfLeft { justify-self: left; }
+
+.justifySelfFlexStart { justify-self: flex-start; }
+.justifySelfFlexEnd { justify-self: flex-end; }
+
+.justifySelfSelfStart { justify-self: self-start; }
+.justifySelfSelfEnd { justify-self: self-end; }
+
+.justifySelfCenterSafe { justify-self: safe center; }
+.justifySelfCenterUnsafe { justify-self: unsafe center; }
+
+.justifySelfBaseline { justify-self: baseline; }
+
+/* justify-items */
+.justifyItemsAuto { justify-items: auto; }
+.justifyItemsStretch { justify-items: stretch; }
+.justifyItemsStart { justify-items: start; }
+.justifyItemsCenter { justify-items: center; }
+.justifyItemsEnd { justify-items: end; }
+.justifyItemsLeft { justify-items: left; }
+.justifyItemsRight { justify-items: right; }
+
+.justifyItemsCenterSafe { justify-items: safe center; }
+.justifyItemsCenterUnsafe { justify-items: unsafe center; }
+.justifyItemsEndSafe { justify-items: safe end; }
+.justifyItemsEndUnsafe { justify-items: unsafe end; }
+
+.justifyItemsBaseline { justify-items: baseline; }
+
+/* justify-content */
+.justifyContentBaseline { justify-content: baseline; }
+.justifyContentLastBaseline { justify-content: last-baseline; }
+.justifyContentStart { justify-content: start; }
+.justifyContentEnd { justify-content: end; }
+.justifyContentCenter { justify-content: center; }
+.justifyContentLeft { justify-content: left; }
+.justifyContentRight { justify-content: right; }
+.justifyContentFlexStart { justify-content: flex-start; }
+.justifyContentFlexEnd { justify-content: flex-end; }
+.justifyContentSpaceBetween { justify-content: space-between; }
+.justifyContentSpaceAround { justify-content: space-around; }
+.justifyContentSpaceEvenly { justify-content: space-evenly; }
+.justifyContentStretch { justify-content: stretch; }
+
+/* Both align-items and justify-items */
+.itemsNormal {
+    align-items: normal;
+    justify-items: normal;
+}
+
+.itemsStretch {
+    align-items: stretch;
+    justify-items: stretch;
+}
+
+.itemsStart {
+    align-items: start;
+    justify-items: start;
+}
+
+.itemsCenter {
+    align-items: center;
+    justify-items: center;
+}
+
+.itemsEnd {
+    align-items: end;
+    justify-items: end;
+}
+
+.itemsSelfStart {
+    align-items: self-start;
+    justify-items: self-start;
+}
+
+.itemsSelfEnd {
+    align-items: self-end;
+    justify-items: self-end;
+}
+.itemsBaseline {
+    align-items: baseline;
+    justify-items: baseline;
+}
+
+/* Both align-self and justify-self */
+.selfStretch {
+    align-self: stretch;
+    justify-self: stretch;
+}
+.selfStart {
+    align-self: start;
+    justify-self: start;
+}
+.selfEnd {
+    align-self: end;
+    justify-self: end;
+}
+.selfCenter {
+    align-self: center;
+    justify-self: center;
+}
+.selfRight {
+    align-self: right;
+    justify-self: right;
+}
+.selfLeft {
+    align-self: left;
+    justify-self: left;
+}
+.selfSelfStart {
+    align-self: self-start;
+    justify-self: self-start;
+}
+.selfSelfEnd {
+    align-self: self-end;
+    justify-self: self-end;
+}
+.selfBaseline {
+    align-self: baseline;
+    justify-self: baseline;
+}
+
+/* Both align-content and justify-content */
+.contentStart {
+    align-content: start;
+    justify-content: start;
+}
+.contentCenter {
+    align-content: center;
+    justify-content: center;
+}
+.contentEnd {
+    align-content: end;
+    justify-content: end;
+}
+
+.contentCenterSafe {
+    align-content: safe center;
+    justify-content: safe center;
+}
+
+.contentCenterUnsafe {
+    align-content: unsafe center;
+    justify-content: unsafe center;
+}
+
+.contentEndSafe {
+    align-content: safe end;
+    justify-content: safe end;
+}
+
+.contentEndUnsafe {
+    align-content: unsafe end;
+    justify-content: unsafe end;
+}
+
+.contentSpaceBetween {
+    justify-content: space-between;
+    align-content: space-between;
+}
+
+.contentSpaceAround {
+    justify-content: space-around;
+    align-content: space-around;
+}
+
+.contentSpaceEvenly {
+    justify-content: space-evenly;
+    align-content: space-evenly;
+}
+
+.contentStretch {
+    justify-content: stretch;
+    align-content: stretch;
+}
+</style>
+<style>
+.definite {
+    /* Give an explicit size to the grid so that percentage grid tracks have a consistent resolution */
+    width: 800px;
+    height: 600px;
+}
+.gridItem {
+    grid-column: 1;
+    grid-row: 1;
+    width: 7px;
+    height: 16px;
+}
+.gridItem2 {
+    grid-column: 1;
+    grid-row: 1;
+    width: 17px;
+    height: 3px;
+}
+.gridWithNone {
+    grid-template-columns: none;
+    grid-template-rows: none;
+}
+.gridWithFixed {
+    grid-template-columns: 10px;
+    grid-template-rows: 15px;
+}
+.gridWithPercent {
+    grid-template-columns: 50%;
+    grid-template-rows: 25%;
+}
+.gridWithAuto {
+    grid-template-columns: auto;
+    grid-template-rows: auto;
+}
+.gridWithEM {
+    grid-template-columns: 10em;
+    grid-template-rows: 15em;
+    font: 10px Ahem;
+}
+.gridWithViewPortPercentage {
+    grid-template-columns: 8vw;
+    grid-template-rows: 10vh;
+}
+.gridWithFitContent {
+    grid-template-columns: fit-content;
+    grid-template-rows: fit-content;
+}
+.gridWithFitAvailable {
+    grid-template-columns: -webkit-fit-available;
+    grid-template-rows: -webkit-fit-available;
+}
+.gridWithMinMax {
+    grid-template-columns: minmax(10%, 15px);
+    grid-template-rows: minmax(20px, 50%);
+}
+.gridWithMinContent {
+    grid-template-columns: min-content;
+    grid-template-rows: min-content;
+}
+.gridWithMaxContent {
+    grid-template-columns: max-content;
+    grid-template-rows: max-content;
+}
+.gridWithFraction {
+    grid-template-columns: 1fr;
+    grid-template-rows: 2fr;
+}
+.gridWithCalc {
+    grid-template-columns: calc(150px);
+    grid-template-rows: calc(75px);
+}
+.gridWithCalcComplex {
+    grid-template-columns: calc(50% + 150px);
+    grid-template-rows: calc(65% + 75px);
+}
+.gridWithCalcInsideMinMax {
+    grid-template-columns: minmax(10%, calc(15px));
+    grid-template-rows: minmax(calc(20px), 50%);
+}
+.gridWithCalcComplexInsideMinMax {
+    grid-template-columns: minmax(10%, calc(50% + 15px));
+    grid-template-rows: minmax(calc(20px + 10%), 50%);
+}
+.gridWithAutoInsideMinMax {
+    grid-template-columns: minmax(auto, 20px);
+    grid-template-rows: minmax(max-content, auto);
+}
+.gridWithFitContentFunction {
+    grid-template-columns: fit-content(30%);
+    grid-template-rows: fit-content(20px):
+}
+</style>
+
+</head>
+<body>
+<div class="grid definite gridWithNone" id="gridWithNoneElement"></div>
+<div class="grid definite gridWithFixed" id="gridWithFixedElement"></div>
+<div class="grid definite gridWithPercent" id="gridWithPercentElement"></div>
+<div class="grid min-content gridWithPercent" id="gridWithPercentWithoutSize"></div>
+<div class="grid min-content gridWithPercent" id="gridWithPercentWithoutSizeWithChildren">
+    <div class="gridItem"></div>
+</div>
+<div class="grid definite gridWithAuto contentStart" id="gridWithAutoElement"></div>
+<div class="grid definite gridWithAuto contentStart" id="gridWithAutoWithoutSizeElement"></div>
+<div class="grid definite gridWithAuto contentStart fontSpec" id="gridWithAutoWithChildrenElement">
+  <div class="gridItem"></div>
+</div>
+<div class="grid definite gridWithEM" id="gridWithEMElement"></div>
+<div class="grid definite gridWithViewPortPercentage" id="gridWithViewPortPercentageElement"></div>
+<div class="grid definite gridWithFitContent" id="gridWithFitContentElement"></div>
+<div class="grid definite gridWithFitAvailable" id="gridWithFitAvailableElement"></div>
+<div class="grid definite gridWithMinMax" id="gridWithMinMaxElement"></div>
+<div class="grid definite gridWithMinContent" id="gridWithMinContentElement"></div>
+<div class="grid definite gridWithMinContent" id="gridWithMinContentWithChildrenElement">
+    <div class="gridItem"></div>
+    <div class="gridItem2"></div>
+</div>
+<div class="grid definite gridWithMaxContent" id="gridWithMaxContentElement"></div>
+<div class="grid definite gridWithMaxContent" id="gridWithMaxContentWithChildrenElement">
+    <div class="gridItem"></div>
+    <div class="gridItem2"></div>
+</div>
+<div class="grid definite gridWithFraction" id="gridWithFractionElement"></div>
+<div class="grid definite gridWithCalc" id="gridWithCalcElement"></div>
+<div class="grid definite gridWithCalcComplex" id="gridWithCalcComplexElement"></div>
+<div class="grid definite gridWithCalcInsideMinMax" id="gridWithCalcInsideMinMaxElement"></div>
+<div class="grid definite gridWithCalcComplexInsideMinMax" id="gridWithCalcComplexInsideMinMaxElement"></div>
+<div class="grid definite gridWithAutoInsideMinMax contentStart" id="gridWithAutoInsideMinMaxElement">
+    <div class="gridItem"></div>
+</div>
+<div class="grid definite gridWithFitContentFunction contentStart" id="gridWithFitContentFunctionElement">
+    <div class="gridItem"></div>
+</div>
+
+
+
+</body>
+</html>

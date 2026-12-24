@@ -1,0 +1,102 @@
+layer at (0,0) size 1008x12064
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x12064
+  RenderBlock {HTML} at (0,0) size 800x12064
+    RenderBody {BODY} at (8,8) size 784x12048
+      RenderBlock {DIV} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 784x48
+          text run at (0,0) width 784: "This test checks that grid rows / columns created"
+          text run at (0,16) width 784: "via the auto-placement algorithm do follow, grid-"
+          text run at (0,32) width 320: "auto-{rows|columns}."
+layer at (8,56) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,48) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x5 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,0) size 50x5 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,1056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,1048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x35 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,5) size 10x30 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,2056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,2048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x35 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,5) size 10x30 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,3056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,3048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x5 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,0) size 50x5 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,4056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,4048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x5 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,0) size 300x5 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 120x10
+          text run at (0,0) width 120: "XXXXX XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,5056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,5048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x105 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,5) size 10x100 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,6056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,6048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x105 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,5) size 10x100 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,7056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,7048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x5 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,0) size 300x5 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 120x10
+          text run at (0,0) width 120: "XXXXX XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,8056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,8048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x5 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,0) size 120x5 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 120x10
+          text run at (0,0) width 120: "XXXXX XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,9056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,9048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x25 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,5) size 10x20 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,10056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,10048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x25 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,5) size 10x20 [bgcolor=#00FF00]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]
+layer at (8,11056) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,11048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x5 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,0) size 120x5 [bgcolor=#0000FF]
+        RenderText {#text} at (0,0) size 120x10
+          text run at (0,0) width 120: "XXXXX XXXXXX"
+      RenderBlock {DIV} at (0,0) size 10x5 [bgcolor=#0000FF]

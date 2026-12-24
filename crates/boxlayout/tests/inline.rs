@@ -4,7 +4,9 @@
 
 mod common;
 
-use common::{border_box, element, laid_out, lines, px, rect, text_fragments};
+use common::{
+    border_box, element, laid_out, laid_out_render_tree, laid_out_without_render_tree, lines, px, rect, text_fragments,
+};
 
 #[test]
 fn text_wraps_at_spaces_into_lines_as_wide_as_the_block() {
@@ -111,10 +113,9 @@ fn larger_text_makes_taller_lines() {
 
 #[test]
 fn an_inline_block_is_laid_out_as_a_block_and_placed_on_the_line() {
-    let (doc, layout) = laid_out(
-        "<div id=d><span id=ib style='display: inline-block; width: 30px; height: 20px; margin-left: 4px'></span>bb</div>\
-         <div id=e><span id=shrink style='display: inline-block; padding: 1px'>xx yyy</span>a</div>",
-    );
+    let content = "<div id=d><span id=ib style='display: inline-block; width: 30px; height: 20px; margin-left: 4px'></span>bb</div>\
+         <div id=e><span id=shrink style='display: inline-block; padding: 1px'>xx yyy</span>a</div>";
+    let (doc, layout) = laid_out_without_render_tree(content);
     // An empty inline-block sits on the baseline with its bottom margin edge: 20px above it, the text's 2px descent below.
     assert_eq!(border_box(&doc, &layout, "#ib"), (4.0, 0.0, 30.0, 20.0));
     assert_eq!(border_box(&doc, &layout, "#d").3, 22.0);
@@ -124,6 +125,15 @@ fn an_inline_block_is_laid_out_as_a_block_and_placed_on_the_line() {
     let shrink = common::geometry(&doc, &layout, "#shrink");
     assert_eq!(shrink.content_box().width, 60.0);
     assert_eq!((shrink.border_box.x, shrink.border_box.width, shrink.border_box.height), (0.0, 62.0, 12.0));
+
+    // The baseline of an inline-block with text is that of its last line (CSS 2 10.8.1), so the "a" after it is on the same
+    // baseline, 1px down for the padding. The render tree has it; layout() without one puts the baseline at the bottom edge.
+    let (doc, layout) = laid_out_render_tree(content);
+    assert_eq!(rect(layout.box_geometry(&element(&doc, "#ib")).unwrap().border_box), (4.0, 0.0, 30.0, 20.0));
+    assert_eq!(rect(layout.box_geometry(&element(&doc, "#shrink")).unwrap().border_box), (0.0, 22.0, 62.0, 12.0));
+    let a = layout.fragments(&element(&doc, "#shrink").next_sibling().unwrap());
+    assert_eq!(rect(a[0].rect), (62.0, 23.0, 10.0, 10.0));
+    assert_eq!(rect(layout.box_geometry(&element(&doc, "#e")).unwrap().border_box), (0.0, 22.0, 800.0, 12.0));
 }
 
 #[test]
@@ -138,10 +148,15 @@ fn anonymous_block_boxes_wrap_inline_content_next_to_blocks() {
     assert_eq!(border_box(&doc, &layout, "#d").3, 25.0);
 }
 
-/// The width of the text of `#d`, an inline block with the given style.
+/// The width of the text of `#d`, an inline block with the given style. The same with and without a render tree (the line around
+/// it is not: see the baseline of an inline-block above).
 fn text_width(style: &str, content: &str) -> f32 {
-    let (doc, layout) = laid_out(&format!("<div id=d style='display: inline-block; {style}'>{content}</div>"));
-    border_box(&doc, &layout, "#d").2
+    let markup = format!("<div id=d style='display: inline-block; {style}'>{content}</div>");
+    let (doc, layout) = laid_out_without_render_tree(&markup);
+    let width = border_box(&doc, &layout, "#d").2;
+    let (doc, layout) = laid_out_render_tree(&markup);
+    assert_eq!(rect(layout.box_geometry(&element(&doc, "#d")).unwrap().border_box).2, width, "{markup}");
+    width
 }
 
 #[test]
@@ -169,8 +184,12 @@ fn text_autospace_adds_space_between_ideographs_and_letters() {
 fn text_combined_upright_gets_no_text_autospace() {
     let content = "\u{4E00}<span style=\"text-combine-upright: all\">11</span>\u{4E00}";
     let height = |style: &str| {
-        let (doc, layout) =
-            laid_out(&format!("<div id=d style='writing-mode: vertical-rl; display: inline-block; {style}'>{content}</div>"));
+        let markup = format!("<div id=d style='writing-mode: vertical-rl; display: inline-block; {style}'>{content}</div>");
+        // The "11" stands upright in one square, so the text is three squares tall. Only the render tree combines the
+        // characters, and only it turns the box of a vertical block.
+        let (doc, layout) = laid_out_render_tree(&markup);
+        assert_eq!(rect(layout.box_geometry(&element(&doc, "#d")).unwrap().border_box), (0.0, 0.0, 10.0, 30.0), "{style}");
+        let (doc, layout) = laid_out_without_render_tree(&markup);
         border_box(&doc, &layout, "#d").3
     };
     assert_eq!(height("text-autospace: normal"), height("text-autospace: no-autospace"));

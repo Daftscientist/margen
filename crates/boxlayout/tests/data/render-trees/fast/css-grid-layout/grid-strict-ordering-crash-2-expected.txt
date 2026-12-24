@@ -1,0 +1,26 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x176
+  RenderGrid {HTML} at (0,0) size 800x176
+    RenderGrid {HEAD} at (0,0) size 705x64
+      RenderGrid {STYLE} at (0,0) size 705x64
+        RenderBlock (anonymous) at (0,0) size 705x64
+          RenderText {#text} at (0,0) size 704x64
+            text run at (0,0) width 608: "* { font-family: Ahem !important } ::-"
+            text run at (0,16) width 704: "webkit-scrollbar { width: 15px; height: 15px"
+            text run at (0,32) width 656: "} html::-webkit-scrollbar, body::-webkit-"
+            text run at (0,48) width 528: "scrollbar { width: 0; height: 0 }"
+    RenderGrid {BODY} at (8,72) size 784x96
+      RenderGrid {LI} at (0,0) size 784x0
+      RenderGrid {STYLE} at (0,0) size 784x32
+        RenderBlock (anonymous) at (0,0) size 784x32
+          RenderText {#text} at (0,0) size 720x32
+            text run at (0,0) width 112: "body { "
+            text run at (112,0) width 496: "grid-column-end:span 200; } * {"
+            text run at (0,16) width 336: "display:inline-grid; "
+            text run at (336,16) width 384: "grid-column-start:foo; }"
+      RenderGrid {P} at (0,48) size 784x32
+        RenderBlock (anonymous) at (0,0) size 784x32
+          RenderBR {BR} at (0,0) size 0x16
+          RenderText {#text} at (0,16) size 672x16
+            text run at (0,16) width 672: "This test has PASSED if it does not CRASH."

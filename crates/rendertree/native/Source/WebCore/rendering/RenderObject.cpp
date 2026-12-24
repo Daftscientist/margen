@@ -2080,13 +2080,6 @@ SelectionEndpointDirections RenderObject::computeSelectionEndpointDirections(con
     return view->objectLayoutClient().selectionEndpointDirections(range);
 }
 
-void RenderObject::makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections directions, const SimpleRange& range, Vector<SelectionGeometry>& geometries)
-{
-    UNUSED_PARAM(directions);
-    UNUSED_PARAM(range);
-    UNUSED_PARAM(geometries);
-}
-
 static void adjustTextDirectionForCoalescedGeometries(const SelectionEndpointDirections& directions, const SimpleRange& range, Vector<SelectionGeometry>& geometries)
 {
     if (!usesVisuallyContiguousBidiTextSelection(range))
@@ -2443,7 +2436,6 @@ auto RenderObject::collectSelectionGeometries(const SimpleRange& range) -> Selec
 
     if (hasBidirectionalText) {
         auto directions = computeSelectionEndpointDirections(range);
-        makeBidiSelectionVisuallyContiguousIfNeeded(directions, range, coalescedGeometries);
         adjustTextDirectionForCoalescedGeometries(directions, range, coalescedGeometries);
     }
 

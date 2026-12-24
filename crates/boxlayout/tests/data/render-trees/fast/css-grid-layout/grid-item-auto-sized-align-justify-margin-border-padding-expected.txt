@@ -1,0 +1,352 @@
+layer at (0,0) size 800x10126
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x10126
+  RenderBlock {HTML} at (0,0) size 800x10126
+    RenderBody {BODY} at (0,16) size 800x10110
+      RenderBlock {P} at (0,0) size 800x66
+        RenderText {#text} at (0,4) size 792x60
+          text run at (0,4) width 719: "This test checks that the 'margin', 'border' and"
+          text run at (0,26) width 792: "'padding' properties are applied together correctly"
+          text run at (0,48) width 543: "for 'align' and 'justify' properties."
+      RenderBlock {DIV} at (0,82) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 728x38
+            text run at (0,36) width 728: "direction: LTR | align-items: 'auto' | justify-"
+            text run at (0,58) width 184: "items: 'auto'"
+      RenderBlock {DIV} at (0,640) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 760x38
+            text run at (0,36) width 760: "direction: LTR | align-items: 'center' | justify-"
+            text run at (0,58) width 216: "items: 'center'"
+      RenderBlock {DIV} at (0,1198) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 712x38
+            text run at (0,36) width 712: "direction: LTR | align-items: 'end' | justify-"
+            text run at (0,58) width 168: "items: 'end'"
+      RenderBlock {DIV} at (0,1756) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 744x38
+            text run at (0,36) width 744: "direction: LTR | align-items: 'start' | justify-"
+            text run at (0,58) width 184: "items: 'left'"
+      RenderBlock {DIV} at (0,2314) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 744x38
+            text run at (0,36) width 744: "direction: LTR | align-items: 'start' | justify-"
+            text run at (0,58) width 200: "items: 'right'"
+      RenderBlock {DIV} at (0,2872) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 776x38
+            text run at (0,36) width 776: "direction: LTR (ortho) | align-items: 'self-start'"
+            text run at (0,58) width 440: "| justify-items: 'self-start'"
+      RenderBlock {DIV} at (0,3430) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 776x38
+            text run at (0,36) width 776: "direction: LTR (ortho) | align-items: 'self-end' |"
+            text run at (0,58) width 376: "justify-items: 'self-end'"
+      RenderBlock {DIV} at (0,3988) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 792x38
+            text run at (0,36) width 792: "direction: LTR (parall) | align-items: 'self-start'"
+            text run at (0,58) width 440: "| justify-items: 'self-start'"
+      RenderBlock {DIV} at (0,4546) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 792x38
+            text run at (0,36) width 792: "direction: LTR - (parall) | align-items: 'self-end'"
+            text run at (0,58) width 408: "| justify-items: 'self-end'"
+      RenderBlock {DIV} at (0,5104) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 728x38
+            text run at (0,36) width 728: "direction: RTL | align-items: 'auto' | justify-"
+            text run at (0,58) width 184: "items: 'auto'"
+      RenderBlock {DIV} at (0,5662) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 760x38
+            text run at (0,36) width 760: "direction: RTL | align-items: 'center' | justify-"
+            text run at (0,58) width 216: "items: 'center'"
+      RenderBlock {DIV} at (0,6220) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 712x38
+            text run at (0,36) width 712: "direction: RTL | align-items: 'end' | justify-"
+            text run at (0,58) width 168: "items: 'end'"
+      RenderBlock {DIV} at (0,6778) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 744x38
+            text run at (0,36) width 744: "direction: RTL | align-items: 'start' | justify-"
+            text run at (0,58) width 184: "items: 'left'"
+      RenderBlock {DIV} at (0,7336) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 744x38
+            text run at (0,36) width 744: "direction: RTL | align-items: 'start' | justify-"
+            text run at (0,58) width 200: "items: 'right'"
+      RenderBlock {DIV} at (0,7894) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 776x38
+            text run at (0,36) width 776: "direction: RTL (ortho) | align-items: 'self-start'"
+            text run at (0,58) width 440: "| justify-items: 'self-start'"
+      RenderBlock {DIV} at (0,8452) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 776x38
+            text run at (0,36) width 776: "direction: RTL (ortho) | align-items: 'self-end' |"
+            text run at (0,58) width 376: "justify-items: 'self-end'"
+      RenderBlock {DIV} at (0,9010) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 792x38
+            text run at (0,36) width 792: "direction: RTL (parall) | align-items: 'self-start'"
+            text run at (0,58) width 440: "| justify-items: 'self-start'"
+      RenderBlock {DIV} at (0,9568) size 800x542
+        RenderBlock {P} at (0,0) size 800x76
+          RenderText {#text} at (0,0) size 752x32
+            text run at (0,0) width 752: "border: 5px 10px 15px 20px | padding: 10px 15px"
+            text run at (0,16) width 592: "20px 30px | margin: 4px 8px 12px 16px"
+          RenderBR {BR} at (592,16) size 0x16
+          RenderText {#text} at (0,36) size 792x38
+            text run at (0,36) width 792: "direction: RTL (parall) | align-items: 'self-end' |"
+            text run at (0,58) width 376: "justify-items: 'self-end'"
+layer at (0,190) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (66,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (166,19) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (66,219) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (166,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,748) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (94,91) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (244,291) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,1306) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (122,163) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (322,363) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,1864) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (66,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (166,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,2422) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (122,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (322,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,2980) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (122,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (322,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,3538) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (66,163) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (166,363) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,4096) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (66,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (166,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,4654) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (122,163) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (150,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (322,363) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,5212) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (322,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (222,19) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (322,219) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (222,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,5770) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (294,91) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (144,291) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,6328) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (266,163) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (66,363) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,6886) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (266,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (66,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,7444) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (322,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (222,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,8002) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (266,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (66,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,8560) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (322,163) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (222,363) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,9118) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (322,19) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (222,219) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40
+layer at (0,9676) size 375x450
+  RenderGrid (relative positioned) {DIV} at (0,92) size 375x450 [bgcolor=#808080] [border: (5px dotted #0000FF) (10px dotted #0000FF) (15px dotted #0000FF) (20px dotted #0000FF)]
+    RenderBlock {DIV} at (266,163) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (50,15) size 200x200 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (180,0) size 20x40
+    RenderBlock {DIV} at (250,215) size 100x200 [bgcolor=#800080]
+      RenderBlock {DIV} at (80,0) size 20x40
+    RenderBlock {DIV} at (66,363) size 20x40 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (0,0) size 20x40

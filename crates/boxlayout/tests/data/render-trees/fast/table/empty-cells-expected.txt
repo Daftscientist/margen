@@ -1,0 +1,225 @@
+layer at (0,0) size 800x983
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x983
+  RenderBlock {HTML} at (0,0) size 800x983
+    RenderBody {BODY} at (0,0) size 800x983
+      RenderTable {TABLE} at (0,0) size 800x29 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x25
+          RenderTableRow {TR} at (0,0) size 796x25
+            RenderTableCell {TD} at (0,12) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,4) size 796x17 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,4) size 560x17
+                text run at (0,0) width 560: "First cell empty, second auto width"
+      RenderTable {TABLE} at (0,29) size 800x29 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x25
+          RenderTableRow {TR} at (0,0) size 796x25
+            RenderTableCell {TD} at (0,12) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,4) size 796x17 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,4) size 608x17
+                text run at (0,0) width 608: "First cell empty, second percent width"
+      RenderTable {TABLE} at (0,58) size 800x29 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x25
+          RenderTableRow {TR} at (0,0) size 796x25
+            RenderTableCell {TD} at (0,12) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,4) size 796x17 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,4) size 576x17
+                text run at (0,0) width 576: "First cell empty, second fixed width"
+      RenderTable {TABLE} at (0,87) size 800x52 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x48
+          RenderTableRow {TR} at (0,0) size 796x48
+            RenderTableCell {TD} at (0,16) size 398x16 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (0,16) size 16x16
+                text run at (0,0) width 16: " "
+            RenderTableCell {TD} at (398,0) size 398x48 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 352x48
+                text run at (0,0) width 352: "First cell empty (with"
+                text run at (0,16) width 336: "space) and has white-"
+                text run at (0,32) width 144: "space:pre"
+      RenderTable {TABLE} at (0,139) size 800x36 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x32
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,16) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,0) size 796x32 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 672x32
+                text run at (0,0) width 672: "First cell empty (no space) and has white-"
+                text run at (0,16) width 144: "space:pre"
+      RenderTable {TABLE} at (0,175) size 800x36 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x32
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,14) size 398x4 [border: (2px solid #008000)] [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 384x32
+                text run at (0,0) width 384: "First cell empty but has"
+                text run at (0,16) width 96: "border"
+      RenderTable {TABLE} at (0,211) size 800x36 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x32
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,14) size 398x4 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 384x32
+                text run at (0,0) width 384: "First cell empty but has"
+                text run at (0,16) width 112: "padding"
+      RenderTable {TABLE} at (0,247) size 800x38 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x34
+          RenderTableRow {TR} at (0,0) size 796x34
+            RenderTableCell {TD} at (0,16) size 398x2 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x34 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 368x32
+                text run at (1,1) width 368: "First cell empty, table"
+                text run at (1,17) width 240: "has cellpadding"
+      RenderTable {TABLE} at (0,285) size 800x31 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x27
+          RenderTableRow {TR} at (0,1) size 796x25
+            RenderTableCell {TD} at (1,13) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (2,5) size 793x17 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,4) size 624x17
+                text run at (0,0) width 624: "First cell empty, table has cellspacing"
+      RenderTable {TABLE} at (0,316) size 800x29 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x25
+          RenderTableRow {TR} at (0,0) size 796x25
+            RenderTableCell {TD} at (0,12) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,4) size 796x17 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,4) size 496x17
+                text run at (0,0) width 496: "First cell empty but has margin"
+      RenderTable {TABLE} at (0,345) size 800x36 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x32
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,16) size 398x0 [bgcolor=#FFFF00] [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 384x32
+                text run at (0,0) width 384: "First cell empty but has"
+                text run at (0,16) width 256: "background color"
+      RenderTable {TABLE} at (0,381) size 800x68 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x64
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,16) size 398x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 336x32
+                text run at (0,0) width 336: "First row, first cell"
+                text run at (0,16) width 80: "empty"
+          RenderTableRow {TR} at (0,32) size 796x32
+            RenderTableCell {TD} at (0,40) size 398x16 [r=1 c=0 rs=1 cs=1]
+              RenderText {#text} at (0,8) size 64x16
+                text run at (0,0) width 64: "text"
+            RenderTableCell {TD} at (398,32) size 398x32 [bgcolor=#FF0000] [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 352x32
+                text run at (0,0) width 352: "Second row, first cell"
+                text run at (0,16) width 144: "not empty"
+      RenderTable {TABLE} at (0,449) size 800x54 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x50
+          RenderTableRow {TR} at (0,0) size 796x25
+            RenderTableCell {TD} at (0,12) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,4) size 796x17 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,4) size 432x17
+                text run at (0,0) width 432: "First row, first cell empty"
+          RenderTableRow {TR} at (0,25) size 796x25
+            RenderTableCell {TD} at (0,37) size 0x0 [r=1 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,29) size 796x17 [bgcolor=#FF0000] [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,4) size 448x17
+                text run at (0,0) width 448: "Second row, first cell empty"
+      RenderTable {TABLE} at (0,503) size 800x36 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x32
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,16) size 398x0 [r=0 c=0 rs=1 cs=2]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 336x32
+                text run at (0,0) width 336: "First cell empty, has"
+                text run at (0,16) width 112: "colspan"
+      RenderTable {TABLE} at (0,539) size 800x84 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x80
+          RenderTableRow {TR} at (0,0) size 796x48
+            RenderTableCell {TD} at (0,24) size 0x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (0,16) size 398x16 [bgcolor=#FF0000] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (0,16) size 64x16
+                text run at (0,0) width 64: "text"
+            RenderTableCell {TD} at (398,0) size 398x48 [bgcolor=#FF0000] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 368x48
+                text run at (0,0) width 336: "First row, first cell"
+                text run at (0,16) width 368: "empty, second cell non-"
+                text run at (0,32) width 80: "empty"
+          RenderTableRow {TR} at (0,48) size 796x32
+            RenderTableCell {TD} at (0,64) size 398x0 [r=1 c=0 rs=1 cs=2]
+            RenderTableCell {TD} at (398,48) size 398x32 [bgcolor=#FF0000] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 352x32
+                text run at (0,0) width 352: "Second row, first cell"
+                text run at (0,16) width 320: "empty with colspan=2"
+      RenderTable {TABLE} at (0,623) size 800x84 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x80
+          RenderTableRow {TR} at (0,0) size 796x48
+            RenderTableCell {TD} at (0,16) size 398x16 [bgcolor=#FF0000] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (0,16) size 64x16
+                text run at (0,0) width 64: "text"
+            RenderTableCell {TD} at (398,24) size 0x0 [r=0 c=1 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x48 [bgcolor=#FF0000] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 352x48
+                text run at (0,0) width 336: "First row, first cell"
+                text run at (0,16) width 352: "non-empty, second cell"
+                text run at (0,32) width 80: "empty"
+          RenderTableRow {TR} at (0,48) size 796x32
+            RenderTableCell {TD} at (0,64) size 398x0 [r=1 c=0 rs=1 cs=2]
+            RenderTableCell {TD} at (398,48) size 398x32 [bgcolor=#FF0000] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 352x32
+                text run at (0,0) width 352: "Second row, first cell"
+                text run at (0,16) width 320: "empty with colspan=2"
+      RenderTable {TABLE} at (0,707) size 800x68 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x64
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,16) size 199x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (199,16) size 199x0 [r=0 c=1 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 320x32
+                text run at (0,0) width 320: "First row, first and"
+                text run at (0,16) width 272: "second cell empty"
+          RenderTableRow {TR} at (0,32) size 796x32
+            RenderTableCell {TD} at (0,48) size 398x0 [r=1 c=0 rs=1 cs=2]
+            RenderTableCell {TD} at (398,32) size 398x32 [bgcolor=#FF0000] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 352x32
+                text run at (0,0) width 352: "Second row, first cell"
+                text run at (0,16) width 320: "empty, has colspan=2"
+      RenderTable {TABLE} at (0,775) size 800x84 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x80
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,16) size 398x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,16) size 0x0 [r=0 c=1 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 320x32
+                text run at (0,0) width 320: "First row, first and"
+                text run at (0,16) width 272: "second cell empty"
+          RenderTableRow {TR} at (0,32) size 796x48
+            RenderTableCell {TD} at (0,56) size 398x0 [r=1 c=0 rs=1 cs=2]
+            RenderTableCell {TD} at (398,32) size 398x48 [bgcolor=#FF0000] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 384x48
+                text run at (0,0) width 352: "Second row, first cell"
+                text run at (0,16) width 384: "empty, has colspan=2 and"
+                text run at (0,32) width 208: "percent width"
+      RenderTable {TABLE} at (0,859) size 800x84 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x80
+          RenderTableRow {TR} at (0,0) size 796x32
+            RenderTableCell {TD} at (0,16) size 398x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,16) size 0x0 [r=0 c=1 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x32 [bgcolor=#FF0000] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 320x32
+                text run at (0,0) width 320: "First row, first and"
+                text run at (0,16) width 272: "second cell empty"
+          RenderTableRow {TR} at (0,32) size 796x48
+            RenderTableCell {TD} at (0,56) size 398x0 [r=1 c=0 rs=1 cs=2]
+            RenderTableCell {TD} at (398,32) size 398x48 [bgcolor=#FF0000] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (0,0) size 384x48
+                text run at (0,0) width 352: "Second row, first cell"
+                text run at (0,16) width 384: "empty, has colspan=2 and"
+                text run at (0,32) width 176: "fixed width"
+      RenderBlock (anonymous) at (0,943) size 800x16
+        RenderText {#text} at (0,0) size 240x16
+          text run at (0,0) width 240: "One empty cell:"
+      RenderTable {TABLE} at (0,959) size 800x4 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x0
+          RenderTableRow {TR} at (0,0) size 796x0
+            RenderTableCell {TD} at (0,0) size 796x0 [r=0 c=0 rs=1 cs=1]
+      RenderBlock (anonymous) at (0,963) size 800x16
+        RenderText {#text} at (0,0) size 256x16
+          text run at (0,0) width 256: "Two empty cells:"
+      RenderTable {TABLE} at (0,979) size 800x4 [border: (2px solid #000000)]
+        RenderTableSection {TBODY} at (2,2) size 796x0
+          RenderTableRow {TR} at (0,0) size 796x0
+            RenderTableCell {TD} at (0,0) size 398x0 [r=0 c=0 rs=1 cs=1]
+            RenderTableCell {TD} at (398,0) size 398x0 [r=0 c=1 rs=1 cs=1]

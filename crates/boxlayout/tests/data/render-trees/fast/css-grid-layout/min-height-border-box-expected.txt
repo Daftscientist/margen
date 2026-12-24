@@ -1,0 +1,99 @@
+layer at (0,0) size 800x1220
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x1220
+  RenderBlock {HTML} at (0,0) size 800x1220
+    RenderBody {BODY} at (8,18) size 784x1177
+      RenderBlock {H3} at (0,0) size 784x19
+        RenderText {#text} at (0,0) size 656x19
+          text run at (0,0) width 656: "min-height: auto. grid height: auto"
+      RenderBlock {DIV} at (0,37) size 150x11
+        RenderGrid {DIV} at (0,0) size 150x10 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (5,5) size 140x0
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,72) size 150x53
+        RenderGrid {DIV} at (0,0) size 150x52 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (19,12) size 116x23 [border: (2px solid #0000FF) (3px solid #0000FF) (5px solid #0000FF) (9px solid #0000FF)]
+            RenderText {#text} at (29,6) size 75x25
+              text run at (29,6) width 75: "XXX"
+      RenderBlock {H3} at (0,149) size 784x20
+        RenderText {#text} at (0,0) size 637x19
+          text run at (0,0) width 637: "min-height: 0px. grid height: auto"
+      RenderBlock {DIV} at (0,187) size 150x11
+        RenderGrid {DIV} at (0,0) size 150x10 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (5,5) size 140x0
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,222) size 150x53
+        RenderGrid {DIV} at (0,0) size 150x52 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (19,12) size 116x23 [border: (2px solid #0000FF) (3px solid #0000FF) (5px solid #0000FF) (9px solid #0000FF)]
+            RenderText {#text} at (29,6) size 75x25
+              text run at (29,6) width 75: "XXX"
+      RenderBlock {H3} at (0,299) size 784x39
+        RenderText {#text} at (0,0) size 749x38
+          text run at (0,0) width 749: "NO STRETCH min-height: 0px. grid height:"
+          text run at (0,19) width 75: "auto"
+      RenderBlock {DIV} at (0,356) size 150x11
+        RenderGrid {DIV} at (0,0) size 150x10 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (5,5) size 140x25
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,391) size 150x53
+        RenderGrid {DIV} at (0,0) size 150x52 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (19,12) size 116x48 [border: (2px solid #0000FF) (3px solid #0000FF) (5px solid #0000FF) (9px solid #0000FF)]
+            RenderText {#text} at (29,6) size 75x25
+              text run at (29,6) width 75: "XXX"
+      RenderBlock {H3} at (0,468) size 784x20
+        RenderText {#text} at (0,0) size 637x19
+          text run at (0,0) width 637: "min-height: 0px. grid height: 15px"
+      RenderBlock {DIV} at (0,505) size 150x26
+        RenderGrid {DIV} at (0,0) size 150x25 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (5,5) size 140x0
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,555) size 150x26
+        RenderGrid {DIV} at (0,0) size 150x25 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (19,12) size 116x23 [border: (2px solid #0000FF) (3px solid #0000FF) (5px solid #0000FF) (9px solid #0000FF)]
+            RenderText {#text} at (29,6) size 75x25
+              text run at (29,6) width 75: "XXX"
+      RenderBlock {H3} at (0,605) size 784x39
+        RenderText {#text} at (0,0) size 749x38
+          text run at (0,0) width 749: "NO STRETCH min-height: 0px. grid height:"
+          text run at (0,19) width 75: "15px"
+      RenderBlock {DIV} at (0,662) size 150x26
+        RenderGrid {DIV} at (0,0) size 150x25 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (5,5) size 140x25
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,712) size 150x26
+        RenderGrid {DIV} at (0,0) size 150x25 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (19,12) size 116x48 [border: (2px solid #0000FF) (3px solid #0000FF) (5px solid #0000FF) (9px solid #0000FF)]
+            RenderText {#text} at (29,6) size 75x25
+              text run at (29,6) width 75: "XXX"
+      RenderBlock {H3} at (0,762) size 784x20
+        RenderText {#text} at (0,0) size 656x19
+          text run at (0,0) width 656: "min-height: 30px. grid height: auto"
+      RenderBlock {DIV} at (0,800) size 150x41
+        RenderGrid {DIV} at (0,0) size 150x40 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (5,5) size 140x30
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,865) size 150x83
+        RenderGrid {DIV} at (0,0) size 150x82 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (19,12) size 116x53 [border: (2px solid #0000FF) (3px solid #0000FF) (5px solid #0000FF) (9px solid #0000FF)]
+            RenderText {#text} at (29,6) size 75x25
+              text run at (29,6) width 75: "XXX"
+      RenderBlock {H3} at (0,972) size 784x39
+        RenderText {#text} at (0,0) size 768x38
+          text run at (0,0) width 768: "NO STRETCH min-height: 30px. grid height:"
+          text run at (0,19) width 75: "auto"
+      RenderBlock {DIV} at (0,1029) size 150x41
+        RenderGrid {DIV} at (0,0) size 150x40 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (5,5) size 140x30
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,1094) size 150x83
+        RenderGrid {DIV} at (0,0) size 150x82 [bgcolor=#808080] [border: (5px solid #FF00FF)]
+          RenderBlock {DIV} at (19,12) size 116x53 [border: (2px solid #0000FF) (3px solid #0000FF) (5px solid #0000FF) (9px solid #0000FF)]
+            RenderText {#text} at (29,6) size 75x25
+              text run at (29,6) width 75: "XXX"

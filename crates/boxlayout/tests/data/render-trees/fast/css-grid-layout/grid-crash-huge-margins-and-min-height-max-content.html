@@ -1,0 +1,18 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+
+<style>
+  #grid {
+    display: grid;
+    grid: 100px / 100px;
+  }
+  #item {
+    padding: 10px;
+    margin: 50px 0px;
+    min-height: max-content;
+  }
+</style>
+<p>crbug.com/697317 - height &gt;= 0 in LayoutBox.cpp</p>
+<p>This test has PASSED if it does not CRASH.</p>
+<div id="grid">
+  <div id="item"></a>
+</div>

@@ -84,6 +84,7 @@
 #include "RenderTreeTheme.h"
 #include "RenderTreeBuilderRuby.h"
 #include "RenderView.h"
+#include "RendererFreeDocumentUpdateDriver.h"
 #include "ResolvedStyle.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleEnvironment.h"
@@ -299,11 +300,16 @@ void RenderElement::paintOutline(PaintInfo& paintInfo, const LayoutRect& paintRe
 
 void RenderElement::issueRepaintForOutlineAuto(float outlineSize)
 {
+    // Nothing to repaint in a tree that is laid out but never painted (RenderObject::containerForRepaint and the entries after it).
+    if (paintServiceNeverInstalled(*this))
+        return;
     elementPaintClient().issueRepaintForOutlineAuto(*this, outlineSize);
 }
 
 bool RenderElement::repaintAfterLayoutIfNeeded(SingleThreadWeakPtr<const RenderLayerModelObject>&& repaintContainer, RequiresFullRepaint requiresFullRepaint, const RepaintRects& oldRects, const RepaintRects& newRects)
 {
+    if (paintServiceNeverInstalled(*this))
+        return false;
     return elementPaintClient().repaintAfterLayoutIfNeeded(*this, WTF::move(repaintContainer), requiresFullRepaint, oldRects, newRects);
 }
 
@@ -1795,8 +1801,8 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::resolvePseudoElementStyle(c
     std::unique_ptr<Style::ComputedStyle> resolvedStyle;
     if (auto* client = elementStyleClientIfAvailable())
         resolvedStyle = client->resolvePseudoElementStyle(element, pseudoElementRequest, *parentStyle);
-    else if (layoutServiceNeverInstalled(*this)) {
-        // A tree that is only built and edited is styled by the document's own resolver.
+    else if (isRendererFree(document())) {
+        // Without a style composer the document's own resolver styles the tree.
         if (auto resolved = element->styleResolver().styleForPseudoElement(element, pseudoElementRequest, { parentStyle }))
             resolvedStyle = WTF::move(resolved->style);
     }
@@ -2486,8 +2492,11 @@ void RenderElement::layoutIfNeeded()
         return;
     }
     layout();
-    if (Style::AnchorPositionEvaluator::isAnchorPositioned(style()))
-        elementStyleClient().captureAnchorScrollSnapshots(downcast<RenderBox>(*this));
+    if (Style::AnchorPositionEvaluator::isAnchorPositioned(style())) {
+        // Without the style composer nothing resolved the anchors of this box, so there is nothing to follow when they scroll.
+        if (auto* client = elementStyleClientIfAvailable())
+            client->captureAnchorScrollSnapshots(downcast<RenderBox>(*this));
+    }
 }
 
 }

@@ -1,0 +1,19 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x126
+  RenderBlock {HTML} at (0,0) size 800x126
+    RenderBody {BODY} at (8,16) size 784x102
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 720x48
+          text run at (0,0) width 624: "webkit.org/b/136945 - ASSERTION FAILED:"
+          text run at (0,16) width 224: "columnCount in"
+          text run at (0,32) width 720: "WebCore::CSSParser::parseGridTemplateAreasRow"
+      RenderBlock {P} at (0,64) size 784x22
+        RenderText {#text} at (0,4) size 644x16
+          text run at (0,4) width 644: "This test has PASSED if it doesn't CRASH."
+      RenderGrid {DIV} at (0,102) size 784x0 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,102) size 784x0 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,102) size 784x0 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,102) size 784x0 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,102) size 784x0 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,102) size 784x0 [bgcolor=#808080]

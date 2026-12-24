@@ -1,0 +1,14 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 720x48
+          text run at (0,0) width 704: "This test checks that adding a new grid item"
+          text run at (0,16) width 720: "before an already existing item wrapped by an"
+          text run at (0,32) width 672: "anonymous block does not crash under ASAN."
+      RenderGrid {DIV} at (0,64) size 784x16
+        RenderBlock (anonymous) at (0,0) size 784x16
+          RenderText {#text} at (0,0) size 16x16
+            text run at (0,0) width 16: "X"

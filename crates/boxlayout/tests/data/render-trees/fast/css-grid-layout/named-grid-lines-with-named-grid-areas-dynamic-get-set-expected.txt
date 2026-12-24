@@ -1,0 +1,12 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x80
+  RenderBlock {HTML} at (0,0) size 800x80
+    RenderBody {BODY} at (8,8) size 784x64
+      RenderBlock {DIV} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 720x64
+          text run at (0,0) width 672: "This test checks we properly recompute the"
+          text run at (0,16) width 720: "resolution of named grid lines and named grid"
+          text run at (0,32) width 656: "areas when we change the grid positioning"
+          text run at (0,48) width 176: "properties."
+      RenderBlock {DIV} at (0,64) size 784x0

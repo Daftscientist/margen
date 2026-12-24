@@ -1,0 +1,9 @@
+layer at (0,0) size 500x400
+  RenderView at (0,0) size 500x400
+layer at (0,0) size 500x400
+  RenderGrid {HTML} at (0,0) size 500x400
+    RenderGrid {HEAD} at (0,0) size 500x0
+    RenderBody {BODY} at (8,8) size 484x384
+      RenderText {#text} at (0,4) size 468x34
+        text run at (0,4) width 468: "This test passes if it doesn't"
+        text run at (0,22) width 96: "crash."

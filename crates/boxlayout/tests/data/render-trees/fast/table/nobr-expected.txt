@@ -1,0 +1,35 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderInline {NOBR} at (0,0) size 784x362
+        RenderText {#text} at (0,0) size 0x0
+        RenderTable {TABLE} at (0,0) size 138x362 [border: (1px outset #000000)]
+          RenderTableSection {TBODY} at (1,1) size 136x360
+            RenderTableRow {TR} at (0,2) size 136x356
+              RenderTableCell {TD} at (2,2) size 132x356 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+                RenderText {#text} at (2,2) size 128x352
+                  text run at (2,2) width 112: "This is"
+                  text run at (2,18) width 96: "a test"
+                  text run at (2,34) width 128: "case for"
+                  text run at (2,50) width 128: "3190580."
+                  text run at (2,66) width 64: "Even"
+                  text run at (2,82) width 96: "though"
+                  text run at (2,98) width 64: "this"
+                  text run at (2,114) width 128: "table is"
+                  text run at (2,130) width 128: "enclosed"
+                  text run at (2,146) width 64: "in a"
+                  text run at (2,162) width 64: "nobr"
+                  text run at (2,178) width 64: "tag,"
+                  text run at (2,194) width 64: "this"
+                  text run at (2,210) width 64: "text"
+                  text run at (2,226) width 96: "should"
+                  text run at (2,242) width 64: "wrap"
+                  text run at (2,258) width 112: "anyway."
+                  text run at (2,274) width 48: "The"
+                  text run at (2,290) width 128: "table is"
+                  text run at (2,306) width 112: "only 50"
+                  text run at (2,322) width 96: "pixels"
+                  text run at (2,338) width 80: "wide."
+      RenderText {#text} at (0,0) size 0x0

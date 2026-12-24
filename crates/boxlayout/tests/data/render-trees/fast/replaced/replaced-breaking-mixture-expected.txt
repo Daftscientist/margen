@@ -1,0 +1,39 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {DIV} at (0,0) size 10x41
+        RenderText {#text} at (0,0) size 48x16
+          text run at (0,0) width 48: "Foo"
+        RenderImage {IMG} at (0,16) size 25x25
+      RenderBlock {DIV} at (0,41) size 10x44
+        RenderText {#text} at (0,0) size 48x16
+          text run at (0,0) width 48: "Foo"
+        RenderMenuList {SELECT} at (0,16) size 76x28 [bgcolor=#FFFFFF] [border: (1px solid #000000)]
+          RenderBlock {DIV} at (1,1) size 74x26
+            RenderText {#text} at (5,5) size 48x16
+              text run at (5,5) width 48: "One"
+      RenderBlock {DIV} at (0,85) size 10x38
+        RenderText {#text} at (0,0) size 48x16
+          text run at (0,0) width 48: "Foo"
+        RenderTextControl {INPUT} at (0,16) size 327x22 [bgcolor=#FFFFFF] [border: (2px inset #808080)]
+      RenderBlock {DIV} at (0,123) size 10x41
+        RenderImage {IMG} at (0,0) size 25x25
+        RenderText {#text} at (0,25) size 48x16
+          text run at (0,25) width 48: "Foo"
+      RenderBlock {DIV} at (0,164) size 10x44
+        RenderMenuList {SELECT} at (0,0) size 76x28 [bgcolor=#FFFFFF] [border: (1px solid #000000)]
+          RenderBlock {DIV} at (1,1) size 74x26
+            RenderText {#text} at (5,5) size 48x16
+              text run at (5,5) width 48: "One"
+        RenderText {#text} at (0,28) size 48x16
+          text run at (0,28) width 48: "Foo"
+      RenderBlock {DIV} at (0,208) size 10x38
+        RenderTextControl {INPUT} at (0,0) size 327x22 [bgcolor=#FFFFFF] [border: (2px inset #808080)]
+        RenderText {#text} at (0,22) size 48x16
+          text run at (0,22) width 48: "Foo"
+layer at (11,112) size 321x16
+  RenderBlock {DIV} at (3,3) size 321x16
+layer at (11,219) size 321x16
+  RenderBlock {DIV} at (3,3) size 321x16

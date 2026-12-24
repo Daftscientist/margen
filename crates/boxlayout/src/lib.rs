@@ -1,5 +1,14 @@
-//! WebKit's layout algorithms (the layout formatting contexts: block, inline and table layout, floats, positioning,
-//! margin collapsing and line building) laying out a [`domtree`] document styled by [`cssstyle`], in a viewport the caller gives.
+//! WebKit's layout: the position and size of every box and every line of text of a [`domtree`] document styled by [`cssstyle`],
+//! in a viewport the caller gives.
+//!
+//! There are two ways to lay out a document:
+//!
+//! - [`TreeLayout`] builds the document's render tree and lays it out with the layout code of WebKit's renderers, as a browser
+//!   does: block and inline layout, flexbox, grid, tables, columns, positioned and replaced elements, form controls, lists,
+//!   generated content and SVG. It can be brought up to date after the document changes.
+//! - [`layout`] lays out simpler documents without building a render tree (see below).
+//!
+//! Both give the same geometry through [`Layout`].
 //!
 //! ```
 //! use domtree::Document;
@@ -19,15 +28,19 @@
 //!
 //! # What is laid out
 //!
-//! The engine lays out a render tree that the style composer builds from the DOM. Neither is a crate yet, so
+//! [`TreeLayout`] lays out everything the render tree has. Four things need another part of the engine while layout runs, and are
+//! reported as [`LayoutError::Unsupported`] with the element: anchor positioning, `container-type: size` and `inline-size`,
+//! `content-visibility: auto`, and a floating box whose `shape-outside` is an image. No images are loaded, and the viewport has
+//! no scrollbars.
+//!
 //! [`layout`] builds the layout boxes straight from the DOM and the computed style of its elements, following the
 //! render tree's rules for the boxes it supports, and runs the layout formatting contexts on them from the initial
 //! containing block (the viewport). Supported: block containers (`block`, `flow-root`, `list-item` without its
 //! marker), inline boxes, `inline-block`, line breaks, text, floats, relative, absolute and fixed positioning, tables
 //! (without captions), `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`.
 //! A document that needs anything else (flex, grid, multi-column, ruby, table captions and inline tables, other
-//! replaced elements and form controls, sticky positioning, shadow trees, a block inside an inline box) is reported as
-//! [`LayoutError::Unsupported`] instead of being laid out wrongly.
+//! replaced elements and form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an
+//! inline box) is reported as [`LayoutError::Unsupported`] instead of being laid out wrongly.
 //!
 //! [`Layout::client_rects`] and [`Layout::element_metrics`] give the geometry elements report to script (CSSOM View).
 //!
@@ -42,9 +55,14 @@ use domtree::{Document, Node};
 use margen_wtf::engine::NativePtr;
 use core::ffi::{c_char, c_int};
 
+mod tree;
+
+pub use tree::TreeLayout;
+
 // The native code calls the DOM, the style layer, the SVG classes, the CSS model, resources and the font backend; name
 // the crates so their static libraries are part of the link.
 extern crate cssparse;
+extern crate rendertree;
 extern crate resload;
 extern crate svgdom;
 extern crate fontcore;
@@ -84,7 +102,10 @@ pub enum LayoutError {
     /// The document has no viewport: give it one with [`cssstyle::set_viewport`]. The viewport is the initial
     /// containing block.
     NoViewport,
-    /// The document needs a box that this layout does not build yet; the text names the element and what it needs.
+    /// The document has a render tree already. [`TreeLayout`] builds the tree it lays out, because renderers find the layout
+    /// code when they are created.
+    HasRenderTree,
+    /// The document needs something that this layout cannot do; the text names the element and what it needs.
     Unsupported(String),
 }
 
@@ -92,6 +113,7 @@ impl core::fmt::Display for LayoutError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             LayoutError::NoViewport => write!(f, "the document has no viewport"),
+            LayoutError::HasRenderTree => write!(f, "the document has a render tree already"),
             LayoutError::Unsupported(what) => write!(f, "not supported yet: {what}"),
         }
     }
@@ -226,14 +248,20 @@ pub fn layout(document: &Document) -> Result<Layout, LayoutError> {
         match status {
             0 => Ok(Layout { raw }),
             2 => Err(LayoutError::NoViewport),
-            3 => {
-                let text = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(detail as *const u8, detail_len)).into_owned() };
-                unsafe { margen_boxlayout_string_free(detail) };
-                Err(LayoutError::Unsupported(text))
-            }
+            3 => Err(LayoutError::Unsupported(unsafe { take_string(detail, detail_len) })),
             _ => unreachable!("the node of a document is a document"),
         }
     })
+}
+
+/// Takes over a string the native side allocated.
+///
+/// # Safety
+/// `string` must be `length` bytes returned by a `margen_boxlayout_*` function.
+unsafe fn take_string(string: *mut c_char, length: usize) -> String {
+    let text = String::from_utf8_lossy(unsafe { core::slice::from_raw_parts(string as *const u8, length) }).into_owned();
+    unsafe { margen_boxlayout_string_free(string) };
+    text
 }
 
 impl Layout {

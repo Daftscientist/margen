@@ -1,0 +1,322 @@
+layer at (0,0) size 800x6160
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x6160
+  RenderBlock {HTML} at (0,0) size 800x6160
+    RenderBody {BODY} at (0,16) size 800x6144
+      RenderBlock {P} at (0,0) size 800x48
+        RenderText {#text} at (0,0) size 800x48
+          text run at (0,0) width 800: "This test checks that the justify-content property"
+          text run at (0,16) width 640: "is applied correctly when using content-"
+          text run at (0,32) width 320: "distribution values."
+layer at (0,80) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,64) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 760x16
+        text run at (0,4) width 760: "direction: LTR | justify-content: 'space-between'"
+layer at (0,118) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (280,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (280,40) size 20x40 [bgcolor=#FFA500]
+layer at (0,334) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,318) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: LTR | justify-content: 'space-around'"
+layer at (0,372) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (65,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (215,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (65,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (215,40) size 20x40 [bgcolor=#FFA500]
+layer at (0,588) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,572) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: LTR | justify-content: 'space-evenly'"
+layer at (0,626) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (86,0) size 21x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (193,0) size 21x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (86,40) size 21x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (193,40) size 21x40 [bgcolor=#FFA500]
+layer at (0,842) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,826) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 664x16
+        text run at (0,4) width 664: "direction: LTR | justify-content: 'stretch'"
+layer at (0,880) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (150,0) size 150x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,40) size 150x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (150,40) size 150x40 [bgcolor=#FFA500]
+layer at (0,1096) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1080) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 760x16
+        text run at (0,4) width 760: "direction: LTR | justify-content: 'space-between'"
+layer at (0,1134) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (140,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (280,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (0,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (140,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (280,40) size 20x40 [bgcolor=#000080]
+layer at (0,1350) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1334) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: LTR | justify-content: 'space-around'"
+layer at (0,1388) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (40,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (140,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (240,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (40,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (140,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (240,40) size 20x40 [bgcolor=#000080]
+layer at (0,1604) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1588) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: LTR | justify-content: 'space-evenly'"
+layer at (0,1642) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (60,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (140,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (220,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (60,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (140,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (220,40) size 20x40 [bgcolor=#000080]
+layer at (0,1858) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1842) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 664x16
+        text run at (0,4) width 664: "direction: LTR | justify-content: 'stretch'"
+layer at (0,1896) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (100,0) size 100x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (200,0) size 100x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (0,40) size 100x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,40) size 100x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (200,40) size 100x40 [bgcolor=#000080]
+layer at (0,2112) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,2096) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 760x16
+        text run at (0,4) width 760: "direction: LTR | justify-content: 'space-between'"
+layer at (0,2150) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (93,0) size 21x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (186,0) size 21x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (279,0) size 21x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (0,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (93,40) size 21x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (186,40) size 21x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (279,40) size 21x40 [bgcolor=#FFC0CB]
+layer at (0,2366) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,2350) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: LTR | justify-content: 'space-around'"
+layer at (0,2404) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (27,0) size 21x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (102,0) size 21x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (177,0) size 21x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (252,0) size 21x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (27,40) size 21x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (102,40) size 21x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (177,40) size 21x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (252,40) size 21x40 [bgcolor=#FFC0CB]
+layer at (0,2620) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,2604) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: LTR | justify-content: 'space-evenly'"
+layer at (0,2658) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (44,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (108,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (172,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (236,0) size 20x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (44,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (108,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (172,40) size 20x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (236,40) size 20x40 [bgcolor=#FFC0CB]
+layer at (0,2874) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,2858) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 664x16
+        text run at (0,4) width 664: "direction: LTR | justify-content: 'stretch'"
+layer at (0,2912) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 75x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (75,0) size 75x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (150,0) size 75x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (225,0) size 75x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (0,40) size 75x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (75,40) size 75x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (150,40) size 75x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (225,40) size 75x40 [bgcolor=#FFC0CB]
+layer at (0,3128) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,3112) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 760x16
+        text run at (0,4) width 760: "direction: RTL | justify-content: 'space-between'"
+layer at (0,3166) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (280,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (280,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (0,40) size 20x40 [bgcolor=#FFA500]
+layer at (0,3382) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,3366) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: RTL | justify-content: 'space-around'"
+layer at (0,3420) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (215,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (65,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (215,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (65,40) size 20x40 [bgcolor=#FFA500]
+layer at (0,3636) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,3620) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: RTL | justify-content: 'space-evenly'"
+layer at (0,3674) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (193,0) size 21x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (86,0) size 21x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (193,40) size 21x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (86,40) size 21x40 [bgcolor=#FFA500]
+layer at (0,3890) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,3874) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 664x16
+        text run at (0,4) width 664: "direction: RTL | justify-content: 'stretch'"
+layer at (0,3928) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (150,0) size 150x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,0) size 150x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (150,40) size 150x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (0,40) size 150x40 [bgcolor=#FFA500]
+layer at (0,4144) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,4128) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 760x16
+        text run at (0,4) width 760: "direction: RTL | justify-content: 'space-between'"
+layer at (0,4182) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (280,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (140,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (280,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (140,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (0,40) size 20x40 [bgcolor=#000080]
+layer at (0,4398) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,4382) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: RTL | justify-content: 'space-around'"
+layer at (0,4436) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (240,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (140,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (40,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (240,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (140,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (40,40) size 20x40 [bgcolor=#000080]
+layer at (0,4652) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,4636) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: RTL | justify-content: 'space-evenly'"
+layer at (0,4690) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (220,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (140,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (60,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (220,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (140,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (60,40) size 20x40 [bgcolor=#000080]
+layer at (0,4906) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,4890) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 664x16
+        text run at (0,4) width 664: "direction: RTL | justify-content: 'stretch'"
+layer at (0,4944) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (200,0) size 100x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (100,0) size 100x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,0) size 100x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (200,40) size 100x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,40) size 100x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (0,40) size 100x40 [bgcolor=#000080]
+layer at (0,5160) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,5144) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 760x16
+        text run at (0,4) width 760: "direction: RTL | justify-content: 'space-between'"
+layer at (0,5198) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (280,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (186,0) size 21x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (93,0) size 21x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (0,0) size 21x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (280,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (186,40) size 21x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (93,40) size 21x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (0,40) size 21x40 [bgcolor=#FFC0CB]
+layer at (0,5414) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,5398) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: RTL | justify-content: 'space-around'"
+layer at (0,5452) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (252,0) size 21x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (177,0) size 21x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (102,0) size 21x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (27,0) size 21x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (252,40) size 21x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (177,40) size 21x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (102,40) size 21x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (27,40) size 21x40 [bgcolor=#FFC0CB]
+layer at (0,5668) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,5652) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 744x16
+        text run at (0,4) width 744: "direction: RTL | justify-content: 'space-evenly'"
+layer at (0,5706) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (236,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (172,0) size 20x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (108,0) size 20x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (44,0) size 20x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (236,40) size 20x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (172,40) size 20x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (108,40) size 20x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (44,40) size 20x40 [bgcolor=#FFC0CB]
+layer at (0,5922) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,5906) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 664x16
+        text run at (0,4) width 664: "direction: RTL | justify-content: 'stretch'"
+layer at (0,5960) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (225,0) size 75x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (150,0) size 75x40 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (75,0) size 75x40 [bgcolor=#FF00FF]
+    RenderBlock {DIV} at (0,0) size 75x40 [bgcolor=#008000]
+    RenderBlock {DIV} at (225,40) size 75x40 [bgcolor=#800080]
+    RenderBlock {DIV} at (150,40) size 75x40 [bgcolor=#FFA500]
+    RenderBlock {DIV} at (75,40) size 75x40 [bgcolor=#000080]
+    RenderBlock {DIV} at (0,40) size 75x40 [bgcolor=#FFC0CB]

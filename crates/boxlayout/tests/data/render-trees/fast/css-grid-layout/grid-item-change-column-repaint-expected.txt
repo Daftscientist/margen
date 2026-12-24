@@ -1,0 +1,13 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x56
+  RenderBlock {HTML} at (0,0) size 800x56
+    RenderBody {BODY} at (8,8) size 784x40
+      RenderBlock {DIV} at (0,0) size 784x30
+        RenderText {#text} at (0,0) size 760x30
+          text run at (0,0) width 700: "This test checks that changing the grid-column on a grid item properly"
+          text run at (0,10) width 760: "repaint. The final grid item should be 50px * 50px. There should be no trace"
+          text run at (0,20) width 370: "of the grid item at the old position."
+      RenderBlock {DIV} at (0,30) size 10x10
+        RenderGrid {DIV} at (0,0) size 250x50 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#800080]

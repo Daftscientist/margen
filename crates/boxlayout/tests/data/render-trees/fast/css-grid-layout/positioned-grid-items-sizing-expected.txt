@@ -1,0 +1,158 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x590
+  RenderBlock {HTML} at (0,0) size 800x590
+    RenderBody {BODY} at (8,16) size 784x96
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 784x48
+          text run at (0,0) width 736: "This test checks that the sizing of positioned"
+          text run at (0,16) width 784: "grid items without specific dimensions or offsets"
+          text run at (0,32) width 688: "is equivalent to the size of regular items."
+      RenderBlock {P} at (0,64) size 784x32
+        RenderText {#text} at (0,0) size 736x32
+          text run at (0,0) width 736: "The test passes if it has the same output than"
+          text run at (0,16) width 224: "the reference."
+layer at (12,129) size 223x127
+  RenderGrid (floating) {DIV} at (4,113) size 223x127 [bgcolor=#808080] [border: (8px solid #000000) (2px solid #000000) (4px solid #000000) (6px solid #000000)]
+layer at (30,143) size 100x20
+  RenderBlock (positioned) {DIV} at (18,14) size 100x20 [bgcolor=#0000FF]
+    RenderText {#text} at (0,0) size 80x20
+      text run at (0,0) width 80: "XXX XX X"
+      text run at (0,10) width 60: "XX XXX"
+layer at (130,143) size 60x30
+  RenderBlock (positioned) {DIV} at (118,14) size 60x30 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 60x30
+      text run at (0,0) width 60: "XXX XX"
+      text run at (0,10) width 40: "X XX"
+      text run at (0,20) width 30: "XXX"
+layer at (30,168) size 100x20
+  RenderBlock (positioned) {DIV} at (18,39) size 100x20 [bgcolor=#800080]
+    RenderText {#text} at (0,0) size 80x20
+      text run at (0,0) width 80: "XXX XX X"
+      text run at (0,10) width 60: "XX XXX"
+layer at (130,168) size 60x30
+  RenderBlock (positioned) {DIV} at (118,39) size 60x30 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 60x30
+      text run at (0,0) width 60: "XXX XX"
+      text run at (0,10) width 40: "X XX"
+      text run at (0,20) width 30: "XXX"
+layer at (241,129) size 223x127
+  RenderGrid (floating) {DIV} at (233,113) size 223x127 [bgcolor=#808080] [border: (8px solid #000000) (2px solid #000000) (4px solid #000000) (6px solid #000000)]
+layer at (359,143) size 100x20
+  RenderBlock (positioned) {DIV} at (118,14) size 100x20 [bgcolor=#0000FF]
+    RenderText {#text} at (20,0) size 80x20
+      text run at (20,0) width 80: "XXX XX X"
+      text run at (40,10) width 60: "XX XXX"
+layer at (299,143) size 60x30
+  RenderBlock (positioned) {DIV} at (58,14) size 60x30 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 60x30
+      text run at (0,0) width 60: "XXX XX"
+      text run at (20,10) width 40: "X XX"
+      text run at (30,20) width 30: "XXX"
+layer at (359,168) size 100x20
+  RenderBlock (positioned) {DIV} at (118,39) size 100x20 [bgcolor=#800080]
+    RenderText {#text} at (20,0) size 80x20
+      text run at (20,0) width 80: "XXX XX X"
+      text run at (40,10) width 60: "XX XXX"
+layer at (299,168) size 60x30
+  RenderBlock (positioned) {DIV} at (58,39) size 60x30 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 60x30
+      text run at (0,0) width 60: "XXX XX"
+      text run at (20,10) width 40: "X XX"
+      text run at (30,20) width 30: "XXX"
+layer at (470,129) size 123x227
+  RenderGrid (floating) {DIV} at (462,113) size 123x227 [bgcolor=#808080] [border: (8px solid #000000) (2px solid #000000) (4px solid #000000) (6px solid #000000)]
+layer at (488,143) size 20x100
+  RenderBlock (positioned) {DIV} at (18,14) size 20x100 [bgcolor=#0000FF]
+    RenderText {#text} at (0,0) size 20x80
+      text run at (0,0) width 80: "XXX XX X"
+      text run at (10,0) width 60: "XX XXX"
+layer at (488,243) size 30x60
+  RenderBlock (positioned) {DIV} at (18,114) size 30x60 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,0) width 40: "X XX"
+      text run at (20,0) width 30: "XXX"
+layer at (513,143) size 20x100
+  RenderBlock (positioned) {DIV} at (43,14) size 20x100 [bgcolor=#800080]
+    RenderText {#text} at (0,0) size 20x80
+      text run at (0,0) width 80: "XXX XX X"
+      text run at (10,0) width 60: "XX XXX"
+layer at (513,243) size 30x60
+  RenderBlock (positioned) {DIV} at (43,114) size 30x60 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,0) width 40: "X XX"
+      text run at (20,0) width 30: "XXX"
+layer at (599,129) size 123x227
+  RenderGrid (floating) {DIV} at (591,113) size 123x227 [bgcolor=#808080] [border: (8px solid #000000) (2px solid #000000) (4px solid #000000) (6px solid #000000)]
+layer at (617,243) size 20x100
+  RenderBlock (positioned) {DIV} at (18,114) size 20x100 [bgcolor=#0000FF]
+    RenderText {#text} at (0,20) size 20x80
+      text run at (0,20) width 80: "XXX XX X"
+      text run at (10,40) width 60: "XX XXX"
+layer at (617,183) size 30x60
+  RenderBlock (positioned) {DIV} at (18,54) size 30x60 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,20) width 40: "X XX"
+      text run at (20,30) width 30: "XXX"
+layer at (642,243) size 20x100
+  RenderBlock (positioned) {DIV} at (43,114) size 20x100 [bgcolor=#800080]
+    RenderText {#text} at (0,20) size 20x80
+      text run at (0,20) width 80: "XXX XX X"
+      text run at (10,40) width 60: "XX XXX"
+layer at (642,183) size 30x60
+  RenderBlock (positioned) {DIV} at (43,54) size 30x60 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,20) width 40: "X XX"
+      text run at (20,30) width 30: "XXX"
+layer at (12,360) size 123x227
+  RenderGrid (floating) {DIV} at (4,344) size 123x227 [bgcolor=#808080] [border: (8px solid #000000) (2px solid #000000) (4px solid #000000) (6px solid #000000)]
+layer at (110,374) size 20x100
+  RenderBlock (positioned) {DIV} at (5,14) size 20x100 [bgcolor=#0000FF]
+    RenderText {#text} at (0,0) size 20x80
+      text run at (0,0) width 80: "XXX XX X"
+      text run at (10,0) width 60: "XX XXX"
+layer at (100,474) size 30x60
+  RenderBlock (positioned) {DIV} at (5,114) size 30x60 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,0) width 40: "X XX"
+      text run at (20,0) width 30: "XXX"
+layer at (85,374) size 20x100
+  RenderBlock (positioned) {DIV} at (30,14) size 20x100 [bgcolor=#800080]
+    RenderText {#text} at (0,0) size 20x80
+      text run at (0,0) width 80: "XXX XX X"
+      text run at (10,0) width 60: "XX XXX"
+layer at (75,474) size 30x60
+  RenderBlock (positioned) {DIV} at (30,114) size 30x60 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,0) width 40: "X XX"
+      text run at (20,0) width 30: "XXX"
+layer at (141,360) size 123x227
+  RenderGrid (floating) {DIV} at (133,344) size 123x227 [bgcolor=#808080] [border: (8px solid #000000) (2px solid #000000) (4px solid #000000) (6px solid #000000)]
+layer at (239,474) size 20x100
+  RenderBlock (positioned) {DIV} at (5,114) size 20x100 [bgcolor=#0000FF]
+    RenderText {#text} at (0,20) size 20x80
+      text run at (0,20) width 80: "XXX XX X"
+      text run at (10,40) width 60: "XX XXX"
+layer at (229,414) size 30x60
+  RenderBlock (positioned) {DIV} at (5,54) size 30x60 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,20) width 40: "X XX"
+      text run at (20,30) width 30: "XXX"
+layer at (214,474) size 20x100
+  RenderBlock (positioned) {DIV} at (30,114) size 20x100 [bgcolor=#800080]
+    RenderText {#text} at (0,20) size 20x80
+      text run at (0,20) width 80: "XXX XX X"
+      text run at (10,40) width 60: "XX XXX"
+layer at (204,414) size 30x60
+  RenderBlock (positioned) {DIV} at (30,54) size 30x60 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 30x60
+      text run at (0,0) width 60: "XXX XX"
+      text run at (10,20) width 40: "X XX"
+      text run at (20,30) width 30: "XXX"

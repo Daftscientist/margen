@@ -1,0 +1,11 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x87
+  RenderBlock {HTML} at (0,0) size 800x87
+    RenderBody {BODY} at (8,16) size 784x63
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "The test has passed if it does not CRASH in Debug"
+          text run at (0,16) width 112: "builds."
+layer at (8,64) size 784x15 clip at (0,0) size 0x0
+  RenderGrid {DIV} at (0,48) size 784x15

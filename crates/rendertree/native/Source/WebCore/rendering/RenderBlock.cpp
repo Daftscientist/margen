@@ -502,6 +502,9 @@ LayoutRect RenderBlock::paintRectToClipOutFromBorder(const LayoutRect& paintRect
 
 void RenderBlock::addVisualOverflowFromTheme()
 {
+    // Without a painter there is no control drawn that could reach out of the box.
+    if (paintServiceNeverInstalled(*this))
+        return;
     renderBlockPaintClient(*this).addVisualOverflowFromTheme(*this);
 }
 

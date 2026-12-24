@@ -1,0 +1,463 @@
+layer at (0,0) size 1384x2403
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x2403
+  RenderBlock {HTML} at (0,0) size 800x2403
+    RenderBody {BODY} at (8,21) size 784x2366
+      RenderBlock {H1} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 608x32
+          text run at (0,0) width 608: "Table Border Models"
+      RenderBlock {P} at (0,53) size 784x33
+        RenderText {#text} at (0,0) size 336x16
+          text run at (0,0) width 336: "This tests tests the "
+        RenderInline {A} at (0,0) size 720x32 [color=#0000EE]
+          RenderText {#text} at (0,0) size 720x32
+            text run at (336,0) width 384: "CSS2 spec rules on table"
+            text run at (0,16) width 112: "borders"
+        RenderText {#text} at (112,16) size 480x16
+          text run at (112,16) width 32: ". "
+          text run at (144,16) width 448: "The styles applied here are:"
+      RenderBlock {PRE} at (0,101) size 784x193
+        RenderText {#text} at (0,0) size 1376x192
+          text run at (0,0) width 816: "TABLE\x{9}{ margin: 1em; border: medium solid blue; }"
+          text run at (816,0) width 0: " "
+          text run at (0,16) width 816: "TD\x{9}{ border: thin solid green; padding: 5px; }"
+          text run at (816,16) width 0: " "
+          text run at (0,32) width 784: "TH { border: medium solid purple; padding: 5px; }"
+          text run at (784,32) width 0: " "
+          text run at (0,48) width 720: "TABLE.one, TABLE.two { border-spacing: 1em; }"
+          text run at (720,48) width 0: " "
+          text run at (0,64) width 640: "TABLE.one { border-collapse: collapse; }"
+          text run at (640,64) width 0: " "
+          text run at (0,80) width 640: "TABLE.two { border-collapse: separate; }"
+          text run at (640,80) width 0: " "
+          text run at (0,96) width 1072: "TABLE.three { border-collapse: separate; border-spacing: 0 0.5em; }"
+          text run at (1072,96) width 0: " "
+          text run at (0,112) width 1056: "TABLE.four { border-collapse: separate; border-spacing: 0.5em 0; }"
+          text run at (1056,112) width 0: " "
+          text run at (0,128) width 656: "TABLE.five { border-collapse: separate; }"
+          text run at (656,128) width 0: " "
+          text run at (0,144) width 928: "TABLE.five, TABLE.five TD, TABLE.five TH { border: none; }"
+          text run at (928,144) width 0: " "
+          text run at (0,160) width 1376: "TABLE.five TR, TABLE.five COL, TABLE.five COLGROUP, TABLE.five TBODY, TABLE.five THEAD"
+          text run at (1376,160) width 0: " "
+          text run at (0,176) width 592: "\x{9}{ border: medium solid red; }"
+          text run at (592,176) width 0: " "
+      RenderTable {TABLE} at (16,309) size 752x345 [border: (1px solid #0000FF)]
+        RenderTableSection {TBODY} at (1,1) size 749x341
+          RenderTableRow {TR} at (0,0) size 749x29
+            RenderTableCell {TH} at (0,0) size 252x29 [border: (2px solid #800080)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (46,7) size 161x16
+                text run at (46,7) width 161: "Header One"
+            RenderTableCell {TH} at (251,0) size 240x29 [border: (2px solid #800080)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (40,7) size 161x16
+                text run at (40,7) width 161: "Header Two"
+            RenderTableCell {TH} at (490,0) size 260x29 [border: (2px solid #800080)] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (33,7) size 193x16
+                text run at (33,7) width 193: "Header Three"
+          RenderTableRow {TR} at (0,29) size 749x156
+            RenderTableCell {TD} at (0,69) size 252x76 [border: (2px solid #008000)] [r=1 c=0 rs=1 cs=1]
+              RenderText {#text} at (7,47) size 224x64
+                text run at (7,7) width 160: "This table"
+                text run at (7,23) width 128: "uses the"
+                text run at (7,39) width 144: "collapsed"
+                text run at (7,55) width 224: "borders model."
+            RenderTableCell {TD} at (251,53) size 240x108 [border: (2px solid #008000)] [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,31) size 208x96
+                text run at (6,7) width 160: "This means"
+                text run at (6,23) width 208: "that elements"
+                text run at (6,39) width 160: "within the"
+                text run at (6,55) width 192: "cell have no"
+                text run at (6,71) width 112: "border-"
+                text run at (6,87) width 128: "spacing."
+            RenderTableCell {TD} at (490,29) size 260x156 [border: (2px solid #008000)] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,7) size 224x144
+                text run at (6,7) width 192: "Since it has"
+                text run at (6,23) width 144: "collapsed"
+                text run at (6,39) width 192: "borders, the"
+                text run at (6,55) width 224: "borders on the"
+                text run at (6,71) width 208: "header cells,"
+                text run at (6,87) width 208: "on all sides,"
+                text run at (6,103) width 144: "should be"
+                text run at (6,119) width 192: "medium solid"
+                text run at (6,135) width 112: "purple."
+          RenderTableRow {TR} at (0,185) size 749x156
+            RenderTableCell {TD} at (0,185) size 252x156 [border: (1px solid #008000)] [r=2 c=0 rs=1 cs=1]
+              RenderText {#text} at (7,6) size 208x144
+                text run at (7,6) width 208: "The border of"
+                text run at (7,22) width 144: "the table"
+                text run at (7,38) width 208: "itself should"
+                text run at (7,54) width 144: "be medium"
+                text run at (7,70) width 176: "solid blue,"
+                text run at (7,86) width 112: "except "
+                text run at (119,86) width 80: "where"
+                text run at (7,102) width 192: "header cells"
+                text run at (7,118) width 192: "override the"
+                text run at (7,134) width 112: "border."
+            RenderTableCell {TD} at (251,190) size 240x146 [border: (1px solid #008000)] [r=2 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,11) size 224x134
+                text run at (6,6) width 176: "The borders"
+                text run at (6,26) width 212: "that I haven't"
+                text run at (6,44) width 112: "already"
+                text run at (6,60) width 224: "mentioned (all"
+                text run at (6,76) width 144: "the other"
+                text run at (6,92) width 144: "internal "
+                text run at (150,92) width 80: "ones)"
+                text run at (6,108) width 224: "should be thin"
+                text run at (6,124) width 192: "solid green."
+            RenderTableCell {TD} at (490,185) size 260x156 [border: (1px solid #008000)] [r=2 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 208x128
+                text run at (6,6) width 160: "This table"
+                text run at (6,22) width 208: "should have a"
+                text run at (6,38) width 160: "1em margin"
+                text run at (6,54) width 160: "around all"
+                text run at (6,70) width 112: "edges. "
+                text run at (118,70) width 64: "This"
+                text run at (6,86) width 112: "margin "
+                text run at (118,86) width 32: "is"
+                text run at (6,102) width 208: "measured from"
+                text run at (6,118) width 64: "the "
+              RenderInline {EM} at (70,118) size 96x16
+                RenderText {#text} at (70,118) size 96x16
+                  text run at (70,118) width 96: "middle"
+              RenderText {#text} at (6,118) size 208x32
+                text run at (165,118) width 49: " of"
+                text run at (6,134) width 176: "its border."
+      RenderTable {TABLE} at (16,669) size 752x399 [border: (3px solid #0000FF)]
+        RenderTableSection {TBODY} at (3,3) size 746x392
+          RenderTableRow {TR} at (0,16) size 746x48
+            RenderTableCell {TH} at (16,16) size 169x48 [border: (3px solid #800080)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (36,8) size 97x32
+                text run at (36,8) width 97: "Header"
+                text run at (60,24) width 49: "One"
+            RenderTableCell {TH} at (200,24) size 196x32 [border: (3px solid #800080)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (17,16) size 161x16
+                text run at (17,8) width 161: "Header Two"
+            RenderTableCell {TH} at (411,24) size 320x32 [border: (3px solid #800080)] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (63,16) size 193x16
+                text run at (63,8) width 193: "Header Three"
+          RenderTableRow {TR} at (0,80) size 746x140
+            RenderTableCell {TD} at (16,96) size 169x108 [border: (1px solid #008000)] [r=1 c=0 rs=1 cs=1]
+              RenderText {#text} at (6,22) size 144x96
+                text run at (6,6) width 64: "This"
+                text run at (6,22) width 80: "table"
+                text run at (6,38) width 128: "uses the"
+                text run at (6,54) width 144: "separated"
+                text run at (6,70) width 112: "borders"
+                text run at (6,86) width 96: "model."
+            RenderTableCell {TD} at (200,80) size 196x140 [border: (1px solid #008000)] [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 160x128
+                text run at (6,6) width 160: "This means"
+                text run at (6,22) width 64: "that"
+                text run at (6,38) width 128: "elements"
+                text run at (6,54) width 160: "within the"
+                text run at (6,70) width 144: "cell have"
+                text run at (6,86) width 112: "border-"
+                text run at (6,102) width 160: "spacing of"
+                text run at (6,118) width 64: "1em."
+            RenderTableCell {TD} at (411,104) size 320x92 [border: (1px solid #008000)] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,30) size 288x80
+                text run at (6,6) width 288: "The borders on the"
+                text run at (6,22) width 224: "header cells, "
+                text run at (230,22) width 32: "on"
+                text run at (6,38) width 272: "all sides, should"
+                text run at (6,54) width 240: "be medium solid"
+                text run at (6,70) width 112: "purple."
+          RenderTableRow {TR} at (0,236) size 746x140
+            RenderTableCell {TD} at (16,236) size 169x140 [border: (1px solid #008000)] [r=2 c=0 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 144x128
+                text run at (6,6) width 48: "The"
+                text run at (6,22) width 144: "border of"
+                text run at (6,38) width 144: "the table"
+                text run at (6,54) width 96: "itself"
+                text run at (6,70) width 144: "should be"
+                text run at (6,86) width 96: "medium"
+                text run at (6,102) width 80: "solid"
+                text run at (6,118) width 80: "blue."
+            RenderTableCell {TD} at (200,252) size 196x108 [border: (1px solid #008000)] [r=2 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,22) size 176x96
+                text run at (6,6) width 176: "The borders"
+                text run at (6,22) width 128: "of other"
+                text run at (6,38) width 80: "cells"
+                text run at (6,54) width 144: "should be"
+                text run at (6,70) width 160: "thin solid"
+                text run at (6,86) width 96: "green."
+            RenderTableCell {TD} at (411,244) size 320x124 [border: (1px solid #008000)] [r=2 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,14) size 272x80
+                text run at (6,6) width 272: "This table should"
+                text run at (6,22) width 272: "have a 1em margin"
+                text run at (6,38) width 272: "around all edges."
+                text run at (6,54) width 192: "This margin "
+                text run at (198,54) width 32: "is"
+                text run at (6,70) width 272: "measured from the"
+              RenderInline {EM} at (6,94) size 160x16
+                RenderText {#text} at (6,94) size 160x16
+                  text run at (6,86) width 160: "outer edge"
+              RenderText {#text} at (6,94) size 272x32
+                text run at (165,86) width 113: " of its"
+                text run at (6,102) width 112: "border."
+      RenderTable {TABLE} at (16,1083) size 752x495 [border: (3px solid #0000FF)]
+        RenderTableSection {TBODY} at (3,3) size 746x488
+          RenderTableRow {TR} at (0,8) size 746x32
+            RenderTableCell {TH} at (0,8) size 192x32 [border: (3px solid #800080)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (15,8) size 161x16
+                text run at (15,8) width 161: "Header One"
+            RenderTableCell {TH} at (191,8) size 277x32 [border: (3px solid #800080)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (58,8) size 161x16
+                text run at (58,8) width 161: "Header Two"
+            RenderTableCell {TH} at (467,8) size 280x32 [border: (3px solid #800080)] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (43,8) size 193x16
+                text run at (43,8) width 193: "Header Three"
+          RenderTableRow {TR} at (0,48) size 746x204
+            RenderTableCell {TD} at (0,104) size 192x92 [border: (1px solid #008000)] [r=1 c=0 rs=1 cs=1]
+              RenderText {#text} at (6,62) size 160x80
+                text run at (6,6) width 160: "This table"
+                text run at (6,22) width 128: "uses the"
+                text run at (6,38) width 144: "separated"
+                text run at (6,54) width 112: "borders"
+                text run at (6,70) width 96: "model."
+            RenderTableCell {TD} at (191,48) size 277x204 [border: (1px solid #008000)] [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 256x192
+                text run at (6,6) width 240: "Elements within"
+                text run at (6,22) width 208: "the cell have"
+                text run at (6,38) width 160: "horizontal"
+                text run at (6,54) width 224: "border-spacing"
+                text run at (6,70) width 240: "(i.e., width of"
+                text run at (6,86) width 240: "vertical lines)"
+                text run at (6,102) width 128: "of 0 and"
+                text run at (6,118) width 144: "vertical "
+                text run at (150,118) width 112: "border-"
+                text run at (6,134) width 224: "spacing (i.e.,"
+                text run at (6,150) width 144: "height of"
+                text run at (6,166) width 160: "horizontal"
+                text run at (6,182) width 256: "lines) of 0.5em."
+            RenderTableCell {TD} at (467,96) size 280x108 [border: (1px solid #008000)] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,54) size 256x96
+                text run at (6,6) width 224: "The borders on"
+                text run at (6,22) width 160: "the header"
+                text run at (6,38) width 112: "cells, "
+                text run at (118,38) width 96: "on all"
+                text run at (6,54) width 256: "sides, should be"
+                text run at (6,70) width 192: "medium solid"
+                text run at (6,86) width 112: "purple."
+          RenderTableRow {TR} at (0,260) size 746x220
+            RenderTableCell {TD} at (0,260) size 192x220 [border: (1px solid #008000)] [r=2 c=0 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 176x208
+                text run at (6,6) width 160: "The border"
+                text run at (6,22) width 96: "of the"
+                text run at (6,38) width 80: "table"
+                text run at (6,54) width 96: "itself"
+                text run at (6,70) width 144: "should be"
+                text run at (6,86) width 96: "medium"
+                text run at (6,102) width 176: "solid blue."
+                text run at (6,118) width 176: "The borders"
+                text run at (6,134) width 128: "of other"
+                text run at (6,150) width 80: "cells"
+                text run at (6,166) width 144: "should be"
+                text run at (6,182) width 160: "thin solid"
+                text run at (6,198) width 96: "green."
+            RenderTableCell {TD} at (191,292) size 277x156 [border: (1px solid #008000)] [r=2 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,38) size 208x128
+                text run at (6,6) width 160: "This table"
+                text run at (6,22) width 208: "should have a"
+                text run at (6,38) width 160: "1em margin"
+                text run at (6,54) width 160: "around all"
+                text run at (6,70) width 112: "edges. "
+                text run at (118,70) width 64: "This"
+                text run at (6,86) width 112: "margin "
+                text run at (118,86) width 32: "is"
+                text run at (6,102) width 208: "measured from"
+                text run at (6,118) width 64: "the "
+              RenderInline {EM} at (70,150) size 160x16
+                RenderText {#text} at (70,150) size 160x16
+                  text run at (70,118) width 160: "outer edge"
+              RenderText {#text} at (6,166) size 224x16
+                text run at (6,134) width 224: "of its border."
+            RenderTableCell {TD} at (467,276) size 280x188 [border: (1px solid #008000)] [r=2 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,22) size 256x176
+                text run at (6,6) width 256: "The table should"
+                text run at (6,22) width 192: "not be wider"
+                text run at (6,38) width 208: "than the room"
+                text run at (6,54) width 256: "available for it"
+                text run at (6,70) width 112: "unless "
+                text run at (118,70) width 64: "that"
+                text run at (6,86) width 208: "space is very"
+                text run at (6,102) width 112: "small. "
+                text run at (118,102) width 112: "Because"
+                text run at (6,118) width 240: "of its margins,"
+                text run at (6,134) width 256: "the width of the"
+                text run at (6,150) width 240: "table should be"
+                text run at (6,166) width 240: "less than 100%."
+      RenderTable {TABLE} at (16,1593) size 752x415 [border: (3px solid #0000FF)]
+        RenderTableSection {TBODY} at (3,3) size 746x408
+          RenderTableRow {TR} at (0,0) size 746x32
+            RenderTableCell {TH} at (8,0) size 208x32 [border: (3px solid #800080)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (23,8) size 161x16
+                text run at (23,8) width 161: "Header One"
+            RenderTableCell {TH} at (223,0) size 206x32 [border: (3px solid #800080)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (22,8) size 161x16
+                text run at (22,8) width 161: "Header Two"
+            RenderTableCell {TH} at (436,0) size 303x32 [border: (3px solid #800080)] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (55,8) size 192x16
+                text run at (55,8) width 192: "Header Three"
+          RenderTableRow {TR} at (0,32) size 746x188
+            RenderTableCell {TD} at (8,80) size 208x92 [border: (1px solid #008000)] [r=1 c=0 rs=1 cs=1]
+              RenderText {#text} at (6,54) size 160x80
+                text run at (6,6) width 160: "This table"
+                text run at (6,22) width 128: "uses the"
+                text run at (6,38) width 144: "separated"
+                text run at (6,54) width 112: "borders"
+                text run at (6,70) width 96: "model."
+            RenderTableCell {TD} at (223,32) size 206x188 [border: (1px solid #008000)] [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 160x176
+                text run at (6,6) width 128: "Elements"
+                text run at (6,22) width 160: "within the"
+                text run at (6,38) width 144: "cell have"
+                text run at (6,54) width 160: "horizontal"
+                text run at (6,70) width 112: "border-"
+                text run at (6,86) width 160: "spacing of"
+                text run at (6,102) width 144: "0.5em and"
+                text run at (6,118) width 128: "vertical"
+                text run at (6,134) width 112: "border-"
+                text run at (6,150) width 160: "spacing of"
+                text run at (6,166) width 32: "0."
+            RenderTableCell {TD} at (436,80) size 303x92 [border: (1px solid #008000)] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,54) size 288x80
+                text run at (6,6) width 288: "The borders on the"
+                text run at (6,22) width 224: "header cells, "
+                text run at (230,22) width 32: "on"
+                text run at (6,38) width 272: "all sides, should"
+                text run at (6,54) width 240: "be medium solid"
+                text run at (6,70) width 112: "purple."
+          RenderTableRow {TR} at (0,220) size 746x188
+            RenderTableCell {TD} at (8,220) size 208x188 [border: (1px solid #008000)] [r=2 c=0 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 192x176
+                text run at (6,6) width 160: "The border"
+                text run at (6,22) width 192: "of the table"
+                text run at (6,38) width 96: "itself"
+                text run at (6,54) width 144: "should be"
+                text run at (6,70) width 192: "medium solid"
+                text run at (6,86) width 96: "blue. "
+                text run at (102,86) width 48: "The"
+                text run at (6,102) width 160: "borders of"
+                text run at (6,118) width 176: "other cells"
+                text run at (6,134) width 144: "should be"
+                text run at (6,150) width 160: "thin solid"
+                text run at (6,166) width 96: "green."
+            RenderTableCell {TD} at (223,220) size 206x188 [border: (1px solid #008000)] [r=2 c=1 rs=1 cs=1]
+              RenderText {#text} at (6,6) size 192x128
+                text run at (6,6) width 160: "This table"
+                text run at (6,22) width 176: "should have"
+                text run at (6,38) width 192: "a 1em margin"
+                text run at (6,54) width 160: "around all"
+                text run at (6,70) width 112: "edges. "
+                text run at (118,70) width 64: "This"
+                text run at (6,86) width 112: "margin "
+                text run at (118,86) width 32: "is"
+                text run at (6,102) width 128: "measured"
+                text run at (6,118) width 128: "from the"
+              RenderInline {EM} at (6,134) size 160x16
+                RenderText {#text} at (6,134) size 160x16
+                  text run at (6,134) width 160: "outer edge"
+              RenderText {#text} at (6,150) size 112x32
+                text run at (6,150) width 96: "of its"
+                text run at (6,166) width 112: "border."
+            RenderTableCell {TD} at (436,228) size 303x172 [border: (1px solid #008000)] [r=2 c=2 rs=1 cs=1]
+              RenderText {#text} at (6,14) size 288x160
+                text run at (6,6) width 256: "The table should"
+                text run at (6,22) width 272: "not be wider than"
+                text run at (6,38) width 288: "the room available"
+                text run at (6,54) width 224: "for it unless "
+                text run at (230,54) width 64: "that"
+                text run at (6,70) width 208: "space is very"
+                text run at (6,86) width 112: "small. "
+                text run at (118,86) width 160: "Because of"
+                text run at (6,102) width 256: "its margins, the"
+                text run at (6,118) width 208: "width of the "
+                text run at (214,118) width 80: "table"
+                text run at (6,134) width 224: "should be less"
+                text run at (6,150) width 160: "than 100%."
+      RenderTable {TABLE} at (16,2023) size 752x343
+        RenderBlock {CAPTION} at (0,0) size 752x16
+          RenderText {#text} at (216,0) size 320x16
+            text run at (216,0) width 320: "This is the caption."
+        RenderTableCol {COLGROUP} at (0,0) size 0x0 [border: (3px solid #FF0000)]
+          RenderTableCol {COL} at (0,0) size 0x0 [border: (3px solid #FF0000)]
+        RenderTableCol {COLGROUP} at (0,0) size 0x0 [border: (3px solid #FF0000)]
+          RenderTableCol {COL} at (0,0) size 0x0 [border: (3px solid #FF0000)]
+          RenderTableCol {COL} at (0,0) size 0x0 [border: (3px solid #FF0000)]
+        RenderTableSection {THEAD} at (0,16) size 752x46 [border: (3px solid #FF0000)]
+          RenderTableRow {TR} at (0,2) size 752x42 [border: (3px solid #FF0000)]
+            RenderTableCell {TH} at (2,2) size 154x42 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (29,5) size 96x32
+                text run at (29,5) width 96: "Header"
+                text run at (53,21) width 48: "One"
+            RenderTableCell {TH} at (158,10) size 316x26 [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (77,13) size 161x16
+                text run at (77,5) width 161: "Header Two"
+            RenderTableCell {TH} at (475,10) size 276x26 [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (41,13) size 193x16
+                text run at (41,5) width 193: "Header Three"
+        RenderTableSection {TBODY} at (0,62) size 752x280 [border: (3px solid #FF0000)]
+          RenderTableRow {TR} at (0,0) size 752x122 [border: (3px solid #FF0000)]
+            RenderTableCell {TD} at (2,8) size 154x106 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (5,13) size 144x96
+                text run at (5,5) width 64: "This"
+                text run at (5,21) width 80: "table"
+                text run at (5,37) width 128: "uses the"
+                text run at (5,53) width 144: "separated"
+                text run at (5,69) width 112: "borders"
+                text run at (5,85) width 96: "model."
+            RenderTableCell {TD} at (158,16) size 316x90 [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (5,21) size 304x80
+                text run at (5,5) width 240: "This means that"
+                text run at (5,21) width 304: "borders are allowed"
+                text run at (5,37) width 208: "only on table"
+                text run at (5,53) width 272: "elements or table"
+                text run at (5,69) width 224: "cell elements."
+            RenderTableCell {TD} at (475,0) size 276x122 [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (5,5) size 240x112
+                text run at (5,5) width 192: "They are not"
+                text run at (5,21) width 160: "allowed on"
+                text run at (5,37) width 208: "elements that"
+                text run at (5,53) width 240: "represent rows,"
+                text run at (5,69) width 176: "row-groups,"
+                text run at (5,85) width 176: "columns, or"
+                text run at (5,101) width 224: "column-groups."
+          RenderTableRow {TR} at (0,124) size 752x154 [border: (3px solid #FF0000)]
+            RenderTableCell {TD} at (2,140) size 154x122 [r=1 c=0 rs=1 cs=1]
+              RenderText {#text} at (5,21) size 144x112
+                text run at (5,5) width 80: "There"
+                text run at (5,21) width 144: "should be"
+                text run at (5,37) width 32: "no"
+                text run at (5,53) width 112: "borders"
+                text run at (5,69) width 144: "at all on"
+                text run at (5,85) width 64: "this"
+                text run at (5,101) width 96: "table!"
+            RenderTableCell {TD} at (158,132) size 316x138 [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (5,13) size 304x128
+                text run at (5,5) width 256: "If there are any"
+                text run at (5,21) width 288: "borders shown that"
+                text run at (5,37) width 224: "are not medium"
+                text run at (5,53) width 256: "solid red, then "
+                text run at (261,53) width 48: "the"
+                text run at (5,69) width 160: "problem is"
+                text run at (5,85) width 240: "something other"
+                text run at (5,101) width 304: "than what this test"
+                text run at (5,117) width 176: "is testing."
+            RenderTableCell {TD} at (475,124) size 276x154 [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (5,5) size 208x128
+                text run at (5,5) width 160: "This table"
+                text run at (5,21) width 208: "should have a"
+                text run at (5,37) width 160: "1em margin"
+                text run at (5,53) width 160: "around all"
+                text run at (5,69) width 112: "edges. "
+                text run at (117,69) width 64: "This"
+                text run at (5,85) width 112: "margin "
+                text run at (117,85) width 32: "is"
+                text run at (5,101) width 208: "measured from"
+                text run at (5,117) width 64: "the "
+              RenderInline {EM} at (69,117) size 160x16
+                RenderText {#text} at (69,117) size 160x16
+                  text run at (69,117) width 160: "outer edge"
+              RenderText {#text} at (5,133) size 224x16
+                text run at (5,133) width 224: "of its border."

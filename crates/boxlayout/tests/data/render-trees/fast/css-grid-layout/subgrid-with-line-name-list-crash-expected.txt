@@ -1,0 +1,14 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x32
+  RenderBlock {HTML} at (0,0) size 800x32
+    RenderBody {BODY} at (8,8) size 784x16
+      RenderBlock (anonymous) at (0,0) size 784x16
+        RenderText {#text} at (0,0) size 528x16
+          text run at (0,0) width 528: "Test passes if it does not CRASH."
+      RenderGrid {DIV} at (0,16) size 784x0
+        RenderGrid {DIV} at (0,0) size 784x0
+          RenderBlock {DIV} at (0,0) size 392x0
+        RenderBlock {DIV} at (0,0) size 392x0
+        RenderGrid {DIV} at (392,0) size 392x0
+          RenderBlock {DIV} at (0,0) size 392x0

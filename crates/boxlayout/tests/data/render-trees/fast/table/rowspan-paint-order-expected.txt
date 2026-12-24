@@ -1,0 +1,59 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderTable {TABLE} at (0,0) size 784x100 [border: (2px outset #000000)]
+        RenderTableSection {TBODY} at (2,2) size 780x96
+          RenderTableRow {TR} at (0,0) size 780x22
+            RenderTableCell {TD} at (0,23) size 82x50 [bgcolor=#AAAAAA] [border: (1px inset #000000)] [r=0 c=0 rs=3 cs=1]
+              RenderText {#text} at (1,24) size 80x48
+                text run at (1,1) width 64: "Left"
+                text run at (1,17) width 32: "(3"
+                text run at (1,33) width 80: "rows)"
+            RenderTableCell {TD} at (82,20) size 196x19 [bgcolor=#000000] [border: (1px inset #000000)] [r=0 c=1 rs=2 cs=1]
+              RenderText {#text} at (1,21) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (277,0) size 227x18 [border: (1px inset #000000)] [r=0 c=2 rs=1 cs=10]
+              RenderText {#text} at (1,1) size 225x16
+                text run at (1,1) width 225: "Middle (1 row)"
+            RenderTableCell {TD} at (503,20) size 196x19 [bgcolor=#000000] [border: (1px inset #000000)] [r=0 c=12 rs=2 cs=1]
+              RenderText {#text} at (1,21) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (698,23) size 83x50 [bgcolor=#AAAAAA] [border: (1px inset #000000)] [r=0 c=13 rs=3 cs=1]
+              RenderText {#text} at (1,24) size 80x48
+                text run at (1,1) width 80: "Right"
+                text run at (49,17) width 32: "(3"
+                text run at (1,33) width 80: "rows)"
+          RenderTableRow {TR} at (0,22) size 780x37
+            RenderTableCell {TD} at (277,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=2 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (302,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=3 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (327,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=4 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (352,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=5 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (377,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=6 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (402,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=7 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (427,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=8 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (452,31) size 27x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=9 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+            RenderTableCell {TD} at (478,31) size 26x19 [bgcolor=#EEEEEE] [border: (1px inset #000000)] [r=1 c=10 rs=1 cs=1]
+              RenderText {#text} at (1,10) size 16x17
+                text run at (1,1) width 16: " "
+          RenderTableRow {TR} at (0,59) size 780x37
+            RenderTableCell {TD} at (82,68) size 699x19 [bgcolor=#008000] [border: (1px inset #000000)] [r=2 c=1 rs=1 cs=13]
+              RenderText {#text} at (57,10) size 641x17
+                text run at (57,1) width 641: "Bottom Row Overlaps with the Right Cell!"

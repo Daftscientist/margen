@@ -1,0 +1,15 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 752x48
+          text run at (0,0) width 720: "You should see a 100x100 green square below. "
+          text run at (720,0) width 32: "If"
+          text run at (0,16) width 608: "you see any red, the test has failed. "
+          text run at (608,16) width 144: "This test"
+          text run at (0,32) width 624: "is checking for box-flex-group support."
+      RenderDeprecatedFlexibleBox {DIV} at (0,64) size 100x100 [bgcolor=#FF0000]
+        RenderDeprecatedFlexibleBox {DIV} at (0,0) size 100x100 [bgcolor=#008000]
+        RenderDeprecatedFlexibleBox {DIV} at (100,0) size 0x100

@@ -1,0 +1,17 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x80
+        RenderText {#text} at (0,0) size 784x80
+          text run at (0,0) width 720: "You should see a 200x200 green square below. "
+          text run at (720,0) width 32: "If"
+          text run at (0,16) width 608: "you see any red, the test has failed. "
+          text run at (608,16) width 144: "This test"
+          text run at (0,32) width 784: "is checking to make sure that boxes will shift to"
+          text run at (0,48) width 784: "avoid floats that try to intrude into their space"
+          text run at (0,64) width 320: "(just as tables do)."
+      RenderBlock {DIV} at (0,96) size 200x200 [bgcolor=#FF0000]
+        RenderBlock (floating) {DIV} at (0,0) size 100x200 [bgcolor=#008000]
+        RenderDeprecatedFlexibleBox {DIV} at (100,0) size 100x200 [bgcolor=#008000]

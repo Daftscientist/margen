@@ -1,0 +1,13 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x172
+  RenderBlock {HTML} at (0,0) size 800x172
+    RenderBody {BODY} at (8,16) size 784x148
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 672x32
+          text run at (0,0) width 672: "The test passes if you see 3 blocks bellow"
+          text run at (0,16) width 384: "arranged on a single row"
+      RenderGrid {DIV} at (0,48) size 784x100
+        RenderBlock {DIV} at (0,0) size 392x100 [bgcolor=#F5F5DC]
+        RenderBlock {DIV} at (392,0) size 196x100 [bgcolor=#FAEBD7]
+        RenderBlock {DIV} at (588,0) size 196x100 [bgcolor=#FFE4C4]

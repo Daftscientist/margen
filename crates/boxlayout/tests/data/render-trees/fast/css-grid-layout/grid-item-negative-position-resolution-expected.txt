@@ -1,0 +1,57 @@
+layer at (0,0) size 1958x1014
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x64
+  RenderBlock {HTML} at (0,0) size 800x64
+    RenderBody {BODY} at (8,16) size 784x32
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "Test that negative grid positions are correctly"
+          text run at (0,16) width 144: "resolved."
+layer at (8,64) size 350x150
+  RenderGrid (positioned) {DIV} at (0,0) size 350x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (150,0) size 200x50
+layer at (8,64) size 150x350
+  RenderGrid (positioned) {DIV} at (0,0) size 150x350 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,150) size 50x200
+layer at (8,64) size 350x150
+  RenderGrid (positioned) {DIV} at (0,0) size 350x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (150,0) size 200x50
+layer at (8,64) size 150x350
+  RenderGrid (positioned) {DIV} at (0,0) size 150x350 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,150) size 50x200
+layer at (8,64) size 550x150
+  RenderGrid (positioned) {DIV} at (0,0) size 550x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (50,0) size 500x50
+layer at (8,64) size 150x550
+  RenderGrid (positioned) {DIV} at (0,0) size 150x550 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,50) size 50x500
+layer at (8,64) size 550x150
+  RenderGrid (positioned) {DIV} at (0,0) size 550x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (50,0) size 500x50
+layer at (8,64) size 150x950
+  RenderGrid (positioned) {DIV} at (0,0) size 150x950 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,350) size 50x600
+layer at (8,64) size 150x150
+  RenderGrid (positioned) {DIV} at (0,0) size 150x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (50,0) size 100x50
+layer at (8,64) size 150x750
+  RenderGrid (positioned) {DIV} at (0,0) size 150x750 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 50x750
+layer at (8,64) size 150x150
+  RenderGrid (positioned) {DIV} at (0,0) size 150x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (50,0) size 100x50
+layer at (8,64) size 150x750
+  RenderGrid (positioned) {DIV} at (0,0) size 150x750 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 50x750
+layer at (8,64) size 150x150
+  RenderGrid (positioned) {DIV} at (0,0) size 150x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x50
+layer at (8,64) size 550x150
+  RenderGrid (positioned) {DIV} at (0,0) size 550x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 450x50
+layer at (8,64) size 1950x150
+  RenderGrid (positioned) {DIV} at (0,0) size 1950x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 1950x50
+layer at (8,64) size 550x150
+  RenderGrid (positioned) {DIV} at (0,0) size 550x150 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 200x50

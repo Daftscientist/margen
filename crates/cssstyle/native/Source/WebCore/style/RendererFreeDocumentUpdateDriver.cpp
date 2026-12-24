@@ -11,10 +11,14 @@
 #include "DOMStyleLayer.h"
 #include "Element.h"
 #include "ElementInlines.h"
+#include "HTMLBodyElement.h"
 #include "LayoutRect.h"
 #include "PseudoElementUtilitiesInlines.h"
 #include "ResolvedStyle.h"
+#include "ShadowRoot.h"
+#include "StyleAdjuster.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleCustomStyleResolvers.h"
 #include "StyleRelations.h"
 #include "StyleResolver.h"
 #include <wtf/NeverDestroyed.h>
@@ -43,6 +47,26 @@ Document::UpdateLayoutResult RendererFreeDocumentUpdateDriver::updateLayoutIgnor
     return Document::UpdateLayoutResult::NoChange;
 }
 
+// The parts of form controls' shadow trees whose style does not come from the cascade alone (Element::customStyleKind()), such
+// as the text of a text field, as the style tree resolver styles them.
+static std::optional<Style::ResolvedStyle> resolveCustomStyle(Element& element, const Style::ResolutionContext& resolutionContext)
+{
+    if (!element.hasCustomStyleResolveCallbacks() || !resolutionContext.parentStyle)
+        return std::nullopt;
+
+    RefPtr shadowHost = element.containingShadowRoot() ? element.containingShadowRoot()->host() : nullptr;
+    auto customStyle = Style::resolveCustomStyle(element.customStyleKind(), element, resolutionContext, shadowHost ? shadowHost->existingComputedStyle() : nullptr);
+    if (!customStyle)
+        return std::nullopt;
+
+    // A style that no selector had a part in needs no adjusting.
+    if (customStyle->matchResult) {
+        Style::Adjuster adjuster(element.document(), *resolutionContext.parentStyle, resolutionContext.parentBoxStyle, &element, resolutionContext.session);
+        adjuster.adjust(*customStyle->style);
+    }
+    return Style::ResolvedStyle { WTF::move(customStyle->style), WTF::move(customStyle->relations), WTF::move(customStyle->matchResult) };
+}
+
 // The style the composer's driver resolves for a document with no living render tree, without the parts that need one:
 // no document style rebuild (that is the render view's style) and no style update to commit relations through, so the
 // relations go to the styles the elements already have (only display: contents elements have one; no element has a
@@ -66,7 +90,8 @@ ComputedStyleHandle RendererFreeDocumentUpdateDriver::styleForElementIgnoringPen
 
     Style::ResolutionContext resolutionContext { parentStyle, nullptr, documentElementStyle };
     auto& animation = DOMLayerRegistry::animation();
-    auto elementStyle = resolver->styleForElement(element, resolutionContext);
+    auto customStyle = resolveCustomStyle(element, resolutionContext);
+    auto elementStyle = customStyle ? WTF::move(*customStyle) : resolver->styleForElement(element, resolutionContext);
     if (pseudoElementIdentifier) {
         auto type = pseudoElementIdentifier->type;
         if ((type == PseudoElementType::FirstLetter || type == PseudoElementType::FirstLine) && elementStyle.style && !Style::supportsFirstLineAndLetterPseudoElement(*elementStyle.style))
@@ -83,6 +108,10 @@ ComputedStyleHandle RendererFreeDocumentUpdateDriver::styleForElementIgnoringPen
             return const_cast<Style::ComputedStyle*>(target.renderOrDisplayContentsStyle());
         });
     }
+
+    // For color: -webkit-text, which tables have in quirks mode. The style tree resolver sets it here too.
+    if (&element == document->body())
+        document->setTextColor(elementStyle.style->visitedDependentColor());
 
     return animation.animateRendererFreeStyle(element, std::nullopt, ComputedStyleHandle(elementStyle.style.release()), resolutionContext);
 }

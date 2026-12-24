@@ -41,8 +41,10 @@
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
 #include "GraphicsContext.h"
+#include "ImageAlpha.h"
 #include "InlineIteratorInlineBox.h"
 #include "LegacyRenderSVGResourceClipper.h"
+#include "NullGraphicsContext.h"
 #include "PaintInfo.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBlockInlines.h"
@@ -731,6 +733,11 @@ public:
             return clipper->hitTestClipContent(FloatRect { renderer.borderBoxRect() }, pointInLocalCoordinates);
         CheckedRef clipper = downcast<LegacyRenderSVGResourceClipper>(*element.renderer());
         return clipper->hitTestClipContent(FloatRect { renderer.borderBoxRect() }, FloatPoint { pointInLocalCoordinates });
+    }
+    Vector<uint8_t> shapeImageAlpha(const RenderBox& renderer, const Style::Image& styleImage, const FloatSize& imageSize, const IntSize& pixelSize) final
+    {
+        RefPtr image = StyleImageRenderer(styleImage).image(&renderer, imageSize, NullGraphicsContext());
+        return alphaOfImage(image.get(), pixelSize);
     }
     void rootLayerConfigurationChanged(RenderBox& renderer) final
     {
