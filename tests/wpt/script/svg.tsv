@@ -145,7 +145,45 @@ interact/scripted/script-referrerpolicy-idl.html	0/1	6ekz
 interact/scripted/svg-pointer-events-bbox.html	0/31	-SzQ0B0T1-903U-56rkC71er7B6eB2XJCSjrDIseEyMjHE7lIlJYJeVeKRnJVi0qW05EZFp8cPrtdjR6fCk3j6j0jN1WjvzxkUoJmHRznhTBq7xEsztGvXf7vkgv
 interact/scripted/svg-root-border-radius.html	0/1	6JZX
 interact/scripted/svg-small-big-path.html	0/5	4Zxb82LoKhQUR3GIgnwA
-interact/scripted/tabindex-focus-flag.svg	0/39	-jQS3SjJ5x--6nAa7yyHDL09FjCXGxHPHiGPHpdbJeeuKImCLUMALo51N1lbNmF9PX2bQFWUQtSXS2OXTNnDTpxTZK4EejI1ep1zf5PPhRgGhZbMi0dPmnGCo0Ztshc3tSDRvEniwSj6wh-zwqquy0hQzHXs
+interact/scripted/tabindex-focus-flag.svg	1/39	-jQS
+	F	The document root elemen…e focusable.~mnGC
+	F	a should not be focusable.
+	F	a[href] should be focusable.
+	F	audio[controls] should be focusable.
+	F	circle[tabindex] should be focusable.
+	F	clipPath[tabindex] shoul…e focusable.~N1lb
+	F	defs[tabindex] should not be focusable.
+	F	desc[tabindex] should not be focusable.
+	F	ellipse[tabindex] should be focusable.
+	F	foreignObject[tabindex] …e focusable.~wh-z
+	F	g[tabindex] should be focusable.
+	F	iframe should be focusable.
+	F	image[tabindex] should be focusable.
+	F	line[tabindex] should be focusable.
+	F	linearGradient[tabindex]…e focusable.~HiGP
+	F	marker[tabindex] should not be focusable.
+	F	mask[tabindex] should not be focusable.
+	F	mesh[tabindex] should be focusable.
+	F	metadata[tabindex] shoul…e focusable.~zHXs
+	F	path[tabindex] should be focusable.
+	F	pattern[tabindex] should not be focusable.
+	F	polygon[tabindex] should be focusable.
+	F	radialGradient[tabindex]…e focusable.~TpxT
+	F	rect should not be focusable.
+	F	rect[tabindex] should be focusable.
+	F	script[tabindex] should not be focusable.
+	F	style[tabindex] should not be focusable.
+	F	svg should not be focusable.
+	F	svg[tabindex] should be focusable.
+	F	switch[tabindex] should be focusable.
+	F	symbol[tabindex] should not be focusable.
+	F	textPath[tabindex] should be focusable.
+	F	text[tabindex] should be focusable.
+	F	title[tabindex] should not be focusable.
+	F	tspan[tabindex] should be focusable.
+	F	unknown[tabindex] should be focusable.
+	F	use[tabindex] should be focusable.
+	F	video[controls] should be focusable.
 interact/scripted/text-hittest-001.html	0/1	fZAk
 interact/scripted/text-hittest-002.html	0/1	X5YE
 interact/scripted/text-hittest-003.html	0/1	3h4m
@@ -218,7 +256,35 @@ painting/parsing/marker-shorthand.svg	0/8	31KVCribKUOTTWo4XLcDi1hOsl22zpBw
 painting/reftests/paint-context-005.svg	1/1	7vge
 painting/scripted/SVGMarkerElement-orientType-synchronization.html	0/3	Gi0zmMZ5q5n2
 painting/scripted/paint-order-computed-value-01.svg	44/44	1DHV1sBX2_rr3swX4GBt6wjfA48BH9ojHULmIqRFJkjFKD16Kd8yKddTMBCWOMqgORxbQVbXS4VDT6SwUBvTVGxmXrh2Y5Y3_3ISbbTpdW8KeHgPgU0KhxpPiuMVj7lamxJIn_J1oK6upwoYqGEfqQthrGbkrysosz3-xHLsyjDhzhhz
-path/animations/path-length-interpolation.tentative.html	0/32	-WIm-mso0iR70yzU3V3h3dg66O0S6wdg7LBkEsP6HeIKLk70NdyfPE3GQ-tTU994VtAAWa6zXJeRXY7AXmcCZ5D5cH-dcj4Df1bxohB0qY6hsQ6ZuF9-wIw_wc-gxkhd
+path/animations/path-length-interpolation.tentative.html	4/32	0yzUHeIKPE3GVtAA
+	F	CSS Animations: property…d be [100px]~sQ6Z
+	F	CSS Animations: property…d be [150px]~cH-d
+	F	CSS Animations: property…ld be [10px]~-mso
+	F	CSS Animations: property…ld be [21px]~XY7A
+	F	CSS Animations: property…ld be [32px]~EsP6
+	F	CSS Animations: property…ld be [50px]~wc-g
+	F	CSS Animations: property…uld be [0px]~Lk70
+	F	CSS Animations: property…uld be [0px]~Wa6z
+	F	CSS Transitions with tra…d be [150px]~7LBk
+	F	CSS Transitions with tra…ld be [10px]~0iR7
+	F	CSS Transitions with tra…ld be [21px]~uF9-
+	F	CSS Transitions with tra…ld be [50px]~Q-tT
+	F	CSS Transitions with tra…uld be [0px]~6wdg
+	F	CSS Transitions with tra…uld be [0px]~Ndyf
+	F	CSS Transitions: propert…d be [150px]~cj4D
+	F	CSS Transitions: propert…ld be [10px]~3dg6
+	F	CSS Transitions: propert…ld be [21px]~U994
+	F	CSS Transitions: propert…ld be [50px]~3V3h
+	F	CSS Transitions: propert…uld be [0px]~XJeR
+	F	CSS Transitions: propert…uld be [0px]~Z5D5
+	F	Web Animations: property…d be [100px]~qY6h
+	F	Web Animations: property…d be [150px]~6O0S
+	F	Web Animations: property…ld be [10px]~ohB0
+	F	Web Animations: property…ld be [21px]~f1bx
+	F	Web Animations: property…ld be [32px]~-WIm
+	F	Web Animations: property…ld be [50px]~xkhd
+	F	Web Animations: property…uld be [0px]~XmcC
+	F	Web Animations: property…uld be [0px]~wIw_
 path/error-handling/bounding.svg	0/1	4zE3
 path/error-handling/path-data-error-geometry.html	1/6	xoQj
 	F	A path data command with…ined segment~vU0V
@@ -952,4 +1018,8 @@ types/scripted/SVGPointList-error-handling.html	2/16	UqEleVp-
 	F	polyline with no points …ders nothing~d1ec
 types/scripted/SVGRect-negative-dimensions.html	0/4	D3ryFuDYWqeHgM0_
 types/scripted/SVGRect.html	0/3	5cXUD1Q5m3iU
-types/scripted/event-handler-all-document-element-events.svg	0/16	93NCFxtFIa4iJcCIJiKnNkKfQ7YSUq6rc3fnjdgWjlY8lfhunT2_oUxhqHIau5G2
+types/scripted/event-handler-all-document-element-events.svg	12/16	FxtFIa4iJcCIJiKnNkKfUq6rc3fnjlY8nT2_oUxhqHIau5G2
+	F	oncontextmenu: property … not Element~lfhu
+	F	oncopy: property must be… not Element~jdgW
+	F	oncut: property must be … not Element~Q7YS
+	F	onpaste: property must b… not Element~93NC

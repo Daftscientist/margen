@@ -1512,7 +1512,8 @@ done
 popover_target_element = NULL
 done
 == HTMLButtonElement.reportValidity
-! HTMLButtonElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLButtonElement.setCustomValidity
 message = "Not yet"
 done
@@ -1606,7 +1607,7 @@ done
 reset = false
 done
 == HTMLElement.hidePopover
-! Invalid for popovers within documents that are not fully active
+done
 == HTMLElement.inert
 inert = false
 done
@@ -1647,7 +1648,7 @@ done
 kind = NULL
 done
 == HTMLElement.showPopover
-! Invalid for popovers within documents that are not fully active
+done
 == HTMLElement.spellcheck
 check = true
 done
@@ -1660,7 +1661,8 @@ done
 hint = "A card"
 done
 == HTMLElement.togglePopover
-! Invalid for popovers within documents that are not fully active
+open = true
+done
 == HTMLElement.translate
 translatable = true
 done
@@ -1683,7 +1685,8 @@ done
 name = "fruit"
 done
 == HTMLFieldSetElement.reportValidity
-! HTMLFieldSetElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLFieldSetElement.setCustomValidity
 done
 == HTMLFieldSetElement.type
@@ -1753,7 +1756,8 @@ done
 rel_list = margen_dom_token_list
 done
 == HTMLFormElement.reportValidity
-! HTMLFormElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLFormElement.requestSubmit
 done
 == HTMLFormElement.reset
@@ -1979,7 +1983,8 @@ done
 read_only = true
 done
 == HTMLInputElement.reportValidity
-! HTMLInputElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLInputElement.required
 required = true
 done
@@ -2255,7 +2260,8 @@ done
 name = "fruit"
 done
 == HTMLOutputElement.reportValidity
-! HTMLOutputElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLOutputElement.setCustomValidity
 done
 == HTMLOutputElement.type
@@ -2361,7 +2367,8 @@ done
 count = 2
 done
 == HTMLSelectElement.reportValidity
-! HTMLSelectElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLSelectElement.required
 required = true
 done
@@ -2691,7 +2698,8 @@ done
 read_only = true
 done
 == HTMLTextAreaElement.reportValidity
-! HTMLTextAreaElement.reportValidity is disabled by a runtime setting
+result = true
+done
 == HTMLTextAreaElement.required
 required = true
 done

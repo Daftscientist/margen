@@ -407,10 +407,17 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
     case AttributeNames::disabledAttr: {
         bool newDisabled = !newValue.isNull();
         if (m_disabled != newDisabled) {
+            RefPtr select = ownerSelectElement();
+            bool selectHadNothingToSelect = select && select->hasNothingToSelect(); // Before this option changes.
+
             PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled },  { CSSSelector::PseudoClass::Enabled, !newDisabled } });
             m_disabled = newDisabled;
             if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
                 renderer->repaint();
+            if (selectHadNothingToSelect) {
+                select->setRecalcListItems();
+                select->updateValidity();
+            }
         }
         break;
     }
@@ -431,6 +438,9 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
         break;
     }
     case AttributeNames::valueAttr:
+        // Whether the first option is a placeholder, and with it the validity of the select, depends on the value.
+        if (RefPtr select = ownerSelectElement())
+            select->optionElementChildrenChanged();
         for (Ref dataList : ancestorsOfType<HTMLDataListElement>(*this))
             dataList->optionElementChildrenChanged();
         break;

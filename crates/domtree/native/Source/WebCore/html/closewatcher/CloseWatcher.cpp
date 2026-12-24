@@ -45,7 +45,8 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(CloseWatcher);
 
 RefPtr<CloseWatcher> CloseWatcher::create(Document& document)
 {
-    if (!document.isFullyActive())
+    // The window owns the manager; a document without a host is fully active but has no window.
+    if (!document.isFullyActive() || !document.windowServices())
         return nullptr;
 
     return CloseWatcher::establish(document);

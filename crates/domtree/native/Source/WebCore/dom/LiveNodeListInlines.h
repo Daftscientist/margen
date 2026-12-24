@@ -42,7 +42,8 @@ ALWAYS_INLINE bool shouldInvalidateTypeOnAttributeChange(NodeListInvalidationTyp
     case NodeListInvalidationType::InvalidateOnIdNameAttrChange:
         return attrName == HTMLNames::idAttr || attrName == HTMLNames::nameAttr;
     case NodeListInvalidationType::InvalidateOnForTypeAttrChange:
-        return attrName == HTMLNames::forAttr || attrName == HTMLNames::typeAttr;
+        // The labels of a control: a label finds its control by the control's id.
+        return attrName == HTMLNames::forAttr || attrName == HTMLNames::typeAttr || attrName == HTMLNames::idAttr;
     case NodeListInvalidationType::InvalidateForFormControls:
         return attrName == HTMLNames::nameAttr || attrName == HTMLNames::idAttr || attrName == HTMLNames::forAttr
             || attrName == HTMLNames::formAttr || attrName == HTMLNames::typeAttr;

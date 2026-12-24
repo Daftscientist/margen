@@ -156,23 +156,21 @@ static std::optional<TextDirection> computeTextDirection(const Element& element,
     return std::nullopt;
 }
 
+// Whether contained text auto directionality passes over the element and everything in it: bdi, script and style elements,
+// text controls, and elements whose dir attribute is not in the undefined state.
+static bool isSkippedByContainedText(const Element& element)
+{
+    return element.hasTagName(HTMLNames::bdiTag) || element.hasTagName(HTMLNames::scriptTag) || element.hasTagName(HTMLNames::styleTag)
+        || element.isTextField() || elementHasValidTextDirectionState(element);
+}
+
 // Specs: https://html.spec.whatwg.org/multipage/dom.html#contained-text-auto-directionality
 static std::optional<TextDirection> computeContainedTextAutoDirection(const Element& element)
 {
     for (RefPtr child = element.firstChild(); child; ) {
-        // Specs: Skip bdi, script, style nodes.
-        if (child->hasTagName(HTMLNames::bdiTag) || child->hasTagName(HTMLNames::scriptTag) || child->hasTagName(HTMLNames::styleTag)) {
+        if (RefPtr childElement = dynamicDowncast<Element>(*child); childElement && isSkippedByContainedText(*childElement)) {
             child = NodeTraversal::nextSkippingChildren(*child, &element);
             continue;
-        }
-
-        if (RefPtr childElement = dynamicDowncast<Element>(*child)) {
-            // Specs: Skip text form controls
-            // Specs: Skip the element whose dir attribute is not in the undefined state
-            if (childElement->isTextField() || elementHasValidTextDirectionState(*childElement)) {
-                child = NodeTraversal::nextSkippingChildren(*child, &element);
-                continue;
-            }
         }
 
         // Specs: If child is a slot element whose root is a shadow root,
@@ -217,8 +215,11 @@ static std::optional<TextDirection> computeTextDirectionOfSlotElement(const HTML
         }
 
         if (RefPtr element = dynamicDowncast<Element>(child.get())) {
-            // Specs: If child direction is not null, then return child direction.
-            if (auto direction = computeAutoDirectionality(*element))
+            // Specs: The contained text auto directionality of child, with "can exclude root": an element that is skipped
+            // inside another element is skipped as an assigned node too.
+            if (isSkippedByContainedText(*element))
+                continue;
+            if (auto direction = computeContainedTextAutoDirection(*element))
                 return direction;
         }
     }
@@ -333,6 +334,13 @@ void updateEffectiveTextDirectionOfDescendants(Element& element, std::optional<T
             // so recompute their direction when propagating changes through the shadow tree.
             if (RefPtr slotElement = dynamicDowncast<HTMLSlotElement>(child.get()); slotElement && slotElement->isInShadowTree() && elementHasAutoTextDirectionState(child))
                 updateEffectiveTextDirectionOfElementAndDescendants(child, TextDirectionState::Auto);
+            it.traverseNextSkippingChildren();
+            continue;
+        }
+
+        // A bdi element without a dir attribute takes its direction from its own text, never from its ancestors.
+        if (is<HTMLBDIElement>(child.get())) {
+            updateEffectiveTextDirectionOfElementAndDescendants(child, TextDirectionState::Undefined);
             it.traverseNextSkippingChildren();
             continue;
         }

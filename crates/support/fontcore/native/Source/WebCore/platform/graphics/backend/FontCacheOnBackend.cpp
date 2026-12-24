@@ -119,6 +119,10 @@ Ref<Font> FontCache::lastResortFallbackFont(const FontDescription& fontDescripti
 
     // The last resort is never null: an empty face, with no glyphs, of the requested size.
     FontPlatformData platformData(fontDescription.computedSize(), false, false, fontDescription.orientation(), fontDescription.widthVariant(), fontDescription.textRenderingMode());
+    // An empty face of size zero equals the empty slot of the font cache's table, which may not be a key. It holds nothing
+    // worth sharing, so it is made each time.
+    if (platformData == FontPlatformData())
+        return Font::create(platformData, Font::Origin::Local);
     return fontForPlatformData(platformData);
 }
 

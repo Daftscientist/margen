@@ -764,6 +764,26 @@ void HTMLSelectElement::selectDefaultOptionIfNeeded(HTMLOptionElement& candidate
     }
 }
 
+// Whether this is a drop-down without a selection because all its options are disabled. The first option that is enabled
+// then becomes the selected one. A drop-down that has an enabled option and no selection is a different case: a script
+// cleared the selection (selectedIndex = -1), and it stays cleared when an option is enabled or disabled.
+bool HTMLSelectElement::hasNothingToSelect()
+{
+    if (m_multiple || m_size > 1)
+        return false;
+
+    // Options that were inserted may still wait for the default selection. It has to be made from the options as they are
+    // now: an option that is selected and disabled afterwards stays selected.
+    updateListItemSelectedStates();
+
+    for (auto& item : m_listItems) {
+        RefPtr option = dynamicDowncast<HTMLOptionElement>(item.get());
+        if (option && (option->selectedWithoutUpdate() || !option->isDisabledFormControl()))
+            return false;
+    }
+    return true;
+}
+
 auto HTMLSelectElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree) -> NeedsPostConnectionSteps
 {
     auto result = HTMLFormControlElement::insertionSteps(insertionType, parentOfInsertedTree);
@@ -1236,12 +1256,9 @@ void HTMLSelectElement::recalcListItems(bool updateSelectedStates, AllowStyleInv
     m_shouldRecalcListItems = false;
 
     RefPtr<HTMLOptionElement> foundSelected;
-    RefPtr<HTMLOptionElement> firstOption;
     auto handleOptionElement = [&](HTMLOptionElement& option) {
         m_listItems.append(&option);
         if (updateSelectedStates && !m_multiple) {
-            if (!firstOption)
-                firstOption = option;
             if (option.selected()) {
                 if (foundSelected)
                     foundSelected->setSelectedState(false, allowStyleInvalidation);
@@ -1302,9 +1319,6 @@ void HTMLSelectElement::recalcListItems(bool updateSelectedStates, AllowStyleInv
                 m_listItems.append(child.ptr());
         }
     }
-
-    if (!foundSelected && m_size <= 1 && firstOption && !firstOption->selected())
-        firstOption->setSelectedState(true, allowStyleInvalidation);
 }
 
 int HTMLSelectElement::selectedIndex() const
