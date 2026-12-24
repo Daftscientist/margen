@@ -3,9 +3,10 @@
 //! WebKit does not undo everything an earlier state of the document left in the tree. [`shown`] leaves out these leftovers,
 //! which change nothing on the page, and nothing else:
 //!
-//! - **An anonymous block with no block beside it.** CSS requires one around inline content that has a block beside it. When
-//!   the block leaves, the anonymous block may stay. Its content is moved up. An anonymous block that has a block beside it
-//!   is compared, and so is every other anonymous box: table parts, flex and grid items, ruby, columns.
+//! - **An anonymous block that is alone in its container.** CSS requires one around inline content that has a block beside it.
+//!   When the block leaves, the anonymous block may stay. Its content is moved up. An anonymous block that has a block or
+//!   another anonymous block with content beside it is compared, because their lines stay apart. So is every other anonymous
+//!   box: table parts, flex and grid items, ruby, columns.
 //! - **On which side of the start of an anonymous block a floating or absolutely positioned box is.** It comes before the
 //!   first line either way, so it is moved out. One that comes after content is compared where it is.
 //! - **Collapsible white space at the start or end of a line**: with no inline content before it, or none after it. White
@@ -36,7 +37,7 @@ pub fn shown(root: &Renderer) -> String {
     let outline = root.outline();
     let tree = Shown::read(root, &mut outline.lines());
     let mut out = String::new();
-    tree.without_unneeded_blocks().without_unseen_space(false, false).with_leading_boxes_moved_out().write(0, &mut out);
+    tree.without_unseen_space(false, false).without_unneeded_blocks().with_leading_boxes_moved_out().write(0, &mut out);
     out
 }
 
@@ -75,11 +76,18 @@ impl Shown {
         matches!(self.kind, BlockFlow | ListItem | TableCell | TableCaption | MultiColumnFlow | View)
     }
 
+    /// Whether it puts something on a line or takes a place of its own. An anonymous block around nothing but floating and
+    /// absolutely positioned boxes does not.
+    fn takes_place(&self) -> bool {
+        if self.is_anonymous_block() { self.children.iter().any(|child| child.in_flow) } else { self.in_flow }
+    }
+
     fn without_unneeded_blocks(mut self) -> Shown {
         self.children = self.children.into_iter().map(Shown::without_unneeded_blocks).collect();
-        let has_block = self.children.iter().any(|child| child.in_flow && !child.inline && !child.is_anonymous_block());
-        if self.is_block_container() && !has_block {
-            self.children = self.children.into_iter().flat_map(|child| if child.is_anonymous_block() { child.children } else { vec![child] }).collect();
+        let taking_place = self.children.iter().filter(|child| child.takes_place()).count();
+        if self.is_block_container() {
+            let unneeded = |child: &Shown| child.is_anonymous_block() && (taking_place == 1 || !child.takes_place());
+            self.children = self.children.into_iter().flat_map(|child| if unneeded(&child) { child.children } else { vec![child] }).collect();
         }
         self
     }
@@ -127,4 +135,26 @@ impl Shown {
         out.push('\n');
         self.children.iter().for_each(|child| child.write(depth + 1, out));
     }
+}
+
+fn node(line: &str, kind: RenderKind, children: Vec<Shown>) -> Shown {
+    let inline = matches!(kind, RenderKind::Text | RenderKind::Inline);
+    Shown { line: line.into(), kind, anonymous: line == "anonymous", inline, in_flow: line != "float", collapsible_space: false, children }
+}
+
+/// Two anonymous blocks put their texts on two lines, whatever is between them, so they are never read as one.
+#[test]
+fn only_an_anonymous_block_that_is_alone_is_left_out() {
+    use RenderKind::{BlockFlow, Text};
+    let written = |children: Vec<Shown>| {
+        let mut out = String::new();
+        node("body", BlockFlow, children).without_unneeded_blocks().with_leading_boxes_moved_out().write(0, &mut out);
+        out
+    };
+    let lines = |text: &str| node("anonymous", BlockFlow, vec![node(text, Text, vec![])]);
+    let float = || node("float", BlockFlow, vec![]);
+    assert_eq!(written(vec![lines("a"), float()]), "body\n  a\n  float\n");
+    assert_eq!(written(vec![lines("a"), float(), lines("b")]), "body\n  anonymous\n    a\n  float\n  anonymous\n    b\n");
+    assert_eq!(written(vec![lines("a"), node("p", BlockFlow, vec![])]), "body\n  anonymous\n    a\n  p\n");
+    assert_eq!(written(vec![node("anonymous", BlockFlow, vec![float()]), lines("b")]), "body\n  float\n  b\n");
 }

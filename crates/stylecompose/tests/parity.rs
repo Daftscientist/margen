@@ -117,33 +117,63 @@ fn white_space_after_a_block_that_leaves_waits_for_a_change_before_it() {
     assert!(has_space(), "{}", composer.outline());
 }
 
-/// A block that begins to float stays beside the anonymous block of the text before it. In a new document it is in that
-/// block, on the line of the text (docs/STUBS.md, "stylecompose part 2").
+/// Two ways a floating or positioned box stays beside the anonymous block of the text before it. In a new document it is in
+/// that block, after the text (docs/STUBS.md, "stylecompose part 2").
 #[test]
-fn a_block_that_begins_to_float_stays_out_of_the_line_before_it() {
-    let doc = standards_page("text<div id=d>float</div><p>block</p>");
+fn a_box_out_of_the_flow_stays_beside_the_text_before_it() {
+    let in_anonymous_block = |composer: &Composer, doc: &Document| composer.renderer(&find(doc, "#d")).unwrap().parent().unwrap().is_anonymous();
+    let assert_differs = |doc: &Document, composer: &Composer, same: &str| {
+        let new_doc = standards_page(same);
+        let new = Composer::attach(&new_doc).unwrap();
+        assert!(!in_anonymous_block(composer, doc), "{}", composer.outline());
+        assert!(in_anonymous_block(&new, &new_doc), "{}", new.outline());
+    };
+
+    // It becomes absolutely positioned.
+    let doc = standards_page("text<div id=d>box</div><p>block</p>");
+    let composer = Composer::attach(&doc).unwrap();
+    find(&doc, "#d").set_attribute("style", "position:absolute").unwrap();
+    composer.update();
+    assert_differs(&doc, &composer, "text<div id=d style='position:absolute'>box</div><p>block</p>");
+
+    // The text is put before a box that floats already.
+    let doc = standards_page("<div id=d style='float:left'>box</div><p>block</p>");
+    let composer = Composer::attach(&doc).unwrap();
+    let float = find(&doc, "#d");
+    float.parent().unwrap().insert_before(&doc.create_text("text"), Some(&float)).unwrap();
+    composer.update();
+    assert_differs(&doc, &composer, "text<div id=d style='float:left'>box</div><p>block</p>");
+}
+
+/// When the block between two texts begins to float, the texts share a line in a new document. After an update they stay in
+/// two anonymous blocks, and so on two lines, if the first of these begins with a float (docs/STUBS.md, "stylecompose part 2").
+#[test]
+fn texts_beside_a_block_that_begins_to_float_can_stay_on_two_lines() {
+    let html = |style: &str| format!("<i style='float:left'>f</i>a<div id=d style='{style}'>x</div>b");
+    let doc = standards_page(&html(""));
     let composer = Composer::attach(&doc).unwrap();
     find(&doc, "#d").set_attribute("style", "float:left").unwrap();
     composer.update();
-    let new = Composer::attach(&standards_page("text<div id=d style='float:left'>float</div><p>block</p>")).unwrap();
-    let parent = |composer: &Composer, doc: &Document| composer.renderer(&find(doc, "#d")).unwrap().parent().unwrap();
-    assert!(!parent(&composer, &doc).is_anonymous(), "{}", composer.outline());
-    assert!(new.outline().contains("Text \"text\"\n        BlockFlow div"), "{}", new.outline());
+    let blocks = |composer: &Composer| shown(&composer.root()).matches("BlockFlow (anonymous)").count();
+    let new = Composer::attach(&standards_page(&html("float:left"))).unwrap();
+    assert_eq!((blocks(&composer), blocks(&new)), (2, 0), "{}", composer.outline());
 }
 
-/// The table parts made around a text stay when the text leaves (docs/STUBS.md, "stylecompose part 2").
+/// The table parts made around a text and white space stay when the text leaves. White space alone gets none
+/// (docs/STUBS.md, "stylecompose part 2").
 #[test]
-fn anonymous_table_parts_stay_when_their_content_leaves() {
+fn anonymous_table_parts_stay_around_white_space() {
     let doc = standards_page("<table></table>");
     let composer = Composer::attach(&doc).unwrap();
     let table = find(&doc, "table");
     let text = doc.create_text("x");
     table.append_child(&text).unwrap();
+    table.append_child(&doc.create_text(" ")).unwrap();
     composer.update();
     table.remove_child(&text).unwrap();
     composer.update();
     let cells = |composer: &Composer| shown(&composer.root()).matches("TableCell (anonymous)").count();
-    let new = Composer::attach(&standards_page("<table></table>")).unwrap();
+    let new = Composer::attach(&standards_page("<table> </table>")).unwrap();
     assert_eq!((cells(&composer), cells(&new)), (1, 0), "{}", composer.outline());
 }
 
@@ -369,7 +399,8 @@ fn random_changes_to_blocks_and_inlines() {
         tags: &["div", "span", "p"],
     };
     let known = [
-        2, 35, 39, 66, 81, 95, // A box that began to float or left the flow.
+        2, 35, 39, 66, 81, 95, // A floating or positioned box beside the text before it.
+        54, // Two texts stay on two lines when the block between them begins to float.
         16, 42, 52, 57, // White space after a block that left.
     ];
     assert_only_known_seeds_differ(1..100, 40, &choices, &known);
@@ -397,8 +428,8 @@ fn random_changes_to_tables_lists_columns_and_controls() {
         1008, // A counter is one higher than in the new document.
         1032, 1070, 1083, 1098, // White space after a block that left.
         1036, 1084, 1092, // Anonymous table parts stay apart when what was between them leaves.
-        1062, 1077, // Anonymous table parts stay when what they were made for leaves.
-        1082, 1095, // A box that began to float or left the flow.
+        1062, 1077, // Anonymous table parts stay around white space.
+        1082, 1095, // A floating or positioned box beside the text before it.
     ];
     assert_only_known_seeds_differ(1000..1100, 40, &special_boxes(&["", "b", "a", "c", "q", "m"]), &known);
 }
@@ -434,7 +465,7 @@ fn webkits_pages_compose_and_follow_random_changes() {
         classes: &["", "a", "b"],
         tags: &["div", "span", "p"],
     };
-    // A floating or absolutely positioned box beside the text before it, as in the test of a block that begins to float.
+    // A floating or positioned box beside the text before it, as in the test of that name.
     let known = ["fast/block/float/nested-clearance.html", "fast/css/line-height-font-order.html"];
     let (mut differ, mut messages) = (Vec::new(), Vec::new());
     for (i, (name, html)) in pages.iter().enumerate() {
