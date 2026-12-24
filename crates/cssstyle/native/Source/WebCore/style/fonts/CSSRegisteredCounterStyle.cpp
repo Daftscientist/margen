@@ -334,26 +334,24 @@ static String counterForSystemCJK(int signedNumber, const std::array<char16_t, 1
     return std::span<const char16_t> { characters }.first(length);
 }
 
-// https://drafts.csswg.org/css-counter-styles-3/#disclosure-closed: the small triangles that counterStyles.css names, turned to
-// the writing mode.
 String CSSRegisteredCounterStyle::counterForSystemDisclosureClosed(WritingMode writingMode)
 {
     if (writingMode.isVerticalTypographic())
-        return span(writingMode.isInlineTopToBottom() ? blackDownPointingSmallTriangle : blackUpPointingSmallTriangle);
-    return span(writingMode.isBidiLTR() ? blackRightPointingSmallTriangle : blackLeftPointingSmallTriangle);
+        return span(writingMode.isInlineTopToBottom() ? blackDownPointingTriangle : blackUpPointingTriangle);
+    return span(writingMode.isBidiLTR() ? blackRightPointingTriangle : blackLeftPointingTriangle);
 }
 
 String CSSRegisteredCounterStyle::counterForSystemDisclosureOpen(WritingMode writingMode)
 {
     switch (writingMode.blockDirection()) {
     case FlowDirection::TopToBottom:
-        return span(blackDownPointingSmallTriangle);
+        return span(blackDownPointingTriangle);
     case FlowDirection::BottomToTop:
-        return span(blackUpPointingSmallTriangle);
+        return span(blackUpPointingTriangle);
     case FlowDirection::LeftToRight:
-        return span(blackRightPointingSmallTriangle);
+        return span(blackRightPointingTriangle);
     case FlowDirection::RightToLeft:
-        return span(blackLeftPointingSmallTriangle);
+        return span(blackLeftPointingTriangle);
     }
     ASSERT_NOT_REACHED();
     return { };
