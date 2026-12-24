@@ -249,6 +249,13 @@ inline void ComputedStyleProperties::setBorderImageWidth(Style::BorderImageWidth
     }
 }
 
+inline void ComputedStyleProperties::setBoxDecorationBreak(BoxDecorationBreak value)
+{
+    if (value != static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak)) {
+        m_nonInheritedData.access().boxData.access().boxDecorationBreak = static_cast<unsigned>(value);
+    }
+}
+
 inline void ComputedStyleProperties::setBoxShadow(Style::BoxShadows&& value)
 {
     if (value != m_nonInheritedData->miscData->boxShadow) {
@@ -819,6 +826,20 @@ inline void ComputedStyleProperties::setImageRendering(ImageRendering value)
     }
 }
 
+inline void ComputedStyleProperties::setImeMode(ImeMode value)
+{
+    if (value != static_cast<ImeMode>(m_nonInheritedData->miscData->imeMode)) {
+        m_nonInheritedData.access().miscData.access().imeMode = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setInitialLetter(Style::WebkitInitialLetter&& value)
+{
+    if (value != m_nonInheritedData->rareData->initialLetter) {
+        m_nonInheritedData.access().rareData.access().initialLetter = WTF::move(value);
+    }
+}
+
 inline void ComputedStyleProperties::setInputSecurity(InputSecurity value)
 {
     if (value != static_cast<InputSecurity>(m_nonInheritedData->rareData->inputSecurity)) {
@@ -1138,6 +1159,13 @@ inline void ComputedStyleProperties::setPaintOrder(Style::SVGPaintOrder value)
 {
     if (value != Style::SVGPaintOrder::fromRaw(m_inheritedRareData->paintOrder)) {
         m_inheritedRareData.access().paintOrder = value.toRaw();
+    }
+}
+
+inline void ComputedStyleProperties::setPathLength(Style::SVGPathLength&& value)
+{
+    if (value != m_svgData->miscData->pathLength) {
+        m_svgData.access().miscData.access().pathLength = WTF::move(value);
     }
 }
 
@@ -1659,10 +1687,10 @@ inline void ComputedStyleProperties::setTextJustify(TextJustify value)
     }
 }
 
-inline void ComputedStyleProperties::setTextOverflow(TextOverflow value)
+inline void ComputedStyleProperties::setTextOverflow(Style::TextOverflow&& value)
 {
-    if (value != static_cast<TextOverflow>(m_nonInheritedData->miscData->textOverflow)) {
-        m_nonInheritedData.access().miscData.access().textOverflow = static_cast<unsigned>(value);
+    if (value != m_nonInheritedData->miscData->textOverflow) {
+        m_nonInheritedData.access().miscData.access().textOverflow = WTF::move(value);
     }
 }
 
@@ -1918,13 +1946,6 @@ inline void ComputedStyleProperties::setBoxAlign(BoxAlignment value)
     }
 }
 
-inline void ComputedStyleProperties::setBoxDecorationBreak(BoxDecorationBreak value)
-{
-    if (value != static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak)) {
-        m_nonInheritedData.access().boxData.access().boxDecorationBreak = static_cast<unsigned>(value);
-    }
-}
-
 inline void ComputedStyleProperties::setBoxDirection(BoxDirection value)
 {
     if (value != static_cast<BoxDirection>(m_inheritedFlags.boxDirection)) {
@@ -2013,13 +2034,6 @@ inline void ComputedStyleProperties::setHyphenateLimitBefore(Style::HyphenateLim
 {
     if (value != m_inheritedRareData->hyphenateLimitBefore) {
         m_inheritedRareData.access().hyphenateLimitBefore = value;
-    }
-}
-
-inline void ComputedStyleProperties::setInitialLetter(Style::WebkitInitialLetter&& value)
-{
-    if (value != m_nonInheritedData->rareData->initialLetter) {
-        m_nonInheritedData.access().rareData.access().initialLetter = WTF::move(value);
     }
 }
 

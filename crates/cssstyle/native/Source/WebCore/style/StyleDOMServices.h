@@ -127,7 +127,7 @@ public:
     bool isTouchActionAuto(const Style::ComputedStyle&) const final;
     const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final;
     bool isTextCombineNone(const Style::ComputedStyle&) const final;
-    bool isTextOverflowEllipsis(const Style::ComputedStyle&) const final;
+    bool truncatesOverflowingText(const Style::ComputedStyle&) const final;
     bool isCursorTypePointer(const Style::ComputedStyle&) const final;
     bool isPositionFixed(const Style::ComputedStyle&) const final;
     bool usesViewportUnits(const Style::ComputedStyle&) const final;

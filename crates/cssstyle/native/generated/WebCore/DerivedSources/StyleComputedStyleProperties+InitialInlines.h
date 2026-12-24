@@ -322,6 +322,11 @@ inline Style::BorderImageWidth ComputedStyleProperties::initialBorderImageWidth(
     return 1_css_number;
 }
 
+constexpr BoxDecorationBreak ComputedStyleProperties::initialBoxDecorationBreak()
+{
+    return BoxDecorationBreak::Slice;
+}
+
 inline Style::BoxShadows ComputedStyleProperties::initialBoxShadow()
 {
     return CSS::Keyword::None { };
@@ -703,6 +708,16 @@ constexpr ImageRendering ComputedStyleProperties::initialImageRendering()
     return ImageRendering::Auto;
 }
 
+constexpr ImeMode ComputedStyleProperties::initialImeMode()
+{
+    return ImeMode::Auto;
+}
+
+constexpr Style::WebkitInitialLetter ComputedStyleProperties::initialInitialLetter()
+{
+    return CSS::Keyword::Normal { };
+}
+
 constexpr InputSecurity ComputedStyleProperties::initialInputSecurity()
 {
     return InputSecurity::Auto;
@@ -934,6 +949,11 @@ constexpr OverflowWrap ComputedStyleProperties::initialOverflowWrap()
 constexpr Style::SVGPaintOrder ComputedStyleProperties::initialPaintOrder()
 {
     return CSS::Keyword::Normal { };
+}
+
+inline Style::SVGPathLength ComputedStyleProperties::initialPathLength()
+{
+    return CSS::Keyword::None { };
 }
 
 inline Style::Perspective ComputedStyleProperties::initialPerspective()
@@ -1279,9 +1299,9 @@ constexpr TextJustify ComputedStyleProperties::initialTextJustify()
     return TextJustify::Auto;
 }
 
-constexpr TextOverflow ComputedStyleProperties::initialTextOverflow()
+inline Style::TextOverflow ComputedStyleProperties::initialTextOverflow()
 {
-    return TextOverflow::Clip;
+    return CSS::Keyword::Clip { };
 }
 
 inline Style::TextShadows ComputedStyleProperties::initialTextShadow()
@@ -1476,11 +1496,6 @@ constexpr BoxAlignment ComputedStyleProperties::initialBoxAlign()
     return BoxAlignment::Stretch;
 }
 
-constexpr BoxDecorationBreak ComputedStyleProperties::initialBoxDecorationBreak()
-{
-    return BoxDecorationBreak::Slice;
-}
-
 constexpr BoxDirection ComputedStyleProperties::initialBoxDirection()
 {
     return BoxDirection::Normal;
@@ -1547,11 +1562,6 @@ constexpr Style::HyphenateLimitEdge ComputedStyleProperties::initialHyphenateLim
 constexpr Style::HyphenateLimitEdge ComputedStyleProperties::initialHyphenateLimitBefore()
 {
     return CSS::Keyword::Auto { };
-}
-
-constexpr Style::WebkitInitialLetter ComputedStyleProperties::initialInitialLetter()
-{
-    return CSS::Keyword::Normal { };
 }
 
 constexpr LineAlign ComputedStyleProperties::initialLineAlign()

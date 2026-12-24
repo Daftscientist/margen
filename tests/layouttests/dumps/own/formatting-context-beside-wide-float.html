@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<!-- CSS 2.2, 9.5: a box that makes its own formatting context does not overlap a float. Here the float is as wide as the container or
+     wider, so nothing is left beside it: a box that can be zero wide stays there, a box that needs some width goes below the float. -->
+<style>
+body { margin: 0 }
+.case { display: flow-root; width: 1000px; height: 100px }
+</style>
+
+<!-- A right float that is wider than the container: an auto width becomes zero. -->
+<div class="case"><div style="width:400px;margin-left:100px;"><div style="float:right;width:450px;height:60px;background:silver"></div><div style="display:flow-root;background:cyan;height:20px"></div><div style="height:10px;background:green"></div></div></div>
+
+<!-- The float and its margin fill the container. -->
+<div class="case"><div style="width:400px;margin-left:100px;"><div style="float:right;width:400px;margin-left:16px;height:60px;background:silver"></div><div style="display:flow-root;background:cyan;height:20px"></div><div style="height:10px;background:green"></div></div></div>
+
+<!-- Right-to-left, a left float that is wider than the container. -->
+<div class="case"><div style="width:400px;margin-left:100px;direction:rtl;"><div style="float:left;width:450px;height:60px;background:silver"></div><div style="display:flow-root;background:cyan;height:20px"></div><div style="height:10px;background:green"></div></div></div>
+
+<!-- A fixed width does not fit beside the float. -->
+<div class="case"><div style="width:400px;margin-left:100px"><div style="float:right;width:450px;height:60px;background:silver"></div><div style="display:flow-root;width:50px;height:20px;background:cyan"></div><div style="height:10px;background:green"></div></div></div>
+
+<!-- A negative margin gives the box some width, so it goes below the float. -->
+<div class="case"><div style="width:400px;margin-left:100px"><div style="float:right;width:450px;height:60px;background:silver"></div><div style="display:flow-root;margin-left:-10px;height:20px;background:cyan"></div><div style="height:10px;background:green"></div></div></div>
+
+<!-- A left and a right float fill the container together. -->
+<div class="case"><div style="width:400px;margin-left:100px"><div style="float:left;width:100px;height:60px;background:silver"></div><div style="float:right;width:300px;height:60px;background:gray"></div><div style="display:flow-root;background:cyan;height:20px"></div><div style="height:10px;background:green"></div></div></div>

@@ -9,6 +9,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | Crates | `boxlayout`, `rendertree` |
 | Effort estimate | 3 days |
 | How sure the cause is | checked (tests, rendered pages and engine code read) |
+| Result | Done. 19 of 19 pass (`gap-layout-f`, 2026-12-23). |
 
 ### Cause
 
@@ -18,6 +19,10 @@ An absolutely positioned box without `left` and `right` goes where it would have
 
 1. Give the static position of an inline-level box from the bidi level of the run it is in (`InlineDisplayContentBuilder`), and record on which side of that position the box starts.
 2. Use that side in `PositionedLayoutConstraints` in place of the direction of the parent.
+
+### What was done
+
+`InlineDisplayContentBuilder` places the box at the start edge of the bidi run it is in and records the direction of that run in the box's geometry (`LayoutBoxGeometry.h`). `PositionedLayoutConstraints` starts the box on that side, where it used the direction of the parent before.
 
 ### Done when
 

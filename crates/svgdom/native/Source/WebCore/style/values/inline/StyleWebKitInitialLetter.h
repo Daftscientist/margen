@@ -29,8 +29,9 @@
 namespace WebCore {
 namespace Style {
 
-// <'-webkit-initial-letter'> = normal | <number [0,∞]>{1,2}@(default=previous)
-// NOTE: There is a standard `initial-letter` property with a different grammar that is not yet implemented.
+// <'initial-letter'> = normal | <number [1,∞]> <integer [1,∞]>?
+// NOTE: The keywords `drop` and `raise` of the standard's grammar are not yet implemented. A missing second number is the
+// same as the first. The pair 0 0 stands for `normal`.
 // https://drafts.csswg.org/css-inline/#propdef-initial-letter
 struct WebkitInitialLetter {
     constexpr WebkitInitialLetter(CSS::Keyword::Normal)

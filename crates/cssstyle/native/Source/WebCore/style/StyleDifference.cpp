@@ -151,6 +151,10 @@ public:
         if (a.miscData->baselineShift != b.miscData->baselineShift)
             return true;
 
+        // path-length scales the dashes, which are part of the cached stroke boundaries, and the text on a path.
+        if (a.miscData->pathLength != b.miscData->pathLength)
+            return true;
+
         // The x and y properties influence layout.
         if (a.layoutData != b.layoutData)
             return true;

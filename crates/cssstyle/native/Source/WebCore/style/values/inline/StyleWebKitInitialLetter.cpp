@@ -45,8 +45,17 @@ auto CSSValueConversion<WebkitInitialLetter>::operator()(BuilderState& state, co
         return CSS::Keyword::Normal { };
     }
 
+    // Both numbers are at least 1, and the second is whole. The conversion clamps a calc() that gives less, so that it
+    // does not become 0, which WebkitInitialLetter keeps for `normal`.
+    auto height = [&](const CSSPrimitiveValue& number) -> Number<CSS::Nonnegative, float> {
+        return toStyleFromCSSValue<Number<CSS::Positive, float>>(state, number).value;
+    };
+    auto drop = [&](const CSSPrimitiveValue& integer) -> Number<CSS::Nonnegative, float> {
+        return static_cast<float>(toStyleFromCSSValue<Integer<CSS::Positive>>(state, integer).value);
+    };
+
     if (RefPtr primitiveValue = dynamicDowncast<CSSPrimitiveValue>(value))
-        return { toStyleFromCSSValue<Number<CSS::Nonnegative, float>>(state, *primitiveValue) };
+        return { height(*primitiveValue) };
 
     auto pair = requiredPairDowncast<CSSPrimitiveValue>(state, value);
     if (!pair)
@@ -55,10 +64,7 @@ auto CSSValueConversion<WebkitInitialLetter>::operator()(BuilderState& state, co
     Ref first = pair->first;
     Ref second = pair->second;
 
-    return {
-        toStyleFromCSSValue<Number<CSS::Nonnegative, float>>(state, first),
-        toStyleFromCSSValue<Number<CSS::Nonnegative, float>>(state, second),
-    };
+    return { height(first), drop(second) };
 }
 
 } // namespace Style

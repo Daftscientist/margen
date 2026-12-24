@@ -95,6 +95,7 @@ StylePropertyShorthand scrollPaddingShorthand();
 StylePropertyShorthand scrollPaddingBlockShorthand();
 StylePropertyShorthand scrollPaddingInlineShorthand();
 StylePropertyShorthand scrollTimelineShorthand();
+StylePropertyShorthand sizeShorthand();
 StylePropertyShorthand textAlignAllShorthand();
 StylePropertyShorthand textBoxShorthand();
 StylePropertyShorthand textDecorationShorthand();

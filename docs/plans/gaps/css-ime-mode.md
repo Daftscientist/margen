@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle` |
 | Effort estimate | 0.5 days |
+| Status | done (2026-12-22, `gap-css-e`): 7 of 7 pass in the engine job with the package's patch to files outside its paths (`gap-css-e.needs-outside.patch`); without it none changes |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -19,6 +20,10 @@ The legacy property ime-mode is not in the list, and the animation tests list it
 1. Add the property (auto | normal | active | inactive | disabled) with no behaviour; record in docs/STUBS.md that it has no effect.
 
 Note: 7 cases, all in web-animations animation-types.
+
+### Result
+
+`ime-mode` is stored and computed, and animates discretely. Nothing reads it: no input method is told about it ([STUBS.md](../../STUBS.md#renamed-properties-and-second-values-2026-12-22) once the patch is in). The patch holds the storage, which is in the style data headers of `svgdom`.
 
 ### Done when
 

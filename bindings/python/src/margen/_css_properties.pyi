@@ -14,7 +14,6 @@ class CSSPropertyAttributes:
     webkit_border_radius: str
     webkit_border_vertical_spacing: str
     webkit_box_align: str
-    webkit_box_decoration_break: str
     webkit_box_direction: str
     webkit_box_flex: str
     webkit_box_flex_group: str
@@ -32,7 +31,6 @@ class CSSPropertyAttributes:
     webkit_font_smoothing: str
     webkit_hyphenate_limit_after: str
     webkit_hyphenate_limit_before: str
-    webkit_initial_letter: str
     webkit_line_align: str
     webkit_line_box_contain: str
     webkit_line_clamp: str
@@ -172,6 +170,7 @@ class CSSPropertyAttributes:
     border_top_width: str
     border_width: str
     bottom: str
+    box_decoration_break: str
     box_shadow: str
     box_sizing: str
     break_after: str
@@ -306,6 +305,8 @@ class CSSPropertyAttributes:
     hyphens: str
     image_orientation: str
     image_rendering: str
+    ime_mode: str
+    initial_letter: str
     inline_size: str
     input_security: str
     inset: str
@@ -423,6 +424,7 @@ class CSSPropertyAttributes:
     page_break_before: str
     page_break_inside: str
     paint_order: str
+    path_length: str
     perspective: str
     perspective_origin: str
     perspective_origin_x: str
@@ -490,6 +492,7 @@ class CSSPropertyAttributes:
     shape_margin: str
     shape_outside: str
     shape_rendering: str
+    size: str
     speak_as: str
     stop_color: str
     stop_opacity: str

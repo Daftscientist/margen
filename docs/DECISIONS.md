@@ -2299,3 +2299,52 @@ Package stylecompose-2; decided by the worker.
 - Take British hyphenation patterns from a browser installed on the machine. Rejected: they are in a compiled form without their source or licence text.
 
 **Result.** 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,511 tests.
+
+## 2026-12-23: positioning, flexbox and grid baselines: what follows the specification, and what stays WebKit's way (gap-layout-f)
+
+**Problem.** Nine groups of the [conformance gap list](plans/conformance-gaps.md) were about where positioned boxes, flex items and grid items go. For some tests, the specification, the reference page and the browsers do not agree with each other.
+
+**Decision.**
+
+- **An absolutely positioned box starts on the side of the text it is in.** Its static position comes from the bidi run around it, not from the direction of the container.
+- **The containing block that a positioned inline makes goes from its first line box to its last one** (CSS Positioned Layout 3). WebKit took the box around all lines. On one line nothing changes.
+- **A flex or grid container in columns aligns such a box before its position is converted to one in the containing block.** The container goes on in the next column, so the box has to move with it. For any other parent the box is aligned afterwards, where `safe` can see the edges of the containing block.
+- **A positioned child of a flex container is laid out each time its container is,** if it has a static position. The position kept for it is the corner of the content box, which does not show that the alignment changed. Such children are rare, and WebKit does the same when the containing block is another box.
+- **`order` sorts the layers of flex and grid items,** as it sorts the items that have no layer.
+- **Baseline alignment of the content of a grid item is space inside the item,** before or after its content, and counts in the size of its row. The item itself does not move.
+- **A grid with vertical text works out its widths twice.** The second time it knows the height that the rows give the text. A grid lanes container does not take the heights that an earlier layout stretched its items to: they would keep a first width that was too small.
+- **A flex item with a small `width` still counts with that width in the `max-content` and `min-content` size of its container.** The specification counts its content when the item can grow. WebKit and Chrome do not, and every page with such an item in a container that shrinks to fit would change. The two tests are in [group 150](plans/gaps/css-flexbox-content-contributions.md).
+- **Overlay scroll bars stay,** as in WebKitGTK. One test needs scroll bars that take up space ([group 151](plans/gaps/tests-with-classic-scrollbars.md)).
+- **A test whose reference contradicts the specification is not a goal.** It goes on running, and [group 114](plans/gaps/grid-tests-against-reference.md) says what is wrong with each reference.
+
+**Layout tests of our own.** The packages before this one left handwritten pages that check floats and grid lanes. Those that check something no enrolled test checks became four pages in `tests/layouttests/dumps/own/`, each with several cases and its render tree as the expected result ([README](../tests/layouttests/dumps/README.md#our-own-pages)). A dump shows each position in numbers, and does not depend on fonts or painting. The pages that change a grid lanes container after its first layout need a program that edits a live page, because the dump program runs no script. They are cases of the engine's own check of the renderers (`g5_family_plumbing.cpp`), in the package's patch to files outside its paths. The same check changes the alignment of a flex container with a positioned child, and of a grid item with aligned contents. The pages that only looked for crashes, and the ones that check scripts and not layout, were left out: enrolled crash tests and the script tests do that already.
+
+**Alternatives.**
+
+- Following the specification for the flex container sizes. Rejected for now: `css/css-flexbox/intrinsic-size/row-compat-001.html` guards the behaviour of the browsers.
+- Reference tests for our own pages. Rejected: a reference has to be written with other layout code, and floats beside floats have none that is simpler.
+
+## 2026-12-22: second names, second colours and a size that is not the page size (gap-css-e)
+
+**Context.** Nine small groups of the conformance gap list ask for a standard name next to a prefixed one, for values that newer drafts added or removed, or for a property that was not there. Four of them need storage in the style data headers of `svgdom` or code in other crates, so they come as a patch (`gap-css-e.needs-outside.patch`).
+
+**Decision, in the branch.**
+- **`box-decoration-break` and `initial-letter` are the properties, and the prefixed names are aliases of them.** A block that was written with the prefixed name is written out with the standard one.
+- **`initial-letter` has the number ranges of the standard**: a number from 1, then a whole number from 1. WebKit reads any two numbers from 0, and `initial-letter-invalid.html` forbids that under the standard name. The prefixed name is an alias, so it has the same ranges; the LayoutTests that set it stay within them.
+- **`margin-trim` reads `none`, `block`, `block-start` and `block-end` only**, as the pinned tests ask. The layout code for the inline edges stays, with its two values of `MarginTrimSide`: it is WebKit's, it is in other crates, and it is needed again if the draft brings the keywords back.
+- **`line-break: after-white-space` is still accepted.** One WPT case forbids it. LayoutTests of WebKit that pass today set it, one of them with the standard name, and WebKit accepts it. The case is in group 101 of the [gap list](plans/conformance-gaps.md).
+- **`border-area text` is one more value of `FillBox`**, not a set of flags. It is the only pair the grammar has.
+- **A computed `caret-color` keeps a second colour and drops a second `auto`**, as `caret-color-computed.html` asks.
+
+**Decision, in the patch.**
+- **The `@page` descriptor `size` has the property ID `CSSPropertyPageSize`.** Its entry in `CSSProperties.json` is named `page-size`, and the parser, the rule object and the serializer translate the name. So `size` can be a shorthand of `width` and `height` in a style rule. An author who writes `page-size` gets nothing.
+- **A block that sets `width` and `height` is not written as `size`.** Engines that do not know the shorthand would lose both.
+- **`path-length` is a length**, and it wins over the `pathLength` attribute. The attribute is a number, so it does not become a presentation attribute of the property.
+- **`text-overflow` takes a string**, with WebKit's later code: commits 2257a2c9dda1 (the value), 24a47dd19793 (input fields) and fbb0ef3287a7 (line breaks in the string).
+- **`ime-mode` has no effect.** It is there for the pages and tests that read it back.
+
+**Alternatives.**
+- A generator that gives a descriptor and a property of one name two IDs. Rejected: one descriptor needs it, and the name tables, the exposure checks and the CSSOM all look a property up by name, so the translation would be needed anyway.
+- Removing `after-white-space` from the standard name only. Rejected: a LayoutTest that passes sets it there.
+
+**Result.** Measured with `main` at #208 merged. The engine workflow is green in both states with no regression: 18 of 18 plumbing programs, 29 of 29 feature tests, 1,902 of 2,133 LayoutTests and the 2,070 render tree dumps as before. The branch passes 31,755 of 35,268 web-platform-tests, 44 more than `main`; with the patch it is 31,827. The script tests have 51 more passes on the branch and 73 more with the patch. `margen-build cssparse cssstyle svgdom boxlayout animtimeline` is green (53, 83, 5, 70 and 29 tests), and with the patch 57, 88, 5, 70 and 29, with `domtree`, `rendertree`, `paintcompose` and `stylecompose` green too. The string of `text-overflow` is drawn by the tests that joined with #206: 23 of the 35 of [group 179](plans/gaps/css-text-overflow-layout.md) pass with the patch. The lists of CSS properties in the Python and JavaScript bindings come from `CSSProperties.json`, so they are written again with the patch (`bindings/templates/css_properties.py`): the attributes of the two prefixed names give way to those of the standard names. `get_property_value` still reads the prefixed ones.

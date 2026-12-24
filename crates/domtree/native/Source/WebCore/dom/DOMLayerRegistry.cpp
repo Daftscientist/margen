@@ -269,7 +269,7 @@ public:
     bool isTouchActionAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isTextCombineNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
-    bool isTextOverflowEllipsis(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool truncatesOverflowingText(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isCursorTypePointer(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isPositionFixed(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool usesViewportUnits(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }

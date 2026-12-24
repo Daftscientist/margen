@@ -13,7 +13,6 @@ export interface CSSPropertyAttributes {
     webkitBorderRadius: string;
     webkitBorderVerticalSpacing: string;
     webkitBoxAlign: string;
-    webkitBoxDecorationBreak: string;
     webkitBoxDirection: string;
     webkitBoxFlex: string;
     webkitBoxFlexGroup: string;
@@ -31,7 +30,6 @@ export interface CSSPropertyAttributes {
     webkitFontSmoothing: string;
     webkitHyphenateLimitAfter: string;
     webkitHyphenateLimitBefore: string;
-    webkitInitialLetter: string;
     webkitLineAlign: string;
     webkitLineBoxContain: string;
     webkitLineClamp: string;
@@ -171,6 +169,7 @@ export interface CSSPropertyAttributes {
     borderTopWidth: string;
     borderWidth: string;
     bottom: string;
+    boxDecorationBreak: string;
     boxShadow: string;
     boxSizing: string;
     breakAfter: string;
@@ -305,6 +304,8 @@ export interface CSSPropertyAttributes {
     hyphens: string;
     imageOrientation: string;
     imageRendering: string;
+    imeMode: string;
+    initialLetter: string;
     inlineSize: string;
     inputSecurity: string;
     inset: string;
@@ -422,6 +423,7 @@ export interface CSSPropertyAttributes {
     pageBreakBefore: string;
     pageBreakInside: string;
     paintOrder: string;
+    pathLength: string;
     perspective: string;
     perspectiveOrigin: string;
     perspectiveOriginX: string;
@@ -489,6 +491,7 @@ export interface CSSPropertyAttributes {
     shapeMargin: string;
     shapeOutside: string;
     shapeRendering: string;
+    size: string;
     speakAs: string;
     stopColor: string;
     stopOpacity: string;

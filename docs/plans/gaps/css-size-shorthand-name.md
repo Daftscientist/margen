@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle` |
 | Effort estimate | 2 days |
+| Status | done (2026-12-22, `gap-css-e`): 10 of 10 pass in the engine job with the package's patch to files outside its paths (`gap-css-e.needs-outside.patch`); without it none changes |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -21,6 +22,12 @@ The name `size` already belongs to the `@page` descriptor (`CSSProperties.json`,
 1. Let a descriptor and a style property share a name with separate IDs: `webkit/Source/WebCore/css/scripts/process-css-properties.py` writes the `@page` descriptor under an ID of its own, and the page cascade and `CSSPageDescriptors` use that ID.
 2. Then add `size` as a `CoalescingPair` shorthand of `width` and `height`, as `min-size` and `max-size` are, with its case in `ShorthandSerializer.cpp`.
 3. Check that a page's `@page { size }` still sizes it (the printing tests, if the engine job runs any; otherwise a test next to the page cascade).
+
+### Result
+
+- The `@page` descriptor has a property ID of its own, `CSSPropertyPageSize`. Its internal name is `page-size`, which neither a style sheet nor a script can use: they read and write the descriptor as `size`. The generator did not need a change ([DECISIONS.md](../../DECISIONS.md#2026-12-22-second-names-second-colours-and-a-size-that-is-not-the-page-size-gap-css-e)).
+- `size` is a shorthand of `width` and `height`, as `min-size` and `max-size` are. A block that sets both is still written with `width` and `height`.
+- The engine job runs no printing test. `size_in_a_page_rule_is_the_page_box` in `crates/cssstyle/tests/sheets.rs` checks the descriptor in a sheet and through the rule object.
 
 ### Done when
 

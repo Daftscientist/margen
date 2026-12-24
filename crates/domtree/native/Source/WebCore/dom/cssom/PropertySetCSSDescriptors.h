@@ -70,6 +70,10 @@ protected:
     ExceptionOr<void> setCssText(const String&) final;
 
     bool isExposed(CSSPropertyID) const;
+
+    // The property for a name the author wrote: `size` is the page-size descriptor in an @page rule.
+    CSSPropertyID resolvePropertyName(const String&) const;
+
     RefPtr<DeprecatedCSSOMValue> wrapForDeprecatedCSSOM(CSSValue*);
 
     enum class MutationType : uint8_t { NoChanges, StyleAttributeChanged, PropertyChanged };

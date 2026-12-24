@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle` |
 | Effort estimate | 1.5 days |
+| Status | done (2026-12-22, `gap-css-e`): 7 of 7 pass in the engine job |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -17,6 +18,10 @@ caret-color takes one colour; the current spec allows two (the second for the te
 ### Brief
 
 1. Extend the grammar and the computed value to a pair; painting the second colour can follow.
+
+### Result
+
+`caret-color` takes `auto`, or a colour with an optional second value that is `auto` or a colour, as `caret-color-valid.html` and `caret-color-invalid.html` ask. A second `auto` is dropped from the computed value; a second colour is kept, inherited and blended in an animation. It is not painted: the engine draws a bar caret only, which covers no text ([STUBS.md](../../STUBS.md#renamed-properties-and-second-values-2026-12-22)).
 
 ### Done when
 

@@ -221,6 +221,11 @@ static constexpr bool NODELETE canUseShorthandForLonghand(CSSPropertyID shorthan
     case CSSPropertyTextDecorationSkip:
         return false;
 
+    // width and height keep their own names when a block is written out: other engines and older versions do not know the
+    // size shorthand.
+    case CSSPropertySize:
+        return false;
+
     // text-align-all writes the longhand text-align, whose own name is the one to write back.
     case CSSPropertyTextAlignAll:
         return false;
@@ -311,6 +316,8 @@ StringBuilder StyleProperties::asTextInternal(const CSS::SerializationContext& c
 
         if (propertyID == CSSPropertyCustom)
             serializeIdentifier(result, downcast<CSSCustomPropertyValue>(*property.value()).name());
+        else if (propertyID == CSSPropertyPageSize)
+            result.append(nameLiteral(CSSPropertySize)); // The @page descriptor: authors write it as `size`.
         else
             result.append(nameLiteral(propertyID));
 
@@ -400,6 +407,8 @@ const AtomString& StyleProperties::PropertyReference::cssName() const
 {
     if (id() == CSSPropertyCustom)
         return downcast<CSSCustomPropertyValue>(*value()).name();
+    if (id() == CSSPropertyPageSize)
+        return nameString(CSSPropertySize); // The @page descriptor: authors write it as `size`.
     return nameString(id());
 }
 

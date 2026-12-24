@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 14 (14 WPT reftests); the list is [tests/wpt-ref-subpixel-text-offset.txt](tests/wpt-ref-subpixel-text-offset.txt) |
+| Tests in this group | 16 (16 WPT reftests); the list is [tests/wpt-ref-subpixel-text-offset.txt](tests/wpt-ref-subpixel-text-offset.txt) |
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `textshape` |
 | Effort estimate | 2.5 days |
@@ -33,6 +33,8 @@ Done on 2026-12-22 (package `gap-inline-floats`): 0 of 14 pass. The first guess 
 | `float-applies-to-008`, `floats-147` | The same sub-pixel step for one glyph (41 and 57 pixels, at most 64 levels). It depends on the widths of the font: both pass when `serif` is Liberation Serif. | Fails. Same layout. |
 | `vertical-align-sub-001`, `-super-001` | Green text covers red text at a position that differs by a fraction of a pixel, so red shows through at the anti-aliased edges (at most 64 levels). Identical with Ahem. | Fails, also in WebKit trunk. |
 | `inline-block-baseline-003` to `-006` | The tests ask for a baseline at the higher of the bottom margin edge and the last line when `overflow` is not `visible`. WebKit follows the text of CSS 2.2, which gives the bottom margin edge (`shouldUseMarginBoxAsBaseline` in `webkit/Source/WebCore/layout/integration/LayoutIntegrationBoxGeometryUpdater.cpp`), so "words" sits higher. | Fails, also in WebKit trunk. Kept as WebKit has it. |
+
+Five tests of other groups have the same cause and are in the list since 2026-12-23 (`gap-layout-f`): `position-sticky-table-pixel-rounding`, `css-box-justify-content`, `fieldset-baseline-alignment`, `flexbox-baseline-align-self-baseline-horiz-001` and `grid-baseline-align-cycles-001`. Their boxes are in the same places as in the reference.
 
 ### Done when
 

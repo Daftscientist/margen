@@ -789,9 +789,14 @@ bool RenderFlexibleBox::flexItemHasPercentHeightDescendants(const RenderBox& ren
     return false;
 }
 
-bool RenderFlexibleBox::setStaticPositionForPositionedLayoutImplementation(const RenderBox& flexItem)
+LayoutUnit RenderFlexibleBox::staticPositionOffsetForPositionedChildImplementation(const RenderBox& child, LogicalBoxAxis axis, LayoutUnit freeSpace) const
 {
-    return flexLayoutFor(*this).setStaticPositionForPositionedLayout(flexItem);
+    return LayoutIntegration::FlexLayout::staticPositionOffsetForPositionedChild(*this, child, axis, freeSpace);
+}
+
+bool RenderFlexibleBox::hasSafeStaticPositionImplementation(const RenderBox& child, LogicalBoxAxis axis) const
+{
+    return LayoutIntegration::FlexLayout::hasSafeStaticPosition(*this, child, axis);
 }
 
 bool RenderFlexibleBox::useContentBasedMinimumBlockSizeImplementation(const RenderBox& flexItem) const
@@ -1016,7 +1021,8 @@ public:
     bool isChildEligibleForMarginTrim(const RenderFlexibleBox& renderer, Style::MarginTrimSide marginTrimSide, const RenderBox& flexItem) final { return renderer.isChildEligibleForMarginTrimImplementation(marginTrimSide, flexItem); }
     std::optional<LayoutUnit> usedFlexItemOverridingLogicalHeightForPercentageResolution(RenderFlexibleBox& renderer, const RenderBox& flexItem) final { return renderer.usedFlexItemOverridingLogicalHeightForPercentageResolutionImplementation(flexItem); }
     bool canUseFlexItemForPercentageResolution(RenderFlexibleBox& renderer, const RenderBox& flexItem) final { return renderer.canUseFlexItemForPercentageResolutionImplementation(flexItem); }
-    bool setStaticPositionForPositionedLayout(RenderFlexibleBox& renderer, const RenderBox& flexItem) final { return renderer.setStaticPositionForPositionedLayoutImplementation(flexItem); }
+    LayoutUnit staticPositionOffsetForPositionedChild(const RenderFlexibleBox& renderer, const RenderBox& child, LogicalBoxAxis axis, LayoutUnit freeSpace) final { return renderer.staticPositionOffsetForPositionedChildImplementation(child, axis, freeSpace); }
+    bool hasSafeStaticPosition(const RenderFlexibleBox& renderer, const RenderBox& child, LogicalBoxAxis axis) final { return renderer.hasSafeStaticPositionImplementation(child, axis); }
     bool useContentBasedMinimumBlockSize(const RenderFlexibleBox& renderer, const RenderBox& flexItem) final { return renderer.useContentBasedMinimumBlockSizeImplementation(flexItem); }
     bool hasStretchedFlexItemWithAspectRatio(const RenderFlexibleBox& renderer) final { return renderer.hasStretchedFlexItemWithAspectRatioImplementation(); }
     bool isHorizontalFlow(const RenderFlexibleBox& renderer) final { return renderer.isHorizontalFlowImplementation(); }

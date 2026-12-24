@@ -98,8 +98,12 @@ public:
     LayoutUnit flexItemContentLogicalHeight(const RenderBox& flexItem) const;
     void setFlexItemContentLogicalHeightIfNeeded(const RenderBox& flexItem, LayoutUnit height);
 
-    // Returns true if the position changed. In that case, the flexItem will have to be laid out again.
-    bool setStaticPositionForPositionedLayout(const RenderBox&);
+    // The static position rectangle of an out-of-flow child is the content box, and the child is aligned in it as if it were
+    // the only flex item. Returns the distance from the start edge of the content box to the margin box of the child, given
+    // the space that the child leaves free. See https://drafts.csswg.org/css-flexbox/#abspos-items
+    LayoutUnit staticPositionOffsetForPositionedChild(const RenderBox& child, LogicalBoxAxis, LayoutUnit freeSpace) const;
+    // Whether the alignment above is 'safe'.
+    bool hasSafeStaticPosition(const RenderBox& child, LogicalBoxAxis) const;
 
     bool isComputingFlexBaseSizes() const { return m_isComputingFlexBaseSizes; }
 
@@ -217,7 +221,8 @@ private:
     bool isChildEligibleForMarginTrimImplementation(Style::MarginTrimSide, const RenderBox& flexItem) const;
     std::optional<LayoutUnit> usedFlexItemOverridingLogicalHeightForPercentageResolutionImplementation(const RenderBox& flexItem);
     bool canUseFlexItemForPercentageResolutionImplementation(const RenderBox& flexItem);
-    bool setStaticPositionForPositionedLayoutImplementation(const RenderBox& flexItem);
+    LayoutUnit staticPositionOffsetForPositionedChildImplementation(const RenderBox& child, LogicalBoxAxis, LayoutUnit freeSpace) const;
+    bool hasSafeStaticPositionImplementation(const RenderBox& child, LogicalBoxAxis) const;
     bool useContentBasedMinimumBlockSizeImplementation(const RenderBox& flexItem) const;
     bool hasStretchedFlexItemWithAspectRatioImplementation() const;
     bool isHorizontalFlowImplementation() const;

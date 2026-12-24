@@ -9,3 +9,8 @@ wpt-reftest	css/CSS2/visudet/inline-block-baseline-003.xht
 wpt-reftest	css/CSS2/visudet/inline-block-baseline-004.xht
 wpt-reftest	css/CSS2/visudet/inline-block-baseline-005.xht
 wpt-reftest	css/CSS2/visudet/inline-block-baseline-006.xht
+wpt-reftest	css/css-flexbox/css-box-justify-content.html
+wpt-reftest	css/css-flexbox/fieldset-baseline-alignment.html
+wpt-reftest	css/css-flexbox/flexbox-baseline-align-self-baseline-horiz-001.html
+wpt-reftest	css/css-grid/alignment/grid-baseline-align-cycles-001.html
+wpt-reftest	css/css-position/sticky/position-sticky-table-pixel-rounding.html

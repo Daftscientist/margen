@@ -509,7 +509,6 @@ void LineLayout::updateRenderTreePositions(const Vector<LineAdjustment>& lineAdj
     if (!m_inlineContent && !didDiscardContent)
         return;
 
-    CheckedRef blockFlow = flow();
     auto placedFloatsWritingMode = state().blockFormattingState.placedFloats().blockFormattingContextRoot().style().writingMode();
 
     auto visualAdjustmentOffset = [&](auto lineIndex) {
@@ -606,14 +605,13 @@ void LineLayout::updateRenderTreePositions(const Vector<LineAdjustment>& lineAdj
             auto delta = borderBoxLogicalTopLeft - previousStaticPosition;
             auto hasStaticInlinePositioning = layoutBox->style().hasStaticInlinePosition(renderer->isHorizontalWritingMode());
 
-            if (layoutBox->style().originalDisplay().isInlineType()) {
-                blockFlow->setStaticInlinePositionForChild(renderer, borderBoxLogicalTopLeft.x());
-                if (hasStaticInlinePositioning)
-                    renderer->move(delta.width(), delta.height());
-            }
+            if (layoutBox->style().originalDisplay().isInlineType() && hasStaticInlinePositioning)
+                renderer->move(delta.width(), delta.height());
 
+            if (hasStaticInlinePositioning && layer->staticInlinePositionDirection() != logicalGeometry.staticPositionDirection())
+                renderer->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
             layer->setStaticBlockPosition(borderBoxLogicalTopLeft.y());
-            layer->setStaticInlinePosition(borderBoxLogicalTopLeft.x());
+            layer->setStaticInlinePosition(borderBoxLogicalTopLeft.x(), logicalGeometry.staticPositionDirection());
             continue;
         }
     }

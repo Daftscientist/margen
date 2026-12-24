@@ -27,6 +27,7 @@
 
 #include <WebCore/LayoutGeometryRect.h>
 #include <WebCore/LayoutUnits.h>
+#include <WebCore/WritingMode.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
@@ -135,6 +136,11 @@ public:
     void setHasPrecomputedMarginBefore() { m_hasPrecomputedMarginBefore = true; }
 #endif
 
+    // The direction of the text at the static position of an out-of-flow box: the box starts at that position and
+    // extends in this direction. Only set for boxes that take part in inline layout.
+    std::optional<TextDirection> staticPositionDirection() const { return m_staticPositionDirection; }
+    void setStaticPositionDirection(TextDirection direction) { m_staticPositionDirection = direction; }
+
     void setTopLeft(const LayoutPoint&);
     void setTop(LayoutUnit);
     void setLeft(LayoutUnit);
@@ -200,6 +206,8 @@ private:
 
     LayoutUnit m_verticalSpaceForScrollbar;
     LayoutUnit m_horizontalSpaceForScrollbar;
+
+    std::optional<TextDirection> m_staticPositionDirection;
 
 #if ASSERT_ENABLED
     bool m_hasValidTop { false };

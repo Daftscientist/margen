@@ -218,6 +218,7 @@ String ShorthandSerializerBase::serialize()
     case CSSPropertyMarginInline:
     case CSSPropertyMaxSize:
     case CSSPropertyMinSize:
+    case CSSPropertySize:
     case CSSPropertyOverflow:
     case CSSPropertyOverscrollBehavior:
     case CSSPropertyPaddingBlock:
@@ -611,7 +612,8 @@ String ShorthandSerializerBase::serializeLayered() const
                     // If the two are different, both need to be serialized, unless clip is invalid as origin
                     if (layerValues.valueID(j) == CSSValueNoClip)
                         continue;
-                    if (layerValues.valueID(j) == CSSValueBorderArea) {
+                    // border-area, alone or in the pair "border-area text".
+                    if (layerValues.valueID(j) == CSSValueBorderArea || layerValues.isPair(j)) {
                         layerValues.skip(j - 1) = layerValues.valueID(j - 1) == CSSValueBorderBox;
                         continue;
                     }
