@@ -29,6 +29,7 @@ class CSSPropertyAttributes:
     webkit_column_break_before: str
     webkit_column_break_inside: str
     webkit_column_progression: str
+    webkit_cursor_visibility: str
     webkit_font_smoothing: str
     webkit_hyphenate_limit_after: str
     webkit_hyphenate_limit_before: str
@@ -50,6 +51,7 @@ class CSSPropertyAttributes:
     webkit_perspective: str
     webkit_rtl_ordering: str
     webkit_ruby_position: str
+    webkit_tap_highlight_color: str
     webkit_text_combine: str
     webkit_text_decorations_in_effect: str
     webkit_text_fill_color: str
@@ -187,6 +189,7 @@ class CSSPropertyAttributes:
     color: str
     color_interpolation: str
     color_interpolation_filters: str
+    color_scheme: str
     column_count: str
     column_fill: str
     column_gap: str
@@ -261,6 +264,7 @@ class CSSPropertyAttributes:
     font_feature_settings: str
     font_kerning: str
     font_language_override: str
+    font_optical_sizing: str
     font_palette: str
     font_size: str
     font_size_adjust: str
@@ -278,7 +282,9 @@ class CSSPropertyAttributes:
     font_variant_ligatures: str
     font_variant_numeric: str
     font_variant_position: str
+    font_variation_settings: str
     font_weight: str
+    font_width: str
     gap: str
     glyph_orientation_vertical: str
     grid: str
@@ -328,6 +334,7 @@ class CSSPropertyAttributes:
     line_break: str
     line_clamp: str
     line_fit_edge: str
+    line_height: str
     list_style: str
     list_style_image: str
     list_style_position: str

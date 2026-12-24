@@ -27,6 +27,7 @@ export interface CSSPropertyAttributes {
     webkitColumnBreakBefore: string;
     webkitColumnBreakInside: string;
     webkitColumnProgression: string;
+    webkitCursorVisibility: string;
     webkitFontSmoothing: string;
     webkitHyphenateLimitAfter: string;
     webkitHyphenateLimitBefore: string;
@@ -48,6 +49,7 @@ export interface CSSPropertyAttributes {
     webkitPerspective: string;
     webkitRtlOrdering: string;
     webkitRubyPosition: string;
+    webkitTapHighlightColor: string;
     webkitTextCombine: string;
     webkitTextDecorationsInEffect: string;
     webkitTextFillColor: string;
@@ -185,6 +187,7 @@ export interface CSSPropertyAttributes {
     color: string;
     colorInterpolation: string;
     colorInterpolationFilters: string;
+    colorScheme: string;
     columnCount: string;
     columnFill: string;
     columnGap: string;
@@ -259,6 +262,7 @@ export interface CSSPropertyAttributes {
     fontFeatureSettings: string;
     fontKerning: string;
     fontLanguageOverride: string;
+    fontOpticalSizing: string;
     fontPalette: string;
     fontSize: string;
     fontSizeAdjust: string;
@@ -276,7 +280,9 @@ export interface CSSPropertyAttributes {
     fontVariantLigatures: string;
     fontVariantNumeric: string;
     fontVariantPosition: string;
+    fontVariationSettings: string;
     fontWeight: string;
+    fontWidth: string;
     gap: string;
     glyphOrientationVertical: string;
     grid: string;
@@ -326,6 +332,7 @@ export interface CSSPropertyAttributes {
     lineBreak: string;
     lineClamp: string;
     lineFitEdge: string;
+    lineHeight: string;
     listStyle: string;
     listStyleImage: string;
     listStylePosition: string;

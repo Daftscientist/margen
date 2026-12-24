@@ -73,6 +73,25 @@
       ]
     },
     {
+      "id": "properties-of-a-build-switch-animate",
+      "html": "<!doctype html><p id=p>text</p>",
+      "steps": [
+        {
+          "animate": {
+            "selector": "#p",
+            "keyframes": [
+              { "properties": { "line-height": "20px", "font-variation-settings": "\"wght\" 200" } },
+              { "properties": { "line-height": "40px", "font-variation-settings": "\"wght\" 600" } }
+            ],
+            "duration": 100
+          }
+        },
+        { "advance": 25 },
+        { "style": { "selector": "#p", "property": "line-height", "is": "25px" } },
+        { "style": { "selector": "#p", "property": "font-variation-settings", "is": "\"wght\" 300" } }
+      ]
+    },
+    {
       "id": "an-animation-is-controlled",
       "html": "<!doctype html><p id=p>text</p>",
       "steps": [
