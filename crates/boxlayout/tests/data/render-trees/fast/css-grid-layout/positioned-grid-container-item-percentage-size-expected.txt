@@ -1,0 +1,19 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x536
+  RenderBlock {HTML} at (0,0) size 800x536
+    RenderBody {BODY} at (8,16) size 784x512
+      RenderBlock {P} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 784x64
+          text run at (0,0) width 784: "This test checks that percentage on the grid item"
+          text run at (0,16) width 752: "are resolved against the grid area, despite the"
+          text run at (0,32) width 720: "grid container being positioned with definite"
+          text run at (0,48) width 272: "width and height."
+      RenderBlock {P} at (0,80) size 784x16
+        RenderText {#text} at (0,0) size 688x16
+          text run at (0,0) width 688: "Test passes if you see a 100x100 green box."
+layer at (8,128) size 400x400
+  RenderBlock (relative positioned) {DIV} at (0,112) size 400x400
+layer at (8,128) size 400x400
+  RenderGrid (positioned) {DIV} at (0,0) size 400x400
+    RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#008000]

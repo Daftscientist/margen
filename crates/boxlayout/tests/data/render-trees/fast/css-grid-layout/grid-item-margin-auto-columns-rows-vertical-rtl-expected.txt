@@ -1,0 +1,38 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x594
+  RenderBlock {HTML} at (0,0) size 800x594
+    RenderBody {BODY} at (8,8) size 784x566
+      RenderBlock {DIV} at (0,0) size 784x66
+        RenderText {#text} at (0,4) size 772x60
+          text run at (0,4) width 772: "This test checks that the grid's rows and columns"
+          text run at (0,26) width 760: "'auto' sizes are updated accordingly to its grid-"
+          text run at (0,48) width 500: "item's before and start margins."
+layer at (8,74) size 784x120
+  RenderBlock (relative positioned) {DIV} at (0,66) size 784x120
+    RenderGrid {DIV} at (0,0) size 200x120 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,80) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,20) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (20,80) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (20,0) size 20x40 [bgcolor=#FFA500]
+layer at (8,214) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,206) size 784x100
+    RenderGrid {DIV} at (0,0) size 200x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,60) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (20,40) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (20,0) size 20x40 [bgcolor=#FFA500]
+layer at (8,334) size 784x120
+  RenderBlock (relative positioned) {DIV} at (0,326) size 784x120
+    RenderGrid {DIV} at (0,0) size 200x120 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,80) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,20) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (20,80) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (20,0) size 20x40 [bgcolor=#FFA500]
+layer at (8,474) size 784x100
+  RenderBlock (relative positioned) {DIV} at (0,466) size 784x100
+    RenderGrid {DIV} at (0,0) size 200x100 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,60) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (20,40) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (20,0) size 20x40 [bgcolor=#FFA500]

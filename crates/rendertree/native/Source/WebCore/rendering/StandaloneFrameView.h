@@ -108,15 +108,18 @@ public:
     Element* fullscreenElement(Document&) const final { return nullptr; }
 #endif
 
+    // What the layout driver leaves to the view after it laid out the tree: the size of the document, and the positions of the
+    // layers.
+    void adjustViewSize() final;
+    void didLayout(SingleThreadWeakPtr<RenderElement> layoutRoot, bool canDeferUpdateLayerPositions) final;
+
     // Nobody waits for layout or painting: the notifications a page turns into events and rendering updates go nowhere.
     void deviceOrPageScaleFactorChanged() final { }
     void scheduleResizeEventIfNeeded() final { }
     void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions>) final { }
     void forceLayout() final { }
     void autoSizeIfEnabled() final { }
-    void adjustViewSize() final { }
     void willDoLayout(SingleThreadWeakPtr<RenderElement>) final { }
-    void didLayout(SingleThreadWeakPtr<RenderElement>, bool) final { }
     void didLayout(bool) final { }
     void performPostLayoutTasks() final { }
     void applyPaginationToViewport() final { }
@@ -149,7 +152,7 @@ public:
     void recommendedScrollbarStyleDidChange(ScrollbarStyle) final { }
     bool overlayScrollbarsLockedHidden() const final { return false; }
     void detachCustomScrollbars() final { }
-    void ensureScrollbarsController(ScrollableArea&, bool) const final { }
+    void ensureScrollbarsController(ScrollableArea&, bool) const final;
     void didChangeScrollOffset() final { }
     void broadcastLayoutViewportRect(const LayoutRect&) final { }
     void didAddOrRemoveViewportConstrainedObjects() final { }
@@ -208,6 +211,9 @@ public:
 
     // Takes the size of the document's viewport.
     void updateViewportSize();
+
+    // Takes the size of the document, and where it starts: a document that overflows to the left or the top starts before 0.
+    void setDocumentRect(const IntRect&);
 
     FrameViewHost& host() const final { return m_host; }
 

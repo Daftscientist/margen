@@ -1,0 +1,59 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x192
+  RenderBlock {HTML} at (0,0) size 800x192
+    RenderBody {BODY} at (8,16) size 784x168
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 720x32
+          text run at (0,0) width 720: "Test that resolving minmax function with max-"
+          text run at (0,16) width 592: "content on grid items works properly."
+      RenderBlock {DIV} at (0,48) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x60 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 30x60 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 30x10
+              text run at (0,0) width 30: "XXX"
+      RenderBlock {DIV} at (0,58) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x60 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 50x60 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 50x10
+              text run at (0,0) width 50: "XXXXX"
+      RenderBlock {DIV} at (0,68) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x60 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 100x60 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 100x10
+              text run at (0,0) width 100: "XXXXXXXXXX"
+      RenderBlock {DIV} at (0,78) size 100x10
+        RenderGrid {DIV} at (0,0) size 100x60 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 50x60 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 50x10
+              text run at (0,0) width 50: "XXXXX"
+      RenderBlock {DIV} at (0,88) size 200x10
+        RenderGrid {DIV} at (0,0) size 200x60 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 100x60 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 100x10
+              text run at (0,0) width 100: "XXXXXXXXXX"
+      RenderBlock {DIV} at (0,98) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x20 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 30x20 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 20x10
+              text run at (0,0) width 20: "XX"
+      RenderBlock {DIV} at (0,108) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x20 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 30x20 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 30x10
+              text run at (0,0) width 30: "XXX"
+      RenderBlock {DIV} at (0,118) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x20 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 30x20 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 50x10
+              text run at (0,0) width 50: "XXXXX"
+      RenderBlock {DIV} at (0,128) size 100x20
+        RenderGrid {DIV} at (0,0) size 100x20 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 50x20 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 50x10
+              text run at (0,0) width 50: "XXXXX"
+      RenderBlock {DIV} at (0,148) size 100x20
+        RenderGrid {DIV} at (0,0) size 100x20 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 30x20 [bgcolor=#0000FF]
+            RenderText {#text} at (0,0) size 20x10
+              text run at (0,0) width 20: "XX"

@@ -1,0 +1,32 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x582
+      RenderBlock {P} at (0,0) size 784x70
+        RenderText {#text} at (0,0) size 144x16
+          text run at (0,0) width 144: "Test for "
+        RenderInline {I} at (0,0) size 752x68
+          RenderInline {A} at (0,0) size 720x32 [color=#0000EE]
+            RenderText {#text} at (0,0) size 720x32
+              text run at (144,0) width 576: "http://bugs.webkit.org/show_bug.cgi?"
+              text run at (0,16) width 128: "id=14449"
+          RenderText {#text} at (0,16) size 752x52
+            text run at (127,16) width 17: " "
+            text run at (143,16) width 609: "REGRESSION (r14345-r14375): Absolutely"
+            text run at (0,32) width 720: "positioned image does not scale to containing"
+            text run at (0,52) width 244: "element's height"
+        RenderText {#text} at (243,52) size 17x16
+          text run at (243,52) width 17: "."
+layer at (18,94) size 764x200
+  RenderBlock (relative positioned) {DIV} at (10,86) size 764x200
+layer at (18,94) size 100x100
+  RenderBlock (relative positioned) {DIV} at (0,0) size 100x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x100
+layer at (18,94) size 50x100
+  RenderImage {IMG} at (0,0) size 50x100 [bgcolor=#0000FF]
+layer at (18,304) size 764x200
+  RenderBlock (relative positioned) {DIV} at (10,296) size 764x200
+    RenderText {#text} at (0,0) size 0x0
+layer at (18,304) size 50x80
+  RenderImage {IMG} at (0,0) size 50x80 [bgcolor=#0000FF]

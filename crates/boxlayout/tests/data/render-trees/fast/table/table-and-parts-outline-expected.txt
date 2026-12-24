@@ -1,0 +1,28 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock (anonymous) at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 736x48
+          text run at (0,0) width 672: "You should see a table with a dotted green"
+          text run at (0,16) width 736: "outline, and four table cells inside it with a"
+          text run at (0,32) width 320: "solid black outline."
+        RenderBR {BR} at (320,32) size 0x16
+        RenderBR {BR} at (0,48) size 0x16
+      RenderTable {TABLE} at (0,64) size 202x42
+        RenderTableSection {TBODY} at (0,0) size 202x42
+          RenderTableRow {TR} at (0,2) size 202x18
+            RenderTableCell {TD} at (2,2) size 98x18 [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 96x16
+                text run at (1,1) width 96: "Cell 1"
+            RenderTableCell {TD} at (102,2) size 98x18 [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 96x16
+                text run at (1,1) width 96: "Cell 2"
+          RenderTableRow {TR} at (0,22) size 202x18
+            RenderTableCell {TD} at (2,22) size 98x18 [r=1 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 96x16
+                text run at (1,1) width 96: "Cell 3"
+            RenderTableCell {TD} at (102,22) size 98x18 [r=1 c=1 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 96x16
+                text run at (1,1) width 96: "Cell 4"

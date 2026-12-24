@@ -1,0 +1,18 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x184
+  RenderBlock {HTML} at (0,0) size 800x184
+    RenderBody {BODY} at (8,8) size 784x168
+      RenderGrid {DIV} at (0,0) size 784x168
+        RenderFlexibleBox {DIV} at (0,0) size 240x168 [bgcolor=#FF0000]
+          RenderGrid {DIV} at (20,20) size 200x128 [bgcolor=#9ACD32]
+            RenderBlock {SPAN} at (0,0) size 200x128
+              RenderText {#text} at (0,0) size 192x128
+                text run at (0,0) width 144: "Very long"
+                text run at (0,16) width 192: "example text"
+                text run at (0,32) width 176: "for testing"
+                text run at (0,48) width 160: "line break"
+                text run at (0,64) width 160: "which will"
+                text run at (0,80) width 160: "not happen"
+                text run at (0,96) width 160: "due to the"
+                text run at (0,112) width 48: "bug"

@@ -1,0 +1,57 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x108
+        RenderText {#text} at (0,4) size 772x104
+          text run at (0,4) width 772: "This test is ensuring we don't grow the height of"
+          text run at (0,22) width 688: "a block improperly when a float has no line"
+          text run at (0,42) width 692: "association (e.g., when it's at the end of a"
+          text run at (0,60) width 752: "block). The complete dashed border should be in"
+          text run at (0,76) width 736: "the first column, with none of it appearing in"
+          text run at (0,92) width 288: "the second column."
+layer at (8,132) size 784x400
+  RenderBlock {DIV} at (0,124) size 784x400
+    RenderMultiColumnSet at (0,0) size 784x400
+layer at (8,132) size 384x600 backgroundClip at (0,0) size 800x600 clip at (0,0) size 800x600
+  RenderMultiColumnFlowThread at (0,0) size 384x600
+    RenderBlock {DIV} at (0,0) size 384x212 [border: (10px dashed #800000)]
+      RenderText {#text} at (10,10) size 288x16
+        text run at (10,10) width 288: "This is some text."
+      RenderBR {BR} at (298,10) size 0x16
+      RenderText {#text} at (10,26) size 288x16
+        text run at (10,26) width 288: "This is some text."
+      RenderBR {BR} at (298,26) size 0x16
+      RenderText {#text} at (10,42) size 288x16
+        text run at (10,42) width 288: "This is some text."
+      RenderBR {BR} at (298,42) size 0x16
+      RenderText {#text} at (10,58) size 288x16
+        text run at (10,58) width 288: "This is some text."
+      RenderBR {BR} at (298,58) size 0x16
+      RenderText {#text} at (10,74) size 288x16
+        text run at (10,74) width 288: "This is some text."
+      RenderBR {BR} at (298,74) size 0x16
+      RenderText {#text} at (10,90) size 288x16
+        text run at (10,90) width 288: "This is some text."
+      RenderBR {BR} at (298,90) size 0x16
+      RenderText {#text} at (10,106) size 288x16
+        text run at (10,106) width 288: "This is some text."
+      RenderBR {BR} at (298,106) size 0x16
+      RenderText {#text} at (10,122) size 288x16
+        text run at (10,122) width 288: "This is some text."
+      RenderBR {BR} at (298,122) size 0x16
+      RenderText {#text} at (10,138) size 288x16
+        text run at (10,138) width 288: "This is some text."
+      RenderBR {BR} at (298,138) size 0x16
+      RenderText {#text} at (10,154) size 288x16
+        text run at (10,154) width 288: "This is some text."
+      RenderBR {BR} at (298,154) size 0x16
+      RenderText {#text} at (10,170) size 288x16
+        text run at (10,170) width 288: "This is some text."
+      RenderBR {BR} at (298,170) size 0x16
+      RenderText {#text} at (10,186) size 288x16
+        text run at (10,186) width 288: "This is some text."
+      RenderBR {BR} at (298,186) size 0x16
+      RenderImage {IMG} at (274,400) size 100x200 [bgcolor=#CCCCCC]
+      RenderText {#text} at (0,0) size 0x0

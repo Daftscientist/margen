@@ -1,0 +1,119 @@
+layer at (0,0) size 800x2588
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x2588
+  RenderBlock {HTML} at (0,0) size 800x2588
+    RenderBody {BODY} at (0,16) size 800x2572
+      RenderBlock {P} at (0,0) size 800x32
+        RenderText {#text} at (0,0) size 800x32
+          text run at (0,0) width 800: "This test checks that the justify-content property"
+          text run at (0,16) width 672: "is applied correctly in vertical-LR grids."
+layer at (0,64) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,48) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 648x16
+        text run at (0,4) width 648: "direction: LTR | justify-content: 'center'"
+layer at (0,102) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,50) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,100) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,50) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,100) size 20x40 [bgcolor=#FFA500]
+layer at (0,318) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,302) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 616x16
+        text run at (0,4) width 616: "direction: LTR | justify-content: 'left'"
+layer at (0,356) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,50) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,0) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,50) size 20x40 [bgcolor=#FFA500]
+layer at (0,572) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,556) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 632x16
+        text run at (0,4) width 632: "direction: LTR | justify-content: 'right'"
+layer at (0,610) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,100) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,150) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,100) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,150) size 20x40 [bgcolor=#FFA500]
+layer at (0,826) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,810) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 632x16
+        text run at (0,4) width 632: "direction: LTR | justify-content: 'start'"
+layer at (0,864) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,50) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,0) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,50) size 20x40 [bgcolor=#FFA500]
+layer at (0,1080) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1064) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 600x16
+        text run at (0,4) width 600: "direction: LTR | justify-content: 'end'"
+layer at (0,1118) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,100) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,150) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,100) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,150) size 20x40 [bgcolor=#FFA500]
+layer at (0,1334) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1318) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 648x16
+        text run at (0,4) width 648: "direction: RTL | justify-content: 'center'"
+layer at (0,1372) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,110) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,50) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,100) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,60) size 20x40 [bgcolor=#FFA500]
+layer at (0,1588) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1572) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 616x16
+        text run at (0,4) width 616: "direction: RTL | justify-content: 'left'"
+layer at (0,1626) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,60) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,50) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,10) size 20x40 [bgcolor=#FFA500]
+layer at (0,1842) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,1826) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 632x16
+        text run at (0,4) width 632: "direction: RTL | justify-content: 'right'"
+layer at (0,1880) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,160) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,100) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,150) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,110) size 20x40 [bgcolor=#FFA500]
+layer at (0,2096) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,2080) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 632x16
+        text run at (0,4) width 632: "direction: RTL | justify-content: 'start'"
+layer at (0,2134) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,160) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,100) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,150) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,110) size 20x40 [bgcolor=#FFA500]
+layer at (0,2350) size 800x238
+  RenderBlock (relative positioned) {DIV} at (0,2334) size 800x238
+    RenderBlock {P} at (0,0) size 800x22
+      RenderText {#text} at (0,4) size 600x16
+        text run at (0,4) width 600: "direction: RTL | justify-content: 'end'"
+layer at (0,2388) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,38) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,60) size 20x40 [bgcolor=#0000FF]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,50) size 100x50 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,10) size 20x40 [bgcolor=#FFA500]

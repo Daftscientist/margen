@@ -15,7 +15,6 @@ public:
     virtual void didClearNeedsLayout(RenderObject&) = 0;
 #endif
     virtual SelectionEndpointDirections selectionEndpointDirections(const SimpleRange&) = 0;
-    virtual void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections, const SimpleRange&, Vector<SelectionGeometry>&) = 0;
     virtual void scheduleLayout(RenderObject&, RenderElement*) = 0;
 };
 class RenderObjectPaintClient : public RenderStageClient, public RenderStageFamilyLifecycle {

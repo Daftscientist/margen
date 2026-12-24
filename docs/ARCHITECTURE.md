@@ -2,7 +2,7 @@
 
 > HTML and CSS as a native software primitive. Any language. Any renderer. No browser required.
 
-How Margen is put together: where the code comes from, how it is split into crates, the rules that keep the crates independent, and how the web APIs will reach other languages. For what Margen is and why, see the [README](../README.md). For what is being worked on, see the [roadmap](ROADMAP.md).
+How Margen is put together: where the code comes from, how it is split into crates, the rules that keep the crates independent, and how the web APIs reach other languages. For what Margen is and why, see the [README](../README.md). For what is being worked on, see the [roadmap](ROADMAP.md).
 
 ## Where the code comes from
 
@@ -64,7 +64,7 @@ The functions a crate's Rust calls in its C++ are declared once, in C, in the cr
 
 ### Layers
 
-The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 40 do (37 in `crates/`, `crates/support/` and `crates/internal/`, the 2 platform hosts and 1 adapter). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `webleaf`, `leaf-compare`, `engine-tests` and the platform hosts) are listed after the table.
+The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 40 do (37 in `crates/`, `crates/support/` and `crates/internal/`, the 2 platform hosts and 1 adapter). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen`, `margen-fonts`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `webleaf`, `leaf-compare`, `engine-tests` and the platform hosts) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -90,7 +90,7 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | Style | `cssstyle` | Selector matching, the cascade, computed style, media query evaluation and the DOM's style layer. Without the style composer above it, it drives documents itself and resolves style on demand, measuring a viewport the program gives | yes |
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. Builds, walks and updates the tree of a document on its own, without layout | yes |
-| | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
+| | `boxlayout` | Layout: the position and size of every box and line of text. It lays out the render tree of `rendertree` with the layout code of WebKit's renderers (block, inline, flex, grid, tables, columns, replaced elements, form controls, SVG), and, without a render tree, documents with block and inline layout, floats, positioning and tables straight from the DOM and computed style | yes |
 | | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. `Composer` runs it on a document from Rust; with layout it runs in the whole engine | yes |
 | | `paintcompose` | Paints a laid-out document into a display list: WebKit's own painters (layer painting, the paint halves of the renderers, backgrounds, borders, shadows, images, text and its decorations, SVG) and the entry that records a window or one element, which `paintlist`'s `record` asks. Draws into `paintlist`'s graphics context and never names a rasteriser. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once the headers it includes that no crate owns yet have one | yes |
@@ -105,6 +105,7 @@ Outside the layers:
 | `margen` | The public entry point above the layers: the `Window` (a document made from content and the settings of a browser window, with the engines a program lists), the web API of the crates below it in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. It owns only the `Window`'s code; the web API it exports is compiled by the crates that own its C++ |
 | `loader` | The load hook: how a page asks its host for the bytes of a style sheet, font or image, with controls (private addresses, limits), record and replay. Rust, C and C++ interfaces; no I/O of its own ([`crates/loader`](../crates/loader/README.md)) |
 | `load-files` | A loader hook that answers from files on disk, host-side by design ([`crates/adapters/load-files`](../crates/adapters/load-files/README.md)) |
+| `margen-fonts` | The bundled fonts, and the ordered list of fonts a program can give instead ([FONTS.md](FONTS.md)) |
 | `margen-abi` | The C ABI runtime that generated bindings share: handles, strings, errors, callbacks, threads |
 | `margen-bindgen` | A host tool that generates C headers, C++ glue, Rust wrappers and the C++ layer from WebIDL; no crate links it |
 | `webleaf` | Leaf libraries from the Rust ecosystem (text encodings, Unicode algorithms, font reading, URLs) behind one cargo feature each, on by default only where they measured at least as good as what WebKit uses ([leaf-components.md](cut/leaf-components.md)). `no_std`, no OS code; nothing in the engine uses it yet |
@@ -167,7 +168,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `rendertree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `axtree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore`, `rendertree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `boxlayout` | `margen-wtf`, `margen-abi`, `markdom`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `boxlayout` | `margen-wtf`, `margen-abi`, `markdom`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `rendertree`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `boxlayout`, `textshape` | — | — |
 | `loader` | `margen-platform`, `margen-abi`, `domtree`, `cssparse`, `cssstyle`, `margen-wtf` | — | — |
 | `load-files` | `loader` | — | — |
@@ -189,7 +190,7 @@ Margen does not decide how a document reaches the screen. It offers three levels
 | Level | What you get | Crates |
 |---|---|---|
 | Geometry | The position and size of every box and line of text | `boxlayout` |
-| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
+| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out without a render tree, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
 | Pixels | A bitmap, drawn by Skia on the CPU | `pixpaint` |
 
 The display list is the main contract: a GPU renderer, a terminal renderer, a remote viewer or a game engine can replay it with its own backend, the same way `pixpaint` replays it with Skia. `paintlist` never depends on `pixpaint` or Skia.
@@ -250,7 +251,7 @@ The [engine-tests](../crates/internal/engine-tests/README.md) crate checks this 
 
 ## Web APIs in other languages
 
-Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](CRATES.md#web-apis-in-any-language)) are generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
+Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in [the crates page](CRATES.md#web-apis-in-any-language)) are generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
 
 - **Source.** The `.idl` files under `webkit/Source/WebCore` define each interface exactly as browsers expose it. `margen-bindgen` reads them, in WebKit's dialect, and writes C instead of JavaScript bindings (WebKit's own generator scripts in `webkit/Source/WebCore/bindings/scripts/` are not used).
 - **Shape.** Objects are opaque handles with explicit reference counting; attributes become getter and setter functions; callbacks (event listeners, observer callbacks) are function pointers with a user-data pointer; errors are returned, not thrown.

@@ -1,0 +1,80 @@
+layer at (0,0) size 887x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x513
+  RenderBlock {HTML} at (0,0) size 800x513
+    RenderBody {BODY} at (8,8) size 784x497
+      RenderTable {TABLE} at (0,0) size 877x497 [border: (1px outset #000000)]
+        RenderTableSection {TBODY} at (1,1) size 875x495
+          RenderTableRow {TR} at (0,2) size 875x491
+            RenderTableCell {TD} at (2,89) size 84x20 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (2,89) size 80x16
+                text run at (2,2) width 80: "Lorem"
+            RenderTableCell {TD} at (88,89) size 184x56 [border: (1px inset #000000)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (2,89) size 80x16
+                text run at (2,2) width 80: "ipsum"
+              RenderInline {SPAN} at (2,105) size 180x36
+                RenderText {#text} at (2,105) size 180x36
+                  text run at (2,18) width 180: "dolor"
+              RenderText {#text} at (0,0) size 0x0
+            RenderTableCell {TD} at (274,89) size 52x20 [border: (1px inset #000000)] [r=0 c=2 rs=1 cs=1]
+              RenderBlock {DIV} at (2,89) size 48x16
+                RenderText {#text} at (0,0) size 48x16
+                  text run at (0,0) width 48: "sit"
+            RenderTableCell {TD} at (328,89) size 54x104 [border: (1px inset #000000)] [r=0 c=3 rs=1 cs=1]
+              RenderBlock {DIV} at (2,89) size 50x100 [bgcolor=#ADD8E6]
+                RenderText {#text} at (0,0) size 64x16
+                  text run at (0,0) width 64: "amet"
+            RenderTableCell {TD} at (384,89) size 100x20 [border: (1px inset #000000)] [r=0 c=4 rs=1 cs=1]
+              RenderText {#text} at (2,89) size 96x16
+                text run at (2,2) width 96: "consec"
+              RenderText {#text} at (0,0) size 0x0
+            RenderTableCell {TD} at (486,63) size 190x79 [border: (1px inset #000000)] [r=0 c=5 rs=1 cs=1]
+              RenderTable {TABLE} at (2,63) size 186x75 [border: (1px outset #000000)]
+                RenderTableSection {TBODY} at (1,1) size 184x73
+                  RenderTableRow {TR} at (0,10) size 184x53
+                    RenderTableCell {TD} at (2,10) size 180x53 [border: (10px solid #0000FF) (1px inset #000000) (5px solid #0000FF) (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+                      RenderText {#text} at (2,15) size 96x16
+                        text run at (2,15) width 96: "tetuer"
+                      RenderBR {BR} at (98,15) size 0x16
+                      RenderText {#text} at (2,31) size 176x16
+                        text run at (2,31) width 176: "adipiscing."
+            RenderTableCell {TD} at (678,2) size 4x4 [border: (1px inset #000000)] [r=0 c=6 rs=1 cs=1]
+            RenderTableCell {TD} at (684,2) size 54x104 [border: (1px inset #000000)] [r=0 c=7 rs=1 cs=1]
+              RenderBlock {DIV} at (2,2) size 50x100 [bgcolor=#FFB6C1]
+            RenderTableCell {TD} at (740,29) size 102x168 [border: (1px inset #000000)] [r=0 c=8 rs=1 cs=1]
+              RenderTable {TABLE} at (2,29) size 98x116 [border: (1px outset #000000)]
+                RenderTableSection {TBODY} at (1,1) size 96x114
+                  RenderTableRow {TR} at (0,2) size 96x80
+                    RenderTableCell {TD} at (2,31) size 92x51 [border: (10px solid #0000FF) (1px inset #000000) (5px solid #0000FF) (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+                      RenderBlock {DIV} at (6,54) size 80x16 [bgcolor=#FFB6C1]
+                        RenderText {#text} at (0,0) size 80x16
+                          text run at (0,0) width 80: "Lorem"
+                  RenderTableRow {TR} at (0,84) size 96x28
+                    RenderTableCell {TD} at (2,84) size 92x28 [border: (1px inset #000000)] [r=1 c=0 rs=1 cs=1]
+                      RenderText {#text} at (6,6) size 80x16
+                        text run at (6,6) width 80: "ipsum"
+              RenderBlock (anonymous) at (2,145) size 98x48
+                RenderText {#text} at (0,0) size 80x32
+                  text run at (0,0) width 80: "dolor"
+                  text run at (0,16) width 48: "sit"
+                RenderBR {BR} at (48,16) size 0x16
+                RenderText {#text} at (0,32) size 80x16
+                  text run at (0,32) width 80: "amet."
+            RenderTableCell {TD} at (844,12) size 29x94 [border: (1px inset #000000)] [r=0 c=9 rs=1 cs=1]
+              RenderBlock (floating) {DIV} at (2,12) size 25x30 [bgcolor=#90EE90]
+                RenderText {#text} at (0,0) size 32x16
+                  text run at (0,0) width 32: "F1"
+              RenderBlock (floating) {DIV} at (2,42) size 25x30 [bgcolor=#90EE90]
+                RenderText {#text} at (0,0) size 32x16
+                  text run at (0,0) width 32: "F2"
+              RenderBlock (floating) {DIV} at (2,72) size 25x30 [bgcolor=#90EE90]
+                RenderText {#text} at (0,0) size 32x16
+                  text run at (0,0) width 32: "F3"
+layer at (395,0) size 60x50
+  RenderBlock (positioned) {DIV} at (395,0) size 60x50 [bgcolor=#FFFFE0]
+    RenderText {#text} at (0,0) size 16x16
+      text run at (0,0) width 16: "P"
+layer at (689,13) size 60x50
+  RenderBlock (positioned) {DIV} at (689,13) size 60x50 [bgcolor=#FFFFE0]
+    RenderText {#text} at (0,0) size 16x16
+      text run at (0,0) width 16: "P"

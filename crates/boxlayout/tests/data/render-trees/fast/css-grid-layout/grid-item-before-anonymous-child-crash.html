@@ -1,0 +1,5 @@
+<style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style><body>
+  <p>This test checks that adding a new grid item before an already existing item wrapped by an anonymous block does not crash under ASAN.</p>
+  <div id=grid style="display: grid; grid-auto-flow: stack;">X</div>
+</body>
+

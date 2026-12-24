@@ -27,6 +27,8 @@
 #include "RenderElementInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderInline.h"
+#include "RenderMultiColumnFlow.h"
+#include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderObjectInlines.h"
 #include "RenderQuote.h"
 #include "RenderText.h"
@@ -158,10 +160,12 @@ private:
         if (element.hasInvalidRenderer())
             changes.add(Style::Change::Renderer);
 
-        // The pseudo-elements that make renderers. Their styles hang off the element's.
+        // The pseudo-elements that make renderers, and ::-webkit-scrollbar, which sizes the scrollbars of a scroll container.
+        // Their styles hang off the element's.
         static constexpr PseudoElementType pseudoElementTypes[] = {
             PseudoElementType::FirstLine, PseudoElementType::FirstLetter, PseudoElementType::Marker,
             PseudoElementType::Before, PseudoElementType::After, PseudoElementType::Backdrop,
+            PseudoElementType::WebKitScrollbar,
         };
         for (auto type : pseudoElementTypes) {
             Style::PseudoElementIdentifier identifier { type };
@@ -196,6 +200,8 @@ private:
             return style.display() == Style::DisplayType::BlockFlowListItem;
         case PseudoElementType::Backdrop:
             return element.isInTopLayer();
+        case PseudoElementType::WebKitScrollbar:
+            return style.overflowX() == Overflow::Scroll || style.overflowY() == Overflow::Scroll;
         default:
             return true;
         }
@@ -538,20 +544,34 @@ private:
         return parent.hasPrecedingInFlowChild;
     }
 
+    // The parent a renderer had when its siblings were made. A box that spans columns (column-span: all) moves out of it once the
+    // columns are built, and leaves a placeholder.
+    static RenderElement* parentInContentOrder(const RenderObject& renderer)
+    {
+        auto* parent = renderer.parent();
+        auto* container = dynamicDowncast<RenderBlockFlow>(parent);
+        auto* box = dynamicDowncast<RenderBox>(renderer);
+        if (!container || !container->multiColumnFlow() || !box)
+            return parent;
+        auto* placeholder = container->multiColumnFlow()->findColumnSpannerPlaceholder(*box);
+        return placeholder ? placeholder->parent() : parent;
+    }
+
     static bool wouldBeFirstInlineContentOfBlock(const RenderElement& parentRenderer, const RenderObject* previous)
     {
         if (!parentRenderer.isRenderBlock())
             return false;
         if (!previous)
             return !parentRenderer.childrenInline();
-        if (previous->parent() == &parentRenderer) {
+        auto* previousParent = parentInContentOrder(*previous);
+        if (previousParent == &parentRenderer) {
             if (!parentRenderer.childrenInline())
                 return !previous->isInline();
             if (parentRenderer.isAnonymous())
                 return false;
             return !previous->isInline() && !previous->isOutOfFlowPositioned() && !previous->isFloating();
         }
-        if (auto* previousParent = previous->parent(); previousParent && previousParent->isAnonymous())
+        if (previousParent && previousParent->isAnonymous())
             return !previousParent->childrenInline() && !previous->isInline();
         return false;
     }
@@ -744,6 +764,8 @@ void StandaloneRenderTree::update()
 
     m_frameView->updateViewportSize();
     TreeUpdate { m_document.get(), *m_view }.run(m_document->m_inRenderTreeUpdate);
+    // Whoever built the tree lays it out when it wants to (boxlayout), not a timer.
+    m_frameView->layoutContext().unscheduleLayout();
 }
 
 } // namespace WebCore

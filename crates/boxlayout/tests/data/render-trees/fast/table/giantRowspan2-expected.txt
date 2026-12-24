@@ -1,0 +1,22 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderTable {TABLE} at (0,0) size 784x172
+        RenderTableSection {TBODY} at (0,0) size 784x172
+          RenderTableRow {TR} at (0,2) size 784x168
+            RenderTableCell {TD} at (2,2) size 780x168 [r=0 c=0 rs=65534 cs=1]
+              RenderText {#text} at (1,1) size 772x166
+                text run at (1,1) width 688: "This test succeeds if it does not crash. We"
+                text run at (1,17) width 752: "implemented a heuristic a while back to prevent"
+                text run at (1,33) width 256: "giant rowspans. "
+                text run at (257,33) width 496: "The heuristic did not, however,"
+                text run at (1,49) width 752: "fix this case. This rowpsan was small enough so"
+                text run at (1,65) width 704: "that we thought it was okay to allocate, but"
+                text run at (1,85) width 772: "large enough so that it actually wasn't okay, and"
+                text run at (1,103) width 688: "we crashed. Firefox seems to hold 8k as the"
+                text run at (1,119) width 432: "maximum size for rowspans. "
+                text run at (433,119) width 224: "So this change"
+                text run at (1,135) width 720: "matches Firefox and clamps all rowspans to 8k"
+                text run at (1,151) width 272: "right in the DOM."

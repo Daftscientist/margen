@@ -1,0 +1,20 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x136
+  RenderBlock {HTML} at (0,0) size 800x136
+    RenderBody {BODY} at (8,16) size 784x112
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 656x32
+          text run at (0,0) width 656: "This test checks that grid items text and"
+          text run at (0,16) width 496: "background are not interleaved."
+      RenderBlock {P} at (0,48) size 784x32
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "The test passes if you see only \"PASS\" text and"
+          text run at (0,16) width 176: "not \"FAIL\"."
+      RenderGrid {DIV} at (0,96) size 784x16 [bgcolor=#808080]
+        RenderBlock {DIV} at (50,0) size 50x16 [bgcolor=#00FF00]
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "FAIL"
+        RenderBlock {DIV} at (0,0) size 100x16 [bgcolor=#00FF00]
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "PASS"

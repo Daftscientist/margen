@@ -1,0 +1,325 @@
+layer at (0,0) size 800x4829
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x4537
+  RenderBlock {HTML} at (0,0) size 800x4538
+    RenderBody {BODY} at (8,19) size 784x4511
+      RenderBlock {H2} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 720x48
+          text run at (0,0) width 648: "Check the behavior of grids"
+          text run at (0,24) width 720: "under max-content constraints."
+      RenderBlock {DIV} at (0,67) size 784x36
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x40
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+              text run at (0,20) width 20: "XX"
+              text run at (0,30) width 30: "XXX"
+      RenderBlock {DIV} at (0,102) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x30
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+              text run at (0,20) width 10: "X"
+      RenderBlock {DIV} at (0,202) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x20
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+      RenderBlock {DIV} at (0,302) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x30
+              text run at (0,0) width 30: "XXX"
+              text run at (0,10) width 10: "X"
+              text run at (0,20) width 30: "XXX"
+      RenderBlock {DIV} at (0,402) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x40
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+              text run at (0,20) width 30: "XXX"
+              text run at (0,30) width 20: "XX"
+      RenderGrid {DIV} at (0,502) size 40x36 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x40
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+            text run at (0,20) width 20: "XX"
+            text run at (0,30) width 30: "XXX"
+      RenderGrid {DIV} at (0,537) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x30
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+            text run at (0,20) width 10: "X"
+      RenderGrid {DIV} at (0,637) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x20
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+      RenderGrid {DIV} at (0,737) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x30
+            text run at (0,0) width 30: "XXX"
+            text run at (0,10) width 10: "X"
+            text run at (0,20) width 30: "XXX"
+      RenderGrid {DIV} at (0,837) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x40
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+            text run at (0,20) width 30: "XXX"
+            text run at (0,30) width 20: "XX"
+      RenderBlock (anonymous) at (0,937) size 784x17
+        RenderBR {BR} at (0,0) size 0x16
+      RenderBlock {H2} at (0,973) size 784x49
+        RenderText {#text} at (0,0) size 744x48
+          text run at (0,0) width 648: "Check the behavior of grids"
+          text run at (0,24) width 744: "under min-content contstraints."
+      RenderBlock {DIV} at (0,1041) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 20x30
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 20: "XX"
+              text run at (0,20) width 20: "XX"
+      RenderBlock {DIV} at (0,1141) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x10
+              text run at (0,0) width 40: "XX X"
+      RenderBlock {DIV} at (0,1241) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x30
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+              text run at (0,20) width 40: "XXXX"
+      RenderBlock {DIV} at (0,1341) size 784x201
+        RenderBlock {DIV} at (0,0) size 784x200
+          RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 40x100
+              RenderText {#text} at (0,0) size 40x40
+                text run at (0,0) width 20: "XX"
+                text run at (0,10) width 40: "XXXX"
+                text run at (0,20) width 40: "XXXX"
+                text run at (0,30) width 30: "XXX"
+      RenderBlock {DIV} at (0,1541) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x20
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+      RenderBlock {DIV} at (0,1641) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 20x20
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 20: "XX"
+      RenderBlock {DIV} at (0,1741) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x30
+              text run at (0,0) width 10: "X"
+              text run at (0,10) width 30: "XXX"
+              text run at (0,20) width 10: "X"
+      RenderBlock {DIV} at (0,1841) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x40
+              text run at (0,0) width 40: "XXXX"
+              text run at (0,10) width 40: "XXXX"
+              text run at (0,20) width 40: "XXXX"
+              text run at (0,30) width 40: "XXXX"
+      RenderBlock {DIV} at (0,1941) size 784x51
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x30
+              text run at (0,0) width 40: "XXXX"
+              text run at (0,10) width 30: "X X"
+              text run at (0,20) width 40: "XXXX"
+      RenderGrid {DIV} at (0,1991) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 20x30
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 20: "XX"
+            text run at (0,20) width 20: "XX"
+      RenderGrid {DIV} at (0,2091) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 40x10
+            text run at (0,0) width 40: "XX X"
+      RenderGrid {DIV} at (0,2191) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 40x30
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+            text run at (0,20) width 40: "XXXX"
+      RenderBlock {DIV} at (0,2291) size 784x201
+        RenderGrid {DIV} at (0,0) size 40x200 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x40
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 40: "XXXX"
+              text run at (0,20) width 40: "XXXX"
+              text run at (0,30) width 30: "XXX"
+      RenderGrid {DIV} at (0,2491) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x20
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+      RenderGrid {DIV} at (0,2591) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 20x20
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 20: "XX"
+      RenderGrid {DIV} at (0,2691) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x30
+            text run at (0,0) width 10: "X"
+            text run at (0,10) width 30: "XXX"
+            text run at (0,20) width 10: "X"
+      RenderGrid {DIV} at (0,2791) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 40x40
+            text run at (0,0) width 40: "XXXX"
+            text run at (0,10) width 40: "XXXX"
+            text run at (0,20) width 40: "XXXX"
+            text run at (0,30) width 40: "XXXX"
+      RenderGrid {DIV} at (0,2891) size 40x51 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 40x30
+            text run at (0,0) width 40: "XXXX"
+            text run at (0,10) width 30: "X X"
+            text run at (0,20) width 40: "XXXX"
+      RenderBlock (anonymous) at (0,2941) size 784x17
+        RenderBR {BR} at (0,0) size 0x16
+      RenderBlock {H2} at (0,2977) size 784x49
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 768: "Check the behavior of grids with"
+          text run at (0,24) width 600: "definite available space."
+      RenderGrid {DIV} at (0,3045) size 40x101 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x100
+          RenderText {#text} at (0,0) size 30x30
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+            text run at (0,20) width 10: "X"
+      RenderGrid {DIV} at (0,3145) size 40x36 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x35
+          RenderText {#text} at (0,0) size 20x20
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 20: "XX"
+      RenderGrid {DIV} at (0,3180) size 40x51 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x50
+          RenderText {#text} at (0,0) size 40x20
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 40: "XXXX"
+      RenderGrid {DIV} at (0,3230) size 40x51 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 40x50
+          RenderText {#text} at (0,0) size 30x60
+            text run at (0,0) width 20: "XX"
+            text run at (0,10) width 30: "XXX"
+            text run at (0,20) width 20: "XX"
+            text run at (0,30) width 30: "XXX"
+            text run at (0,40) width 20: "XX"
+            text run at (0,50) width 30: "XXX"
+      RenderBlock {DIV} at (0,3280) size 784x101
+        RenderGrid {DIV} at (0,0) size 40x37 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x37
+            RenderText {#text} at (0,0) size 30x20
+              text run at (0,0) width 30: "X X"
+              text run at (0,10) width 30: "X X"
+        RenderGrid {DIV} at (0,37) size 40x50 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x50
+            RenderText {#text} at (0,0) size 20x30
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 20: "XX"
+              text run at (0,20) width 20: "XX"
+        RenderGrid {DIV} at (0,87) size 40x37 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x37
+            RenderText {#text} at (0,0) size 40x10
+              text run at (0,0) width 40: "XXXX"
+      RenderBlock (anonymous) at (0,3380) size 784x17
+        RenderBR {BR} at (0,0) size 0x16
+      RenderBlock {H2} at (0,3416) size 784x49
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 768: "Check the behavior of grids with"
+          text run at (0,24) width 648: "indefinite available space."
+      RenderBlock {DIV} at (0,3484) size 784x401
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x20
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+        RenderGrid {DIV} at (0,100) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x30
+              text run at (0,0) width 10: "X"
+              text run at (0,10) width 40: "XXXX"
+              text run at (0,20) width 10: "X"
+        RenderGrid {DIV} at (0,200) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 20x30
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 20: "XX"
+              text run at (0,20) width 20: "XX"
+        RenderGrid {DIV} at (0,300) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x20
+              text run at (0,0) width 40: "X XX"
+              text run at (0,10) width 10: "X"
+      RenderBlock {DIV} at (0,3884) size 784x126
+        RenderGrid {DIV} at (0,0) size 40x125 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x20
+              text run at (0,0) width 40: "X XX"
+              text run at (0,10) width 10: "X"
+      RenderBlock {DIV} at (0,4009) size 784x401
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x30
+              text run at (0,0) width 40: "XXXX"
+              text run at (0,10) width 40: "XX X"
+              text run at (0,20) width 30: "XXX"
+        RenderGrid {DIV} at (0,100) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x20
+              text run at (0,0) width 40: "XXXX"
+              text run at (0,10) width 30: "X X"
+        RenderGrid {DIV} at (0,200) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 30x30
+              text run at (0,0) width 10: "X"
+              text run at (0,10) width 30: "XXX"
+              text run at (0,20) width 20: "XX"
+        RenderGrid {DIV} at (0,300) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x30
+              text run at (0,0) width 20: "XX"
+              text run at (0,10) width 30: "XXX"
+              text run at (0,20) width 40: "XX X"
+      RenderBlock {DIV} at (0,4409) size 784x76
+        RenderGrid {DIV} at (0,0) size 40x75 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x75
+            RenderText {#text} at (0,0) size 40x10
+              text run at (0,0) width 40: "XX X"
+      RenderBlock {DIV} at (0,4484) size 784x26
+        RenderGrid {DIV} at (0,0) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x10
+              text run at (0,0) width 40: "XX X"
+        RenderGrid {DIV} at (0,100) size 40x25 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x25
+            RenderText {#text} at (0,0) size 40x10
+              text run at (0,0) width 40: "XX X"
+        RenderGrid {DIV} at (0,125) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x10
+              text run at (0,0) width 40: "XX X"
+        RenderGrid {DIV} at (0,225) size 40x100 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 40x100
+            RenderText {#text} at (0,0) size 40x10
+              text run at (0,0) width 40: "XX X"

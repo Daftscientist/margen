@@ -1,0 +1,49 @@
+layer at (0,0) size 1008x4072
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x4072
+  RenderBlock {HTML} at (0,0) size 800x4072
+    RenderBody {BODY} at (8,16) size 784x4048
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 640x32
+          text run at (0,0) width 640: "This test checks that the auto-placement"
+          text run at (0,16) width 496: "algorithm is sparse by default."
+layer at (8,64) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,48) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x500 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,0) size 100x50 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (150,0) size 350x50 [bgcolor=#800000]
+      RenderBlock {DIV} at (0,50) size 50x100 [bgcolor=#FFC0CB]
+      RenderBlock {DIV} at (50,50) size 250x100 [bgcolor=#800000]
+      RenderBlock {DIV} at (0,150) size 150x150 [bgcolor=#800000]
+      RenderBlock {DIV} at (150,150) size 150x150 [bgcolor=#FFC0CB]
+layer at (8,1064) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,1048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x500 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,0) size 100x50 [bgcolor=#FFA500]
+      RenderBlock {DIV} at (150,0) size 350x50 [bgcolor=#800000]
+      RenderBlock {DIV} at (0,50) size 50x100 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (150,50) size 150x100 [bgcolor=#FF00FF]
+      RenderBlock {DIV} at (300,50) size 200x100 [bgcolor=#FFC0CB]
+      RenderBlock {DIV} at (0,150) size 50x150 [bgcolor=#FFC0CB]
+      RenderBlock {DIV} at (50,150) size 450x350 [bgcolor=#808000]
+      RenderBlock {DIV} at (0,300) size 50x200 [bgcolor=#FFC0CB]
+layer at (8,2064) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,2048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x500 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,50) size 50x100 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,150) size 50x350 [bgcolor=#00FFFF]
+      RenderBlock {DIV} at (50,0) size 100x50 [bgcolor=#FFC0CB]
+      RenderBlock {DIV} at (50,50) size 100x250 [bgcolor=#00FFFF]
+      RenderBlock {DIV} at (150,0) size 150x150 [bgcolor=#00FFFF]
+      RenderBlock {DIV} at (150,150) size 150x150 [bgcolor=#FFC0CB]
+layer at (8,3064) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,3048) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x500 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,50) size 50x100 [bgcolor=#800080]
+      RenderBlock {DIV} at (0,150) size 50x350 [bgcolor=#00FFFF]
+      RenderBlock {DIV} at (50,0) size 100x50 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (50,150) size 100x150 [bgcolor=#000080]
+      RenderBlock {DIV} at (50,300) size 100x200 [bgcolor=#FFC0CB]
+      RenderBlock {DIV} at (150,0) size 150x50 [bgcolor=#FFC0CB]
+      RenderBlock {DIV} at (150,50) size 350x450 [bgcolor=#4B0082]
+      RenderBlock {DIV} at (300,0) size 200x50 [bgcolor=#FFC0CB]

@@ -32,7 +32,8 @@ static auto& integratedBindings() { static NeverDestroyed<std::unordered_map<con
 
 void attachIntegratedRenderStageServices(Document& document, RenderObject& renderer)
 {
-    if (installers().empty()) return; // A native caller explicitly supplies a bare context.
+    // Without installers a renderer is bound only to the context its document was given (RenderTreeStageScope), if any.
+    if (installers().empty() && !renderStageServices(document)) return;
     auto found = integratedTrees().find(&document);
     if (found == integratedTrees().end() && !renderStageServices(document)) {
         auto services = createIntegratedRenderStageServices(document);

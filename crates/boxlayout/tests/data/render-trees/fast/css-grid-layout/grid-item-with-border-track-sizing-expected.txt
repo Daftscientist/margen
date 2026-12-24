@@ -1,0 +1,10 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x120
+  RenderBlock {HTML} at (0,0) size 800x120
+    RenderBody {BODY} at (8,8) size 784x104
+      RenderGrid {DIV} at (0,0) size 784x104
+        RenderBlock {DIV} at (0,0) size 734x64 [border: (13px solid #000000) (27px solid #000000) (31px solid #000000) (9px solid #000000)]
+          RenderText {#text} at (9,13) size 40x20
+            text run at (9,13) width 40: "xx"
+        RenderBlock {DIV} at (734,64) size 50x40

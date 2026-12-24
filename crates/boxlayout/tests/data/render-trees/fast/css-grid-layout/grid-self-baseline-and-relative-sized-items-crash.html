@@ -1,0 +1,13 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+
+<p>This test should not crash</p>
+<div style="display: grid;">
+    <span style="height: 54%; align-self: baseline;" >PASS</span>
+</div>
+
+<br>
+
+<div style="display: inline-grid;">
+    <span>PASS</span>
+    <div style="display: inline-grid; height: 54%; align-self: baseline;" ><span>PASS</span></div>
+</div>

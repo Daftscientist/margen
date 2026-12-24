@@ -1,0 +1,21 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x142
+  RenderBlock {HTML} at (0,0) size 800x142
+    RenderBody {BODY} at (8,16) size 784x118
+      RenderBlock {P} at (0,0) size 784x54
+        RenderText {#text} at (0,0) size 768x54
+          text run at (0,0) width 768: "This test checks that vertical-align should have"
+          text run at (0,20) width 756: "no effect on a grid item i.e grid items' content"
+          text run at (0,38) width 688: "should not be shifted by the vertical-align"
+      RenderGrid {DIV} at (0,70) size 784x48 [bgcolor=#D3D3D3]
+        RenderBlock {DIV} at (0,0) size 784x16
+          RenderText {#text} at (0,0) size 80x16
+            text run at (0,0) width 80: "block"
+        RenderBlock (anonymous) at (0,16) size 784x16
+          RenderText {#text} at (0,0) size 256x16
+            text run at (0,0) width 256: "anonymous item 2"
+          RenderText {#text} at (0,0) size 0x0
+        RenderBlock {SPAN} at (0,32) size 784x16
+          RenderText {#text} at (0,0) size 96x16
+            text run at (0,0) width 96: "item 3"

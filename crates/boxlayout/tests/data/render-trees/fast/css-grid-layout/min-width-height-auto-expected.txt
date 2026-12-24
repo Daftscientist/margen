@@ -1,0 +1,49 @@
+layer at (0,0) size 800x872
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x872
+  RenderBlock {HTML} at (0,0) size 800x872
+    RenderBody {BODY} at (8,16) size 784x848
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "This test checks min-width|height auto behavior"
+          text run at (0,16) width 144: "for grids"
+      RenderBlock {DIV} at (0,48) size 200x100
+        RenderGrid {DIV} at (0,0) size 200x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 5x5
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,148) size 200x100
+        RenderGrid {DIV} at (0,0) size 200x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 10x10
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,248) size 200x100
+        RenderGrid {DIV} at (0,0) size 200x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 150x75
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,348) size 200x100
+        RenderGrid {DIV} at (0,0) size 200x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 5x5
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,448) size 200x100
+        RenderGrid {DIV} at (0,0) size 200x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 5x5
+            RenderText {#text} at (0,0) size 100x25
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,548) size 200x100
+        RenderGrid {DIV} at (0,0) size 5x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 5x5
+            RenderText {#text} at (0,0) size 25x100
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,648) size 200x100
+        RenderGrid {DIV} at (0,0) size 5x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 5x12
+            RenderText {#text} at (0,0) size 25x100
+              text run at (0,0) width 100: "XXXX"
+      RenderBlock {DIV} at (0,748) size 200x100
+        RenderGrid {DIV} at (0,0) size 5x5 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 12x5
+            RenderText {#text} at (0,0) size 25x100
+              text run at (0,0) width 100: "XXXX"

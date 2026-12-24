@@ -1,0 +1,20 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x236
+  RenderBlock {HTML} at (0,0) size 800x236
+    RenderBody {BODY} at (8,16) size 784x212
+      RenderBlock {P} at (0,0) size 784x86
+        RenderText {#text} at (0,0) size 784x54
+          text run at (0,0) width 784: "Check whether stretching logic is not affected by"
+          text run at (0,20) width 676: "multiple layouts becuase of the grid item's"
+          text run at (0,38) width 256: "override height."
+        RenderBR {BR} at (256,38) size 0x16
+        RenderText {#text} at (0,54) size 720x32
+          text run at (0,54) width 720: "The test passes if there is a margin-right of"
+          text run at (0,70) width 80: "25px."
+      RenderBlock (anonymous) at (0,102) size 784x110
+        RenderGrid {DIV} at (0,0) size 110x110 [border: (5px solid #000000)]
+          RenderBlock {DIV} at (5,5) size 75x64 [bgcolor=#FF00FF]
+            RenderText {#text} at (0,0) size 16x64
+              text run at (0,0) width 64: "item"
+        RenderText {#text} at (0,0) size 0x0

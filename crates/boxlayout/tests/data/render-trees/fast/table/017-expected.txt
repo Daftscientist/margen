@@ -1,0 +1,30 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderTable {TABLE} at (0,0) size 745x86 [border: (1px outset #000000)]
+        RenderTableSection {TBODY} at (1,1) size 743x84
+          RenderTableRow {TR} at (0,2) size 743x80
+            RenderTableCell {TD} at (2,5) size 248x74 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderTable {TABLE} at (2,5) size 244x70
+                RenderTableSection {TBODY} at (0,0) size 244x70
+                  RenderTableRow {TR} at (0,2) size 244x66
+                    RenderTableCell {TD} at (2,2) size 240x66 [r=0 c=0 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 208x64
+                        text run at (1,1) width 176: "This is the"
+                        text run at (1,17) width 208: "first column."
+                        text run at (1,33) width 176: "It has some"
+                        text run at (1,49) width 176: "text in it."
+            RenderTableCell {TD} at (251,2) size 490x80 [border: (1px inset #000000)] [r=0 c=1 rs=1 cs=1]
+              RenderTable {TABLE} at (2,2) size 485x76
+                RenderTableSection {TBODY} at (0,0) size 485x76
+                  RenderTableRow {TR} at (0,2) size 485x72
+                    RenderTableCell {TD} at (2,2) size 481x72 [r=0 c=0 rs=1 cs=1]
+                      RenderText {#text} at (1,1) size 464x68
+                        text run at (1,1) width 432: "This is the second column. "
+                        text run at (433,1) width 32: "It"
+                        text run at (1,17) width 432: "has a lot more content than"
+                        text run at (1,33) width 288: "the first column. "
+                        text run at (289,33) width 64: "That"
+                        text run at (1,53) width 260: "shouldn't matter."

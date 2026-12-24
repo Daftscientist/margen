@@ -1,0 +1,50 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (0,0) size 800x584 [bgcolor=#FFFFFF]
+      RenderBlock {CENTER} at (0,0) size 800x58
+        RenderTable {TABLE} at (0,0) size 800x58 [bgcolor=#CCCCCC] [border: (1px outset #000000)]
+          RenderTableSection {TBODY} at (1,1) size 798x56
+            RenderTableRow {TR} at (0,0) size 798x56
+              RenderTableCell {TD} at (0,0) size 798x56 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+                RenderBlock {DIV} at (82,1) size 634x54 [border: (2px solid #FF0000)]
+                  RenderTable {TABLE} at (2,2) size 630x216 [bgcolor=#CCCCCC] [border: (2px outset #000000)]
+                    RenderTableSection {TBODY} at (2,2) size 626x212
+                      RenderTableRow {TR} at (0,15) size 626x182
+                        RenderTableCell {TD} at (15,15) size 596x182 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+                          RenderTable {TABLE} at (249,1) size 98x180 [bgcolor=#CCCCCC]
+                            RenderTableSection {TBODY} at (0,0) size 97x180
+                              RenderTableRow {TR} at (0,0) size 97x180
+                                RenderTableCell {TD} at (0,0) size 97x180 [r=0 c=0 rs=1 cs=1]
+                                  RenderImage {IMG} at (0,0) size 97x180
+      RenderBlock {P} at (0,74) size 800x0
+      RenderBlock (floating) {DIV} at (0,74) size 104x54 [border: (2px solid #FF0000)]
+        RenderText {#text} at (2,2) size 144x112
+          text run at (2,2) width 64: "Here"
+          text run at (2,18) width 32: "is"
+          text run at (2,34) width 64: "some"
+          text run at (2,50) width 80: "text."
+          text run at (2,66) width 16: "I"
+          text run at (2,82) width 96: "should"
+          text run at (2,98) width 144: "overflow."
+        RenderBR {BR} at (146,98) size 0x16
+        RenderText {#text} at (2,114) size 144x32
+          text run at (2,114) width 96: "I will"
+          text run at (2,130) width 144: "overflow."
+        RenderBR {BR} at (146,130) size 0x16
+        RenderText {#text} at (2,146) size 160x64
+          text run at (2,146) width 16: "I"
+          text run at (2,162) width 160: "definitely"
+          text run at (2,178) width 64: "will"
+          text run at (2,194) width 128: "overflow"
+        RenderBR {BR} at (130,194) size 0x16
+        RenderText {#text} at (2,210) size 160x64
+          text run at (2,210) width 16: "I"
+          text run at (2,226) width 112: "promis."
+          text run at (2,242) width 16: "I"
+          text run at (2,258) width 160: "lvoerflow."
+        RenderBR {BR} at (162,258) size 0x16
+        RenderText {#text} at (2,274) size 112x16
+          text run at (2,274) width 112: "Really."
+      RenderBlock {P} at (0,74) size 800x0
