@@ -6,6 +6,10 @@ stylevalue-serialization/cssKeywordValue.tentative.html	0/4	XwfGcJBYgEEntO6m
 stylevalue-serialization/cssStyleValue-cssom.html	0/4	7YxfBic0Vqr7ifaU
 stylevalue-serialization/cssUnitValue.tentative.html	0/6	34vp8hYl8w9AAIK8Dvh4lvCF
 stylevalue-serialization/cssUnparsedValue.html	0/6	36myDD0hDc6qUDdsZ0Vthmz0
+stylevalue-subclasses/cssMatrixComponent.tentative.html	0/10	Ay3DLFhNM6UfOQgdPTPAPYT5WPS9eOKvvwKgwilD
+stylevalue-subclasses/cssTransformComponent-2d-flattening.html	0/4	4nfqAdPdRet-o98I
+stylevalue-subclasses/cssTransformComponent-toMatrix.html	0/8	2ALP3Gn1AnD-UuD7colGg4vliGVJrlzv
+stylevalue-subclasses/cssTransformValue-toMatrix.html	0/2	3fscdoTD
 the-stylepropertymap/append-space-separated.tentative.html	4/8	-hx6IZ5XhLjYygaE
 	F	Appending to an existing…ist (inline)~C8OK
 	F	Appending to an existing…t (declared)~aOD9

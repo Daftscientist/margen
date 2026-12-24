@@ -1,207 +1,149 @@
 # Expected results of the script tests in css/css-images/ (scripts/verify/wpt_script_baseline.py has the format).
-animation/image-no-interpolation.html	50/84	0CIw4upU5MLY96Mw9O7fB3X_FMCbFMpqGMYcGwxnI9KXK4dQK9uZNAr_QRsmQhPfRb8pRrCWRypmSRhZShR6ShRtTe67Uog8WrV2Y9GKZj-3_6Q1_geU_lPg_pZFbjZMcoC4dBCsdL-4d_zogLt0hqQOhwkTjYQAjkcAmHf_n3hHoq6opgPhrVTer_fzwNpkyt3RzH4q
-	F	CSS Animations: property… [pixelated]~0I63
-	F	CSS Animations: property… [pixelated]~FWuD
-	F	CSS Animations: property… [pixelated]~FXQ0
-	F	CSS Animations: property… [pixelated]~pLll
-	F	CSS Animations: property…ld be [none]~3QqF
-	F	CSS Animations: property…ld be [none]~IfC7
-	F	CSS Animations: property…ld be [none]~em3C
-	F	CSS Animations: property…ld be [none]~mocL
-	F	CSS Transitions with tra…be [initial]~7F-5
-	F	CSS Transitions with tra…be [initial]~DSpb
-	F	CSS Transitions with tra…be [initial]~DxKU
-	F	CSS Transitions with tra…be [initial]~FqQQ
-	F	CSS Transitions with tra…be [initial]~HexC
-	F	CSS Transitions with tra…be [initial]~L6-e
-	F	CSS Transitions with tra…be [initial]~MVVq
-	F	CSS Transitions with tra…be [initial]~UkpP
-	F	CSS Transitions with tra…be [initial]~bwWT
-	F	CSS Transitions with tra…be [initial]~oFa4
-	F	CSS Transitions with tra…be [initial]~ujgR
-	F	CSS Transitions with tra…be [initial]~w0O_
-	F	Web Animations: property… [pixelated]~DRAe
-	F	Web Animations: property… [pixelated]~HkRg
-	F	Web Animations: property… [pixelated]~rb5z
-	F	Web Animations: property… [pixelated]~vh3_
-	F	Web Animations: property…be [initial]~ApI7
-	F	Web Animations: property…be [initial]~KYMe
-	F	Web Animations: property…be [initial]~T1Ct
-	F	Web Animations: property…be [initial]~TvGh
-	F	Web Animations: property…be [initial]~YHtH
-	F	Web Animations: property…be [initial]~sMKV
-	F	Web Animations: property…ld be [none]~QYXQ
-	F	Web Animations: property…ld be [none]~hwEf
-	F	Web Animations: property…ld be [none]~jclI
-	F	Web Animations: property…ld be [none]~oVkL
-animation/image-slice-interpolation-math-functions-tentative.html	8/72	-gCDLhZJQ0c2VO_Hai9tcPy9iIPMvmGM
-	F	CSS Animations: property…ld be [110%]~aTCm
-	F	CSS Animations: property…ld be [110%]~kSgg
-	F	CSS Animations: property…ld be [170%]~o1u9
-	F	CSS Animations: property…ld be [170%]~pAm0
-	F	CSS Animations: property…ld be [180%]~mLQh
-	F	CSS Animations: property…ld be [180%]~uOfT
-	F	CSS Animations: property…ld be [260%]~Hwik
-	F	CSS Animations: property…ld be [260%]~YRXn
-	F	CSS Animations: property…ould be [20]~U2RV
-	F	CSS Animations: property…uld be [100]~QcZl
-	F	CSS Animations: property…uld be [110]~9EXx
-	F	CSS Animations: property…uld be [170]~TcZS
-	F	CSS Animations: property…uld be [180]~VAyS
-	F	CSS Animations: property…uld be [20%]~BcOK
-	F	CSS Animations: property…uld be [20%]~UXdI
-	F	CSS Animations: property…uld be [260]~OxeG
-	F	CSS Transitions with tra…ld be [100%]~4o0p
-	F	CSS Transitions with tra…ld be [100%]~ROv-
-	F	CSS Transitions with tra…ld be [110%]~WnW6
-	F	CSS Transitions with tra…ld be [110%]~jg7E
-	F	CSS Transitions with tra…ld be [170%]~3QMb
-	F	CSS Transitions with tra…ld be [170%]~upsO
-	F	CSS Transitions with tra…ld be [260%]~Abk3
-	F	CSS Transitions with tra…ld be [260%]~J3r9
-	F	CSS Transitions with tra…ould be [20]~frJe
-	F	CSS Transitions with tra…uld be [100]~MQ7V
-	F	CSS Transitions with tra…uld be [110]~Pa00
-	F	CSS Transitions with tra…uld be [170]~SNHn
-	F	CSS Transitions with tra…uld be [20%]~WmXH
-	F	CSS Transitions with tra…uld be [20%]~ouMj
-	F	CSS Transitions with tra…uld be [260]~679_
-	F	CSS Transitions: propert…ld be [100%]~77zN
-	F	CSS Transitions: propert…ld be [100%]~EGYH
-	F	CSS Transitions: propert…ld be [110%]~7cpc
-	F	CSS Transitions: propert…ld be [110%]~WEdb
-	F	CSS Transitions: propert…ld be [170%]~973b
-	F	CSS Transitions: propert…ld be [170%]~X3h6
-	F	CSS Transitions: propert…ld be [260%]~SEEh
-	F	CSS Transitions: propert…ld be [260%]~kTZu
-	F	CSS Transitions: propert…ould be [20]~3KIJ
-	F	CSS Transitions: propert…uld be [100]~HAqJ
-	F	CSS Transitions: propert…uld be [110]~9l7Q
-	F	CSS Transitions: propert…uld be [170]~8WVT
-	F	CSS Transitions: propert…uld be [20%]~Pax1
-	F	CSS Transitions: propert…uld be [20%]~x5fv
-	F	CSS Transitions: propert…uld be [260]~Qfux
-	F	Web Animations: property…ld be [100%]~dsTV
-	F	Web Animations: property…ld be [100%]~wi6j
-	F	Web Animations: property…ld be [110%]~1dnN
-	F	Web Animations: property…ld be [110%]~izya
-	F	Web Animations: property…ld be [170%]~5jBK
-	F	Web Animations: property…ld be [170%]~L0DH
-	F	Web Animations: property…ld be [180%]~Czn7
-	F	Web Animations: property…ld be [180%]~p_eM
-	F	Web Animations: property…ld be [260%]~ZWxP
-	F	Web Animations: property…ld be [260%]~sivD
-	F	Web Animations: property…ould be [20]~hNAI
-	F	Web Animations: property…uld be [100]~-sds
-	F	Web Animations: property…uld be [110]~rK5i
-	F	Web Animations: property…uld be [170]~cRNk
-	F	Web Animations: property…uld be [180]~pMAz
-	F	Web Animations: property…uld be [20%]~P_uP
-	F	Web Animations: property…uld be [20%]~f6pn
-	F	Web Animations: property…uld be [260]~HUQw
-animation/object-position-composition.html	0/56	-D2T-ZXX1jpS2_Op5n4I5yPv6MdR6t5SBWPvEWjNEZXvH2_CHeAnIbO3J1jsKf2IOBFrOkKZS1THSL1aU3jtU9IfUbT2UgcEUoNCXLL9Xc97Xd2UY-uLYOZN_Wnj_ay2_n00_vaqaVs5bEYIfNKGfQDVg48agTg7gdzZicr5kJS8lEM4lbP7lq8LmMPOo0rap14-q5pqq95wsN4ZsTLZtv2ZvKiexgGb
-animation/object-position-interpolation.html	11/112	5kxmDoKVFs_YIZLmRvEESVMPdy8DqFZ0rQsZtUDRzjzc
-	F	CSS Animations: property… [12.5% 50%]~lU2U
-	F	CSS Animations: property… [20px 20px]~AQrK
-	F	CSS Animations: property… [37.5% 50%]~fDeM
-	F	CSS Animations: property… [40px 40px]~AdSW
-	F	CSS Animations: property… [50% 12.5%]~tgI7
-	F	CSS Animations: property… [50% 37.5%]~Nawc
-	F	CSS Animations: property… [50% 62.5%]~1PMX
-	F	CSS Animations: property… [60px 60px]~2Gz_
-	F	CSS Animations: property… [62.5% 50%]~if-F
-	F	CSS Animations: property… [80px 80px]~wJm_
-	F	CSS Animations: property… be [0% 50%]~Cn3G
-	F	CSS Animations: property… be [50% 0%]~twVF
-	F	CSS Animations: property…100px 100px]~HQQV
-	F	CSS Animations: property…12.5% 12.5%]~d13Z
-	F	CSS Animations: property…120px 120px]~KD2o
-	F	CSS Animations: property…2.5% -12.5%]~FcZv
-	F	CSS Animations: property…37.5% 37.5%]~GCYd
-	F	CSS Animations: property…62.5% 62.5%]~UAUr
-	F	CSS Animations: property…[-12.5% 50%]~EzLg
-	F	CSS Animations: property…[50% -12.5%]~BSdv
-	F	CSS Animations: property…be [0px 0px]~67Iv
-	F	CSS Animations: property…be [25% 25%]~CpWm
-	F	CSS Animations: property…be [25% 50%]~kqew
-	F	CSS Animations: property…be [50% 25%]~CHwz
-	F	CSS Animations: property…d be [0% 0%]~SReV
-	F	CSS Transitions with tra… [12.5% 50%]~FfFv
-	F	CSS Transitions with tra… [20px 20px]~pC_X
-	F	CSS Transitions with tra… [37.5% 50%]~zuJv
-	F	CSS Transitions with tra… [40px 40px]~ykn0
-	F	CSS Transitions with tra… [50% 12.5%]~NoSu
-	F	CSS Transitions with tra… [50% 37.5%]~SbAl
-	F	CSS Transitions with tra… [50% 62.5%]~r_DZ
-	F	CSS Transitions with tra… [60px 60px]~CYLC
-	F	CSS Transitions with tra… [62.5% 50%]~32xS
-	F	CSS Transitions with tra… [80px 80px]~MfbZ
-	F	CSS Transitions with tra…12.5% 12.5%]~9ISn
-	F	CSS Transitions with tra…120px 120px]~lGw4
-	F	CSS Transitions with tra…2.5% -12.5%]~p01f
-	F	CSS Transitions with tra…37.5% 37.5%]~QqJN
-	F	CSS Transitions with tra…62.5% 62.5%]~VoXq
-	F	CSS Transitions with tra…[-12.5% 50%]~jUup
-	F	CSS Transitions with tra…[50% -12.5%]~S-H8
-	F	CSS Transitions with tra…be [0px 0px]~6S2_
-	F	CSS Transitions with tra…be [25% 25%]~ocRj
-	F	CSS Transitions with tra…be [25% 50%]~i5qp
-	F	CSS Transitions with tra…be [50% 25%]~-MBY
-	F	CSS Transitions with tra…be [50% 50%]~Hjwt
-	F	CSS Transitions with tra…be [50% 50%]~Lysv
-	F	CSS Transitions with tra…be [50% 50%]~N-AA
-	F	CSS Transitions: propert… [12.5% 50%]~A9MV
-	F	CSS Transitions: propert… [20px 20px]~oU_D
-	F	CSS Transitions: propert… [37.5% 50%]~2wND
-	F	CSS Transitions: propert… [40px 40px]~5K6q
-	F	CSS Transitions: propert… [50% 12.5%]~BUxQ
-	F	CSS Transitions: propert… [50% 37.5%]~Pyiv
-	F	CSS Transitions: propert… [50% 62.5%]~wZ7_
-	F	CSS Transitions: propert… [60px 60px]~Zzff
-	F	CSS Transitions: propert… [62.5% 50%]~-5Br
-	F	CSS Transitions: propert… [80px 80px]~IaiJ
-	F	CSS Transitions: propert…12.5% 12.5%]~jOI0
-	F	CSS Transitions: propert…120px 120px]~BgSy
-	F	CSS Transitions: propert…2.5% -12.5%]~KeL5
-	F	CSS Transitions: propert…37.5% 37.5%]~Y_zb
-	F	CSS Transitions: propert…62.5% 62.5%]~FnT4
-	F	CSS Transitions: propert…[-12.5% 50%]~qQhg
-	F	CSS Transitions: propert…[50% -12.5%]~7vq4
-	F	CSS Transitions: propert…be [0px 0px]~oUej
-	F	CSS Transitions: propert…be [25% 25%]~fChV
-	F	CSS Transitions: propert…be [25% 50%]~wv_-
-	F	CSS Transitions: propert…be [50% 25%]~e-cS
-	F	CSS Transitions: propert…be [50% 50%]~2AfD
-	F	CSS Transitions: propert…be [50% 50%]~JkRJ
-	F	CSS Transitions: propert…be [50% 50%]~l7CD
-	F	Web Animations: property… [12.5% 50%]~2QoQ
-	F	Web Animations: property… [20px 20px]~oZuw
-	F	Web Animations: property… [37.5% 50%]~3Xbo
-	F	Web Animations: property… [40px 40px]~mApw
-	F	Web Animations: property… [50% 12.5%]~ZFEE
-	F	Web Animations: property… [50% 37.5%]~btri
-	F	Web Animations: property… [50% 62.5%]~eqif
-	F	Web Animations: property… [60px 60px]~Y7fR
-	F	Web Animations: property… [62.5% 50%]~-IX9
-	F	Web Animations: property… [80px 80px]~orkU
-	F	Web Animations: property… be [0% 50%]~qX1K
-	F	Web Animations: property… be [50% 0%]~VMMg
-	F	Web Animations: property…100px 100px]~4tei
-	F	Web Animations: property…12.5% 12.5%]~sSqP
-	F	Web Animations: property…120px 120px]~wWCh
-	F	Web Animations: property…2.5% -12.5%]~T_2Z
-	F	Web Animations: property…37.5% 37.5%]~mayE
-	F	Web Animations: property…62.5% 62.5%]~CZDo
-	F	Web Animations: property…[-12.5% 50%]~WAUj
-	F	Web Animations: property…[50% -12.5%]~-RDw
-	F	Web Animations: property…be [0px 0px]~Csi_
-	F	Web Animations: property…be [25% 25%]~6vNW
-	F	Web Animations: property…be [25% 50%]~IsgX
-	F	Web Animations: property…be [50% 25%]~q9li
-	F	Web Animations: property…be [50% 50%]~34bh
-	F	Web Animations: property…be [50% 50%]~RFt9
-	F	Web Animations: property…be [50% 50%]~ZR22
-	F	Web Animations: property…d be [0% 0%]~6nh5
+animation/image-no-interpolation.html	84/84	
+	+	0CIwI63
+	+	3QqF
+	+	4upU
+	+	5MLY
+	+	7F-5
+	+	96MwO7f
+	+	ApI7
+	+	B3X_
+	+	DRAeSpbxKU
+	+	FMCbMpqWuDXQ0qQQ
+	+	GMYcwxn
+	+	HexCkRg
+	+	I9KXfC7
+	+	K4dQ9uZYMe
+	+	L6-e
+	+	MVVq
+	+	NAr_
+	+	QRsmYXQhPf
+	+	Rb8prCWypm
+	+	SRhZhR6hRt
+	+	T1Cte67vGh
+	+	UkpPog8
+	+	WrV2
+	+	Y9GKHtH
+	+	Zj-3
+	+	_6Q1geUlPgpZF
+	+	bjZMwWT
+	+	coC4
+	+	dBCsL-4_zo
+	+	em3C
+	+	gLt0
+	+	hqQOwEfwkT
+	+	jYQAclIkcA
+	+	mHf_ocL
+	+	n3hH
+	+	oFa4VkLq6o
+	+	pLllgPh
+	+	rVTe_fzb5z
+	+	sMKV
+	+	ujgR
+	+	vh3_
+	+	w0O_Npk
+	+	yt3R
+	+	zH4q
+animation/image-slice-interpolation-math-functions-tentative.html	72/72	
+	+	-gCDsds
+	+	1dnN
+	+	3KIJQMb
+	+	4o0p
+	+	5jBK
+	+	679_
+	+	77zNcpc
+	+	8WVT
+	+	973bEXxl7Q
+	+	Abk3
+	+	BcOK
+	+	Czn7
+	+	EGYH
+	+	HAqJUQwwik
+	+	J3r9
+	+	L0DHhZJ
+	+	MQ7V
+	+	OxeG
+	+	P_uPa00ax1
+	+	Q0c2cZlfux
+	+	ROv-
+	+	SEEhNHn
+	+	TcZS
+	+	U2RVXdI
+	+	VAySO_H
+	+	WEdbmXHnW6
+	+	X3h6
+	+	YRXn
+	+	ZWxP
+	+	aTCmi9t
+	+	cPy9RNk
+	+	dsTV
+	+	f6pnrJe
+	+	hNAI
+	+	iIPMzya
+	+	jg7E
+	+	kSggTZu
+	+	mLQh
+	+	o1u9uMj
+	+	pAm0MAz_eM
+	+	rK5i
+	+	sivD
+	+	uOfTpsO
+	+	vmGM
+	+	wi6j
+	+	x5fv
+animation/object-position-composition.html	56/56	-D2T-ZXX1jpS2_Op5n4I5yPv6MdR6t5SBWPvEWjNEZXvH2_CHeAnIbO3J1jsKf2IOBFrOkKZS1THSL1aU3jtU9IfUbT2UgcEUoNCXLL9Xc97Xd2UY-uLYOZN_Wnj_ay2_n00_vaqaVs5bEYIfNKGfQDVg48agTg7gdzZicr5kJS8lEM4lbP7lq8LmMPOo0rap14-q5pqq95wsN4ZsTLZtv2ZvKiexgGb
+animation/object-position-interpolation.html	112/112	
+	+	-5BrIX9MBYRDw
+	+	1PMX
+	+	2AfDGz_QoQwND
+	+	32xS4bhXbo
+	+	4tei
+	+	5K6qkxm
+	+	67IvS2_nh5vNW
+	+	7vq4
+	+	9ISn
+	+	A9MVQrKdSW
+	+	BSdvUxQgSy
+	+	CHwzYLCZDon3GpWmsi_
+	+	DoKV
+	+	EzLg
+	+	FcZvfFvnT4s_Y
+	+	GCYd
+	+	HQQVjwt
+	+	IZLmaiJsgX
+	+	JkRJ
+	+	KD2oeL5
+	+	Lysv
+	+	MfbZ
+	+	N-AAawcoSu
+	+	Pyiv
+	+	QqJN
+	+	RFt9vEE
+	+	S-H8ReVVMPbAl
+	+	T_2Z
+	+	UAUr
+	+	VMMgoXq
+	+	WAUj
+	+	Y7fR_zb
+	+	ZFEER22zff
+	+	btri
+	+	d13Zy8D
+	+	e-cSqif
+	+	fChVDeM
+	+	i5qpf-F
+	+	jOI0Uup
+	+	kqew
+	+	l7CDGw4U2U
+	+	mApwayE
+	+	oU_DUejZuwcRjrkU
+	+	p01fC_X
+	+	q9liFZ0QhgX1K
+	+	rQsZ_DZ
+	+	sSqP
+	+	tUDRgI7wVF
+	+	wJm_WChZ7_v_-
+	+	ykn0
+	+	zjzcuJv
 animation/object-view-box-interpolation.html	0/48	080b0XaI0dOZ0iUQ1UGa1v-m2Bky2myz3I3U4Zh080O58JQ28sS8ALFRBuTdCA3VCSePE1b0GqCZHQKXHc50KXp8RyLyScw3SdWYT2cKT4qLTZyTVOAFW8NvXWryZ-MZa1fZadJGbHcCccgrhglrnnTGotokrNF7us4YvE5dwbKIwuaJwurexAEbxbcNz4b3
 cross-fade-computed-value.html	0/7	1jBh5lCTDjakGjSdVS6akc5Zo6US
 gradient-specified-values.html	8/8	8UOV8r6-MQjPPDGBUfPEXzaee3MysqIT

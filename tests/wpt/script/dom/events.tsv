@@ -57,14 +57,9 @@ Event-dispatch-listener-order.window.js	0/1	GG2h
 Event-dispatch-multiple-cancelBubble.html	1/1	6Dfy
 Event-dispatch-multiple-stopPropagation.html	1/1	Boug
 Event-dispatch-omitted-capture.html	1/1	QAPq
-Event-dispatch-on-disabled-elements.html	3/10	mItNvGjaz3VR
-	T	
-	N	CSS Animation animations…orm elements~fwP_
-	N	CSS Animation's animatio…orm elements~zVkE
-	N	CSS Transitions transiti…orm elements~RZq4
-	T	CSS Transitions transiti…orm elements~sco-
+Event-dispatch-on-disabled-elements.html	7/9	RZq4fwP_mItNsco-vGjaz3VRzVkE
 	F	Can dispatch CustomEvent…ML elements.~fJde
-	N	Real clicks on disabled …atch events.~yTJt
+	F	Real clicks on disabled …atch events.~yTJt
 Event-dispatch-order-at-target.html	1/1	m-2y
 Event-dispatch-order.html	1/1	FY4D
 Event-dispatch-other-document.html	1/1	PiVs
@@ -216,6 +211,7 @@ Event-type-empty.html	2/2	ejkznE_r
 Event-type.html	3/3	lc2ppUuSrqCa
 EventListener-handleEvent-cross-realm.html	0/5	GcZIOUfLkpWBl1rhtQ0W
 EventListener-handleEvent.html	6/6	03d_3sojAv6Wi3ePkCUBlMb7
+EventListener-invoke-legacy.html	6/6	CFacksNqlHfRsYW-skFKzgvG
 EventListenerOptions-capture.html	4/4	5suPPEW6ggrWh6mt
 EventTarget-add-remove-listener.any.js	1/1	bh1k
 EventTarget-addEventListener.any.js	1/1	aJMK
@@ -363,10 +359,8 @@ pointer-event-document-move.html	0/1	UwFu
 preventDefault-during-activation-behavior.html	1/1	ch85
 relatedTarget.window.js	0/6	Am01EwlwGDPEJDryLppcQRO8
 remove-all-listeners.html	2/2	MBjWnLtb
-scrolling/scroll-event-fired-to-element.html	1/4	bLhj
-	F	scrollTop and scrollLeft… same value.~G31V
-	F	scrollTop and scrollLeft…croll event.~6yEh
-	F	scrollTop and scrollLeft…imum offset.~U3J5
+scrolling/scroll-event-fired-to-element.html	0/4	6yEhG31VU3J5bLhj
+scrolling/scroll-event-not-fired-on-ancestor-style-change.html	0/1	u1PL
 scrolling/scroll-events-fired-once-per-frame-across-display-none.html	0/2	00yhzrjs
 scrolling/scrollIntoView-in-onscroll-to-sticky.html	0/1	L7M6
 scrolling/scrollend-event-fired-after-instant-scroll-in-microtask.html	0/1	h1hH
@@ -380,7 +374,10 @@ scrolling/scrollend-event-fired-to-document.html	0/2	omscvNmb
 scrolling/scrollend-event-fired-to-element-with-overscroll-behavior.html	0/1	YiAY
 scrolling/scrollend-event-fired-to-window.html	0/1	omsc
 scrolling/scrollend-event-fires-for-repeat-key-ending-after-scroll-container-end-is-reached.html	0/1	a8yU
-scrolling/scrollend-event-for-user-scroll.html	0/5	JIHTKUG_Ktnue8cXhGOj
+scrolling/scrollend-event-for-user-scroll.html	2/5	JIHTKtnu
+	F	Tests that the target_di… the target.~KUG_
+	F	Tests that the target_di…ch dragging.~e8cX
+	F	Tests that the target_di…l scrolling.~hGOj
 scrolling/scrollend-event-handler-content-attributes.html	0/4	ANryBvY5Iy7xtcl6
 scrolling/scrollend-event-not-fired-after-removing-scroller.tentative.html	0/3	DzxXimT-wycC
 scrolling/scrollend-event-not-fired-on-no-scroll.html	0/5	2mpP47DE8HmPGMwSIaw9
@@ -396,9 +393,37 @@ scrolling/wheel-event-transactions-target-move.html	0/1	hBYB
 scrolling/wheel-event-transactions-target-removal.html	0/1	U4w2
 scrolling/wheel-event-transactions-target-resize.html	0/2	8SMmGqoR
 shadow-relatedTarget.html	0/2	e15uiIdR
-webkit-animation-end-event.html	0/14	47DE63bM9mo2DgkTFVW2RGfyT7ogegRhffZQkui7laisoexWoyA-t4SP
-webkit-animation-iteration-event.html	0/14	3TVP47DE6Nfo9TdMBI5QKNTkNSjzORI9RLGdUZGPgamdgrsFwrNvx0A3
-webkit-animation-start-event.html	0/14	0WKU0cDg1RRU3h9047DE6Qg07OJP8yk9NioPWH2XWsne_Dk3hcGFwO6P
-webkit-transition-end-event.html	0/14	3ey447DE7qNGEZ7mXL56_5E8aYuRh3awlFlPtK3pv2fdw5a6yYEOyxj5
+webkit-animation-end-event.html	6/13	63bMFVW2egRhlaisoyA-t4SP
+	F	dispatchEvent of a webki… or listener~oexW
+	F	dispatchEvent of an anim… or listener~9mo2
+	F	event types for prefixed…ppropriately~T7og
+	F	onanimationend and onweb… not aliases~RGfy
+	F	onwebkitanimationend eve… also exists~ffZQ
+	F	onwebkitanimationend eve… also exists~kui7
+	F	onwebkitanimationend eve…an animation~DgkT
+webkit-animation-iteration-event.html	6/13	6Nfo9TdMKNTkORI9UZGPx0A3
+	F	dispatchEvent of a webki… or listener~grsF
+	F	dispatchEvent of an anim… or listener~NSjz
+	F	event types for prefixed…ppropriately~wrNv
+	F	onanimationiteration and… not aliases~BI5Q
+	F	onwebkitanimationiterati… also exists~RLGd
+	F	onwebkitanimationiterati… also exists~gamd
+	F	onwebkitanimationiterati…an animation~3TVP
+webkit-animation-start-event.html	6/13	7OJPNioPWH2XWsnehcGFwO6P
+	F	dispatchEvent of a webki… or listener~8yk9
+	F	dispatchEvent of an anim… or listener~_Dk3
+	F	event types for prefixed…ppropriately~6Qg0
+	F	onanimationstart and onw… not aliases~1RRU
+	F	onwebkitanimationstart e… also exists~0cDg
+	F	onwebkitanimationstart e… also exists~3h90
+	F	onwebkitanimationstart e…an animation~0WKU
+webkit-transition-end-event.html	6/13	3ey4_5E8lFlPtK3pv2fdw5a6
+	F	dispatchEvent of a webki… or listener~yxj5
+	F	dispatchEvent of an tran… or listener~aYuR
+	F	event types for prefixed…ppropriately~7qNG
+	F	ontransitionend and onwe… not aliases~yYEO
+	F	onwebkittransitionend ev… also exists~EZ7m
+	F	onwebkittransitionend ev… also exists~XL56
+	F	onwebkittransitionend ev…an animation~h3aw
 window-composed-path.html	0/2	47DEvh37
 window-event-restored-after-throwing-onerror.html	1/1	gjyQ

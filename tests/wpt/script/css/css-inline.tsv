@@ -1,60 +1,19 @@
 # Expected results of the script tests in css/css-inline/ (scripts/verify/wpt_script_baseline.py has the format).
-animation/alignment-baseline-no-interpolation.html	25/42	1YkN2GKb6N5I7SEoCVuYFH5OIma6LXVxM9m8Pjv-QCflR6eaRSt7XmaUYocGf3UxijoMjU8NmDKpmTV3mkijqBxevCEgvdHXzJ0b
-	F	CSS Animations: property…be [central]~ByVm
-	F	CSS Animations: property…be [central]~PJZk
-	F	CSS Animations: property…be [central]~_jil
-	F	CSS Animations: property…be [central]~eTM_
-	F	CSS Transitions with tra…be [initial]~AH4P
-	F	CSS Transitions with tra…be [initial]~IfEL
-	F	CSS Transitions with tra…be [initial]~XzAV
-	F	CSS Transitions with tra…be [initial]~ncI6
-	F	CSS Transitions with tra…be [initial]~qomi
-	F	CSS Transitions with tra…be [initial]~tblZ
-	F	Web Animations: property…be [central]~CcfM
-	F	Web Animations: property…be [central]~DrJS
-	F	Web Animations: property…be [central]~bMpx
-	F	Web Animations: property…be [central]~waUQ
-	F	Web Animations: property…be [initial]~Hici
-	F	Web Animations: property…be [initial]~QDMU
-	F	Web Animations: property…be [initial]~ZoQL
-animation/baseline-shift-composition.html	0/30	-I21-b0E5dZY9GkSLBdELsByNnT5OVhfPIQrQnLIXYF6Xxd3Y5iDYS7v_rFccnHkdMXydjoJdvr5eJCVeTa6iYOBkxHSmRK0nNQ8nfESrRHitk3-xqKCyIo4
-animation/dominant-baseline-no-interpolation.html	25/42	0JPL4WZW4fdn88ZvDbEKEOfzNPteQeTvQhRKSy0KU0YTU_QbUcPEWoAJX-9AYN8iZNBoarXScYr3fnW6iHp5pG2Vr8K2vYK4wIAp
-	F	CSS Animations: property… be [middle]~NZTg
-	F	CSS Animations: property… be [middle]~V0CJ
-	F	CSS Animations: property… be [middle]~qjb8
-	F	CSS Animations: property… be [middle]~zZLl
-	F	CSS Transitions with tra…be [initial]~39My
-	F	CSS Transitions with tra…be [initial]~Wg13
-	F	CSS Transitions with tra…be [initial]~YNhD
-	F	CSS Transitions with tra…be [initial]~fEHA
-	F	CSS Transitions with tra…be [initial]~fi2Y
-	F	CSS Transitions with tra…be [initial]~wGEs
-	F	Web Animations: property… be [middle]~An0T
-	F	Web Animations: property… be [middle]~Q08a
-	F	Web Animations: property… be [middle]~jCjn
-	F	Web Animations: property… be [middle]~tApF
-	F	Web Animations: property…be [initial]~bbv0
-	F	Web Animations: property…be [initial]~i8xR
-	F	Web Animations: property…be [initial]~lS5F
-animation/initial-letter-no-interpolation.html	25/42	-iSz1hsm2jC450Sz7Q868KFN8LznH8i1HDFRI_mDKcZFNrI9Tk9XVylNaLU4deG-i-VuiWe6lBIEndZIoIb2s1hJt8QLtwzauRtS
-	F	CSS Animations: property…uld be [123]~KMeG
-	F	CSS Animations: property…uld be [123]~Mn1A
-	F	CSS Animations: property…uld be [123]~_od8
-	F	CSS Animations: property…uld be [123]~aq24
-	F	CSS Transitions with tra…be [initial]~BYKl
-	F	CSS Transitions with tra…be [initial]~F8Mr
-	F	CSS Transitions with tra…be [initial]~G2Aj
-	F	CSS Transitions with tra…be [initial]~Zbmc
-	F	CSS Transitions with tra…be [initial]~ns36
-	F	CSS Transitions with tra…be [initial]~rEk0
-	F	Web Animations: property…be [initial]~1sWs
-	F	Web Animations: property…be [initial]~3h0u
-	F	Web Animations: property…be [initial]~uhF3
-	F	Web Animations: property…uld be [123]~-AJD
-	F	Web Animations: property…uld be [123]~SGd9
-	F	Web Animations: property…uld be [123]~s9qP
-	F	Web Animations: property…uld be [123]~zstR
-atomic-inline-intrinsic-size-001.html	0/12	1JDX6P_86p_2FHoUNBWiNWG4OlxfdxS1jeWrmA8jnZoSz-8M
+animation/alignment-baseline-no-interpolation.html	42/42	1YkN2GKb6N5I7SEoAH4PByVmCVuYCcfMDrJSFH5OHiciIfELIma6LXVxM9m8PJZkPjv-QCflQDMUR6eaRSt7XmaUXzAVYocGZoQL_jilbMpxeTM_f3UxijoMjU8NmDKpmTV3mkijncI6qBxeqomitblZvCEgvdHXwaUQzJ0b
+animation/baseline-shift-composition.html	30/30	-I21-b0E5dZY9GkSLBdELsByNnT5OVhfPIQrQnLIXYF6Xxd3Y5iDYS7v_rFccnHkdMXydjoJdvr5eJCVeTa6iYOBkxHSmRK0nNQ8nfESrRHitk3-xqKCyIo4
+animation/dominant-baseline-no-interpolation.html	42/42	0JPL39My4WZW4fdn88ZvAn0TDbEKEOfzNPteNZTgQ08aQeTvQhRKSy0KU0YTU_QbUcPEV0CJWg13WoAJX-9AYN8iYNhDZNBoarXSbbv0cYr3fEHAfi2YfnW6i8xRiHp5jCjnlS5FpG2Vqjb8r8K2tApFvYK4wGEswIApzZLl
+animation/initial-letter-no-interpolation.html	42/42	-AJD-iSz1hsm1sWs2jC43h0u50Sz7Q868KFN8LznBYKlF8MrG2AjH8i1HDFRI_mDKMeGKcZFMn1ANrI9SGd9Tk9XVylNZbmc_od8aLU4aq24deG-i-VuiWe6lBIEndZIns36oIb2rEk0s1hJs9qPt8QLtwzauRtSuhF3zstR
+atomic-inline-intrinsic-size-001.html	2/12	FHoUNWG4
+	F	A replaced box with a pe…max-content)~6P_8
+	F	A replaced box with a pe…min-content)~nZoS
+	F	An inline-block with min…max-content)~jeWr
+	F	An inline-block with min…min-content)~6p_2
+	F	An inline-block with wid…max-content)~Olxf
+	F	An inline-block with wid…min-content)~1JDX
+	F	An inline-flex box next …max-content)~mA8j
+	F	An inline-flex box next …min-content)~NBWi
+	F	An orthogonal inline-blo…max-content)~dxS1
+	F	An orthogonal inline-blo…min-content)~z-8M
 baseline-shift/baseline-shift-sub-super-svg.html	0/2	kOrqo2_7
 baseline-shift/baseline-shift-sub-super.html	0/2	kOrqo2_7
 baseline-source/baseline-source-computed.html	0/3	RbQqdNaQlene
@@ -188,6 +147,13 @@ text-box-trim/parsing/text-box-valid.html	34/38	0V2w8dt39xUnCAu7DO0QDzS_ECnaGVdX
 	F	e.style['text-box'] = "t…operty value~2uZc
 	F	e.style['text-box'] = "t…operty value~EEGq
 	F	e.style['text-box'] = "t…operty value~_a8-
-text-box-trim/text-box-on-non-root-inline-box.html	0/4	-WdKBu7ZNAHrjfNa
+text-box-trim/text-box-on-non-root-inline-box.html	1/4	Bu7Z
+	F	.aqua 1
+	F	.aqua 2
+	F	.aqua 3
 text-box-trim/text-box-trim-multicol-013.html	0/5	68K_HNR9XxSJ_Ypm_eP-
+text-box-trim/text-box-trim-om-001.html	1/4	emwY
+	F	elementFromPoint: 10px a… client rect~FHHb
+	F	elementFromPoint: 10px b… client rect~Hm5O
+	F	getBoundingClientRect.height
 text-box-trim/text-box-trim-scroll-container-004.html	0/3	DWx4JeW0q2Ot

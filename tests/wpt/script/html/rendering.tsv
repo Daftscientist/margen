@@ -649,11 +649,12 @@ non-replaced-elements/flow-content-0/search-styles-iso-8859-8.html	9/11	IqrPOLY2
 non-replaced-elements/flow-content-0/search-styles.html	9/10	IqrPOLY2QqPxdXdEikFYlxhzmOSaw3odx4f6
 	F	<search> - unicode-bidi
 non-replaced-elements/flow-content-0/slot-element-default-display.html	1/1	m1DL
-non-replaced-elements/flow-content-0/slot-element-focusable.tentative.html	0/2	IR76YTb7
+non-replaced-elements/flow-content-0/slot-element-focusable.tentative.html	1/2	IR76
+	F	slot element with defaul…be focusable~YTb7
 non-replaced-elements/flow-content-0/slot-element-tabbable.tentative.html	0/2	IR76YTb7
 non-replaced-elements/form-controls/input-line-height-computed.html	0/12	-v7A1EsW5Z8LDnRqN9eZ_4DbbeGpdZijjeDel61BmaxFnEmC
 non-replaced-elements/form-controls/placeholder-opacity-default.tentative.html	1/1	kgNa
-non-replaced-elements/form-controls/resets.html	386/411	
+non-replaced-elements/form-controls/resets.html	385/411	
 	+	-0QrDBaNB7VQtw9rwdn
 	+	05My6t37yECBaF6zUtiifivJP
 	+	12iKF2XFz3LoUMAQYwJlG9
@@ -673,7 +674,7 @@ non-replaced-elements/form-controls/resets.html	386/411
 	+	F-GwCr3N5-WWB
 	+	G6YRD2TKE7LnkNu6
 	+	HEfiRhTiNct8G
-	+	I8crPFTWd_YkulSKnsls9JzFl
+	+	I8crPFTWd_YkulSKnsls9J
 	+	J2IgZ4zb88rW9yvU
 	+	KMbEpPkqrNwQF
 	+	L35w6AH7yTJySaphceKgzCniSoorrkyrlZuli
@@ -728,6 +729,7 @@ non-replaced-elements/form-controls/resets.html	386/411
 	F	<input type="file"> - overflow
 	F	<input type="hidden"> - overflow
 	F	<input type="image"> - overflow
+	F	<input type="image"> - o…-clip-margin~IzFl
 	F	<input type="month"> - display
 	F	<input type="month"> - overflow
 	F	<input type="number"> - overflow
@@ -1155,8 +1157,7 @@ non-replaced-elements/tables/table-border-color-not-inherited.html	1/3	vRPh
 	F	A <table border> cell bo…currentColor~L-S6
 	F	A <table rules=all> cell…currentColor~BoCy
 non-replaced-elements/tables/table-bordercolor-default.html	1/1	s6mw
-non-replaced-elements/tables/table-rowspan-height-distribution.html	3/4	N1XPWFbKl1XY
-	F	Two rows with rowspan=10…table height~6Wo4
+non-replaced-elements/tables/table-rowspan-height-distribution.html	4/4	6Wo4N1XPWFbKl1XY
 non-replaced-elements/tables/table-rules-computed-style.html	28/35	-8UQ2IAd3Ox_7fA191k89V6zCoJ7CsFDD2kCFLjkFtWiGyKxHtjXKofyOELpQ0mQSk1mY7WCeKoNgs9nlrbIovWlqoUQsIDxt_d7u_N4wkqDxfn3
 	F	rules=ROWS is matched AS…nsensitively~H4ed
 	F	rules=cols follows the w…inline edges~59Oy
@@ -1172,31 +1173,23 @@ non-replaced-elements/tables/table-vspace-hspace.html	1/1	2Lca
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-block-formatting-context.html	0/1	6kaT
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-block-size.html	0/1	Kg0s
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-border-radius-hittest.html	0/1	Sy4g
-non-replaced-elements/the-fieldset-and-legend-elements/fieldset-calculating-min-max-content.html	2/2	N1DFgAHS
-non-replaced-elements/the-fieldset-and-legend-elements/fieldset-content-before-legend.html	2/2	T9YqzU2e
+non-replaced-elements/the-fieldset-and-legend-elements/fieldset-calculating-min-max-content.html	0/2	N1DFgAHS
+non-replaced-elements/the-fieldset-and-legend-elements/fieldset-content-before-legend.html	0/2	T9YqzU2e
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-content-percentage-size.html	0/1	73Gt
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-default-style.html	18/18	1A8_37uI9chWBY0oCHCUE4zYL_ERV4lmXJTFXg20ZAWhZGBGgD_ngEBShEZIuqzBwBycx-I5
-non-replaced-elements/the-fieldset-and-legend-elements/fieldset-display-ruby.html	0/6	74LMMQ8TR553TUU8_jfIfryb
+non-replaced-elements/the-fieldset-and-legend-elements/fieldset-display-ruby.html	4/6	MQ8TTUU8_jfIfryb
+	F	fieldset with display: ruby-base-container
+	F	fieldset with display: ruby-text-container
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-display.html	15/15	2Xs75DqW5WNu7ESA8z30Ac4rCGqjFPQ6Iw5sMr3oOow2RSo4XUmNozUmtA8m
-non-replaced-elements/the-fieldset-and-legend-elements/fieldset-flexbox.html	2/3	wqUgzDvo
-	F	Dynamic change of flex-direction
-non-replaced-elements/the-fieldset-and-legend-elements/fieldset-generated-content.html	1/1	Kv11
-non-replaced-elements/the-fieldset-and-legend-elements/fieldset-grid.html	2/2	DX0Sws-1
+non-replaced-elements/the-fieldset-and-legend-elements/fieldset-flexbox.html	0/3	wqUgyQ-OzDvo
+non-replaced-elements/the-fieldset-and-legend-elements/fieldset-generated-content.html	0/1	Kv11
+non-replaced-elements/the-fieldset-and-legend-elements/fieldset-grid.html	0/2	DX0Sws-1
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-multicol-column-height.html	1/1	JmXt
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-multicol-only-column-count.html	1/1	JmXt
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-multicol-only-column-width.html	1/1	JmXt
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-multicol.html	1/1	lv-Y
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-overflow-cssomview.html	0/1	3wLO
-non-replaced-elements/the-fieldset-and-legend-elements/fieldset-percentage-block-size.html	1/10	nwBQ
-	F	div (writing-mode: horizontal-tb)
-	F	div (writing-mode: vertical-lr)
-	F	div (writing-mode: vertical-rl)
-	F	rendered legend (writing…rizontal-tb)~m4Q4
-	F	rendered legend (writing…vertical-lr)~uHEz
-	F	rendered legend (writing…vertical-rl)~u5Xf
-	F	second legend (writing-mode: vertical-lr)
-	F	second legend (writing-mode: vertical-rl)
-	F	second legend (writing-m…rizontal-tb)~WJSj
+non-replaced-elements/the-fieldset-and-legend-elements/fieldset-percentage-block-size.html	0/10	-O6f03VrCNYIWJSjWpyGm4Q4nwBQssb3u5XfuHEz
 non-replaced-elements/the-fieldset-and-legend-elements/fieldset-percentage-padding.html	0/2	VUWbqKm6
 non-replaced-elements/the-fieldset-and-legend-elements/flex-legend-float-abspos.html	0/4	3wDZD8iFERGMSa26
 non-replaced-elements/the-fieldset-and-legend-elements/legend-align-justify-self.html	7/13	-GrGB-TtDKD0YJoeZcHct8pZwnOD
@@ -1211,68 +1204,59 @@ non-replaced-elements/the-fieldset-and-legend-elements/legend-align-text-align.h
 	F	legend[align=justify]
 	F	legend[align=left]
 	F	legend[align=right]
-non-replaced-elements/the-fieldset-and-legend-elements/legend-align.html	10/10	0-QhAaLBBHnEKiX-S_hua-4wepTEhFW3kDFptq6j
+non-replaced-elements/the-fieldset-and-legend-elements/legend-align.html	0/10	0-QhAaLBBHnEKiX-S_hua-4wepTEhFW3kDFptq6j
 non-replaced-elements/the-fieldset-and-legend-elements/legend-block-formatting-context.html	0/4	23iYDVLsNJo7sS8t
 non-replaced-elements/the-fieldset-and-legend-elements/legend-block-position-centering.html	0/1	ZRsf
 non-replaced-elements/the-fieldset-and-legend-elements/legend-display-none.html	1/1	PuiR
 non-replaced-elements/the-fieldset-and-legend-elements/legend-display-ruby.html	0/24	13Ax3v7OBkd9CKQdE4wTF3hBFCOHHu3NPMHmW-8gYka9YqfObM0qer73kAGamVH9nEPFojI0pZYapmi6r6HnrwH9shBnxjuL
-non-replaced-elements/the-fieldset-and-legend-elements/legend-display.html	28/80	-38G38do5loW9sMSEG8EE_n-GgndLEMaLNmURkE4TilGWfbM_iLi_s_U_vv7a4QebD-Of33Wgur4hHJZjL_LpIq2pZmOqNw0uXz6xixtyEdlyfVi
-	F	rendered legend with display: inline
-	F	rendered legend with display: inline-block
-	F	rendered legend with display: inline-flex
-	F	rendered legend with display: inline-grid
-	F	rendered legend with display: inline-table
-	F	rendered legend with display: table-cell
-	F	rendered legend with display: table-column
-	F	rendered legend with display: table-row
-	F	rendered legend with dis…able-caption~nLs_
-	F	rendered legend with dis…column-group~FhcQ
-	F	rendered legend with dis…d; columns:1~MDRX
-	F	rendered legend with dis…e; columns:1~0eyC
-	F	rendered legend with dis…e; columns:1~IW0A
-	F	rendered legend with dis…en;columns:1~0i6Z
-	F	rendered legend with dis…en;columns:1~AMCU
-	F	rendered legend with dis…en;columns:1~E_BA
-	F	rendered legend with dis…en;columns:1~GaZM
-	F	rendered legend with dis…en;columns:1~MhJ_
-	F	rendered legend with dis…en;columns:1~Qz3b
-	F	rendered legend with dis…en;columns:1~W6yH
-	F	rendered legend with dis…en;columns:1~W9wO
-	F	rendered legend with dis…en;columns:1~_RyT
-	F	rendered legend with dis…en;columns:1~h-9M
-	F	rendered legend with dis…en;columns:1~nfc0
-	F	rendered legend with dis…en;columns:1~t90A
-	F	rendered legend with dis…en;columns:1~yYZC
-	F	rendered legend with dis…footer-group~rA8C
-	F	rendered legend with dis…header-group~Qyhk
-	F	rendered legend with dis…k; columns:1~bQKd
-	F	rendered legend with dis…l; columns:1~bvWA
-	F	rendered legend with dis…le-row-group~gjtW
-	F	rendered legend with dis…n; columns:1~H8-D
-	F	rendered legend with dis…n; columns:1~PPfb
-	F	rendered legend with dis…p; columns:1~1hww
-	F	rendered legend with dis…p; columns:1~4OQr
-	F	rendered legend with dis…p; columns:1~8_tE
-	F	rendered legend with dis…p; columns:1~EVov
-	F	rendered legend with dis…rflow:hidden~16ZC
-	F	rendered legend with dis…rflow:hidden~1IO_
-	F	rendered legend with dis…rflow:hidden~26jp
-	F	rendered legend with dis…rflow:hidden~35gw
-	F	rendered legend with dis…rflow:hidden~Hm3O
-	F	rendered legend with dis…rflow:hidden~QTSP
-	F	rendered legend with dis…rflow:hidden~Vkec
-	F	rendered legend with dis…rflow:hidden~fJKY
-	F	rendered legend with dis…rflow:hidden~haze
-	F	rendered legend with dis…rflow:hidden~hniK
-	F	rendered legend with dis…rflow:hidden~iQhh
-	F	rendered legend with dis…rflow:hidden~xIdy
-	F	rendered legend with dis…rflow:hidden~zn-_
-	F	rendered legend with dis…w; columns:1~-OHg
-	F	rendered legend with dis…x; columns:1~hkWx
+non-replaced-elements/the-fieldset-and-legend-elements/legend-display.html	0/80	
+	+	-38GOHg
+	+	0eyCi6Z
+	+	16ZCIO_hww
+	+	26jp
+	+	35gw8do
+	+	4OQr
+	+	5loW
+	+	8_tE
+	+	9sMS
+	+	AMCU
+	+	EG8EVov_BA_n-
+	+	FXWQhcQ
+	+	GaZMgnd
+	+	H8-Dm3O
+	+	IW0A
+	+	LEMaNmU
+	+	MDRXhJ_
+	+	ObXH
+	+	PPfb
+	+	Q6W1TSPyhkz3b
+	+	RkE4
+	+	SW4t
+	+	TilG
+	+	Vkec
+	+	W6yH9wOfbM
+	+	Ya4E
+	+	_RyTiLis_Uvv7
+	+	a4Qe
+	+	bD-OQKdvWA
+	+	eHTz
+	+	f33WJKY
+	+	gjtWur4
+	+	h-9MHJZazekWxniK
+	+	iQhh
+	+	jL_L
+	+	m5WL
+	+	nLs_fc0
+	+	pIq2PSAZmO
+	+	qNw0
+	+	rA8C
+	+	t90A
+	+	uXz6
+	+	xIdyixt
+	+	yEdlYZCfVi
+	+	zn-_
 non-replaced-elements/the-fieldset-and-legend-elements/legend-float-abspos.html	0/4	3wDZD8iFERGMSa26
-non-replaced-elements/the-fieldset-and-legend-elements/legend-grid-flex-multicol.html	3/5	DyppIi-TR3MG
-	F	inline-flex
-	F	inline-grid
+non-replaced-elements/the-fieldset-and-legend-elements/legend-grid-flex-multicol.html	0/5	DyppEjMGIi-TR3MGnJmm
 non-replaced-elements/the-fieldset-and-legend-elements/legend-hover.html	0/1	PuYB
 non-replaced-elements/the-fieldset-and-legend-elements/legend-inline-position-with-fieldset-padding.html	0/1	j6tv
 non-replaced-elements/the-fieldset-and-legend-elements/legend-margin-inline.html	0/4	8XmlJwQvNg-EOMtr
@@ -1311,7 +1295,7 @@ replaced-elements/attributes-for-embedded-content-and-images/embedded-and-images
 replaced-elements/attributes-for-embedded-content-and-images/img-alt-crash-001.html	1/1	Lp1b
 replaced-elements/attributes-for-embedded-content-and-images/img-aspect-ratio-alt-text.html	0/2	_7gnmJ2u
 replaced-elements/attributes-for-embedded-content-and-images/img-aspect-ratio-lazy.html	0/1	G4LG
-replaced-elements/attributes-for-embedded-content-and-images/img-aspect-ratio.html	32/41	-0pY0tBk1IQn1QcL2Udh3HLB9jsrDee7FNAsH-XLHNJEJLcwJqvkKVvELchTSDYqYkQv_imzaT2XbBf1enlQkyRTl-MelIohqrcwquSbrwTGsOyytllUw-p1xf1kyTcf
+replaced-elements/attributes-for-embedded-content-and-images/img-aspect-ratio.html	31/41	-0pY0tBk1IQn1QcL2Udh3HLB9jsrDee7FNAsH-XLHNJEJLcwJqvkKVvELchTSDYqYkQv_imzaT2XbBf1enlQkyRTlIohqrcwquSbrwTGsOyytllUw-p1xf1kyTcf
 	F	Create, append and test … height=25xx~hAfk
 	F	Create, append and test …% height=25%~HOle
 	F	Create, append and test …, height=0.2~7ba2
@@ -1321,11 +1305,12 @@ replaced-elements/attributes-for-embedded-content-and-images/img-aspect-ratio.ht
 	F	Loaded images test: <img…c attributes~c5mm
 	F	Loaded images test: <img…t attributes~1S9e
 	F	Loaded images test: Erro…t attributes~b-Ht
+	F	Loaded images test: Erro…t attributes~l-Me
 replaced-elements/attributes-for-embedded-content-and-images/img-empty-alt-replaced-block.html	0/1	Lpkr
 replaced-elements/attributes-for-embedded-content-and-images/img-empty-alt-replaced.html	0/1	XJJL
-replaced-elements/attributes-for-embedded-content-and-images/img-no-alt-replaced.html	0/1	TJVG
+replaced-elements/attributes-for-embedded-content-and-images/img-no-alt-replaced.html	1/1	TJVG
 replaced-elements/attributes-for-embedded-content-and-images/img-replaced-box-while-loading.html	0/1	9cK5
-replaced-elements/attributes-for-embedded-content-and-images/img-title-only-w-sizing.html	0/1	2SXO
+replaced-elements/attributes-for-embedded-content-and-images/img-title-only-w-sizing.html	1/1	2SXO
 replaced-elements/attributes-for-embedded-content-and-images/input-type-change-hspace-vspace-border.html	0/12	6_CQ8t2uCYaUFDD9KjVmOXs3PahEYIxgbsjcfAYMi-nBsXnr
 replaced-elements/attributes-for-embedded-content-and-images/picture-aspect-ratio.html	7/15	-kpK5nmB83JzKFXdKOksYg-blNCk
 	F	Computed style for width…aspect-ratio~Jryq
@@ -1337,7 +1322,7 @@ replaced-elements/attributes-for-embedded-content-and-images/picture-aspect-rati
 	F	Source width/height shou… attributes.~bWw4
 	F	Trailing garbage should …bute invalid~vBa0
 replaced-elements/attributes-for-embedded-content-and-images/textarea-placeholder-scroll.html	0/1	aUTa
-replaced-elements/attributes-for-embedded-content-and-images/textarea-scrollheight-empty.html	1/1	SMIQ
+replaced-elements/attributes-for-embedded-content-and-images/textarea-scrollheight-empty.html	0/1	SMIQ
 replaced-elements/attributes-for-embedded-content-and-images/video-aspect-ratio.html	5/14	-utXEfSkhoHaq3Iexf2H
 	F	Aspect ratio for regular video
 	F	Aspect ratio for regular…h width:auto~cf97
@@ -1354,6 +1339,7 @@ replaced-elements/embedded-content/video-controls-stacking-hit-test.html	0/1	3xM
 replaced-elements/embedded-content/video-stacking-hit-test.html	0/1	4dyQ
 replaced-elements/images/img-represents-nothing-style-mutation.html	0/1	oHq2
 replaced-elements/images/img-sizes-auto.html	24/24	2aWc3zl15epE8tO69HmiD4hlDGwQGYrdN--BNHOwQskLRM8nS3exSOXBWGdNe0E-gQCdiL36j93hk64gmeQCt6e6wlAhzrIo
+replaced-elements/svg-inline-sizing/svg-inline.html	0/2	47DE_sX-
 replaced-elements/the-textarea-element/textarea-defaults-to-zero-margin.tentative.html	1/1	m9Ot
 the-css-user-agent-style-sheet-and-presentational-hints/getComputedStyle-hidden.html	2/2	ZV6YbcaF
 the-css-user-agent-style-sheet-and-presentational-hints/mouse-cursor-imagemap.html	1/1	T2Dj
@@ -1370,67 +1356,7 @@ unmapped-attributes.html	1/3	2smN
 	E	
 	F	Subframe should be in quirks mode
 widgets/appearance/default-styles.html	45/45	-AJL-RLc1oXZ1zFp6EXq89l48NGrDqCaF9xbFPPZI0LtKfkLLLRuMKAuPrEEQIudSxAaTnMnU8eOV99CVbadX3IiXgSnYzlo_7qv_oAxaveecFZedaNde3lpeg_bgKwTiD3dlwyAmXENmdy9mgwdnkUno98-oa9-qFFMrsQMue7CvdbgwFmp
-widgets/baseline-alignment-and-overflow.tentative.html	132/132	
-	+	-Ihe
-	+	04rftZJ
-	+	18oj
-	+	2fhO
-	+	38GTOOBv2G
-	+	4FAJL-OvWzxAO
-	+	5CIJU3MUt-
-	+	68dGJGBlWK
-	+	72FDfTkotT
-	+	830sEcTNmelz2
-	+	9SK8okitpF
-	+	AWJavOP
-	+	B6j1pmY
-	+	CI4hw90yFt
-	+	D7tU
-	+	ENVJOB6gG9
-	+	FZTH
-	+	GG50
-	+	ICqpK-RQbsw_Q
-	+	JhV7
-	+	K5IYqOe
-	+	LCKRKyaMVBMfd
-	+	MUX3nd-
-	+	N5QRnpx
-	+	PH26
-	+	QrMK
-	+	RRjNxgx
-	+	SNkKw2M
-	+	TLktc4liU5vQv
-	+	V5bh78mu6z
-	+	WF2-eK0
-	+	XXtn
-	+	YG_wdq2oyd
-	+	Z-ftL3tSnYUyVV6r
-	+	b4dk
-	+	cLS9
-	+	d7cluZ_wU-x65
-	+	eRN-
-	+	f9pD
-	+	gEvM
-	+	hyrK
-	+	ir0c
-	+	jHpJQ2xsHe
-	+	k9E19RyBbb
-	+	l02K
-	+	mVZndqqvoo
-	+	nA5cu_L
-	+	oJXr
-	+	pTWjsPr
-	+	qDgPozG
-	+	rWr1bQGe0X
-	+	s9oG
-	+	t5Idqum
-	+	uLg_PGPSIz
-	+	vOZWT3DV9N
-	+	wj42
-	+	xUzOfKIrit
-	+	yASjObY
-	+	z6AU6sUDBQ_U_hvXj3n
-widgets/button-layout/computed-style.html	72/167	
+widgets/button-layout/computed-style.html	90/167	
 	+	-LblMGu_Trr0j
 	+	1CGwH_rKNlzlQ
 	+	2SukrU6
@@ -1438,37 +1364,43 @@ widgets/button-layout/computed-style.html	72/167
 	+	4-lF
 	+	54UBNS_rXX
 	+	68fAvXN
-	+	7Ypo
+	+	7VZlYpo
 	+	8KVrpy9
 	+	9DZcxP3
+	+	B9cjg-y
 	+	C-Qocd6
 	+	Dxrj
-	+	FoLc
+	+	F2GeoLc
 	+	G6xDGPvJRrqhF
-	+	IVjM
+	+	IVjMdgW
 	+	Jn9k
-	+	NfXlnWZ
-	+	SUQb
-	+	TrmT
+	+	N0ZmfXlnWZ
+	+	QrHX
+	+	SGCOUQb
+	+	T_tZrmT
 	+	U5XjAKrwk4
 	+	V5N79kRh0L
 	+	WMM8
 	+	X8cYUdTUpS
 	+	YIul
 	+	Z2sqTPH
-	+	_FuSPITmi4nni
+	+	_FuSGcrPITmi4nni
 	+	a26b
 	+	dGXC
 	+	fU_1khP
 	+	i4jBBun
-	+	jlSc
+	+	jddflSc
 	+	kZjC
+	+	ltZa
+	+	mIEd
 	+	n1QUsjV
 	+	pJ-g
 	+	qBUb
+	+	r6yA
 	+	sIN9
-	+	teChlew
-	+	vnOArrl
+	+	tZ65_5feChlew
+	+	ueCE
+	+	v3e3nOArrl
 	+	xWh9
 	+	yOvs
 	F	<input type=button> over…-clip-margin~ZMeJ
@@ -1482,7 +1414,6 @@ widgets/button-layout/computed-style.html	72/167
 	F	computed display of <but…footer-group~bJzf
 	F	computed display of <but…header-group~rXgm
 	F	computed display of <but…inline-table~lJgL
-	F	computed display of <but…isplay: ruby~v3e3
 	F	computed display of <but…le-row-group~ua-d
 	F	computed display of <but…play: inline~iaWr
 	F	computed display of <but…se-container~GOHp
@@ -1490,8 +1421,6 @@ widgets/button-layout/computed-style.html	72/167
 	F	computed display of <but…table-column~fbzx
 	F	computed display of <but…xt-container~1s-T
 	F	computed display of <but…y: list-item~j55U
-	F	computed display of <but…y: ruby-base~ueCE
-	F	computed display of <but…y: ruby-text~t_5f
 	F	computed display of <but…y: table-row~BRFA
 	F	computed display of <inp…: table-cell~JvkW
 	F	computed display of <inp…: table-cell~KkuA
@@ -1517,11 +1446,6 @@ widgets/button-layout/computed-style.html	72/167
 	F	computed display of <inp…inline-table~I7pe
 	F	computed display of <inp…inline-table~Ojfk
 	F	computed display of <inp…inline-table~zj_0
-	F	computed display of <inp…isplay: ruby~B9cj
-	F	computed display of <inp…isplay: ruby~Bg-y
-	F	computed display of <inp…isplay: ruby~IdgW
-	F	computed display of <inp…isplay: ruby~QrHX
-	F	computed display of <inp…isplay: ruby~SGCO
 	F	computed display of <inp…le-row-group~-MFA
 	F	computed display of <inp…le-row-group~A_Jd
 	F	computed display of <inp…le-row-group~C3ce
@@ -1552,115 +1476,38 @@ widgets/button-layout/computed-style.html	72/167
 	F	computed display of <inp…y: list-item~NEcJ
 	F	computed display of <inp…y: list-item~aWV7
 	F	computed display of <inp…y: list-item~kXju
-	F	computed display of <inp…y: ruby-base~7VZl
-	F	computed display of <inp…y: ruby-base~_Gcr
-	F	computed display of <inp…y: ruby-base~jddf
-	F	computed display of <inp…y: ruby-base~ltZa
-	F	computed display of <inp…y: ruby-base~tZ65
-	F	computed display of <inp…y: ruby-text~F2Ge
-	F	computed display of <inp…y: ruby-text~N0Zm
-	F	computed display of <inp…y: ruby-text~T_tZ
-	F	computed display of <inp…y: ruby-text~mIEd
-	F	computed display of <inp…y: ruby-text~r6yA
 	F	computed display of <inp…y: table-row~TGoO
 	F	computed display of <inp…y: table-row~c9tl
 	F	computed display of <inp…y: table-row~r6Ka
 	F	computed display of <inp…y: table-row~vfuk
-widgets/button-layout/display-other.html	13/18	2Jpm2xfz8v9BGDVnIbhwNUQLQU5eTqCTdEAVevGFh3symJMvpOc0
-	F	display: block
-	F	display: ruby-base
-	F	display: ruby-base-container
-	F	display: ruby-text
-	F	display: ruby-text-container
-widgets/button-layout/flex.html	5/5	EjMGIi-TJrkNKD2uY9Hu
-widgets/button-layout/grid.html	2/2	DyppnJmm
 widgets/button-layout/shrink-wrap.html	0/24	0_f_1wywBgquD8VqGR2qJvJFKBGjKyfdLYNlMvI4NOM5OoIZRX30SietU264Ve3HVe5aXFYwdWTdjd9hoCiwqvYCujd3vaQs
-widgets/field-sizing-input-number.html	3/9	eYVYmbbay_sv
-	F	number: Auto width and a… a long text~UBxW
-	F	number: Empty value
-	F	number: Explicit height and auto width
-	F	number: Text caret is sh… placeholder~4AgT
-	F	number: Text caret is ta… placeholder~DfXJ
-	F	number: Update field-siz… dynamically~EiYE
-widgets/field-sizing-input-text.html	12/54	0KjI9dwnL5avLaAAVJRsYDSKfTWJkPW1kkqDn1tRpvJptYEx
-	F	email: Auto width and au… a long text~ufMj
-	F	email: Empty value
-	F	email: Empty value with a size atttribute
-	F	email: Explicit height and auto width
-	F	email: Text caret is sho… placeholder~Pe5H
-	F	email: Text caret is tal… placeholder~Dz9Q
-	F	email: Update field-sizi… dynamically~sIPC
-	F	password: Auto width and… a long text~68fb
-	F	password: Empty value
-	F	password: Empty value wi…e atttribute~Wm6L
-	F	password: Explicit height and auto width
-	F	password: Text caret is … placeholder~3xKp
-	F	password: Text caret is … placeholder~Vuea
-	F	password: Update field-s… dynamically~zVMw
-	F	search: Auto width and a… a long text~U1Gl
-	F	search: Empty value
-	F	search: Empty value with a size atttribute
-	F	search: Explicit height and auto width
-	F	search: Text caret is sh… placeholder~xVlB
-	F	search: Text caret is ta… placeholder~HESs
-	F	search: Update field-siz… dynamically~qcTw
-	F	tel: Auto width and auto… a long text~7JzB
-	F	tel: Empty value
-	F	tel: Empty value with a size atttribute
-	F	tel: Explicit height and auto width
-	F	tel: Text caret is short… placeholder~6qid
-	F	tel: Text caret is talle… placeholder~C71j
-	F	tel: Update field-sizing… dynamically~as1V
-	F	text: Auto width and aut… a long text~i8wt
-	F	text: Empty value
-	F	text: Empty value with a size atttribute
-	F	text: Explicit height and auto width
-	F	text: Text caret is shor… placeholder~Y3sl
-	F	text: Text caret is tall… placeholder~boJr
-	F	text: Update field-sizin… dynamically~OqLC
-	F	url: Auto width and auto… a long text~pQVH
-	F	url: Empty value
-	F	url: Empty value with a size atttribute
-	F	url: Explicit height and auto width
-	F	url: Text caret is short… placeholder~fod1
-	F	url: Text caret is talle… placeholder~1o7_
-	F	url: Update field-sizing… dynamically~WWSQ
-widgets/field-sizing-select-contain-size.html	0/1	9BYj
-widgets/field-sizing-select.html	0/2	2tr_8zvF
-widgets/field-sizing-textarea.html	2/10	4q7AIIdQ
-	F	Auto width and auto heig… a long text~ZHnM
-	F	Empty value
-	F	Empty value with cols/rows
-	F	Explicit height and auto width
-	F	Explicit width and auto height
-	F	Text caret is shorter than the placeholder
-	F	Text caret is taller than the placeholder
-	F	Update field-sizing property dynamically
+widgets/field-sizing-input-number.html	0/9	4AgTDfXJEiYEMfMsUBxWYPGweYVYmbbay_sv
+widgets/field-sizing-input-text.html	0/54	0KjI1o7_3xKp49tk68fb6qid7JzB9Rjb9dwnAupSC71jDz9QE5aXEON8EZxOFhskHESsJkRvL5avLaAAOqLCPe5HQRsjQn_GU1GlVJRsVueaWWSQWm6LY3slYDSKZGZZas1VbP5ZboJrfTWJfod1i8wtiBIOkPW1kkqDn1tRpQVHpvJpqcTwqf1ks15KsIPCsw_stYExufMjwNxGxVlBzVMw
+widgets/field-sizing-select-contain-size.html	0/2	47DE9BYj
+widgets/field-sizing-select.html	0/3	2tr_47DE8zvF
+widgets/field-sizing-textarea.html	0/10	21gE4q7A5vQiAbzrGa0iIIdQNffeU8I9UqCyZHnM
 widgets/input-checkbox-switch.window.js	0/4	12EV75viOioMdbC2
 widgets/input-date-no-resize-on-hover.html	0/1	eyXF
-widgets/input-text-size.html	3/5	8gJKQV3NxYLx
+widgets/input-text-size.html	1/5	QV3N
+	F	A misssing attribute is …t to size=20~8gJK
+	F	An invalid attribute val…t to size=20~xYLx
 	F	Size attribute value aff…mputed style~4Tup
 	F	The width depends on a size attribute
-widgets/placeholder-scroll.html	1/2	pj8C
-	F	Placeholder causes overflow on textarea
-widgets/select-wrap-no-spill.optional.html	1/1	nJ7y
+widgets/placeholder-scroll.html	0/2	i2Aspj8C
+widgets/select-wrap-no-spill.optional.html	0/1	nJ7y
 widgets/shadow-dom.html	5/9	3L1GL3zVRy_xdSM6kg5u
 	F	<audio controls=""></aud…ith no slots~wsx6
 	F	<audio></audio> has a sh…ith no slots~AdGC
 	F	<video controls=""></vid…ith no slots~LxH5
 	F	<video></video> has a sh…ith no slots~nOtz
 widgets/text-control-client-width.html	0/2	NpaKQgSE
-widgets/textarea-cols-rows.html	3/6	BOO1NDYGpPBI
+widgets/textarea-cols-rows.html	1/6	BOO1
+	F	A misssing attribute is …ls=20 rows=2~NDYG
+	F	An invalid attribute val…ls=20 rows=2~pPBI
 	F	Cols/rows attribute valu…mputed style~fddo
 	F	The height depends on a rows attribute
 	F	The width depends on a cols attribute
-widgets/textarea-scroll-restoration.html	2/2	T_r4xNX9
-widgets/textarea-scrollbar-sizing-001.html	1/3	jvE7
-	F	cols=3 includes scrollbar thickness
-	F	rows=1 overflow scroll i…ar thickness~xJkc
-widgets/textarea-scrollbar-sizing-002.html	1/3	jvE7
-	F	cols=3 includes scrollbar thickness
-	F	rows=1 overflow scroll i…ar thickness~xJkc
+widgets/textarea-scroll-restoration.html	0/2	T_r4xNX9
 widgets/the-select-element/select-as-listbox-default-styles.tentative.html	168/184	
 	+	-6Q9Rz7iyvjG1ylxzZQ
 	+	0042Pv4Y-HhzwtEzvi3
