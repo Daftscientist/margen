@@ -68,6 +68,7 @@
 #include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
+#include "RenderGrid.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
 #include "RenderLayer.h"
@@ -514,9 +515,14 @@ void RenderBlockFlow::layoutBlockImplementation(RelayoutChildren relayoutChildre
         return;
     }
 
+    auto afterPaddingEdge = paddingBoxLogicalBottom();
+
+    // A grid can add space inside of its item to align the contents with the baseline of the items next to it.
+    if (CheckedPtr parentGrid = dynamicDowncast<RenderGrid>(parent()))
+        setLogicalHeight(logicalHeight() + parentGrid->contentBaselineOffsetForGridItem(*this));
+
     // Calculate our new height.
     LayoutUnit oldHeight = logicalHeight();
-    auto afterPaddingEdge = paddingBoxLogicalBottom();
 
     // Before updating the final size of the flow thread make sure a forced break is applied after the content.
     // This ensures the size information is correctly computed for the last auto-height fragment receiving content.
@@ -656,13 +662,18 @@ LayoutUnit RenderBlockFlow::shiftForAlignContent(LayoutUnit intrinsicLogicalHeig
 {
     auto alignment = style().alignContent().resolve();
 
+    // The space for the baseline of a grid item is part of the intrinsic height. It is before the contents for the first baseline,
+    // and for the last one the contents are aligned to the end, which leaves it after them.
+    CheckedPtr parentGrid = dynamicDowncast<RenderGrid>(parent());
+    auto baselineOffset = parentGrid && alignment.position() == ContentPosition::Baseline ? parentGrid->contentBaselineOffsetForGridItem(*this) : 0_lu;
+
     // Exit if no alignment necessary.
-    if (alignment.isNormal() || alignment.isStartward())
+    if (!baselineOffset && (alignment.isNormal() || alignment.isStartward()))
         return 0_lu;
 
     // Calculate alignment shift.
     LayoutUnit computedLogicalHeight = logicalHeight();
-    LayoutUnit space = computedLogicalHeight - intrinsicLogicalHeight;
+    LayoutUnit space = baselineOffset ? baselineOffset : computedLogicalHeight - intrinsicLogicalHeight;
     if (space <= 0) {
         bool overflowIsSafe = (alignment.overflow() == OverflowAlignment::Default && !isScrollContainerY())
             || alignment.overflow() == OverflowAlignment::Safe
@@ -1816,7 +1827,17 @@ LayoutUnit RenderBlockFlow::handleAfterSideOfBlock(MarginInfo& marginInfo, Layou
     // If we can't collapse with children then add in the bottom margin.
     if (!marginInfo.canCollapseWithMarginAfter() && !marginInfo.canCollapseWithMarginBefore()
         && (!document().inQuirksMode() || !marginInfo.quirkContainer() || !marginInfo.hasMarginAfterQuirk())) {
-        borderBoxLogicalHeight += marginInfo.margin();
+        auto marginAfter = marginInfo.margin();
+        if (isRenderFragmentedFlow() && marginAfter > 0 && pageLogicalHeightForOffset(borderBoxLogicalHeight)) {
+            // The margin after the last box in columns ends at the bottom of its column. It does not go on in a column of its own
+            // (css-break-3, 5.2: a margin is cut off where the columns break). A margin that is alone between columns stays.
+            // While columns are balanced, a margin that begins above their bottom counts as contents, which makes them higher.
+            CheckedPtr columns = dynamicDowncast<RenderMultiColumnSet>(downcast<RenderFragmentedFlow>(*this).fragmentAtBlockOffset(this, borderBoxLogicalHeight, true));
+            auto remainingHeight = pageRemainingLogicalHeightForOffset(borderBoxLogicalHeight, IncludePageBoundary);
+            if (columns && borderBoxLogicalHeight > columns->logicalTopForFragmentedFlowContent() && (!remainingHeight || !columns->requiresBalancing()))
+                marginAfter = std::min(marginAfter, remainingHeight);
+        }
+        borderBoxLogicalHeight += marginAfter;
     }
 
     // Now add in our bottom border/padding.

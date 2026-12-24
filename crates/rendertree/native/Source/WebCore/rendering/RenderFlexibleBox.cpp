@@ -196,9 +196,14 @@ bool RenderFlexibleBox::canUseFlexItemForPercentageResolution(const RenderBox& f
     return renderFlexibleBoxLayoutClient(*this).canUseFlexItemForPercentageResolution(*this, flexItem);
 }
 
-bool RenderFlexibleBox::setStaticPositionForPositionedLayout(const RenderBox& flexItem)
+LayoutUnit RenderFlexibleBox::staticPositionOffsetForPositionedChild(const RenderBox& child, LogicalBoxAxis axis, LayoutUnit freeSpace) const
 {
-    return renderFlexibleBoxLayoutClient(*this).setStaticPositionForPositionedLayout(*this, flexItem);
+    return renderFlexibleBoxLayoutClient(*this).staticPositionOffsetForPositionedChild(*this, child, axis, freeSpace);
+}
+
+bool RenderFlexibleBox::hasSafeStaticPosition(const RenderBox& child, LogicalBoxAxis axis) const
+{
+    return renderFlexibleBoxLayoutClient(*this).hasSafeStaticPosition(*this, child, axis);
 }
 
 bool RenderFlexibleBox::useContentBasedMinimumBlockSize(const RenderBox& flexItem) const

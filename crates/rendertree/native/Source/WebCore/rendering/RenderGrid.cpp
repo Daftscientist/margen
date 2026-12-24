@@ -223,6 +223,16 @@ bool RenderGrid::isExtrinsicallySized() const
     return true;
 }
 
+LayoutUnit RenderGrid::contentBaselineOffsetForGridItem(const RenderBox& gridItem) const
+{
+    return m_contentBaselineOffsets.getOptional(gridItem).value_or(0_lu);
+}
+
+LayoutUnit RenderGrid::selfBaselineOffsetFromContentAlignedItems(const RenderBox& gridItem, Style::GridTrackSizingDirection alignmentContext) const
+{
+    return selfBaselineOffsetsFromContentAlignedItems(alignmentContext).getOptional(gridItem).value_or(0_lu);
+}
+
 StyleSelfAlignmentData RenderGrid::selfAlignmentForGridItem(const RenderBox& gridItem, LogicalBoxAxis containingAxis, StretchingMode stretchingMode, const Style::ComputedStyle* gridStyle) const
 {
     // The items of a grid lanes container are aligned in the space that placement left after them.

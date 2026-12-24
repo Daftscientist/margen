@@ -961,6 +961,15 @@ void RenderLayer::dirtyHiddenStackingContextAncestorZOrderLists()
     }
 }
 
+void RenderLayer::dirtyListsOfOrderedDescendants()
+{
+    dirtyNormalFlowList();
+    if (isStackingContext())
+        dirtyZOrderLists();
+    else
+        dirtyStackingContextZOrderLists();
+}
+
 void RenderLayer::dirtyNormalFlowList()
 {
     ASSERT(layerListMutationAllowed());
@@ -983,9 +992,9 @@ void RenderLayer::updateNormalFlowList()
 
     ASSERT(layerListMutationAllowed());
 
-    for (RenderLayer* child = firstChild(); child; child = child->nextSibling()) {
-        // Ignore non-overflow layers and reflections.
-        if (child->isNormalFlowOnly() && !isReflectionLayer(*child)) {
+    for (auto* child : childrenInOrderModifiedDocumentOrder()) {
+        // Ignore non-overflow layers.
+        if (child->isNormalFlowOnly()) {
             if (!m_normalFlowList)
                 m_normalFlowList = makeUnique<Vector<RenderLayer*>>();
             m_normalFlowList->append(child);
@@ -1029,12 +1038,66 @@ void RenderLayer::rebuildZOrderLists()
         setDescendantsNeedUpdateBackingAndHierarchyTraversal();
 }
 
+// The 'order' of a flex or grid item, and 0 for every other renderer. Out-of-flow children of such containers count as 0 too.
+// See https://drafts.csswg.org/css-flexbox/#painting
+static int orderInParent(const RenderElement& renderer)
+{
+    auto* parent = renderer.parent();
+    if (!parent || (!parent->isRenderFlexibleBox() && !parent->isRenderGrid()) || renderer.isOutOfFlowPositioned())
+        return 0;
+    return renderer.style().order().value;
+}
+
+Vector<RenderLayer*> RenderLayer::childrenInOrderModifiedDocumentOrder() const
+{
+    Vector<RenderLayer*> children;
+    bool hasOrder = false;
+    for (auto* child = firstChild(); child; child = child->nextSibling()) {
+        // Ignore reflections.
+        if (isReflectionLayer(*child))
+            continue;
+        children.append(child);
+        for (const RenderElement* current = &child->renderer(); !hasOrder && current && current != &renderer(); current = current->parent())
+            hasOrder = orderInParent(*current);
+    }
+    if (!hasOrder)
+        return children;
+
+    // 'order' can be set on boxes between this layer and its children, so compare the children where their ancestors part.
+    struct Entry {
+        RenderLayer* layer;
+        size_t documentIndex;
+        Vector<const RenderElement*, 8> pathFromThis;
+    };
+    Vector<Entry> entries;
+    entries.reserveInitialCapacity(children.size());
+    for (size_t i = 0; i < children.size(); ++i) {
+        Entry entry { children[i], i, { } };
+        for (const RenderElement* current = &children[i]->renderer(); current && current != &renderer(); current = current->parent())
+            entry.pathFromThis.append(current);
+        entry.pathFromThis.reverse();
+        entries.append(WTF::move(entry));
+    }
+    std::sort(entries.begin(), entries.end(), [](auto& first, auto& second) {
+        auto commonSize = std::min(first.pathFromThis.size(), second.pathFromThis.size());
+        for (size_t i = 0; i < commonSize; ++i) {
+            if (first.pathFromThis[i] == second.pathFromThis[i])
+                continue;
+            auto firstOrder = orderInParent(*first.pathFromThis[i]);
+            auto secondOrder = orderInParent(*second.pathFromThis[i]);
+            if (firstOrder != secondOrder)
+                return firstOrder < secondOrder;
+            break;
+        }
+        return first.documentIndex < second.documentIndex;
+    });
+    return entries.map([](auto& entry) { return entry.layer; });
+}
+
 void RenderLayer::rebuildZOrderLists(std::unique_ptr<Vector<RenderLayer*>>& posZOrderList, std::unique_ptr<Vector<RenderLayer*>>& negZOrderList, OptionSet<Compositing>& accumulatedDirtyFlags)
 {
-    for (RenderLayer* child = firstChild(); child; child = child->nextSibling()) {
-        if (!isReflectionLayer(*child))
-            child->collectLayers(posZOrderList, negZOrderList, accumulatedDirtyFlags);
-    }
+    for (auto* child : childrenInOrderModifiedDocumentOrder())
+        child->collectLayers(posZOrderList, negZOrderList, accumulatedDirtyFlags);
 
     auto compareZIndex = [] (const RenderLayer* first, const RenderLayer* second) -> bool {
         return first->zIndex() < second->zIndex();
@@ -1123,11 +1186,8 @@ void RenderLayer::collectLayers(std::unique_ptr<Vector<RenderLayer*>>& positiveZ
     // Recur into our children to collect more layers, but only if we don't establish
     // a stacking context/container.
     if (!isStacking) {
-        for (RenderLayer* child = firstChild(); child; child = child->nextSibling()) {
-            // Ignore reflections.
-            if (!isReflectionLayer(*child))
-                child->collectLayers(positiveZOrderList, negativeZOrderList, accumulatedDirtyFlags);
-        }
+        for (auto* child : childrenInOrderModifiedDocumentOrder())
+            child->collectLayers(positiveZOrderList, negativeZOrderList, accumulatedDirtyFlags);
     }
 }
 

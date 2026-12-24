@@ -4,11 +4,12 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 12 (12 WPT reftests); the list is [tests/grid-baseline-content-alignment.txt](tests/grid-baseline-content-alignment.txt) |
+| Tests in this group | 3 (3 WPT reftests), of 12 at the start; the list is [tests/grid-baseline-content-alignment.txt](tests/grid-baseline-content-alignment.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 4 days |
 | How sure the cause is | checked (the test, its reference and the engine code were read) |
+| Result | Done. 3 of 3 pass (`gap-layout-f`, 2026-12-23). The other nine tests moved to the groups that own their cause. |
 
 ### Cause
 
@@ -21,6 +22,18 @@ The tests give grid items `align-content: baseline` (or `last baseline`, or mix 
 1. Let the items with `align-content: baseline` join the baseline groups of `GridBaselineAlignment`, for the rows and for the lanes of a grid lanes container.
 2. Give the item the resulting offset as extra space at the start (or end, for `last baseline`) of its content, and add that space to the contribution of the item to its track.
 3. An item that cannot take part (its content does not have the size it needs, or the axes do not match) falls back to `safe start` or `safe end`.
+
+### What was done
+
+Items with `align-content: baseline` or `last baseline` join the baseline groups of their row. The offset becomes space before (or after) their content, and counts in the size of the row.
+
+Nine tests are in other groups now:
+
+| Tests | Cause | Group |
+|---|---|---|
+| `grid-item-content-baseline-001` to `-004`, `grid-item-mixed-baseline-001`, `grid-baseline-justify-001`, `grid-lanes-grid-item-content-baseline-001` | The reference does not follow the specification. | [114](grid-tests-against-reference.md) |
+| `grid-baseline-align-cycles-001` | Text at another fraction of a pixel. | [44](wpt-ref-subpixel-text-offset.md) |
+| `grid-item-mixed-baseline-004` | A grid in columns is cut where a column ends; its items should break. Chrome passes. | [217](css-break-grid.md) |
 
 ### Done when
 

@@ -9,6 +9,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | Crates | `rendertree` |
 | Effort estimate | 1 days |
 | How sure the cause is | checked (tests, rendered pages and engine code read) |
+| Result | Done. 3 of 3 pass (`gap-layout-f`, 2026-12-23). |
 
 ### Cause
 
@@ -17,6 +18,10 @@ A percentage in `top` or `bottom` of a relatively positioned box counts only whe
 ### Brief
 
 1. Ask for the specified height of the parent when it is a part of a table, and treat the percentage as `auto` when there is none.
+
+### What was done
+
+A percentage in `top` or `bottom` of a cell, a row or a row group resolves against the height that its parent in the table specifies, and counts as `auto` when there is none.
 
 ### Done when
 

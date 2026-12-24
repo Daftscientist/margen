@@ -12,11 +12,14 @@
 //  2. RenderGrid, with fake families: each forwarder calls its family with the renderer and operands and returns
 //     the family's answer; a grid baseline in a context that never had layout is "no baseline", and in one whose
 //     layout was detached the request stops, as RenderGrid.cpp documents.
+//  3. Changes after layout: a grid lanes, flex or grid container that changes after it was laid out gets the layout it would
+//     have had from the start.
 #include "config.h"
 #include "margen/margen.h"
 #include <WebCore/ContainerNodeInlines.h>
 #include <WebCore/Document.h>
 #include <WebCore/Element.h>
+#include <WebCore/FrameDestructionObserverInlines.h>
 #include <WebCore/HTMLNames.h>
 #include <WebCore/LocalFrame.h>
 #include <WebCore/LocalFrameInlines.h>
@@ -37,6 +40,7 @@
 #include <WebCore/RenderObjectNode.h>
 #include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
+#include <WebCore/RenderTreeAsText.h>
 #include <WebCore/StyleComputedStyle+GettersInlines.h>
 #include <wtf/RefCounted.h>
 #include <array>
@@ -150,6 +154,121 @@ std::array<int, 4> pixel(const Margen::Bitmap& bitmap, int x, int y)
     return { p[0], p[1], p[2], p[3] };
 }
 bool near(int value, int expected) { return std::abs(value - expected) <= 2; }
+
+void setStyle(Document& document, const char* id, const char* style)
+{
+    RefPtr element = document.getElementById(WTF::String::fromUTF8(id)); CHECK(element);
+    element->setAttribute(HTMLNames::styleAttr, AtomString(WTF::String::fromUTF8(style)));
+}
+
+// A page with one container (id g, 300px wide, grid lanes unless its style says otherwise), a change of it, and the page that has
+// the change from the start.
+struct LayoutChange {
+    const char* what;
+    const char* before;
+    void (*change)(Document&);
+    const char* after;
+};
+
+constexpr LayoutChange layoutChanges[] = {
+    { "an item comes before the others",
+        "<div id=g style='grid-template-columns:1fr 1fr 1fr;grid-lanes-pack:dense'><div></div><div style='grid-column:span 2'></div></div>",
+        [](Document& document) { CHECK(!document.getElementById(WTF::String::fromUTF8("g"))->insertAdjacentHTML("afterbegin"_s, "<div style='height:40px'></div>"_s).hasException()); },
+        "<div id=g style='grid-template-columns:1fr 1fr 1fr;grid-lanes-pack:dense'><div style='height:40px'></div><div></div><div style='grid-column:span 2'></div></div>" },
+    { "the last item goes, and the repeated tracks have none",
+        "<div id=g style='grid-template-columns:repeat(auto-fit, 50px)'><div id=a></div></div>",
+        [](Document& document) { CHECK(!document.getElementById(WTF::String::fromUTF8("a"))->remove().hasException()); },
+        "<div id=g style='grid-template-columns:repeat(auto-fit, 50px)'></div>" },
+    { "an item gets narrower, so more automatic tracks fit",
+        "<div id=g style='grid-template-columns:repeat(auto-fill, auto)'><div id=a style='width:120px'></div><div style='width:10px'></div><div style='width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "a", "width:10px"); },
+        "<div id=g style='grid-template-columns:repeat(auto-fill, auto)'><div style='width:10px'></div><div style='width:10px'></div><div style='width:20px'></div></div>" },
+    { "an item of a subgrid gets narrower",
+        "<div id=g style='grid-template-columns:repeat(auto-fill, auto)'><div style='display:grid;grid-template-columns:subgrid;grid-column:span 2'><div id=a style='width:120px'></div><div style='width:10px'></div></div><div style='width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "a", "width:10px"); },
+        "<div id=g style='grid-template-columns:repeat(auto-fill, auto)'><div style='display:grid;grid-template-columns:subgrid;grid-column:span 2'><div style='width:10px'></div><div style='width:10px'></div></div><div style='width:20px'></div></div>" },
+    { "the container gets wider",
+        "<div id=g style='width:50px;grid-template-columns:repeat(auto-fit, minmax(30px, auto))'><div></div><div></div><div></div></div>",
+        [](Document& document) { setStyle(document, "g", "grid-template-columns:repeat(auto-fit, minmax(30px, auto))"); },
+        "<div id=g style='grid-template-columns:repeat(auto-fit, minmax(30px, auto))'><div></div><div></div><div></div></div>" },
+    { "the lanes become rows that are filled from the end",
+        "<div id=g style='grid-template-columns:50px 50px;grid-template-rows:20px 20px;height:100px'><div style='width:10px'></div><div style='width:20px'></div><div style='width:30px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "grid-template-columns:50px 50px;grid-template-rows:20px 20px;height:100px;grid-lanes-direction:row fill-reverse"); },
+        "<div id=g style='grid-template-columns:50px 50px;grid-template-rows:20px 20px;height:100px;grid-lanes-direction:row fill-reverse'><div style='width:10px'></div><div style='width:20px'></div><div style='width:30px'></div></div>" },
+    { "the container becomes a normal grid",
+        "<div id=g style='grid-template-columns:1fr 1fr;height:100px'><div></div><div style='height:30px'></div><div></div></div>",
+        [](Document& document) { setStyle(document, "g", "grid-template-columns:1fr 1fr;height:100px;display:grid"); },
+        "<div id=g style='grid-template-columns:1fr 1fr;height:100px;display:grid'><div></div><div style='height:30px'></div><div></div></div>" },
+    // The flex container is the containing block of its positioned child, and keeps its size.
+    { "a centred positioned child of a flex container goes to the start",
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:center'><div style='position:absolute;width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "display:flex;position:relative;height:100px;justify-content:flex-start"); },
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:flex-start'><div style='position:absolute;width:20px'></div></div>" },
+    { "a positioned child of a flex container goes from the end to the start",
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:flex-end'><div style='position:absolute;width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "display:flex;position:relative;height:100px;justify-content:flex-start"); },
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:flex-start'><div style='position:absolute;width:20px'></div></div>" },
+    { "a positioned child of a flex container goes to the start of the cross axis",
+        "<div id=g style='display:flex;position:relative;height:100px;align-items:center'><div style='position:absolute;width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "display:flex;position:relative;height:100px;align-items:flex-start"); },
+        "<div id=g style='display:flex;position:relative;height:100px;align-items:flex-start'><div style='position:absolute;width:20px'></div></div>" },
+    { "a flex row with a positioned child is no longer reversed",
+        "<div id=g style='display:flex;position:relative;height:100px;flex-direction:row-reverse'><div style='position:absolute;width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "display:flex;position:relative;height:100px;flex-direction:row"); },
+        "<div id=g style='display:flex;position:relative;height:100px;flex-direction:row'><div style='position:absolute;width:20px'></div></div>" },
+    { "flex lines with a positioned child no longer wrap in reverse",
+        "<div id=g style='display:flex;position:relative;height:100px;flex-wrap:wrap-reverse;align-items:flex-start'><div style='position:absolute;width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "display:flex;position:relative;height:100px;flex-wrap:wrap;align-items:flex-start"); },
+        "<div id=g style='display:flex;position:relative;height:100px;flex-wrap:wrap;align-items:flex-start'><div style='position:absolute;width:20px'></div></div>" },
+    { "a positioned child of a flex container with an inset in the other axis goes to the start",
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:center'><div style='position:absolute;width:20px;top:5px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "display:flex;position:relative;height:100px;justify-content:flex-start"); },
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:flex-start'><div style='position:absolute;width:20px;top:5px'></div></div>" },
+    { "a positioned child of a flex container goes from the start to the centre",
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:flex-start'><div style='position:absolute;width:20px'></div></div>",
+        [](Document& document) { setStyle(document, "g", "display:flex;position:relative;height:100px;justify-content:center"); },
+        "<div id=g style='display:flex;position:relative;height:100px;justify-content:center'><div style='position:absolute;width:20px'></div></div>" },
+    // The space above the contents of the item goes when its contents are not aligned any more.
+    { "a grid item with aligned contents aligns itself",
+        "<div id=g style='display:grid;position:relative;grid-template-columns:100px 100px'><div id=a style='height:auto;align-content:baseline'>a</div><div style='height:auto;padding-top:20px;align-content:baseline'>b</div></div>",
+        [](Document& document) { setStyle(document, "a", "height:auto;align-content:baseline;align-self:baseline"); },
+        "<div id=g style='display:grid;position:relative;grid-template-columns:100px 100px'><div id=a style='height:auto;align-content:baseline;align-self:baseline'>a</div><div style='height:auto;padding-top:20px;align-content:baseline'>b</div></div>" },
+    { "a grid item with aligned contents leaves the flow",
+        "<div id=g style='display:grid;position:relative;grid-template-columns:100px 100px'><div id=a style='height:auto;align-content:baseline'>a</div><div style='height:auto;padding-top:20px;align-content:baseline'>b</div></div>",
+        [](Document& document) { setStyle(document, "a", "height:auto;align-content:baseline;position:absolute"); },
+        "<div id=g style='display:grid;position:relative;grid-template-columns:100px 100px'><div id=a style='height:auto;align-content:baseline;position:absolute'>a</div><div style='height:auto;padding-top:20px;align-content:baseline'>b</div></div>" },
+};
+
+// Some results are kept from one layout to the next: the number of repeated tracks, the places and the baseline offsets of the
+// items, and the places of positioned children. A change must work them out again: the render tree is then the one of the page that
+// has the change from the start.
+void checkLayoutAfterChanges(Margen::Engine& engine)
+{
+    auto load = [&](Margen::Page& page, const char* url, const char* container) {
+        CHECK(page.loadHTML(std::string("<!doctype html><style>body{margin:0} #g{display:grid-lanes;width:300px} #g div{height:10px}</style>") + container, url));
+        page.layout();
+        auto document = documentWithURL(url); CHECK(document);
+        return document;
+    };
+    unsigned failures = 0;
+    for (auto& change : layoutChanges) {
+        auto page = engine.createPage("layout-changed", 320, 240); CHECK(page);
+        auto finalPage = engine.createPage("layout-final", 320, 240); CHECK(finalPage);
+        auto document = load(*page, "http://app.test/layout-changed", change.before);
+        auto finalDocument = load(*finalPage, "http://app.test/layout-final", change.after);
+        auto expected = externalRepresentation(finalDocument->frame());
+        CHECK(externalRepresentation(document->frame()) != expected); // Otherwise the case would check nothing.
+        change.change(*document);
+        page->layout();
+        auto actual = externalRepresentation(document->frame());
+        if (actual != expected) {
+            std::fprintf(stderr, "G5 families FAIL: layout after a change (%s):\n%s\nexpected:\n%s\n", change.what, actual.utf8().data(), expected.utf8().data());
+            ++failures;
+        }
+    }
+    if (failures)
+        std::exit(1);
+}
 
 } // namespace
 
@@ -296,5 +415,8 @@ void checkRendererFamilyStages(Margen::Engine& engine)
     }
     document = nullptr;
     page = nullptr;
-    std::puts("G5 families GREEN: G, H, B3, B4, F, T and C families installed in the integrated engine (no compositing service), their layout and paint bodies give the expected geometry and pixels, RenderGrid forwarders dispatch to fake families, a grid baseline without layout is none and stops after layout was detached");
+
+    // 3. Changes after layout.
+    checkLayoutAfterChanges(engine);
+    std::puts("G5 families GREEN: G, H, B3, B4, F, T and C families installed in the integrated engine (no compositing service), their layout and paint bodies give the expected geometry and pixels, RenderGrid forwarders dispatch to fake families, a grid baseline without layout is none and stops after layout was detached, and grid lanes, flex and grid containers that change after a layout get the layout of a page written that way");
 }
