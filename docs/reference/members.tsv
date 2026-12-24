@@ -661,7 +661,6 @@ DOMMatrix.preMultiplySelf	Does this transform first, then another one. It change
 DOMMatrix.invertSelf	Turns the transform into the one that undoes it, or into `NaN` numbers if nothing can.
 DOMMatrix.setMatrixValue	Replaces the transform with one written as CSS.
 # --- animations
-Element.animate	Starts an animation from keyframes and gives it back.
 ShadowRoot.getAnimations	The animations of the elements in this tree.
 Animation.constructor	Makes an animation of an effect. It does not start until you play it.
 Animation.id	A name of your own for the animation.

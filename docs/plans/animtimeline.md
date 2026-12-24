@@ -22,7 +22,7 @@ Done on top of the first part ([DECISIONS.md](../DECISIONS.md), "animtimeline: a
 - **`advance(document, ms)`**, the step `Window.advance(ms)` is to call.
 - **The renderer-free style change event** now makes the starting style (`@starting-style` transitions) and applies the cascade after animations, as `Style::TreeResolver::createAnimatedElementUpdate` does.
 
-Left, and who has it: a `Window` crate (and the engine's `Page`) that calls `advance`; a pseudo-element computed-value API in `cssstyle`, which animations on pseudo-elements need to be read without resolving on demand; the match result passed through `DOMAnimationLayer` (it saves the second resolution this crate makes); scroll and view timelines and compositing, which wait for `rendertree`.
+Left, and who has it: ~~a `Window` crate that calls `advance`~~ (done on 2026-12-24, below), and the engine's `Page`; a pseudo-element computed-value API in `cssstyle`, which animations on pseudo-elements need to be read without resolving on demand; the match result passed through `DOMAnimationLayer` (it saves the second resolution this crate makes); scroll and view timelines and compositing, which wait for `rendertree`.
 
 ## Status 2026-12-22: the animation tests of the web-platform-tests run in the engine job
 
@@ -187,4 +187,4 @@ This package owns only `animation/` and this plan, so these are left to others:
 - **Other packages edit the same files.** `cssstyle` and `stylecompose` work touches `StyleResolver.cpp`, `StyleCustomPropertyRegistry.cpp`, `DOMAnimationLayer.h` and the `StyleAnimationCoordinator` callers. Each change here is small and stated above so merges can be reconciled.
 - **Accelerated effects.** The compositor path (`AcceleratedEffect*`, `GraphicsLayerAnimation`) has no owner and only matters with a compositor. If no crate wants it, it is better removed (and listed in [STUBS.md](../STUBS.md)) than carried.
 - **Scroll and view timelines** need real scroll geometry; with the null geometry interface they stay inactive. Tests for them belong to the first version that has `rendertree` renderers.
-- **Promises.** The Web Animations promises (`ready`, `finished`) are already removed because there is no JavaScript engine (see [STUBS.md](../STUBS.md)); the crate inherits that.
+- **Promises.** The Web Animations promises (`ready`, `finished`) are already removed because there is no JavaScript engine (see [STUBS.md](../STUBS.md)); the crate inherits that. The Python and Bun packages make their own.

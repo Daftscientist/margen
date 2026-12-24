@@ -10,7 +10,7 @@ Where it sits: Document › **Style** › Layout › Paint (it runs on the style
 
 Animation decides which animations each element has, how far along each one is at a given time, which value each animated property has at that moment, and which animation events fire. In a browser the page's rendering update drives it, once per frame. Here your program is the page: `update(document, time)` is one rendering update at the time you choose, so you can step an animation to exact times and read the values. Between updates time stands still, and nothing reads a clock or starts a timer.
 
-Animations you make yourself work the same way: `animate()` takes keyframes and timing as Rust values, as `element.animate()` does on the web, and the animation runs on the same clock. `advance(document, ms)` moves that clock forward by a step, which is what `Window.advance(ms)` of the public API will call.
+Animations you make yourself work the same way: `animate()` takes keyframes and timing as Rust values, as `element.animate()` does on the web, and the animation runs on the same clock. `advance(document, ms)` moves that clock forward by a step, which is what `Window.advance(ms)` of the public API calls.
 
 Stop here when you want styles at a moment in an animation, for example to test an animation, to export frames, or to drive your own renderer.
 
@@ -55,6 +55,7 @@ cargo test -p animtimeline
 - The cascade after animations: an `!important` declaration wins over an animation, and a value that depends on an animated one (`em` lengths on an animated `font-size`) follows it.
 - Animations made by your program: `animate(element, keyframes, options)` and `new_animation` (the same, left idle), with offsets, easing, composite, `id` and a pseudo-element target; `Animation` reads and updates its effect timing (`getTiming`, `getComputedTiming`, `updateTiming`), reads and replaces its keyframes (`getKeyframes`, `setKeyframes`), sets the playback rate and start time, reverses, and reports and sets its replace state (`persist`) and `commitStyles()`. Arguments that the web refuses fail with the web's error name (`TypeError`, `InvalidStateError`...). The checks that the web's bindings make are made here too: a `delay`, `endDelay` or `iterationStart` that is NaN or infinite, an easing that is not a CSS `<easing-function>` (no `inherit`, no `var()`, a `cubic-bezier()` with x outside 0 to 1, `steps()` with a count that is not a whole number of 1 or more), and keyframe offsets that are out of range or go back, are a `TypeError`.
 - `advance(document, ms)`: the host's clock in steps.
+- The web's own form of these calls, in a [`margen`](../margen/README.md) `Window` with the `Animations` engine: `element.animate()`, `getAnimations()`, `Animation`, `KeyframeEffect`, the timelines and the events, from Rust, C, C++, Python and Bun. This crate compiles the C interface of it, [webapi/margen/web_animations.h](webapi/margen/web_animations.h).
 - Style resolved without a box tree: every resolution of an element's style counts as a style change for its animations.
 - Checked against the web-platform-tests, in the engine's own test run rather than in this crate: the "Animations and transitions" area of the [WPT subset](../../tests/wpt/README.md) runs the tests of `css/css-animations`, `css/css-transitions` and `web-animations`; the README has [how many pass](../../README.md#web-platform-tests-results). The tests that need promises, events, frames or a script engine's objects are left out, and some failures come from properties the engine does not support or from checks that WebKit makes in its script bindings. The gaps are listed in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline", 2026-12-22).
 
@@ -62,7 +63,6 @@ cargo test -p animtimeline
 
 - Animations that need boxes: transforms with percentages (they resolve against a zero-sized box today), scroll and view timelines (inactive today because nothing is a scroll container), and animations on a compositing layer. These come with `rendertree` and a crate that composites.
 - Animations on pseudo-elements, which are resolved only when read today.
-- The web's own form of these calls (`Element.animate()`, the `ready` and `finished` promises) on the [`margen`](../margen/README.md) crate's `Window`. The `Window` does not run animations yet.
 - Telling your program when to call `update` beyond `needs_update`: the frame rate of animations is not exposed yet.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline"); what follows is in [docs/plans/animtimeline.md](../../docs/plans/animtimeline.md).
