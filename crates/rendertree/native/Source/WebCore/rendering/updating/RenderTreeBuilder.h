@@ -66,10 +66,6 @@ public:
     void move(RenderBoxModelObject& from, RenderBoxModelObject& to, RenderObject& child, NormalizeAfterInsertion);
 
     void updateAfterDescendants(RenderElement&);
-    // For a change below `lowest`: brings the list markers and first letters of `lowest` and of the blocks around it up to
-    // date. Both belong to a block but sit in the first line of text below it, at any depth, so a change there can move
-    // them, or take them along when it destroys the box they are in.
-    void updateMarkersAndFirstLettersAround(RenderElement& lowest);
     void destroyAndCleanUpAnonymousWrappers(RenderObject& child, const RenderElement* destroyRoot);
     void normalizeTreeAfterStyleChange(RenderElement&, Style::ComputedStyle& oldStyle);
 

@@ -378,7 +378,7 @@ LayoutUnit RenderBox::shrinkLogicalWidthToAvoidFloats(LayoutUnit childMarginStar
     return std::max(0_lu, availableLogicalWidth - startInset - endInset);
 }
 
-LayoutUnit RenderBox::containingBlockLogicalHeightForContentImplementation(AvailableLogicalHeightType heightType) const
+LayoutUnit RenderBox::containingBlockLogicalHeightForContent(AvailableLogicalHeightType heightType) const
 {
     if (isGridItem()) {
         if (auto gridAreaContentLogicalHeight = this->gridAreaContentLogicalHeight(); gridAreaContentLogicalHeight && *gridAreaContentLogicalHeight) {
@@ -800,7 +800,7 @@ template<typename SizeType> LayoutUnit RenderBox::computeLogicalWidthUsingGeneri
         logicalWidthResult = std::min(logicalWidthResult, shrinkLogicalWidthToAvoidFloats(marginStart, marginEnd, containingBlock));
 
     if constexpr (std::same_as<SizeType, Style::PreferredSize> || std::same_as<SizeType, Style::FlexBasis>) {
-        if (sizesLogicalWidthToFitContentImplementation())
+        if (sizesLogicalWidthToFitContent())
             return std::max(minContentLogicalWidthContribution(), std::min(maxContentLogicalWidthContribution(), logicalWidthResult));
     }
     return logicalWidthResult;
@@ -837,7 +837,7 @@ bool RenderBox::isStretchingColumnFlexItem() const
     return false;
 }
 
-bool RenderBox::sizesLogicalWidthToFitContentImplementation() const
+bool RenderBox::sizesLogicalWidthToFitContent() const
 {
     // Marquees in WinIE are like a mixture of blocks and inline-blocks.  They size as though they're blocks,
     // but they allow text to sit on the same line as the marquee.
@@ -1824,7 +1824,7 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Style::PreferredSize& lo
         return computedValues.extent - block->borderAndPaddingLogicalHeight() - block->scrollbarLogicalHeight();
     }
 
-    LayoutUnit availableHeight = isOrthogonal(*this, *containingBlock()) ? containingBlockLogicalWidthForContent() : containingBlockLogicalHeightForContentImplementation(heightType);
+    LayoutUnit availableHeight = isOrthogonal(*this, *containingBlock()) ? containingBlockLogicalWidthForContent() : containingBlockLogicalHeightForContent(heightType);
     if (heightType == AvailableLogicalHeightType::ExcludeMarginBorderPadding) {
         // FIXME: Margin collapsing hasn't happened yet, so this incorrectly removes collapsed margins.
         availableHeight -= marginBefore() + marginAfter() + borderAndPaddingLogicalHeight();
@@ -2716,8 +2716,6 @@ public:
     }
     bool percentageLogicalHeightIsResolvable(const RenderBox& renderer) final { return renderer.percentageLogicalHeightIsResolvableImplementation(); }
     bool shouldComputeLogicalHeightFromAspectRatio(const RenderBox& renderer) final { return renderer.shouldComputeLogicalHeightFromAspectRatioImplementation(); }
-    bool sizesLogicalWidthToFitContent(const RenderBox& renderer) final { return renderer.sizesLogicalWidthToFitContentImplementation(); }
-    LayoutUnit containingBlockLogicalHeightForContent(const RenderBox& renderer, AvailableLogicalHeightType heightType) final { return renderer.containingBlockLogicalHeightForContentImplementation(heightType); }
     void updateLogicalWidth(RenderBox& renderer) final
     {
         ++layoutCounters().logicalWidth;

@@ -91,8 +91,7 @@ private:
     Vector<Function<void()>> m_postResolutionCallbacks;
 };
 
-// Whether the document is driven by the renderer-free driver: no style composer is registered, or the registered one does not
-// compose this document.
+// Whether the document is driven by the renderer-free driver (no style composer is registered).
 bool isRendererFree(const Document&);
 
 } // namespace WebCore

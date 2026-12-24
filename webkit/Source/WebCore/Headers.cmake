@@ -2039,6 +2039,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/v/FrameViewStageClients.h
     rendering/stage/v/FrameViewStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
+    rendering/style-inputs/StyleQueryFactsAdapter.h
     rendering/style-inputs/StyleRenderValueOverloads.h
     style/values/size-adjust/AutosizeStatus.h
     style/values/borders/BorderData.h
@@ -2517,7 +2518,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/StyleAnimationCoordinator.h
     stylecompose/StylePipeline.h
     stylecompose/StylePipelineUpdate.h
-    stylecompose/StyleQueryFactsAdapter.h
     stylecompose/StyleResolutionSessionAssembly.h
     stylecompose/StyleResolverInputsAdapter.h
     stylecompose/StyleScopeInvalidationAdapter.h

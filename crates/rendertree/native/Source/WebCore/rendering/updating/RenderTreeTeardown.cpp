@@ -97,15 +97,6 @@ static void invalidateRebuildRootIfNeeded(Node& node)
     ancestor->invalidateRenderer();
 }
 
-// The node's renderer is gone: a list marker or first letter of a block around it may have been in it.
-static void updateMarkersAndFirstLettersAround(Node& node, RenderTreeBuilder& builder)
-{
-    RefPtr ancestor = findRenderingAncestor(node);
-    if (!ancestor || ancestor->renderer()->renderTreeBeingDestroyed())
-        return;
-    builder.updateMarkersAndFirstLettersAround(*ancestor->renderer());
-}
-
 void RenderTreeTeardown::tearDownRenderers(Element& root, TeardownType teardownType)
 {
     if (!root.renderer() && !root.hasDisplayContents())
@@ -116,7 +107,6 @@ void RenderTreeTeardown::tearDownRenderers(Element& root, TeardownType teardownT
 
     RenderTreeBuilder builder(*view);
     tearDownRenderers(root, teardownType, builder);
-    updateMarkersAndFirstLettersAround(root, builder);
     invalidateRebuildRootIfNeeded(root);
 }
 
@@ -162,7 +152,6 @@ void RenderTreeTeardown::tearDownRenderer(Text& text)
 
     RenderTreeBuilder builder(*view);
     tearDownTextRenderer(text, { }, builder);
-    updateMarkersAndFirstLettersAround(text, builder);
     invalidateRebuildRootIfNeeded(text);
 }
 

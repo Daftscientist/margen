@@ -675,20 +675,17 @@ private:
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StandaloneRenderTree);
 
-auto StandaloneRenderTree::statusFor(const Document& document) -> Status
-{
-    if (renderViewOf(document) || document.frameView())
-        return Status::HasRenderTree;
-    if (!document.styleEnvironment())
-        return Status::NoViewport;
-    return Status::Ok;
-}
-
 std::unique_ptr<StandaloneRenderTree> StandaloneRenderTree::build(Document& document, Status& status)
 {
-    status = statusFor(document);
-    if (status != Status::Ok)
+    if (renderViewOf(document) || document.frameView()) {
+        status = Status::HasRenderTree;
         return nullptr;
+    }
+    if (!document.styleEnvironment()) {
+        status = Status::NoViewport;
+        return nullptr;
+    }
+    status = Status::Ok;
     std::unique_ptr<StandaloneRenderTree> tree { new StandaloneRenderTree(document) };
     tree->update();
     return tree;
