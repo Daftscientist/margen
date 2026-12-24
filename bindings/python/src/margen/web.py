@@ -15,9 +15,9 @@ from typing import Callable, Literal
 from . import _web_abi as abi
 from ._css_properties import CSSPropertyAttributes
 from ._runtime import (
-    MISSING, Array, Callback, CallbackInterface, Dictionary, Enumeration, Handle, Library, Named, OptionalBool, OptionalU32, OwnedString, UnionType,
-    check, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, number, number_slice_arg, optional_handle_arg, optional_str_arg, str_arg,
-    str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
+    MISSING, Array, Callback, CallbackInterface, Dictionary, Enumeration, Handle, Library, Named, OptionalBool, OptionalF64,
+    OptionalU32, OwnedString, UnionType, check, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, number, number_slice_arg,
+    optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
 
 _c = Library(abi.SIGNATURES)
@@ -37,6 +37,10 @@ AutofillButtonType = Literal["none", "credentials", "contacts", "strong-password
 AUTOFILL_BUTTON_TYPE = Enumeration("AutofillButtonType", ("none", "credentials", "contacts", "strong-password", "credit-card", "loading",))
 AutofillVisibility = Literal["normal", "visible", "hidden"]
 AUTOFILL_VISIBILITY = Enumeration("AutofillVisibility", ("normal", "visible", "hidden",))
+ScrollBehavior = Literal["auto", "instant", "smooth"]
+SCROLL_BEHAVIOR = Enumeration("ScrollBehavior", ("auto", "instant", "smooth",))
+ScrollLogicalPosition = Literal["start", "center", "end", "nearest"]
+SCROLL_LOGICAL_POSITION = Enumeration("ScrollLogicalPosition", ("start", "center", "end", "nearest",))
 
 # Dictionaries: plain dicts in Python (these names exist to spell one out: `EventInit(bubbles=True)`).
 
@@ -92,6 +96,32 @@ CSS_STYLE_SHEET_INIT = Dictionary(_c, "CSSStyleSheetInit", abi.CssStyleSheetInit
 })
 
 
+class CaretPositionFromPointOptions(dict):
+    """`dictionary CaretPositionFromPointOptions`"""
+
+    __slots__ = ()
+
+
+CARET_POSITION_FROM_POINT_OPTIONS = Dictionary(_c, "CaretPositionFromPointOptions", abi.CaretPositionFromPointOptionsC, "margen_caret_position_from_point_options_default", {
+    "shadow_roots": ("shadow_roots", lambda x: handle_slice_arg(x, ShadowRoot), False, None, False, False),
+})
+
+
+class CheckVisibilityOptions(dict):
+    """`dictionary CheckVisibilityOptions`"""
+
+    __slots__ = ()
+
+
+CHECK_VISIBILITY_OPTIONS = Dictionary(_c, "CheckVisibilityOptions", abi.CheckVisibilityOptionsC, "margen_check_visibility_options_default", {
+    "opacity_property": ("opacity_property", bool, False, None, False, False),
+    "visibility_property": ("visibility_property", bool, False, None, False, False),
+    "content_visibility_auto": ("content_visibility_auto", bool, False, None, False, False),
+    "check_opacity": ("check_opacity", bool, False, None, False, False),
+    "check_visibility_css": ("check_visibility_css", bool, False, None, False, False),
+})
+
+
 class DOMCSSCustomPropertyDescriptor(dict):
     """`dictionary DOMCSSCustomPropertyDescriptor`"""
 
@@ -103,6 +133,81 @@ DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = Dictionary(_c, "DOMCSSCustomPropertyDescript
     "syntax": ("syntax", str_arg, False, None, False, False),
     "inherits": ("inherits", bool, True, None, False, False),
     "initial_value": ("initial_value", str_arg, False, None, False, False),
+})
+
+
+class DOMMatrixInit(dict):
+    """`dictionary DOMMatrixInit`"""
+
+    __slots__ = ()
+
+
+DOM_MATRIX_INIT = Dictionary(_c, "DOMMatrixInit", abi.DomMatrixInitC, "margen_dom_matrix_init_default", {
+    "a": ("a", number, False, "has_a", False, False),
+    "b": ("b", number, False, "has_b", False, False),
+    "c": ("c", number, False, "has_c", False, False),
+    "d": ("d", number, False, "has_d", False, False),
+    "e": ("e", number, False, "has_e", False, False),
+    "f": ("f", number, False, "has_f", False, False),
+    "m11": ("m11", number, False, "has_m11", False, False),
+    "m12": ("m12", number, False, "has_m12", False, False),
+    "m21": ("m21", number, False, "has_m21", False, False),
+    "m22": ("m22", number, False, "has_m22", False, False),
+    "m41": ("m41", number, False, "has_m41", False, False),
+    "m42": ("m42", number, False, "has_m42", False, False),
+    "m13": ("m13", number, False, None, False, False),
+    "m14": ("m14", number, False, None, False, False),
+    "m23": ("m23", number, False, None, False, False),
+    "m24": ("m24", number, False, None, False, False),
+    "m31": ("m31", number, False, None, False, False),
+    "m32": ("m32", number, False, None, False, False),
+    "m33": ("m33", number, False, None, False, False),
+    "m34": ("m34", number, False, None, False, False),
+    "m43": ("m43", number, False, None, False, False),
+    "m44": ("m44", number, False, None, False, False),
+    "is_2d": ("is_2d", bool, False, "has_is_2d", False, False),
+})
+
+
+class DOMPointInit(dict):
+    """`dictionary DOMPointInit`"""
+
+    __slots__ = ()
+
+
+DOM_POINT_INIT = Dictionary(_c, "DOMPointInit", abi.DomPointInitC, "margen_dom_point_init_default", {
+    "x": ("x", number, False, None, False, False),
+    "y": ("y", number, False, None, False, False),
+    "z": ("z", number, False, None, False, False),
+    "w": ("w", number, False, None, False, False),
+})
+
+
+class DOMQuadInit(dict):
+    """`dictionary DOMQuadInit`"""
+
+    __slots__ = ()
+
+
+DOM_QUAD_INIT = Dictionary(_c, "DOMQuadInit", abi.DomQuadInitC, "margen_dom_quad_init_default", {
+    "p1": ("p1", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
+    "p2": ("p2", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
+    "p3": ("p3", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
+    "p4": ("p4", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
+})
+
+
+class DOMRectInit(dict):
+    """`dictionary DOMRectInit`"""
+
+    __slots__ = ()
+
+
+DOM_RECT_INIT = Dictionary(_c, "DOMRectInit", abi.DomRectInitC, "margen_dom_rect_init_default", {
+    "x": ("x", number, False, None, False, False),
+    "y": ("y", number, False, None, False, False),
+    "width": ("width", number, False, None, False, False),
+    "height": ("height", number, False, None, False, False),
 })
 
 
@@ -219,6 +324,32 @@ MUTATION_OBSERVER_INIT = Dictionary(_c, "MutationObserverInit", abi.MutationObse
 })
 
 
+class ScrollIntoViewOptions(dict):
+    """`dictionary ScrollIntoViewOptions`"""
+
+    __slots__ = ()
+
+
+SCROLL_INTO_VIEW_OPTIONS = Dictionary(_c, "ScrollIntoViewOptions", abi.ScrollIntoViewOptionsC, "margen_scroll_into_view_options_default", {
+    "behavior": ("behavior", SCROLL_BEHAVIOR.arg, False, None, False, False),
+    "block": ("block", SCROLL_LOGICAL_POSITION.arg, False, "has_block", False, False),
+    "inline": ("inline_", SCROLL_LOGICAL_POSITION.arg, False, "has_inline_", False, False),
+})
+
+
+class ScrollToOptions(dict):
+    """`dictionary ScrollToOptions`"""
+
+    __slots__ = ()
+
+
+SCROLL_TO_OPTIONS = Dictionary(_c, "ScrollToOptions", abi.ScrollToOptionsC, "margen_scroll_to_options_default", {
+    "behavior": ("behavior", SCROLL_BEHAVIOR.arg, False, None, False, False),
+    "left": ("left", number, False, "has_left", False, False),
+    "top": ("top", number, False, "has_top", False, False),
+})
+
+
 class ShadowRootInit(dict):
     """`dictionary ShadowRootInit`"""
 
@@ -316,6 +447,10 @@ BOOL_OR_F64_OR_STRING = UnionType("bool | float | str", abi.BoolOrF64OrStringC, 
 BOOL_OR_IMPORT_NODE_OPTIONS = UnionType("bool | ImportNodeOptions", abi.BoolOrImportNodeOptionsC, (
     ("bool", "bool_value", None, bool, None),
     ("dictionary", "import_node_options", None, lambda x: IMPORT_NODE_OPTIONS.make(x), None),
+))
+BOOL_OR_SCROLL_INTO_VIEW_OPTIONS = UnionType("bool | ScrollIntoViewOptions", abi.BoolOrScrollIntoViewOptionsC, (
+    ("bool", "bool_value", None, bool, None),
+    ("dictionary", "scroll_into_view_options", None, lambda x: SCROLL_INTO_VIEW_OPTIONS.make(x), None),
 ))
 ELEMENT_OR_DOCUMENT = UnionType("Element | Document", abi.ElementOrDocumentC, (
     ("interface", "element", lambda: Element, lambda x: handle_arg(x, Element), None),
@@ -1524,6 +1659,17 @@ class Document(Node):
         """`attribute StyleSheetList styleSheets; (getter)`"""
         return wrap(_c.margen_document_style_sheets(self._ptr), StyleSheetList)
 
+    @property
+    def scrolling_element(self):
+        """`attribute Element? scrollingElement; (getter)`"""
+        return wrap(_c.margen_document_scrolling_element(self._ptr), Element)
+
+    def caret_position_from_point(self, x, y, **options):
+        """`CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})`"""
+        result = c_void_p()
+        check(_c.margen_document_caret_position_from_point(self._ptr, number(x), number(y), CARET_POSITION_FROM_POINT_OPTIONS.optional_arg(options), byref(result)))
+        return wrap(result.value, CaretPosition)
+
 
 class DocumentFragment(Node):
     """`interface DocumentFragment : Node`"""
@@ -2385,6 +2531,130 @@ class Element(Node):
     def inner_html(self, value):
         check(_c.margen_element_set_inner_html(self._ptr, str_or_empty_arg(value)))
 
+    def get_client_rects(self):
+        """`DOMRectList getClientRects()`"""
+        result = c_void_p()
+        check(_c.margen_element_get_client_rects(self._ptr, byref(result)))
+        return wrap(result.value, DOMRectList)
+
+    def get_bounding_client_rect(self):
+        """`DOMRect getBoundingClientRect()`"""
+        result = c_void_p()
+        check(_c.margen_element_get_bounding_client_rect(self._ptr, byref(result)))
+        return wrap(result.value, DOMRect)
+
+    def check_visibility(self, **options):
+        """`boolean checkVisibility(optional CheckVisibilityOptions options = {})`"""
+        result = c_bool()
+        check(_c.margen_element_check_visibility(self._ptr, CHECK_VISIBILITY_OPTIONS.optional_arg(options), byref(result)))
+        return result.value
+
+    def scroll_into_view(self, arg=None):
+        """`undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {})`"""
+        check(_c.margen_element_scroll_into_view(self._ptr, BOOL_OR_SCROLL_INTO_VIEW_OPTIONS.optional_arg(arg)))
+
+    def scroll(self, x=MISSING, y=MISSING, **options):
+        """`undefined scroll(optional ScrollToOptions options = {})`; `undefined scroll(unrestricted double x, unrestricted double y)`"""
+        if x is MISSING and y is MISSING:
+            check(_c.margen_element_scroll(self._ptr, SCROLL_TO_OPTIONS.optional_arg(options)))
+            return
+        if options or x is MISSING or y is MISSING:
+            raise TypeError("scroll takes x and y, or keyword arguments")
+        check(_c.margen_element_scroll_x_y(self._ptr, number(x), number(y)))
+
+    def scroll_to(self, x=MISSING, y=MISSING, **options):
+        """`undefined scrollTo(optional ScrollToOptions options = {})`; `undefined scrollTo(unrestricted double x, unrestricted double y)`"""
+        if x is MISSING and y is MISSING:
+            check(_c.margen_element_scroll_to(self._ptr, SCROLL_TO_OPTIONS.optional_arg(options)))
+            return
+        if options or x is MISSING or y is MISSING:
+            raise TypeError("scroll_to takes x and y, or keyword arguments")
+        check(_c.margen_element_scroll_to_x_y(self._ptr, number(x), number(y)))
+
+    def scroll_by(self, x=MISSING, y=MISSING, **options):
+        """`undefined scrollBy(optional ScrollToOptions options = {})`; `undefined scrollBy(unrestricted double x, unrestricted double y)`"""
+        if x is MISSING and y is MISSING:
+            check(_c.margen_element_scroll_by(self._ptr, SCROLL_TO_OPTIONS.optional_arg(options)))
+            return
+        if options or x is MISSING or y is MISSING:
+            raise TypeError("scroll_by takes x and y, or keyword arguments")
+        check(_c.margen_element_scroll_by_x_y(self._ptr, number(x), number(y)))
+
+    @property
+    def scroll_top(self):
+        """`attribute long scrollTop; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_scroll_top(self._ptr, byref(result)))
+        return result.value
+
+    @scroll_top.setter
+    def scroll_top(self, value):
+        check(_c.margen_element_set_scroll_top(self._ptr, integer(value)))
+
+    @property
+    def scroll_left(self):
+        """`attribute long scrollLeft; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_scroll_left(self._ptr, byref(result)))
+        return result.value
+
+    @scroll_left.setter
+    def scroll_left(self, value):
+        check(_c.margen_element_set_scroll_left(self._ptr, integer(value)))
+
+    @property
+    def scroll_width(self):
+        """`attribute long scrollWidth; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_scroll_width(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def scroll_height(self):
+        """`attribute long scrollHeight; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_scroll_height(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def client_top(self):
+        """`attribute long clientTop; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_client_top(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def client_left(self):
+        """`attribute long clientLeft; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_client_left(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def client_width(self):
+        """`attribute long clientWidth; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_client_width(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def client_height(self):
+        """`attribute long clientHeight; (getter)`"""
+        result = c_int32()
+        check(_c.margen_element_client_height(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def current_css_zoom(self):
+        """`attribute double currentCSSZoom; (getter)`"""
+        result = c_double()
+        check(_c.margen_element_current_css_zoom(self._ptr, byref(result)))
+        return result.value
+
+    def scroll_into_view_if_needed(self, center_if_needed=True):
+        """`undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true)`"""
+        check(_c.margen_element_scroll_into_view_if_needed(self._ptr, bool(center_if_needed)))
+
 
 class HTMLCollection(Handle):
     """`interface HTMLCollection`"""
@@ -2822,6 +3092,18 @@ class Range(AbstractRange):
         result = c_void_p()
         check(_c.margen_range_create_contextual_fragment(self._ptr, str_arg(fragment), byref(result)))
         return wrap(result.value, DocumentFragment)
+
+    def get_client_rects(self):
+        """`DOMRectList getClientRects()`"""
+        result = c_void_p()
+        check(_c.margen_range_get_client_rects(self._ptr, byref(result)))
+        return wrap(result.value, DOMRectList)
+
+    def get_bounding_client_rect(self):
+        """`DOMRect getBoundingClientRect()`"""
+        result = c_void_p()
+        check(_c.margen_range_get_bounding_client_rect(self._ptr, byref(result)))
+        return wrap(result.value, DOMRect)
 
 
 class ShadowRoot(DocumentFragment):
@@ -3372,6 +3654,41 @@ class HTMLElement(Element):
     @style.setter
     def style(self, value):
         self.style.css_text = value
+
+    @property
+    def offset_parent(self):
+        """`attribute Element? offsetParent; (getter)`"""
+        result = c_void_p()
+        check(_c.margen_html_element_offset_parent(self._ptr, byref(result)))
+        return wrap(result.value, Element)
+
+    @property
+    def offset_top(self):
+        """`attribute long offsetTop; (getter)`"""
+        result = c_int32()
+        check(_c.margen_html_element_offset_top(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def offset_left(self):
+        """`attribute long offsetLeft; (getter)`"""
+        result = c_int32()
+        check(_c.margen_html_element_offset_left(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def offset_width(self):
+        """`attribute long offsetWidth; (getter)`"""
+        result = c_int32()
+        check(_c.margen_html_element_offset_width(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def offset_height(self):
+        """`attribute long offsetHeight; (getter)`"""
+        result = c_int32()
+        check(_c.margen_html_element_offset_height(self._ptr, byref(result)))
+        return result.value
 
 
 class HTMLAnchorElement(HTMLElement):
@@ -4846,6 +5163,20 @@ class HTMLImageElement(HTMLElement):
     @fetch_priority.setter
     def fetch_priority(self, value):
         check(_c.margen_html_image_element_set_fetch_priority(self._ptr, str_arg(value)))
+
+    @property
+    def x(self):
+        """`attribute long x; (getter)`"""
+        result = c_int32()
+        check(_c.margen_html_image_element_x(self._ptr, byref(result)))
+        return result.value
+
+    @property
+    def y(self):
+        """`attribute long y; (getter)`"""
+        result = c_int32()
+        check(_c.margen_html_image_element_y(self._ptr, byref(result)))
+        return result.value
 
 
 class HTMLInputElement(HTMLElement):
@@ -8734,6 +9065,840 @@ class StyleSheetList(Handle):
         return list_iter(self)
 
 
+class CaretPosition(Handle):
+    """`interface CaretPosition`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_caret_position"
+
+
+class DOMMatrixReadOnly(Handle):
+    """`interface DOMMatrixReadOnly`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_matrix_read_only"
+
+    def __new__(cls, document, init=None):
+        """`constructor(optional (DOMString or sequence<unrestricted double>) init)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_new(handle_arg(document, Document), STRING_OR_F64_SEQUENCE.optional_arg(init), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @staticmethod
+    def from_matrix(**options):
+        """`static DOMMatrixReadOnly fromMatrix(optional DOMMatrixInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_from_matrix(DOM_MATRIX_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMMatrixReadOnly)
+
+    @property
+    def a(self):
+        """`attribute unrestricted double a; (getter)`"""
+        return _c.margen_dom_matrix_read_only_a(self._ptr)
+
+    @property
+    def b(self):
+        """`attribute unrestricted double b; (getter)`"""
+        return _c.margen_dom_matrix_read_only_b(self._ptr)
+
+    @property
+    def c(self):
+        """`attribute unrestricted double c; (getter)`"""
+        return _c.margen_dom_matrix_read_only_c(self._ptr)
+
+    @property
+    def d(self):
+        """`attribute unrestricted double d; (getter)`"""
+        return _c.margen_dom_matrix_read_only_d(self._ptr)
+
+    @property
+    def e(self):
+        """`attribute unrestricted double e; (getter)`"""
+        return _c.margen_dom_matrix_read_only_e(self._ptr)
+
+    @property
+    def f(self):
+        """`attribute unrestricted double f; (getter)`"""
+        return _c.margen_dom_matrix_read_only_f(self._ptr)
+
+    @property
+    def m11(self):
+        """`attribute unrestricted double m11; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m11(self._ptr)
+
+    @property
+    def m12(self):
+        """`attribute unrestricted double m12; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m12(self._ptr)
+
+    @property
+    def m13(self):
+        """`attribute unrestricted double m13; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m13(self._ptr)
+
+    @property
+    def m14(self):
+        """`attribute unrestricted double m14; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m14(self._ptr)
+
+    @property
+    def m21(self):
+        """`attribute unrestricted double m21; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m21(self._ptr)
+
+    @property
+    def m22(self):
+        """`attribute unrestricted double m22; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m22(self._ptr)
+
+    @property
+    def m23(self):
+        """`attribute unrestricted double m23; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m23(self._ptr)
+
+    @property
+    def m24(self):
+        """`attribute unrestricted double m24; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m24(self._ptr)
+
+    @property
+    def m31(self):
+        """`attribute unrestricted double m31; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m31(self._ptr)
+
+    @property
+    def m32(self):
+        """`attribute unrestricted double m32; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m32(self._ptr)
+
+    @property
+    def m33(self):
+        """`attribute unrestricted double m33; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m33(self._ptr)
+
+    @property
+    def m34(self):
+        """`attribute unrestricted double m34; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m34(self._ptr)
+
+    @property
+    def m41(self):
+        """`attribute unrestricted double m41; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m41(self._ptr)
+
+    @property
+    def m42(self):
+        """`attribute unrestricted double m42; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m42(self._ptr)
+
+    @property
+    def m43(self):
+        """`attribute unrestricted double m43; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m43(self._ptr)
+
+    @property
+    def m44(self):
+        """`attribute unrestricted double m44; (getter)`"""
+        return _c.margen_dom_matrix_read_only_m44(self._ptr)
+
+    @property
+    def is_2d(self):
+        """`attribute boolean is2D; (getter)`"""
+        return _c.margen_dom_matrix_read_only_is_2d(self._ptr)
+
+    @property
+    def is_identity(self):
+        """`attribute boolean isIdentity; (getter)`"""
+        return _c.margen_dom_matrix_read_only_is_identity(self._ptr)
+
+    def translate(self, tx=0, ty=0, tz=0):
+        """`DOMMatrix translate(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_translate(self._ptr, number(tx), number(ty), number(tz), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def scale(self, scale_x=1, scale_y=None, scale_z=1, origin_x=0, origin_y=0, origin_z=0):
+        """`DOMMatrix scale(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_scale(self._ptr, number(scale_x), OptionalF64.make(scale_y), number(scale_z), number(origin_x), number(origin_y), number(origin_z), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def scale3d(self, scale=1, origin_x=0, origin_y=0, origin_z=0):
+        """`DOMMatrix scale3d(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_scale3d(self._ptr, number(scale), number(origin_x), number(origin_y), number(origin_z), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def scale_non_uniform(self, scale_x=1, scale_y=1):
+        """`DOMMatrix scaleNonUniform(optional unrestricted double scaleX = 1, optional unrestricted double scaleY = 1)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_scale_non_uniform(self._ptr, number(scale_x), number(scale_y), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def rotate(self, rot_x=0, rot_y=None, rot_z=None):
+        """`DOMMatrix rotate(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_rotate(self._ptr, number(rot_x), OptionalF64.make(rot_y), OptionalF64.make(rot_z), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def rotate_from_vector(self, x=0, y=0):
+        """`DOMMatrix rotateFromVector(optional unrestricted double x = 0, optional unrestricted double y = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_rotate_from_vector(self._ptr, number(x), number(y), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def rotate_axis_angle(self, x=0, y=0, z=0, angle=0):
+        """`DOMMatrix rotateAxisAngle(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_rotate_axis_angle(self._ptr, number(x), number(y), number(z), number(angle), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def skew_x(self, sx=0):
+        """`DOMMatrix skewX(optional unrestricted double sx = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_skew_x(self._ptr, number(sx), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def skew_y(self, sy=0):
+        """`DOMMatrix skewY(optional unrestricted double sy = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_skew_y(self._ptr, number(sy), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def multiply(self, **options):
+        """`DOMMatrix multiply(optional DOMMatrixInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_multiply(self._ptr, DOM_MATRIX_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def flip_x(self):
+        """`DOMMatrix flipX()`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_flip_x(self._ptr, byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def flip_y(self):
+        """`DOMMatrix flipY()`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_flip_y(self._ptr, byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def inverse(self):
+        """`DOMMatrix inverse()`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_inverse(self._ptr, byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def transform_point(self, **options):
+        """`DOMPoint transformPoint(optional DOMPointInit point = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_read_only_transform_point(self._ptr, DOM_POINT_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMPoint)
+
+    def __str__(self):
+        """`DOMString toString()`"""
+        result = OwnedString()
+        check(_c.margen_dom_matrix_read_only_to_string(self._ptr, byref(result)))
+        return take_string(result)
+
+
+class DOMMatrix(DOMMatrixReadOnly):
+    """`interface DOMMatrix : DOMMatrixReadOnly`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_matrix"
+
+    def __new__(cls, document, init=None):
+        """`constructor(optional (DOMString or sequence<unrestricted double>) init)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_new(handle_arg(document, Document), STRING_OR_F64_SEQUENCE.optional_arg(init), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @staticmethod
+    def from_matrix(**options):
+        """`static DOMMatrix fromMatrix(optional DOMMatrixInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_from_matrix(DOM_MATRIX_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    @property
+    def a(self):
+        """`attribute unrestricted double a; (getter)`"""
+        return _c.margen_dom_matrix_a(self._ptr)
+
+    @a.setter
+    def a(self, value):
+        check(_c.margen_dom_matrix_set_a(self._ptr, number(value)))
+
+    @property
+    def b(self):
+        """`attribute unrestricted double b; (getter)`"""
+        return _c.margen_dom_matrix_b(self._ptr)
+
+    @b.setter
+    def b(self, value):
+        check(_c.margen_dom_matrix_set_b(self._ptr, number(value)))
+
+    @property
+    def c(self):
+        """`attribute unrestricted double c; (getter)`"""
+        return _c.margen_dom_matrix_c(self._ptr)
+
+    @c.setter
+    def c(self, value):
+        check(_c.margen_dom_matrix_set_c(self._ptr, number(value)))
+
+    @property
+    def d(self):
+        """`attribute unrestricted double d; (getter)`"""
+        return _c.margen_dom_matrix_d(self._ptr)
+
+    @d.setter
+    def d(self, value):
+        check(_c.margen_dom_matrix_set_d(self._ptr, number(value)))
+
+    @property
+    def e(self):
+        """`attribute unrestricted double e; (getter)`"""
+        return _c.margen_dom_matrix_e(self._ptr)
+
+    @e.setter
+    def e(self, value):
+        check(_c.margen_dom_matrix_set_e(self._ptr, number(value)))
+
+    @property
+    def f(self):
+        """`attribute unrestricted double f; (getter)`"""
+        return _c.margen_dom_matrix_f(self._ptr)
+
+    @f.setter
+    def f(self, value):
+        check(_c.margen_dom_matrix_set_f(self._ptr, number(value)))
+
+    @property
+    def m11(self):
+        """`attribute unrestricted double m11; (getter)`"""
+        return _c.margen_dom_matrix_m11(self._ptr)
+
+    @m11.setter
+    def m11(self, value):
+        check(_c.margen_dom_matrix_set_m11(self._ptr, number(value)))
+
+    @property
+    def m12(self):
+        """`attribute unrestricted double m12; (getter)`"""
+        return _c.margen_dom_matrix_m12(self._ptr)
+
+    @m12.setter
+    def m12(self, value):
+        check(_c.margen_dom_matrix_set_m12(self._ptr, number(value)))
+
+    @property
+    def m13(self):
+        """`attribute unrestricted double m13; (getter)`"""
+        return _c.margen_dom_matrix_m13(self._ptr)
+
+    @m13.setter
+    def m13(self, value):
+        check(_c.margen_dom_matrix_set_m13(self._ptr, number(value)))
+
+    @property
+    def m14(self):
+        """`attribute unrestricted double m14; (getter)`"""
+        return _c.margen_dom_matrix_m14(self._ptr)
+
+    @m14.setter
+    def m14(self, value):
+        check(_c.margen_dom_matrix_set_m14(self._ptr, number(value)))
+
+    @property
+    def m21(self):
+        """`attribute unrestricted double m21; (getter)`"""
+        return _c.margen_dom_matrix_m21(self._ptr)
+
+    @m21.setter
+    def m21(self, value):
+        check(_c.margen_dom_matrix_set_m21(self._ptr, number(value)))
+
+    @property
+    def m22(self):
+        """`attribute unrestricted double m22; (getter)`"""
+        return _c.margen_dom_matrix_m22(self._ptr)
+
+    @m22.setter
+    def m22(self, value):
+        check(_c.margen_dom_matrix_set_m22(self._ptr, number(value)))
+
+    @property
+    def m23(self):
+        """`attribute unrestricted double m23; (getter)`"""
+        return _c.margen_dom_matrix_m23(self._ptr)
+
+    @m23.setter
+    def m23(self, value):
+        check(_c.margen_dom_matrix_set_m23(self._ptr, number(value)))
+
+    @property
+    def m24(self):
+        """`attribute unrestricted double m24; (getter)`"""
+        return _c.margen_dom_matrix_m24(self._ptr)
+
+    @m24.setter
+    def m24(self, value):
+        check(_c.margen_dom_matrix_set_m24(self._ptr, number(value)))
+
+    @property
+    def m31(self):
+        """`attribute unrestricted double m31; (getter)`"""
+        return _c.margen_dom_matrix_m31(self._ptr)
+
+    @m31.setter
+    def m31(self, value):
+        check(_c.margen_dom_matrix_set_m31(self._ptr, number(value)))
+
+    @property
+    def m32(self):
+        """`attribute unrestricted double m32; (getter)`"""
+        return _c.margen_dom_matrix_m32(self._ptr)
+
+    @m32.setter
+    def m32(self, value):
+        check(_c.margen_dom_matrix_set_m32(self._ptr, number(value)))
+
+    @property
+    def m33(self):
+        """`attribute unrestricted double m33; (getter)`"""
+        return _c.margen_dom_matrix_m33(self._ptr)
+
+    @m33.setter
+    def m33(self, value):
+        check(_c.margen_dom_matrix_set_m33(self._ptr, number(value)))
+
+    @property
+    def m34(self):
+        """`attribute unrestricted double m34; (getter)`"""
+        return _c.margen_dom_matrix_m34(self._ptr)
+
+    @m34.setter
+    def m34(self, value):
+        check(_c.margen_dom_matrix_set_m34(self._ptr, number(value)))
+
+    @property
+    def m41(self):
+        """`attribute unrestricted double m41; (getter)`"""
+        return _c.margen_dom_matrix_m41(self._ptr)
+
+    @m41.setter
+    def m41(self, value):
+        check(_c.margen_dom_matrix_set_m41(self._ptr, number(value)))
+
+    @property
+    def m42(self):
+        """`attribute unrestricted double m42; (getter)`"""
+        return _c.margen_dom_matrix_m42(self._ptr)
+
+    @m42.setter
+    def m42(self, value):
+        check(_c.margen_dom_matrix_set_m42(self._ptr, number(value)))
+
+    @property
+    def m43(self):
+        """`attribute unrestricted double m43; (getter)`"""
+        return _c.margen_dom_matrix_m43(self._ptr)
+
+    @m43.setter
+    def m43(self, value):
+        check(_c.margen_dom_matrix_set_m43(self._ptr, number(value)))
+
+    @property
+    def m44(self):
+        """`attribute unrestricted double m44; (getter)`"""
+        return _c.margen_dom_matrix_m44(self._ptr)
+
+    @m44.setter
+    def m44(self, value):
+        check(_c.margen_dom_matrix_set_m44(self._ptr, number(value)))
+
+    def multiply_self(self, **options):
+        """`DOMMatrix multiplySelf(optional DOMMatrixInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_multiply_self(self._ptr, DOM_MATRIX_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def pre_multiply_self(self, **options):
+        """`DOMMatrix preMultiplySelf(optional DOMMatrixInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_pre_multiply_self(self._ptr, DOM_MATRIX_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def translate_self(self, tx=0, ty=0, tz=0):
+        """`DOMMatrix translateSelf(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_translate_self(self._ptr, number(tx), number(ty), number(tz), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def scale_self(self, scale_x=1, scale_y=None, scale_z=1, origin_x=0, origin_y=0, origin_z=0):
+        """`DOMMatrix scaleSelf(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_scale_self(self._ptr, number(scale_x), OptionalF64.make(scale_y), number(scale_z), number(origin_x), number(origin_y), number(origin_z), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def scale3d_self(self, scale=1, origin_x=0, origin_y=0, origin_z=0):
+        """`DOMMatrix scale3dSelf(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_scale3d_self(self._ptr, number(scale), number(origin_x), number(origin_y), number(origin_z), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def rotate_self(self, rot_x=0, rot_y=None, rot_z=None):
+        """`DOMMatrix rotateSelf(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_rotate_self(self._ptr, number(rot_x), OptionalF64.make(rot_y), OptionalF64.make(rot_z), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def rotate_from_vector_self(self, x=0, y=0):
+        """`DOMMatrix rotateFromVectorSelf(optional unrestricted double x = 0, optional unrestricted double y = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_rotate_from_vector_self(self._ptr, number(x), number(y), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def rotate_axis_angle_self(self, x=0, y=0, z=0, angle=0):
+        """`DOMMatrix rotateAxisAngleSelf(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_rotate_axis_angle_self(self._ptr, number(x), number(y), number(z), number(angle), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def skew_x_self(self, sx=0):
+        """`DOMMatrix skewXSelf(optional unrestricted double sx = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_skew_x_self(self._ptr, number(sx), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def skew_y_self(self, sy=0):
+        """`DOMMatrix skewYSelf(optional unrestricted double sy = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_skew_y_self(self._ptr, number(sy), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def invert_self(self):
+        """`DOMMatrix invertSelf()`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_invert_self(self._ptr, byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+    def set_matrix_value(self, document, transform_list):
+        """`DOMMatrix setMatrixValue(DOMString transformList)`"""
+        result = c_void_p()
+        check(_c.margen_dom_matrix_set_matrix_value(handle_arg(document, Document), self._ptr, str_arg(transform_list), byref(result)))
+        return wrap(result.value, DOMMatrix)
+
+
+class DOMPointReadOnly(Handle):
+    """`interface DOMPointReadOnly`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_point_read_only"
+
+    def __new__(cls, x=0, y=0, z=0, w=1):
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)`"""
+        result = c_void_p()
+        check(_c.margen_dom_point_read_only_new(number(x), number(y), number(z), number(w), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @staticmethod
+    def from_point(**options):
+        """`static DOMPointReadOnly fromPoint(optional DOMPointInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_point_read_only_from_point(DOM_POINT_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMPointReadOnly)
+
+    @property
+    def x(self):
+        """`attribute unrestricted double x; (getter)`"""
+        return _c.margen_dom_point_read_only_x(self._ptr)
+
+    @property
+    def y(self):
+        """`attribute unrestricted double y; (getter)`"""
+        return _c.margen_dom_point_read_only_y(self._ptr)
+
+    @property
+    def z(self):
+        """`attribute unrestricted double z; (getter)`"""
+        return _c.margen_dom_point_read_only_z(self._ptr)
+
+    @property
+    def w(self):
+        """`attribute unrestricted double w; (getter)`"""
+        return _c.margen_dom_point_read_only_w(self._ptr)
+
+    def matrix_transform(self, **options):
+        """`DOMPoint matrixTransform(optional DOMMatrixInit matrix = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_point_read_only_matrix_transform(self._ptr, DOM_MATRIX_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMPoint)
+
+
+class DOMPoint(DOMPointReadOnly):
+    """`interface DOMPoint : DOMPointReadOnly`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_point"
+
+    def __new__(cls, x=0, y=0, z=0, w=1):
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)`"""
+        result = c_void_p()
+        check(_c.margen_dom_point_new(number(x), number(y), number(z), number(w), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @staticmethod
+    def from_point(**options):
+        """`static DOMPoint fromPoint(optional DOMPointInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_point_from_point(DOM_POINT_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMPoint)
+
+    @property
+    def x(self):
+        """`attribute unrestricted double x; (getter)`"""
+        return _c.margen_dom_point_x(self._ptr)
+
+    @x.setter
+    def x(self, value):
+        check(_c.margen_dom_point_set_x(self._ptr, number(value)))
+
+    @property
+    def y(self):
+        """`attribute unrestricted double y; (getter)`"""
+        return _c.margen_dom_point_y(self._ptr)
+
+    @y.setter
+    def y(self, value):
+        check(_c.margen_dom_point_set_y(self._ptr, number(value)))
+
+    @property
+    def z(self):
+        """`attribute unrestricted double z; (getter)`"""
+        return _c.margen_dom_point_z(self._ptr)
+
+    @z.setter
+    def z(self, value):
+        check(_c.margen_dom_point_set_z(self._ptr, number(value)))
+
+    @property
+    def w(self):
+        """`attribute unrestricted double w; (getter)`"""
+        return _c.margen_dom_point_w(self._ptr)
+
+    @w.setter
+    def w(self, value):
+        check(_c.margen_dom_point_set_w(self._ptr, number(value)))
+
+
+class DOMQuad(Handle):
+    """`interface DOMQuad`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_quad"
+
+    def __new__(cls, p1=None, p2=None, p3=None, **options):
+        """`constructor(optional DOMPointInit p1 = {}, optional DOMPointInit p2 = {}, optional DOMPointInit p3 = {}, optional DOMPointInit p4 = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_quad_new(DOM_POINT_INIT.optional_arg(p1), DOM_POINT_INIT.optional_arg(p2), DOM_POINT_INIT.optional_arg(p3), DOM_POINT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @staticmethod
+    def from_rect(**options):
+        """`static DOMQuad fromRect(optional DOMRectInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_quad_from_rect(DOM_RECT_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMQuad)
+
+    @staticmethod
+    def from_quad(**options):
+        """`static DOMQuad fromQuad(optional DOMQuadInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_quad_from_quad(DOM_QUAD_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMQuad)
+
+    @property
+    def p1(self):
+        """`attribute DOMPoint p1; (getter)`"""
+        return wrap(_c.margen_dom_quad_p1(self._ptr), DOMPoint)
+
+    @property
+    def p2(self):
+        """`attribute DOMPoint p2; (getter)`"""
+        return wrap(_c.margen_dom_quad_p2(self._ptr), DOMPoint)
+
+    @property
+    def p3(self):
+        """`attribute DOMPoint p3; (getter)`"""
+        return wrap(_c.margen_dom_quad_p3(self._ptr), DOMPoint)
+
+    @property
+    def p4(self):
+        """`attribute DOMPoint p4; (getter)`"""
+        return wrap(_c.margen_dom_quad_p4(self._ptr), DOMPoint)
+
+    def get_bounds(self):
+        """`DOMRect getBounds()`"""
+        result = c_void_p()
+        check(_c.margen_dom_quad_get_bounds(self._ptr, byref(result)))
+        return wrap(result.value, DOMRect)
+
+
+class DOMRectReadOnly(Handle):
+    """`interface DOMRectReadOnly`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_rect_read_only"
+
+    def __new__(cls, x=0, y=0, width=0, height=0):
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_rect_read_only_new(number(x), number(y), number(width), number(height), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @staticmethod
+    def from_rect(**options):
+        """`static DOMRectReadOnly fromRect(optional DOMRectInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_rect_read_only_from_rect(DOM_RECT_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMRectReadOnly)
+
+    @property
+    def x(self):
+        """`attribute unrestricted double x; (getter)`"""
+        return _c.margen_dom_rect_read_only_x(self._ptr)
+
+    @property
+    def y(self):
+        """`attribute unrestricted double y; (getter)`"""
+        return _c.margen_dom_rect_read_only_y(self._ptr)
+
+    @property
+    def width(self):
+        """`attribute unrestricted double width; (getter)`"""
+        return _c.margen_dom_rect_read_only_width(self._ptr)
+
+    @property
+    def height(self):
+        """`attribute unrestricted double height; (getter)`"""
+        return _c.margen_dom_rect_read_only_height(self._ptr)
+
+    @property
+    def top(self):
+        """`attribute unrestricted double top; (getter)`"""
+        return _c.margen_dom_rect_read_only_top(self._ptr)
+
+    @property
+    def right(self):
+        """`attribute unrestricted double right; (getter)`"""
+        return _c.margen_dom_rect_read_only_right(self._ptr)
+
+    @property
+    def bottom(self):
+        """`attribute unrestricted double bottom; (getter)`"""
+        return _c.margen_dom_rect_read_only_bottom(self._ptr)
+
+    @property
+    def left(self):
+        """`attribute unrestricted double left; (getter)`"""
+        return _c.margen_dom_rect_read_only_left(self._ptr)
+
+
+class DOMRect(DOMRectReadOnly):
+    """`interface DOMRect : DOMRectReadOnly`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_rect"
+
+    def __new__(cls, x=0, y=0, width=0, height=0):
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)`"""
+        result = c_void_p()
+        check(_c.margen_dom_rect_new(number(x), number(y), number(width), number(height), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @staticmethod
+    def from_rect(**options):
+        """`static DOMRect fromRect(optional DOMRectInit other = {})`"""
+        result = c_void_p()
+        check(_c.margen_dom_rect_from_rect(DOM_RECT_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, DOMRect)
+
+    @property
+    def x(self):
+        """`attribute unrestricted double x; (getter)`"""
+        return _c.margen_dom_rect_x(self._ptr)
+
+    @x.setter
+    def x(self, value):
+        check(_c.margen_dom_rect_set_x(self._ptr, number(value)))
+
+    @property
+    def y(self):
+        """`attribute unrestricted double y; (getter)`"""
+        return _c.margen_dom_rect_y(self._ptr)
+
+    @y.setter
+    def y(self, value):
+        check(_c.margen_dom_rect_set_y(self._ptr, number(value)))
+
+    @property
+    def width(self):
+        """`attribute unrestricted double width; (getter)`"""
+        return _c.margen_dom_rect_width(self._ptr)
+
+    @width.setter
+    def width(self, value):
+        check(_c.margen_dom_rect_set_width(self._ptr, number(value)))
+
+    @property
+    def height(self):
+        """`attribute unrestricted double height; (getter)`"""
+        return _c.margen_dom_rect_height(self._ptr)
+
+    @height.setter
+    def height(self, value):
+        check(_c.margen_dom_rect_set_height(self._ptr, number(value)))
+
+
+class DOMRectList(Handle):
+    """`interface DOMRectList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_dom_rect_list"
+
+    @property
+    def length(self):
+        """`attribute unsigned long length; (getter)`"""
+        return _c.margen_dom_rect_list_length(self._ptr)
+
+    def item(self, index):
+        """`DOMRect? item(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_dom_rect_list_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, DOMRect)
+
+    def __len__(self):
+        return self.length
+
+    def __getitem__(self, position):
+        return list_item(self, position)
+
+    def __iter__(self):
+        return list_iter(self)
+
+
 class CSS:
     """`namespace CSS`"""
 
@@ -8817,12 +9982,27 @@ __all__ = [
     "CSSStyleSheetInit",
     "CSSSupportsRule",
     "CSSViewTransitionRule",
+    "CaretPosition",
+    "CaretPositionFromPointOptions",
     "CharacterData",
+    "CheckVisibilityOptions",
     "CommandEvent",
     "Comment",
     "CustomEvent",
     "DOMCSSCustomPropertyDescriptor",
     "DOMImplementation",
+    "DOMMatrix",
+    "DOMMatrixInit",
+    "DOMMatrixReadOnly",
+    "DOMPoint",
+    "DOMPointInit",
+    "DOMPointReadOnly",
+    "DOMQuad",
+    "DOMQuadInit",
+    "DOMRect",
+    "DOMRectInit",
+    "DOMRectList",
+    "DOMRectReadOnly",
     "DOMStringMap",
     "DOMTokenList",
     "Document",
@@ -8919,6 +10099,10 @@ __all__ = [
     "ProcessingInstruction",
     "RadioNodeList",
     "Range",
+    "ScrollBehavior",
+    "ScrollIntoViewOptions",
+    "ScrollLogicalPosition",
+    "ScrollToOptions",
     "ShadowRoot",
     "ShadowRootInit",
     "ShadowRootMode",

@@ -19,10 +19,11 @@ An engine is a switch you turn on when you open the window.
 
 - **No engine.** Read and change the page, and listen to events.
 - **Style.** Adds computed styles.
+- **Layout.** Adds the place and size of every box. It needs the style engine too.
 
-Layout and paint are not switches. They are [parts you call yourself](parts.md).
+Paint is not a switch. It is a [part you call yourself](parts.md).
 
-Ask for a style without the style engine and you get a clear error, never a wrong answer.
+Ask for something whose engine is off and you get a clear error, never a wrong answer.
 
 ## Many windows
 

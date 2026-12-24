@@ -60,11 +60,12 @@ int main(void)
     margen_window_init_default(&init);
     init.color_scheme = margen_str_from_cstr("sepia");
     expect_error("a colour scheme of \"sepia\"", margen_window_new(&init, &refused), "TypeError");
-    const margen_engine engines[] = { MARGEN_ENGINE_STYLE, MARGEN_ENGINE_LAYOUT };
+    /* Layout works from computed styles, so a window that lists it must list Style too. */
+    const margen_engine engines[] = { MARGEN_ENGINE_LAYOUT };
     margen_window_init_default(&init);
     init.engines = engines;
-    init.engine_count = 2;
-    expect_error("the Layout engine, which is not built yet", margen_window_new(&init, &refused), "NotSupportedError");
+    init.engine_count = 1;
+    expect_error("the Layout engine without the Style engine", margen_window_new(&init, &refused), "NotSupportedError");
 
     margen_element_release(heading);
     margen_element_release(card);

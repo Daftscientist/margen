@@ -2180,6 +2180,15 @@ Package stylecompose-2; decided by the worker.
 
 **What belongs together.** `RenderTableSection` as a block needs the changes to `RenderBoxModelObject` and `RenderBox`: without them sticky table headers stop sticking and `overflow` clips row groups.
 
+## 2026-12-22, the Window runs Layout: geometry for script from boxlayout
+
+- **Where the join is.** The DOM asks for geometry through `DocumentLayoutQueries`, which the render layer answers in the whole engine. `domtree::geometry` is a second answer for documents without a render tree: one layout engine per process registers there (a Rust trait over a small C table), and `DOMLayerRegistry` asks it when no render layer is registered. `crates/margen/src/layout.rs` registers `boxlayout`. Alternatives: `boxlayout` registering itself as a render layer (rejected: it would have to answer everything a render tree does, and a program that uses the crate alone would get a side effect), and the generated functions calling `boxlayout` directly (rejected: `Element`'s own methods, which other engine code calls, would still answer zeros).
+- **When a document is laid out.** When script asks, not when something changes. The layout is kept while the document's tree version and the generation of its computed styles stay the same. `DOMStyleLayer::computedStyleGeneration()` is new for this: a change through the CSS object model does not touch the tree, nor does a change of an element's state (`input.checked = true`), which now drops the computed styles of a document without a render tree. A document that cannot be laid out is remembered the same way, so asking twice does not try twice.
+- **Who keeps the layout.** A layout holds its document and nodes, so a document that kept its own layout would never be freed. The window keeps it: it turns the document's layout on when it is made and off its keeping when it is released. A document that outlives its window is laid out for each call.
+- **Errors, not zeros.** In a window, a geometry member fails with `NotSupportedError` when the window does not list `Layout` (the message says what to add), when the document has something `boxlayout` cannot lay out (the message names it), and when nothing answers the member yet (scrolling, hit tests, ranges). A wrong number looks like a right one. The cost is that the C functions of geometry attributes return a status, so `offsetTop` is `margen_status f(self, int32_t* result)`; they were not in a built library before, so no caller changes and the ABI version stays 1. `elementFromPoint` and `elementsFromPoint`, which were, returned null (or an empty list) for every point in every window. They still do for a point outside the viewport, where that is the web's answer, and fail for one inside it. A document that is in no window (`createHTMLDocument()`) reports zeros, as the web does for a document that is not displayed.
+- **Fonts.** The `margen` crate installs `textshape` with the fonts Margen bundles, so text is measured the same on every machine. `libmargen` therefore holds Skia and those fonts now. A choice of fonts is a later setting of the window.
+- **`scroll()` in Python and Bun.** The web has `scroll(options)` and `scroll(x, y)`, the first overloads that differ in type rather than in how many arguments follow. Both back ends of `margen-bindgen` now tell such a pair apart by the number of arguments, as WebIDL does. In Python the options are keyword arguments, so it is `scroll(top=100)` or `scroll(0, 100)`, and mixing the two is a `TypeError`.
+
 ## 2026-12-22: Python and Bun get the whole API
 
 **Problem.** Rust, C and C++ had all of the web API that `margen-bindgen` generates. Python and Bun had about 20 members of 7 interfaces, written by templates from a description kept by hand (`sample-dom.json`), and one of its structs was smaller than the engine's.
@@ -2314,3 +2323,53 @@ Package stylecompose-2; decided by the worker.
 
 - Following the specification for the flex container sizes. Rejected for now: `css/css-flexbox/intrinsic-size/row-compat-001.html` guards the behaviour of the browsers.
 - Reference tests for our own pages. Rejected: a reference has to be written with other layout code, and floats beside floats have none that is simpler.
+
+## 2026-12-22: second names, second colours and a size that is not the page size (gap-css-e)
+
+**Context.** Nine small groups of the conformance gap list ask for a standard name next to a prefixed one, for values that newer drafts added or removed, or for a property that was not there. Four of them need storage in the style data headers of `svgdom` or code in other crates, so they come as a patch (`gap-css-e.needs-outside.patch`).
+
+**Decision, in the branch.**
+- **`box-decoration-break` and `initial-letter` are the properties, and the prefixed names are aliases of them.** A block that was written with the prefixed name is written out with the standard one.
+- **`initial-letter` has the number ranges of the standard**: a number from 1, then a whole number from 1. WebKit reads any two numbers from 0, and `initial-letter-invalid.html` forbids that under the standard name. The prefixed name is an alias, so it has the same ranges; the LayoutTests that set it stay within them.
+- **`margin-trim` reads `none`, `block`, `block-start` and `block-end` only**, as the pinned tests ask. The layout code for the inline edges stays, with its two values of `MarginTrimSide`: it is WebKit's, it is in other crates, and it is needed again if the draft brings the keywords back.
+- **`line-break: after-white-space` is still accepted.** One WPT case forbids it. LayoutTests of WebKit that pass today set it, one of them with the standard name, and WebKit accepts it. The case is in group 101 of the [gap list](plans/conformance-gaps.md).
+- **`border-area text` is one more value of `FillBox`**, not a set of flags. It is the only pair the grammar has.
+- **A computed `caret-color` keeps a second colour and drops a second `auto`**, as `caret-color-computed.html` asks.
+
+**Decision, in the patch.**
+- **The `@page` descriptor `size` has the property ID `CSSPropertyPageSize`.** Its entry in `CSSProperties.json` is named `page-size`, and the parser, the rule object and the serializer translate the name. So `size` can be a shorthand of `width` and `height` in a style rule. An author who writes `page-size` gets nothing.
+- **A block that sets `width` and `height` is not written as `size`.** Engines that do not know the shorthand would lose both.
+- **`path-length` is a length**, and it wins over the `pathLength` attribute. The attribute is a number, so it does not become a presentation attribute of the property.
+- **`text-overflow` takes a string**, with WebKit's later code: commits 2257a2c9dda1 (the value), 24a47dd19793 (input fields) and fbb0ef3287a7 (line breaks in the string).
+- **`ime-mode` has no effect.** It is there for the pages and tests that read it back.
+
+**Alternatives.**
+- A generator that gives a descriptor and a property of one name two IDs. Rejected: one descriptor needs it, and the name tables, the exposure checks and the CSSOM all look a property up by name, so the translation would be needed anyway.
+- Removing `after-white-space` from the standard name only. Rejected: a LayoutTest that passes sets it there.
+
+**Result.** Measured with `main` at #208 merged. The engine workflow is green in both states with no regression: 18 of 18 plumbing programs, 29 of 29 feature tests, 1,902 of 2,133 LayoutTests and the 2,070 render tree dumps as before. The branch passes 31,755 of 35,268 web-platform-tests, 44 more than `main`; with the patch it is 31,827. The script tests have 51 more passes on the branch and 73 more with the patch. `margen-build cssparse cssstyle svgdom boxlayout animtimeline` is green (53, 83, 5, 70 and 29 tests), and with the patch 57, 88, 5, 70 and 29, with `domtree`, `rendertree`, `paintcompose` and `stylecompose` green too. The string of `text-overflow` is drawn by the tests that joined with #206: 23 of the 35 of [group 179](plans/gaps/css-text-overflow-layout.md) pass with the patch. The lists of CSS properties in the Python and JavaScript bindings come from `CSSProperties.json`, so they are written again with the patch (`bindings/templates/css_properties.py`): the attributes of the two prefixed names give way to those of the standard names. `get_property_value` still reads the prefixed ones.
+
+## 2026-12-23: `backdrop-filter` without a compositor, and what the second round of painting gaps settled (gap-paint-2)
+
+**Problem.** `backdrop-filter` filters what is behind an element. In WebKit only the compositor draws it, and the engine has none, so the property did nothing. A display list makes it harder: a list is recorded before there are any pixels to read.
+
+**Decision.**
+
+- **The painter copies, filters and draws.** Where a layer with a backdrop filter begins, before its opacity or its filter starts, the painter takes a copy of what has been painted under its border box, filters it, and draws it inside the box's rounded shape. Then it paints the layer as before.
+- **The copy is made when the drawing happens, not when it is recorded.** `GraphicsContext` has two new calls, `captureBackdrop()` and `drawBackdrop()`. A display list records them as `capture-backdrop` and `draw-backdrop`, and the context that replays the list reads its own pixels. So a list with a backdrop filter stays a list of drawing calls and gives the same picture.
+- **An element can only see back to its backdrop root** (Filter Effects 2): the nearest ancestor with opacity, a filter, a mask, a clip path, blending or a backdrop filter of its own. Such an ancestor paints into a transparency layer, and the copy is taken from the innermost one. `RenderLayer::canBeBackdropRoot()` already knew the rule.
+- **A blur does not take colour from outside the box.** The copy is continued past the edges with its own mirror image, as the specification says.
+- **A very wide blur is computed on fewer pixels.** Above 100 device pixels of blur no detail is left, and the work would grow with the square of the blur.
+- **A box that clips one axis only has no rounded corners** (CSS Overflow 3). This follows from `overflow-x: clip` with `overflow-y: visible`.
+- **A hidden element with an SVG filter is still painted.** The filter can make something of nothing, such as a flood. The element's own drawing stays hidden.
+- **A blurred backdrop begins and ends on whole pixels.** A pixel that the edge of the box cuts shows some of what is next to the box, and the blur would spread that over the whole box.
+- **An emphasis mark stands where the same character would stand as ruby text**, half as large, on whole pixels, and beside a ruby annotation it is drawn outside of it. A mark that no font has is drawn as the box for a missing character and takes room like any other. WebKit leaves both kinds out, and one LayoutTest and three render tree dumps hold that down (KI-31 in [KNOWN-ISSUES.md](KNOWN-ISSUES.md)); the web-platform-tests ask for this.
+- **Part of a PNG file is an image.** A file that ends early shows the rows it has, and an interlaced one its last full pass. Decoding fails only when no pixel was read.
+
+**Alternatives.**
+
+- Painting everything behind the element a second time, into the filter. Rejected: two backdrop filters on top of each other paint the page four times, three of them eight times.
+- Recording the backdrop as a picture inside the list. Rejected: recording would need a rasteriser, and the picture would have the resolution of the recording.
+- Skia's own backdrop layers (`SaveLayerRec::fBackdrop`). Rejected: WebKit's filters are its own graph of effects, only some of which have a Skia filter, and other backends than Skia could not take part.
+
+**Result.** 166 more web-platform-tests pass, and 273 with the changes outside the package's paths. The six groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).

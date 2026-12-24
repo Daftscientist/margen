@@ -493,7 +493,21 @@ std::optional<InlineDisplay::Line::Ellipsis> InlineDisplayLineBuilder::applyElli
         return { };
 
     auto ellipsisText = [&] -> AtomString {
-        if (truncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection || isLegacyLineClamp) {
+        if (truncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection) {
+            return WTF::switchOn(displayBoxes[0].layoutBox().style().textOverflow(),
+                [&](const CSS::Keyword::Clip&) -> AtomString {
+                    return nullAtom();
+                },
+                [&](const CSS::Keyword::Ellipsis&) -> AtomString {
+                    return TextUtil::ellipsisTextInInlineDirection(displayLine.isHorizontal());
+                },
+                [&](const Style::String& string) -> AtomString {
+                    // https://drafts.csswg.org/css-overflow-4/#overflow-string
+                    return TextUtil::ellipsisStringWithCollapsedForcedLineBreaks(string.value);
+                }
+            );
+        }
+        if (isLegacyLineClamp) {
             // Legacy line clamp always uses ...
             return TextUtil::ellipsisTextInInlineDirection(displayLine.isHorizontal());
         }
@@ -505,7 +519,8 @@ std::optional<InlineDisplay::Line::Ellipsis> InlineDisplayLineBuilder::applyElli
                 return TextUtil::ellipsisTextInInlineDirection(displayLine.isHorizontal());
             },
             [&](const Style::String& string) -> AtomString {
-                return AtomString { string.value };
+                // https://drafts.csswg.org/css-overflow-4/#valdef-block-ellipsis-string
+                return TextUtil::ellipsisStringWithCollapsedForcedLineBreaks(string.value);
             }
         );
     }();

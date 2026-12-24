@@ -18,7 +18,10 @@ export abstract class Engine {
 /** Computed styles: the cascade, media queries, viewport units. */
 export class Style extends Engine {}
 
-/** Geometry; needs `Style`. Not part of the library yet: a window refuses it with a NotSupportedError. */
+/**
+ * Geometry (`getBoundingClientRect()`, `offsetTop`, `clientWidth` and the rest); needs `Style`. In a document with
+ * content the engine cannot lay out yet, those members throw a `NotSupportedError` that names it.
+ */
 export class Layout extends Engine {}
 
 /** The content and settings of a window. Every one is optional. */

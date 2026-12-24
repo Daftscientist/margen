@@ -404,6 +404,8 @@ void RubyFormattingContext::adjustLayoutBoundsAndStretchAncestorRubyBase(LineBox
     auto descendantLayoutBounds = descendantRubySet.get(&rubyBaseInlineBox);
     auto ascent = std::max(rubyBaseInlineBox.ascent(), descendantLayoutBounds.ascent);
     auto descent = std::max(rubyBaseInlineBox.descent(), descendantLayoutBounds.descent);
+    // What the base takes with its annotation, without the leading of its line: a ruby around this one puts its annotation there.
+    auto boundsWithAnnotation = InlineLevelBox::AscentAndDescent { };
 
     if (rubyBaseInlineBox.isPreferredLineHeightFontMetricsBased()) {
         auto extraSpaceForAnnotation = InlineLayoutUnit { };
@@ -414,12 +416,14 @@ void RubyFormattingContext::adjustLayoutBoundsAndStretchAncestorRubyBase(LineBox
         }
         auto ascentWithAnnotation = (ascent + over) - extraSpaceForAnnotation;
         auto descentWithAnnotation = (descent + under) - extraSpaceForAnnotation;
+        boundsWithAnnotation = { ascentWithAnnotation, descentWithAnnotation };
 
         layoutBounds.ascent = std::max(ascentWithAnnotation, layoutBounds.ascent);
         layoutBounds.descent = std::max(descentWithAnnotation, layoutBounds.descent);
     } else {
         auto ascentWithAnnotation = ascent + over;
         auto descentWithAnnotation = descent + under;
+        boundsWithAnnotation = { ascentWithAnnotation, descentWithAnnotation };
         // FIXME: Normally we would check if there's space for both the ascent and the descent parts of the content
         // but in order to keep ruby tight we let subsequent lines (potentially) overlap each other by
         // only checking against total height (this affects the annotation box vertical placement by letting it overlap the previous line's descent)
@@ -441,7 +445,7 @@ void RubyFormattingContext::adjustLayoutBoundsAndStretchAncestorRubyBase(LineBox
     }
 
     rubyBaseInlineBox.setLayoutBounds(layoutBounds);
-    stretchAncestorRubyBaseIfApplicable(layoutBounds);
+    stretchAncestorRubyBaseIfApplicable(boundsWithAnnotation);
 }
 
 void RubyFormattingContext::applyAnnotationContributionToLayoutBounds(LineBox& lineBox, const InlineFormattingContext& inlineFormattingContext)

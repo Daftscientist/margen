@@ -10,10 +10,10 @@ page (viewport size, pixel ratio, media type, colour scheme) and the engines you
 use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
 
 A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-or laid out. Add `Style` for computed styles.
+or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
 
 Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet:
-`Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because
+`requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because
 it lists only what the bindings declare.
 
 ```python

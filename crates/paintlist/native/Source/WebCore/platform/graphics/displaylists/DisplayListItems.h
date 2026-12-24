@@ -510,6 +510,48 @@ private:
     const Ref<Filter> m_filter;
 };
 
+class CaptureBackdrop {
+public:
+    static constexpr char name[] = "capture-backdrop";
+
+    CaptureBackdrop(Filter& filter, const FloatRect& area, const FloatBoxExtent& mirroredMargin)
+        : m_filter(filter)
+        , m_area(area)
+        , m_mirroredMargin(mirroredMargin)
+    {
+    }
+
+    Filter& filter() const { return m_filter; }
+    FloatRect area() const { return m_area; }
+    FloatBoxExtent mirroredMargin() const { return m_mirroredMargin; }
+
+    WEBCORE_EXPORT void apply(GraphicsContext&) const;
+    void dump(TextStream&, OptionSet<AsTextFlag>) const;
+
+private:
+    const Ref<Filter> m_filter;
+    FloatRect m_area;
+    FloatBoxExtent m_mirroredMargin;
+};
+
+class DrawBackdrop {
+public:
+    static constexpr char name[] = "draw-backdrop";
+
+    explicit DrawBackdrop(const Path& shape)
+        : m_shape(shape)
+    {
+    }
+
+    const Path& shape() const LIFETIME_BOUND { return m_shape; }
+
+    WEBCORE_EXPORT void apply(GraphicsContext&) const;
+    void dump(TextStream&, OptionSet<AsTextFlag>) const;
+
+private:
+    Path m_shape;
+};
+
 class DrawGlyphs {
 public:
     static constexpr char name[] = "draw-glyphs";

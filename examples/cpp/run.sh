@@ -21,7 +21,8 @@ for source in "$here"/*.cpp; do
     # -pedantic and -Werror: the examples are plain C++20 and compile without a warning.
     if ${CXX:-c++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic \
         -I"$root/crates/margen/include" -I"$root/crates/margen/webapi" -I"$root/crates/domtree/webapi" \
-        -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/internal/margen-abi/include" \
+        -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" \
+        -I"$root/crates/internal/margen-abi/include" \
         -o "$here/build/$name" "$source" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"; then
         run_example "$out" cpp "$name" "$here/build/$name"
     else

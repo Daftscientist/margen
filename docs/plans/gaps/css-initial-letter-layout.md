@@ -8,18 +8,19 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 | First goal (stage) | layout |
 | Crates | `cssparse`, `cssstyle`, `boxlayout`, `rendertree` |
 | Effort estimate | 6 days |
+| Status | started (2026-12-23, `gap-css-e`): the unprefixed name is in, and 3 of 63 pass |
 | How sure the cause is | checked (tests, rendered pages and engine code read) |
 | Related groups | 24 in the [conformance gap list](../conformance-gaps.md) |
 
 ### Cause
 
-Only `-webkit-initial-letter` exists, so the declaration is dropped in every test and the letter keeps its own font size. The older groups 22 and 24 cover the names; these tests need the layout as well.
+`initial-letter` is read since group 24, without the keywords `drop` and `raise`. When the group was opened only `-webkit-initial-letter` was, so the letter kept its own font size in every test. What the other tests need is the layout; their failures have not been read again with the name in place.
 
 Examples: `css/css-inline/initial-letter/Initial-letter-breaking-rtl.html`, `css/css-inline/initial-letter/initial-letter-drop-initial-srl.html`.
 
 ### Brief
 
-1. Start when the unprefixed name is in (group 24).
+1. Read `drop` and `raise` ([STUBS.md](../../STUBS.md#renamed-properties-and-second-values-2026-12-22)), and look again at what each test shows.
 2. Size the letter to the lines it spans, sink or raise it, and exclude its box from the lines beside it.
 3. Check vertical and right-to-left text, ruby and floats, which most of the tests vary.
 

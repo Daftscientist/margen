@@ -26,7 +26,7 @@ What remains, all in the shape that `BorderShape` makes:
 | `inner-corner-collapse*`, `inner-corner-intersection*`, `corner-shape-img-border`, `corner-shape-svg-border` | An inner edge whose corners cross has to become empty or be cut where they cross. |
 | `*-outset`, `corner-shape-box-shadow-spread-*`, `corner-shape-outline-offset-*`, `corner-shape-overflow-clip-margin` | The outer edge of an outline, a shadow or a clip margin has to keep an even distance to the corner. Its radii only grow. |
 | `corner-shape-outline-negative-offset-*`, `corner-shape-outline-auto-002`, `-003` | The same for an outline inside the box. |
-| `corner-shape-inset-shadow`, `corner-shape-backdrop-filter*`, `corner-shape-offset-path-coord-box-*` | The hole of the shadow, the backdrop filter and `offset-path` use plain corners. |
+| `corner-shape-inset-shadow`, `corner-shape-offset-path-coord-box-*` | The hole of the shadow and `offset-path` use plain corners. |
 | `corner-shorthand-rendering` | The `corner` shorthand is not parsed (`cssparse`). |
 | `corner-shape-opposite-scale-notch`, `corner-shape-superellipse-negative-100` | Rounding: 1 and 3 levels. |
 

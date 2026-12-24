@@ -152,6 +152,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyBoxShadow);
         if (a.content != b.content)
             changingProperties.m_properties.set(CSSPropertyContent);
+        if (a.imeMode != b.imeMode)
+            changingProperties.m_properties.set(CSSPropertyImeMode);
         if (a.justifyContent != b.justifyContent)
             changingProperties.m_properties.set(CSSPropertyJustifyContent);
         if (a.justifyItems != b.justifyItems)
@@ -301,6 +303,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyCounterSet);
         if (a.fieldSizing != b.fieldSizing)
             changingProperties.m_properties.set(CSSPropertyFieldSizing);
+        if (a.initialLetter != b.initialLetter)
+            changingProperties.m_properties.set(CSSPropertyInitialLetter);
         if (a.isolation != b.isolation)
             changingProperties.m_properties.set(CSSPropertyIsolation);
         if (a.marginTrim != b.marginTrim)
@@ -389,8 +393,6 @@ public:
             changingProperties.m_properties.set(CSSPropertyViewTransitionClass);
         if (a.viewTransitionName != b.viewTransitionName)
             changingProperties.m_properties.set(CSSPropertyViewTransitionName);
-        if (a.initialLetter != b.initialLetter)
-            changingProperties.m_properties.set(CSSPropertyWebkitInitialLetter);
         if (a.whiteSpaceTrim != b.whiteSpaceTrim)
             changingProperties.m_properties.set(CSSPropertyWhiteSpaceTrim);
         if (a.wrapInside != b.wrapInside)
@@ -452,6 +454,8 @@ public:
     {
         if (a.baselineSource != b.baselineSource)
             changingProperties.m_properties.set(CSSPropertyBaselineSource);
+        if (a.boxDecorationBreak != b.boxDecorationBreak)
+            changingProperties.m_properties.set(CSSPropertyBoxDecorationBreak);
         if (a.boxSizing != b.boxSizing)
             changingProperties.m_properties.set(CSSPropertyBoxSizing);
         if (a.height != b.height)
@@ -466,8 +470,6 @@ public:
             changingProperties.m_properties.set(CSSPropertyMinWidth);
         if (a.verticalAlign != b.verticalAlign)
             changingProperties.m_properties.set(CSSPropertyVerticalAlign);
-        if (a.boxDecorationBreak != b.boxDecorationBreak)
-            changingProperties.m_properties.set(CSSPropertyWebkitBoxDecorationBreak);
         if (a.width != b.width)
             changingProperties.m_properties.set(CSSPropertyWidth);
         ChangedAnimatablePropertiesCustom::conservativelyCollectChangedAnimatablePropertiesForZIndex(a, b, changingProperties);
@@ -907,6 +909,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyFloodOpacity);
         if (a.lightingColor != b.lightingColor)
             changingProperties.m_properties.set(CSSPropertyLightingColor);
+        if (a.pathLength != b.pathLength)
+            changingProperties.m_properties.set(CSSPropertyPathLength);
     }
 
     static void collect_m_svgData_inheritedFlags(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)

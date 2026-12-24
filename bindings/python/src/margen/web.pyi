@@ -21,6 +21,8 @@ ShadowRootMode = Literal["user-agent", "closed", "open"]
 SlotAssignmentMode = Literal["manual", "named"]
 AutofillButtonType = Literal["none", "credentials", "contacts", "strong-password", "credit-card", "loading"]
 AutofillVisibility = Literal["normal", "visible", "hidden"]
+ScrollBehavior = Literal["auto", "instant", "smooth"]
+ScrollLogicalPosition = Literal["start", "center", "end", "nearest"]
 EventListener = Callable[[Event], object]
 MutationCallback = Callable[[builtins.list[MutationRecord], MutationObserver], object]
 
@@ -47,12 +49,71 @@ class CSSStyleSheetInit(TypedDict, total=False):
     media: MediaList | str
     disabled: bool
 
+class CaretPositionFromPointOptions(TypedDict, total=False):
+    """`dictionary CaretPositionFromPointOptions`: a dict with these keys. A key left out takes its default."""
+    shadow_roots: Sequence[ShadowRoot]
+
+class CheckVisibilityOptions(TypedDict, total=False):
+    """`dictionary CheckVisibilityOptions`: a dict with these keys. A key left out takes its default."""
+    opacity_property: bool
+    visibility_property: bool
+    content_visibility_auto: bool
+    check_opacity: bool
+    check_visibility_css: bool
+
 class DOMCSSCustomPropertyDescriptor(TypedDict, total=False):
     """`dictionary DOMCSSCustomPropertyDescriptor`: a dict with these keys. A key left out takes its default."""
     name: Required[str]
     syntax: str
     inherits: Required[bool]
     initial_value: str
+
+class DOMMatrixInit(TypedDict, total=False):
+    """`dictionary DOMMatrixInit`: a dict with these keys. A key left out takes its default."""
+    a: float
+    b: float
+    c: float
+    d: float
+    e: float
+    f: float
+    m11: float
+    m12: float
+    m21: float
+    m22: float
+    m41: float
+    m42: float
+    m13: float
+    m14: float
+    m23: float
+    m24: float
+    m31: float
+    m32: float
+    m33: float
+    m34: float
+    m43: float
+    m44: float
+    is_2d: bool
+
+class DOMPointInit(TypedDict, total=False):
+    """`dictionary DOMPointInit`: a dict with these keys. A key left out takes its default."""
+    x: float
+    y: float
+    z: float
+    w: float
+
+class DOMQuadInit(TypedDict, total=False):
+    """`dictionary DOMQuadInit`: a dict with these keys. A key left out takes its default."""
+    p1: DOMPointInit
+    p2: DOMPointInit
+    p3: DOMPointInit
+    p4: DOMPointInit
+
+class DOMRectInit(TypedDict, total=False):
+    """`dictionary DOMRectInit`: a dict with these keys. A key left out takes its default."""
+    x: float
+    y: float
+    width: float
+    height: float
 
 class ElementCreationOptions(TypedDict, total=False):
     """`dictionary ElementCreationOptions`: a dict with these keys. A key left out takes its default."""
@@ -103,6 +164,18 @@ class MutationObserverInit(TypedDict, total=False):
     attribute_old_value: bool
     character_data_old_value: bool
     attribute_filter: Sequence[str]
+
+class ScrollIntoViewOptions(TypedDict, total=False):
+    """`dictionary ScrollIntoViewOptions`: a dict with these keys. A key left out takes its default."""
+    behavior: ScrollBehavior
+    block: ScrollLogicalPosition
+    inline: ScrollLogicalPosition
+
+class ScrollToOptions(TypedDict, total=False):
+    """`dictionary ScrollToOptions`: a dict with these keys. A key left out takes its default."""
+    behavior: ScrollBehavior
+    left: float
+    top: float
 
 class ShadowRootInit(TypedDict, total=False):
     """`dictionary ShadowRootInit`: a dict with these keys. A key left out takes its default."""
@@ -808,6 +881,12 @@ class Document(Node):
     @property
     def style_sheets(self) -> StyleSheetList:
         """`attribute StyleSheetList styleSheets; (getter)`"""
+    @property
+    def scrolling_element(self) -> Element | None:
+        """`attribute Element? scrollingElement; (getter)`"""
+    def caret_position_from_point(self, x: float, y: float, *, shadow_roots: Sequence[ShadowRoot] = ()) -> CaretPosition | None:
+        """`CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})`"""
+    async def caret_position_from_point_async(self, x: float, y: float, *, shadow_roots: Sequence[ShadowRoot] = ()) -> CaretPosition | None: ...
 
 class DocumentFragment(Node):
     """`DocumentFragment`"""
@@ -1308,6 +1387,82 @@ class Element(Node):
         """`attribute (TrustedHTML or DOMString) innerHTML; (getter)`"""
     @inner_html.setter
     def inner_html(self, value: str | None) -> None: ...
+    def get_client_rects(self) -> DOMRectList:
+        """`DOMRectList getClientRects()`"""
+    async def get_client_rects_async(self) -> DOMRectList: ...
+    def get_bounding_client_rect(self) -> DOMRect:
+        """`DOMRect getBoundingClientRect()`"""
+    async def get_bounding_client_rect_async(self) -> DOMRect: ...
+    def check_visibility(self, *, opacity_property: bool = False, visibility_property: bool = False, content_visibility_auto: bool = False, check_opacity: bool = False, check_visibility_css: bool = False) -> bool:
+        """`boolean checkVisibility(optional CheckVisibilityOptions options = {})`"""
+    async def check_visibility_async(self, *, opacity_property: bool = False, visibility_property: bool = False, content_visibility_auto: bool = False, check_opacity: bool = False, check_visibility_css: bool = False) -> bool: ...
+    def scroll_into_view(self, arg: bool | ScrollIntoViewOptions | None = None) -> None:
+        """`undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {})`"""
+    async def scroll_into_view_async(self, arg: bool | ScrollIntoViewOptions | None = None) -> None: ...
+    @overload
+    def scroll(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None:
+        """`undefined scroll(optional ScrollToOptions options = {})`"""
+    @overload
+    def scroll(self, x: float, y: float) -> None:
+        """`undefined scroll(unrestricted double x, unrestricted double y)`"""
+    @overload
+    async def scroll_async(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None: ...
+    @overload
+    async def scroll_async(self, x: float, y: float) -> None: ...
+    @overload
+    def scroll_to(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None:
+        """`undefined scrollTo(optional ScrollToOptions options = {})`"""
+    @overload
+    def scroll_to(self, x: float, y: float) -> None:
+        """`undefined scrollTo(unrestricted double x, unrestricted double y)`"""
+    @overload
+    async def scroll_to_async(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None: ...
+    @overload
+    async def scroll_to_async(self, x: float, y: float) -> None: ...
+    @overload
+    def scroll_by(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None:
+        """`undefined scrollBy(optional ScrollToOptions options = {})`"""
+    @overload
+    def scroll_by(self, x: float, y: float) -> None:
+        """`undefined scrollBy(unrestricted double x, unrestricted double y)`"""
+    @overload
+    async def scroll_by_async(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None: ...
+    @overload
+    async def scroll_by_async(self, x: float, y: float) -> None: ...
+    @property
+    def scroll_top(self) -> int:
+        """`attribute long scrollTop; (getter)`"""
+    @scroll_top.setter
+    def scroll_top(self, value: int) -> None: ...
+    @property
+    def scroll_left(self) -> int:
+        """`attribute long scrollLeft; (getter)`"""
+    @scroll_left.setter
+    def scroll_left(self, value: int) -> None: ...
+    @property
+    def scroll_width(self) -> int:
+        """`attribute long scrollWidth; (getter)`"""
+    @property
+    def scroll_height(self) -> int:
+        """`attribute long scrollHeight; (getter)`"""
+    @property
+    def client_top(self) -> int:
+        """`attribute long clientTop; (getter)`"""
+    @property
+    def client_left(self) -> int:
+        """`attribute long clientLeft; (getter)`"""
+    @property
+    def client_width(self) -> int:
+        """`attribute long clientWidth; (getter)`"""
+    @property
+    def client_height(self) -> int:
+        """`attribute long clientHeight; (getter)`"""
+    @property
+    def current_css_zoom(self) -> float:
+        """`attribute double currentCSSZoom; (getter)`"""
+    def scroll_into_view_if_needed(self, center_if_needed: bool = True) -> None:
+        """`undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true)`"""
+    async def scroll_into_view_if_needed_async(self, center_if_needed: bool = True) -> None: ...
 
 class HTMLCollection:
     """`HTMLCollection`"""
@@ -1563,6 +1718,12 @@ class Range(AbstractRange):
     def create_contextual_fragment(self, fragment: str) -> DocumentFragment:
         """`DocumentFragment createContextualFragment((TrustedHTML or DOMString) fragment)`"""
     async def create_contextual_fragment_async(self, fragment: str) -> DocumentFragment: ...
+    def get_client_rects(self) -> DOMRectList:
+        """`DOMRectList getClientRects()`"""
+    async def get_client_rects_async(self) -> DOMRectList: ...
+    def get_bounding_client_rect(self) -> DOMRect:
+        """`DOMRect getBoundingClientRect()`"""
+    async def get_bounding_client_rect_async(self) -> DOMRect: ...
 
 class ShadowRoot(DocumentFragment):
     """`ShadowRoot`"""
@@ -1871,6 +2032,21 @@ class HTMLElement(Element):
         """`attribute CSSStyleProperties style; (getter)`"""
     @style.setter
     def style(self, value: str) -> None: ...
+    @property
+    def offset_parent(self) -> Element | None:
+        """`attribute Element? offsetParent; (getter)`"""
+    @property
+    def offset_top(self) -> int:
+        """`attribute long offsetTop; (getter)`"""
+    @property
+    def offset_left(self) -> int:
+        """`attribute long offsetLeft; (getter)`"""
+    @property
+    def offset_width(self) -> int:
+        """`attribute long offsetWidth; (getter)`"""
+    @property
+    def offset_height(self) -> int:
+        """`attribute long offsetHeight; (getter)`"""
 
 class HTMLAnchorElement(HTMLElement):
     """`HTMLAnchorElement`"""
@@ -2704,6 +2880,12 @@ class HTMLImageElement(HTMLElement):
         """`attribute DOMString fetchPriority; (getter)`"""
     @fetch_priority.setter
     def fetch_priority(self, value: str) -> None: ...
+    @property
+    def x(self) -> int:
+        """`attribute long x; (getter)`"""
+    @property
+    def y(self) -> int:
+        """`attribute long y; (getter)`"""
 
 class HTMLInputElement(HTMLElement):
     """`HTMLInputElement`"""
@@ -4980,6 +5162,439 @@ class StyleSheetList:
     @overload
     def __getitem__(self, position: slice) -> builtins.list[StyleSheet]: ...
     def __iter__(self) -> Iterator[StyleSheet]: ...
+
+class CaretPosition:
+    """`CaretPosition`"""
+
+class DOMMatrixReadOnly:
+    """`DOMMatrixReadOnly`"""
+    def __init__(self, document: Document, init: str | Sequence[float] | None = None) -> None:
+        """`constructor(optional (DOMString or sequence<unrestricted double>) init)`"""
+    @staticmethod
+    def from_matrix(*, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrixReadOnly:
+        """`static DOMMatrixReadOnly fromMatrix(optional DOMMatrixInit other = {})`"""
+    @property
+    def a(self) -> float:
+        """`attribute unrestricted double a; (getter)`"""
+    @property
+    def b(self) -> float:
+        """`attribute unrestricted double b; (getter)`"""
+    @property
+    def c(self) -> float:
+        """`attribute unrestricted double c; (getter)`"""
+    @property
+    def d(self) -> float:
+        """`attribute unrestricted double d; (getter)`"""
+    @property
+    def e(self) -> float:
+        """`attribute unrestricted double e; (getter)`"""
+    @property
+    def f(self) -> float:
+        """`attribute unrestricted double f; (getter)`"""
+    @property
+    def m11(self) -> float:
+        """`attribute unrestricted double m11; (getter)`"""
+    @property
+    def m12(self) -> float:
+        """`attribute unrestricted double m12; (getter)`"""
+    @property
+    def m13(self) -> float:
+        """`attribute unrestricted double m13; (getter)`"""
+    @property
+    def m14(self) -> float:
+        """`attribute unrestricted double m14; (getter)`"""
+    @property
+    def m21(self) -> float:
+        """`attribute unrestricted double m21; (getter)`"""
+    @property
+    def m22(self) -> float:
+        """`attribute unrestricted double m22; (getter)`"""
+    @property
+    def m23(self) -> float:
+        """`attribute unrestricted double m23; (getter)`"""
+    @property
+    def m24(self) -> float:
+        """`attribute unrestricted double m24; (getter)`"""
+    @property
+    def m31(self) -> float:
+        """`attribute unrestricted double m31; (getter)`"""
+    @property
+    def m32(self) -> float:
+        """`attribute unrestricted double m32; (getter)`"""
+    @property
+    def m33(self) -> float:
+        """`attribute unrestricted double m33; (getter)`"""
+    @property
+    def m34(self) -> float:
+        """`attribute unrestricted double m34; (getter)`"""
+    @property
+    def m41(self) -> float:
+        """`attribute unrestricted double m41; (getter)`"""
+    @property
+    def m42(self) -> float:
+        """`attribute unrestricted double m42; (getter)`"""
+    @property
+    def m43(self) -> float:
+        """`attribute unrestricted double m43; (getter)`"""
+    @property
+    def m44(self) -> float:
+        """`attribute unrestricted double m44; (getter)`"""
+    @property
+    def is_2d(self) -> bool:
+        """`attribute boolean is2D; (getter)`"""
+    @property
+    def is_identity(self) -> bool:
+        """`attribute boolean isIdentity; (getter)`"""
+    def translate(self, tx: float = 0, ty: float = 0, tz: float = 0) -> DOMMatrix:
+        """`DOMMatrix translate(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`"""
+    async def translate_async(self, tx: float = 0, ty: float = 0, tz: float = 0) -> DOMMatrix: ...
+    def scale(self, scale_x: float = 1, scale_y: float | None = None, scale_z: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
+        """`DOMMatrix scale(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+    async def scale_async(self, scale_x: float = 1, scale_y: float | None = None, scale_z: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix: ...
+    def scale3d(self, scale: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
+        """`DOMMatrix scale3d(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+    async def scale3d_async(self, scale: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix: ...
+    def scale_non_uniform(self, scale_x: float = 1, scale_y: float = 1) -> DOMMatrix:
+        """`DOMMatrix scaleNonUniform(optional unrestricted double scaleX = 1, optional unrestricted double scaleY = 1)`"""
+    async def scale_non_uniform_async(self, scale_x: float = 1, scale_y: float = 1) -> DOMMatrix: ...
+    def rotate(self, rot_x: float = 0, rot_y: float | None = None, rot_z: float | None = None) -> DOMMatrix:
+        """`DOMMatrix rotate(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)`"""
+    async def rotate_async(self, rot_x: float = 0, rot_y: float | None = None, rot_z: float | None = None) -> DOMMatrix: ...
+    def rotate_from_vector(self, x: float = 0, y: float = 0) -> DOMMatrix:
+        """`DOMMatrix rotateFromVector(optional unrestricted double x = 0, optional unrestricted double y = 0)`"""
+    async def rotate_from_vector_async(self, x: float = 0, y: float = 0) -> DOMMatrix: ...
+    def rotate_axis_angle(self, x: float = 0, y: float = 0, z: float = 0, angle: float = 0) -> DOMMatrix:
+        """`DOMMatrix rotateAxisAngle(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`"""
+    async def rotate_axis_angle_async(self, x: float = 0, y: float = 0, z: float = 0, angle: float = 0) -> DOMMatrix: ...
+    def skew_x(self, sx: float = 0) -> DOMMatrix:
+        """`DOMMatrix skewX(optional unrestricted double sx = 0)`"""
+    async def skew_x_async(self, sx: float = 0) -> DOMMatrix: ...
+    def skew_y(self, sy: float = 0) -> DOMMatrix:
+        """`DOMMatrix skewY(optional unrestricted double sy = 0)`"""
+    async def skew_y_async(self, sy: float = 0) -> DOMMatrix: ...
+    def multiply(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
+        """`DOMMatrix multiply(optional DOMMatrixInit other = {})`"""
+    async def multiply_async(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix: ...
+    def flip_x(self) -> DOMMatrix:
+        """`DOMMatrix flipX()`"""
+    async def flip_x_async(self) -> DOMMatrix: ...
+    def flip_y(self) -> DOMMatrix:
+        """`DOMMatrix flipY()`"""
+    async def flip_y_async(self) -> DOMMatrix: ...
+    def inverse(self) -> DOMMatrix:
+        """`DOMMatrix inverse()`"""
+    async def inverse_async(self) -> DOMMatrix: ...
+    def transform_point(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> DOMPoint:
+        """`DOMPoint transformPoint(optional DOMPointInit point = {})`"""
+    async def transform_point_async(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> DOMPoint: ...
+    def __str__(self) -> str:
+        """`DOMString toString()`"""
+
+class DOMMatrix(DOMMatrixReadOnly):
+    """`DOMMatrix`"""
+    def __init__(self, document: Document, init: str | Sequence[float] | None = None) -> None:
+        """`constructor(optional (DOMString or sequence<unrestricted double>) init)`"""
+    @staticmethod
+    def from_matrix(*, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
+        """`static DOMMatrix fromMatrix(optional DOMMatrixInit other = {})`"""
+    @property
+    def a(self) -> float:
+        """`attribute unrestricted double a; (getter)`"""
+    @a.setter
+    def a(self, value: float) -> None: ...
+    @property
+    def b(self) -> float:
+        """`attribute unrestricted double b; (getter)`"""
+    @b.setter
+    def b(self, value: float) -> None: ...
+    @property
+    def c(self) -> float:
+        """`attribute unrestricted double c; (getter)`"""
+    @c.setter
+    def c(self, value: float) -> None: ...
+    @property
+    def d(self) -> float:
+        """`attribute unrestricted double d; (getter)`"""
+    @d.setter
+    def d(self, value: float) -> None: ...
+    @property
+    def e(self) -> float:
+        """`attribute unrestricted double e; (getter)`"""
+    @e.setter
+    def e(self, value: float) -> None: ...
+    @property
+    def f(self) -> float:
+        """`attribute unrestricted double f; (getter)`"""
+    @f.setter
+    def f(self, value: float) -> None: ...
+    @property
+    def m11(self) -> float:
+        """`attribute unrestricted double m11; (getter)`"""
+    @m11.setter
+    def m11(self, value: float) -> None: ...
+    @property
+    def m12(self) -> float:
+        """`attribute unrestricted double m12; (getter)`"""
+    @m12.setter
+    def m12(self, value: float) -> None: ...
+    @property
+    def m13(self) -> float:
+        """`attribute unrestricted double m13; (getter)`"""
+    @m13.setter
+    def m13(self, value: float) -> None: ...
+    @property
+    def m14(self) -> float:
+        """`attribute unrestricted double m14; (getter)`"""
+    @m14.setter
+    def m14(self, value: float) -> None: ...
+    @property
+    def m21(self) -> float:
+        """`attribute unrestricted double m21; (getter)`"""
+    @m21.setter
+    def m21(self, value: float) -> None: ...
+    @property
+    def m22(self) -> float:
+        """`attribute unrestricted double m22; (getter)`"""
+    @m22.setter
+    def m22(self, value: float) -> None: ...
+    @property
+    def m23(self) -> float:
+        """`attribute unrestricted double m23; (getter)`"""
+    @m23.setter
+    def m23(self, value: float) -> None: ...
+    @property
+    def m24(self) -> float:
+        """`attribute unrestricted double m24; (getter)`"""
+    @m24.setter
+    def m24(self, value: float) -> None: ...
+    @property
+    def m31(self) -> float:
+        """`attribute unrestricted double m31; (getter)`"""
+    @m31.setter
+    def m31(self, value: float) -> None: ...
+    @property
+    def m32(self) -> float:
+        """`attribute unrestricted double m32; (getter)`"""
+    @m32.setter
+    def m32(self, value: float) -> None: ...
+    @property
+    def m33(self) -> float:
+        """`attribute unrestricted double m33; (getter)`"""
+    @m33.setter
+    def m33(self, value: float) -> None: ...
+    @property
+    def m34(self) -> float:
+        """`attribute unrestricted double m34; (getter)`"""
+    @m34.setter
+    def m34(self, value: float) -> None: ...
+    @property
+    def m41(self) -> float:
+        """`attribute unrestricted double m41; (getter)`"""
+    @m41.setter
+    def m41(self, value: float) -> None: ...
+    @property
+    def m42(self) -> float:
+        """`attribute unrestricted double m42; (getter)`"""
+    @m42.setter
+    def m42(self, value: float) -> None: ...
+    @property
+    def m43(self) -> float:
+        """`attribute unrestricted double m43; (getter)`"""
+    @m43.setter
+    def m43(self, value: float) -> None: ...
+    @property
+    def m44(self) -> float:
+        """`attribute unrestricted double m44; (getter)`"""
+    @m44.setter
+    def m44(self, value: float) -> None: ...
+    def multiply_self(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
+        """`DOMMatrix multiplySelf(optional DOMMatrixInit other = {})`"""
+    async def multiply_self_async(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix: ...
+    def pre_multiply_self(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix:
+        """`DOMMatrix preMultiplySelf(optional DOMMatrixInit other = {})`"""
+    async def pre_multiply_self_async(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMMatrix: ...
+    def translate_self(self, tx: float = 0, ty: float = 0, tz: float = 0) -> DOMMatrix:
+        """`DOMMatrix translateSelf(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`"""
+    async def translate_self_async(self, tx: float = 0, ty: float = 0, tz: float = 0) -> DOMMatrix: ...
+    def scale_self(self, scale_x: float = 1, scale_y: float | None = None, scale_z: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
+        """`DOMMatrix scaleSelf(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+    async def scale_self_async(self, scale_x: float = 1, scale_y: float | None = None, scale_z: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix: ...
+    def scale3d_self(self, scale: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix:
+        """`DOMMatrix scale3dSelf(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`"""
+    async def scale3d_self_async(self, scale: float = 1, origin_x: float = 0, origin_y: float = 0, origin_z: float = 0) -> DOMMatrix: ...
+    def rotate_self(self, rot_x: float = 0, rot_y: float | None = None, rot_z: float | None = None) -> DOMMatrix:
+        """`DOMMatrix rotateSelf(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)`"""
+    async def rotate_self_async(self, rot_x: float = 0, rot_y: float | None = None, rot_z: float | None = None) -> DOMMatrix: ...
+    def rotate_from_vector_self(self, x: float = 0, y: float = 0) -> DOMMatrix:
+        """`DOMMatrix rotateFromVectorSelf(optional unrestricted double x = 0, optional unrestricted double y = 0)`"""
+    async def rotate_from_vector_self_async(self, x: float = 0, y: float = 0) -> DOMMatrix: ...
+    def rotate_axis_angle_self(self, x: float = 0, y: float = 0, z: float = 0, angle: float = 0) -> DOMMatrix:
+        """`DOMMatrix rotateAxisAngleSelf(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`"""
+    async def rotate_axis_angle_self_async(self, x: float = 0, y: float = 0, z: float = 0, angle: float = 0) -> DOMMatrix: ...
+    def skew_x_self(self, sx: float = 0) -> DOMMatrix:
+        """`DOMMatrix skewXSelf(optional unrestricted double sx = 0)`"""
+    async def skew_x_self_async(self, sx: float = 0) -> DOMMatrix: ...
+    def skew_y_self(self, sy: float = 0) -> DOMMatrix:
+        """`DOMMatrix skewYSelf(optional unrestricted double sy = 0)`"""
+    async def skew_y_self_async(self, sy: float = 0) -> DOMMatrix: ...
+    def invert_self(self) -> DOMMatrix:
+        """`DOMMatrix invertSelf()`"""
+    async def invert_self_async(self) -> DOMMatrix: ...
+    def set_matrix_value(self, document: Document, transform_list: str) -> DOMMatrix:
+        """`DOMMatrix setMatrixValue(DOMString transformList)`"""
+    async def set_matrix_value_async(self, document: Document, transform_list: str) -> DOMMatrix: ...
+
+class DOMPointReadOnly:
+    """`DOMPointReadOnly`"""
+    def __init__(self, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)`"""
+    @staticmethod
+    def from_point(*, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> DOMPointReadOnly:
+        """`static DOMPointReadOnly fromPoint(optional DOMPointInit other = {})`"""
+    @property
+    def x(self) -> float:
+        """`attribute unrestricted double x; (getter)`"""
+    @property
+    def y(self) -> float:
+        """`attribute unrestricted double y; (getter)`"""
+    @property
+    def z(self) -> float:
+        """`attribute unrestricted double z; (getter)`"""
+    @property
+    def w(self) -> float:
+        """`attribute unrestricted double w; (getter)`"""
+    def matrix_transform(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMPoint:
+        """`DOMPoint matrixTransform(optional DOMMatrixInit matrix = {})`"""
+    async def matrix_transform_async(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None, m13: float = 0, m14: float = 0, m23: float = 0, m24: float = 0, m31: float = 0, m32: float = 0, m33: float = 1, m34: float = 0, m43: float = 0, m44: float = 1, is_2d: bool | None = None) -> DOMPoint: ...
+
+class DOMPoint(DOMPointReadOnly):
+    """`DOMPoint`"""
+    def __init__(self, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)`"""
+    @staticmethod
+    def from_point(*, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> DOMPoint:
+        """`static DOMPoint fromPoint(optional DOMPointInit other = {})`"""
+    @property
+    def x(self) -> float:
+        """`attribute unrestricted double x; (getter)`"""
+    @x.setter
+    def x(self, value: float) -> None: ...
+    @property
+    def y(self) -> float:
+        """`attribute unrestricted double y; (getter)`"""
+    @y.setter
+    def y(self, value: float) -> None: ...
+    @property
+    def z(self) -> float:
+        """`attribute unrestricted double z; (getter)`"""
+    @z.setter
+    def z(self, value: float) -> None: ...
+    @property
+    def w(self) -> float:
+        """`attribute unrestricted double w; (getter)`"""
+    @w.setter
+    def w(self, value: float) -> None: ...
+
+class DOMQuad:
+    """`DOMQuad`"""
+    def __init__(self, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
+        """`constructor(optional DOMPointInit p1 = {}, optional DOMPointInit p2 = {}, optional DOMPointInit p3 = {}, optional DOMPointInit p4 = {})`"""
+    @staticmethod
+    def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMQuad:
+        """`static DOMQuad fromRect(optional DOMRectInit other = {})`"""
+    @staticmethod
+    def from_quad(*, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, p4: DOMPointInit | None = None) -> DOMQuad:
+        """`static DOMQuad fromQuad(optional DOMQuadInit other = {})`"""
+    @property
+    def p1(self) -> DOMPoint:
+        """`attribute DOMPoint p1; (getter)`"""
+    @property
+    def p2(self) -> DOMPoint:
+        """`attribute DOMPoint p2; (getter)`"""
+    @property
+    def p3(self) -> DOMPoint:
+        """`attribute DOMPoint p3; (getter)`"""
+    @property
+    def p4(self) -> DOMPoint:
+        """`attribute DOMPoint p4; (getter)`"""
+    def get_bounds(self) -> DOMRect:
+        """`DOMRect getBounds()`"""
+    async def get_bounds_async(self) -> DOMRect: ...
+
+class DOMRectReadOnly:
+    """`DOMRectReadOnly`"""
+    def __init__(self, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> None:
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)`"""
+    @staticmethod
+    def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMRectReadOnly:
+        """`static DOMRectReadOnly fromRect(optional DOMRectInit other = {})`"""
+    @property
+    def x(self) -> float:
+        """`attribute unrestricted double x; (getter)`"""
+    @property
+    def y(self) -> float:
+        """`attribute unrestricted double y; (getter)`"""
+    @property
+    def width(self) -> float:
+        """`attribute unrestricted double width; (getter)`"""
+    @property
+    def height(self) -> float:
+        """`attribute unrestricted double height; (getter)`"""
+    @property
+    def top(self) -> float:
+        """`attribute unrestricted double top; (getter)`"""
+    @property
+    def right(self) -> float:
+        """`attribute unrestricted double right; (getter)`"""
+    @property
+    def bottom(self) -> float:
+        """`attribute unrestricted double bottom; (getter)`"""
+    @property
+    def left(self) -> float:
+        """`attribute unrestricted double left; (getter)`"""
+
+class DOMRect(DOMRectReadOnly):
+    """`DOMRect`"""
+    def __init__(self, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> None:
+        """`constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)`"""
+    @staticmethod
+    def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMRect:
+        """`static DOMRect fromRect(optional DOMRectInit other = {})`"""
+    @property
+    def x(self) -> float:
+        """`attribute unrestricted double x; (getter)`"""
+    @x.setter
+    def x(self, value: float) -> None: ...
+    @property
+    def y(self) -> float:
+        """`attribute unrestricted double y; (getter)`"""
+    @y.setter
+    def y(self, value: float) -> None: ...
+    @property
+    def width(self) -> float:
+        """`attribute unrestricted double width; (getter)`"""
+    @width.setter
+    def width(self, value: float) -> None: ...
+    @property
+    def height(self) -> float:
+        """`attribute unrestricted double height; (getter)`"""
+    @height.setter
+    def height(self, value: float) -> None: ...
+
+class DOMRectList:
+    """`DOMRectList`"""
+    @property
+    def length(self) -> int:
+        """`attribute unsigned long length; (getter)`"""
+    def item(self, index: int) -> DOMRect | None:
+        """`DOMRect? item(unsigned long index)`"""
+    async def item_async(self, index: int) -> DOMRect | None: ...
+    def __len__(self) -> int: ...
+    @overload
+    def __getitem__(self, position: int) -> DOMRect: ...
+    @overload
+    def __getitem__(self, position: slice) -> builtins.list[DOMRect]: ...
+    def __iter__(self) -> Iterator[DOMRect]: ...
 
 class CSS:
     """`CSS`"""

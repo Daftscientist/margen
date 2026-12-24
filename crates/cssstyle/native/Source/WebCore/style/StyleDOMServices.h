@@ -73,6 +73,7 @@ public:
     const Style::ComputedStyle& initialStyle(const Document&) final;
     void invalidateCachedInitialStyle(Document&) final;
     void evaluateMediaQueries(Document&) final;
+    uint64_t computedStyleGeneration(Document&) final;
     MediaQueryMatcher& mediaQueryMatcher(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
     DOMSVGStyleLayer& svg() final;
@@ -126,7 +127,7 @@ public:
     bool isTouchActionAuto(const Style::ComputedStyle&) const final;
     const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final;
     bool isTextCombineNone(const Style::ComputedStyle&) const final;
-    bool isTextOverflowEllipsis(const Style::ComputedStyle&) const final;
+    bool truncatesOverflowingText(const Style::ComputedStyle&) const final;
     bool isCursorTypePointer(const Style::ComputedStyle&) const final;
     bool isPositionFixed(const Style::ComputedStyle&) const final;
     bool usesViewportUnits(const Style::ComputedStyle&) const final;

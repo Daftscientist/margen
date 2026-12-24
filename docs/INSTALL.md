@@ -4,7 +4,7 @@ Margen supports five languages: Rust, C, C++, Python and JavaScript on Bun. Each
 
 > **Nothing is published yet.** The first release, `0.0.1`, has not been tagged, so the commands below are what will work once it is, and none of them works today. Until then, [build from source](#from-source). Where a command is checked by the release rehearsal, it says so.
 
-**What you get.** The `Window` and the web API (the DOM, the HTML elements, the CSS object model, events) with the `Style` engine, which gives `getComputedStyle()`. The `Layout` engine, pictures, and the other crates' own APIs (parsing, layout, painting on their own) are not in the packages. All five languages have the same API ([what is left](STUBS.md#bindings-on-the-real-engine-2026-12-22)). Nothing is fetched and no script runs.
+**What you get.** The `Window` and the web API (the DOM, the HTML elements, the CSS object model, events) with the `Style` engine, which gives `getComputedStyle()`, and the `Layout` engine, which gives the geometry of elements (`getBoundingClientRect()`, `offsetTop`). Pictures and the other crates' own APIs (parsing, layout, painting on their own) are not in the packages. All five languages have the same API ([what is left](STUBS.md#bindings-on-the-real-engine-2026-12-22)). Nothing is fetched and no script runs.
 
 **Platform.** Linux on x86-64 with glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39 and newer). macOS, Windows and ARM Linux are not built yet; use [the source build](#from-source) where the engine builds, which today is Linux only.
 

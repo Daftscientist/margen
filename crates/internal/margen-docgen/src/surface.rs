@@ -48,7 +48,7 @@ impl Surface {
     pub fn read(root: &Path) -> Result<Surface, String> {
         let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|e| format!("cannot read {path}: {e}"));
         let mut s = Surface::default();
-        for (crate_name, module) in [("domtree", "dom"), ("markdom", "html"), ("cssstyle", "cssom")] {
+        for (crate_name, module) in [("domtree", "dom"), ("markdom", "html"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view")] {
             s.rust(&read(&format!("crates/{crate_name}/webapi/rust/{module}.rs"))?, module);
             s.c(&read(&format!("crates/{crate_name}/webapi/margen/{module}.h"))?);
         }
@@ -74,8 +74,10 @@ impl Surface {
             s.add(Lang::C, "Window", "batch", Declaration { name: run.into(), signature, home: String::new(), setter: false });
         }
         s.type_declarations(Lang::Rust, &read("crates/domtree/webapi/rust/dom.rs")?);
+        s.type_declarations(Lang::Rust, &read("crates/boxlayout/webapi/rust/cssom_view.rs")?);
         s.type_declarations(Lang::Cpp, &read("crates/margen/webapi/margen/web.hpp")?);
         s.type_declarations(Lang::C, &read("crates/domtree/webapi/margen/dom.h")?);
+        s.type_declarations(Lang::C, &read("crates/boxlayout/webapi/margen/cssom_view.h")?);
         s.type_declarations(Lang::C, &read("crates/internal/margen-abi/include/margen/abi.h")?);
         s.type_declarations(Lang::Python, &read("bindings/python/src/margen/web.pyi")?);
         s.type_declarations(Lang::Bun, &read("bindings/js/lib/web.d.ts")?);

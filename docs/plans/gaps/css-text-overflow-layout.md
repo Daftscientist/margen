@@ -8,6 +8,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `cssstyle` |
 | Effort estimate | 2 days |
+| Status | started (2026-12-23, `gap-css-e`): 23 of 35 pass in the engine job with that package's patch to files outside its paths (`gap-css-e.needs-outside.patch`), which lays out a string in place of the ellipsis; without it none changes. Of the other 12, three have a line feed between Chinese or Japanese characters in the string, which has to vanish and becomes a space (`text-overflow-string-024` to `-026`), and one needs the direction that `unicode-bidi: plaintext` gives the line (`-008`). The rest, not looked at yet, are ellipses on first, indented and vertical lines, ruby and `<textarea>`. No test of the list has two values |
 | How sure the cause is | checked (tests, rendered pages and engine code read) |
 | Related groups | 56 in the [conformance gap list](../conformance-gaps.md) |
 

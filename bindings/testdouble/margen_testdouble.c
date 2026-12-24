@@ -908,7 +908,7 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
         if (values.engines[i] == MARGEN_ENGINE_STYLE)
             style = true;
         else if (values.engines[i] == MARGEN_ENGINE_LAYOUT)
-            return fail(MARGEN_NOT_SUPPORTED_ERR, "Layout is not part of this library yet.");
+            return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no layout engine: leave Layout out.");
         else
             return fail(MARGEN_TYPE_ERROR, "engines holds a value that is not a margen_engine.");
     }

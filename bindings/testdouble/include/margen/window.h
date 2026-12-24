@@ -38,7 +38,7 @@ typedef struct margen_window_init {
 } margen_window_init;
 
 MARGEN_API void margen_window_init_default(margen_window_init* out);
-/* Refuses content (the test double has no parser) and the Layout engine, as the real library refuses Layout. */
+/* Refuses content and the Layout engine: the test double has no parser and no layout engine. */
 MARGEN_API margen_status margen_window_new(const margen_window_init* init, margen_window** result);
 MARGEN_API margen_window* margen_window_retain(margen_window* self);
 MARGEN_API void margen_window_release(margen_window* self);

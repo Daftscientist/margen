@@ -455,3 +455,319 @@ static margen_status window_batch(margen_window* window)
     show_finished();
     return MARGEN_OK;
 }
+
+static margen_status dom_matrix_constructor(margen_window* window)
+{
+    margen_document* document = margen_window_document(window);
+    margen_status status;
+    /* [example DOMMatrix.constructor] */
+    margen_string_or_f64_sequence css = { .tag = MARGEN_STRING_OR_F64_SEQUENCE_STRING };
+    css.value.string = margen_str_from_cstr("rotate(90deg)");
+    margen_dom_matrix* matrix = NULL;
+    status = margen_dom_matrix_new(document, &css, &matrix);
+    double b = margen_dom_matrix_b(matrix);
+    show_number("b", b);
+    margen_dom_matrix_release(matrix);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_matrix_from_matrix(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMMatrix.fromMatrix] */
+    margen_dom_matrix_init numbers;
+    margen_dom_matrix_init_default(&numbers);
+    numbers.has_e = numbers.has_f = true;
+    numbers.e = 10;
+    numbers.f = 20;
+    margen_dom_matrix* matrix = NULL;
+    status = margen_dom_matrix_from_matrix(&numbers, &matrix);
+    double e = margen_dom_matrix_e(matrix);
+    show_number("e", e);
+    margen_dom_matrix_release(matrix);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_matrix_read_only_constructor(margen_window* window)
+{
+    margen_document* document = margen_window_document(window);
+    margen_status status;
+    /* [example DOMMatrixReadOnly.constructor] */
+    margen_string_or_f64_sequence css = { .tag = MARGEN_STRING_OR_F64_SEQUENCE_STRING };
+    css.value.string = margen_str_from_cstr("rotate(90deg)");
+    margen_dom_matrix_read_only* matrix = NULL;
+    status = margen_dom_matrix_read_only_new(document, &css, &matrix);
+    double b = margen_dom_matrix_read_only_b(matrix);
+    show_number("b", b);
+    margen_dom_matrix_read_only_release(matrix);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_matrix_read_only_from_matrix(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMMatrixReadOnly.fromMatrix] */
+    margen_dom_matrix_init numbers;
+    margen_dom_matrix_init_default(&numbers);
+    numbers.has_e = numbers.has_f = true;
+    numbers.e = 10;
+    numbers.f = 20;
+    margen_dom_matrix_read_only* matrix = NULL;
+    status = margen_dom_matrix_read_only_from_matrix(&numbers, &matrix);
+    double e = margen_dom_matrix_read_only_e(matrix);
+    show_number("e", e);
+    margen_dom_matrix_read_only_release(matrix);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_matrix_multiply_self(margen_window* window)
+{
+    margen_dom_matrix* matrix = make_dom_matrix(window);
+    margen_status status;
+    /* [example DOMMatrix.multiplySelf] */
+    margen_dom_matrix_init twice;
+    margen_dom_matrix_init_default(&twice);
+    twice.has_a = twice.has_d = true;
+    twice.a = twice.d = 2;
+    margen_dom_matrix* same = NULL;
+    status = margen_dom_matrix_multiply_self(matrix, &twice, &same);
+    double e = margen_dom_matrix_e(matrix);
+    show_number("e", e);
+    margen_dom_matrix_release(same);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_matrix_pre_multiply_self(margen_window* window)
+{
+    margen_dom_matrix* matrix = make_dom_matrix(window);
+    margen_status status;
+    /* [example DOMMatrix.preMultiplySelf] */
+    margen_dom_matrix_init twice;
+    margen_dom_matrix_init_default(&twice);
+    twice.has_a = twice.has_d = true;
+    twice.a = twice.d = 2;
+    margen_dom_matrix* same = NULL;
+    status = margen_dom_matrix_pre_multiply_self(matrix, &twice, &same);
+    double e = margen_dom_matrix_e(matrix);
+    show_number("e", e);
+    margen_dom_matrix_release(same);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_matrix_read_only_multiply(margen_window* window)
+{
+    margen_dom_matrix_read_only* matrix = make_dom_matrix_read_only(window);
+    margen_status status;
+    /* [example DOMMatrixReadOnly.multiply] */
+    margen_dom_matrix_init twice;
+    margen_dom_matrix_init_default(&twice);
+    twice.has_a = twice.has_d = true;
+    twice.a = twice.d = 2;
+    margen_dom_matrix* bigger = NULL;
+    status = margen_dom_matrix_read_only_multiply(matrix, &twice, &bigger);
+    double a = margen_dom_matrix_a(bigger);
+    show_number("a", a);
+    margen_dom_matrix_release(bigger);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_matrix_read_only_transform_point(margen_window* window)
+{
+    margen_dom_matrix_read_only* matrix = make_dom_matrix_read_only(window);
+    margen_status status;
+    /* [example DOMMatrixReadOnly.transformPoint] */
+    margen_dom_point_init corner;
+    margen_dom_point_init_default(&corner);
+    corner.x = corner.y = 1;
+    margen_dom_point* moved = NULL;
+    status = margen_dom_matrix_read_only_transform_point(matrix, &corner, &moved);
+    double x = margen_dom_point_x(moved);
+    show_number("x", x);
+    margen_dom_point_release(moved);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_point_from_point(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMPoint.fromPoint] */
+    margen_dom_point_init place;
+    margen_dom_point_init_default(&place);
+    place.x = 10;
+    place.y = 20;
+    margen_dom_point* point = NULL;
+    status = margen_dom_point_from_point(&place, &point);
+    double x = margen_dom_point_x(point);
+    show_number("x", x);
+    margen_dom_point_release(point);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_point_read_only_from_point(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMPointReadOnly.fromPoint] */
+    margen_dom_point_init place;
+    margen_dom_point_init_default(&place);
+    place.x = 10;
+    place.y = 20;
+    margen_dom_point_read_only* point = NULL;
+    status = margen_dom_point_read_only_from_point(&place, &point);
+    double x = margen_dom_point_read_only_x(point);
+    show_number("x", x);
+    margen_dom_point_read_only_release(point);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_point_read_only_matrix_transform(margen_window* window)
+{
+    margen_dom_point_read_only* point = make_dom_point_read_only(window);
+    margen_status status;
+    /* [example DOMPointReadOnly.matrixTransform] */
+    margen_dom_matrix_init right;
+    margen_dom_matrix_init_default(&right);
+    right.has_e = true;
+    right.e = 5;
+    margen_dom_point* moved = NULL;
+    status = margen_dom_point_read_only_matrix_transform(point, &right, &moved);
+    double x = margen_dom_point_x(moved);
+    show_number("x", x);
+    margen_dom_point_release(moved);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_quad_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMQuad.constructor] */
+    margen_dom_point_init corners[4];
+    for (int n = 0; n < 4; n++)
+        margen_dom_point_init_default(&corners[n]);
+    corners[0].x = corners[2].x = 50;
+    corners[1].x = corners[2].y = 100;
+    corners[1].y = corners[3].y = 50;
+    margen_dom_quad* quad = NULL;
+    status = margen_dom_quad_new(&corners[0], &corners[1], &corners[2], &corners[3], &quad);
+    margen_dom_rect* around = NULL;
+    status = margen_dom_quad_get_bounds(quad, &around);
+    double width = margen_dom_rect_width(around);
+    show_number("width", width);
+    margen_dom_rect_release(around);
+    margen_dom_quad_release(quad);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_quad_from_rect(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMQuad.fromRect] */
+    margen_dom_rect_init size;
+    margen_dom_rect_init_default(&size);
+    size.width = 100;
+    size.height = 50;
+    margen_dom_quad* quad = NULL;
+    status = margen_dom_quad_from_rect(&size, &quad);
+    margen_dom_rect* around = NULL;
+    status = margen_dom_quad_get_bounds(quad, &around);
+    double width = margen_dom_rect_width(around);
+    show_number("width", width);
+    margen_dom_rect_release(around);
+    margen_dom_quad_release(quad);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_quad_from_quad(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMQuad.fromQuad] */
+    margen_dom_point_init right;
+    margen_dom_point_init_default(&right);
+    right.x = 100;
+    margen_dom_quad_init corners;
+    margen_dom_quad_init_default(&corners);
+    corners.p2 = &right;
+    margen_dom_quad* quad = NULL;
+    status = margen_dom_quad_from_quad(&corners, &quad);
+    margen_dom_rect* around = NULL;
+    status = margen_dom_quad_get_bounds(quad, &around);
+    double width = margen_dom_rect_width(around);
+    show_number("width", width);
+    margen_dom_rect_release(around);
+    margen_dom_quad_release(quad);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_rect_from_rect(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMRect.fromRect] */
+    margen_dom_rect_init place;
+    margen_dom_rect_init_default(&place);
+    place.x = 10;
+    place.width = 100;
+    place.height = 50;
+    margen_dom_rect* rect = NULL;
+    status = margen_dom_rect_from_rect(&place, &rect);
+    double right = margen_dom_rect_read_only_right(margen_dom_rect_as_dom_rect_read_only(rect));
+    show_number("right", right);
+    margen_dom_rect_release(rect);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status dom_rect_read_only_from_rect(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example DOMRectReadOnly.fromRect] */
+    margen_dom_rect_init place;
+    margen_dom_rect_init_default(&place);
+    place.x = 10;
+    place.width = 100;
+    place.height = 50;
+    margen_dom_rect_read_only* rect = NULL;
+    status = margen_dom_rect_read_only_from_rect(&place, &rect);
+    double right = margen_dom_rect_read_only_right(rect);
+    show_number("right", right);
+    margen_dom_rect_read_only_release(rect);
+    /* [example end] */
+    show_finished();
+    return status;
+}

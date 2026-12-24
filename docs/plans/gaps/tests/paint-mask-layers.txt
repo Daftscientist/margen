@@ -1,4 +1,3 @@
-wpt-reftest	css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html
 wpt-reftest	css/css-masking/mask-image/mask-clip-1.html
 wpt-reftest	css/css-masking/mask-image/mask-clip-3.html
 wpt-reftest	css/css-masking/mask-image/mask-clip-7.html

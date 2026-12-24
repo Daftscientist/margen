@@ -107,6 +107,8 @@ public:
     // they were resolved (any change to an element, attribute or text, including style sheet text), or at once.
     void discardStaleRendererFreeComputedStyles();
     void discardRendererFreeComputedStyles();
+    // How many times they were dropped: DOMStyleLayer::computedStyleGeneration().
+    uint64_t rendererFreeComputedStyleGeneration() const { return m_rendererFreeComputedStyleGeneration; }
 
     std::optional<size_t> lastSuccessfulPositionOptionIndexFor(const Styleable&);
     void setLastSuccessfulPositionOptionIndexMap(HashMap<WeakStyleable, size_t>&&);
@@ -130,6 +132,7 @@ private:
     std::unique_ptr<DocumentEnvironmentStyleServices> m_environmentServices;
     // The tree version the renderer-free computed styles were resolved at.
     std::optional<uint64_t> m_rendererFreeComputedStyleVersion;
+    uint64_t m_rendererFreeComputedStyleGeneration { 0 };
 
     RefPtr<RuleSet> m_dynamicViewTransitionsStyle;
     Vector<Ref<StyleRuleKeyframes>> m_viewTransitionKeyframes;

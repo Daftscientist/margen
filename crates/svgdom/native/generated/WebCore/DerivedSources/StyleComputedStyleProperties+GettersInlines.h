@@ -206,6 +206,11 @@ inline const Style::BorderImageWidth& ComputedStyleProperties::borderImageWidth(
     return m_nonInheritedData->surroundData->border.borderImage->borderImage.borderImageWidth;
 }
 
+inline BoxDecorationBreak ComputedStyleProperties::boxDecorationBreak() const
+{
+    return static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak);
+}
+
 inline const Style::BoxShadows& ComputedStyleProperties::boxShadow() const
 {
     return m_nonInheritedData->miscData->boxShadow;
@@ -631,6 +636,16 @@ inline ImageRendering ComputedStyleProperties::imageRendering() const
     return static_cast<ImageRendering>(m_inheritedRareData->imageRendering);
 }
 
+inline ImeMode ComputedStyleProperties::imeMode() const
+{
+    return static_cast<ImeMode>(m_nonInheritedData->miscData->imeMode);
+}
+
+inline const Style::WebkitInitialLetter& ComputedStyleProperties::initialLetter() const
+{
+    return m_nonInheritedData->rareData->initialLetter;
+}
+
 inline InputSecurity ComputedStyleProperties::inputSecurity() const
 {
     return static_cast<InputSecurity>(m_nonInheritedData->rareData->inputSecurity);
@@ -874,6 +889,11 @@ inline OverflowWrap ComputedStyleProperties::overflowWrap() const
 inline Style::SVGPaintOrder ComputedStyleProperties::paintOrder() const
 {
     return Style::SVGPaintOrder::fromRaw(m_inheritedRareData->paintOrder);
+}
+
+inline const Style::SVGPathLength& ComputedStyleProperties::pathLength() const
+{
+    return m_svgData->miscData->pathLength;
 }
 
 inline const Style::Perspective& ComputedStyleProperties::perspective() const
@@ -1271,9 +1291,9 @@ inline TextJustify ComputedStyleProperties::textJustify() const
     return static_cast<TextJustify>(m_inheritedRareData->textJustify);
 }
 
-inline TextOverflow ComputedStyleProperties::textOverflow() const
+inline const Style::TextOverflow& ComputedStyleProperties::textOverflow() const
 {
-    return static_cast<TextOverflow>(m_nonInheritedData->miscData->textOverflow);
+    return m_nonInheritedData->miscData->textOverflow;
 }
 
 inline const Style::TextShadows& ComputedStyleProperties::textShadow() const
@@ -1456,11 +1476,6 @@ inline BoxAlignment ComputedStyleProperties::boxAlign() const
     return static_cast<BoxAlignment>(m_nonInheritedData->miscData->deprecatedFlexibleBox->boxAlign);
 }
 
-inline BoxDecorationBreak ComputedStyleProperties::boxDecorationBreak() const
-{
-    return static_cast<BoxDecorationBreak>(m_nonInheritedData->boxData->boxDecorationBreak);
-}
-
 inline BoxDirection ComputedStyleProperties::boxDirection() const
 {
     return static_cast<BoxDirection>(m_inheritedFlags.boxDirection);
@@ -1524,11 +1539,6 @@ inline Style::HyphenateLimitEdge ComputedStyleProperties::hyphenateLimitAfter() 
 inline Style::HyphenateLimitEdge ComputedStyleProperties::hyphenateLimitBefore() const
 {
     return m_inheritedRareData->hyphenateLimitBefore;
-}
-
-inline const Style::WebkitInitialLetter& ComputedStyleProperties::initialLetter() const
-{
-    return m_nonInheritedData->rareData->initialLetter;
 }
 
 inline LineAlign ComputedStyleProperties::lineAlign() const

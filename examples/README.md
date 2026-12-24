@@ -80,7 +80,7 @@ appending the card to its own heading: HierarchyRequestError
 get_computed_style without the Style engine: NotSupportedError
   the message says: getComputedStyle needs the Style engine (the cssstyle crate): add MARGEN_ENGINE_STYLE to the window's engines
 a colour scheme of "sepia": TypeError
-the Layout engine, which is not built yet: NotSupportedError
+the Layout engine without the Style engine: NotSupportedError
 ```
 
 The labels are the same in every language, so that the outputs can be compared: Bun's `querySelector` prints as `query_selector` too.

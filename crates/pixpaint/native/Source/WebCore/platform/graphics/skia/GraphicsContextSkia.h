@@ -108,6 +108,7 @@ public:
     void scale(const FloatSize&) final;
     void concatCTM(const AffineTransform&) final;
     void concatProjection(const TransformationMatrix&) final;
+    bool hasProjection() const final { return !!m_projection; }
     void setCTM(const AffineTransform&) final;
     AffineTransform getCTM(GraphicsContext::IncludeDeviceScale) const final;
 
@@ -146,6 +147,8 @@ private:
 
     void setupFillSource(SkPaint&);
     void setupStrokeSource(SkPaint&);
+
+    RefPtr<ImageBuffer> copyOfDrawing(const FloatRect&, const FloatSize&, const FloatBoxExtent&) final;
 
     void saveLayer(float, CompositeMode);
     void restoreLayer();

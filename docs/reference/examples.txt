@@ -494,3 +494,132 @@ TreeWalker.previousNode
 NodeIterator.previousNode
   iterator.nextNode()
   before = iterator.previousNode()
+
+DOMRectList.item
+  first = rects.item(0)
+  width = first.width
+
+Range.getClientRects
+  rects = range.getClientRects()
+
+Range.getBoundingClientRect
+  around = range.getBoundingClientRect()
+
+DOMPoint.constructor
+  point = new DOMPoint(10, 20)
+  x = point.x
+
+DOMPointReadOnly.constructor
+  point = new DOMPointReadOnly(10, 20)
+  x = point.x
+
+DOMQuad.getBounds
+  around = quad.getBounds()
+  width = around.width
+
+DOMQuad.p1
+  corner = quad.p1
+  x = corner.x
+
+DOMQuad.p2
+  corner = quad.p2
+  x = corner.x
+
+DOMQuad.p3
+  corner = quad.p3
+  x = corner.x
+
+DOMQuad.p4
+  corner = quad.p4
+  x = corner.x
+
+DOMMatrixReadOnly.translate
+  changed = matrix.translate(5, 5)
+  e = changed.e
+
+DOMMatrixReadOnly.scale
+  changed = matrix.scale(3)
+  a = changed.a
+
+DOMMatrixReadOnly.scale3d
+  changed = matrix.scale3d(3)
+  m33 = changed.m33
+
+DOMMatrixReadOnly.scaleNonUniform
+  changed = matrix.scaleNonUniform(3, 1)
+  a = changed.a
+
+DOMMatrixReadOnly.rotate
+  changed = matrix.rotate(90)
+  b = changed.b
+
+DOMMatrixReadOnly.rotateFromVector
+  changed = matrix.rotateFromVector(0, 1)
+  b = changed.b
+
+DOMMatrixReadOnly.rotateAxisAngle
+  changed = matrix.rotateAxisAngle(0, 0, 1, 90)
+  b = changed.b
+
+DOMMatrixReadOnly.skewX
+  changed = matrix.skewX(45)
+  c = changed.c
+
+DOMMatrixReadOnly.skewY
+  changed = matrix.skewY(45)
+  b = changed.b
+
+DOMMatrixReadOnly.flipX
+  changed = matrix.flipX()
+  a = changed.a
+
+DOMMatrixReadOnly.flipY
+  changed = matrix.flipY()
+  d = changed.d
+
+DOMMatrixReadOnly.inverse
+  changed = matrix.inverse()
+  a = changed.a
+
+DOMMatrix.translateSelf
+  matrix.translateSelf(5, 5)
+  e = matrix.e
+
+DOMMatrix.scaleSelf
+  matrix.scaleSelf(3)
+  a = matrix.a
+
+DOMMatrix.scale3dSelf
+  matrix.scale3dSelf(3)
+  m33 = matrix.m33
+
+DOMMatrix.rotateSelf
+  matrix.rotateSelf(90)
+  b = matrix.b
+
+DOMMatrix.rotateFromVectorSelf
+  matrix.rotateFromVectorSelf(0, 1)
+  b = matrix.b
+
+DOMMatrix.rotateAxisAngleSelf
+  matrix.rotateAxisAngleSelf(0, 0, 1, 90)
+  b = matrix.b
+
+DOMMatrix.skewXSelf
+  matrix.skewXSelf(45)
+  c = matrix.c
+
+DOMMatrix.skewYSelf
+  matrix.skewYSelf(45)
+  b = matrix.b
+
+DOMMatrix.invertSelf
+  matrix.invertSelf()
+  a = matrix.a
+
+DOMMatrix.setMatrixValue
+  matrix.setMatrixValue("scale(5)")
+  a = matrix.a
+
+DOMMatrixReadOnly.toString
+  css = matrix.toString()

@@ -113,6 +113,8 @@ void enableCompleteCSSFeatures(Settings& settings)
     settings.setCSSTextJustifyEnabled(true);
     // display: ruby, ruby-base, ruby-text (and the two-keyword forms) in author style sheets.
     settings.setCSSRubyDisplayTypesInAuthorStylesEnabled(true);
+    // Filters, paint servers, markers and clip paths in another SVG file or a data: address.
+    settings.setSVGExternalResourcesEnabled(true);
     // corner-shape and its longhands (CSS Borders 4).
     settings.setCSSCornerShapeEnabled(true);
     // A child of a preserve-3d element with backface-visibility: hidden has its own plane (CSS Transforms 2).

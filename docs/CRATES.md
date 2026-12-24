@@ -52,7 +52,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. Only the `Style` engine so far; `Layout` and the output functions are planned |
+| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles, the geometry of elements) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. The `Style` and `Layout` engines work; the output functions are planned |
 
 Several of these do only the first part of their job so far; the [Status](STATUS.md) table says which.
 
@@ -86,7 +86,7 @@ WebIDL (webkit/Source/WebCore/**/*.idl)
 C ABI (stable, handle-based)  ──►  Rust · C++ · Python · Bun · …
 ```
 
-Every interface has a page on [the docs site](https://daftscientist.github.io/margen/), for each supported language.
+Every interface has a page on [the docs site](https://daftscientist.github.io/margen/), for each supported language. It says on every member whether it works today: the `Window` with its `Style` and `Layout` engines does, the output functions do not yet.
 
 The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API. The table is in order of priority: the first seven are essential, the next five recommended, and Canvas optional.
 

@@ -126,6 +126,16 @@ function optionalU32(value) {
   return value === null || value === undefined ? 0 : 1n | (BigInt(value >>> 0) << 32n);
 }
 
+/** `margen_optional_f64`, in memory of its own: a flag, then the number. Only `undefined` leaves it out; null is 0, as on the web. */
+function optionalF64(value) {
+  const optional = library.memory(16);
+  if (value !== undefined) {
+    optional.view.setUint8(0, 1);
+    optional.view.setFloat64(8, Number(value), true);
+  }
+  return optional;
+}
+
 function optionalBool(value) {
   return value === undefined ? 0 : value ? 0x101 : 1;
 }
@@ -880,6 +890,7 @@ module.exports = {
   nullableStr,
   numbers,
   optionalBool,
+  optionalF64,
   optionalHandle,
   optionalStr,
   optionalU32,

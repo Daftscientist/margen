@@ -1,5 +1,3 @@
-wpt-reftest	css/css-borders/corner-shape/corner-shape-backdrop-filter-overflow.html
-wpt-reftest	css/css-borders/corner-shape/corner-shape-backdrop-filter.html
 wpt-reftest	css/css-borders/corner-shape/corner-shape-bevel-overflow-composite.html
 wpt-reftest	css/css-borders/corner-shape/corner-shape-bevel-overflow.html
 wpt-reftest	css/css-borders/corner-shape/corner-shape-bevel-round-scoop-square-outset.html

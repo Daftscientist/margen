@@ -286,3 +286,172 @@ static void window_batch(margen::Window& window)
     // [example end]
     show_finished();
 }
+
+static void dom_matrix_constructor(margen::Window& window)
+{
+    auto document = window.document();
+    // [example DOMMatrix.constructor]
+    auto matrix = margen::DOMMatrix::create(document, "rotate(90deg)");
+    double b = matrix.b();
+    show_number("b", b);
+    // [example end]
+    show_finished();
+}
+
+static void dom_matrix_from_matrix(margen::Window&)
+{
+    // [example DOMMatrix.fromMatrix]
+    auto matrix = margen::DOMMatrix::from_matrix(margen::DOMMatrixInit { .e = 10, .f = 20 });
+    double e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+}
+
+static void dom_matrix_read_only_constructor(margen::Window& window)
+{
+    auto document = window.document();
+    // [example DOMMatrixReadOnly.constructor]
+    auto matrix = margen::DOMMatrixReadOnly::create(document, "rotate(90deg)");
+    double b = matrix.b();
+    show_number("b", b);
+    // [example end]
+    show_finished();
+}
+
+static void dom_matrix_read_only_from_matrix(margen::Window&)
+{
+    // [example DOMMatrixReadOnly.fromMatrix]
+    auto matrix = margen::DOMMatrixReadOnly::from_matrix(margen::DOMMatrixInit { .e = 10, .f = 20 });
+    double e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+}
+
+static void dom_matrix_multiply_self(margen::Window& window)
+{
+    auto matrix = make_dom_matrix(window);
+    // [example DOMMatrix.multiplySelf]
+    matrix.multiply_self(margen::DOMMatrixInit { .a = 2, .d = 2 });
+    double e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+}
+
+static void dom_matrix_pre_multiply_self(margen::Window& window)
+{
+    auto matrix = make_dom_matrix(window);
+    // [example DOMMatrix.preMultiplySelf]
+    matrix.pre_multiply_self(margen::DOMMatrixInit { .a = 2, .d = 2 });
+    double e = matrix.e();
+    show_number("e", e);
+    // [example end]
+    show_finished();
+}
+
+static void dom_matrix_read_only_multiply(margen::Window& window)
+{
+    auto matrix = make_dom_matrix_read_only(window);
+    // [example DOMMatrixReadOnly.multiply]
+    auto bigger = matrix.multiply(margen::DOMMatrixInit { .a = 2, .d = 2 });
+    double a = bigger.a();
+    show_number("a", a);
+    // [example end]
+    show_finished();
+}
+
+static void dom_matrix_read_only_transform_point(margen::Window& window)
+{
+    auto matrix = make_dom_matrix_read_only(window);
+    // [example DOMMatrixReadOnly.transformPoint]
+    auto moved = matrix.transform_point(margen::DOMPointInit { .x = 1, .y = 1 });
+    double x = moved.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+}
+
+static void dom_point_from_point(margen::Window&)
+{
+    // [example DOMPoint.fromPoint]
+    auto point = margen::DOMPoint::from_point(margen::DOMPointInit { .x = 10, .y = 20 });
+    double x = point.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+}
+
+static void dom_point_read_only_from_point(margen::Window&)
+{
+    // [example DOMPointReadOnly.fromPoint]
+    auto point = margen::DOMPointReadOnly::from_point(margen::DOMPointInit { .x = 10, .y = 20 });
+    double x = point.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+}
+
+static void dom_point_read_only_matrix_transform(margen::Window& window)
+{
+    auto point = make_dom_point_read_only(window);
+    // [example DOMPointReadOnly.matrixTransform]
+    auto moved = point.matrix_transform(margen::DOMMatrixInit { .e = 5 });
+    double x = moved.x();
+    show_number("x", x);
+    // [example end]
+    show_finished();
+}
+
+static void dom_quad_constructor(margen::Window&)
+{
+    // [example DOMQuad.constructor]
+    using Corner = margen::DOMPointInit;
+    auto quad = margen::DOMQuad::create(Corner { 50, 0 }, Corner { 100, 50 }, Corner { 50, 100 }, Corner { 0, 50 });
+    double width = quad.get_bounds().width();
+    show_number("width", width);
+    // [example end]
+    show_finished();
+}
+
+static void dom_quad_from_rect(margen::Window&)
+{
+    // [example DOMQuad.fromRect]
+    auto quad = margen::DOMQuad::from_rect(margen::DOMRectInit { .width = 100, .height = 50 });
+    double width = quad.get_bounds().width();
+    show_number("width", width);
+    // [example end]
+    show_finished();
+}
+
+static void dom_quad_from_quad(margen::Window&)
+{
+    // [example DOMQuad.fromQuad]
+    auto right = std::make_shared<margen::DOMPointInit>(margen::DOMPointInit { .x = 100 });
+    auto quad = margen::DOMQuad::from_quad(margen::DOMQuadInit { .p2 = right });
+    double width = quad.get_bounds().width();
+    show_number("width", width);
+    // [example end]
+    show_finished();
+}
+
+static void dom_rect_from_rect(margen::Window&)
+{
+    // [example DOMRect.fromRect]
+    auto rect = margen::DOMRect::from_rect(margen::DOMRectInit { .x = 10, .width = 100, .height = 50 });
+    double right = rect.right();
+    show_number("right", right);
+    // [example end]
+    show_finished();
+}
+
+static void dom_rect_read_only_from_rect(margen::Window&)
+{
+    // [example DOMRectReadOnly.fromRect]
+    auto rect = margen::DOMRectReadOnly::from_rect(margen::DOMRectInit { .x = 10, .width = 100, .height = 50 });
+    double right = rect.right();
+    show_number("right", right);
+    // [example end]
+    show_finished();
+}

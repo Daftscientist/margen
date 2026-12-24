@@ -167,8 +167,8 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `rendertree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `axtree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore`, `rendertree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `boxlayout` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle` | — | — |
+| `boxlayout` | `margen-wtf`, `margen-abi`, `markdom`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `boxlayout`, `textshape` | — | — |
 | `loader` | `margen-platform`, `margen-abi`, `domtree`, `cssparse`, `cssstyle`, `margen-wtf` | — | — |
 | `load-files` | `loader` | — | — |
 | `stylecompose` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `rendertree`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |

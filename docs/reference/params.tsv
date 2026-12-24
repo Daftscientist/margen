@@ -155,3 +155,116 @@ what_to_show	which kinds of node to show
 where	`"beforebegin"`, `"afterbegin"`, `"beforeend"` or `"afterend"`
 x	how far from the left, in pixels
 y	how far from the top, in pixels
+# --- boxes and places
+CaretPositionFromPointOptions.shadow_roots	the shadow trees to look into as well
+CheckVisibilityOptions.check_opacity	the old name of `opacity_property`
+CheckVisibilityOptions.check_visibility_css	the old name of `visibility_property`
+CheckVisibilityOptions.content_visibility_auto	false when `content-visibility: auto` skips it
+CheckVisibilityOptions.opacity_property	false when `opacity: 0` hides it
+CheckVisibilityOptions.visibility_property	false when `visibility` hides it
+ScrollToOptions.behavior	`"smooth"`, `"instant"` or `"auto"`
+ScrollToOptions.left	how far from the left, in pixels
+ScrollToOptions.top	how far from the top, in pixels
+Element.scrollIntoView.arg	true for the top, false for the bottom, or more settings
+Element.scrollIntoViewIfNeeded.center_if_needed	whether to put it in the middle
+Element.scrollBy.x	how far to the right, in pixels
+Element.scrollBy.y	how far down, in pixels
+ScrollIntoViewOptions.behavior	`"smooth"`, `"instant"` or `"auto"`
+ScrollIntoViewOptions.block	where it ends up from top to bottom: `"start"`, `"center"`, `"end"` or `"nearest"`
+ScrollIntoViewOptions.inline	where it ends up from left to right, in the same words
+DOMPointInit.x	how far from the left
+DOMPointInit.y	how far from the top
+DOMPointInit.z	how far towards you
+DOMPointInit.w	the perspective, 1 for a plain point
+DOMRectInit.x	how far from the left
+DOMRectInit.y	how far from the top
+DOMRectInit.width	the width
+DOMRectInit.height	the height
+DOMQuadInit.p1	the first corner
+DOMQuadInit.p2	the second corner
+DOMQuadInit.p3	the third corner
+DOMQuadInit.p4	the fourth corner
+DOMMatrixInit.a	the same as `m11`
+DOMMatrixInit.b	the same as `m12`
+DOMMatrixInit.c	the same as `m21`
+DOMMatrixInit.d	the same as `m22`
+DOMMatrixInit.e	the same as `m41`
+DOMMatrixInit.f	the same as `m42`
+DOMMatrixInit.m11	column 1, row 1; 1 when left out
+DOMMatrixInit.m12	column 1, row 2; 0 when left out
+DOMMatrixInit.m13	column 1, row 3; 0 when left out
+DOMMatrixInit.m14	column 1, row 4; 0 when left out
+DOMMatrixInit.m21	column 2, row 1; 0 when left out
+DOMMatrixInit.m22	column 2, row 2; 1 when left out
+DOMMatrixInit.m23	column 2, row 3; 0 when left out
+DOMMatrixInit.m24	column 2, row 4; 0 when left out
+DOMMatrixInit.m31	column 3, row 1; 0 when left out
+DOMMatrixInit.m32	column 3, row 2; 0 when left out
+DOMMatrixInit.m33	column 3, row 3; 1 when left out
+DOMMatrixInit.m34	column 3, row 4; 0 when left out
+DOMMatrixInit.m41	column 4, row 1; 0 when left out
+DOMMatrixInit.m42	column 4, row 2; 0 when left out
+DOMMatrixInit.m43	column 4, row 3; 0 when left out
+DOMMatrixInit.m44	column 4, row 4; 1 when left out
+DOMMatrixInit.is_2d	whether it must stay flat
+DOMMatrix.fromMatrix.f	the same as `m42`
+DOMMatrix.fromMatrix.other	the numbers of the other transform
+DOMMatrix.multiplySelf.f	the same as `m42`
+DOMMatrix.multiplySelf.other	the numbers of the other transform
+DOMMatrix.preMultiplySelf.f	the same as `m42`
+DOMMatrix.preMultiplySelf.other	the numbers of the other transform
+DOMMatrixReadOnly.fromMatrix.f	the same as `m42`
+DOMMatrixReadOnly.fromMatrix.other	the numbers of the other transform
+DOMMatrixReadOnly.multiply.f	the same as `m42`
+DOMMatrixReadOnly.multiply.other	the numbers of the other transform
+DOMPointReadOnly.matrixTransform.f	the same as `m42`
+DOMPointReadOnly.matrixTransform.matrix	the numbers of the transform
+DOMMatrix.constructor.init	CSS such as `"rotate(45deg)"`, or 6 or 16 numbers; nothing for a transform that changes nothing
+DOMMatrixReadOnly.constructor.init	CSS such as `"rotate(45deg)"`, or 6 or 16 numbers; nothing for a transform that changes nothing
+DOMPoint.fromPoint.other	the point to copy
+DOMPointReadOnly.fromPoint.other	the point to copy
+DOMRect.fromRect.other	the rectangle to copy
+DOMRectReadOnly.fromRect.other	the rectangle to copy
+DOMQuad.fromRect.other	the rectangle
+DOMQuad.fromQuad.other	the shape to copy
+DOMMatrixReadOnly.rotateFromVector.x	how far the line goes to the right
+DOMMatrixReadOnly.rotateFromVector.y	how far the line goes down
+DOMMatrix.rotateFromVectorSelf.x	how far the line goes to the right
+DOMMatrix.rotateFromVectorSelf.y	how far the line goes down
+DOMMatrixReadOnly.rotateAxisAngle.x	how far the line goes to the right
+DOMMatrixReadOnly.rotateAxisAngle.y	how far the line goes down
+DOMMatrix.rotateAxisAngleSelf.x	how far the line goes to the right
+DOMMatrix.rotateAxisAngleSelf.y	how far the line goes down
+DOMMatrixReadOnly.rotateAxisAngle.z	how far the line goes towards you
+DOMMatrix.rotateAxisAngleSelf.z	how far the line goes towards you
+angle	the angle, in degrees
+rot_x	the angle in degrees; the turn around x when you give more than one
+rot_y	the turn around y, in degrees
+rot_z	the turn around z, in degrees
+scale	how many times larger
+scale_x	how many times wider
+scale_y	how many times taller; as `scale_x` when left out
+scale_z	how many times deeper
+origin_x	the point that stays in place: from the left
+origin_y	the point that stays in place: from the top
+origin_z	the point that stays in place: towards you
+DOMMatrixReadOnly.scaleNonUniform.scale_y	how many times taller
+sx	the angle, in degrees
+sy	the angle, in degrees
+tx	how far to the right
+ty	how far down
+tz	how far towards you
+z	how far towards you
+w	the perspective, 1 for a plain point
+width	the width
+height	the height
+p1	the first corner
+p2	the second corner
+p3	the third corner
+p4	the fourth corner
+point	the point to move
+transform_list	CSS such as `"rotate(45deg)"`
+python:DOMQuad.constructor.x	the fourth corner: how far from the left
+python:DOMQuad.constructor.y	the fourth corner: how far from the top
+python:DOMQuad.constructor.z	the fourth corner: how far towards you
+python:DOMQuad.constructor.w	the fourth corner: its perspective, 1 for a plain point
