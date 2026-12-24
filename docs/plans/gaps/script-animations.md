@@ -76,7 +76,7 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ### 387
 
-**The `Layout` engine cannot lay the page out.** The tests read `offsetTop` or `offsetWidth`, some only to bring the styles up to date, in a document with a box that `boxlayout` does not build yet: multi-column, grid, flex. Every geometry member of such a document fails with the name of the box.
+**The `Layout` engine cannot lay the page out.** The tests read `offsetTop` or `offsetWidth`, some only to bring the styles up to date, in a document with a box that a `Window` does not lay out yet: flex, grid, columns, table captions, a shadow tree. Every geometry member of such a document fails with the name of the box. (`boxlayout` can lay most of them out from a render tree, which a `Window` does not have yet.)
 
 ## The C interface
 
@@ -117,4 +117,4 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ## What passed before and does not now
 
-Some tests passed only because nothing moved: the start or the end of an animation was also what the element showed without one. With animations they get WebKit's real answer, which is another one. They are [KI-70](../../KNOWN-ISSUES.md) and [KI-71](../../KNOWN-ISSUES.md).
+Some tests passed only because nothing moved: the start or the end of an animation was also what the element showed without one. With animations they get WebKit's real answer, which is another one. They are [KI-70](../../KNOWN-ISSUES.md). [KI-71](../../KNOWN-ISSUES.md) are those that changed because the pages can read positions and sizes now.
