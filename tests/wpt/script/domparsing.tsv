@@ -4,9 +4,7 @@ DOMParser-parseFromString-xml-parsererror.html	0/23	1iFE5B5c8Bx78CD9GmXRMynTMzF6
 XMLSerializer-serializeToString.html	0/33	6bA16jPw6pgj8KAU9-J7AVQeBtjJCqfiFwpSG0ItGNxQGuF5KCvGKPVSLw8MM05rRrtcRv0MTMVhTjIZUc0AYhUgZvR-bHMobcQAdSHrfAzUfNt-gp18qH0dttOTvbozww_f
 all-stream-methods-with-trusted-types-no-policy.html	0/38	-tWy4zAt6XK37hns8YGPABoHDrQhE_8sHANcJpFIJq5pLXbpRh2NW0eLW4EFXLqbZdvia-8obS0me7NlfkKIhguChkRcilSSkfNfmUTomWnOnx2VnzdsphNNqd-rtXs1uIWcuLdUvGP3x69pyQ39zhST
 createContextualFragment-external-scripts-async.html	0/1	OMn4
-createContextualFragment-xhtml.xhtml	2/4	1x55JxXS
-	F	Stripping must recurse t…ml> elements~3MFc
-	F	The <head> and <body> ne…stripped too~4wPT
+createContextualFragment-xhtml.xhtml	4/4	1x553MFc4wPTJxXS
 createContextualFragment.html	34/35	36Ui3Pq93mJa58WW7DDW7cJADBLHEAtoHXjNHbYdIKb4Jec6K--TLZr4MOJHQkTOSUnuSZGqU6SmaeVPavIIbgQmecpUkjQ_l8h3mMA7o4q-oYcbraoXvAGSvRNIw9DYyFIxyqpd
 	F	<script>s should be run … not before)~TPrq
 html-insertion-methods-html-element.html	0/27	079q1MfL1evc2n0334lT3Lta47DE6hxH9DtCD4jzDwaEErfKF3mAGSYcIDAaUlcpWeqNX-YQf47dgLGnm_Vdn3X-nAPIsTy1tdVIu-zFzmqg

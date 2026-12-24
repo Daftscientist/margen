@@ -27,8 +27,7 @@ CSSKeyframeRule-keyText.html	6/11	0BK-AFq6hs3Ttrc1w5_CyIf3
 	F	setter normalizes comma-separated from/to
 	F	setter throws SyntaxError for empty string
 	F	setter throws SyntaxErro…lid selector~P2Cw
-CSSKeyframeRule.html	1/2	9ytr
-	F	CSSKeyframeRule: style p…PutForwards]~wHeA
+CSSKeyframeRule.html	2/2	9ytrwHeA
 CSSKeyframesRule-appendRule-invalid.html	4/4	KynmNZi_j6SzzGlY
 CSSKeyframesRule-appendRule-multiple.html	2/2	7f4Fa7vu
 CSSKeyframesRule-deleteRule-detach.html	2/2	7opzeY8r
@@ -91,10 +90,7 @@ CSSStyleRule-set-selectorText.html	82/82
 	+	u2Da_uK
 	+	wAJ8
 	+	zbGqyZ0
-CSSStyleRule.html	7/10	-ivN0MwD1vQm3NEWdwqNfZjthacf
-	F	Assigning to CSSStyleRul… same object~hWLg
-	F	CSSStyleRule's style has [PutForwards]
-	F	Writability of CSSRule attributes
+CSSStyleRule.html	10/10	-ivN0MwD1vQm3NEWcnpGdwqNfZjthWLghacfk_PV
 CSSStyleSheet-constructable-baseURL.html	2/3	VbTKv-LC
 	F	Constructing sheet with …AllowedError~ac4p
 CSSStyleSheet-constructable-cssRules.html	0/1	yl9j
@@ -152,9 +148,9 @@ HTMLLinkElement-disabled-001.html	1/3	FPsP
 HTMLLinkElement-load-event.html	0/1	NE6I
 HTMLStyleElement-load-event.html	0/1	sXoG
 MediaList-parsing.html	13/13	-RYT1Z6nCGEwFzUbIiHKK_LWP5T4Q5lla4t-aNHCbiwQiDfIs95t
-MediaList.html	0/1	6aXU
+MediaList.html	1/1	6aXU
 MediaList2.xhtml	5/5	Mk2fXWVBZdHWlyBjuY0A
-MutationObserver-style.html	0/2	3-XDskMc
+MutationObserver-style.html	2/2	3-XDskMc
 StyleSheet-properties.html	14/35	0BLr0KMB2Pb0Dl2VFObPIvgFNJhKQHZTRCgTTrRocW2fdKHug25wqUfG
 	F	<link>: cssRules is a CS…t with rules~LUGc
 	F	<link>: disabled is false initially
@@ -227,14 +223,9 @@ css-style-declaration-modifications.html	4/4	2rTMFXa1_TCUiUDF
 css-style-reparse.html	2/2	QWvma1r9
 cssimportrule-parent.html	0/1	R6Z6
 cssimportrule-sheet-identity.html	0/1	JCD7
-cssimportrule.html	4/12	-ivN840j_ltKhacf
-	F	CSSImportRule : MediaLis…PutForwards]~O1ES
+cssimportrule.html	9/12	-ivN7ui2840jB7w-O1ES_ltKcg3MhacftpsG
 	F	CSSImportRule.styleSheet…ts condition~VrvU
 	F	CSSStyleDeclaration cssT…PutForwards]~THjY
-	F	Existence and writabilit…e attributes~7ui2
-	F	Existence and writabilit…e attributes~tpsG
-	F	Existence and writabilit…xt attribute~cg3M
-	F	StyleSheet : MediaList m…PutForwards]~B7w-
 	F	Values of CSSImportRule attributes
 cssom-cssText-serialize.html	1/1	OGm7
 cssom-cssstyledeclaration-set.html	1/1	MNS4
@@ -327,8 +318,7 @@ cssstyledeclaration-setter-declarations.html	4/4	TdSMbprqdFwJzyqk
 cssstyledeclaration-setter-form-controls.html	8/8	3JHp7lOsDN_FErN8Hw92REX1XRpiXfvP
 cssstyledeclaration-setter-logical.html	1/1	nRxF
 delete-namespace-rule-when-child-rule-exists.html	1/1	p88W
-escape.html	8/10	7l11AfNGDJKAQ0hBfMx9qvqRw-sMxThm
-	F	Number of arguments
+escape.html	9/10	7l11AfNGDJKAQ0hBfMx9gDhQqvqRw-sMxThm
 	F	Surrogates
 flex-serialization.html	4/5	I5jEcDVjhPJ3vfHn
 	F	Single value flex with n…e correctly.~2Rke
@@ -341,7 +331,8 @@ font-variant-shorthand-serialization.html	7/7	-zuCCe7lHId7IARLeb7lgVS_qGcX
 functional-values-comma.html	7/7	70bu8qtQEvT0Ix81TDQAUY-_loNT
 getComputedStyle-animations-replaced-into-ib-split.html	0/1	EDC_
 getComputedStyle-basic.html	4/4	8zt2Iv0aaxsbvSbu
-getComputedStyle-calc.html	0/5	291d63BPa6oDje2HsDn4
+getComputedStyle-calc.html	4/5	291da6oDje2HsDn4
+	F	getComputedStyle() retur…100% - 40px)~63BP
 getComputedStyle-detached-subtree.html	1/2	QeU2
 	E	
 getComputedStyle-display-none-001.html	1/2	uJIA
@@ -433,11 +424,9 @@ medialist-mutation-after-owner-gc.html	3/10	THKOXWcIpxEf
 	N	CSSStyleSheet media: med…ter owner GC~Wssk
 nested-import-namespace-invalid.html	4/4	0MoDhBD5iIH0orUB
 overflow-serialization.html	10/10	7ezZJAy9N7ZsNyOoOWgnO_8zit4PmDtcmnE-oD7L
-page-descriptors.html	5/21	Qck4aplYlltVo766voQL
+page-descriptors.html	7/21	JpHzQck4SOueaplYlltVo766voQL
 	F	@page page-orientation d… from script~3PMX
 	F	@page page-orientation d…zed from CSS~MZ_c
-	F	@page size descriptor ca… from script~SOue
-	F	@page size descriptor is…zed from CSS~JpHz
 	F	CSSPageDescriptors does … descriptors~Y66D
 	F	CSSPageDescriptors exposes "margin"
 	F	CSSPageDescriptors exposes "margin-bottom"
@@ -581,10 +570,7 @@ style-set-custom-property-priority.html	3/3	ADREaxsbdl9M
 style-set-custom-property.html	1/1	bXHP
 style-set-property.html	20/21	0e402UN_3RnN5T_I6bZABk4cCjlUNg9CNh6GYw1Jbe4Xc4vEe84MfZPlnUscoW18pLGdpeHqwztuzqIh
 	F	set toString() returning…tom property~MwyN
-style-sheet-interfaces-001.html	2/7	1N4dRI5E
-	F	CSSStyleSheet_properties
-	F	CSSStyleSheet_property_values
-	F	StyleSheet_properties
+style-sheet-interfaces-001.html	5/7	1N4dH2f7RI5EjY0TuX3C
 	F	StyleSheet_property_values
 	F	sheet_property
 style-sheet-interfaces-002.html	2/2	5vT_lQ1K
@@ -603,5 +589,5 @@ ttwf-cssom-doc-ext-load-tree-order.html	1/6	ZM2e
 	F	styleSheets item 1 title must be zebra
 	F	styleSheets.length must be 5
 ttwf-cssom-document-extension.html	1/1	E-jf
-variable-names.html	0/6	CyUFIvfbOrO-PWQ1YImSod0_
+variable-names.html	6/6	CyUFIvfbOrO-PWQ1YImSod0_
 xml-stylesheet-pi-in-doctype.xhtml	1/1	Q0Yv

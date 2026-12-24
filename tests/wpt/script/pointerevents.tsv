@@ -22,11 +22,14 @@ mouse-pointer-boundary-events-for-shadowdom.html	0/1	YRTE
 parsing/touch-action-computed.html	6/6	6oIpIUW8O0oNQ2_rnwtayd-l
 parsing/touch-action-invalid.html	3/3	H0LnbtyVpDzt
 parsing/touch-action-valid.html	6/6	-FqS13IX9PdIa_nXcbBoo_vW
+persistentDeviceId/get-persistendeviceid-from-pointer-event.tentative.html	0/1	62VV
+persistentDeviceId/get-persistendeviceid-from-pointer-mouse-event.tentative.html	0/1	62VV
 pointer_boundary_events_after_removing_last_over_element_through_innerhtml.html	0/2	izy1rtku
 pointerevent-boundary-event-target-when-hover-generates-content-under-pointer.html	0/1	gbAY
 pointerevent-drag-interaction.html	0/5	47DEEGU3jZUqwLI8xDJV
 pointerevent_auxclick_is_a_pointerevent.html	0/2	GN5WbiYv
 pointerevent_boundary_events_attributes_during_drag.html	0/1	8iTU
+pointerevent_boundary_events_before_pointerrawupdate.https.html	0/1	ELmH
 pointerevent_boundary_events_in_capturing.html	0/1	HjAe
 pointerevent_boundary_events_modifier_no_pointer_movement.html	0/2	Ei4KLzlF
 pointerevent_boundary_events_on_image_map.html	0/8	CDfXRaXmRansgon-ogl0si7Nw-QNyMJY
@@ -38,6 +41,7 @@ pointerevent_capture_suppressing_mouse.html	0/2	SxsBwDBk
 pointerevent_capture_touch_and_release_at_got_capture.html	0/1	gX6E
 pointerevent_click_is_a_pointerevent.html	0/4	3wQo47DEMh3zubM1
 pointerevent_click_on_chorded_mouse_button.tentative.html	0/2	R1wXqb3I
+pointerevent_coalesced_movement.https.html	0/1	uHSw
 pointerevent_constructor.html	0/1	sdgN
 pointerevent_constructor.https.html	0/1	sdgN
 pointerevent_contextmenu_is_a_pointerevent.html	0/2	8XskTQRA
@@ -45,7 +49,7 @@ pointerevent_element_haspointercapture.html	0/1	Dj-Z
 pointerevent_mouse_capture_change_hover.html	0/3	-cKXe_ofkzTW
 pointerevent_multi_touch_pointerdown_prevented.html	0/2	_PrhkZBF
 pointerevent_multiple_pointerover_no_pointer_movement.html	0/1	5Shk
-pointerevent_on_event_handlers.html	0/31	2Zhu47DE5fHS6cmDBXppDcCjDrt_KGYqKOfaMUa_QP1bQp-pT2-WVoNfXSD-XSnNXc4oYWvdYwDUdwAhgOXyi_ZXkOkhk_G9lXlEn28PoqR3pVWUuF6luNfGzpk6
+pointerevent_on_event_handlers.html	30/30	2Zhu5fHS6cmDBXppDcCjDrt_KGYqKOfaMUa_QP1bQp-pT2-WVoNfXSD-XSnNXc4oYWvdYwDUdwAhgOXyi_ZXkOkhk_G9lXlEn28PoqR3pVWUuF6luNfGzpk6
 pointerevent_pointer_boundary_events_after_reappending_last_over_target.html	0/3	-QI-8DoPc3w4
 pointerevent_pointer_boundary_events_after_removing_last_over_element.html	0/2	UslnzVV-
 pointerevent_pointercapture_in_frame.html	0/6	LRsiSvYLY1nwgcjrpDevxIMg
@@ -63,6 +67,8 @@ pointerevent_pointerrawupdate_changes_pointer_capture.https.html	1/6	72_P
 	F	Setting pointer capture …ntercapture`~EcCL
 	F	Setting pointer capture …ntercapture`~iowx
 pointerevent_pointerrawupdate_coalesced_events_attributes.https.html	0/1	WNLI
+pointerevent_pointerrawupdate_flush_pointercapture.https.html	0/1	2NOD
+pointerevent_pointerrawupdate_remove_target.https.html	0/3	Uv6mh6rruKtg
 pointerevent_range_input.html	0/5	Ga7rIyHHkNfPpqUtz0_Q
 pointerevent_root_computed_style.html	1/1	6-MB
 pointerevent_root_hit_test.html	0/1	GwSu
@@ -89,4 +95,5 @@ pointerevent_touch-action-verification.html	25/37	38nG4HrLA1MABHBbCFtsEGmLI3ZwN0
 	F	explicit-pan-up-pan-right
 pointerevent_touch-adjustment_click_target.html	1/2	sTXi
 	E	
+pointermove_after_pointerover_target_removed.tentative.html	0/4	0GG_EFtUI4u6n0_I
 pointerup_button_value_matches_corresponding_pointerdown.html	0/1	CO3q

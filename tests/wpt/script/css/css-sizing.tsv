@@ -2811,7 +2811,7 @@ min-width-max-width-precedence.html	0/1	b4Mf
 min-width-min-content-contribution.html	0/6	-MhZCj4GF58JFC-wnZ-spYRj
 parsing/max-size-shorthand.html	15/15	4SrDEaPSEyttIkLJLs6hO5dQPwjbY1UkYrzfePxqkULVlQEkqaLWsAruujSD
 parsing/min-size-shorthand.html	15/15	4D0o7AFYBgguCNVoH4tXI0HaJUJiOEzsYXTcaI_InflMqWwaqn_QsyZBt_5t
-parsing/size-shorthand.html	0/12	0pW83bbF3gS08i1NDT_TGFX8JWq4TULgeZKdfksxh41QmzLj
+parsing/size-shorthand.html	12/12	0pW83bbF3gS08i1NDT_TGFX8JWq4TULgeZKdfksxh41QmzLj
 parsing/stretch-function.html	48/100	-J3V2Q5h3R934uJa8l2f9Efv9UamAFt6BjMSD-lvD8tjFiFoGrLgGzvHLGfOMWRTN7HMNnFrQD6_RPAlR_iPSxkxUecbVx3-W09hW89CWQNFWRfRYKlJYvI3_PtUak1Ee6rdeG8SgHW4i7NRk5azleQ-m-3Tp6OYpObFrzO9w2oMxP7xxcTKy_viyyM1zkLQ
 	F	Property max-height value 'stretch(10px)'
 	F	Property max-height value 'stretch(20%)'
@@ -2879,14 +2879,11 @@ responsive-iframe/parsing/frame-sizing-valid.html	0/5	-7Iu5JHSGzJFQTfnogyC
 responsive-iframe/responsive-iframe-icb.html	0/1	9iRg
 responsive-iframe/responsive-iframe-navigation.html	0/1	YHgL
 responsive-iframe/responsive-iframe-request-resize-error.html	0/3	47DEXW2hmasm
-size-shorthand-serialization.tentative.html	6/15	6tz_MU10N05ENbnDa0z1aRZ3
+size-shorthand-serialization.tentative.html	9/15	6tz_MU10N05ENbnD__e7a0z1aRZ3inEbwtpY
 	F	Content authored with ma… as max-size~IYOB
 	F	Content authored with mi… as min-size~2YCB
-	F	Content authored with si… not as size~__e7
 	F	Equal max-width and max-… serializing~WUIA
 	F	Equal min-width and min-… serializing~1O4I
-	F	The size shorthand expan…ht longhands~wtpY
-	F	The size shorthand value…ropertyValue~inEb
 	F	max-width and max-height… serializing~--uE
 	F	min-width and min-height… serializing~WdIU
 stretch/abspos-inline-containing-block.html	0/2	9_A9_MAQ

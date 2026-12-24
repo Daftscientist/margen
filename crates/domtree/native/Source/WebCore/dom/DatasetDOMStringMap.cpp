@@ -27,9 +27,11 @@
 #include "DatasetDOMStringMap.h"
 
 #include "ElementInlines.h"
+#include "NameValidation.h"
 #include <wtf/ASCIICType.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>
+#include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -135,9 +137,9 @@ bool DatasetDOMStringMap::isSupportedPropertyName(const String& propertyName) co
     if (attributes.size() == 1) {
         // Avoid creating AtomString when there is only one attribute.
         auto& attribute = attributes[0];
-        if (convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
+        if (isValidAttributeName(attribute.localName()) && convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
             return true;
-    } else {
+    } else if (isValidPropertyName(propertyName)) {
         auto attributeName = convertPropertyNameToAttributeName(propertyName);
         for (auto& attribute : attributes) {
             if (attribute.localName() == attributeName)
@@ -173,9 +175,10 @@ const AtomString* DatasetDOMStringMap::item(const String& propertyName) const
         if (attributes.size() == 1) {
             // Avoid creating AtomString when there is only one attribute.
             auto& attribute = attributes[0];
-            if (convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
+            if (isValidAttributeName(attribute.localName()) && convertAttributeNameToPropertyName(attribute.localName()) == propertyName)
                 return &attribute.value();
-        } else {
+        } else if (isValidPropertyName(propertyName)) {
+            // A property such as "foo-bar" names no attribute: data-foo-bar is the property "fooBar".
             AtomString attributeName = convertPropertyNameToAttributeName(propertyName);
             for (auto& attribute : attributes) {
                 if (attribute.localName() == attributeName)
@@ -198,11 +201,20 @@ ExceptionOr<void> DatasetDOMStringMap::setNamedItem(const String& name, const At
 {
     if (!isValidPropertyName(name))
         return Exception { ExceptionCode::SyntaxError };
-    return protect(element())->setAttribute(convertPropertyNameToAttributeName(name), value);
+    auto attributeName = convertPropertyNameToAttributeName(name);
+    if (!NameValidation::isValidAttributeName(attributeName))
+        return Exception { ExceptionCode::InvalidCharacterError, makeString("Invalid attribute name: '"_s, attributeName, '\'') };
+    // An attribute of the same qualified name in a namespace is another attribute, and stays as it is
+    // (https://html.spec.whatwg.org/#dom-domstringmap-setitem, "set an attribute value").
+    protect(element())->setAttribute(QualifiedName { nullAtom(), attributeName, nullAtom() }, value);
+    return { };
 }
 
 bool DatasetDOMStringMap::deleteNamedProperty(const String& name)
 {
+    // Such a name is never a property of the map, though an attribute may be spelled that way.
+    if (!isValidPropertyName(name))
+        return false;
     return protect(element())->removeAttribute(convertPropertyNameToAttributeName(name));
 }
 
