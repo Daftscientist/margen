@@ -91,13 +91,12 @@ void LegacyRenderSVGContainer::paintImplementation(PaintInfo& paintInfo, const L
             childPaintInfo.eventRegionContext()->popTransform();
     }
 
-    
+    // SVG paints outlines in the foreground phase, after the content they are around, as LegacyRenderSVGShape does.
     // FIXME: This really should be drawn from local coordinates, but currently we hack it
     // to avoid our clip killing our outline rect. Thus we translate our
     // outline rect into parent coords before drawing.
     // FIXME: This means our focus ring won't share our rotation like it should.
-    // We should instead disable our clip during PaintPhase::Outline
-    if (paintInfo.phase == PaintPhase::SelfOutline && style().usedOutlineWidth() && style().usedVisibility() == Visibility::Visible) {
+    if (paintInfo.phase == PaintPhase::Foreground && style().usedOutlineWidth() && style().usedVisibility() == Visibility::Visible) {
         IntRect paintRectInParent = enclosingIntRect(localToParentTransform().mapRect(repaintRect));
         paintOutline(paintInfo, paintRectInParent);
     }

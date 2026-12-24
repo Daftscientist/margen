@@ -32,6 +32,8 @@
 
 #include <WebCore/SvgGeometryShared.h>
 
+#include "CSSFilterRenderer.h"
+#include "GraphicsContextSwitcher.h"
 #include "ImageBuffer.h"
 #include "LegacyRenderSVGImage.h"
 #include "LegacyRenderSVGResourceClipper.h"
@@ -42,6 +44,7 @@
 #include "PaintInfo.h"
 #include "PathOperation.h"
 #include "RenderElementInlines.h"
+#include "RenderObjectInlines.h"
 #include "RenderLayer.h"
 #include "RenderSVGText.h"
 #include "RenderView.h"
@@ -51,6 +54,7 @@
 #include "SVGResources.h"
 #include "SVGResourcesCache.h"
 #include "Settings.h"
+#include "StyleFilter.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <numbers>
 #include <wtf/MathExtras.h>
@@ -67,6 +71,7 @@ SVGRenderingContext::SVGRenderingContext(SVGRenderingContext&& other)
     , m_paintInfo { other.m_paintInfo }
     , m_savedContext { other.m_savedContext }
     , m_filter { other.m_filter }
+    , m_filterFunctions { WTF::move(other.m_filterFunctions) }
     , m_savedPaintRect { other.m_savedPaintRect }
     , m_renderingFlags { std::exchange(other.m_renderingFlags, 0) }
     , m_pathClippingIsEntirelyWithinRendererContents { other.m_pathClippingIsEntirelyWithinRendererContents }
@@ -81,7 +86,11 @@ SVGRenderingContext::~SVGRenderingContext()
 
     ASSERT(m_renderer && m_paintInfo);
 
-    if (m_renderingFlags & EndFilterLayer) {
+    if (m_filterFunctions) {
+        m_filterFunctions->endDrawSourceImage(*m_savedContext, DestinationColorSpace::SRGB());
+        m_paintInfo->setContext(*m_savedContext);
+        m_paintInfo->rect = m_savedPaintRect;
+    } else if (m_renderingFlags & EndFilterLayer) {
         ASSERT(m_filter);
         GraphicsContext* contextPtr = &m_paintInfo->context();
         m_filter->postApplyResource(*m_renderer, contextPtr, { }, nullptr, nullptr);
@@ -156,6 +165,7 @@ void SVGRenderingContext::prepareToRenderSVGContent(RenderElement& renderer, Pai
         resources = SVGResourcesCache::cachedResourcesForRenderer(*m_renderer);
 
     if (!resources) {
+        beginFilterFunctions();
         m_renderingFlags |= RenderingPrepared;
         return;
     }
@@ -200,10 +210,51 @@ void SVGRenderingContext::prepareToRenderSVGContent(RenderElement& renderer, Pai
             // at the time of the initial paint (due to scrolling, window size, etc.) will never
             // be drawn.
             m_paintInfo->rect = IntRect(m_filter->drawingRegion(*m_renderer));
-        }
+        } else if (!m_filter)
+            beginFilterFunctions();
     }
 
     m_renderingFlags |= RenderingPrepared;
+}
+
+// A single url() is the element's filter resource. Everything else that `filter` can hold is drawn here: the element goes
+// into a picture of its own, which the destructor draws through the filter.
+void SVGRenderingContext::beginFilterFunctions()
+{
+    auto& filter = m_renderer->style().filter();
+    if (filter.isNone() || filter.isReferenceFilter())
+        return;
+
+    // The layer of the root has its filter. The other elements have a layer only in the layer-based SVG engine.
+    if (m_renderer->isLegacyRenderSVGRoot() || isRenderingMaskImage(*m_renderer) || m_renderer->settings().layerBasedSVGEngineEnabled())
+        return;
+
+    auto sourceRect = m_renderer->strokeBoundingBox();
+    auto absoluteTransform = calculateTransformationToOutermostCoordinateSystem(*m_renderer);
+    if (sourceRect.isEmpty() || !absoluteTransform.isInvertible())
+        return;
+
+    FloatSize scale(absoluteTransform.xScale(), absoluteTransform.yScale());
+    ImageBuffer::sizeNeedsClamping(sourceRect.size(), scale);
+
+    auto referenceBox = m_renderer->objectBoundingBox();
+    auto outsets = CSSFilterRenderer::calculateOutsets(*m_renderer, filter, referenceBox);
+    auto filterRegion = sourceRect;
+    filterRegion.expand({ static_cast<float>(outsets.top()), static_cast<float>(outsets.right()), static_cast<float>(outsets.bottom()), static_cast<float>(outsets.left()) });
+
+    auto& context = m_paintInfo->context();
+    RefPtr filterRenderer = CSSFilterRenderer::create(*m_renderer, filter, { .referenceBox = referenceBox, .filterRegion = filterRegion, .scale = scale }, m_renderer->viewHost().preferredFilterRenderingModes(context), { }, context);
+    if (!filterRenderer)
+        return;
+
+    m_filterFunctions = GraphicsContextSwitcher::create(context, sourceRect, DestinationColorSpace::SRGB(), WTF::move(filterRenderer));
+    m_savedContext = &context;
+    m_savedPaintRect = m_paintInfo->rect;
+    m_renderingFlags |= EndFilterLayer;
+    m_filterFunctions->beginDrawSourceImage(context);
+    m_paintInfo->setContext(*m_filterFunctions->drawingContext(context));
+    // The filter can bring a part of the element into view that is not in the painted rectangle.
+    m_paintInfo->rect = enclosingIntRect(sourceRect);
 }
 
 void SVGRenderingContext::renderSubtreeToContext(GraphicsContext& context, RenderElement& item, const AffineTransform& subtreeContentTransformation)

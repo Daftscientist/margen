@@ -886,6 +886,91 @@ void GraphicsContextSkia::concatProjection(const TransformationMatrix& transform
         m_projection = projection;
 }
 
+// Draws with the pixels of an image where the matrix puts them side by side with those of the canvas, and blends them elsewhere.
+static SkSamplingOptions samplingFor(const SkMatrix& matrix)
+{
+    auto isOne = [](float factor) { return SkScalarNearlyEqual(factor, 1, 1e-4f); };
+    if (matrix.isScaleTranslate() && isOne(matrix.getScaleX()) && isOne(matrix.getScaleY()))
+        return SkSamplingOptions(SkFilterMode::kNearest);
+    return SkSamplingOptions(SkFilterMode::kLinear, SkMipmapMode::kLinear);
+}
+
+RefPtr<ImageBuffer> GraphicsContextSkia::copyOfDrawing(const FloatRect& area, const FloatSize& scale, const FloatBoxExtent& mirroredMargin)
+{
+    const SkMatrix matrix = m_canvas.getTotalMatrix();
+    SkMatrix inverse;
+    if (!matrix.invert(&inverse))
+        return nullptr;
+
+    // The canvas has pixels to read when it draws into a bitmap, which is always the case without a GPU.
+    SkImageInfo info;
+    size_t rowBytes = 0;
+    SkIPoint origin;
+    const void* pixels = m_canvas.accessTopLayerPixels(&info, &rowBytes, &origin);
+    if (!pixels)
+        return nullptr;
+
+    const auto layerBounds = SkIRect::MakeXYWH(origin.x(), origin.y(), info.width(), info.height());
+    // With the pixels around it, which are blended into those at the edges when the matrix turns or scales.
+    auto copiedBounds = matrix.mapRect(skRect(area)).makeOutset(1, 1).roundOut();
+    SkPixmap copied;
+    if (!copiedBounds.intersect(layerBounds) || !SkPixmap(info, pixels, rowBytes).extractSubset(&copied, copiedBounds.makeOffset(-origin.x(), -origin.y())))
+        return nullptr;
+    auto image = SkImages::RasterFromPixmapCopy(copied);
+    if (!image)
+        return nullptr;
+    const auto imageToUser = SkMatrix::Concat(inverse, SkMatrix::Translate(copiedBounds.left(), copiedBounds.top()));
+
+    auto bufferArea = area;
+    bufferArea.expand(mirroredMargin);
+    RefPtr buffer = createScaledImageBuffer(bufferArea, scale, DestinationColorSpace::SRGB(), RenderingMode::Unaccelerated);
+    if (!buffer)
+        return nullptr;
+    auto& canvas = *buffer->context().platformContext();
+    const SkMatrix userToBuffer = canvas.getTotalMatrix();
+
+    auto drawImage = [&](SkCanvas& target, const SkMatrix& imageToTarget) {
+        SkAutoCanvasRestore restore(&target, true);
+        target.setMatrix(imageToTarget);
+        target.drawImage(image, 0, 0, samplingFor(imageToTarget));
+    };
+
+    if (mirroredMargin.isZero()) {
+        drawImage(canvas, SkMatrix::Concat(userToBuffer, imageToUser));
+        return buffer;
+    }
+
+    // The area is a tile of its own, without what lies next to it. A part outside the picture has no pixels: the mirror
+    // is then at the edge of the picture.
+    auto tileArea = area;
+    if (matrix.isScaleTranslate())
+        tileArea.intersect(floatRect(inverse.mapRect(SkRect::Make(layerBounds))));
+    if (tileArea.isEmpty())
+        return nullptr;
+    // An area that is smaller than a pixel of the copy still fills the one pixel of its tile: the tile has the average colour.
+    const FloatSize tileScale { std::max(scale.width(), 1 / tileArea.width()), std::max(scale.height(), 1 / tileArea.height()) };
+    tileArea.scale(tileScale);
+    auto tileBounds = roundedIntRect(tileArea);
+    tileBounds.setSize(tileBounds.size().expandedTo({ 1, 1 }));
+    auto tile = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(tileBounds.width(), tileBounds.height(), SkColorSpace::MakeSRGB()));
+    if (!tile)
+        return nullptr;
+    SkMatrix userToTile = SkMatrix::Scale(tileScale.width(), tileScale.height());
+    userToTile.postTranslate(-tileBounds.x(), -tileBounds.y());
+    SkMatrix tileToUser;
+    if (!userToTile.invert(&tileToUser))
+        return nullptr;
+    drawImage(*tile->getCanvas(), SkMatrix::Concat(userToTile, imageToUser));
+
+    const auto tileToBuffer = SkMatrix::Concat(userToBuffer, tileToUser);
+    SkPaint paint;
+    paint.setShader(tile->makeImageSnapshot()->makeShader(SkTileMode::kMirror, SkTileMode::kMirror, samplingFor(tileToBuffer), &tileToBuffer));
+    SkAutoCanvasRestore restore(&canvas, true);
+    canvas.resetMatrix();
+    canvas.drawPaint(paint);
+    return buffer;
+}
+
 void GraphicsContextSkia::saveLayer(float opacity, CompositeMode compositeMode)
 {
     pushSkiaState();

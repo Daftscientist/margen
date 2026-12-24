@@ -76,6 +76,9 @@ static constexpr uint32_t cMaxFrameCount = (1 << 18) - 1;
 static constexpr uint32_t cMaxPNGSize = 1000000;
 static constexpr size_t cMaxDecodedPixels = cMaxPNGSize * cMaxPNGSize;
 
+// The bytes every PNG file starts with, before its first chunk.
+static constexpr size_t signatureSize = 8;
+
 // Called if the decoding of the image fails.
 static void PNGAPI decodingFailed(png_structp png, png_const_charp)
 {
@@ -150,8 +153,9 @@ public:
         , m_hasAlpha(false)
     {
         png_set_progressive_read_fn(m_png, decoder, headerAvailable, rowAvailable, pngComplete);
-        png_byte apngChunks[]= {"acTL\0fcTL\0fdAT\0"};
-        png_set_keep_unknown_chunks(m_png, 1, apngChunks, 3);
+        // The chunks of an animation, and the one that names the colour space, which libpng reads itself only since 1.6.45.
+        png_byte ownChunks[] = { "acTL\0fcTL\0fdAT\0cICP\0" };
+        png_set_keep_unknown_chunks(m_png, 1, ownChunks, 4);
         png_set_read_user_chunk_fn(m_png, static_cast<png_voidp>(decoder), readChunks);
         decoder->init();
     }
@@ -179,11 +183,16 @@ public:
         if (setjmp(JMPBUF(m_png)))
             return decoder->setFailed();
 
-        auto bytesToSkip = m_readOffset;
-        auto bytesToUse = data.size() - bytesToSkip;
-        m_readOffset += bytesToUse;
-        m_currentBufferSize = m_readOffset;
-        png_process_data(m_png, m_info, reinterpret_cast<png_bytep>(const_cast<uint8_t*>(data.span().subspan(bytesToSkip).data())), bytesToUse);
+        m_isPaused = false;
+        while (!m_isPaused && m_readOffset < data.size()) {
+            auto [end, resumeAt] = nextReadableRange(data.span());
+            if (end <= m_readOffset && resumeAt <= m_readOffset)
+                break;
+            auto bytes = data.span().subspan(m_readOffset, end - m_readOffset);
+            m_readOffset = resumeAt;
+            m_currentBufferSize = end;
+            png_process_data(m_png, m_info, reinterpret_cast<png_bytep>(const_cast<uint8_t*>(bytes.data())), bytes.size());
+        }
         // We explicitly specify the superclass encodedDataStatus() because we
         // merely want to check if we've managed to set the size, not
         // (recursively) trigger additional decoding if we haven't.
@@ -196,8 +205,14 @@ public:
     png_structp pngPtr() const { return m_png; }
     png_infop infoPtr() const { return m_info; }
 
-    void setReadOffset(unsigned offset) { m_readOffset = offset; }
-    unsigned currentBufferSize() const { return m_currentBufferSize; }
+    // Stops reading. The next call of decode() goes on at the offset.
+    void pauseAt(size_t offset)
+    {
+        m_readOffset = offset;
+        m_nextChunkOffset = signatureSize;
+        m_isPaused = true;
+    }
+    size_t currentBufferSize() const { return m_currentBufferSize; }
     bool decodingSizeOnly() const { return m_decodingSizeOnly; }
     void setHasAlpha(bool hasAlpha) { m_hasAlpha = hasAlpha; }
     bool hasAlpha() const { return m_hasAlpha; }
@@ -206,10 +221,43 @@ public:
     void createInterlaceBuffer(int size) { m_interlaceBuffer = makeUniqueArray<png_byte>(size); }
 
 private:
+    struct ReadableRange {
+        size_t end; // Give libpng the bytes from m_readOffset to here,
+        size_t resumeAt; // and go on from here, which may be past the bytes there are so far.
+    };
+
+    // libpng stops with an error at a chunk whose type has something other than letters in it. When the first letter of the
+    // type says that the image can be shown without the chunk, a decoder has to ignore it (PNG 3, 13.2), so libpng does not
+    // get to see it.
+    ReadableRange nextReadableRange(std::span<const uint8_t> file)
+    {
+        constexpr size_t typeEnd = 8; // The length and the type come first.
+        constexpr size_t chunkOverhead = 12; // Length, type and checksum.
+        while (m_nextChunkOffset < file.size()) {
+            size_t start = m_nextChunkOffset;
+            auto chunk = file.subspan(start);
+            if (chunk.size() < typeEnd)
+                return { std::max<size_t>(start, m_readOffset), std::max<size_t>(start, m_readOffset) };
+            size_t length = png_get_uint_32(chunk.data());
+            if (length > PNG_UINT_31_MAX)
+                break; // libpng reports the error.
+            m_nextChunkOffset += length + chunkOverhead;
+
+            auto type = chunk.subspan(4, 4);
+            bool isAncillary = type[0] & 0x20;
+            bool isValidType = std::ranges::all_of(type, [](uint8_t character) { return isASCIIAlpha(character); });
+            if (isAncillary && !isValidType && start >= m_readOffset)
+                return { start, m_nextChunkOffset };
+        }
+        return { file.size(), file.size() };
+    }
+
     png_structp m_png;
     png_infop m_info;
-    unsigned m_readOffset;
-    unsigned m_currentBufferSize;
+    size_t m_nextChunkOffset { signatureSize };
+    size_t m_readOffset;
+    size_t m_currentBufferSize;
+    bool m_isPaused { false };
     bool m_decodingSizeOnly;
     bool m_hasAlpha;
     UniqueArray<png_byte> m_interlaceBuffer;
@@ -307,7 +355,6 @@ bool PNGImageDecoder::setFailed()
 // is laid out (CSS Images 3, 5.1).
 static Vector<uint8_t> exifData(std::span<const uint8_t> file, png_structp png, png_infop info)
 {
-    constexpr size_t signatureSize = 8;
     constexpr size_t chunkOverhead = 12; // Length, type and checksum.
     if (file.size() < signatureSize)
         return { };
@@ -379,6 +426,54 @@ static ImageOrientation readImageOrientation(std::span<const uint8_t> exif)
     }
     return ImageOrientation::Orientation::None;
 }
+
+#if USE(LCMS)
+// The colour space that a cICP chunk names by its numbers in ITU-T H.273. Null for one that is not converted: video ranges,
+// the curves of high dynamic range (16 and 18), which have to be mapped to the display's, and rarer primaries and curves.
+static LCMSProfilePtr profileForCodePoints(const std::array<uint8_t, 4>& codePoints)
+{
+    auto [colorPrimaries, transferFunction, matrixCoefficients, isFullRange] = codePoints;
+    if (matrixCoefficients || isFullRange != 1)
+        return nullptr;
+
+    cmsCIExyYTRIPLE primaries;
+    switch (colorPrimaries) {
+    case 1: // sRGB and BT.709
+        primaries = { { 0.640, 0.330, 1 }, { 0.300, 0.600, 1 }, { 0.150, 0.060, 1 } };
+        break;
+    case 9: // BT.2020
+        primaries = { { 0.708, 0.292, 1 }, { 0.170, 0.797, 1 }, { 0.131, 0.046, 1 } };
+        break;
+    case 12: // Display P3
+        primaries = { { 0.680, 0.320, 1 }, { 0.265, 0.690, 1 }, { 0.150, 0.060, 1 } };
+        break;
+    default:
+        return nullptr;
+    }
+
+    cmsToneCurve* curve;
+    switch (transferFunction) {
+    case 8: // Linear light
+        curve = cmsBuildGamma(nullptr, 1);
+        break;
+    case 13: { // sRGB
+        constexpr cmsFloat64Number parameters[] = { 2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045 };
+        curve = cmsBuildParametricToneCurve(nullptr, 4, parameters);
+        break;
+    }
+    default:
+        return nullptr;
+    }
+    if (!curve)
+        return nullptr;
+
+    constexpr cmsCIExyY whitePointD65 { 0.3127, 0.3290, 1 };
+    cmsToneCurve* curves[] = { curve, curve, curve };
+    auto profile = LCMSProfilePtr(cmsCreateRGBProfile(&whitePointD65, &primaries, curves));
+    cmsFreeToneCurve(curve);
+    return profile;
+}
+#endif
 
 void PNGImageDecoder::headerAvailable()
 {
@@ -475,9 +570,19 @@ void PNGImageDecoder::headerAvailable()
     if (colorType == PNG_COLOR_TYPE_GRAY || colorType == PNG_COLOR_TYPE_GRAY_ALPHA)
         png_set_gray_to_rgb(png);
 
+#if USE(LCMS)
+    // A cICP chunk wins over an embedded profile and over the gamma of the file (PNG 3, 11.3.2.6).
+    LCMSProfilePtr colorProfile;
+    if (!m_ignoreGammaAndColorProfile && m_codingIndependentCodePoints)
+        colorProfile = profileForCodePoints(*m_codingIndependentCodePoints);
+    bool usesGammaOfFile = !m_ignoreGammaAndColorProfile && !colorProfile;
+#else
+    bool usesGammaOfFile = !m_ignoreGammaAndColorProfile;
+#endif
+
     // Deal with gamma and keep it under our control.
     double gamma;
-    if (!m_ignoreGammaAndColorProfile && png_get_gAMA(png, info, &gamma)) {
+    if (usesGammaOfFile && png_get_gAMA(png, info, &gamma)) {
         if ((gamma <= 0.0) || (gamma > cMaxGamma)) {
             gamma = cInverseGamma;
             png_set_gAMA(png, info, gamma);
@@ -493,12 +598,11 @@ void PNGImageDecoder::headerAvailable()
         unsigned char* iccProfileData;
         png_uint_32 iccProfileDataSize;
         int compressionType;
-        if (png_get_iCCP(png, info, &iccProfileTitle, &compressionType, &iccProfileData, &iccProfileDataSize)) {
-            auto iccProfile = LCMSProfilePtr(cmsOpenProfileFromMem(iccProfileData, iccProfileDataSize));
-            if (iccProfile && cmsGetColorSpace(iccProfile.get()) == cmsSigRgbData) {
-                auto srgbProfile = LCMSProfilePtr(cmsCreate_sRGBProfile());
-                m_iccTransform = LCMSTransformPtr(cmsCreateTransform(iccProfile.get(), TYPE_BGRA_8, srgbProfile.get(), TYPE_BGRA_8, INTENT_RELATIVE_COLORIMETRIC, 0));
-            }
+        if (!colorProfile && png_get_iCCP(png, info, &iccProfileTitle, &compressionType, &iccProfileData, &iccProfileDataSize))
+            colorProfile = LCMSProfilePtr(cmsOpenProfileFromMem(iccProfileData, iccProfileDataSize));
+        if (colorProfile && cmsGetColorSpace(colorProfile.get()) == cmsSigRgbData) {
+            auto srgbProfile = LCMSProfilePtr(cmsCreate_sRGBProfile());
+            m_iccTransform = LCMSTransformPtr(cmsCreateTransform(colorProfile.get(), TYPE_BGRA_8, srgbProfile.get(), TYPE_BGRA_8, INTENT_RELATIVE_COLORIMETRIC, 0));
         }
     }
 #endif
@@ -518,9 +622,9 @@ void PNGImageDecoder::headerAvailable()
         // If we only needed the size, halt the reader.
 #if defined(PNG_LIBPNG_VER_MAJOR) && defined(PNG_LIBPNG_VER_MINOR) && (PNG_LIBPNG_VER_MAJOR > 1 || (PNG_LIBPNG_VER_MAJOR == 1 && PNG_LIBPNG_VER_MINOR >= 5))
         // '0' argument to png_process_data_pause means: Do not cache unprocessed data.
-        m_reader->setReadOffset(m_reader->currentBufferSize() - png_process_data_pause(png, 0));
+        m_reader->pauseAt(m_reader->currentBufferSize() - png_process_data_pause(png, 0));
 #else
-        m_reader->setReadOffset(m_reader->currentBufferSize() - png->buffer_size);
+        m_reader->pauseAt(m_reader->currentBufferSize() - png->buffer_size);
         png->buffer_size = 0;
 #endif
     }
@@ -688,13 +792,17 @@ void PNGImageDecoder::decode(bool onlySize, unsigned haltAtFrame, bool allDataRe
         m_reader = makeUnique<PNGImageReader>(this);
     }
 
-    // If we couldn't decode the image but we've received all the data, decoding
-    // has failed.
-    if (!m_reader->decode(*m_data, onlySize, haltAtFrame) && allDataReceived)
-        setFailed();
+    if (!m_reader->decode(*m_data, onlySize, haltAtFrame) && allDataReceived) {
+        // A file that ends early shows what it has, as while it loads: the frame stays partial. If there is nothing to
+        // show, decoding has failed.
+        if (failed() || onlySize || !isPartialAtIndex(haltAtFrame))
+            setFailed();
+        return;
+    }
+
     // If we're done decoding the image, we don't need the PNGImageReader
     // anymore.  (If we failed, |m_reader| has already been cleared.)
-    else if (isComplete())
+    if (isComplete())
         clear();
 }
 
@@ -726,6 +834,9 @@ void PNGImageDecoder::readChunks(png_unknown_chunkp chunk)
             return;
 
         m_frameBufferCache.resize(m_frameCount);
+    } else if (chunk->size == 4 && spanHasPrefix(byteCast<char>(std::span { chunk->name }), "cICP"_span)) {
+        if (!m_hasInfo)
+            m_codingIndependentCodePoints = { chunk->data[0], chunk->data[1], chunk->data[2], chunk->data[3] };
     } else if (chunk->size == 26 && spanHasPrefix(byteCast<char>(std::span { chunk->name }), "fcTL"_span)) {
         if (m_hasInfo && !m_isAnimated)
             return;

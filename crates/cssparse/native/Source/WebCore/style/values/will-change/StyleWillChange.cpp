@@ -187,6 +187,8 @@ bool WillChangeAnimatableFeatures::Data::canBeBackdropRoot() const
         || containsProperty(CSSPropertyFilter)
         || containsProperty(CSSPropertyMixBlendMode)
         || containsProperty(CSSPropertyMask)
+        || containsProperty(CSSPropertyMaskBorder)
+        || containsProperty(CSSPropertyMaskImage)
         || containsProperty(CSSPropertyViewTransitionName);
 }
 

@@ -468,6 +468,10 @@ public:
 
     virtual LayoutRect overflowClipRect(const LayoutPoint& location, OverlayScrollbarSizeRelevancy = OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, PaintPhase = PaintPhase { /* BlockBackground; asserted in paint/g5/b1/RenderBoxPaint.cpp */ }) const;
     virtual LayoutRect overflowClipRectForChildLayers(const LayoutPoint& location, OverlayScrollbarSizeRelevancy relevancy) const { return overflowClipRect(location, relevancy); }
+    // How far outside the padding box, on each side, the contents are cut off (the overflow clip edge of CSS Overflow 4, 3.2).
+    RectEdges<LayoutUnit> overflowClipOutsets() const;
+    // The shape of that edge, corners included, as the inner shape. A box that clips one axis only has no shape to clip to.
+    std::optional<BorderShape> overflowClipShape(const LayoutRect& borderBoxRect) const;
     LayoutRect clipRect(const LayoutPoint& location) const;
     virtual bool hasControlClip() const { return false; }
     virtual LayoutRect controlClipRect(const LayoutPoint&) const { return LayoutRect(); }

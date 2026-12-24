@@ -52,3 +52,4 @@ wpt-reftest	css/css-ruby/ruby-whitespace-001.html
 wpt-reftest	css/css-ruby/ruby-whitespace-002.html
 wpt-reftest	css/css-ruby/ruby-with-floats-002.html
 wpt-reftest	css/css-ruby/ruby-with-floats-003.html
+wpt-reftest	css/css-text-decor/text-emphasis-style-008.html

@@ -388,7 +388,8 @@ GlyphData FontCascadeFonts::glyphDataForSystemFallback(char32_t character, const
     if (systemFallbackShouldBeInvisible)
         systemFallbackFont = const_cast<Font*>(&systemFallbackFont->invisibleFont());
 
-    if (systemFallbackFont->platformData().orientation() == FontOrientation::Vertical && !systemFallbackFont->hasVerticalGlyphs() && FontCascade::isCJKIdeographOrSymbol(character))
+    // An emphasis mark keeps its own variant, which is what makes it smaller than the text.
+    if (variant != FontVariant::EmphasisMark && systemFallbackFont->platformData().orientation() == FontOrientation::Vertical && !systemFallbackFont->hasVerticalGlyphs() && FontCascade::isCJKIdeographOrSymbol(character))
         variant = FontVariant::BrokenIdeograph;
 
     GlyphData fallbackGlyphData;

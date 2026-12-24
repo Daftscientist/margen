@@ -68,6 +68,12 @@ public:
 
     BorderShape shapeWithBorderWidths(const RectEdges<LayoutUnit>&) const;
 
+    // The corners of a box that is spread out by a distance at each edge, as a shadow and overflow-clip-margin do
+    // (CSS Borders 4, 5.1). A radius smaller than the distance grows by less, so that sharp corners stay sharp without a jump
+    // between no radius and a small one. The more of its side the corner takes, the less that counts: the shadow of a circle
+    // is a circle.
+    static LayoutRoundedRectRadii radiiSpreadBy(const LayoutRoundedRectRadii&, LayoutSize boxSize, const RectEdges<LayoutUnit>& distances, const LayoutRect& spreadRect);
+
     LayoutRect borderRect() const { return m_borderRect.rect(); }
     LayoutRect innerEdgeRect() const { return m_innerEdgeRect.rect(); }
 

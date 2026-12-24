@@ -18,7 +18,7 @@ GraphicsLayer.h	Source/WebCore/platform/graphics/GraphicsLayer.h	IntegratedCompo
 AccessibilityRegionContext.h	Source/WebCore/rendering/AccessibilityRegionContext.h	FrameViewPaint.cpp, RenderLayerCompositing.cpp, RenderLayerPaint.cpp
 AutoTableLayout.h	Source/WebCore/rendering/AutoTableLayout.h	RenderTablePaint.cpp
 BlockStepSizing.h	Source/WebCore/rendering/BlockStepSizing.h	RenderBlockFlowPaint.cpp
-CSSFilterRenderer.h	Source/WebCore/rendering/CSSFilterRenderer.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp
+CSSFilterRenderer.h	Source/WebCore/rendering/CSSFilterRenderer.h	RenderLayerCompositing.cpp, RenderLayerPaint.cpp, RenderLayerSVGAdditionsPaint.cpp, SVGRenderingContextPaint.cpp
 FixedTableLayout.h	Source/WebCore/rendering/FixedTableLayout.h	RenderTablePaint.cpp
 GlyphDisplayListCache.h	Source/WebCore/rendering/GlyphDisplayListCache.h	TextPainter.h
 LayoutScope.h	Source/WebCore/rendering/LayoutScope.h	RenderLayerScrollableAreaPaint.cpp, RenderTableCellPaint.cpp

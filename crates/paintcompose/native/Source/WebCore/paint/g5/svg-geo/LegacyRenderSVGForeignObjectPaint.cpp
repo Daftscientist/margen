@@ -60,14 +60,18 @@ void LegacyRenderSVGForeignObject::paintImplementation(PaintInfo& paintInfo, con
     GraphicsContextStateSaver stateSaver(childPaintInfo.context());
     childPaintInfo.applyTransform(localTransform());
 
-    if (SVGRenderSupport::isOverflowHidden(*this))
-        childPaintInfo.context().clip(m_viewport);
-
     SVGRenderingContext renderingContext;
     if (paintInfo.phase == PaintPhase::Foreground) {
         renderingContext.prepareToRenderSVGContent(*this, childPaintInfo);
         if (!renderingContext.isRenderingPrepared())
             return;
+    }
+
+    // The clip is for the content. A filter can paint outside of it.
+    GraphicsContextStateSaver clipSaver(childPaintInfo.context(), false);
+    if (SVGRenderSupport::isOverflowHidden(*this)) {
+        clipSaver.save();
+        childPaintInfo.context().clip(m_viewport);
     }
 
     LayoutPoint childPoint;

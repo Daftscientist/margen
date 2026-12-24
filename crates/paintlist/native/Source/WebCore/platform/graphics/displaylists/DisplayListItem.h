@@ -43,6 +43,7 @@ namespace DisplayList {
 class ApplyDeviceScaleFactor;
 class BeginTransparencyLayer;
 class BeginTransparencyLayerWithCompositeMode;
+class CaptureBackdrop;
 class ClearRect;
 class Clip;
 class ClipRoundedRect;
@@ -53,6 +54,7 @@ class ClipPath;
 class ClipToImageBuffer;
 class ConcatenateCTM;
 class ConcatenateProjection;
+class DrawBackdrop;
 class DrawControlPart;
 class DrawDotsForDocumentMarker;
 class DrawEllipse;
@@ -174,6 +176,8 @@ using Item = Variant
     , SetURLForRect
     , DrawPreparedGlyphRun
     , ConcatenateProjection
+    , CaptureBackdrop
+    , DrawBackdrop
 >;
 
 enum class AsTextFlag : uint8_t {

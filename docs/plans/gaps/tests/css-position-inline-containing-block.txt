@@ -8,3 +8,4 @@ wpt-reftest	css/css-position/position-absolute-in-inline-009.html
 wpt-reftest	css/css-position/position-absolute-in-inline-010.html
 wpt-reftest	css/css-position/position-absolute-in-inline-011.html
 wpt-reftest	css/css-position/position-absolute-in-inline-012.html
+wpt-reftest	css/filter-effects/filtered-inline-is-container-with-block-content.html

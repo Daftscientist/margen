@@ -40,11 +40,16 @@ struct FilterGeometry {
     FloatRect referenceBox;
     FloatRect filterRegion;
     FloatSize scale;
+    // The border box of an element that is not in an SVG image, where `userSpaceOnUse` lengths start and percentages are
+    // taken from. Without it they are taken from the reference box and start at 0,0.
+    std::optional<FloatRect> userSpaceBox { };
 };
 
 enum class FilterRenderingOption : uint8_t {
     ShowDebugOverlay    = 1 << 0,
     FastAndLowQuality   = 1 << 1,
+    // What the filter is applied to can give away something about the user, such as the colour of a visited link.
+    SourceTaintsOrigin  = 1 << 2,
 };
 
 class Filter : public FilterFunction {
@@ -69,6 +74,7 @@ public:
     void setFilterRegion(const FloatRect& filterRegion) { m_geometry.filterRegion = filterRegion; }
 
     FloatRect referenceBox() const { return m_geometry.referenceBox; }
+    std::optional<FloatRect> userSpaceBox() const { return m_geometry.userSpaceBox; }
 
     // The graph asks its supplied paint runtime for context-dependent shadow geometry.
     virtual FloatSize platformShadowOffset(const GraphicsContext&, const FloatSize&) const;

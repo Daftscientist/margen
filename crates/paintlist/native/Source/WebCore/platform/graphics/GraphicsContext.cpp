@@ -29,6 +29,7 @@
 #include "DisplayList.h"
 #include "Filter.h"
 #include "FilterImage.h"
+#include "FilterResults.h"
 #include "FloatRoundedRect.h"
 #include "Gradient.h"
 #include "ImageBuffer.h"
@@ -45,6 +46,14 @@
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(GraphicsContext);
+
+struct GraphicsContext::Backdrop {
+    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(Backdrop);
+
+    Ref<ImageBuffer> image;
+    IntRect rect; // In the filter's pixels.
+    FloatSize scale; // The filter's pixels per unit.
+};
 
 GraphicsContext::GraphicsContext(IsDeferred isDeferred, const GraphicsContextState::ChangeFlags& changeFlags, InterpolationQuality imageInterpolationQuality)
     : m_state(changeFlags, imageInterpolationQuality)
@@ -387,6 +396,51 @@ void GraphicsContext::drawFilteredImageBuffer(ImageBuffer* sourceImage, const Fl
     scale({ 1 / filter.filterScale().width(), 1 / filter.filterScale().height() });
     drawImageBuffer(*imageBuffer, result->absoluteImageRect());
     scale(filter.filterScale());
+}
+
+RefPtr<ImageBuffer> GraphicsContext::copyOfDrawing(const FloatRect&, const FloatSize&, const FloatBoxExtent&)
+{
+    return nullptr;
+}
+
+void GraphicsContext::captureBackdrop(Filter& filter, const FloatRect& area, const FloatBoxExtent& mirroredMargin)
+{
+    m_backdrop = nullptr;
+
+    auto scale = filter.filterScale();
+    RefPtr source = copyOfDrawing(area, scale, mirroredMargin);
+    if (!source)
+        return;
+
+    auto sourceRect = area;
+    sourceRect.expand(mirroredMargin);
+    FilterResults results;
+    auto result = filter.apply(source.get(), sourceRect, results);
+    if (!result)
+        return;
+    if (RefPtr image = filter.filterResultBuffer(*result))
+        m_backdrop = makeUnique<Backdrop>(Backdrop { image.releaseNonNull(), result->absoluteImageRect(), scale });
+}
+
+void GraphicsContext::drawBackdrop(const Path& shape)
+{
+    auto backdrop = std::exchange(m_backdrop, nullptr);
+    if (!backdrop)
+        return;
+
+    GraphicsContextStateSaver stateSaver(*this);
+    clipPath(shape);
+    // Pixel for pixel where the copy has the pixels of the context.
+    auto matrix = getCTM();
+    if (!hasProjection() && !matrix.b() && !matrix.c() && areEssentiallyEqual(FloatSize { static_cast<float>(matrix.a()), static_cast<float>(matrix.d()) }, backdrop->scale))
+        setImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
+    this->scale({ 1 / backdrop->scale.width(), 1 / backdrop->scale.height() });
+    drawImageBuffer(backdrop->image, backdrop->rect);
+}
+
+void GraphicsContext::takeBackdropFrom(GraphicsContext& context)
+{
+    m_backdrop = std::exchange(context.m_backdrop, nullptr);
 }
 
 void GraphicsContext::drawPattern(ImageBuffer& image, const FloatRect& destRect, const FloatRect& source, const AffineTransform& patternTransform, const FloatPoint& phase, const FloatSize& spacing, ImagePaintingOptions options)
