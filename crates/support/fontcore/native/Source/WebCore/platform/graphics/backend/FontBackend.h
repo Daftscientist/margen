@@ -17,6 +17,7 @@
 #include <WebCore/FloatRect.h>
 #include <WebCore/FloatSize.h>
 #include <WebCore/FontPlatformData.h>
+#include <WebCore/FontTaggedSettings.h>
 #include <WebCore/Glyph.h>
 #include <WebCore/WritingMode.h>
 #include <memory>
@@ -105,6 +106,8 @@ public:
     virtual bool isFixedPitch() const = 0;
     // Whether the glyphs are colour bitmaps or colour layers (emoji fonts).
     virtual bool isColorBitmapFont() const = 0;
+    // Whether the font file has glyphs for this OpenType feature (a feature with this tag in its GSUB table).
+    virtual bool hasSubstitutionFeature(const FontTag&) const = 0;
     // The OpenType table with this tag, or null.
     virtual RefPtr<SharedBuffer> openTypeTable(uint32_t tag) const = 0;
     virtual Vector<FontPlatformData::FontVariationAxis> variationAxes(ShouldLocalizeAxisNames) const = 0;

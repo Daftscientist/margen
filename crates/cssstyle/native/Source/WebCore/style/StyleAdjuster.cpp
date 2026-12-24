@@ -547,8 +547,11 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
     // Auto z-index becomes 0 for the root element and transparent objects. This prevents
     // cases where objects that should be blended as a single unit end up with a non-transparent
     // object wedged in between them. Auto z-index also becomes 0 for objects that specify transforms/masks/reflections.
+    // "will-change: z-index" does the same, but only on a box that z-index applies to.
+    bool zIndexWillChange = style.willChange().containsZIndex()
+        && (style.position() != PositionType::Static || m_parentBoxStyle.display().isFlexibleBoxIncludingDeprecatedOrGridFormattingContextBox());
     if (hasAutoSpecifiedZIndex) {
-        if ((m_element && m_document->documentElement() == m_element.get())
+        if (zIndexWillChange || (m_element && m_document->documentElement() == m_element.get())
             || hasTransformRelatedProperty(style, m_element.get(), m_parentStyle)
             || shouldTreatAutoZIndexAsZero(style)
             || isInTopLayerOrBackdrop(style, m_element.get()))

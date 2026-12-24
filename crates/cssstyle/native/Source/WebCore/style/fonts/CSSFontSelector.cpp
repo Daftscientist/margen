@@ -184,6 +184,7 @@ void CSSFontSelector::addFontFaceRule(StyleRuleFontFace& fontFaceRule, bool isIn
     RefPtr unicodeRange = style->getPropertyCSSValue(CSSPropertyUnicodeRange);
     RefPtr rangeList = downcast<CSSValueList>(unicodeRange.get());
     RefPtr featureSettings = style->getPropertyCSSValue(CSSPropertyFontFeatureSettings);
+    RefPtr variationSettings = style->getPropertyCSSValue(CSSPropertyFontVariationSettings);
     RefPtr display = style->getPropertyCSSValue(CSSPropertyFontDisplay);
     RefPtr ascentOverride = style->getPropertyCSSValue(CSSPropertyAscentOverride);
     RefPtr descentOverride = style->getPropertyCSSValue(CSSPropertyDescentOverride);
@@ -209,6 +210,8 @@ void CSSFontSelector::addFontFaceRule(StyleRuleFontFace& fontFaceRule, bool isIn
         fontFace->setUnicodeRange(*rangeList);
     if (featureSettings)
         fontFace->setFeatureSettings(*featureSettings);
+    if (variationSettings)
+        fontFace->setVariationSettings(*variationSettings);
     if (display)
         fontFace->setDisplay(*display);
     if (ascentOverride)
@@ -434,6 +437,57 @@ static const MathFontList& mathFontList()
     return list;
 }
 
+bool CSSFontSelector::isGenericFamilyThatAlwaysMatches(const AtomString& familyName)
+{
+    return familyName == m_fontFamilyNames.at(FamilyNamesIndex::SerifFamily)
+        || familyName == m_fontFamilyNames.at(FamilyNamesIndex::SansSerifFamily)
+        || familyName == m_fontFamilyNames.at(FamilyNamesIndex::MonospaceFamily)
+        || familyName == m_fontFamilyNames.at(FamilyNamesIndex::CursiveFamily)
+        || familyName == m_fontFamilyNames.at(FamilyNamesIndex::FantasyFamily);
+}
+
+// The user interface font of a system is one family for all the scripts it can show, made of several font files. The file
+// that "system-ui" names has the letters of Latin and its relatives, so for a page in another language this adds the
+// font that the system uses for its script. Null when the system font has the script itself or no font has it.
+static RefPtr<Font> systemUIFontForLanguage(FontCache& fontCache, const FontDescription& fontDescription, const Font& primaryFont)
+{
+    char16_t character = 0;
+    switch (fontDescription.script()) {
+    case USCRIPT_ARABIC:
+        character = 0x0627;
+        break;
+    case USCRIPT_HEBREW:
+        character = 0x05D0;
+        break;
+    case USCRIPT_DEVANAGARI:
+        character = 0x0915;
+        break;
+    case USCRIPT_HAN:
+    case USCRIPT_SIMPLIFIED_HAN:
+    case USCRIPT_TRADITIONAL_HAN:
+        character = 0x4E00;
+        break;
+    case USCRIPT_JAPANESE:
+    case USCRIPT_HIRAGANA:
+    case USCRIPT_KATAKANA:
+    case USCRIPT_KATAKANA_OR_HIRAGANA:
+        character = 0x3042;
+        break;
+    case USCRIPT_KOREAN:
+    case USCRIPT_HANGUL:
+        character = 0xAC00;
+        break;
+    default:
+        return nullptr;
+    }
+    if (primaryFont.glyphForCharacter(character))
+        return nullptr;
+    RefPtr font = fontCache.systemFallbackForCharacterCluster(fontDescription, primaryFont, IsForPlatformFont::No, FontCache::PreferColoredFont::No, StringView { std::span { &character, 1 } });
+    if (!font || !font->glyphForCharacter(character))
+        return nullptr;
+    return font;
+}
+
 FontRanges CSSFontSelector::fontRangesForFamily(const FontDescription& fontDescription, const FontFamily& fontFamily)
 {
     // If this ASSERT() fires, it usually means you forgot a document.updateStyleIfNeeded() somewhere.
@@ -490,10 +544,35 @@ FontRanges CSSFontSelector::fontRangesForFamily(const FontDescription& fontDescr
     if (!resolveGenericFamilyFirst)
         resolveAndAssignGenericFamily();
 
-    auto font = protect(FontCache::forCurrentThread())->fontForFamily(*fontDescriptionForLookup, familyForLookup, { { }, { }, fontPaletteValues, fontFeatureValues, 1.0 });
+    CheckedRef fontCache = FontCache::forCurrentThread();
+    FontCreationContext fontCreationContext { { }, { }, fontPaletteValues, fontFeatureValues, 1.0 };
+    auto font = fontCache->fontForFamily(*fontDescriptionForLookup, familyForLookup, fontCreationContext);
     if (document && document->settings().webAPIStatisticsEnabled())
         ResourceLoadObserver::singleton().logFontLoad(*document, familyForLookup.string(), !!font);
-    return { FontRanges { WTF::move(font) }, isGenericFontFamily };
+
+    // https://drafts.csswg.org/css-fonts-4/#generic-font-families: a generic family must be mapped to a font that exists.
+    // The fonts that the settings name for "cursive" and "fantasy" are often not installed, so ask the system for the
+    // generic family next, and use the standard font when it has none.
+    if (!font && fontFamily.isGeneric() && isGenericFamilyThatAlwaysMatches(familyName)) {
+        font = fontCache->fontForFamily(*fontDescriptionForLookup, familyName, fontCreationContext);
+        if (!font) {
+            auto standardFont = fontRangesForFamily(fontDescription, FontFamily { m_fontFamilyNames.at(FamilyNamesIndex::StandardFamily), FontFamilyKind::Generic });
+            if (!standardFont.isNull())
+                return standardFont;
+            // Text without any font family is shown in this font.
+            font = fontCache->lastResortFallbackFont(*fontDescriptionForLookup);
+        }
+    }
+
+    RefPtr primaryFont = font;
+    FontRanges ranges { WTF::move(font) };
+    if (primaryFont && familyName == nameString(CSSValueSystemUi)) {
+        if (RefPtr languageFont = systemUIFontForLanguage(fontCache, fontDescription, *primaryFont)) {
+            FontRanges languageRanges { WTF::move(languageFont) };
+            ranges.appendRange(FontRanges::Range { languageRanges.rangeAt(0) });
+        }
+    }
+    return { WTF::move(ranges), isGenericFontFamily };
 }
 
 void CSSFontSelector::clearFonts()

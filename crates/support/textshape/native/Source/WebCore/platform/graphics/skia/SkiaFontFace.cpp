@@ -37,7 +37,9 @@
 #include "FontVariationsSkia.h"
 #include "OpenTypeTypes.h"
 #include "SharedBuffer.h"
+#include <algorithm>
 #include <cmath>
+#include <hb-ot.h>
 #include <wtf/Hasher.h>
 #include <wtf/MathExtras.h>
 #include <wtf/NeverDestroyed.h>
@@ -197,6 +199,24 @@ bool SkiaFontFace::typefaceHasAnySupportedColorTable(const SkTypeface& typeface)
         }
     }
 
+    return false;
+}
+
+bool SkiaFontFace::hasSubstitutionFeature(const FontTag& feature) const
+{
+    auto* hbFace = hb_font_get_face(hbFont());
+    auto tag = HB_TAG(feature[0], feature[1], feature[2], feature[3]);
+    std::array<hb_tag_t, 32> tags;
+    unsigned offset = 0;
+    unsigned count;
+    do {
+        count = tags.size();
+        hb_ot_layout_table_get_feature_tags(hbFace, HB_OT_TAG_GSUB, offset, &count, tags.data());
+        auto found = std::span { tags }.first(count);
+        if (std::ranges::find(found, tag) != found.end())
+            return true;
+        offset += count;
+    } while (count == tags.size());
     return false;
 }
 

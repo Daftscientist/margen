@@ -28,6 +28,7 @@
 
 #include "FloatPoint.h"
 #include "Path.h"
+#include <optional>
 
 namespace WebCore {
 
@@ -37,6 +38,12 @@ public:
         TotalLength,
         VectorAtLength,
         SegmentAtLength,
+    };
+
+    // The directions of a curve where the measured piece of it starts and ends.
+    struct CurveTangents {
+        FloatSize start;
+        FloatSize end;
     };
 
     PathTraversalState(Action, float desiredLength = 0);
@@ -78,6 +85,7 @@ private:
 
     // For normal calculations
     FloatPoint m_previous;
+    std::optional<CurveTangents> m_curveTangents; // None for a straight line.
     float m_normalAngle { 0 }; // degrees
     bool m_isZeroVector { false };
 };

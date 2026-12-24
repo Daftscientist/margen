@@ -136,7 +136,9 @@ struct WillChangeAnimatableFeatures {
     bool containsProperty(CSSPropertyID property) const { return m_data->containsProperty(property); }
     bool createsContainingBlockForAbsolutelyPositioned(bool isRootElement) const { return m_data->createsContainingBlockForAbsolutelyPositioned(isRootElement); }
     bool createsContainingBlockForOutOfFlowPositioned(bool isRootElement) const { return m_data->createsContainingBlockForOutOfFlowPositioned(isRootElement); }
+    bool createsContainingBlockForOutOfFlowPositionedOnInline(bool isRootElement) const { return m_data->createsContainingBlockForOutOfFlowPositionedOnInline(isRootElement); }
     bool canCreateStackingContext() const { return m_data->canCreateStackingContext(); }
+    bool containsZIndex() const { return m_data->containsZIndex(); }
     bool canBeBackdropRoot() const { return m_data->canBeBackdropRoot(); }
     bool canTriggerCompositing() const { return m_data->canTriggerCompositing(); }
     bool canTriggerCompositingOnInline() const { return m_data->canTriggerCompositingOnInline(); }
@@ -170,7 +172,11 @@ private:
         bool createsContainingBlockForAbsolutelyPositioned(bool isRootElement) const;
         bool createsContainingBlockForOutOfFlowPositioned(bool isRootElement) const;
         bool canBeBackdropRoot() const;
+        // Of the properties that make a containing block for fixed positioned boxes, those that apply to inline boxes: the filters.
+        bool createsContainingBlockForOutOfFlowPositionedOnInline(bool isRootElement) const;
+        // Without regard to z-index, which containsZIndex() tells.
         bool canCreateStackingContext() const { return m_canCreateStackingContext; }
+        bool containsZIndex() const { return m_containsZIndex; }
         bool canTriggerCompositing() const { return m_canTriggerCompositing; }
         bool canTriggerCompositingOnInline() const { return m_canTriggerCompositingOnInline; }
 
@@ -193,6 +199,7 @@ private:
         void initializeCachedChecks();
 
         bool m_canCreateStackingContext { false };
+        bool m_containsZIndex { false };
         bool m_canTriggerCompositing { false };
         bool m_canTriggerCompositingOnInline { false };
     };
@@ -237,7 +244,9 @@ struct WillChange {
     bool containsProperty(CSSPropertyID property) const { return m_data && m_data->containsProperty(property); }
     bool createsContainingBlockForAbsolutelyPositioned(bool isRootElement) const { return m_data && m_data->createsContainingBlockForAbsolutelyPositioned(isRootElement); }
     bool createsContainingBlockForOutOfFlowPositioned(bool isRootElement) const { return m_data && m_data->createsContainingBlockForOutOfFlowPositioned(isRootElement); }
+    bool createsContainingBlockForOutOfFlowPositionedOnInline(bool isRootElement) const { return m_data && m_data->createsContainingBlockForOutOfFlowPositionedOnInline(isRootElement); }
     bool canCreateStackingContext() const { return m_data && m_data->canCreateStackingContext(); }
+    bool containsZIndex() const { return m_data && m_data->containsZIndex(); }
     bool canBeBackdropRoot() const { return m_data && m_data->canBeBackdropRoot(); }
     bool canTriggerCompositing() const { return m_data && m_data->canTriggerCompositing(); }
     bool canTriggerCompositingOnInline() const { return m_data && m_data->canTriggerCompositingOnInline(); }

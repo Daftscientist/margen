@@ -108,6 +108,7 @@ private:
     void opportunisticallyStartFontDataURLLoading(const FontCascadeDescription&, const AtomString& family) final;
 
     std::optional<AtomString> resolveGenericFamily(const FontDescription&, const AtomString& family);
+    bool isGenericFamilyThatAlwaysMatches(const AtomString& family);
 
     const FontPaletteValues& lookupFontPaletteValues(const AtomString& familyName, const FontDescription&) const;
     RefPtr<FontFeatureValues> lookupFontFeatureValues(const AtomString& familyName) const;

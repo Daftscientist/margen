@@ -44,6 +44,12 @@ struct QuadraticBezier {
     }
 
     friend bool NODELETE operator==(const QuadraticBezier&, const QuadraticBezier&) = default;
+
+    FloatSize NODELETE tangentAt(float t) const
+    {
+        auto tangent = (control - start) * (1 - t) + (end - control) * t;
+        return tangent.isZero() ? end - start : tangent;
+    }
     
     float NODELETE approximateDistance() const
     {
@@ -82,6 +88,17 @@ struct CubicBezier {
 
     friend bool NODELETE operator==(const CubicBezier&, const CubicBezier&) = default;
 
+    FloatSize NODELETE tangentAt(float t) const
+    {
+        float u = 1 - t;
+        auto tangent = (control1 - start) * (u * u) + (control2 - control1) * (2 * u * t) + (end - control2) * (t * t);
+        if (!tangent.isZero())
+            return tangent;
+        // A control point is on the end that it belongs to.
+        tangent = t < 0.5f ? control2 - start : end - control1;
+        return tangent.isZero() ? end - start : tangent;
+    }
+
     float NODELETE approximateDistance() const
     {
         return distanceLine(start, control1) + distanceLine(control1, control2) + distanceLine(control2, end);
@@ -119,11 +136,14 @@ struct CubicBezier {
 // Another check which is possible up-front (to send us down the fast path) would be to check if
 // approximateDistance() + current total distance > desired distance
 template<class CurveType>
-static float curveLength(const PathTraversalState& traversalState, const CurveType& originalCurve, FloatPoint& previous, FloatPoint& current)
+static float curveLength(const PathTraversalState& traversalState, const CurveType& originalCurve, FloatPoint& previous, FloatPoint& current, std::optional<PathTraversalState::CurveTangents>& tangents)
 {
     static const unsigned curveStackDepthLimit = 20;
     CurveType curve = originalCurve;
     Vector<CurveType, curveStackDepthLimit> curveStack;
+    Vector<float, curveStackDepthLimit> endParameterStack;
+    float startParameter = 0; // Where the piece `curve` starts and ends on the original curve, from 0 to 1.
+    float endParameter = 1;
     float totalLength = 0;
 
     while (true) {
@@ -135,6 +155,8 @@ static float curveLength(const PathTraversalState& traversalState, const CurveTy
         if ((length - distanceLine(curve.start, curve.end)) > kPathSegmentLengthTolerance && curveStack.size() < curveStackDepthLimit && curve.split(leftCurve, rightCurve)) {
             curve = leftCurve;
             curveStack.append(rightCurve);
+            endParameterStack.append(endParameter);
+            endParameter = (startParameter + endParameter) / 2;
             continue;
         }
 
@@ -151,12 +173,17 @@ static float curveLength(const PathTraversalState& traversalState, const CurveTy
 
         curve = curveStack.last();
         curveStack.removeLast();
+        startParameter = endParameter;
+        endParameter = endParameterStack.takeLast();
     }
 
     if (traversalState.action() != PathTraversalState::Action::VectorAtLength) {
         ASSERT(curve.end == originalCurve.end);
         previous = curve.start;
         current = curve.end;
+    } else {
+        // From the original curve: the points of a piece are so close together that rounding turns its tangents.
+        tangents = PathTraversalState::CurveTangents { originalCurve.tangentAt(startParameter), originalCurve.tangentAt(endParameter) };
     }
 
     return totalLength;
@@ -188,12 +215,12 @@ void PathTraversalState::lineTo(const FloatPoint& point)
 
 void PathTraversalState::quadraticBezierTo(const FloatPoint& newControl, const FloatPoint& newEnd)
 {
-    m_totalLength += curveLength<QuadraticBezier>(*this, QuadraticBezier(m_current, newControl, newEnd), m_previous, m_current);
+    m_totalLength += curveLength<QuadraticBezier>(*this, QuadraticBezier(m_current, newControl, newEnd), m_previous, m_current, m_curveTangents);
 }
 
 void PathTraversalState::cubicBezierTo(const FloatPoint& newControl1, const FloatPoint& newControl2, const FloatPoint& newEnd)
 {
-    m_totalLength += curveLength<CubicBezier>(*this, CubicBezier(m_current, newControl1, newControl2, newEnd), m_previous, m_current);
+    m_totalLength += curveLength<CubicBezier>(*this, CubicBezier(m_current, newControl1, newControl2, newEnd), m_previous, m_current, m_curveTangents);
 }
 
 bool PathTraversalState::finalizeAppendPathElement()
@@ -212,13 +239,27 @@ bool PathTraversalState::finalizeAppendPathElement()
     if (m_totalLength >= m_desiredLength) {
         float slope = FloatPoint(m_current - m_previous).slopeAngleRadians();
         float offset = m_desiredLength - m_totalLength;
+        float tangentSlope = slope;
+        if (float pieceLength = distanceLine(m_previous, m_current); m_curveTangents && pieceLength) {
+            // The pieces that a curve is measured in are short, but the direction of a piece still differs from the direction of
+            // the curve by up to a third of a degree, which shows on the edges of a box that follows the curve. The
+            // direction changes evenly along such a short piece.
+            auto normalized = [](FloatSize vector) {
+                float length = vector.diagonalLength();
+                return length ? vector / length : vector;
+            };
+            float fraction = std::clamp(1 + offset / pieceLength, 0.f, 1.f);
+            auto direction = normalized(m_curveTangents->start) * (1 - fraction) + normalized(m_curveTangents->end) * fraction;
+            if (!direction.isZero())
+                tangentSlope = FloatPoint(direction).slopeAngleRadians();
+        }
         m_current.move(offset * cosf(slope), offset * sinf(slope));
 
         if (!m_isZeroVector && !m_desiredLength)
             m_isZeroVector = true;
         else {
             m_success = true;
-            m_normalAngle = rad2deg(slope);
+            m_normalAngle = rad2deg(tangentSlope);
         }
     }
 
@@ -228,6 +269,7 @@ bool PathTraversalState::finalizeAppendPathElement()
 
 bool PathTraversalState::appendPathElement(PathElement::Type type, std::span<const FloatPoint> points)
 {
+    m_curveTangents = std::nullopt;
     switch (type) {
     case PathElement::Type::MoveToPoint:
         moveTo(points[0]);

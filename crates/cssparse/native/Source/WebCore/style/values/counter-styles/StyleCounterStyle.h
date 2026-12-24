@@ -94,7 +94,7 @@ template<> struct ToStyle<CSS::CounterStyle> { auto operator()(const CSS::Counte
 template<> struct CSSValueConversion<CounterStyle> { auto operator()(BuilderState&, const CSSValue&) -> CounterStyle; };
 template<> struct Serialize<CounterStyle> { void operator()(StringBuilder&, const CSS::SerializationContext&, const Style::ComputedStyle&, const CounterStyle&); };
 
-// Conversions of the symbols() function of a <counter-style>, which has no CSS:: counterpart yet.
+// Conversions between the symbols() function of a <counter-style> and the CSSValue that list-style-type stores.
 Ref<const SymbolsFunction> toStyleSymbolsFunction(BuilderState&, const CSSValue&);
 Ref<CSSValue> createCSSValueForSymbolsFunction(const SymbolsFunction&);
 

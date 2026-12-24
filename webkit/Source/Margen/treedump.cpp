@@ -6,7 +6,7 @@
 //
 // The dump is the engine's own externalRepresentation() (RenderTreeAsText.cpp), the function WebKit's test runner calls.
 // A page is loaded as that runner loads it: an 800 by 600 view (480 by 360 for the W3C SVG tests), device pixel ratio 1, quirks mode when the page asks for
-// it, ISO-8859-1 for a page that does not name its encoding, that runner's fonts, text without hinting and 15-pixel
+// it, windows-1252 for a page that does not name its encoding, that runner's fonts, text without hinting and 15-pixel
 // scrollbars. No script runs. This program judges nothing: the script compares the dump with WebKit's expected result.
 //
 // Input (stdin), one page per line:  id <TAB> path below --root
@@ -32,14 +32,12 @@
 #include "RenderTreeAsText.h"
 #include "Settings.h"
 #include "SystemSettings.h"
-#include "TextResourceDecoder.h"
 
 #include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <iostream>
 #include <iterator>
-#include <span>
 #include <string>
 #include <wtf/text/Base64.h>
 #include <wtf/text/MakeString.h>
@@ -66,20 +64,6 @@ std::string toUTF8(const WTF::String& string)
 {
     auto utf8 = string.utf8();
     return std::string(utf8.data(), utf8.length());
-}
-
-struct DecodedPage {
-    std::string html; // UTF-8
-    bool isVisuallyOrdered { false }; // The encoding stores Hebrew in the order it is seen (ISO-8859-8).
-};
-
-// Page::loadHTML takes HTML as UTF-8 text, so the page's bytes are decoded first, as a load from a file decodes them: by
-// the byte order mark, else the encoding the page names in a <meta>, else ISO-8859-1. XML is given to the parser as bytes.
-DecodedPage decodePage(const std::string& bytes)
-{
-    auto decoder = WebCore::TextResourceDecoder::create("text/html"_s, "ISO-8859-1"_s);
-    auto html = toUTF8(decoder->decodeAndFlush(std::span(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size())));
-    return { WTF::move(html), decoder->encoding().usesVisualOrdering() };
 }
 
 RefPtr<WebCore::LocalFrame> frameWithURL(const std::string& url)
@@ -142,12 +126,6 @@ bool dumpPage(const std::string& root, const std::string& path, std::string& res
         return false;
     }
     auto mimeType = mimeTypeOfPage(path);
-    bool isVisuallyOrdered = false;
-    if (mimeType == "text/html") {
-        auto decoded = decodePage(content);
-        content = WTF::move(decoded.html);
-        isVisuallyOrdered = decoded.isVisuallyOrdered;
-    }
 
     // The W3C SVG 1.1 tests are 480 by 360 pictures, and that runner opens them in a window of that size
     // (overrideViewWidthAndHeightForTest() in Tools/TestRunnerShared/TestFeatures.cpp).
@@ -159,7 +137,7 @@ bool dumpPage(const std::string& root, const std::string& path, std::string& res
     }
     page->setForceStandardsMode(false);
     auto url = std::string(origin) + "/" + path;
-    if (!page->loadHTML(content, url, mimeType)) {
+    if (!page->loadBytes(content, url, mimeType)) {
         result = "cannot load the page";
         return false;
     }
@@ -168,8 +146,6 @@ bool dumpPage(const std::string& root, const std::string& path, std::string& res
         result = "the page has no document";
         return false;
     }
-    if (isVisuallyOrdered)
-        frame->document()->setVisuallyOrdered(); // As DocumentWriter does when it decodes the page itself.
     layoutWithTestSettings(*page, *frame);
     result = toUTF8(WebCore::externalRepresentation(frame.get()));
     return true;

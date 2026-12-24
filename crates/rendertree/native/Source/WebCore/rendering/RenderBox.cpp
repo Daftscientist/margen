@@ -1865,7 +1865,7 @@ LayoutSize RenderBox::offsetFromContainer(const RenderElement& container, const 
     if (auto* boxContainer = dynamicDowncast<RenderBox>(container))
         offset -= toLayoutSize(boxContainer->scrollPosition());
 
-    if (isAbsolutelyPositioned() && container.isInFlowPositioned()) {
+    if (isOutOfFlowPositioned()) {
         if (auto* inlineContainer = dynamicDowncast<RenderInline>(container))
             offset += inlineContainer->offsetForInFlowPositionedInline(this);
     }
@@ -1986,7 +1986,7 @@ auto RenderBox::computeVisibleRectsInContainer(const RepaintRects& rects, const 
 
     adjustedRects.move(locationOffset);
 
-    if (position == PositionType::Absolute && localContainer->isInFlowPositioned() && is<RenderInline>(*localContainer)) {
+    if ((position == PositionType::Absolute || position == PositionType::Fixed) && is<RenderInline>(*localContainer)) {
         auto offsetForInFlowPosition = downcast<RenderInline>(*localContainer).offsetForInFlowPositionedInline(this);
         if (localContainer->writingMode().isBlockFlipped()) {
             // The offset is physical, but the rectangle stays in the flipped block direction until the repaint container.

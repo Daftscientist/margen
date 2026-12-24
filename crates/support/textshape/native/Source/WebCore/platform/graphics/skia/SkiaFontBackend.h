@@ -121,6 +121,7 @@ public:
     String familyName() const final;
     bool isFixedPitch() const final;
     bool isColorBitmapFont() const final;
+    bool hasSubstitutionFeature(const FontTag&) const final;
     RefPtr<SharedBuffer> openTypeTable(uint32_t tag) const final;
     Vector<FontPlatformData::FontVariationAxis> variationAxes(ShouldLocalizeAxisNames) const final;
     FontBackendMetrics metrics() const final;
@@ -182,6 +183,19 @@ private:
 #endif
 };
 
+// The colours a colour font paints with, as Skia takes them: a palette of the font file and the entries replaced in it.
+struct SkiaFontPalette {
+    int index { 0 };
+    Vector<SkFontArguments::Palette::Override> overrides;
+
+    // The palette every typeface starts with.
+    bool isDefault() const { return !index && overrides.isEmpty(); }
+    SkFontArguments::Palette arguments() const LIFETIME_BOUND { return { index, overrides.span().data(), static_cast<int>(overrides.size()) }; }
+};
+
+// The palette `font-palette` and the page's @font-palette-values rule choose in this font file.
+SkiaFontPalette skiaFontPalette(const SkTypeface&, const FontDescription&, const FontCreationContext&);
+
 class SkiaCustomFont final : public FontBackendCustomFont {
 public:
     static Ref<SkiaCustomFont> create(sk_sp<SkTypeface>&& typeface) { return adoptRef(*new SkiaCustomFont(WTF::move(typeface))); }
@@ -194,7 +208,7 @@ public:
 private:
     explicit SkiaCustomFont(sk_sp<SkTypeface>&&);
 
-    sk_sp<SkTypeface> retrieveOrAddCachedTypeface(const Vector<SkFontArguments::VariationPosition::Coordinate>&);
+    sk_sp<SkTypeface> retrieveOrAddCachedTypeface(const Vector<SkFontArguments::VariationPosition::Coordinate>&, const SkiaFontPalette&);
 
     sk_sp<SkTypeface> m_typeface;
     HashMap<unsigned, sk_sp<SkTypeface>> m_variationTypefacesCache;
