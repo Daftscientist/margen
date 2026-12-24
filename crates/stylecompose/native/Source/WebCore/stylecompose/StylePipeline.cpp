@@ -32,6 +32,16 @@ StylePipeline::Statistics StylePipeline::statistics()
     return s_statistics;
 }
 
+void StylePipeline::didResolveElement()
+{
+    ++s_statistics.elementsResolved;
+}
+
+void StylePipeline::didCreateRenderer()
+{
+    ++s_statistics.renderersCreated;
+}
+
 void StylePipeline::resolveTree(Document& document, std::unique_ptr<Update>&& pendingUpdate, Host& host)
 {
     ++s_statistics.treesResolved;

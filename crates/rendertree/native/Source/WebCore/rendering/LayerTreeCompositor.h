@@ -31,6 +31,13 @@ public:
     virtual bool hasContentCompositingLayers() const = 0;
     virtual bool useCoordinatedScrollingForLayer(const RenderLayer&) const = 0;
 
+    virtual bool canRender3DTransforms() const = 0;
+
+    // What the document's update driver tells the compositor of the whole view.
+    virtual void enableCompositingMode(bool enable = true) = 0;
+    virtual void setRenderingIsSuppressed(bool) = 0;
+    virtual void updateEventRegions() = 0;
+
     virtual void layerWillBeRemoved(RenderLayer& parent, RenderLayer& child) = 0;
     virtual void layerStyleChanged(Style::Difference, RenderLayer&, const Style::ComputedStyle* oldStyle) = 0;
     virtual void establishesTopLayerWillChangeForLayer(RenderLayer&) = 0;

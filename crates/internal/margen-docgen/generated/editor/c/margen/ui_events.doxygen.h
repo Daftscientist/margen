@@ -19,7 +19,7 @@ extern "C" {
  * @struct margen_composition_event
  * The `CompositionEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/CompositionEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-compositionevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent
  */
@@ -33,7 +33,7 @@ extern "C" {
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/CompositionEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-compositionevent-compositionevent
  */
 margen_status margen_composition_event_new(margen_str type, const margen_composition_event_init* event_init_dict, margen_composition_event** result);
@@ -47,7 +47,7 @@ margen_status margen_composition_event_new(margen_str type, const margen_composi
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/CompositionEvent.html#data
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-compositionevent-data
  */
 margen_string margen_composition_event_data(margen_composition_event* self);
@@ -56,7 +56,7 @@ margen_string margen_composition_event_data(margen_composition_event* self);
  * @struct margen_focus_event
  * The `FocusEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/FocusEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-focusevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent
  */
@@ -70,7 +70,7 @@ margen_string margen_composition_event_data(margen_composition_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/FocusEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-focusevent-focusevent
  */
 margen_status margen_focus_event_new(margen_str type, const margen_focus_event_init* event_init_dict, margen_focus_event** result);
@@ -84,7 +84,7 @@ margen_status margen_focus_event_new(margen_str type, const margen_focus_event_i
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/FocusEvent.html#relatedTarget
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-focusevent-relatedtarget
  */
 margen_event_target* margen_focus_event_related_target(margen_focus_event* self);
@@ -93,7 +93,7 @@ margen_event_target* margen_focus_event_related_target(margen_focus_event* self)
  * @struct margen_input_event
  * The `InputEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/InputEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-inputevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/InputEvent
  */
@@ -107,7 +107,7 @@ margen_event_target* margen_focus_event_related_target(margen_focus_event* self)
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/InputEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-inputevent-inputevent
  */
 margen_status margen_input_event_new(margen_str type, const margen_input_event_init* event_init_dict, margen_input_event** result);
@@ -121,7 +121,7 @@ margen_status margen_input_event_new(margen_str type, const margen_input_event_i
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/InputEvent.html#inputType
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-inputevent-inputtype
  */
 margen_string margen_input_event_input_type(margen_input_event* self);
@@ -135,7 +135,7 @@ margen_string margen_input_event_input_type(margen_input_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/InputEvent.html#data
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-inputevent-data
  */
 margen_string margen_input_event_data(margen_input_event* self);
@@ -147,7 +147,7 @@ margen_string margen_input_event_data(margen_input_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/InputEvent.html#isComposing
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-inputevent-iscomposing
  */
 bool margen_input_event_is_composing(margen_input_event* self);
@@ -161,7 +161,7 @@ bool margen_input_event_is_composing(margen_input_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/InputEvent.html#getTargetRanges
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-inputevent-gettargetranges
  */
 margen_status margen_input_event_get_target_ranges(margen_input_event* self, margen_static_range_array* result);
@@ -170,7 +170,7 @@ margen_status margen_input_event_get_target_ranges(margen_input_event* self, mar
  * @struct margen_keyboard_event
  * The `KeyboardEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-keyboardevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
  */
@@ -184,7 +184,7 @@ margen_status margen_input_event_get_target_ranges(margen_input_event* self, mar
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyboardevent
  */
 margen_status margen_keyboard_event_new(margen_str type, const margen_keyboard_event_init* event_init_dict, margen_keyboard_event** result);
@@ -198,7 +198,7 @@ margen_status margen_keyboard_event_new(margen_str type, const margen_keyboard_e
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#key
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-key
  */
 margen_string margen_keyboard_event_key(margen_keyboard_event* self);
@@ -212,7 +212,7 @@ margen_string margen_keyboard_event_key(margen_keyboard_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#code
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-code
  */
 margen_string margen_keyboard_event_code(margen_keyboard_event* self);
@@ -224,7 +224,7 @@ margen_string margen_keyboard_event_code(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#location
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-location
  */
 uint32_t margen_keyboard_event_location(margen_keyboard_event* self);
@@ -236,7 +236,7 @@ uint32_t margen_keyboard_event_location(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#ctrlKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-ctrlkey
  */
 bool margen_keyboard_event_ctrl_key(margen_keyboard_event* self);
@@ -248,7 +248,7 @@ bool margen_keyboard_event_ctrl_key(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#shiftKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-shiftkey
  */
 bool margen_keyboard_event_shift_key(margen_keyboard_event* self);
@@ -260,7 +260,7 @@ bool margen_keyboard_event_shift_key(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#altKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-altkey
  */
 bool margen_keyboard_event_alt_key(margen_keyboard_event* self);
@@ -272,7 +272,7 @@ bool margen_keyboard_event_alt_key(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#metaKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-metakey
  */
 bool margen_keyboard_event_meta_key(margen_keyboard_event* self);
@@ -284,7 +284,7 @@ bool margen_keyboard_event_meta_key(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#repeat
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-repeat
  */
 bool margen_keyboard_event_repeat(margen_keyboard_event* self);
@@ -296,7 +296,7 @@ bool margen_keyboard_event_repeat(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#isComposing
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-iscomposing
  */
 bool margen_keyboard_event_is_composing(margen_keyboard_event* self);
@@ -310,7 +310,7 @@ bool margen_keyboard_event_is_composing(margen_keyboard_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#getModifierState
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-getmodifierstate
  */
 margen_status margen_keyboard_event_get_modifier_state(margen_keyboard_event* self, margen_str key_arg, bool* result);
@@ -324,7 +324,7 @@ margen_status margen_keyboard_event_get_modifier_state(margen_keyboard_event* se
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#keyIdentifier
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyidentifier
  */
 margen_string margen_keyboard_event_key_identifier(margen_keyboard_event* self);
@@ -336,7 +336,7 @@ margen_string margen_keyboard_event_key_identifier(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#charCode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-charcode
  */
 uint32_t margen_keyboard_event_char_code(margen_keyboard_event* self);
@@ -348,7 +348,7 @@ uint32_t margen_keyboard_event_char_code(margen_keyboard_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyboardEvent.html#keyCode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-keyboardevent-keycode
  */
 uint32_t margen_keyboard_event_key_code(margen_keyboard_event* self);
@@ -357,7 +357,7 @@ uint32_t margen_keyboard_event_key_code(margen_keyboard_event* self);
  * @struct margen_mouse_event
  * The `MouseEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-mouseevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
  */
@@ -371,7 +371,7 @@ uint32_t margen_keyboard_event_key_code(margen_keyboard_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-mouseevent
  */
 margen_status margen_mouse_event_new(margen_str type, const margen_mouse_event_init* event_init_dict, margen_mouse_event** result);
@@ -383,7 +383,7 @@ margen_status margen_mouse_event_new(margen_str type, const margen_mouse_event_i
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#screenX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-screenx
  */
 double margen_mouse_event_screen_x(margen_mouse_event* self);
@@ -395,7 +395,7 @@ double margen_mouse_event_screen_x(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#screenY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-screeny
  */
 double margen_mouse_event_screen_y(margen_mouse_event* self);
@@ -407,7 +407,7 @@ double margen_mouse_event_screen_y(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#clientX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-clientx
  */
 double margen_mouse_event_client_x(margen_mouse_event* self);
@@ -419,7 +419,7 @@ double margen_mouse_event_client_x(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#clientY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-clienty
  */
 double margen_mouse_event_client_y(margen_mouse_event* self);
@@ -431,7 +431,7 @@ double margen_mouse_event_client_y(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#ctrlKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-ctrlkey
  */
 bool margen_mouse_event_ctrl_key(margen_mouse_event* self);
@@ -443,7 +443,7 @@ bool margen_mouse_event_ctrl_key(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#shiftKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-shiftkey
  */
 bool margen_mouse_event_shift_key(margen_mouse_event* self);
@@ -455,7 +455,7 @@ bool margen_mouse_event_shift_key(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#altKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-altkey
  */
 bool margen_mouse_event_alt_key(margen_mouse_event* self);
@@ -467,7 +467,7 @@ bool margen_mouse_event_alt_key(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#metaKey
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-metakey
  */
 bool margen_mouse_event_meta_key(margen_mouse_event* self);
@@ -479,7 +479,7 @@ bool margen_mouse_event_meta_key(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#button
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-button
  */
 int16_t margen_mouse_event_button(margen_mouse_event* self);
@@ -491,7 +491,7 @@ int16_t margen_mouse_event_button(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#buttons
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-buttons
  */
 uint16_t margen_mouse_event_buttons(margen_mouse_event* self);
@@ -505,7 +505,7 @@ uint16_t margen_mouse_event_buttons(margen_mouse_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#relatedTarget
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-relatedtarget
  */
 margen_event_target* margen_mouse_event_related_target(margen_mouse_event* self);
@@ -519,7 +519,7 @@ margen_event_target* margen_mouse_event_related_target(margen_mouse_event* self)
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#getModifierState
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-getmodifierstate
  */
 margen_status margen_mouse_event_get_modifier_state(margen_mouse_event* self, margen_str key_arg, bool* result);
@@ -531,7 +531,7 @@ margen_status margen_mouse_event_get_modifier_state(margen_mouse_event* self, ma
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#movementX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-movementx
  */
 double margen_mouse_event_movement_x(margen_mouse_event* self);
@@ -543,7 +543,7 @@ double margen_mouse_event_movement_x(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#movementY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-movementy
  */
 double margen_mouse_event_movement_y(margen_mouse_event* self);
@@ -555,7 +555,7 @@ double margen_mouse_event_movement_y(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#webkitForce
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-webkitforce
  */
 double margen_mouse_event_webkit_force(margen_mouse_event* self);
@@ -567,7 +567,7 @@ double margen_mouse_event_webkit_force(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#offsetX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-offsetx
  */
 double margen_mouse_event_offset_x(margen_mouse_event* self);
@@ -579,7 +579,7 @@ double margen_mouse_event_offset_x(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#offsetY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-offsety
  */
 double margen_mouse_event_offset_y(margen_mouse_event* self);
@@ -591,7 +591,7 @@ double margen_mouse_event_offset_y(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#x
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-x
  */
 double margen_mouse_event_x(margen_mouse_event* self);
@@ -603,7 +603,7 @@ double margen_mouse_event_x(margen_mouse_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#y
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-y
  */
 double margen_mouse_event_y(margen_mouse_event* self);
@@ -617,7 +617,7 @@ double margen_mouse_event_y(margen_mouse_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#fromElement
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-fromelement
  */
 margen_node* margen_mouse_event_from_element(margen_mouse_event* self);
@@ -631,7 +631,7 @@ margen_node* margen_mouse_event_from_element(margen_mouse_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/MouseEvent.html#toElement
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-mouseevent-toelement
  */
 margen_node* margen_mouse_event_to_element(margen_mouse_event* self);
@@ -640,7 +640,7 @@ margen_node* margen_mouse_event_to_element(margen_mouse_event* self);
  * @struct margen_text_event
  * The `TextEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TextEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-textevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/TextEvent
  */
@@ -654,7 +654,7 @@ margen_node* margen_mouse_event_to_element(margen_mouse_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TextEvent.html#data
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-textevent-data
  */
 margen_string margen_text_event_data(margen_text_event* self);
@@ -663,7 +663,7 @@ margen_string margen_text_event_data(margen_text_event* self);
  * @struct margen_ui_event
  * The `UIEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-uievent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/UIEvent
  */
@@ -677,7 +677,7 @@ margen_string margen_text_event_data(margen_text_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-uievent-uievent
  */
 margen_status margen_ui_event_new(margen_str type, const margen_ui_event_init* event_init_dict, margen_ui_event** result);
@@ -689,7 +689,7 @@ margen_status margen_ui_event_new(margen_str type, const margen_ui_event_init* e
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html#detail
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-uievent-detail
  */
 int32_t margen_ui_event_detail(margen_ui_event* self);
@@ -701,7 +701,7 @@ int32_t margen_ui_event_detail(margen_ui_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html#layerX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-uievent-layerx
  */
 int32_t margen_ui_event_layer_x(margen_ui_event* self);
@@ -713,7 +713,7 @@ int32_t margen_ui_event_layer_x(margen_ui_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html#layerY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-uievent-layery
  */
 int32_t margen_ui_event_layer_y(margen_ui_event* self);
@@ -725,7 +725,7 @@ int32_t margen_ui_event_layer_y(margen_ui_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html#pageX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-uievent-pagex
  */
 double margen_ui_event_page_x(margen_ui_event* self);
@@ -737,7 +737,7 @@ double margen_ui_event_page_x(margen_ui_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html#pageY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-uievent-pagey
  */
 double margen_ui_event_page_y(margen_ui_event* self);
@@ -749,7 +749,7 @@ double margen_ui_event_page_y(margen_ui_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/UIEvent.html#which
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-uievent-which
  */
 uint32_t margen_ui_event_which(margen_ui_event* self);
@@ -758,7 +758,7 @@ uint32_t margen_ui_event_which(margen_ui_event* self);
  * @struct margen_wheel_event
  * The `WheelEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-wheelevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
  */
@@ -772,7 +772,7 @@ uint32_t margen_ui_event_which(margen_ui_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-wheelevent
  */
 margen_status margen_wheel_event_new(margen_str type, const margen_wheel_event_init* event_init_dict, margen_wheel_event** result);
@@ -784,7 +784,7 @@ margen_status margen_wheel_event_new(margen_str type, const margen_wheel_event_i
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#deltaX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-deltax
  */
 double margen_wheel_event_delta_x(margen_wheel_event* self);
@@ -796,7 +796,7 @@ double margen_wheel_event_delta_x(margen_wheel_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#deltaY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-deltay
  */
 double margen_wheel_event_delta_y(margen_wheel_event* self);
@@ -808,7 +808,7 @@ double margen_wheel_event_delta_y(margen_wheel_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#deltaZ
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-deltaz
  */
 double margen_wheel_event_delta_z(margen_wheel_event* self);
@@ -820,7 +820,7 @@ double margen_wheel_event_delta_z(margen_wheel_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#deltaMode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-deltamode
  */
 uint32_t margen_wheel_event_delta_mode(margen_wheel_event* self);
@@ -832,7 +832,7 @@ uint32_t margen_wheel_event_delta_mode(margen_wheel_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#wheelDeltaX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltax
  */
 int32_t margen_wheel_event_wheel_delta_x(margen_wheel_event* self);
@@ -844,7 +844,7 @@ int32_t margen_wheel_event_wheel_delta_x(margen_wheel_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#wheelDeltaY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltay
  */
 int32_t margen_wheel_event_wheel_delta_y(margen_wheel_event* self);
@@ -856,7 +856,7 @@ int32_t margen_wheel_event_wheel_delta_y(margen_wheel_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#wheelDelta
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldelta
  */
 int32_t margen_wheel_event_wheel_delta(margen_wheel_event* self);
@@ -868,7 +868,7 @@ int32_t margen_wheel_event_wheel_delta(margen_wheel_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/WheelEvent.html#webkitDirectionInvertedFromDevice
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-wheelevent-webkitdirectioninvertedfromdevice
  */
 bool margen_wheel_event_webkit_direction_inverted_from_device(margen_wheel_event* self);

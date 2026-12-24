@@ -61,8 +61,18 @@ pub struct Doc {
     pub status: Option<String>,
 }
 
-/// Relative reference links (`Node.md#appendChild`, `../guides/errors.md`) made absolute for a language.
-pub fn absolute_links(text: &str, lang: Lang) -> String {
+/// The page of the site about an interface or a member in a language. These files also describe what a language does not
+/// have yet, which has no page: the status page says so.
+fn page_of(docs: &Docs, lang: Lang, interface: &str, member: Option<&str>) -> String {
+    if docs.surface.members(lang, interface).is_none() {
+        return format!("{SITE}/status.html");
+    }
+    let place = member.filter(|m| docs.surface.has(lang, interface, m)).map(|m| format!("#{m}")).unwrap_or_default();
+    format!("{SITE}/{}/reference/{interface}.html{place}", lang.slug())
+}
+
+/// Links between descriptions (`Node.md#appendChild`) made absolute for a language.
+pub fn absolute_links(docs: &Docs, text: &str, lang: Lang) -> String {
     let mut out = String::new();
     let mut rest = text;
     while let Some(i) = rest.find("](") {
@@ -73,17 +83,8 @@ pub fn absolute_links(text: &str, lang: Lang) -> String {
         if url.contains("://") || url.starts_with('#') {
             out.push_str(url);
         } else {
-            let (path, frag) = url.split_once('#').map(|(p, f)| (p, Some(f))).unwrap_or((url, None));
-            let path = path.strip_suffix(".md").map(|p| format!("{p}.html")).unwrap_or_else(|| path.to_string());
-            let abs = match path.strip_prefix("../") {
-                Some(p) => format!("{SITE}/{}/{p}", lang.slug()),
-                None => format!("{SITE}/{}/reference/{path}", lang.slug()),
-            };
-            out.push_str(&abs);
-            if let Some(f) = frag {
-                out.push('#');
-                out.push_str(f);
-            }
+            let (path, member) = url.split_once('#').map_or((url, None), |(p, m)| (p, Some(m)));
+            out.push_str(&page_of(docs, lang, path.trim_end_matches(".md"), member));
         }
         rest = &rest[end..];
     }
@@ -106,7 +107,7 @@ pub fn member_doc(docs: &Docs, lang: Lang, iface: &Interface, m: &Member) -> Doc
     let mut doc = Doc {
         spec: pages::member_spec(iface, m, d),
         mdn: pages::member_mdn(iface, m, d),
-        page: format!("{SITE}/{}/reference/{}.html#{}", lang.slug(), iface.name, m.name),
+        page: page_of(docs, lang, &iface.name, Some(&m.name)),
         engine: engine_line(pages::member_engine(iface, m, page, d)),
         status: matches!(m.availability, Availability::Designed).then(|| "Designed, not implemented yet.".to_string()),
         ..Doc::default()
@@ -130,11 +131,11 @@ fn kind_word(m: &Member) -> &'static str {
 }
 
 fn fill(doc: &mut Doc, docs: &Docs, lang: Lang, iface: &str, d: &Description) {
-    doc.summary = absolute_links(&d.summary(), lang);
-    doc.text = absolute_links(&d.text, lang);
-    doc.returns = d.returns.as_ref().map(|r| absolute_links(r, lang));
-    doc.errors = d.errors.as_ref().map(|e| absolute_links(&pages::errors_text(lang, e), lang));
-    doc.notes = d.notes.iter().map(|n| absolute_links(n, lang)).collect();
+    doc.summary = absolute_links(docs, &d.summary(), lang);
+    doc.text = absolute_links(docs, &d.text, lang);
+    doc.returns = d.returns.as_ref().map(|r| absolute_links(docs, r, lang));
+    doc.errors = d.errors.as_ref().map(|e| absolute_links(docs, &pages::errors_text(lang, e), lang));
+    doc.notes = d.notes.iter().map(|n| absolute_links(docs, n, lang)).collect();
     doc.example = pages::example_in(&docs.api, lang, iface, d).map(|(e, _)| e);
 }
 
@@ -144,7 +145,7 @@ pub fn interface_doc(docs: &Docs, lang: Lang, iface: &Interface) -> Doc {
     let mut doc = Doc {
         spec: pages::interface_spec(iface, page).0,
         mdn: pages::interface_mdn(iface, page),
-        page: format!("{SITE}/{}/reference/{}.html", lang.slug(), iface.name),
+        page: page_of(docs, lang, &iface.name, None),
         engine: page.and_then(|p| engine_line(p.engine)),
         status: iface.margen_only.then(|| "Designed, not implemented yet.".to_string()),
         ..Doc::default()
@@ -864,7 +865,7 @@ pub fn cpp_header(docs: &Docs) -> String {
     }
     let _ = writeln!(
         o,
-        "\nnamespace margen {{\n\n/**\n * The error every failing call throws: a DOMException with the web's name (`NotFoundError`, `SyntaxError`, ...),\n * or `TypeError` and `RangeError` for wrong arguments.\n * @see {SITE}/cpp/guides/errors.html\n */\nclass DomException : public std::runtime_error {{\npublic:\n    DomException(std::string name, const std::string& message);\n    /** The web's name of the error, such as `NotFoundError`. */\n    const std::string& name() const noexcept;\n    /** The legacy numeric code, as DOMException.code; 0 for names without one. */\n    int code() const noexcept;\n\nprivate:\n    std::string name_;\n}};\n"
+        "\nnamespace margen {{\n\n/**\n * The error every failing call throws: a DOMException with the web's name (`NotFoundError`, `SyntaxError`, ...),\n * or `TypeError` and `RangeError` for wrong arguments.\n * @see {SITE}/cpp/errors.html\n */\nclass DomException : public std::runtime_error {{\npublic:\n    DomException(std::string name, const std::string& message);\n    /** The web's name of the error, such as `NotFoundError`. */\n    const std::string& name() const noexcept;\n    /** The legacy numeric code, as DOMException.code; 0 for names without one. */\n    int code() const noexcept;\n\nprivate:\n    std::string name_;\n}};\n"
     );
     let classes: Vec<&Interface> = {
         let mut l: Vec<&Interface> = api.interfaces.values().filter(|i| i.kind == IfaceKind::Interface).collect();
@@ -1263,7 +1264,7 @@ pub fn files(docs: &Docs) -> Vec<File> {
 // ---------------------------------------------------------------------------------------------------------------------
 // Examples, for checking
 
-/// Every example of the reference and the guides as a file that can be checked on its own: C and C++ compile against
+/// Every example of the reference as a file that can be checked on its own: C and C++ compile against
 /// the generated headers and the declarations above, Rust, Python and TypeScript parse. Returned as (path, text).
 pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
     let api = &docs.api;
@@ -1304,14 +1305,6 @@ pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
                 let hand = d.examples.contains_key(&lang);
                 out.push(wrap_example(api, lang, &format!("reference/{base}"), &code, &free, hand, &c_prelude));
             }
-        }
-    }
-    for g in &docs.guides {
-        for (n, b) in crate::guides::code_blocks(api, g).into_iter().enumerate() {
-            if !b.checked {
-                continue;
-            }
-            out.push(wrap_example(api, b.lang, &format!("guides/{}-{}", g.slug, n + 1), &b.code, &b.free, !b.generated, &c_prelude));
         }
     }
     out.sort();

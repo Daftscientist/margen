@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 29 (29 WPT reftests); the list is [tests/css-counter-style-ranges.txt](tests/css-counter-style-ranges.txt) |
+| Tests in this group | 28 (28 WPT reftests); the list is [tests/css-counter-style-ranges.txt](tests/css-counter-style-ranges.txt). Opened with 29 |
 | First goal (stage) | style |
 | Crates | `cssstyle` |
 | Effort estimate | 1.5 days |

@@ -1,0 +1,5 @@
+== Element.getAttribute
+lang = "en"
+done
+== Element.id
+! no

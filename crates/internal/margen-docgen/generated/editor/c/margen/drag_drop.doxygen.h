@@ -24,7 +24,7 @@ extern "C" {
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ClipboardEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-clipboardevent-clipboardevent
  */
 margen_status margen_clipboard_event_new(margen_str type, const margen_clipboard_event_init* event_init_dict, margen_clipboard_event** result);
@@ -38,7 +38,7 @@ margen_status margen_clipboard_event_new(margen_str type, const margen_clipboard
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ClipboardEvent.html#clipboardData
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-clipboardevent-clipboarddata
  */
 margen_data_transfer* margen_clipboard_event_clipboard_data(margen_clipboard_event* self);
@@ -47,7 +47,7 @@ margen_data_transfer* margen_clipboard_event_clipboard_data(margen_clipboard_eve
  * @struct margen_data_transfer
  * The `DataTransfer` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-datatransfer
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer
  */
@@ -59,7 +59,7 @@ margen_data_transfer* margen_clipboard_event_clipboard_data(margen_clipboard_eve
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-datatransfer
  */
 margen_status margen_data_transfer_new(margen_data_transfer** result);
@@ -73,7 +73,7 @@ margen_status margen_data_transfer_new(margen_data_transfer** result);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#dropEffect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-dropeffect
  */
 margen_string margen_data_transfer_drop_effect(margen_data_transfer* self);
@@ -87,7 +87,7 @@ margen_string margen_data_transfer_drop_effect(margen_data_transfer* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#dropEffect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-dropeffect
  */
 margen_status margen_data_transfer_set_drop_effect(margen_data_transfer* self, margen_str value);
@@ -101,7 +101,7 @@ margen_status margen_data_transfer_set_drop_effect(margen_data_transfer* self, m
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#effectAllowed
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-effectallowed
  */
 margen_string margen_data_transfer_effect_allowed(margen_data_transfer* self);
@@ -115,7 +115,7 @@ margen_string margen_data_transfer_effect_allowed(margen_data_transfer* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#effectAllowed
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-effectallowed
  */
 margen_status margen_data_transfer_set_effect_allowed(margen_data_transfer* self, margen_str value);
@@ -131,7 +131,7 @@ margen_status margen_data_transfer_set_effect_allowed(margen_data_transfer* self
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#items
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-items
  */
 margen_status margen_data_transfer_items(margen_document* document, margen_data_transfer* self, margen_data_transfer_item_list** result);
@@ -145,7 +145,7 @@ margen_status margen_data_transfer_items(margen_document* document, margen_data_
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#setDragImage
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-setdragimage
  */
 margen_status margen_data_transfer_set_drag_image(margen_data_transfer* self, margen_element* image, int32_t x, int32_t y);
@@ -161,7 +161,7 @@ margen_status margen_data_transfer_set_drag_image(margen_data_transfer* self, ma
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#types
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-types
  */
 margen_status margen_data_transfer_types(margen_document* document, margen_data_transfer* self, margen_string_array* result);
@@ -179,7 +179,7 @@ margen_status margen_data_transfer_types(margen_document* document, margen_data_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#getData
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-getdata
  */
 margen_status margen_data_transfer_get_data(margen_document* document, margen_data_transfer* self, margen_str format, margen_string* result);
@@ -195,7 +195,7 @@ margen_status margen_data_transfer_get_data(margen_document* document, margen_da
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#setData
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-setdata
  */
 margen_status margen_data_transfer_set_data(margen_document* document, margen_data_transfer* self, margen_str format, margen_str data);
@@ -209,7 +209,7 @@ margen_status margen_data_transfer_set_data(margen_document* document, margen_da
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransfer.html#clearData
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransfer-cleardata
  */
 margen_status margen_data_transfer_clear_data(margen_data_transfer* self, margen_str format);
@@ -218,7 +218,7 @@ margen_status margen_data_transfer_clear_data(margen_data_transfer* self, margen
  * @struct margen_data_transfer_item_list
  * The `DataTransferItemList` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransferItemList.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-datatransferitemlist
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItemList
  */
@@ -236,7 +236,7 @@ margen_status margen_data_transfer_clear_data(margen_data_transfer* self, margen
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DataTransferItemList.html#add
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-datatransferitemlist-add
  */
 margen_status margen_data_transfer_item_list_add(margen_document* document, margen_data_transfer_item_list* self, margen_str data, margen_str type, margen_data_transfer_item** result);
@@ -245,7 +245,7 @@ margen_status margen_data_transfer_item_list_add(margen_document* document, marg
  * @struct margen_drag_event
  * The `DragEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DragEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-dragevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DragEvent
  */
@@ -259,7 +259,7 @@ margen_status margen_data_transfer_item_list_add(margen_document* document, marg
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DragEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-dragevent-dragevent
  */
 margen_status margen_drag_event_new(margen_str type, const margen_drag_event_init* event_init_dict, margen_drag_event** result);
@@ -273,7 +273,7 @@ margen_status margen_drag_event_new(margen_str type, const margen_drag_event_ini
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DragEvent.html#dataTransfer
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#dom-dragevent-datatransfer
  */
 margen_data_transfer* margen_drag_event_data_transfer(margen_drag_event* self);
@@ -287,7 +287,7 @@ margen_data_transfer* margen_drag_event_data_transfer(margen_drag_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/InputEvent.html#dataTransfer
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#dom-inputevent-datatransfer
  */
 margen_data_transfer* margen_input_event_data_transfer(margen_input_event* self);

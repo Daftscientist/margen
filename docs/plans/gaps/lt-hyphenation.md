@@ -12,13 +12,11 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 ### Cause
 
-The port has no hyphenation library (it uses WebKit's no-hyphenation code, DECISIONS.md), so hyphens: auto breaks nothing.
+The tests that are left have the line breaks of another dictionary or another font written into the reference. English text is hyphenated with the TeX patterns for American English, built into `Hyphenation.cpp`. The group was opened because nothing was hyphenated; that is fixed.
 
 ### Brief
 
-1. Add a hyphenation provider (a pattern-based one with the Liang patterns for English at least) behind the existing Hyphenation interface; or record the scope removal in docs/STUBS.md and skip the 9 tests.
-
-Note: 9 tests.
+1. British English needs the TeX patterns `hyph-en-gb`, which are not in the repository or the pinned suites. Adding them needs the file with a licence that allows shipping it, and a table by language in `Hyphenation.cpp`. It would make no test of this group pass; it is one of two differences in the dump test `hyphenate-locale`.
 
 ### Result
 
@@ -31,6 +29,8 @@ Done on 2026-12-22 (package `gap-inline-floats`): 3 of 9 pass. The cause was rig
 | `simple-line-hyphens-with-text-align` | As above. The test also asks for a minimum difference (1,099 pixels), which an engine that renders both pages alike does not have. | Fails. |
 | `simple-line-layout-hyphen-limit-before`, `-limit-lines`, `simple-line-layout-hyphenation-constrains` | The reference has the breaks of the dictionary of macOS written in: "ses-quipedalian", "lumi-nescent", "locu-tion". The TeX patterns give "sesquipedalian", "lu-minescent", "lo-cution". | Fail, also in WebKit trunk. |
 | `simple-line-layout-hyphen-limit-after` | The same. | Fails. |
+
+Looked at again on 2026-12-23 with the test fonts (package `gap-text-fonts-g`): the causes are the same, and no test moved.
 
 #### Render tree dump tests
 

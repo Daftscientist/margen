@@ -125,7 +125,7 @@ let rect = DomRectReadOnly::from_rect(Some(&DomRectInit { x: 10.0, y: 20.0, widt
 ```
 
 ```cpp
-auto rect = margen::DomRectReadOnly::from_rect({ .x = 10, .y = 20, .width = 100, .height = 50 });
+auto rect = margen::DOMRectReadOnly::from_rect({ .x = 10, .y = 20, .width = 100, .height = 50 });
 ```
 
 ```c

@@ -960,6 +960,23 @@ void RenderTreeBuilder::updateAfterDescendants(RenderElement& renderer)
     formControlsBuilder().updateAfterDescendants(renderer);
 }
 
+void RenderTreeBuilder::updateMarkersAndFirstLettersAround(RenderElement& lowest)
+{
+    // Collected first: moving a marker can destroy the anonymous block it was in.
+    Vector<SingleThreadWeakPtr<RenderBlock>, 4> blocks;
+    for (auto* ancestor = &lowest; ancestor; ancestor = ancestor->parent()) {
+        auto* block = dynamicDowncast<RenderBlock>(*ancestor);
+        if (block && (is<RenderListItem>(*block) || block->style().hasPseudoStyle(PseudoElementType::FirstLetter)))
+            blocks.append(*block);
+    }
+    for (auto& block : blocks) {
+        if (block)
+            firstLetterBuilder().updateAfterDescendants(*block);
+        if (auto* listItem = dynamicDowncast<RenderListItem>(block.get()))
+            listBuilder().updateItemMarker(*listItem);
+    }
+}
+
 RenderPtr<RenderObject> RenderTreeBuilder::detachFromRenderGrid(RenderGrid& parent, RenderObject& child, WillBeDestroyed willBeDestroyed)
 {
     auto takenChild = blockBuilder().detach(parent, child, willBeDestroyed);

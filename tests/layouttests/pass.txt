@@ -1242,12 +1242,15 @@ fast/text/flag-emoji-line-break.html
 fast/text/flexing-content-fails-with-zero-width-space.html
 fast/text/float-and-out-of-flow-and-br-with-clear.html
 fast/text/font-antialiasing-save-restore.html
+fast/text/font-collection-2.html
+fast/text/font-collection.html
 fast/text/font-cursive-italic-cjk.html
 fast/text/font-erroneous-monospace.html
 fast/text/font-face-fall-off-end.html
 fast/text/font-face-local-system.html
 fast/text/font-fallback.html
 fast/text/font-feature-settings-case-sensitive.html
+fast/text/font-kerning.html
 fast/text/font-selection-font-variant.html
 fast/text/font-size-zero-complex.html
 fast/text/font-stretch-shorthand.html
@@ -1309,6 +1312,7 @@ fast/text/missing-content-in-tight-space-with-float.html
 fast/text/missing-whitespace.html
 fast/text/mobileasset-font.html
 fast/text/multi-code-unit-simple-path.html
+fast/text/multiple-feature-properties.html
 fast/text/multiple-text-shadow-overflow-layout-rect.html
 fast/text/narrow-non-breaking-space.html
 fast/text/narrowNoBreakSpace.html

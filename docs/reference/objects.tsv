@@ -1,0 +1,124 @@
+# Where the examples of the reference get their objects from (docs/site/programs/pages/reference.html is their page).
+# Columns: the interface an example needs, or "Interface name" for one variable of an example; the interface of a name that is not an interface's; how to get it, in the notation of the examples. The last call gives the object. "by hand": in crates/internal/margen-docgen/src/trials/{start,more}.*.
+Element		document.querySelector(".card")
+HTMLElement		document.querySelector(".card")
+Element list		document.querySelector("#list")
+Node list		document.querySelector("#list")
+Node item		document.querySelector("#list li:last-child")
+Node oldItem		document.querySelector("#list li")
+Node		document.querySelector("#list")
+Node other		document.querySelector("#list li")
+Node root		document.querySelector("#list")
+NodeList		document.querySelectorAll(".item")
+HTMLCollection		document.getElementsByClassName("item")
+DOMTokenList	Element	card = document.querySelector("#title"); card.classList
+CSSStyleDeclaration	HTMLElement	card.setAttribute("style", "color: teal;margin: 4px"); card.style
+Attr	Element	card = document.querySelector(".card"); card.getAttributeNode("title")
+NamedNodeMap	Element	card = document.querySelector(".card"); card.attributes
+DOMStringMap	HTMLElement	card.dataset
+Event		new Event("click")
+EventTarget		document.querySelector("button")
+AbortController		new AbortController()
+AbortSignal	AbortController	controller = new AbortController(); controller.signal
+SubmitEvent		new SubmitEvent("submit")
+ToggleEvent		new ToggleEvent("toggle")
+DocumentFragment	HTMLTemplateElement	row.content
+ShadowRoot		by hand
+Text	Node	word = document.querySelector("b"); word.firstChild
+CharacterData	Node	word = document.querySelector("b"); word.firstChild
+Comment	Node	title = document.querySelector("h1"); before = title.previousSibling; before.previousSibling
+DocumentType		document.doctype
+ProcessingInstruction		document.createProcessingInstruction("fruit", "ripe=yes")
+DOMImplementation		document.implementation
+StyleSheetList		document.styleSheets
+StyleSheet	HTMLStyleElement	sheets = document.styleSheets; sheets.item(0)
+CSSStyleSheet	StyleSheetList	sheets = document.styleSheets; sheets.item(0)
+MediaList	CSSMediaRule	rule.media
+CSSRuleList	CSSStyleSheet	sheet.cssRules
+CSSLayerStatementRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(0)
+CSSImportRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(1)
+CSSNamespaceRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(2)
+CSSStyleRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(3)
+CSSRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(3)
+CSSMediaRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(4)
+CSSGroupingRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(4)
+CSSConditionRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(4)
+CSSContainerRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(5)
+CSSKeyframesRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(6)
+CSSKeyframeRule	CSSKeyframesRule	rules = frames.cssRules; rules.item(0)
+CSSFontFaceRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(7)
+CSSPropertyRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(8)
+CSSLayerBlockRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(9)
+CSSScopeRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(10)
+CSSPageRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(11)
+CSSCounterStyleRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(12)
+CSSFontPaletteValuesRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(13)
+CSSFontFeatureValuesRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(14)
+CSSViewTransitionRule	CSSStyleSheet	rules = sheet.cssRules; rules.item(15)
+CSSNestedDeclarations	CSSStyleRule	rules = rule.cssRules; rules.item(1)
+HTMLFormElement		document.querySelector("form")
+HTMLInputElement		document.querySelector("#email")
+HTMLButtonElement		document.querySelector("#send")
+HTMLSelectElement		document.querySelector("select")
+HTMLOptionElement		document.querySelector("select option")
+HTMLOptGroupElement		document.querySelector("optgroup")
+HTMLTextAreaElement		document.querySelector("textarea")
+HTMLLabelElement		document.querySelector("label")
+HTMLFieldSetElement		document.querySelector("fieldset")
+HTMLLegendElement		document.querySelector("legend")
+HTMLDataListElement		document.querySelector("datalist")
+HTMLOutputElement		document.querySelector("output")
+HTMLMeterElement		document.querySelector("meter")
+HTMLProgressElement		document.querySelector("progress")
+ValidityState	HTMLInputElement	input.validity
+FormData	HTMLFormElement	new FormData(form)
+HTMLFormControlsCollection	HTMLFormElement	form.elements
+HTMLOptionsCollection	HTMLSelectElement	select.options
+HTMLAnchorElement		document.querySelector("a")
+HTMLImageElement		document.querySelector("img")
+HTMLLinkElement		document.querySelector("link")
+HTMLSourceElement		document.querySelector("source")
+HTMLMapElement		document.querySelector("map")
+HTMLAreaElement		document.querySelector("area")
+HTMLBaseElement		document.querySelector("base")
+HTMLTableElement		document.querySelector("table")
+HTMLTableRowElement		document.querySelector("tbody tr")
+HTMLTableCellElement		document.querySelector("th")
+HTMLTableSectionElement		document.querySelector("tbody")
+HTMLTableCaptionElement		document.querySelector("caption")
+HTMLTableColElement		document.querySelector("col")
+TreeWalker	Element	list = document.querySelector("#list"); document.createTreeWalker(list, 1)
+NodeIterator	Element	list = document.querySelector("#list"); document.createNodeIterator(list, 1)
+Range	Element	range = document.createRange(); list = document.querySelector("#list"); range.selectNodeContents(list); range.cloneRange()
+AbstractRange	Element	range = document.createRange(); list = document.querySelector("#list"); range.selectNodeContents(list); range.cloneRange()
+HTMLTemplateElement		document.querySelector("template")
+HTMLStyleElement		document.querySelector("#styles")
+HTMLScriptElement		document.querySelector("script")
+HTMLSlotElement	ShadowRoot	shadow.querySelector("slot")
+HTMLDetailsElement		document.querySelector("details")
+HTMLMetaElement		document.querySelector("meta[name]")
+HTMLTitleElement		document.querySelector("title")
+HTMLBodyElement		document.querySelector("body")
+HTMLHtmlElement		document.querySelector("html")
+HTMLHeadingElement		document.querySelector("h1")
+HTMLParagraphElement		document.querySelector("p")
+HTMLDivElement		document.querySelector("div")
+HTMLOListElement		document.querySelector("ol")
+HTMLUListElement		document.querySelector("ul")
+HTMLLIElement		document.querySelector("ol li")
+HTMLDListElement		document.querySelector("dl")
+HTMLMenuElement		document.querySelector("menu")
+HTMLDirectoryElement		document.querySelector("dir")
+HTMLTimeElement		document.querySelector("time")
+HTMLDataElement		document.querySelector("data")
+HTMLQuoteElement		document.querySelector("blockquote")
+HTMLModElement		document.querySelector("del")
+HTMLPreElement		document.querySelector("pre")
+HTMLBRElement		document.querySelector("br")
+HTMLHRElement		document.querySelector("hr")
+HTMLFontElement		document.querySelector("font")
+MutationObserver		by hand
+MutationRecord		by hand
+FormDataEvent		by hand
+RadioNodeList		by hand
+DOMTokenList rel	HTMLLinkElement	link.relList

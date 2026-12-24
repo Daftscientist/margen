@@ -298,7 +298,7 @@ MARGEN_API void margen_window_init_default(margen_window_init* out);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Engine.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_engine* margen_engine_retain(margen_engine* self);
@@ -331,7 +331,7 @@ MARGEN_API void margen_engine_release(margen_engine* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Engine.html#name
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_string margen_engine_name(margen_engine* self);
@@ -353,7 +353,7 @@ MARGEN_API margen_string margen_engine_name(margen_engine* self);
  *
  * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/FontSource.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
  */
 MARGEN_API margen_font_source* margen_font_source_retain(margen_font_source* self);
@@ -370,7 +370,7 @@ MARGEN_API void margen_font_source_release(margen_font_source* self);
  *
  * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/fonts.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
  */
 /**
@@ -387,7 +387,7 @@ MARGEN_API void margen_font_source_release(margen_font_source* self);
  * @return a `FontSource` for the file.
  *
  * @par Errors
- * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) when the window is made, if the file cannot be read; `DataError` (`MARGEN_DATA_ERROR`) if it is not a font.
+ * `MARGEN_NOT_FOUND_ERR` when the window is made, if the file cannot be read; `MARGEN_DATA_ERROR` if it is not a font.
  *
  * @par Example
  * ```c
@@ -406,7 +406,7 @@ MARGEN_API void margen_font_source_release(margen_font_source* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/fonts.html#file
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_fonts_file(margen_str path, margen_font_source** result);
@@ -425,7 +425,7 @@ MARGEN_API margen_status margen_fonts_file(margen_str path, margen_font_source**
  * @return a `FontSource` for the directory.
  *
  * @par Errors
- * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) when the window is made, if the directory cannot be read.
+ * `MARGEN_NOT_FOUND_ERR` when the window is made, if the directory cannot be read.
  *
  * @par Example
  * ```c
@@ -444,7 +444,7 @@ MARGEN_API margen_status margen_fonts_file(margen_str path, margen_font_source**
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/fonts.html#directory
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_fonts_directory(margen_str path, margen_font_source** result);
@@ -463,9 +463,9 @@ MARGEN_API margen_status margen_fonts_directory(margen_str path, margen_font_sou
  * @return a `FontSource` for the data.
  *
  * @par Errors
- * `DataError` (`MARGEN_DATA_ERROR`) when the window is made, if the data is not a font.
+ * `MARGEN_DATA_ERROR` when the window is made, if the data is not a font.
  *
- * @see https://daftscientist.github.io/margen/c/reference/fonts.html#bytes
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_fonts_bytes(margen_u8_slice data, margen_font_source** result);
@@ -501,7 +501,7 @@ MARGEN_API margen_status margen_fonts_bytes(margen_u8_slice data, margen_font_so
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/fonts.html#system
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_fonts_system(margen_font_source** result);
@@ -526,7 +526,7 @@ MARGEN_API margen_status margen_fonts_system(margen_font_source** result);
  *
  * @note designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Load.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
  */
 MARGEN_API margen_load* margen_load_retain(margen_load* self);
@@ -578,7 +578,7 @@ MARGEN_INLINE margen_engine* margen_load_as_engine(margen_load* self) { return (
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Load.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_load_options* options, margen_load** result);
@@ -589,12 +589,11 @@ MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_loa
  * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
  *
  * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
- * or laid out. Add `Style` for computed styles and `Layout` for geometry; the output functions (`boxes`, `record`,
- * `rasterize`) need both.
+ * or laid out. Add `Style` for computed styles.
  *
  * Designed, not implemented yet.
  *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet. The signatures on this page are the design; the bindings do not provide them so far.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```c
@@ -641,22 +640,10 @@ MARGEN_API void margen_window_release(margen_window* self);
 MARGEN_INLINE margen_event_target* margen_window_as_event_target(margen_window* self) { return (margen_event_target*)self; }
 
 /**
- * Makes a window from a `WindowInit`: the content (`html`, or `url` with `baseURL`), the settings and the engines. Every
- * setting has a default, so the smallest window is just some HTML: 1280 by 720 CSS pixels, a pixel ratio of 1, `screen`
- * media and the `light` colour scheme, with no engines.
+ * Opens a page: your HTML, the size of the window, and the engines to run on it.
  *
- * `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
- * `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
- * XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
- * engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
- *
- * `fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
- * Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
- * installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
- * would (a print theme, or defaults for unstyled pages).
- *
- * Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
- * used, and scripts never run (see `Document`).
+ * Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
+ * sheets and pictures named by an address are not fetched, and scripts never run.
  *
  * Designed, not implemented yet.
  *
@@ -668,10 +655,10 @@ MARGEN_INLINE margen_event_target* margen_window_as_event_target(margen_window* 
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled and laid out on first use.
+ * @return the new window, with its document parsed.
  *
  * @par Errors
- * `TypeError` (`MARGEN_TYPE_ERROR`) if neither `html` nor `url` is given, or both are; `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) or `DataError` (`MARGEN_DATA_ERROR`) if a font source cannot be read.
+ * `MARGEN_RANGE_ERROR` for a size or a pixel ratio of zero; `MARGEN_TYPE_ERROR` for an unknown content type, media type or colour scheme; `MARGEN_SYNTAX_ERR` for a base URL that is not one; `MARGEN_NOT_SUPPORTED_ERR` for an engine this version does not have.
  *
  * @par Example
  * ```c
@@ -755,7 +742,7 @@ MARGEN_API margen_document* margen_window_document(margen_window* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html#engines
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_engine_array margen_window_engines(margen_window* self);
@@ -822,7 +809,7 @@ MARGEN_API int32_t margen_window_inner_height(margen_window* self);
 
 /**
  * How many device pixels make one CSS pixel. It decides which images `srcset` picks, what the `resolution` media
- * feature matches, and the default scale of `rasterize`.
+ * feature matches.
  *
  * Designed, not implemented yet.
  *
@@ -872,7 +859,7 @@ MARGEN_API double margen_window_device_pixel_ratio(margen_window* self);
  * @return a read-only `CSSStyleDeclaration`. Read single properties with `getPropertyValue`; resolved values are in absolute units where the specification says so (`font-size` in `px`, colours as `rgb()`).
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the window has no `Style` engine.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the window does not run the style engine.
  *
  * @par Example
  * ```c
@@ -923,7 +910,7 @@ MARGEN_API margen_status margen_window_get_computed_style(margen_window* self, m
  * @return a handle (a whole number greater than 0) to pass to `cancelAnimationFrame`.
  *
  * @par Errors
- * `TypeError` (`MARGEN_TYPE_ERROR`) if the callback is not callable.
+ * `MARGEN_TYPE_ERROR` if the callback is not callable.
  *
  * @par Example
  * ```c
@@ -944,7 +931,7 @@ MARGEN_API margen_status margen_window_get_computed_style(margen_window* self, m
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html#requestAnimationFrame
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_request_animation_frame(margen_window* self, margen_frame_request_callback callback, uint32_t* result);
@@ -974,7 +961,7 @@ MARGEN_API margen_status margen_window_request_animation_frame(margen_window* se
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html#cancelAnimationFrame
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_cancel_animation_frame(margen_window* self, uint32_t handle);
@@ -991,7 +978,7 @@ MARGEN_API margen_status margen_window_cancel_animation_frame(margen_window* sel
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `RangeError` (`MARGEN_RANGE_ERROR`) if `ms` is negative or not a finite number.
+ * `MARGEN_RANGE_ERROR` if `ms` is negative or not a finite number.
  *
  * @par Example
  * ```c
@@ -1008,7 +995,7 @@ MARGEN_API margen_status margen_window_cancel_animation_frame(margen_window* sel
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html#advance
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_advance(margen_window* self, double ms);
@@ -1029,7 +1016,7 @@ MARGEN_API margen_status margen_window_advance(margen_window* self, double ms);
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the window has no `Layout` engine, since finding the element under a point needs geometry.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the window has no `Layout` engine, since finding the element under a point needs geometry.
  *
  * @par Example
  * ```c
@@ -1048,7 +1035,7 @@ MARGEN_API margen_status margen_window_advance(margen_window* self, double ms);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html#pointer
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_pointer(margen_window* self, const margen_pointer_input* input);
@@ -1079,25 +1066,19 @@ MARGEN_API margen_status margen_window_pointer(margen_window* self, const margen
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html#key
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key_input* input);
 
 /**
- * Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
- * thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
- * whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
+ * Runs a function on Margen's own thread, where every call is quicker. Margen works on a thread of its own. A call from
+ * your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
+ * for hundreds of calls in a row. It returns when the function has finished.
  *
  * Designed, not implemented yet.
  *
- * @note the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
- *
- * @note Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
- *
- * @note C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
- *
- * @note Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
+ * @note do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1106,7 +1087,7 @@ MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * whatever the function raises is raised again by `batch`.
+ * whatever your function raises, `batch` raises again.
  *
  * @par Example
  * ```c
@@ -1157,7 +1138,7 @@ MARGEN_API margen_status margen_window_batch(margen_window* self, margen_batch_c
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html#loaded
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_loaded(margen_window* self);

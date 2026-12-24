@@ -757,6 +757,8 @@ private:
     void removeFloatingOrOutOfFlowChildFromBlockListsImplementation();
     bool percentageLogicalHeightIsResolvableImplementation() const;
     bool shouldComputeLogicalHeightFromAspectRatioImplementation() const;
+    bool sizesLogicalWidthToFitContentImplementation() const;
+    LayoutUnit containingBlockLogicalHeightForContentImplementation(AvailableLogicalHeightType) const;
     void updateFloatPainterAfterSelfPaintingLayerChangeImplementation();
     void paintBoxDecorationsImplementation(PaintInfo&, const LayoutPoint&);
     void paintMaskImplementation(PaintInfo&, const LayoutPoint&);
