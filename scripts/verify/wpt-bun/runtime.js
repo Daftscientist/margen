@@ -82,7 +82,10 @@ function load(thunksPath, apiPath) {
   const S = lib.symbols;
   if (!Number(S.mwt_start())) throw new Error('another thread already has the engine');
 
-  const IN = new Words(512);
+  // The words of a call's arguments. Converting an argument can make another call (a getter or `toString` of the page, the
+  // check of an easing), which must not write over the words of the call that is waiting: each depth has its own.
+  const argumentWords = [];
+  let callDepth = 0;
   const OUT = new Words(16);
   let tracer = null;          // function(step) or null
   let callWatcher = null;     // called before each web API call, until it returns true (see watchCalls)
@@ -113,6 +116,13 @@ function load(thunksPath, apiPath) {
     }
   }
   const rootOf = (c) => { let i = ifaces.get(c); while (i && i.parent) i = ifaces.get(i.parent); return i ? i.c : c; };
+
+  /** Runs `make(IN)` with words for the arguments that no call made meanwhile touches. */
+  function withArgumentWords(make) {
+    const words = argumentWords[callDepth] ||= new Words(512);
+    callDepth++;
+    try { return make(words); } finally { callDepth--; }
+  }
 
   function rawCall(name, words) {
     const status = S['mwt_' + name.slice('margen_'.length)](words.bytes, OUT.bytes);
@@ -614,13 +624,13 @@ function load(thunksPath, apiPath) {
     const step = tracer ? { t: 'engine', id: 0, in: activeCallback, fn: name } : null;
     const outer = activeCall;
     try {
-      return callTraced(fn, name, self, args, document, step);
+      return withArgumentWords((IN) => callTraced(IN, fn, name, self, args, document, step));
     } finally {
       activeCall = outer;
     }
   }
 
-  function callTraced(fn, name, self, args, document, step) {
+  function callTraced(IN, fn, name, self, args, document, step) {
     const keep = [];
     let w = 0;
     const traced = [];
@@ -1242,7 +1252,9 @@ function load(thunksPath, apiPath) {
   }
 
   /** Makes a window from a page's text: `{ window pointer, document wrapper }`. */
-  function createWindow(html, url, contentType, { width = 800, height = 600, style = true, layout = style, animations = style } = {}) {
+  function createWindow(...args) { return withArgumentWords((IN) => createWindowWith(IN, ...args)); }
+
+  function createWindowWith(IN, html, url, contentType, { width = 800, height = 600, style = true, layout = style, animations = style } = {}) {
     const keep = [];
     put(IN, 0, 'str', html, null, keep);
     put(IN, 2, 'str', url, null, keep);
@@ -1258,7 +1270,9 @@ function load(thunksPath, apiPath) {
     return { windowPointer, document };
   }
 
-  function getComputedStyle(windowPointer, element, pseudo) {
+  function getComputedStyle(...args) { return withArgumentWords((IN) => getComputedStyleWith(IN, ...args)); }
+
+  function getComputedStyleWith(IN, windowPointer, element, pseudo) {
     if (callWatcher && callWatcher()) callWatcher = null;
     if (!isA(element, 'margen_element')) throw new TypeError("Failed to execute 'getComputedStyle': parameter 1 is not of type 'Element'.");
     const keep = [];
@@ -1283,7 +1297,9 @@ function load(thunksPath, apiPath) {
   }
 
   /** Moves the window's clock. The engine dispatches the events of animations and transitions during the call. */
-  function advance(windowPointer, milliseconds) {
+  function advance(...args) { return withArgumentWords((IN) => advanceWith(IN, ...args)); }
+
+  function advanceWith(IN, windowPointer, milliseconds) {
     IN.setInt(0, windowPointer);
     IN.setF64(1, milliseconds);
     const stepId = tracer ? ++seq : null;
