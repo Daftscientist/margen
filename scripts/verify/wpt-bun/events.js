@@ -80,13 +80,6 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
     const state = atWindow.get(this);
     if (!state || !state.passive) engine.call(this);
   });
-  wrapMethod(EventProto, 'composedPath', (engine) => function composedPath() {
-    const state = atWindow.get(this);
-    if (state && state.target) return [window];
-    const path = engine.call(this);
-    // The window follows the document in the path of every event but `load`.
-    return path[path.length - 1] === document && this.type !== 'load' ? path.concat([window]) : path;
-  });
 
   // -------------------------------------------------------------------------------------------------------------------
   // The window's listeners
@@ -140,7 +133,7 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
       if (listener.once) removeFromWindow(event.type, listener.fn, listener.capture);
       if (isWrapper(event)) atWindow.set(event, { ...state, passive: listener.passive });
       try {
-        withCurrentEvent(event, false, () => {
+        withCurrentEvent(event, null, () => {
           if (typeof listener.fn === 'function') return listener.fn.call(window, event);
           const handle = listener.fn.handleEvent;
           if (typeof handle !== 'function') throw new TypeError('handleEvent is not a function');
@@ -216,7 +209,7 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
   });
 
   // `window.event`: the event whose listener runs, but not inside a shadow tree.
-  let current;          // { event, isHidden() }
+  let current;          // { event, target }, target being the node whose listener runs, or null for the window
   let replacement;      // what a script assigned
   function withCurrentEvent(event, target, call) {
     const outer = current;

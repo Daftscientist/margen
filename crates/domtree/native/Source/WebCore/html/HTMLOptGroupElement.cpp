@@ -222,6 +222,10 @@ void HTMLOptGroupElement::attributeChanged(const QualifiedName& name, const Atom
     if (name == disabledAttr) {
         bool newDisabled = !newValue.isNull();
         if (m_isDisabled != newDisabled) {
+            // Asked while the options of this group are still disabled.
+            RefPtr select = newDisabled ? nullptr : ownerSelectElement();
+            bool selectHadNothingToSelect = select && select->hasNothingToSelect();
+
             PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled }, { CSSSelector::PseudoClass::Enabled, !newDisabled } });
 
             Vector<PseudoClassChangeInvalidation> optionInvalidation;
@@ -229,7 +233,8 @@ void HTMLOptGroupElement::attributeChanged(const QualifiedName& name, const Atom
                 optionInvalidation.append({ descendant, { { CSSSelector::PseudoClass::Disabled, newDisabled }, { CSSSelector::PseudoClass::Enabled, !newDisabled } } });
 
             m_isDisabled = newDisabled;
-            recalcSelectOptions();
+            if (selectHadNothingToSelect)
+                recalcSelectOptions();
         }
     } else if (name == labelAttr)
         invalidateShadowTree();

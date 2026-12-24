@@ -948,6 +948,7 @@ What a program meets when it uses the document of a `Window`, found with the scr
 | `popover="hint"` | Behaves as `manual`: WebKit has it, switched off. Removed by [group 302](plans/gaps/script-dom-html.md#302). |
 | `<template shadowrootmode>` in the HTML given to a `Window` | Stays a template. `setHTMLUnsafe()` makes the shadow tree. Removed by [group 303](plans/gaps/script-dom-html.md#303). |
 | Submitting a form | Fires its events and builds the entry list; nothing is sent. By design ([DECISIONS.md](DECISIONS.md)). |
-| Moving the focus with the Tab key | There is no keyboard. `focus()`, `blur()`, `autofocus` in dialogs and popovers, and `document.activeElement` work. By design until the event engine's input functions are on the `Window`. |
+| Moving the focus with the Tab key | There is no keyboard. `focus()`, `blur()`, `autofocus` in popovers, and `document.activeElement` work. By design until the event engine's input functions are on the `Window`. |
+| `<dialog>` | An unknown element (`HTMLUnknownElement`). The style sheet of the engine hides it, and shows it in place when it has the `open` attribute. It has no `open` property, no `show()`, `showModal()` or `close()`, and no `close` event; a form with `method=dialog` fires its events and does nothing else. Removed on purpose in M7 ([DECISIONS.md](DECISIONS.md)); the tests are in [group 336](plans/gaps/script-dom-html.md#336). A popover works. |
 | `composedPath()`, `document.someName`, reading a `FormData` | In the engine, not in the C interface yet. Removed when the C interface has them ([groups 321 to 324](plans/gaps/script-dom-html.md#321)). |
 | Attributes of processing instructions | Not in WebKit 2.54.3 ([group 346](plans/gaps/script-dom-html.md#346)). |

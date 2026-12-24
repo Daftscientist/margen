@@ -50,13 +50,14 @@ GROUPS = {
     321: ("`event.composedPath()`", API, 0.5),
     322: ("`document.someName`", API, 0.5),
     323: ("Event classes and `createEvent()` for them", API, 1),
-    324: ("`FormData` to read, element reflection of ARIA, `HTMLDialogElement` and other members", API, 2),
+    324: ("`FormData` to read, element reflection of ARIA and other members", API, 2),
     330: ("Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts", PURPOSE, None),
     331: ("Loading and running: images, style sheets, scripts, cookies, navigation", PURPOSE, None),
     332: ("Needs layout or rendering", LAYOUT, None),
     333: ("Needs simulated keys and mouse, or WPT's server", LAYER, None),
     334: ("Decoding bytes, and parsing with scripts switched on", PURPOSE, None),
     335: ("Events of devices, messages, storage and touch", PURPOSE, None),
+    336: ("`<dialog>` and the Fullscreen API", PURPOSE, None),
     340: ("ARIA attributes reflected as enumerations", WEBKIT, None),
     341: ("Customizable `<select>`", WEBKIT, None),
     342: ("Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups", WEBKIT, None),
@@ -75,6 +76,9 @@ RULES = [
     (340, r"aria-attribute-reflection-enumerated", r""),
     (341, r"customizable-|filterable-select|the-select-element/(select-popover|select-option-focusable)|selectedcontent"
           r"|on-scroll-behavior|fullscreen-behavior|details-toggle-source-commandfor", r""),
+    (336, r"dialog", r""),
+    (336, r"/reflection-", r"^dialog\."),
+    (336, r"popover|Node-cloneNode|html/semantics/interfaces", r"(?i)dialog|fullscreen"),
     (342, r"reference-target|interestfor|interest|headingoffset|reading-flow|focus-?group|/openable|permission-element"
           r"|html/dom/partial-updates|focus-menu-elements|tentative/focus-(navigation-)?scroller|Range-expand-shadow", r""),
     (343, r"stream-html|/streaming|positional-methods|domparsing/.*[Ss]tream|domparsing/(tentative/)?(positional|all-stream)", r""),
@@ -95,8 +99,7 @@ RULES = [
     (323, r"Document-createEvent|Event-subclasses|synthetic-events-cancelable|EventTarget-dispatchEvent|Event-init-while"
           r"|event-interface\.html|Event-constructors", r""),
     (324, r"newline-normalization|constructing-form-data-set|/files\.html|formdata|dom-domstringmap|parsed-document-origin"
-          r"|innerhtml-01|StaticRange-constructor|DOMTokenList-coverage|aria-element-reflection|dialog-open", r""),
-    (324, r"/reflection-", r"^dialog\."),
+          r"|innerhtml-01|StaticRange-constructor|DOMTokenList-coverage|aria-element-reflection", r""),
     (332, r"innertext|scroll-|scrollend|visibility-hidden-scrolls|display-none|select-multiple-resize|imperative-slot-initial-fallback"
           r"|popover-focus|popover-light-dismiss|popover-attribute-basic", r""),
     (331, r"naturalWidth|relevant-mutations|svg-img-density|/img[.-]|delay-load|image-loading|invisible-image|picture-loading"
@@ -125,7 +128,7 @@ RULES = [
           r"|moveBefore/Node|form-nameditem|attributes\.html|srcset/parse|HTMLCollection|Element-children|live-coll"
           r"|domstringmap|Node-appendChild|webkit|url|property-names|unscopable|prototype|imperative-invokers"
           r"|TreeWalker|NodeIterator", r""),
-    (300, r"popover|focus|activeElement|form|command|submit|reset|disabled|dialog|button|label|select|textfield|output|details"
+    (300, r"popover|focus|activeElement|form|command|submit|reset|disabled|button|label|select|textfield|output|details"
           r"|inert|fieldset|input-element|textarea", r""),
     (305, r"", r""),
 ]

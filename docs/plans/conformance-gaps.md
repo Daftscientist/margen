@@ -275,11 +275,11 @@ The groups above are failures of the engine tests. Groups 300 to 346 are failure
 <!-- script-groups:begin -->
 | Whose | Groups | Failed before | Tests failing |
 |---|---|---|---|
-| Engine | 300, 301, 302, 303, 305, 306 | 3,298 | 1,551 |
-| C interface | 304, 321, 322, 323, 324 | 201 | 192 |
+| Engine | 300, 301, 302, 303, 305, 306 | 3,281 | 1,542 |
+| C interface | 304, 321, 322, 323, 324 | 178 | 170 |
 | Test layer | 310, 311, 312, 333 | 444 | 30 |
-| Left out on purpose | 330, 331, 334, 335 | 2,190 | 2,169 |
-| Layout | 332 | 206 | 211 |
+| Left out on purpose | 330, 331, 334, 335, 336 | 2,234 | 2,206 |
+| Layout | 332 | 202 | 205 |
 | Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,738 | 1,609 |
 | **All** | | **8,077** | **5,762** |
 <!-- script-groups:end -->

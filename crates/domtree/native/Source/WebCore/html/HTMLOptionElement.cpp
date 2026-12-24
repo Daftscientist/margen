@@ -407,13 +407,18 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
     case AttributeNames::disabledAttr: {
         bool newDisabled = !newValue.isNull();
         if (m_disabled != newDisabled) {
+            // Asked while this option is still disabled.
+            RefPtr select = newDisabled ? nullptr : ownerSelectElement();
+            bool selectHadNothingToSelect = select && select->hasNothingToSelect();
+
             PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled },  { CSSSelector::PseudoClass::Enabled, !newDisabled } });
             m_disabled = newDisabled;
             if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
                 renderer->repaint();
-            // A drop-down with nothing selected selects its first option that is not disabled.
-            if (RefPtr select = ownerSelectElement())
+            if (selectHadNothingToSelect) {
                 select->setRecalcListItems();
+                select->updateValidity();
+            }
         }
         break;
     }

@@ -2253,8 +2253,8 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 **Decision.**
 
 - **A document that a program made as a window's document is a top-level page.** `Document::isTopLevelWithoutHost()` says so: the document has no host and was not made by a script (`new Document()`, `createHTMLDocument()`, `DOMParser`). It counts as fully active and as having the system's focus. Documents made by scripts stay inactive, as the standard says.
-- **Submitting a form does everything up to the request.** It validates, fires `invalid`, `submit` and `formdata`, resets forms and closes a dialog with `method=dialog`. Nothing is sent and the document stays: navigation belongs to a program, not to Margen.
-- **An option that is disabled is not selected by default.** A `<select>` whose options are all disabled has no selection, as the standard says. WebKit fell back to the first one.
+- **Submitting a form does everything up to the request.** It validates, fires `invalid`, `submit` and `formdata`, and resets forms. `method=dialog` fires the same events and does nothing else, because `<dialog>` is not implemented. Nothing is sent and the document stays: navigation belongs to a program, not to Margen.
+- **An option that is disabled is not selected by default.** A `<select>` whose options are all disabled has no selection, as the standard says. WebKit fell back to the first one. When one of them is enabled, it is selected. A selection that a script cleared (`selectedIndex = -1`) stays cleared.
 
 **Alternatives.** Giving such a document a `DocumentHost` that says yes. Rejected: a host has 169 operations, most about frames, loading and the pointer, and the code that asks needs one answer.
 

@@ -764,6 +764,23 @@ void HTMLSelectElement::selectDefaultOptionIfNeeded(HTMLOptionElement& candidate
     }
 }
 
+// Whether this is a drop-down without a selection because all its options are disabled. The first option that is enabled
+// then becomes the selected one. A drop-down that has an enabled option and no selection is a different case: a script
+// cleared the selection (selectedIndex = -1), and it stays cleared when an option is enabled or disabled.
+bool HTMLSelectElement::hasNothingToSelect() const
+{
+    // When the list items are due to be calculated again, that selects an option if it has to.
+    if (m_multiple || m_size > 1 || m_shouldRecalcListItems)
+        return false;
+
+    for (auto& item : m_listItems) {
+        RefPtr option = dynamicDowncast<HTMLOptionElement>(item.get());
+        if (option && (option->selectedWithoutUpdate() || !option->isDisabledFormControl()))
+            return false;
+    }
+    return true;
+}
+
 auto HTMLSelectElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree) -> NeedsPostConnectionSteps
 {
     auto result = HTMLFormControlElement::insertionSteps(insertionType, parentOfInsertedTree);
@@ -1299,7 +1316,6 @@ void HTMLSelectElement::recalcListItems(bool updateSelectedStates, AllowStyleInv
                 m_listItems.append(child.ptr());
         }
     }
-
 }
 
 int HTMLSelectElement::selectedIndex() const

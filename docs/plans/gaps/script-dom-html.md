@@ -11,11 +11,11 @@ The first number is `main` before the package, the second is after it. "Days lef
 <!-- script-groups:begin -->
 | Group | What | Whose | Failed before | Tests failing | Days left |
 |---|---|---|---|---|---|
-| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 300 | 21 | 1 |
+| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 287 | 16 | 1 |
 | [301](#301) | The window's document has WebCore's bare settings: no date, time, colour, month and week inputs | engine | 708 | 705 | 0.5 |
 | [302](#302) | `popover="hint"` is switched off | engine | 2,100 | 772 | 0.2 |
-| [303](#303) | `<template shadowrootmode>` in a window's HTML makes no shadow tree | engine | 60 | 52 | 0.2 |
-| [304](#304) | Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers | C interface | 68 | 72 | 2 |
+| [303](#303) | `<template shadowrootmode>` in a window's HTML makes no shadow tree | engine | 56 | 48 | 0.2 |
+| [304](#304) | Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers | C interface | 65 | 70 | 2 |
 | [305](#305) | Single defects | engine | 42 | 1 | 2 |
 | [306](#306) | A click activated more than one element of its path | engine | 88 | 0 | - |
 | [310](#310) | Event handlers, the window as an event target, `window.event` | test layer | 48 | 5 | 0.5 |
@@ -24,13 +24,14 @@ The first number is `main` before the package, the second is after it. "Days lef
 | [321](#321) | `event.composedPath()` | C interface | 24 | 24 | 0.5 |
 | [322](#322) | `document.someName` | C interface | 42 | 42 | 0.5 |
 | [323](#323) | Event classes and `createEvent()` for them | C interface | 19 | 9 | 1 |
-| [324](#324) | `FormData` to read, element reflection of ARIA, `HTMLDialogElement` and other members | C interface | 48 | 45 | 2 |
-| [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,816 | 1,812 | - |
+| [324](#324) | `FormData` to read, element reflection of ARIA and other members | C interface | 28 | 25 | 2 |
+| [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,813 | 1,809 | - |
 | [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 334 | 317 | - |
-| [332](#332) | Needs layout or rendering | layout | 206 | 211 | - |
+| [332](#332) | Needs layout or rendering | layout | 202 | 205 | - |
 | [333](#333) | Needs simulated keys and mouse, or WPT's server | test layer | 2 | 2 | - |
 | [334](#334) | Decoding bytes, and parsing with scripts switched on | left out on purpose | 18 | 18 | - |
 | [335](#335) | Events of devices, messages, storage and touch | left out on purpose | 22 | 22 | - |
+| [336](#336) | `<dialog>` and the Fullscreen API | left out on purpose | 47 | 40 | - |
 | [340](#340) | ARIA attributes reflected as enumerations | not in WebKit 2.54.3 | 1,180 | 1,160 | - |
 | [341](#341) | Customizable `<select>` | not in WebKit 2.54.3 | 101 | 96 | - |
 | [342](#342) | Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups | not in WebKit 2.54.3 | 297 | 194 | - |
@@ -65,9 +66,8 @@ Failures with another cause ("Not in the C interface", "Switched off by a settin
 
 **A window's document did not count as active.** It has no browser behind it, and WebKit took that for a page in the background: `focus()`, popovers, `invalid` events and form submission did nothing. `Document::isTopLevelWithoutHost()` now says that it is a page of its own ([DECISIONS.md](../../DECISIONS.md#2026-12-23-a-document-without-a-browser-acts-as-a-top-level-page)). The same work fixed command events, labels, `<select>` reset and validity, and the named items of forms.
 
-What is left, 21 tests:
+What is left, 16 tests:
 
-- 5 popover tests use the Fullscreen API, which is left out.
 - 8 are about form controls that change later: the placeholder option of a required `<select>` when the text below it changes, options in a disabled `<optgroup>`, and a text input that becomes a file input and then a text input again, which has to lose its value.
 - 8 are single tests: `invalid` events, the named items of a form for elements that the parser gave it, focus in a radio group and in a `<fieldset>` that is disabled, `submitter` and `source` of events after they were dispatched, and `button-type.html`, which reads a `commandfor` property that no draft has any more.
 
@@ -131,7 +131,7 @@ These are for the package that completes the C interface.
 
 ### 324
 
-**Single members:** reading the entries of a `FormData`, `HTMLDialogElement.open`, lists of elements of ARIA attributes, `files` of an input, `relList` and `dataset` of SVG and MathML elements.
+**Single members:** reading the entries of a `FormData`, lists of elements of ARIA attributes, `files` of an input, `relList` and `dataset` of SVG and MathML elements.
 
 ## Layout
 
@@ -156,6 +156,10 @@ These are for the package that completes the C interface.
 ### 335
 
 **Events of devices, messages, storage and touch.** `createEvent("StorageEvent")` and others: their classes belong to browser features that are not built.
+
+### 336
+
+**`<dialog>` and the Fullscreen API.** The class `HTMLDialogElement` was removed in M7 ([DECISIONS.md](../../DECISIONS.md)), so `<dialog>` is an unknown element without `open`, `show()`, `showModal()` and `close()`, and `method=dialog` closes nothing. The Fullscreen API is not compiled in. Only the failures with "another answer" are counted here. Most tests of dialogs fail with "`showModal` is not a function" and are counted as "Not in the C interface" in [`script-causes.tsv`](../../../tests/wpt/script-causes.tsv), which goes by the message; for them the engine has nothing to offer either.
 
 ## Not in WebKit 2.54.3
 
@@ -196,6 +200,6 @@ These are for the package that completes the C interface.
 | The engine (`domtree`, `markdom`) | Groups 300 and 306, and the single defects of 305 |
 | The test layer | Groups 310 and 311 |
 
-**Handed over as a patch**, with tests, because the files belong to other packages: the window's settings and its parser policy (groups 301, 302 and 303, 1,529 tests in this list), and the crash of KI-21 in `fontcore`. A run of every script test with the patch gave 212,640 passes, 1,653 more, and left 4,271 failures in this list: 83 in group 301, most of them colours in the newer syntax of `<input type=color>`, 2 in group 302 and 4 in group 303.
+**Handed over as a patch**, with tests, because the files belong to other packages: the window's settings and its parser policy (groups 301, 302 and 303, 1,525 tests in this list), and the crash of KI-21 in `fontcore`. A run of every script test with the patch gave 212,640 passes, 1,653 more, and left 4,271 failures in this list: 83 in group 301, most of them colours in the newer syntax of `<input type=color>`, 2 in group 302 and 4 in group 303.
 
-**Next, by tests per day of work:** that patch; then a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). More than half of what is left, 3,778 tests, is left out on purpose or not in WebKit 2.54.3.
+**Next, by tests per day of work:** that patch; then a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). More than half of what is left, 3,815 tests, is left out on purpose or not in WebKit 2.54.3.

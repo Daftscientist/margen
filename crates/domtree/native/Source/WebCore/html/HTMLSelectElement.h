@@ -147,6 +147,7 @@ public:
 
     void scrollToSelection();
     void selectDefaultOptionIfNeeded(HTMLOptionElement&);
+    bool hasNothingToSelect() const;
 
     bool canSelectAll() const { return m_multiple; }
     void selectAll();
