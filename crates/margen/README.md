@@ -54,7 +54,7 @@ C: `margen_window_new` with a `margen_window_init`, then the web API as `margen_
 | The content: `html` (parsed as a browser parses a page; leave it out for an empty document to build with the DOM), `content_type` (`text/html`, `application/xhtml+xml` or `application/xml`) and `base_url` | `window.document`, a document made from it; relative URLs resolve against the base URL |
 | The settings of a browser window: `width` and `height` (the viewport in CSS pixels), `device_pixel_ratio`, `media_type` (`screen` or `print`), `color_scheme` (`light` or `dark`) | `inner_width`, `inner_height`, `device_pixel_ratio`; media queries, viewport units and `light-dark()` follow them |
 | The engines to run: `Style` | `get_computed_style(element)`, live: it follows changes to the document and its style sheets |
-| Calls of the web API | The DOM, the HTML elements and the CSS object model, as generated from WebIDL (some 1,800 functions); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
+| Calls of the web API | The DOM, the HTML elements and the CSS object model, as generated from WebIDL (some 1,450 functions of 140 interfaces); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
 
 A setting the window refuses fails with the web's error for it: `TypeError` for an unknown colour scheme, `NotSupportedError` for an engine that is not built yet. A member whose engine is not in the list fails with `NotSupportedError`, naming the engine to add.
 
@@ -62,7 +62,7 @@ A setting the window refuses fails with the web's error for it: `TypeError` for 
 
 ## The languages
 
-The supported languages run the same 34-case [conformance suite](../../bindings/conformance/README.md) against this library, in CI (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml), on Depot through [`scripts/margen-bindings`](../../scripts/margen-bindings)):
+The supported languages run the same two [conformance suites](../../bindings/conformance/README.md) (67 cases) against this library, in CI on GitHub's runners (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml)):
 
 | Language | How it reaches the engine | Runner |
 |---|---|---|

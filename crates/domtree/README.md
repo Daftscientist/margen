@@ -51,9 +51,7 @@ cargo test -p domtree
 - Your program's own words and number formats for the text the engine shows (see below).
 - It works alone, with no style, layout or painting code linked.
 
-**Planned:**
-
-- The full DOM API. The Rust API is a thin, hand-written test surface over a small C bridge; the complete API comes from the generated bindings described in the [main README](../../docs/CRATES.md#web-apis-in-any-language).
+**Planned:** nothing further for this crate's own Rust API. It is a thin, hand-written test surface over a small C bridge. The full DOM API, generated from WebIDL, is in [`margen`](../margen/README.md), in every supported language.
 
 ## Rust API
 

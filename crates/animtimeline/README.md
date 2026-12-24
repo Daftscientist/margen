@@ -62,7 +62,7 @@ cargo test -p animtimeline
 
 - Animations that need boxes: transforms with percentages (they resolve against a zero-sized box today), scroll and view timelines (inactive today because nothing is a scroll container), and animations on a compositing layer. These come with `rendertree` and a crate that composites.
 - Animations on pseudo-elements, which are resolved only when read today.
-- The `ready` and `finished` promises, and the script-facing form of the API (`Element.animate()` itself). They need the language bindings, because there is no JavaScript engine here.
+- The web's own form of these calls (`Element.animate()`, the `ready` and `finished` promises) on the [`margen`](../margen/README.md) crate's `Window`. The `Window` does not run animations yet.
 - Telling your program when to call `update` beyond `needs_update`: the frame rate of animations is not exposed yet.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline"); what follows is in [docs/plans/animtimeline.md](../../docs/plans/animtimeline.md).

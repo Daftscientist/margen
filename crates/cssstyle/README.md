@@ -91,7 +91,7 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 - Container size queries, anchor positioning and `position-try`. They need a laid-out box, so today they behave as for elements that have no box: a size query does not match. Style queries work.
 - `CSSStyleSheet.replace()`, the version that returns a promise, and loading `@import` and `<link>` sheets: no script runs and nothing is fetched yet (DECISIONS, 2026-12-21). A `<link rel=stylesheet>` has no sheet, and a constructed sheet drops `@import`, as on the web.
 - Shadow roots: their `adoptedStyleSheets` and style sheets work in the C functions, but the Rust API has no way yet to attach one.
-- The `Window` and `Document` objects of the planned public API (`window.get_computed_style()`, `document.style_sheets()`); until they exist these are free functions of `cssstyle::cssom` taking the element or document, with the same names.
+- Methods on a `Window` and a `Document` in this crate's own Rust API: they are free functions of `cssstyle::cssom` that take the element or document, with the same names. The web's own calls (`window.get_computed_style()`, `document.style_sheets()`) are in [`margen`](../margen/README.md).
 - Interaction pseudo-classes such as `:hover` and `:active`, which need the events of the planned `pagerun`.
 - More environment settings: forced colours, contrast and motion preferences, a pointer and hover. Today the screen is an 8-bit sRGB display with no pointer.
 - Loads that style starts (`@font-face` sources, `background-image` URLs, `@import`). Nothing is fetched yet, so a web font never arrives and the family list falls back.

@@ -9,7 +9,7 @@ Margen reads input that its users do not control: HTML, XML, CSS, and soon image
 | Check | What | Where it runs |
 |---|---|---|
 | Fuzzing | Seven libFuzzer targets in [`fuzz/`](../fuzz/README.md): `html_tokenizer`, `html_document`, `xml_document`, `css_stylesheet`, `css_values`, `selector_match`, `style_compute`. Each starts from a seed corpus in the repository, with a dictionary, and replays the inputs of past bugs first | The [Security workflow](#on-github-the-security-workflow): nightly, 15 minutes per target under each sanitizer. By hand on Depot: `scripts/margen-fuzz`, with AddressSanitizer or UndefinedBehaviorSanitizer |
-| Sanitized tests | The tests of the crates run with their C++ compiled with AddressSanitizer and UndefinedBehaviorSanitizer (the Rust tests and doc tests are the inputs) | The [Security workflow](#on-github-the-security-workflow): nightly, every crate with C++. By hand on Depot: `scripts/margen-sanitize <crate...>` or `--all` |
+| Sanitized tests | The tests of the crates run with their C++ compiled with AddressSanitizer and UndefinedBehaviorSanitizer (the Rust tests and doc tests are the inputs) | The [Security workflow](#on-github-the-security-workflow): nightly, every crate with C++. By hand with [Depot](BUILDING.md#depot-optional): `scripts/margen-sanitize <crate...>` or `--all` |
 | Upstream fixes | WebKit's security fixes, mapped to the crates' files | `scripts/upstream-sync.py`, described in [SECURITY.md](../SECURITY.md#keeping-up-with-webkits-security-fixes) |
 | OSS-Fuzz | The same targets, built by OSS-Fuzz | Files ready in [`fuzz/oss-fuzz/`](../fuzz/oss-fuzz/); not submitted yet |
 
@@ -60,7 +60,7 @@ The sanitized tests and fuzz runs report seven kinds of undefined behaviour in W
 
 ### Results
 
-Fuzzing with AddressSanitizer, release profile, on a 16-core Depot builder; the 10-minute figures are from a run before the harness drove the engine's run loop after each input (see the last bullet below), the others after.
+Fuzzing with AddressSanitizer, release profile, on a 16-core remote builder; the 10-minute figures are from a run before the harness drove the engine's run loop after each input (see the last bullet below), the others after.
 
 | Target | Executions in 60 s | Code reached (libFuzzer edge count) | Result |
 |---|---|---|---|

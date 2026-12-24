@@ -77,7 +77,7 @@ No Margen crate: Skia does not use WTF or WebCore.
 
 ## Tests
 
-`margen-build margen-skia` builds the crate and runs them on Depot. They call real Skia through `shim/probe.cpp`, which is compiled the way a dependent compiles (published include directories and definitions only), so its build also checks those.
+`margen-build margen-skia` builds the crate and runs them remotely. They call real Skia through `shim/probe.cpp`, which is compiled the way a dependent compiles (published include directories and definitions only), so its build also checks those.
 
 - `tests/raster.rs`: a rectangle drawn into a raster surface and read back covers exactly its pixels; fractional edges cover the pixels whose centres are inside; a half-transparent fill blends source-over; a zero-sized surface is refused.
 - `tests/fonts.rs`: with a private `FONTCONFIG_FILE` that lists only `tests/data/Ahem.ttf`, `Ahem` is matched by family (also as `ahem`), loaded with FreeType, and its `X` glyph measures one em wide from the ascent (0.8 em) to the descent (0.2 em) at several sizes; a space advances one em with no ink; a family that is not installed matches nothing.
