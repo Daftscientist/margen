@@ -11,4 +11,4 @@ A part of a document between two points.
 
 Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
 
-Engine: Layout
+Engine: Layout, later

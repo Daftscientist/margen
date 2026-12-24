@@ -33,7 +33,8 @@ The horizontal position of the origin, in CSS pixels. Setting it moves the recta
 Returns: the position.
 
 ```example
-rect.x = 10
+rect.x = 30
+right = rect.right
 ```
 
 ## y
@@ -43,7 +44,8 @@ The vertical position of the origin, in CSS pixels. Setting it moves the rectang
 Returns: the position.
 
 ```example
-rect.y = 10
+rect.y = 40
+bottom = rect.bottom
 ```
 
 ## width
@@ -54,6 +56,7 @@ Returns: the width.
 
 ```example
 rect.width = 200
+right = rect.right
 ```
 
 ## height
@@ -64,6 +67,7 @@ Returns: the height.
 
 ```example
 rect.height = 80
+bottom = rect.bottom
 ```
 
 ## fromRect

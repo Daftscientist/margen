@@ -27,7 +27,7 @@ quiet="-Wno-unused-variable -Wno-unused-but-set-variable -Wno-unused-parameter -
 cc_cmd="${CC:-cc} -std=c11 -Wall -Wextra -Werror $quiet -fsyntax-only $include"
 cxx_cmd="${CXX:-c++} -std=c++20 -Wall -Wextra -Werror $quiet -fsyntax-only"
 binding="-I crates/margen/include -I crates/margen/webapi -I crates/internal/margen-abi/include"
-binding="$binding -I crates/domtree/webapi -I crates/markdom/webapi -I crates/cssstyle/webapi"
+binding="$binding -I crates/domtree/webapi -I crates/markdom/webapi -I crates/cssstyle/webapi -I crates/boxlayout/webapi"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

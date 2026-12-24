@@ -12,7 +12,7 @@ selector, HTML and geometry members you use most: `querySelector`, `closest`, `i
 HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
 `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
 
-Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
 Everything else works on a DOM-only window.
 
 ```example
@@ -161,25 +161,26 @@ root = element.openOrClosedShadowRoot
 
 ## scrollTop
 
-How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
-scrollable range.
+How far the element's content is scrolled down, in CSS pixels.
 
-Returns: the scroll offset; 0 for an element that does not scroll.
+Returns: 0, because nothing scrolls yet.
+
+Errors: `NotSupportedError` when you set it, and without the layout engine.
 
 ```example
 offset = element.scrollTop
-element.scrollTop = 0
 ```
 
 ## scrollLeft
 
-How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
-scrollable range.
+How far the element's content is scrolled to the side, in CSS pixels.
 
-Returns: the scroll offset; 0 for an element that does not scroll.
+Returns: 0, because nothing scrolls yet.
+
+Errors: `NotSupportedError` when you set it, and without the layout engine.
 
 ```example
-element.scrollLeft = 120
+offset = element.scrollLeft
 ```
 
 ## scrollWidth
@@ -187,6 +188,8 @@ element.scrollLeft = 120
 The width of the element's content, including the part hidden by overflow, in CSS pixels (rounded to an integer).
 
 Returns: the width; the same as `clientWidth` when nothing overflows.
+
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
 
 ```example
 width = element.scrollWidth
@@ -198,6 +201,8 @@ The height of the element's content, including the part hidden by overflow, in C
 
 Returns: the height; the same as `clientHeight` when nothing overflows.
 
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
 ```example
 height = element.scrollHeight
 ```
@@ -208,6 +213,8 @@ The width of the element's top border, in CSS pixels (rounded to an integer).
 
 Returns: the border width; 0 for inline elements.
 
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
 ```example
 border = element.clientTop
 ```
@@ -217,6 +224,8 @@ border = element.clientTop
 The width of the element's left border (plus a scroll bar on the left, where there is one), in CSS pixels.
 
 Returns: the width; 0 for inline elements.
+
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
 
 ```example
 border = element.clientLeft
@@ -229,6 +238,8 @@ integer). For the root element it is the viewport's width.
 
 Returns: the width; 0 for inline elements and elements with no box.
 
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
 ```example
 width = element.clientWidth
 ```
@@ -240,6 +251,8 @@ an integer). For the root element it is the viewport's height.
 
 Returns: the height; 0 for inline elements and elements with no box.
 
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
 ```example
 height = element.clientHeight
 ```
@@ -250,7 +263,7 @@ The effective CSS `zoom` of the element: the product of its own `zoom` and its a
 
 Returns: the zoom factor, 1 when nothing is zoomed.
 
-Engine: Style
+Errors: `NotSupportedError`: the layout engine does not answer it yet.
 
 ```example
 zoom = element.currentCSSZoom
@@ -1136,6 +1149,10 @@ for an inline element that wraps.
 
 Returns: a `DOMRectList`; empty for an element with no box.
 
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
+Note: transforms are not applied: a rectangle is where the box is before its `transform`.
+
 Engine: Layout
 
 ```example
@@ -1145,9 +1162,13 @@ rects = element.getClientRects()
 ## getBoundingClientRect
 
 The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
+viewport.
 
 Returns: a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+
+Note: transforms are not applied: it is where the box is before its `transform`.
 
 Engine: Layout
 
@@ -1163,7 +1184,7 @@ hidden by `visibility`, `opacity: 0` or `content-visibility`.
 
 Returns: true if the element is visible by the checks asked for.
 
-Engine: Style
+Errors: `NotSupportedError`: the layout engine does not answer it yet.
 
 ```example
 visible = element.checkVisibility()
@@ -1174,6 +1195,8 @@ visible = element.checkVisibility()
 Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
 aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
 `behavior`.
+
+Errors: `NotSupportedError`: nothing scrolls yet.
 
 Engine: Layout
 
@@ -1186,6 +1209,8 @@ element.scrollIntoView()
 Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
 `behavior`. It is the same as `scrollTo`.
 
+Errors: `NotSupportedError`: nothing scrolls yet.
+
 Engine: Layout
 
 ```example
@@ -1195,6 +1220,8 @@ element.scroll(0, 400)
 ## scrollTo
 
 Scrolls the element's content to a position, like `scroll`.
+
+Errors: `NotSupportedError`: nothing scrolls yet.
 
 Engine: Layout
 
@@ -1206,6 +1233,8 @@ element.scrollTo(0, 0)
 
 Scrolls the element's content by an amount, relative to where it is now.
 
+Errors: `NotSupportedError`: nothing scrolls yet.
+
 Engine: Layout
 
 ```example
@@ -1214,8 +1243,9 @@ element.scrollBy(0, 100)
 
 ## scrollIntoViewIfNeeded
 
-WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
-`centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
+WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible. Prefer `scrollIntoView`.
+
+Errors: `NotSupportedError`: nothing scrolls yet.
 
 Engine: Layout
 

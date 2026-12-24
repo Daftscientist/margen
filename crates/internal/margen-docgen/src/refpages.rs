@@ -155,16 +155,17 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
         }),
         errors,
         badge: match (engine, docs.examples.failure(lang, interface, web)) {
-            (Engine::Layout, _) => Some(NEEDS_LAYOUT),
+            (Engine::LayoutLater, _) => Some(NEEDS_LAYOUT),
             (_, Some(Failure::SwitchedOff)) => Some(SWITCHED_OFF),
             (_, Some(Failure::Broken)) => Some(BROKEN),
             (Engine::Style, None) => Some("Needs the style engine"),
+            (Engine::Layout, None) => Some("Needs the layout engine"),
             (Engine::None, None) => None,
         },
         import: Some(first.home.replace("margen::", "")).filter(|h| !h.is_empty()).map(|h| format!("use margen::{h};")),
         ownership: if lang == Lang::C { member.map(|m| m.functions.iter().flat_map(pages::c_ownership).fold(Vec::new(), |mut all, line| { if !all.contains(&line) { all.push(line) } all })).unwrap_or_default() } else { Vec::new() },
         // Without layout a member may answer, but not with the truth.
-        example: docs.examples.shown(lang, interface, web).filter(|_| engine != Engine::Layout),
+        example: docs.examples.shown(lang, interface, web).filter(|_| engine != Engine::LayoutLater),
         spec: match (iface, member) {
             (Some(i), Some(m)) if !i.margen_only => pages::member_spec(i, m, description),
             _ => String::new(),

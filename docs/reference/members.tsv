@@ -561,3 +561,106 @@ HTMLTemplateElement.shadowRootReferenceTarget	The `shadowrootreferencetarget` at
 ShadowRoot.referenceTarget	The id of the element that stands in for the host.
 Window.close	Ends the window. Its page stays for as long as you hold a part of it.
 Window.closed	Whether the window has been closed.
+# --- boxes and places
+Range.getClientRects	The rectangles of what is in the range, one for each line.
+Range.getBoundingClientRect	The smallest rectangle around what is in the range.
+HTMLImageElement.x	How far the image is from the left of the page.
+HTMLImageElement.y	How far the image is from the top of the page.
+DOMPoint.constructor	Makes a point.
+DOMPoint.fromPoint	Copies a point.
+DOMPoint.x	How far from the left.
+DOMPoint.y	How far from the top.
+DOMPoint.z	How far towards you, in space.
+DOMPoint.w	The perspective of the point: 1 for a plain one.
+DOMPointReadOnly.constructor	Makes a point.
+DOMPointReadOnly.fromPoint	Copies a point.
+DOMPointReadOnly.x	How far from the left.
+DOMPointReadOnly.y	How far from the top.
+DOMPointReadOnly.z	How far towards you, in space.
+DOMPointReadOnly.w	The perspective of the point: 1 for a plain one.
+DOMPointReadOnly.matrixTransform	Gives the point where a transform moves it.
+DOMQuad.constructor	Makes a shape from its four corners.
+DOMQuad.fromRect	Makes a shape from a rectangle.
+DOMQuad.fromQuad	Copies a shape.
+DOMQuad.getBounds	The smallest rectangle around the shape.
+DOMQuad.p1	The first corner.
+DOMQuad.p2	The second corner.
+DOMQuad.p3	The third corner.
+DOMQuad.p4	The fourth corner.
+DOMMatrix.constructor	Makes a transform, from CSS text or from 6 or 16 numbers.
+DOMMatrix.fromMatrix	Makes a transform from its numbers by name.
+DOMMatrix.a	How much x grows with x. The same as `m11`.
+DOMMatrix.b	How much y grows with x. The same as `m12`.
+DOMMatrix.c	How much x grows with y. The same as `m21`.
+DOMMatrix.d	How much y grows with y. The same as `m22`.
+DOMMatrix.e	How far it moves things to the right. The same as `m41`.
+DOMMatrix.f	How far it moves things down. The same as `m42`.
+DOMMatrix.m11	How much x grows with x.
+DOMMatrix.m12	How much y grows with x.
+DOMMatrix.m13	How much z grows with x.
+DOMMatrix.m14	How much w grows with x.
+DOMMatrix.m21	How much x grows with y.
+DOMMatrix.m22	How much y grows with y.
+DOMMatrix.m23	How much z grows with y.
+DOMMatrix.m24	How much w grows with y.
+DOMMatrix.m31	How much x grows with z.
+DOMMatrix.m32	How much y grows with z.
+DOMMatrix.m33	How much z grows with z.
+DOMMatrix.m34	How much w grows with z.
+DOMMatrix.m41	How far it moves things to the right.
+DOMMatrix.m42	How far it moves things down.
+DOMMatrix.m43	How far it moves things towards you.
+DOMMatrix.m44	The scale of the whole, 1 for a plain transform.
+DOMMatrixReadOnly.constructor	Makes a transform, from CSS text or from 6 or 16 numbers.
+DOMMatrixReadOnly.fromMatrix	Makes a transform from its numbers by name.
+DOMMatrixReadOnly.a	How much x grows with x. The same as `m11`.
+DOMMatrixReadOnly.b	How much y grows with x. The same as `m12`.
+DOMMatrixReadOnly.c	How much x grows with y. The same as `m21`.
+DOMMatrixReadOnly.d	How much y grows with y. The same as `m22`.
+DOMMatrixReadOnly.e	How far it moves things to the right. The same as `m41`.
+DOMMatrixReadOnly.f	How far it moves things down. The same as `m42`.
+DOMMatrixReadOnly.m11	How much x grows with x.
+DOMMatrixReadOnly.m12	How much y grows with x.
+DOMMatrixReadOnly.m13	How much z grows with x.
+DOMMatrixReadOnly.m14	How much w grows with x.
+DOMMatrixReadOnly.m21	How much x grows with y.
+DOMMatrixReadOnly.m22	How much y grows with y.
+DOMMatrixReadOnly.m23	How much z grows with y.
+DOMMatrixReadOnly.m24	How much w grows with y.
+DOMMatrixReadOnly.m31	How much x grows with z.
+DOMMatrixReadOnly.m32	How much y grows with z.
+DOMMatrixReadOnly.m33	How much z grows with z.
+DOMMatrixReadOnly.m34	How much w grows with z.
+DOMMatrixReadOnly.m41	How far it moves things to the right.
+DOMMatrixReadOnly.m42	How far it moves things down.
+DOMMatrixReadOnly.m43	How far it moves things towards you.
+DOMMatrixReadOnly.m44	The scale of the whole, 1 for a plain transform.
+DOMMatrixReadOnly.translate	Gives a new transform that also moves things.
+DOMMatrixReadOnly.scale	Gives a new transform that also makes things larger or smaller.
+DOMMatrixReadOnly.scale3d	Gives a new transform that also makes things larger or smaller in all three directions.
+DOMMatrixReadOnly.scaleNonUniform	Gives a new transform that also makes things larger or smaller. `scale` does the same.
+DOMMatrixReadOnly.rotate	Gives a new transform that also turns things, by an angle in degrees.
+DOMMatrixReadOnly.rotateFromVector	Gives a new transform that also turns things to point along a line.
+DOMMatrixReadOnly.rotateAxisAngle	Gives a new transform that also turns things around a line in space.
+DOMMatrixReadOnly.skewX	Gives a new transform that also slants things sideways.
+DOMMatrixReadOnly.skewY	Gives a new transform that also slants things up or down.
+DOMMatrixReadOnly.flipX	Gives a new transform that also mirrors things left to right.
+DOMMatrixReadOnly.flipY	Gives a new transform that also mirrors things top to bottom.
+DOMMatrixReadOnly.multiply	Gives a new transform that does the other one first, then this one.
+DOMMatrixReadOnly.inverse	Gives the transform that undoes this one, or one of `NaN` numbers if nothing can.
+DOMMatrixReadOnly.transformPoint	Gives the point where this transform moves a point.
+DOMMatrixReadOnly.is2D	Whether it stays flat, with nothing in space.
+DOMMatrixReadOnly.isIdentity	Whether it changes nothing.
+DOMMatrixReadOnly.toString	The transform as CSS, such as `matrix(1, 0, 0, 1, 10, 20)`.
+DOMMatrix.translateSelf	Also moves things. It changes this transform and gives it back.
+DOMMatrix.scaleSelf	Also makes things larger or smaller. It changes this transform and gives it back.
+DOMMatrix.scale3dSelf	Also makes things larger or smaller in all three directions. It changes this transform and gives it back.
+DOMMatrix.rotateSelf	Also turns things, by an angle in degrees. It changes this transform and gives it back.
+DOMMatrix.rotateFromVectorSelf	Also turns things to point along a line. It changes this transform and gives it back.
+DOMMatrix.rotateAxisAngleSelf	Also turns things around a line in space. It changes this transform and gives it back.
+DOMMatrix.skewXSelf	Also slants things sideways. It changes this transform and gives it back.
+DOMMatrix.skewYSelf	Also slants things up or down. It changes this transform and gives it back.
+DOMMatrix.multiplySelf	Does another transform first, then this one. It changes this transform and gives it back.
+DOMMatrix.preMultiplySelf	Does this transform first, then another one. It changes this transform and gives it back.
+DOMMatrix.invertSelf	Turns the transform into the one that undoes it, or into `NaN` numbers if nothing can.
+DOMMatrix.setMatrixValue	Replaces the transform with one written as CSS.

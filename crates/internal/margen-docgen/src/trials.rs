@@ -6,13 +6,16 @@
 //! Each member's example is written once ([`crate::example`]): in the member's description, in `examples.txt`, or, for an
 //! attribute and a call without arguments, here. [`program`] puts all examples of a language into one program, which
 //! `docs/site/programs/run.sh` runs on the real engine: every example gets a fresh copy of `pages/reference.html`, the
-//! objects it needs (`objects.tsv`), and prints its results. [`crate::results`] reads the program and what it printed,
+//! objects it needs (`objects.tsv`), and prints its results. One that needs layout gets `pages/boxes.html`, in a window with
+//! the layout engine too. [`crate::results`] reads the program and what it printed,
 //! and a page shows an example only if it ran to its end.
 
 use crate::api::{Api, Member};
 use crate::example::{self, Example, Line, Resolved};
 use crate::lang::{self, Lang};
+use crate::pages;
 use crate::programs;
+use crate::reference::Engine;
 use crate::words::rows;
 use crate::Docs;
 use margen_bindgen::abi;
@@ -140,6 +143,11 @@ fn noun(interface: &str) -> String {
         "NodeIterator" => return "iterator".into(),
         "ValidityState" => return "validity".into(),
         "ProcessingInstruction" => return "instruction".into(),
+        "DOMRect" | "DOMRectReadOnly" => return "rect".into(),
+        "DOMRectList" => return "rects".into(),
+        "DOMPoint" | "DOMPointReadOnly" => return "point".into(),
+        "DOMQuad" => return "quad".into(),
+        "DOMMatrix" | "DOMMatrixReadOnly" => return "matrix".into(),
         _ => {}
     }
     if interface.starts_with("CSS") && interface.ends_with("Rule") {
@@ -187,6 +195,8 @@ fn by_hand(lang: Lang) -> impl Iterator<Item = &'static str> {
 struct Trial {
     interface: String,
     member: String,
+    /// Whether it needs the page that can be laid out, and the engine that does it.
+    layout: bool,
     example: Resolved,
 }
 
@@ -206,8 +216,12 @@ fn trials(docs: &Docs, lang: Lang) -> (Vec<Trial>, Vec<String>) {
                 // Every object the example starts with can be made.
                 Makers { docs, lang, functions: Vec::new() }.arguments(&e).map(|_| e)
             });
+            let layout = docs.api.interfaces.get(interface).zip(member).is_some_and(|(i, m)| {
+                let page = docs.reference.pages.get(interface);
+                pages::member_engine(i, m, page, page.and_then(|p| p.member(name))) == Engine::Layout
+            });
             match example {
-                Ok(example) => out.push(Trial { interface: interface.to_string(), member: name.clone(), example }),
+                Ok(example) => out.push(Trial { interface: interface.to_string(), member: name.clone(), layout, example }),
                 Err(why) => without.push(format!("{interface}.{name}: {why}")),
             }
         }
@@ -393,12 +407,13 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
         let arguments = makers.arguments(&t.example).map_err(|e| format!("{name}: {e}"))?;
         let shown = t.example.with_shows();
         let function = format!("{}_{}", naming::snake(&t.interface), naming::snake(&t.member));
+        let page = if t.layout { "_boxes" } else { "" };
         match lang {
             Lang::C => {
                 let list = c_arguments(&t.example, &arguments);
                 let code = example::render_c_function(&shown, api, &function, None);
                 writeln!(functions, "/* [example {name}] */\n{code}\n/* [example end] */\n").unwrap();
-                writeln!(calls, "    begin(\"{name}\", &window);\n    end({function}({list}));").unwrap();
+                writeln!(calls, "    begin{page}(\"{name}\", &window);\n    end({function}({list}));").unwrap();
             }
             Lang::Rust => {
                 writeln!(functions, "fn {function}(window: &Window) -> Result<(), DomException> {{").unwrap();
@@ -407,7 +422,7 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
                 }
                 write!(functions, "    // [example {name}]\n{}    // [example end]\n", indent(&shown.render(api, lang))).unwrap();
                 functions.push_str("    Ok(())\n}\n\n");
-                writeln!(calls, "    run(\"{name}\", {function});").unwrap();
+                writeln!(calls, "    run{page}(\"{name}\", {function});").unwrap();
             }
             Lang::Python => {
                 writeln!(functions, "def {function}(window):").unwrap();
@@ -415,7 +430,7 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
                     writeln!(functions, "    {n} = {value}").unwrap();
                 }
                 write!(functions, "    # [example {name}]\n{}    # [example end]\n\n\n", indent(&shown.render(api, lang))).unwrap();
-                writeln!(calls, "run(\"{name}\", {function})").unwrap();
+                writeln!(calls, "run{page}(\"{name}\", {function})").unwrap();
             }
             Lang::Bun => {
                 let function = local(lang, &function);
@@ -424,7 +439,7 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
                     writeln!(functions, "  const {n} = {value};").unwrap();
                 }
                 write!(functions, "  // [example {name}]\n{}  // [example end]\n}}\n\n", javascript(&shown.render(api, lang))).unwrap();
-                writeln!(calls, "run(\"{name}\", {function});").unwrap();
+                writeln!(calls, "{}(\"{name}\", {function});", if t.layout { "runBoxes" } else { "run" }).unwrap();
             }
             Lang::Cpp => {
                 writeln!(functions, "static void {function}([[maybe_unused]] margen::Window& window)\n{{").unwrap();
@@ -432,7 +447,7 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
                     writeln!(functions, "    auto {n} = {value};").unwrap();
                 }
                 write!(functions, "    // [example {name}]\n{}    // [example end]\n}}\n\n", indent(&shown.render(api, lang))).unwrap();
-                writeln!(calls, "    run(\"{name}\", {function});").unwrap();
+                writeln!(calls, "    run{page}(\"{name}\", {function});").unwrap();
             }
         }
     }

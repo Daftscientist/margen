@@ -241,3 +241,154 @@ function windowClosed(window) {
   // [example end]
   show_finished();
 }
+
+function domMatrixConstructor(window) {
+  const document = window.document;
+  // [example DOMMatrix.constructor]
+  const matrix = new DOMMatrix(document, "rotate(90deg)");
+  const b = matrix.b;
+  show_number("b", b);
+  // [example end]
+  show_finished();
+}
+
+function domMatrixFromMatrix(window) {
+  // [example DOMMatrix.fromMatrix]
+  const matrix = DOMMatrix.fromMatrix({ e: 10, f: 20 });
+  const e = matrix.e;
+  show_number("e", e);
+  // [example end]
+  show_finished();
+}
+
+function domMatrixReadOnlyConstructor(window) {
+  const document = window.document;
+  // [example DOMMatrixReadOnly.constructor]
+  const matrix = new DOMMatrixReadOnly(document, "rotate(90deg)");
+  const b = matrix.b;
+  show_number("b", b);
+  // [example end]
+  show_finished();
+}
+
+function domMatrixReadOnlyFromMatrix(window) {
+  // [example DOMMatrixReadOnly.fromMatrix]
+  const matrix = DOMMatrixReadOnly.fromMatrix({ e: 10, f: 20 });
+  const e = matrix.e;
+  show_number("e", e);
+  // [example end]
+  show_finished();
+}
+
+function domMatrixMultiplySelf(window) {
+  const matrix = makeDomMatrix(window);
+  // [example DOMMatrix.multiplySelf]
+  matrix.multiplySelf({ a: 2, d: 2 });
+  const e = matrix.e;
+  show_number("e", e);
+  // [example end]
+  show_finished();
+}
+
+function domMatrixPreMultiplySelf(window) {
+  const matrix = makeDomMatrix(window);
+  // [example DOMMatrix.preMultiplySelf]
+  matrix.preMultiplySelf({ a: 2, d: 2 });
+  const e = matrix.e;
+  show_number("e", e);
+  // [example end]
+  show_finished();
+}
+
+function domMatrixReadOnlyMultiply(window) {
+  const matrix = makeDomMatrixReadOnly(window);
+  // [example DOMMatrixReadOnly.multiply]
+  const bigger = matrix.multiply({ a: 2, d: 2 });
+  const a = bigger.a;
+  show_number("a", a);
+  // [example end]
+  show_finished();
+}
+
+function domMatrixReadOnlyTransformPoint(window) {
+  const matrix = makeDomMatrixReadOnly(window);
+  // [example DOMMatrixReadOnly.transformPoint]
+  const moved = matrix.transformPoint({ x: 1, y: 1 });
+  const x = moved.x;
+  show_number("x", x);
+  // [example end]
+  show_finished();
+}
+
+function domPointFromPoint(window) {
+  // [example DOMPoint.fromPoint]
+  const point = DOMPoint.fromPoint({ x: 10, y: 20 });
+  const x = point.x;
+  show_number("x", x);
+  // [example end]
+  show_finished();
+}
+
+function domPointReadOnlyFromPoint(window) {
+  // [example DOMPointReadOnly.fromPoint]
+  const point = DOMPointReadOnly.fromPoint({ x: 10, y: 20 });
+  const x = point.x;
+  show_number("x", x);
+  // [example end]
+  show_finished();
+}
+
+function domPointReadOnlyMatrixTransform(window) {
+  const point = makeDomPointReadOnly(window);
+  // [example DOMPointReadOnly.matrixTransform]
+  const moved = point.matrixTransform({ e: 5 });
+  const x = moved.x;
+  show_number("x", x);
+  // [example end]
+  show_finished();
+}
+
+function domQuadConstructor(window) {
+  // [example DOMQuad.constructor]
+  const quad = new DOMQuad({ x: 50 }, { x: 100, y: 50 }, { x: 50, y: 100 }, { y: 50 });
+  const width = quad.getBounds().width;
+  show_number("width", width);
+  // [example end]
+  show_finished();
+}
+
+function domQuadFromRect(window) {
+  // [example DOMQuad.fromRect]
+  const quad = DOMQuad.fromRect({ width: 100, height: 50 });
+  const width = quad.getBounds().width;
+  show_number("width", width);
+  // [example end]
+  show_finished();
+}
+
+function domQuadFromQuad(window) {
+  // [example DOMQuad.fromQuad]
+  const quad = DOMQuad.fromQuad({ p2: { x: 100 }, p3: { x: 100, y: 50 } });
+  const width = quad.getBounds().width;
+  show_number("width", width);
+  // [example end]
+  show_finished();
+}
+
+function domRectFromRect(window) {
+  // [example DOMRect.fromRect]
+  const rect = DOMRect.fromRect({ x: 10, width: 100, height: 50 });
+  const right = rect.right;
+  show_number("right", right);
+  // [example end]
+  show_finished();
+}
+
+function domRectReadOnlyFromRect(window) {
+  // [example DOMRectReadOnly.fromRect]
+  const rect = DOMRectReadOnly.fromRect({ x: 10, width: 100, height: 50 });
+  const right = rect.right;
+  show_number("right", right);
+  // [example end]
+  show_finished();
+}

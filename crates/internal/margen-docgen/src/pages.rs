@@ -147,7 +147,9 @@ pub fn member_engine(iface: &Interface, m: &Member, page: Option<&Page>, d: Opti
     if let Some(e) = d.and_then(|d| d.engine) {
         return e;
     }
-    if !iface.margen_only && m.functions.first().map(|f| groups::info(f.group).name) == Some("cssom_view") {
+    // Rectangles, points and matrices are in this group too, but you make those yourself: they are only numbers.
+    let geometry = |m: &Member| m.functions.first().is_some_and(|f| groups::info(f.group).name == "cssom_view");
+    if !iface.margen_only && geometry(m) && !iface.members.iter().any(|m| m.name == "constructor" && geometry(m)) {
         return Engine::Layout;
     }
     page.map(|p| p.engine).unwrap_or(Engine::None)
