@@ -58,10 +58,11 @@ setup_windows() {
   export_env JOBS "$NUMBER_OF_PROCESSORS"
   rustup toolchain install stable-x86_64-pc-windows-gnullvm --profile minimal --force-non-host
   rustup default stable-x86_64-pc-windows-gnullvm
-  # Each crate is tested on its own, and its C++ has functions that call C++ of crates above it, which its own tests never
-  # reach. On Linux and macOS the linker drops those functions and then does not ask for what they call. The linker for
-  # Windows drops them too, but asks first, so here it is told to go on; a test that did call one would crash. The
-  # examples in the documentation are programs too, which rustdoc links with flags of its own.
+  # The crates' C++ has functions that call C++ of crates above them, or of none, and that nothing is expected to reach. On
+  # Linux and macOS the linker drops those functions and then does not ask for what they call. The linker for Windows drops
+  # them too, but asks first, so here it is told to go on, for the test programs and for libmargen; a program that did call
+  # one would crash. Users need the same setting (docs/PLATFORMS.md, "The linker option on Windows"). The examples in the
+  # documentation are programs too, which rustdoc links with flags of its own.
   export_env CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_RUSTFLAGS "-Clink-arg=-Wl,-Xlink=/force:unresolved"
   export_env CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_RUSTDOCFLAGS "-Clink-arg=-Wl,-Xlink=/force:unresolved"
 }

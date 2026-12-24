@@ -62,8 +62,8 @@ To use it from a fork, enable Actions on the fork and keep its `main` up to date
 |---|---|---|
 | `linux` | Builds and tests the crates | Ubuntu 24.04, in the toolchain image |
 | `macos` | Builds and tests them | macOS 15 on Apple silicon |
-| `windows` | Builds and tests them | Windows Server 2022, x86-64 |
-| `thumbv7em-none-eabihf`, `wasm32-unknown-unknown` | Builds them for a target with no operating system, C++ included, without the ready-made platform host. Nothing can run the tests, so the result line says `test=NONE` | Ubuntu 24.04 |
+| `windows` | Builds and tests them, with [the linker option they need there](PLATFORMS.md#the-linker-option-on-windows) | Windows Server 2022, x86-64 |
+| `thumbv7em-none-eabihf`, `wasm32-unknown-unknown` | Builds them for a target with no operating system, C++ included, without the ready-made platform host. Nothing can run the tests, so the result line says `test=NONE`, and the exit status is 0 when every crate built | Ubuntu 24.04 |
 
 ```bash
 MARGEN_BUILD_SYSTEM=windows scripts/margen-build cssparse htmlparse
