@@ -32,10 +32,13 @@
 #include "FontCascadeFonts.h"
 #include "FontCascadeInlines.h"
 #include "FontInlines.h"
+#include "ForcedLineBreak.h"
 #include "InlineLineTypes.h"
 #include "InlineTextItem.h"
 #include "Latin1TextIterator.h"
+#include "LineBreakLocale.h"
 #include "LayoutInlineTextBox.h"
+#include "SegmentBreakTransformation.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "SurrogatePairAwareTextIterator.h"
 #include "TextRun.h"
@@ -372,7 +375,10 @@ bool TextUtil::mayBreakInBetween(const InlineTextItem& previousInlineItem, const
     // its text box we can pass the box content directly. Only when leading content was dropped (e.g.
     // white-space-trim moves start() past 0) do we take the item's substring and pay for the allocation.
     String nextContent = nextInlineItem.start() ? nextInlineItem.content() : nextInlineItem.inlineTextBox().content();
-    return mayBreakInBetween(previousInlineItem.inlineTextBox().content(), protect(previousInlineItem.style()), nextContent, protect(nextInlineItem.style()));
+    // The same goes for the trailing edge of the previous item: a segment break between the two items may have been removed.
+    auto& previousText = previousInlineItem.inlineTextBox().content();
+    String previousContent = previousInlineItem.end() == previousText.length() ? previousText : previousText.left(previousInlineItem.end());
+    return mayBreakInBetween(previousContent, protect(previousInlineItem.style()), nextContent, protect(nextInlineItem.style()));
 }
 
 bool TextUtil::mayBreakInBetween(String previousContent, const Style::ComputedStyle& previousContentStyle, String nextContent, const Style::ComputedStyle& nextContentStyle)
@@ -385,7 +391,7 @@ bool TextUtil::mayBreakInBetween(String previousContent, const Style::ComputedSt
         // See the templated CharacterType in nextBreakablePosition for last and lastlast characters.
         nextContent.convertTo16Bit();
     }
-    auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { nextContent, Style::toPlatform(nextContentStyle.computedLocale()), TextUtil::lineBreakIteratorMode(nextContentStyle.lineBreak()), TextUtil::contentAnalysis(nextContentStyle.wordBreak()) };
+    auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { nextContent, lineBreakLocale(nextContentStyle), TextUtil::lineBreakIteratorMode(nextContentStyle.lineBreak()), TextUtil::contentAnalysis(nextContentStyle.wordBreak()) };
     auto previousContentLength = previousContent.length();
     // FIXME: We should look into the entire uncommitted content for more text context.
     char16_t lastCharacter = previousContentLength ? previousContent[previousContentLength - 1] : 0;
@@ -399,20 +405,78 @@ bool TextUtil::mayBreakInBetween(String previousContent, const Style::ComputedSt
     return !findNextBreakablePosition(lineBreakIteratorFactory, 0, nextContentStyle);
 }
 
+static bool isBreakSuppressed(char32_t before, char32_t after, WordBreak wordBreak)
+{
+    // https://drafts.csswg.org/css-text-4/#word-break-property
+    auto lineBreakClass = [](char32_t character) {
+        return static_cast<ULineBreak>(u_getIntPropertyValue(character, UCHAR_LINE_BREAK));
+    };
+    // Scripts whose words are found with a dictionary (Thai, Khmer and others).
+    auto beforeNeedsDictionary = lineBreakClass(before) == U_LB_COMPLEX_CONTEXT;
+    auto afterNeedsDictionary = lineBreakClass(after) == U_LB_COMPLEX_CONTEXT;
+    if (wordBreak == WordBreak::Manual)
+        return beforeNeedsDictionary && afterNeedsDictionary;
+
+    ASSERT(wordBreak == WordBreak::KeepAll);
+    auto isPartOfWord = [&](char32_t character) {
+        if (U_GET_GC_MASK(character) & (U_GC_L_MASK | U_GC_N_MASK | U_GC_M_MASK))
+            return true;
+        switch (lineBreakClass(character)) {
+        case U_LB_NUMERIC:
+        case U_LB_ALPHABETIC:
+        case U_LB_AMBIGUOUS:
+        case U_LB_IDEOGRAPHIC:
+            return true;
+        default:
+            return false;
+        }
+    };
+    if (beforeNeedsDictionary && afterNeedsDictionary)
+        return false;
+    // Ideographs behave like alphabetic characters here, which also do not break next to a bracket (LB30 of UAX#14).
+    auto isOpeningBracket = U_GET_GC_MASK(after) & U_GC_PS_MASK;
+    auto isClosingBracket = U_GET_GC_MASK(before) & U_GC_PE_MASK;
+    return (isPartOfWord(before) && (isPartOfWord(after) || isOpeningBracket)) || (isClosingBracket && isPartOfWord(after));
+}
+
+static unsigned findNextBreakablePositionIgnoringWordBreak(CachedLineBreakIteratorFactory&, unsigned startPosition, bool breakNBSP);
+
+static unsigned findNextBreakablePositionOutsideOfWords(CachedLineBreakIteratorFactory& lineBreakIteratorFactory, unsigned startPosition, bool breakNBSP, WordBreak wordBreak)
+{
+    // 'keep-all' and 'manual' take soft wrap opportunities away from what 'normal' has.
+    auto text = lineBreakIteratorFactory.stringView();
+    auto characterBefore = [&](unsigned position) -> char32_t {
+        auto& priorContext = lineBreakIteratorFactory.priorContext();
+        char16_t last = position ? text[position - 1] : priorContext.lastCharacter();
+        if (!U16_IS_TRAIL(last))
+            return last;
+        char16_t secondToLast = position > 1 ? text[position - 2] : (position ? priorContext.lastCharacter() : priorContext.secondToLastCharacter());
+        return U16_IS_LEAD(secondToLast) ? U16_GET_SUPPLEMENTARY(secondToLast, last) : char32_t { last };
+    };
+    while (true) {
+        auto position = findNextBreakablePositionIgnoringWordBreak(lineBreakIteratorFactory, startPosition, breakNBSP);
+        if (position >= text.length() || !isBreakSuppressed(characterBefore(position), text.codePointAt(position), wordBreak))
+            return position;
+        startPosition = position + 1;
+    }
+}
+
 unsigned TextUtil::findNextBreakablePosition(CachedLineBreakIteratorFactory& lineBreakIteratorFactory, unsigned startPosition, const Style::ComputedStyle& style)
 {
     auto wordBreak = style.wordBreak();
     auto breakNBSP = style.textWrapMode() != TextWrapMode::NoWrap && style.nbspMode() == NBSPMode::Space;
 
-    if (wordBreak == WordBreak::KeepAll) {
-        if (breakNBSP)
-            return BreakablePositions::next<BreakablePositions::LineBreakRules::Special, BreakablePositions::WordBreakBehavior::KeepAll, BreakablePositions::NoBreakSpaceBehavior::Break>(lineBreakIteratorFactory, startPosition);
-        return BreakablePositions::next<BreakablePositions::LineBreakRules::Special, BreakablePositions::WordBreakBehavior::KeepAll, BreakablePositions::NoBreakSpaceBehavior::Normal>(lineBreakIteratorFactory, startPosition);
-    }
+    if (wordBreak == WordBreak::KeepAll || wordBreak == WordBreak::Manual)
+        return findNextBreakablePositionOutsideOfWords(lineBreakIteratorFactory, startPosition, breakNBSP, wordBreak);
 
     if (wordBreak == WordBreak::AutoPhrase)
         return BreakablePositions::next<BreakablePositions::LineBreakRules::Special, BreakablePositions::WordBreakBehavior::AutoPhrase, BreakablePositions::NoBreakSpaceBehavior::Normal>(lineBreakIteratorFactory, startPosition);
 
+    return findNextBreakablePositionIgnoringWordBreak(lineBreakIteratorFactory, startPosition, breakNBSP);
+}
+
+static unsigned findNextBreakablePositionIgnoringWordBreak(CachedLineBreakIteratorFactory& lineBreakIteratorFactory, unsigned startPosition, bool breakNBSP)
+{
     if (lineBreakIteratorFactory.mode() == TextBreakIterator::LineMode::Behavior::Default) {
         if (breakNBSP)
             return BreakablePositions::next<BreakablePositions::LineBreakRules::Normal, BreakablePositions::WordBreakBehavior::Normal, BreakablePositions::NoBreakSpaceBehavior::Break>(lineBreakIteratorFactory, startPosition);
@@ -623,35 +687,33 @@ AtomString TextUtil::ellipsisTextInInlineDirection(bool isHorizontal)
     return verticalEllipsisStr;
 }
 
-// "Preserved segment breaks, and, regardless of the white-space value, any Unicode character with the BK and NL line breaking
-// class, must be treated as forced line breaks."
-// https://drafts.csswg.org/css-text-3/#forced-line-break
-static bool isForcedLineBreak(char16_t character)
-{
-    constexpr char16_t nextLine = 0x0085;
-    return character == newlineCharacter || character == verticalTabulation || character == formFeed || character == nextLine
-        || character == lineSeparator || character == paragraphSeparator;
-}
-
 AtomString TextUtil::ellipsisStringWithCollapsedForcedLineBreaks(const String& string)
 {
     // "All forced line breaks inside the specified string (regardless of white-space value) must be collapsed, as defined for
     // collapsible segment breaks in CSS Text 3 § 4.1.3 Segment Break Transformation Rules."
     // https://drafts.csswg.org/css-overflow-4/#overflow-string
-    // FIXME: Segment breaks between East Asian characters are converted to a space too, rather than removed.
-    if (string.find(isForcedLineBreak) == notFound)
+    if (string.find(ForcedLineBreak::isForcedLineBreakInEllipsisString) == notFound)
         return AtomString { string };
 
     StringBuilder builder;
     builder.reserveCapacity(string.length());
-    auto followsForcedLineBreak = false;
-    for (auto character : StringView { string }.codeUnits()) {
-        auto isBreak = isForcedLineBreak(character);
-        if (!isBreak)
-            builder.append(character);
-        else if (!followsForcedLineBreak)
+    auto text = StringView { string };
+    char32_t characterBeforeBreak = 0;
+    for (unsigned position = 0; position < text.length();) {
+        auto end = position;
+        while (end < text.length() && !ForcedLineBreak::isForcedLineBreakInEllipsisString(text[end]))
+            ++end;
+        auto textBeforeBreak = text.substring(position, end - position);
+        builder.append(textBeforeBreak);
+        if (auto character = SegmentBreakTransformation::lastCharacter(textBeforeBreak))
+            characterBeforeBreak = character;
+        if (end == text.length())
+            break;
+        position = end;
+        while (position < text.length() && ForcedLineBreak::isForcedLineBreakInEllipsisString(text[position]))
+            ++position;
+        if (!SegmentBreakTransformation::shouldRemove(characterBeforeBreak, SegmentBreakTransformation::firstCharacter(text.substring(position)), SegmentBreakTransformation::WritingSystem::Other))
             builder.append(space);
-        followsForcedLineBreak = isBreak;
     }
     return builder.toAtomString();
 }

@@ -42,6 +42,8 @@ public:
         size_t maximumLines { 0 };
         bool shouldDiscardOverflow { false };
         bool isLegacy { true };
+        // Whether lines or boxes may follow this formatting context in the line-clamp container. A last line has no ellipsis.
+        bool mayHaveContentAfterFormattingContext { true };
     };
     enum class TextBoxTrimSide : bool {
         Start,

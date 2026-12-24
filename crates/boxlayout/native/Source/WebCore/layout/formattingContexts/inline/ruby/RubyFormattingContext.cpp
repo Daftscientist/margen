@@ -30,10 +30,13 @@
 #include "InlineContentAligner.h"
 #include "InlineFormattingContext.h"
 #include "InlineLine.h"
+#include "InlineTextItem.h"
 #include "LayoutInlineTextBox.h"
+#include "LineLayoutResult.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TextSpacing.h"
 #include "TextUtil.h"
+#include <algorithm>
 #include <ranges>
 
 namespace WebCore {
@@ -123,84 +126,108 @@ static bool annotationOverlapCheck(const InlineDisplay::Box& adjacentDisplayBox,
     return false;
 }
 
-enum class AdjacentEdge : bool { Leading, Trailing };
-static InlineLayoutUnit overhangableSpaceAdvance(const InlineDisplay::Box& adjacentDisplayBox, AdjacentEdge edge)
+bool RubyFormattingContext::canOverhangSpacesOnly(const Box& rubyBaseLayoutBox)
+{
+    return hasInterlinearAnnotation(rubyBaseLayoutBox) && rubyBaseLayoutBox.style().rubyOverhang() == RubyOverhang::Spaces;
+}
+
+InlineLayoutUnit RubyFormattingContext::overhangableWidth(const InlineTextItem& inlineTextItem, AdjacentEdge edge, bool useFirstLineStyle)
 {
     // https://drafts.csswg.org/css-ruby-1/#propdef-ruby-overhang
     // For 'ruby-overhang: spaces' the annotation may overhang adjacent content only over "spaces":
     // preserved white space, no-break space and other space separators, half of the advance of a
     // fullwidth opening (inline-start) or closing (inline-end) punctuation, and a quarter of the
-    // advance of a fullwidth middle dot punctuation (either side). This returns that advance at the
-    // given edge of the adjacent display box.
-    // FIXME: Reduce the fullwidth punctuation advance when it has been trimmed by 'text-spacing-trim'.
-    if (!adjacentDisplayBox.isText())
+    // advance of a fullwidth middle dot punctuation (either side).
+    auto length = inlineTextItem.length();
+    if (!length)
         return { };
 
-    CheckedPtr adjacentTextBox = dynamicDowncast<InlineTextBox>(adjacentDisplayBox.layoutBox());
-    if (!adjacentTextBox)
-        return { };
-
-    auto& displayText = adjacentDisplayBox.text();
-    if (displayText.start() >= displayText.end())
-        return { };
-
-    auto content = StringView { adjacentTextBox->content() };
-    auto edgeCharacter = edge == AdjacentEdge::Trailing ? content[displayText.end() - 1] : content[displayText.start()];
-
-    auto punctuationAdvance = [&]() -> InlineLayoutUnit {
-        // A fullwidth punctuation exposes a fixed fraction of one fullwidth advance (one em): half of an
-        // opening punctuation on its inline-start side, half of a closing punctuation on its inline-end
-        // side, and a quarter of a middle dot punctuation on either side.
-        auto fullWidth = fullWidthAdvance(*adjacentTextBox);
-        switch (TextSpacing::characterClass(edgeCharacter)) {
-        case TextSpacing::CharacterClass::FullWidthOpeningPunctuation:
-            return edge == AdjacentEdge::Leading ? fullWidth / 2.f : InlineLayoutUnit { };
-        case TextSpacing::CharacterClass::FullWidthClosingPunctuation:
-            return edge == AdjacentEdge::Trailing ? fullWidth / 2.f : InlineLayoutUnit { };
-        case TextSpacing::CharacterClass::FullWidthMiddleDotPunctuation:
-            return fullWidth / 4.f;
-        default:
-            return { };
-        }
+    CheckedRef inlineTextBox = inlineTextItem.inlineTextBox();
+    CheckedRef fontCascade = useFirstLineStyle ? inlineTextItem.firstLineStyle().fontCascade() : inlineTextItem.style().fontCascade();
+    auto text = StringView { inlineTextBox->content() }.substring(inlineTextItem.start(), length);
+    auto isTrailing = edge == AdjacentEdge::Trailing;
+    auto characterFromEdge = [&](unsigned distance) {
+        return isTrailing ? text[length - 1 - distance] : text[distance];
     };
-    if (auto advance = punctuationAdvance())
-        return advance;
+    auto width = [&](unsigned distance, unsigned count) {
+        auto start = inlineTextItem.start() + (isTrailing ? length - distance - count : distance);
+        return TextUtil::width(inlineTextBox, fontCascade, start, start + count, { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No);
+    };
 
-    // Otherwise the edge character may be a space. Preserved white space, no-break space and other space
-    // separators are overhangable up to their full advance. Spaces are not laid out in their own display box
-    // (they share a box with the adjacent glyphs, e.g. "X " or " X"), and the box ink overflow does not
-    // isolate them either, so measure the contiguous run of white space at the given edge from the font.
-    if (!isUnicodeWhitespace(edgeCharacter))
-        return { };
+    auto spaceCount = 0u;
+    while (spaceCount < length && isUnicodeWhitespace(characterFromEdge(spaceCount)))
+        ++spaceCount;
+    auto spaceWidth = spaceCount ? width(0, spaceCount) : InlineLayoutUnit { };
+    if (spaceCount == length)
+        return spaceWidth;
 
-    auto [whitespaceStart, whitespaceEnd] = [&]() -> std::pair<size_t, size_t> {
-        if (edge == AdjacentEdge::Trailing) {
-            auto start = displayText.end();
-            while (start > displayText.start() && isUnicodeWhitespace(content[start - 1]))
-                --start;
-            return { start, displayText.end() };
-        }
-        auto end = displayText.start();
-        while (end < displayText.end() && isUnicodeWhitespace(content[end]))
-            ++end;
-        return { displayText.start(), end };
-    }();
-    return TextUtil::width(*adjacentTextBox, adjacentDisplayBox.style().fontCascade(), whitespaceStart, whitespaceEnd, { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No);
+    // An opening punctuation has its ink in the second half of its advance, a closing punctuation in the first half. What is left of
+    // the other half may be less than half an em (see text-spacing-trim and the font feature "halt").
+    auto fullWidth = fullWidthAdvance(inlineTextBox);
+    auto blankHalf = [&] {
+        return std::clamp(width(spaceCount, 1) - fullWidth / 2.f, 0.f, fullWidth / 2.f);
+    };
+    switch (TextSpacing::characterClass(characterFromEdge(spaceCount))) {
+    case TextSpacing::CharacterClass::FullWidthOpeningPunctuation:
+        return isTrailing ? spaceWidth : spaceWidth + blankHalf();
+    case TextSpacing::CharacterClass::FullWidthClosingPunctuation:
+        return isTrailing ? spaceWidth + blankHalf() : spaceWidth;
+    case TextSpacing::CharacterClass::FullWidthMiddleDotPunctuation:
+        return spaceWidth + fullWidth / 4.f;
+    default:
+        return spaceWidth;
+    }
 }
 
-InlineLayoutUnit RubyFormattingContext::annotationBoxLogicalWidth(const Box& rubyBaseLayoutBox, InlineFormattingContext& inlineFormattingContext)
+RubyFormattingContext::Overhang RubyFormattingContext::annotationExcess(const Box& rubyBaseLayoutBox, std::span<const InlineItem> baseContent, InlineLayoutUnit excessWidth)
+{
+    // This has to agree with InlineContentAligner::applyRubyAlign, which places the content of the base when the line is complete.
+    auto expansionOpportunityCount = [&] {
+        size_t count = 0;
+        auto endsWithOpportunity = false;
+        for (auto& inlineItem : baseContent) {
+            auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem);
+            if (!inlineTextItem)
+                continue;
+            auto text = StringView { inlineTextItem->inlineTextBox().content() }.substring(inlineTextItem->start(), inlineTextItem->length());
+            auto [opportunityCount, isAfterOpportunity] = FontCascade::expansionOpportunityCount(text, inlineTextItem->style().writingMode().bidiDirection(), ExpansionBehavior { ExpansionBehavior::Behavior::Forbid, ExpansionBehavior::Behavior::Allow });
+            count += opportunityCount;
+            endsWithOpportunity = isAfterOpportunity;
+        }
+        return endsWithOpportunity && count ? count - 1 : count;
+    };
+
+    switch (rubyBaseLayoutBox.style().rubyAlign()) {
+    case RubyAlign::Start:
+        return { { }, excessWidth };
+    case RubyAlign::Center:
+        return { excessWidth / 2, excessWidth / 2 };
+    case RubyAlign::SpaceBetween:
+        return expansionOpportunityCount() ? Overhang { } : Overhang { excessWidth / 2, excessWidth / 2 };
+    case RubyAlign::SpaceAround: {
+        auto onEachSide = excessWidth / (expansionOpportunityCount() + 1) / 2;
+        return { onEachSide, onEachSide };
+    }
+    }
+    ASSERT_NOT_REACHED();
+    return { };
+}
+
+InlineLayoutUnit RubyFormattingContext::annotationBoxLogicalWidth(const Box& rubyBaseLayoutBox, InlineFormattingContext& inlineFormattingContext, std::optional<IntrinsicWidthMode> intrinsicWidthMode)
 {
     ASSERT(rubyBaseLayoutBox.isRubyBase());
     CheckedPtr annotationBox = rubyBaseLayoutBox.associatedRubyAnnotationBox();
     if (!annotationBox)
         return { };
 
-    inlineFormattingContext.integrationUtils().layoutWithFormattingContextForBox(*annotationBox);
+    // For the width of the content the geometry has the intrinsic width of the annotation already.
+    if (!intrinsicWidthMode)
+        inlineFormattingContext.integrationUtils().layoutWithFormattingContextForBox(*annotationBox);
 
     return inlineFormattingContext.geometryForBox(*annotationBox).marginBoxWidth();
 }
 
-InlineLayoutUnit RubyFormattingContext::baseEndAdditionalLogicalWidth(const Box& rubyBaseLayoutBox, const Line::RunList& lineRuns, const InlineContentBreaker::ContinuousContent::RunList& candidateRuns, InlineFormattingContext& inlineFormattingContext)
+InlineLayoutUnit RubyFormattingContext::baseEndAdditionalLogicalWidth(const Box& rubyBaseLayoutBox, const Line::RunList& lineRuns, const InlineContentBreaker::ContinuousContent::RunList& candidateRuns, InlineFormattingContext& inlineFormattingContext, std::optional<IntrinsicWidthMode> intrinsicWidthMode)
 {
     ASSERT(rubyBaseLayoutBox.isRubyBase());
     if (hasInterlinearAnnotation(rubyBaseLayoutBox)) {
@@ -208,13 +235,13 @@ InlineLayoutUnit RubyFormattingContext::baseEndAdditionalLogicalWidth(const Box&
         // Let's adjust the inline box end width to accomodate such overflowing interlinear annotations.
         auto rubyBaseContentWidth = baseLogicalWidthFromRubyBaseEnd(rubyBaseLayoutBox, lineRuns, candidateRuns);
         ASSERT(rubyBaseContentWidth >= 0);
-        return std::max(0.f, annotationBoxLogicalWidth(rubyBaseLayoutBox, inlineFormattingContext) - rubyBaseContentWidth);
+        return std::max(0.f, annotationBoxLogicalWidth(rubyBaseLayoutBox, inlineFormattingContext, intrinsicWidthMode) - rubyBaseContentWidth);
     }
     // While inter-character annotations don't participate in inline layout, they take up space.
-    return annotationBoxLogicalWidth(rubyBaseLayoutBox, inlineFormattingContext);
+    return annotationBoxLogicalWidth(rubyBaseLayoutBox, inlineFormattingContext, intrinsicWidthMode);
 }
 
-size_t RubyFormattingContext::applyRubyAlignOnBaseContent(size_t rubyBaseStart, Line& line, HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext& inlineFormattingContext)
+size_t RubyFormattingContext::applyRubyAlignOnBaseContent(size_t rubyBaseStart, Line& line, Overhang overhang, HashMap<const Box*, RubyBasePlacement>& placementList, InlineFormattingContext& inlineFormattingContext)
 {
     auto& runs = line.runs();
     if (runs.isEmpty()) {
@@ -242,28 +269,36 @@ size_t RubyFormattingContext::applyRubyAlignOnBaseContent(size_t rubyBaseStart, 
     inlineFormattingContext.integrationUtils().layoutWithFormattingContextForBox(*annotationBox);
 
     auto annotationBoxLogicalWidth = InlineLayoutUnit { inlineFormattingContext.geometryForBox(*annotationBox).marginBoxWidth() };
-    auto baseContentLogicalWidth = (rubyBaseEnd ? runs[*rubyBaseEnd].logicalLeft() : runs.last().logicalRight()) - runs[rubyBaseStart].logicalRight();
+    auto contentLogicalWidth = [&] {
+        return (rubyBaseEnd ? runs[*rubyBaseEnd].logicalLeft() : runs.last().logicalRight()) - runs[rubyBaseStart].logicalRight();
+    };
+    auto baseContentLogicalWidth = contentLogicalWidth();
     if (annotationBoxLogicalWidth <= baseContentLogicalWidth)
         return rubyBaseStart + 1;
 
     auto spaceToDistribute = annotationBoxLogicalWidth - baseContentLogicalWidth;
     auto rangeSize = (rubyBaseEnd ? *rubyBaseEnd + 1 : runs.size()) - rubyBaseStart;
     auto alignmentOffset = InlineContentAligner::applyRubyAlign(rubyBaseLayoutBox->style().rubyAlign(), runs.mutableSubspan(rubyBaseStart, rangeSize), spaceToDistribute);
+    // Without inline content there is nothing to align, the display box of the base gets its width from the annotation (see baseEndAdditionalLogicalWidth).
+    auto hasInlineContent = std::ranges::any_of(runs.subspan(rubyBaseStart, rangeSize), [](auto& run) {
+        return !run.isInlineBox() && !run.isOutOfFlow();
+    });
+    auto trailingSpace = hasInlineContent ? spaceToDistribute - (contentLogicalWidth() - baseContentLogicalWidth) - (overhang.before + overhang.after) : InlineLayoutUnit { };
     if (rubyBaseEnd) {
         // Reset the spacing we added at LineBuilder.
         auto& rubyBaseEndRun = runs[*rubyBaseEnd];
-        rubyBaseEndRun.shrinkHorizontally(spaceToDistribute);
-        rubyBaseEndRun.moveHorizontally(2 * alignmentOffset);
+        rubyBaseEndRun.shrinkHorizontally(spaceToDistribute - (overhang.before + overhang.after));
+        rubyBaseEndRun.moveHorizontally(trailingSpace);
     }
 
-    ASSERT(!alignmentOffsetList.contains(rubyBaseLayoutBox.ptr()));
-    alignmentOffsetList.add(rubyBaseLayoutBox.ptr(), alignmentOffset);
+    ASSERT(!placementList.contains(rubyBaseLayoutBox.ptr()));
+    placementList.add(rubyBaseLayoutBox.ptr(), RubyBasePlacement { alignmentOffset - overhang.before, trailingSpace, overhang.before });
     return rubyBaseEnd.value_or(runs.size());
 }
 
-HashMap<const Box*, InlineLayoutUnit> RubyFormattingContext::applyRubyAlign(Line& line, InlineFormattingContext& inlineFormattingContext)
+HashMap<const Box*, RubyBasePlacement> RubyFormattingContext::applyRubyAlign(Line& line, const HashMap<const Box*, Overhang>& overhangList, InlineFormattingContext& inlineFormattingContext)
 {
-    HashMap<const Box*, InlineLayoutUnit> alignmentOffsetList;
+    HashMap<const Box*, RubyBasePlacement> placementList;
     // https://drafts.csswg.org/css-ruby/#interlinear-inline
     // Within each base and annotation box, how the extra space is distributed when its content is narrower than
     // the measure of the box is specified by its ruby-align property.
@@ -271,9 +306,17 @@ HashMap<const Box*, InlineLayoutUnit> RubyFormattingContext::applyRubyAlign(Line
     for (size_t index = 0; index < runs.size(); ++index) {
         auto& lineRun = runs[index];
         if (lineRun.isInlineBoxStart() && lineRun.layoutBox().isRubyBase())
-            index = applyRubyAlignOnBaseContent(index, line, alignmentOffsetList, inlineFormattingContext);
+            index = applyRubyAlignOnBaseContent(index, line, overhangList.get(&lineRun.layoutBox()), placementList, inlineFormattingContext);
     }
-    return alignmentOffsetList;
+    return placementList;
+}
+
+void RubyFormattingContext::resetOverhangAfter(std::span<Line::Run> rubyBaseEndAndFollowingRuns, InlineLayoutUnit overhangAfter)
+{
+    ASSERT(!rubyBaseEndAndFollowingRuns.empty() && rubyBaseEndAndFollowingRuns.front().isInlineBoxEnd());
+    rubyBaseEndAndFollowingRuns.front().shrinkHorizontally(-overhangAfter);
+    for (auto& run : rubyBaseEndAndFollowingRuns.subspan(1))
+        run.moveHorizontally(overhangAfter);
 }
 
 InlineLayoutUnit RubyFormattingContext::applyRubyAlignOnAnnotationBox(Line& line, InlineLayoutUnit spaceToDistribute, InlineFormattingContext& inlineFormattingContext)
@@ -281,11 +324,11 @@ InlineLayoutUnit RubyFormattingContext::applyRubyAlignOnAnnotationBox(Line& line
     return InlineContentAligner::applyRubyAlign(inlineFormattingContext.root().style().rubyAlign(), line.runs().mutableSpan(), spaceToDistribute);
 }
 
-void RubyFormattingContext::adjustRubyBaseContentWithAlignmentOffset(std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext& inlineFormattingContext)
+void RubyFormattingContext::placeRubyBaseContent(std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, RubyBasePlacement>& placementList, InlineFormattingContext& inlineFormattingContext)
 {
-    if (alignmentOffsetList.isEmpty())
+    if (placementList.isEmpty())
         return;
-    InlineContentAligner::adjustRubyBaseContentWithAlignmentOffset(displayBoxes, alignmentOffsetList, inlineFormattingContext);
+    InlineContentAligner::placeRubyBaseContent(displayBoxes, placementList, inlineFormattingContext);
 }
 
 void RubyFormattingContext::adjustAnnotationContentWithAlignmentOffset(std::span<InlineDisplay::Box> displayBoxes, InlineLayoutUnit alignmentOffset, InlineFormattingContext& inlineFormattingContext)
@@ -491,12 +534,6 @@ InlineLayoutUnit RubyFormattingContext::overhangForAnnotationBefore(const Box& r
         return std::max(0.f, contentVisualRect.y() - baseVisualRect.y());
     };
     auto overhangValue = std::min(halfOfAFullWidthCharacter(*annotationBox), gapBetweenBaseAndContent());
-    if (rubyBaseLayoutBox.style().rubyOverhang() == RubyOverhang::Spaces) {
-        // The annotation may only overhang adjacent spaces (the immediately preceding content's trailing edge).
-        overhangValue = std::min(overhangValue, overhangableSpaceAdvance(boxes[rubyBaseStart - 2], AdjacentEdge::Trailing));
-        if (!overhangValue)
-            return { };
-    }
     auto wouldAnnotationOrBaseOverlapAdjacentContent = [&] {
         // Check of adjacent (previous) content for overlapping.
         auto overhangingAnnotationVisualRect = annotationMarginBoxVisualRect(*annotationBox, lineLogicalHeight, inlineFormattingContext);
@@ -539,12 +576,6 @@ InlineLayoutUnit RubyFormattingContext::overhangForAnnotationAfter(const Box& ru
         return std::max(0.f, baseStartVisualRect.maxY() - baseContentEndVisualRect.maxY());
     };
     auto overhangValue = std::min(halfOfAFullWidthCharacter(*annotationBox), gapBetweenBaseEndAndContent());
-    if (rubyBaseLayoutBox.style().rubyOverhang() == RubyOverhang::Spaces) {
-        // The annotation may only overhang adjacent spaces (the immediately following content's leading edge).
-        overhangValue = std::min(overhangValue, overhangableSpaceAdvance(boxes[rubyBaseRange.end()], AdjacentEdge::Leading));
-        if (!overhangValue)
-            return { };
-    }
     auto wouldAnnotationOrBaseOverlapLineContent = [&] {
         // Check of adjacent (next) content for overlapping.
         auto overhangingAnnotationVisualRect = annotationMarginBoxVisualRect(*annotationBox, lineLogicalHeight, inlineFormattingContext);
@@ -602,8 +633,11 @@ void RubyFormattingContext::applyRubyOverhang(InlineFormattingContext& parentFor
         ASSERT(rubyBaseLayoutBox->isRubyBase());
         ASSERT(hasInterlinearAnnotation(rubyBaseLayoutBox));
 
-        // Both 'auto' and 'spaces' allow overhang; overhangForAnnotationBefore/After restrict
-        // the 'spaces' case to the advance of adjacent spaces.
+        if (canOverhangSpacesOnly(rubyBaseLayoutBox)) {
+            // The line was built with this overhang already, see LineBuilder::rubyOverhang.
+            continue;
+        }
+
         auto beforeOverhang = overhangForAnnotationBefore(rubyBaseLayoutBox, rubyBaseStart, displayBoxes, lineLogicalHeight, parentFormattingContext);
         auto afterOverhang = overhangForAnnotationAfter(rubyBaseLayoutBox, { rubyBaseStart, startEndPair.end() }, displayBoxes, lineLogicalHeight, parentFormattingContext);
 

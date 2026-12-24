@@ -36,10 +36,14 @@
 #include "InlineQuirks.h"
 #include "LayoutBoxInlines.h"
 #include "LayoutElementBox.h"
+#include "LineBreakLocale.h"
+#include "OtherSpaceSeparators.h"
 #include "RubyFormattingContext.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <ranges>
+#include <unicode/uchar.h>
+#include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
 namespace Layout {
@@ -197,16 +201,8 @@ InlineLayoutUnit InlineFormattingUtils::horizontalAlignmentOffset(const Style::C
 {
     // Depending on the line's alignment/justification, the hanging glyph can be placed outside the line box.
     if (hangingTrailingWidth) {
-        // If white-space is set to pre-wrap, the UA must (unconditionally) hang this sequence, unless the sequence is followed
-        // by a forced line break, in which case it must conditionally hang the sequence is instead.
-        // Note that end of last line in a paragraph is considered a forced break.
-        auto isConditionalHanging = isLastLineOrLineEndsWithForcedLineBreak;
-        // In some cases, a glyph at the end of a line can conditionally hang: it hangs only if it does not otherwise fit in the line prior to justification.
-        if (isConditionalHanging) {
-            // FIXME: Conditional hanging needs partial overflow trimming at glyph boundary, one by one until they fit.
-            contentLogicalRight = std::min(contentLogicalRight, lineLogicalWidth);
-        } else
-            contentLogicalRight -= hangingTrailingWidth;
+        // Conditionally hanging content, which hangs only as far as it does not fit in the line, is already sorted out. See Line::handleTrailingHangingContent.
+        contentLogicalRight -= hangingTrailingWidth;
     }
 
     auto horizontalAvailableSpace = lineLogicalWidth - contentLogicalRight;
@@ -339,14 +335,29 @@ static inline bool endsWithSoftWrapOpportunity(const InlineTextItem& previousInl
         return true;
     // When both these non-whitespace runs belong to the same layout box with the same bidi level, it's guaranteed that
     // they are split at a soft breaking opportunity. See InlineItemsBuilder::moveToNextBreakablePosition.
-    if (&previousInlineTextItem.inlineTextBox() == &nextInlineTextItem.inlineTextBox()) {
-        if (previousInlineTextItem.bidiLevel() == nextInlineTextItem.bidiLevel())
+    auto hasOtherSpaceSeparator = OtherSpaceSeparators::isOtherSpaceSeparator(previousInlineTextItem);
+    if (hasOtherSpaceSeparator && previousInlineTextItem.style().whiteSpaceCollapse() == WhiteSpaceCollapse::BreakSpaces) {
+        // 'break-spaces': "A soft wrap opportunity exists after every preserved white space character and after every other space separator".
+        // The two that are glue, U+2007 and U+202F, stay unbreakable.
+        auto separator = previousInlineTextItem.inlineTextBox().content()[previousInlineTextItem.end() - 1];
+        if (u_getIntPropertyValue(separator, UCHAR_LINE_BREAK) != U_LB_GLUE)
             return true;
-        // The bidi boundary may or may not be the reason for splitting the inline text box content.
+    }
+    if (OtherSpaceSeparators::isOtherSpaceSeparator(nextInlineTextItem))
+        return false;
+    auto areNextToEachOther = previousInlineTextItem.end() == nextInlineTextItem.start();
+    if (&previousInlineTextItem.inlineTextBox() == &nextInlineTextItem.inlineTextBox() && areNextToEachOther) {
+        if (!hasOtherSpaceSeparator && previousInlineTextItem.bidiLevel() == nextInlineTextItem.bidiLevel())
+            return true;
+        // The bidi boundary or the space separators may or may not be the reason for splitting the inline text box content.
         // FIXME: We could add a "reason flag" to InlineTextItem to tell why the split happened.
         CheckedRef style = previousInlineTextItem.style();
-        auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { previousInlineTextItem.inlineTextBox().content(), Style::toPlatform(style->computedLocale()), TextUtil::lineBreakIteratorMode(style->lineBreak()), TextUtil::contentAnalysis(style->wordBreak()) };
+        auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { previousInlineTextItem.inlineTextBox().content(), lineBreakLocale(style.get()), TextUtil::lineBreakIteratorMode(style->lineBreak()), TextUtil::contentAnalysis(style->wordBreak()) };
         auto softWrapOpportunityCandidate = nextInlineTextItem.start();
+        if (hasOtherSpaceSeparator) {
+            // 'word-break: keep-all' has no say here: these spaces are not letters.
+            return lineBreakIteratorFactory.get().following(softWrapOpportunityCandidate - 1) == softWrapOpportunityCandidate;
+        }
         return TextUtil::findNextBreakablePosition(lineBreakIteratorFactory, softWrapOpportunityCandidate, style.get()) == softWrapOpportunityCandidate;
     }
     return TextUtil::mayBreakInBetween(previousInlineTextItem, nextInlineTextItem);
@@ -378,6 +389,22 @@ static inline const ElementBox& nearestCommonAncestor(const Box& first, const Bo
             return *descendant;
     }
     return rootBox;
+}
+
+static bool suppressesBreakNextToAtomicInline(const String& content, unsigned position)
+{
+    auto character = content[position];
+    if (character == noBreakSpace)
+        return false;
+    // All the characters of these classes are in the Basic Multilingual Plane.
+    switch (u_getIntPropertyValue(character, UCHAR_LINE_BREAK)) {
+    case U_LB_GLUE:
+    case U_LB_WORD_JOINER:
+    case U_LB_ZWJ:
+        return true;
+    default:
+        return false;
+    }
 }
 
 bool InlineFormattingUtils::isAtSoftWrapOpportunity(const InlineItem& previous, const InlineItem& next) const
@@ -443,7 +470,15 @@ bool InlineFormattingUtils::isAtSoftWrapOpportunity(const InlineItem& previous, 
     }
     if (previous.isAtomicInlineBox() || next.isAtomicInlineBox()) {
         // [text][inline box start][inline box end][inline box] (text<span></span><img>) : there's a soft wrap opportunity between the [text] and [img].
-        // The line breaking behavior of a replaced element or other atomic inline is equivalent to an ideographic character.
+        // "For Web-compatibility there is a soft wrap opportunity before and after each replaced element or other atomic inline, even when adjacent
+        // to a character that would normally suppress them, including U+00A0 NO-BREAK SPACE. However, with the exception of U+00A0 NO-BREAK SPACE,
+        // there must be no soft wrap opportunity between atomic inlines and adjacent characters belonging to the Unicode GL, WJ, or ZWJ line
+        // breaking classes."
+        // https://drafts.csswg.org/css-text-3/#line-break-details
+        if (auto* previousText = dynamicDowncast<InlineTextItem>(previous); previousText && previousText->length())
+            return !suppressesBreakNextToAtomicInline(previousText->inlineTextBox().content(), previousText->end() - 1);
+        if (auto* nextText = dynamicDowncast<InlineTextItem>(next); nextText && nextText->length())
+            return !suppressesBreakNextToAtomicInline(nextText->inlineTextBox().content(), nextText->start());
         return true;
     }
 
@@ -464,8 +499,10 @@ static bool isAtPreservedNonWrappingWhitespace(size_t startIndex, const InlineIt
         auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem);
         if (!inlineTextItem || !inlineTextItem->isWhitespace())
             return false;
-        if (TextUtil::shouldPreserveSpacesAndTabs(inlineTextItem->layoutBox()))
-            return !TextUtil::isWrappingAllowed(inlineTextItem->style());
+        if (TextUtil::shouldPreserveSpacesAndTabs(inlineTextItem->layoutBox())) {
+            // The rule is about U+0020 SPACE only. A tab (class BA) after a space can start a line.
+            return !TextUtil::isWrappingAllowed(inlineTextItem->style()) && inlineTextItem->inlineTextBox().content()[inlineTextItem->start()] != tabCharacter;
+        }
     }
     return false;
 }
@@ -537,11 +574,14 @@ size_t InlineFormattingUtils::nextWrapOpportunity(size_t startIndex, const Inlin
             // ex-</span></span>ample              : wrap opportunity is after "ex-</span></span>".
             // ex-</span><span>ample               : wrap opportunity is after "ex-</span>".
             // ex-<span><span>ample                : wrap opportunity is after "ex-".
+            // An out-of-flow box between them would be where the next content is, if it were in flow:
+            // " <div style="position: absolute"></div>ample" : wrap opportunity is after " ".
             struct InlineBoxPosition {
                 const Box* inlineBox { nullptr };
                 size_t index { 0 };
             };
             Vector<InlineBoxPosition> inlineBoxStack;
+            auto firstTrailingOutOfFlowIndex = std::optional<size_t> { };
             auto start = *previousInlineItemIndex;
             auto end = index;
             // Soft wrap opportunity is at the first inline box that encloses the trailing content.
@@ -550,9 +590,16 @@ size_t InlineFormattingUtils::nextWrapOpportunity(size_t startIndex, const Inlin
                 ASSERT(inlineItem.isInlineBoxStartOrEnd() || inlineItem.isOutOfFlow());
                 if (inlineItem.isInlineBoxStart())
                     inlineBoxStack.append({ &inlineItem.layoutBox(), candidateIndex });
-                else if (inlineItem.isInlineBoxEnd() && !inlineBoxStack.isEmpty())
-                    inlineBoxStack.removeLast();
+                else if (inlineItem.isInlineBoxEnd()) {
+                    if (!inlineBoxStack.isEmpty())
+                        inlineBoxStack.removeLast();
+                    if (inlineBoxStack.isEmpty())
+                        firstTrailingOutOfFlowIndex = { };
+                } else if (inlineBoxStack.isEmpty() && !firstTrailingOutOfFlowIndex)
+                    firstTrailingOutOfFlowIndex = candidateIndex;
             }
+            if (firstTrailingOutOfFlowIndex)
+                return *firstTrailingOutOfFlowIndex;
             return inlineBoxStack.isEmpty() ? index : inlineBoxStack.first().index;
         }
         previousInlineItemIndex = index;
@@ -607,18 +654,56 @@ std::pair<InlineLayoutUnit, InlineLayoutUnit> InlineFormattingUtils::textEmphasi
 LineEndingTruncationPolicy InlineFormattingUtils::lineEndingTruncationPolicy(const Style::ComputedStyle& rootStyle, size_t numberOfContentfulLines, std::optional<size_t> numberOfVisibleLinesAllowed, bool currentLineIsContentful)
 {
     if (numberOfVisibleLinesAllowed) {
-        // text-overflow: ellipsis should not apply inside clamping content.
         if (!currentLineIsContentful) {
             // Content with no inline should never ever receive ellipsis.
             return LineEndingTruncationPolicy::NoTruncation;
         }
-        return *numberOfVisibleLinesAllowed == numberOfContentfulLines ? LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection : LineEndingTruncationPolicy::NoTruncation;
+        // The clamped line has the block ellipsis. 'text-overflow' still applies to the lines before it.
+        if (*numberOfVisibleLinesAllowed == numberOfContentfulLines)
+            return LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection;
+        if (numberOfContentfulLines > *numberOfVisibleLinesAllowed)
+            return LineEndingTruncationPolicy::NoTruncation;
     }
 
     // Truncation is in effect when the block container has overflow other than visible.
     if (rootStyle.overflowX() != Overflow::Visible && !rootStyle.textOverflow().isClip())
         return LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection;
     return LineEndingTruncationPolicy::NoTruncation;
+}
+
+AtomString InlineFormattingUtils::blockEllipsisText(const Style::ComputedStyle& rootStyle, bool isHorizontal, bool isLegacyLineClamp)
+{
+    if (isLegacyLineClamp) {
+        // Legacy line clamp always uses ...
+        return TextUtil::ellipsisTextInInlineDirection(isHorizontal);
+    }
+    return WTF::switchOn(rootStyle.blockEllipsis(),
+        [&](const CSS::Keyword::NoEllipsis&) -> AtomString {
+            return nullAtom();
+        },
+        [&](const CSS::Keyword::Ellipsis&) -> AtomString {
+            return TextUtil::ellipsisTextInInlineDirection(isHorizontal);
+        },
+        [&](const Style::String& string) -> AtomString {
+            // https://drafts.csswg.org/css-overflow-4/#valdef-block-ellipsis-string
+            return TextUtil::ellipsisStringWithCollapsedForcedLineBreaks(string.value);
+        }
+    );
+}
+
+InlineLayoutUnit InlineFormattingUtils::blockEllipsisWidth(const AtomString& blockEllipsis, const Style::ComputedStyle& rootStyle)
+{
+    if (blockEllipsis.isEmpty())
+        return { };
+    CheckedRef fontCascade = rootStyle.fontCascade();
+    auto width = std::max(0.f, fontCascade->width(blockEllipsis.string()));
+    if (!rootStyle.hangingPunctuation().contains(Style::HangingPunctuationValue::Last))
+        return width;
+    auto lastCharacter = blockEllipsis[blockEllipsis.length() - 1];
+    auto isHangable = lastCharacter == quotationMark || lastCharacter == apostrophe || U_GET_GC_MASK(lastCharacter) & (U_GC_PE_MASK | U_GC_PI_MASK | U_GC_PF_MASK);
+    if (!isHangable)
+        return width;
+    return std::max(0.f, width - fontCascade->width(StringView { blockEllipsis }.substring(blockEllipsis.length() - 1)));
 }
 
 std::optional<LineLayoutResult::InlineContentEnding> InlineFormattingUtils::inlineContentEnding(const Line::Result& lineContent)

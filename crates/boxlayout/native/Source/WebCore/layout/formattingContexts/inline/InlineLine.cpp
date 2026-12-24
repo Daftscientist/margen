@@ -31,6 +31,7 @@
 #include "InlineSoftLineBreakItem.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutInlineTextBox.h"
+#include "OtherSpaceSeparators.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TextFlags.h"
 #include "TextUtil.h"
@@ -204,43 +205,127 @@ void Line::handleTrailingHangingContent(std::optional<IntrinsicWidthMode> intrin
     if (!m_hangingContent.trailingWidth())
         return;
 
+    auto removeTrailingOghamSpaceMarks = [&] {
+        // https://drafts.csswg.org/css-text-4/#white-space-phase-2
+        // "A sequence of collapsible spaces at the end of a line is removed, as well as any trailing U+1680 OGHAM SPACE MARK whose
+        // white-space-collapse is collapse or preserve-breaks". Unlike the other space separators it has a visible glyph.
+        for (auto index = m_runs.size(); index-- && m_hangingContent.trailingWhitespaceLength();) {
+            auto& run = m_runs[index];
+            if (run.isInlineBox() || run.isLineBreak() || run.isOutOfFlow() || run.isWordBreakOpportunity())
+                continue;
+            if (!run.isText() || TextUtil::shouldPreserveSpacesAndTabs(run.layoutBox()))
+                return;
+            auto& inlineTextBox = downcast<InlineTextBox>(run.layoutBox());
+            auto& content = inlineTextBox.content();
+            auto end = run.m_textContent.start + run.m_textContent.length;
+            auto start = end;
+            while (start > run.m_textContent.start && content[start - 1] == OtherSpaceSeparators::oghamSpaceMark)
+                --start;
+            if (start == end)
+                return;
+            auto isWholeRun = start == run.m_textContent.start;
+            auto width = isWholeRun ? run.logicalWidth() : TextUtil::width(inlineTextBox, run.style().fontCascade(), start, end, { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No);
+            run.m_textContent.length -= end - start;
+            run.shrinkHorizontally(width);
+            for (auto nextIndex = index + 1; nextIndex < m_runs.size(); ++nextIndex)
+                m_runs[nextIndex].moveHorizontally(-width);
+            m_contentLogicalWidth -= width;
+
+            auto remainingLength = m_hangingContent.trailingWhitespaceLength() - std::min(m_hangingContent.trailingWhitespaceLength(), end - start);
+            auto remainingWidth = std::max(0.f, m_hangingContent.trailingWidth() - width);
+            if (remainingLength)
+                m_hangingContent.setTrailingWhitespace(remainingLength, remainingWidth);
+            else
+                m_hangingContent.resetTrailingContent();
+            if (!isWholeRun)
+                return;
+            m_runs.removeAt(index);
+        }
+    };
+    removeTrailingOghamSpaceMarks();
+
     if (m_hangingContent.isTrailingContentPunctuation() && !isLastFormattedLine)
         m_hangingContent.resetTrailingContent();
 
-    auto hangingTrailingContentIsConditional = [&] {
-        auto lineEndsWithForcedLineBreak = isLastFormattedLine || (!runs().isEmpty() && runs().last().isLineBreak());
-        return m_hangingContent.isTrailingContentConditional() || (m_hangingContent.isTrailingContentConditionalWhenFollowedByForcedLineBreak() && lineEndsWithForcedLineBreak);
+    if (!m_hangingContent.trailingWidth())
+        return;
+
+    auto lineEndsWithForcedLineBreak = isLastFormattedLine || (!runs().isEmpty() && runs().last().isLineBreak());
+    // The part of the hanging content, from its end, that hangs only if it does not otherwise fit in the line prior to justification.
+    auto conditionallyHangingWidth = [&] {
+        if (m_hangingContent.isTrailingContentConditional())
+            return m_hangingContent.trailingWidth();
+        if (!m_hangingContent.isTrailingContentConditionalWhenFollowedByForcedLineBreak() || !lineEndsWithForcedLineBreak)
+            return 0.f;
+        // Preserved white space hangs conditionally in front of a forced line break. Other space separators next to collapsible white space always hang.
+        auto width = InlineLayoutUnit { };
+        for (auto& run : m_runs | std::views::reverse) {
+            if (!run.isText())
+                continue;
+            if (width >= m_hangingContent.trailingWidth() || !TextUtil::shouldPreserveSpacesAndTabs(run.layoutBox()))
+                break;
+            width += run.logicalWidth();
+        }
+        return std::min(width, m_hangingContent.trailingWidth());
     }();
 
     if (!intrinsicWidthMode) {
-        // Make sure when the conditionally hanging content actually fits we don't hang the content anymore during normal layout.
-        if (hangingTrailingContentIsConditional) {
-            // In some cases, a glyph at the end of a line can conditionally hang: it hangs only if it does not otherwise fit in the line prior to justification.
-            auto doesTrailingHangingContentFit = m_contentLogicalWidth <= horizontalAvailableSpaceForContent;
-            if (doesTrailingHangingContentFit) {
-                // Reset here means the trailing content is not hanging anymore -i.e. part of the line content.
-                m_hangingContent.resetTrailingContent();
-            }
+        if (!conditionallyHangingWidth)
+            return;
+        if (m_contentLogicalWidth <= horizontalAvailableSpaceForContent) {
+            // Reset here means the trailing content is not hanging anymore -i.e. part of the line content.
+            return m_hangingContent.resetTrailingContent();
         }
+        if (!m_hangingContent.trailingWhitespaceLength())
+            return;
+        // Only the glyphs that do not fit hang. What is in front of them hangs only when all of them do.
+        auto overflowingWidth = m_contentLogicalWidth - horizontalAvailableSpaceForContent;
+        if (overflowingWidth < conditionallyHangingWidth)
+            m_hangingContent.setTrailingWhitespace(m_hangingContent.trailingWhitespaceLength(), overflowingWidth);
         return;
     }
 
-    if (intrinsicWidthMode) {
-        // 1. The hanging glyph is not taken into account when computing intrinsic sizes (min-content size and max-content size)
-        // 2. Glyphs that conditionally hang are not taken into account when computing min-content sizes, but they are taken into account for max-content sizes.
-        if (*intrinsicWidthMode == IntrinsicWidthMode::Minimum || !hangingTrailingContentIsConditional) {
-            ASSERT(m_trimmableTrailingContent.isEmpty());
-            m_contentLogicalWidth -= m_hangingContent.trailingWidth();
-        }
+    // 1. The hanging glyph is not taken into account when computing intrinsic sizes (min-content size and max-content size)
+    // 2. Glyphs that conditionally hang are not taken into account when computing min-content sizes, but they are taken into account for max-content sizes.
+    if (*intrinsicWidthMode == IntrinsicWidthMode::Minimum || !conditionallyHangingWidth) {
+        ASSERT(m_trimmableTrailingContent.isEmpty());
+        m_contentLogicalWidth -= m_hangingContent.trailingWidth();
     }
 }
 
 void Line::detachHangingTrailingWhitespaceIfApplicable()
 {
-    if (m_runs.isEmpty() || !isHangingTrailingContentWhitespace())
+    if (!isHangingTrailingContentWhitespace())
         return;
-    if (auto trailingRun = m_runs.last().detachTrailingWhitespace())
-        m_runs.append(*trailingRun);
+    // Put the hanging characters in runs of their own. The inline boxes they are in may end after them.
+    auto remainingLength = m_hangingContent.trailingWhitespaceLength();
+    for (auto index = m_runs.size(); index-- && remainingLength;) {
+        auto& run = m_runs[index];
+        if (!run.isText())
+            continue;
+        if (run.m_textContent.length <= remainingLength) {
+            remainingLength -= run.m_textContent.length;
+            continue;
+        }
+        auto start = run.m_textContent.start + run.m_textContent.length - remainingLength;
+        auto width = [&] {
+            if (run.hasTrailingWhitespace() && run.m_trailingWhitespace.length == remainingLength)
+                return run.m_trailingWhitespace.width;
+            return std::min(run.logicalWidth(), TextUtil::width(downcast<InlineTextBox>(run.layoutBox()), run.style().fontCascade(), start, start + remainingLength, { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No));
+        }();
+        auto hangingRun = run;
+        hangingRun.m_textContent = { start, remainingLength, false };
+        hangingRun.m_logicalWidth = width;
+        hangingRun.m_logicalLeft = run.logicalRight() - width;
+        hangingRun.m_trailingWhitespace = { };
+        hangingRun.m_lastNonWhitespaceContentStart = { };
+
+        run.m_logicalWidth -= width;
+        run.m_textContent.length -= remainingLength;
+        run.m_trailingWhitespace = { };
+        m_runs.insert(index + 1, hangingRun);
+        return;
+    }
 }
 
 void Line::resetBidiLevelForTrailingWhitespace(UBiDiLevel rootBidiLevel)
@@ -475,6 +560,8 @@ void Line::appendText(const InlineTextItem& inlineTextItem, const Style::Compute
     m_contentLogicalWidth = std::max(oldContentLogicalWidth, contentLogicalRight);
 
     auto lastRunIndex = m_runs.size() - 1;
+    auto precedingCollapsibleWhitespaceWidth = m_trimmableTrailingContent.isTrailingRunFullyTrimmable() ? m_trimmableTrailingContent.width() : 0.f;
+    auto precedingCollapsibleWhitespaceLength = m_trimmableTrailingContent.isTrailingRunFullyTrimmable() ? 1lu : 0lu;
     m_trailingSoftHyphenWidth = { };
     // Handle trailing content, specifically whitespace and letter spacing.
     auto updateTrimmableStatus = [&] {
@@ -493,9 +580,22 @@ void Line::appendText(const InlineTextItem& inlineTextItem, const Style::Compute
         if (runHasHangablePunctuationStart)
             m_hangingContent.setLeadingPunctuation(TextUtil::hangablePunctuationStartWidth(inlineTextItem, style));
 
-        auto runHasHangableWhitespaceEnd = !isTrimmable && inlineTextItem.isWhitespace() && TextUtil::shouldTrailingWhitespaceHang(m_runs[lastRunIndex].style());
-        if (runHasHangableWhitespaceEnd) {
-            m_hangingContent.setTrailingWhitespace(inlineTextItem.length(), logicalWidth);
+        if (isTrimmable) {
+            // Collapsible white space at the end of the line is removed before anything hangs. If more content follows, it is in the middle of the sequence.
+            if (!m_hangingContent.trailingWhitespaceLength())
+                m_hangingContent.resetTrailingContent();
+            return;
+        }
+        auto isHangable = [&] {
+            auto& style = m_runs[lastRunIndex].style();
+            if (inlineTextItem.isWhitespace())
+                return TextUtil::shouldTrailingWhitespaceHang(style);
+            return OtherSpaceSeparators::isOtherSpaceSeparator(inlineTextItem) && OtherSpaceSeparators::hang(style);
+        };
+        if (isHangable()) {
+            // Everything from the first to the last of these characters hangs.
+            auto& hangingContent = m_hangingContent;
+            hangingContent.setTrailingWhitespace(hangingContent.trailingWhitespaceLength() + precedingCollapsibleWhitespaceLength + inlineTextItem.length(), hangingContent.trailingWhitespaceWidth() + precedingCollapsibleWhitespaceWidth + logicalWidth);
             return;
         }
         if (TextUtil::hasHangablePunctuationEnd(inlineTextItem, style)) {
