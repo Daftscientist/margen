@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # What every crate is built with. A trailing slash means the whole directory. margen-build is a crate too, but a build
 # dependency of every other, so the dependency graph covers it.
 SHARED = ('Cargo.toml', 'Cargo.lock', '.cargo/', '.depot/cargo.Dockerfile', 'scripts/gha-build/crates.sh',
-          'scripts/gha-build/system.sh', 'scripts/gha-build/core-crates.py', '.github/workflows/platforms.yml',
-          '.github/workflows/remote-build.yml')
+          'scripts/gha-build/runner.sh', 'scripts/gha-build/system.sh', 'scripts/gha-build/core-crates.py',
+          '.github/workflows/platforms.yml', '.github/workflows/remote-build.yml')
 
 
 def core_names():
@@ -80,6 +80,7 @@ def selftest():
             # The test-only dependency counts for what is affected (low's tests use top) but not for the order.
             (['crates/mid/build.rs'], {'low', 'mid', 'top'}),
             (['crates/other/build.rs', 'Cargo.lock'], None),
+            (['scripts/gha-build/runner.sh'], None),
             (['.cargo/config.toml'], None)):
         got = affected(files, directories, uses)
         assert got == want, (files, got, want)
