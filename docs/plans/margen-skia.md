@@ -51,7 +51,7 @@ The Skia rows that `cssparse` and `domtree` had in their `PROVENANCE.tsv` (58 an
 
 ## How the build is cached
 
-Every Skia translation unit goes through the compiler cache. The `cc` crate runs the C++ compiler through sccache when sccache is Cargo's `RUSTC_WRAPPER`, which it is on the Depot builders (`.depot/cargo.Dockerfile`), and sccache keeps its objects in Depot Cache, keyed by the preprocessed source and the flags. So a build in which neither Skia nor the flags changed compiles nothing; it only fetches 591 objects and archives them. Measured on Depot with `margen-build margen-skia` (wall time includes sending the build context):
+Every Skia translation unit goes through the compiler cache. The `cc` crate runs the C++ compiler through sccache when sccache is Cargo's `RUSTC_WRAPPER`, as in the build image (`.depot/cargo.Dockerfile`), and sccache keeps its objects in a shared cache, keyed by the preprocessed source and the flags. So a build in which neither Skia nor the flags changed compiles nothing; it only fetches 591 objects and archives them. Measured on Depot with `margen-build margen-skia` (wall time includes sending the build context):
 
 | Run | Build | Wall | Compiles |
 |---|---|---|---|
