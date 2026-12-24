@@ -130,7 +130,7 @@ Nanoseconds for one call on the real engine without the hand-over to its thread 
 |---|---:|---:|---:|
 | `node.nodeType` | 10 | 29 | 43 |
 | `element.tagName` | 45 | 111 | 291 |
-| `element.getAttribute("title")` | 128 | 340 | 690 |
+| `element.getAttribute("class")` | 128 | 340 | 690 |
 | `element.setAttribute("title", "hello, world")` | 131 | 267 | 475 |
 | `element.firstChild` | 20 | 111 | 155 |
 | `document.querySelector("p")` | 105 | 299 | 502 |

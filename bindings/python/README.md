@@ -89,7 +89,7 @@ Nanoseconds for one call inside `window.batch`, on the real engine (GitHub-hoste
 |---|---:|---:|---:|
 | `node.node_type` | 10 | 29 | 198 |
 | `element.tag_name` | 45 | 65 | 1,162 |
-| `element.get_attribute("title")` | 128 | 172 | 2,179 |
+| `element.get_attribute("class")` | 128 | 172 | 2,179 |
 | `element.set_attribute("title", "hello, world")` | 131 | 175 | 1,565 |
 | `element.first_child` | 20 | 59 | 966 |
 | `document.query_selector("p")` | 105 | 171 | 2,113 |
