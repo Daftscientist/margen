@@ -62,7 +62,7 @@ cargo test -p animtimeline
 **Planned:**
 
 - Animations that need boxes: transforms with percentages (they resolve against a zero-sized box today), scroll and view timelines (inactive today because nothing is a scroll container), and animations on a compositing layer. These come with `rendertree` and a crate that composites.
-- Animations on pseudo-elements, which are resolved only when read today.
+- Animations of pseudo-elements without a box of their own, such as `::selection`: their style is worked out only when it is read. Those of `::before`, `::after` and `::marker` move with their element.
 - Telling your program when to call `update` beyond `needs_update`: the frame rate of animations is not exposed yet.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline"); what follows is in [docs/plans/animtimeline.md](../../docs/plans/animtimeline.md).

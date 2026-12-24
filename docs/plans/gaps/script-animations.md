@@ -92,17 +92,14 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ### 390
 
-**When a style change starts, cancels or keeps a transition.** Without a render tree, styles are worked out one element at a time, when they are asked for or at the next `advance()`. The cases that come out differently:
+**When a style change starts, cancels or keeps a transition.** The largest page, `after-change-style-inherited`, asks that an element whose parent is in a transition inherits the parent's new style at once; WebKit does not do that. WebKit passes the others, and the cause is ours: without a render tree, styles are worked out one element at a time, when they are asked for or at the next `advance()`. What comes out differently:
 
-- the styles that descendants inherit after the change while a parent's transition runs, and `@starting-style` in them;
-- `@starting-style` with a more specific rule, with `revert-layer`, with a container query, or with a font it defines;
-- an element that moves to another parent in one step, whose transition should end;
-- `display: none` on an ancestor, seen by a test that reads `playState` before the next frame;
-- the removal of an animation that a finished one replaces, when its element no longer has the CSS for it.
+- a container query, a font or `revert-layer` inside `@starting-style`;
+- two changes of an element with only a read of another element between them, which count as one change.
 
 ### 391
 
-**Animations of pseudo-elements.** The style of `::before` is worked out when it is read, not at every step, so its animation starts late, does not appear in `getAnimations()` before, and its events come in another order. `effect.pseudoElement` is also refused without a target.
+**Animations of pseudo-elements.** Reading `offsetWidth` brings the styles of all elements up to date, but not those of `::before` and `::after`. A page that uses such a read to separate two changes gets one change, and so no transition ([STUBS.md](../../STUBS.md#the-animations-engine-on-the-window-2026-12-24)). WebKit also refuses the names of some pseudo-elements in `getAnimations()` and `effect.pseudoElement`.
 
 ### 392
 
@@ -110,7 +107,7 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ### 394
 
-**Single defects.** Read them with `--list 394`. Several are about `animation-*` properties that change after a script changed the same thing, and which of the two then holds.
+**Single defects.** Read them with `--list 394`. Three are about frames: the test layer starts an animation in a step of its own before the frame, so a function of `requestAnimationFrame` that a `ready` promise asks for runs one frame later than in a browser.
 
 ## Left out on purpose
 
