@@ -1,0 +1,5 @@
+layer at (0,0) size 500x400
+  RenderView at (0,0) size 500x400
+layer at (0,0) size 500x400
+  RenderGrid {HTML} at (0,0) size 500x400
+    RenderGrid {BODY} at (8,8) size 484x384

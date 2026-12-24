@@ -987,6 +987,12 @@ RefPtr<StyleRuleFontPaletteValues> CSSParser::consumeFontPaletteValuesRule(CSSPa
             //   (https://drafts.csswg.org/css-fonts/#font-palette-values)
             auto key = Style::deprecatedToStyleFromCSSValue<Style::Integer<CSS::Nonnegative, unsigned>>(downcast<CSSPrimitiveValue>(first))->value;
             auto color = CSSColorValue::absoluteColor(second);
+            if (RefPtr colorValue = dynamicDowncast<CSSColorValue>(second); colorValue && !color.isValid()) {
+                // A colour made from others, as by color-mix() or lch(from ...). The state is empty, so a colour that depends on an
+                // element or on the system, as `currentcolor` does, stays invalid: only absolute colours are allowed here.
+                CSS::PlatformColorResolutionState state;
+                color = CSS::createColor(colorValue->color(), state);
+            }
             if (!color.isValid())
                 return { };
 

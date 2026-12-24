@@ -1,7 +1,7 @@
 # Expected results of the script tests in css/selectors/ (scripts/verify/wpt_script_baseline.py has the format).
 active-after-relayouts.html	0/1	35cI
 active-display-none-001.html	0/1	QaTh
-active-inside-link.html	0/1	z5b7
+active-inside-link.html	0/2	47DEz5b7
 active-observable.html	0/18	47DE8V2OD8y9DC8vVj0fXqHAZZy4ZtvkcOI8hfJrkEDZo9xZpPyBqCj3sBWysjo0z123zc7G
 active-toplayer-001.html	0/3	IxlHLyz3zxz0
 attribute-selectors/attribute-case/cssom.html	96/96	
@@ -183,9 +183,7 @@ attribute-selectors/attribute-case/syntax.html	176/177
 	E	
 attribute-selectors/attribute-case/value-case-sensitivity-svg.html	3/3	5jdI6jpnufTe
 attribute-selectors/attribute-case/xhtml-mixed-case-attribute-ancestor.xhtml	4/4	LM_el9WGu4fUz-Jd
-attribute-selectors/style-attribute-selector.html	9/11	5EdX6SzWM9ePOf6QZRNj_ewCfZidntnExiot
-	F	Dynamically change style…lement.style~nZsD
-	F	Dynamically remove style…lement.style~pGNl
+attribute-selectors/style-attribute-selector.html	11/11	5EdX6SzWM9ePOf6QZRNj_ewCfZidnZsDntnEpGNlxiot
 child-indexed-during-parse.html	6/6	3XUY6E29_qcBdIQbjdkWu6c4
 child-indexed-pseudo-class.html	57/57	-HQU0dvA1Uv12dUL34PQ8C2n9aoOCOBBCwWVDVZxDeiEESMpFPGlHTAOKHzWLBfTLxHoMno4MwU4NeNsOAUdOh2RR4B0T2-rTNWjUBYlW3WpWCBHXBJoY6u9Z0Y0_H_P_rAT_u8UbxtQcTHNdTS6dtJCfqjRfrGWfw63gGz0hcjIiANFj0hXkIIBo9tfpxFwqTV8rqzzsBQRst3ytHjAuJXZvUGTz6bKzWlz
 class-prefix-selector-has-invalidation.tentative.html	8/8	1TiZ1qxBQ6L5RuF7X5svfESBgKqfirG-
@@ -205,10 +203,7 @@ class-prefix-selector-queryselector.tentative.html	4/6	CvEe_djhlHKCn-A6
 class-selector-change.html	1/1	Xs_1
 class-selector-escape-exclamation.html	1/1	BM1k
 dir-pseudo-on-bdi-element.html	5/5	5t9pCJKzRAEfqHwTroS5
-dir-pseudo-on-input-element.html	17/20	93H_EwDrH7EgJOO3LQxCTm9xZBgFd6Eyj0iSk5gZlDS6nR84oZYWsKeUtNdfvIfFz0pL
-	F	input element whose type… color state~6_SY
-	F	input element whose type…e date state~JJKi
-	F	input element whose type…e time state~Sah7
+dir-pseudo-on-input-element.html	20/20	6_SY93H_EwDrH7EgJJKiJOO3LQxCSah7Tm9xZBgFd6Eyj0iSk5gZlDS6nR84oZYWsKeUtNdfvIfFz0pL
 dir-selector-auto.html	22/22	1C1e3rOaB27dBWbGGEVgHzLKK7gDKORaUEC0Xv09bMIhdxmsen3WjhpYl5oApEN6peqRqfF3rQOGw1YVwfuvzK5V
 dir-selector-querySelector.html	4/4	Rc-3SmjNUqq5yqJu
 featureless-006.html	44/46	01dC0cvR6XBg7Wz98wu9DOQ2Fv2bFz7IG1vtHlXzIIJWJBBdK558L-xsL5exLvPvMv1dN9VpPrHsRY1RTjxgUKp4V-iWV7WmWJRO_8B8_Tyg_zYqaby8b4DybgSMcbeCcfP7jsHOlAx_mpzAo6lVr8oOtXWIuRC8vCihytD3z1uUzVod
@@ -218,6 +213,8 @@ featureless-007.html	24/24	3-un60Io7CfXBXEeEbiHHovDNO1cRBT-WMv1WtBpX89hbg0OdCpld
 first-child.html	5/5	3O3Qkzg6mJf7pkf6yLfp
 first-of-type.html	9/9	6GEJAH2IQnbiRhKCTUFwaFQldtNKgVk5yLfp
 focus-display-none-001.html	0/2	W2CSncbs
+focus-in-focus-event-001.html	3/3	1gX2QPKgfFDF
+focus-in-focusin-event-001.html	3/3	-LhL1XEgSDiX
 focus-visible-001.html	0/1	Shd8
 focus-visible-002.html	0/15	1wZH47DE5LCX5x55CX0TH2pwHLO-IMvmKWdNL9GEO-s0X7BYfnlMiqa1pRAq
 focus-visible-003.html	0/13	1XLW47DE5qn0Gvd5HCBtMaXxTWmekA0_kCqjlUIkl_Mpn623pm9Y
@@ -226,52 +223,14 @@ focus-visible-005.html	0/1	CJar
 focus-visible-006.html	0/1	EFeg
 focus-visible-007.html	0/2	47DEeA3I
 focus-visible-008.html	0/2	47DEykKx
+focus-visible-010.html	1/1	rUmg
 focus-visible-011.html	0/1	h_IZ
 focus-visible-013.html	0/2	47DEkElJ
+focus-visible-014.html	1/1	hU4M
 focus-visible-015.html	0/2	47DEeLQk
 focus-visible-016.html	0/2	47DEns3-
-focus-visible-017-2.html	1/39	oIq3
-	T	
-	N	By default initial progr…style: auto'~0Ix8
-	N	By default initial progr…style: auto'~0PK6
-	N	By default initial progr…style: auto'~5ckg
-	N	By default initial progr…style: auto'~7TzD
-	N	By default initial progr…style: auto'~Epaq
-	N	By default initial progr…style: auto'~F9M5
-	N	By default initial progr…style: auto'~GT9r
-	N	By default initial progr…style: auto'~IdTU
-	N	By default initial progr…style: auto'~MrkQ
-	N	By default initial progr…style: auto'~NVLk
-	N	By default initial progr…style: auto'~Pmm8
-	N	By default initial progr…style: auto'~Q8Mh
-	T	By default initial progr…style: auto'~QX9x
-	N	By default initial progr…style: auto'~SaiF
-	N	By default initial progr…style: auto'~SdXv
-	N	By default initial progr…style: auto'~UqWd
-	N	By default initial progr…style: auto'~XDjD
-	N	By default initial progr…style: auto'~XKZQ
-	N	By default initial progr…style: auto'~XU4Z
-	N	By default initial progr…style: auto'~XVXw
-	N	By default initial progr…style: auto'~_5Au
-	N	By default initial progr…style: auto'~bRcF
-	N	By default initial progr…style: auto'~bShO
-	N	By default initial progr…style: auto'~bhJi
-	N	By default initial progr…style: auto'~e0mQ
-	N	By default initial progr…style: auto'~hloj
-	N	By default initial progr…style: auto'~jziH
-	N	By default initial progr…style: auto'~lIxQ
-	N	By default initial progr…style: auto'~mB4v
-	N	By default initial progr…style: auto'~mJZZ
-	N	By default initial progr…style: auto'~oQA9
-	N	By default initial progr…style: auto'~rlr1
-	N	By default initial progr…style: auto'~t2ss
-	N	By default initial progr…style: auto'~tIYt
-	N	By default initial progr…style: auto'~uc4d
-	N	By default initial progr…style: auto'~wNwR
-	N	By default initial progr…style: auto'~xrGz
-focus-visible-017.html	1/3	oIq3
-	T	
-	T	By default initial progr…style: auto'~WrfV
+focus-visible-017-2.html	38/38	0Ix80PK65ckg7TzDEpaqF9M5GT9rIdTUMrkQNVLkPmm8Q8MhQX9xSaiFSdXvUqWdXDjDXKZQXU4ZXVXw_5AubRcFbShObhJie0mQhlojjziHlIxQmB4vmJZZoIq3oQA9rlr1t2sstIYtuc4dwNwRxrGz
+focus-visible-017.html	2/2	WrfVoIq3
 focus-visible-018-2.html	1/39	oIq3
 	T	
 	F	Mouse focus does not sho… element BDI~_4ks
@@ -316,15 +275,11 @@ focus-visible-018.html	1/3	oIq3
 	F	Mouse focus does not sho…g by default~mVvB
 focus-visible-019.html	1/2	oIq3
 	F	Focus via script on keyb…cus-visible'~BdO1
-focus-visible-020.html	1/2	oIq3
-	F	:focus-visible doesn't match on ShadowRoot
-focus-visible-021.html	1/3	oIq3
-	T	
-	T	Ctrl key doesn't make an…ocus-visible~iRcM
+focus-visible-020.html	2/2	DYCuoIq3
+focus-visible-021.html	1/2	oIq3
+	F	Ctrl key doesn't make an…ocus-visible~iRcM
 focus-visible-022.tentative.html	0/1	qlB5
-focus-visible-023.html	1/3	oIq3
-	T	
-	T	:focus-visible stop matching after blur
+focus-visible-023.html	2/2	0l_SoIq3
 focus-visible-024.html	1/3	oIq3
 	F	:focus-visible matches a…ey on BUTTON~zlGV
 	F	:focus-visible matches a…sskey on DIV~MKhH
@@ -335,9 +290,7 @@ focus-visible-026.html	1/2	oIq3
 	F	:focus-visible does NOT …ciated label~ZRnM
 focus-visible-027.html	0/1	gAnW
 focus-visible-028.html	0/1	cMUM
-focus-visible-script-focus-001.html	1/3	oIq3
-	T	
-	T	Script focus without any…ocus-visible~SLzW
+focus-visible-script-focus-001.html	2/2	SLzWoIq3
 focus-visible-script-focus-002.tentative.html	1/3	oIq3
 	T	
 	F	Script focus after mouse…ocus-visible~Lm-0
@@ -392,19 +345,14 @@ focus-visible-script-focus-019.html	1/3	oIq3
 focus-visible-script-focus-020.html	1/3	oIq3
 	T	
 	F	Double script focus afte…ocus-visible~qV-j
-focus-within-009.html	4/12	eGjFm9DMuA2avr0d
-	F	Attach 'container1' in 'container2'
-	F	Focus 'target1'
-	F	Focus 'target1' again
-	F	Focus 'target1' for the last time
-	F	Focus 'target1' once again
-	F	Focus 'target2'
-	F	Focus 'target2' again
-	F	Focus 'target2' once again
+focus-within-009.html	12/12	4E_MTYg9af52bD6KeGjFkvxWm9DMmHbormWUuA2avr0dxkoz
 focus-within-display-none-001.html	0/2	m3_etU5L
-focus-within-focus-move.html	0/1	NctH
-focus-within-removal.html	0/1	Qtv7
-focus-within-toplayer-001.html	0/3	-TD5GLdHYdgE
+focus-within-focus-move.html	1/1	NctH
+focus-within-removal.html	1/1	Qtv7
+focus-within-toplayer-001.html	1/3	YdgE
+	F	Focusing inside a modal … the dialog.~GLdH
+	F	With nested top layer el…er boundary.~-TD5
+focus-within.html	2/2	RIur_enp
 forgiving-selector-list-comma-in-block.html	11/19	1DjlBkkJI9miL356M7YvcZxofduRgtVQlKtGoEfDwM57
 	F	:is(:unknown-pseudo(.b, …ia matches()~0Bkj
 	F	:is(:unknown-pseudo(.b, …rySelector()~qFSm
@@ -591,7 +539,7 @@ invalidation/empty-pseudo-in-has-display-none.html	6/14	-GBMCowpPHtEQ-ZdbvpVdorf
 invalidation/empty-pseudo-in-has.html	6/6	1N5cILOVV92Tf1KzmaRSt3JE
 invalidation/enabled-disabled.html	2/2	UG3wrGpn
 invalidation/first-child-last-child.html	2/2	P_3Ilmql
-invalidation/focus-pseudo-classes-when-ancestor-changes.html	0/5	5JU2HThZXXWyZ_3Oj4fb
+invalidation/focus-pseudo-classes-when-ancestor-changes.html	5/5	5JU2HThZXXWyZ_3Oj4fb
 invalidation/fullscreen-pseudo-class-in-has.html	0/2	6JHKpSER
 invalidation/has-complexity.html	7/7	EI3fPgsGdIAkiXy_ouU9vzeewF22
 invalidation/has-css-nesting-shared.html	12/12	7Qv0BGNnFU1HHlIKHyhWegt0hQfxkFu2kJiIoib7vexAxWRT
@@ -910,6 +858,7 @@ invalidation/has-with-not.html	21/21	-jJ86iI29U9h9kmoFJwQIHWrJ8C2JZ8dN1pnYKYY_sw
 invalidation/has-with-nth-child.html	5/5	5SWu6lpmDONtTerZmef8
 invalidation/has-with-pseudo-class.html	41/41	-KO--Oah0i-w2Cvp4TBIBQq9BTT7CCTmDdpkE5aPEQr-H1HcH81zKqQmLX1SLsXYQJbbRz6BTMDSTv4mU57RURDlUdI6WF6IWKY2ZNvf_SBHaU-NdbJae1yDgH-Uia_ulmqgp-cTp85jpNPwpjUAqEz2rKcFsrIzufCP
 invalidation/heading-pseudo-class-in-has-with-headingoffset.html	56/56	-0AC-pUA254l2BkH2TkB2tE94VU54xBG63ML9g-yAPNCAZzIApIAB0cFBuZqDJh_DvV9G0M6GQorI3QpM7IfML3YPDbxQ4LDQuBOR3PsSSkNSmw2SqDAVm1CW0LfWPUcZTE7Ze0oZpPga70Wb9DhbQeJbYZrbrrDbv67dKfDh6OajdT6lD8Mlzp_nHJJnan2nwR7ojJmpumNvEBKvZ4Evh7Sw-srwDLj
+invalidation/heading-pseudo-class-in-has-with-slot-reassignment.html	39/39	0VtN0mjd1Xcm1Zom2IRb3b9y4p-J4sMEAhNfBPyhCJtsCronDJh_GcZhIclCLTQILk_HN99NO9stPDbxQpARR3PsRZvaShXQXCMjZ4dWZBdCaFQYbr-8eL8AgCSmj8fDj8kijvtUk-03o3lJsNCMvh7SxsEe
 invalidation/heading-pseudo-class-in-has.html	72/72	
 	+	-lwS
 	+	0_NDtT-
@@ -959,8 +908,25 @@ invalidation/heading-pseudo-class-in-has.html	72/72
 invalidation/host-context-pseudo-class-in-has.html	4/6	72ZaEKUnGaCvgp67
 	F	After adding 'a' to #hos…bject1 color~76sx
 	F	After adding 'a' to #hos…bject2 color~jzmD
-invalidation/host-has-shadow-tree-element-at-subject-position.html	1/2	vmPw
-	E	
+invalidation/host-has-shadow-tree-element-at-nonsubject-position.html	10/26	13tq4E4YVRWJcdL6eBBtgjlLheTLl_9_sNIEvmPw
+	F	Add .ancestor to #shadow….descendant)~rI6K
+	F	Add .child to #shadow_child
+	F	Add .child to #shadow_ch….descendant)~rRar
+	F	Add .descendant to #shadow_child
+	F	Add .descendant to #shadow_descendant
+	F	Add .descendant to #shad….grand_child~Z8JX
+	F	Add .grand_child to #shadow_descendant
+	F	Add .host_context to #host
+	F	Insert #child_in_middle.…shadow_child~0DNj
+	F	Insert #first_child.desc… shadow root~rWno
+	F	Insert #grand_child.desc…w_descendant~FcIu
+	F	Insert #last_child.desce… shadow root~XOCL
+	F	Remove .ancestor from #s….descendant)~JJfW
+	F	Remove .child from #shad….descendant)~P3wA
+	F	Remove .descendant from ….grand_child~H1H4
+	F	Remove .grand_child from…w_descendant~Uyqt
+invalidation/host-has-shadow-tree-element-at-subject-position.html	25/26	0DNj13tq2faJ4E4YFcIuH1H4JJfWP3wAUyqtVRWJXOCLZ8JXcdL6eBBtgjlLheTLjUR6lSEHl_9_rI6KrRarrWnosNIEvmPwyUcZ
+	F	Add .grand_child to #shadow_descendant
 invalidation/host-pseudo-class-in-has.html	2/4	nnptqCyu
 	F	After adding 'a' to #hos…bject1 color~epFY
 	F	After adding 'a' to #hos…bject2 color~tdu7
@@ -1037,11 +1003,7 @@ invalidation/is-pseudo-containing-complex-in-has.html	476/476
 	+	y2Ve3aW4cc7M0CKyKOoKxeNNPRcoU1HlnLpYM
 	+	z6VaFW8IpPORN_4f_H4t87
 invalidation/is-pseudo-containing-sibling-relationship-in-has.html	21/21	2_4-4seH5Mb15SWu7GtTFNCrJd-OTyQoVvg4a94Nb3bacR7tdJgFdSwEjWvdjw6UkCk5qqjVrAbJrtMYzsLG
-invalidation/is-where-pseudo-containing-hard-pseudo-and-never-matching.html	8/12	7ivn8m20MtnrOBs0UqlFZLCGfhqRuKvm
-	F	subject1 color after focus is red
-	F	subject2 color after focus is orangered
-	F	subject3 color after focus is darkred
-	F	subject4 color after focus is pink
+invalidation/is-where-pseudo-containing-hard-pseudo-and-never-matching.html	12/12	7ivn8m209lfcHsAPHvKyMtnrOBs0UqlFXTWsZLCGfhqRuKvm
 invalidation/is-where-pseudo-containing-hard-pseudo.html	20/20	1ToQ30zP7Cux7ivn8m20C17HCd6GF9t6MtnrTNOiTviNUqlFX6IUYrSIce1kf8PUnVexo5HAqVAlzP48
 invalidation/is.html	7/7	0EzLPjghWr_GXTJDZicJa3QftBVG
 invalidation/link-pseudo-class-in-has.html	2/2	H3qcfq2H
@@ -1277,10 +1239,10 @@ selectors-attr-many-2.html	1/1	hpwe
 selectors-case-sensitive-001.html	1/3	m1FQ
 	F	CSS selector should matc…case element~94Z2
 	F	Elements with namespace …the same way~NsPA
-toplayer-transition-001.html	0/2	HUte_Rez
+toplayer-transition-001.html	1/2	_Rez
+	F	:hover should be adjuste…s top layer.~HUte
 user-action-pseudo-top-layer.html	0/5	47DE4fdZ9TT3boyMiUuF
-user-invalid.html	1/8	xuzA
-	F	:user-invalid selector p…eset buttons~ru2H
+user-invalid.html	2/8	ru2HxuzA
 	F	:user-invalid selector s… user action~u6K0
 	F	A required checkbox shou…t and blurs.~Xfge
 	F	A required date should m…t and blurs.~upZI
@@ -1288,7 +1250,11 @@ user-invalid.html	1/8	xuzA
 	F	required-input: A requir…re blurring.~wq0P
 	F	required-textarea: A req…re blurring.~TEZW
 user-valid-user-invalid-multifield-inputs.tentative.html	0/3	9BFtVt5rebNJ
-user-valid.html	0/5	AQUTYAnIdNVho0jhxMgv
+user-valid.html	1/5	o0jh
+	F	:user-valid selector sho… user action~dNVh
+	F	Checkboxes should match …licks on it.~YAnI
+	F	Date inputs should match…lue into it.~AQUT
+	F	Radios should match :use…licks on it.~xMgv
 valid-invalid-form-fieldset.html	0/1	3Kcq
 valid-invalid-pseudo.html	4/4	LQP0al9mlJ6GpBIc
 webkit-pseudo-element.html	6/6	-aPzLKyBfeC8iTPTsUPEspbv

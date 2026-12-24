@@ -50,13 +50,12 @@ registries/Document-customElementRegistry.html	1/4	1wYI
 registries/Document-importNode-cross-document.window.js	0/16	3opL47DE5SXHBNrsEwi_Ijy8WP1T_sMHd4Uxhi2Aoc6Qpmfgqdw9rGy6tanstwRi
 registries/Document-importNode-explicit-registry.window.js	0/4	8J3WEnWxaaRlsT51
 registries/Element-customElementRegistry-exceptions.html	0/3	9qC6eb37wfvB
-registries/Element-customElementRegistry.html	1/11	0baC
+registries/Element-customElementRegistry.html	2/11	0baCsR8L
 	F	customElementRegistry in…ect registry~1-cM
 	F	customElementRegistry on… return null~Ll01
 	F	customElementRegistry on… return null~YTE0
 	F	customElementRegistry on…g initialize~2cqB
 	F	customElementRegistry on…o a document~FLuf
-	F	customElementRegistry on…s by default~sR8L
 	F	customElementRegistry on…the registry~DzSO
 	F	customElementRegistry on…the registry~Ld6n
 	F	customElementRegistry on…the registry~QT5n

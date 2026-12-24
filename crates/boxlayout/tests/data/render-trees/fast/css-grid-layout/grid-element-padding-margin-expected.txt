@@ -1,0 +1,21 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x70
+  RenderBlock {HTML} at (0,0) size 800x70
+    RenderBody {BODY} at (8,16) size 784x38
+      RenderBlock {P} at (0,0) size 784x38
+        RenderText {#text} at (0,0) size 720x36
+          text run at (0,0) width 720: "Test that paddings and borders are added to a"
+          text run at (0,20) width 308: "grid element's size."
+layer at (8,70) size 160x100
+  RenderGrid (positioned) {DIV} at (8,70) size 160x100 [bgcolor=#808080]
+layer at (8,70) size 110x150
+  RenderGrid (positioned) {DIV} at (8,70) size 110x150 [bgcolor=#808080]
+layer at (8,70) size 160x90
+  RenderGrid (positioned) {DIV} at (8,70) size 160x90 [bgcolor=#808080] [border: (10px solid #008000) (20px solid #008000) (30px solid #008000) (40px solid #008000)]
+layer at (8,70) size 110x140
+  RenderGrid (positioned) {DIV} at (8,70) size 110x140 [bgcolor=#808080] [border: (10px solid #008000) (20px solid #008000) (30px solid #008000) (40px solid #008000)]
+layer at (8,70) size 220x140
+  RenderGrid (positioned) {DIV} at (8,70) size 220x140 [bgcolor=#808080] [border: (10px solid #008000) (20px solid #008000) (30px solid #008000) (40px solid #008000)]
+layer at (8,70) size 170x190
+  RenderGrid (positioned) {DIV} at (8,70) size 170x190 [bgcolor=#808080] [border: (10px solid #008000) (20px solid #008000) (30px solid #008000) (40px solid #008000)]

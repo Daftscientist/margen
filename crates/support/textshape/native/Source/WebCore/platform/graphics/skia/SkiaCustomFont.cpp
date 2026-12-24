@@ -26,14 +26,15 @@
 
 // A web font of the Skia font backend (SkiaCustomFont in SkiaFontBackend.h): the Skia port's
 // skia/FontCustomPlatformDataSkia.cpp, moved here from FontCustomPlatformData when the font classes went to fontcore.
-// It holds the font file's typeface and the typefaces made from it for variation axis settings and colour palettes. Loading the file is
-// SkiaFontCache::createCustomFont; the format list is SkiaFontBackend's.
+// It holds the font file's typeface and the typefaces made from it for variation axis settings and colour palettes. Loading
+// the file is SkiaFontCache::createCustomFont; the format list is SkiaFontBackend's.
 
 #include "config.h"
 #include "SkiaFontBackend.h"
 
 #if USE(SKIA)
 
+#include "ColorInterpolation.h"
 #include "FontCreationContext.h"
 #include "FontCustomPlatformData.h"
 #include "FontDescription.h"
@@ -47,93 +48,192 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
 
-// The first palette that the font file marks as made for a light, or for a dark, background; none when no palette is.
-// https://learn.microsoft.com/en-us/typography/opentype/spec/cpal#palette-types-array
-static std::optional<int> firstPaletteOfType(const SkTypeface& typeface, uint32_t typeFlag)
-{
-    auto table = typeface.copyTableData(SkSetFourByteTag('C', 'P', 'A', 'L'));
-    if (!table)
-        return std::nullopt;
+// The palettes of a font file: its CPAL table. The table is as the font file has it, so every read is checked against its size.
+// https://learn.microsoft.com/en-us/typography/opentype/spec/cpal
+class FontFilePalettes {
+public:
+    // The values of palette types in the font file.
+    enum class Background : uint32_t { Light = 1, Dark = 2 };
 
-    // The table is as the font file has it, so every read is checked against its size.
-    auto bytes = unsafeMakeSpan(table->bytes(), table->size());
-    auto readUInt16 = [&](size_t offset) -> std::optional<uint16_t> {
-        if (offset > bytes.size() || bytes.size() - offset < 2)
+    explicit FontFilePalettes(const SkTypeface& typeface)
+        : m_table(typeface.copyTableData(SkSetFourByteTag('C', 'P', 'A', 'L')))
+    {
+    }
+
+    // The number of colours in each palette.
+    unsigned colorCount() const { return readUInt16(2).value_or(0); }
+
+    // The first palette that is marked as made for the background; the first of all when none is.
+    int paletteForBackground(Background background) const
+    {
+        // Version 0 of the table has no palette types.
+        auto version = readUInt16(0);
+        auto count = readUInt16(paletteCountOffset);
+        if (!version || !*version || !count)
+            return 0;
+        auto typesOffset = readUInt32(colorRecordIndicesOffset + 2 * *count);
+        if (!typesOffset || !*typesOffset)
+            return 0;
+        for (int palette = 0; palette < *count; ++palette) {
+            auto type = readUInt32(static_cast<size_t>(*typesOffset) + 4 * palette);
+            if (!type)
+                return 0;
+            if (*type & std::to_underlying(background))
+                return palette;
+        }
+        return 0;
+    }
+
+    // The palette of an @font-palette-values rule's base-palette. As Skia does, this takes the first palette for a number that
+    // the font file does not have.
+    int paletteForIndex(std::optional<FontPaletteIndex> index) const
+    {
+        if (!index)
+            return 0;
+        switch (index->type) {
+        case FontPaletteIndex::Type::Light:
+            return paletteForBackground(Background::Light);
+        case FontPaletteIndex::Type::Dark:
+            return paletteForBackground(Background::Dark);
+        case FontPaletteIndex::Type::Integer:
+            return index->integer < readUInt16(paletteCountOffset).value_or(0) ? index->integer : 0;
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+
+    Vector<Color> colors(int palette) const
+    {
+        auto firstRecord = readUInt16(colorRecordIndicesOffset + 2 * palette).value_or(0);
+        auto recordsOffset = readUInt32(8).value_or(0);
+        return Vector<Color>(colorCount(), [&](size_t i) -> Color {
+            // A record has the bytes blue, green, red and alpha.
+            size_t record = recordsOffset + 4 * (firstRecord + i);
+            auto blueAndGreen = readUInt16(record);
+            auto redAndAlpha = readUInt16(record + 2);
+            if (!blueAndGreen || !redAndAlpha)
+                return Color::black;
+            return SRGBA<uint8_t> { static_cast<uint8_t>(*redAndAlpha >> 8), static_cast<uint8_t>(*blueAndGreen), static_cast<uint8_t>(*blueAndGreen >> 8), static_cast<uint8_t>(*redAndAlpha) };
+        });
+    }
+
+private:
+    static constexpr size_t paletteCountOffset = 4;
+    static constexpr size_t colorRecordIndicesOffset = 12;
+
+    std::optional<uint16_t> readUInt16(size_t offset) const
+    {
+        if (!m_table || offset > m_table->size() || m_table->size() - offset < 2)
             return std::nullopt;
+        auto bytes = unsafeMakeSpan(m_table->bytes(), m_table->size());
         return bytes[offset] << 8 | bytes[offset + 1];
-    };
-    auto readUInt32 = [&](size_t offset) -> std::optional<uint32_t> {
+    }
+
+    std::optional<uint32_t> readUInt32(size_t offset) const
+    {
         auto high = readUInt16(offset);
         auto low = readUInt16(offset + 2);
         if (!high || !low)
             return std::nullopt;
         return static_cast<uint32_t>(*high) << 16 | *low;
-    };
-
-    constexpr size_t paletteCountOffset = 4;
-    constexpr size_t colorRecordIndicesOffset = 12;
-    // Version 0 of the table has no palette types.
-    auto version = readUInt16(0);
-    auto paletteCount = readUInt16(paletteCountOffset);
-    if (!version || !*version || !paletteCount)
-        return std::nullopt;
-    auto typesOffset = readUInt32(colorRecordIndicesOffset + 2 * *paletteCount);
-    if (!typesOffset || !*typesOffset)
-        return std::nullopt;
-    for (int palette = 0; palette < *paletteCount; ++palette) {
-        auto flags = readUInt32(*typesOffset + 4 * palette);
-        if (!flags)
-            return std::nullopt;
-        if (*flags & typeFlag)
-            return palette;
     }
-    return std::nullopt;
+
+    sk_sp<SkData> m_table;
+};
+
+static Vector<Color> mixedPaletteColors(const FontPaletteMix&, const FontFilePalettes&, std::span<const FontPaletteValues::MixedPalette>);
+
+// The colours of a palette that is part of a palette-mix().
+static Vector<Color> paletteColors(const FontPalette& palette, const FontFilePalettes& fontFile, std::span<const FontPaletteValues::MixedPalette> rules)
+{
+    switch (palette.type) {
+    case FontPalette::Type::Normal:
+        break;
+    case FontPalette::Type::Light:
+        return fontFile.colors(fontFile.paletteForBackground(FontFilePalettes::Background::Light));
+    case FontPalette::Type::Dark:
+        return fontFile.colors(fontFile.paletteForBackground(FontFilePalettes::Background::Dark));
+    case FontPalette::Type::Custom: {
+        auto rule = std::ranges::find(rules, palette.identifier, &FontPaletteValues::MixedPalette::name);
+        if (rule == rules.end())
+            break; // As `normal`.
+        auto colors = fontFile.colors(fontFile.paletteForIndex(rule->basePalette));
+        for (auto& [index, color] : rule->overrideColors) {
+            if (index < colors.size())
+                colors[index] = color;
+        }
+        return colors;
+    }
+    case FontPalette::Type::Mix:
+        return mixedPaletteColors(*palette.mix, fontFile, rules);
+    }
+    return fontFile.colors(0);
+}
+
+// https://drafts.csswg.org/css-fonts-4/#funcdef-palette-mix: each colour is mixed as color-mix() does it.
+static Vector<Color> mixedPaletteColors(const FontPaletteMix& mix, const FontFilePalettes& fontFile, std::span<const FontPaletteValues::MixedPalette> rules)
+{
+    Vector<Color> result;
+    double percentageSoFar = 0;
+    for (auto& component : mix.components) {
+        auto colors = paletteColors(component.palette, fontFile, rules);
+        double sum = percentageSoFar + component.percentage;
+        if (result.isEmpty())
+            result = WTF::move(colors);
+        else {
+            double progress = sum ? component.percentage / sum : 0.5;
+            for (size_t i = 0; i < result.size(); ++i)
+                result[i] = interpolateColors(mix.interpolationMethod, result[i], 1 - progress, colors[i], progress);
+        }
+        percentageSoFar = sum;
+    }
+    // Percentages that add up to less than 100% make the result transparent by what is missing.
+    if (percentageSoFar < 100) {
+        for (auto& color : result)
+            color = color.colorWithAlphaMultipliedBy(percentageSoFar / 100);
+    }
+    return result;
 }
 
 SkiaFontPalette skiaFontPalette(const SkTypeface& typeface, const FontDescription& description, const FontCreationContext& fontCreationContext)
 {
-    // The values of palette types in the font file.
-    constexpr uint32_t usableWithLightBackground = 1;
-    constexpr uint32_t usableWithDarkBackground = 2;
+    auto& palette = description.fontPalette();
+    if (palette.type == FontPalette::Type::Normal)
+        return { };
+
+    FontFilePalettes fontFile { typeface };
+    // The @font-palette-values rules for this family that `font-palette` names, if there are any.
+    auto* values = fontCreationContext.fontPaletteValues();
 
     SkiaFontPalette result;
-    switch (description.fontPalette().type) {
+    auto overrideColor = [&](unsigned index, const Color& color) {
+        // Skia skips an entry the palette does not have.
+        if (!isInBounds<uint16_t>(index))
+            return;
+        auto [red, green, blue, alpha] = color.toColorTypeLossy<SRGBA<uint8_t>>().resolved();
+        result.overrides.append({ static_cast<uint16_t>(index), SkColorSetARGB(alpha, red, green, blue) });
+    };
+
+    switch (palette.type) {
     case FontPalette::Type::Normal:
-    case FontPalette::Type::Mix: // Not blended yet (docs/STUBS.md, "palette-mix()").
         break;
     case FontPalette::Type::Light:
-        result.index = firstPaletteOfType(typeface, usableWithLightBackground).value_or(0);
+        result.index = fontFile.paletteForBackground(FontFilePalettes::Background::Light);
         break;
     case FontPalette::Type::Dark:
-        result.index = firstPaletteOfType(typeface, usableWithDarkBackground).value_or(0);
+        result.index = fontFile.paletteForBackground(FontFilePalettes::Background::Dark);
         break;
-    case FontPalette::Type::Custom: {
-        // The @font-palette-values rule of that name for this family, if there is one.
-        auto* values = fontCreationContext.fontPaletteValues();
+    case FontPalette::Type::Custom:
         if (!values)
             break;
-        if (auto basePalette = values->basePalette()) {
-            switch (basePalette->type) {
-            case FontPaletteIndex::Type::Light:
-                result.index = firstPaletteOfType(typeface, usableWithLightBackground).value_or(0);
-                break;
-            case FontPaletteIndex::Type::Dark:
-                result.index = firstPaletteOfType(typeface, usableWithDarkBackground).value_or(0);
-                break;
-            case FontPaletteIndex::Type::Integer:
-                // The font file counts its palettes in 16 bits. Skia uses the first palette for a number the font does not have.
-                if (isInBounds<uint16_t>(basePalette->integer))
-                    result.index = basePalette->integer;
-                break;
-            }
-        }
-        for (auto& [index, color] : values->overrideColors()) {
-            // Skia skips an entry the palette does not have.
-            if (!isInBounds<uint16_t>(index))
-                continue;
-            auto [red, green, blue, alpha] = color.toColorTypeLossy<SRGBA<uint8_t>>().resolved();
-            result.overrides.append({ static_cast<uint16_t>(index), SkColorSetARGB(alpha, red, green, blue) });
-        }
+        result.index = fontFile.paletteForIndex(values->basePalette());
+        for (auto& [index, color] : values->overrideColors())
+            overrideColor(index, color);
+        break;
+    case FontPalette::Type::Mix: {
+        auto rules = values ? values->mixedPalettes().span() : std::span<const FontPaletteValues::MixedPalette> { };
+        auto colors = mixedPaletteColors(*palette.mix, fontFile, rules);
+        for (size_t i = 0; i < colors.size(); ++i)
+            overrideColor(i, colors[i]);
         break;
     }
     }

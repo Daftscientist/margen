@@ -1,0 +1,30 @@
+layer at (0,0) size 800x972
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x972
+  RenderBlock {HTML} at (0,0) size 800x972
+    RenderBody {BODY} at (8,16) size 784x948
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "Test that changing percentage sized grid tracks"
+          text run at (0,16) width 480: "make the grid items relayouts."
+layer at (8,64) size 784x300
+  RenderBlock (relative positioned) {DIV} at (0,48) size 784x300
+    RenderGrid {DIV} at (0,0) size 400x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 280x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (280,0) size 15x120 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,120) size 140x90 [bgcolor=#800080]
+      RenderBlock {DIV} at (280,120) size 120x180 [bgcolor=#FFA500]
+layer at (8,364) size 784x300
+  RenderBlock (relative positioned) {DIV} at (0,348) size 784x300
+    RenderGrid {DIV} at (0,0) size 400x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 280x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (280,0) size 15x120 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,120) size 140x90 [bgcolor=#800080]
+      RenderBlock {DIV} at (280,120) size 120x180 [bgcolor=#FFA500]
+layer at (8,664) size 784x300
+  RenderBlock (relative positioned) {DIV} at (0,648) size 784x300
+    RenderGrid {DIV} at (0,0) size 400x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 280x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (280,0) size 15x120 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,120) size 140x90 [bgcolor=#800080]
+      RenderBlock {DIV} at (280,120) size 120x180 [bgcolor=#FFA500]

@@ -1,0 +1,25 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+<html>
+
+<style>
+  .grid {
+    display: grid;
+    position: relative;
+    transform: translate(10px);
+  }
+  .abspos {
+    position: absolute;
+  }
+  .removeFromGrid {
+    grid-column: 1;
+  }
+</style>
+<body>
+  This test passes if it does not crash.
+    <div class="grid">
+      <div class="removeFromGrid abspos"></div>
+      <div class="removeFromGrid abspos"></div>
+      <div class="removeFromGrid abspos"></div>
+    </div>
+
+</html>

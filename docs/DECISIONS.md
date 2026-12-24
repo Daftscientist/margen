@@ -2300,6 +2300,28 @@ Package stylecompose-2; decided by the worker.
 
 **Result.** 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,511 tests.
 
+## 2026-12-23: a document without a browser acts as a top-level page
+
+**Problem.** The document of a `Window` has no browser behind it: no page, no frame, nothing that tells it whether it has the keyboard focus. WebKit asks those things before it shows a popover, moves the focus, submits a form or fires `invalid` events, and took "no answer" for "no". So on a `Window` popovers did not open, `focus()` did nothing and forms never fired `submit`.
+
+**Decision.**
+
+- **A document that a program made as a window's document is a top-level page.** `Document::isTopLevelWithoutHost()` says so: the document has no host and was not made by a script (`new Document()`, `createHTMLDocument()`, `DOMParser`). It counts as fully active and as having the system's focus. Documents made by scripts stay inactive, as the standard says.
+- **Submitting a form does everything up to the request.** It validates, fires `invalid`, `submit` and `formdata`, and resets forms. `method=dialog` fires the same events and does nothing else, because `<dialog>` is not implemented. Nothing is sent and the document stays: navigation belongs to a program, not to Margen.
+- **An option that is disabled is not selected by default.** A `<select>` whose options are all disabled has no selection, as the standard says. WebKit fell back to the first one. When one of them is enabled, it is selected. A selection that a script cleared (`selectedIndex = -1`) stays cleared.
+
+**Alternatives.** Giving such a document a `DocumentHost` that says yes. Rejected: a host has 169 operations, most about frames, loading and the pointer, and the code that asks needs one answer.
+
+## 2026-12-23: what the script test layer supplies, and what it leaves failing
+
+**Problem.** The script tests of `dom/`, `html/`, `domparsing/` and `shadow-dom/` had 8,448 tests where "the engine gave another answer". 371 of them turned out to need simulated input or WPT's server, which is a cause of its own now. The other 8,077 are sorted into groups 300 to 346 of the [gap list](plans/gaps/script-dom-html.md). Many of those answers came from the layer between Bun and the C interface.
+
+**Decision.**
+
+- **The layer does what a browser's JavaScript bindings do, and no more.** That is: handler attributes such as `onclick`, the window as a target in an event's path, `window.event`, names of `dataset`, forms, collections and attribute maps, `null` and `undefined` for strings, `[PutForwards]`, `length` of methods, and the order of microtasks. None of these can live in a C interface.
+- **What a program cannot get from the C interface stays failing.** `composedPath()` and `document.someName` could be imitated in the layer, but then a test would pass that no program could repeat.
+- **Setting names that WebKit has switched off stay off.** Reflection of ARIA attributes as enumerations (1,180 tests) contradicts the standard's own test, `aria-attribute-reflection.html`, which passes.
+
 ## 2026-12-23: positioning, flexbox and grid baselines: what follows the specification, and what stays WebKit's way (gap-layout-f)
 
 **Problem.** Nine groups of the [conformance gap list](plans/conformance-gaps.md) were about where positioned boxes, flex items and grid items go. For some tests, the specification, the reference page and the browsers do not agree with each other.
@@ -2373,3 +2395,35 @@ Package stylecompose-2; decided by the worker.
 - Skia's own backdrop layers (`SaveLayerRec::fBackdrop`). Rejected: WebKit's filters are its own graph of effects, only some of which have a Skia filter, and other backends than Skia could not take part.
 
 **Result.** 166 more web-platform-tests pass, and 273 with the changes outside the package's paths. The six groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+
+## 2026-12-24: boxlayout lays out the render tree with the renderers' own layout code (boxlayout-3)
+
+**Problem.** `rendertree` builds a document's renderers on its own, but had nobody to lay them out: the renderers' layout code (`layout/algorithms/g5/` and what only it uses) was in `webkit/` and compiled with the whole engine only. So a program made from the crates had no flex, grid, columns, table captions, inline tables, form controls, list markers or generated content.
+
+**Decisions.**
+
+- **`boxlayout` depends on `rendertree`, and takes the code instead of writing it again.** The layout halves of all renderer families, `LayoutIntegration`, the grid and table algorithms, the frame view's layout and the SVG text layout moved into the crate: 172 files, as renames. `rendertree` does not know `boxlayout`: renderers ask for layout through the typed families of the stage contract, as before. In the whole engine the same files are compiled into the same program.
+- **Each document gets its own layout services** (`Layout::RenderTreeDocumentLayout`). The whole engine registers one installer for the process, which gives every document all of its stages. In a program made from crates that would make every tree a tree with layout, also one that is only built and read. So `TreeLayout::build` installs the layout families for its document, then builds the tree; renderers bind to the services of their document when they are created. A tree made by `rendertree` alone stays as it was.
+- **What layout asked of upper layers is answered below, or not asked.** What stood in the way, by cause:
+
+  | Cause | What was done |
+  |---|---|
+  | Helpers only layout uses sat in `rendering/` (table and grid algorithms, line clamp, text box trimming, SVG text layout) | Moved with the layout code |
+  | The sizes of form controls came from `RenderTheme`, which also paints them | `RenderTreeTheme` (in `rendertree`) has the metrics; `RenderTheme` overrides them, so there is one table of numbers |
+  | Layout told the compositor and layer backings about moved and resized boxes | Through `LayerTreeCompositor` and `LayerBacking`, the interfaces `rendertree` already had |
+  | `shape-outside` with an image reads the image's pixels | An operation of the painting stage, `RenderBoxPaintClient::shapeImageAlpha`; `LayoutShape` takes the pixels' alpha values |
+  | About 40 files included painting, filter and graphics headers they no longer used | Includes removed |
+  | Branches for iOS, macOS and Windows in 11 files | Removed, as in the files `rendertree` took |
+
+- **One set of geometry functions for both layouts.** `layout()` lays out the document alone and `TreeLayout` lays out its render tree; both give a `Layout` with the same functions. The crate's tests lay out every document both ways and compare all geometry, so the two cannot drift apart where both work. `layout()` stays: it builds nothing but layout boxes, and `boxpaint` and the `Window` use it.
+- **What needs another stage is an error, not a guess.** Without the style composer, anchor positioning and size container queries have no answer, without a painter a `shape-outside` image has no pixels, and without a page nothing says which elements with `content-visibility: auto` are on the screen. A document that uses one of them gets `LayoutError::Unsupported` with the element and the reason.
+- **The document-only layout was corrected where the comparison showed it wrong.** `Layout` now gives the margins a box has of its own (not collapsed ones), the cell padding of tables from the style, no padding on rows and row groups, offsets of 0 for `<body>` and `<br>`, the border box as a table's client size, and a scroll size that leaves out floats of an outer formatting context. The whole engine says the same in all of these.
+- **The viewport has no scrollbars in the crates.** Whether a page scrolls is for the program that shows it, so the initial containing block is the viewport the caller gave. Boxes with `overflow: scroll` do have scrollbars, with the size `::-webkit-scrollbar` or the theme gives them.
+- **`RenderTreeTheme` answers for form controls without a painter.** The parts inside a text field or a menu get their own style as in the whole engine, so controls have the same sizes with and without the paint crates.
+- **Tests compare with the whole engine, not with typed numbers.** The expected render trees are what `margen_treedump` made of the same pages; it gave the same before and after the move. Updates are compared too: with a new layout of the changed document, and with the whole engine where WebKit's result depends on the layout before ([crates/boxlayout/tests/data/render-trees](../crates/boxlayout/tests/data/render-trees/README.md)). WebKit's own `-expected.txt` files could not be used: they hold the widths of fonts the crate's tests do not have.
+
+**Alternatives.**
+
+- Extending the layout core's flex and grid formatting contexts so that the document-only layout covers them. Rejected: it would be a second implementation next to the one that passes the tests today.
+- Registering the engine's process-wide installer in the crates. Rejected for the reason above, and because it installs painting and compositing too.
+- Replacing the document-only layout now. Not done: `boxpaint`'s example and the `Window` use it. It can go when both read a `TreeLayout`.

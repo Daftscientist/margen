@@ -1,0 +1,20 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x88
+  RenderBlock {HTML} at (0,0) size 800x88
+    RenderBody {BODY} at (8,16) size 784x64
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 720x48
+          text run at (0,0) width 720: "This test checks that we properly enforce the"
+          text run at (0,16) width 672: "maximum number of grid tracks in different"
+          text run at (0,32) width 176: "situations."
+      RenderGrid {DIV} at (0,64) size 784x0 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,64) size 784x0 [bgcolor=#808080]
+        RenderBlock {DIV} at (261,0) size 262x0
+        RenderBlock {DIV} at (522,0) size 262x0
+        RenderBlock {DIV} at (0,0) size 262x0
+      RenderGrid {DIV} at (0,64) size 784x0 [bgcolor=#808080]
+      RenderGrid {DIV} at (0,64) size 784x0 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 784x0
+        RenderBlock {DIV} at (0,0) size 784x0
+        RenderBlock {DIV} at (0,0) size 784x0

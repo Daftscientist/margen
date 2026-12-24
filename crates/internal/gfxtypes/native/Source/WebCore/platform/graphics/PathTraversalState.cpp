@@ -241,9 +241,8 @@ bool PathTraversalState::finalizeAppendPathElement()
         float offset = m_desiredLength - m_totalLength;
         float tangentSlope = slope;
         if (float pieceLength = distanceLine(m_previous, m_current); m_curveTangents && pieceLength) {
-            // The pieces that a curve is measured in are short, but the direction of a piece still differs from the direction of
-            // the curve by up to a third of a degree, which shows on the edges of a box that follows the curve. The
-            // direction changes evenly along such a short piece.
+            // The difference to the direction of the piece shows on the edges of a box that follows the curve. The direction
+            // changes evenly along such a short piece.
             auto normalized = [](FloatSize vector) {
                 float length = vector.diagonalLength();
                 return length ? vector / length : vector;
@@ -259,7 +258,8 @@ bool PathTraversalState::finalizeAppendPathElement()
             m_isZeroVector = true;
         else {
             m_success = true;
-            m_normalAngle = rad2deg(tangentSlope);
+            m_normalAngle = rad2deg(slope);
+            m_tangentAngle = rad2deg(tangentSlope);
         }
     }
 
@@ -300,6 +300,7 @@ bool PathTraversalState::processPathElement(PathElement::Type type, std::span<co
         PathTraversalState traversalState(*this);
         m_success = traversalState.appendPathElement(type, points);
         m_normalAngle = traversalState.m_normalAngle;
+        m_tangentAngle = traversalState.m_tangentAngle;
         return m_success;
     }
 

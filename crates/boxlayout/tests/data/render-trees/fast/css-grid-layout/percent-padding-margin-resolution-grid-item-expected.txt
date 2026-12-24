@@ -1,0 +1,30 @@
+layer at (0,0) size 800x888
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x888
+  RenderBlock {HTML} at (0,0) size 800x888
+    RenderBody {BODY} at (8,16) size 784x864
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 784x48
+          text run at (0,0) width 784: "Test that resolving percentage padding and margin"
+          text run at (0,16) width 784: "on grid items works properly on a fixed grid with"
+          text run at (0,32) width 384: "different writing modes."
+      RenderGrid {DIV} at (0,64) size 400x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (250,150) size 0x0 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (20,70) size 20x20 [bgcolor=#800080]
+        RenderBlock {DIV} at (160,110) size 60x60 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,264) size 400x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (150,250) size 0x0 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (70,20) size 20x20 [bgcolor=#800080]
+        RenderBlock {DIV} at (110,160) size 60x60 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,464) size 400x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (250,150) size 0x0 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (20,70) size 20x20 [bgcolor=#800080]
+        RenderBlock {DIV} at (160,110) size 60x60 [bgcolor=#FFA500]
+      RenderGrid {DIV} at (0,664) size 400x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (250,150) size 0x0 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (20,70) size 20x20 [bgcolor=#800080]
+        RenderBlock {DIV} at (160,110) size 60x60 [bgcolor=#FFA500]

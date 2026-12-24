@@ -1,0 +1,389 @@
+layer at (0,0) size 800x1756
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x1756
+  RenderBlock {HTML} at (0,0) size 800x1756
+    RenderBody {BODY} at (0,16) size 800x1740
+      RenderBlock {P} at (0,0) size 800x80
+        RenderText {#text} at (0,0) size 784x80
+          text run at (0,0) width 672: "This test checks that grid sizing works as"
+          text run at (0,16) width 784: "expected with orthogonal flows and items spanning"
+          text run at (0,32) width 768: "more than 1 columns or rows. These cases require"
+          text run at (0,48) width 784: "an extra track-sizing algorithm cycle on the rows"
+          text run at (0,64) width 672: "to determine final dimensions of the grid."
+      RenderBlock {P} at (0,1560) size 800x64
+        RenderText {#text} at (0,0) size 96x16
+          text run at (0,0) width 96: "Grid: "
+        RenderInline {B} at (96,0) size 176x16
+          RenderText {#text} at (96,0) size 176x16
+            text run at (96,0) width 176: "min-content"
+        RenderText {#text} at (272,0) size 48x16
+          text run at (272,0) width 48: " / "
+        RenderInline {B} at (320,0) size 368x16
+          RenderText {#text} at (320,0) size 368x16
+            text run at (320,0) width 368: "min-content min-content"
+        RenderText {#text} at (0,0) size 720x32
+          text run at (688,0) width 32: " |"
+          text run at (0,16) width 112: "align: "
+        RenderInline {B} at (112,16) size 112x16
+          RenderText {#text} at (112,16) size 112x16
+            text run at (112,16) width 112: "stretch"
+        RenderText {#text} at (224,16) size 288x16
+          text run at (224,16) width 288: " | content-sized: "
+        RenderInline {B} at (512,16) size 288x16
+          RenderText {#text} at (512,16) size 288x16
+            text run at (512,16) width 288: "fit-content x auto"
+        RenderText {#text} at (0,32) size 128x16
+          text run at (0,32) width 128: "| font: "
+        RenderInline {B} at (128,32) size 64x16
+          RenderText {#text} at (128,32) size 64x16
+            text run at (128,32) width 64: "50px"
+        RenderText {#text} at (192,32) size 224x16
+          text run at (192,32) width 224: " | Blue(LR) - "
+        RenderInline {B} at (416,32) size 160x16
+          RenderText {#text} at (416,32) size 160x16
+            text run at (416,32) width 160: "row: 1 / 3"
+        RenderText {#text} at (576,32) size 160x16
+          text run at (576,32) width 160: " col: 1 - "
+        RenderInline {B} at (0,32) size 800x32
+          RenderText {#text} at (0,32) size 800x32
+            text run at (736,32) width 64: "XX X"
+            text run at (0,48) width 16: "X"
+        RenderText {#text} at (16,48) size 464x16
+          text run at (16,48) width 464: " | Magenta - row: 1 col: 1 - "
+        RenderInline {B} at (480,48) size 48x16
+          RenderText {#text} at (480,48) size 48x16
+            text run at (480,48) width 48: "X X"
+layer at (0,112) size 800x264
+  RenderBlock (relative positioned) {DIV} at (0,96) size 800x264
+    RenderBlock {P} at (0,0) size 800x48
+      RenderText {#text} at (0,0) size 96x16
+        text run at (0,0) width 96: "Grid: "
+      RenderInline {B} at (96,0) size 64x16
+        RenderText {#text} at (96,0) size 64x16
+          text run at (96,0) width 64: "auto"
+      RenderText {#text} at (160,0) size 160x16
+        text run at (160,0) width 160: " | align: "
+      RenderInline {B} at (320,0) size 80x16
+        RenderText {#text} at (320,0) size 80x16
+          text run at (320,0) width 80: "start"
+      RenderText {#text} at (400,0) size 256x16
+        text run at (400,0) width 256: " | fixed-sized: "
+      RenderInline {B} at (656,0) size 144x16
+        RenderText {#text} at (656,0) size 144x16
+          text run at (656,0) width 144: "300 x 200"
+      RenderText {#text} at (0,16) size 128x16
+        text run at (0,16) width 128: "| font: "
+      RenderInline {B} at (128,16) size 64x16
+        RenderText {#text} at (128,16) size 64x16
+          text run at (128,16) width 64: "10px"
+      RenderText {#text} at (0,16) size 784x32
+        text run at (192,16) width 592: " | Blue(LR) - row: 1 col: 1 | Magenta"
+        text run at (0,32) width 704: "- row: 1 col: 3 | Orange(LR) - row: 2 col: 2"
+layer at (0,176) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,64) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x105 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x80
+        text run at (0,0) width 80: "XX XXX X"
+        text run at (10,0) width 60: "XXX XX"
+    RenderBlock {DIV} at (180,0) size 120x60 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 120x60
+        text run at (0,0) width 120: "XXXX XX X XX"
+        text run at (0,10) width 110: "XX X XXX XX"
+        text run at (0,20) width 90: "XXXXX XXX"
+        text run at (0,30) width 120: "XXX XX X XXX"
+        text run at (0,40) width 120: "XX XXX X XXX"
+        text run at (0,50) width 50: "XX XX"
+    RenderBlock {DIV} at (20,105) size 200x95 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 200x90
+        text run at (0,0) width 90: "XXX X XXX"
+        text run at (10,0) width 70: "XXX XXX"
+        text run at (20,0) width 40: "XX X"
+        text run at (30,0) width 90: "XXXXX XXX"
+        text run at (40,0) width 40: "XX X"
+        text run at (50,0) width 80: "XXXXX XX"
+        text run at (60,0) width 90: "X XX XX X"
+        text run at (70,0) width 70: "XXX XXX"
+        text run at (80,0) width 80: "XXX XX X"
+        text run at (90,0) width 80: "XXXX XXX"
+        text run at (100,0) width 70: "XXX XXX"
+        text run at (110,0) width 80: "XX X XXX"
+        text run at (120,0) width 80: "XX XXXXX"
+        text run at (130,0) width 70: "XXX XXX"
+        text run at (140,0) width 80: "XX X XXX"
+        text run at (150,0) width 60: "XX XXX"
+        text run at (160,0) width 70: "XXX XXX"
+        text run at (170,0) width 80: "XX X XXX"
+        text run at (180,0) width 80: "XX X XXX"
+        text run at (190,0) width 50: "XX XX"
+layer at (0,392) size 800x280
+  RenderBlock (relative positioned) {DIV} at (0,376) size 800x280
+    RenderBlock {P} at (0,0) size 800x64
+      RenderText {#text} at (0,0) size 96x16
+        text run at (0,0) width 96: "Grid: "
+      RenderInline {B} at (96,0) size 64x16
+        RenderText {#text} at (96,0) size 64x16
+          text run at (96,0) width 64: "auto"
+      RenderText {#text} at (160,0) size 160x16
+        text run at (160,0) width 160: " | align: "
+      RenderInline {B} at (320,0) size 80x16
+        RenderText {#text} at (320,0) size 80x16
+          text run at (320,0) width 80: "start"
+      RenderText {#text} at (400,0) size 256x16
+        text run at (400,0) width 256: " | fixed-sized: "
+      RenderInline {B} at (656,0) size 144x16
+        RenderText {#text} at (656,0) size 144x16
+          text run at (656,0) width 144: "300 x 200"
+      RenderText {#text} at (0,16) size 128x16
+        text run at (0,16) width 128: "| font: "
+      RenderInline {B} at (128,16) size 64x16
+        RenderText {#text} at (128,16) size 64x16
+          text run at (128,16) width 64: "10px"
+      RenderText {#text} at (192,16) size 224x16
+        text run at (192,16) width 224: " | Blue(LR) - "
+      RenderInline {B} at (416,16) size 160x16
+        RenderText {#text} at (416,16) size 160x16
+          text run at (416,16) width 160: "row: 1 / 3"
+      RenderText {#text} at (0,16) size 736x32
+        text run at (576,16) width 144: " col: 1 |"
+        text run at (0,32) width 736: "Magenta - row: 1 col: 3 | Orange(LR) - row: 2 "
+      RenderInline {B} at (0,32) size 800x32
+        RenderText {#text} at (0,32) size 800x32
+          text run at (736,32) width 64: "col:"
+          text run at (0,48) width 80: "2 / 4"
+layer at (0,472) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,80) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x150 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 10x150
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (35,0) size 265x30 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 250x30
+        text run at (0,0) width 240: "XXXX XX X XX XX X XXX XX"
+        text run at (0,10) width 250: "XXXXX XXX XXX XX X XXX XX"
+        text run at (0,20) width 150: "XXX X XXX XX XX"
+    RenderBlock {DIV} at (10,30) size 100x170 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x170
+        text run at (0,0) width 170: "XXX X XXX XXX XXX"
+        text run at (10,0) width 170: "XX X XXXXX XXX XX"
+        text run at (20,0) width 150: "X XXXXX XX X XX"
+        text run at (30,0) width 160: "XX X XXX XXX XXX"
+        text run at (40,0) width 170: "XX X XXXX XXX XXX"
+        text run at (50,0) width 150: "XXX XX X XXX XX"
+        text run at (60,0) width 160: "XXXXX XXX XXX XX"
+        text run at (70,0) width 130: "X XXX XX XXX "
+        text run at (70,130) width 30: "XXX"
+        text run at (80,0) width 170: "XXX XX X XXX XX X"
+        text run at (90,0) width 90: "XXX XX XX"
+layer at (0,688) size 800x280
+  RenderBlock (relative positioned) {DIV} at (0,672) size 800x280
+    RenderBlock {P} at (0,0) size 800x64
+      RenderText {#text} at (0,0) size 96x16
+        text run at (0,0) width 96: "Grid: "
+      RenderInline {B} at (96,0) size 64x16
+        RenderText {#text} at (96,0) size 64x16
+          text run at (96,0) width 64: "auto"
+      RenderText {#text} at (160,0) size 160x16
+        text run at (160,0) width 160: " | align: "
+      RenderInline {B} at (320,0) size 80x16
+        RenderText {#text} at (320,0) size 80x16
+          text run at (320,0) width 80: "start"
+      RenderText {#text} at (400,0) size 256x16
+        text run at (400,0) width 256: " | fixed-sized: "
+      RenderInline {B} at (656,0) size 144x16
+        RenderText {#text} at (656,0) size 144x16
+          text run at (656,0) width 144: "300 x 200"
+      RenderText {#text} at (0,16) size 128x16
+        text run at (0,16) width 128: "| font: "
+      RenderInline {B} at (128,16) size 64x16
+        RenderText {#text} at (128,16) size 64x16
+          text run at (128,16) width 64: "10px"
+      RenderText {#text} at (192,16) size 224x16
+        text run at (192,16) width 224: " | Blue(LR) - "
+      RenderInline {B} at (416,16) size 160x16
+        RenderText {#text} at (416,16) size 160x16
+          text run at (416,16) width 160: "row: 1 / 3"
+      RenderText {#text} at (0,16) size 720x32
+        text run at (576,16) width 144: " col: 1 |"
+        text run at (0,32) width 160: "Magenta - "
+      RenderInline {B} at (160,32) size 160x16
+        RenderText {#text} at (160,32) size 160x16
+          text run at (160,32) width 160: "row: 1 / 3"
+      RenderText {#text} at (320,32) size 368x16
+        text run at (320,32) width 368: " col: 3 | Orange(LR) - "
+      RenderInline {B} at (0,32) size 784x32
+        RenderText {#text} at (0,32) size 784x32
+          text run at (688,32) width 96: "row: 3"
+          text run at (0,48) width 160: "col: 2 / 3"
+layer at (0,768) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,80) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x130 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x120
+        text run at (0,0) width 120: "XX XXX X XXX"
+        text run at (10,0) width 20: "XX"
+    RenderBlock {DIV} at (220,0) size 80x90 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 80x90
+        text run at (0,0) width 70: "XXXX XX"
+        text run at (0,10) width 70: "X XX XX"
+        text run at (0,20) width 80: "X XXX XX"
+        text run at (0,30) width 50: "XXXXX"
+        text run at (0,40) width 70: "XXX XXX"
+        text run at (0,50) width 80: "XX X XXX"
+        text run at (0,60) width 80: "XX XXX X"
+        text run at (0,70) width 60: "XXX XX"
+        text run at (0,80) width 20: "XX"
+    RenderBlock {DIV} at (20,130) size 250x70 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 250x70
+        text run at (0,0) width 50: "XXX X"
+        text run at (10,0) width 70: "XXX XXX"
+        text run at (20,0) width 60: "XXX XX"
+        text run at (30,0) width 70: "X XXXXX"
+        text run at (40,0) width 60: "XXX XX"
+        text run at (50,0) width 70: "X XXXXX"
+        text run at (60,0) width 70: "XX X XX"
+        text run at (70,0) width 40: "XX X"
+        text run at (80,0) width 70: "XXX XXX"
+        text run at (90,0) width 60: "XXX XX"
+        text run at (100,0) width 60: "X XXXX"
+        text run at (110,0) width 70: "XXX XXX"
+        text run at (120,0) width 60: "XXX XX"
+        text run at (130,0) width 50: "X XXX"
+        text run at (140,0) width 20: "XX"
+        text run at (150,0) width 50: "XXXXX"
+        text run at (160,0) width 70: "XXX XXX"
+        text run at (170,0) width 40: "XX X"
+        text run at (180,0) width 60: "XXX XX"
+        text run at (190,0) width 40: "XXX "
+        text run at (190,40) width 30: "XXX"
+        text run at (200,0) width 60: "XXX XX"
+        text run at (210,0) width 50: "X XXX"
+        text run at (220,0) width 40: "XX X"
+        text run at (230,0) width 60: "XXX XX"
+        text run at (240,0) width 20: "XX"
+layer at (0,984) size 800x280
+  RenderBlock (relative positioned) {DIV} at (0,968) size 800x280
+    RenderBlock {P} at (0,0) size 800x64
+      RenderText {#text} at (0,0) size 96x16
+        text run at (0,0) width 96: "Grid: "
+      RenderInline {B} at (96,0) size 64x16
+        RenderText {#text} at (96,0) size 64x16
+          text run at (96,0) width 64: "auto"
+      RenderText {#text} at (160,0) size 160x16
+        text run at (160,0) width 160: " | align: "
+      RenderInline {B} at (320,0) size 80x16
+        RenderText {#text} at (320,0) size 80x16
+          text run at (320,0) width 80: "start"
+      RenderText {#text} at (400,0) size 256x16
+        text run at (400,0) width 256: " | fixed-sized: "
+      RenderInline {B} at (656,0) size 144x16
+        RenderText {#text} at (656,0) size 144x16
+          text run at (656,0) width 144: "300 x 200"
+      RenderText {#text} at (0,16) size 128x16
+        text run at (0,16) width 128: "| font: "
+      RenderInline {B} at (128,16) size 64x16
+        RenderText {#text} at (128,16) size 64x16
+          text run at (128,16) width 64: "10px"
+      RenderText {#text} at (192,16) size 224x16
+        text run at (192,16) width 224: " | Blue(LR) - "
+      RenderInline {B} at (416,16) size 160x16
+        RenderText {#text} at (416,16) size 160x16
+          text run at (416,16) width 160: "row: 1 / 3"
+      RenderText {#text} at (0,16) size 736x32
+        text run at (576,16) width 144: " col: 1 |"
+        text run at (0,32) width 736: "Magenta - row: 1 col: 3 | Orange(LR) - row: 2 "
+      RenderInline {B} at (0,32) size 800x32
+        RenderText {#text} at (0,32) size 800x32
+          text run at (736,32) width 64: "col:"
+          text run at (0,48) width 80: "2 / 3"
+layer at (0,1064) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,80) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x150 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 10x150
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (110,0) size 190x40 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 190x40
+        text run at (0,0) width 170: "XXXX XX X XX XX X"
+        text run at (0,10) width 160: "XXX XX XXXXX XXX"
+        text run at (0,20) width 190: "XXX XX X XXX XX XXX"
+        text run at (0,30) width 110: "X XXX XX XX"
+    RenderBlock {DIV} at (10,40) size 110x160 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 110x160
+        text run at (0,0) width 130: "XXX X XXX XXX"
+        text run at (10,0) width 140: "XXX XX X XXXXX"
+        text run at (20,0) width 140: "XXX XX X XXXXX"
+        text run at (30,0) width 160: "XX X XX XX X XXX"
+        text run at (40,0) width 120: "XXX XXX XX X"
+        text run at (50,0) width 160: "XXXX XXX XXX XXX"
+        text run at (60,0) width 110: "XX X XXX XX"
+        text run at (70,0) width 160: "XXXXX XXX XXX XX"
+        text run at (80,0) width 130: "X XXX XX XXX "
+        text run at (80,130) width 30: "XXX"
+        text run at (90,0) width 150: "XXX XX X XXX XX"
+        text run at (100,0) width 110: "X XXX XX XX"
+layer at (0,1280) size 800x280
+  RenderBlock (relative positioned) {DIV} at (0,1264) size 800x280
+    RenderBlock {P} at (0,0) size 800x64
+      RenderText {#text} at (0,0) size 96x16
+        text run at (0,0) width 96: "Grid: "
+      RenderInline {B} at (96,0) size 64x16
+        RenderText {#text} at (96,0) size 64x16
+          text run at (96,0) width 64: "auto"
+      RenderText {#text} at (160,0) size 160x16
+        text run at (160,0) width 160: " | align: "
+      RenderInline {B} at (320,0) size 80x16
+        RenderText {#text} at (320,0) size 80x16
+          text run at (320,0) width 80: "start"
+      RenderText {#text} at (400,0) size 256x16
+        text run at (400,0) width 256: " | fixed-sized: "
+      RenderInline {B} at (656,0) size 144x16
+        RenderText {#text} at (656,0) size 144x16
+          text run at (656,0) width 144: "300 x 200"
+      RenderText {#text} at (0,16) size 128x16
+        text run at (0,16) width 128: "| font: "
+      RenderInline {B} at (128,16) size 64x16
+        RenderText {#text} at (128,16) size 64x16
+          text run at (128,16) width 64: "10px"
+      RenderText {#text} at (192,16) size 224x16
+        text run at (192,16) width 224: " | Blue(LR) - "
+      RenderInline {B} at (416,16) size 160x16
+        RenderText {#text} at (416,16) size 160x16
+          text run at (416,16) width 160: "row: 1 / 3"
+      RenderText {#text} at (0,16) size 720x32
+        text run at (576,16) width 144: " col: 1 |"
+        text run at (0,32) width 624: "Magenta - row: 1 col: 3 | Orange(LR) - "
+      RenderInline {B} at (0,32) size 784x32
+        RenderText {#text} at (0,32) size 784x32
+          text run at (624,32) width 160: "row: 2 / 4"
+          text run at (0,48) width 160: "col: 2 / 3"
+layer at (0,1360) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,80) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x115 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x80
+        text run at (0,0) width 80: "XX XXX X"
+        text run at (10,0) width 60: "XXX XX"
+    RenderBlock {DIV} at (20,0) size 280x30 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 250x30
+        text run at (0,0) width 240: "XXXX XX X XX XX X XXX XX"
+        text run at (0,10) width 250: "XXXXX XXX XXX XX X XXX XX"
+        text run at (0,20) width 150: "XXX X XXX XX XX"
+    RenderBlock {DIV} at (20,30) size 100x170 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x170
+        text run at (0,0) width 170: "XXX X XXX XXX XXX"
+        text run at (10,0) width 170: "XX X XXXXX XXX XX"
+        text run at (20,0) width 150: "X XXXXX XX X XX"
+        text run at (30,0) width 160: "XX X XXX XXX XXX"
+        text run at (40,0) width 170: "XX X XXXX XXX XXX"
+        text run at (50,0) width 150: "XXX XX X XXX XX"
+        text run at (60,0) width 160: "XXXXX XXX XXX XX"
+        text run at (70,0) width 130: "X XXX XX XXX "
+        text run at (70,130) width 30: "XXX"
+        text run at (80,0) width 170: "XXX XX X XXX XX X"
+        text run at (90,0) width 90: "XXX XX XX"
+layer at (0,1656) size 50x100
+  RenderGrid (relative positioned) {DIV} at (0,1640) size 50x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x100 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x100
+        text run at (0,0) width 100: "XX"
+        text run at (50,0) width 50: "X"
+        text run at (100,0) width 50: "X"
+    RenderBlock {DIV} at (0,0) size 150x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 150x50
+        text run at (0,0) width 150: "X X"

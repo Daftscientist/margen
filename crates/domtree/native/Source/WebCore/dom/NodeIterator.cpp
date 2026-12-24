@@ -173,31 +173,13 @@ void NodeIterator::updateForNodeRemoval(Node& removedNode, NodePointer& referenc
         return;
 
     if (referenceNode.isPointerBeforeNode) {
-        RefPtr node = NodeTraversal::next(removedNode, &root);
-        if (node) {
-            // Move out from under the node being removed if the new reference
-            // node is a descendant of the node being removed.
-            while (node && node->isDescendantOf(removedNode))
-                node = NodeTraversal::next(*node, &root);
-            if (node)
-                referenceNode.node = node;
-        } else {
-            node = NodeTraversal::previous(removedNode);
-            if (node) {
-                // Move out from under the node being removed if the reference node is
-                // a descendant of the node being removed.
-                if (willRemoveReferenceNodeAncestor) {
-                    while (node && node->isDescendantOf(&removedNode))
-                        node = NodeTraversal::previous(*node);
-                }
-                if (node) {
-                    // Removing last node.
-                    // Need to move the pointer after the node preceding the
-                    // new reference node.
-                    referenceNode.node = node;
-                    referenceNode.isPointerBeforeNode = false;
-                }
-            }
+        // The pointer moves to the first node after the removed subtree. When there is none, it moves to after the node
+        // that precedes the removed one. https://dom.spec.whatwg.org/#nodeiterator-pre-removing-steps
+        if (RefPtr following = NodeTraversal::nextSkippingChildren(removedNode, &root))
+            referenceNode.node = following;
+        else if (RefPtr preceding = NodeTraversal::previous(removedNode)) {
+            referenceNode.node = preceding;
+            referenceNode.isPointerBeforeNode = false;
         }
     } else {
         // NodeTraversal::previous() without a stayWithin boundary only returns null when

@@ -1,0 +1,28 @@
+<style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style><html>
+<head>
+<style>
+div.box {
+  height: 100px;
+  width: 100px;
+  background-color:red;
+  display: -moz-box;
+  display: -webkit-box;
+  display: box;
+}
+
+div.innerBox {
+  width: 100px;
+  background-color:green;
+}
+</style>
+</head>
+<body>
+<p>You should see a green 100x100 box below.  If you see a red box, then the inner block is not properly growing
+to fill the height of the enclosing box.
+</p>
+<div class="box">
+<div class="innerbox"></div>
+</div>
+</div>
+</body>
+</html>

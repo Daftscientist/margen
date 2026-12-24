@@ -1,0 +1,39 @@
+layer at (0,0) size 800x728
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x472
+  RenderBlock {HTML} at (0,0) size 800x472
+    RenderBody {BODY} at (8,16) size 784x448
+      RenderBlock {P} at (0,0) size 784x32
+        RenderInline {A} at (0,0) size 160x16 [color=#0000EE]
+          RenderText {#text} at (0,0) size 160x16
+            text run at (0,0) width 160: "Bug 104700"
+        RenderInline {A} at (0,0) size 704x32
+          RenderText {#text} at (0,0) size 704x32
+            text run at (160,0) width 544: ": [CSS Grid Layout] Implement grid"
+            text run at (0,16) width 656: "items sizing for fixed minmax grid tracks"
+      RenderBlock (anonymous) at (0,48) size 784x400
+        RenderInline {A} at (0,0) size 784x664
+          RenderText {#text} at (0,0) size 0x0
+          RenderBlock {P} at (0,0) size 784x48
+            RenderText {#text} at (0,0) size 720x48
+              text run at (0,0) width 704: "Checks that a grid element with fixed minmax"
+              text run at (0,16) width 720: "properly compute the logical width in several"
+              text run at (0,32) width 208: "writing-mode."
+          RenderGrid {DIV} at (0,64) size 100x200 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 40x30 [bgcolor=#0000FF]
+            RenderBlock {DIV} at (40,0) size 60x30 [bgcolor=#00FF00]
+          RenderGrid {DIV} at (0,264) size 100x200 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 60x30 [bgcolor=#0000FF]
+            RenderBlock {DIV} at (60,0) size 40x30 [bgcolor=#00FF00]
+          RenderGrid {DIV} at (0,464) size 100x200 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 50x30 [bgcolor=#0000FF]
+            RenderBlock {DIV} at (50,0) size 50x30 [bgcolor=#00FF00]
+          RenderGrid {DIV} at (0,664) size 100x200 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 30x40 [bgcolor=#0000FF]
+            RenderBlock {DIV} at (0,40) size 30x160 [bgcolor=#00FF00]
+          RenderGrid {DIV} at (0,200) size 100x200 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 30x100 [bgcolor=#0000FF]
+            RenderBlock {DIV} at (0,100) size 30x100 [bgcolor=#00FF00]
+          RenderGrid {DIV} at (0,200) size 100x200 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 40x30 [bgcolor=#0000FF]
+            RenderBlock {DIV} at (40,0) size 60x30 [bgcolor=#00FF00]

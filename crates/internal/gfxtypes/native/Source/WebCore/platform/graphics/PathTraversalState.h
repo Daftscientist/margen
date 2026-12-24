@@ -61,7 +61,10 @@ public:
     bool success() const { return m_success; }
     float totalLength() const { return m_totalLength; }
     FloatPoint current() const { return m_current; }
+    // The direction, in degrees, of the short straight piece that current() is on. On a curve it is up to a third of a degree off.
     float normalAngle() const { return m_normalAngle; }
+    // The direction, in degrees, of the path itself at current().
+    float tangentAngle() const { return m_tangentAngle; }
 
 private:
     void NODELETE closeSubpath();
@@ -87,6 +90,7 @@ private:
     FloatPoint m_previous;
     std::optional<CurveTangents> m_curveTangents; // None for a straight line.
     float m_normalAngle { 0 }; // degrees
+    float m_tangentAngle { 0 }; // degrees
     bool m_isZeroVector { false };
 };
 

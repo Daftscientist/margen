@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: MIT OR Apache-2.0
  * Copyright (c) 2026 Margen contributors
  *
- * margen/boxlayout.h: the C functions of the . crate.
+ * margen/boxlayout.h: the C functions of the boxlayout crate.
  *
- * The layout of a document without a render tree (shim/boxlayout_ffi.cpp): lay a document out once, then read
- * the geometry of the boxes its nodes generate. Documents and nodes are domtree's handles
+ * Layout (shim/boxlayout_ffi.cpp): lay out a document on its own, once, or the render tree of a document, again after each
+ * change; then read the geometry of the boxes its nodes generate. Documents and nodes are domtree's handles
  * (margen/domtree.h); a layout is an opaque handle owned by the caller, freed with margen_boxlayout_free().
  * Strings and arrays come back allocated by this crate; free them with the margen_boxlayout_*_free()
  * functions. Every function runs on the engine thread, after cssstyle's style layer is registered.
@@ -81,6 +81,26 @@ typedef struct margen_boxlayout_metrics {
  * not build yet (then `detail` is a UTF-8 explanation; free it with margen_boxlayout_string_free()).
  */
 margen_boxlayout* margen_boxlayout_layout(margen_dom_node* document_node, int* status, char** detail, size_t* detail_length);
+
+/*
+ * Gives the document `document_node` the layout services its renderers will use, before it has a render tree. Returns the layout
+ * of the tree to come (free it with margen_boxlayout_free, after the tree), or null with `status` set: 1 when the node is not a
+ * document, 4 when the document has layout services or a render tree already.
+ */
+margen_boxlayout* margen_boxlayout_attach(margen_dom_node* document_node, int* status);
+
+/*
+ * Lays out the render tree of a document: `layout` comes from margen_boxlayout_attach. Later calls lay out what changed in the tree
+ * since. Returns 0, or 3 when the tree has a box that cannot be laid out (then `detail` says which and why, as for
+ * margen_boxlayout_layout, and the layout has no geometry until a call succeeds), or 5 when the document has no render tree.
+ */
+int margen_boxlayout_run(margen_boxlayout* layout, char** detail, size_t* detail_length);
+
+/*
+ * The render tree and its geometry as UTF-8 text, in the format of WebKit's render tree dumps (free it with
+ * margen_boxlayout_string_free()). `layout` comes from margen_boxlayout_attach. Empty when there is no geometry.
+ */
+char* margen_boxlayout_dump(margen_boxlayout* layout, size_t* length);
 
 void margen_boxlayout_free(margen_boxlayout* layout);
 

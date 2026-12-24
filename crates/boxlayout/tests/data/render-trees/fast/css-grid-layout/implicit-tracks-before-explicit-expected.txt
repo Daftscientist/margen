@@ -1,0 +1,309 @@
+layer at (0,0) size 800x2750
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x2750
+  RenderBlock {HTML} at (0,0) size 800x2750
+    RenderBody {BODY} at (8,16) size 784x2709
+      RenderBlock {P} at (0,0) size 784x54
+        RenderText {#text} at (0,4) size 736x50
+          text run at (0,4) width 708: "This test checks that it's possible to create"
+          text run at (0,22) width 736: "implicit tracks before the explicit ones using"
+          text run at (0,38) width 272: "negative indexes."
+layer at (33,95) size 734x50
+  RenderGrid (relative positioned) {DIV} at (25,79) size 734x50 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,170) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,154) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 100x50 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,255) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,239) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,340) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,324) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 100x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,425) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,409) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,510) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,494) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 100x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,605) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,589) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,690) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,674) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 20x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,775) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,759) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,860) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,844) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (0,20) size 100x50 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,955) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,939) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (0,20) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,1050) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,1034) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 30x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (10,0) size 30x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,1145) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,1129) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 20x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (30,20) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,1240) size 734x50
+  RenderGrid (relative positioned) {DIV} at (25,1224) size 734x50 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 100x50 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1315) size 734x50
+  RenderGrid (relative positioned) {DIV} at (25,1299) size 734x50 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1390) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,1374) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 100x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1475) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,1459) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1560) size 734x50
+  RenderGrid (relative positioned) {DIV} at (25,1544) size 734x50 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 20x50 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1635) size 734x50
+  RenderGrid (relative positioned) {DIV} at (25,1619) size 734x50 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1710) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,1694) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 20x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1795) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,1779) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+layer at (33,1880) size 734x50
+  RenderGrid (relative positioned) {DIV} at (25,1864) size 734x50 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 20x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (30,0) size 100x50 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,1955) size 734x50
+  RenderGrid (relative positioned) {DIV} at (25,1939) size 734x50 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,0) size 20x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (30,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,2030) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,2014) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 30x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (10,0) size 30x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,2125) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,2109) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 10x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (10,10) size 20x10 [bgcolor=#800000]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (30,20) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,2220) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,2204) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (30,0) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 30x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,2305) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,2289) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (20,0) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 20x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (20,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,2390) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,2374) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (30,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 30x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,2475) size 734x60
+  RenderGrid (relative positioned) {DIV} at (25,2459) size 734x60 [bgcolor=#808080]
+    RenderBlock {DIV} at (20,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,10) size 20x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (20,10) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+layer at (33,2560) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,2544) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (90,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,20) size 50x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (90,10) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (50,20) size 40x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 40x10
+        text run at (0,0) width 40: "XXXX"
+    RenderBlock {DIV} at (0,0) size 50x10 [bgcolor=#FFC0CB]
+      RenderText {#text} at (0,0) size 50x10
+        text run at (0,0) width 50: "XXXXX"
+layer at (33,2655) size 734x70
+  RenderGrid (relative positioned) {DIV} at (25,2639) size 734x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (60,0) size 100x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x10
+        text run at (0,0) width 10: "X"
+    RenderBlock {DIV} at (0,20) size 20x50 [bgcolor=#00FFFF]
+      RenderText {#text} at (0,0) size 20x10
+        text run at (0,0) width 20: "XX"
+    RenderBlock {DIV} at (60,10) size 100x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 30x10
+        text run at (0,0) width 30: "XXX"
+    RenderBlock {DIV} at (20,20) size 40x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 40x10
+        text run at (0,0) width 40: "XXXX"
+    RenderBlock {DIV} at (60,20) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 50x10
+        text run at (0,0) width 50: "XXXXX"

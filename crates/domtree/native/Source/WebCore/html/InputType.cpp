@@ -1026,7 +1026,8 @@ ExceptionOr<void> InputType::applyStep(int count, AnyStepHandling anyStepHandlin
 
     // 10. If either the method invoked was the stepDown() method and value is greater than valueBeforeStepping, or the method invoked was the stepUp()
     // method and value is less than valueBeforeStepping, then return.
-    if ((count < 0 && current < newValue) || (count > 0 && current > newValue))
+    // An element without a value has nothing to compare with: stepping puts its first value there.
+    if (!element->value().get().isEmpty() && ((count < 0 && current < newValue) || (count > 0 && current > newValue)))
         return { };
     
     // 11. Let value as string be the result of running the algorithm to convert a number to a string, as defined for the input element's type attribute's

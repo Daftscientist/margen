@@ -8,7 +8,7 @@
       "height": 600,
       "elements": [
         { "selector": "div", "boundingClientRect": [13, 8, 60, 30], "clientRects": [[13, 8, 60, 30]], "offsetParent": "body", "offset": [13, 8, 60, 30], "client": [2, 2, 56, 26], "scroll": [0, 0, 56, 26] },
-        { "selector": "body", "boundingClientRect": [8, 8, 784, 30], "clientRects": [[8, 8, 784, 30]], "offsetParent": null, "offset": [8, 8, 784, 30], "client": [0, 0, 784, 30], "scroll": [0, 0, 784, 30] }
+        { "selector": "body", "boundingClientRect": [8, 8, 784, 30], "clientRects": [[8, 8, 784, 30]], "offsetParent": null, "offset": [0, 0, 784, 30], "client": [0, 0, 784, 30], "scroll": [0, 0, 784, 30] }
       ]
     },
     {

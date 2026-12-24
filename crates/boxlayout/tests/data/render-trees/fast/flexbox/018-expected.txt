@@ -1,0 +1,48 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 784x64
+          text run at (0,0) width 624: "You should see a 350x350 pixel (7 by 7)"
+          text run at (0,16) width 640: "black/white checkerboard pattern below. "
+          text run at (640,16) width 144: "This test"
+          text run at (0,32) width 672: "is checking to see if box-pack: justify is"
+          text run at (0,48) width 160: "supported."
+      RenderDeprecatedFlexibleBox {DIV} at (0,80) size 358x358 [border: (4px solid #800000)]
+        RenderDeprecatedFlexibleBox {DIV} at (4,4) size 50x350
+          RenderDeprecatedFlexibleBox {DIV} at (0,0) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,100) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,200) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,300) size 50x50 [bgcolor=#000000]
+        RenderDeprecatedFlexibleBox {DIV} at (54,4) size 50x350 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,0) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,100) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,200) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,300) size 50x50 [bgcolor=#FFFFFF]
+        RenderDeprecatedFlexibleBox {DIV} at (104,4) size 50x350
+          RenderDeprecatedFlexibleBox {DIV} at (0,0) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,100) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,200) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,300) size 50x50 [bgcolor=#000000]
+        RenderDeprecatedFlexibleBox {DIV} at (154,4) size 50x350 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,0) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,100) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,200) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,300) size 50x50 [bgcolor=#FFFFFF]
+        RenderDeprecatedFlexibleBox {DIV} at (204,4) size 50x350
+          RenderDeprecatedFlexibleBox {DIV} at (0,0) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,100) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,200) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,300) size 50x50 [bgcolor=#000000]
+        RenderDeprecatedFlexibleBox {DIV} at (254,4) size 50x350 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,0) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,100) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,200) size 50x50 [bgcolor=#FFFFFF]
+          RenderDeprecatedFlexibleBox {DIV} at (0,300) size 50x50 [bgcolor=#FFFFFF]
+        RenderDeprecatedFlexibleBox {DIV} at (304,4) size 50x350
+          RenderDeprecatedFlexibleBox {DIV} at (0,0) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,100) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,200) size 50x50 [bgcolor=#000000]
+          RenderDeprecatedFlexibleBox {DIV} at (0,300) size 50x50 [bgcolor=#000000]

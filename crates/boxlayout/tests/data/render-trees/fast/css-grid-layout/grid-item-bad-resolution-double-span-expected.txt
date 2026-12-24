@@ -1,0 +1,30 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x220
+  RenderBlock {HTML} at (0,0) size 800x220
+    RenderBody {BODY} at (8,16) size 784x196
+      RenderBlock {P} at (0,0) size 784x60
+        RenderText {#text} at (0,4) size 776x56
+          text run at (0,4) width 776: "This test checks that we resolve 2 opposite 'span'"
+          text run at (0,26) width 760: "/ 'auto' positions by applying the auto-placement"
+          text run at (0,44) width 160: "algorithm."
+layer at (8,92) size 784x30
+  RenderBlock (relative positioned) {DIV} at (0,76) size 784x30
+    RenderGrid {DIV} at (0,0) size 784x30 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,10) size 30x20
+layer at (8,122) size 784x30
+  RenderBlock (relative positioned) {DIV} at (0,106) size 784x30
+    RenderGrid {DIV} at (0,0) size 784x30 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (30,0) size 40x10
+layer at (8,152) size 784x30
+  RenderBlock (relative positioned) {DIV} at (0,136) size 784x30
+    RenderGrid {DIV} at (0,0) size 784x30 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,10) size 30x20
+layer at (8,182) size 784x30
+  RenderBlock (relative positioned) {DIV} at (0,166) size 784x30
+    RenderGrid {DIV} at (0,0) size 784x30 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (30,0) size 40x10

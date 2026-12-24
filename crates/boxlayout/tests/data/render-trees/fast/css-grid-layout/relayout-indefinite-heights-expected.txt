@@ -1,0 +1,30 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x434
+  RenderBlock {HTML} at (0,0) size 800x434
+    RenderBody {BODY} at (8,16) size 784x410
+      RenderBlock {P} at (0,0) size 784x54
+        RenderText {#text} at (0,4) size 768x50
+          text run at (0,4) width 692: "Tests how a change in grid's height requires"
+          text run at (0,22) width 768: "evaluating again whether the grid has indefinite"
+          text run at (0,38) width 304: "or definite height."
+      RenderBlock {P} at (0,70) size 784x60
+        RenderText {#text} at (0,4) size 680x56
+          text run at (0,4) width 680: "The grid bellow had initially 'height: auto'"
+          text run at (0,26) width 664: "(indefinite) and has been changed to '90px'"
+          text run at (0,44) width 176: "(definite)."
+      RenderBlock {DIV} at (0,146) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x15 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 50x5 [bgcolor=#0000FF]
+          RenderBlock {DIV} at (0,5) size 50x10 [bgcolor=#800080]
+      RenderBlock {P} at (0,324) size 784x60
+        RenderText {#text} at (0,4) size 680x56
+          text run at (0,4) width 680: "The grid bellow had initially 'height: 90px'"
+          text run at (0,26) width 632: "(definite) and has been changed to 'auto'"
+          text run at (0,44) width 208: "(indefinite)."
+      RenderBlock {DIV} at (0,400) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x90 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 50x30 [bgcolor=#0000FF]
+          RenderBlock {DIV} at (0,30) size 50x60 [bgcolor=#800080]
+layer at (8,322) size 784x2 clip at (0,0) size 0x0
+  RenderBlock {HR} at (0,306) size 784x2 [color=#808080] [border: (1px inset #808080)]

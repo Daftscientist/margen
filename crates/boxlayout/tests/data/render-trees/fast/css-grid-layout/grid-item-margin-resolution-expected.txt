@@ -1,0 +1,66 @@
+layer at (0,0) size 800x1664
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x1664
+  RenderBlock {HTML} at (0,0) size 800x1664
+    RenderBody {BODY} at (8,8) size 784x1648
+      RenderBlock {DIV} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 768: "This test checks that the grid items are shifted"
+          text run at (0,16) width 752: "by theirs before and start margins inside their"
+          text run at (0,32) width 160: "grid area."
+layer at (8,56) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,48) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,20) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (150,20) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (50,120) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (150,120) size 20x40 [bgcolor=#FFA500]
+layer at (8,256) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,248) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (30,20) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (30,120) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (130,20) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (130,120) size 20x40 [bgcolor=#FFA500]
+layer at (8,456) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,448) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,20) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (50,120) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (150,20) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (150,120) size 20x40 [bgcolor=#FFA500]
+layer at (8,656) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,648) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,40) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (150,40) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (50,140) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (150,140) size 20x40 [bgcolor=#FFA500]
+layer at (8,856) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,848) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (150,20) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (50,20) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (150,120) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (50,120) size 20x40 [bgcolor=#FFA500]
+layer at (8,1056) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,1048) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (30,120) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (30,20) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (130,120) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (130,20) size 20x40 [bgcolor=#FFA500]
+layer at (8,1256) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,1248) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (50,120) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (50,20) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (150,120) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (150,20) size 20x40 [bgcolor=#FFA500]
+layer at (8,1456) size 784x200
+  RenderBlock (relative positioned) {DIV} at (0,1448) size 784x200
+    RenderGrid {DIV} at (0,0) size 200x200 [bgcolor=#808080]
+      RenderBlock {DIV} at (150,40) size 20x40 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (50,40) size 20x40 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (150,140) size 20x40 [bgcolor=#800080]
+      RenderBlock {DIV} at (50,140) size 20x40 [bgcolor=#FFA500]

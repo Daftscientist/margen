@@ -1,0 +1,11 @@
+layer at (0,0) size 800x1868
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 688x1868
+  RenderTable {HTML} at (0,0) size 688x1868
+    RenderTableSection (anonymous) at (0,600) size 688x1268
+      RenderTableRow (anonymous) at (0,0) size 688x1268
+        RenderTableCell (anonymous) at (0,0) size 688x1268 [r=0 c=0 rs=1 cs=1]
+          RenderGrid {HEAD} at (0,0) size 688x668 [border: none (15px solid #000000) none]
+          RenderBody {BODY} at (8,676) size 672x584
+            RenderText {#text} at (0,0) size 672x16
+              text run at (0,0) width 672: "This test has PASSED if it does not CRASH."

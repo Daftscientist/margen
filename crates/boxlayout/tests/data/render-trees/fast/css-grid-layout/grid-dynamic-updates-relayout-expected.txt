@@ -1,0 +1,26 @@
+layer at (0,0) size 1008x1068
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x1068
+  RenderBlock {HTML} at (0,0) size 800x1068
+    RenderBody {BODY} at (8,8) size 784x1052
+      RenderBlock {DIV} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "This test checks that grid-{rows|columns} dynamic"
+          text run at (0,16) width 656: "updates properly relayout the grid items."
+      RenderBlock {DIV} at (0,32) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x10 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 60x20
+            RenderText {#text} at (0,0) size 60x20
+              text run at (0,0) width 50: "XXXXX"
+              text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,42) size 10x10
+        RenderGrid {DIV} at (0,0) size 10x20 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 60x20
+            RenderText {#text} at (0,0) size 60x20
+              text run at (0,0) width 50: "XXXXX"
+              text run at (0,10) width 60: "XXXXXX"
+      RenderBlock {DIV} at (0,52) size 1000x1000
+        RenderGrid {DIV} at (0,0) size 1000x10 [bgcolor=#808080]
+          RenderBlock {DIV} at (0,0) size 120x10
+            RenderText {#text} at (0,0) size 120x10
+              text run at (0,0) width 120: "XXXXX XXXXXX"

@@ -361,19 +361,37 @@ std::optional<AtomString> CSSFontSelector::resolveGenericFamily(const FontDescri
     return std::nullopt;
 }
 
-const FontPaletteValues& CSSFontSelector::lookupFontPaletteValues(const AtomString& familyName, const FontDescription& fontDescription) const
+// Calls the function with the name of every @font-palette-values rule that a palette-mix() uses.
+template<typename Function> static void forEachPaletteName(const FontPaletteMix& mix, const Function& function)
 {
-    static NeverDestroyed<FontPaletteValues> emptyFontPaletteValues;
-    if (fontDescription.fontPalette().type != FontPalette::Type::Custom)
-        return emptyFontPaletteValues.get();
+    for (auto& component : mix.components) {
+        if (component.palette.type == FontPalette::Type::Custom)
+            function(component.palette.identifier);
+        else if (component.palette.type == FontPalette::Type::Mix)
+            forEachPaletteName(*component.palette.mix, function);
+    }
+}
 
-    const AtomString paletteName = fontDescription.fontPalette().identifier;
+FontPaletteValues CSSFontSelector::lookupFontPaletteValues(const AtomString& familyName, const FontDescription& fontDescription) const
+{
+    auto& palette = fontDescription.fontPalette();
+    if (palette.type == FontPalette::Type::Custom) {
+        auto iterator = m_paletteMap.find(std::make_pair(familyName, palette.identifier));
+        return iterator == m_paletteMap.end() ? FontPaletteValues { } : iterator->value;
+    }
+    if (palette.type != FontPalette::Type::Mix)
+        return { };
 
-    auto iterator = m_paletteMap.find(std::make_pair(familyName, paletteName));
-    if (iterator == m_paletteMap.end())
-        return emptyFontPaletteValues.get();
-
-    return iterator->value;
+    // The colours are mixed where the font file is read, because the palettes of the file take part.
+    FontPaletteValues result;
+    HashSet<AtomString> names;
+    forEachPaletteName(*palette.mix, [&](const AtomString& name) {
+        if (!names.add(name).isNewEntry)
+            return;
+        if (auto iterator = m_paletteMap.find(std::make_pair(familyName, name)); iterator != m_paletteMap.end())
+            result.addMixedPalette(name, iterator->value);
+    });
+    return result;
 }
 
 RefPtr<FontFeatureValues> CSSFontSelector::lookupFontFeatureValues(const AtomString& familyName) const
@@ -510,7 +528,7 @@ FontRanges CSSFontSelector::fontRangesForFamily(const FontDescription& fontDescr
         }
     };
 
-    const auto& fontPaletteValues = lookupFontPaletteValues(familyName, fontDescription);
+    auto fontPaletteValues = lookupFontPaletteValues(familyName, fontDescription);
     auto fontFeatureValues = lookupFontFeatureValues(familyName);
 
     // Handle the generic math font family a bit differently.

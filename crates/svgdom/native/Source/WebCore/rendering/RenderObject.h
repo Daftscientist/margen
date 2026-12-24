@@ -1228,7 +1228,6 @@ protected:
 
 private:
     static SelectionEndpointDirections computeSelectionEndpointDirections(const SimpleRange&);
-    static void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections, const SimpleRange&, Vector<SelectionGeometry>&);
     friend class IntegratedRenderObjectLayout;
     friend class RenderObjectLayoutAttachment;
     friend class IntegratedRenderObjectPaint;

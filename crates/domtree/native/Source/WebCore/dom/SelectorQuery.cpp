@@ -87,7 +87,8 @@ template<typename Output> static ALWAYS_INLINE void appendOutputForElement(Outpu
 static bool NODELETE canBeUsedForIdFastPath(const CSSSelector& selector)
 {
     return selector.match() == CSSSelector::Match::Id
-        || (selector.match() == CSSSelector::Match::Exact && selector.attribute() == HTMLNames::idAttr && selector.attributeMatchType() != CSSSelector::AttributeMatchType::CaseInsensitive);
+        || (selector.match() == CSSSelector::Match::Exact && selector.attribute() == HTMLNames::idAttr && selector.attributeMatchType() != CSSSelector::AttributeMatchType::CaseInsensitive
+            && !selector.value().isEmpty()); // An element whose id is empty has none to look up, but [id=""] matches it.
 }
 
 static IdMatchingType NODELETE findIdMatchingType(const CSSSelector& firstSelector)

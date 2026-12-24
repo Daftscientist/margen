@@ -33,6 +33,7 @@
 #include <WebCore/Path.h>
 #include <WebCore/StyleShapeForward.h>
 #include <WebCore/WritingMode.h>
+#include <span>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -41,7 +42,6 @@ namespace Style {
 struct ZoomFactor;
 }
 
-class Image;
 class LayoutRoundedRect;
 
 struct LineSegment {
@@ -72,7 +72,9 @@ public:
     };
 
     static Ref<const LayoutShape> createShape(const Style::BasicShape&, const LayoutPoint& borderBoxOffset, const LayoutSize& logicalBoxSize, LayoutUnit borderBoxLogicalWidth, WritingMode, float logicalMargin, Style::ZoomFactor);
-    static Ref<const LayoutShape> createRasterShape(Image*, float threshold, const LayoutRect& logicalImageRect, const LayoutRect& logicalMarginRect, WritingMode, float logicalMargin);
+    // The shape of an image: the area whose alpha is above the threshold. `alpha` has one byte for each pixel of the image drawn
+    // at the snapped size of logicalImageRect in physical coordinates, row by row; it is empty when nothing can draw the image.
+    static Ref<const LayoutShape> createRasterShape(std::span<const uint8_t> alpha, float threshold, const LayoutRect& logicalImageRect, const LayoutRect& logicalMarginRect, WritingMode, float logicalMargin);
     static Ref<const LayoutShape> createBoxShape(const LayoutRoundedRect&, WritingMode, float logicalMargin);
 
     virtual ~LayoutShape() = default;

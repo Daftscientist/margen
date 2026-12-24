@@ -153,11 +153,11 @@ public:
     // A method to obtain the baseline position for a "leaf" control.  This will only be used if a baseline
     // position cannot be determined by examining child content. Checkboxes and radio buttons are examples of
     // controls that need to do this.
-    virtual int baselinePosition(const RenderBox&) const;
+    int baselinePosition(const RenderBox&) const override;
 
     // A method for asking if a control is a container or not.  Leaf controls have to have some special behavior (like
     // the baseline position API above).
-    bool NODELETE isControlContainer(StyleAppearance) const;
+    bool NODELETE isControlContainer(StyleAppearance) const override;
 
     // A method asking if the control changes its tint when the window has focus or not.
     virtual bool controlSupportsTints(const RenderElement&) const { return false; }
@@ -171,7 +171,7 @@ public:
     // Some controls may spill out of their containers (e.g., the check on a macOS checkbox). When these controls repaint,
     // the theme needs to communicate this inflated rect to the engine so that it can invalidate the whole control.
     virtual void inflateRectForControlRenderer(const RenderElement&, FloatRect&) { }
-    virtual void adjustRepaintRect(const RenderBox&, FloatRect&) { }
+    void adjustRepaintRect(const RenderBox&, FloatRect&) override { }
 
     // A method asking if the theme is able to draw the focus ring.
     virtual bool NODELETE supportsFocusRing(const RenderElement&, const Style::ComputedStyle&) const;
@@ -247,9 +247,9 @@ public:
     virtual Color systemColor(CSSValueID, OptionSet<StyleColorOptions>) const;
 
 #if USE(THEME_ADWAITA)
-    virtual int minimumMenuListSize(const Style::ComputedStyle&) const;
+    int minimumMenuListSize(const Style::ComputedStyle&) const override;
 #else
-    virtual int minimumMenuListSize(const Style::ComputedStyle&) const { return 0; }
+    int minimumMenuListSize(const Style::ComputedStyle&) const override { return 0; }
 #endif
 
 #if USE(THEME_ADWAITA)
@@ -262,9 +262,9 @@ public:
     PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const override { return PopupMenuStyle::Size::Normal; }
 
 
-    virtual IntRect progressBarRectForBounds(const RenderProgress&, const IntRect& bounds) const { return bounds; }
+    IntRect progressBarRectForBounds(const RenderProgress&, const IntRect& bounds) const override { return bounds; }
 
-    virtual FloatSize meterSizeForBounds(const RenderMeter&, const FloatRect&) const;
+    FloatSize meterSizeForBounds(const RenderMeter&, const FloatRect&) const override;
 #if USE(THEME_ADWAITA)
     bool supportsMeter(StyleAppearance) const override;
 #else
@@ -300,7 +300,7 @@ public:
 
 #if ENABLE(ATTACHMENT_ELEMENT)
     virtual LayoutSize attachmentIntrinsicSize(const RenderAttachment&) const { return LayoutSize(); }
-    virtual int attachmentBaseline(const RenderAttachment&) const { return -1; }
+    int attachmentBaseline(const RenderAttachment&) const override { return -1; }
     virtual bool attachmentShouldAllowWidthToShrink(const RenderAttachment&) const { return false; }
 #endif
 
@@ -346,10 +346,10 @@ public:
     virtual bool mayNeedBleedAvoidance(const Style::ComputedStyle&) const { return true; }
 #endif
 
-    virtual float adjustedMaximumLogicalWidthForControl(const Style::ComputedStyle&, const Element&, float maximumLogicalWidth) const { return maximumLogicalWidth; }
+    float adjustedMaximumLogicalWidthForControl(const Style::ComputedStyle&, const Element&, float maximumLogicalWidth) const override { return maximumLogicalWidth; }
 
     // The size here is in zoomed coordinates already. If a new size is returned, it also needs to be in zoomed coordinates.
-    virtual Style::PreferredSizePair controlSize(StyleAppearance, const FontCascade&, const Style::PreferredSizePair&, float zoomFactor) const;
+    Style::PreferredSizePair controlSize(StyleAppearance, const FontCascade&, const Style::PreferredSizePair&, float zoomFactor) const override;
 
 protected:
     ControlStyle extractControlStyleForRenderer(const RenderElement&) const;

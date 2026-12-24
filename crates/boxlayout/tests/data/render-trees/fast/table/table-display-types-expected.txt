@@ -1,0 +1,191 @@
+layer at (0,0) size 800x824
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x824
+  RenderBlock {HTML} at (0,0) size 800x824
+    RenderBody {BODY} at (8,10) size 784x806
+      RenderBlock {TABLE} at (10,0) size 764x84 [border: (1px solid #000000)]
+        RenderTable at (1,1) size 266x82
+          RenderTableSection {THEAD} at (0,0) size 266x22
+            RenderTableRow {TR} at (0,2) size 266x18
+              RenderTableCell {TD} at (2,2) size 130x18 [r=0 c=0 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 96x16
+                  text run at (1,1) width 96: "Head 1"
+              RenderTableCell {TD} at (134,2) size 130x18 [r=0 c=1 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 96x16
+                  text run at (1,1) width 96: "Head 2"
+          RenderTableSection {TFOOT} at (0,62) size 266x20
+            RenderTableRow {TR} at (0,0) size 266x18
+              RenderTableCell {TD} at (2,0) size 130x18 [r=0 c=0 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 128x16
+                  text run at (1,1) width 128: "Footer 1"
+              RenderTableCell {TD} at (134,0) size 130x18 [r=0 c=1 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 128x16
+                  text run at (1,1) width 128: "Footer 2"
+          RenderTableSection {TBODY} at (0,22) size 266x40
+            RenderTableRow {TR} at (0,0) size 266x18
+              RenderTableCell {TD} at (2,0) size 130x18 [r=0 c=0 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 96x16
+                  text run at (1,1) width 96: "Cell 1"
+              RenderTableCell {TD} at (134,0) size 130x18 [r=0 c=1 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 96x16
+                  text run at (1,1) width 96: "Cell 2"
+            RenderTableRow {TR} at (0,20) size 266x18
+              RenderTableCell {TD} at (2,20) size 130x18 [r=1 c=0 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 96x16
+                  text run at (1,1) width 96: "Cell 3"
+              RenderTableCell {TD} at (134,20) size 130x18 [r=1 c=1 rs=1 cs=1]
+                RenderText {#text} at (1,1) size 96x16
+                  text run at (1,1) width 96: "Cell 4"
+      RenderBlock {P} at (0,100) size 784x16
+        RenderText {#text} at (0,0) size 544x16
+          text run at (0,0) width 544: "Row groups have display:table-cell"
+      RenderBlock {TABLE} at (10,132) size 764x56 [border: (1px solid #000000)]
+        RenderTable at (1,1) size 486x54
+          RenderTableSection (anonymous) at (0,0) size 486x30
+            RenderTableRow (anonymous) at (0,2) size 486x26
+              RenderTableCell {THEAD} at (2,2) size 208x26 [r=0 c=0 rs=1 cs=1]
+                RenderTable at (0,0) size 208x26
+                  RenderTableSection (anonymous) at (0,0) size 208x26
+                    RenderTableRow (anonymous) at (0,2) size 208x22
+                      RenderTableCell {TR} at (2,2) size 204x22 [r=0 c=0 rs=1 cs=1]
+                        RenderTable {TD} at (0,0) size 102x22
+                          RenderTableSection (anonymous) at (1,1) size 100x20
+                            RenderTableRow (anonymous) at (0,2) size 100x16
+                              RenderTableCell (anonymous) at (2,2) size 96x16 [r=0 c=0 rs=1 cs=1]
+                                RenderText {#text} at (0,0) size 96x16
+                                  text run at (0,0) width 96: "Head 1"
+                        RenderTable {TD} at (102,0) size 102x22
+                          RenderTableSection (anonymous) at (1,1) size 100x20
+                            RenderTableRow (anonymous) at (0,2) size 100x16
+                              RenderTableCell (anonymous) at (2,2) size 96x16 [r=0 c=0 rs=1 cs=1]
+                                RenderText {#text} at (0,0) size 96x16
+                                  text run at (0,0) width 96: "Head 2"
+              RenderTableCell {TFOOT} at (212,2) size 272x26 [r=0 c=1 rs=1 cs=1]
+                RenderTable at (0,0) size 272x26
+                  RenderTableSection (anonymous) at (0,0) size 272x26
+                    RenderTableRow (anonymous) at (0,2) size 272x22
+                      RenderTableCell {TR} at (2,2) size 268x22 [r=0 c=0 rs=1 cs=1]
+                        RenderTable {TD} at (0,0) size 134x22
+                          RenderTableSection (anonymous) at (1,1) size 132x20
+                            RenderTableRow (anonymous) at (0,2) size 132x16
+                              RenderTableCell (anonymous) at (2,2) size 128x16 [r=0 c=0 rs=1 cs=1]
+                                RenderText {#text} at (0,0) size 128x16
+                                  text run at (0,0) width 128: "Footer 1"
+                        RenderTable {TD} at (134,0) size 134x22
+                          RenderTableSection (anonymous) at (1,1) size 132x20
+                            RenderTableRow (anonymous) at (0,2) size 132x16
+                              RenderTableCell (anonymous) at (2,2) size 128x16 [r=0 c=0 rs=1 cs=1]
+                                RenderText {#text} at (0,0) size 128x16
+                                  text run at (0,0) width 128: "Footer 2"
+          RenderTableSection {TBODY} at (0,30) size 486x24
+            RenderTableRow (anonymous) at (0,0) size 486x22
+              RenderTableCell {TR} at (2,0) size 208x22 [r=0 c=0 rs=1 cs=1]
+                RenderTable {TD} at (0,0) size 102x22
+                  RenderTableSection (anonymous) at (1,1) size 100x20
+                    RenderTableRow (anonymous) at (0,2) size 100x16
+                      RenderTableCell (anonymous) at (2,2) size 96x16 [r=0 c=0 rs=1 cs=1]
+                        RenderText {#text} at (0,0) size 96x16
+                          text run at (0,0) width 96: "Cell 1"
+                RenderTable {TD} at (102,0) size 102x22
+                  RenderTableSection (anonymous) at (1,1) size 100x20
+                    RenderTableRow (anonymous) at (0,2) size 100x16
+                      RenderTableCell (anonymous) at (2,2) size 96x16 [r=0 c=0 rs=1 cs=1]
+                        RenderText {#text} at (0,0) size 96x16
+                          text run at (0,0) width 96: "Cell 2"
+              RenderTableCell {TR} at (212,0) size 272x22 [r=0 c=1 rs=1 cs=1]
+                RenderTable {TD} at (0,0) size 102x22
+                  RenderTableSection (anonymous) at (1,1) size 100x20
+                    RenderTableRow (anonymous) at (0,2) size 100x16
+                      RenderTableCell (anonymous) at (2,2) size 96x16 [r=0 c=0 rs=1 cs=1]
+                        RenderText {#text} at (0,0) size 96x16
+                          text run at (0,0) width 96: "Cell 3"
+                RenderTable {TD} at (102,0) size 102x22
+                  RenderTableSection (anonymous) at (1,1) size 100x20
+                    RenderTableRow (anonymous) at (0,2) size 100x16
+                      RenderTableCell (anonymous) at (2,2) size 96x16 [r=0 c=0 rs=1 cs=1]
+                        RenderText {#text} at (0,0) size 96x16
+                          text run at (0,0) width 96: "Cell 4"
+      RenderBlock {P} at (0,204) size 784x16
+        RenderText {#text} at (0,0) size 464x16
+          text run at (0,0) width 464: "Row groups have display:block"
+      RenderBlock {TABLE} at (10,236) size 764x94 [border: (1px solid #000000)]
+        RenderBlock {THEAD} at (1,1) size 762x22
+          RenderBlock {TR} at (0,0) size 762x22
+            RenderTable at (0,0) size 202x22
+              RenderTableSection (anonymous) at (0,0) size 202x22
+                RenderTableRow (anonymous) at (0,2) size 202x18
+                  RenderTableCell {TD} at (2,2) size 98x18 [r=0 c=0 rs=1 cs=1]
+                    RenderText {#text} at (1,1) size 96x16
+                      text run at (1,1) width 96: "Head 1"
+                  RenderTableCell {TD} at (102,2) size 98x18 [r=0 c=1 rs=1 cs=1]
+                    RenderText {#text} at (1,1) size 96x16
+                      text run at (1,1) width 96: "Head 2"
+        RenderBlock {TFOOT} at (1,23) size 762x22
+          RenderBlock {TR} at (0,0) size 762x22
+            RenderTable at (0,0) size 266x22
+              RenderTableSection (anonymous) at (0,0) size 266x22
+                RenderTableRow (anonymous) at (0,2) size 266x18
+                  RenderTableCell {TD} at (2,2) size 130x18 [r=0 c=0 rs=1 cs=1]
+                    RenderText {#text} at (1,1) size 128x16
+                      text run at (1,1) width 128: "Footer 1"
+                  RenderTableCell {TD} at (134,2) size 130x18 [r=0 c=1 rs=1 cs=1]
+                    RenderText {#text} at (1,1) size 128x16
+                      text run at (1,1) width 128: "Footer 2"
+        RenderTable at (1,45) size 206x48
+          RenderTableSection {TBODY} at (0,0) size 206x48
+            RenderTableRow (anonymous) at (0,2) size 206x44
+              RenderTableCell (anonymous) at (2,2) size 202x44 [r=0 c=0 rs=1 cs=1]
+                RenderBlock {TR} at (0,0) size 202x22
+                  RenderTable at (0,0) size 202x22
+                    RenderTableSection (anonymous) at (0,0) size 202x22
+                      RenderTableRow (anonymous) at (0,2) size 202x18
+                        RenderTableCell {TD} at (2,2) size 98x18 [r=0 c=0 rs=1 cs=1]
+                          RenderText {#text} at (1,1) size 96x16
+                            text run at (1,1) width 96: "Cell 1"
+                        RenderTableCell {TD} at (102,2) size 98x18 [r=0 c=1 rs=1 cs=1]
+                          RenderText {#text} at (1,1) size 96x16
+                            text run at (1,1) width 96: "Cell 2"
+                RenderBlock {TR} at (0,22) size 202x22
+                  RenderTable at (0,0) size 202x22
+                    RenderTableSection (anonymous) at (0,0) size 202x22
+                      RenderTableRow (anonymous) at (0,2) size 202x18
+                        RenderTableCell {TD} at (2,2) size 98x18 [r=0 c=0 rs=1 cs=1]
+                          RenderText {#text} at (1,1) size 96x16
+                            text run at (1,1) width 96: "Cell 3"
+                        RenderTableCell {TD} at (102,2) size 98x18 [r=0 c=1 rs=1 cs=1]
+                          RenderText {#text} at (1,1) size 96x16
+                            text run at (1,1) width 96: "Cell 4"
+      RenderTable at (0,340) size 302x466
+        RenderTableSection (anonymous) at (0,0) size 302x466
+          RenderTableRow (anonymous) at (0,0) size 302x466
+            RenderTableCell {P} at (0,0) size 302x466 [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (1,1) size 288x464
+                text run at (1,1) width 272: "Lorem ipsum dolor"
+                text run at (1,17) width 144: "sit amet,"
+                text run at (1,33) width 176: "consectetur"
+                text run at (1,49) width 272: "adipisicing elit,"
+                text run at (1,65) width 224: "sed do eiusmod"
+                text run at (1,81) width 272: "tempor incididunt"
+                text run at (1,97) width 192: "ut labore et"
+                text run at (1,113) width 192: "dolore magna"
+                text run at (1,129) width 288: "aliqua. Ut enim ad"
+                text run at (1,145) width 288: "minim veniam, quis"
+                text run at (1,161) width 112: "nostrud"
+                text run at (1,177) width 192: "exercitation"
+                text run at (1,193) width 240: "ullamco laboris"
+                text run at (1,209) width 288: "nisi ut aliquip ex"
+                text run at (1,225) width 160: "ea commodo"
+                text run at (1,241) width 240: "consequat. Duis"
+                text run at (1,257) width 256: "aute irure dolor"
+                text run at (1,273) width 256: "in reprehenderit"
+                text run at (1,289) width 288: "in voluptate velit"
+                text run at (1,305) width 288: "esse cillum dolore"
+                text run at (1,321) width 240: "eu fugiat nulla"
+                text run at (1,337) width 144: "pariatur."
+                text run at (1,353) width 224: "Excepteur sint"
+                text run at (1,369) width 288: "occaecat cupidatat"
+                text run at (1,385) width 288: "non proident, sunt"
+                text run at (1,401) width 192: "in culpa qui"
+                text run at (1,417) width 256: "officia deserunt"
+                text run at (1,433) width 288: "mollit anim id est"
+                text run at (1,449) width 128: "laborum."

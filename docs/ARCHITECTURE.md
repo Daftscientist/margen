@@ -90,7 +90,7 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | Style | `cssstyle` | Selector matching, the cascade, computed style, media query evaluation and the DOM's style layer. Without the style composer above it, it drives documents itself and resolves style on demand, measuring a viewport the program gives | yes |
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. Builds, walks and updates the tree of a document on its own, without layout | yes |
-| | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
+| | `boxlayout` | Layout: the position and size of every box and line of text. It lays out the render tree of `rendertree` with the layout code of WebKit's renderers (block, inline, flex, grid, tables, columns, replaced elements, form controls, SVG), and, without a render tree, documents with block and inline layout, floats, positioning and tables straight from the DOM and computed style | yes |
 | | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes: WebKit's tree resolver, render tree updater and the document's update driver. `Composer` runs it on a document from Rust; with layout it runs in the whole engine | yes |
 | | `paintcompose` | Paints a laid-out document into a display list: WebKit's own painters (layer painting, the paint halves of the renderers, backgrounds, borders, shadows, images, text and its decorations, SVG) and the entry that records a window or one element, which `paintlist`'s `record` asks. Draws into `paintlist`'s graphics context and never names a rasteriser. So far the crate owns this code and tests its boundary; the code is built and tested with the whole engine, and builds on its own once the headers it includes that no crate owns yet have one | yes |
@@ -167,7 +167,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `rendertree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `axtree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore`, `rendertree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `boxlayout` | `margen-wtf`, `margen-abi`, `markdom`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `boxlayout` | `margen-wtf`, `margen-abi`, `markdom`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `rendertree`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `boxlayout`, `textshape` | — | — |
 | `loader` | `margen-platform`, `margen-abi`, `domtree`, `cssparse`, `cssstyle`, `margen-wtf` | — | — |
 | `load-files` | `loader` | — | — |
@@ -189,7 +189,7 @@ Margen does not decide how a document reaches the screen. It offers three levels
 | Level | What you get | Crates |
 |---|---|---|
 | Geometry | The position and size of every box and line of text | `boxlayout` |
-| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
+| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (for pages `boxlayout` lays out without a render tree, in a program built from the crates) or `paintcompose` (every page, in the whole engine today) into `paintlist` |
 | Pixels | A bitmap, drawn by Skia on the CPU | `pixpaint` |
 
 The display list is the main contract: a GPU renderer, a terminal renderer, a remote viewer or a game engine can replay it with its own backend, the same way `pixpaint` replays it with Skia. `paintlist` never depends on `pixpaint` or Skia.
