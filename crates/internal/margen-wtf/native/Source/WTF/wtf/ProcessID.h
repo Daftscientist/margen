@@ -27,18 +27,29 @@
 
 #include <wtf/Platform.h>
 
-#if OS(UNIX)
+#if USE(MARGEN_PLATFORM)
+#include <margen/platform.h>
+#elif OS(UNIX)
 #include <unistd.h>
 #endif
 
 namespace WTF {
 
+#if USE(MARGEN_PLATFORM)
+using ProcessID = int;
+
+inline ProcessID getCurrentProcessID()
+{
+    return static_cast<int>(margen_platform_process_id());
+}
+#else
 using ProcessID = pid_t;
 
 inline ProcessID getCurrentProcessID()
 {
     return getpid();
 }
+#endif
 
 } // namespace WTF
 

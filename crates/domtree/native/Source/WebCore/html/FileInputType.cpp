@@ -382,8 +382,12 @@ void FileInputType::filesChosen(const Vector<FileChooserFileInfo>& paths, const 
     if (!allowsDirectories()) {
         auto files = paths.map([document](auto& fileInfo) {
             std::optional<FileSystem::PlatformFileID> fileID;
+#if USE(MARGEN_PLATFORM)
+            fileID = FileSystem::fileID(fileInfo.path);
+#else
             if (auto handle = FileSystem::openFile(fileInfo.path, FileSystem::FileOpenMode::Read); handle)
                 fileID = handle.id();
+#endif
             return File::create(document.get(), fileInfo.path, fileInfo.replacementPath, fileInfo.displayName, fileID);
         });
         didCreateFileList(FileList::create(WTF::move(files)), icon);

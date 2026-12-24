@@ -55,7 +55,9 @@
 // A build that wants GLib's main loop back defines USE_MARGEN_HOST_EVENT_LOOP to 0 and compiles
 // glib/RunLoopGLib.cpp (and the GLib-only users of RunLoop::mainContext(), such as glib/GSocketMonitor.cpp)
 // instead of generic/RunLoopGeneric.cpp.
-#if USE(GLIB_EVENT_LOOP) && !defined(USE_MARGEN_HOST_EVENT_LOOP)
+//
+// On margen-platform there is no GLib, so the generic backend is the only one.
+#if (USE(GLIB_EVENT_LOOP) || USE(MARGEN_PLATFORM)) && !defined(USE_MARGEN_HOST_EVENT_LOOP)
 #define USE_MARGEN_HOST_EVENT_LOOP 1
 #endif
 
@@ -73,9 +75,8 @@
 
 // Margen: RunLoop::Activity observers (the hook behind WebCore::RunLoopObserver, see glib/ActivityObserver.h).
 // GLib's loop notifies them around each iteration; the generic loop does around each runPendingWork() pass. They
-// exist on both because ActivityObserver and WebCore's RunLoopObserver are keyed on USE(GLIB_EVENT_LOOP), which
-// stays true when Margen swaps GLib's run loop for the generic one.
-#if WTF_RUN_LOOP_USES_GLIB || (WTF_RUN_LOOP_USES_GENERIC && USE(GLIB_EVENT_LOOP))
+// exist on both, because the engine relies on them whichever loop runs it.
+#if WTF_RUN_LOOP_USES_GLIB || (WTF_RUN_LOOP_USES_GENERIC && USE(MARGEN_HOST_EVENT_LOOP))
 #define WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS 1
 #else
 #define WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS 0

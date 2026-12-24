@@ -11,10 +11,12 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 | [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners. From a checkout, on GitHub Actions | The whole engine: built, linked and tested end to end, as described below |
 | Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml). From a checkout only [with Depot](BUILDING.md#depot-optional) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
 | [Examples workflow](../.github/workflows/examples.yml) | Every pull request, every push to `main`, on GitHub's runners | Every example in Rust, C, C++, Python and Bun runs against the engine, and prints what the documents show |
+| [Platforms workflow](../.github/workflows/platforms.yml) | Every pull request (the crates it can affect), every push to `main` (all of them), on GitHub's runners | Every core crate builds and passes its tests on Linux, macOS and Windows, and builds for two targets with no operating system ([PLATFORMS.md](PLATFORMS.md)) |
+| [Size workflow](../.github/workflows/size.yml) | Every pull request (the crates), every push to `main` (the engine too), on GitHub's runners | No library or program is larger than its limit ([SIZE.md](SIZE.md)) |
 | [Security workflow](../.github/workflows/security.yml) | Every night and by hand, on GitHub's runners; a short form on pull requests that change the fuzzers or their tools | The crates' tests under AddressSanitizer and UndefinedBehaviorSanitizer, and the fuzzers ([FUZZING.md](FUZZING.md#on-github-the-security-workflow)) |
 | [Release workflow](../.github/workflows/release.yml) | By hand, as a rehearsal that publishes nothing, and on a version tag | Every package of a release is built, installed in a clean image and run through the conformance suite ([DISTRIBUTION.md](DISTRIBUTION.md#rehearsing-a-release)) |
 
-All of these build C++ on GitHub's own runners, with no secret ([BUILDING.md](BUILDING.md#the-engine-workflow)). The one exception is the Size workflow, whose size measurements still ask for Depot and so do not run ([SIZE.md](SIZE.md)).
+All of these build C++ on GitHub's own runners, with no secret ([BUILDING.md](BUILDING.md#the-engine-workflow)).
 
 ## The engine job
 

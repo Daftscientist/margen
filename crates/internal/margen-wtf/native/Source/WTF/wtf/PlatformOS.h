@@ -32,7 +32,7 @@
 #endif
 
 
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !((defined USE_MARGEN_PLATFORM) && USE_MARGEN_PLATFORM)
 #include <Availability.h>
 #include <AvailabilityMacros.h>
 #include <TargetConditionals.h>
@@ -46,6 +46,12 @@
 
 /* ==== OS() - underlying operating system; only to be used for mandated low-level services like
    virtual memory, not to choose a GUI toolkit ==== */
+
+/* Margen: on margen-platform (USE_MARGEN_PLATFORM, see PlatformUse.h; USE() is not defined yet here) no OS() is
+   ever true, whatever system the code is compiled for. Everything the engine needs from a system comes from the
+   program's host, so Linux, macOS, Windows and a target with no operating system compile the same code. The
+   integrated CMake build of the engine still runs on the system directly and keeps WebKit's detection. */
+#if !((defined USE_MARGEN_PLATFORM) && USE_MARGEN_PLATFORM)
 
 /* OS(AIX) - AIX */
 #if defined(_AIX)
@@ -147,6 +153,8 @@
     || defined(__unix__)
 #define WTF_OS_UNIX 1
 #endif
+
+#endif /* !USE_MARGEN_PLATFORM */
 
 /* Asserts, invariants for macro definitions */
 
