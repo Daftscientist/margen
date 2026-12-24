@@ -120,6 +120,7 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBorderImageSlice, &ComputedStyle::borderImageSlice, &ComputedStyle::setBorderImageSlice), // CSSPropertyID::CSSPropertyBorderImageSlice
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBorderImageSource, &ComputedStyle::borderImageSource, &ComputedStyle::setBorderImageSource), // CSSPropertyID::CSSPropertyBorderImageSource
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBorderImageWidth, &ComputedStyle::borderImageWidth, &ComputedStyle::setBorderImageWidth), // CSSPropertyID::CSSPropertyBorderImageWidth
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyBoxDecorationBreak, &ComputedStyle::boxDecorationBreak, &ComputedStyle::setBoxDecorationBreak), // CSSPropertyID::CSSPropertyBoxDecorationBreak
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyBoxShadow, &ComputedStyle::boxShadow, &ComputedStyle::setBoxShadow), // CSSPropertyID::CSSPropertyBoxShadow
         new DiscreteWrapper(CSSPropertyID::CSSPropertyBoxSizing, &ComputedStyle::boxSizing, &ComputedStyle::setBoxSizing), // CSSPropertyID::CSSPropertyBoxSizing
         new DiscreteWrapper(CSSPropertyID::CSSPropertyBreakAfter, &ComputedStyle::breakAfter, &ComputedStyle::setBreakAfter), // CSSPropertyID::CSSPropertyBreakAfter
@@ -200,7 +201,9 @@ WrapperMap::WrapperMap()
         new DiscreteWrapper(CSSPropertyID::CSSPropertyHyphens, &ComputedStyle::hyphens, &ComputedStyle::setHyphens), // CSSPropertyID::CSSPropertyHyphens
         new DiscreteWrapper(CSSPropertyID::CSSPropertyImageOrientation, &ComputedStyle::imageOrientation, &ComputedStyle::setImageOrientation), // CSSPropertyID::CSSPropertyImageOrientation
         new DiscreteWrapper(CSSPropertyID::CSSPropertyImageRendering, &ComputedStyle::imageRendering, &ComputedStyle::setImageRendering), // CSSPropertyID::CSSPropertyImageRendering
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyImeMode, &ComputedStyle::imeMode, &ComputedStyle::setImeMode), // CSSPropertyID::CSSPropertyImeMode
         nullptr, // CSSPropertyID::CSSPropertyInherits - not animatable (descriptor only)
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyInitialLetter, &ComputedStyle::initialLetter, &ComputedStyle::setInitialLetter), // CSSPropertyID::CSSPropertyInitialLetter
         nullptr, // CSSPropertyID::CSSPropertyInitialValue - not animatable (descriptor only)
         nullptr, // CSSPropertyID::CSSPropertyInputSecurity - not animatable (needs triage)
         new DiscreteWrapper(CSSPropertyID::CSSPropertyInteractivity, &ComputedStyle::interactivity, &ComputedStyle::setInteractivity), // CSSPropertyID::CSSPropertyInteractivity
@@ -259,7 +262,9 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyOverrideColors - not animatable (descriptor only)
         nullptr, // CSSPropertyID::CSSPropertyPad - not animatable (descriptor only)
         nullptr, // CSSPropertyID::CSSPropertyPage - not animatable (needs triage)
+        nullptr, // CSSPropertyID::CSSPropertyPageSize - not animatable (descriptor only)
         new DiscreteWrapper(CSSPropertyID::CSSPropertyPaintOrder, &ComputedStyle::paintOrder, &ComputedStyle::setPaintOrder), // CSSPropertyID::CSSPropertyPaintOrder
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyPathLength, &ComputedStyle::pathLength, &ComputedStyle::setPathLength), // CSSPropertyID::CSSPropertyPathLength
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyPerspective, &ComputedStyle::perspective, &ComputedStyle::setPerspective), // CSSPropertyID::CSSPropertyPerspective
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyPerspectiveOriginX, &ComputedStyle::perspectiveOriginX, &ComputedStyle::setPerspectiveOriginX), // CSSPropertyID::CSSPropertyPerspectiveOriginX
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyPerspectiveOriginY, &ComputedStyle::perspectiveOriginY, &ComputedStyle::setPerspectiveOriginY), // CSSPropertyID::CSSPropertyPerspectiveOriginY
@@ -300,7 +305,6 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyShapeMargin, &ComputedStyle::shapeMargin, &ComputedStyle::setShapeMargin), // CSSPropertyID::CSSPropertyShapeMargin
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyShapeOutside, &ComputedStyle::shapeOutside, &ComputedStyle::setShapeOutside), // CSSPropertyID::CSSPropertyShapeOutside
         new DiscreteWrapper(CSSPropertyID::CSSPropertyShapeRendering, &ComputedStyle::shapeRendering, &ComputedStyle::setShapeRendering), // CSSPropertyID::CSSPropertyShapeRendering
-        nullptr, // CSSPropertyID::CSSPropertySize - not animatable (descriptor only)
         nullptr, // CSSPropertyID::CSSPropertySizeAdjust - not animatable (descriptor only)
         nullptr, // CSSPropertyID::CSSPropertySpeakAs - not animatable
         nullptr, // CSSPropertyID::CSSPropertySrc - not animatable (descriptor only)
@@ -397,7 +401,6 @@ WrapperMap::WrapperMap()
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyWebkitBorderHorizontalSpacing, &ComputedStyle::borderHorizontalSpacing, &ComputedStyle::setBorderHorizontalSpacing), // CSSPropertyID::CSSPropertyWebkitBorderHorizontalSpacing
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyWebkitBorderVerticalSpacing, &ComputedStyle::borderVerticalSpacing, &ComputedStyle::setBorderVerticalSpacing), // CSSPropertyID::CSSPropertyWebkitBorderVerticalSpacing
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxAlign - not animatable (legacy)
-        new DiscreteWrapper(CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak, &ComputedStyle::boxDecorationBreak, &ComputedStyle::setBoxDecorationBreak), // CSSPropertyID::CSSPropertyWebkitBoxDecorationBreak
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxDirection - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxFlex - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitBoxFlexGroup - not animatable (legacy)
@@ -413,7 +416,6 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyWebkitFontSizeDelta - not animatable (internal)
         nullptr, // CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore - not animatable (legacy)
-        new DiscreteWrapper(CSSPropertyID::CSSPropertyWebkitInitialLetter, &ComputedStyle::initialLetter, &ComputedStyle::setInitialLetter), // CSSPropertyID::CSSPropertyWebkitInitialLetter
         nullptr, // CSSPropertyID::CSSPropertyWebkitLineAlign - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitLineBoxContain - not animatable (legacy)
         nullptr, // CSSPropertyID::CSSPropertyWebkitLineClamp - not animatable (legacy)
@@ -634,6 +636,7 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyScrollPaddingBlock - not animatable (shorthand, has no animatable longhands)
         nullptr, // CSSPropertyID::CSSPropertyScrollPaddingInline - not animatable (shorthand, has no animatable longhands)
         nullptr, // CSSPropertyID::CSSPropertyScrollTimeline - not animatable (shorthand, has no animatable longhands)
+        nullptr, // CSSPropertyID::CSSPropertySize - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextAlignAll - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextBox - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyTextDecoration - shorthand, will perform fix-up below
@@ -741,6 +744,7 @@ WrapperMap::WrapperMap()
     m_wrappers[CSSPropertyID::CSSPropertyPlaceItems] = makeShorthandWrapper(CSSPropertyID::CSSPropertyPlaceItems, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyPlaceSelf] = makeShorthandWrapper(CSSPropertyID::CSSPropertyPlaceSelf, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyPositionTry] = makeShorthandWrapper(CSSPropertyID::CSSPropertyPositionTry, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertySize] = makeShorthandWrapper(CSSPropertyID::CSSPropertySize, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextAlignAll] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextAlignAll, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextBox] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextBox, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextDecoration] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextDecoration, m_wrappers);

@@ -978,3 +978,12 @@ What the package `gap-paint` left out. The full list, test by test, is groups 12
 | Removed: accessibility across processes | The frames of other processes in the tree (`AXLocalFrame`, the remote half of `AXRemoteFrame`) and the search in them (`AXCrossProcessSearch`). Margen runs in one process |
 | Removed: the code of other ports | The Cocoa, Windows and PlayStation branches and files, and `AXLiveRegionManager`, which only Cocoa used. None was compiled here |
 | Removed: properties nothing here reads | An object's pixels (`imageData`) and image description, its outline path (`elementPath`, `supportsPath`), its editing styles (`resolvedEditingStyles`), and the `AccessibleSetValueEvent`. Nothing in this port asks for them. Phase 2 restores, if a host wants one |
+
+## Renamed properties and second values (2026-12-22)
+
+| Stub | Reason | Removed by / Phase 2 restores |
+|---|---|---|
+| `initial-letter` has no `drop` and `raise` | The property has its standard name now. It reads `normal`, a number from 1, or that and a whole number from 1. Layout has one way to place the letter for a given pair of numbers | A value type with the two keywords, and the sink they stand for in the first-letter layout |
+| The second colour of `caret-color` is not painted | It is the colour of the text under a block caret. It is read, computed, inherited and blended in animations; the engine draws a bar caret only, which covers no text | `caret-shape: block` in the caret painter |
+| `ime-mode` has no effect | It is stored, computed and animated, for pages and tests that read it back. The property is obsolete in the draft, and the engine has no input method to tell | Nothing planned |
+| `text-overflow` takes one value | `clip`, `ellipsis` or a string. The draft also has two values, one for each side of the line, and `fade`; WebKit reads neither | Two values in `Style::TextOverflow`, and truncation at the start of a line in `InlineDisplayLineBuilder` |

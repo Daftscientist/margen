@@ -2359,6 +2359,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/outline/StyleOutlineOffset.h
 
     style/values/overflow/StyleBlockEllipsis.h
+    style/values/overflow/StyleTextOverflow.h
     style/values/overflow/StyleMaximumLines.h
     style/values/overflow/StyleOverflowClipMargin.h
     style/values/overflow/StyleScrollBehavior.h
@@ -2445,6 +2446,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/svg/StyleSVGPaint.h
     style/values/svg/StyleSVGPaintOrder.h
     style/values/svg/StyleSVGPathData.h
+    style/values/svg/StyleSVGPathLength.h
     style/values/svg/StyleSVGRadius.h
     style/values/svg/StyleSVGRadiusComponent.h
     style/values/svg/StyleSVGStrokeDasharray.h

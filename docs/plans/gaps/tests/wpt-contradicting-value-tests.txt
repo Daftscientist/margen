@@ -1,5 +1,6 @@
 wpt-case	css/css-color/parsing/opacity-auto-computed.tentative.html | Property opacity value 'auto'
 wpt-case	css/css-color/parsing/opacity-auto-valid.tentative.html | e.style['opacity'] = "auto" should set the property value
+wpt-case	css/css-text/parsing/line-break-invalid.html | e.style['line-break'] = "after-white-space" should not set the property value
 wpt-case	css/css-ui/parsing/cursor-computed.html | Property cursor value 'conic-gradient(from 3.1416rad at 20% 20%, red, blue), crosshair'
 wpt-case	css/css-ui/parsing/cursor-computed.html | Property cursor value 'linear-gradient(200grad, red 10%, blue calc(75% - 2px)), auto'
 wpt-case	css/css-ui/parsing/cursor-computed.html | Property cursor value 'radial-gradient(farthest-side at calc(5px + 10%), red, blue), pointer'

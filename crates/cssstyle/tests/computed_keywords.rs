@@ -169,3 +169,69 @@ fn palette_mix_computes_its_percentages() {
     ]);
     assert_eq!(computed_in_child("font-palette: palette-mix(light 30%, dark)", "", "font-palette"), "palette-mix(light 30%, dark 70%)");
 }
+
+#[test]
+fn box_decoration_break_is_one_property_under_two_names() {
+    check(&[("box-decoration-break", "clone", "clone"), ("-webkit-box-decoration-break", "clone", "clone")]);
+}
+
+#[test]
+fn initial_letter_is_one_property_under_two_names() {
+    check(&[("initial-letter", "1 2", "1 2"), ("initial-letter", "3", "3"), ("-webkit-initial-letter", "3 4", "3 4")]);
+    // The second number is whole, and a calc() below 1 is clamped to 1 (it is not `normal`).
+    check(&[("initial-letter", "1.23 calc(45.6)", "1.23 46"), ("initial-letter", "calc(0)", "1"), ("initial-letter", "2 calc(0)", "2 1")]);
+}
+
+#[test]
+fn margin_trim_computes_both_block_edges_to_block() {
+    check(&[
+        ("margin-trim", "block", "block"),
+        ("margin-trim", "block-end block-start", "block"),
+        ("margin-trim", "block-end", "block-end"),
+        ("margin-trim", "inline", "none"),
+    ]);
+}
+
+#[test]
+fn background_clip_keeps_border_area_with_text() {
+    // css/css-backgrounds/parsing/background-clip-computed.html
+    check(&[
+        ("background-clip", "border-area", "border-area"),
+        ("background-clip", "text border-area", "border-area text"),
+        ("background-clip", "border-area text, content-box", "border-area text, content-box"),
+    ]);
+}
+
+#[test]
+fn caret_color_drops_a_second_auto() {
+    // css/css-ui/parsing/caret-color-computed.html
+    check(&[
+        ("caret-color", "red", "rgb(255, 0, 0)"),
+        ("caret-color", "red auto", "rgb(255, 0, 0)"),
+        ("caret-color", "red rgb(0, 255, 0)", "rgb(255, 0, 0) rgb(0, 255, 0)"),
+        ("caret-color", "currentcolor currentcolor", "rgb(0, 0, 0) rgb(0, 0, 0)"),
+        ("caret-color", "red transparent", "rgb(255, 0, 0) rgba(0, 0, 0, 0)"),
+    ]);
+    assert_eq!(computed_in_child("caret-color: red blue", "", "caret-color"), "rgb(255, 0, 0) rgb(0, 0, 255)");
+}
+
+#[test]
+fn ime_mode_is_computed_as_written() {
+    check(&[("ime-mode", "disabled", "disabled"), ("ime-mode", "normal", "normal")]);
+}
+
+#[test]
+fn path_length_computes_to_pixels() {
+    check(&[("path-length", "none", "none"), ("path-length", "10px", "10px"), ("path-length", "2em", "80px")]);
+}
+
+#[test]
+fn text_overflow_keeps_its_string() {
+    // css/css-overflow/parsing/text-overflow-computed.html
+    check(&[("text-overflow", "ellipsis", "ellipsis"), ("text-overflow", "\"\"", "\"\""), ("text-overflow", "\"marker string\"", "\"marker string\"")]);
+}
+
+#[test]
+fn size_sets_width_and_height() {
+    check(&[("size", "10px 20px", "10px 20px"), ("size", "1em", "40px"), ("size", "auto", "auto")]);
+}

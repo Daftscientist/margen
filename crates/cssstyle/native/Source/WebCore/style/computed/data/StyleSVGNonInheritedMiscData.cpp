@@ -45,6 +45,7 @@ SVGNonInheritedMiscData::SVGNonInheritedMiscData()
     , floodColor(ComputedStyle::initialFloodColor())
     , lightingColor(ComputedStyle::initialLightingColor())
     , baselineShift(ComputedStyle::initialBaselineShift())
+    , pathLength(ComputedStyle::initialPathLength())
 {
 }
 
@@ -54,6 +55,7 @@ inline SVGNonInheritedMiscData::SVGNonInheritedMiscData(const SVGNonInheritedMis
     , floodColor(other.floodColor)
     , lightingColor(other.lightingColor)
     , baselineShift(other.baselineShift)
+    , pathLength(other.pathLength)
 {
 }
 
@@ -67,7 +69,8 @@ bool SVGNonInheritedMiscData::operator==(const SVGNonInheritedMiscData& other) c
     return floodOpacity == other.floodOpacity
         && floodColor == other.floodColor
         && lightingColor == other.lightingColor
-        && baselineShift == other.baselineShift;
+        && baselineShift == other.baselineShift
+        && pathLength == other.pathLength;
 }
 
 #if !LOG_DISABLED
@@ -77,6 +80,7 @@ void SVGNonInheritedMiscData::dumpDifferences(TextStream& ts, const SVGNonInheri
     LOG_IF_DIFFERENT(floodColor);
     LOG_IF_DIFFERENT(lightingColor);
     LOG_IF_DIFFERENT(baselineShift);
+    LOG_IF_DIFFERENT(pathLength);
 }
 #endif
 
@@ -86,6 +90,7 @@ TextStream& operator<<(TextStream& ts, const SVGNonInheritedMiscData& data)
     ts.dumpProperty("flood-color"_s, data.floodColor);
     ts.dumpProperty("lighting-color"_s, data.lightingColor);
     ts.dumpProperty("baseline-shift"_s, data.baselineShift);
+    ts.dumpProperty("path-length"_s, data.pathLength);
     return ts;
 }
 

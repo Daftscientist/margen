@@ -1224,7 +1224,7 @@ inline bool PropertyParserCustom::consumeBackgroundShorthand(CSSParserTokenRange
                     if (property == CSSPropertyBackgroundOrigin || property == CSSPropertyMaskOrigin)
                         originValue = value;
                     else if (property == CSSPropertyBackgroundClip)
-                        clipIsBorderArea = isValueID(value, CSSValueBorderArea);
+                        clipIsBorderArea = isValueID(value, CSSValueBorderArea) || value->isPair(); // The pair is "border-area text".
                     parsedLonghand[i] = true;
                     foundProperty = true;
                     longhands[i].append(value.releaseNonNull());

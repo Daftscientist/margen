@@ -25,6 +25,8 @@
 #pragma once
 
 #include "CSSKeywordValue.h"
+#include "CSSValuePair.h"
+#include "RenderStyleConstants.h"
 #include "StyleBuilderChecking.h"
 #include "StyleKeyword+Mappings.h"
 #include "StyleValueTypes.h"
@@ -43,6 +45,31 @@ template<typename T> requires std::is_enum_v<T> struct CSSValueConversion<T> {
         if (!keywordValue)
             return static_cast<T>(0);
         return fromCSSValueID<T>(keywordValue->valueID());
+    }
+};
+
+// background-clip also takes the pair "border-area text", which the parser always writes in this order.
+template<> struct CSSValueConversion<FillBox> {
+    FillBox operator()(BuilderState&, const CSSKeywordValue& value)
+    {
+        return fromCSSValueID<FillBox>(value.valueID());
+    }
+    FillBox operator()(BuilderState& state, const CSSValue& value)
+    {
+        if (auto* pair = dynamicDowncast<CSSValuePair>(value))
+            return isBorderAreaText(*pair) ? FillBox::BorderAreaText : FillBox::BorderBox;
+        RefPtr keywordValue = requiredDowncast<CSSKeywordValue>(state, value);
+        if (!keywordValue)
+            return FillBox::BorderBox;
+        return fromCSSValueID<FillBox>(keywordValue->valueID());
+    }
+
+private:
+    static bool isBorderAreaText(const CSSValuePair& pair)
+    {
+        auto* first = dynamicDowncast<CSSKeywordValue>(pair.first());
+        auto* second = dynamicDowncast<CSSKeywordValue>(pair.second());
+        return first && second && first->valueID() == CSSValueBorderArea && second->valueID() == CSSValueText;
     }
 };
 

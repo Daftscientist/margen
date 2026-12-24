@@ -94,7 +94,7 @@ std::optional<UnadjustedStyle> resolveTextControlInnerElementStyle(Element& elem
 
     if (isStrongPasswordTextField(element.shadowHost())) {
         newStyle->setFlexShrink(0);
-        newStyle->setTextOverflow(TextOverflow::Clip);
+        newStyle->setTextOverflow(CSS::Keyword::Clip { });
         newStyle->setOverflowX(Overflow::Hidden);
         newStyle->setOverflowY(Overflow::Hidden);
         newStyle->setFlexBasis(FlexBasis::Fixed { static_cast<float>(emToPx<int>(1, *newStyle)) });
@@ -123,7 +123,7 @@ std::optional<UnadjustedStyle> resolveTextControlPlaceholderElementStyle(Element
     styleStyle->setDisplay(controlElement->isPlaceholderVisible() ? DisplayType::BlockFlow : DisplayType::None);
 
     if (RefPtr inputElement = dynamicDowncast<HTMLInputElement>(controlElement)) {
-        styleStyle->setTextOverflow(inputElement->shouldTruncateText(*shadowHostStyle) ? TextOverflow::Ellipsis : TextOverflow::Clip);
+        styleStyle->setTextOverflow(inputElement->shouldTruncateText(*shadowHostStyle) ? TextOverflow { shadowHostStyle->textOverflow() } : TextOverflow { CSS::Keyword::Clip { } });
         styleStyle->setPaddingTop(0_css_px);
         styleStyle->setPaddingBottom(0_css_px);
     }
@@ -298,7 +298,7 @@ static ComputedStyle createInputInnerTextStyle(const HTMLInputElement& input, co
     textBlockStyle.setOverflowWrap(OverflowWrap::Normal);
     textBlockStyle.setOverflowX(Overflow::Hidden);
     textBlockStyle.setOverflowY(Overflow::Hidden);
-    textBlockStyle.setTextOverflow(input.shouldTruncateText(style) ? TextOverflow::Ellipsis : TextOverflow::Clip);
+    textBlockStyle.setTextOverflow(input.shouldTruncateText(style) ? TextOverflow { style.textOverflow() } : TextOverflow { CSS::Keyword::Clip { } });
 
     textBlockStyle.setDisplay(DisplayType::BlockFlow);
 
@@ -306,7 +306,7 @@ static ComputedStyle createInputInnerTextStyle(const HTMLInputElement& input, co
         textBlockStyle.setDisplay(DisplayType::InlineFlowRoot);
         textBlockStyle.setLogicalMaxWidth(100_css_percentage);
         textBlockStyle.setColor(WebCore::Color::black.colorWithAlphaByte(153));
-        textBlockStyle.setTextOverflow(TextOverflow::Clip);
+        textBlockStyle.setTextOverflow(CSS::Keyword::Clip { });
         textBlockStyle.setMaskLayers(MaskLayer { autoFillStrongPasswordMaskImage() });
         // A stacking context is needed for the mask.
         if (textBlockStyle.usedZIndex().isAuto())
