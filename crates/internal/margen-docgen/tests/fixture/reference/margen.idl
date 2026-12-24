@@ -16,7 +16,10 @@ dictionary WindowInit {
     readonly attribute Document document;
     readonly attribute long innerWidth;
     undefined advance(double ms);
+    undefined batch(BatchCallback callback);
 };
+
+callback BatchCallback = undefined ();
 
 [Package=margen] interface Engine {
     readonly attribute DOMString name;

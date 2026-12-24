@@ -1,0 +1,16 @@
+# What every C call uses and no interface has: strings and errors. The columns are the heading on the page, the name, one
+# sentence, and what else to know (may be empty). The declarations and the status codes come from margen/abi.h.
+Strings	margen_str	A piece of text you pass in.	The call only borrows it. It is UTF-8 and has a length, so it needs no zero at its end. With `data` as `NULL` it means null, which is not the same as empty.
+Strings	margen_str_from_cstr	Makes a `margen_str` from a C string.	It points at your bytes, so keep them until the call is over. `NULL` gives the null string.
+Strings	margen_string	A piece of text you get back.	It is yours: free it once. It is UTF-8 and ends with a zero, which `len` does not count. With `data` as `NULL` it means null.
+Strings	margen_string_free	Frees a `margen_string`.	Freeing a null string does nothing.
+Strings	margen_string_view	Lets you pass a `margen_string` back in.	It copies nothing, so free the string after the call.
+Strings	margen_str_slice	A list of texts you pass in.	
+Strings	margen_string_array	A list of texts you get back.	
+Strings	margen_string_array_free	Frees a `margen_string_array` with every string in it.	
+Errors	margen_status	What every call that can fail returns.	`MARGEN_OK` is 0. Any other number is an error.
+Errors	margen_last_error_message	Says what went wrong last on this thread.	Free the string. A call that works does not clear it.
+Errors	margen_last_error_name	Gives the name of the last error on this thread, such as `SyntaxError`.	Free the string.
+Errors	margen_last_error_code	Gives the status of the last error on this thread.	It is `MARGEN_OK` if nothing has failed yet.
+Errors	margen_status_name	Gives the name of a status, such as `SyntaxError`.	Do not free it. It is `NULL` for `MARGEN_OK`.
+Errors	margen_status_from_name	Gives the status for the name of an error.	It is `MARGEN_UNKNOWN_ERROR` for a name it does not know.

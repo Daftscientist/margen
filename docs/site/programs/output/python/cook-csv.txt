@@ -1,0 +1,3 @@
+Fruit,Price
+Lemon,0.40
+"Plum, ripe",0.30

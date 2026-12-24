@@ -4,14 +4,16 @@
 //! margen-docgen site     [--root DIR] [--out DIR]   the site, default target/margen-docs
 //! margen-docgen editor   [--root DIR] [--check]     crates/internal/margen-docgen/generated/editor
 //! margen-docgen examples [--root DIR] [--out DIR]   every example as a file to check, default target/margen-doc-examples
+//! margen-docgen programs [--root DIR]               the examples of the reference as programs, in docs/site/programs
 //! margen-docgen check    [--root DIR]               only check the sources
 //! ```
 
-use margen_docgen::{editor, site, Inputs};
+use margen_docgen::lang::Lang;
+use margen_docgen::{editor, site, trials, Inputs};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: margen-docgen <site|editor|examples|check> [--root DIR] [--out DIR] [--check]";
+const USAGE: &str = "usage: margen-docgen <site|editor|examples|programs|check> [--root DIR] [--out DIR] [--check]";
 
 fn write_all(out: &Path, files: &[(String, Vec<u8>)]) -> Result<(), String> {
     if out.exists() {
@@ -68,24 +70,48 @@ fn run() -> Result<(), String> {
     let mut root = PathBuf::from(".");
     let mut out: Option<PathBuf> = None;
     let mut check = false;
+    let mut options = site::Options::default();
     while let Some(a) = args.next() {
         match a.as_str() {
             "--root" => root = PathBuf::from(args.next().ok_or(USAGE)?),
             "--out" => out = Some(PathBuf::from(args.next().ok_or(USAGE)?)),
+            "--base" => options.base = args.next().ok_or(USAGE)?,
             "--check" => check = true,
             _ => return Err(USAGE.into()),
         }
     }
     let inputs = Inputs::for_checkout(&root);
+    if cmd == "programs" {
+        // Before the check that they are up to date, which `load` makes.
+        let docs = margen_docgen::read(&inputs)?;
+        for lang in margen_docgen::lang::Lang::SHOWN {
+            let path = inputs.site.join("programs").join(trials::path(lang));
+            std::fs::write(&path, trials::program(&docs, lang)?).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+            println!("wrote {}", path.display());
+            for member in trials::without(&docs, lang) {
+                println!("  no example of {member}");
+            }
+        }
+        return Ok(());
+    }
     let docs = margen_docgen::load(&inputs)?;
     match cmd.as_str() {
         "check" => {
-            let (described, all) = margen_docgen::pages::coverage_totals(&docs);
-            println!("documentation sources are consistent: {} interfaces, {described} of {all} members described", docs.api.interfaces.len());
+            // Building it finds what only shows in a whole page, such as an id used twice.
+            site::build(&docs, &site::Theme::load(&inputs.site.join("theme"))?, Some(&inputs.brand), &options)?;
+            for lang in Lang::SHOWN {
+                println!("{}: {} calls work, {} have an example that ran (the others are constants)", lang.title(), margen_docgen::status::calls(&docs, lang), docs.examples.count(lang));
+                for (member, result) in docs.examples.failed(lang) {
+                    println!("  {member} did not run: {result}");
+                }
+            }
+            for (name, words) in margen_docgen::word_counts(&docs, &inputs.site)? {
+                println!("{name}: {words} words");
+            }
         }
         "site" => {
             let theme = site::Theme::load(&inputs.site.join("theme"))?;
-            let files = site::build(&docs, &theme, Some(&inputs.brand))?;
+            let files = site::build(&docs, &theme, Some(&inputs.brand), &options)?;
             let out = out.unwrap_or_else(|| root.join("target/margen-docs"));
             write_all(&out, &files)?;
             println!("wrote {} files to {}", files.len(), out.display());

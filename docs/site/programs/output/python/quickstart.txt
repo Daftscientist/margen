@@ -1,0 +1,2 @@
+Hello from Python
+rgb(255, 0, 0)

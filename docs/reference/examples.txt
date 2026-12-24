@@ -1,0 +1,496 @@
+# Examples of members that have no page of their own in this folder, in the notation README.md explains. One block for each
+# member; margen-docgen writes the examples of attributes and of calls without arguments itself.
+
+AbortController.constructor
+  controller = new AbortController()
+  controller.abort()
+  signal = controller.signal
+  stopped = signal.aborted
+
+CSS.escape
+  name = CSS.escape("2 lemons")
+
+CSS.supports
+  yes = CSS.supports("display", "grid")
+
+CSSGroupingRule.deleteRule
+  rule.deleteRule(0)
+
+CSSGroupingRule.insertRule
+  at = rule.insertRule("b { color: red }")
+
+CSSKeyframesRule.appendRule
+  frames.appendRule("50% { top: 20px }")
+  count = frames.length
+
+CSSKeyframesRule.deleteRule
+  frames.deleteRule("from")
+  count = frames.length
+
+CSSKeyframesRule.findRule
+  last = frames.findRule("to")
+  text = last.cssText
+
+CSSKeyframesRule.item
+  first = frames.item(0)
+  text = first.cssText
+
+CSSRuleList.item
+  rule = rules.item(3)
+  text = rule.cssText
+
+CSSStyleRule.deleteRule
+  rule.deleteRule(0)
+
+CSSStyleRule.insertRule
+  at = rule.insertRule("& b { color: red }")
+
+CSSStyleSheet.addRule
+  sheet.addRule("b", "color: red")
+
+CSSStyleSheet.constructor
+  sheet = new CSSStyleSheet()
+  sheet.replaceSync("p { color: teal }")
+
+CSSStyleSheet.deleteRule
+  sheet.deleteRule(3)
+
+CSSStyleSheet.insertRule
+  at = sheet.insertRule("b { color: red }", 4)
+
+CSSStyleSheet.removeRule
+  sheet.removeRule(3)
+
+CSSStyleSheet.replaceSync
+  sheet = new CSSStyleSheet()
+  sheet.replaceSync("p { color: teal }")
+  rules = sheet.cssRules
+  count = rules.length
+
+CharacterData.after
+  text.after("!")
+
+CharacterData.appendData
+  text.appendData(" and pears")
+  data = text.data
+
+CharacterData.before
+  text.before("ripe ")
+
+CharacterData.deleteData
+  text.deleteData(0, 1)
+  data = text.data
+
+CharacterData.insertData
+  text.insertData(0, "ripe ")
+  data = text.data
+
+CharacterData.remove
+  text.remove()
+
+CharacterData.replaceData
+  text.replaceData(0, 2, "PL")
+  data = text.data
+
+CharacterData.replaceWith
+  text.replaceWith("limes")
+
+CharacterData.substringData
+  part = text.substringData(0, 4)
+
+Comment.constructor
+  comment = new Comment("Closed today")
+  data = comment.data
+
+DOMImplementation.createDocument
+  drawing = implementation.createDocument("http://www.w3.org/2000/svg", "svg")
+  root = drawing.documentElement
+
+DOMImplementation.createDocumentType
+  doctype = implementation.createDocumentType("html", "", "")
+  name = doctype.name
+
+DOMImplementation.createHTMLDocument
+  other = implementation.createHTMLDocument("Second page")
+  title = other.title
+
+DOMStringMap.deleteNamedProperty
+  data.deleteNamedProperty("price")
+
+DOMStringMap.namedItem
+  price = data.namedItem("price")
+
+DOMStringMap.setNamedItem
+  data.setNamedItem("price", "4")
+  price = data.namedItem("price")
+
+DocumentFragment.append
+  fragment.append("Fresh")
+  text = fragment.textContent
+
+DocumentFragment.constructor
+  fragment = new DocumentFragment()
+  fragment.append("Fresh")
+  text = fragment.textContent
+
+DocumentFragment.getElementById
+  found = fragment.getElementById("missing")
+
+DocumentFragment.moveBefore
+  first = fragment.firstChild
+  fragment.moveBefore(first, null)
+
+DocumentFragment.prepend
+  fragment.prepend("Fresh")
+  text = fragment.textContent
+
+DocumentFragment.querySelector
+  row = fragment.querySelector("p")
+  text = row.textContent
+
+DocumentFragment.querySelectorAll
+  rows = fragment.querySelectorAll("p")
+  count = rows.length
+
+DocumentFragment.replaceChildren
+  fragment.replaceChildren("Fresh")
+  text = fragment.textContent
+
+DocumentType.after
+  comment = document.createComment("Fresh")
+  doctype.after(comment)
+
+DocumentType.before
+  comment = document.createComment("Fresh")
+  doctype.before(comment)
+
+DocumentType.remove
+  doctype.remove()
+  gone = document.doctype
+
+DocumentType.replaceWith
+  comment = document.createComment("Fresh")
+  doctype.replaceWith(comment)
+
+FormData.append
+  data.append("fruit", "lime")
+
+FormData.constructor
+  data = new FormData()
+  data.append("fruit", "lime")
+  known = data.has("fruit")
+
+FormData.delete
+  data.delete("email")
+  known = data.has("email")
+
+FormData.has
+  known = data.has("email")
+
+FormData.set
+  data.set("email", "bea@fruit.example")
+
+HTMLButtonElement.setCustomValidity
+  button.setCustomValidity("Not yet")
+  message = button.validationMessage
+
+HTMLFieldSetElement.setCustomValidity
+  fieldset.setCustomValidity("Not yet")
+
+HTMLFormControlsCollection.item
+  first = controls.item(0)
+
+HTMLFormElement.item
+  first = form.item(0)
+
+HTMLFormElement.requestSubmit
+  form.requestSubmit()
+
+HTMLInputElement.setCustomValidity
+  input.setCustomValidity("Use your work address")
+  message = input.validationMessage
+
+HTMLInputElement.select
+  input.type = "text"
+  input.select()
+
+HTMLInputElement.selectionStart
+  input.type = "text"
+  input.setSelectionRange(0, 3)
+
+HTMLInputElement.setRangeText
+  input.type = "text"
+  input.setRangeText("bea", 0, 3)
+  value = input.value
+
+HTMLInputElement.setSelectionRange
+  input.type = "text"
+  input.setSelectionRange(0, 3)
+
+HTMLInputElement.stepDown
+  input.type = "number"
+  input.value = "5"
+  input.stepDown(2)
+  value = input.value
+
+HTMLInputElement.stepUp
+  input.type = "number"
+  input.value = "5"
+  input.stepUp(2)
+  value = input.value
+
+HTMLOptionsCollection.item
+  first = options.item(0)
+  value = first.value
+
+HTMLOptionsCollection.namedItem
+  found = options.namedItem("missing")
+
+HTMLOptionsCollection.remove
+  options.remove(0)
+  count = options.length
+
+HTMLOptionsCollection.setItem
+  options.setItem(0, null)
+  count = options.length
+
+HTMLOutputElement.setCustomValidity
+  output.setCustomValidity("Too much")
+
+HTMLSelectElement.item
+  first = select.item(0)
+  value = first.value
+
+HTMLSelectElement.namedItem
+  found = select.namedItem("missing")
+
+HTMLSelectElement.remove
+  select.remove(0)
+  count = select.length
+
+HTMLSelectElement.setCustomValidity
+  select.setCustomValidity("Sold out")
+  message = select.validationMessage
+
+HTMLSelectElement.setItem
+  select.setItem(0, null)
+  count = select.length
+
+HTMLTableElement.deleteRow
+  table.deleteRow(0)
+  rows = table.rows
+  count = rows.length
+
+HTMLTableElement.insertRow
+  row = table.insertRow(1)
+  at = row.rowIndex
+
+HTMLTableRowElement.deleteCell
+  row.deleteCell(0)
+  cells = row.cells
+  count = cells.length
+
+HTMLTableRowElement.insertCell
+  cell = row.insertCell(0)
+  cell.textContent = "New"
+
+HTMLTableSectionElement.deleteRow
+  body.deleteRow(0)
+  rows = body.rows
+  count = rows.length
+
+HTMLTableSectionElement.insertRow
+  row = body.insertRow(0)
+  at = row.sectionRowIndex
+
+HTMLTextAreaElement.setCustomValidity
+  textarea.setCustomValidity("Too short")
+  message = textarea.validationMessage
+
+HTMLTextAreaElement.setRangeText
+  textarea.setRangeText("Sweet", 0, 4)
+  value = textarea.value
+
+HTMLTextAreaElement.setSelectionRange
+  textarea.setSelectionRange(0, 4)
+  end = textarea.selectionEnd
+
+MediaList.appendMedium
+  media.appendMedium("print")
+  text = media.mediaText
+
+MediaList.deleteMedium
+  media.deleteMedium("(min-width: 600px)")
+  count = media.length
+
+MediaList.item
+  first = media.item(0)
+
+NamedNodeMap.getNamedItem
+  title = attributes.getNamedItem("title")
+  value = title.value
+
+NamedNodeMap.getNamedItemNS
+  title = attributes.getNamedItemNS(null, "title")
+  value = title.value
+
+NamedNodeMap.item
+  first = attributes.item(0)
+  name = first.name
+
+NamedNodeMap.removeNamedItem
+  title = attributes.removeNamedItem("title")
+  value = title.value
+
+NamedNodeMap.removeNamedItemNS
+  title = attributes.removeNamedItemNS(null, "title")
+  value = title.value
+
+NamedNodeMap.setNamedItem
+  lang = document.createAttribute("lang")
+  lang.value = "en"
+  attributes.setNamedItem(lang)
+
+NamedNodeMap.setNamedItemNS
+  lang = document.createAttribute("lang")
+  lang.value = "en"
+  attributes.setNamedItemNS(lang)
+
+Range.collapse
+  range.collapse(true)
+  empty = range.collapsed
+
+Range.compareBoundaryPoints
+  other = document.createRange()
+  order = range.compareBoundaryPoints(0, other)
+
+Range.compareNode
+  item = document.querySelector("#list li")
+  place = range.compareNode(item)
+
+Range.comparePoint
+  list = document.querySelector("#list")
+  place = range.comparePoint(list, 1)
+
+Range.constructor
+  range = new Range()
+  empty = range.collapsed
+
+Range.createContextualFragment
+  fragment = range.createContextualFragment("<li>Lime</li>")
+  text = fragment.textContent
+
+Range.insertNode
+  item = document.createElement("li")
+  range.insertNode(item)
+
+Range.intersectsNode
+  item = document.querySelector("#list li")
+  touches = range.intersectsNode(item)
+
+Range.isPointInRange
+  list = document.querySelector("#list")
+  inside = range.isPointInRange(list, 1)
+
+Range.selectNode
+  item = document.querySelector("#list li")
+  range.selectNode(item)
+  text = range.toString()
+
+Range.selectNodeContents
+  item = document.querySelector("#list li")
+  range.selectNodeContents(item)
+  text = range.toString()
+
+Range.setEnd
+  list = document.querySelector("#list")
+  range.setEnd(list, 1)
+  text = range.toString()
+
+Range.setEndAfter
+  item = document.querySelector("#list li")
+  range.setEndAfter(item)
+  text = range.toString()
+
+Range.setEndBefore
+  item = document.querySelector("#list li:last-child")
+  range.setEndBefore(item)
+  text = range.toString()
+
+Range.setStart
+  list = document.querySelector("#list")
+  range.setStart(list, 1)
+  text = range.toString()
+
+Range.setStartAfter
+  item = document.querySelector("#list li")
+  range.setStartAfter(item)
+  text = range.toString()
+
+Range.setStartBefore
+  item = document.querySelector("#list li:last-child")
+  range.setStartBefore(item)
+  text = range.toString()
+
+Range.surroundContents
+  item = document.querySelector("#list li")
+  range.selectNodeContents(item)
+  bold = document.createElement("b")
+  range.surroundContents(bold)
+  html = item.innerHTML
+
+ShadowRoot.elementFromPoint
+  found = root.elementFromPoint(10, 10)
+
+ShadowRoot.elementsFromPoint
+  found = root.elementsFromPoint(10, 10)
+
+ShadowRoot.setHTMLUnsafe
+  root.setHTMLUnsafe("<b>Hello</b>")
+  html = root.innerHTML
+
+StyleSheetList.item
+  sheet = sheets.item(0)
+  kind = sheet.type
+
+StyleSheetList.namedItem
+  sheet = sheets.namedItem("styles")
+
+SubmitEvent.constructor
+  submit = new SubmitEvent("submit")
+  type = submit.type
+
+Text.constructor
+  text = new Text("Fresh")
+  data = text.data
+
+Text.splitText
+  rest = text.splitText(2)
+  data = rest.data
+
+ToggleEvent.constructor
+  toggle = new ToggleEvent("toggle")
+  type = toggle.type
+
+TreeWalker.firstChild
+  first = walker.firstChild()
+
+TreeWalker.nextSibling
+  walker.firstChild()
+  next = walker.nextSibling()
+
+TreeWalker.previousSibling
+  walker.lastChild()
+  before = walker.previousSibling()
+
+TreeWalker.parentNode
+  walker.lastChild()
+  parent = walker.parentNode()
+
+TreeWalker.previousNode
+  walker.lastChild()
+  before = walker.previousNode()
+
+NodeIterator.previousNode
+  iterator.nextNode()
+  before = iterator.previousNode()

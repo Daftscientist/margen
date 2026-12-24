@@ -1,0 +1,157 @@
+# What each argument is, in a few words: the argument's name in snake_case, or Interface.member.name where one member
+# means something else by it, then the words. A name in "options" or "init" is a set of settings: `EventInit.bubbles`
+# says what one of them does. `bun:` before a name is for that language alone.
+bun:EventTarget.addEventListener.listener	your function
+Document.constructor.document	any document you have; the new one does not join its page
+Document.createElement.local_name	the name of the tag, such as `"li"`
+Document.createElement.options	only for custom elements
+Document.createProcessingInstruction.target	the name after `<?`
+Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+EventInit.bubbles	also tell the elements around it
+EventInit.cancelable	a listener may stop what would follow
+EventInit.composed	may leave a shadow tree
+EventListenerOptions.capture	run on the way down, before the element's own listeners
+AssignedNodesOptions.flatten	look through slots inside slots, and give the slot's own content when nothing fills it
+CSSStyleSheetInit.base_url	the address that relative addresses in the sheet start from
+CSSStyleSheetInit.disabled	start switched off
+CSSStyleSheetInit.media	the media the sheet is for, such as `"print"`
+EventInit.trusted	count as an event of the browser itself
+FocusOptions.focus_visible	whether to show that it has the focus
+FocusOptions.prevent_scroll	do not scroll to it
+FormDataEventInit.bubbles	also tell the elements around it
+FormDataEventInit.cancelable	a listener may stop what would follow
+FormDataEventInit.composed	may leave a shadow tree
+FormDataEventInit.form_data	the data of the form
+FormDataEventInit.trusted	count as an event of the browser itself
+GetHTMLOptions.serializable_shadow_roots	also write the shadow trees that allow it
+GetHTMLOptions.shadow_roots	the shadow trees to write as well
+GetRootNodeOptions.composed	go on past the shadow tree, up to the page
+MutationObserverInit.attribute_filter	the names of the attributes to watch; all when left out
+MutationObserverInit.attribute_old_value	also keep an attribute's value from before
+MutationObserverInit.attributes	watch attributes
+MutationObserverInit.character_data	watch text
+MutationObserverInit.character_data_old_value	also keep the text from before
+MutationObserverInit.child_list	watch for nodes that come and go
+MutationObserverInit.subtree	watch everything inside as well
+ShadowRootInit.mode	`"open"` or `"closed"`: whether `shadowRoot` gives it to others
+ShowPopoverOptions.source	the element that opened it
+StaticRangeInit.end_container	the node it ends in
+StaticRangeInit.end_offset	where in that node it ends, counted from 0
+StaticRangeInit.start_container	the node it starts in
+StaticRangeInit.start_offset	where in that node it starts, counted from 0
+SubmitEventInit.bubbles	also tell the elements around it
+SubmitEventInit.cancelable	a listener may stop what would follow
+SubmitEventInit.composed	may leave a shadow tree
+SubmitEventInit.submitter	the button that sends the form
+SubmitEventInit.trusted	count as an event of the browser itself
+ToggleEventInit.bubbles	also tell the elements around it
+ToggleEventInit.cancelable	a listener may stop what would follow
+ToggleEventInit.composed	may leave a shadow tree
+ToggleEventInit.new_state	`"open"` or `"closed"`, after the change
+ToggleEventInit.old_state	`"open"` or `"closed"`, before the change
+ToggleEventInit.source	the element that caused it
+ToggleEventInit.trusted	count as an event of the browser itself
+AddEventListenerOptions.capture	run on the way down, before the element's own listeners
+AddEventListenerOptions.passive	the listener will not cancel the event
+AddEventListenerOptions.once	run once, then remove it
+AddEventListenerOptions.signal	remove it when this signal aborts
+Window.batch.context	passed to your function as it is
+Window.batch.f	what to run
+Window.batch.function	what to run; it gets the window's document
+Window.batch.job	what to run
+Window.constructor.base_url	the page's own address, which others start from; `about:blank` when left out
+Window.constructor.color_scheme	`"light"` or `"dark"`; `"light"` when left out
+Window.constructor.content_type	`"text/html"` or an XML type; `"text/html"` when left out
+Window.constructor.device_pixel_ratio	how many device pixels make one CSS pixel; 1 when left out
+Window.constructor.engines	what to run on the page, such as `Style`; none when left out
+Window.constructor.height	in CSS pixels; 720 when left out
+Window.constructor.html	the page; empty when left out
+Window.constructor.media_type	`"screen"` or `"print"`; `"screen"` when left out
+Window.constructor.width	in CSS pixels; 1280 when left out
+announcement	what to say
+attr	the attribute to add or take away
+before	what to put it in front of; nothing means at the end
+bubbles	whether the event also reaches the elements around it
+callback	your function
+cancelable	whether a listener may refuse the event
+child	the child it is about
+class_names	one or more classes, with spaces between them
+condition_text	a condition, as in `@supports`
+count	how many characters
+data	the text
+deep	whether to copy everything inside as well
+descriptor	the property's name, kind of value and first value
+direction	`"forward"`, `"backward"` or `"none"`
+doctype	the doctype of the new document
+document	the page that the new object belongs to
+element	the element
+element_id	the id to look for
+element_name	the name to look for
+end	where it ends
+engine	the engine you ask about
+error	the message; an empty one means that all is well
+event	the event to send
+event_init_dict	the settings of the event
+f	your function, which takes the event
+filter	your function that says which nodes to show
+force	true only adds, false only takes away
+form	the form to collect from
+fragment	the HTML to read
+free_user_data	what frees `user_data` when the listener goes away, or `NULL`
+function	your function, which takes the event
+handle_event	your function
+how	which ends to compare: one of the constants of a range
+html	the HTML to read
+ident	the name to escape
+index	which one, counted from 0
+init	the settings
+key	the step, such as `"50%"`
+listener	your listener
+local_name	the name of the element or attribute
+n	how many steps
+name	the name
+namespace_uri	the namespace, or nothing for plain HTML
+new_medium	the media query to add
+new_parent	the element to put around it
+new_token	the word that takes its place
+node	the node
+nodes	what to put there: elements, or strings that become text
+offset	where to start, counted from 0
+old_medium	the media query to take away
+option	the option to put there
+options	extra settings
+other	the node to compare with
+position	`"beforebegin"`, `"afterbegin"`, `"beforeend"` or `"afterend"`
+prefix	the prefix of the namespace
+priority	`"important"` or nothing
+property	the CSS property, such as `"color"`
+pseudo_element	a part of the element, such as `"::before"`
+public_id	the public id of the doctype
+qualified_name	the name, such as `"href"`
+replacement	the text to put there
+root	where the walk starts
+rule	the CSS of the rule
+selection_mode	what to select after: `"select"`, `"start"`, `"end"` or `"preserve"`
+selector	the selector of the rule
+selectors	a CSS selector, such as `"a[href]"`
+signals	the signals to follow
+source_range	the range to compare with
+start	where it starts
+style	the declarations of the rule
+submitter	the button that sends the form
+system_id	the address of the doctype
+target	the node to watch
+text	the text
+title	the title of the new document
+to_start	true for the start of the range, false for its end
+token	the word
+tokens	one or more words
+type	the kind of event, such as `"click"`
+unit	the unit, such as `"word"`
+user_data	a pointer of yours, given to your function in every call
+value	the new value
+what_to_show	which kinds of node to show
+where	`"beforebegin"`, `"afterbegin"`, `"beforeend"` or `"afterend"`
+x	how far from the left, in pixels
+y	how far from the top, in pixels

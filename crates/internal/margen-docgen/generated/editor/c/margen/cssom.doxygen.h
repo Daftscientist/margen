@@ -1327,7 +1327,7 @@ margen_string margen_css_scope_rule_end(margen_css_scope_rule* self);
  * @return the declarations as text.
  *
  * @par Errors
- * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on a computed style, which is read-only.
+ * `MARGEN_NO_MODIFICATION_ALLOWED_ERR` when setting it on a computed style, which is read-only.
  *
  * @par Example
  * ```c
@@ -1366,7 +1366,7 @@ margen_string margen_css_style_declaration_css_text(margen_css_style_declaration
  * @return the declarations as text.
  *
  * @par Errors
- * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on a computed style, which is read-only.
+ * `MARGEN_NO_MODIFICATION_ALLOWED_ERR` when setting it on a computed style, which is read-only.
  *
  * @par Example
  * ```c
@@ -1570,7 +1570,7 @@ margen_status margen_css_style_declaration_get_property_priority(margen_css_styl
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) on a computed style, which is read-only.
+ * `MARGEN_NO_MODIFICATION_ALLOWED_ERR` on a computed style, which is read-only.
  *
  * @par Example
  * ```c
@@ -1610,7 +1610,7 @@ margen_status margen_css_style_declaration_set_property(margen_css_style_declara
  * @return the value the property had, or the empty string if it was not declared.
  *
  * @par Errors
- * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) on a computed style, which is read-only.
+ * `MARGEN_NO_MODIFICATION_ALLOWED_ERR` on a computed style, which is read-only.
  *
  * @par Example
  * ```c
