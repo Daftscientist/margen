@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       compare:
-        description: A commit whose Python and Bun packages the engine job measures too, for before and after on one machine
+        description: A commit (all 40 digits) whose Python and Bun packages the engine job measures too, for before and after on one machine
         required: false
 
 permissions:

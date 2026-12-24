@@ -2392,11 +2392,12 @@ Considered:
 - **One build per Python version**, with the full API. A little faster, for six or more wheels for each platform, and one more with every Python release.
 - **Compiling every member.** Constructors, dictionaries and unions cost microseconds in the engine as well, and their conversions are long. They stay in Python until a program shows the need.
 
-**Decision, Bun.** The foreign call was never the problem: it takes a few nanoseconds. Three calls for each string and three hand-overs for each new element were. Bun has a C compiler inside, which the package already used for functions that return a struct. A few lines of C now read a string in one call, and ask what a node is in the hand-over that made it. What a garbage collection finds is released in one hand-over.
+**Decision, Bun.** The foreign call was never the problem: it takes a few nanoseconds. Three calls for each string and four hand-overs for each new element were. Bun has a C compiler inside, which the package already used for functions that return a struct. A few lines of C now read a string in one call, and ask what a node is in the hand-over that made it. That leaves two for an element: one that makes it and one that releases it after a garbage collection.
 
 Considered for Bun:
 
 - **A Node-API addon**, as for Node. Something to compile and ship for each platform, where the package needs nothing today.
+- **Releasing everything that a garbage collection finds in one hand-over**, through the library's release queue. Built, and taken out again: all JavaScript threads share the queue, so a worker also ran the releases of other workers, and the engine freed their listeners on its thread. `bun:ffi` cannot take that call; a test with six workers failed every time. A job on the engine's thread is no way out, because it frees listeners on that thread. So the last reference to an object is given back by a call of its own from the thread that made the wrapper. Only extra references to an object that stays go together.
 - **Making the JavaScript thread the engine's**, which removes the hand-over. Other threads could then call only while that thread waits in the engine, so a program with workers would hang. Recorded in STUBS.md as an option that needs a design first.
 
 **Keyword arguments.** In Python, the last dictionary of a call is given as keyword arguments only when it is the call's options, not when an earlier argument is the same dictionary: `DOMQuad(p1, p2, p3, p4)` takes four points.
