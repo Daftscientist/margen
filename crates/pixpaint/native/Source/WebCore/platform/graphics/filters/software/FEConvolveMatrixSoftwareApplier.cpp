@@ -29,6 +29,7 @@
 #include "FEConvolveMatrix.h"
 #include "ImageBuffer.h"
 #include "PixelBuffer.h"
+#include <cmath>
 #include <wtf/ParallelJobs.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/WorkQueue.h>
@@ -105,7 +106,8 @@ inline uint8_t FEConvolveMatrixSoftwareApplier::clampRGBAValue(float channel, ui
         return 0;
     if (channel >= max)
         return max;
-    return channel;
+    // To the nearest value: a bias of 0.5 is 128 and not 127.
+    return std::lround(channel);
 }
 
 inline void FEConvolveMatrixSoftwareApplier::setDestinationPixels(const PixelBuffer& sourcePixelBuffer, PixelBuffer& destinationPixelBuffer, int& pixel, std::span<float> totals, float divisor, float bias, bool preserveAlphaValues)
