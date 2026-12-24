@@ -990,8 +990,11 @@ void InlineContentBreaker::ContinuousContent::appendToRunList(const InlineItem& 
 
 void InlineContentBreaker::ContinuousContent::resetTrailingTrimmableContent()
 {
-    if (!m_leadingTrimmableWidth)
+    // Only white space in front of all the content is leading white space, not the one between the words of unbreakable content
+    // (e.g. <span style="white-space: nowrap">some content</span>).
+    if (!m_leadingTrimmableWidth && !m_hasNonTrimmableContent)
         m_leadingTrimmableWidth = m_trailingTrimmableWidth;
+    m_hasNonTrimmableContent = true;
     m_trailingTrimmableWidth = { };
     m_isFullyTrimmable = false;
 }
@@ -1063,6 +1066,7 @@ void InlineContentBreaker::ContinuousContent::reset()
     m_hasTextContent = false;
     m_isTextOnlyContent = true;
     m_isFullyTrimmable = false;
+    m_hasNonTrimmableContent = false;
     m_hasTrailingWordSeparator = false;
     m_hasTrailingSoftHyphen = false;
     m_hasShapedContent = false;

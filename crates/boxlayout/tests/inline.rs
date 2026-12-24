@@ -296,3 +296,15 @@ fn justified_text_keeps_its_tab_stops() {
     let right = fragments.iter().map(|(r, _)| px(r.0 + r.2)).fold(0.0, f32::max);
     assert_eq!(right, 100.0);
 }
+
+#[test]
+fn a_space_inside_unbreakable_content_does_not_make_it_fit() {
+    // "aa " and "b c" are 60px together. Only the space between them can go away at the end of the line, the one in "b c" stays.
+    let height = |width: u32| {
+        let (doc, layout) =
+            laid_out(&format!("<div id=d style='width: {width}px'>aa <span style='white-space: nowrap'>b c</span></div>"));
+        border_box(&doc, &layout, "#d").3
+    };
+    assert_eq!(height(60), 10.0);
+    assert_eq!(height(55), 20.0);
+}
