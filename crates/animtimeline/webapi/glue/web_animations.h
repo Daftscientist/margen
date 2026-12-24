@@ -14,12 +14,14 @@
 #include "AnimationPlaybackEvent.h"
 #include "AnimationPlaybackEventInit.h"
 #include "AnimationTimeline.h"
+#include "AnimationsForHosts.h"
 #include "CSSAnimation.h"
 #include "CSSAnimationEvent.h"
 #include "CSSNumericValue.h"
 #include "CSSTransition.h"
 #include "CSSTransitionEvent.h"
 #include "CompositeOperation.h"
+#include "CompositeOperationOrAuto.h"
 #include "ComputedEffectTiming.h"
 #include "Document.h"
 #include "DocumentInlines.h"
@@ -31,7 +33,10 @@
 #include "FillMode.h"
 #include "GetAnimationsOptions.h"
 #include "IterationCompositeOperation.h"
+#include "KeyframeAnimationOptions.h"
 #include "KeyframeEffect.h"
+#include "KeyframeEffectOptions.h"
+#include "NodeDocument.h"
 #include "OptionalEffectTiming.h"
 #include "PlaybackDirection.h"
 #include "ScrollAxis.h"
@@ -226,6 +231,44 @@ template<> struct Out<margen_optional_composite_operation> {
     static margen_optional_composite_operation from(WebCore::CompositeOperation value) { return { true, Out<margen_composite_operation>::from(value) }; }
 };
 
+inline std::optional<WebCore::CompositeOperationOrAuto> enumFromC(margen_composite_operation_or_auto value)
+{
+    switch (value) {
+    case MARGEN_COMPOSITE_OPERATION_OR_AUTO_REPLACE:
+        return WebCore::CompositeOperationOrAuto::Replace;
+    case MARGEN_COMPOSITE_OPERATION_OR_AUTO_ADD:
+        return WebCore::CompositeOperationOrAuto::Add;
+    case MARGEN_COMPOSITE_OPERATION_OR_AUTO_ACCUMULATE:
+        return WebCore::CompositeOperationOrAuto::Accumulate;
+    case MARGEN_COMPOSITE_OPERATION_OR_AUTO_AUTO:
+        return WebCore::CompositeOperationOrAuto::Auto;
+    }
+    return std::nullopt;
+}
+
+template<> struct Out<margen_composite_operation_or_auto> {
+    static margen_composite_operation_or_auto from(WebCore::CompositeOperationOrAuto value)
+    {
+        switch (value) {
+        case WebCore::CompositeOperationOrAuto::Replace:
+            return MARGEN_COMPOSITE_OPERATION_OR_AUTO_REPLACE;
+        case WebCore::CompositeOperationOrAuto::Add:
+            return MARGEN_COMPOSITE_OPERATION_OR_AUTO_ADD;
+        case WebCore::CompositeOperationOrAuto::Accumulate:
+            return MARGEN_COMPOSITE_OPERATION_OR_AUTO_ACCUMULATE;
+        case WebCore::CompositeOperationOrAuto::Auto:
+            return MARGEN_COMPOSITE_OPERATION_OR_AUTO_AUTO;
+        default:
+            break;
+        }
+        return static_cast<margen_composite_operation_or_auto>(0);
+    }
+};
+template<> struct Out<margen_optional_composite_operation_or_auto> {
+    static margen_optional_composite_operation_or_auto from(const std::optional<WebCore::CompositeOperationOrAuto>& value) { return value ? margen_optional_composite_operation_or_auto { true, Out<margen_composite_operation_or_auto>::from(*value) } : margen_optional_composite_operation_or_auto { false, { } }; }
+    static margen_optional_composite_operation_or_auto from(WebCore::CompositeOperationOrAuto value) { return { true, Out<margen_composite_operation_or_auto>::from(value) }; }
+};
+
 inline std::optional<WebCore::FillMode> enumFromC(margen_fill_mode value)
 {
     switch (value) {
@@ -375,6 +418,8 @@ template<> struct Out<margen_optional_scroll_axis> {
 };
 
 template<> struct Out<margen_animation_array> : ArrayOut<margen_animation_array, margen_animation*> { };
+template<> struct Out<margen_computed_keyframe_array> : ArrayOut<margen_computed_keyframe_array, margen_computed_keyframe_result> { };
+template<> struct Out<margen_keyframe_property_array> : ArrayOut<margen_keyframe_property_array, margen_keyframe_property_result> { };
 
 template<> struct IDLForm<WebCore::WebAnimationTime> { using Type = WebCore::CSSNumberish; };
 
@@ -382,12 +427,58 @@ margen_status dictFromC(const margen_animation_event_init* in, WebCore::CSSAnima
 margen_status dictFromC(const margen_animation_playback_event_init* in, WebCore::AnimationPlaybackEventInit& out);
 margen_status dictFromC(const margen_document_timeline_options* in, WebCore::DocumentTimelineOptions& out);
 margen_status dictFromC(const margen_get_animations_options* in, WebCore::GetAnimationsOptions& out);
+margen_status dictFromC(const margen_keyframe* in, WebCore::KeyframeEffect::HostKeyframe& out);
+margen_status dictFromC(const margen_keyframe_animation_options* in, WebCore::KeyframeAnimationOptions& out);
+margen_status dictFromC(const margen_keyframe_effect_options* in, WebCore::KeyframeEffectOptions& out);
+margen_status dictFromC(const margen_keyframe_property* in, WebCore::KeyframeEffect::HostKeyframeProperty& out);
 margen_status dictFromC(const margen_optional_effect_timing* in, WebCore::OptionalEffectTiming& out);
 margen_status dictFromC(const margen_scroll_timeline_options* in, WebCore::ScrollTimelineOptions& out);
 margen_status dictFromC(const margen_timeline_range_offset* in, WebCore::TimelineRangeOffset& out);
 margen_status dictFromC(const margen_transition_event_init* in, WebCore::CSSTransitionEvent::Init& out);
 margen_status dictFromC(const margen_view_timeline_options* in, WebCore::ViewTimelineOptions& out);
+template<typename V> margen_status unionFromC(const margen_f64_or_keyframe_animation_options& in, std::optional<V>& out);
+template<typename V> margen_status unionFromC(const margen_f64_or_keyframe_effect_options& in, std::optional<V>& out);
 template<typename V> margen_status unionFromC(const margen_timeline_range_offset_or_string& in, std::optional<V>& out);
+
+template<typename V> margen_status unionFromC(const margen_f64_or_keyframe_animation_options& in, std::optional<V>& out)
+{
+    switch (in.tag) {
+    case MARGEN_F64_OR_KEYFRAME_ANIMATION_OPTIONS_F64: {
+        auto v_1 = in.value.f64_value;
+        out.emplace(WTF::InPlaceIndex<0>, v_1);
+        return MARGEN_OK;
+    }
+    case MARGEN_F64_OR_KEYFRAME_ANIMATION_OPTIONS_KEYFRAME_ANIMATION_OPTIONS: {
+        WebCore::KeyframeAnimationOptions v_1;
+        if (auto s = dictFromC(in.value.keyframe_animation_options, v_1)) return s;
+        out.emplace(WTF::InPlaceIndex<1>, WTF::move(v_1));
+        return MARGEN_OK;
+    }
+    default:
+        break;
+    }
+    return typeError("invalid union tag");
+}
+
+template<typename V> margen_status unionFromC(const margen_f64_or_keyframe_effect_options& in, std::optional<V>& out)
+{
+    switch (in.tag) {
+    case MARGEN_F64_OR_KEYFRAME_EFFECT_OPTIONS_F64: {
+        auto v_1 = in.value.f64_value;
+        out.emplace(WTF::InPlaceIndex<0>, v_1);
+        return MARGEN_OK;
+    }
+    case MARGEN_F64_OR_KEYFRAME_EFFECT_OPTIONS_KEYFRAME_EFFECT_OPTIONS: {
+        WebCore::KeyframeEffectOptions v_1;
+        if (auto s = dictFromC(in.value.keyframe_effect_options, v_1)) return s;
+        out.emplace(WTF::InPlaceIndex<1>, WTF::move(v_1));
+        return MARGEN_OK;
+    }
+    default:
+        break;
+    }
+    return typeError("invalid union tag");
+}
 
 template<typename V> margen_status unionFromC(const margen_timeline_range_offset_or_string& in, std::optional<V>& out)
 {
@@ -500,6 +591,162 @@ inline margen_status dictFromC(const margen_get_animations_options* in, WebCore:
     return MARGEN_OK;
 }
 
+inline margen_status dictFromC(const margen_keyframe* in, WebCore::KeyframeEffect::HostKeyframe& out)
+{
+    margen_keyframe c;
+    margen_keyframe_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("Keyframe.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_2 = optionalFromC(c.offset);
+    if (v_2 && !std::isfinite(*v_2)) return typeError("Keyframe.offset is not a finite number");
+    assignMember(out.offset, v_2);
+    auto v_3 = fromC(c.easing);
+    assignMember(out.easing, WTF::move(v_3));
+    auto v_4_c = enumFromC(c.composite);
+    if (!v_4_c) return typeError("Keyframe.composite is not a valid CompositeOperationOrAuto value");
+    auto v_4 = *v_4_c;
+    assignMember(out.composite, v_4);
+    WTF::Vector<WebCore::KeyframeEffect::HostKeyframeProperty> v_5;
+    if (!c.properties.items && c.properties.len) return nullArgument("Keyframe.properties");
+    v_5.reserveInitialCapacity(c.properties.len);
+    for (size_t i = 0; i < c.properties.len; ++i) {
+        WebCore::KeyframeEffect::HostKeyframeProperty v_6;
+        if (auto s = dictFromC(&c.properties.items[i], v_6)) return s;
+        v_5.append(WTF::move(v_6));
+    }
+    assignMember(out.properties, WTF::move(v_5));
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_keyframe_animation_options* in, WebCore::KeyframeAnimationOptions& out)
+{
+    margen_keyframe_animation_options c;
+    margen_keyframe_animation_options_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("KeyframeAnimationOptions.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.delay;
+    if (!std::isfinite(v_1)) return typeError("KeyframeAnimationOptions.delay is not a finite number");
+    assignMember(out.delay, v_1);
+    auto v_2 = c.end_delay;
+    if (!std::isfinite(v_2)) return typeError("KeyframeAnimationOptions.endDelay is not a finite number");
+    assignMember(out.endDelay, v_2);
+    auto v_3_c = enumFromC(c.fill);
+    if (!v_3_c) return typeError("KeyframeAnimationOptions.fill is not a valid FillMode value");
+    auto v_3 = *v_3_c;
+    assignMember(out.fill, v_3);
+    auto v_4 = c.iteration_start;
+    if (!std::isfinite(v_4)) return typeError("KeyframeAnimationOptions.iterationStart is not a finite number");
+    assignMember(out.iterationStart, v_4);
+    auto v_5 = c.iterations;
+    assignMember(out.iterations, v_5);
+    std::optional<WTF::Variant<double, WTF::String>> v_6;
+    if (auto s = unionFromC(c.duration, v_6)) return s;
+    assignMember(out.duration, WTF::move(*v_6));
+    auto v_7_c = enumFromC(c.direction);
+    if (!v_7_c) return typeError("KeyframeAnimationOptions.direction is not a valid PlaybackDirection value");
+    auto v_7 = *v_7_c;
+    assignMember(out.direction, v_7);
+    auto v_8 = fromC(c.easing);
+    assignMember(out.easing, WTF::move(v_8));
+    auto v_9_c = enumFromC(c.iteration_composite);
+    if (!v_9_c) return typeError("KeyframeAnimationOptions.iterationComposite is not a valid IterationCompositeOperation value");
+    auto v_9 = *v_9_c;
+    assignMember(out.iterationComposite, v_9);
+    auto v_10_c = enumFromC(c.composite);
+    if (!v_10_c) return typeError("KeyframeAnimationOptions.composite is not a valid CompositeOperation value");
+    auto v_10 = *v_10_c;
+    assignMember(out.composite, v_10);
+    auto v_12 = fromC(c.pseudo_element);
+    assignMember(out.pseudoElement, WTF::move(v_12));
+    auto v_13 = fromC(c.id);
+    assignMember(out.id, WTF::move(v_13));
+    if (c.timeline) {
+        if (!c.timeline) return nullArgument("KeyframeAnimationOptions.timeline");
+        WTF::Ref<WebCore::AnimationTimeline> v_14 { fromHandle<margen_animation_timeline>(c.timeline) };
+        assignMember(out.timeline, WTF::move(v_14));
+    } else if (c.has_timeline)
+        out.timeline.emplace(nullptr);
+    std::optional<WTF::Variant<WebCore::TimelineRangeOffset, WTF::String>> v_15;
+    if (auto s = unionFromC(c.range_start, v_15)) return s;
+    assignMember(out.rangeStart, WTF::move(*v_15));
+    std::optional<WTF::Variant<WebCore::TimelineRangeOffset, WTF::String>> v_16;
+    if (auto s = unionFromC(c.range_end, v_16)) return s;
+    assignMember(out.rangeEnd, WTF::move(*v_16));
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_keyframe_effect_options* in, WebCore::KeyframeEffectOptions& out)
+{
+    margen_keyframe_effect_options c;
+    margen_keyframe_effect_options_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("KeyframeEffectOptions.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.delay;
+    if (!std::isfinite(v_1)) return typeError("KeyframeEffectOptions.delay is not a finite number");
+    assignMember(out.delay, v_1);
+    auto v_2 = c.end_delay;
+    if (!std::isfinite(v_2)) return typeError("KeyframeEffectOptions.endDelay is not a finite number");
+    assignMember(out.endDelay, v_2);
+    auto v_3_c = enumFromC(c.fill);
+    if (!v_3_c) return typeError("KeyframeEffectOptions.fill is not a valid FillMode value");
+    auto v_3 = *v_3_c;
+    assignMember(out.fill, v_3);
+    auto v_4 = c.iteration_start;
+    if (!std::isfinite(v_4)) return typeError("KeyframeEffectOptions.iterationStart is not a finite number");
+    assignMember(out.iterationStart, v_4);
+    auto v_5 = c.iterations;
+    assignMember(out.iterations, v_5);
+    std::optional<WTF::Variant<double, WTF::String>> v_6;
+    if (auto s = unionFromC(c.duration, v_6)) return s;
+    assignMember(out.duration, WTF::move(*v_6));
+    auto v_7_c = enumFromC(c.direction);
+    if (!v_7_c) return typeError("KeyframeEffectOptions.direction is not a valid PlaybackDirection value");
+    auto v_7 = *v_7_c;
+    assignMember(out.direction, v_7);
+    auto v_8 = fromC(c.easing);
+    assignMember(out.easing, WTF::move(v_8));
+    auto v_9_c = enumFromC(c.iteration_composite);
+    if (!v_9_c) return typeError("KeyframeEffectOptions.iterationComposite is not a valid IterationCompositeOperation value");
+    auto v_9 = *v_9_c;
+    assignMember(out.iterationComposite, v_9);
+    auto v_10_c = enumFromC(c.composite);
+    if (!v_10_c) return typeError("KeyframeEffectOptions.composite is not a valid CompositeOperation value");
+    auto v_10 = *v_10_c;
+    assignMember(out.composite, v_10);
+    auto v_12 = fromC(c.pseudo_element);
+    assignMember(out.pseudoElement, WTF::move(v_12));
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_keyframe_property* in, WebCore::KeyframeEffect::HostKeyframeProperty& out)
+{
+    margen_keyframe_property c;
+    margen_keyframe_property_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("KeyframeProperty.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = fromC(c.name);
+    assignMember(out.name, WTF::move(v_1));
+    auto v_2 = fromC(c.value);
+    assignMember(out.value, WTF::move(v_2));
+    return MARGEN_OK;
+}
+
 inline margen_status dictFromC(const margen_optional_effect_timing* in, WebCore::OptionalEffectTiming& out)
 {
     margen_optional_effect_timing c;
@@ -567,7 +814,8 @@ inline margen_status dictFromC(const margen_scroll_timeline_options* in, WebCore
         if (!c.source) return nullArgument("ScrollTimelineOptions.source");
         WTF::Ref<WebCore::Element> v_1 { fromHandle<margen_element>(c.source) };
         assignMember(out.source, WTF::move(v_1));
-    }
+    } else if (c.has_source)
+        out.source.emplace(nullptr);
     auto v_2_c = enumFromC(c.axis);
     if (!v_2_c) return typeError("ScrollTimelineOptions.axis is not a valid ScrollAxis value");
     auto v_2 = *v_2_c;
@@ -671,6 +919,19 @@ template<> struct Out<margen_computed_effect_timing_result> {
     }
 };
 
+template<> struct Out<margen_computed_keyframe_result> {
+    template<typename D> static margen_computed_keyframe_result from(const D& value)
+    {
+        margen_computed_keyframe_result result { };
+        result.offset = Out<margen_optional_f64>::from(value.offset);
+        result.easing = Out<margen_string>::from(value.easing);
+        result.composite = Out<margen_composite_operation_or_auto>::from(value.composite);
+        result.properties = Out<margen_keyframe_property_array>::from(value.properties);
+        result.computed_offset = Out<double>::from(value.computedOffset);
+        return result;
+    }
+};
+
 template<> struct Out<margen_effect_timing_result> {
     template<typename D> static margen_effect_timing_result from(const D& value)
     {
@@ -686,5 +947,31 @@ template<> struct Out<margen_effect_timing_result> {
         return result;
     }
 };
+
+template<> struct Out<margen_keyframe_property_result> {
+    template<typename D> static margen_keyframe_property_result from(const D& value)
+    {
+        margen_keyframe_property_result result { };
+        result.name = Out<margen_string>::from(value.name);
+        result.value = Out<margen_string>::from(value.value);
+        return result;
+    }
+};
+
+// The members that need the document's animations to run: not MARGEN_OK for the document of a window without the Animations
+// engine, with what to add in the last error. Defined in animtimeline (AnimationsForHosts.cpp).
+margen_status needsAnimations(WebCore::Document&, WTF::ASCIILiteral member);
+
+// A time of the Web Animations API in milliseconds, or none. A percentage, which the times of a scroll-driven animation are,
+// is a CSS Typed OM object and has no form in C.
+template<typename T> WebCore::ExceptionOr<std::optional<double>> asNumber(const std::optional<T>& time)
+{
+    if (!time)
+        return std::optional<double> { };
+    auto value = static_cast<WebCore::CSSNumberish>(*time);
+    if (auto* milliseconds = std::get_if<double>(&value))
+        return std::optional<double> { *milliseconds };
+    return WebCore::Exception { WebCore::ExceptionCode::NotSupportedError, "the time is a percentage of a scroll-driven timeline, which the C API does not provide"_s };
+}
 
 } // namespace margen::glue

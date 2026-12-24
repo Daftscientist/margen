@@ -379,7 +379,7 @@ fn elem_out(e: &Ty) -> String {
             let Ty::Interface(n) = &**x else { unreachable!() };
             format!("Option<{}>", rty(n))
         }
-        Ty::Interface(n) => rty(n),
+        Ty::Interface(n) | Ty::Dictionary(n) => rty(n),
         Ty::Str { .. } => "String".into(),
         p if p.is_plain() => scalar_rust(p),
         _ => unreachable!("returned sequence of {e}"),
@@ -422,6 +422,7 @@ fn array_from_c(e: &Ty, r: &str) -> String {
             format!("{{ let v: Vec<_> = (0..{r}.len).map(|i| {wrap}).collect(); ffi::{a}_free({r}); v }}")
         }
         Ty::Enum(en) => format!("{{ let v: Vec<_> = (0..{r}.len).map(|i| {}::from_c(*{r}.items.add(i))).collect(); ffi::{a}_free({r}); v }}", rty(en)),
+        Ty::Dictionary(d) => format!("{{ let v: Vec<_> = (0..{r}.len).map(|i| {}::copy_result(&*{r}.items.add(i))).collect(); ffi::{a}_free({r}); v }}", rty(d)),
         _ => format!("take_array({r}.items, {r}.len, || ffi::{a}_free({r}))"),
     }
 }
@@ -569,7 +570,8 @@ fn dict_rust_fields(m: &Model, d: &str) -> Vec<(String, String, String, types::F
             Ty::Interface(n) | Ty::CallbackInterface(n) => (format!("Option<{}>", rty(n)), "None".into()),
             Ty::Nullable(x) if matches!(**x, Ty::Interface(_) | Ty::CallbackInterface(_)) => {
                 let (Ty::Interface(n) | Ty::CallbackInterface(n)) = &**x else { unreachable!() };
-                (format!("Option<{}>", rty(n)), "None".into())
+                let object = format!("Option<{}>", rty(n));
+                (if f.null_is_not_absent() { format!("Option<{object}>") } else { object }, "None".into())
             }
             Ty::Dictionary(n) => (format!("Option<Box<{}>>", rty(n)), "None".into()),
             Ty::Union(u) => (format!("Option<{}>", union_rust(u)), "None".into()),
@@ -649,7 +651,14 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
     let fields = dict_rust_fields(m, d);
     let _ = writeln!(o, "/// dictionary `{d}`. `Default` gives the IDL defaults.\n#[derive(Clone)]\npub struct {name} {{");
     for (n, t, _, f) in &fields {
-        let _ = writeln!(o, "    /// `{}`{}", f.idl_name, if f.required { " (required)" } else { "" });
+        let note = if f.required {
+            " (required)"
+        } else if f.null_is_not_absent() {
+            ": `Some(None)` is null, which is not the same as leaving it out"
+        } else {
+            ""
+        };
+        let _ = writeln!(o, "    /// `{}`{note}", f.idl_name);
         let _ = writeln!(o, "    pub {n}: {t},");
     }
     let _ = writeln!(o, "}}\n\nimpl Default for {name} {{\n    fn default() -> Self {{\n        {name} {{");
@@ -682,6 +691,9 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
                 Ty::Str { .. } if optional => format!("if let Some(v) = &self.{n} {{ c.{cn} = str_arg(v); }}"),
                 Ty::Str { .. } => format!("c.{cn} = str_arg(&self.{n});"),
                 Ty::Nullable(x) if matches!(**x, Ty::Str { .. }) => format!("c.{cn} = opt_str_arg(self.{n}.as_deref());"),
+                _ if f.null_is_not_absent() => {
+                    format!("if let Some(v) = &self.{n} {{ c.has_{raw} = true; c.{cn} = v.as_ref().map_or(core::ptr::null_mut(), |v| v.as_raw()); }}")
+                }
                 Ty::Interface(_) | Ty::CallbackInterface(_) | Ty::Nullable(_) if matches!(f.ty.inner(), Ty::Interface(_) | Ty::CallbackInterface(_)) => {
                     format!("if let Some(v) = &self.{n} {{ c.{cn} = v.as_raw(); }}")
                 }
@@ -705,7 +717,7 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
     }
     if output {
         let r = abi::dict_result(d);
-        let _ = writeln!(o, "\n    /// Copies a returned dictionary, then releases the C form.\n    pub unsafe fn take_result(mut r: ffi::{r}) -> Self {{\n        let mut out = Self::default();");
+        let _ = writeln!(o, "\n    /// Copies a returned dictionary.\n    pub unsafe fn copy_result(r: &ffi::{r}) -> Self {{\n        let mut out = Self::default();");
         let rfields = emit_c::dict_result_fields(m, d);
         for (_, cn, f) in &rfields {
             let Some((n, rt, _, _)) = fields.iter().find(|x| x.3.c_name == *cn) else { continue };
@@ -743,6 +755,7 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
                             "{{ let s = *r.{cn}.items.add(i); borrowed_str(ffi_runtime::margen_str {{ data: s.data, len: s.len }}).unwrap_or_default() }}"
                         ),
                         Ty::Enum(en) => format!("{}::from_c(*r.{cn}.items.add(i))", rty(en)),
+                        Ty::Dictionary(d) => format!("{}::copy_result(&*r.{cn}.items.add(i))", rty(d)),
                         _ => format!("*r.{cn}.items.add(i)"),
                     };
                     format!("if r.{cn}.items.is_null() {{ None }} else {{ Some((0..r.{cn}.len).map(|i| {item}).collect()) }}")
@@ -755,7 +768,7 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
             };
             let _ = writeln!(o, "        out.{n} = {expr};");
         }
-        let _ = writeln!(o, "        ffi::{r}_clear(&mut r);\n        out\n    }}");
+        let _ = writeln!(o, "        out\n    }}\n\n    /// Copies a returned dictionary, then releases the C form.\n    pub unsafe fn take_result(mut r: ffi::{r}) -> Self {{\n        let out = Self::copy_result(&r);\n        ffi::{r}_clear(&mut r);\n        out\n    }}");
     }
     let _ = writeln!(o, "}}\n");
 }

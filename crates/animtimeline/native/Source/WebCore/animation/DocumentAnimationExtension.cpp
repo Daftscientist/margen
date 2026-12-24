@@ -8,8 +8,10 @@
 #include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "CSSAnimation.h"
+#include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "Document.h"
 #include "DocumentTimeline.h"
 #include "Element.h"
@@ -155,6 +157,61 @@ StyleOriginatedTimelinesController* DocumentAnimationExtension::styleOriginatedT
     return extension ? extension->styleOriginatedTimelinesController() : nullptr;
 }
 
+bool DocumentAnimationExtension::runsAnimations(Document& document)
+{
+    auto* extension = resolve(document);
+    return !extension || extension->m_runsAnimations;
+}
+
+void DocumentAnimationExtension::setRunsAnimations(Document& document, bool runs)
+{
+    if (runsAnimations(document) != runs)
+        ensure(document).m_runsAnimations = runs;
+}
+
+// The pseudo-elements of an element that have a box of their own, and so animations of their own.
+static void resolveBoxPseudoElementStyles(Element& element, const Style::ComputedStyle& elementStyle)
+{
+    for (auto type : { PseudoElementType::Before, PseudoElementType::After, PseudoElementType::Marker }) {
+        if (!elementStyle.hasPseudoStyle(type) || (type == PseudoElementType::Marker && !elementStyle.display().isListItemType()))
+            continue;
+        element.computedStyle(Style::PseudoElementIdentifier { type });
+    }
+}
+
+void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& document)
+{
+    auto& style = DOMLayerRegistry::style();
+    auto descendants = composedTreeDescendants(document);
+    for (auto it = descendants.begin(), end = descendants.end(); it != end;) {
+        RefPtr element = dynamicDowncast<Element>(*it);
+        if (!element) {
+            it.traverseNext();
+            continue;
+        }
+        CheckedPtr computedStyle = element->isConnected() ? style.resolveComputedStyle(*element, ResolveComputedStyleMode::Normal) : nullptr;
+        if (!computedStyle || computedStyle->display() == Style::DisplayType::None) {
+            it.traverseNextSkippingChildren();
+            continue;
+        }
+        resolveBoxPseudoElementStyles(*element, *computedStyle);
+        it.traverseNext();
+    }
+}
+
+// The style change event getAnimations() makes first, so that the list has the animations of the style as it is now.
+static void updateStyleForAnimationList(Document& document)
+{
+    if (RefPtr owner = document.ownerElement())
+        protect(owner->document())->updateLayout();
+    document.updateStyleIfNeeded();
+    // Without a render tree there is no style update. A document whose time a host moves gets the event all the same; one that
+    // nothing drives (DOMImplementation.createHTMLDocument()) is not displayed and has no animations of its style.
+    CheckedPtr controller = DocumentAnimationExtension::timelinesController(document);
+    if (controller && controller->isDrivenByHost())
+        DocumentAnimationExtension::resolveStyleWithoutRenderTree(document);
+}
+
 // ElementAnimationExtension: ElementRareData's animation map.
 
 ElementAnimationExtension::ElementAnimationExtension() = default;
@@ -230,9 +287,7 @@ static Vector<Ref<WebAnimation>> animationLayerMatchingAnimations(Document& docu
     // For the list of animations to be current, we need to account for any pending CSS changes,
     // such as updates to CSS Animations and CSS Transitions. This requires updating layout as
     // well since resolving layout-dependent media queries could yield animations.
-    if (RefPtr owner = document.ownerElement())
-        protect(owner->document())->updateLayout();
-    document.updateStyleIfNeeded();
+    updateStyleForAnimationList(document);
 
     Vector<Ref<WebAnimation>> animations;
 
@@ -298,9 +353,7 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
     // such as updates to CSS Animations and CSS Transitions. This requires updating layout as
     // well since resolving layout-dependent media queries could yield animations.
     // FIXME: We might be able to use Style::Extractor which is more optimized.
-    if (RefPtr owner = document->ownerElement())
-        protect(owner->document())->updateLayout();
-    document->updateStyleIfNeeded();
+    updateStyleForAnimationList(document);
 
     Vector<Ref<WebAnimation>> animations;
     if (auto* effectStack = animationLayerKeyframeEffectStack(element)) {
@@ -515,6 +568,9 @@ static HashSet<AnimatableCSSProperty> applyCascadeAfterAnimation(Style::Computed
 // after-change style of descendants of an element with starting styles.
 ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, ComputedStyleHandle&& resolvedStyleHandle, const Style::ResolutionContext& resolutionContext)
 {
+    if (!DocumentAnimationExtension::runsAnimations(element.document()))
+        return WTF::move(resolvedStyleHandle);
+
     std::unique_ptr<Style::ComputedStyle> resolvedStyle { resolvedStyleHandle.release() };
     if (!resolvedStyle)
         return { };

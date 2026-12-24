@@ -19,6 +19,8 @@ from ._runtime import (
     OptionalU32, OwnedString, UnionType, check, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, number, number_slice_arg,
     optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
+from ._keyframes import ComputedKeyframe, Keyframe, PropertyIndexedKeyframes, keyframes_arg, keyframes_from
+from ._results import ResultDictionary, copy_nullable_string, copy_string, copy_union, dictionary_slice_arg, value_or_members
 
 _c = Library(abi.SIGNATURES)
 
@@ -37,6 +39,22 @@ AutofillButtonType = Literal["none", "credentials", "contacts", "strong-password
 AUTOFILL_BUTTON_TYPE = Enumeration("AutofillButtonType", ("none", "credentials", "contacts", "strong-password", "credit-card", "loading",))
 AutofillVisibility = Literal["normal", "visible", "hidden"]
 AUTOFILL_VISIBILITY = Enumeration("AutofillVisibility", ("normal", "visible", "hidden",))
+AnimationPlayState = Literal["idle", "running", "paused", "finished"]
+ANIMATION_PLAY_STATE = Enumeration("AnimationPlayState", ("idle", "running", "paused", "finished",))
+AnimationReplaceState = Literal["active", "removed", "persisted"]
+ANIMATION_REPLACE_STATE = Enumeration("AnimationReplaceState", ("active", "removed", "persisted",))
+CompositeOperation = Literal["replace", "add", "accumulate"]
+COMPOSITE_OPERATION = Enumeration("CompositeOperation", ("replace", "add", "accumulate",))
+CompositeOperationOrAuto = Literal["replace", "add", "accumulate", "auto"]
+COMPOSITE_OPERATION_OR_AUTO = Enumeration("CompositeOperationOrAuto", ("replace", "add", "accumulate", "auto",))
+FillMode = Literal["none", "forwards", "backwards", "both", "auto"]
+FILL_MODE = Enumeration("FillMode", ("none", "forwards", "backwards", "both", "auto",))
+IterationCompositeOperation = Literal["replace", "accumulate"]
+ITERATION_COMPOSITE_OPERATION = Enumeration("IterationCompositeOperation", ("replace", "accumulate",))
+PlaybackDirection = Literal["normal", "reverse", "alternate", "alternate-reverse"]
+PLAYBACK_DIRECTION = Enumeration("PlaybackDirection", ("normal", "reverse", "alternate", "alternate-reverse",))
+ScrollAxis = Literal["block", "inline", "x", "y"]
+SCROLL_AXIS = Enumeration("ScrollAxis", ("block", "inline", "x", "y",))
 ScrollBehavior = Literal["auto", "instant", "smooth"]
 SCROLL_BEHAVIOR = Enumeration("ScrollBehavior", ("auto", "instant", "smooth",))
 ScrollLogicalPosition = Literal["start", "center", "end", "nearest"]
@@ -51,13 +69,22 @@ class AddEventListenerOptions(dict):
     __slots__ = ()
 
 
-ADD_EVENT_LISTENER_OPTIONS = Dictionary(_c, "AddEventListenerOptions", abi.AddEventListenerOptionsC, "margen_add_event_listener_options_default", {
-    "capture": ("capture", bool, False, None, False, False),
-    "passive": ("passive", bool, False, "has_passive", False, False),
-    "once": ("once", bool, False, None, False, False),
-    "signal": ("signal", lambda x: handle_arg(x, AbortSignal), False, None, False, False),
-    "webkit_trusted_only": ("webkit_trusted_only", bool, False, None, False, False),
-})
+
+
+class AnimationEventInit(dict):
+    """`dictionary AnimationEventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class AnimationPlaybackEventInit(dict):
+    """`dictionary AnimationPlaybackEventInit`"""
+
+    __slots__ = ()
+
+
 
 
 class AriaNotifyOptions(dict):
@@ -66,10 +93,6 @@ class AriaNotifyOptions(dict):
     __slots__ = ()
 
 
-ARIA_NOTIFY_OPTIONS = Dictionary(_c, "AriaNotifyOptions", abi.AriaNotifyOptionsC, "margen_aria_notify_options_default", {
-    "priority": ("priority", ARIA_NOTIFICATION_PRIORITY.arg, False, "has_priority", False, False),
-    "interrupt": ("interrupt", ARIA_NOTIFICATION_INTERRUPT.arg, False, "has_interrupt", False, False),
-})
 
 
 class AssignedNodesOptions(dict):
@@ -78,9 +101,6 @@ class AssignedNodesOptions(dict):
     __slots__ = ()
 
 
-ASSIGNED_NODES_OPTIONS = Dictionary(_c, "AssignedNodesOptions", abi.AssignedNodesOptionsC, "margen_assigned_nodes_options_default", {
-    "flatten": ("flatten", bool, False, None, False, False),
-})
 
 
 class CSSStyleSheetInit(dict):
@@ -89,11 +109,6 @@ class CSSStyleSheetInit(dict):
     __slots__ = ()
 
 
-CSS_STYLE_SHEET_INIT = Dictionary(_c, "CSSStyleSheetInit", abi.CssStyleSheetInitC, "margen_css_style_sheet_init_default", {
-    "base_url": ("base_url", str_arg, False, None, False, False),
-    "media": ("media", lambda x: MEDIA_LIST_OR_STRING.arg(x), False, None, False, False),
-    "disabled": ("disabled", bool, False, None, False, False),
-})
 
 
 class CaretPositionFromPointOptions(dict):
@@ -102,9 +117,6 @@ class CaretPositionFromPointOptions(dict):
     __slots__ = ()
 
 
-CARET_POSITION_FROM_POINT_OPTIONS = Dictionary(_c, "CaretPositionFromPointOptions", abi.CaretPositionFromPointOptionsC, "margen_caret_position_from_point_options_default", {
-    "shadow_roots": ("shadow_roots", lambda x: handle_slice_arg(x, ShadowRoot), False, None, False, False),
-})
 
 
 class CheckVisibilityOptions(dict):
@@ -113,13 +125,14 @@ class CheckVisibilityOptions(dict):
     __slots__ = ()
 
 
-CHECK_VISIBILITY_OPTIONS = Dictionary(_c, "CheckVisibilityOptions", abi.CheckVisibilityOptionsC, "margen_check_visibility_options_default", {
-    "opacity_property": ("opacity_property", bool, False, None, False, False),
-    "visibility_property": ("visibility_property", bool, False, None, False, False),
-    "content_visibility_auto": ("content_visibility_auto", bool, False, None, False, False),
-    "check_opacity": ("check_opacity", bool, False, None, False, False),
-    "check_visibility_css": ("check_visibility_css", bool, False, None, False, False),
-})
+
+
+class ComputedEffectTiming(dict):
+    """`dictionary ComputedEffectTiming`"""
+
+    __slots__ = ()
+
+
 
 
 class DOMCSSCustomPropertyDescriptor(dict):
@@ -128,12 +141,6 @@ class DOMCSSCustomPropertyDescriptor(dict):
     __slots__ = ()
 
 
-DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = Dictionary(_c, "DOMCSSCustomPropertyDescriptor", abi.DomcssCustomPropertyDescriptorC, "margen_domcss_custom_property_descriptor_default", {
-    "name": ("name", str_arg, True, None, False, False),
-    "syntax": ("syntax", str_arg, False, None, False, False),
-    "inherits": ("inherits", bool, True, None, False, False),
-    "initial_value": ("initial_value", str_arg, False, None, False, False),
-})
 
 
 class DOMMatrixInit(dict):
@@ -142,6 +149,299 @@ class DOMMatrixInit(dict):
     __slots__ = ()
 
 
+
+
+class DOMPointInit(dict):
+    """`dictionary DOMPointInit`"""
+
+    __slots__ = ()
+
+
+
+
+class DOMQuadInit(dict):
+    """`dictionary DOMQuadInit`"""
+
+    __slots__ = ()
+
+
+
+
+class DOMRectInit(dict):
+    """`dictionary DOMRectInit`"""
+
+    __slots__ = ()
+
+
+
+
+class DocumentTimelineOptions(dict):
+    """`dictionary DocumentTimelineOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class EffectTiming(dict):
+    """`dictionary EffectTiming`"""
+
+    __slots__ = ()
+
+
+
+
+class ElementCreationOptions(dict):
+    """`dictionary ElementCreationOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class EventInit(dict):
+    """`dictionary EventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class EventListenerOptions(dict):
+    """`dictionary EventListenerOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class FocusOptions(dict):
+    """`dictionary FocusOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class FormDataEventInit(dict):
+    """`dictionary FormDataEventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class GetAnimationsOptions(dict):
+    """`dictionary GetAnimationsOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class GetHTMLOptions(dict):
+    """`dictionary GetHTMLOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class GetRootNodeOptions(dict):
+    """`dictionary GetRootNodeOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class ImportNodeOptions(dict):
+    """`dictionary ImportNodeOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class KeyframeAnimationOptions(dict):
+    """`dictionary KeyframeAnimationOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class KeyframeEffectOptions(dict):
+    """`dictionary KeyframeEffectOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class MutationObserverInit(dict):
+    """`dictionary MutationObserverInit`"""
+
+    __slots__ = ()
+
+
+
+
+class OptionalEffectTiming(dict):
+    """`dictionary OptionalEffectTiming`"""
+
+    __slots__ = ()
+
+
+
+
+class ScrollIntoViewOptions(dict):
+    """`dictionary ScrollIntoViewOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class ScrollTimelineOptions(dict):
+    """`dictionary ScrollTimelineOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class ScrollToOptions(dict):
+    """`dictionary ScrollToOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class ShadowRootInit(dict):
+    """`dictionary ShadowRootInit`"""
+
+    __slots__ = ()
+
+
+
+
+class ShowPopoverOptions(dict):
+    """`dictionary ShowPopoverOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class StaticRangeInit(dict):
+    """`dictionary StaticRangeInit`"""
+
+    __slots__ = ()
+
+
+
+
+class SubmitEventInit(dict):
+    """`dictionary SubmitEventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class TimelineRangeOffset(dict):
+    """`dictionary TimelineRangeOffset`"""
+
+    __slots__ = ()
+
+
+
+
+class ToggleEventInit(dict):
+    """`dictionary ToggleEventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class TogglePopoverOptions(dict):
+    """`dictionary TogglePopoverOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class TransitionEventInit(dict):
+    """`dictionary TransitionEventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class ViewTimelineOptions(dict):
+    """`dictionary ViewTimelineOptions`"""
+
+    __slots__ = ()
+
+
+ADD_EVENT_LISTENER_OPTIONS = Dictionary(_c, "AddEventListenerOptions", abi.AddEventListenerOptionsC, "margen_add_event_listener_options_default", {
+    "capture": ("capture", bool, False, None, False, False),
+    "passive": ("passive", bool, False, "has_passive", False, False),
+    "once": ("once", bool, False, None, False, False),
+    "signal": ("signal", lambda x: handle_arg(x, AbortSignal), False, None, False, False),
+    "webkit_trusted_only": ("webkit_trusted_only", bool, False, None, False, False),
+})
+ANIMATION_EVENT_INIT = Dictionary(_c, "AnimationEventInit", abi.AnimationEventInitC, "margen_animation_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "animation": ("animation", lambda x: optional_handle_arg(x, CSSAnimation), False, None, True, False),
+    "animation_name": ("animation_name", str_arg, False, None, False, False),
+    "elapsed_time": ("elapsed_time", number, False, None, False, False),
+    "pseudo_element": ("pseudo_element", str_arg, False, None, False, False),
+})
+ANIMATION_PLAYBACK_EVENT_INIT = Dictionary(_c, "AnimationPlaybackEventInit", abi.AnimationPlaybackEventInitC, "margen_animation_playback_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "current_time": ("current_time", lambda x: OptionalF64.make(x), False, None, True, False),
+    "timeline_time": ("timeline_time", lambda x: OptionalF64.make(x), False, None, True, False),
+})
+ARIA_NOTIFY_OPTIONS = Dictionary(_c, "AriaNotifyOptions", abi.AriaNotifyOptionsC, "margen_aria_notify_options_default", {
+    "priority": ("priority", ARIA_NOTIFICATION_PRIORITY.arg, False, "has_priority", False, False),
+    "interrupt": ("interrupt", ARIA_NOTIFICATION_INTERRUPT.arg, False, "has_interrupt", False, False),
+})
+ASSIGNED_NODES_OPTIONS = Dictionary(_c, "AssignedNodesOptions", abi.AssignedNodesOptionsC, "margen_assigned_nodes_options_default", {
+    "flatten": ("flatten", bool, False, None, False, False),
+})
+CSS_STYLE_SHEET_INIT = Dictionary(_c, "CSSStyleSheetInit", abi.CssStyleSheetInitC, "margen_css_style_sheet_init_default", {
+    "base_url": ("base_url", str_arg, False, None, False, False),
+    "media": ("media", lambda x: MEDIA_LIST_OR_STRING.arg(x), False, None, False, False),
+    "disabled": ("disabled", bool, False, None, False, False),
+})
+CARET_POSITION_FROM_POINT_OPTIONS = Dictionary(_c, "CaretPositionFromPointOptions", abi.CaretPositionFromPointOptionsC, "margen_caret_position_from_point_options_default", {
+    "shadow_roots": ("shadow_roots", lambda x: handle_slice_arg(x, ShadowRoot), False, None, False, False),
+})
+CHECK_VISIBILITY_OPTIONS = Dictionary(_c, "CheckVisibilityOptions", abi.CheckVisibilityOptionsC, "margen_check_visibility_options_default", {
+    "opacity_property": ("opacity_property", bool, False, None, False, False),
+    "visibility_property": ("visibility_property", bool, False, None, False, False),
+    "content_visibility_auto": ("content_visibility_auto", bool, False, None, False, False),
+    "check_opacity": ("check_opacity", bool, False, None, False, False),
+    "check_visibility_css": ("check_visibility_css", bool, False, None, False, False),
+})
+DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = Dictionary(_c, "DOMCSSCustomPropertyDescriptor", abi.DomcssCustomPropertyDescriptorC, "margen_domcss_custom_property_descriptor_default", {
+    "name": ("name", str_arg, True, None, False, False),
+    "syntax": ("syntax", str_arg, False, None, False, False),
+    "inherits": ("inherits", bool, True, None, False, False),
+    "initial_value": ("initial_value", str_arg, False, None, False, False),
+})
 DOM_MATRIX_INIT = Dictionary(_c, "DOMMatrixInit", abi.DomMatrixInitC, "margen_dom_matrix_init_default", {
     "a": ("a", number, False, "has_a", False, False),
     "b": ("b", number, False, "has_b", False, False),
@@ -167,103 +467,42 @@ DOM_MATRIX_INIT = Dictionary(_c, "DOMMatrixInit", abi.DomMatrixInitC, "margen_do
     "m44": ("m44", number, False, None, False, False),
     "is_2d": ("is_2d", bool, False, "has_is_2d", False, False),
 })
-
-
-class DOMPointInit(dict):
-    """`dictionary DOMPointInit`"""
-
-    __slots__ = ()
-
-
 DOM_POINT_INIT = Dictionary(_c, "DOMPointInit", abi.DomPointInitC, "margen_dom_point_init_default", {
     "x": ("x", number, False, None, False, False),
     "y": ("y", number, False, None, False, False),
     "z": ("z", number, False, None, False, False),
     "w": ("w", number, False, None, False, False),
 })
-
-
-class DOMQuadInit(dict):
-    """`dictionary DOMQuadInit`"""
-
-    __slots__ = ()
-
-
 DOM_QUAD_INIT = Dictionary(_c, "DOMQuadInit", abi.DomQuadInitC, "margen_dom_quad_init_default", {
     "p1": ("p1", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
     "p2": ("p2", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
     "p3": ("p3", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
     "p4": ("p4", lambda x: DOM_POINT_INIT.make(x), False, None, False, True),
 })
-
-
-class DOMRectInit(dict):
-    """`dictionary DOMRectInit`"""
-
-    __slots__ = ()
-
-
 DOM_RECT_INIT = Dictionary(_c, "DOMRectInit", abi.DomRectInitC, "margen_dom_rect_init_default", {
     "x": ("x", number, False, None, False, False),
     "y": ("y", number, False, None, False, False),
     "width": ("width", number, False, None, False, False),
     "height": ("height", number, False, None, False, False),
 })
-
-
-class ElementCreationOptions(dict):
-    """`dictionary ElementCreationOptions`"""
-
-    __slots__ = ()
-
-
+DOCUMENT_TIMELINE_OPTIONS = Dictionary(_c, "DocumentTimelineOptions", abi.DocumentTimelineOptionsC, "margen_document_timeline_options_default", {
+    "origin_time": ("origin_time", number, False, None, False, False),
+})
 ELEMENT_CREATION_OPTIONS = Dictionary(_c, "ElementCreationOptions", abi.ElementCreationOptionsC, "margen_element_creation_options_default", {
 })
-
-
-class EventInit(dict):
-    """`dictionary EventInit`"""
-
-    __slots__ = ()
-
-
 EVENT_INIT = Dictionary(_c, "EventInit", abi.EventInitC, "margen_event_init_default", {
     "bubbles": ("bubbles", bool, False, None, False, False),
     "cancelable": ("cancelable", bool, False, None, False, False),
     "composed": ("composed", bool, False, None, False, False),
     "trusted": ("trusted", bool, False, None, False, False),
 })
-
-
-class EventListenerOptions(dict):
-    """`dictionary EventListenerOptions`"""
-
-    __slots__ = ()
-
-
 EVENT_LISTENER_OPTIONS = Dictionary(_c, "EventListenerOptions", abi.EventListenerOptionsC, "margen_event_listener_options_default", {
     "capture": ("capture", bool, False, None, False, False),
 })
-
-
-class FocusOptions(dict):
-    """`dictionary FocusOptions`"""
-
-    __slots__ = ()
-
-
 FOCUS_OPTIONS = Dictionary(_c, "FocusOptions", abi.FocusOptionsC, "margen_focus_options_default", {
     "prevent_scroll": ("prevent_scroll", bool, False, None, False, False),
     "focus_visible": ("focus_visible", bool, False, "has_focus_visible", False, False),
 })
-
-
-class FormDataEventInit(dict):
-    """`dictionary FormDataEventInit`"""
-
-    __slots__ = ()
-
-
 FORM_DATA_EVENT_INIT = Dictionary(_c, "FormDataEventInit", abi.FormDataEventInitC, "margen_form_data_event_init_default", {
     "bubbles": ("bubbles", bool, False, None, False, False),
     "cancelable": ("cancelable", bool, False, None, False, False),
@@ -271,48 +510,59 @@ FORM_DATA_EVENT_INIT = Dictionary(_c, "FormDataEventInit", abi.FormDataEventInit
     "trusted": ("trusted", bool, False, None, False, False),
     "form_data": ("form_data", lambda x: handle_arg(x, FormData), True, None, False, False),
 })
-
-
-class GetHTMLOptions(dict):
-    """`dictionary GetHTMLOptions`"""
-
-    __slots__ = ()
-
-
+GET_ANIMATIONS_OPTIONS = Dictionary(_c, "GetAnimationsOptions", abi.GetAnimationsOptionsC, "margen_get_animations_options_default", {
+    "subtree": ("subtree", bool, False, None, False, False),
+})
 GET_HTML_OPTIONS = Dictionary(_c, "GetHTMLOptions", abi.GetHtmlOptionsC, "margen_get_html_options_default", {
     "serializable_shadow_roots": ("serializable_shadow_roots", bool, False, None, False, False),
     "shadow_roots": ("shadow_roots", lambda x: handle_slice_arg(x, ShadowRoot), False, None, False, False),
 })
-
-
-class GetRootNodeOptions(dict):
-    """`dictionary GetRootNodeOptions`"""
-
-    __slots__ = ()
-
-
 GET_ROOT_NODE_OPTIONS = Dictionary(_c, "GetRootNodeOptions", abi.GetRootNodeOptionsC, "margen_get_root_node_options_default", {
     "composed": ("composed", bool, False, None, False, False),
 })
-
-
-class ImportNodeOptions(dict):
-    """`dictionary ImportNodeOptions`"""
-
-    __slots__ = ()
-
-
 IMPORT_NODE_OPTIONS = Dictionary(_c, "ImportNodeOptions", abi.ImportNodeOptionsC, "margen_import_node_options_default", {
     "self_only": ("self_only", bool, False, None, False, False),
 })
-
-
-class MutationObserverInit(dict):
-    """`dictionary MutationObserverInit`"""
-
-    __slots__ = ()
-
-
+KEYFRAME = Dictionary(_c, "Keyframe", abi.KeyframeC, "margen_keyframe_default", {
+    "offset": ("offset", lambda x: OptionalF64.make(x), False, None, True, False),
+    "easing": ("easing", str_arg, False, None, False, False),
+    "composite": ("composite", COMPOSITE_OPERATION_OR_AUTO.arg, False, None, False, False),
+    "properties": ("properties", lambda x: dictionary_slice_arg(KEYFRAME_PROPERTY, x), False, None, False, False),
+})
+KEYFRAME_ANIMATION_OPTIONS = Dictionary(_c, "KeyframeAnimationOptions", abi.KeyframeAnimationOptionsC, "margen_keyframe_animation_options_default", {
+    "delay": ("delay", number, False, None, False, False),
+    "end_delay": ("end_delay", number, False, None, False, False),
+    "fill": ("fill", FILL_MODE.arg, False, None, False, False),
+    "iteration_start": ("iteration_start", number, False, None, False, False),
+    "iterations": ("iterations", number, False, None, False, False),
+    "duration": ("duration", lambda x: F64_OR_STRING.arg(x), False, None, False, False),
+    "direction": ("direction", PLAYBACK_DIRECTION.arg, False, None, False, False),
+    "easing": ("easing", str_arg, False, None, False, False),
+    "iteration_composite": ("iteration_composite", ITERATION_COMPOSITE_OPERATION.arg, False, None, False, False),
+    "composite": ("composite", COMPOSITE_OPERATION.arg, False, None, False, False),
+    "pseudo_element": ("pseudo_element", lambda x: optional_str_arg(x), False, None, True, False),
+    "id": ("id", str_arg, False, None, False, False),
+    "timeline": ("timeline", lambda x: optional_handle_arg(x, AnimationTimeline), False, "has_timeline", True, False),
+    "range_start": ("range_start", lambda x: TIMELINE_RANGE_OFFSET_OR_STRING.arg(x), False, None, False, False),
+    "range_end": ("range_end", lambda x: TIMELINE_RANGE_OFFSET_OR_STRING.arg(x), False, None, False, False),
+})
+KEYFRAME_EFFECT_OPTIONS = Dictionary(_c, "KeyframeEffectOptions", abi.KeyframeEffectOptionsC, "margen_keyframe_effect_options_default", {
+    "delay": ("delay", number, False, None, False, False),
+    "end_delay": ("end_delay", number, False, None, False, False),
+    "fill": ("fill", FILL_MODE.arg, False, None, False, False),
+    "iteration_start": ("iteration_start", number, False, None, False, False),
+    "iterations": ("iterations", number, False, None, False, False),
+    "duration": ("duration", lambda x: F64_OR_STRING.arg(x), False, None, False, False),
+    "direction": ("direction", PLAYBACK_DIRECTION.arg, False, None, False, False),
+    "easing": ("easing", str_arg, False, None, False, False),
+    "iteration_composite": ("iteration_composite", ITERATION_COMPOSITE_OPERATION.arg, False, None, False, False),
+    "composite": ("composite", COMPOSITE_OPERATION.arg, False, None, False, False),
+    "pseudo_element": ("pseudo_element", lambda x: optional_str_arg(x), False, None, True, False),
+})
+KEYFRAME_PROPERTY = Dictionary(_c, "KeyframeProperty", abi.KeyframePropertyC, "margen_keyframe_property_default", {
+    "name": ("name", str_arg, True, None, False, False),
+    "value": ("value", str_arg, True, None, False, False),
+})
 MUTATION_OBSERVER_INIT = Dictionary(_c, "MutationObserverInit", abi.MutationObserverInitC, "margen_mutation_observer_init_default", {
     "child_list": ("child_list", bool, False, None, False, False),
     "attributes": ("attributes", bool, False, "has_attributes", False, False),
@@ -322,40 +572,30 @@ MUTATION_OBSERVER_INIT = Dictionary(_c, "MutationObserverInit", abi.MutationObse
     "character_data_old_value": ("character_data_old_value", bool, False, "has_character_data_old_value", False, False),
     "attribute_filter": ("attribute_filter", lambda x: str_slice_arg(x), False, None, False, False),
 })
-
-
-class ScrollIntoViewOptions(dict):
-    """`dictionary ScrollIntoViewOptions`"""
-
-    __slots__ = ()
-
-
+OPTIONAL_EFFECT_TIMING = Dictionary(_c, "OptionalEffectTiming", abi.OptionalEffectTimingC, "margen_optional_effect_timing_default", {
+    "delay": ("delay", number, False, "has_delay", False, False),
+    "end_delay": ("end_delay", number, False, "has_end_delay", False, False),
+    "fill": ("fill", FILL_MODE.arg, False, "has_fill", False, False),
+    "iteration_start": ("iteration_start", number, False, "has_iteration_start", False, False),
+    "iterations": ("iterations", number, False, "has_iterations", False, False),
+    "duration": ("duration", lambda x: F64_OR_STRING.arg(x), False, None, False, True),
+    "direction": ("direction", PLAYBACK_DIRECTION.arg, False, "has_direction", False, False),
+    "easing": ("easing", str_arg, False, None, False, False),
+})
 SCROLL_INTO_VIEW_OPTIONS = Dictionary(_c, "ScrollIntoViewOptions", abi.ScrollIntoViewOptionsC, "margen_scroll_into_view_options_default", {
     "behavior": ("behavior", SCROLL_BEHAVIOR.arg, False, None, False, False),
     "block": ("block", SCROLL_LOGICAL_POSITION.arg, False, "has_block", False, False),
     "inline": ("inline_", SCROLL_LOGICAL_POSITION.arg, False, "has_inline_", False, False),
 })
-
-
-class ScrollToOptions(dict):
-    """`dictionary ScrollToOptions`"""
-
-    __slots__ = ()
-
-
+SCROLL_TIMELINE_OPTIONS = Dictionary(_c, "ScrollTimelineOptions", abi.ScrollTimelineOptionsC, "margen_scroll_timeline_options_default", {
+    "source": ("source", lambda x: optional_handle_arg(x, Element), False, "has_source", True, False),
+    "axis": ("axis", SCROLL_AXIS.arg, False, None, False, False),
+})
 SCROLL_TO_OPTIONS = Dictionary(_c, "ScrollToOptions", abi.ScrollToOptionsC, "margen_scroll_to_options_default", {
     "behavior": ("behavior", SCROLL_BEHAVIOR.arg, False, None, False, False),
     "left": ("left", number, False, "has_left", False, False),
     "top": ("top", number, False, "has_top", False, False),
 })
-
-
-class ShadowRootInit(dict):
-    """`dictionary ShadowRootInit`"""
-
-    __slots__ = ()
-
-
 SHADOW_ROOT_INIT = Dictionary(_c, "ShadowRootInit", abi.ShadowRootInitC, "margen_shadow_root_init_default", {
     "mode": ("mode", SHADOW_ROOT_MODE.arg, True, None, False, False),
     "delegates_focus": ("delegates_focus", bool, False, None, False, False),
@@ -364,39 +604,15 @@ SHADOW_ROOT_INIT = Dictionary(_c, "ShadowRootInit", abi.ShadowRootInitC, "margen
     "slot_assignment": ("slot_assignment", SLOT_ASSIGNMENT_MODE.arg, False, None, False, False),
     "reference_target": ("reference_target", str_arg, False, None, False, False),
 })
-
-
-class ShowPopoverOptions(dict):
-    """`dictionary ShowPopoverOptions`"""
-
-    __slots__ = ()
-
-
 SHOW_POPOVER_OPTIONS = Dictionary(_c, "ShowPopoverOptions", abi.ShowPopoverOptionsC, "margen_show_popover_options_default", {
     "source": ("source", lambda x: handle_arg(x, HTMLElement), False, None, False, False),
 })
-
-
-class StaticRangeInit(dict):
-    """`dictionary StaticRangeInit`"""
-
-    __slots__ = ()
-
-
 STATIC_RANGE_INIT = Dictionary(_c, "StaticRangeInit", abi.StaticRangeInitC, "margen_static_range_init_default", {
     "start_container": ("start_container", lambda x: handle_arg(x, Node), True, None, False, False),
     "start_offset": ("start_offset", integer, True, None, False, False),
     "end_container": ("end_container", lambda x: handle_arg(x, Node), True, None, False, False),
     "end_offset": ("end_offset", integer, True, None, False, False),
 })
-
-
-class SubmitEventInit(dict):
-    """`dictionary SubmitEventInit`"""
-
-    __slots__ = ()
-
-
 SUBMIT_EVENT_INIT = Dictionary(_c, "SubmitEventInit", abi.SubmitEventInitC, "margen_submit_event_init_default", {
     "bubbles": ("bubbles", bool, False, None, False, False),
     "cancelable": ("cancelable", bool, False, None, False, False),
@@ -404,14 +620,9 @@ SUBMIT_EVENT_INIT = Dictionary(_c, "SubmitEventInit", abi.SubmitEventInitC, "mar
     "trusted": ("trusted", bool, False, None, False, False),
     "submitter": ("submitter", lambda x: optional_handle_arg(x, HTMLElement), False, None, True, False),
 })
-
-
-class ToggleEventInit(dict):
-    """`dictionary ToggleEventInit`"""
-
-    __slots__ = ()
-
-
+TIMELINE_RANGE_OFFSET = Dictionary(_c, "TimelineRangeOffset", abi.TimelineRangeOffsetC, "margen_timeline_range_offset_default", {
+    "range_name": ("range_name", str_arg, False, None, False, False),
+})
 TOGGLE_EVENT_INIT = Dictionary(_c, "ToggleEventInit", abi.ToggleEventInitC, "margen_toggle_event_init_default", {
     "bubbles": ("bubbles", bool, False, None, False, False),
     "cancelable": ("cancelable", bool, False, None, False, False),
@@ -421,17 +632,24 @@ TOGGLE_EVENT_INIT = Dictionary(_c, "ToggleEventInit", abi.ToggleEventInitC, "mar
     "new_state": ("new_state", str_arg, False, None, False, False),
     "source": ("source", lambda x: optional_handle_arg(x, Element), False, None, True, False),
 })
-
-
-class TogglePopoverOptions(dict):
-    """`dictionary TogglePopoverOptions`"""
-
-    __slots__ = ()
-
-
 TOGGLE_POPOVER_OPTIONS = Dictionary(_c, "TogglePopoverOptions", abi.TogglePopoverOptionsC, "margen_toggle_popover_options_default", {
     "source": ("source", lambda x: handle_arg(x, HTMLElement), False, None, False, False),
     "force": ("force", bool, False, "has_force", False, False),
+})
+TRANSITION_EVENT_INIT = Dictionary(_c, "TransitionEventInit", abi.TransitionEventInitC, "margen_transition_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "animation": ("animation", lambda x: optional_handle_arg(x, CSSTransition), False, None, True, False),
+    "property_name": ("property_name", str_arg, False, None, False, False),
+    "elapsed_time": ("elapsed_time", number, False, None, False, False),
+    "pseudo_element": ("pseudo_element", str_arg, False, None, False, False),
+})
+VIEW_TIMELINE_OPTIONS = Dictionary(_c, "ViewTimelineOptions", abi.ViewTimelineOptionsC, "margen_view_timeline_options_default", {
+    "subject": ("subject", lambda x: handle_arg(x, Element), False, None, False, False),
+    "axis": ("axis", SCROLL_AXIS.arg, False, None, False, False),
+    "inset": ("inset", lambda x: STRING_OR_STRING_SEQUENCE.arg(x), False, None, False, False),
 })
 
 # Unions: the Python value's own type chooses the member.
@@ -467,6 +685,14 @@ EVENT_LISTENER_OPTIONS_OR_BOOL = UnionType("EventListenerOptions | bool", abi.Ev
 F64_OR_F64_SEQUENCE = UnionType("float | Sequence[float]", abi.F64OrF64SequenceC, (
     ("number", "f64_value", None, number, None),
     ("sequence", "f64_sequence", None, lambda x: number_slice_arg(x, c_double), None),
+))
+F64_OR_KEYFRAME_ANIMATION_OPTIONS = UnionType("float | KeyframeAnimationOptions", abi.F64OrKeyframeAnimationOptionsC, (
+    ("number", "f64_value", None, number, None),
+    ("dictionary", "keyframe_animation_options", None, lambda x: KEYFRAME_ANIMATION_OPTIONS.make(x), None),
+))
+F64_OR_KEYFRAME_EFFECT_OPTIONS = UnionType("float | KeyframeEffectOptions", abi.F64OrKeyframeEffectOptionsC, (
+    ("number", "f64_value", None, number, None),
+    ("dictionary", "keyframe_effect_options", None, lambda x: KEYFRAME_EFFECT_OPTIONS.make(x), None),
 ))
 F64_OR_STRING = UnionType("float | str", abi.F64OrStringC, (
     ("number", "f64_value", None, number, lambda x: x),
@@ -504,10 +730,61 @@ STRING_OR_STRING_SEQUENCE = UnionType("str | Sequence[str]", abi.StringOrStringS
     ("string", "string", None, str_arg, None),
     ("sequence", "string_sequence", None, lambda x: str_slice_arg(x), None),
 ))
+TIMELINE_RANGE_OFFSET_OR_STRING = UnionType("TimelineRangeOffset | str", abi.TimelineRangeOffsetOrStringC, (
+    ("dictionary", "timeline_range_offset", None, lambda x: TIMELINE_RANGE_OFFSET.make(x), None),
+    ("string", "string", None, str_arg, None),
+))
 TOGGLE_POPOVER_OPTIONS_OR_BOOL = UnionType("TogglePopoverOptions | bool", abi.TogglePopoverOptionsOrBoolC, (
     ("dictionary", "toggle_popover_options", None, lambda x: TOGGLE_POPOVER_OPTIONS.make(x), None),
     ("bool", "bool_value", None, bool, None),
 ))
+
+# Dictionaries that a member returns: plain dicts. A member that the engine left out is not there.
+COMPUTED_EFFECT_TIMING_RESULT = ResultDictionary(_c, "margen_computed_effect_timing_result_clear", {
+    "delay": ("delay", None, False),
+    "end_delay": ("end_delay", None, False),
+    "fill": ("fill", FILL_MODE.values.__getitem__, False),
+    "iteration_start": ("iteration_start", None, False),
+    "iterations": ("iterations", None, False),
+    "duration": ("duration", lambda x: copy_union(F64_OR_STRING, x), False),
+    "direction": ("direction", PLAYBACK_DIRECTION.values.__getitem__, False),
+    "easing": ("easing", copy_string, False),
+    "end_time": ("end_time", None, True),
+    "active_duration": ("active_duration", None, True),
+    "local_time": ("local_time", take_optional, False),
+    "progress": ("progress", take_optional, False),
+    "current_iteration": ("current_iteration", take_optional, False),
+})
+COMPUTED_KEYFRAME_RESULT = ResultDictionary(_c, "margen_computed_keyframe_result_clear", {
+    "offset": ("offset", take_optional, False),
+    "easing": ("easing", copy_string, False),
+    "composite": ("composite", COMPOSITE_OPERATION_OR_AUTO.values.__getitem__, False),
+    "properties": ("properties", lambda x: KEYFRAME_PROPERTY_RESULT.copy_list(x), False),
+    "computed_offset": ("computed_offset", None, False),
+})
+EFFECT_TIMING_RESULT = ResultDictionary(_c, "margen_effect_timing_result_clear", {
+    "delay": ("delay", None, False),
+    "end_delay": ("end_delay", None, False),
+    "fill": ("fill", FILL_MODE.values.__getitem__, False),
+    "iteration_start": ("iteration_start", None, False),
+    "iterations": ("iterations", None, False),
+    "duration": ("duration", lambda x: copy_union(F64_OR_STRING, x), False),
+    "direction": ("direction", PLAYBACK_DIRECTION.values.__getitem__, False),
+    "easing": ("easing", copy_string, False),
+})
+KEYFRAME_PROPERTY_RESULT = ResultDictionary(_c, "margen_keyframe_property_result_clear", {
+    "name": ("name", copy_string, False),
+    "value": ("value", copy_string, False),
+})
+
+
+def check_easing(place, easing):
+    """Raises the web's TypeError for an easing that is not one: an effect without a target takes it or refuses it. `place`
+    is the document, or what the keyframes are given to."""
+    node = place.target if isinstance(place, KeyframeEffect) else place
+    if node is not None:
+        KeyframeEffect(node.owner_document or node, None, None, easing=easing)
+
 
 # Callbacks: any callable. What the engine passes is converted before the call.
 EVENT_LISTENER = CallbackInterface(_c, "EventListener", "margen_event_listener", "handle_event", None, (c_void_p,), lambda event: (Event._borrow(event),))
@@ -1660,6 +1937,19 @@ class Document(Node):
         return wrap(_c.margen_document_style_sheets(self._ptr), StyleSheetList)
 
     @property
+    def timeline(self):
+        """`attribute DocumentTimeline timeline; (getter)`"""
+        result = c_void_p()
+        check(_c.margen_document_get_timeline(self._ptr, byref(result)))
+        return wrap(result.value, DocumentTimeline)
+
+    def get_animations(self):
+        """`sequence<WebAnimation> getAnimations()`"""
+        result = Array()
+        check(_c.margen_document_get_animations(self._ptr, byref(result)))
+        return take_handle_array(result, Animation, _c.margen_animation_array_free)
+
+    @property
     def scrolling_element(self):
         """`attribute Element? scrollingElement; (getter)`"""
         return wrap(_c.margen_document_scrolling_element(self._ptr), Element)
@@ -2531,6 +2821,18 @@ class Element(Node):
     def inner_html(self, value):
         check(_c.margen_element_set_inner_html(self._ptr, str_or_empty_arg(value)))
 
+    def get_animations(self, **options):
+        """`sequence<WebAnimation> getAnimations(optional GetAnimationsOptions options = {})`"""
+        result = Array()
+        check(_c.margen_element_get_animations(self._ptr, GET_ANIMATIONS_OPTIONS.optional_arg(options), byref(result)))
+        return take_handle_array(result, Animation, _c.margen_animation_array_free)
+
+    def animate(self, keyframes, options=None, **members):
+        """`WebAnimation animate(sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {})`"""
+        result = c_void_p()
+        check(_c.margen_element_animate(self._ptr, dictionary_slice_arg(KEYFRAME, keyframes_arg(keyframes, lambda easing: check_easing(self, easing))), F64_OR_KEYFRAME_ANIMATION_OPTIONS.optional_arg(value_or_members(options, members)), byref(result)))
+        return wrap(result.value, Animation)
+
     def get_client_rects(self):
         """`DOMRectList getClientRects()`"""
         result = c_void_p()
@@ -3195,6 +3497,12 @@ class ShadowRoot(DocumentFragment):
     def style_sheets(self):
         """`attribute StyleSheetList styleSheets; (getter)`"""
         return wrap(_c.margen_shadow_root_style_sheets(self._ptr), StyleSheetList)
+
+    def get_animations(self):
+        """`sequence<WebAnimation> getAnimations()`"""
+        result = Array()
+        check(_c.margen_shadow_root_get_animations(self._ptr, byref(result)))
+        return take_handle_array(result, Animation, _c.margen_animation_array_free)
 
 
 class StaticRange(AbstractRange):
@@ -9065,6 +9373,453 @@ class StyleSheetList(Handle):
         return list_iter(self)
 
 
+class Animation(EventTarget):
+    """`interface Animation : EventTarget`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_animation"
+    _downcast_name = "margen_animation_downcast"
+
+    @property
+    def id(self):
+        """`attribute DOMString id; (getter)`"""
+        return take_string(_c.margen_animation_id(self._ptr))
+
+    @id.setter
+    def id(self, value):
+        check(_c.margen_animation_set_id(self._ptr, str_arg(value)))
+
+    @property
+    def effect(self):
+        """`attribute AnimationEffect? effect; (getter)`"""
+        return wrap(_c.margen_animation_get_effect(self._ptr), AnimationEffect)
+
+    @effect.setter
+    def effect(self, value):
+        check(_c.margen_animation_set_effect(self._ptr, optional_handle_arg(value, AnimationEffect)))
+
+    @property
+    def timeline(self):
+        """`attribute AnimationTimeline? timeline; (getter)`"""
+        return wrap(_c.margen_animation_get_timeline(self._ptr), AnimationTimeline)
+
+    @timeline.setter
+    def timeline(self, value):
+        check(_c.margen_animation_set_timeline(self._ptr, optional_handle_arg(value, AnimationTimeline)))
+
+    @property
+    def start_time(self):
+        """`attribute CSSNumberish? startTime; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_animation_start_time(self._ptr, byref(result)))
+        return take_optional(result)
+
+    @start_time.setter
+    def start_time(self, value):
+        check(_c.margen_animation_set_start_time(self._ptr, OptionalF64.make(value)))
+
+    @property
+    def current_time(self):
+        """`attribute CSSNumberish? currentTime; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_animation_current_time(self._ptr, byref(result)))
+        return take_optional(result)
+
+    @current_time.setter
+    def current_time(self, value):
+        check(_c.margen_animation_set_current_time(self._ptr, OptionalF64.make(value)))
+
+    @property
+    def playback_rate(self):
+        """`attribute double playbackRate; (getter)`"""
+        return _c.margen_animation_playback_rate(self._ptr)
+
+    @playback_rate.setter
+    def playback_rate(self, value):
+        check(_c.margen_animation_set_playback_rate(self._ptr, number(value)))
+
+    @property
+    def overall_progress(self):
+        """`attribute double? overallProgress; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_animation_overall_progress(self._ptr, byref(result)))
+        return take_optional(result)
+
+    @property
+    def play_state(self):
+        """`attribute AnimationPlayState playState; (getter)`"""
+        return ANIMATION_PLAY_STATE.values[_c.margen_animation_get_play_state(self._ptr)]
+
+    @property
+    def replace_state(self):
+        """`attribute AnimationReplaceState replaceState; (getter)`"""
+        return ANIMATION_REPLACE_STATE.values[_c.margen_animation_get_replace_state(self._ptr)]
+
+    @property
+    def pending(self):
+        """`attribute boolean pending; (getter)`"""
+        return _c.margen_animation_pending(self._ptr)
+
+    def cancel(self):
+        """`undefined cancel()`"""
+        check(_c.margen_animation_cancel(self._ptr))
+
+    def finish(self):
+        """`undefined finish()`"""
+        check(_c.margen_animation_finish(self._ptr))
+
+    def play(self):
+        """`undefined play()`"""
+        check(_c.margen_animation_play(self._ptr))
+
+    def pause(self):
+        """`undefined pause()`"""
+        check(_c.margen_animation_pause(self._ptr))
+
+    def update_playback_rate(self, playback_rate):
+        """`undefined updatePlaybackRate(double playbackRate)`"""
+        check(_c.margen_animation_update_playback_rate(self._ptr, number(playback_rate)))
+
+    def reverse(self):
+        """`undefined reverse()`"""
+        check(_c.margen_animation_reverse(self._ptr))
+
+    def persist(self):
+        """`undefined persist()`"""
+        check(_c.margen_animation_persist(self._ptr))
+
+    def commit_styles(self):
+        """`undefined commitStyles()`"""
+        check(_c.margen_animation_commit_styles(self._ptr))
+
+    def __new__(cls, document, effect=None, timeline=MISSING):
+        """`constructor(optional AnimationEffect? effect = null)`; `constructor(AnimationEffect? effect, AnimationTimeline? timeline)`"""
+        if timeline is MISSING:
+            result = c_void_p()
+            check(_c.margen_animation_new(handle_arg(document, Document), optional_handle_arg(effect, AnimationEffect), byref(result)))
+            return wrap_new(result.value, cls)
+        result = c_void_p()
+        check(_c.margen_animation_new_effect_timeline(handle_arg(document, Document), optional_handle_arg(effect, AnimationEffect), optional_handle_arg(timeline, AnimationTimeline), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def range_start(self):
+        """`attribute DOMString rangeStart; (getter)`"""
+        return take_string(_c.margen_animation_range_start(self._ptr))
+
+    @range_start.setter
+    def range_start(self, value):
+        check(_c.margen_animation_set_range_start(self._ptr, str_arg(value)))
+
+    @property
+    def range_end(self):
+        """`attribute DOMString rangeEnd; (getter)`"""
+        return take_string(_c.margen_animation_range_end(self._ptr))
+
+    @range_end.setter
+    def range_end(self, value):
+        check(_c.margen_animation_set_range_end(self._ptr, str_arg(value)))
+
+
+class AnimationEffect(Handle):
+    """`interface AnimationEffect`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_animation_effect"
+
+    def get_timing(self):
+        """`EffectTiming getTiming()`"""
+        result = abi.EffectTimingResultC()
+        check(_c.margen_animation_effect_get_timing(self._ptr, byref(result)))
+        return EFFECT_TIMING_RESULT.take(result)
+
+    def get_computed_timing(self):
+        """`ComputedEffectTiming getComputedTiming()`"""
+        result = abi.ComputedEffectTimingResultC()
+        check(_c.margen_animation_effect_get_computed_timing(self._ptr, byref(result)))
+        return COMPUTED_EFFECT_TIMING_RESULT.take(result)
+
+    def update_timing(self, **options):
+        """`undefined updateTiming(optional OptionalEffectTiming timing = {})`"""
+        check(_c.margen_animation_effect_update_timing(self._ptr, OPTIONAL_EFFECT_TIMING.optional_arg(options)))
+
+
+class AnimationEvent(Event):
+    """`interface AnimationEvent : Event`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_animation_event"
+    _downcast_name = "margen_animation_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional AnimationEventInit animationEventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_animation_event_new(str_arg(type), ANIMATION_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def animation(self):
+        """`attribute CSSAnimation? animation; (getter)`"""
+        return wrap(_c.margen_animation_event_animation(self._ptr), CSSAnimation)
+
+    @property
+    def animation_name(self):
+        """`attribute DOMString animationName; (getter)`"""
+        return take_string(_c.margen_animation_event_animation_name(self._ptr))
+
+    @property
+    def elapsed_time(self):
+        """`attribute double elapsedTime; (getter)`"""
+        return _c.margen_animation_event_elapsed_time(self._ptr)
+
+    @property
+    def pseudo_element(self):
+        """`attribute DOMString pseudoElement; (getter)`"""
+        return take_string(_c.margen_animation_event_pseudo_element(self._ptr))
+
+
+class AnimationPlaybackEvent(Event):
+    """`interface AnimationPlaybackEvent : Event`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_animation_playback_event"
+    _downcast_name = "margen_animation_playback_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional AnimationPlaybackEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_animation_playback_event_new(str_arg(type), ANIMATION_PLAYBACK_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def current_time(self):
+        """`attribute CSSNumberish? currentTime; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_animation_playback_event_current_time(self._ptr, byref(result)))
+        return take_optional(result)
+
+    @property
+    def timeline_time(self):
+        """`attribute CSSNumberish? timelineTime; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_animation_playback_event_timeline_time(self._ptr, byref(result)))
+        return take_optional(result)
+
+
+class AnimationTimeline(Handle):
+    """`interface AnimationTimeline`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_animation_timeline"
+
+    @property
+    def current_time(self):
+        """`attribute CSSNumberish? currentTime; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_animation_timeline_current_time(self._ptr, byref(result)))
+        return take_optional(result)
+
+    @property
+    def duration(self):
+        """`attribute CSSNumberish? duration; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_animation_timeline_duration(self._ptr, byref(result)))
+        return take_optional(result)
+
+
+class CSSAnimation(Animation):
+    """`interface CSSAnimation : Animation`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_css_animation"
+    _downcast_name = "margen_css_animation_downcast"
+
+    @property
+    def animation_name(self):
+        """`attribute CSSOMString animationName; (getter)`"""
+        return take_string(_c.margen_css_animation_animation_name(self._ptr))
+
+
+class CSSTransition(Animation):
+    """`interface CSSTransition : Animation`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_css_transition"
+    _downcast_name = "margen_css_transition_downcast"
+
+    @property
+    def transition_property(self):
+        """`attribute CSSOMString transitionProperty; (getter)`"""
+        return take_string(_c.margen_css_transition_transition_property(self._ptr))
+
+
+class DocumentTimeline(AnimationTimeline):
+    """`interface DocumentTimeline : AnimationTimeline`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_document_timeline"
+    _downcast_name = "margen_document_timeline_downcast"
+
+    def __new__(cls, document, **options):
+        """`constructor(optional DocumentTimelineOptions options = {})`"""
+        result = c_void_p()
+        check(_c.margen_document_timeline_new(handle_arg(document, Document), DOCUMENT_TIMELINE_OPTIONS.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+
+class KeyframeEffect(AnimationEffect):
+    """`interface KeyframeEffect : AnimationEffect`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_keyframe_effect"
+    _downcast_name = "margen_keyframe_effect_downcast"
+
+    @property
+    def target(self):
+        """`attribute Element? target; (getter)`"""
+        return wrap(_c.margen_keyframe_effect_target(self._ptr), Element)
+
+    @target.setter
+    def target(self, value):
+        check(_c.margen_keyframe_effect_set_target(self._ptr, optional_handle_arg(value, Element)))
+
+    @property
+    def pseudo_element(self):
+        """`attribute CSSOMString? pseudoElement; (getter)`"""
+        return take_nullable_string(_c.margen_keyframe_effect_pseudo_element(self._ptr))
+
+    @pseudo_element.setter
+    def pseudo_element(self, value):
+        check(_c.margen_keyframe_effect_set_pseudo_element(self._ptr, optional_str_arg(value)))
+
+    @property
+    def iteration_composite(self):
+        """`attribute IterationCompositeOperation iterationComposite; (getter)`"""
+        return ITERATION_COMPOSITE_OPERATION.values[_c.margen_keyframe_effect_iteration_composite(self._ptr)]
+
+    @iteration_composite.setter
+    def iteration_composite(self, value):
+        check(_c.margen_keyframe_effect_set_iteration_composite(self._ptr, ITERATION_COMPOSITE_OPERATION.arg(value)))
+
+    @property
+    def composite(self):
+        """`attribute CompositeOperation composite; (getter)`"""
+        return COMPOSITE_OPERATION.values[_c.margen_keyframe_effect_composite(self._ptr)]
+
+    @composite.setter
+    def composite(self, value):
+        check(_c.margen_keyframe_effect_set_composite(self._ptr, COMPOSITE_OPERATION.arg(value)))
+
+    def __new__(cls, document, target=MISSING, keyframes=MISSING, options=None, **members):
+        """`constructor(KeyframeEffect source)`; `constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {})`"""
+        if target is MISSING:
+            result = c_void_p()
+            check(_c.margen_keyframe_effect_new_source(handle_arg(document, KeyframeEffect), byref(result)))
+            return wrap_new(result.value, cls)
+        result = c_void_p()
+        check(_c.margen_keyframe_effect_new(handle_arg(document, Document), optional_handle_arg(target, Element), dictionary_slice_arg(KEYFRAME, keyframes_arg(keyframes, lambda easing: check_easing(document, easing))), F64_OR_KEYFRAME_EFFECT_OPTIONS.optional_arg(value_or_members(options, members)), byref(result)))
+        return wrap_new(result.value, cls)
+
+    def get_keyframes(self):
+        """`sequence<ComputedKeyframe> getKeyframes()`"""
+        result = Array()
+        check(_c.margen_keyframe_effect_get_keyframes(self._ptr, byref(result)))
+        return keyframes_from(COMPUTED_KEYFRAME_RESULT.take_list(result, _c.margen_computed_keyframe_array_free))
+
+    def set_keyframes(self, keyframes):
+        """`undefined setKeyframes(sequence<Keyframe> keyframes)`"""
+        check(_c.margen_keyframe_effect_set_keyframes(self._ptr, dictionary_slice_arg(KEYFRAME, keyframes_arg(keyframes, lambda easing: check_easing(self, easing)))))
+
+
+class ScrollTimeline(AnimationTimeline):
+    """`interface ScrollTimeline : AnimationTimeline`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_scroll_timeline"
+    _downcast_name = "margen_scroll_timeline_downcast"
+
+    def __new__(cls, document, **options):
+        """`constructor(optional ScrollTimelineOptions options = {})`"""
+        result = c_void_p()
+        check(_c.margen_scroll_timeline_new(handle_arg(document, Document), SCROLL_TIMELINE_OPTIONS.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def source(self):
+        """`attribute Element? source; (getter)`"""
+        return wrap(_c.margen_scroll_timeline_source(self._ptr), Element)
+
+    @property
+    def axis(self):
+        """`attribute ScrollAxis axis; (getter)`"""
+        return SCROLL_AXIS.values[_c.margen_scroll_timeline_axis(self._ptr)]
+
+
+class TransitionEvent(Event):
+    """`interface TransitionEvent : Event`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_transition_event"
+    _downcast_name = "margen_transition_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional TransitionEventInit transitionEventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_transition_event_new(str_arg(type), TRANSITION_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def animation(self):
+        """`attribute CSSTransition? animation; (getter)`"""
+        return wrap(_c.margen_transition_event_animation(self._ptr), CSSTransition)
+
+    @property
+    def property_name(self):
+        """`attribute DOMString propertyName; (getter)`"""
+        return take_string(_c.margen_transition_event_property_name(self._ptr))
+
+    @property
+    def elapsed_time(self):
+        """`attribute double elapsedTime; (getter)`"""
+        return _c.margen_transition_event_elapsed_time(self._ptr)
+
+    @property
+    def pseudo_element(self):
+        """`attribute DOMString pseudoElement; (getter)`"""
+        return take_string(_c.margen_transition_event_pseudo_element(self._ptr))
+
+
+class ViewTimeline(ScrollTimeline):
+    """`interface ViewTimeline : ScrollTimeline`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_view_timeline"
+    _downcast_name = "margen_view_timeline_downcast"
+
+    def __new__(cls, document, **options):
+        """`constructor(optional ViewTimelineOptions options = {})`"""
+        result = c_void_p()
+        check(_c.margen_view_timeline_new(handle_arg(document, Document), VIEW_TIMELINE_OPTIONS.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def subject(self):
+        """`attribute Element? subject; (getter)`"""
+        return wrap(_c.margen_view_timeline_subject(self._ptr), Element)
+
+
 class CaretPosition(Handle):
     """`interface CaretPosition`"""
 
@@ -9938,6 +10693,15 @@ __all__ = [
     "AbortSignal",
     "AbstractRange",
     "AddEventListenerOptions",
+    "Animation",
+    "AnimationEffect",
+    "AnimationEvent",
+    "AnimationEventInit",
+    "AnimationPlayState",
+    "AnimationPlaybackEvent",
+    "AnimationPlaybackEventInit",
+    "AnimationReplaceState",
+    "AnimationTimeline",
     "AriaNotificationInterrupt",
     "AriaNotificationPriority",
     "AriaNotifyOptions",
@@ -9947,6 +10711,7 @@ __all__ = [
     "AutofillVisibility",
     "CDATASection",
     "CSS",
+    "CSSAnimation",
     "CSSConditionRule",
     "CSSContainerRule",
     "CSSCounterStyleRule",
@@ -9981,6 +10746,7 @@ __all__ = [
     "CSSStyleSheet",
     "CSSStyleSheetInit",
     "CSSSupportsRule",
+    "CSSTransition",
     "CSSViewTransitionRule",
     "CaretPosition",
     "CaretPositionFromPointOptions",
@@ -9988,6 +10754,10 @@ __all__ = [
     "CheckVisibilityOptions",
     "CommandEvent",
     "Comment",
+    "CompositeOperation",
+    "CompositeOperationOrAuto",
+    "ComputedEffectTiming",
+    "ComputedKeyframe",
     "CustomEvent",
     "DOMCSSCustomPropertyDescriptor",
     "DOMImplementation",
@@ -10008,7 +10778,10 @@ __all__ = [
     "Document",
     "DocumentFragment",
     "DocumentReadyState",
+    "DocumentTimeline",
+    "DocumentTimelineOptions",
     "DocumentType",
+    "EffectTiming",
     "Element",
     "ElementCreationOptions",
     "Event",
@@ -10016,10 +10789,12 @@ __all__ = [
     "EventListener",
     "EventListenerOptions",
     "EventTarget",
+    "FillMode",
     "FocusOptions",
     "FormData",
     "FormDataEvent",
     "FormDataEventInit",
+    "GetAnimationsOptions",
     "GetHTMLOptions",
     "GetRootNodeOptions",
     "HTMLAnchorElement",
@@ -10086,6 +10861,11 @@ __all__ = [
     "HTMLUListElement",
     "HTMLUnknownElement",
     "ImportNodeOptions",
+    "IterationCompositeOperation",
+    "Keyframe",
+    "KeyframeAnimationOptions",
+    "KeyframeEffect",
+    "KeyframeEffectOptions",
     "MediaList",
     "MutationCallback",
     "MutationObserver",
@@ -10096,12 +10876,17 @@ __all__ = [
     "NodeFilter",
     "NodeIterator",
     "NodeList",
+    "OptionalEffectTiming",
+    "PlaybackDirection",
     "ProcessingInstruction",
     "RadioNodeList",
     "Range",
+    "ScrollAxis",
     "ScrollBehavior",
     "ScrollIntoViewOptions",
     "ScrollLogicalPosition",
+    "ScrollTimeline",
+    "ScrollTimelineOptions",
     "ScrollToOptions",
     "ShadowRoot",
     "ShadowRootInit",
@@ -10115,10 +10900,15 @@ __all__ = [
     "SubmitEvent",
     "SubmitEventInit",
     "Text",
+    "TimelineRangeOffset",
     "ToggleEvent",
     "ToggleEventInit",
     "TogglePopoverOptions",
+    "TransitionEvent",
+    "TransitionEventInit",
     "TreeWalker",
     "ValidityState",
+    "ViewTimeline",
+    "ViewTimelineOptions",
     "XMLDocument",
 ]

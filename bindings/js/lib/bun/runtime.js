@@ -533,7 +533,7 @@ const namedProperties = {
 
 /** Writes a converted value into a member of a C struct. */
 function store(view, offset, kind, value) {
-  if (kind in STRUCTS) {   // a struct held by value
+  if (kind in STRUCTS || kind === 'optional_f64') {   // a struct held by value
     value.bytes.forEach((byte, i) => view.setUint8(offset + i, byte));
     return undefined;
   }
@@ -589,6 +589,15 @@ class Dictionary {
       if (`has_${member}` in offsets) view.setUint8(offsets[`has_${member}`], 1);
     }
     return made;
+  }
+
+  /** A slice of the dictionary, one struct after the other. */
+  slice(values) {
+    const items = listOf(values).map((value) => this.arg(value));
+    const { size } = layoutOf(this.c);
+    const all = new Uint8Array(size * items.length);
+    items.forEach((item, i) => all.set(item.bytes, i * size));
+    return words(all, items.length, items);
   }
 }
 

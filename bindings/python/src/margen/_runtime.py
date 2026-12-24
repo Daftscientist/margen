@@ -823,7 +823,11 @@ class Dictionary:
                 if required and not nullable:
                     raise TypeError(f"{self.name} needs a value for {key!r}")
                 if nullable:
-                    setattr(result, c_name, None)
+                    # An optional number is a struct, and one that was just made says that there is none.
+                    held = getattr(result, c_name)
+                    setattr(result, c_name, type(held)() if isinstance(held, ctypes.Structure) else None)
+                    if flag:
+                        setattr(result, flag, True)
                 continue
             converted = convert(value)
             keep.append(converted)

@@ -139,9 +139,9 @@ impl Timing {
         Timing { duration: Some(Duration::Millis(millis)), ..Timing::default() }
     }
 
-    fn raw(&self) -> margen_timing {
+    fn raw(&self) -> margen_animtimeline_timing {
         let mut present = 0;
-        let mut timing = margen_timing {
+        let mut timing = margen_animtimeline_timing {
             present: 0,
             delay: 0.0,
             end_delay: 0.0,
@@ -300,7 +300,7 @@ impl AnimationError {
     /// The web's name of the exception: `"TypeError"`, `"InvalidStateError"`, `"SyntaxError"`...
     pub fn name(&self) -> &'static str {
         // SAFETY: the shim answers with a static string.
-        run(|| unsafe { core::ffi::CStr::from_ptr(margen_animation_exception_name(self.0)) }).to_str().unwrap_or("Error")
+        run(|| unsafe { core::ffi::CStr::from_ptr(margen_animtimeline_exception_name(self.0)) }).to_str().unwrap_or("Error")
     }
 }
 
@@ -316,20 +316,20 @@ impl core::error::Error for AnimationError {}
 /// must live as long as they are used.
 struct KeyframeArrays {
     #[allow(dead_code)] // only owned: the raw keyframes point into it
-    properties: Vec<Vec<margen_keyframe_property>>,
-    keyframes: Vec<margen_keyframe>,
+    properties: Vec<Vec<margen_animtimeline_keyframe_property>>,
+    keyframes: Vec<margen_animtimeline_keyframe>,
 }
 
 impl KeyframeArrays {
     /// Borrows the text of `keyframes`: keep them alive as long as the result is used.
     fn new(keyframes: &[Keyframe]) -> KeyframeArrays {
-        let properties: Vec<Vec<margen_keyframe_property>> = keyframes
+        let properties: Vec<Vec<margen_animtimeline_keyframe_property>> = keyframes
             .iter()
             .map(|keyframe| {
                 keyframe
                     .properties
                     .iter()
-                    .map(|(name, value)| margen_keyframe_property {
+                    .map(|(name, value)| margen_animtimeline_keyframe_property {
                         name: name.as_ptr() as *const c_char,
                         name_len: name.len(),
                         value: value.as_ptr() as *const c_char,
@@ -341,7 +341,7 @@ impl KeyframeArrays {
         let raw = keyframes
             .iter()
             .zip(&properties)
-            .map(|(keyframe, properties)| margen_keyframe {
+            .map(|(keyframe, properties)| margen_animtimeline_keyframe {
                 has_offset: keyframe.offset.is_some() as c_int,
                 offset: keyframe.offset.unwrap_or(0.0),
                 easing: keyframe.easing.as_deref().unwrap_or("").as_ptr() as *const c_char,
@@ -361,7 +361,7 @@ fn create(element: &Node, keyframes: &[Keyframe], options: &AnimateOptions, play
         let raw_keyframes = KeyframeArrays::new(keyframes);
         let id = options.id.as_deref().unwrap_or("");
         let pseudo_element = options.pseudo_element.as_deref().unwrap_or("");
-        let request = margen_animate_request {
+        let request = margen_animtimeline_animate_request {
             keyframes: raw_keyframes.keyframes.as_ptr(),
             keyframe_count: raw_keyframes.keyframes.len(),
             timing: options.timing.raw(),
@@ -377,8 +377,8 @@ fn create(element: &Node, keyframes: &[Keyframe], options: &AnimateOptions, play
             pseudo_element_len: pseudo_element.len(),
             play: play as c_int,
         };
-        let mut out: *mut margen_animation = core::ptr::null_mut();
-        let code = unsafe { margen_animation_animate(target.get(), &request, &mut out) };
+        let mut out: *mut margen_animtimeline_animation = core::ptr::null_mut();
+        let code = unsafe { margen_animtimeline_animate(target.get(), &request, &mut out) };
         (code, NativePtr::new(out))
     });
     result(outcome.0)?;
@@ -402,7 +402,7 @@ pub fn new_animation(element: &Node, keyframes: &[Keyframe], options: &AnimateOp
     create(element, keyframes, options, false)
 }
 
-fn effect_timing(raw: &margen_effect_timing) -> EffectTiming {
+fn effect_timing(raw: &margen_animtimeline_timing_values) -> EffectTiming {
     EffectTiming {
         delay: raw.delay,
         end_delay: raw.end_delay,
@@ -420,21 +420,21 @@ impl Animation {
     pub fn id(&self) -> String {
         self.call(|animation| {
             let (mut id, mut len) = (core::ptr::null_mut(), 0usize);
-            unsafe { margen_animation_id(animation, &mut id, &mut len) };
+            unsafe { margen_animtimeline_id(animation, &mut id, &mut len) };
             take(id, len)
         })
     }
 
     pub fn set_id(&self, id: &str) {
-        self.call(|animation| unsafe { margen_animation_set_id(animation, id.as_ptr() as *const c_char, id.len()) });
+        self.call(|animation| unsafe { margen_animtimeline_set_id(animation, id.as_ptr() as *const c_char, id.len()) });
     }
 
     /// `effect.getTiming()`: the timing as it was given, with `duration: auto` where none was. `None` for an animation
     /// without an effect.
     pub fn effect_timing(&self) -> Option<EffectTiming> {
         self.call(|animation| {
-            let mut raw = unsafe { core::mem::zeroed::<margen_effect_timing>() };
-            (unsafe { margen_animation_effect_timing(animation, 0, &mut raw) } == 0).then(|| effect_timing(&raw))
+            let mut raw = unsafe { core::mem::zeroed::<margen_animtimeline_timing_values>() };
+            (unsafe { margen_animtimeline_effect_timing(animation, 0, &mut raw) } == 0).then(|| effect_timing(&raw))
         })
     }
 
@@ -442,8 +442,8 @@ impl Animation {
     /// times that follow from it.
     pub fn computed_timing(&self) -> Option<ComputedTiming> {
         self.call(|animation| {
-            let mut raw = unsafe { core::mem::zeroed::<margen_effect_timing>() };
-            if unsafe { margen_animation_effect_timing(animation, 1, &mut raw) } != 0 {
+            let mut raw = unsafe { core::mem::zeroed::<margen_animtimeline_timing_values>() };
+            if unsafe { margen_animtimeline_effect_timing(animation, 1, &mut raw) } != 0 {
                 return None;
             }
             Some(ComputedTiming {
@@ -463,7 +463,7 @@ impl Animation {
     pub fn update_timing(&self, timing: &Timing) -> Result<(), AnimationError> {
         result(self.call(|animation| {
             let raw = timing.raw();
-            unsafe { margen_animation_update_timing(animation, &raw) }
+            unsafe { margen_animtimeline_update_timing(animation, &raw) }
         }))
     }
 
@@ -471,8 +471,8 @@ impl Animation {
     /// implicit keyframes filled in from the element's style).
     pub fn keyframes(&self) -> Vec<ComputedKeyframe> {
         self.call(|animation| {
-            let mut out: *mut margen_computed_keyframe = core::ptr::null_mut();
-            let count = unsafe { margen_animation_keyframes(animation, &mut out) };
+            let mut out: *mut margen_animtimeline_computed_keyframe = core::ptr::null_mut();
+            let count = unsafe { margen_animtimeline_keyframes(animation, &mut out) };
             if out.is_null() {
                 return Vec::new();
             }
@@ -493,7 +493,7 @@ impl Animation {
                     }
                 })
                 .collect();
-            unsafe { margen_animation_keyframes_free(out, count) };
+            unsafe { margen_animtimeline_keyframes_free(out, count) };
             keyframes
         })
     }
@@ -502,32 +502,32 @@ impl Animation {
     pub fn set_keyframes(&self, keyframes: &[Keyframe]) -> Result<(), AnimationError> {
         result(self.call(|animation| {
             let raw = KeyframeArrays::new(keyframes);
-            unsafe { margen_animation_set_keyframes(animation, raw.keyframes.as_ptr(), raw.keyframes.len()) }
+            unsafe { margen_animtimeline_set_keyframes(animation, raw.keyframes.as_ptr(), raw.keyframes.len()) }
         }))
     }
 
     /// Sets `Animation.playbackRate`. The animation keeps its current time; a negative rate plays backwards.
     pub fn set_playback_rate(&self, rate: f64) {
-        self.call(|animation| unsafe { margen_animation_set_playback_rate(animation, rate) });
+        self.call(|animation| unsafe { margen_animtimeline_set_playback_rate(animation, rate) });
     }
 
     /// `Animation.updatePlaybackRate(rate)`: changes the rate without a jump in the visible values, when the animation is ready.
     pub fn update_playback_rate(&self, rate: f64) {
-        self.call(|animation| unsafe { margen_animation_update_playback_rate(animation, rate) });
+        self.call(|animation| unsafe { margen_animtimeline_update_playback_rate(animation, rate) });
     }
 
     /// `Animation.reverse()`: plays the animation backwards from where it is.
     pub fn reverse(&self) -> Result<(), AnimationError> {
-        result(self.call(|animation| unsafe { margen_animation_reverse(animation) }))
+        result(self.call(|animation| unsafe { margen_animtimeline_reverse(animation) }))
     }
 
     /// Sets `Animation.startTime`; `None` sets it to null.
     pub fn set_start_time(&self, time_ms: Option<f64>) -> Result<(), AnimationError> {
-        result(self.call(|animation| unsafe { margen_animation_set_start_time(animation, time_ms.unwrap_or(0.0), time_ms.is_some() as c_int) }))
+        result(self.call(|animation| unsafe { margen_animtimeline_set_start_time(animation, time_ms.unwrap_or(0.0), time_ms.is_some() as c_int) }))
     }
 
     pub fn replace_state(&self) -> ReplaceState {
-        match self.call(|animation| unsafe { margen_animation_replace_state(animation) }) {
+        match self.call(|animation| unsafe { margen_animtimeline_replace_state(animation) }) {
             1 => ReplaceState::Removed,
             2 => ReplaceState::Persisted,
             _ => ReplaceState::Active,
@@ -536,12 +536,12 @@ impl Animation {
 
     /// `Animation.persist()`: keeps the animation from being removed when a later animation replaces it.
     pub fn persist(&self) {
-        self.call(|animation| unsafe { margen_animation_persist(animation) });
+        self.call(|animation| unsafe { margen_animtimeline_persist(animation) });
     }
 
     /// `Animation.commitStyles()`: writes the animation's current values into the target's inline style. Fails with an
     /// `InvalidStateError` if the target is not rendered or the animation's effect has no target.
     pub fn commit_styles(&self) -> Result<(), AnimationError> {
-        result(self.call(|animation| unsafe { margen_animation_commit_styles(animation) }))
+        result(self.call(|animation| unsafe { margen_animtimeline_commit_styles(animation) }))
     }
 }

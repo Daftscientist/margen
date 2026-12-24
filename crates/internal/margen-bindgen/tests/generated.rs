@@ -51,7 +51,7 @@ fn interface_snapshots() {
     let b = Bindings::build(sources(), features());
     let bless = std::env::var_os("MARGEN_BINDGEN_BLESS").is_some();
     let mut failed = Vec::new();
-    for name in ["Node", "Element", "CSSStyleDeclaration", "MutationObserver", "HTMLInputElement", "Event"] {
+    for name in ["Node", "Element", "CSSStyleDeclaration", "MutationObserver", "HTMLInputElement", "Event", "KeyframeEffect"] {
         let got = b.interface_snapshot(name);
         let path = crate_dir().join(format!("tests/snapshots/{name}.txt"));
         if bless {
@@ -119,13 +119,14 @@ fn each_group_is_written_to_the_crate_that_compiles_it() {
     assert_eq!(output_path("glue/glue/html.h"), "crates/markdom/webapi/glue/html.h");
     assert_eq!(output_path("rust/cssom.rs"), "crates/cssstyle/webapi/rust/cssom.rs");
     assert_eq!(output_path("rust/cssom_view.rs"), "crates/boxlayout/webapi/rust/cssom_view.rs");
+    assert_eq!(output_path("glue/web_animations.cpp"), "crates/animtimeline/webapi/glue/web_animations.cpp");
     // The shared runtime is the runtime group's, exported by domtree.
     assert_eq!(output_path("margen/common.h"), "crates/domtree/webapi/margen/common.h");
     assert_eq!(output_path("glue/MargenGlue.h"), "crates/domtree/webapi/glue/MargenGlue.h");
     assert_eq!(output_path("glue/runtime.cpp"), "crates/domtree/webapi/glue/runtime.cpp");
     assert_eq!(output_path("rust/runtime.rs"), "crates/domtree/webapi/rust/runtime.rs");
     // A group whose crate does not compile its glue yet stays with the generator.
-    assert_eq!(output_path("glue/web_animations.cpp"), "crates/internal/margen-bindgen/generated/glue/web_animations.cpp");
+    assert_eq!(output_path("glue/pointer_events.cpp"), "crates/internal/margen-bindgen/generated/glue/pointer_events.cpp");
     assert_eq!(output_path("glue/glue/selection.h"), "crates/internal/margen-bindgen/generated/glue/selection.h");
     assert_eq!(output_path("rust/mod.rs"), "crates/internal/margen-bindgen/generated/rust/mod.rs");
     // The C++ layer wraps every wired group, so it goes to the crate that links them all.
@@ -360,7 +361,8 @@ fn walk(document: &Document, root: &Node) -> Result<(), DomException> {
 fn every_bound_file_is_in_the_fixture() {
     // tests/webidl must hold at least the bound files themselves, or the tests above would test less than the tool does.
     for g in margen_bindgen::groups::GROUPS {
-        for f in g.files {
+        // Margen's own IDL files are part of the generator.
+        for f in g.files.iter().filter(|f| !f.starts_with(model::OVERLAY_DIR)) {
             assert!(crate_dir().join("tests/webidl").join(f).is_file(), "tests/webidl/{f} is missing; run scripts/margen-bindgen --sync-test-idl");
         }
     }
@@ -387,7 +389,8 @@ fn sibling(path: &str) -> std::path::PathBuf {
 fn split_idl_tree(name: &str) -> (PathBuf, PathBuf) {
     let scratch = scratch(name);
     let (webkit, crate_owned) = (scratch.join("webkit"), scratch.join("crate"));
-    for source in model::load_tree(&crate_dir().join("tests/webidl"), &features()).unwrap() {
+    let sources = model::load_tree(&crate_dir().join("tests/webidl"), &features()).unwrap();
+    for source in sources.iter().filter(|s| !s.path.starts_with(model::OVERLAY_DIR)) {
         // Everything under animation/ is "owned by a crate", the rest stays in webkit/.
         let root = if source.path.starts_with("animation/") { &crate_owned } else { &webkit };
         let to = root.join(&source.path);
@@ -407,6 +410,29 @@ fn idl_files_in_several_directories_are_one_tree() {
     assert_eq!(paths(&split), paths(&whole), "the same files, in the same order, whichever directory holds each");
     let generated = |sources| generate_from(sources, features(), &Engine::default()).files;
     assert_eq!(generated(split), generated(whole), "the same output");
+}
+
+#[test]
+fn margen_idl_replaces_the_members_webkit_writes_for_javascript() {
+    let header = file(output(), "margen/web_animations.h");
+    for wanted in [
+        // `object? keyframes` is a list of structs, and one struct holds the properties as names and values.
+        "margen_status margen_element_animate(margen_element* self, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_animation_options* options",
+        "margen_keyframe_property_slice properties;",
+        "margen_status margen_keyframe_effect_get_keyframes(margen_keyframe_effect* self, margen_computed_keyframe_array* result);",
+        // `timeline: null` is no timeline, and leaving it out is the document's.
+        "bool has_timeline;",
+        // A time is a number of milliseconds or none, written through a pointer.
+        "margen_status margen_animation_current_time(margen_animation* self, margen_optional_f64* result);",
+        "margen_status margen_animation_overall_progress(margen_animation* self, margen_optional_f64* result);",
+    ] {
+        assert!(header.contains(wanted), "{wanted}\n{header}");
+    }
+    let glue = file(output(), "glue/web_animations.cpp");
+    assert_eq!(glue.matches("needsAnimations(").count(), 11, "the members that need the Animations engine");
+    // Returned lists of dictionaries are copied item by item, and freed as a whole.
+    let rust = file(output(), "rust/web_animations.rs");
+    assert!(rust.contains("ComputedKeyframe::copy_result(") && rust.contains("margen_computed_keyframe_array_free("), "{rust}");
 }
 
 #[test]

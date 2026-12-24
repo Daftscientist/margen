@@ -15,7 +15,7 @@ use crate::emit_c;
 use crate::idl::Value;
 use crate::naming;
 use crate::plan::{FnKind, Function, Param};
-use crate::scope::{differs_in_count, is_beginning_of, needs_document_of_event, Scope};
+use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, Scope, PROMISES_OF_ANIMATION};
 use crate::types::{Ty, Union};
 use std::fmt::Write;
 
@@ -48,6 +48,11 @@ fn table(name: &str) -> String {
 
 fn union_table(u: &Union) -> String {
     u.name.to_uppercase()
+}
+
+/// The description of a dictionary that is returned (`EFFECT_TIMING_RESULT`).
+fn result_table(name: &str) -> String {
+    format!("{}_RESULT", table(name))
 }
 
 /// How `library.js` passes or returns a C type: a plain kind, or the name of a struct in `STRUCTS`.
@@ -121,6 +126,7 @@ fn arg(t: &Ty, x: &str, omittable: bool) -> String {
             Ty::Str { .. } => format!("rt.strings({x})"),
             Ty::Interface(n) => format!("rt.handles({x}, {n})"),
             Ty::Union(u) => format!("{}.slice({x})", union_table(u)),
+            Ty::Dictionary(n) => format!("{}.slice({x})", table(n)),
             Ty::Float { .. } => format!("rt.numbers({x})"),
             e => unreachable!("no parameter is a list of {e}"),
         },
@@ -142,7 +148,27 @@ fn result(t: &Ty, x: &str) -> String {
         Ty::Sequence(e) => match &**e {
             Ty::Str { .. } => format!("rt.takeStrings({x})"),
             Ty::Interface(n) => format!("rt.takeHandles({x}, {n}, _c.{}_free)", abi::array(e)),
+            Ty::Dictionary(n) if n == "ComputedKeyframe" => format!("{}.takeList({x}, _c.{}_free).map(keyframeOf)", result_table(n), abi::array(e)),
+            Ty::Dictionary(n) => format!("{}.takeList({x}, _c.{}_free)", result_table(n), abi::array(e)),
             _ => unreachable!("no function returns this sequence"),
+        },
+        Ty::Dictionary(n) => format!("{}.take({x})", result_table(n)),
+        _ => x.to_string(),
+    }
+}
+
+/// The expression that converts the member `x` of a returned dictionary, which stays the owner of what the member points to.
+fn copied(t: &Ty, x: &str) -> String {
+    let nullable = t.is_nullable();
+    match t.inner() {
+        Ty::Str { .. } if !nullable => format!("rt.text({x})"),
+        Ty::Interface(n) => format!("rt.borrow({x}, {n})"),
+        Ty::Enum(n) => format!("{}.values[{x}]", table(n)),
+        Ty::Union(u) => format!("copyUnion({}, {x})", union_table(u)),
+        Ty::Sequence(e) => match &**e {
+            Ty::Interface(n) => format!("rt.borrowAll({x}, {n})"),
+            Ty::Dictionary(n) => format!("{}.copyList({x})", result_table(n)),
+            e => unreachable!("no returned dictionary has a list of {e}"),
         },
         _ => x.to_string(),
     }
@@ -151,6 +177,8 @@ fn result(t: &Ty, x: &str) -> String {
 /// How a function's result is read from the memory it was written to: a method of `rt.out`.
 fn out_reader(t: &Ty) -> &'static str {
     match t.inner() {
+        Ty::Float { .. } if t.is_nullable() => "optionalF64",
+        _ if t.is_nullable() && t.inner().is_plain() => unreachable!("no result is a {t}"),
         Ty::Bool => "bool",
         Ty::Int(k) => k.rust(),
         Ty::Float { .. } => "f64",
@@ -158,7 +186,7 @@ fn out_reader(t: &Ty) -> &'static str {
         Ty::Str { .. } => "string",
         Ty::Interface(_) => "ptr",
         Ty::Sequence(_) => "array",
-        Ty::Union(_) => "view",
+        Ty::Union(_) | Ty::Dictionary(_) => "view",
         _ => unreachable!("not a result type"),
     }
 }
@@ -166,6 +194,7 @@ fn out_reader(t: &Ty) -> &'static str {
 /// A type in TypeScript. `out`: a result (lists are arrays), not an argument (anything iterable).
 fn ts(t: &Ty, out: bool) -> String {
     match t {
+        t if is_keyframes(t) && !out => "Keyframe[] | PropertyIndexedKeyframes | null".into(),
         Ty::Undefined => "void".into(),
         Ty::Bool => "boolean".into(),
         Ty::Int(_) | Ty::Float { .. } => "number".into(),
@@ -243,6 +272,9 @@ fn call(o: &mut String, f: &Function, pad: &str) {
         if let Ty::CallbackInterface(n) = p.ty.inner() {
             listener = Some((table(n), x.clone()));
             args.push("held".into());
+        } else if is_keyframes(&p.ty) {
+            let place = if f.kind == FnKind::Constructor { "document" } else { "this" };
+            args.push(arg(&p.ty, &format!("keyframesOf({x}, (easing) => checkEasing({place}, easing))"), false));
         } else {
             args.push(arg(&p.ty, &x, p.omittable()));
         }
@@ -304,9 +336,11 @@ fn method(o: &mut String, name: &str, fs: &[&Function]) {
         let most = f.params.len() + usize::from(f.explicit_document);
         let _ = writeln!(o, "    if (arguments.length <= {most}) {{");
         // The names of the longest overload are the ones in scope.
+        let document = longest.explicit_document.then(|| "document".to_string());
+        let names = document.into_iter().chain(longest.params.iter().map(|p| p.idl_name.clone()));
         let mut shorter = (*f).clone();
-        for (a, b) in shorter.params.iter_mut().zip(&longest.params) {
-            a.idl_name = b.idl_name.clone();
+        for (a, b) in shorter.params.iter_mut().zip(names.skip(usize::from(f.explicit_document))) {
+            a.idl_name = b;
         }
         call(o, &shorter, "      ");
         if f.ret == Ty::Undefined {
@@ -426,6 +460,8 @@ fn module(s: &Scope) -> String {
 
 const rt = require('./runtime');
 const {{ SIGNATURES }} = require('./abi');
+const {{ keyframeOf, keyframesOf }} = require('./keyframes');
+const {{ ResultDictionary, copyUnion }} = require('./results');
 
 const _c = rt.library(SIGNATURES);
 "#,
@@ -437,7 +473,7 @@ const _c = rt.library(SIGNATURES);
         let _ = writeln!(o, "const {} = new rt.Enumeration({}, [{values}]);", table(e), quote(e));
     }
     o.push_str("\n// Dictionaries: plain objects in JavaScript. A member left out keeps the default the library writes.\n");
-    for d in s.dicts.keys() {
+    for d in s.dicts_in() {
         let _ = writeln!(o, "const {} = new rt.Dictionary(_c, {}, {}, {{", table(d), quote(d), quote(&abi::dict(d)));
         for (t, n, _, f) in emit_c::dict_fields(s.m, d) {
             if n != f.c_name {
@@ -461,6 +497,29 @@ const _c = rt.library(SIGNATURES);
             let _ = writeln!(o, "  {{ kind: {}, member: {}{class}, convert: (x) => {} }},", quote(union_kind(t)), quote(&abi::union_field(t)), arg(t, "x", false));
         }
         o.push_str("]);\n");
+    }
+    o.push_str("\n// Dictionaries that a member returns: plain objects. A member that the engine left out is not there.\n");
+    for d in s.dicts_out() {
+        let _ = writeln!(o, "const {} = new ResultDictionary(_c, {}, {{", result_table(d), quote(&abi::dict_result(d)));
+        for (_, n, f) in emit_c::dict_result_fields(s.m, d) {
+            let optional = if !f.required && f.default.is_none() { ", optional: true" } else { "" };
+            let _ = writeln!(o, "  {}: {{ member: {}, convert: (x) => {}{optional} }},", f.idl_name, quote(&n), copied(&f.ty, "x"));
+        }
+        o.push_str("});\n");
+    }
+    if s.dicts.contains_key("Keyframe") {
+        o.push_str(
+            r#"
+/**
+ * Throws the web's TypeError for an easing that is not one: an effect without a target takes it or refuses it. `place` is
+ * the document, or what the keyframes are given to.
+ */
+function checkEasing(place, easing) {
+  const node = place instanceof KeyframeEffect ? place.target : place;
+  if (node) new KeyframeEffect(node.ownerDocument ?? node, null, null, { easing });
+}
+"#,
+        );
     }
     o.push_str("\n// Callbacks: functions. What the engine passes is converted before the call.\n");
     for c in &s.callback_interfaces {
@@ -533,13 +592,17 @@ const STRUCTS = {{
             let _ = writeln!(o, "  {}: {{ union: {{ {} }} }},", abi::union_result(u), pairs(fields.collect()));
         }
     }
-    for d in s.dicts.keys() {
+    for d in s.dicts_in() {
         let mut fields = vec![("struct_size".to_string(), "size".to_string())];
         fields.extend(emit_c::dict_fields(s.m, d).into_iter().map(|(t, n, _, f)| {
             let k = if n == f.c_name { kind_of(&f.ty, &t) } else { "bool".into() };
             (n, k)
         }));
         let _ = writeln!(o, "  {}: {{ struct: {{ {} }} }},", abi::dict(d), pairs(fields));
+    }
+    for d in s.dicts_out() {
+        let fields = emit_c::dict_result_fields(s.m, d).into_iter().map(|(t, n, f)| (n, kind_of(&f.ty, &t))).collect();
+        let _ = writeln!(o, "  {}: {{ struct: {{ {} }} }},", abi::dict_result(d), pairs(fields));
     }
     for c in &s.callbacks {
         let _ = writeln!(o, "  {}: {{ struct: {{ invoke: \"ptr\", user_data: \"ptr\", free_user_data: \"ptr\" }} }},", abi::callback(c));
@@ -563,8 +626,11 @@ const STRUCTS = {{
             line(&format!("{c}_new"), "ptr", vec![ptr(); 3]);
         }
     }
-    for d in s.dicts.keys() {
+    for d in s.dicts_in() {
         line(&format!("{}_default", abi::dict(d)), "void", vec![ptr()]);
+    }
+    for d in s.dicts_out() {
+        line(&format!("{}_clear", abi::dict_result(d)), "void", vec![ptr()]);
     }
     let mut arrays: Vec<String> = Vec::new();
     for i in &s.functions {
@@ -649,6 +715,11 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
     if handle && s.parent(name).is_some() && crate::adapters::has_downcast(name) {
         let _ = writeln!(o, "  /** `object` as this interface, or null if it is not one. */\n  static downcast(object: {}): {name} | null;", s.root(name));
     }
+    if name == "Animation" {
+        for (promise, says) in PROMISES_OF_ANIMATION {
+            let _ = writeln!(o, "  /** {says} Rejects with an `AbortError` when it is canceled. */\n  readonly {promise}: Promise<Animation>;");
+        }
+    }
     for (web, m) in members {
         if let Some(f) = m.getter {
             // `dataset.status`: the names of a DOMStringMap are properties.
@@ -711,7 +782,7 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
 fn types(s: &Scope) -> String {
     let mut o = String::new();
     let _ = writeln!(o, "/**\n * The types of the web's interfaces, in the shapes of lib.dom.d.ts.\n *\n * {}\n */\n", emit_c::BANNER);
-    o.push_str("import type { CSSPropertyAttributes } from './css_properties';\n\n");
+    o.push_str("import type { CSSPropertyAttributes } from './css_properties';\nimport type { ComputedKeyframe, Keyframe, PropertyIndexedKeyframes } from './keyframes';\n\nexport type { ComputedKeyframe, Keyframe, PropertyIndexedKeyframes };\n\n");
     for e in &s.enums {
         let _ = writeln!(o, "export type {e} = {};", s.m.enums[e].values.iter().map(|v| quote(v)).collect::<Vec<_>>().join(" | "));
     }
@@ -726,7 +797,7 @@ fn types(s: &Scope) -> String {
         let args = s.callback_args(c).iter().map(|(n, t)| format!("{n}: {}", ts(t, true))).collect::<Vec<_>>().join(", ");
         let _ = writeln!(o, "export type {c} = ({args}) => void;");
     }
-    for d in s.dicts.keys() {
+    for d in s.dict_types() {
         let _ = writeln!(o, "\n/** `dictionary {d}`: a member left out takes its default. */\nexport interface {d} {{");
         for f in s.dict_fields(d) {
             let _ = writeln!(o, "  {}{}: {};", f.idl_name, if f.required { "" } else { "?" }, ts(&f.ty, false));

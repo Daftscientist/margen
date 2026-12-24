@@ -1,0 +1,459 @@
+//! The Web Animations API over the C functions of margen/web_animations.h, through their Rust wrappers. The first test runs
+//! the shared animation cases (bindings/conformance/animations.json), which C, C++, Python and Bun run too.
+
+use std::sync::{Arc, Mutex};
+
+use margen::cssom_view::ElementCssomView;
+use margen::dom::{Element, EventListener, F64orString};
+use margen::web_animations::*;
+use margen::{DomException, Engine, Window, WindowInit};
+use serde_json::Value as Json;
+
+const RUNNING: &[Engine] = &[Engine::Style, Engine::Animations];
+const BOX: &str = "<style>div { width: 10px; opacity: 1 }</style><div id=a></div>";
+
+fn window(html: &str, engines: &[Engine]) -> Window {
+    Window::new(WindowInit { html: Some(html.into()), width: 800, height: 600, engines: engines.to_vec(), ..Default::default() }).unwrap()
+}
+
+fn element(window: &Window, selector: &str) -> Element {
+    window.document().query_selector(selector).unwrap().unwrap_or_else(|| panic!("no element matches {selector}"))
+}
+
+fn value(window: &Window, selector: &str, property: &str) -> String {
+    window.get_computed_style(&element(window, selector), None).unwrap().get_property_value(property).unwrap()
+}
+
+fn keyframe(offset: Option<f64>, properties: &[(&str, &str)]) -> Keyframe {
+    let properties = properties.iter().map(|(name, value)| KeyframeProperty { name: name.to_string(), value: value.to_string() });
+    Keyframe { offset, properties: Some(properties.collect()), ..Default::default() }
+}
+
+fn fade() -> Vec<Keyframe> {
+    vec![keyframe(None, &[("opacity", "0")]), keyframe(None, &[("opacity", "1")])]
+}
+
+/// `element.animate()` with what a step of a shared case describes.
+fn animate(element: &Element, step: &Json) -> Result<Animation, DomException> {
+    let keyframes: Vec<Keyframe> = step["keyframes"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|k| {
+            let mut made = Keyframe { offset: k["offset"].as_f64(), properties: Some(Vec::new()), ..Default::default() };
+            if let Some(easing) = k["easing"].as_str() {
+                made.easing = easing.into();
+            }
+            for (name, value) in k["properties"].as_object().unwrap() {
+                made.properties.as_mut().unwrap().push(KeyframeProperty { name: name.clone(), value: value.as_str().unwrap().into() });
+            }
+            made
+        })
+        .collect();
+    let given = &step["options"];
+    let options = if let Some(duration) = step["duration"].as_f64() {
+        Some(F64orKeyframeAnimationOptions::F64(duration))
+    } else if given.is_object() {
+        Some(F64orKeyframeAnimationOptions::KeyframeAnimationOptions(KeyframeAnimationOptions {
+            id: given["id"].as_str().unwrap().into(),
+            duration: milliseconds(given["duration"].as_f64().unwrap()),
+            delay: given["delay"].as_f64().unwrap(),
+            iterations: given["iterations"].as_f64().unwrap(),
+            direction: match given["direction"].as_str().unwrap() {
+                "alternate" => PlaybackDirection::Alternate,
+                other => panic!("no direction {other} in this program"),
+            },
+            fill: match given["fill"].as_str().unwrap() {
+                "both" => FillMode::Both,
+                other => panic!("no fill mode {other} in this program"),
+            },
+            easing: given["easing"].as_str().unwrap().into(),
+            ..Default::default()
+        }))
+    } else {
+        None
+    };
+    element.animate(&keyframes, options.as_ref())
+}
+
+fn near(got: Option<f64>, want: &Json, what: &str) {
+    match (got, want.as_f64()) {
+        (Some(got), Some(want)) => assert!((got - want).abs() < 1e-9, "{what} is {got}, not {want}"),
+        (got, want) => assert_eq!(got, want, "{what}"),
+    }
+}
+
+fn run_shared_case(case: &Json) {
+    let engine = |name: &Json| match name.as_str().unwrap() {
+        "Style" => Engine::Style,
+        "Layout" => Engine::Layout,
+        "Animations" => Engine::Animations,
+        other => panic!("no engine {other}"),
+    };
+    let engines = case["engines"].as_array().map_or(RUNNING.to_vec(), |names| names.iter().map(engine).collect());
+    let w = window(case["html"].as_str().unwrap(), &engines);
+    let events = Arc::new(Mutex::new(Vec::new()));
+    for name in ["animationstart", "animationiteration", "animationend", "animationcancel", "transitionrun", "transitionstart", "transitionend", "transitioncancel"] {
+        let list = events.clone();
+        let listener = EventListener::new(move |event| {
+            let target = event.get_target().and_then(|t| Element::downcast(&t)).expect("an element");
+            list.lock().unwrap().push(format!("{} {}", event.type_(), target.id()));
+        });
+        w.document().add_event_listener(name, Some(&listener), None).unwrap();
+    }
+    let text = |step: &Json, key: &str| step[key].as_str().unwrap_or_else(|| panic!("no {key} in {step}")).to_string();
+    let find = |step: &Json| element(&w, &text(step, "selector"));
+    let mut animation: Option<Animation> = None;
+    for step in case["steps"].as_array().unwrap() {
+        let (name, step) = step.as_object().unwrap().iter().next().unwrap();
+        let effect = || KeyframeEffect::downcast(&animation.as_ref().unwrap().get_effect().unwrap()).unwrap();
+        match name.as_str() {
+            "advance" => w.advance(step.as_f64().unwrap()).unwrap(),
+            "attribute" => find(step).set_attribute(&text(step, "name"), &text(step, "value")).unwrap(),
+            "style" => assert_eq!(value(&w, &text(step, "selector"), &text(step, "property")), text(step, "is"), "{step}"),
+            "width" => near(Some(find(step).get_bounding_client_rect().unwrap().width()), &step["is"], "width"),
+            "animate" => animation = Some(animate(&find(step), step).unwrap()),
+            "animation" => {
+                let a = animation.as_ref().unwrap();
+                assert_eq!(format!("{:?}", a.get_play_state()).to_lowercase(), text(step, "playState"));
+                assert_eq!(Some(a.pending()), step["pending"].as_bool(), "pending");
+                near(a.start_time().unwrap(), &step["startTime"], "startTime");
+                near(a.current_time().unwrap(), &step["currentTime"], "currentTime");
+            }
+            "timing" => {
+                let timing = effect().get_computed_timing().unwrap();
+                for (member, want) in step.as_object().unwrap() {
+                    match member.as_str() {
+                        "delay" => near(Some(timing.delay), want, member),
+                        "iterations" => near(Some(timing.iterations), want, member),
+                        "duration" => assert!(matches!(timing.duration, Some(F64orString::F64(d)) if Some(d) == want.as_f64()), "duration"),
+                        "direction" => assert_eq!(format!("{:?}", timing.direction).to_lowercase(), want.as_str().unwrap()),
+                        "fill" => assert_eq!(format!("{:?}", timing.fill).to_lowercase(), want.as_str().unwrap()),
+                        "easing" => assert_eq!(timing.easing, want.as_str().unwrap()),
+                        "endTime" => near(timing.end_time, want, member),
+                        "activeDuration" => near(timing.active_duration, want, member),
+                        "localTime" => near(timing.local_time, want, member),
+                        "progress" => near(timing.progress, want, member),
+                        "currentIteration" => near(timing.current_iteration, want, member),
+                        other => panic!("no timing member {other}"),
+                    }
+                }
+            }
+            "keyframes" => {
+                let (got, want) = (effect().get_keyframes().unwrap(), step.as_array().unwrap());
+                assert_eq!(got.len(), want.len());
+                for (got, want) in got.iter().zip(want) {
+                    near(got.offset, &want[0], "offset");
+                    near(Some(got.computed_offset), &want[1], "computedOffset");
+                    assert_eq!(got.easing, want[2].as_str().unwrap());
+                    near(Some(got.properties.as_ref().map_or(0, Vec::len) as f64), &want[3], "the number of properties");
+                }
+            }
+            "events" => {
+                let want: Vec<String> = step.as_array().unwrap().iter().map(|e| e.as_str().unwrap().into()).collect();
+                assert_eq!(std::mem::take(&mut *events.lock().unwrap()), want);
+            }
+            "count" => near(Some(w.document().get_animations().unwrap().len() as f64), step, "the number of animations"),
+            "currentTime" => animation.as_ref().unwrap().set_current_time(step.as_f64()).unwrap(),
+            "call" => match step.as_str().unwrap() {
+                "pause" => animation.as_ref().unwrap().pause().unwrap(),
+                "reverse" => animation.as_ref().unwrap().reverse().unwrap(),
+                "cancel" => animation.as_ref().unwrap().cancel().unwrap(),
+                other => panic!("no call {other}"),
+            },
+            "fails" => {
+                let error = match step["what"].as_str().unwrap() {
+                    "advance" => w.advance(0.0).err(),
+                    "animate" => animate(&find(step), step).err(),
+                    "getAnimations" => find(step).get_animations(None).err(),
+                    other => panic!("no member {other}"),
+                }
+                .unwrap_or_else(|| panic!("worked instead of failing: {step}"));
+                assert_eq!(error.name, text(step, "name"));
+                for part in step["says"].as_array().unwrap() {
+                    assert!(error.message.contains(part.as_str().unwrap()), "{error}");
+                }
+            }
+            other => panic!("unknown step {other}"),
+        }
+    }
+}
+
+#[test]
+fn the_shared_animation_cases() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../bindings/conformance/animations.json");
+    let spec: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let cases = spec["cases"].as_array().unwrap();
+    assert!(!cases.is_empty());
+    for case in cases {
+        eprintln!("{}", case["id"]); // shown when a case fails
+        run_shared_case(case);
+    }
+}
+
+fn milliseconds(duration: f64) -> Option<F64orString> {
+    Some(F64orString::F64(duration))
+}
+
+#[test]
+fn element_animate_runs_from_the_time_of_the_call() {
+    let w = window(BOX, RUNNING);
+    w.advance(1000.0).unwrap();
+    let animation = element(&w, "#a").animate(&fade(), Some(&F64orKeyframeAnimationOptions::F64(200.0))).unwrap();
+    assert_eq!(animation.get_play_state(), AnimationPlayState::Running);
+    assert!(animation.pending());
+    assert_eq!(value(&w, "#a", "opacity"), "0");
+    w.advance(50.0).unwrap();
+    assert!(!animation.pending());
+    assert_eq!(animation.start_time().unwrap(), Some(1000.0));
+    assert_eq!(animation.current_time().unwrap(), Some(50.0));
+    assert_eq!(animation.overall_progress().unwrap(), Some(0.25));
+    assert_eq!(value(&w, "#a", "opacity"), "0.25");
+    w.advance(150.0).unwrap();
+    assert_eq!(animation.get_play_state(), AnimationPlayState::Finished);
+    assert_eq!(value(&w, "#a", "opacity"), "1");
+}
+
+#[test]
+fn the_options_are_the_effects_and_the_animations() {
+    let w = window(BOX, RUNNING);
+    let options = KeyframeAnimationOptions {
+        id: "slide".into(),
+        duration: milliseconds(100.0),
+        delay: 20.0,
+        iterations: 2.0,
+        direction: PlaybackDirection::Alternate,
+        fill: FillMode::Both,
+        easing: "ease-in".into(),
+        ..Default::default()
+    };
+    let animation = element(&w, "#a").animate(&fade(), Some(&F64orKeyframeAnimationOptions::KeyframeAnimationOptions(options))).unwrap();
+    assert_eq!(animation.id(), "slide");
+    let effect = KeyframeEffect::downcast(&animation.get_effect().unwrap()).expect("a keyframe effect");
+    assert!(effect.target() == Some(element(&w, "#a")));
+    let timing = effect.get_timing().unwrap();
+    assert_eq!((timing.delay, timing.iterations, timing.easing.as_str()), (20.0, 2.0, "ease-in"));
+    assert!(matches!(timing.duration, Some(F64orString::F64(d)) if d == 100.0));
+    assert_eq!((timing.fill, timing.direction), (FillMode::Both, PlaybackDirection::Alternate));
+
+    w.advance(170.0).unwrap();
+    let computed = effect.get_computed_timing().unwrap();
+    assert_eq!((computed.end_time, computed.active_duration, computed.local_time), (Some(220.0), Some(200.0), Some(170.0)));
+    assert_eq!(computed.current_iteration, Some(1.0));
+    assert!(computed.progress.is_some_and(|p| p > 0.0 && p < 0.5), "{:?}", computed.progress);
+
+    let easing = OptionalEffectTiming { easing: Some("linear".into()), ..Default::default() };
+    effect.update_timing(Some(&easing)).unwrap();
+    assert_eq!(effect.get_computed_timing().unwrap().progress, Some(0.5));
+    assert_eq!(effect.get_timing().unwrap().delay, 20.0);
+}
+
+#[test]
+fn keyframes_are_read_back_and_replaced() {
+    let w = window(BOX, RUNNING);
+    let given = [
+        Keyframe { easing: "ease-out".into(), ..keyframe(None, &[("margin-left", "0px"), ("--size", " 4px")]) },
+        Keyframe { composite: CompositeOperationOrAuto::Add, ..keyframe(None, &[("opacity", "0.5")]) },
+        keyframe(Some(0.75), &[]),
+        keyframe(None, &[("margin-left", "10px")]),
+    ];
+    let effect = KeyframeEffect::new(&w.document(), Some(&element(&w, "#a")), &given, None).unwrap();
+    let read = effect.get_keyframes().unwrap();
+    let offsets: Vec<_> = read.iter().map(|k| (k.offset, k.computed_offset)).collect();
+    assert_eq!(offsets, [(None, 0.0), (None, 0.375), (Some(0.75), 0.75), (None, 1.0)]);
+    let first: Vec<_> = read[0].properties.iter().flatten().map(|p| (p.name.as_str(), p.value.as_str())).collect();
+    assert!(matches!(first.as_slice(), [("--size", _), ("margin-left", "0px")]), "{first:?}");
+    assert_eq!(read[0].easing, "ease-out");
+    assert_eq!((read[0].composite, read[1].composite), (CompositeOperationOrAuto::Auto, CompositeOperationOrAuto::Add));
+
+    let copy = KeyframeEffect::new_source(&effect).unwrap();
+    effect.set_keyframes(&[]).unwrap();
+    assert_eq!((effect.get_keyframes().unwrap().len(), copy.get_keyframes().unwrap().len()), (0, 4));
+
+    // Without an element there is still a document to parse with.
+    let loose = KeyframeEffect::new(&w.document(), None, &fade(), Some(&F64orKeyframeEffectOptions::F64(10.0))).unwrap();
+    assert!(loose.target().is_none());
+    assert_eq!(loose.get_keyframes().unwrap().len(), 2);
+}
+
+#[test]
+fn what_the_web_refuses_is_a_type_error() {
+    let w = window(BOX, RUNNING);
+    let a = element(&w, "#a");
+    let refused = |keyframes: &[Keyframe], options: KeyframeAnimationOptions| {
+        let error = a.animate(keyframes, Some(&F64orKeyframeAnimationOptions::KeyframeAnimationOptions(options))).err().expect("refused");
+        assert_eq!(error.name, "TypeError", "{error}");
+    };
+    refused(&[keyframe(Some(2.0), &[])], Default::default());
+    refused(&[keyframe(Some(0.5), &[]), keyframe(Some(0.2), &[])], Default::default());
+    refused(&[keyframe(Some(f64::NAN), &[])], Default::default());
+    refused(&[Keyframe { easing: "nope".into(), ..Default::default() }], Default::default());
+    refused(&[], KeyframeAnimationOptions { duration: milliseconds(-1.0), ..Default::default() });
+    refused(&[], KeyframeAnimationOptions { iterations: -1.0, ..Default::default() });
+    refused(&[], KeyframeAnimationOptions { easing: "".into(), ..Default::default() });
+    assert_eq!(a.get_animations(None).unwrap().len(), 0);
+    let error = a
+        .animate(&fade(), Some(&F64orKeyframeAnimationOptions::KeyframeAnimationOptions(KeyframeAnimationOptions { pseudo_element: Some("before".into()), ..Default::default() })))
+        .err()
+        .expect("refused");
+    assert_eq!(error.name, "SyntaxError");
+}
+
+#[test]
+fn an_animation_can_be_made_from_an_effect() {
+    let w = window(BOX, RUNNING);
+    w.advance(100.0).unwrap();
+    let document = w.document();
+    let effect = KeyframeEffect::new(&document, Some(&element(&w, "#a")), &fade(), Some(&F64orKeyframeEffectOptions::F64(100.0))).unwrap();
+    let animation = Animation::new(&document, Some(&effect)).unwrap();
+    assert_eq!(animation.get_play_state(), AnimationPlayState::Idle);
+    assert!(animation.get_timeline().is_some());
+    assert_eq!(animation.current_time().unwrap(), None);
+    animation.play().unwrap();
+    w.advance(30.0).unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "0.3");
+    animation.pause().unwrap();
+    w.advance(30.0).unwrap();
+    assert_eq!(animation.get_play_state(), AnimationPlayState::Paused);
+    let held = animation.current_time().unwrap();
+    w.advance(30.0).unwrap();
+    assert_eq!(animation.current_time().unwrap(), held);
+    animation.set_current_time(Some(80.0)).unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "0.8");
+    animation.cancel().unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "1");
+
+    // No timeline is not the same as the document's.
+    let still = Animation::new_effect_timeline(&document, None, None).unwrap();
+    assert!(still.get_timeline().is_none());
+    let options = KeyframeAnimationOptions { timeline: Some(None), ..Default::default() };
+    let animated = element(&w, "#a").animate(&fade(), Some(&F64orKeyframeAnimationOptions::KeyframeAnimationOptions(options))).unwrap();
+    assert!(animated.get_timeline().is_none());
+}
+
+#[test]
+fn css_animations_and_transitions_are_animations() {
+    let w = window(
+        "<style>@keyframes grow { to { width: 20px } } #a { animation: grow 1s linear } #b { transition: left 1s; left: 0px } #b.on { left: 5px }</style>\
+         <div id=a></div><div id=b></div>",
+        RUNNING,
+    );
+    element(&w, "#b").set_class_name("on").unwrap();
+    w.advance(0.0).unwrap();
+    let all = w.document().get_animations().unwrap();
+    let transitions: Vec<_> = all.iter().filter_map(|a| CssTransition::downcast(a)).map(|t| t.transition_property()).collect();
+    let animations: Vec<_> = all.iter().filter_map(|a| CssAnimation::downcast(a)).map(|a| a.animation_name()).collect();
+    assert_eq!((transitions, animations), (vec!["left".to_string()], vec!["grow".to_string()]));
+    let grow = &element(&w, "#a").get_animations(None).unwrap()[0];
+    grow.set_playback_rate(2.0).unwrap();
+    w.advance(250.0).unwrap();
+    assert_eq!(value(&w, "#a", "width"), "15px");
+}
+
+#[test]
+fn events_say_what_ended_and_when() {
+    let w = window(
+        "<style>@keyframes blink { to { opacity: 0 } } #a { animation: blink 100ms 2 } #b { transition: left 100ms; left: 0px } #b.on { left: 5px }</style>\
+         <div id=a></div><div id=b></div>",
+        RUNNING,
+    );
+    let heard = Arc::new(Mutex::new(Vec::new()));
+    for name in ["animationstart", "animationiteration", "animationend", "transitionend"] {
+        let list = heard.clone();
+        let listener = EventListener::new(move |event| {
+            let line = if let Some(e) = AnimationEvent::downcast(event) {
+                format!("{} {} {}", event.type_(), e.animation_name(), e.elapsed_time())
+            } else {
+                let e = TransitionEvent::downcast(event).expect("a transition event");
+                format!("{} {} {}", event.type_(), e.property_name(), e.elapsed_time())
+            };
+            list.lock().unwrap().push(line);
+        });
+        w.document().add_event_listener(name, Some(&listener), None).unwrap();
+    }
+    element(&w, "#b").set_class_name("on").unwrap();
+    for _ in 0..5 {
+        w.advance(50.0).unwrap();
+    }
+    assert_eq!(*heard.lock().unwrap(), ["animationstart blink 0", "transitionend left 0.1", "animationiteration blink 0.1", "animationend blink 0.2"]);
+}
+
+#[test]
+fn a_finished_animation_dispatches_a_playback_event() {
+    let w = window(BOX, RUNNING);
+    let animation = element(&w, "#a").animate(&fade(), Some(&F64orKeyframeAnimationOptions::F64(100.0))).unwrap();
+    let heard = Arc::new(Mutex::new(Vec::new()));
+    let list = heard.clone();
+    let listener = EventListener::new(move |event| {
+        let e = AnimationPlaybackEvent::downcast(event).expect("a playback event");
+        list.lock().unwrap().push((event.type_(), e.current_time().unwrap(), e.timeline_time().unwrap()));
+    });
+    animation.add_event_listener("finish", Some(&listener), None).unwrap();
+    animation.add_event_listener("cancel", Some(&listener), None).unwrap();
+    w.advance(120.0).unwrap();
+    assert_eq!(*heard.lock().unwrap(), [("finish".to_string(), Some(100.0), Some(120.0))]);
+    animation.cancel().unwrap();
+    w.advance(0.0).unwrap();
+    assert_eq!(heard.lock().unwrap().last(), Some(&("cancel".to_string(), None, Some(120.0))));
+}
+
+#[test]
+fn the_document_timeline_is_the_windows_clock() {
+    let w = window("", RUNNING);
+    let timeline = w.document().get_timeline().unwrap();
+    assert_eq!(timeline.current_time().unwrap(), Some(0.0));
+    w.advance(40.0).unwrap();
+    assert_eq!(timeline.current_time().unwrap(), Some(40.0));
+    assert_eq!(timeline.duration().unwrap(), None);
+    let later = DocumentTimeline::new(&w.document(), Some(&DocumentTimelineOptions { origin_time: 30.0 })).unwrap();
+    assert_eq!(later.current_time().unwrap(), Some(10.0));
+}
+
+#[test]
+fn animated_sizes_change_the_geometry() {
+    let w = window(BOX, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let a = element(&w, "#a");
+    let frames = [keyframe(None, &[("width", "100px")]), keyframe(None, &[("width", "200px")])];
+    a.animate(&frames, Some(&F64orKeyframeAnimationOptions::F64(100.0))).unwrap();
+    assert_eq!(a.get_bounding_client_rect().unwrap().width(), 100.0);
+    w.advance(50.0).unwrap();
+    assert_eq!(a.get_bounding_client_rect().unwrap().width(), 150.0);
+    w.advance(50.0).unwrap();
+    assert_eq!(a.get_bounding_client_rect().unwrap().width(), 10.0);
+}
+
+#[test]
+fn without_the_engine_an_error_says_what_to_add() {
+    let w = window(BOX, &[Engine::Style]);
+    let (document, a) = (w.document(), element(&w, "#a"));
+    let errors = [
+        ("Element.animate", a.animate(&fade(), None).err()),
+        ("Element.getAnimations", a.get_animations(None).err()),
+        ("Document.getAnimations", document.get_animations().err()),
+        ("Document.timeline", document.get_timeline().err()),
+        ("new Animation()", Animation::new(&document, None).err()),
+        ("new KeyframeEffect()", KeyframeEffect::new(&document, None, &fade(), None).err()),
+        ("new DocumentTimeline()", DocumentTimeline::new(&document, None).err()),
+    ];
+    for (member, error) in errors {
+        let error = error.unwrap_or_else(|| panic!("{member} worked"));
+        assert_eq!(error.name, "NotSupportedError");
+        assert_eq!(
+            error.message,
+            format!("{member} needs the Animations engine (the animtimeline crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_ANIMATIONS to the window's engines")
+        );
+    }
+    // An event can be made anywhere.
+    let init = AnimationEventInit { animation_name: "fade".into(), ..Default::default() };
+    assert_eq!(AnimationEvent::new("animationend", Some(&init)).unwrap().animation_name(), "fade");
+}
+
+#[test]
+fn the_range_of_a_scroll_driven_animation_is_css_text() {
+    let w = window(BOX, RUNNING);
+    let animation = element(&w, "#a").animate(&fade(), Some(&F64orKeyframeAnimationOptions::F64(100.0))).unwrap();
+    assert_eq!((animation.range_start(), animation.range_end()), ("normal".to_string(), "normal".to_string()));
+    let timeline = ScrollTimeline::new(&w.document(), Some(&ScrollTimelineOptions { source: Some(Some(element(&w, "#a"))), ..Default::default() })).unwrap();
+    assert_eq!(timeline.axis(), ScrollAxis::Block);
+    assert!(timeline.source() == Some(element(&w, "#a")));
+}

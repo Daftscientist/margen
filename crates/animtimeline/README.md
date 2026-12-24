@@ -96,11 +96,11 @@ Playback changes are pending until the animation is ready, as on the web: `rever
 
 ## Inside: the C++ it compiles
 
-36 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+37 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
-| `animation/` | 32 | Timelines and their controllers (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, `AnimationTimelinesController`, `StyleOriginatedTimelinesController`), animations and effects (`WebAnimation`, `CSSAnimation`, `CSSTransition`, `KeyframeEffect`, `KeyframeEffectStack`, `BlendingKeyframes`), the animation events, `StyleAnimationCoordinator` (which keeps each element's CSS animations and transitions in step with its style), the DOM side (`DocumentAnimationExtension`, which implements the DOM's animation layer), and `AnimationRenderServices` (what the runtime asks the render tree) |
+| `animation/` | 33 | Timelines and their controllers (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, `AnimationTimelinesController`, `StyleOriginatedTimelinesController`), animations and effects (`WebAnimation`, `CSSAnimation`, `CSSTransition`, `KeyframeEffect`, `KeyframeEffectStack`, `BlendingKeyframes`), the animation events, `StyleAnimationCoordinator` (which keeps each element's CSS animations and transitions in step with its style), the DOM side (`DocumentAnimationExtension`, which implements the DOM's animation layer), and `AnimationRenderServices` (what the runtime asks the render tree) |
 | `platform/animation/` | 4 | The effects handed to a compositor thread (`AcceleratedEffect`, `AcceleratedEffectStack`, `AcceleratedEffectValues`, `AcceleratedTimeline`). This port builds without threaded animations, so they compile to little |
 
 Plus the `.idl` files of the Web Animations API and [shim/animtimeline_ffi.cpp](shim/animtimeline_ffi.cpp), the bridge between Rust and C++.

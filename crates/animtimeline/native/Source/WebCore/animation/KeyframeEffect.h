@@ -66,6 +66,10 @@ public:
     static Ref<KeyframeEffect> create(Ref<KeyframeEffect>&&);
     static Ref<KeyframeEffect> create(const Element&, const std::optional<Style::PseudoElementIdentifier>&);
 
+    struct HostKeyframe;
+    // new KeyframeEffect(target, keyframes, options), with the arguments a host without a script engine gives.
+    static ExceptionOr<Ref<KeyframeEffect>> create(Document&, Element* target, Vector<HostKeyframe>&&, Variant<double, KeyframeEffectOptions>&&);
+
     using KeyframeOffset = Variant<std::nullptr_t, double, TimelineRangeOffset, String>;
 
     struct BaseKeyframe {
@@ -95,19 +99,30 @@ public:
 
     // One keyframe as a host without a script engine gives it (the web's "keyframes" argument of Element.animate() and the
     // KeyframeEffect constructor, with its JavaScript object already taken apart): the offset (none: spread evenly), the
-    // easing as CSS text (null: linear; empty: a TypeError), the composite operation, and the properties as (name, value) pairs. A name is a
+    // easing as CSS text (null: linear; empty: a TypeError), the composite operation, and the properties as names and values. A name is a
     // CSS property name (`margin-left`), the web's attribute form of it (`marginLeft`, `cssFloat`) or a custom property
     // (`--x`); the value is CSS text.
+    struct HostKeyframeProperty {
+        String name;
+        String value;
+    };
     struct HostKeyframe {
         std::optional<double> offset;
         String easing;
         CompositeOperationOrAuto composite { CompositeOperationOrAuto::Auto };
-        Vector<std::pair<String, String>> properties;
+        Vector<HostKeyframeProperty> properties;
+    };
+    // A keyframe as getKeyframes() returns it: also where it is on the time line when its own offset does not say.
+    struct HostComputedKeyframe : HostKeyframe {
+        double computedOffset { 0 };
     };
     // "Process a keyframes argument" of Web Animations, for keyframes given as HostKeyframe: replaces the effect's
     // keyframes. Throws a TypeError for an offset outside 0 to 1, offsets that are not in order, or an easing that does not
     // parse. A property the engine does not know, or a value that does not parse for it, is left out, as on the web.
     ExceptionOr<void> setKeyframesFromHost(Document&, Vector<HostKeyframe>&&);
+    // getKeyframes() for such a host. The properties have their CSS names and are in alphabetical order. An error for a
+    // keyframe placed by a range of a scroll-driven timeline ("entry 25%"), whose offset is not a number.
+    ExceptionOr<Vector<HostComputedKeyframe>> keyframesForHost();
 
     Element* target() const { return m_target.get(); }
     void setTarget(RefPtr<Element>&&);

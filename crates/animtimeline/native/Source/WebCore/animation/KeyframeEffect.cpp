@@ -262,6 +262,57 @@ Ref<KeyframeEffect> KeyframeEffect::create(const Element& target, const std::opt
     return adoptRef(*new KeyframeEffect(const_cast<Element*>(&target), pseudoElementIdentifier));
 }
 
+// The timing members of the options, as the update that sets them all. None when the duration is a CSS Typed OM value that
+// is not a time.
+static std::optional<OptionalEffectTiming> timingFromOptions(const KeyframeEffectOptions& options)
+{
+    auto duration = options.durationAsDoubleOrString();
+    if (!duration)
+        return std::nullopt;
+    OptionalEffectTiming timing;
+    timing.delay = options.delay;
+    timing.endDelay = options.endDelay;
+    timing.fill = options.fill;
+    timing.iterationStart = options.iterationStart;
+    timing.iterations = options.iterations;
+    timing.duration = WTF::move(*duration);
+    timing.direction = options.direction;
+    timing.easing = options.easing;
+    return timing;
+}
+
+ExceptionOr<Ref<KeyframeEffect>> KeyframeEffect::create(Document& document, Element* target, Vector<HostKeyframe>&& keyframes, Variant<double, KeyframeEffectOptions>&& options)
+{
+    // https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-keyframeeffect
+
+    Ref effect = adoptRef(*new KeyframeEffect(target, { }));
+    // An effect without a target has no document to parse with; it uses the one it was made in.
+    if (!target)
+        effect->m_document = document;
+
+    if (auto* duration = std::get_if<double>(&options)) {
+        OptionalEffectTiming timing;
+        timing.duration = Variant<double, String> { *duration };
+        if (auto result = effect->updateTiming(document, timing); result.hasException())
+            return result.releaseException();
+    } else {
+        auto& members = std::get<KeyframeEffectOptions>(options);
+        if (auto result = effect->setPseudoElement(members.pseudoElement); result.hasException())
+            return result.releaseException();
+        auto timing = timingFromOptions(members);
+        if (!timing)
+            return Exception { ExceptionCode::TypeError, "The duration is not a time"_s };
+        if (auto result = effect->updateTiming(document, *timing); result.hasException())
+            return result.releaseException();
+        effect->setComposite(members.composite);
+        effect->setIterationComposite(members.iterationComposite);
+    }
+
+    if (auto result = effect->setKeyframesFromHost(document, WTF::move(keyframes)); result.hasException())
+        return result.releaseException();
+    return effect;
+}
+
 KeyframeEffect::KeyframeEffect(Element* target, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
     : m_target(target)
     , m_pseudoElementIdentifier(pseudoElementIdentifier)
@@ -2688,6 +2739,28 @@ static std::optional<CSSPropertyID> keyframePropertyID(const String& name)
     if (id == CSSPropertyInvalid || id == CSSPropertyCustom)
         return std::nullopt;
     return id;
+}
+
+ExceptionOr<Vector<KeyframeEffect::HostComputedKeyframe>> KeyframeEffect::keyframesForHost()
+{
+    Vector<HostComputedKeyframe> result;
+    for (auto& keyframe : getKeyframes()) {
+        HostComputedKeyframe host;
+        if (auto* offset = std::get_if<double>(&keyframe.offset))
+            host.offset = *offset;
+        else if (!std::holds_alternative<std::nullptr_t>(keyframe.offset))
+            return Exception { ExceptionCode::NotSupportedError, "The offset of a keyframe is a range of a scroll-driven timeline, not a number"_s };
+        host.easing = keyframe.easing;
+        host.composite = keyframe.composite;
+        host.computedOffset = keyframe.computedOffset;
+        for (auto& [property, value] : keyframe.styleStrings)
+            host.properties.append({ nameString(property), value });
+        for (auto& [name, value] : keyframe.customStyleStrings)
+            host.properties.append({ name.string(), value });
+        std::ranges::sort(host.properties, codePointCompareLessThan, &HostKeyframeProperty::name);
+        result.append(WTF::move(host));
+    }
+    return result;
 }
 
 ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vector<HostKeyframe>&& keyframes)

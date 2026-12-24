@@ -354,6 +354,7 @@ fn array_from_c(e: &Ty, r: &str) -> String {
             format!("{r}.items[i] ? std::optional<{n}>({n}::from_borrowed({r}.items[i])) : std::nullopt")
         }
         Ty::Interface(n) => format!("{n}::from_borrowed({r}.items[i])"),
+        Ty::Dictionary(d) => format!("{d}::copy_result({r}.items[i])"),
         p if p.is_plain() => scalar_from_c(p, &format!("{r}.items[i]")),
         _ => unreachable!("returned list of {e}"),
     };
@@ -606,7 +607,8 @@ fn dict_members(s: &Cpp, d: &str) -> Vec<(String, String, String, types::Field)>
             Ty::Interface(n) | Ty::CallbackInterface(n) => (format!("std::optional<{n}>"), String::new()),
             Ty::Nullable(x) if matches!(**x, Ty::Interface(_) | Ty::CallbackInterface(_)) => {
                 let (Ty::Interface(n) | Ty::CallbackInterface(n)) = &**x else { unreachable!() };
-                (format!("std::optional<{n}>"), String::new())
+                // The outer one says that the member is given, the inner one that it is not null.
+                (if f.null_is_not_absent() { format!("std::optional<std::optional<{n}>>") } else { format!("std::optional<{n}>") }, String::new())
             }
             Ty::Dictionary(n) => (format!("std::shared_ptr<const {n}>"), String::new()),
             Ty::Union(u) => (format!("std::optional<{}>", union_name(u)), String::new()),
@@ -653,7 +655,8 @@ fn emit_dict_struct(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool)
         let _ = writeln!(o, "\n    {} to_c(detail::Arena& arena) const;", abi::dict(d));
     }
     if output {
-        let _ = writeln!(o, "    static {d} take_result({} result);", abi::dict_result(d));
+        let r = abi::dict_result(d);
+        let _ = writeln!(o, "    static {d} copy_result(const {r}& result);\n    static {d} take_result({r} result);");
     }
     let _ = writeln!(o, "}};\n");
 }
@@ -679,6 +682,7 @@ fn emit_dict_defs(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool) {
                 Ty::Str { .. } if optional => format!("if ({n}) out_.{raw} = detail::str(std::string_view(*{n}));"),
                 Ty::Str { .. } => format!("out_.{raw} = detail::str(std::string_view({n}));"),
                 Ty::Nullable(x) if matches!(**x, Ty::Str { .. }) => format!("out_.{raw} = detail::str({n});"),
+                _ if f.null_is_not_absent() => format!("if ({n}) {{ out_.has_{raw} = true; out_.{raw} = *{n} ? (*{n})->as_raw() : nullptr; }}"),
                 _ if matches!(f.ty.inner(), Ty::Interface(_) | Ty::CallbackInterface(_)) => format!("if ({n}) out_.{raw} = {n}->as_raw();"),
                 Ty::Dictionary(_) => format!("if ({n}) out_.{raw} = arena.keep({n}->to_c(arena));"),
                 _ if matches!(f.ty.inner(), Ty::Union(_)) => {
@@ -704,7 +708,7 @@ fn emit_dict_defs(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool) {
     }
     if output {
         let r = abi::dict_result(d);
-        let _ = writeln!(o, "inline {d} {d}::take_result({r} result)\n{{\n    {d} out_;");
+        let _ = writeln!(o, "inline {d} {d}::copy_result(const {r}& result)\n{{\n    {d} out_;");
         for (_, cn, f) in emit_c::dict_result_fields(s.m, d) {
             let Some((n, t, _, _)) = members.iter().find(|x| x.3.c_name == cn) else { continue };
             let optional = !f.required && f.default.is_none();
@@ -733,6 +737,7 @@ fn emit_dict_defs(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool) {
                         }
                         Ty::Interface(i) => format!("{i}::from_borrowed({v}.items[i])"),
                         Ty::Str { .. } => format!("std::string(detail::view({v}.items[i]))"),
+                        Ty::Dictionary(x) => format!("{x}::copy_result({v}.items[i])"),
                         p if p.is_plain() => scalar_from_c(p, &format!("{v}.items[i]")),
                         _ => continue,
                     };
@@ -749,7 +754,7 @@ fn emit_dict_defs(o: &mut String, s: &Cpp, d: &str, input: bool, output: bool) {
             };
             let _ = writeln!(o, "    {line}");
         }
-        let _ = writeln!(o, "    {r}_clear(&result);\n    return out_;\n}}\n");
+        let _ = writeln!(o, "    return out_;\n}}\n\ninline {d} {d}::take_result({r} result)\n{{\n    {d} out_ = copy_result(result);\n    {r}_clear(&result);\n    return out_;\n}}\n");
     }
 }
 

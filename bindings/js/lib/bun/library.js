@@ -120,6 +120,11 @@ function copyOf(address, length) {
   return bytes;
 }
 
+/** The address of the memory that a view shows. */
+function addressOfView(view) {
+  return ffi.ptr(view);
+}
+
 /** The text of an owned string at `address`, which is given back to the library. */
 function takeText(address, length) {
   if (length === 0) {
@@ -152,7 +157,7 @@ function takeTexts([items, length]) {
  */
 class Result {
   constructor() {
-    this.memory = memory(32);
+    this.memory = memory(256);   // the largest dictionary that a member returns fits
     this.address = this.memory.address;
     this.data = this.memory.view;
   }
@@ -163,6 +168,7 @@ class Result {
   i32() { return this.data.getInt32(0, true); }
   u32() { return this.data.getUint32(0, true); }
   f64() { return this.data.getFloat64(0, true); }
+  optionalF64() { return this.bool() ? this.data.getFloat64(8, true) : null; }
   ptr() { return Number(this.data.getBigUint64(0, true)) || null; }
   array() { return [Number(this.data.getBigUint64(0, true)), Number(this.data.getBigUint64(8, true))]; }
   view() { return this.data; }
@@ -419,6 +425,7 @@ module.exports = {
   NULL,
   Result,
   addressOf,
+  addressOfView,
   copyOf,
   encodeText,
   functions,

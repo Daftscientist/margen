@@ -215,7 +215,7 @@ pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
             "ShadowRoot.h",
         ],
         "html" | "ui_events" => &["EventInterfaces.h", "HTMLNames.h"],
-        "web_animations" => &["CSSNumericValue.h", "WebAnimationTime.h"],
+        "web_animations" => &["CSSNumericValue.h", "NodeDocument.h", "WebAnimationTime.h"],
         _ => &[],
     }
 }
@@ -231,8 +231,30 @@ pub fn idl_forms(_g: Group, group: &str) -> &'static str {
     }
 }
 
+const WEB_ANIMATIONS: &str = "\
+// The members that need the document's animations to run: not MARGEN_OK for the document of a window without the Animations
+// engine, with what to add in the last error. Defined in animtimeline (AnimationsForHosts.cpp).
+margen_status needsAnimations(WebCore::Document&, WTF::ASCIILiteral member);
+
+// A time of the Web Animations API in milliseconds, or none. A percentage, which the times of a scroll-driven animation are,
+// is a CSS Typed OM object and has no form in C.
+template<typename T> WebCore::ExceptionOr<std::optional<double>> asNumber(const std::optional<T>& time)
+{
+    if (!time)
+        return std::optional<double> { };
+    auto value = static_cast<WebCore::CSSNumberish>(*time);
+    if (auto* milliseconds = std::get_if<double>(&value))
+        return std::optional<double> { *milliseconds };
+    return WebCore::Exception { WebCore::ExceptionCode::NotSupportedError, \"the time is a percentage of a scroll-driven timeline, which the C API does not provide\"_s };
+}
+
+";
+
 /// Hand-written replacements for members WebKit implemented in its JavaScript bindings (see `GLUE_OVERRIDES` in the plan).
 pub fn overrides(_g: Group, group: &str) -> String {
+    if group == "web_animations" {
+        return WEB_ANIMATIONS.to_string();
+    }
     if group != "dom" {
         return String::new();
     }

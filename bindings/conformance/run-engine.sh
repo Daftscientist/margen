@@ -60,7 +60,7 @@ run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun
 # crates/margen/tests/geometry.rs.
 geometry=$here/conformance/geometry.json
 include="-I$here/../crates/margen/include -I$here/../crates/margen/webapi -I$here/../crates/domtree/webapi -I$here/../crates/markdom/webapi"
-include="$include -I$here/../crates/cssstyle/webapi -I$here/../crates/boxlayout/webapi -I$here/../crates/internal/margen-abi/include"
+include="$include -I$here/../crates/cssstyle/webapi -I$here/../crates/boxlayout/webapi -I$here/../crates/animtimeline/webapi -I$here/../crates/internal/margen-abi/include"
 warnings="-O1 -g -Wall -Wextra -Werror -pedantic"
 link="'$library' -lpthread -Wl,-rpath,'$(dirname "$library")'"
 run "c geometry" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/build/geometry' '$here/c/test/geometry.c' $link \
@@ -69,6 +69,15 @@ run "c++ geometry" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/c
     && '$here/cpp/build/geometry' '$geometry'"
 run "python geometry" sh -c "env $pytest_env python3 -X faulthandler '$here/python/tests/engine_geometry.py'"
 run "bun geometry" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/geometry.mjs'"
+
+# Animations (animations.json), which only the engine has too. Rust runs the same cases in crates/margen/tests/web_animations.rs.
+animations=$here/conformance/animations.json
+run "c animations" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/build/animations' '$here/c/test/animations.c' $link -lm \
+    && '$here/c/build/animations' '$animations'"
+run "c++ animations" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/cpp/build/animations' '$here/cpp/test/animations.cpp' $link \
+    && '$here/cpp/build/animations' '$animations'"
+run "python animations" sh -c "env $pytest_env python3 -X faulthandler '$here/python/tests/engine_animations.py'"
+run "bun animations" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/animations.mjs'"
 
 # The languages that are not supported yet (docs/STUBS.md).
 run_if() {

@@ -46,11 +46,18 @@ typedef struct margen_window margen_window;
  *                          asked for, and again after it changed. A document with content the engine cannot lay out yet
  *                          (a flex container, for example) makes those members fail with MARGEN_NOT_SUPPORTED_ERR and a
  *                          message that names it.
+ *   MARGEN_ENGINE_ANIMATIONS
+ *                          CSS animations, CSS transitions and the Web Animations API (element.animate, getAnimations, new
+ *                          Animation, ...: margen/web_animations.h), from the animtimeline crate; it needs
+ *                          MARGEN_ENGINE_STYLE. They run on the window's clock, which stands still until the program moves it
+ *                          with margen_window_advance. Computed styles, and with MARGEN_ENGINE_LAYOUT the geometry, are those
+ *                          of the clock's time.
  * Unknown values are refused with MARGEN_TYPE_ERROR.
  */
 typedef int32_t margen_engine;
 #define MARGEN_ENGINE_STYLE 1
 #define MARGEN_ENGINE_LAYOUT 2
+#define MARGEN_ENGINE_ANIMATIONS 3
 
 /*
  * What a window is made from. Initialise it with margen_window_init_default, then set what you need; a null string
@@ -107,6 +114,23 @@ MARGEN_API bool margen_window_has_engine(margen_window* self, margen_engine engi
  */
 MARGEN_API margen_status margen_window_get_computed_style(margen_window* self, struct margen_element* element, margen_str pseudo_element,
     struct margen_css_style_declaration** result);
+
+/*
+ * Moves the window's clock `milliseconds` forward and runs the animations to that time: the document's timeline
+ * (document.timeline.currentTime) gets the new time, every animation and transition is updated, and their events are
+ * dispatched. A new window's clock is at 0, where the animations of its style sheets start. What the program did since the
+ * last call (a class that starts a transition, element.animate()) happened at the time before this call, so it has run for
+ * `milliseconds` when the call returns.
+ *
+ * One call is one frame, however long: an animation shorter than the step finishes in it, and one that repeats several times
+ * in it sends one animationiteration event, as in a browser that drops frames. Call it with 1000.0 / 60 again and again to
+ * see every frame of a 60 Hz screen; with 0 it applies what the program did without moving the time.
+ *
+ * Nothing else moves the clock: there is no timer, no thread and no wall clock, so the same calls give the same values.
+ * Needs MARGEN_ENGINE_ANIMATIONS. Fails with MARGEN_RANGE_ERROR for a time below 0, MARGEN_TYPE_ERROR for one that is not a
+ * finite number, and MARGEN_INVALID_STATE_ERR when a listener of an event this function dispatches calls it.
+ */
+MARGEN_API margen_status margen_window_advance(margen_window* self, double milliseconds);
 
 #ifdef __cplusplus
 }

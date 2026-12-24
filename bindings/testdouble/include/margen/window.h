@@ -22,6 +22,7 @@ typedef struct margen_window margen_window;
 typedef int32_t margen_engine;
 #define MARGEN_ENGINE_STYLE 1
 #define MARGEN_ENGINE_LAYOUT 2
+#define MARGEN_ENGINE_ANIMATIONS 3
 
 typedef struct margen_window_init {
     size_t struct_size;
@@ -38,7 +39,7 @@ typedef struct margen_window_init {
 } margen_window_init;
 
 MARGEN_API void margen_window_init_default(margen_window_init* out);
-/* Refuses content and the Layout engine: the test double has no parser and no layout engine. */
+/* Refuses content and the engines but Style: the test double has no parser, no layout engine and no animations. */
 MARGEN_API margen_status margen_window_new(const margen_window_init* init, margen_window** result);
 MARGEN_API margen_window* margen_window_retain(margen_window* self);
 MARGEN_API void margen_window_release(margen_window* self);

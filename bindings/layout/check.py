@@ -32,7 +32,7 @@ BINDINGS = HERE.parent
 ROOT = BINDINGS.parent
 
 REAL_INCLUDES = [ROOT / "crates" / part for part in (
-    "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "boxlayout/webapi",
+    "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "boxlayout/webapi", "animtimeline/webapi",
     "internal/margen-abi/include")]
 DOUBLE_INCLUDES = [BINDINGS / "testdouble" / "include"]
 
@@ -50,7 +50,10 @@ def wanted():
         for field in d["fields"]:
             members += [field["flag"]] if field["flag"] else []
             members.append(field["c"])
-        out[d["c"]] = {"members": members, "python": ("_web_abi", None)}
+        if d["input"]:
+            out[d["c"]] = {"members": members, "python": ("_web_abi", None)}
+        if d["output"]:
+            out[d["c"] + "_result"] = {"members": [field["c"] for field in d["fields"]], "python": ("_web_abi", None)}
     for u in api["unions"]:
         for name, used in ((u["c"], u["input"]), (u["c"] + "_result", u["output"])):
             if used:

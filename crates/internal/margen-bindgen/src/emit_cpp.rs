@@ -377,6 +377,9 @@ fn document_of(m: &Model, iface: &str) -> &'static str {
 
 /// The member as messages name it: `Element.getBoundingClientRect`.
 fn member_name(f: &Function) -> String {
+    if f.kind == FnKind::Constructor {
+        return format!("new {}()", f.iface);
+    }
     format!("{}.{}", f.iface, f.idl.split(['(', ';']).next().unwrap_or("").rsplit(' ').next().unwrap_or(""))
 }
 
@@ -491,6 +494,11 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
             }
         }
     }
+    if f.animations {
+        assert!(release.is_empty(), "{} takes a callback and needs animations", f.c_name);
+        let doc = if f.explicit_document { "documentImpl" } else { document_of(m, &f.iface) };
+        let _ = writeln!(o, "    if (auto s = needsAnimations({doc}, \"{}\"_s))\n        return s;", member_name(f));
+    }
     // The call.
     let mut args: Vec<String> = Vec::new();
     let call = match &f.call {
@@ -528,6 +536,7 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
     };
     let call = match &f.result_field {
         Some(field) => format!("{call}.{field}"),
+        None if f.number => format!("asNumber({call})"),
         None => call,
     };
     if let Some(i) = f.return_value_arg {
@@ -813,7 +822,9 @@ fn emit_dict_in(o: &mut String, m: &Model, n: &str) {
             let _ = writeln!(o, "{indent}{l}");
         }
         let _ = writeln!(o, "{indent}assignMember({target}{}, {expr});", f.cpp_name);
-        if guard.is_some() {
+        if f.null_is_not_absent() {
+            let _ = writeln!(o, "    }} else if (c.has_{cname})\n        {target}{}.emplace(nullptr);", f.cpp_name);
+        } else if guard.is_some() {
             let _ = writeln!(o, "    }}");
         }
     }
