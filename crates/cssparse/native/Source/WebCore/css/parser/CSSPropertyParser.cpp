@@ -611,6 +611,10 @@ bool consumePageDescriptor(CSSParserTokenRange& range, const CSSParserContext& c
     if (property == CSSPropertyPage)
         return false;
 
+    // In a style rule `size` is a shorthand of width and height; here it is the descriptor for the page box.
+    if (property == CSSPropertySize)
+        property = CSSPropertyPageSize;
+
     auto state = CSS::PropertyParserState {
         .context = context,
         .currentRule = StyleRuleType::Page,
@@ -625,6 +629,10 @@ bool consumePageDescriptor(CSSParserTokenRange& range, const CSSParserContext& c
         result.addProperty(state, property, CSSPropertyInvalid, WTF::move(parsedValue), IsImportant::No);
         return true;
     }
+
+    // An invalid page size is not the shorthand.
+    if (property == CSSPropertyPageSize)
+        return false;
 
     return consumeStyleProperty(range, context, property, important, StyleRuleType::Page, result);
 }

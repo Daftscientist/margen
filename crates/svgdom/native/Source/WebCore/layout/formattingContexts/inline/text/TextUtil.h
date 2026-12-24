@@ -98,6 +98,8 @@ public:
     static bool containsStrongDirectionalityText(StringView);
 
     static AtomString ellipsisTextInInlineDirection(bool isHorizontal = true);
+    // For the <string> values of text-overflow and block-ellipsis.
+    static AtomString ellipsisStringWithCollapsedForcedLineBreaks(const String&);
 
     static InlineLayoutUnit hyphenWidth(const Style::ComputedStyle&);
 

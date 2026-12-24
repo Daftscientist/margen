@@ -639,9 +639,9 @@ bool StyleDOMServices::isTextCombineNone(const Style::ComputedStyle& style) cons
     return style.textCombine() == TextCombine::None;
 }
 
-bool StyleDOMServices::isTextOverflowEllipsis(const Style::ComputedStyle& style) const
+bool StyleDOMServices::truncatesOverflowingText(const Style::ComputedStyle& style) const
 {
-    return style.textOverflow() == TextOverflow::Ellipsis;
+    return !style.textOverflow().isClip();
 }
 
 bool StyleDOMServices::isCursorTypePointer(const Style::ComputedStyle& style) const

@@ -1969,6 +1969,18 @@ public:
     {
         builderState.style().setImageRendering(toStyleFromCSSValue<ImageRendering>(builderState, value));
     }
+    static void applyInitialImeMode(BuilderState& builderState)
+    {
+        builderState.style().setImeMode(Style::ComputedStyle::initialImeMode());
+    }
+    static void applyInheritImeMode(BuilderState& builderState)
+    {
+        builderState.style().setImeMode(forwardInheritedValue(builderState.parentStyle().imeMode()));
+    }
+    static void applyValueImeMode(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setImeMode(toStyleFromCSSValue<ImeMode>(builderState, value));
+    }
     static void applyInitialInitialLetter(BuilderState& builderState)
     {
         builderState.style().setInitialLetter(Style::ComputedStyle::initialInitialLetter());
@@ -2598,6 +2610,18 @@ public:
     static void applyValuePaintOrder(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setPaintOrder(toStyleFromCSSValue<Style::SVGPaintOrder>(builderState, value));
+    }
+    static void applyInitialPathLength(BuilderState& builderState)
+    {
+        builderState.style().setPathLength(Style::ComputedStyle::initialPathLength());
+    }
+    static void applyInheritPathLength(BuilderState& builderState)
+    {
+        builderState.style().setPathLength(forwardInheritedValue(builderState.parentStyle().pathLength()));
+    }
+    static void applyValuePathLength(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setPathLength(toStyleFromCSSValue<Style::SVGPathLength>(builderState, value));
     }
     static void applyInitialPerspective(BuilderState& builderState)
     {
@@ -3479,7 +3503,7 @@ public:
     }
     static void applyValueTextOverflow(BuilderState& builderState, CSSValue& value)
     {
-        builderState.style().setTextOverflow(toStyleFromCSSValue<TextOverflow>(builderState, value));
+        builderState.style().setTextOverflow(toStyleFromCSSValue<Style::TextOverflow>(builderState, value));
     }
     static void applyInitialTextShadow(BuilderState& builderState)
     {
@@ -7340,6 +7364,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyImeMode:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialImeMode(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritImeMode(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueImeMode(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyInherits:
         break;
     case CSSPropertyID::CSSPropertyInitialLetter:
@@ -8032,6 +8069,8 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         break;
     case CSSPropertyID::CSSPropertyPage:
         break;
+    case CSSPropertyID::CSSPropertyPageSize:
+        break;
     case CSSPropertyID::CSSPropertyPaintOrder:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -8042,6 +8081,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValuePaintOrder(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyPathLength:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialPathLength(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritPathLength(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValuePathLength(builderState, value);
             break;
         }
         break;
@@ -8531,8 +8583,6 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             BuilderFunctions::applyValueShapeRendering(builderState, value);
             break;
         }
-        break;
-    case CSSPropertyID::CSSPropertySize:
         break;
     case CSSPropertyID::CSSPropertySizeAdjust:
         break;
@@ -11252,6 +11302,10 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         ASSERT_NOT_REACHED();
         break;
     case CSSPropertyID::CSSPropertyScrollTimeline:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertySize:
         ASSERT(isShorthand(id));
         ASSERT_NOT_REACHED();
         break;

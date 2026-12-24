@@ -777,6 +777,11 @@ public:
     inline void setImageRendering(ImageRendering);
     static constexpr ImageRendering initialImageRendering();
 
+    // 'ime-mode'
+    inline ImeMode imeMode() const;
+    inline void setImeMode(ImeMode);
+    static constexpr ImeMode initialImeMode();
+
     // 'initial-letter'
     inline const Style::WebkitInitialLetter& initialLetter() const;
     inline void setInitialLetter(Style::WebkitInitialLetter&&);
@@ -1025,6 +1030,11 @@ public:
     inline Style::SVGPaintOrder paintOrder() const;
     inline void setPaintOrder(Style::SVGPaintOrder);
     static constexpr Style::SVGPaintOrder initialPaintOrder();
+
+    // 'path-length'
+    inline const Style::SVGPathLength& pathLength() const;
+    inline void setPathLength(Style::SVGPathLength&&);
+    static inline Style::SVGPathLength initialPathLength();
 
     // 'perspective'
     inline const Style::Perspective& perspective() const;
@@ -1412,9 +1422,9 @@ public:
     static constexpr TextJustify initialTextJustify();
 
     // 'text-overflow'
-    inline TextOverflow textOverflow() const;
-    inline void setTextOverflow(TextOverflow);
-    static constexpr TextOverflow initialTextOverflow();
+    inline const Style::TextOverflow& textOverflow() const;
+    inline void setTextOverflow(Style::TextOverflow&&);
+    static inline Style::TextOverflow initialTextOverflow();
 
     // 'text-shadow'
     inline const Style::TextShadows& textShadow() const;

@@ -605,3 +605,33 @@ fn caret_color_takes_a_second_color_for_the_text() {
     );
     assert_rejects("caret-color", &["auto auto", "auto red", "red green blue", "red, green", "red none", "red /"]);
 }
+
+#[test]
+fn ime_mode_takes_its_keywords() {
+    assert_round_trips("ime-mode", &["auto", "normal", "active", "inactive", "disabled"]);
+    assert_rejects("ime-mode", &["none", "auto active"]);
+}
+
+#[test]
+fn path_length_is_a_length_or_none() {
+    assert_round_trips("path-length", &["none", "0px", "10px", "2rem"]);
+    assert_serializes("path-length", &[("calc(10px + 1em)", "calc(1em + 10px)"), ("0", "0px")]);
+    assert_rejects("path-length", &["auto", "-10px", "10%", "10", "10px 20px"]);
+}
+
+#[test]
+fn text_overflow_takes_a_string() {
+    // css/css-overflow/parsing/text-overflow-valid.html
+    assert_round_trips("text-overflow", &["clip", "ellipsis", "\"\"", "\"-\"", "\"marker string\""]);
+    assert_rejects("text-overflow", &["auto", "clip ellipsis", "\"a\" \"b\""]);
+}
+
+#[test]
+fn size_is_a_shorthand_of_width_and_height() {
+    // css/css-sizing/parsing/size-valid.html
+    assert_serializes("size", &[("100px 100px", "100px"), ("640px 480px", "640px 480px"), ("auto", "auto"), ("inherit", "inherit")]);
+    assert_eq!(parse_declarations("width: 10px; height: 20px").as_deref(), parse_declarations("size: 10px 20px").as_deref());
+    // The values and the internal name of the @page descriptor are not for style rules.
+    assert_rejects("size", &["a4", "portrait", "a4 landscape", "10px 20px 30px"]);
+    assert_rejects("page-size", &["10px", "a4"]);
+}

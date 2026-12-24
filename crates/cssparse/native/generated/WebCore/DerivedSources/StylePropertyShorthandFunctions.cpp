@@ -173,6 +173,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyHyphens,
         CSSPropertyID::CSSPropertyImageOrientation,
         CSSPropertyID::CSSPropertyImageRendering,
+        CSSPropertyID::CSSPropertyImeMode,
         CSSPropertyID::CSSPropertyInitialLetter,
         CSSPropertyID::CSSPropertyInputSecurity,
         CSSPropertyID::CSSPropertyInteractivity,
@@ -227,6 +228,7 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyOverflowWrap,
         CSSPropertyID::CSSPropertyPage,
         CSSPropertyID::CSSPropertyPaintOrder,
+        CSSPropertyID::CSSPropertyPathLength,
         CSSPropertyID::CSSPropertyPerspective,
         CSSPropertyID::CSSPropertyPerspectiveOriginX,
         CSSPropertyID::CSSPropertyPerspectiveOriginY,
@@ -1416,6 +1418,15 @@ StylePropertyShorthand scrollTimelineShorthand()
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyScrollTimeline, std::span { scrollTimelineProperties });
 }
 
+StylePropertyShorthand sizeShorthand()
+{
+    static const CSSPropertyID sizeProperties[] = {
+        CSSPropertyID::CSSPropertyWidth,
+        CSSPropertyID::CSSPropertyHeight,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertySize, std::span { sizeProperties });
+}
+
 StylePropertyShorthand textAlignAllShorthand()
 {
     static const CSSPropertyID textAlignAllProperties[] = {
@@ -1835,6 +1846,8 @@ StylePropertyShorthand shorthandForProperty(CSSPropertyID id)
         return scrollPaddingInlineShorthand();
     case CSSPropertyID::CSSPropertyScrollTimeline:
         return scrollTimelineShorthand();
+    case CSSPropertyID::CSSPropertySize:
+        return sizeShorthand();
     case CSSPropertyID::CSSPropertyTextAlignAll:
         return textAlignAllShorthand();
     case CSSPropertyID::CSSPropertyTextBox:
@@ -2194,6 +2207,9 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyScrollTimelineAxis:
     case CSSPropertyID::CSSPropertyScrollTimelineName:
         return StylePropertyShorthandVector{allShorthand(), scrollTimelineShorthand()};
+    case CSSPropertyID::CSSPropertyHeight:
+    case CSSPropertyID::CSSPropertyWidth:
+        return StylePropertyShorthandVector{allShorthand(), sizeShorthand()};
     case CSSPropertyID::CSSPropertyTextAlign:
         return StylePropertyShorthandVector{allShorthand(), textAlignAllShorthand()};
     case CSSPropertyID::CSSPropertyTextBoxEdge:
@@ -2360,13 +2376,13 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyGridLanesDirection:
     case CSSPropertyID::CSSPropertyGridLanesPack:
     case CSSPropertyID::CSSPropertyHangingPunctuation:
-    case CSSPropertyID::CSSPropertyHeight:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
     case CSSPropertyID::CSSPropertyHyphenateLimitChars:
     case CSSPropertyID::CSSPropertyHyphenateLimitLines:
     case CSSPropertyID::CSSPropertyHyphens:
     case CSSPropertyID::CSSPropertyImageOrientation:
     case CSSPropertyID::CSSPropertyImageRendering:
+    case CSSPropertyID::CSSPropertyImeMode:
     case CSSPropertyID::CSSPropertyInitialLetter:
     case CSSPropertyID::CSSPropertyInlineSize:
     case CSSPropertyID::CSSPropertyInputSecurity:
@@ -2402,6 +2418,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyOverscrollBehaviorInline:
     case CSSPropertyID::CSSPropertyPage:
     case CSSPropertyID::CSSPropertyPaintOrder:
+    case CSSPropertyID::CSSPropertyPathLength:
     case CSSPropertyID::CSSPropertyPointerEvents:
     case CSSPropertyID::CSSPropertyPosition:
     case CSSPropertyID::CSSPropertyPositionAnchor:
@@ -2479,7 +2496,6 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyVisibility:
     case CSSPropertyID::CSSPropertyWhiteSpaceTrim:
     case CSSPropertyID::CSSPropertyWidows:
-    case CSSPropertyID::CSSPropertyWidth:
     case CSSPropertyID::CSSPropertyWillChange:
     case CSSPropertyID::CSSPropertyWordBreak:
     case CSSPropertyID::CSSPropertyWordSpaceTransform:

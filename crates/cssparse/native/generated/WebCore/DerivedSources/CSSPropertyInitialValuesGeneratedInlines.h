@@ -69,6 +69,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyObjectViewBox:
     case CSSPropertyID::CSSPropertyOffsetPath:
     case CSSPropertyID::CSSPropertyOutlineStyle:
+    case CSSPropertyID::CSSPropertyPathLength:
     case CSSPropertyID::CSSPropertyPerspective:
     case CSSPropertyID::CSSPropertyPositionArea:
     case CSSPropertyID::CSSPropertyPositionTryFallbacks:
@@ -229,6 +230,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
     case CSSPropertyID::CSSPropertyHyphenateLimitChars:
     case CSSPropertyID::CSSPropertyImageRendering:
+    case CSSPropertyID::CSSPropertyImeMode:
     case CSSPropertyID::CSSPropertyInlineSize:
     case CSSPropertyID::CSSPropertyInputSecurity:
     case CSSPropertyID::CSSPropertyInsetBlockEnd:

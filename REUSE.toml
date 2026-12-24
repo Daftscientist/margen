@@ -5719,6 +5719,8 @@ path = [
     "**/StyleTextIndent+Conversion.cpp",
     "**/StyleTextIndent.cpp",
     "**/StyleTextIndent.h",
+    "**/StyleTextOverflow.cpp",
+    "**/StyleTextOverflow.h",
     "**/StyleTextShadow+Conversion.cpp",
     "**/StyleTextShadow.cpp",
     "**/StyleTextShadow.h",

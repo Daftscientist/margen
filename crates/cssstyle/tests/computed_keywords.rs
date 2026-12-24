@@ -214,3 +214,24 @@ fn caret_color_drops_a_second_auto() {
     ]);
     assert_eq!(computed_in_child("caret-color: red blue", "", "caret-color"), "rgb(255, 0, 0) rgb(0, 0, 255)");
 }
+
+#[test]
+fn ime_mode_is_computed_as_written() {
+    check(&[("ime-mode", "disabled", "disabled"), ("ime-mode", "normal", "normal")]);
+}
+
+#[test]
+fn path_length_computes_to_pixels() {
+    check(&[("path-length", "none", "none"), ("path-length", "10px", "10px"), ("path-length", "2em", "80px")]);
+}
+
+#[test]
+fn text_overflow_keeps_its_string() {
+    // css/css-overflow/parsing/text-overflow-computed.html
+    check(&[("text-overflow", "ellipsis", "ellipsis"), ("text-overflow", "\"\"", "\"\""), ("text-overflow", "\"marker string\"", "\"marker string\"")]);
+}
+
+#[test]
+fn size_sets_width_and_height() {
+    check(&[("size", "10px 20px", "10px 20px"), ("size", "1em", "40px"), ("size", "auto", "auto")]);
+}

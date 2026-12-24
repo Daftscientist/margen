@@ -218,6 +218,7 @@ String ShorthandSerializerBase::serialize()
     case CSSPropertyMarginInline:
     case CSSPropertyMaxSize:
     case CSSPropertyMinSize:
+    case CSSPropertySize:
     case CSSPropertyOverflow:
     case CSSPropertyOverscrollBehavior:
     case CSSPropertyPaddingBlock:

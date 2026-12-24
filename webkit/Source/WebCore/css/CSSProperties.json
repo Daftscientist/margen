@@ -8303,6 +8303,23 @@
                 "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDashing"
             }
         },
+        "path-length": {
+            "animation-type": "by computed value",
+            "initial": "none",
+            "values": [
+                "none"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_svgData", "miscData"],
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::SVGPathLength",
+                "parser-grammar": "none | <length [0,inf]>"
+            },
+            "specification": {
+                "category": "svg",
+                "url": "https://w3c.github.io/svgwg/svg2-draft/paths.html#PathLengthProperty"
+            }
+        },
         "stroke-dashoffset": {
             "animation-type": "by computed value",
             "inherited": true,
@@ -8725,9 +8742,9 @@
             ],
             "codegen-properties": {
                 "computed-style-storage-path": ["m_nonInheritedData", "miscData"],
-                "computed-style-storage-kind": "enum",
-                "computed-style-type": "TextOverflow",
-                "parser-grammar": "<<values>>"
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::TextOverflow",
+                "parser-grammar": "clip | ellipsis | <string>"
             },
             "specification": {
                 "category": "css-overflow",
@@ -9582,6 +9599,21 @@
             "specification": {
                 "category": "css-sizing",
                 "url": "https://drafts.csswg.org/css-sizing-4/"
+            }
+        },
+        "size": {
+            "codegen-properties": {
+                "longhands": [
+                    "width",
+                    "height"
+                ],
+                "shorthand-pattern": "CoalescingPair",
+                "parser-grammar-unused": "<'width'>{1,2}",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-sizing",
+                "url": "https://drafts.csswg.org/css-sizing-4/#sizing-properties"
             }
         },
         "max-size": {
@@ -12785,6 +12817,29 @@
                 "url": "https://drafts.csswg.org/css-ui-4/#propdef-user-select"
             }
         },
+        "ime-mode": {
+            "animation-type": "discrete",
+            "initial": "auto",
+            "values": [
+                "auto",
+                "normal",
+                "active",
+                "inactive",
+                "disabled"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "ImeMode",
+                "parser-grammar": "<<values>>",
+                "comment": "Stored and computed only: nothing tells an input method about it."
+            },
+            "status": "obsolete",
+            "specification": {
+                "category": "css-ui",
+                "url": "https://drafts.csswg.org/css-ui-3/#input-method-editor"
+            }
+        },
         "interactivity": {
             "animation-type": "discrete",
             "inherited": true,
@@ -14578,7 +14633,8 @@
             }
         },
         "@page": {
-            "size": {
+            "page-size": {
+                "comment": "The descriptor is written `size`. It has its own name here because `size` is also a shorthand of width and height.",
                 "codegen-properties": {
                     "parser-grammar": "<length [0,inf]>{1,2}@(type=CSSValuePair) | auto | [ <page-size> || [ portrait | landscape ] ]@(type=CSSValuePair)"
                 },

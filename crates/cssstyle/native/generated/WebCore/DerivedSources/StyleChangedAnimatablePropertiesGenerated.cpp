@@ -152,6 +152,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyBoxShadow);
         if (a.content != b.content)
             changingProperties.m_properties.set(CSSPropertyContent);
+        if (a.imeMode != b.imeMode)
+            changingProperties.m_properties.set(CSSPropertyImeMode);
         if (a.justifyContent != b.justifyContent)
             changingProperties.m_properties.set(CSSPropertyJustifyContent);
         if (a.justifyItems != b.justifyItems)
@@ -907,6 +909,8 @@ public:
             changingProperties.m_properties.set(CSSPropertyFloodOpacity);
         if (a.lightingColor != b.lightingColor)
             changingProperties.m_properties.set(CSSPropertyLightingColor);
+        if (a.pathLength != b.pathLength)
+            changingProperties.m_properties.set(CSSPropertyPathLength);
     }
 
     static void collect_m_svgData_inheritedFlags(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)

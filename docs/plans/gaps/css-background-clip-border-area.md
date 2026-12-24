@@ -23,7 +23,7 @@ The keyword border-area (a clip to the border ring) is read alone, and rejected 
 
 `border-area` alone was already read; the pair with `text` was not. `background-clip` and the `background` shorthand now take `border-area text` in either order and write it as `border-area text`. It is one more value of `FillBox`, `BorderAreaText`.
 
-Painting it, through a mask that is the union of the border strokes and the text, comes with the package's patch to files outside its paths (`gap-css-e.needs-outside.patch`). Without the patch such a layer is not clipped to the border and the text; it fills the border box, with square corners also where `border-radius` is set, and an earlier `background-clip` that served as a fallback no longer applies ([STUBS.md](../../STUBS.md)).
+It is painted through a mask that is the union of the border strokes and the text.
 
 ### Done when
 

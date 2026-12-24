@@ -826,6 +826,13 @@ inline void ComputedStyleProperties::setImageRendering(ImageRendering value)
     }
 }
 
+inline void ComputedStyleProperties::setImeMode(ImeMode value)
+{
+    if (value != static_cast<ImeMode>(m_nonInheritedData->miscData->imeMode)) {
+        m_nonInheritedData.access().miscData.access().imeMode = static_cast<unsigned>(value);
+    }
+}
+
 inline void ComputedStyleProperties::setInitialLetter(Style::WebkitInitialLetter&& value)
 {
     if (value != m_nonInheritedData->rareData->initialLetter) {
@@ -1152,6 +1159,13 @@ inline void ComputedStyleProperties::setPaintOrder(Style::SVGPaintOrder value)
 {
     if (value != Style::SVGPaintOrder::fromRaw(m_inheritedRareData->paintOrder)) {
         m_inheritedRareData.access().paintOrder = value.toRaw();
+    }
+}
+
+inline void ComputedStyleProperties::setPathLength(Style::SVGPathLength&& value)
+{
+    if (value != m_svgData->miscData->pathLength) {
+        m_svgData.access().miscData.access().pathLength = WTF::move(value);
     }
 }
 
@@ -1673,10 +1687,10 @@ inline void ComputedStyleProperties::setTextJustify(TextJustify value)
     }
 }
 
-inline void ComputedStyleProperties::setTextOverflow(TextOverflow value)
+inline void ComputedStyleProperties::setTextOverflow(Style::TextOverflow&& value)
 {
-    if (value != static_cast<TextOverflow>(m_nonInheritedData->miscData->textOverflow)) {
-        m_nonInheritedData.access().miscData.access().textOverflow = static_cast<unsigned>(value);
+    if (value != m_nonInheritedData->miscData->textOverflow) {
+        m_nonInheritedData.access().miscData.access().textOverflow = WTF::move(value);
     }
 }
 

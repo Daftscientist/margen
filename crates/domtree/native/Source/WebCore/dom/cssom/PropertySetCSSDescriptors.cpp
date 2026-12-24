@@ -36,6 +36,7 @@
 #include "MutableStyleProperties.h"
 #include "Settings.h"
 #include "StyleAttributeMutationScope.h"
+#include "StyleRuleType.h"
 #include "StyleSheetContents.h"
 #include "StyledElement.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -97,9 +98,20 @@ ExceptionOr<void> PropertySetCSSDescriptors::setCssText(const String& text)
     return { };
 }
 
-RefPtr<DeprecatedCSSOMValue> PropertySetCSSDescriptors::getPropertyCSSValue(const String& propertyName)
+CSSPropertyID PropertySetCSSDescriptors::resolvePropertyName(const String& propertyName) const
 {
     auto propertyID = cssPropertyID(propertyName);
+    if (ruleType() != StyleRuleType::Page)
+        return propertyID;
+    if (propertyID == CSSPropertySize)
+        return CSSPropertyPageSize;
+    // page-size is an internal name, not one the author can use.
+    return propertyID == CSSPropertyPageSize ? CSSPropertyInvalid : propertyID;
+}
+
+RefPtr<DeprecatedCSSOMValue> PropertySetCSSDescriptors::getPropertyCSSValue(const String& propertyName)
+{
+    auto propertyID = resolvePropertyName(propertyName);
     if (!isExposed(propertyID))
         return nullptr;
     return wrapForDeprecatedCSSOM(protect(propertySet())->getPropertyCSSValue(propertyID).get());
@@ -110,7 +122,7 @@ String PropertySetCSSDescriptors::getPropertyValue(const String& propertyName)
     if (styleDeclarationType() == StyleDeclarationType::Function && isCustomPropertyName(propertyName))
         return protect(propertySet())->getCustomPropertyValue(propertyName);
 
-    auto propertyID = cssPropertyID(propertyName);
+    auto propertyID = resolvePropertyName(propertyName);
     if (!isExposed(propertyID))
         return String();
     return getPropertyValueInternal(propertyID);
@@ -118,7 +130,7 @@ String PropertySetCSSDescriptors::getPropertyValue(const String& propertyName)
 
 String PropertySetCSSDescriptors::getPropertyPriority(const String& propertyName)
 {
-    auto propertyID = cssPropertyID(propertyName);
+    auto propertyID = resolvePropertyName(propertyName);
     if (!isExposed(propertyID))
         return emptyString();
     return protect(propertySet())->propertyIsImportant(propertyID) ? "important"_s : emptyString();
@@ -126,7 +138,7 @@ String PropertySetCSSDescriptors::getPropertyPriority(const String& propertyName
 
 String PropertySetCSSDescriptors::getPropertyShorthand(const String& propertyName)
 {
-    auto propertyID = cssPropertyID(propertyName);
+    auto propertyID = resolvePropertyName(propertyName);
     if (!isExposed(propertyID))
         return String();
     return protect(propertySet())->getPropertyShorthand(propertyID);
@@ -134,14 +146,14 @@ String PropertySetCSSDescriptors::getPropertyShorthand(const String& propertyNam
 
 bool PropertySetCSSDescriptors::isPropertyImplicit(const String& propertyName)
 {
-    return protect(propertySet())->isPropertyImplicit(cssPropertyID(propertyName));
+    return protect(propertySet())->isPropertyImplicit(resolvePropertyName(propertyName));
 }
 
 ExceptionOr<void> PropertySetCSSDescriptors::setProperty(const String& propertyName, const String& value, const String& priority)
 {
     StyleAttributeMutationScope mutationScope { parentElement() };
 
-    auto propertyID = cssPropertyID(propertyName);
+    auto propertyID = resolvePropertyName(propertyName);
     if (!isExposed(propertyID))
         return { };
 
@@ -169,7 +181,7 @@ ExceptionOr<String> PropertySetCSSDescriptors::removeProperty(const String& prop
 {
     StyleAttributeMutationScope mutationScope { parentElement() };
 
-    auto propertyID = cssPropertyID(propertyName);
+    auto propertyID = resolvePropertyName(propertyName);
     if (!isExposed(propertyID))
         return String();
 

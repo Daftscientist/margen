@@ -1361,6 +1361,14 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.imageRendering());
     }
+    static RefPtr<CSSValue> extractImeMode(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.imeMode());
+    }
+    static void extractImeModeSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.imeMode());
+    }
     static RefPtr<CSSValue> extractInitialLetter(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.initialLetter());
@@ -1803,6 +1811,14 @@ public:
     static void extractPaintOrderSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.paintOrder());
+    }
+    static RefPtr<CSSValue> extractPathLength(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.pathLength());
+    }
+    static void extractPathLengthSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.pathLength());
     }
     static RefPtr<CSSValue> extractPerspective(ExtractorState& extractorState)
     {
@@ -3872,6 +3888,14 @@ public:
     {
         extractCoalescingPairShorthandSerialization(extractorState, builder, context, scrollPaddingInlineShorthand());
     }
+    static RefPtr<CSSValue> extractSizeShorthand(ExtractorState& extractorState)
+    {
+        return extractCoalescingPairShorthand(extractorState, sizeShorthand());
+    }
+    static void extractSizeShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractCoalescingPairShorthandSerialization(extractorState, builder, context, sizeShorthand());
+    }
     static RefPtr<CSSValue> extractTextAlignAllShorthand(ExtractorState& extractorState)
     {
         return extractSingleShorthand(extractorState, textAlignAllShorthand());
@@ -4276,6 +4300,8 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractImageOrientation(extractorState);
     case CSSPropertyID::CSSPropertyImageRendering:
         return ExtractorFunctions::extractImageRendering(extractorState);
+    case CSSPropertyID::CSSPropertyImeMode:
+        return ExtractorFunctions::extractImeMode(extractorState);
     case CSSPropertyID::CSSPropertyInherits:
         // Skipped - Descriptor-only property
         return nullptr;
@@ -4404,8 +4430,13 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyPage:
         // Skipped - Not computable
         return nullptr;
+    case CSSPropertyID::CSSPropertyPageSize:
+        // Skipped - Descriptor-only property
+        return nullptr;
     case CSSPropertyID::CSSPropertyPaintOrder:
         return ExtractorFunctions::extractPaintOrder(extractorState);
+    case CSSPropertyID::CSSPropertyPathLength:
+        return ExtractorFunctions::extractPathLength(extractorState);
     case CSSPropertyID::CSSPropertyPerspective:
         return ExtractorFunctions::extractPerspective(extractorState);
     case CSSPropertyID::CSSPropertyPerspectiveOriginX:
@@ -4491,9 +4522,6 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractShapeOutside(extractorState);
     case CSSPropertyID::CSSPropertyShapeRendering:
         return ExtractorFunctions::extractShapeRendering(extractorState);
-    case CSSPropertyID::CSSPropertySize:
-        // Skipped - Descriptor-only property
-        return nullptr;
     case CSSPropertyID::CSSPropertySizeAdjust:
         // Skipped - Descriptor-only property
         return nullptr;
@@ -5314,6 +5342,9 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyScrollTimeline:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractScrollTimelineShorthand(extractorState);
+    case CSSPropertyID::CSSPropertySize:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractSizeShorthand(extractorState);
     case CSSPropertyID::CSSPropertyTextAlignAll:
         ASSERT(isShorthand(id));
         return ExtractorFunctions::extractTextAlignAllShorthand(extractorState);
@@ -5913,6 +5944,9 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyImageRendering:
         ExtractorFunctions::extractImageRenderingSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyImeMode:
+        ExtractorFunctions::extractImeModeSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyInherits:
         // Skipped - Descriptor-only property
         return;
@@ -6093,8 +6127,14 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyPage:
         // Skipped - Not computable
         return;
+    case CSSPropertyID::CSSPropertyPageSize:
+        // Skipped - Descriptor-only property
+        return;
     case CSSPropertyID::CSSPropertyPaintOrder:
         ExtractorFunctions::extractPaintOrderSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyPathLength:
+        ExtractorFunctions::extractPathLengthSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyPerspective:
         ExtractorFunctions::extractPerspectiveSerialization(extractorState, builder, context);
@@ -6215,9 +6255,6 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         return;
     case CSSPropertyID::CSSPropertyShapeRendering:
         ExtractorFunctions::extractShapeRenderingSerialization(extractorState, builder, context);
-        return;
-    case CSSPropertyID::CSSPropertySize:
-        // Skipped - Descriptor-only property
         return;
     case CSSPropertyID::CSSPropertySizeAdjust:
         // Skipped - Descriptor-only property
@@ -7351,6 +7388,10 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyScrollTimeline:
         ASSERT(isShorthand(id));
         ExtractorCustom::extractScrollTimelineShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertySize:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractSizeShorthandSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyTextAlignAll:
         ASSERT(isShorthand(id));

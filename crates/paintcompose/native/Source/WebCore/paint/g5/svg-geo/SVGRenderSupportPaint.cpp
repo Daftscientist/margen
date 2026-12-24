@@ -78,17 +78,23 @@ void SVGRenderSupport::applyStrokeStyleToContext(GraphicsContext& context, const
 
         if (auto geometryElement = dynamicDowncast<SVGGeometryElement>(*element)) {
             ASSERT(renderer.isRenderOrLegacyRenderSVGShape());
-            if (geometryElement->hasAttribute(SVGNames::pathLengthAttr)) {
-                float pathLength = geometryElement->pathLength();
-                if (!pathLength) {
+            // The path-length property wins over the pathLength attribute.
+            std::optional<float> pathLength;
+            if (auto length = style.pathLength().tryValue())
+                pathLength = Style::evaluate<float>(*length, usedZoom);
+            else if (geometryElement->hasAttribute(SVGNames::pathLengthAttr))
+                pathLength = geometryElement->pathLength();
+
+            if (pathLength) {
+                if (!*pathLength) {
                     context.setStrokeStyle(StrokeStyle::SolidStroke);
                     return;
                 }
-                if (pathLength > 0) {
+                if (*pathLength > 0) {
                     if (CheckedPtr shape = dynamicDowncast<LegacyRenderSVGShape>(renderer))
-                        scaleFactor = shape->getTotalLength() / pathLength;
+                        scaleFactor = shape->getTotalLength() / *pathLength;
                     else if (CheckedPtr shape = dynamicDowncast<RenderSVGShape>(renderer))
-                        scaleFactor = shape->getTotalLength() / pathLength;
+                        scaleFactor = shape->getTotalLength() / *pathLength;
                 }
             }
         }

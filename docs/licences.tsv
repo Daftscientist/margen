@@ -1934,6 +1934,7 @@ crates/cssstyle/native/Source/WebCore/style/values/non-standard/StyleWebKitTextS
 crates/cssstyle/native/Source/WebCore/style/values/overflow/StyleBlockEllipsis.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/overflow/StyleScrollbarGutter.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
+crates/cssstyle/native/Source/WebCore/style/values/overflow/StyleTextOverflow.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/page/StylePageSize.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/primitives/StyleKeyword+CSSValueConversion.h	BSD-2-Clause	permissive	header	webkit	cssstyle
 crates/cssstyle/native/Source/WebCore/style/values/primitives/StyleLengthResolution.cpp	BSD-2-Clause	permissive	header	webkit	cssstyle
@@ -9493,6 +9494,7 @@ crates/svgdom/native/Source/WebCore/style/values/overflow/StyleBlockEllipsis.h	B
 crates/svgdom/native/Source/WebCore/style/values/overflow/StyleMaximumLines.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/overflow/StyleScrollbarGutter.h	BSD-2-Clause	permissive	header	webkit	svgdom
+crates/svgdom/native/Source/WebCore/style/values/overflow/StyleTextOverflow.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/page/StylePageSize.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/position/StyleInset.h	BSD-2-Clause	permissive	header	webkit	svgdom
 crates/svgdom/native/Source/WebCore/style/values/primitives/StyleCoordinatedValueList.h	BSD-2-Clause	permissive	header	webkit	svgdom

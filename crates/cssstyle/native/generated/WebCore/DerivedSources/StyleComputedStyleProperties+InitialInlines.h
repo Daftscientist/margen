@@ -708,6 +708,11 @@ constexpr ImageRendering ComputedStyleProperties::initialImageRendering()
     return ImageRendering::Auto;
 }
 
+constexpr ImeMode ComputedStyleProperties::initialImeMode()
+{
+    return ImeMode::Auto;
+}
+
 constexpr Style::WebkitInitialLetter ComputedStyleProperties::initialInitialLetter()
 {
     return CSS::Keyword::Normal { };
@@ -944,6 +949,11 @@ constexpr OverflowWrap ComputedStyleProperties::initialOverflowWrap()
 constexpr Style::SVGPaintOrder ComputedStyleProperties::initialPaintOrder()
 {
     return CSS::Keyword::Normal { };
+}
+
+inline Style::SVGPathLength ComputedStyleProperties::initialPathLength()
+{
+    return CSS::Keyword::None { };
 }
 
 inline Style::Perspective ComputedStyleProperties::initialPerspective()
@@ -1289,9 +1299,9 @@ constexpr TextJustify ComputedStyleProperties::initialTextJustify()
     return TextJustify::Auto;
 }
 
-constexpr TextOverflow ComputedStyleProperties::initialTextOverflow()
+inline Style::TextOverflow ComputedStyleProperties::initialTextOverflow()
 {
-    return TextOverflow::Clip;
+    return CSS::Keyword::Clip { };
 }
 
 inline Style::TextShadows ComputedStyleProperties::initialTextShadow()

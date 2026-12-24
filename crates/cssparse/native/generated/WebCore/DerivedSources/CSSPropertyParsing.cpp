@@ -1161,6 +1161,20 @@ static bool isKeywordValidForImageRendering(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForImeMode(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueActive:
+    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueDisabled:
+    case CSSValueID::CSSValueInactive:
+    case CSSValueID::CSSValueNormal:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForInitialLetter(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1464,6 +1478,16 @@ static bool isKeywordValidForPage(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForPathLength(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueNone:
         return true;
     default:
         return false;
@@ -3655,7 +3679,7 @@ static bool isKeywordValidForFontPaletteValuesBasePalette(CSSValueID keyword)
     }
 }
 
-static bool isKeywordValidForPageSize(CSSValueID keyword)
+static bool isKeywordValidForPagePageSize(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
@@ -5453,6 +5477,15 @@ static RefPtr<CSSValue> consumePage(CSSParserTokenRange& range, CSS::PropertyPar
     return consumeCustomIdent(range, state);
 }
 
+static RefPtr<CSSValue> consumePathLength(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // none
+    if (auto result = consumeIdent(range, isKeywordValidForPathLength))
+        return result;
+    // <length [0,inf]>
+    return CSSPrimitiveValueResolver<CSS::Length<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
 static RefPtr<CSSValue> consumePositionAnchor(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // auto | none | normal
@@ -6149,6 +6182,15 @@ static RefPtr<CSSValue> consumeTextIndent(CSSParserTokenRange& range, CSS::Prope
         return CSSValueList::createSpaceSeparated(WTF::move(list));
     };
     return consumeMatchAllAnyOrder(range, state);
+}
+
+static RefPtr<CSSValue> consumeTextOverflow(CSSParserTokenRange& range)
+{
+    // clip | ellipsis
+    if (auto result = consumeIdent(range, isKeywordValidForTextOverflow))
+        return result;
+    // <string>
+    return consumeString(range);
 }
 
 static RefPtr<CSSValue> consumeTextTransform(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -8650,10 +8692,10 @@ static RefPtr<CSSValue> consumeFontPaletteValuesOverrideColors(CSSParserTokenRan
     return consumeUnboundedRepetition(range, state);
 }
 
-static RefPtr<CSSValue> consumePageSize(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+static RefPtr<CSSValue> consumePagePageSize(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // auto
-    if (auto result = consumeIdent(range, isKeywordValidForPageSize))
+    if (auto result = consumeIdent(range, isKeywordValidForPagePageSize))
         return result;
     // <length [0,inf]>{1,2}@(type=CSSValuePair)
     auto consumeBoundedRepetition = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
@@ -12468,6 +12510,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForImageOrientation);
     case CSSPropertyID::CSSPropertyImageRendering:
         return consumeIdent(range, isKeywordValidForImageRendering);
+    case CSSPropertyID::CSSPropertyImeMode:
+        return consumeIdent(range, isKeywordValidForImeMode);
     case CSSPropertyID::CSSPropertyInitialLetter:
         return consumeInitialLetter(range, state);
     case CSSPropertyID::CSSPropertyInputSecurity:
@@ -12572,6 +12616,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumePage(range, state);
     case CSSPropertyID::CSSPropertyPaintOrder:
         return consumePaintOrder(range, state);
+    case CSSPropertyID::CSSPropertyPathLength:
+        return consumePathLength(range, state);
     case CSSPropertyID::CSSPropertyPerspective:
         return CSSPropertyParsing::consumePerspective(range, state);
     case CSSPropertyID::CSSPropertyPerspectiveOriginX:
@@ -12706,7 +12752,7 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
     case CSSPropertyID::CSSPropertyTextJustify:
         return consumeIdent(range, isKeywordValidForTextJustify);
     case CSSPropertyID::CSSPropertyTextOverflow:
-        return consumeIdent(range, isKeywordValidForTextOverflow);
+        return consumeTextOverflow(range);
     case CSSPropertyID::CSSPropertyTextShadow:
         return consumeTextShadow(range, state);
     case CSSPropertyID::CSSPropertyTextTransform:
@@ -13279,6 +13325,8 @@ bool CSSPropertyParsing::parseStylePropertyShorthand(CSSParserTokenRange& range,
         return CSS::PropertyParserCustom::consumeCoalescingPairShorthand(range, state, scrollPaddingInlineShorthand(), result);
     case CSSPropertyID::CSSPropertyScrollTimeline:
         return CSS::PropertyParserCustom::consumeScrollTimelineShorthand(range, state, scrollTimelineShorthand(), result);
+    case CSSPropertyID::CSSPropertySize:
+        return CSS::PropertyParserCustom::consumeCoalescingPairShorthand(range, state, sizeShorthand(), result);
     case CSSPropertyID::CSSPropertyTextAlignAll:
         return CSS::PropertyParserCustom::consumeTextAlignAllShorthand(range, state, textAlignAllShorthand(), result);
     case CSSPropertyID::CSSPropertyTextBox:
@@ -13533,6 +13581,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForImageOrientation(keyword);
     case CSSPropertyID::CSSPropertyImageRendering:
         return isKeywordValidForImageRendering(keyword);
+    case CSSPropertyID::CSSPropertyImeMode:
+        return isKeywordValidForImeMode(keyword);
     case CSSPropertyID::CSSPropertyInitialLetter:
         return isKeywordValidForInitialLetter(keyword);
     case CSSPropertyID::CSSPropertyInputSecurity:
@@ -13585,6 +13635,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForOverflowWrap(keyword);
     case CSSPropertyID::CSSPropertyPage:
         return isKeywordValidForPage(keyword);
+    case CSSPropertyID::CSSPropertyPathLength:
+        return isKeywordValidForPathLength(keyword);
     case CSSPropertyID::CSSPropertyPerspective:
         return isKeywordValidForPerspective(keyword);
     case CSSPropertyID::CSSPropertyPointerEvents:
@@ -14007,6 +14059,7 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyHyphens:
     case CSSPropertyID::CSSPropertyImageOrientation:
     case CSSPropertyID::CSSPropertyImageRendering:
+    case CSSPropertyID::CSSPropertyImeMode:
     case CSSPropertyID::CSSPropertyInitialLetter:
     case CSSPropertyID::CSSPropertyInputSecurity:
     case CSSPropertyID::CSSPropertyInteractivity:
@@ -14033,6 +14086,7 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyOverflowAnchor:
     case CSSPropertyID::CSSPropertyOverflowWrap:
     case CSSPropertyID::CSSPropertyPage:
+    case CSSPropertyID::CSSPropertyPathLength:
     case CSSPropertyID::CSSPropertyPerspective:
     case CSSPropertyID::CSSPropertyPointerEvents:
     case CSSPropertyID::CSSPropertyPosition:
@@ -14379,8 +14433,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parsePageDescriptor(CSSParserTokenRange& ra
         return { };
     }
     switch (id) {
-    case CSSPropertyID::CSSPropertySize:
-        return consumePageSize(range, state);
+    case CSSPropertyID::CSSPropertyPageSize:
+        return consumePagePageSize(range, state);
     default:
         return { };
     }
@@ -14389,8 +14443,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parsePageDescriptor(CSSParserTokenRange& ra
 bool CSSPropertyParsing::isKeywordValidForPageDescriptor(CSSPropertyID id, CSSValueID keyword, CSS::PropertyParserState&)
 {
     switch (id) {
-    case CSSPropertyID::CSSPropertySize:
-        return isKeywordValidForPageSize(keyword);
+    case CSSPropertyID::CSSPropertyPageSize:
+        return isKeywordValidForPagePageSize(keyword);
     default:
         return false;
     }
@@ -14399,7 +14453,7 @@ bool CSSPropertyParsing::isKeywordValidForPageDescriptor(CSSPropertyID id, CSSVa
 bool CSSPropertyParsing::isKeywordFastPathEligiblePageDescriptor(CSSPropertyID id)
 {
     switch (id) {
-    case CSSPropertyID::CSSPropertySize:
+    case CSSPropertyID::CSSPropertyPageSize:
         return true;
     default:
         return false;

@@ -288,6 +288,7 @@ native/Source/WebCore/style/values/non-standard/StyleWebKitTextStrokeWidth.cpp
 native/Source/WebCore/style/values/overflow/StyleBlockEllipsis.cpp
 native/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.cpp
 native/Source/WebCore/style/values/overflow/StyleScrollbarGutter.cpp
+native/Source/WebCore/style/values/overflow/StyleTextOverflow.cpp
 native/Source/WebCore/style/values/page/StylePageSize.cpp
 native/Source/WebCore/style/values/primitives/StyleLengthResolution.cpp
 native/Source/WebCore/style/values/primitives/StyleRatio.cpp

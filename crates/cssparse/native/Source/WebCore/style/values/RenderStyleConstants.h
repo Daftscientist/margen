@@ -511,6 +511,16 @@ enum class UserSelect : uint8_t {
     All
 };
 
+// <'ime-mode'> = auto | normal | active | inactive | disabled
+// https://drafts.csswg.org/css-ui-3/#input-method-editor
+enum class ImeMode : uint8_t {
+    Auto,
+    Normal,
+    Active,
+    Inactive,
+    Disabled
+};
+
 // <'interactivity'> = auto | inert
 // https://drafts.csswg.org/css-ui-4/#propdef-interactivity
 enum class Interactivity : bool {
@@ -836,11 +846,6 @@ enum class TextEmphasisMark : uint8_t {
     DoubleCircle,
     Triangle,
     Sesame
-};
-
-enum class TextOverflow : bool {
-    Clip,
-    Ellipsis
 };
 
 enum class TextWrapMode : bool {
@@ -1300,7 +1305,6 @@ WTF::TextStream& operator<<(WTF::TextStream&, TextEmphasisFill);
 WTF::TextStream& operator<<(WTF::TextStream&, TextEmphasisMark);
 WTF::TextStream& operator<<(WTF::TextStream&, TextGroupAlign);
 WTF::TextStream& operator<<(WTF::TextStream&, TextJustify);
-WTF::TextStream& operator<<(WTF::TextStream&, TextOverflow);
 WTF::TextStream& operator<<(WTF::TextStream&, TextSecurity);
 WTF::TextStream& operator<<(WTF::TextStream&, TextWrapMode);
 WTF::TextStream& operator<<(WTF::TextStream&, TextWrapStyle);
@@ -1315,6 +1319,7 @@ WTF::TextStream& operator<<(WTF::TextStream&, TransitionBehavior);
 WTF::TextStream& operator<<(WTF::TextStream&, UserDrag);
 WTF::TextStream& operator<<(WTF::TextStream&, UserModify);
 WTF::TextStream& operator<<(WTF::TextStream&, UserSelect);
+WTF::TextStream& operator<<(WTF::TextStream&, ImeMode);
 WTF::TextStream& operator<<(WTF::TextStream&, Interactivity);
 WTF::TextStream& operator<<(WTF::TextStream&, Visibility);
 WTF::TextStream& operator<<(WTF::TextStream&, WhiteSpace);
