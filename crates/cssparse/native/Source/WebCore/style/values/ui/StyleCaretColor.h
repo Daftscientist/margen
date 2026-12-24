@@ -31,10 +31,19 @@
 namespace WebCore {
 namespace Style {
 
-// <'caret-color'> = auto | <color>
+// <'caret-color'> = auto | <color> [ auto | <color> ]?
 // https://drafts.csswg.org/css-ui-4/#caret-color
+//
+// The base holds the first color, which is the caret itself. The second one is for the text a block caret covers; `auto`
+// there is the same as leaving it out, so it is not stored.
 struct CaretColor : ValueOrKeyword<Color, CSS::Keyword::Auto> {
     using Base::Base;
+
+    CaretColor(Color&& caretColor, std::optional<Color>&& textColor)
+        : Base(WTF::move(caretColor))
+        , m_textColor(WTF::move(textColor))
+    {
+    }
 
     bool isAuto() const { return isKeyword(); }
     bool isColor() const { return isValue(); }
@@ -42,7 +51,19 @@ struct CaretColor : ValueOrKeyword<Color, CSS::Keyword::Auto> {
 
     // Returns the color or a `currentColor` singleton if `auto`.
     const Color& colorOrCurrentColor() const;
+
+    // The color of the text under a block caret, if the value has one.
+    std::optional<Color> tryTextColor() const { return m_textColor; }
+
+    bool operator==(const CaretColor&) const = default;
+
+private:
+    Markable<Color> m_textColor;
 };
+
+// MARK: - Conversion
+
+template<> struct CSSValueConversion<CaretColor> { auto operator()(BuilderState&, const CSSValue&, ForVisitedLink) -> CaretColor; };
 
 // MARK: - Blending
 

@@ -39,10 +39,13 @@
 #include "CSSColorInlines.h"
 #include "CSSColorValue.h"
 #include "CSSKeywordColor.h"
+#include "CSSKeywordValueInlines.h"
+#include "CSSValueList.h"
 #include "CSSValuePool.h"
 #include "DeprecatedCSSOMValue.h"
 #include "Document.h"
 #include "StyleAbsoluteColor.h"
+#include "StyleCaretColor.h"
 #include "StyleColorLayers.h"
 #include "StyleColorMix.h"
 #include "StyleColorResolutionState.h"
@@ -118,6 +121,22 @@ auto CSSValueConversion<Color>::operator()(BuilderState& builderState, const CSS
 auto CSSValueConversion<Color>::operator()(BuilderState& builderState, const CSSValue& value) -> Color
 {
     return this->operator()(builderState, value, ForVisitedLink::No);
+}
+
+auto CSSValueConversion<CaretColor>::operator()(BuilderState& builderState, const CSSValue& value, ForVisitedLink forVisitedLink) -> CaretColor
+{
+    if (isValueID(value, CSSValueAuto))
+        return CSS::Keyword::Auto { };
+
+    // Two values are a list; a single color stands on its own.
+    RefPtr list = dynamicDowncast<CSSValueList>(value);
+    if (!list || list->size() != 2)
+        return toStyleFromCSSValue<Color>(builderState, value, forVisitedLink);
+
+    auto caretColor = toStyleFromCSSValue<Color>(builderState, *list->item(0), forVisitedLink);
+    if (isValueID(*list->item(1), CSSValueAuto))
+        return caretColor;
+    return { WTF::move(caretColor), toStyleFromCSSValue<Color>(builderState, *list->item(1), forVisitedLink) };
 }
 
 Ref<CSSValue> CSSValueCreation<Color>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const Color& value)

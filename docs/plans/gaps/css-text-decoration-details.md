@@ -8,6 +8,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 | First goal (stage) | paint |
 | Crates | `cssparse`, `cssstyle`, `paintcompose` |
 | Effort estimate | 4 days |
+| Status | started (2026-12-23, `gap-css-e`): 4 of 51 pass, which needed only the standard name of `box-decoration-break` |
 | How sure the cause is | probable (tests and rendered pages read; the engine code was not followed to the line) |
 
 ### Cause

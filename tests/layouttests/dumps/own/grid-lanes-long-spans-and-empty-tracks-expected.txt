@@ -1,0 +1,38 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x470
+  RenderBlock {HTML} at (0,0) size 800x470
+    RenderBody {BODY} at (0,0) size 800x470
+      RenderGrid {DIV} at (0,0) size 300x120
+        RenderBlock {DIV} at (200,0) size 50x100 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (100,100) size 150x20 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (0,0) size 60x50 [bgcolor=#99CCFF]
+        RenderGrid {DIV} at (100,0) size 100x20 [bgcolor=#99CCFF]
+          RenderBlock {DIV} at (0,0) size 40x20
+          RenderBlock {DIV} at (40,0) size 60x20
+      RenderGrid {DIV} at (0,120) size 300x120
+        RenderBlock {DIV} at (200,0) size 50x100 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (100,100) size 150x20 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (0,0) size 60x50 [bgcolor=#99CCFF]
+        RenderGrid {DIV} at (100,0) size 100x20 [bgcolor=#99CCFF]
+          RenderBlock {DIV} at (0,0) size 40x20
+          RenderBlock {DIV} at (40,0) size 60x20
+      RenderGrid {DIV} at (0,240) size 300x50
+        RenderBlock {DIV} at (0,0) size 300x20 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (0,20) size 50x10 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (300,20) size 0x30 [bgcolor=#99CCFF]
+      RenderGrid {DIV} at (0,290) size 300x30
+        RenderBlock {DIV} at (190,0) size 50x20 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (250,0) size 50x30 [bgcolor=#99CCFF]
+      RenderGrid {DIV} at (0,320) size 300x30
+        RenderBlock {DIV} at (0,0) size 300x20 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (0,20) size 300x10 [bgcolor=#99CCFF]
+      RenderGrid {DIV} at (0,350) size 300x40
+        RenderBlock {DIV} at (0,0) size 20x40 [bgcolor=#99CCFF]
+      RenderGrid {DIV} at (0,390) size 300x0
+      RenderGrid {DIV} at (0,390) size 300x80
+        RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (100,0) size 100x0 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (0,-30) size 300x20 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (0,-550) size 100x500 [bgcolor=#99CCFF]
+        RenderBlock {DIV} at (100,50) size 100x30 [bgcolor=#99CCFF]

@@ -38,6 +38,7 @@
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
 #include "LocalFrameViewBase.h"
+#include "PositionedLayoutConstraints.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"
@@ -480,6 +481,11 @@ void RenderBox::styleDidChange(Style::Difference diff, const Style::ComputedStyl
     RenderBoxModelObject::styleDidChange(diff, oldStyle);
 
     const Style::ComputedStyle& newStyle = style();
+    if (oldStyle && oldStyle->order() != newStyle.order() && parent() && (parent()->isRenderFlexibleBox() || parent()->isRenderGrid())) {
+        if (CheckedPtr parentLayer = parent()->enclosingLayer())
+            parentLayer->dirtyListsOfOrderedDescendants();
+    }
+
     if (needsLayout() && oldStyle) {
         if (auto* layoutClient = boxLayoutClientIfAvailable())
             layoutClient->removePercentHeightDescendant(*this);
@@ -1982,6 +1988,13 @@ auto RenderBox::computeVisibleRectsInContainer(const RepaintRects& rects, const 
 
     if (position == PositionType::Absolute && localContainer->isInFlowPositioned() && is<RenderInline>(*localContainer)) {
         auto offsetForInFlowPosition = downcast<RenderInline>(*localContainer).offsetForInFlowPositionedInline(this);
+        if (localContainer->writingMode().isBlockFlipped()) {
+            // The offset is physical, but the rectangle stays in the flipped block direction until the repaint container.
+            if (localContainer->isHorizontalWritingMode())
+                offsetForInFlowPosition.setHeight(-offsetForInFlowPosition.height());
+            else
+                offsetForInFlowPosition.setWidth(-offsetForInFlowPosition.width());
+        }
         adjustedRects.move(offsetForInFlowPosition);
     } else if (styleToUse.hasInFlowPosition() && layer()) {
         // Apply the relative position offset when invalidating a rectangle.  The layer
@@ -2777,7 +2790,7 @@ LayoutRange RenderBox::containingBlockRangeForPositioned(const RenderBoxModelObj
     // Inline containing blocks are formed by relatively-positioned inline boxes.
     if (auto* inlineContainer = dynamicDowncast<RenderInline>(container)) {
         return isContainerInlineAxis
-            ? LayoutRange(startEdge, inlineContainer->innerPaddingBoxWidth())
+            ? LayoutRange(startEdge + lineStartOfInlineContainingBlock(*inlineContainer), inlineContainer->innerPaddingBoxWidth())
             : LayoutRange(startEdge, inlineContainer->innerPaddingBoxHeight());
     }
 

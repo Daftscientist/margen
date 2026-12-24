@@ -46,8 +46,25 @@ Every run writes this grouping to `summary.txt`. The groups come from [`causes.t
 | [`same-tree.txt`](same-tree.txt) | Baseline: the tests that have the same tree only |
 | [`causes.tsv`](causes.tsv) | Why a test does not pass. It only groups the report and never changes a result |
 | [`test_runner.py`](test_runner.py) | The test of the runner itself |
+| [`own/`](own/) | Our own pages, each with its expected dump (see [below](#our-own-pages)) |
+| [`test_own_pages.py`](test_own_pages.py) | Compares our own pages with their dumps |
 
 A run fails if a test in `pass.txt` is not exact, if a test in `same-tree.txt` loses its tree, if any page crashes, hangs or gives no dump, or if the list is empty.
+
+## Our own pages
+
+[`own/`](own/) holds pages that Margen's developers wrote, for layout that no enrolled web-platform-test or LayoutTest checks. Each page has several small cases, and a comment that names the rule behind each one:
+
+| Page | What it checks |
+|---|---|
+| `clearance-with-negative-margin.html` | Clearance of a block whose margins are negative or collapse with those of its children |
+| `float-wider-than-its-block-beside-other-float.html` | A float that sticks out of its narrow block, beside a float of the block around it |
+| `formatting-context-beside-wide-float.html` | A box that makes its own formatting context, beside a float that is as wide as the container or wider |
+| `grid-lanes-long-spans-and-empty-tracks.html` | Grid lanes with spans longer than the grid, unused repeated tracks, no tracks, and negative margins |
+
+They are not counted in the numbers above. The `layouttests` step lays them out with the same program and conditions, and fails if one dump is not character for character its `-expected.txt`. The expected dumps were checked against the specification and against Chrome, box by box. Where the two differ, the page says so.
+
+To add one, write the page and leave out its expected file. The run then prints the whole dump. Check every box of it before you save it as `<page>-expected.txt`.
 
 ## Which tests
 

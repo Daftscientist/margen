@@ -1,8 +1,18 @@
 wpt-case	css/css-grid/parsing/grid-template-columns-intrinsic-auto-repeat-computed-withcontent.tentative.html | Property grid-template-columns value '[a] repeat(2, [b] 20px [c d] 21px [e f g]) [h i] repeat(auto-fit, [j] auto [k l m] min-content [n o p q]) [r s]'
 wpt-case	css/css-grid/parsing/grid-template-rows-intrinsic-auto-repeat-computed-withcontent.tentative.html | Property grid-template-rows value '[a] repeat(2, [b] 20px [c d] 21px [e f g]) [h i] repeat(auto-fit, [j] auto [k l m] min-content [n o p q]) [r s]'
+wpt-reftest	css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-001.tentative.html
+wpt-reftest	css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-002.tentative.html
 wpt-reftest	css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-outer-cb-001.tentative.html
+wpt-reftest	css/css-grid/alignment/grid-baseline-justify-001.html
+wpt-reftest	css/css-grid/alignment/grid-item-content-baseline-001.html
+wpt-reftest	css/css-grid/alignment/grid-item-content-baseline-002.html
+wpt-reftest	css/css-grid/alignment/grid-item-content-baseline-003.html
+wpt-reftest	css/css-grid/alignment/grid-item-content-baseline-004.html
+wpt-reftest	css/css-grid/alignment/grid-item-mixed-baseline-001.html
+wpt-reftest	css/css-grid/firefox-bug-1881495.html
 wpt-reftest	css/css-grid/grid-lanes/alignment/column-grid-lanes-justify-self-003.html
 wpt-reftest	css/css-grid/grid-lanes/alignment/column-justify-items-center-001.html
+wpt-reftest	css/css-grid/grid-lanes/baseline/grid-lanes-grid-item-content-baseline-001.html
 wpt-reftest	css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-mix1.html
 wpt-reftest	css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-mix2.html
 wpt-reftest	css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-mix1.html
@@ -19,6 +29,8 @@ wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/row/in
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/track-sizing/grid-lanes-subgrid-flex.html
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/track-sizing/grid-lanes-subgrid-intrinsic-sizing.html
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/track-sizing/grid-lanes-subgrid.html
+wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/column-subgrid-orthogonal-writing-mode-001.html
+wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/column-subgrid-orthogonal-writing-mode-002.html
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/line-names/row-line-names-008.html
 wpt-reftest	css/css-grid/grid-lanes/tentative/item-placement/row-reverse-dense-packing-multi-span-001.html
 wpt-reftest	css/css-grid/subgrid/subgrid-item-with-margin-left-auto.html

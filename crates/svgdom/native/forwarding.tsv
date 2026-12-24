@@ -186,6 +186,7 @@ WebCore/StyleSVGLayoutData.h	Source/WebCore/style/computed/data/StyleSVGLayoutDa
 WebCore/StyleSVGMarkerResource.h	Source/WebCore/style/values/svg/StyleSVGMarkerResource.h
 WebCore/StyleSVGMarkerResourceData.h	Source/WebCore/style/computed/data/StyleSVGMarkerResourceData.h
 WebCore/StyleSVGNonInheritedMiscData.h	Source/WebCore/style/computed/data/StyleSVGNonInheritedMiscData.h
+WebCore/StyleSVGPathLength.h	Source/WebCore/style/values/svg/StyleSVGPathLength.h
 WebCore/StyleSVGRadius.h	Source/WebCore/style/values/svg/StyleSVGRadius.h
 WebCore/StyleSVGRadiusComponent.h	Source/WebCore/style/values/svg/StyleSVGRadiusComponent.h
 WebCore/StyleSVGStopData.h	Source/WebCore/style/computed/data/StyleSVGStopData.h
@@ -208,6 +209,7 @@ WebCore/StyleTextDecorationInset.h	Source/WebCore/style/values/text-decoration/S
 WebCore/StyleTextDecorationThickness.h	Source/WebCore/style/values/text-decoration/StyleTextDecorationThickness.h
 WebCore/StyleTextEdge.h	Source/WebCore/style/values/inline/StyleTextEdge.h
 WebCore/StyleTextFit.h	Source/WebCore/style/values/text/StyleTextFit.h
+WebCore/StyleTextOverflow.h	Source/WebCore/style/values/overflow/StyleTextOverflow.h
 WebCore/StyleTextSpacingTrim.h	Source/WebCore/style/values/text/StyleTextSpacingTrim.h
 WebCore/StyleTextUnderlineOffset.h	Source/WebCore/style/values/text-decoration/StyleTextUnderlineOffset.h
 WebCore/StyleTimelineTriggers.h	Source/WebCore/style/values/animation-triggers/StyleTimelineTriggers.h

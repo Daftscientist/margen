@@ -75,8 +75,11 @@ Three things to know before you start one:
 | 192 | [Ruby: boxes, breaks inside bases, white space and alignment](gaps/css-ruby-structure.md) | 55 | 5 | 11.0 | layout | boxlayout, stylecompose, cssparse | unconfirmed |
 | 193 | [overflow-clip-margin and overflow: clip in painting](gaps/css-overflow-clip-painting.md) **(partly done: 25 pass, 5 moved to group 240)** | 32 | 3 | 10.7 | paint | paintcompose, rendertree, cssparse | checked |
 | 194 | [initial-letter: size, sinking, and the lines around it](gaps/css-initial-letter-layout.md) | 63 | 6 | 10.5 | layout | cssparse, cssstyle, boxlayout, rendertree | checked |
-| 195 | [CSS 2: first-letter with quotes, table captions with overflow, and small differences](gaps/css2-other.md) | 41 | 4 | 10.2 | layout | rendertree, boxlayout, stylecompose | unconfirmed |
+| 195 | [CSS 2: first-letter with quotes, table captions with overflow, and small differences](gaps/css2-other.md) | 40 | 4 | 10.0 | layout | rendertree, boxlayout, stylecompose | unconfirmed |
 | 196 | [Columns: borders, backgrounds and clone on a box that is split](gaps/css-break-decoration-clone.md) | 47 | 5 | 9.4 | layout | rendertree, boxpaint | probable |
+| 197 | [Outlines: large negative offsets, SVG elements, and inline boxes](gaps/css-outlines.md) | 14 | 1.5 | 9.3 | paint | boxpaint, paintcompose | probable |
+| 198 | [Columns: grid lanes that break between columns](gaps/css-break-grid-lanes.md) | 53 | 6 | 8.8 | layout | rendertree, boxlayout | probable |
+
 | 197 | [Outlines: large negative offsets, SVG elements, and inline boxes](gaps/css-outlines.md) **(partly done: 12 pass)** | 14 | 1.5 | 9.3 | paint | boxpaint, paintcompose | checked |
 | 198 | [Columns: grid lanes that break between columns](gaps/css-break-grid-lanes.md) | 55 | 6 | 9.2 | layout | rendertree, boxlayout | probable |
 | 199 | [Vertical writing modes: central baselines, orthogonal boxes, table order](gaps/css-writing-modes-layout.md) | 64 | 7 | 9.1 | layout | boxlayout, rendertree | unconfirmed |
@@ -97,7 +100,7 @@ Three things to know before you start one:
 | 214 | [offset-path: url() to a shape, and ray()](gaps/css-motion-path.md) | 12 | 2 | 6.0 | style | cssstyle, svgdom | probable |
 | 215 | [Intrinsic sizes: aspect ratios, min-content heights, and the ch and ic units](gaps/css-sizing-other.md) | 24 | 4 | 6.0 | layout | boxlayout, rendertree, cssstyle | unconfirmed |
 | 216 | [Anchor positioning: transforms, columns, and interestfor](gaps/css-anchor-position-other.md) | 22 | 4 | 5.5 | layout | rendertree, cssstyle | unconfirmed |
-| 217 | [Columns: grid containers that break between columns](gaps/css-break-grid.md) | 40 | 7 | 5.7 | layout | rendertree, boxlayout | probable |
+| 217 | [Columns: grid containers that break between columns](gaps/css-break-grid.md) | 39 | 7 | 5.6 | layout | rendertree, boxlayout | probable |
 | 218 | [baseline-shift and alignment-baseline outside SVG](gaps/css-baseline-shift.md) | 10 | 2 | 5.0 | layout | boxlayout, cssstyle | checked |
 | 219 | [calc-size()](gaps/css-calc-size.md) | 20 | 4 | 5.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 220 | [Eighteen tests with causes of their own](gaps/css-singletons.md) | 18 | 4 | 4.5 | style | cssstyle, domtree, boxlayout | unconfirmed |

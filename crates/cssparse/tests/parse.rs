@@ -558,3 +558,80 @@ fn text_autospace_and_its_size() {
     assert_round_trips("text-autospace-size", &["0", "0.125", "2", "-1"]);
     assert_rejects("text-autospace-size", &["auto", "1px", "10%", "1 2"]);
 }
+
+#[test]
+fn box_decoration_break_has_its_standard_name() {
+    // The prefixed name is an alias: it parses, and serializes under the standard name.
+    assert_round_trips("box-decoration-break", &["slice", "clone"]);
+    assert_rejects("box-decoration-break", &["none", "slice clone"]);
+    assert_eq!(parse_declarations("-webkit-box-decoration-break: clone").as_deref(), Some("box-decoration-break: clone;"));
+}
+
+#[test]
+fn initial_letter_has_its_standard_name() {
+    // css/css-inline/initial-letter/initial-letter-{valid,invalid}.html, without the keywords `drop` and `raise`.
+    assert_round_trips("initial-letter", &["normal", "1 2", "3", "1.23", "1.23 456", "1.23 calc(45.6)"]);
+    assert_rejects("initial-letter", &["foobar", "-1", "0", "0.5", "1 -1", "1 0", "1 0.5", "1 1.5", "1 2 3", "1 foobar 3"]);
+    assert_eq!(parse_declarations("-webkit-initial-letter: 3 4").as_deref(), Some("initial-letter: 3 4;"));
+}
+
+#[test]
+fn margin_trim_has_block_edges_only() {
+    // css/css-box/parsing/margin-trim.html
+    assert_round_trips("margin-trim", &["none", "block", "block-start", "block-end"]);
+    assert_serializes("margin-trim", &[("block-start block-end", "block"), ("block-end block-start", "block")]);
+    assert_rejects(
+        "margin-trim",
+        &["inline", "inline-start", "inline-end", "inline-start inline-end", "block inline", "block-start inline-start"],
+    );
+    assert_rejects("margin-trim", &["block block", "block-start block-start", "block-start block-end block", "none block", "auto"]);
+}
+
+#[test]
+fn background_clip_takes_border_area_with_text() {
+    // css/css-backgrounds/parsing/background-clip-valid.html and background-shorthand-serialization.html
+    assert_round_trips("background-clip", &["border-area", "text", "border-area text", "border-area text, content-box"]);
+    assert_serializes("background-clip", &[("text border-area", "border-area text")]);
+    assert_rejects("background-clip", &["border-area border-area", "text border-area text", "border-area border-box"]);
+    assert_serializes("background", &[("text border-area", "border-area text"), ("border-area text", "border-area text")]);
+}
+
+#[test]
+fn caret_color_takes_a_second_color_for_the_text() {
+    // css/css-ui/parsing/caret-color-valid.html and caret-color-invalid.html
+    assert_round_trips(
+        "caret-color",
+        &["auto", "red", "rgba(10, 20, 30, 0.4) auto", "currentcolor currentcolor", "transparent transparent", "red blue"],
+    );
+    assert_rejects("caret-color", &["auto auto", "auto red", "red green blue", "red, green", "red none", "red /"]);
+}
+
+#[test]
+fn ime_mode_takes_its_keywords() {
+    assert_round_trips("ime-mode", &["auto", "normal", "active", "inactive", "disabled"]);
+    assert_rejects("ime-mode", &["none", "auto active"]);
+}
+
+#[test]
+fn path_length_is_a_length_or_none() {
+    assert_round_trips("path-length", &["none", "0px", "10px", "2rem"]);
+    assert_serializes("path-length", &[("calc(10px + 1em)", "calc(1em + 10px)"), ("0", "0px")]);
+    assert_rejects("path-length", &["auto", "-10px", "10%", "10", "10px 20px"]);
+}
+
+#[test]
+fn text_overflow_takes_a_string() {
+    // css/css-overflow/parsing/text-overflow-valid.html
+    assert_round_trips("text-overflow", &["clip", "ellipsis", "\"\"", "\"-\"", "\"marker string\""]);
+    assert_rejects("text-overflow", &["auto", "clip ellipsis", "\"a\" \"b\""]);
+}
+
+#[test]
+fn size_is_a_shorthand_of_width_and_height() {
+    // css/css-sizing/parsing/size-valid.html
+    assert_serializes("size", &[("100px 100px", "100px"), ("640px 480px", "640px 480px"), ("auto", "auto"), ("inherit", "inherit")]);
+    assert_eq!(parse_declarations("width: 10px; height: 20px").as_deref(), parse_declarations("size: 10px 20px").as_deref());
+    // The values and the internal name of the @page descriptor are not for style rules.
+    assert_rejects("size", &["a4", "portrait", "a4 landscape", "10px 20px 30px"]);
+    assert_rejects("page-size", &["10px", "a4"]);
+}

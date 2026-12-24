@@ -42,6 +42,7 @@ BoxGeometry::BoxGeometry(const BoxGeometry& other)
     , m_padding(other.m_padding)
     , m_verticalSpaceForScrollbar(other.m_verticalSpaceForScrollbar)
     , m_horizontalSpaceForScrollbar(other.m_horizontalSpaceForScrollbar)
+    , m_staticPositionDirection(other.m_staticPositionDirection)
 #if ASSERT_ENABLED
     , m_hasValidTop(other.m_hasValidTop)
     , m_hasValidLeft(other.m_hasValidLeft)

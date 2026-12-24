@@ -186,7 +186,7 @@ static inline bool rendererObscuresBackground(const RenderElement& rootElement)
     if (!rendererForBackground)
         return false;
 
-    if (rendererForBackground->style().backgroundLayers().usedFirst().clip() == FillBox::Text)
+    if (auto clip = rendererForBackground->style().backgroundLayers().usedFirst().clip(); clip == FillBox::Text || clip == FillBox::BorderAreaText)
         return false;
 
     return true;
