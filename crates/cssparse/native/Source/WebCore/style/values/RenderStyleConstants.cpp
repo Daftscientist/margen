@@ -580,6 +580,7 @@ TextStream& operator<<(TextStream& ts, FillBox fill)
     case FillBox::ContentBox: ts << "content-box"_s; break;
     case FillBox::BorderArea: ts << "border-area"_s; break;
     case FillBox::Text: ts << "text"_s; break;
+    case FillBox::BorderAreaText: ts << "border-area text"_s; break;
     case FillBox::NoClip: ts << "no-clip"_s; break;
     }
     return ts;
@@ -1157,15 +1158,6 @@ TextStream& operator<<(TextStream& ts, TextJustify justify)
     return ts;
 }
 
-TextStream& operator<<(TextStream& ts, TextOverflow overflow)
-{
-    switch (overflow) {
-    case TextOverflow::Clip: ts << "clip"_s; break;
-    case TextOverflow::Ellipsis: ts << "ellipsis"_s; break;
-    }
-    return ts;
-}
-
 TextStream& operator<<(TextStream& ts, TextSecurity textSecurity)
 {
     switch (textSecurity) {
@@ -1370,6 +1362,18 @@ TextStream& operator<<(TextStream& ts, WordSpaceTransform transform)
     case WordSpaceTransform::IdeographicSpace: ts << "ideographic-space"_s; break;
     case WordSpaceTransform::SpaceAutoPhrase: ts << "space auto-phrase"_s; break;
     case WordSpaceTransform::IdeographicSpaceAutoPhrase: ts << "ideographic-space auto-phrase"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, ImeMode imeMode)
+{
+    switch (imeMode) {
+    case ImeMode::Auto: ts << "auto"_s; break;
+    case ImeMode::Normal: ts << "normal"_s; break;
+    case ImeMode::Active: ts << "active"_s; break;
+    case ImeMode::Inactive: ts << "inactive"_s; break;
+    case ImeMode::Disabled: ts << "disabled"_s; break;
     }
     return ts;
 }

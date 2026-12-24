@@ -267,6 +267,7 @@ native/Source/WebCore/style/values/overflow/StyleBlockEllipsis.h	webkit/Source/W
 native/Source/WebCore/style/values/overflow/StyleMaximumLines.h	webkit/Source/WebCore/style/values/overflow/StyleMaximumLines.h	identical	-	-
 native/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.h	webkit/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.h	identical	-	-
 native/Source/WebCore/style/values/overflow/StyleScrollbarGutter.h	webkit/Source/WebCore/style/values/overflow/StyleScrollbarGutter.h	identical	-	-
+native/Source/WebCore/style/values/overflow/StyleTextOverflow.h	-	added	-	-
 native/Source/WebCore/style/values/page/StylePageSize.h	webkit/Source/WebCore/style/values/page/StylePageSize.h	identical	-	-
 native/Source/WebCore/style/values/position/StyleInset.h	webkit/Source/WebCore/style/values/position/StyleInset.h	identical	-	-
 native/Source/WebCore/style/values/primitives/StyleCoordinatedValueList.h	webkit/Source/WebCore/style/values/primitives/StyleCoordinatedValueList.h	identical	-	-
@@ -284,6 +285,7 @@ native/Source/WebCore/style/values/svg/StyleSVGCenterCoordinateComponent.h	webki
 native/Source/WebCore/style/values/svg/StyleSVGCoordinateComponent.h	webkit/Source/WebCore/style/values/svg/StyleSVGCoordinateComponent.h	identical	-	-
 native/Source/WebCore/style/values/svg/StyleSVGGlyphOrientationVertical.h	webkit/Source/WebCore/style/values/svg/StyleSVGGlyphOrientationVertical.h	identical	-	-
 native/Source/WebCore/style/values/svg/StyleSVGMarkerResource.h	webkit/Source/WebCore/style/values/svg/StyleSVGMarkerResource.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGPathLength.h	-	added	-	-
 native/Source/WebCore/style/values/svg/StyleSVGRadius.h	webkit/Source/WebCore/style/values/svg/StyleSVGRadius.h	identical	-	-
 native/Source/WebCore/style/values/svg/StyleSVGRadiusComponent.h	webkit/Source/WebCore/style/values/svg/StyleSVGRadiusComponent.h	identical	-	-
 native/Source/WebCore/style/values/svg/StyleSVGStrokeDashoffset.h	webkit/Source/WebCore/style/values/svg/StyleSVGStrokeDashoffset.h	identical	-	-

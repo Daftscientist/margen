@@ -3406,7 +3406,7 @@ bool RenderLayerBacking::isSimpleContainerCompositingLayer(PaintedContentsInfo& 
     if (contentsInfo.paintsBoxDecorations() || contentsInfo.paintsContent())
         return false;
 
-    if (renderer().style().backgroundLayers().usedFirst().clip() == FillBox::Text)
+    if (auto clip = renderer().style().backgroundLayers().usedFirst().clip(); clip == FillBox::Text || clip == FillBox::BorderAreaText)
         return false;
     
     if (renderer().isDocumentElementRenderer() && m_owningLayer.isolatesCompositedBlending())

@@ -48,12 +48,28 @@ auto Blending<CaretColor>::equals(const CaretColor& a, const CaretColor& b, cons
     if (aAuto || bAuto)
         return aAuto == bAuto;
 
-    return Style::equalsForBlending(*a.tryColor(), *b.tryColor(), aStyle, bStyle);
+    auto aText = a.tryTextColor();
+    auto bText = b.tryTextColor();
+    if (!!aText != !!bText)
+        return false;
+
+    return Style::equalsForBlending(*a.tryColor(), *b.tryColor(), aStyle, bStyle)
+        && (!aText || Style::equalsForBlending(*aText, *bText, aStyle, bStyle));
 }
 
 auto Blending<CaretColor>::canBlend(const CaretColor& a, const CaretColor& b) -> bool
 {
-    return !a.isAuto() && !b.isAuto() && Style::canBlend(*a.tryColor(), *b.tryColor());
+    if (a.isAuto() || b.isAuto())
+        return false;
+
+    // One color and two colors do not match, so the animation between them is discrete.
+    auto aText = a.tryTextColor();
+    auto bText = b.tryTextColor();
+    if (!!aText != !!bText)
+        return false;
+
+    return Style::canBlend(*a.tryColor(), *b.tryColor())
+        && (!aText || Style::canBlend(*aText, *bText));
 }
 
 auto Blending<CaretColor>::blend(const CaretColor& a, const CaretColor& b, const Style::ComputedStyle& aStyle, const Style::ComputedStyle& bStyle, const BlendingContext& context) -> CaretColor
@@ -62,7 +78,13 @@ auto Blending<CaretColor>::blend(const CaretColor& a, const CaretColor& b, const
         ASSERT(!context.progress || context.progress == 1);
         return context.progress ? b : a;
     }
-    return Style::blend(*a.tryColor(), *b.tryColor(), aStyle, bStyle, context);
+
+    auto color = Style::blend(*a.tryColor(), *b.tryColor(), aStyle, bStyle, context);
+    auto aText = a.tryTextColor();
+    auto bText = b.tryTextColor();
+    if (!aText || !bText)
+        return color;
+    return { WTF::move(color), Style::blend(*aText, *bText, aStyle, bStyle, context) };
 }
 
 } // namespace Style

@@ -1806,7 +1806,8 @@ bool CSSParser::consumeDeclaration(CSSParserTokenRange range, StyleRuleType rule
         return topContext().m_parsedProperties.size() != oldPropertiesCount;
     };
 
-    if (!isExposed(propertyID, &m_context.propertySettings))
+    // page-size is the internal name of the @page descriptor `size`, not one a sheet can use.
+    if (!isExposed(propertyID, &m_context.propertySettings) || propertyID == CSSPropertyPageSize)
         propertyID = CSSPropertyInvalid;
 
     // @position-try doesn't allow custom properties.

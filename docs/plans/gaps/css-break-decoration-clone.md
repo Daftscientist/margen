@@ -8,6 +8,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxpaint` |
 | Effort estimate | 5 days |
+| Status | started (2026-12-23, `gap-css-e`): `box-decoration-break` is read under its standard name, and 2 of 47 pass, both with inline boxes |
 | How sure the cause is | probable (tests and rendered pages read; the engine code was not followed to the line) |
 | Related groups | 22, 107 in the [conformance gap list](../conformance-gaps.md) |
 

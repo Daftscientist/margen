@@ -466,6 +466,9 @@ constexpr CSSValueID toCSSValueID(FillBox e)
         return CSSValueBorderArea;
     case FillBox::Text:
         return CSSValueText;
+    case FillBox::BorderAreaText:
+        // Two keywords; StyleKeyword+Serialization.h and StyleKeyword+CSSValueCreation.h write them.
+        return CSSValueInvalid;
     case FillBox::NoClip:
         return CSSValueNoClip;
     }
@@ -1271,6 +1274,12 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH
 
+#define TYPE ImeMode
+#define FOR_EACH(CASE) CASE(Auto) CASE(Normal) CASE(Active) CASE(Inactive) CASE(Disabled)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
 #define TYPE Interactivity
 #define FOR_EACH(CASE) CASE(Auto) CASE(Inert)
 DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
@@ -1446,12 +1455,6 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 
 #define TYPE RubyOverhang
 #define FOR_EACH(CASE) CASE(Auto) CASE(Spaces)
-DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
-#undef TYPE
-#undef FOR_EACH
-
-#define TYPE TextOverflow
-#define FOR_EACH(CASE) CASE(Clip) CASE(Ellipsis)
 DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH

@@ -1120,7 +1120,10 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyColor> {
 template<> struct PropertyExtractorAdaptor<CSSPropertyCaretColor> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        return functor(state.style.caretColor().colorOrCurrentColor());
+        auto& caretColor = state.style.caretColor();
+        if (auto textColor = caretColor.tryTextColor())
+            return functor(SpaceSeparatedTuple { caretColor.colorOrCurrentColor(), *textColor });
+        return functor(caretColor.colorOrCurrentColor());
     }
 };
 
