@@ -36,7 +36,7 @@ The job is fast enough for every pull request: [BUILDING.md](BUILDING.md#times) 
 
 ## Results
 
-Measured by the engine job on 2026-12-24 (commit `aa79ccfe`), except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
+Measured by the engine job on 2026-12-24 (commit `edc1eecd`), except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
@@ -222,7 +222,7 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 [`run.py`](../scripts/verify/wpt-bun/run.py) takes every testharness.js page of the directories that [`scope.tsv`](../tests/wpt/scope.tsv) marks `in`, except those the subset already reads without running them, and those WPT's own server must fill in (`.sub.` files). Each page runs in its own Bun process:
 
-- [`gen.py`](../scripts/verify/wpt-bun/gen.py) reads libmargen's C headers and writes a table of the whole C interface, and small C functions that Bun can call. [`runtime.js`](../scripts/verify/wpt-bun/runtime.js) builds the web API's classes from that table: `Element`, `Range`, `CSSStyleSheet` and the others, with the prototypes, conversions and exceptions WebIDL gives them. This layer exists for the tests. It is not the `margen` package for Bun, whose classes still cover [a sample of the API](STUBS.md#bindings-on-the-real-engine-2026-12-22).
+- [`gen.py`](../scripts/verify/wpt-bun/gen.py) reads libmargen's C headers and writes a table of the whole C interface, and small C functions that Bun can call. [`runtime.js`](../scripts/verify/wpt-bun/runtime.js) builds the web API's classes from that table: `Element`, `Range`, `CSSStyleSheet` and the others, with the prototypes, conversions and exceptions WebIDL gives them. This layer exists for the tests. It is not the `margen` package for Bun.
 - [`page.js`](../scripts/verify/wpt-bun/page.js) parses the page in a Margen `Window`, makes that window and its document the globals of the page's scripts, and runs `testharness.js` and the page's own scripts in document order. Timers, `requestAnimationFrame` and the harness's timeout use a virtual clock, so a page that waits a second does not take one.
 - The harness reports each test's result, and each becomes a case of the [expected results](../tests/wpt/README.md#the-expected-results-of-the-script-tests).
 
