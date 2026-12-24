@@ -251,7 +251,7 @@ def mutation_callback(callback_id):
 # ---- Steps -----------------------------------------------------------------------------------------------------------
 
 window = [None]
-ENGINES = [("style", margen.Style), ("animations", margen.Animations)]
+ENGINES = [("style", margen.Style), ("layout", margen.Layout), ("animations", margen.Animations)]
 
 
 class Member:

@@ -243,6 +243,8 @@ void run(const json* step)
         init.height = static_cast<uint32_t>(rp_int(json_get(step, "height")));
         if (rp_bool(json_get(step, "style")))
             init.engines.push_back(Engine::Style);
+        if (rp_bool(json_get(step, "layout")))
+            init.engines.push_back(Engine::Layout);
         if (rp_bool(json_get(step, "animations")))
             init.engines.push_back(Engine::Animations);
         window.emplace(init);

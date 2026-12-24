@@ -361,7 +361,7 @@ class Session:
         a = step.get("args") or []
         if fn == "margen_window_new":
             return {"op": "window", "html": a[0], "url": a[1], "type": a[2], "width": a[3], "height": a[4],
-                    "style": a[5], "animations": a[6]}, "out-handle:margen_document"
+                    "style": a[5], "layout": a[6], "animations": a[7]}, "out-handle:margen_document"
         if fn == "margen_window_advance":
             return {"op": "advance", "ms": a[0]}, None
         if fn == "margen_window_get_computed_style":

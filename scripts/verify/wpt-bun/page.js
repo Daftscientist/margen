@@ -9,7 +9,7 @@
  *   bun page.js --thunks libwptthunks.so --api api.json --wpt WPT_ROOT --page dom/nodes/Node-cloneNode.html
  *               [--trace FILE] [--timeout-ms 60000]
  *
- * The page is parsed into a Margen window (the style and animations engines on, nothing loaded), and its `window` and `document` are
+ * The page is parsed into a Margen window (the style, layout and animations engines on, nothing loaded), and its `window` and `document` are
  * Bun's globals, with every interface of the web API (runtime.js). Elements with an id are window properties, and
  * `document.fonts` is a font set with nothing to load. Then, as a browser does after parsing:
  *

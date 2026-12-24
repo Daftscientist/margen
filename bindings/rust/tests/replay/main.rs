@@ -24,7 +24,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead, Write};
 
 use margen::dom::{EventListener, MutationObserver, NodeFilter};
-// `dom`, `html`, `cssom` and `web_animations` (the crate's modules) are imported by the call table included below.
+// `dom`, `html`, `cssom`, `cssom_view` and `web_animations` (the crate's modules) are imported by the call table included below.
 use margen::{DomException, Engine, Window, WindowInit};
 use serde_json::Value as Json;
 
@@ -195,7 +195,7 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
         "window" => {
             let opt = |key: &str| rp_key(step, key).and_then(Json::as_str).map(str::to_owned);
             let asked = |key: &str| rp_bool(rp_key(step, key).unwrap_or(&NULL));
-            let engines = [("style", Engine::Style), ("animations", Engine::Animations)];
+            let engines = [("style", Engine::Style), ("layout", Engine::Layout), ("animations", Engine::Animations)];
             let init = WindowInit {
                 html: opt("html"),
                 base_url: opt("url"),

@@ -1242,11 +1242,11 @@ function load(thunksPath, apiPath) {
   }
 
   /** Makes a window from a page's text: `{ window pointer, document wrapper }`. */
-  function createWindow(html, url, contentType, { width = 800, height = 600, style = true, animations = style } = {}) {
+  function createWindow(html, url, contentType, { width = 800, height = 600, style = true, layout = style, animations = style } = {}) {
     const keep = [];
     put(IN, 0, 'str', html, null, keep);
     put(IN, 2, 'str', url, null, keep);
-    IN.setInt(4, width); IN.setInt(5, height); IN.setInt(6, style ? 1 : 0); IN.setInt(9, animations ? 1 : 0);
+    IN.setInt(4, width); IN.setInt(5, height); IN.setInt(6, style ? 1 : 0); IN.setInt(9, animations ? 1 : 0); IN.setInt(10, layout ? 1 : 0);
     if (contentType) put(IN, 7, 'str', contentType, null, keep); else { IN.setInt(7, 0); IN.setInt(8, 0); }
     const stepId = tracer ? ++seq : null;
     const status = S.mwt_window_new(IN.bytes, OUT.bytes);
@@ -1254,7 +1254,7 @@ function load(thunksPath, apiPath) {
     const windowPointer = OUT.getU(0);
     const document = wrap(OUT.getU(1), 'margen_document');
     currentDocument = document;
-    if (tracer) tracer({ t: 'engine', id: stepId, in: null, fn: 'margen_window_new', args: [html, url, contentType || null, width, height, style, animations], result: { h: traceId(document[HANDLE]) }, status: 0 });
+    if (tracer) tracer({ t: 'engine', id: stepId, in: null, fn: 'margen_window_new', args: [html, url, contentType || null, width, height, style, layout, animations], result: { h: traceId(document[HANDLE]) }, status: 0 });
     return { windowPointer, document };
   }
 

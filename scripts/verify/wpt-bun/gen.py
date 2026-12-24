@@ -339,7 +339,7 @@ MWT_EXPORT void mwt_last_error(uint64_t* r) {
    JavaScript thread; without this each would be handed to the engine's thread, which made the longest pages time out. */
 MWT_EXPORT uint64_t mwt_start(void) { return margen_init_document_thread(); }
 /* A window made from HTML: in = html (2 words), url (2), width, height, whether to run the style engine, content type (2),
-   whether to run the animations engine. */
+   whether to run the animations engine, the layout engine. */
 MWT_EXPORT int32_t mwt_window_new(const uint64_t* a, uint64_t* r) {
     mwt_reset(r);
     margen_window_init init; margen_window_init_default(&init);
@@ -347,8 +347,9 @@ MWT_EXPORT int32_t mwt_window_new(const uint64_t* a, uint64_t* r) {
     if (a[7]) init.content_type = mwt_str(a + 7);
     if (a[4]) init.width = (uint32_t)a[4];
     if (a[5]) init.height = (uint32_t)a[5];
-    margen_engine engines[2];
+    margen_engine engines[3];
     if (a[6]) engines[init.engine_count++] = MARGEN_ENGINE_STYLE;
+    if (a[10]) engines[init.engine_count++] = MARGEN_ENGINE_LAYOUT;
     if (a[9]) engines[init.engine_count++] = MARGEN_ENGINE_ANIMATIONS;
     init.engines = engines;
     margen_window* w = NULL;

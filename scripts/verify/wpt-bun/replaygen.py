@@ -387,6 +387,7 @@ def read_cpp(model):
 # The generated Rust layer: each file and its module in the margen crate.
 RUST_MODULES = [("crates/domtree/webapi/rust/dom.rs", "dom"), ("crates/markdom/webapi/rust/html.rs", "html"),
                 ("crates/cssstyle/webapi/rust/cssom.rs", "cssom"),
+                ("crates/boxlayout/webapi/rust/cssom_view.rs", "cssom_view"),
                 ("crates/animtimeline/webapi/rust/web_animations.rs", "web_animations")]
 
 
@@ -468,16 +469,20 @@ class Untranslatable(Exception):
 
 def check_dictionary(model, layer, name, fields):
     """Stops when the layer's struct `name`, as read here, lacks a member of the C dictionary it mirrors: the replayer
-    would drop that member without a word, and the language would seem to behave differently."""
+    would drop that member without a word, and the language would seem to behave differently. Returns the C name of each
+    field: C has an underscore after a name that is a word of its own (`inline_`), a layer only when it is one there too."""
     key = "margen" + name.lower()
     for c_name, c_fields in model.dicts.items():
         if c_name.replace("_", "") != key:
             continue
-        have = set(fields)
         names = [f.name for f in c_fields]
+        c_names = {n: n if n in names else n + "_" for n in fields}
+        have = set(c_names.values())
         lacking = [n for n in names if n not in have and not (n.startswith("has_") and n[4:] in names)]
         if lacking:
             sys.exit("replaygen.py: %s: %s has no member read for %s" % (layer, name, ", ".join(lacking)))
+        return c_names
+    return {n: n for n in fields}
 
 
 def cpp_root(t, ctx):
@@ -711,11 +716,11 @@ def rust_value(t, v, ctx):
             v, " ".join(arms))
     if t in structs:
         q, fields = structs[t]
-        check_dictionary(ctx[-1], "Rust", t, [fname for _, fname in fields])
+        c_names = check_dictionary(ctx[-1], "Rust", t, [fname for _, fname in fields])
         # A member whose null is not the same as leaving it out is an option of an option.
         given = lambda ft: "Some(%s)" % rust_value(ft[len("Option<"):-1], "x", ctx) if ft.startswith("Option<Option<") \
             else rust_value(ft, "x", ctx)   # noqa: E731
-        sets = " ".join("if let Some(x) = rp_key(d, \"%s\") { r.%s = %s; }" % (fname, fname, given(ft))
+        sets = " ".join("if let Some(x) = rp_key(d, \"%s\") { r.%s = %s; }" % (c_names[fname], fname, given(ft))
                         for ft, fname in fields)
         return "{ let d = %s; let mut r = %s::default(); %s r }" % (v, q, sets)
     raise Untranslatable(t)

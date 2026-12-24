@@ -6,7 +6,7 @@
  * web API calls a WPT page made when it ran under Bun. scripts/verify/wpt-bun/replay.py sends one step per line on
  * standard input, as JSON, and reads one answer per line from standard output:
  *
- *   {"op":"window","html":..,"url":..,"type":..,"width":..,"height":..,"style":true,"animations":true}
+ *   {"op":"window","html":..,"url":..,"type":..,"width":..,"height":..,"style":true,"layout":true,"animations":true}
  *                                                       a window with these engines; answers its document
  *   {"op":"call","fn":"margen_element_set_attribute","args":[{"o":3},"id","x"]}          a call, arguments in C order
  *   {"op":"computed_style","args":[{"o":4},null]}       margen_window_get_computed_style on the window
@@ -334,8 +334,9 @@ static void run(const json* step)
         init.content_type = rp_str(json_get(step, "type"));
         init.width = (uint32_t)rp_int(json_get(step, "width"));
         init.height = (uint32_t)rp_int(json_get(step, "height"));
-        margen_engine engines[2];
+        margen_engine engines[3];
         if (rp_bool(json_get(step, "style"))) engines[init.engine_count++] = MARGEN_ENGINE_STYLE;
+        if (rp_bool(json_get(step, "layout"))) engines[init.engine_count++] = MARGEN_ENGINE_LAYOUT;
         if (rp_bool(json_get(step, "animations"))) engines[init.engine_count++] = MARGEN_ENGINE_ANIMATIONS;
         init.engines = engines;
         if (margen_window_new(&init, &window) != 0) { rp_error(); return; }

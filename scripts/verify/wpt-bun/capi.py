@@ -34,6 +34,7 @@ HEADERS = [
     ("dom", "crates/domtree/webapi/margen/dom.h"),
     ("html", "crates/markdom/webapi/margen/html.h"),
     ("cssom", "crates/cssstyle/webapi/margen/cssom.h"),
+    ("cssom_view", "crates/boxlayout/webapi/margen/cssom_view.h"),
     ("web_animations", "crates/animtimeline/webapi/margen/web_animations.h"),
 ]
 COMMON = "crates/domtree/webapi/margen/common.h"
