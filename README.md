@@ -100,7 +100,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 |---|---|
 | Document | Works on its own: parse, search, change and write HTML |
 | Style | Works: selectors, the cascade and computed styles. Animations run on a clock your program holds |
-| Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
+| Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
 | Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables, and with `Animations` it runs animations and transitions on a clock you move. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
@@ -141,7 +141,7 @@ Two results, which test different things and are not added together:
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | **All** | **32,165 of 35,268** | **91.2%** | **212,968 of 323,438** | **65.8%** | **32,597 of 41,488** | **78.6%** |
 
-Measured on 2026-12-24 at commit [`28958430`](https://github.com/Daftscientist/margen/commit/289584307d388859bbc624ad8fb72bdb071200f8), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-24 at commit [`edc1eecd`](https://github.com/Daftscientist/margen/commit/edc1eecdd57bffab826902276dec979e152ee295), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -175,8 +175,8 @@ Replayed on 2026-12-24 at commit [`27edc868`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,076 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C076-536F0A?labelColor=181B17">
-  <img alt="1,241,235 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C241%2C235-536F0A?labelColor=181B17">
+  <img alt="1,096 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C096-536F0A?labelColor=181B17">
+  <img alt="1,293,243 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C293%2C243-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-24" src="https://img.shields.io/badge/counted-2026--12--24-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

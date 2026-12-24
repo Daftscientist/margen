@@ -1,0 +1,19 @@
+<style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style><style>
+.grid {
+    display: grid;
+    grid-template-columns: 100px;
+    grid-template-rows: 100px;
+}
+.subgrid {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / 2;
+}
+</style>
+
+<div class="grid">
+    <div class="subgrid">
+        <div class="item"></div>
+    </div>
+</div>
+This test has PASSED if it does not CRASH.

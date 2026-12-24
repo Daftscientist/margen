@@ -1,0 +1,20 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x256
+  RenderBlock {HTML} at (0,0) size 800x256
+    RenderBody {BODY} at (8,8) size 784x240
+      RenderGrid {DIV} at (0,0) size 784x240 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x20
+        RenderBlock {DIV} at (0,20) size 100x20 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,20) size 50x20 [bgcolor=#FFA500]
+        RenderBlock {DIV} at (50,40) size 100x20
+        RenderBlock {DIV} at (50,60) size 100x20 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,80) size 50x20 [bgcolor=#FFA500]
+        RenderBlock {DIV} at (0,100) size 100x20
+        RenderBlock {DIV} at (50,120) size 100x20 [bgcolor=#800080]
+        RenderBlock {DIV} at (100,140) size 50x20 [bgcolor=#FFA500]
+        RenderBlock {DIV} at (50,160) size 50x20 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (0,180) size 100x20 [bgcolor=#ADD8E6]
+        RenderBlock {DIV} at (50,200) size 100x20 [bgcolor=#800000]
+        RenderBlock {DIV} at (50,220) size 50x20 [bgcolor=#90EE90]
+        RenderBlock {DIV} at (100,220) size 50x20 [bgcolor=#008000]

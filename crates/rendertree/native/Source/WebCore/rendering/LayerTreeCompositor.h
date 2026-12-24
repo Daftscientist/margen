@@ -42,6 +42,10 @@ public:
     virtual void layerStyleChanged(Style::Difference, RenderLayer&, const Style::ComputedStyle* oldStyle) = 0;
     virtual void establishesTopLayerWillChangeForLayer(RenderLayer&) = 0;
     virtual void widgetDidChangeSize(RenderWidget&) = 0;
+    // What layout tells it: a layer has overflow to scroll by moving its composited contents.
+    virtual void layerGainedCompositedScrollableOverflow(RenderLayer&) = 0;
+    // Whether a fixed-position layer is within the area it is laid out in; one outside it gets no backing.
+    virtual bool fixedLayerIntersectsViewport(const RenderLayer&) const = 0;
     virtual void scheduleCompositingLayerUpdate() = 0;
     // A layer scrolled: updates the composited layers below updateRoot now.
     virtual void updateCompositingLayersAfterScroll(RenderLayer& updateRoot, bool usesCompositedScrolling) = 0;
@@ -71,6 +75,9 @@ public:
     virtual bool maintainsEventRegion() const = 0;
     virtual bool needsEventRegionUpdate() const = 0;
     virtual void setNeedsEventRegionUpdate(bool needsUpdate = true) = 0;
+
+    // The layer has been laid out: updates the geometry of the backing.
+    virtual void updateAfterLayout(bool needsClippingUpdate, bool needsFullRepaint) = 0;
 
     virtual std::optional<ScrollingNodeID> scrollingNodeIDForRole(ScrollCoordinationRole) const = 0;
     virtual GraphicsLayer* layerForHorizontalScrollbar() const = 0;

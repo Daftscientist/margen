@@ -1,0 +1,30 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x248
+  RenderBlock {HTML} at (0,0) size 800x248
+    RenderBody {BODY} at (8,16) size 784x224
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 736x48
+          text run at (0,0) width 704: "This test checks that unknown named area are"
+          text run at (0,16) width 736: "resolved properly considering all the implicit"
+          text run at (0,32) width 560: "grid lines to have the given names."
+layer at (8,80) size 784x40
+  RenderBlock (relative positioned) {DIV} at (0,64) size 784x40
+    RenderGrid {DIV} at (0,0) size 784x40 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,35) size 30x5 [bgcolor=#00FF00]
+layer at (8,120) size 784x30
+  RenderBlock (relative positioned) {DIV} at (0,104) size 784x30
+    RenderGrid {DIV} at (0,0) size 784x30 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (85,0) size 45x10 [bgcolor=#00FF00]
+layer at (8,150) size 784x60
+  RenderBlock (relative positioned) {DIV} at (0,134) size 784x60
+    RenderGrid {DIV} at (0,0) size 784x60 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,35) size 30x25 [bgcolor=#00FF00]
+layer at (8,210) size 784x30
+  RenderBlock (relative positioned) {DIV} at (0,194) size 784x30
+    RenderGrid {DIV} at (0,0) size 784x30 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (85,0) size 15x10 [bgcolor=#00FF00]

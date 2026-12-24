@@ -1,0 +1,76 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x144
+        RenderText {#text} at (0,0) size 784x144
+          text run at (0,0) width 704: "You should see a black box below that is the"
+          text run at (0,16) width 432: "width of the content area. "
+          text run at (432,16) width 176: "It contains"
+          text run at (0,32) width 512: "alternating struts and springs. "
+          text run at (512,32) width 224: "The struts are"
+          text run at (0,48) width 608: "bordered in green and are inflexible. "
+          text run at (608,48) width 176: "The springs"
+          text run at (0,64) width 784: "are bordered in purple and should grow and shrink"
+          text run at (0,80) width 560: "as you resize your browser window. "
+          text run at (560,80) width 208: "The black box"
+          text run at (0,96) width 784: "should get taller when you make your window wider"
+          text run at (0,112) width 704: "and get shorter when you shrink your browser"
+          text run at (0,128) width 112: "window."
+      RenderDeprecatedFlexibleBox {DIV} at (0,160) size 784x176 [border: (2px solid #000000)]
+        RenderDeprecatedFlexibleBox {DIV} at (6,6) size 84x164 [border: (2px solid #008000)]
+          RenderBlock (anonymous) at (2,2) size 80x160
+            RenderText {#text} at (0,0) size 80x16
+              text run at (0,0) width 80: "Fixed"
+        RenderDeprecatedFlexibleBox {DIV} at (94,6) size 138x164 [border: (2px solid #800080)]
+          RenderBlock (anonymous) at (2,2) size 134x160
+            RenderText {#text} at (0,0) size 128x160
+              text run at (0,0) width 112: "This is"
+              text run at (0,16) width 16: "a"
+              text run at (0,32) width 128: "flexible"
+              text run at (0,48) width 96: "block,"
+              text run at (0,64) width 96: "and it"
+              text run at (0,80) width 64: "will"
+              text run at (0,96) width 96: "shrink"
+              text run at (0,112) width 112: "or grow"
+              text run at (0,128) width 32: "as"
+              text run at (0,144) width 112: "needed."
+        RenderDeprecatedFlexibleBox {DIV} at (235,6) size 85x164 [border: (2px solid #008000)]
+          RenderBlock (anonymous) at (2,2) size 80x160
+            RenderText {#text} at (0,0) size 80x16
+              text run at (0,0) width 80: "Fixed"
+        RenderDeprecatedFlexibleBox {DIV} at (323,6) size 138x164 [border: (2px solid #800080)]
+          RenderBlock (anonymous) at (2,2) size 134x160
+            RenderText {#text} at (0,0) size 128x160
+              text run at (0,0) width 112: "This is"
+              text run at (0,16) width 16: "a"
+              text run at (0,32) width 128: "flexible"
+              text run at (0,48) width 96: "block,"
+              text run at (0,64) width 96: "and it"
+              text run at (0,80) width 64: "will"
+              text run at (0,96) width 96: "shrink"
+              text run at (0,112) width 112: "or grow"
+              text run at (0,128) width 32: "as"
+              text run at (0,144) width 112: "needed."
+        RenderDeprecatedFlexibleBox {DIV} at (464,6) size 85x164 [border: (2px solid #008000)]
+          RenderBlock (anonymous) at (2,2) size 80x160
+            RenderText {#text} at (0,0) size 80x16
+              text run at (0,0) width 80: "Fixed"
+        RenderDeprecatedFlexibleBox {DIV} at (552,6) size 138x164 [border: (2px solid #800080)]
+          RenderBlock (anonymous) at (2,2) size 134x160
+            RenderText {#text} at (0,0) size 128x160
+              text run at (0,0) width 112: "This is"
+              text run at (0,16) width 16: "a"
+              text run at (0,32) width 128: "flexible"
+              text run at (0,48) width 96: "block,"
+              text run at (0,64) width 96: "and it"
+              text run at (0,80) width 64: "will"
+              text run at (0,96) width 96: "shrink"
+              text run at (0,112) width 112: "or grow"
+              text run at (0,128) width 32: "as"
+              text run at (0,144) width 112: "needed."
+        RenderDeprecatedFlexibleBox {DIV} at (694,6) size 84x164 [border: (2px solid #008000)]
+          RenderBlock (anonymous) at (2,2) size 80x160
+            RenderText {#text} at (0,0) size 80x16
+              text run at (0,0) width 80: "Fixed"

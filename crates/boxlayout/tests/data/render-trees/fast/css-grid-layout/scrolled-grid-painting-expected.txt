@@ -1,0 +1,54 @@
+layer at (0,0) size 800x896
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x896
+  RenderBlock {HTML} at (0,0) size 800x896
+    RenderBody {BODY} at (8,8) size 784x880
+      RenderBlock {DIV} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "This test checks that we correctly paint scrolled"
+          text run at (0,16) width 240: "grid container."
+      RenderBlock {DIV} at (0,32) size 784x16
+        RenderText {#text} at (0,0) size 464x16
+          text run at (0,0) width 464: "There should be no red below."
+      RenderBlock {DIV} at (0,48) size 784x16
+        RenderText {#text} at (0,0) size 576x16
+          text run at (0,0) width 576: "Default writing mode (horizontal-lr)"
+      RenderBlock {DIV} at (0,464) size 784x16
+        RenderText {#text} at (0,0) size 544x16
+          text run at (0,0) width 544: "Flipped writing mode (vertical-rl)"
+layer at (8,72) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,64) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (100,200) size 100x100 [bgcolor=#008000]
+layer at (8,172) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,164) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (400,400) size 100x100 [bgcolor=#008000]
+layer at (8,272) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,264) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (100,400) size 100x100 [bgcolor=#008000]
+      RenderBlock {DIV} at (200,400) size 100x100 [bgcolor=#008000]
+layer at (8,372) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,364) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (400,100) size 100x100 [bgcolor=#008000]
+      RenderBlock {DIV} at (400,200) size 100x100 [bgcolor=#008000]
+layer at (8,488) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,480) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (200,100) size 100x100 [bgcolor=#008000]
+layer at (8,588) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,580) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (400,400) size 100x100 [bgcolor=#008000]
+layer at (8,688) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,680) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (400,100) size 100x100 [bgcolor=#008000]
+      RenderBlock {DIV} at (400,200) size 100x100 [bgcolor=#008000]
+layer at (8,788) size 100x100 scrollWidth 500 scrollHeight 500
+  RenderBlock {DIV} at (0,780) size 100x100
+    RenderGrid {DIV} at (0,0) size 500x500 [bgcolor=#FF0000]
+      RenderBlock {DIV} at (100,400) size 100x100 [bgcolor=#008000]
+      RenderBlock {DIV} at (200,400) size 100x100 [bgcolor=#008000]

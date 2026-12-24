@@ -1,0 +1,17 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 784x64
+          text run at (0,0) width 720: "You should see a 100x100 green square below. "
+          text run at (720,0) width 32: "If"
+          text run at (0,16) width 688: "you see any red, then the test has failed. "
+          text run at (688,16) width 64: "This"
+          text run at (0,32) width 784: "test is ensuring that boxes can act as containing"
+          text run at (0,48) width 496: "blocks for positioned elements."
+layer at (8,88) size 100x100
+  RenderDeprecatedFlexibleBox (relative positioned) {DIV} at (0,80) size 100x100 [bgcolor=#FF0000]
+layer at (8,88) size 100x100
+  RenderBlock (positioned) {DIV} at (0,0) size 100x100 [bgcolor=#008000]

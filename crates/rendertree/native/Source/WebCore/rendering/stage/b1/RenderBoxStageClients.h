@@ -33,6 +33,10 @@ class Element;
 class RenderFragmentContainer;
 struct PaintInfo;
 
+namespace Style {
+class Image;
+}
+
 class RenderBoxLayoutClient : public RenderStageClient, public RenderStageFamilyLifecycle {
 public:
     // RenderBox::layout(): lay out the children that need it, then clear this renderer's flag.
@@ -85,6 +89,9 @@ public:
     virtual bool computeBackgroundIsKnownToBeObscured(RenderBox&, const LayoutPoint& paintOffset) = 0;
     // Hit testing the content of an SVG clip resource (clip-path: url(#id)) at a point in local coordinates.
     virtual bool hitTestReferenceClipContent(const RenderBox&, Element& clipPathElement, const LayoutPoint& pointInLocalCoordinates) = 0;
+    // The alpha of an image drawn at pixelSize, one byte a pixel, row by row: what shape-outside makes a float's shape from.
+    // Empty when the image cannot be drawn.
+    virtual Vector<uint8_t> shapeImageAlpha(const RenderBox&, const Style::Image&, const FloatSize& imageSize, const IntSize& pixelSize) = 0;
     // Compositor notifications of the root and body boxes.
     virtual void rootLayerConfigurationChanged(RenderBox&) = 0;
     virtual void rootOrBodyStyleChanged(RenderBox&, const Style::ComputedStyle* oldStyle) = 0;

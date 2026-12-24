@@ -1,0 +1,28 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x55
+  RenderBlock {HTML} at (0,0) size 800x55
+    RenderBody {BODY} at (8,8) size 784x39
+      RenderGrid {DIV} at (0,13) size 0x0
+        RenderBlock {DIV} at (0,0) size 0x0
+      RenderText {#text} at (0,0) size 0x0
+      RenderBR {BR} at (0,0) size 0x16
+      RenderGrid {DIV} at (0,29) size 100x0
+        RenderBlock {DIV} at (0,0) size 0x0
+      RenderText {#text} at (100,16) size 16x16
+        text run at (100,16) width 16: " "
+      RenderGrid {DIV} at (116,29) size 100x0
+        RenderBlock {DIV} at (0,0) size 100x0
+      RenderText {#text} at (216,16) size 16x16
+        text run at (216,16) width 16: " "
+      RenderGrid {DIV} at (232,29) size 0x0
+        RenderBlock {DIV} at (0,0) size 0x0
+      RenderText {#text} at (232,16) size 16x16
+        text run at (232,16) width 16: " "
+      RenderGrid {DIV} at (248,29) size 0x10
+        RenderBlock {DIV} at (0,0) size 0x0
+      RenderText {#text} at (248,16) size 16x16
+        text run at (248,16) width 16: " "
+      RenderGrid {DIV} at (264,19) size 0x10
+        RenderBlock {DIV} at (0,0) size 0x10
+      RenderText {#text} at (0,0) size 0x0

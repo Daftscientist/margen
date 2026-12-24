@@ -1,0 +1,9 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 544x600
+  RenderBlock (positioned) {HTML} at (0,0) size 544x600
+    RenderBody {BODY} at (8,8) size 528x584
+      RenderText {#text} at (0,0) size 528x16
+        text run at (0,0) width 528: "Test passes if it does not crash."
+layer at (253,8) size 38x38
+  RenderBlock (positioned) {DIALOG} at (253,8) size 38x38 [bgcolor=#FFFFFF] [border: (3px solid #000000)]

@@ -1,0 +1,15 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+<html>
+
+<style>
+#a:nth-last-child(-n+2) {
+    -webkit-flow-into: body;
+}
+</style>
+<body>
+<p>This test passes if it does not crash.</p>
+<div style="display: grid;">
+    <div id=a></div>
+    <div style="display: inline; "></div>
+</div>
+</html>

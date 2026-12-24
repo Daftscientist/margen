@@ -1,0 +1,28 @@
+layer at (0,0) size 1008x3048
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x3048
+  RenderBlock {HTML} at (0,0) size 800x3048
+    RenderBody {BODY} at (8,8) size 784x3032
+      RenderBlock {DIV} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 720x32
+          text run at (0,0) width 720: "This test checks that implicit rows / columns"
+          text run at (0,16) width 480: "obey grid-auto-{rows|columns}."
+layer at (8,40) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,32) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x50 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,20) size 50x30 [bgcolor=#FFA500]
+        RenderText {#text} at (0,0) size 60x20
+          text run at (0,0) width 50: "XXXXX"
+          text run at (0,10) width 60: "XXXXXX"
+layer at (8,1040) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,1032) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x1000 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,20) size 300x100 [bgcolor=#FFA500]
+        RenderText {#text} at (0,0) size 120x10
+          text run at (0,0) width 120: "XXXXX XXXXXX"
+layer at (8,2040) size 1000x1000
+  RenderBlock (relative positioned) {DIV} at (0,2032) size 1000x1000
+    RenderGrid {DIV} at (0,0) size 1000x30 [bgcolor=#808080]
+      RenderBlock {DIV} at (10,20) size 120x10 [bgcolor=#FFA500]
+        RenderText {#text} at (0,0) size 120x10
+          text run at (0,0) width 120: "XXXXX XXXXXX"

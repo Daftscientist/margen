@@ -47,6 +47,7 @@
 #include "HTMLLabelElement.h"
 #include "HitTestResult.h"
 #include "Image.h"
+#include "ImageAlpha.h"
 #include "LayoutShape.h"
 #include "LegacyRenderSVGShape.h"
 #include "LegacyRenderSVGShapeInlines.h"
@@ -567,7 +568,7 @@ std::optional<InteractionRegion> interactionRegionForRenderedRegion(const Render
         auto size = boundingSize(regionRenderer, transform);
         auto generateAndCachePath = [&] {
             LayoutRect imageRect(FloatPoint(), size);
-            Ref shape = LayoutShape::createRasterShape(iconImage.get(), 0, imageRect, imageRect, WritingMode(), 0);
+            Ref shape = LayoutShape::createRasterShape(alphaOfImage(iconImage.get(), snappedIntRect(imageRect).size()).span(), 0, imageRect, imageRect, WritingMode(), 0);
             LayoutShape::DisplayPaths paths;
             shape->buildDisplayPaths(paths);
             auto path = paths.shape;

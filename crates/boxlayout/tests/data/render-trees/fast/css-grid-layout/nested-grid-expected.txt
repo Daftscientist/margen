@@ -1,0 +1,56 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x360
+  RenderBlock {HTML} at (0,0) size 800x360
+    RenderBody {BODY} at (8,16) size 784x48
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 656: "This test checks that percentage rows are"
+          text run at (0,16) width 768: "properly resolved for a grid container that is a"
+          text run at (0,32) width 160: "grid item."
+      RenderBlock (floating) {DIV} at (0,64) size 250x280
+        RenderGrid {DIV} at (0,0) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x50 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x25 [bgcolor=#00FFFF]
+        RenderGrid {DIV} at (0,70) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x20 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x20 [bgcolor=#00FFFF]
+              RenderText {#text} at (0,0) size 30x10
+                text run at (0,0) width 30: "X X"
+              RenderBR {BR} at (30,0) size 0x10
+              RenderText {#text} at (0,10) size 20x10
+                text run at (0,10) width 20: "XX"
+        RenderGrid {DIV} at (0,140) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x34 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x17 [bgcolor=#00FFFF]
+        RenderGrid {DIV} at (0,210) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x20 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x20 [bgcolor=#00FFFF]
+              RenderText {#text} at (0,0) size 30x10
+                text run at (0,0) width 30: "X X"
+              RenderBR {BR} at (30,0) size 0x10
+              RenderText {#text} at (0,10) size 20x10
+                text run at (0,10) width 20: "XX"
+      RenderBlock (floating) {DIV} at (250,64) size 250x280
+        RenderGrid {DIV} at (0,0) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x38 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x29 [bgcolor=#00FFFF]
+        RenderGrid {DIV} at (0,70) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x27 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x20 [bgcolor=#00FFFF]
+              RenderText {#text} at (0,0) size 30x10
+                text run at (0,0) width 30: "X X"
+              RenderBR {BR} at (30,0) size 0x10
+              RenderText {#text} at (0,10) size 20x10
+                text run at (0,10) width 20: "XX"
+        RenderGrid {DIV} at (0,140) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x50 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x13 [bgcolor=#00FFFF]
+        RenderGrid {DIV} at (0,210) size 210x60 [bgcolor=#FF00FF] [border: (5px solid #000000)]
+          RenderGrid {DIV} at (5,5) size 200x20 [bgcolor=#808080]
+            RenderBlock {DIV} at (0,0) size 200x8 [bgcolor=#00FFFF]
+              RenderText {#text} at (0,0) size 30x10
+                text run at (0,0) width 30: "X X"
+              RenderBR {BR} at (30,0) size 0x10
+              RenderText {#text} at (0,10) size 20x10
+                text run at (0,10) width 20: "XX"

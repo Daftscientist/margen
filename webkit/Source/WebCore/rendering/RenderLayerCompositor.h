@@ -238,7 +238,7 @@ public:
     // Whether the given layer needs an extra 'contents' layer.
     bool needsContentsCompositingLayer(const RenderLayer&) const;
 
-    bool fixedLayerIntersectsViewport(const RenderLayer&) const;
+    bool fixedLayerIntersectsViewport(const RenderLayer&) const final;
 
     bool NODELETE supportsFixedRootBackgroundCompositing() const;
     bool needsFixedRootBackgroundLayer(const RenderLayer&) const;
@@ -258,7 +258,7 @@ public:
     void layerWillBeRemoved(RenderLayer& parent, RenderLayer& child) final;
 
     void layerStyleChanged(Style::Difference, RenderLayer&, const Style::ComputedStyle* oldStyle) final;
-    void layerGainedCompositedScrollableOverflow(RenderLayer&);
+    void layerGainedCompositedScrollableOverflow(RenderLayer&) final;
 
     void establishesTopLayerWillChangeForLayer(RenderLayer&) final;
 

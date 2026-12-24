@@ -1,0 +1,38 @@
+layer at (0,0) size 800x2488
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x2488
+  RenderBlock {HTML} at (0,0) size 800x2488
+    RenderBody {BODY} at (8,16) size 784x2464
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 704: "Test that percentage sized grid items inside"
+          text run at (0,16) width 768: "percentage sized grid tracks inside a percentage"
+          text run at (0,32) width 464: "size grid get properly sized."
+layer at (8,80) size 500x600
+  RenderBlock (relative positioned) {DIV} at (0,64) size 500x600
+    RenderGrid {DIV} at (0,0) size 400x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 160x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (160,0) size 15x90 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,90) size 80x105 [bgcolor=#800080]
+      RenderBlock {DIV} at (160,90) size 240x210 [bgcolor=#FFA500]
+layer at (8,680) size 500x600
+  RenderBlock (relative positioned) {DIV} at (0,664) size 500x600
+    RenderGrid {DIV} at (0,0) size 400x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 160x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (160,0) size 15x90 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,90) size 80x105 [bgcolor=#800080]
+      RenderBlock {DIV} at (160,90) size 240x210 [bgcolor=#FFA500]
+layer at (8,1280) size 500x600
+  RenderBlock (relative positioned) {DIV} at (0,1264) size 500x600
+    RenderGrid {DIV} at (0,0) size 400x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 120x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,120) size 15x180 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (120,0) size 140x60 [bgcolor=#800080]
+      RenderBlock {DIV} at (120,120) size 280x180 [bgcolor=#FFA500]
+layer at (8,1880) size 500x600
+  RenderBlock (relative positioned) {DIV} at (0,1864) size 500x600
+    RenderGrid {DIV} at (0,0) size 400x300 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 120x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,120) size 15x180 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (120,0) size 140x60 [bgcolor=#800080]
+      RenderBlock {DIV} at (120,120) size 280x180 [bgcolor=#FFA500]

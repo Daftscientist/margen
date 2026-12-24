@@ -79,6 +79,7 @@ native/Source/WebCore/paint/g5/v/FrameViewPaint.cpp
 native/Source/WebCore/rendering/BackgroundPainter.cpp
 native/Source/WebCore/rendering/BorderPainter.cpp
 native/Source/WebCore/rendering/EllipsisBoxPainter.cpp
+native/Source/WebCore/rendering/ImageAlpha.cpp
 native/Source/WebCore/rendering/ImageQualityController.cpp
 native/Source/WebCore/rendering/InlineBoxPainter.cpp
 native/Source/WebCore/rendering/NinePieceImagePainter.cpp

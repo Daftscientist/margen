@@ -1,0 +1,19 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x36
+  RenderBlock {HTML} at (0,0) size 800x36
+    RenderBody {BODY} at (8,8) size 784x20
+      RenderGrid {DIV} at (0,0) size 784x10 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 30x10 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 30x10
+            text run at (0,0) width 30: "X X"
+        RenderBlock {DIV} at (0,0) size 100x10
+          RenderText {#text} at (0,0) size 100x10
+            text run at (0,0) width 100: "XXXXXX XXX"
+      RenderGrid {DIV} at (0,10) size 784x10 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 20x10 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 20x10
+            text run at (0,0) width 20: "XX"
+        RenderBlock {DIV} at (0,0) size 100x10
+          RenderText {#text} at (0,0) size 100x10
+            text run at (0,0) width 100: "XXXX X XXX"

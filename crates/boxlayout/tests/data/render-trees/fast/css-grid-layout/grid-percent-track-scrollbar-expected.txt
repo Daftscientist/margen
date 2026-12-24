@@ -1,0 +1,25 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x309
+  RenderBlock {HTML} at (0,0) size 800x309
+    RenderBody {BODY} at (8,16) size 784x285
+      RenderBlock {P} at (0,0) size 784x54
+        RenderText {#text} at (0,0) size 736x54
+          text run at (0,0) width 736: "This test checks that percentage tracks reduce"
+          text run at (0,20) width 628: "the grid's scrollbars if any in order to"
+          text run at (0,38) width 400: "calculate their breadths."
+      RenderGrid {DIV} at (0,70) size 100x100 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 20x40
+        RenderBlock {DIV} at (20,0) size 50x40
+        RenderBlock {DIV} at (70,0) size 30x40
+        RenderBlock {DIV} at (0,40) size 20x60
+        RenderBlock {DIV} at (20,40) size 50x60
+        RenderBlock {DIV} at (70,40) size 30x60
+layer at (8,186) size 115x115 clip at (8,186) size 100x100
+  RenderGrid {DIV} at (0,170) size 115x115 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 20x40
+    RenderBlock {DIV} at (20,0) size 50x40
+    RenderBlock {DIV} at (70,0) size 30x40
+    RenderBlock {DIV} at (0,40) size 20x60
+    RenderBlock {DIV} at (20,40) size 50x60
+    RenderBlock {DIV} at (70,40) size 30x60

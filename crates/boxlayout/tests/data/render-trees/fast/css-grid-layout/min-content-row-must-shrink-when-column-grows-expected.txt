@@ -1,0 +1,36 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x214
+  RenderBlock {HTML} at (0,0) size 800x214
+    RenderBody {BODY} at (8,16) size 784x190
+      RenderBlock {P} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 752x64
+          text run at (0,0) width 720: "This test checks that a min-content sized row"
+          text run at (0,16) width 752: "track grows when the container width is reduced"
+          text run at (0,32) width 688: "and that it shrinks to fit its content when"
+          text run at (0,48) width 752: "container is resized to its initial dimensions."
+      RenderGrid {DIV} at (0,80) size 500x110 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 80x110 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 80x30
+            text run at (0,0) width 60: "#cell1"
+            text run at (0,10) width 50: "(min-"
+            text run at (0,20) width 80: "content)"
+        RenderBlock {DIV} at (80,0) size 420x110 [bgcolor=#00FF00]
+          RenderInline {SPAN} at (0,0) size 420x110
+            RenderText {#text} at (0,0) size 420x110
+              text run at (0,0) width 420: "#cell2 (1fr) xxx. xx xxx xxxxx xxx xxx ,x."
+              text run at (0,10) width 420: "xxxxx xx xx xxx. xxx xx xxxxx xxx xxxxx, ."
+              text run at (0,20) width 420: "xx xx xxxxxxxxx. xxx xxxxxxxx xxx xx xx, ."
+              text run at (0,30) width 420: "xxx x xxxxx x x. xxx xxxx xxxxxxx xxxxx,x."
+              text run at (0,40) width 270: "x x x xx xxxxxx. xxxxxx xx "
+              text run at (270,40) width 90: "x xxx xx "
+              text run at (360,40) width 40: "x,x."
+              text run at (0,50) width 270: "xxxxxxxx xx xxx. xxxx x xx "
+              text run at (270,50) width 140: "x xxx xx xx,x."
+              text run at (0,60) width 420: "xxx x xxxxx xxx. xxxxxx xxx x xxx xx xx, ."
+              text run at (0,70) width 20: "x "
+              text run at (20,70) width 390: "xx xxxxx xxx. xxx xx x xxxxxxx x xxx, ."
+              text run at (0,80) width 420: "xx xxxxx xxxx x. xxx xx xxxxx xxx xxxxx,x."
+              text run at (0,90) width 420: "x xxx xxxxx xxx. xxx xx xx xxxxxx xx xx, ."
+              text run at (0,100) width 420: "x xx xxxx x x x. xxx xx xx xxxxxx xx xx, ."
+          RenderText {#text} at (0,0) size 0x0

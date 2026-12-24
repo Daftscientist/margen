@@ -1,0 +1,23 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x120
+  RenderBlock {HTML} at (0,0) size 800x120
+    RenderBody {BODY} at (8,16) size 784x96
+      RenderBlock {P} at (0,0) size 784x16
+        RenderText {#text} at (0,0) size 416x16
+          text run at (0,0) width 416: "This test should not crash"
+      RenderGrid {DIV} at (0,32) size 784x16
+        RenderBlock {SPAN} at (0,0) size 784x9
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "PASS"
+      RenderBlock (anonymous) at (0,48) size 784x48
+        RenderBR {BR} at (0,0) size 0x16
+        RenderGrid {DIV} at (0,16) size 64x32
+          RenderBlock {SPAN} at (0,0) size 64x16
+            RenderText {#text} at (0,0) size 64x16
+              text run at (0,0) width 64: "PASS"
+          RenderGrid {DIV} at (0,16) size 64x9
+            RenderBlock {SPAN} at (0,0) size 64x16
+              RenderText {#text} at (0,0) size 64x16
+                text run at (0,0) width 64: "PASS"
+        RenderText {#text} at (0,0) size 0x0

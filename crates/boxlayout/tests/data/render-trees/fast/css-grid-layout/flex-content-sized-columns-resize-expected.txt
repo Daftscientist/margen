@@ -1,0 +1,41 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x441
+  RenderBlock {HTML} at (0,0) size 800x441
+    RenderBody {BODY} at (8,21) size 784x412
+      RenderBlock {H1} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 352x32
+          text run at (0,0) width 352: "Description"
+      RenderBlock {P} at (0,53) size 784x65
+        RenderText {#text} at (0,0) size 768x64
+          text run at (0,0) width 768: "Grid flex and content sized columns width should"
+          text run at (0,16) width 736: "be updated properly when you resize the window"
+          text run at (0,32) width 752: "(you should not see the grid background in grey"
+          text run at (0,48) width 112: "color)."
+      RenderBlock {H1} at (0,138) size 784x33
+        RenderText {#text} at (0,0) size 608x32
+          text run at (0,0) width 608: "Grid 2 flex columns"
+      RenderGrid {DIV} at (0,192) size 784x17 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 392x16 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 192x16
+            text run at (0,0) width 192: "first column"
+        RenderBlock {DIV} at (392,0) size 392x16 [bgcolor=#00FF00]
+          RenderText {#text} at (0,0) size 208x16
+            text run at (0,0) width 208: "second column"
+      RenderBlock {H1} at (0,229) size 784x33
+        RenderText {#text} at (0,0) size 576x32
+          text run at (0,0) width 576: "Grid 1 auto column"
+      RenderGrid {DIV} at (0,283) size 784x129 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 784x128 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 752x128
+            text run at (0,0) width 752: "one column one column one column one column one"
+            text run at (0,16) width 640: "column one column one column one column "
+            text run at (640,16) width 48: "one"
+            text run at (0,32) width 688: "column one column one column one column one"
+            text run at (0,48) width 640: "column one column one column one column "
+            text run at (640,48) width 48: "one"
+            text run at (0,64) width 688: "column one column one column one column one"
+            text run at (0,80) width 640: "column one column one column one column "
+            text run at (640,80) width 48: "one"
+            text run at (0,96) width 688: "column one column one column one column one"
+            text run at (0,112) width 624: "column one column one column one column"
