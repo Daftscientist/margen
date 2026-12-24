@@ -655,7 +655,7 @@ def selftest():
     def engine(id_, fn, result, in_=None, self_=element, args=(), **more):
         return dict({"t": "engine", "id": id_, "in": in_, "fn": fn, "self": self_, "args": list(args), "result": result,
                      "status": 0}, **more)
-    window = engine(1, "margen_window_new", document, self_=None, args=["", "", "text/html", 800, 600, True, True])
+    window = engine(1, "margen_window_new", document, self_=None, args=["", "", "text/html", 800, 600, True, True, True])
     create = engine(2, "margen_document_create_element", element, self_=document, args=["p", None])
     dispatch = engine(6, "margen_event_target_dispatch_event", True, args=[element])
     callback = {"t": "callback", "id": 7, "in": None, "during": 6, "kind": "event-listener", "callback": 1, "args": [{"h": 3}]}
