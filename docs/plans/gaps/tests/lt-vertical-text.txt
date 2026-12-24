@@ -1,4 +1,2 @@
 layouttest	fast/text/cjk-multi-codepoint-cluster-vertical.html
-layouttest	fast/text/multiple-codeunit-vertical-upright-2.html
-layouttest	fast/text/multiple-codeunit-vertical-upright.html
 layouttest	fast/text/text-underline-vertical-first-line-decoration.html

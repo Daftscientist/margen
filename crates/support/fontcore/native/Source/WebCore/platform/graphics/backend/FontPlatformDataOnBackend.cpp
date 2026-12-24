@@ -71,7 +71,7 @@ bool FontPlatformData::isFixedPitch() const
 
 unsigned FontPlatformData::hash() const
 {
-    return computeHash(m_face ? m_face->hash() : 0, m_isHashTableDeletedValue, m_metadata.widthVariant, m_metadata.textRenderingMode, m_metadata.orientation, m_metadata.isSyntheticBold, m_metadata.isSyntheticOblique);
+    return computeHash(m_face ? m_face->hash() : 0, m_isHashTableDeletedValue, m_metadata.widthVariant, m_metadata.textRenderingMode, m_metadata.orientation, m_metadata.isSyntheticBold, m_metadata.isSyntheticOblique, m_metadata.syntheticObliqueAngle);
 }
 
 bool FontPlatformData::platformIsEqual(const FontPlatformData& other) const

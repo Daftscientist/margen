@@ -2,7 +2,6 @@ wpt-reftest	css/css-text/hyphens/hyphenate-character-002.html
 wpt-reftest	css/css-text/hyphens/hyphenate-character-005.html
 wpt-reftest	css/css-text/hyphens/hyphenate-limit-chars-001.html
 wpt-reftest	css/css-text/hyphens/hyphens-auto-003.html
-wpt-reftest	css/css-text/hyphens/hyphens-auto-control.html
 wpt-reftest	css/css-text/hyphens/hyphens-out-of-flow-001.html
 wpt-reftest	css/css-text/hyphens/hyphens-out-of-flow-002.html
 wpt-reftest	css/css-text/hyphens/hyphens-shaping-001.html

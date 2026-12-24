@@ -73,6 +73,12 @@ pub fn select_face(request: FontRequest, faces: &[FaceCapabilities]) -> Option<u
     Some(on_engine_thread(move || unsafe { margen_fontvalues_select_face(&request, raw.as_ptr(), raw.len()) }))
 }
 
+/// Whether the engine slants a face itself for `requested` degrees of slope (positive leans right), because the face, with
+/// slopes in the closed range `face`, is less slanted than the request and than italic text ([`ITALIC_SLOPE`]).
+pub fn needs_synthetic_oblique(requested: f32, face: (f32, f32)) -> bool {
+    on_engine_thread(move || unsafe { margen_fontvalues_needs_synthetic_oblique(requested, face.0, face.1) })
+}
+
 /// The weight `font-weight: bolder` gives over an inherited `weight` (CSS Fonts 4, section 2.2).
 pub fn bolder_weight(weight: f32) -> f32 {
     on_engine_thread(move || unsafe { margen_fontvalues_bolder_weight(weight) })

@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 21 (21 WPT reftests); the list is [tests/css-writing-modes-combine.txt](tests/css-writing-modes-combine.txt) |
+| Tests in this group | 20 (20 WPT reftests); the list is [tests/css-writing-modes-combine.txt](tests/css-writing-modes-combine.txt). Opened with 21 |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 3 days |

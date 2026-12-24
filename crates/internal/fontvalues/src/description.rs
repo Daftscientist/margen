@@ -78,6 +78,17 @@ impl FontDescription {
         on_engine_thread(move || unsafe { margen_fontvalues_description_set_style(native.ptr(), &raw) });
     }
 
+    /// `font-kerning`: `Some(true)` for `normal`, `Some(false)` for `none`, `None` for `auto`.
+    pub fn set_kerning(&mut self, kerning: Option<bool>) {
+        let native = self.native;
+        let kerning = match kerning {
+            None => 0,
+            Some(true) => 1,
+            Some(false) => 2,
+        };
+        on_engine_thread(move || unsafe { margen_fontvalues_description_set_kerning(native.ptr(), kerning) });
+    }
+
     /// The content language (`lang`), which decides the script and so the per-script fonts.
     pub fn set_locale(&mut self, locale: &str) {
         let native = self.native;

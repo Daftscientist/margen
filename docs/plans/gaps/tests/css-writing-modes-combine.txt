@@ -9,7 +9,6 @@ wpt-reftest	css/css-writing-modes/text-combine-upright-gen-con-001.html
 wpt-reftest	css/css-writing-modes/text-combine-upright-generated-content-001.html
 wpt-reftest	css/css-writing-modes/text-combine-upright-layout-rules-001.html
 wpt-reftest	css/css-writing-modes/text-combine-upright-line-breaking-rules-001.html
-wpt-reftest	css/css-writing-modes/text-combine-upright-rtl-002.html
 wpt-reftest	css/css-writing-modes/text-combine-upright-value-all-001.html
 wpt-reftest	css/css-writing-modes/text-combine-upright-value-all-002.html
 wpt-reftest	css/css-writing-modes/text-combine-upright-value-all-003.html
