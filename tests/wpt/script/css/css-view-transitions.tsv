@@ -8,6 +8,7 @@ iframe-transition-with-compositor-animation.html	0/1	vMRE
 input-pointer-capture-while-render-blocked.html	0/1	7zn1
 input-targets-root-while-render-blocked.html	0/2	uvJVzfoE
 input-touch-while-render-blocked.html	0/2	Fe2rRuLM
+navigation/aborted-navigation-no-stale-state-cross-origin.html	0/1	yZPX
 navigation/aborted-navigation-no-stale-state.html	0/1	cgR_
 navigation/at-rule-cssom.html	9/9	2zLxA1EOE1TlEUP5U0PhUjtnbeTSkHTJu331
 navigation/at-rule-opt-in-change-with-script.html	0/1	tG2x

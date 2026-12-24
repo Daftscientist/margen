@@ -1,0 +1,2 @@
+# Expected results of the script tests in content-security-policy/default-src/ (scripts/verify/wpt_script_baseline.py has the format).
+default-src-inline-blocked.sub.html	0/1	qA8F

@@ -1,0 +1,15 @@
+# Expected results of the script tests in content-security-policy/img-src/ (scripts/verify/wpt_script_baseline.py has the format).
+icon-allowed.sub.html	1/1	Yjll
+icon-blocked.sub.html	1/3	Fq54
+	T	
+	N	Test that spv event is fired
+img-src-4_1.sub.html	3/3	BlGkTknRUpE0
+img-src-full-host-wildcard-blocked.sub.html	1/1	-IXA
+img-src-host-partial-wildcard-allowed.sub.html	1/1	7Biy
+img-src-none-blocks-data-uri.html	1/1	K2yv
+img-src-none-blocks.html	1/1	K2yv
+img-src-port-wildcard-allowed.sub.html	1/1	KZx8
+img-src-targeting.html	1/3	Fq54
+	T	
+	N	Test that spv event is fired
+img-src-wildcard-allowed.html	2/2	EMm2o4jb

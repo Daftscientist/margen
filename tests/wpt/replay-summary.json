@@ -1,62 +1,62 @@
 {
- "commit": "27edc868768e52886623542b36d7d3cfa4868f01",
+ "commit": "7ff2f49d60e8b2c932806c7c07775c10cc4e1fe6",
  "date": "2026-12-24",
  "languages": {
   "c": {
-   "callbacks": 4141,
+   "callbacks": 4146,
    "delivered": 149,
-   "engine_steps": 9858482,
-   "js_only": 1183662,
-   "known": 1438,
+   "engine_steps": 9873878,
+   "js_only": 1185818,
+   "known": 1502,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9663,
-   "traces_complete": 9663,
+   "traces": 9791,
+   "traces_complete": 9791,
    "traces_with_mismatches": 0,
-   "translated": 9858482
+   "translated": 9873878
   },
   "cpp": {
-   "callbacks": 4141,
+   "callbacks": 4146,
    "delivered": 149,
-   "engine_steps": 9858482,
-   "js_only": 1183662,
-   "known": 1689,
+   "engine_steps": 9873878,
+   "js_only": 1185818,
+   "known": 1641,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9663,
-   "traces_complete": 9663,
+   "traces": 9791,
+   "traces_complete": 9791,
    "traces_with_mismatches": 0,
-   "translated": 9858482
+   "translated": 9873878
   },
   "python": {
-   "callbacks": 4141,
+   "callbacks": 4146,
    "delivered": 149,
-   "engine_steps": 9858482,
-   "js_only": 1183662,
-   "known": 1758,
+   "engine_steps": 9873878,
+   "js_only": 1185818,
+   "known": 1528,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9663,
-   "traces_complete": 9663,
+   "traces": 9791,
+   "traces_complete": 9791,
    "traces_with_mismatches": 0,
-   "translated": 9858482
+   "translated": 9873878
   },
   "rust": {
-   "callbacks": 4141,
+   "callbacks": 4146,
    "delivered": 149,
-   "engine_steps": 9858482,
-   "js_only": 1183662,
-   "known": 1610,
+   "engine_steps": 9873878,
+   "js_only": 1185818,
+   "known": 1409,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9663,
-   "traces_complete": 9663,
+   "traces": 9791,
+   "traces_complete": 9791,
    "traces_with_mismatches": 0,
-   "translated": 9858482
+   "translated": 9873878
   }
  }
 }

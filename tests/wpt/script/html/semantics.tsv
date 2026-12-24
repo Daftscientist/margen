@@ -18,21 +18,69 @@ document-metadata/the-base-element/base-data.html	3/3	61OabW8nfAz1
 document-metadata/the-base-element/base-javascript.html	3/3	KGOZKzj2bW8n
 document-metadata/the-base-element/base_href_empty.html	2/2	I_4mY_xF
 document-metadata/the-base-element/base_href_invalid.html	1/1	0Cr3
-document-metadata/the-base-element/base_href_specified.html	0/2	Am6Hm9Ag
+document-metadata/the-base-element/base_href_specified.html	2/2	Am6Hm9Ag
 document-metadata/the-base-element/base_href_unspecified.html	2/2	I_4mVP3h
 document-metadata/the-base-element/base_multiple.html	0/1	tETc
 document-metadata/the-base-element/base_target_does_not_affect_location_assignment.html	0/1	2TNc
 document-metadata/the-link-element/attr-link-fetchpriority.html	2/2	PRsJTeJV
-document-metadata/the-link-element/document-without-browsing-context.html	0/3	47DE_OGqmQHf
+document-metadata/the-link-element/document-without-browsing-context.html	0/2	_OGqmQHf
+document-metadata/the-link-element/link-error-fired-before-scripting-unblocked.html	0/1	lnRq
+document-metadata/the-link-element/link-load-error-events.html	15/17	9ReYIFE7L_22T3-rUwdYXQcYZ_AZZqGzhGDfi6xqkwTyrjX3tV5Ou9qOvuE7
+	F	Import of import of non-CSS stylesheet
+	F	Import of import of nonexistent stylesheet
+document-metadata/the-link-element/link-load-error-events.https.html	15/17	9ReYIFE7L_22T3-rUwdYXQcYZ_AZZqGzhGDfi6xqkwTyrjX3tV5Ou9qOvuE7
+	F	Import of import of non-CSS stylesheet
+	F	Import of import of nonexistent stylesheet
+document-metadata/the-link-element/link-load-event-alt-001.html	1/1	2JL7
 document-metadata/the-link-element/link-load-event-alt-002.html	0/1	QpMy
-document-metadata/the-link-element/link-multiple-load-events.html	0/7	47DEB9vcHg-SYiSJaAHkwELGwIyg
+document-metadata/the-link-element/link-load-event.html	0/1	4G-G
+document-metadata/the-link-element/link-load-fired-before-scripting-unblocked.html	0/1	wV8B
+document-metadata/the-link-element/link-multiple-load-events.html	1/6	B9vc
+	F	<link> cannot request th…ever changes~Hg-S
+	F	<link> cannot request th…ever changes~YiSJ
+	F	<link> cannot request th…ever changes~aAHk
+	F	<link> cannot request th…ever changes~wIyg
+	F	<link> load event can fi…te mutations~wELG
 document-metadata/the-link-element/link-rel-attribute-tokenization.html	0/1	wKl3
 document-metadata/the-link-element/link-rel-attribute.html	0/2	SwZoXufj
 document-metadata/the-link-element/link-rellist.html	1/1	UKiS
-document-metadata/the-link-element/link-style-error-01.html	0/27	3dMv47DE4roU67Tc7lKlAn5-HInhNebkOuZtQLvTR_qLRrrdSTx7WVQ0ZXQCZooNcEC9h1PEmC4Gmp4HnOE7pS-9qjbnvKywxCptz1vmzStT
-document-metadata/the-link-element/link-style-error-limited-quirks.html	0/25	3dMv47DE4roU67Tc7lKlAn5-HInhNebkOuZtR_qLRrrdSTx7WVQ0ZXQCZooNcEC9h1PEmC4Gmp4HnOE7pS-9qjbnvKywxCptzStT
-document-metadata/the-link-element/link-style-error-quirks.html	0/25	3dMv47DE4roU67Tc7lKlAn5-HInhNebkOuZtR_qLRrrdSTx7WVQ0ZXQCZooNcEC9h1PEmC4Gmp4HnOE7pS-9qjbnvKywxCptzStT
+document-metadata/the-link-element/link-style-error-01.html	18/26	3dMv4roU67Tc7lKlAn5-HInhNebkOuZtQLvTR_qLSTx7WVQ0ZXQCcEC9mC4GnOE7vKywz1vm
+	F	Stylesheet loading using…d no nosniff~Rrrd
+	F	Stylesheet loading using…d no nosniff~ZooN
+	F	Stylesheet loading using…d no nosniff~h1PE
+	F	Stylesheet loading using…d no nosniff~mp4H
+	F	Stylesheet loading using…d no nosniff~pS-9
+	F	Stylesheet loading using…d no nosniff~qjbn
+	F	Stylesheet loading using…d no nosniff~xCpt
+	F	Stylesheet loading using…d no nosniff~zStT
+document-metadata/the-link-element/link-style-error-limited-quirks.html	16/24	3dMv4roU67Tc7lKlAn5-HInhNebkOuZtR_qLSTx7WVQ0ZXQCcEC9mC4GnOE7vKyw
+	F	Stylesheet loading using…d no nosniff~Rrrd
+	F	Stylesheet loading using…d no nosniff~ZooN
+	F	Stylesheet loading using…d no nosniff~h1PE
+	F	Stylesheet loading using…d no nosniff~mp4H
+	F	Stylesheet loading using…d no nosniff~pS-9
+	F	Stylesheet loading using…d no nosniff~qjbn
+	F	Stylesheet loading using…d no nosniff~xCpt
+	F	Stylesheet loading using…d no nosniff~zStT
+document-metadata/the-link-element/link-style-error-quirks.html	14/24	3dMv4roU67TcAn5-HInhOuZtR_qLSTx7WVQ0ZXQCcEC9mC4GnOE7vKyw
+	F	Stylesheet loading using…d no nosniff~7lKl
+	F	Stylesheet loading using…d no nosniff~Nebk
+	F	Stylesheet loading using…d no nosniff~Rrrd
+	F	Stylesheet loading using…d no nosniff~ZooN
+	F	Stylesheet loading using…d no nosniff~h1PE
+	F	Stylesheet loading using…d no nosniff~mp4H
+	F	Stylesheet loading using…d no nosniff~pS-9
+	F	Stylesheet loading using…d no nosniff~qjbn
+	F	Stylesheet loading using…d no nosniff~xCpt
+	F	Stylesheet loading using…d no nosniff~zStT
+document-metadata/the-link-element/link-style-quirks-crossorigin.html	0/7	47DE6cqG8k63QE2gRGd4nW0hwo66
+document-metadata/the-link-element/link-stylesheet-error-status-fires-error.html	2/2	29vjRFqV
 document-metadata/the-link-element/no-browsing-context.html	1/1	Jsch
+document-metadata/the-link-element/stylesheet-appropriate-time-to-obtain.html	3/3	07FnSPmlwrzd
+document-metadata/the-link-element/stylesheet-bad-mime-type.html	2/2	h75fyf2f
+document-metadata/the-link-element/stylesheet-encoding-parse.html	0/1	ZhHP
+document-metadata/the-link-element/stylesheet-media-change-no-fetch.html	0/1	vIMx
+document-metadata/the-link-element/stylesheet-non-OK-status.html	1/1	9sWM
 document-metadata/the-link-element/stylesheet-not-removed-until-next-stylesheet-loads.html	0/1	D1Yv
 document-metadata/the-meta-element/color-scheme/meta-color-scheme-attribute-changes.html	8/8	43x09CWdLnaUSmDqdjm5hb1mpMK6sU28
 document-metadata/the-meta-element/color-scheme/meta-color-scheme-empty-content-value.html	1/1	AZcy
@@ -60,7 +108,12 @@ document-metadata/the-style-element/non-parser-created-doc.html	1/1	X3vN
 document-metadata/the-style-element/non-parser-style.html	1/1	M1L8
 document-metadata/the-style-element/sheet-with-disconnected-style.html	2/2	PcSOupJM
 document-metadata/the-style-element/sheet-with-empty-style.html	1/1	mawl
+document-metadata/the-style-element/style-error-01.html	1/1	FVHv
+document-metadata/the-style-element/style-load-after-mutate.html	1/1	_mZj
+document-metadata/the-style-element/style-load-mutate-while-parsing.xhtml	1/1	wZ4X
 document-metadata/the-style-element/style_disabled.html	1/1	fLMX
+document-metadata/the-style-element/style_events.html	2/2	N_3VjgB4
+document-metadata/the-style-element/style_load_async.html	1/1	saPJ
 document-metadata/the-style-element/style_load_event.html	0/1	T3RI
 document-metadata/the-style-element/style_media.html	1/1	aaCd
 document-metadata/the-style-element/style_media_change.html	2/2	3T7BG9Id
@@ -114,8 +167,14 @@ embedded-content/the-canvas-element/canvas-descendants-focusability-001.html	9/9
 embedded-content/the-canvas-element/toBlob.jpeg.html	0/1	xBr1
 embedded-content/the-canvas-element/toBlob.null.html	0/1	1d6Y
 embedded-content/the-canvas-element/toBlob.png.html	0/1	vMrg
-embedded-content/the-img-element/attr-img-fetchpriority.html	1/2	aIjl
-	F	fetchPriority of new Image() is 'auto'
+embedded-content/the-img-element/404-response-with-actual-image-data.html	0/1	y0PN
+embedded-content/the-img-element/Image-constructor.html	4/5	15c8G3oTJMm1S-7q
+	F	NamedConstructor creates…t structure.~4pKi
+embedded-content/the-img-element/adoption.html	0/8	0axI1xZ76gWdQ0DxU6Sj_oqhpMTcqi2W
+embedded-content/the-img-element/already-loaded-image-sync-width.html	1/1	jzfE
+embedded-content/the-img-element/attr-img-fetchpriority.html	2/2	QVj3aIjl
+embedded-content/the-img-element/available-images-onload.html	0/1	ufUg
+embedded-content/the-img-element/below-viewport-image-loading-lazy-load-event.html	0/1	C46h
 embedded-content/the-img-element/current-pixel-density/basic.html	0/14	2pHT3qOo3qsd5GfY8KvHPkCtkLMtkeumpAjJs7m2v10OwKa3xWZCxbnl
 embedded-content/the-img-element/current-pixel-density/error.html	0/7	0s3K49uNKNY3Pk0zXXHKb6vkuvvH
 embedded-content/the-img-element/currentSrc-blob-cache.html	0/1	IRtU
@@ -128,85 +187,136 @@ embedded-content/the-img-element/decode/image-decode-svg.tentative.html	0/13	3HO
 embedded-content/the-img-element/decode/image-decode-with-quick-attach-svg.tentative.html	0/1	i3d2
 embedded-content/the-img-element/decode/image-decode-with-quick-attach.html	0/9	7BJQCJLWJXofJcP9SYTdVDwBproFwNVAyDK8
 embedded-content/the-img-element/decode/image-decode.html	0/15	0mSu4BUd6JQKAwvMBSZINhXTSVfJWobYcti5dIOohMb-qyzGtPMQtmtrvo88
-embedded-content/the-img-element/delay-load-event-until-move-to-empty-source.html	0/1	0C4W
+embedded-content/the-img-element/delay-load-event-detached.html	2/3	4k27h4mm
+	F	load waits for images
+embedded-content/the-img-element/delay-load-event-until-move-to-empty-source.html	1/1	0C4W
 embedded-content/the-img-element/delay-load-event.html	2/3	1REth4mm
 	F	Image element delays window's load event
 embedded-content/the-img-element/dimension-getter-transform.html	0/2	SPQpsm3q
+embedded-content/the-img-element/disconnected-image-loading-lazy.html	0/3	b1GSce8QyTW8
+embedded-content/the-img-element/empty-src-no-current-request.html	0/2	AY_RqXAR
 embedded-content/the-img-element/historical-progress-event.window.js	1/2	xV_0
 	F	<img> does not support P…ress/loadend~O6M0
 embedded-content/the-img-element/image-alternate-no-store.window.js	0/1	1kUb
+embedded-content/the-img-element/image-base-url.html	0/1	m98C
+embedded-content/the-img-element/image-loading-eager.html	0/1	2k8B
 embedded-content/the-img-element/image-loading-lazy-available.html	0/1	hKY-
+embedded-content/the-img-element/image-loading-lazy-base-url-2.html	0/2	47DEC8bw
 embedded-content/the-img-element/image-loading-lazy-base-url.html	0/1	C8bw
+embedded-content/the-img-element/image-loading-lazy-crossorigin-change.sub.html	0/1	HGlT
+embedded-content/the-img-element/image-loading-lazy-different-crossorigin.html	0/1	gwZ3
+embedded-content/the-img-element/image-loading-lazy-empty-src.html	1/1	bVlu
+embedded-content/the-img-element/image-loading-lazy-in-scroller-far.html	0/1	-4F0
+embedded-content/the-img-element/image-loading-lazy-in-scroller-horizontal-far.html	0/1	-4F0
+embedded-content/the-img-element/image-loading-lazy-in-scroller-horizontal.html	1/1	Ti6j
+embedded-content/the-img-element/image-loading-lazy-in-scroller-nested-2.html	1/1	Ti6j
+embedded-content/the-img-element/image-loading-lazy-in-scroller-nested-3.html	1/1	Ti6j
+embedded-content/the-img-element/image-loading-lazy-in-scroller-nested-4.html	1/1	Ti6j
+embedded-content/the-img-element/image-loading-lazy-in-scroller-nested-5.html	1/1	Ti6j
+embedded-content/the-img-element/image-loading-lazy-in-scroller-nested.html	1/1	Ti6j
+embedded-content/the-img-element/image-loading-lazy-in-scroller.html	1/1	Ti6j
 embedded-content/the-img-element/image-loading-lazy-move-document.html	0/1	kEQe
 embedded-content/the-img-element/image-loading-lazy-move-into-script-disabled-iframe.html	0/1	nsE2
+embedded-content/the-img-element/image-loading-lazy-multicol.html	1/2	pbsW
+	E	
 embedded-content/the-img-element/image-loading-lazy-multiple-times.html	0/1	9sS5
+embedded-content/the-img-element/image-loading-lazy-negative-margin.html	0/2	47DEZ-XB
+embedded-content/the-img-element/image-loading-lazy-referrerpolicy-change.sub.html	0/1	jRAy
 embedded-content/the-img-element/image-loading-lazy-relevant-mutations.html	4/4	E_AgIJEFwAjjyUMv
 embedded-content/the-img-element/image-loading-lazy-srcset.html	0/1	MVW0
 embedded-content/the-img-element/image-loading-lazy-to-eager.html	0/1	J3gv
-embedded-content/the-img-element/img-complete-after-error.html	0/1	Pr4x
+embedded-content/the-img-element/image-loading-lazy-use-list-of-available-images.html	0/1	F_-d
+embedded-content/the-img-element/image-loading-lazy-zero-intersection-area.html	1/1	MzVB
+embedded-content/the-img-element/image-loading-lazy.html	0/5	47DESdMSciPokj3oszKV
+embedded-content/the-img-element/img-complete-after-error.html	1/1	Pr4x
 embedded-content/the-img-element/img-complete-invalid-url.html	0/1	BtJD
 embedded-content/the-img-element/img-picture-ancestor.html	4/4	8DUVKKViNZzFr25M
+embedded-content/the-img-element/img-src-encoding-parse.html	0/1	Y-KP
 embedded-content/the-img-element/img-src-in-synthetic-document.html	1/1	yJG0
-embedded-content/the-img-element/img.complete-2.html	0/2	K28GiqxF
-embedded-content/the-img-element/img.complete.html	8/20	42qxITXPIdxpKzKJk9rbqTEtrHSewB3n
-	T	
-	F	IDL attribute complete c…uring a task~h8FP
-	T	async pending request test
-	T	async src available image lookup test
-	F	async src broken test
-	F	async src complete test
-	F	async src removal test
-	F	async srcset complete test
-	F	async srcset removal test
-	F	img src and srcset omitt…arted a load~BL6k
-	T	invalid URL
-	T	not loadable
-embedded-content/the-img-element/invisible-image.html	0/1	p3TU
+embedded-content/the-img-element/img.complete-2.html	1/2	iqxF
+	F	complete is false immedi…alformed:url~K28G
+embedded-content/the-img-element/img.complete.html	19/19	-OlU1YAL42qxBL6kH4_LITXPIdxpIqDGKzKJUWyWVR6s_xFPh8FPjC6Qk9rbqTEtrHSewB3nyEGI
+embedded-content/the-img-element/invalid-src.html	2/2	QfryZZ3I
+embedded-content/the-img-element/invisible-image.html	1/1	p3TU
+embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	0/1	-OfI
 embedded-content/the-img-element/move-element-and-scroll.html	1/1	RJ2f
-embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	15/258	-ZNV0DrUBL5LBeS8C1WnGProJnvCMuUENHKRTAc5j67AmWqdnjj4sak8w3Rq
-	F	SVG image with height at…h srcset/1x)~jAic
+embedded-content/the-img-element/natural-size-orientation.html	3/3	6vxFKojRh5qf
+embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	80/258	
+	+	-ZNVwPM
+	+	0DrULoO
+	+	19K3T8w_gDiIl
+	+	2Yimgkh
+	+	36If
+	+	6S81
+	+	7QPg
+	+	8j3f
+	+	9qCi
+	+	BL5LeS8
+	+	C1WnqRQ
+	+	Ddst
+	+	EOLE
+	+	G7ydProo-Z
+	+	IARdz5r
+	+	JlmSnvCpH7
+	+	K2QSUXM
+	+	M50MuUE
+	+	NHKRJ7Tk_x
+	+	ORNUxB5
+	+	Poi5
+	+	QcIg
+	+	RSz2ybc
+	+	SJe8
+	+	TAc5TlY
+	+	U0R8czwhFi
+	+	aBMg
+	+	ckFQ
+	+	fQui
+	+	hYDa
+	+	ip3Q
+	+	j67AAickNa
+	+	krms
+	+	lqcJ
+	+	mWqdo4n
+	+	nPvjjj4
+	+	oYqjdkY
+	+	p_Iw
+	+	q2hNws5
+	+	sak8
+	+	tG2g
+	+	vqdC
+	+	w3RqChY
+	+	xAPNfKsndI
+	+	y9MG
+	+	z7VCRJgeQNrY-
 	F	SVG image with height at…h srcset/2x)~JPrf
-	F	SVG image with height at…l dimensions~zeQN
 	F	SVG image with height at…ot rendered)~Ux-x
 	F	SVG image with height at…ot rendered)~gNLx
 	F	SVG image with height at…ot rendered)~xUFJ
-	F	SVG image with width att…h srcset/1x)~NJ7T
 	F	SVG image with width att…h srcset/2x)~I6rq
-	F	SVG image with width att…l dimensions~2Yim
 	F	SVG image with width att…ot rendered)~QuaF
 	F	SVG image with width att…ot rendered)~boSQ
 	F	SVG image with width att…ot rendered)~jPxP
-	F	SVG image with width/hei…h srcset/1x)~TTlY
 	F	SVG image with width/hei…h srcset/2x)~0ju3
-	F	SVG image with width/hei…l dimensions~1T8w
 	F	SVG image with width/hei…ot rendered)~T_s7
 	F	SVG image with width/hei…ot rendered)~kK6i
 	F	SVG image with width/hei…ot rendered)~ns7Y
 	F	SVG image, negative perc…from viewBox~G8Op
-	F	SVG image, negative perc…h srcset/1x)~QcIg
 	F	SVG image, negative perc…h srcset/1x)~cdqw
 	F	SVG image, negative perc…h srcset/2x)~Aq9H
 	F	SVG image, negative perc…h srcset/2x)~sNiV
-	F	SVG image, negative perc…l dimensions~UhFi
 	F	SVG image, negative perc…ot rendered)~5WUp
 	F	SVG image, negative perc…ot rendered)~FUNz
 	F	SVG image, negative perc…ot rendered)~VuJ5
 	F	SVG image, negative perc…ot rendered)~abdy
 	F	SVG image, negative perc…ot rendered)~t-BZ
 	F	SVG image, negative perc…ot rendered)~vGoS
-	F	SVG image, no natural dimensions
 	F	SVG image, no natural di…from viewBox~-Uai
 	F	SVG image, no natural di…h srcset/1x)~E1xH
-	F	SVG image, no natural di…h srcset/1x)~OxB5
-	F	SVG image, no natural di…h srcset/1x)~lqcJ
-	F	SVG image, no natural di…h srcset/1x)~nPvj
-	F	SVG image, no natural di…h srcset/1x)~z7VC
 	F	SVG image, no natural di…h srcset/2x)~SLki
 	F	SVG image, no natural di…h srcset/2x)~X--s
 	F	SVG image, no natural di…h srcset/2x)~hRLx
 	F	SVG image, no natural di…h srcset/2x)~j9Vu
 	F	SVG image, no natural di…h srcset/2x)~oUHJ
-	F	SVG image, no natural di…ith 0 height~ckFQ
 	F	SVG image, no natural di…ot rendered)~2bXz
 	F	SVG image, no natural di…ot rendered)~BM8g
 	F	SVG image, no natural di…ot rendered)~H62n
@@ -222,11 +332,7 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	15
 	F	SVG image, no natural di…ot rendered)~e1rn
 	F	SVG image, no natural di…ot rendered)~ekVK
 	F	SVG image, no natural di…ot rendered)~oDGj
-	F	SVG image, no natural di…width/height~EOLE
-	F	SVG image, no natural di…with 0 width~jkNa
-	F	SVG image, percengage natural dimensions
 	F	SVG image, percengage na…from viewBox~wkNS
-	F	SVG image, percengage na…h srcset/1x)~JpH7
 	F	SVG image, percengage na…h srcset/1x)~bs8T
 	F	SVG image, percengage na…h srcset/2x)~I9Xe
 	F	SVG image, percengage na…h srcset/2x)~MUty
@@ -236,45 +342,11 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	15
 	F	SVG image, percengage na…ot rendered)~PLx2
 	F	SVG image, percengage na…ot rendered)~V8Mf
 	F	SVG image, percengage na…ot rendered)~b8FU
-	F	SVG image, with natural height
-	F	SVG image, with natural height of 0
-	F	SVG image, with natural width
-	F	SVG image, with natural width and height
-	F	SVG image, with natural width of 0
-	F	SVG image, with natural … object size~2gkh
-	F	SVG image, with natural … object size~xAPN
-	F	SVG image, with natural … object size~xfKs
-	F	SVG image, with natural …from viewBox~1iIl
-	F	SVG image, with natural …from viewBox~36If
-	F	SVG image, with natural …from viewBox~7QPg
-	F	SVG image, with natural …from viewBox~M50M
 	F	SVG image, with natural …from viewBox~_LgI
 	F	SVG image, with natural …from viewBox~v1w9
 	F	SVG image, with natural …from viewBox~vFmG
-	F	SVG image, with natural …from viewBox~zRJg
-	F	SVG image, with natural …h srcset/1x)~-wPM
-	F	SVG image, with natural …h srcset/1x)~19K3
-	F	SVG image, with natural …h srcset/1x)~CqRQ
-	F	SVG image, with natural …h srcset/1x)~Ddst
-	F	SVG image, with natural …h srcset/1x)~G7yd
 	F	SVG image, with natural …h srcset/1x)~Haut
-	F	SVG image, with natural …h srcset/1x)~IARd
-	F	SVG image, with natural …h srcset/1x)~Iz5r
-	F	SVG image, with natural …h srcset/1x)~JlmS
-	F	SVG image, with natural …h srcset/1x)~K2QS
-	F	SVG image, with natural …h srcset/1x)~KUXM
-	F	SVG image, with natural …h srcset/1x)~Poi5
-	F	SVG image, with natural …h srcset/1x)~RSz2
-	F	SVG image, with natural …h srcset/1x)~Uczw
-	F	SVG image, with natural …h srcset/1x)~aBMg
-	F	SVG image, with natural …h srcset/1x)~krms
-	F	SVG image, with natural …h srcset/1x)~p_Iw
-	F	SVG image, with natural …h srcset/1x)~q2hN
 	F	SVG image, with natural …h srcset/1x)~sG3z
-	F	SVG image, with natural …h srcset/1x)~tG2g
-	F	SVG image, with natural …h srcset/1x)~vqdC
-	F	SVG image, with natural …h srcset/1x)~wChY
-	F	SVG image, with natural …h srcset/1x)~xndI
 	F	SVG image, with natural …h srcset/1x)~yAhK
 	F	SVG image, with natural …h srcset/2x)~0X8u
 	F	SVG image, with natural …h srcset/2x)~46hM
@@ -300,10 +372,6 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	15
 	F	SVG image, with natural …h srcset/2x)~tY71
 	F	SVG image, with natural …h srcset/2x)~tfgM
 	F	SVG image, with natural …h srcset/2x)~yc3r
-	F	SVG image, with natural …ing negative~SJe8
-	F	SVG image, with natural …ing negative~qws5
-	F	SVG image, with natural …ith 0 height~8j3f
-	F	SVG image, with natural …ith 0 height~oYqj
 	F	SVG image, with natural …ot rendered)~0CHt
 	F	SVG image, with natural …ot rendered)~2u9X
 	F	SVG image, with natural …ot rendered)~6Oyu
@@ -385,128 +453,213 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	15
 	F	SVG image, with natural …ot rendered)~wja2
 	F	SVG image, with natural …ot rendered)~xVRO
 	F	SVG image, with natural …ot rendered)~z7O5
-	F	SVG image, with natural …width/height~Go-Z
-	F	SVG image, with natural …width/height~mo4n
-	F	SVG image, with natural …with 0 width~6S81
-	F	SVG image, with natural …with 0 width~Rybc
 	F	non existent image with …ot rendered)~GbQP
 	F	non existent image with …ot rendered)~ZiKR
 	F	non existent image with …ot rendered)~fzx2
 	F	non existent image, no n…ot rendered)~Dz9N
 	F	non existent image, no n…ot rendered)~J2pw
 	F	non existent image, no n…ot rendered)~vqFc
-	F	raster image
 	F	raster image (when not rendered)
-	F	raster image (with srcset/1x)
 	F	raster image (with srcset/2x)
 	F	raster image (with srcse…ot rendered)~24nY
 	F	raster image (with srcse…ot rendered)~CXRt
-	F	raster image with width/height attributes
-	F	raster image with width/…h srcset/1x)~zrY-
-	F	raster image with width/…h srcset/2x)~ip3Q
 	F	raster image with width/…ot rendered)~fvgN
 	F	raster image with width/…ot rendered)~mLNN
 	F	raster image with width/…ot rendered)~onCI
 embedded-content/the-img-element/non-active-document.html	2/3	Kq1EdcLL
 	F	DOMParser
+embedded-content/the-img-element/nonexistent-image.html	1/1	FJSH
 embedded-content/the-img-element/not-rendered-below-viewport-image-loading-lazy.html	0/1	wF-z
+embedded-content/the-img-element/not-rendered-dimension-getter.html	1/1	-k4c
 embedded-content/the-img-element/not-rendered-image-loading-lazy.html	1/1	UZlH
-embedded-content/the-img-element/null-image-source.html	2/4	-NbsKxDl
-	T	
-	T	img with empty src
-embedded-content/the-img-element/picture-loading-lazy.html	0/5	-JVj2hVu47DEjsI6v6wh
-embedded-content/the-img-element/relevant-mutations.html	67/113	
+embedded-content/the-img-element/null-image-source.html	3/3	-NbsKxDlgaUG
+embedded-content/the-img-element/picture-loading-lazy.html	3/5	-JVj2hVuv6wh
+	E	
+	F	Test that the loading=la…cument load.~jsI6
+embedded-content/the-img-element/relevant-mutations-lazy.html	8/9	IHLYJX4kKEqIM8Ueg3VDm4ibpilyzh21
+	F	loading attribute state changes
+embedded-content/the-img-element/relevant-mutations.html	113/113	
 	+	1Vcut5J
-	+	3PO0X5G_8qxyp
+	+	3DN4PO0X5G_8qxyp
 	+	4TNfuwu
 	+	5Z4B
+	+	6u8Q
+	+	7G8QycQ
 	+	8hQd
-	+	9Dtoh6FiyD
+	+	9DtoWrMh6FiyD
 	+	AfeJioI
-	+	B3A1
-	+	CH9x
+	+	B3A1ETro33qdo
+	+	CH9xSvP
 	+	Dbuz
 	+	ERfz
 	+	F9Yx
-	+	HsBk
+	+	GGsqRJx
+	+	HFwxHpDfXWsBk
 	+	InO8
 	+	J7JtTLh
+	+	K4qfDgo
 	+	LE63NsoZL0
-	+	MnfGv7-
+	+	M4uenfGv7-zhv
 	+	NjVSq2J
 	+	OICGV3_
-	+	PxwY
+	+	PU7mn5CxwY
 	+	QvIu
-	+	RizEvBj
-	+	U6_A
+	+	R-AfizEvBj
+	+	T0X9
+	+	U6_AbTF
 	+	VVor
-	+	XCZY
-	+	ZDWh
-	+	apUhu3B
-	+	b2aGzEd
+	+	W-7s
+	+	X8d39tFCZYje_osxukq
+	+	YOl3
+	+	Z-mmDWhnh6
+	+	aO5KpUhu3B
+	+	b2aGxHUzEd
 	+	cIbs
-	+	gGp5RGl
+	+	gGp5RGlVhivFz
 	+	hSyh
-	+	iRoAcG_
+	+	i5l3RoAcG_h0dtM1
 	+	jKt9MMm
-	+	kV8hnRs
+	+	kR3pV8hcNpceonRs
 	+	ldfqpZd
 	+	meKh
+	+	nrvV
 	+	qmV4
 	+	rqV7
 	+	to3qz-y
-	+	vMxIwuY
-	+	wRpj
+	+	v71EMxIwuY
+	+	wCErRpj
+	+	xPUR
 	+	yYBq
 	+	zkIM
-	F	crossorigin absent to an… already set~Z-mm
-	F	crossorigin absent to em… already set~GRJx
-	F	crossorigin absent to us… already set~7G8Q
-	F	crossorigin anonymous to… already set~PU7m
-	F	crossorigin anonymous to… already set~YOl3
-	F	crossorigin empty to abs… already set~HFwx
-	F	crossorigin empty to use… already set~3DN4
-	F	crossorigin use-credenti… already set~HfXW
-	F	crossorigin use-credenti… already set~X8d3
-	F	crossorigin use-credenti… already set~bxHU
-	F	crossorigin use-credenti… already set~gVhi
-	F	inserted into picture
-	F	parent is picture, previous source removed
-	F	parent is picture, previ…as media set~kR3p
-	F	parent is picture, previ…as sizes set~Xukq
-	F	parent is picture, previ…cset changed~ih0d
-	F	parent is picture, previ…cset removed~9WrM
-	F	parent is picture, previ…edia changed~K4qf
-	F	parent is picture, previ…edia removed~nrvV
-	F	parent is picture, previ…has type set~v71E
-	F	parent is picture, previ…izes changed~xPUR
-	F	parent is picture, previ…izes removed~X9tF
-	F	parent is picture, previ…rce inserted~kceo
-	F	parent is picture, previ…s srcset set~i5l3
-	F	parent is picture, previ…type changed~Pn5C
-	F	parent is picture, previ…type removed~Xje_
-	F	referrerpolicy absent to… already set~KDgo
-	F	referrerpolicy absent to… already set~T0X9
-	F	referrerpolicy empty to … already set~6u8Q
-	F	referrerpolicy empty to … already set~Znh6
-	F	referrerpolicy no-referr… already set~GGsq
-	F	referrerpolicy no-referr… already set~HHpD
-	F	referrerpolicy no-referr… already set~Mzhv
-	F	referrerpolicy no-referr… already set~R-Af
-	F	referrerpolicy no-referr… already set~gvFz
-	F	referrerpolicy no-referr… already set~itM1
-	F	referrerpolicy no-referr… already set~kcNp
-	F	referrerpolicy no-referr… already set~wCEr
-	F	removed from picture
-	F	sizes is set to same value
-	F	src changed
-	F	src set
-	F	src set to same value
-	F	srcset changed
-	F	srcset is set to same value
-	F	srcset set
+embedded-content/the-img-element/remove-attribute-src.html	1/1	qNTU
+embedded-content/the-img-element/reuse-img.html	1/1	9_6W
 embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	0/2	47DEm0QE
+embedded-content/the-img-element/sizes/sizes-2d.tentative.html	37/109	-KUD0xTp5moY6L0SBFGKBPACG2DqH5ilHKuVLNEeN_1FOvUIQF3GQYXxVTD1XCFqYDcZYInT_YW7cFeaci5GdL8QdZ9Tfw1QgeR2h7JHiz2bjBUojuEdjvlQl9XWmocboQyDo_btuiP9v9yivRAK
+	T	
+	F	<img sizes="(max-width: …10 51w 51h">~Glgo
+	F	<img sizes="(max-width: …12 51w 51h">~dhBv
+	F	<img sizes="(max-width: …13 51w 51h">~jUVF
+	F	<img sizes="(max-width: …18 51w 51h">~OMby
+	F	<img sizes="(min-width: …11 51w 51h">~tgso
+	F	<img sizes="(min-width: …16 51w 51h">~lJqq
+	F	<img sizes="(min-width: …23 51w 51h">~HSQi
+	F	<img sizes="(min-width: …?img32 51w">~dDtf
+	F	<img sizes="(min-width: …g8 51w 51h">~l85z
+	F	<img sizes="(width &gt;=…19 51w 51h">~N3Z6
+	F	<img sizes="CONTAIN 10px…g2 51w 51h">~vwJ8
+	F	<img sizes="auto, (min-w…37 51w 51h">~5i0T
+	F	<img sizes="contain 10px…35 51w 51h">~IyTv
+	F	<img sizes="contain 10px…g1 51w 51h">~dqxX
+	F	<img sizes="contain 10px…g5 51w 51h">~kQIw
+	F	<img sizes="contain 10px…mg7 51w 2h">~3KQc
+	F	<img sizes="cover 10px 1…34 51w 51h">~Up0G
+	F	<img sizes="cover 10px 1…?img33 51w">~b46w
+	F	<img sizes="not (max-wid…14 51w 51h">~Jc-v
+	T	<link rel="preload" as="…10 51w 51h">~pXcC
+	T	<link rel="preload" as="…11 51w 51h">~hq4O
+	T	<link rel="preload" as="…12 51w 51h">~x2rZ
+	T	<link rel="preload" as="…13 51w 51h">~LUn-
+	T	<link rel="preload" as="…14 51w 51h">~-dhd
+	T	<link rel="preload" as="…15 51w 51h">~n9af
+	T	<link rel="preload" as="…16 51w 51h">~wF2n
+	T	<link rel="preload" as="…17 51w 51h">~-bV2
+	T	<link rel="preload" as="…18 51w 51h">~EUDz
+	T	<link rel="preload" as="…19 51w 51h">~q8Xx
+	T	<link rel="preload" as="…20 51w 51h">~ZExD
+	T	<link rel="preload" as="…21 51w 51h">~_aBc
+	T	<link rel="preload" as="…22 51w 51h">~x3XO
+	T	<link rel="preload" as="…23 51w 51h">~lAVD
+	T	<link rel="preload" as="…29 51w 51h">~2FOo
+	T	<link rel="preload" as="…30 51w 51h">~TK7z
+	T	<link rel="preload" as="…37 51w 51h">~uq9m
+	T	<link rel="preload" as="…k1 51w 51h">~FGdA
+	T	<link rel="preload" as="…k2 51w 51h">~CQKB
+	T	<link rel="preload" as="…k24 51w 1h">~69x0
+	T	<link rel="preload" as="…k25 51w 1h">~mBYO
+	T	<link rel="preload" as="…k26 51w 1h">~jmWT
+	T	<link rel="preload" as="…k3 51w 51h">~aeXg
+	T	<link rel="preload" as="…k4 51w 51h">~bDtP
+	T	<link rel="preload" as="…k5 51w 51h">~FE2W
+	T	<link rel="preload" as="…k8 51w 51h">~DEFv
+	T	<link rel="preload" as="…k9 51w 51h">~pr_r
+	T	<link rel="preload" as="…link27 51w">~mAOL
+	T	<link rel="preload" as="…link28 51w">~I5Qd
+	T	<link rel="preload" as="…link33 51w">~UtjJ
+	T	<link rel="preload" as="…nk6 51w 2h">~7CL1
+	T	<link rel="preload" as="…nk7 51w 2h">~zcGU
+	F	<picture><source sizes="…"></picture>~BEl3
+	F	<picture><source sizes="…"></picture>~TxbT
+	F	<picture><source sizes="…g></picture>~0iw_
+	F	<picture><source sizes="…g></picture>~1Ovp
+	F	<picture><source sizes="…g></picture>~1RUv
+	F	<picture><source sizes="…g></picture>~2vVW
+	F	<picture><source sizes="…g></picture>~4yOo
+	F	<picture><source sizes="…g></picture>~FfZK
+	F	<picture><source sizes="…g></picture>~K0ug
+	F	<picture><source sizes="…g></picture>~KmTp
+	F	<picture><source sizes="…g></picture>~STAr
+	F	<picture><source sizes="…g></picture>~USgZ
+	F	<picture><source sizes="…g></picture>~UW2g
+	F	<picture><source sizes="…g></picture>~XueK
+	F	<picture><source sizes="…g></picture>~YUyb
+	F	<picture><source sizes="…g></picture>~ZKJH
+	F	<picture><source sizes="…g></picture>~_sSw
+	F	<picture><source sizes="…g></picture>~mvXo
+	F	<picture><source sizes="…g></picture>~oBdH
+	F	<picture><source sizes="…g></picture>~uTms
+embedded-content/the-img-element/sizes/sizes-auto-2d.tentative.html	3/15	LgkUVcJ0WJIS
+	E	
+	F	<img loading="lazy" size…3 51w 510h">~WvPQ
+	F	<img loading="lazy" size…g11 51w 2h">~pXuT
+	F	<img loading="lazy" size…g12 51w 2h">~OClB
+	F	<img loading="lazy" size…g?img1 51w">~imlg
+	F	<img loading="lazy" size…g?img2 51w">~bpsK
+	F	<img loading="lazy" size…g?img3 51w">~u-3C
+	F	<img loading="lazy" size…g?img4 51w">~MW9T
+	F	<img loading="lazy" size…g?img5 51w">~aIKg
+	F	<img loading="lazy" size…g?img7 51w">~wtfN
+	F	<img loading="lazy" size…g?img8 51w">~JJvK
+	F	<img loading="lazy" size…g?img9 51w">~M3-U
+embedded-content/the-img-element/sizes/sizes-auto-dynamic-attributes.html	0/3	1wr2mva5n4KJ
+embedded-content/the-img-element/sizes/sizes-auto-resize-observer-removes-auto.html	0/1	T4Oz
 embedded-content/the-img-element/sizes/sizes-auto-unrendered.html	0/15	023f0zgdAqyGNTQxSyGzUlagWQB2amwAcaockkBhmnDIoVHYvj17w-gQxMU5
+embedded-content/the-img-element/sizes/sizes-auto.html	38/74	-OiP-l1S1VC37X-n84xJ8eo0DE83DsewFAxQFICMFXuFFZD3GncDHcgBHgNnInQFJ_61M2AUMdAwMhbKMrv4NsvNOrWKW6ZScplaeyVpg_LIgl_1h11vhso-nRIZoQMXr1Q8s5XGui9rxYSUzbJmzxW8
+	F	<img loading="lazy" size…?img10 51w">~QcZ5
+	F	<img loading="lazy" size…?img11 51w">~Y_Is
+	F	<img loading="lazy" size…?img12 51w">~QwHU
+	F	<img loading="lazy" size…?img13 51w">~Hmqw
+	F	<img loading="lazy" size…?img15 51w">~oSWY
+	F	<img loading="lazy" size…?img18 51w">~GzHV
+	F	<img loading="lazy" size…?img20 51w">~vQVS
+	F	<img loading="lazy" size…?img22 51w">~RDN4
+	F	<img loading="lazy" size…?img24 51w">~V-4A
+	F	<img loading="lazy" size…?img26 51w">~JvEP
+	F	<img loading="lazy" size…?img27 51w">~3UzO
+	F	<img loading="lazy" size…?img28 51w">~LFuT
+	F	<img loading="lazy" size…?img30 51w">~JyD-
+	F	<img loading="lazy" size…?img31 51w">~eux9
+	F	<img loading="lazy" size…?img32 51w">~1slr
+	F	<img loading="lazy" size…?img33 51w">~EtDx
+	F	<img loading="lazy" size…g?img3 51w">~al-U
+	F	<img loading="lazy" size…g?img4 51w">~9IZO
+	F	<picture><source srcset=…"></picture>~-LHo
+	F	<picture><source srcset=…"></picture>~-Qpw
+	F	<picture><source srcset=…"></picture>~2CZo
+	F	<picture><source srcset=…"></picture>~4G61
+	F	<picture><source srcset=…"></picture>~C1d4
+	F	<picture><source srcset=…"></picture>~Df3m
+	F	<picture><source srcset=…"></picture>~ERGf
+	F	<picture><source srcset=…"></picture>~HiuT
+	F	<picture><source srcset=…"></picture>~Ojf6
+	F	<picture><source srcset=…"></picture>~PHTF
+	F	<picture><source srcset=…"></picture>~UMHT
+	F	<picture><source srcset=…"></picture>~VmMn
+	F	<picture><source srcset=…"></picture>~_ejF
+	F	<picture><source srcset=…"></picture>~_mmP
+	F	<picture><source srcset=…"></picture>~dK8I
+	F	<picture><source srcset=…"></picture>~dowl
+	F	<picture><source srcset=…"></picture>~irxa
+	F	<picture><source srcset=…"></picture>~ls0y
 embedded-content/the-img-element/source-relevant-mutations.html	0/1	wcxc
 embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	236/236	
 	+	-2DY3IM
@@ -572,14 +725,14 @@ embedded-content/the-img-element/srcset/parse-a-srcset-attribute.html	236/236
 	+	x8Fx
 	+	y5k-NedX9ixqL
 	+	zHX3aT1xQg
-embedded-content/the-img-element/srcset/select-an-image-source.html	13/47	424u4Pb25VD_5fHN7IObGzgsIyzBMj5xQA1ORlCQSkLjT9LjvOAN
+embedded-content/the-img-element/srcset/select-an-image-source-cached.optional.html	0/14	47DE8KZ_BN-cFns6H26-N6mYOKgfQgd8RypQScNTehdrlO6OxYd-zCnd
+embedded-content/the-img-element/srcset/select-an-image-source.html	15/47	424u4Pb25VD_5fHN6otO7IObGzgsIyzBMj5xQA1ORIliRlCQSkLjT9LjvOAN
 	T	
 	N	0x candidate is not sele…Ratio exists~xGbz
 	N	CSS zoom on an ancestor …rget density~Da1_
 	N	CSS zoom on the img elem…rget density~y_vB
 	N	all x descriptors below …hest density~6n2j
-	N	ascending x descriptors …cePixelRatio~ylYm
-	N	ascending x descriptors:…cePixelRatio~6otO
+	T	ascending x descriptors …cePixelRatio~ylYm
 	N	cached duplicate candida…ed candidate~Zezj
 	N	cached duplicate higher-… cache check~QClC
 	N	cached lower-density can…cePixelRatio~ajSq
@@ -588,7 +741,6 @@ embedded-content/the-img-element/srcset/select-an-image-source.html	13/47	424u4P
 	N	descending x descriptors…re selecting~Jg7p
 	N	dynamically increasing s…th candidate~ZRyr
 	N	dynamically updating src…ce selection~Od3B
-	T	empty srcset without src…empty string~RIli
 	N	explicit 1x descriptor b…eduplication~PAdM
 	N	non-adjacent duplicate x…rliest entry~5N1X
 	N	picture skips non-matchi…ching source~g3O3
@@ -608,12 +760,16 @@ embedded-content/the-img-element/srcset/select-an-image-source.html	13/47	424u4P
 	N	w descriptors with sizes…ing earliest~OtII
 	N	x descriptors straddling…ne is closer~QTXB
 embedded-content/the-img-element/srcset/srcset-media-dynamic.html	1/1	kX0g
+embedded-content/the-img-element/svg-image-subpixel-size-loads.html	2/2	12eiSbH9
 embedded-content/the-img-element/svg-img-density-vs-zoom.html	0/9	BmgqDGfNIqYnSV5DUtDLeqaIohvKs2htxikp
 embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	0/2	QI4drk8H
-embedded-content/the-img-element/update-src-complete.html	0/1	4p03
+embedded-content/the-img-element/update-media.html	1/1	UJuE
+embedded-content/the-img-element/update-src-complete.html	1/1	4p03
+embedded-content/the-img-element/update-the-image-data/current-request-microtask-002.html	0/1	oCgU
 embedded-content/the-img-element/update-the-image-data/current-request-microtask.html	0/1	weYa
 embedded-content/the-img-element/update-the-image-data/fail-to-resolve.html	4/4	HJLDYq4PYvnArx7f
 embedded-content/the-img-element/update-the-image-data/lazy-out-of-band-load.html	0/8	4LLiFMAdTV1IVFDTYCCQcwIDhAynvEWp
+embedded-content/the-img-element/update-the-image-data/not-broken-while-load-task-scheduled.html	0/2	eyTGz8KH
 embedded-content/the-img-element/update-the-image-data/src-then-lazy-load.html	0/8	9KiGGjlRR-qhU33TiQenj5L4xhM3z3tU
 embedded-content/the-img-element/update-the-source-set.html	89/89	
 	+	-5d6La1
@@ -664,6 +820,22 @@ embedded-content/the-img-element/update-the-source-set.html	89/89
 	+	yB5-zGS
 	+	zXUI
 embedded-content/the-img-element/usemap-casing.html	0/8	7l9qA9fyEsKpTLBbUTCyh84nxmnzz7Zd
+embedded-content/the-img-element/width-height-attribute-parsing.html	3/18	BxHCiUGKnYTf
+	T	
+	N	unparseable width attrib…atural width~xjGg
+	N	width and height attribute value " 10 "
+	N	width and height attribute value ""
+	T	width and height attribute value "+10"
+	N	width and height attribute value "-0"
+	N	width and height attribute value "-0.5"
+	N	width and height attribute value "-10"
+	N	width and height attribute value "0.5"
+	N	width and height attribute value "1.9"
+	N	width and height attribute value "10px"
+	N	width and height attribute value "50%"
+	N	width and height attribute value "\n10"
+	N	width and height attribute value "abc"
+	N	width and height attribu…"2147483647"~3aMv
 forms/attributes-common-to-form-controls/disabled-elements-01.html	16/16	8guXCVbAFQqXIJ2RJE3XJq0XQZZDQjl0SE51Ve1jaJUNm2OIoy5Rs5G4vqbEwpm5
 forms/attributes-common-to-form-controls/formAction_document_address.html	6/7	5kqY6kOQNEDDNFUvPYkuS-6I
 	E	
