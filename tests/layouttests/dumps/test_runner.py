@@ -3,6 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 """Tests of the runner of the render tree dump tests (scripts/verify/layouttest_dumps.py): a wrong dump, a crash, a hang and
 an empty list must not look like a pass. The engine is replaced by a small program, so this needs no build and no checkout.
+Where BUILD_DIR names a build of the engine, as in the engine job, it also runs our own pages (test_own_pages.py).
 
 Run by the layouttests step of the engine job, or by hand: tests/layouttests/dumps/test_runner.py
 """
@@ -16,7 +17,9 @@ from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "verify"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layouttest_dumps as dumps  # noqa: E402
+from test_own_pages import OwnPagesTest  # noqa: E402, F401
 
 DUMP = """layer at (0,0) size 800x600
   RenderView at (0,0) size 800x600

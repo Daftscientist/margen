@@ -86,7 +86,7 @@ bool NODELETE hasRelativeOrKeywordOrAutoSizeForGridItem(const RenderBox& gridIte
 
 bool NODELETE isFlippedDirection(const RenderGrid&, Style::GridTrackSizingDirection);
 bool NODELETE isSubgridReversedDirection(const RenderGrid&, Style::GridTrackSizingDirection outerDirection, const RenderGrid& subgrid);
-// The margin, border and padding of a subgrid at the start and end edges of its own axis.
+// The margin, border, padding and scroll bar of a subgrid at the start and end edges of its own axis.
 ExtraMarginsFromSubgrids marginBorderPaddingOfSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection);
 // The margins of the subgrids between the item and the grid whose tracks are used. Without a grid, that is the one that defines the tracks.
 ExtraMarginsFromSubgrids extraMarginForSubgridAncestors(Style::GridTrackSizingDirection, const RenderBox& gridItem, const RenderGrid* gridWithTracks = nullptr);

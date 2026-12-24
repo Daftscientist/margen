@@ -116,6 +116,13 @@ public:
     bool isBaselineAlignmentForGridItem(const RenderBox&) const;
     bool isBaselineAlignmentForGridItem(const RenderBox& gridItem, Style::GridTrackSizingDirection alignmentContext) const;
 
+    // The space that baseline content alignment (align-content on the item) adds inside of the item so that its contents share a
+    // baseline with the other items of the row or column. It goes before the contents for first baselines, after them for last ones.
+    LayoutUnit contentBaselineOffsetForGridItem(const RenderBox&) const;
+    // How much further an item with align-self or justify-self: baseline moves because an item of its baseline-sharing group
+    // aligns its contents. GridTrackSizingAlgorithm only compares the items that align themselves.
+    LayoutUnit selfBaselineOffsetFromContentAlignedItems(const RenderBox&, Style::GridTrackSizingDirection alignmentContext) const;
+
     StyleContentAlignmentData contentAlignment(Style::GridTrackSizingDirection) const;
     StyleSelfAlignmentData selfAlignmentForGridItem(const RenderBox&, LogicalBoxAxis containingAxis, StretchingMode = StretchingMode::Normal, const Style::ComputedStyle* = nullptr) const;
     bool willStretchItem(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode = StretchingMode::Normal) const override;
@@ -292,6 +299,15 @@ private:
     std::optional<LayoutUnit> lastLineBaseline() const final;
     const RenderBox* baselineGridItem(ItemPosition alignment) const;
 
+    // The baseline whose sharing group the item joins with its contents, if it does.
+    std::optional<ItemPosition> contentBaselineAlignmentForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContext) const;
+    // Items whose size depends on tracks that are sized by their contents cannot join a baseline-sharing group in the axis of these
+    // tracks, as their contribution would depend on itself. They use the fallback alignment.
+    // https://drafts.csswg.org/css-align-3/#baseline-align-self
+    bool hasSizeThatDependsOnContentSizedTracks(const RenderBox&, Style::GridTrackSizingDirection alignmentContext) const;
+    bool selfBaselineAlignmentFallsBack(const RenderBox&, Style::GridTrackSizingDirection alignmentContext) const;
+    void updateContentBaselineOffsets(const GridTrackSizingAlgorithm&, Style::GridTrackSizingDirection alignmentContext) const;
+
     LayoutUnit columnAxisBaselineOffsetForGridItem(const RenderBox&) const;
     LayoutUnit rowAxisBaselineOffsetForGridItem(const RenderBox&) const;
 
@@ -370,6 +386,13 @@ private:
 
 
     mutable std::optional<GridItemSizeCache> m_intrinsicLogicalHeightsForRowSizingFirstPass;
+
+    // The results of updateContentBaselineOffsets(). Only offsets that are not zero are stored.
+    using GridItemOffsets = SingleThreadWeakHashMap<const RenderBox, LayoutUnit>;
+    mutable GridItemOffsets m_contentBaselineOffsets;
+    mutable GridItemOffsets m_selfBaselineOffsetsFromContentAlignedItemsInRows;
+    mutable GridItemOffsets m_selfBaselineOffsetsFromContentAlignedItemsInColumns;
+    GridItemOffsets& selfBaselineOffsetsFromContentAlignedItems(Style::GridTrackSizingDirection direction) const LIFETIME_BOUND { return direction == Style::GridTrackSizingDirection::Rows ? m_selfBaselineOffsetsFromContentAlignedItemsInRows : m_selfBaselineOffsetsFromContentAlignedItemsInColumns; }
 
     bool layoutUsingGridFormattingContext();
 

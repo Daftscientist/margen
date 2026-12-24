@@ -530,6 +530,10 @@ static std::optional<LayoutUnit> baselineForBox(const RenderBox& renderBox)
         if (shouldUseMarginBoxAsBaseline(*blockFlow) || blockFlow->style().overflowY() != Overflow::Visible)
             return marginBoxBottom;
 
+        // The content of a multi-column container is laid out in one tall column. The column sets know where its parts end up.
+        if (blockFlow->multiColumnFlow())
+            return blockFlow->lastLineBaseline();
+
         // Note that here we only take the left and bottom into consideration. Our caller takes the right and top into consideration.
         if (!blockFlow->childrenInline())
             return lastInflowBoxBaseline(*blockFlow);
