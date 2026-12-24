@@ -956,3 +956,15 @@ What the package `gap-paint` left out. The full list, test by test, is groups 12
 | Removed: accessibility across processes | The frames of other processes in the tree (`AXLocalFrame`, the remote half of `AXRemoteFrame`) and the search in them (`AXCrossProcessSearch`). Margen runs in one process |
 | Removed: the code of other ports | The Cocoa, Windows and PlayStation branches and files, and `AXLiveRegionManager`, which only Cocoa used. None was compiled here |
 | Removed: properties nothing here reads | An object's pixels (`imageData`) and image description, its outline path (`elementPath`, `supportsPath`), its editing styles (`resolvedEditingStyles`), and the `AccessibleSetValueEvent`. Nothing in this port asks for them. Phase 2 restores, if a host wants one |
+
+## Painting gaps, second round (2026-12-23)
+
+What the package `gap-paint-2` left out. The tests that wait for each point are in the groups named here, in the [web-platform-tests plan](plans/wpt-coverage.md).
+
+| What | Status |
+|---|---|
+| `backdrop-filter` when only a part of the page is painted | The engine always paints the whole view, so the pixels behind an element are there. A painter that repaints only a part has to include the whole box of every element with a backdrop filter in it; nothing does that yet, because nothing paints in parts. |
+| `backdrop-filter` and `filter` on one element, in a display list | A recorded list does not show the backdrop of such an element. The filter paints into a picture of its own while the list is recorded, and there are no pixels to copy then. Painted directly it is right. |
+| `backdrop-filter` below `isolation: isolate` | When something inside the isolated element blends (`mix-blend-mode`), the backdrop does not reach past the isolated element. The specification lets it. |
+| `backdrop-filter` on a context that cannot read its pixels | Not drawn. This is true of a GPU canvas; the raster surfaces of `pixpaint` can be read. |
+| PNG files with PQ or HLG colours (`cICP`) | A `cICP` chunk is followed for the SDR colour spaces, and wins over `iCCP` and `gAMA`. The two HDR transfer functions are recognised and the pixels are left as they are: tone mapping is not built. |

@@ -52,6 +52,7 @@ css3/filters/backdrop/backdrop-filter-with-clip-path.html
 css3/filters/backdrop/backdrop-filter-with-reflection.html
 css3/filters/backdrop/backdrop-inset-opacity.html
 css3/filters/backdrop/backdrop-with-visibility-hidden-2.html
+css3/filters/backdrop/effect-hw.html
 css3/filters/blur-clipped-by-ancestor.html
 css3/filters/blur-clipped-with-overflow.html
 css3/filters/clipping-overflow-scroll-with-pixel-moving-effect-on-parent.html
@@ -81,6 +82,7 @@ css3/filters/filter-on-overflow-hidden.html
 css3/filters/filter-visited-links.html
 css3/filters/filters-on-svg-element.html
 css3/filters/filters-on-svg-root.html
+css3/filters/hidpi-backdrop-filter-rasterization-scale.html
 css3/filters/hidpi-feConvolveMatrix.html
 css3/filters/hidpi-feDisplacementMap.html
 css3/filters/identity-filters.html

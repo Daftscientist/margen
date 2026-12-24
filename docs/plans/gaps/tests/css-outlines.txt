@@ -1,14 +1,2 @@
-wpt-reftest	css/css-ui/negative-outline-offset.html
-wpt-reftest	css/css-ui/outline-013.html
-wpt-reftest	css/css-ui/outline-014.html
-wpt-reftest	css/css-ui/outline-015.html
-wpt-reftest	css/css-ui/outline-016.html
 wpt-reftest	css/css-ui/outline-020.html
-wpt-reftest	css/css-ui/outline-025.html
-wpt-reftest	css/css-ui/outline-026.html
-wpt-reftest	css/css-ui/outline-svg-a-001.html
-wpt-reftest	css/css-ui/outline-svg-g-001.html
-wpt-reftest	css/css-ui/outline-svg-g-auto-001.html
-wpt-reftest	css/css-ui/outline-svg-nested-svg-001.html
-wpt-reftest	css/css-ui/outline-with-padding-001.html
 wpt-reftest	css/css-ui/resize-child-will-change-transform.html

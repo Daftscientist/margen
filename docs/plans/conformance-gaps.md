@@ -148,17 +148,17 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 119 | [Two tests that a render tree dump of WebKit contradicts](gaps/wpt-against-render-tree-dumps.md) (opened 2026-12-22) | 2 |  | 2 |  | 0.5 | 4.0 | layout | - | checked |
 | 120 | [flex-wrap: balance and flex-line-count](gaps/css-flex-wrap-balance.md) (opened 2026-12-22) | 29 |  | 29 |  | 4 | 7.2 | style | cssparse, svgdom, boxlayout | checked |
 | 121 | [Static position in text that runs in the other direction](gaps/css-position-static-position-rtl.md) (opened 2026-12-22) | 19 |  | 19 |  | 3 | 6.3 | layout | boxlayout, rendertree | checked |
-| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) (opened 2026-12-22) | 10 |  | 10 |  | 3 | 3.3 | layout | rendertree | checked |
+| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) (opened 2026-12-22) | 11 |  | 11 |  | 3 | 3.7 | layout | rendertree | checked |
 | 123 | [Relative positioning of table rows with a percentage](gaps/css-position-relative-table-parts.md) (opened 2026-12-22) | 3 |  | 3 |  | 1 | 3.0 | layout | rendertree | checked |
 | 124 | [Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers](gaps/css-position-other.md) (opened 2026-12-22) | 5 |  | 5 |  | 3 | 1.7 | layout | rendertree, boxpaint | checked |
 | 125 | [Tables: background images of rows and columns behind cells that span](gaps/css-tables-track-backgrounds.md) (opened 2026-12-22) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | checked |
 | 126 | [3D transforms: perspective, preserve-3d, depth order and hidden back faces](gaps/paint-3d-rendering-contexts.md) **(80 of 82 pass)** (opened 2026-12-22) | 82 |  | 82 |  | 4 | 20.5 | paint | paintcompose, paintlist, pixpaint | checked |
 | 127 | [Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment](gaps/paint-background-images.md) **(29 of 36 pass)** (opened 2026-12-22) | 36 |  | 36 |  | 2 | 18.0 | paint | paintcompose, rendertree | checked |
-| 128 | [Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment](gaps/paint-mask-layers.md) **(4 of 9 pass)** (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | paint | paintcompose, cssstyle | checked |
-| 129 | [Masks, clip paths, reference boxes and 3D transforms of SVG elements](gaps/svg-mask-and-clip-path.md) (opened 2026-12-22) | 40 |  | 39 | 1 | 6 | 6.7 | paint | paintcompose, rendertree, svgdom | checked |
+| 128 | [Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment](gaps/paint-mask-layers.md) **(5 of 9 pass)** (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | paint | paintcompose, cssstyle | checked |
+| 129 | [Masks, clip paths, reference boxes and 3D transforms of SVG elements](gaps/svg-mask-and-clip-path.md) **(3 of 40 pass)** (opened 2026-12-22) | 40 |  | 39 | 1 | 6 | 6.7 | paint | paintcompose, rendertree, svgdom | checked |
 | 130 | [clip-path on inlines and with reference boxes](gaps/paint-clip-path-boxes.md) **(3 of 17 pass)** (opened 2026-12-22) | 17 |  | 17 |  | 2 | 8.5 | paint | paintcompose, rendertree | checked |
 | 131 | [border-shape (CSS Borders 4)](gaps/css-border-shape.md) (opened 2026-12-22) | 35 |  | 35 |  | 8 | 4.4 | style | cssparse, cssstyle, rendertree, paintcompose | checked |
-| 132 | [corner-shape (CSS Borders 4)](gaps/css-corner-shape.md) **(24 of 56 pass)** (opened 2026-12-22) | 56 |  | 56 |  | 4 | 14.0 | paint | rendertree, paintcompose, paintlist | checked |
+| 132 | [corner-shape (CSS Borders 4)](gaps/css-corner-shape.md) **(26 of 56 pass)** (opened 2026-12-22) | 56 |  | 56 |  | 4 | 14.0 | paint | rendertree, paintcompose, paintlist | checked |
 | 133 | [Equal images fail where a test's fuzzy range starts above zero for one of its two numbers](gaps/wpt-fuzzy-zero-range.md) **(done: 8 of 8 pass)** (opened 2026-12-22) | 8 |  | 8 |  | 0.2 | 40.0 | harness issue | - | checked |
 | 134 | [Gradients: wide colours, none components, hue interpolation, a single stop](gaps/paint-gradients.md) **(12 of 14 pass)** (opened 2026-12-22) | 14 |  | 14 |  | 2 | 7.0 | paint | pixpaint | checked |
 | 135 | [Newer CSS values that painting tests use](gaps/css-values-in-painting-tests.md) (opened 2026-12-22) | 28 |  | 28 |  | 9 | 3.1 | style | cssparse, cssstyle | checked |
@@ -243,9 +243,9 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | Multi-column, flexbox, tables and positioning (enrolled after the first triage) | `gap-flex-table-columns` (2026-12-22) | Of 315 failing reftests, 147 pass. Tests of other areas pass too: seven of `css/css-grid` (group 111) and group 57. The rest is in group 100 (2) and the groups 103 to 109 and 115 to 125 (166), each with a checked cause. The layout of `column-height` and `column-wrap` works (group 28 made them parse). |
 | 126. 3D transforms: perspective, preserve-3d, depth order and hidden back faces | `gap-paint` (2026-12-22) | Partly done. 80 of 82 pass with the package's changes outside its paths, 77 without them; the causes of the other 2 are in the [brief](gaps/paint-3d-rendering-contexts.md). |
 | 127. Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment | `gap-paint` (2026-12-22) | Partly done. 29 of 36 pass; the causes of the other 7 are in the [brief](gaps/paint-background-images.md). |
-| 128. Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment | `gap-paint` (2026-12-22) | Partly done. 4 of 9 pass; the causes of the other 5 are in the [brief](gaps/paint-mask-layers.md). |
+| 128. Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment | `gap-paint` (2026-12-22); `gap-paint-2` (2026-12-24) | Partly done. 5 of 9 pass, one of them since backdrop filters are drawn; the causes of the other 4 are in the [brief](gaps/paint-mask-layers.md). |
 | 130. clip-path on inlines and with reference boxes | `gap-paint` (2026-12-22) | Partly done. 3 of 17 pass; the causes of the other 14 are in the [brief](gaps/paint-clip-path-boxes.md). |
-| 132. corner-shape (CSS Borders 4) | `gap-paint` (2026-12-22) | Partly done. 24 of 56 pass with the package's changes outside its paths, 0 without them; the causes of the other 32 are in the [brief](gaps/css-corner-shape.md). |
+| 132. corner-shape (CSS Borders 4) | `gap-paint` (2026-12-22); `gap-paint-2` (2026-12-24) | Partly done. 26 of 56 pass, two of them since backdrop filters are drawn; the causes of the other 30 are in the [brief](gaps/css-corner-shape.md). |
 | 133. Equal images fail where a test's fuzzy range starts above zero for one of its two numbers | `gap-paint` (2026-12-22) | Done. 8 of 8 pass with the package's changes outside its paths, 0 without them. |
 | 134. Gradients: wide colours, none components, hue interpolation, a single stop | `gap-paint` (2026-12-22) | Partly done. 12 of 14 pass; the causes of the other 2 are in the [brief](gaps/paint-gradients.md). |
 | 136. Colours: rec2020 with gamma 2.4, and Lab colours as light as white | `gap-paint` (2026-12-22) | Done. 18 of 18 pass with the package's changes outside its paths, 0 without them. |
@@ -1988,7 +1988,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 122. Absolute positioning in an inline box that is split over lines
 
-- **Tests:** 10 (10 WPT reftests). List: [gaps/tests/css-position-inline-containing-block.txt](gaps/tests/css-position-inline-containing-block.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
+- **Tests:** 11 (11 WPT reftests). List: [gaps/tests/css-position-inline-containing-block.txt](gaps/tests/css-position-inline-containing-block.txt). Opened 2026-12-22 by `gap-flex-table-columns`; one test added by `gap-paint-2`.
 - **Examples:**
   - WPT reftest: `css/css-position/position-absolute-in-inline-005.html`
   - WPT reftest: `css/css-position/position-absolute-in-inline-006.html`
@@ -2067,7 +2067,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html`
   - WPT reftest: `css/css-masking/mask-image/mask-clip-1.html`
 - **Cause:** A mask layer that refers to a `<mask>` element was drawn like an image, shape by shape and always by its luminance; a mask with `no-clip` was still cut at the border box.
-- **Status:** Partly done. 4 of 9 pass; the causes of the other 5 are in the [brief](gaps/paint-mask-layers.md).
+- **Status:** Partly done. 5 of 9 pass, one of them since backdrop filters are drawn; the causes of the other 4 are in the [brief](gaps/paint-mask-layers.md).
 - **Crates:** `paintcompose`, `cssstyle`
 - **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp` (`paintMaskElement`); `LegacyRenderSVGResourceMaskerPaint.cpp`
 - **Stage:** paint. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
@@ -2081,6 +2081,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/css-masking/clip-path-svg-content/clip-path-shape-circle-004.svg`
 - **Cause:** WebKit's default SVG engine takes only the first mask layer, and only when it is a `<mask>` element: images, `mask-repeat`, `mask-position`, `mask-clip` and `mask-composite` have no effect on SVG elements. The basic shapes of `clip-path` ignore the transform and the `viewBox` of the element they clip, and 3D transforms are drawn flat.
 - **Crates:** `paintcompose`, `rendertree`, `svgdom`
+- **Status:** 3 of 40 pass since `gap-paint-2` (2026-12-24): a backdrop filter with a clip path, and two clip paths from another file.
 - **Files:** `crates/rendertree/native/Source/WebCore/rendering/svg/SVGRenderSupport.cpp`; `crates/paintcompose/native/Source/WebCore/paint/g5/svg-geo/`
 - **Stage:** paint. **Effort:** 6 days; 6.7 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/svg-mask-and-clip-path.md](gaps/svg-mask-and-clip-path.md)
@@ -2117,7 +2118,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT reftest: `css/css-borders/corner-shape/corner-shape-backdrop-filter-overflow.html`
   - WPT reftest: `css/css-borders/corner-shape/corner-shape-backdrop-filter.html`
 - **Cause:** The property was behind a setting that is off. With the setting on, the shapes of shadows, outlines and inner edges are not those of the current draft.
-- **Status:** Partly done. 24 of 56 pass with the package's changes outside its paths, 0 without them; the causes of the other 32 are in the [brief](gaps/css-corner-shape.md).
+- **Status:** Partly done. 26 of 56 pass, two of them since backdrop filters are drawn; the causes of the other 30 are in the [brief](gaps/css-corner-shape.md).
 - **Crates:** `rendertree`, `paintcompose`, `paintlist`
 - **Files:** `webkit/Source/Margen/Engine.cpp`; `crates/rendertree/native/Source/WebCore/rendering/BorderShape.cpp`; `CornerShapeUtilities.cpp`
 - **Stage:** paint. **Effort:** 4 days; 14.0 tests per day. **Cause is:** checked.

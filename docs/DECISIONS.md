@@ -2290,3 +2290,28 @@ Package stylecompose-2; decided by the worker.
 - Take British hyphenation patterns from a browser installed on the machine. Rejected: they are in a compiled form without their source or licence text.
 
 **Result.** 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,511 tests.
+
+## 2026-12-23: `backdrop-filter` without a compositor, and what the second round of painting gaps settled (gap-paint-2)
+
+**Problem.** `backdrop-filter` filters what is behind an element. In WebKit only the compositor draws it, and the engine has none, so the property did nothing. A display list makes it harder: a list is recorded before there are any pixels to read.
+
+**Decision.**
+
+- **The painter copies, filters and draws.** Where a layer with a backdrop filter begins, before its opacity or its filter starts, the painter takes a copy of what has been painted under its border box, filters it, and draws it inside the box's rounded shape. Then it paints the layer as before.
+- **The copy is made when the drawing happens, not when it is recorded.** `GraphicsContext` has two new calls, `captureBackdrop()` and `drawBackdrop()`. A display list records them as `capture-backdrop` and `draw-backdrop`, and the context that replays the list reads its own pixels. So a list with a backdrop filter stays a list of drawing calls and gives the same picture.
+- **An element can only see back to its backdrop root** (Filter Effects 2): the nearest ancestor with opacity, a filter, a mask, a clip path, blending or a backdrop filter of its own. Such an ancestor paints into a transparency layer, and the copy is taken from the innermost one. `RenderLayer::canBeBackdropRoot()` already knew the rule.
+- **A blur does not take colour from outside the box.** The copy is continued past the edges with its own mirror image, as the specification says.
+- **A very wide blur is computed on fewer pixels.** Above 100 device pixels of blur no detail is left, and the work would grow with the square of the blur.
+- **A box that clips one axis only has no rounded corners** (CSS Overflow 3). This follows from `overflow-x: clip` with `overflow-y: visible`.
+- **A hidden element with an SVG filter is still painted.** The filter can make something of nothing, such as a flood. The element's own drawing stays hidden.
+- **A blurred backdrop begins and ends on whole pixels.** A pixel that the edge of the box cuts shows some of what is next to the box, and the blur would spread that over the whole box.
+- **An emphasis mark stands where the same character would stand as ruby text**, half as large, on whole pixels, and beside a ruby annotation it is drawn outside of it. A mark that no font has is drawn as the box for a missing character and takes room like any other. WebKit leaves both kinds out, and one LayoutTest and three render tree dumps hold that down (KI-31 in [KNOWN-ISSUES.md](KNOWN-ISSUES.md)); the web-platform-tests ask for this.
+- **Part of a PNG file is an image.** A file that ends early shows the rows it has, and an interlaced one its last full pass. Decoding fails only when no pixel was read.
+
+**Alternatives.**
+
+- Painting everything behind the element a second time, into the filter. Rejected: two backdrop filters on top of each other paint the page four times, three of them eight times.
+- Recording the backdrop as a picture inside the list. Rejected: recording would need a rasteriser, and the picture would have the resolution of the recording.
+- Skia's own backdrop layers (`SaveLayerRec::fBackdrop`). Rejected: WebKit's filters are its own graph of effects, only some of which have a Skia filter, and other backends than Skia could not take part.
+
+**Result.** 166 more web-platform-tests pass, and 273 with the changes outside the package's paths. The six groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
