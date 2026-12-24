@@ -57,14 +57,21 @@ public:
     // then the document element. (Was Adjuster::propagateToDocumentElementAndInitialContainingBlock, T-P1-adjuster.)
     static void propagateRootToUpdate(Style::Update&, const Document&, const Style::StyleViewportInputs&);
 
-    // Counters since process start, read by the plumbing check: every tree resolution that went through the
-    // pipeline, and the updates it applied between interleaved layouts.
+    // Counters since process start, for checks and for the crate's Rust API, which reports what one update did: every tree
+    // resolution that went through the pipeline, the updates it applied between interleaved layouts, the elements whose
+    // style was resolved (again), and the renderers made for elements, their ::before and ::after, and text nodes.
     struct Statistics {
         unsigned treesResolved { 0 };
         unsigned interleavedUpdatesApplied { 0 };
         unsigned finalUpdatesApplied { 0 };
+        unsigned elementsResolved { 0 };
+        unsigned renderersCreated { 0 };
     };
     static Statistics statistics();
+
+    // Called by the two parts whose work is counted: the tree resolver and the render tree updater.
+    static void didResolveElement();
+    static void didCreateRenderer();
 };
 
 } // namespace StyleCompose

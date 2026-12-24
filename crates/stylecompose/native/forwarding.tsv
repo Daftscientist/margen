@@ -5,6 +5,7 @@ WebCore/RenderTreeUpdaterViewTransition.h	Source/WebCore/stylecompose/RenderTree
 WebCore/StyleAnchorSessionAdapter.h	Source/WebCore/stylecompose/StyleAnchorSessionAdapter.h
 WebCore/StylePipeline.h	Source/WebCore/stylecompose/StylePipeline.h
 WebCore/StylePipelineUpdate.h	Source/WebCore/stylecompose/StylePipelineUpdate.h
+WebCore/StyleQueryFactsAdapter.h	Source/WebCore/stylecompose/StyleQueryFactsAdapter.h
 WebCore/StyleResolutionSessionAssembly.h	Source/WebCore/stylecompose/StyleResolutionSessionAssembly.h
 WebCore/StyleResolverInputsAdapter.h	Source/WebCore/stylecompose/StyleResolverInputsAdapter.h
 WebCore/StyleScopeInvalidationAdapter.h	Source/WebCore/stylecompose/StyleScopeInvalidationAdapter.h

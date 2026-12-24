@@ -344,18 +344,7 @@ impl RenderTree {
     /// The tree as text: one line for each renderer, indented by its depth, with its kind, the element, pseudo-element or text it
     /// is for. Meant for debugging and tests.
     pub fn outline(&self) -> String {
-        let mut out = String::new();
-        // Walks without recursion, because documents nest deeply.
-        let mut stack = alloc::vec![(self.root(), 0usize)];
-        while let Some((renderer, depth)) = stack.pop() {
-            for _ in 0..depth {
-                out.push_str("  ");
-            }
-            out.push_str(&renderer.describe());
-            out.push('\n');
-            stack.extend(renderer.children().into_iter().rev().map(|child| (child, depth + 1)));
-        }
-        out
+        self.root().outline()
     }
 }
 
@@ -382,6 +371,32 @@ unsafe impl Sync for Renderer {}
 impl Renderer {
     fn adopt(raw: *mut sys::margen_render_object) -> Option<Renderer> {
         (!raw.is_null()).then(|| Renderer { raw: NativePtr::new(raw) })
+    }
+
+    /// The renderer of a node, in whichever render tree its document has: one built with [`RenderTree::build`], or one that
+    /// another crate keeps (the style composer, `stylecompose`). `None` when the node has none. The renderer of a document is
+    /// the root of its tree.
+    pub fn of(node: &Node) -> Option<Renderer> {
+        let node = NativePtr::new(node.as_ptr());
+        run(move || Renderer::adopt(unsafe { sys::margen_render_object_of(node.get()) }))
+    }
+
+    /// The renderer and everything below it as text, written like [`RenderTree::outline`].
+    pub fn outline(&self) -> String {
+        let mut out = String::new();
+        // Walks without recursion, because documents nest deeply. The first renderer is this one; its children follow on the
+        // stack.
+        let mut stack = alloc::vec![(None, 0usize)];
+        while let Some((renderer, depth)) = stack.pop() {
+            let renderer: &Renderer = renderer.as_ref().unwrap_or(self);
+            for _ in 0..depth {
+                out.push_str("  ");
+            }
+            out.push_str(&renderer.describe());
+            out.push('\n');
+            stack.extend(renderer.children().into_iter().rev().map(|child| (Some(child), depth + 1)));
+        }
+        out
     }
 
     /// Whether the renderer is still in the tree.

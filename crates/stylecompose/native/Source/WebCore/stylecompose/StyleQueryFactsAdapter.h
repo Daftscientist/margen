@@ -22,7 +22,8 @@ namespace StyleQueryFactsAdapter {
 // content box, parent and containment facts. Nothing here forces layout.
 Style::ContainerQueryFacts containerFacts(const Element&);
 
-// media transform-3d: whether the view's compositor can render 3D transforms (the compositor is created on first use).
+// media transform-3d: whether the view's compositor can render 3D transforms. RenderView::layerTreeCompositor() creates the
+// compositor on first use when a paint service is installed; false when none is, because then nothing composites the view.
 bool canRender3DTransforms(const Document&);
 
 } // namespace StyleQueryFactsAdapter

@@ -271,6 +271,8 @@ void margen_stage_detach_integrated(margen_stage_renderer* renderer);
 typedef struct margen_render_tree margen_render_tree;
 /* A renderer in a tree. The handle is the caller's; the renderer is the tree's, and may go before the handle does. */
 typedef struct margen_render_object margen_render_object;
+/* The view of a document that no window shows (see margen_render_frame_view_attach). */
+typedef struct margen_render_frame_view margen_render_frame_view;
 #endif
 
 /*
@@ -373,6 +375,26 @@ margen_render_object* margen_render_tree_root(margen_render_tree* tree);
 
 /* The renderer of a node, or null when it has none in this tree. */
 margen_render_object* margen_render_tree_renderer_of(margen_render_tree* tree, margen_dom_node* node);
+
+/*
+ * For a program that keeps the render tree of a document itself, as the style composer (the stylecompose crate) does,
+ * instead of asking for one with margen_render_tree_build(). Every tree reads its viewport and page state from a frame
+ * view; a browser's comes with the window. This gives a document without a window one: as large as the document's
+ * viewport, never scrolled and never painted.
+ *
+ * Returns the view, or null with `status` set as margen_render_tree_build() sets it. The program builds the document's
+ * tree, and must have destroyed it before it takes the view away with margen_render_frame_view_detach().
+ */
+margen_render_frame_view* margen_render_frame_view_attach(margen_dom_node* document, int* status);
+
+/* Takes the document's viewport size again, after the document was given another viewport. */
+void margen_render_frame_view_update_size(margen_render_frame_view* view);
+
+/* Takes the view away from its document and frees it. */
+void margen_render_frame_view_detach(margen_render_frame_view* view);
+
+/* The renderer of a node in the render tree its document has, whoever built it; null when it has none. */
+margen_render_object* margen_render_object_of(margen_dom_node* node);
 
 /* Frees a handle. The renderer is not affected. */
 void margen_render_object_free(margen_render_object* object);

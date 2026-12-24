@@ -61,7 +61,7 @@ cargo test -p rendertree
 | Takes | Gives |
 |---|---|
 | A DOM node and its computed style | A renderer of the right class: the factory chooses it from the element and its `display` (block, inline, list item, table part, flex, grid, replaced, form control, SVG) |
-| An edit of the DOM, followed by `RenderTree::update()`, or in the whole engine by the style composer ([`stylecompose`](../stylecompose/README.md)) | The tree edited in place: renderers created, restyled or destroyed, anonymous blocks and table parts added or removed, generated content and list markers |
+| An edit of the DOM, followed by `RenderTree::update()`, or by an update of the style composer ([`stylecompose`](../stylecompose/README.md)), which redoes only what the edit touched | The tree edited in place: renderers created, restyled or destroyed, anonymous blocks and table parts added or removed, generated content and list markers |
 | Stage clients (layout, paint, compositing, invalidation, control metrics) | Per-tree stage services: which stages are present, in what state, bound to which renderers. With no stage client the tree can still be built, edited and read |
 | A laid-out tree | Hit tests, selection and caret rectangles, and the render tree dump (`RenderTreeAsText`) |
 
@@ -87,7 +87,7 @@ cargo test -p rendertree
 **Not yet:**
 
 - **A tree from a `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)), and output such as a box tree is a function that takes one. The Rust API here takes a `domtree` document; the function that takes a window, and the other languages, come with the layout engine on the `Window`.
-- **Animations and transitions in `update()`.** The tree has the style the cascade gives. The whole engine, through `stylecompose`, also applies running animations and transitions, view transitions and anchor positioning.
+- **Animations and transitions in `update()`.** `RenderTree` gives the tree the style the cascade gives. The style composer, [`stylecompose`](../stylecompose/README.md), also applies running animations and transitions, on its own. View transitions and anchor positioning need layout too and work in the whole engine.
 - **Geometry.** Renderers have no size or position here. The layout engine that computes them for this tree runs in the whole engine only; [`boxlayout`](../boxlayout/README.md) lays out documents without a render tree.
 - The details, with what removes each limit, are in [docs/STUBS.md](../../docs/STUBS.md) ("rendertree v1") and the plan in [docs/plans/rendertree.md](../../docs/plans/rendertree.md).
 
@@ -100,6 +100,8 @@ The tree ([src/tree.rs](src/tree.rs)):
 | `RenderTree::build(&Document)` | The tree of a document as it is now. `NoViewport` if the document has no viewport ([`cssstyle::set_viewport`](../cssstyle/README.md)), `HasRenderTree` if it has a tree already. |
 | `update()` | Brings the tree up to date with everything that changed in the document. Handles to renderers that still fit stay valid. |
 | `root()`, `renderer(&node) -> Option<Renderer>`, `outline()` | The renderer of the document itself, of a node, and the tree as text. |
+| `Renderer::of(&node) -> Option<Renderer>` | The renderer of a node in whichever tree its document has, also one that the style composer ([`stylecompose`](../stylecompose/README.md)) keeps. |
+| `Renderer::outline()` | The renderer and everything below it as text. |
 | `Renderer::kind() -> Option<RenderKind>` | What it is: `BlockFlow`, `Inline`, `Text`, `TableCell`, `ListMarker`, `SvgPath` and so on. |
 | `node()`, `pseudo_element()`, `is_anonymous()` | What it was made for: a node, a pseudo-element of one, or nothing (a box CSS requires). |
 | `parent()`, `children()`, `is_inline()`, `text()` | Its place in the tree and its text. |
