@@ -196,6 +196,6 @@ These are for the package that completes the C interface.
 | The engine (`domtree`, `markdom`) | Groups 300 and 306, and the single defects of 305 |
 | The test layer | Groups 310 and 311 |
 
-**Handed over as a patch**, with tests, because the files belong to other packages: the window's settings and its parser policy (groups 301, 302 and 303, 1,529 tests in this list), and the crash of KI-21 in `fontcore`.
+**Handed over as a patch**, with tests, because the files belong to other packages: the window's settings and its parser policy (groups 301, 302 and 303, 1,529 tests in this list), and the crash of KI-21 in `fontcore`. A run of every script test with the patch gave 212,640 passes, 1,653 more, and left 4,271 failures in this list: 83 in group 301, most of them colours in the newer syntax of `<input type=color>`, 2 in group 302 and 4 in group 303.
 
 **Next, by tests per day of work:** that patch; then a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). More than half of what is left, 3,778 tests, is left out on purpose or not in WebKit 2.54.3.
