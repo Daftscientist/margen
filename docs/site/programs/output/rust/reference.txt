@@ -382,6 +382,8 @@ done
 == Document.applets
 applets = HtmlCollection
 done
+== Document.ariaNotify
+! NotSupportedError: Document.ariaNotify is disabled by a runtime setting
 == Document.bgColor
 color = ""
 done
@@ -535,6 +537,8 @@ done
 == Document.links
 links = HtmlCollection
 done
+== Document.moveBefore
+! NotSupportedError: Document.moveBefore is disabled by a runtime setting
 == Document.plugins
 plugins = HtmlCollection
 done
@@ -598,6 +602,8 @@ done
 == DocumentFragment.lastElementChild
 last_element_child = <p>
 done
+== DocumentFragment.moveBefore
+! NotSupportedError: DocumentFragment.moveBefore is disabled by a runtime setting
 == DocumentFragment.prepend
 text = "FreshNew row"
 done
@@ -683,6 +689,8 @@ done
 done
 == Element.ariaMultiSelectable
 done
+== Element.ariaNotify
+! NotSupportedError: Element.ariaNotify is disabled by a runtime setting
 == Element.ariaOrientation
 done
 == Element.ariaPlaceholder
@@ -803,6 +811,8 @@ done
 == Element.matches
 is_card = true
 done
+== Element.moveBefore
+! NotSupportedError: Element.moveBefore is disabled by a runtime setting
 == Element.namespaceURI
 ns = "http://www.w3.org/1999/xhtml"
 done
@@ -941,12 +951,22 @@ done
 == FormDataEvent.formData
 value = FormData
 done
+== HTMLAnchorElement.attributionDestination
+attribution_destination = ""
+done
+== HTMLAnchorElement.attributionSourceId
+attribution_source_id = 0
+done
+== HTMLAnchorElement.attributionSourceNonce
+! NotSupportedError: HTMLAnchorElement.attributionSourceNonce is disabled by a runtime setting
 == HTMLAnchorElement.charset
 charset = "utf-8"
 done
 == HTMLAnchorElement.coords
 coords = "0,0,9,9"
 done
+== HTMLAnchorElement.download
+! NotSupportedError: HTMLAnchorElement.download is disabled by a runtime setting
 == HTMLAnchorElement.hash
 hash = "#end"
 done
@@ -1019,6 +1039,8 @@ done
 == HTMLAreaElement.coords
 coords = "0,0,9,9"
 done
+== HTMLAreaElement.download
+! NotSupportedError: HTMLAreaElement.download is disabled by a runtime setting
 == HTMLAreaElement.hash
 hash = "#end"
 done
@@ -1103,6 +1125,12 @@ done
 == HTMLButtonElement.checkValidity
 result = true
 done
+== HTMLButtonElement.command
+command = ""
+done
+== HTMLButtonElement.commandForElement
+command_for_element = None
+done
 == HTMLButtonElement.disabled
 disabled = true
 done
@@ -1130,6 +1158,14 @@ done
 == HTMLButtonElement.name
 name = "fruit"
 done
+== HTMLButtonElement.popoverTargetAction
+popover_target_action = "toggle"
+done
+== HTMLButtonElement.popoverTargetElement
+popover_target_element = None
+done
+== HTMLButtonElement.reportValidity
+! NotSupportedError: HTMLButtonElement.reportValidity is disabled by a runtime setting
 == HTMLButtonElement.setCustomValidity
 message = "Not yet"
 done
@@ -1162,6 +1198,9 @@ compact = true
 done
 == HTMLDataElement.value
 value = "43"
+done
+== HTMLDataListElement.options
+options = HtmlCollection
 done
 == HTMLDetailsElement.name
 name = "fruit"
@@ -1209,8 +1248,18 @@ done
 == HTMLElement.draggable
 draggable = false
 done
+== HTMLElement.enterKeyHint
+! NotSupportedError: HTMLElement.enterKeyHint is disabled by a runtime setting
 == HTMLElement.focus
 done
+== HTMLElement.headingOffset
+offset = 0
+done
+== HTMLElement.headingReset
+reset = false
+done
+== HTMLElement.hidePopover
+! InvalidStateError: Invalid for popovers within documents that are not fully active
 == HTMLElement.inert
 inert = false
 done
@@ -1232,6 +1281,11 @@ done
 == HTMLElement.outerText
 text = "3Buy"
 done
+== HTMLElement.popover
+kind = None
+done
+== HTMLElement.showPopover
+! InvalidStateError: Invalid for popovers within documents that are not fully active
 == HTMLElement.spellcheck
 check = true
 done
@@ -1243,6 +1297,8 @@ done
 == HTMLElement.title
 hint = "A card"
 done
+== HTMLElement.togglePopover
+! InvalidStateError: Invalid for popovers within documents that are not fully active
 == HTMLElement.translate
 translatable = true
 done
@@ -1264,6 +1320,8 @@ done
 == HTMLFieldSetElement.name
 name = "fruit"
 done
+== HTMLFieldSetElement.reportValidity
+! NotSupportedError: HTMLFieldSetElement.reportValidity is disabled by a runtime setting
 == HTMLFieldSetElement.setCustomValidity
 done
 == HTMLFieldSetElement.type
@@ -1332,6 +1390,8 @@ done
 == HTMLFormElement.relList
 rel_list = DomTokenList
 done
+== HTMLFormElement.reportValidity
+! NotSupportedError: HTMLFormElement.reportValidity is disabled by a runtime setting
 == HTMLFormElement.requestSubmit
 done
 == HTMLFormElement.reset
@@ -1395,6 +1455,8 @@ done
 == HTMLImageElement.isMap
 is_map = true
 done
+== HTMLImageElement.loading
+! NotSupportedError: HTMLImageElement.loading is disabled by a runtime setting
 == HTMLImageElement.longDesc
 long_desc = "https://fruit.example/about"
 done
@@ -1437,6 +1499,8 @@ done
 == HTMLInputElement.align
 align = "center"
 done
+== HTMLInputElement.alpha
+! NotSupportedError: HTMLInputElement.alpha is disabled by a runtime setting
 == HTMLInputElement.alt
 alt = "A plum"
 done
@@ -1468,6 +1532,8 @@ done
 == HTMLInputElement.checked
 checked = true
 done
+== HTMLInputElement.colorSpace
+! NotSupportedError: HTMLInputElement.colorSpace is disabled by a runtime setting
 == HTMLInputElement.defaultChecked
 default_checked = true
 done
@@ -1537,9 +1603,17 @@ done
 == HTMLInputElement.placeholder
 placeholder = "Your email"
 done
+== HTMLInputElement.popoverTargetAction
+popover_target_action = "toggle"
+done
+== HTMLInputElement.popoverTargetElement
+popover_target_element = None
+done
 == HTMLInputElement.readOnly
 read_only = true
 done
+== HTMLInputElement.reportValidity
+! NotSupportedError: HTMLInputElement.reportValidity is disabled by a runtime setting
 == HTMLInputElement.required
 required = true
 done
@@ -1578,6 +1652,8 @@ done
 == HTMLInputElement.stepUp
 value = "7"
 done
+== HTMLInputElement.switch
+! NotSupportedError: HTMLInputElement.switch is disabled by a runtime setting
 == HTMLInputElement.type
 type_ = "text"
 done
@@ -1812,6 +1888,8 @@ done
 == HTMLOutputElement.name
 name = "fruit"
 done
+== HTMLOutputElement.reportValidity
+! NotSupportedError: HTMLOutputElement.reportValidity is disabled by a runtime setting
 == HTMLOutputElement.setCustomValidity
 done
 == HTMLOutputElement.type
@@ -1916,6 +1994,8 @@ done
 == HTMLSelectElement.remove
 count = 2
 done
+== HTMLSelectElement.reportValidity
+! NotSupportedError: HTMLSelectElement.reportValidity is disabled by a runtime setting
 == HTMLSelectElement.required
 required = true
 done
@@ -1931,6 +2011,8 @@ done
 == HTMLSelectElement.setItem
 count = 2
 done
+== HTMLSelectElement.showPicker
+! NotSupportedError: HTMLSelectElement.showPicker is disabled by a runtime setting
 == HTMLSelectElement.size
 size = 4
 done
@@ -2184,12 +2266,16 @@ done
 == HTMLTemplateElement.shadowRootClonable
 shadow_root_clonable = false
 done
+== HTMLTemplateElement.shadowRootCustomElementRegistry
+! NotSupportedError: HTMLTemplateElement.shadowRootCustomElementRegistry is disabled by a runtime setting
 == HTMLTemplateElement.shadowRootDelegatesFocus
 shadow_root_delegates_focus = false
 done
 == HTMLTemplateElement.shadowRootMode
 shadow_root_mode = ""
 done
+== HTMLTemplateElement.shadowRootReferenceTarget
+! NotSupportedError: HTMLTemplateElement.shadowRootReferenceTarget is disabled by a runtime setting
 == HTMLTemplateElement.shadowRootSerializable
 shadow_root_serializable = false
 done
@@ -2238,6 +2324,8 @@ done
 == HTMLTextAreaElement.readOnly
 read_only = true
 done
+== HTMLTextAreaElement.reportValidity
+! NotSupportedError: HTMLTextAreaElement.reportValidity is disabled by a runtime setting
 == HTMLTextAreaElement.required
 required = true
 done
@@ -2585,6 +2673,8 @@ inner_html = "<b>Hello</b>"
 done
 == ShadowRoot.mode
 done
+== ShadowRoot.referenceTarget
+! NotSupportedError: ShadowRoot.referenceTarget is disabled by a runtime setting
 == ShadowRoot.serializable
 serializable = false
 done

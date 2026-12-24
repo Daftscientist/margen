@@ -1,1 +1,1 @@
-open > save > print
+Open > Save
