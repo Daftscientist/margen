@@ -4,7 +4,6 @@
 //! applies each answer, on the document thread, when it is polled.
 
 use alloc::boxed::Box;
-use alloc::rc::Rc;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::cell::{Cell, RefCell};
@@ -13,27 +12,35 @@ use core::pin::Pin;
 use core::task::{Context, Poll};
 use core::time::Duration;
 
+use crate::controls::Limits;
 use crate::hook::{self, Hook, NoHook, Pending, Signal};
 use crate::request::{LoadResult, Request};
 
-/// The `Load` engine of a window: the host's hook, and whether the engine enforces CORS and the page's
-/// Content-Security-Policy (both on by default, as in a browser).
+/// The `Load` engine of a window: the host's hook, whether the engine enforces CORS and the page's
+/// Content-Security-Policy (both on by default, as in a browser), and limits on what the page may load.
 #[derive(Clone)]
 pub struct Load {
-    hook: Rc<dyn Hook>,
+    hook: Arc<dyn Hook>,
     cors: bool,
     csp: bool,
+    limits: Limits,
+}
+
+impl core::fmt::Debug for Load {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Load").field("cors", &self.cors).field("csp", &self.csp).field("limits", &self.limits).finish_non_exhaustive()
+    }
 }
 
 impl Load {
-    /// Loads through `hook`, with CORS and CSP enforced.
+    /// Loads through `hook`, with CORS and CSP enforced and the limits of [`Limits::safe_defaults`].
     pub fn new(hook: impl Hook + 'static) -> Load {
-        Load { hook: Rc::new(hook), cors: true, csp: true }
+        Load::shared(Arc::new(hook))
     }
 
     /// Loads through a hook that is shared with other windows or kept by the program (to read a log, for example).
-    pub fn shared(hook: Rc<dyn Hook>) -> Load {
-        Load { hook, cors: true, csp: true }
+    pub fn shared(hook: Arc<dyn Hook>) -> Load {
+        Load { hook, cors: true, csp: true, limits: Limits::safe_defaults() }
     }
 
     /// `cors(false)` uses cross-origin responses without the CORS check (a cross-origin font without
@@ -49,6 +56,17 @@ impl Load {
         self
     }
 
+    /// Replaces the limits on what one window may load ([`Limits::safe_defaults`]). `None` in a field is no limit:
+    /// start from the defaults to change one of them, `Limits { requests: Some(50), ..Limits::safe_defaults() }`.
+    pub fn limits(mut self, limits: Limits) -> Load {
+        self.limits = limits;
+        self
+    }
+
+    pub fn current_limits(&self) -> Limits {
+        self.limits
+    }
+
     pub fn enforces_cors(&self) -> bool {
         self.cors
     }
@@ -57,7 +75,7 @@ impl Load {
         self.csp
     }
 
-    pub fn hook(&self) -> &Rc<dyn Hook> {
+    pub fn hook(&self) -> &Arc<dyn Hook> {
         &self.hook
     }
 
@@ -71,7 +89,7 @@ impl Load {
 /// inside [`Loader::poll`]. That function may start more requests (a style sheet's `@import`s), which the same poll
 /// goes on to wait for.
 pub struct Loader {
-    hook: Rc<dyn Hook>,
+    hook: Arc<dyn Hook>,
     signal: Arc<Signal>,
     flights: RefCell<Vec<Flight>>,
     next_id: Cell<u64>,
@@ -84,13 +102,18 @@ struct Flight {
 }
 
 impl Loader {
-    pub fn new(hook: Rc<dyn Hook>) -> Loader {
-        Loader { hook, signal: Signal::new(), flights: RefCell::new(Vec::new()), next_id: Cell::new(1) }
+    pub fn new(hook: Arc<dyn Hook>) -> Loader {
+        Loader::with_signal(hook, Signal::new())
+    }
+
+    /// A loader whose answers wake the waiters of `signal`.
+    pub fn with_signal(hook: Arc<dyn Hook>, signal: Arc<Signal>) -> Loader {
+        Loader { hook, signal, flights: RefCell::new(Vec::new()), next_id: Cell::new(1) }
     }
 
     /// A loader with no hook: every request is refused, saying how to give a hook.
     pub fn without_hook() -> Loader {
-        Loader::new(Rc::new(NoHook))
+        Loader::new(Arc::new(NoHook))
     }
 
     /// What wakes waiters when an answer arrives. [`Signal::set_wake`] connects it to a host's run loop.

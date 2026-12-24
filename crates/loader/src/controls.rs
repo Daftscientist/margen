@@ -5,11 +5,12 @@
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::format;
-use alloc::rc::Rc;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::cell::RefCell;
 use core::time::Duration;
+
+use margen_platform::Mutex;
 
 use crate::address;
 use crate::cache::Cache;
@@ -35,7 +36,7 @@ pub struct Limits {
     pub concurrent: Option<u32>,
     /// Time from asking the hook to its answer.
     pub request_timeout: Option<Duration>,
-    /// Time from the first request on: after it, unanswered requests end with a timeout and new ones are refused.
+    /// Time from the first request on ([`Controls::restart_page_clock`] starts it again): after it, unanswered requests end with a timeout and new ones are refused.
     pub page_timeout: Option<Duration>,
 }
 
@@ -67,8 +68,8 @@ pub struct Controls {
     cache: Option<Cache>,
     recording: Option<Recording>,
     headers: Vec<(String, String)>,
-    clock: Rc<dyn Fn() -> u64>,
-    state: RefCell<State>,
+    clock: Arc<dyn Fn() -> u64 + Send + Sync>,
+    state: Mutex<State>,
 }
 
 #[derive(Default)]
@@ -88,6 +89,23 @@ struct InFlight {
     deadline: Option<u64>,
 }
 
+impl Limits {
+    /// The limits a window's `Load` engine applies unless the program sets others: 32 MiB per response, 256 MiB in all,
+    /// 2,000 requests, 20 redirects in a row, 30 seconds for each request and 2 minutes for the page. They are far above
+    /// what ordinary pages need, and end a page or a hook that would otherwise never finish.
+    pub const fn safe_defaults() -> Limits {
+        Limits {
+            response_bytes: Some(32 << 20),
+            total_bytes: Some(256 << 20),
+            requests: Some(2000),
+            redirects: Some(crate::MAX_REDIRECTS),
+            concurrent: None,
+            request_timeout: Some(Duration::from_secs(30)),
+            page_timeout: Some(Duration::from_secs(120)),
+        }
+    }
+}
+
 impl Controls {
     /// Controls around `inner` with no rules and no limits, refusing private and local addresses.
     pub fn new(inner: impl Hook + 'static) -> Controls {
@@ -100,8 +118,8 @@ impl Controls {
             cache: None,
             recording: None,
             headers: Vec::new(),
-            clock: Rc::new(margen_platform::time::monotonic_nanos),
-            state: RefCell::new(State::default()),
+            clock: Arc::new(margen_platform::time::monotonic_nanos),
+            state: Mutex::new(State::default()),
         }
     }
 
@@ -158,25 +176,31 @@ impl Controls {
     }
 
     /// Reads time from `clock` (nanoseconds, any fixed origin) instead of the platform's monotonic clock: for tests.
-    pub fn clock(mut self, clock: impl Fn() -> u64 + 'static) -> Controls {
-        self.clock = Rc::new(clock);
+    pub fn clock(mut self, clock: impl Fn() -> u64 + Send + Sync + 'static) -> Controls {
+        self.clock = Arc::new(clock);
         self
+    }
+
+    /// Starts the page's time limit again: it counts from the next request on. A window calls it each time its page has
+    /// finished loading, so that an image added an hour later has the whole limit too.
+    pub fn restart_page_clock(&self) {
+        self.state.lock().started_at = None;
     }
 
     /// Every request so far, in the order they were made, with how each ended. Requests still waiting for an answer
     /// are not in it yet.
     pub fn log(&self) -> Vec<LogEntry> {
-        self.state.borrow().log.clone()
+        self.state.lock().log.clone()
     }
 
     /// Requests made so far (including refused ones).
     pub fn request_count(&self) -> u64 {
-        self.state.borrow().requests
+        self.state.lock().requests
     }
 
     /// Bytes of response bodies received from the hook so far.
     pub fn byte_count(&self) -> u64 {
-        self.state.borrow().bytes
+        self.state.lock().bytes
     }
 
     fn finish(&self, request: &Request, reply: Reply, result: LoadResult, from_cache: bool) {
@@ -184,13 +208,13 @@ impl Controls {
             Ok(response) => Outcome::Loaded { status: response.status, bytes: response.body.len() as u64, from_cache },
             Err(error) => Outcome::Failed(error.clone()),
         };
-        self.state.borrow_mut().log.push(LogEntry { url: request.url.clone(), kind: request.kind, outcome });
+        self.state.lock().log.push(LogEntry { url: request.url.clone(), kind: request.kind, outcome });
         reply.send(result);
     }
 
     /// The reason to refuse `request` before it reaches the hook, if any.
     fn refusal(&self, request: &Request, now: u64) -> Option<LoadError> {
-        let state = self.state.borrow();
+        let state = self.state.lock();
         if let (Some(limit), Some(started)) = (self.limits.page_timeout, state.started_at) {
             if now.saturating_sub(started) >= nanos(limit) {
                 return Some(LoadError::new(ErrorKind::Timeout, format!("the page's time limit of {} ms has passed", limit.as_millis())));
@@ -230,7 +254,7 @@ impl Controls {
         }
         let (inner_reply, pending) = reply.linked();
         let deadline = self.limits.request_timeout.map(|limit| now.saturating_add(nanos(limit)));
-        self.state.borrow_mut().in_flight.push(InFlight { request: request.clone(), reply, pending, deadline });
+        self.state.lock().in_flight.push(InFlight { request: request.clone(), reply, pending, deadline });
         self.inner.load(request, inner_reply);
     }
 
@@ -241,7 +265,7 @@ impl Controls {
         let page_deadline = self.page_deadline();
         let mut done = Vec::new();
         {
-            let mut state = self.state.borrow_mut();
+            let mut state = self.state.lock();
             let mut index = 0;
             while index < state.in_flight.len() {
                 let flight = &state.in_flight[index];
@@ -278,7 +302,7 @@ impl Controls {
         let response = result?;
         let size = response.body.len() as u64;
         {
-            let mut state = self.state.borrow_mut();
+            let mut state = self.state.lock();
             if let Some(limit) = self.limits.response_bytes {
                 if size > limit {
                     return Err(LoadError::new(ErrorKind::LimitExceeded, format!("{} is {size} bytes, over the limit of {limit} bytes per response", request.url)));
@@ -301,7 +325,7 @@ impl Controls {
         let mut started = false;
         loop {
             let next = {
-                let mut state = self.state.borrow_mut();
+                let mut state = self.state.lock();
                 let room = self.limits.concurrent.is_none_or(|limit| state.in_flight.len() < limit as usize);
                 if !room {
                     None
@@ -316,7 +340,7 @@ impl Controls {
     }
 
     fn page_deadline(&self) -> Option<u64> {
-        let started = self.state.borrow().started_at?;
+        let started = self.state.lock().started_at?;
         Some(started.saturating_add(nanos(self.limits.page_timeout?)))
     }
 }
@@ -325,7 +349,7 @@ impl Hook for Controls {
     fn load(&self, request: Request, reply: Reply) {
         let now = (self.clock)();
         {
-            let mut state = self.state.borrow_mut();
+            let mut state = self.state.lock();
             state.started_at.get_or_insert(now);
             state.requests += 1;
         }
@@ -335,7 +359,7 @@ impl Hook for Controls {
         if let Some(response) = self.cache.as_ref().and_then(|cache| cache.get(&request)) {
             return self.finish(&request, reply, Ok(response), true);
         }
-        self.state.borrow_mut().waiting.push_back((request, reply));
+        self.state.lock().waiting.push_back((request, reply));
         self.start_waiting(now);
         // A hook that answered at once is settled at once.
         self.settle();
@@ -347,10 +371,10 @@ impl Hook for Controls {
     }
 
     fn next_deadline(&self) -> Option<u64> {
-        let state = self.state.borrow();
+        let state = self.state.lock();
         let own = state.in_flight.iter().filter_map(|flight| flight.deadline).min();
         drop(state);
-        [own, self.page_deadline().filter(|_| !self.state.borrow().in_flight.is_empty()), self.inner.next_deadline()].into_iter().flatten().min()
+        [own, self.page_deadline().filter(|_| !self.state.lock().in_flight.is_empty()), self.inner.next_deadline()].into_iter().flatten().min()
     }
 }
 

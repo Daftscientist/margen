@@ -8,10 +8,11 @@
 //! response against CORS, and applies it as a browser does. It never opens a socket or a file. The bytes come from
 //! the host, through one [`Hook`]: `load(request) -> response`, answered at once or later.
 //!
-//! - [`Load`] is the engine a window is to be given (`Load(hook, cors=True, csp=True)`). Without it, nothing loads
-//!   but `data:` URLs and inline style. The engine side, `shim/HostResourceRequester` (feature `engine`), is the
-//!   document's requester that does the CSP and CORS checks and applies the answers; attaching it to a `Window`
-//!   document is the `margen` crate's part and is not done yet (docs/LOADING.md, "What works today").
+//! - [`Load`] is the engine a window is given (`Load(hook, cors=True, csp=True)`): the `margen` crate's
+//!   `Engine::Load`. Without it nothing is asked for. The engine side, `shim/HostResourceRequester` (feature
+//!   `engine`), is the document's requester that does the CSP and CORS checks and applies the answers.
+//! - [`Session`] is one window's requests on their way between the engine's thread and the program's, where the hook
+//!   runs.
 //! - [`hook`] has the ways to make a hook: [`hook::from_fn`] (answers at once), [`hook::from_future`] (an `async`
 //!   function), or any type that implements [`Hook`] and answers through the [`Reply`] when it likes.
 //! - [`Controls`] wraps any hook in allow and deny [`Rule`]s, private-address blocking (on by default), [`Limits`],
@@ -36,8 +37,10 @@
 //!
 //! # Threads
 //!
-//! Hooks, controls, caches and recordings belong to the document thread (they are not `Send`). A [`Reply`] may be
-//! sent to any thread and answered there; the answer is applied on the document thread at the next poll.
+//! Hooks, controls, caches and recordings may be used on any thread. The engine never calls a hook: a document's
+//! requests wait in its [`Session`], and the thread that waits for the page takes them from there and gives them to the
+//! hook. So a hook may block, and may use the window it loads for. A [`Reply`] may be sent to any thread and answered
+//! there; the answer is applied on the document thread at the next poll. A [`Loader`] belongs to the document thread.
 
 #![no_std]
 #![deny(unsafe_op_in_unsafe_fn)]
@@ -51,14 +54,16 @@ use cssstyle as _;
 
 pub mod address;
 mod cache;
-mod ffi;
 mod controls;
+#[doc(hidden)]
+pub mod ffi;
 pub mod hook;
 mod loader;
 mod log;
 mod record;
 mod request;
 mod rules;
+mod session;
 pub mod url;
 
 pub use cache::Cache;
@@ -69,6 +74,7 @@ pub use log::{LogEntry, Outcome};
 pub use record::{Recording, Replay};
 pub use request::{reason_phrase, ErrorKind, Kind, LoadError, LoadResult, Mode, Request, Response};
 pub use rules::Rule;
+pub use session::{Reentered, Session};
 
 /// The most redirects the engine follows for one load, as browsers do (Fetch, "HTTP-redirect fetch").
 pub const MAX_REDIRECTS: u32 = 20;

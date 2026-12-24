@@ -6,14 +6,16 @@
 //! thread. The engine applies answers on the document thread when it next polls (see [`crate::Loader`]), so a hook
 //! may be synchronous (answer inside [`Hook::load`]), callback based (keep the reply, answer when the bytes arrive)
 //! or a Rust future ([`from_future`]).
+//!
+//! A hook runs on whichever thread loads through it: for a window, the thread that waits for the page
+//! (`window.loaded()`), never the engine's own (see [`crate::Session`]). Several windows can share a hook and load on
+//! different threads, so a hook is [`Send`] and [`Sync`].
 
 use alloc::boxed::Box;
-use alloc::rc::Rc;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::task::Wake;
 use alloc::vec::Vec;
-use core::cell::RefCell;
 use core::future::Future;
 use core::pin::Pin;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -24,13 +26,13 @@ use margen_platform::{Condvar, Mutex};
 use crate::request::{ErrorKind, LoadError, LoadResult, Request};
 
 /// Answers the engine's requests. See the [module documentation](self).
-pub trait Hook {
+pub trait Hook: Send + Sync {
     /// Starts loading `request`. Answer exactly once through `reply` ([`Reply::send`]), now or later; dropping the
     /// reply unanswered ends the load with [`ErrorKind::Cancelled`].
     fn load(&self, request: Request, reply: Reply);
 
-    /// Called on the document thread whenever the engine waits for answers: a hook with work of its own to do there
-    /// (futures to poll, time limits to check) does it now. Returns whether anything moved on.
+    /// Called on the thread that waits for answers, again and again while it waits: a hook with work of its own to do
+    /// there (futures to poll, time limits to check) does it now. Returns whether anything moved on.
     fn poll(&self) -> bool {
         false
     }
@@ -42,7 +44,7 @@ pub trait Hook {
     }
 }
 
-impl<H: Hook + ?Sized> Hook for Rc<H> {
+impl<H: Hook + ?Sized> Hook for Arc<H> {
     fn load(&self, request: Request, reply: Reply) {
         (**self).load(request, reply)
     }
@@ -159,7 +161,12 @@ impl Reply {
     /// A new channel whose answers wake the same waiters as this reply's: for a hook that passes the request on to
     /// another hook and looks at the answer before answering itself.
     pub fn linked(&self) -> (Reply, Pending) {
-        channel(self.slot.as_ref().and_then(|slot| slot.signal.clone()))
+        channel(self.signal())
+    }
+
+    /// What an answer wakes.
+    pub(crate) fn signal(&self) -> Option<Arc<Signal>> {
+        self.slot.as_ref().and_then(|slot| slot.signal.clone())
     }
 
     /// Whether the waiting end still wants an answer (it has not been dropped).
@@ -232,21 +239,21 @@ impl Future for Pending {
 /// let answer = hook::load_blocking(&pages, Request::get("https://example.com/a.css", Kind::Style)).unwrap();
 /// assert_eq!(answer.body, b"/* https://example.com/a.css */");
 /// ```
-pub fn from_fn<F: Fn(&Request) -> LoadResult>(function: F) -> FnHook<F> {
+pub fn from_fn<F: Fn(&Request) -> LoadResult + Send + Sync>(function: F) -> FnHook<F> {
     FnHook(function)
 }
 
 /// See [`from_fn`].
 pub struct FnHook<F>(F);
 
-impl<F: Fn(&Request) -> LoadResult> Hook for FnHook<F> {
+impl<F: Fn(&Request) -> LoadResult + Send + Sync> Hook for FnHook<F> {
     fn load(&self, request: Request, reply: Reply) {
         reply.send((self.0)(&request));
     }
 }
 
-/// A hook from an `async` function: each request's future is polled on the document thread, whenever the engine
-/// waits for answers and the future has been woken, so it needs no executor. A future that waits on another
+/// A hook from an `async` function: each request's future is polled on the thread that waits for the answers, whenever
+/// the future has been woken, so it needs no executor. A future that waits on another
 /// executor's work (a Tokio task, a thread) is woken by it as usual.
 ///
 /// ```
@@ -257,20 +264,20 @@ impl<F: Fn(&Request) -> LoadResult> Hook for FnHook<F> {
 /// ```
 pub fn from_future<F, Fut>(function: F) -> FutureHook<F>
 where
-    F: Fn(Request) -> Fut,
-    Fut: Future<Output = LoadResult> + 'static,
+    F: Fn(Request) -> Fut + Send + Sync,
+    Fut: Future<Output = LoadResult> + Send + 'static,
 {
-    FutureHook { function, tasks: RefCell::new(Vec::new()) }
+    FutureHook { function, tasks: Mutex::new(Vec::new()) }
 }
 
 /// See [`from_future`].
 pub struct FutureHook<F> {
     function: F,
-    tasks: RefCell<Vec<Task>>,
+    tasks: Mutex<Vec<Task>>,
 }
 
 struct Task {
-    future: Pin<Box<dyn Future<Output = LoadResult>>>,
+    future: Pin<Box<dyn Future<Output = LoadResult> + Send>>,
     reply: Option<Reply>,
     woken: Arc<Woken>,
 }
@@ -314,24 +321,25 @@ impl Task {
 
 impl<F, Fut> Hook for FutureHook<F>
 where
-    F: Fn(Request) -> Fut,
-    Fut: Future<Output = LoadResult> + 'static,
+    F: Fn(Request) -> Fut + Send + Sync,
+    Fut: Future<Output = LoadResult> + Send + 'static,
 {
     fn load(&self, request: Request, reply: Reply) {
-        let signal = reply.slot.as_ref().and_then(|slot| slot.signal.clone());
+        let signal = reply.signal();
         let mut task = Task { future: Box::pin((self.function)(request)), reply: Some(reply), woken: Arc::new(Woken { flag: AtomicBool::new(true), signal }) };
         if !task.run() {
-            self.tasks.borrow_mut().push(task);
+            self.tasks.lock().push(task);
         }
     }
 
     fn poll(&self) -> bool {
-        // Taken out of the cell while they run, so that a future may start another load through this hook.
-        let mut tasks = core::mem::take(&mut *self.tasks.borrow_mut());
+        // Taken out of the lock while they run, so that a future may start another load through this hook.
+        let mut tasks = core::mem::take(&mut *self.tasks.lock());
         let before = tasks.len();
-        tasks.retain_mut(|task| !task.run());
+        // A request nobody waits for any more (it was cancelled, or its time ran out) ends its future too.
+        tasks.retain_mut(|task| task.reply.as_ref().is_some_and(Reply::is_wanted) && !task.run());
         let progressed = tasks.len() != before;
-        let mut current = self.tasks.borrow_mut();
+        let mut current = self.tasks.lock();
         tasks.append(&mut current);
         *current = tasks;
         progressed

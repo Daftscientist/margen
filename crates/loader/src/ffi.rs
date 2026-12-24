@@ -6,15 +6,16 @@
 //! check that the header's constants mean what these definitions take them to mean.
 
 use alloc::boxed::Box;
-use alloc::rc::Rc;
+use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::cell::RefCell;
 use core::ffi::{c_char, c_void};
 use core::ptr;
 use core::time::Duration;
 
 use margen_abi::Str;
+use margen_platform::Mutex;
 
 use crate::cache::Cache;
 use crate::controls::{Controls, Limits};
@@ -58,25 +59,55 @@ const ABSENT: usize = usize::MAX;
 pub struct RequestHandle(pub Request);
 /// `margen_load_response`: a [`Response`].
 pub struct ResponseHandle(pub Response);
-/// `margen_load_reply`: a [`Reply`].
-pub struct ReplyHandle(Reply);
+/// `margen_load_reply`: not a real address but the number of a [`Reply`] in [`REPLIES`], so that a program that
+/// answers twice is told apart from one that answers once: the second answer finds nothing.
+pub struct ReplyHandle {
+    _opaque: [u8; 0],
+}
+
+/// The replies C functions hold and have not answered yet.
+static REPLIES: Mutex<Replies> = Mutex::new(Replies { waiting: BTreeMap::new(), last: 0 });
+
+struct Replies {
+    waiting: BTreeMap<usize, Reply>,
+    last: usize,
+}
+
+fn hand_out(reply: Reply) -> *mut ReplyHandle {
+    let mut replies = REPLIES.lock();
+    // Numbers are not used again before they run out, which takes 2^64 requests (2^32 on a 32-bit machine).
+    loop {
+        replies.last = replies.last.wrapping_add(1);
+        if replies.last != 0 && !replies.waiting.contains_key(&replies.last) {
+            break;
+        }
+    }
+    let number = replies.last;
+    replies.waiting.insert(number, reply);
+    ptr::without_provenance_mut(number)
+}
+
+/// Takes the reply back to answer it; `None` when it was answered already (or is null).
+fn take_back(reply: *mut ReplyHandle) -> Option<Reply> {
+    REPLIES.lock().waiting.remove(&reply.addr())
+}
 /// `margen_load_outcome`: what a load ended with. The response is kept as a handle so that
 /// `margen_load_outcome_response` can lend it.
 pub struct OutcomeHandle(Result<ResponseHandle, LoadError>);
-/// `margen_load_hook`, behind an `Rc` whose count is the handle's reference count.
-pub struct HookHandle(pub Rc<dyn Hook>);
+/// `margen_load_hook`, behind an `Arc` whose count is the handle's reference count.
+pub struct HookHandle(pub Arc<dyn Hook>);
 /// `margen_load_controls`: the settings until the hook is taken, then the controls themselves.
 pub struct ControlsHandle {
-    building: RefCell<Option<Controls>>,
-    built: RefCell<Option<Rc<Controls>>>,
-    log: RefCell<Vec<LogEntry>>,
+    building: Mutex<Option<Controls>>,
+    built: Mutex<Option<Arc<Controls>>>,
+    log: Mutex<Vec<LogEntry>>,
 }
-/// `margen_load_cache`, behind an `Rc`.
+/// `margen_load_cache`, behind an `Arc`.
 pub struct CacheHandle(Cache);
-/// `margen_load_recording`, behind an `Rc`.
+/// `margen_load_recording`, behind an `Arc`.
 pub struct RecordingHandle(Recording);
 /// `margen_loader`.
-pub struct LoaderHandle(Loader);
+pub struct LoaderHandle(pub Loader);
 
 fn text(value: Str<'_>) -> Option<String> {
     value.as_bytes().map(|bytes| String::from_utf8_lossy(bytes).into_owned())
@@ -384,13 +415,19 @@ struct CHook {
     free_user_data: sys::margen_free_fn,
 }
 
+// SAFETY: margen_load_hook_new documents that load is called, and user_data freed, on whichever thread loads through the
+// hook or releases it last, so a C program gives it only what may be used that way.
+unsafe impl Send for CHook {}
+// SAFETY: as above; a program that loads through one hook on several threads at once must expect calls from each.
+unsafe impl Sync for CHook {}
+
 impl Hook for CHook {
     fn load(&self, request: Request, reply: Reply) {
         let Some(load) = self.load else {
             return reply.send(Err(LoadError::new(ErrorKind::Refused, "the hook has no function")));
         };
         let request = RequestHandle(request);
-        let reply = Box::into_raw(Box::new(ReplyHandle(reply)));
+        let reply = hand_out(reply);
         // SAFETY: the function and its user data come from margen_load_hook_new; the request lives for the call and
         // the reply is the callee's to answer.
         unsafe { load(self.user_data, &request, reply) };
@@ -406,20 +443,20 @@ impl Drop for CHook {
     }
 }
 
-pub(crate) fn hook_handle(hook: Rc<dyn Hook>) -> *mut HookHandle {
-    Rc::into_raw(Rc::new(HookHandle(hook))).cast_mut()
+pub fn hook_handle(hook: Arc<dyn Hook>) -> *mut HookHandle {
+    Arc::into_raw(Arc::new(HookHandle(hook))).cast_mut()
 }
 
 /// # Safety
 /// `hook` is a live hook handle.
-pub(crate) unsafe fn hook_of(hook: *const HookHandle) -> Rc<dyn Hook> {
+pub unsafe fn hook_of(hook: *const HookHandle) -> Arc<dyn Hook> {
     // SAFETY: a live handle.
     unsafe { (*hook).0.clone() }
 }
 
 #[no_mangle]
 pub extern "C" fn margen_load_hook_new(load: sys::margen_load_fn, user_data: *mut c_void, free_user_data: sys::margen_free_fn) -> *mut HookHandle {
-    hook_handle(Rc::new(CHook { load, user_data, free_user_data }))
+    hook_handle(Arc::new(CHook { load, user_data, free_user_data }))
 }
 
 /// # Safety
@@ -427,8 +464,8 @@ pub extern "C" fn margen_load_hook_new(load: sys::margen_load_fn, user_data: *mu
 #[no_mangle]
 pub unsafe extern "C" fn margen_load_hook_retain(hook: *mut HookHandle) -> *mut HookHandle {
     if !hook.is_null() {
-        // SAFETY: a live handle made by Rc::into_raw.
-        unsafe { Rc::increment_strong_count(hook.cast_const()) };
+        // SAFETY: a live handle made by Arc::into_raw.
+        unsafe { Arc::increment_strong_count(hook.cast_const()) };
     }
     hook
 }
@@ -438,48 +475,37 @@ pub unsafe extern "C" fn margen_load_hook_retain(hook: *mut HookHandle) -> *mut 
 #[no_mangle]
 pub unsafe extern "C" fn margen_load_hook_release(hook: *mut HookHandle) {
     if !hook.is_null() {
-        // SAFETY: one reference made by Rc::into_raw or retain.
-        unsafe { Rc::decrement_strong_count(hook.cast_const()) };
+        // SAFETY: one reference made by Arc::into_raw or retain.
+        unsafe { Arc::decrement_strong_count(hook.cast_const()) };
     }
 }
 
 /// # Safety
-/// `reply` is an unanswered reply; `response` is an unowned response. Both are taken.
+/// `response` is null or an unowned response, which is taken.
 #[no_mangle]
 pub unsafe extern "C" fn margen_load_reply_send(reply: *mut ReplyHandle, response: *mut ResponseHandle) {
-    if reply.is_null() {
-        // SAFETY: the response is the caller's to give up.
-        return unsafe { margen_load_response_free(response) };
+    let response = if response.is_null() {
+        Err(LoadError::new(ErrorKind::Network, "the hook answered with no response"))
+    } else {
+        // SAFETY: the response is the caller's to give up, once.
+        Ok(unsafe { Box::from_raw(response) }.0)
+    };
+    if let Some(reply) = take_back(reply) {
+        reply.send(response);
     }
-    // SAFETY: both are taken here, once.
-    let reply = unsafe { Box::from_raw(reply) };
-    if response.is_null() {
-        return reply.0.send(Err(LoadError::new(ErrorKind::Network, "the hook answered with no response")));
-    }
-    let response = unsafe { Box::from_raw(response) };
-    reply.0.send(Ok(response.0));
 }
 
-/// # Safety
-/// `reply` is an unanswered reply, taken.
 #[no_mangle]
-pub unsafe extern "C" fn margen_load_reply_fail(reply: *mut ReplyHandle, kind: sys::margen_load_error_kind, message: Str<'_>) {
-    if reply.is_null() {
-        return;
+pub extern "C" fn margen_load_reply_fail(reply: *mut ReplyHandle, kind: sys::margen_load_error_kind, message: Str<'_>) {
+    if let Some(reply) = take_back(reply) {
+        reply.send(Err(LoadError::new(ErrorKind::from_raw(kind as u32).unwrap_or(ErrorKind::Network), text(message).unwrap_or_default())));
     }
-    // SAFETY: taken here, once.
-    let reply = unsafe { Box::from_raw(reply) };
-    reply.0.send(Err(LoadError::new(ErrorKind::from_raw(kind as u32).unwrap_or(ErrorKind::Network), text(message).unwrap_or_default())));
 }
 
-/// # Safety
-/// `reply` is an unanswered reply, taken.
 #[no_mangle]
-pub unsafe extern "C" fn margen_load_reply_drop(reply: *mut ReplyHandle) {
-    if !reply.is_null() {
-        // SAFETY: taken here, once; dropping it unanswered ends the load as cancelled.
-        drop(unsafe { Box::from_raw(reply) });
-    }
+pub extern "C" fn margen_load_reply_drop(reply: *mut ReplyHandle) {
+    // Dropping it unanswered ends the load as cancelled.
+    drop(take_back(reply));
 }
 
 // ---- Outcomes --------------------------------------------------------------------------------------------------
@@ -556,7 +582,7 @@ pub unsafe extern "C" fn margen_load_outcome_error_message(outcome: *const Outco
 pub unsafe extern "C" fn margen_load_controls_new(inner: *mut HookHandle) -> *mut ControlsHandle {
     // SAFETY: a live handle.
     let inner = unsafe { hook_of(inner) };
-    Box::into_raw(Box::new(ControlsHandle { building: RefCell::new(Some(Controls::new(inner))), built: RefCell::new(None), log: RefCell::new(Vec::new()) }))
+    Box::into_raw(Box::new(ControlsHandle { building: Mutex::new(Some(Controls::new(inner))), built: Mutex::new(None), log: Mutex::new(Vec::new()) }))
 }
 
 /// # Safety
@@ -576,7 +602,7 @@ pub unsafe extern "C" fn margen_load_controls_release(controls: *mut ControlsHan
 unsafe fn configure(controls: *mut ControlsHandle, change: impl FnOnce(Controls) -> Controls) -> i32 {
     // SAFETY: live.
     let controls = unsafe { &*controls };
-    let mut building = controls.building.borrow_mut();
+    let mut building = controls.building.lock();
     match building.take() {
         Some(settings) => {
             *building = Some(change(settings));
@@ -675,12 +701,12 @@ pub unsafe extern "C" fn margen_load_controls_header(controls: *mut ControlsHand
 pub unsafe extern "C" fn margen_load_controls_hook(controls: *mut ControlsHandle) -> *mut HookHandle {
     // SAFETY: live.
     let controls = unsafe { &*controls };
-    let mut built = controls.built.borrow_mut();
+    let mut built = controls.built.lock();
     if built.is_none() {
-        let settings = controls.building.borrow_mut().take().expect("controls are being built until their hook is taken");
-        *built = Some(Rc::new(settings));
+        let settings = controls.building.lock().take().expect("controls are being built until their hook is taken");
+        *built = Some(Arc::new(settings));
     }
-    let hook: Rc<dyn Hook> = built.as_ref().expect("built above").clone();
+    let hook: Arc<dyn Hook> = built.as_ref().expect("built above").clone();
     hook_handle(hook)
 }
 
@@ -689,10 +715,10 @@ pub unsafe extern "C" fn margen_load_controls_hook(controls: *mut ControlsHandle
 unsafe fn with_controls<R>(controls: *const ControlsHandle, read: impl FnOnce(&Controls) -> R) -> R {
     // SAFETY: live.
     let controls = unsafe { &*controls };
-    if let Some(built) = controls.built.borrow().as_ref() {
+    if let Some(built) = controls.built.lock().as_ref() {
         return read(built);
     }
-    read(controls.building.borrow().as_ref().expect("controls are built or being built"))
+    read(controls.building.lock().as_ref().expect("controls are built or being built"))
 }
 
 /// # Safety
@@ -718,7 +744,7 @@ pub unsafe extern "C" fn margen_load_controls_log_count(controls: *mut ControlsH
     // SAFETY: live.
     let log = unsafe { with_controls(controls, Controls::log) };
     let count = log.len();
-    unsafe { *(*controls).log.borrow_mut() = log };
+    unsafe { *(*controls).log.lock() = log };
     count
 }
 
@@ -726,7 +752,7 @@ pub unsafe extern "C" fn margen_load_controls_log_count(controls: *mut ControlsH
 /// `controls` is live.
 unsafe fn log_entry<R>(controls: *const ControlsHandle, index: usize, read: impl FnOnce(&LogEntry) -> R, absent: R) -> R {
     // SAFETY: live.
-    let log = unsafe { (*controls).log.borrow() };
+    let log = unsafe { (*controls).log.lock() };
     log.get(index).map_or(absent, read)
 }
 
@@ -809,7 +835,7 @@ pub unsafe extern "C" fn margen_load_controls_log_message(controls: *const Contr
 #[no_mangle]
 pub extern "C" fn margen_load_cache_new(max_bytes: u64) -> *mut CacheHandle {
     let cache = if max_bytes == 0 { Cache::new() } else { Cache::with_limit(max_bytes) };
-    Rc::into_raw(Rc::new(CacheHandle(cache))).cast_mut()
+    Arc::into_raw(Arc::new(CacheHandle(cache))).cast_mut()
 }
 
 /// # Safety
@@ -817,8 +843,8 @@ pub extern "C" fn margen_load_cache_new(max_bytes: u64) -> *mut CacheHandle {
 #[no_mangle]
 pub unsafe extern "C" fn margen_load_cache_retain(cache: *mut CacheHandle) -> *mut CacheHandle {
     if !cache.is_null() {
-        // SAFETY: made by Rc::into_raw.
-        unsafe { Rc::increment_strong_count(cache.cast_const()) };
+        // SAFETY: made by Arc::into_raw.
+        unsafe { Arc::increment_strong_count(cache.cast_const()) };
     }
     cache
 }
@@ -829,7 +855,7 @@ pub unsafe extern "C" fn margen_load_cache_retain(cache: *mut CacheHandle) -> *m
 pub unsafe extern "C" fn margen_load_cache_release(cache: *mut CacheHandle) {
     if !cache.is_null() {
         // SAFETY: one reference.
-        unsafe { Rc::decrement_strong_count(cache.cast_const()) };
+        unsafe { Arc::decrement_strong_count(cache.cast_const()) };
     }
 }
 
@@ -851,7 +877,7 @@ pub unsafe extern "C" fn margen_load_cache_clear(cache: *mut CacheHandle) {
 
 #[no_mangle]
 pub extern "C" fn margen_load_recording_new() -> *mut RecordingHandle {
-    Rc::into_raw(Rc::new(RecordingHandle(Recording::new()))).cast_mut()
+    Arc::into_raw(Arc::new(RecordingHandle(Recording::new()))).cast_mut()
 }
 
 /// # Safety
@@ -859,8 +885,8 @@ pub extern "C" fn margen_load_recording_new() -> *mut RecordingHandle {
 #[no_mangle]
 pub unsafe extern "C" fn margen_load_recording_retain(recording: *mut RecordingHandle) -> *mut RecordingHandle {
     if !recording.is_null() {
-        // SAFETY: made by Rc::into_raw.
-        unsafe { Rc::increment_strong_count(recording.cast_const()) };
+        // SAFETY: made by Arc::into_raw.
+        unsafe { Arc::increment_strong_count(recording.cast_const()) };
     }
     recording
 }
@@ -871,7 +897,7 @@ pub unsafe extern "C" fn margen_load_recording_retain(recording: *mut RecordingH
 pub unsafe extern "C" fn margen_load_recording_release(recording: *mut RecordingHandle) {
     if !recording.is_null() {
         // SAFETY: one reference.
-        unsafe { Rc::decrement_strong_count(recording.cast_const()) };
+        unsafe { Arc::decrement_strong_count(recording.cast_const()) };
     }
 }
 
@@ -904,7 +930,7 @@ pub unsafe extern "C" fn margen_load_recording_load(bytes: *const u8, length: us
     match Recording::from_bytes(bytes) {
         Ok(recording) => {
             // SAFETY: writable.
-            unsafe { *result = Rc::into_raw(Rc::new(RecordingHandle(recording))).cast_mut() };
+            unsafe { *result = Arc::into_raw(Arc::new(RecordingHandle(recording))).cast_mut() };
             0
         }
         Err(error) => margen_abi::set_last_error(margen_abi::ErrorCode::Data, &error.message),
@@ -917,7 +943,7 @@ pub unsafe extern "C" fn margen_load_recording_load(bytes: *const u8, length: us
 pub unsafe extern "C" fn margen_load_recording_replay(recording: *mut RecordingHandle) -> *mut HookHandle {
     // SAFETY: live.
     let replay = unsafe { (*recording).0.replay() };
-    hook_handle(Rc::new(replay))
+    hook_handle(Arc::new(replay))
 }
 
 // ---- The requests of a document --------------------------------------------------------------------------------

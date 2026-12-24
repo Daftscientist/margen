@@ -4,10 +4,11 @@
 
 use alloc::collections::BTreeMap;
 use alloc::format;
-use alloc::rc::Rc;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::cell::RefCell;
+
+use margen_platform::Mutex;
 
 use crate::hook::{Hook, Reply};
 use crate::request::{ErrorKind, LoadError, LoadResult, Request, Response};
@@ -18,9 +19,15 @@ use crate::request::{ErrorKind, LoadError, LoadResult, Request, Response};
 /// so a page renders the same way again with nothing loaded (the same bytes give the same style, fonts and layout).
 /// [`Recording::to_bytes`] and [`Recording::from_bytes`] turn it into bytes for the host to keep; the crate itself has
 /// no files.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct Recording {
-    entries: Rc<RefCell<BTreeMap<String, LoadResult>>>,
+    entries: Arc<Mutex<BTreeMap<String, LoadResult>>>,
+}
+
+impl Default for Recording {
+    fn default() -> Recording {
+        Recording { entries: Arc::new(Mutex::new(BTreeMap::new())) }
+    }
 }
 
 const MAGIC: &[u8; 8] = b"MGNLOAD1";
@@ -32,16 +39,16 @@ impl Recording {
 
     /// Keeps `result` as the answer to `request`, replacing an earlier one.
     pub fn insert(&self, request: &Request, result: LoadResult) {
-        self.entries.borrow_mut().insert(request.key(), result);
+        self.entries.lock().insert(request.key(), result);
     }
 
     /// The answer kept for `request`.
     pub fn get(&self, request: &Request) -> Option<LoadResult> {
-        self.entries.borrow().get(&request.key()).cloned()
+        self.entries.lock().get(&request.key()).cloned()
     }
 
     pub fn len(&self) -> usize {
-        self.entries.borrow().len()
+        self.entries.lock().len()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -50,7 +57,7 @@ impl Recording {
 
     /// The keys (`"GET https://..."`) in order.
     pub fn keys(&self) -> Vec<String> {
-        self.entries.borrow().keys().cloned().collect()
+        self.entries.lock().keys().cloned().collect()
     }
 
     /// A hook that answers from this recording, and refuses a request it has no answer for with
@@ -61,7 +68,7 @@ impl Recording {
 
     /// The recording as bytes: a versioned binary format that [`Recording::from_bytes`] reads back on any machine.
     pub fn to_bytes(&self) -> Vec<u8> {
-        let entries = self.entries.borrow();
+        let entries = self.entries.lock();
         let mut out = Vec::new();
         out.extend_from_slice(MAGIC);
         put_u32(&mut out, entries.len() as u32);
@@ -123,7 +130,7 @@ impl Recording {
         if reader.at != bytes.len() {
             return Err(corrupt("there are bytes after the last entry"));
         }
-        Ok(Recording { entries: Rc::new(RefCell::new(entries)) })
+        Ok(Recording { entries: Arc::new(Mutex::new(entries)) })
     }
 }
 

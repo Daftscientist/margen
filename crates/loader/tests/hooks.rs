@@ -88,7 +88,7 @@ fn a_reply_dropped_unanswered_ends_the_load_as_cancelled() {
 }
 
 #[test]
-fn a_future_hook_is_polled_on_the_document_thread_until_it_answers() {
+fn a_future_hook_is_polled_by_the_waiting_thread_until_it_answers() {
     // A future that is pending twice, woken by a thread each time, before it answers.
     let hook = hook::from_future(|request: Request| async move {
         for _ in 0..2 {

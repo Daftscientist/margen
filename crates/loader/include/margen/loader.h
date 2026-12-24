@@ -21,8 +21,11 @@
  * most capacity bytes to destination and returns the full length, so a caller can ask for the length first with a
  * NULL destination. Functions that read something that may be absent return MARGEN_LOAD_ABSENT for it.
  *
- * Threads: hooks, controls, caches, recordings and loaders belong to the document thread. The reply functions
- * (margen_load_reply_send, _fail, _drop) and the response builder may be used on any thread.
+ * Threads: any thread may use hooks, controls, caches, recordings, requests, responses and replies. A hook is called on
+ * the thread that loads through it: for a window, the thread that called margen_window_loaded() or
+ * margen_window_poll_loaded() (margen/window.h), and never while the engine waits for that thread, so a hook may call any
+ * function of the library. Two windows that share a hook and load on two threads call it on both, at the same time.
+ * Only a margen_loader belongs to the document thread.
  */
 #ifndef MARGEN_LOADER_H
 #define MARGEN_LOADER_H
@@ -148,14 +151,15 @@ MARGEN_API size_t margen_load_response_header_value(const margen_load_response* 
 /* ==== Hooks and replies ===================================================================================== */
 
 /*
- * The hook function: start loading request and answer through reply, now or later, from any thread, with exactly one
- * of margen_load_reply_send, margen_load_reply_fail or margen_load_reply_drop. It runs on the document thread; request
- * is borrowed for the call.
+ * The hook function: start loading request and answer through reply, now or later, from any thread, with one of
+ * margen_load_reply_send, margen_load_reply_fail or margen_load_reply_drop. The first answer counts: answering a reply
+ * again does nothing (a response given with it is freed), and so does answering after the window is gone or the
+ * request's time ran out. request is borrowed for the call; copy what you keep.
  */
 typedef void (*margen_load_fn)(void* user_data, const margen_load_request* request, margen_load_reply* reply);
 
-/* A hook from a function. free_user_data (may be NULL) is called once, on the document thread, when the last
- * reference to the hook is released. */
+/* A hook from a function. free_user_data (may be NULL) is called once, when the last reference to the hook is
+ * released, on the thread that releases it (a window releases its hook on the thread that releases the window). */
 MARGEN_API margen_load_hook* margen_load_hook_new(margen_load_fn load, void* user_data, margen_free_fn free_user_data);
 MARGEN_API margen_load_hook* margen_load_hook_retain(margen_load_hook* hook);
 MARGEN_API void margen_load_hook_release(margen_load_hook* hook);

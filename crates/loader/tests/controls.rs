@@ -2,16 +2,18 @@
 // Copyright (c) 2026 Margen contributors
 //! The controls wrapper: allow and deny rules, private-address blocking, limits, the cache and the log.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::SeqCst};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use loader::{hook, Cache, Controls, ErrorKind, Hook, Kind, Limits, Outcome, Reply, Request, Response};
 
 /// A hook that answers every request with its URL as the body, and counts the requests that reach it.
-fn echo(count: Rc<Cell<u32>>) -> impl Hook {
+fn echo(count: Arc<AtomicU32>) -> impl Hook {
     hook::from_fn(move |request: &Request| {
-        count.set(count.get() + 1);
+        count.fetch_add(1, SeqCst);
         Ok(Response::ok("text/plain", request.url.clone()))
     })
 }
@@ -22,7 +24,7 @@ fn get(controls: &Controls, url: &str, kind: Kind) -> loader::LoadResult {
 
 #[test]
 fn deny_rules_win_over_allow_rules_and_allow_lists_are_closed() {
-    let count = Rc::new(Cell::new(0));
+    let count = Arc::new(AtomicU32::new(0));
     let controls = Controls::new(echo(count.clone()))
         .allow(Rule::new().host("example.com"))
         .allow(Rule::new().host("*.fonts.example").kind(Kind::Font))
@@ -38,24 +40,24 @@ fn deny_rules_win_over_allow_rules_and_allow_lists_are_closed() {
     // Denied although allowed by host.
     let denied = get(&controls, "https://example.com/private/key.css", Kind::Style).unwrap_err();
     assert!(denied.message.contains("deny rule 1"), "{}", denied.message);
-    assert_eq!(count.get(), 2, "refused requests never reach the hook");
+    assert_eq!(count.load(SeqCst), 2, "refused requests never reach the hook");
 }
 
 use loader::Rule;
 
 #[test]
 fn rules_match_by_scheme_and_kind() {
-    let count = Rc::new(Cell::new(0));
+    let count = Arc::new(AtomicU32::new(0));
     let controls = Controls::new(echo(count.clone())).deny(Rule::new().scheme("http")).deny(Rule::new().kind(Kind::Image));
     assert!(get(&controls, "https://a.example/x.css", Kind::Style).is_ok());
     assert!(get(&controls, "HTTP://a.example/x.css", Kind::Style).is_err());
     assert!(get(&controls, "https://a.example/x.png", Kind::Image).is_err());
-    assert_eq!(count.get(), 1);
+    assert_eq!(count.load(SeqCst), 1);
 }
 
 #[test]
 fn private_and_local_addresses_are_blocked_by_default() {
-    let count = Rc::new(Cell::new(0));
+    let count = Arc::new(AtomicU32::new(0));
     let controls = Controls::new(echo(count.clone()));
     for url in [
         "http://127.0.0.1/a.css",
@@ -72,7 +74,7 @@ fn private_and_local_addresses_are_blocked_by_default() {
         assert_eq!(error.kind, ErrorKind::Refused, "{url}");
         assert!(error.message.contains("private and local addresses are refused"), "{url}: {}", error.message);
     }
-    assert_eq!(count.get(), 0);
+    assert_eq!(count.load(SeqCst), 0);
     assert!(get(&controls, "https://93.184.216.34/a.css", Kind::Style).is_ok());
 
     let allowed = Controls::new(echo(count.clone())).allow_private_addresses(true);
@@ -81,7 +83,7 @@ fn private_and_local_addresses_are_blocked_by_default() {
 
 #[test]
 fn limits_on_bytes_requests_and_redirects() {
-    let count = Rc::new(Cell::new(0));
+    let count = Arc::new(AtomicU32::new(0));
     let controls = Controls::new(echo(count.clone())).limits(Limits { response_bytes: Some(30), total_bytes: Some(50), requests: Some(4), redirects: Some(1), ..Limits::default() });
     // 24 bytes each.
     assert!(get(&controls, "https://a.example/1.css", Kind::Style).is_ok());
@@ -107,24 +109,24 @@ fn limits_on_bytes_requests_and_redirects() {
 /// A hook that answers only when told to, and a clock the test moves.
 #[derive(Default)]
 struct Manual {
-    replies: RefCell<Vec<(Request, Reply)>>,
+    replies: Mutex<Vec<(Request, Reply)>>,
 }
 
 impl Hook for Manual {
     fn load(&self, request: Request, reply: Reply) {
-        self.replies.borrow_mut().push((request, reply));
+        self.replies.lock().unwrap().push((request, reply));
     }
 }
 
 #[test]
 fn concurrency_limit_queues_requests_and_time_limits_end_them() {
-    let manual = Rc::new(Manual::default());
-    let now = Rc::new(Cell::new(0u64));
+    let manual = Arc::new(Manual::default());
+    let now = Arc::new(AtomicU64::new(0));
     let clock = now.clone();
-    let controls = Rc::new(
+    let controls = Arc::new(
         Controls::new(manual.clone())
             .limits(Limits { concurrent: Some(2), request_timeout: Some(Duration::from_millis(100)), page_timeout: Some(Duration::from_millis(250)), ..Limits::default() })
-            .clock(move || clock.get()),
+            .clock(move || clock.load(SeqCst)),
     );
     let loader = loader::Load::shared(controls.clone()).loader();
     let results = Rc::new(RefCell::new(Vec::new()));
@@ -133,20 +135,20 @@ fn concurrency_limit_queues_requests_and_time_limits_end_them() {
         loader.start(Request::get(format!("https://a.example/{i}"), Kind::Image), move |result| results.borrow_mut().push((i, result.map(|r| r.status).map_err(|e| e.kind))));
     }
     loader.poll();
-    assert_eq!(manual.replies.borrow().len(), 2, "the third waits for room");
+    assert_eq!(manual.replies.lock().unwrap().len(), 2, "the third waits for room");
     // The first is answered; the third starts.
-    let (_, reply) = manual.replies.borrow_mut().remove(0);
+    let (_, reply) = manual.replies.lock().unwrap().remove(0);
     reply.send(Ok(Response::with_status(200, "")));
     loader.poll();
-    assert_eq!(manual.replies.borrow().len(), 2);
+    assert_eq!(manual.replies.lock().unwrap().len(), 2);
     // 100 ms on: the second (started at 0) times out; the third started at 0 too (when the first was answered).
-    now.set(100_000_000);
+    now.store(100_000_000, SeqCst);
     loader.poll();
     let mut got = results.borrow().clone();
     got.sort_by_key(|(i, _)| *i);
     assert_eq!(got, [(0, Ok(200)), (1, Err(ErrorKind::Timeout)), (2, Err(ErrorKind::Timeout))]);
     // After the page's time limit nothing new is made.
-    now.set(300_000_000);
+    now.store(300_000_000, SeqCst);
     let error = hook::load_blocking(&*controls, Request::get("https://a.example/late", Kind::Image)).unwrap_err();
     assert_eq!(error.kind, ErrorKind::Timeout);
     assert!(error.message.contains("page"), "{}", error.message);
@@ -154,13 +156,13 @@ fn concurrency_limit_queues_requests_and_time_limits_end_them() {
 
 #[test]
 fn a_shared_cache_serves_a_second_window_without_a_second_load() {
-    let count = Rc::new(Cell::new(0));
+    let count = Arc::new(AtomicU32::new(0));
     let cache = Cache::new();
     let first = Controls::new(echo(count.clone())).cache(&cache);
     let second = Controls::new(echo(count.clone())).cache(&cache);
     assert!(get(&first, "https://a.example/font.woff2", Kind::Font).is_ok());
     assert_eq!(get(&second, "https://a.example/font.woff2", Kind::Font).unwrap().body, b"https://a.example/font.woff2");
-    assert_eq!(count.get(), 1);
+    assert_eq!(count.load(SeqCst), 1);
     assert_eq!(second.log()[0].outcome, Outcome::Loaded { status: 200, bytes: 28, from_cache: true });
     assert_eq!(cache.len(), 1);
 }
@@ -182,7 +184,7 @@ fn no_store_responses_and_errors_are_not_cached() {
 
 #[test]
 fn the_log_says_how_each_request_ended_and_why_refusals_happened() {
-    let count = Rc::new(Cell::new(0));
+    let count = Arc::new(AtomicU32::new(0));
     let controls = Controls::new(echo(count)).deny(Rule::new().kind(Kind::Object));
     let _ = get(&controls, "https://a.example/a.css", Kind::Style);
     let _ = get(&controls, "https://a.example/movie", Kind::Object);
@@ -201,10 +203,10 @@ fn the_log_says_how_each_request_ended_and_why_refusals_happened() {
 
 #[test]
 fn headers_and_user_agent_are_added_to_requests_that_do_not_set_them() {
-    let seen = Rc::new(RefCell::new(Vec::new()));
+    let seen = Arc::new(Mutex::new(Vec::new()));
     let sink = seen.clone();
     let controls = Controls::new(hook::from_fn(move |request: &Request| {
-        sink.borrow_mut().push(request.headers.clone());
+        sink.lock().unwrap().push(request.headers.clone());
         Ok(Response::ok("text/plain", ""))
     }))
     .user_agent("Margen test")
@@ -212,7 +214,7 @@ fn headers_and_user_agent_are_added_to_requests_that_do_not_set_them() {
     let mut request = Request::get("https://a.example/", Kind::Style);
     request.set_header("accept-language", "fr");
     hook::load_blocking(&controls, request).unwrap();
-    let headers = seen.borrow()[0].clone();
+    let headers = seen.lock().unwrap()[0].clone();
     assert!(headers.contains(&("User-Agent".into(), "Margen test".into())));
     assert!(headers.contains(&("accept-language".into(), "fr".into())));
     assert!(!headers.iter().any(|(_, v)| v == "en"));
