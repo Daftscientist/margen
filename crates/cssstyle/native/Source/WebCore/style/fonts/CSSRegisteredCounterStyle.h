@@ -111,6 +111,12 @@ private:
     String counterForSystemAlphabetic(unsigned) const;
     String counterForSystemNumeric(unsigned) const;
     String counterForSystemAdditive(unsigned) const;
+    String counterForHebrewThousands(unsigned) const;
+    String counterForGroupsOfFourDigits(unsigned) const;
+
+    // The predefined additive styles that write long numbers in groups (counterForHebrewThousands and counterForGroupsOfFourDigits).
+    enum class GroupMarkers : uint8_t { None, Hebrew, JapaneseInformal, JapaneseFormal, KoreanHangul, KoreanHanjaFormal, KoreanHanjaInformal };
+    static GroupMarkers groupMarkersForPredefinedCounterStyle(const AtomString& name);
 
     bool isPredefinedCounterStyle() const { return m_predefinedCounterStyle; }
     bool isAutoRange() const { return ranges().isEmpty(); }
@@ -120,6 +126,7 @@ private:
 
     CSSCounterStyleDescriptors m_descriptors;
     bool m_predefinedCounterStyle { false };
+    GroupMarkers m_groupMarkers { GroupMarkers::None };
     CSSCounterStyleDescriptors::Name m_fallbackName;
     WeakPtr<const CSSRegisteredCounterStyle> m_fallbackReference { nullptr };
     bool m_isFallingBack { false };
