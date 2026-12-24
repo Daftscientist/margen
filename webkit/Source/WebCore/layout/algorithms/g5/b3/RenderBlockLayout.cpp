@@ -742,14 +742,11 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
         if (relayoutChildren == RelayoutChildren::Yes)
             return true;
         if (CheckedPtr parentFlexBox = dynamicDowncast<RenderFlexibleBox>(outOfFlowBox.parent())) {
-            // A box that is not at the start of the flex container moves when the size of the flex container changes.
-            auto isAwayFromStart = [&](LogicalBoxAxis axis) {
-                return !!parentFlexBox->staticPositionOffsetForPositionedChild(outOfFlowBox, axis, 2_lu);
-            };
+            // The box moves when the size or the alignment of the flex container changes. Its layer has only the start corner of the
+            // content box as the static position, which stays the same then. A box that is at the start now may have been
+            // elsewhere before (justify-content: center to flex-start, for example), so the alignment does not say that it stays.
             auto isHorizontal = parentFlexBox->isHorizontalWritingMode();
-            if (outOfFlowBoxStyle.hasStaticInlinePosition(isHorizontal) && isAwayFromStart(LogicalBoxAxis::Inline))
-                return true;
-            if (outOfFlowBoxStyle.hasStaticBlockPosition(isHorizontal) && isAwayFromStart(LogicalBoxAxis::Block))
+            if (outOfFlowBoxStyle.hasStaticInlinePosition(isHorizontal) || outOfFlowBoxStyle.hasStaticBlockPosition(isHorizontal))
                 return true;
         }
         if (outOfFlowBox.parent() == this)

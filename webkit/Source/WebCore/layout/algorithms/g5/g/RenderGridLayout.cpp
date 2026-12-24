@@ -2070,16 +2070,19 @@ void RenderGrid::updateContentBaselineOffsets(const GridTrackSizingAlgorithm& al
     Vector<AlignedItem> contentAlignedItems;
     Vector<AlignedItem> selfAlignedItems;
     for (CheckedPtr gridItem = firstChildBox(); gridItem; gridItem = gridItem->nextSiblingBox()) {
+        // Contents are aligned in the block axis of the item only. The offset of the last layout goes first, also for a box that
+        // cannot have one any more because it is out of flow or aligns itself now.
+        bool canAlignContentsOfItem = GridLayoutFunctions::isOrthogonalGridItem(*this, *gridItem) != isInRows;
+        if (canAlignContentsOfItem && m_contentBaselineOffsets.remove(*gridItem))
+            gridItem->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
         if (gridItem->isOutOfFlowPositioned() || gridItem->isLegend())
             continue;
         if (canAlignContents && isBaselineAlignmentForGridItem(*gridItem, alignmentContextType)) {
             selfAlignedItems.append({ *gridItem, selfAlignmentForGridItem(*gridItem, logicalAxis(alignmentContextType)).position() });
             continue;
         }
-        if (GridLayoutFunctions::isOrthogonalGridItem(*this, *gridItem) == isInRows)
+        if (!canAlignContentsOfItem)
             continue;
-        if (m_contentBaselineOffsets.remove(*gridItem))
-            gridItem->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
         // An item whose size depends on tracks that are sized by their contents cannot take part, as its contribution would depend
         // on itself. It uses the fallback alignment. https://drafts.csswg.org/css-align-3/#baseline-align-content
         if (auto baseline = canAlignContents ? contentBaselineAlignmentForGridItem(*gridItem, alignmentContextType) : std::nullopt; baseline && !hasSizeThatDependsOnContentSizedTracks(*gridItem, alignmentContextType))
