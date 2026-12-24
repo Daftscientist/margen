@@ -1,0 +1,16 @@
+layer at (0,0) size 800x602
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x602
+  RenderBlock {HTML} at (0,0) size 800x602
+    RenderBody {BODY} at (8,8) size 784x586
+      RenderBlock (anonymous) at (0,0) size 784x86
+        RenderText {#text} at (0,0) size 740x86
+          text run at (0,0) width 736: "You should see a green cross below (300 pixels"
+          text run at (0,16) width 432: "wide and 300 pixels tall). "
+          text run at (432,16) width 272: "This is a test to"
+          text run at (0,36) width 740: "ensure that boxes don't obey the overconstraint"
+          text run at (0,54) width 688: "correction (margin-right/left should not be"
+          text run at (0,70) width 656: "corrected when a box is overconstrained)."
+      RenderBlock {DIV} at (0,86) size 784x500
+        RenderDeprecatedFlexibleBox {DIV} at (100,100) size 100x300 [bgcolor=#008000]
+          RenderBlock {DIV} at (-100,100) size 300x100

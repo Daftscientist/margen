@@ -31,7 +31,6 @@
 #include "LegacyRenderSVGResourceMarker.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 
-#include "GraphicsContext.h"
 #include "LegacyRenderSVGResourceMarkerInlines.h"
 #include "LegacyRenderSVGRoot.h"
 #include <wtf/StackStats.h>

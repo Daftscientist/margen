@@ -1,0 +1,37 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x504
+  RenderBlock {HTML} at (0,0) size 800x504
+    RenderBody {BODY} at (8,16) size 784x428
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "Test some simple grid layouts by positioning grid"
+          text run at (0,16) width 240: "items by index."
+layer at (8,64) size 784x50
+  RenderBlock (relative positioned) {DIV} at (0,48) size 784x50
+    RenderGrid {DIV} at (0,0) size 110x50 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 10x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (50,0) size 10x15 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,20) size 10x15 [bgcolor=#800080]
+      RenderBlock {DIV} at (50,20) size 10x15 [bgcolor=#FFA500]
+layer at (8,114) size 784x50
+  RenderBlock (relative positioned) {DIV} at (0,98) size 784x50
+    RenderGrid {DIV} at (0,0) size 110x50 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 10x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (50,0) size 10x15 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (0,20) size 10x15 [bgcolor=#800080]
+      RenderBlock {DIV} at (50,20) size 10x15 [bgcolor=#FFA500]
+layer at (8,164) size 784x110
+  RenderBlock (relative positioned) {DIV} at (0,148) size 784x110
+    RenderGrid {DIV} at (0,0) size 50x110 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 10x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,50) size 10x15 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (20,0) size 10x15 [bgcolor=#800080]
+      RenderBlock {DIV} at (20,50) size 10x15 [bgcolor=#FFA500]
+layer at (8,334) size 784x110
+  RenderBlock (relative positioned) {DIV} at (0,318) size 784x110
+    RenderGrid {DIV} at (0,0) size 50x110 [bgcolor=#808080]
+      RenderBlock {DIV} at (0,0) size 10x15 [bgcolor=#0000FF]
+      RenderBlock {DIV} at (0,50) size 10x15 [bgcolor=#00FF00]
+      RenderBlock {DIV} at (20,0) size 10x15 [bgcolor=#800080]
+      RenderBlock {DIV} at (20,50) size 10x15 [bgcolor=#FFA500]

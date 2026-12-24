@@ -1,0 +1,41 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x176
+  RenderBlock {HTML} at (0,0) size 800x176
+    RenderBody {BODY} at (8,8) size 784x160
+      RenderBlock {DIV} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "This test shows 4 grids where all the items are"
+          text run at (0,16) width 640: "placed in several cells (span or areas)."
+        RenderBR {BR} at (640,16) size 0x16
+        RenderText {#text} at (0,32) size 736x32
+          text run at (0,32) width 736: "It passes if these grid items are painted only"
+          text run at (0,48) width 80: "once."
+      RenderGrid {DIV} at (0,64) size 784x32 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 784x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"
+        RenderBlock {DIV} at (0,16) size 784x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"
+      RenderGrid {DIV} at (0,96) size 784x16 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 392x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"
+        RenderBlock {DIV} at (392,0) size 392x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"
+      RenderGrid {DIV} at (0,112) size 784x32 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 784x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"
+        RenderBlock {DIV} at (0,16) size 784x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"
+      RenderGrid {DIV} at (0,144) size 784x16 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 392x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"
+        RenderBlock {DIV} at (392,0) size 392x16
+          RenderText {#text} at (0,0) size 64x16
+            text run at (0,0) width 64: "item"

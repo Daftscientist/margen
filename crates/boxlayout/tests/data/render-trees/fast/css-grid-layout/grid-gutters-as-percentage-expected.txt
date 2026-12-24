@@ -1,0 +1,383 @@
+layer at (0,0) size 800x3592
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x3572
+  RenderBlock {HTML} at (0,0) size 800x3572
+    RenderBody {BODY} at (0,16) size 800x3556
+      RenderBlock {DIV} at (0,0) size 800x0
+      RenderBlock {P} at (0,0) size 800x98
+        RenderText {#text} at (0,0) size 800x96
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 795: "grid's 'auto' width, which will reduce the available"
+          text run at (0,60) width 800: "space for tracks; however, they can grow exceeding"
+          text run at (0,80) width 404: "their content's max-width."
+      RenderBlock {DIV} at (0,114) size 400x20
+      RenderBlock {P} at (0,150) size 800x130
+        RenderText {#text} at (0,0) size 800x130
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 651: "grid's 'instrinsic' width, which reduce the"
+          text run at (0,60) width 784: "available space for tracks; however, since we use"
+          text run at (0,80) width 763: "'fit-content' intrinsic size, first column's width"
+          text run at (0,98) width 800: "is reduced and height increased to let its content"
+          text run at (0,114) width 112: "to fit."
+      RenderBlock {DIV} at (0,296) size 400x40
+      RenderBlock {P} at (0,352) size 800x98
+        RenderText {#text} at (0,0) size 800x96
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 795: "grid's 'auto' width, which will reduce the available"
+          text run at (0,60) width 800: "space for tracks; however, they can grow exceeding"
+          text run at (0,80) width 404: "their content's max-width."
+      RenderBlock {DIV} at (0,466) size 400x20
+      RenderBlock {P} at (0,502) size 800x130
+        RenderText {#text} at (0,0) size 800x130
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 651: "grid's 'instrinsic' width, which reduce the"
+          text run at (0,60) width 784: "available space for tracks; however, since we use"
+          text run at (0,80) width 763: "'fit-content' intrinsic size, first column's width"
+          text run at (0,98) width 800: "is reduced and height increased to let its content"
+          text run at (0,114) width 112: "to fit."
+      RenderBlock {DIV} at (0,648) size 400x40
+      RenderBlock {P} at (0,704) size 800x92
+        RenderText {#text} at (0,0) size 784x92
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 715: "grid's 'auto' width, which reduce the available"
+          text run at (0,60) width 752: "space for tracks; however, they are fixed sized"
+          text run at (0,76) width 128: "and fit."
+      RenderBlock {DIV} at (0,812) size 400x100
+      RenderBlock {P} at (0,928) size 800x98
+        RenderText {#text} at (0,0) size 795x96
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 795: "grid's 'intrinsic' width, which reduce the available"
+          text run at (0,60) width 752: "space for tracks; however, they are fixed sized"
+          text run at (0,80) width 788: "and don't fit so they overflow the grid container."
+      RenderBlock {DIV} at (0,1042) size 400x100
+      RenderBlock {P} at (0,1158) size 800x92
+        RenderText {#text} at (0,0) size 784x92
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 715: "grid's 'auto' width, which reduce the available"
+          text run at (0,60) width 752: "space for tracks; however, they are fixed sized"
+          text run at (0,76) width 128: "and fit."
+      RenderBlock {DIV} at (0,1266) size 400x100
+      RenderBlock {P} at (0,1382) size 800x108
+        RenderText {#text} at (0,0) size 772x108
+          text run at (0,0) width 736: "Both row and column gaps are based on definite"
+          text run at (0,16) width 752: "sizes, but they will reduce the available space"
+          text run at (0,36) width 660: "for tracks; however, since the container's"
+          text run at (0,54) width 672: "specified inline size is not enough, first"
+          text run at (0,74) width 772: "column's width is reduced and height increased to"
+          text run at (0,92) width 368: "let its content to fit."
+      RenderBlock {DIV} at (0,1506) size 400x100
+      RenderBlock {P} at (0,1622) size 800x70
+        RenderText {#text} at (0,0) size 800x68
+          text run at (0,0) width 736: "Both row and column gaps are based on definite"
+          text run at (0,16) width 752: "sizes, but they will reduce the available space"
+          text run at (0,32) width 800: "for tracks; however, they can grow exceeding their"
+          text run at (0,52) width 308: "content's max-width."
+      RenderBlock {DIV} at (0,1708) size 400x200
+      RenderBlock {P} at (0,1924) size 800x70
+        RenderText {#text} at (0,0) size 752x70
+          text run at (0,0) width 736: "Both row and column gaps are based on definite"
+          text run at (0,16) width 752: "sizes, they will reduce the available space for"
+          text run at (0,36) width 740: "tracks; however, they are fixed sized and don't"
+          text run at (0,54) width 640: "fit so they overflow the grid container."
+      RenderBlock {DIV} at (0,2010) size 400x100
+      RenderBlock {P} at (0,2126) size 800x48
+        RenderText {#text} at (0,0) size 752x48
+          text run at (0,0) width 736: "Both row and column gaps are based on definite"
+          text run at (0,16) width 752: "sizes, they will reduce the available space for"
+          text run at (0,32) width 736: "tracks; however, they are fixed sized and fit."
+      RenderBlock {DIV} at (0,2190) size 400x200
+      RenderBlock {P} at (0,2406) size 800x130
+        RenderText {#text} at (0,0) size 792x130
+          text run at (0,0) width 784: "Height is indefinite, so row gaps should be based"
+          text run at (0,20) width 715: "on grid's 'auto' height. Column gaps based on a"
+          text run at (0,42) width 651: "grid's 'instrinsic' width, which reduce the"
+          text run at (0,60) width 784: "available space for tracks; however, since we use"
+          text run at (0,80) width 792: "'fit-content' intrinsic size, only 1 repeteation is"
+          text run at (0,98) width 720: "allowed, so tracks are adjusted to fit in the"
+          text run at (0,114) width 560: "intrinsic size reduced by the gaps."
+      RenderBlock {DIV} at (0,2552) size 400x70
+      RenderBlock {P} at (0,2638) size 800x64
+        RenderText {#text} at (0,0) size 752x64
+          text run at (0,0) width 736: "Both row and column gaps are based on definite"
+          text run at (0,16) width 752: "sizes, they will reduce the available space for"
+          text run at (0,32) width 752: "tracks; however, repeat auto-fill allows all of"
+          text run at (0,48) width 192: "them to fit."
+      RenderBlock {DIV} at (0,2718) size 800x200
+      RenderBlock {P} at (0,2934) size 800x64
+        RenderText {#text} at (0,0) size 752x64
+          text run at (0,0) width 736: "Both row and column gaps are based on definite"
+          text run at (0,16) width 752: "sizes, they will reduce the available space for"
+          text run at (0,32) width 752: "tracks; however, repeat auto-fill allows only 1"
+          text run at (0,48) width 176: "repetition."
+      RenderBlock {DIV} at (0,3014) size 800x100
+      RenderBlock {P} at (0,3130) size 800x92
+        RenderText {#text} at (0,0) size 795x92
+          text run at (0,0) width 784: "Grid with positioned items. Height is indefinite,"
+          text run at (0,20) width 795: "so row gaps should be based on grid's 'auto' height."
+          text run at (0,42) width 747: "Column gaps based on a grid's 'auto' width, which"
+          text run at (0,60) width 752: "reduce the available space for tracks; however,"
+          text run at (0,76) width 464: "they are fixed sized and fit."
+      RenderBlock {DIV} at (0,3238) size 400x100
+      RenderBlock {P} at (0,3354) size 800x86
+        RenderText {#text} at (0,0) size 800x86
+          text run at (0,0) width 752: "Grid with positioned items. Both row and column"
+          text run at (0,16) width 800: "gaps are based on definite sizes, they will reduce"
+          text run at (0,32) width 784: "the available space for tracks; however, they are"
+          text run at (0,52) width 724: "fixed sized and don't fit so they overflow the"
+          text run at (0,70) width 240: "grid container."
+      RenderBlock {DIV} at (0,3456) size 800x100
+layer at (0,130) size 400x20
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x20 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 180x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (220,0) size 180x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,14) size 180x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (220,14) size 180x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,312) size 200x40
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x40 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 80x20 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "XXX X XX"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (100,0) size 100x20 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,28) size 80x20 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "X XX XXX"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (100,28) size 100x20 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,482) size 400x20
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x20 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 180x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (220,0) size 180x10 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,14) size 180x10 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (220,14) size 180x10 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,664) size 200x40
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x40 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 80x20 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "XXX X XX"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (100,0) size 100x20 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,28) size 80x20 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "X XX XXX"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (100,28) size 100x20 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,828) size 400x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (140,0) size 100x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,70) size 100x50 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (140,70) size 100x50 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,1058) size 200x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (120,0) size 100x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,70) size 100x50 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (120,70) size 100x50 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,1282) size 400x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (140,0) size 100x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,70) size 100x50 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (140,70) size 100x50 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,1522) size 200x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 80x40 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "XXX X XX"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (100,0) size 100x40 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,60) size 80x40 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "X XX XXX"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (100,60) size 100x40 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,1724) size 400x200
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 180x80 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (220,0) size 180x80 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,120) size 180x80 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (220,120) size 180x80 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,2026) size 200x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (120,0) size 100x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,70) size 100x50 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (120,70) size 100x50 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,2206) size 400x200
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (140,0) size 100x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,90) size 100x50 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (140,90) size 100x50 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,2568) size 200x70
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x70 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (120,0) size 80x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "XX XXX X"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (0,64) size 100x20 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (120,64) size 80x20 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 70x20
+        text run at (0,0) width 70: "XXXXX X"
+        text run at (0,10) width 20: "XX"
+layer at (0,2734) size 400x200
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (140,0) size 100x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (280,0) size 100x50 [bgcolor=#FF00FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XX XXX X X"
+    RenderBlock {DIV} at (0,90) size 100x50 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (140,90) size 100x50 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+    RenderBlock {DIV} at (280,90) size 100x50 [bgcolor=#000080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,3030) size 200x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x100 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "XXX X XX X"
+    RenderBlock {DIV} at (120,0) size 80x50 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 80x20
+        text run at (0,0) width 80: "XX XXX X"
+        text run at (0,10) width 10: "X"
+    RenderBlock {DIV} at (0,70) size 100x30 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 100x10
+        text run at (0,0) width 100: "X XX XXX X"
+    RenderBlock {DIV} at (120,70) size 80x30 [bgcolor=#FFA500]
+      RenderText {#text} at (0,0) size 70x20
+        text run at (0,0) width 70: "XXXXX X"
+        text run at (0,10) width 20: "XX"
+layer at (0,3254) size 400x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 400x100 [bgcolor=#808080]
+layer at (0,3254) size 100x50
+  RenderBlock (positioned) {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "XXX X XX X"
+layer at (140,3254) size 100x50
+  RenderBlock (positioned) {DIV} at (140,0) size 100x50 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "XX XXX X X"
+layer at (0,3324) size 100x50
+  RenderBlock (positioned) {DIV} at (0,70) size 100x50 [bgcolor=#800080]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "X XX XXX X"
+layer at (140,3324) size 100x50
+  RenderBlock (positioned) {DIV} at (140,70) size 100x50 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "XXXXX X XX"
+layer at (0,3472) size 200x100
+  RenderGrid (relative positioned) {DIV} at (0,0) size 200x100 [bgcolor=#808080]
+layer at (0,3472) size 100x50
+  RenderBlock (positioned) {DIV} at (0,0) size 100x50 [bgcolor=#0000FF]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "XXX X XX X"
+layer at (120,3472) size 100x50
+  RenderBlock (positioned) {DIV} at (120,0) size 100x50 [bgcolor=#00FF00]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "XX XXX X X"
+layer at (0,3542) size 100x50
+  RenderBlock (positioned) {DIV} at (0,70) size 100x50 [bgcolor=#800080]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "X XX XXX X"
+layer at (120,3542) size 100x50
+  RenderBlock (positioned) {DIV} at (120,70) size 100x50 [bgcolor=#FFA500]
+    RenderText {#text} at (0,0) size 100x10
+      text run at (0,0) width 100: "XXXXX X XX"

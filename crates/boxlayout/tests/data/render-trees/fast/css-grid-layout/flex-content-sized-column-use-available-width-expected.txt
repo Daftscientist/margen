@@ -1,0 +1,34 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x425
+  RenderBlock {HTML} at (0,0) size 800x425
+    RenderBody {BODY} at (8,21) size 784x396
+      RenderBlock {H1} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 352x32
+          text run at (0,0) width 352: "Description"
+      RenderBlock {P} at (0,53) size 784x49
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 768: "Flex and content sized column should use all the"
+          text run at (0,16) width 752: "available width and you should not see the grid"
+          text run at (0,32) width 464: "background (grey at the end)."
+      RenderBlock {H1} at (0,122) size 784x33
+        RenderText {#text} at (0,0) size 576x32
+          text run at (0,0) width 576: "Grid 1 flex column"
+      RenderGrid {DIV} at (0,176) size 784x17 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 784x16 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 144x16
+            text run at (0,0) width 144: "grid item"
+      RenderBlock {H1} at (0,213) size 784x33
+        RenderText {#text} at (0,0) size 576x32
+          text run at (0,0) width 576: "Grid 1 auto column"
+      RenderGrid {DIV} at (0,267) size 784x129 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 784x128 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 784x128
+            text run at (0,0) width 784: "grid item grid item grid item grid item grid item"
+            text run at (0,16) width 784: "grid item grid item grid item grid item grid item"
+            text run at (0,32) width 784: "grid item grid item grid item grid item grid item"
+            text run at (0,48) width 784: "grid item grid item grid item grid item grid item"
+            text run at (0,64) width 784: "grid item grid item grid item grid item grid item"
+            text run at (0,80) width 784: "grid item grid item grid item grid item grid item"
+            text run at (0,96) width 784: "grid item grid item grid item grid item grid item"
+            text run at (0,112) width 784: "grid item grid item grid item grid item grid item"

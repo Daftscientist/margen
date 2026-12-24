@@ -1,0 +1,9 @@
+layer at (0,0) size 1132x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x576
+      RenderGrid {PRE} at (0,0) size 784x1
+        RenderBlock (anonymous) at (0,0) size 1124x22
+          RenderText {#text} at (0,4) size 1124x16
+            text run at (0,4) width 1124: "Pass if no crash or assert when the min-height value can't be resolved."

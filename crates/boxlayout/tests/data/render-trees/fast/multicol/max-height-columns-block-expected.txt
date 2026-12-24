@@ -1,0 +1,56 @@
+layer at (0,0) size 834x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock (anonymous) at (0,0) size 784x178
+        RenderText {#text} at (0,4) size 756x174
+          text run at (0,4) width 756: "This is capturing current behavior, but it's not"
+          text run at (0,26) width 416: "clear that it is correct. "
+          text run at (416,26) width 340: "It's not clear if max-"
+          text run at (0,44) width 624: "height on a columns block constitutes a"
+          text run at (0,60) width 544: "constraint on the columns or not. "
+          text run at (544,60) width 208: "You obviously"
+          text run at (0,76) width 736: "begin trying to balance, but only run into the"
+          text run at (0,92) width 752: "constraint once the balanced columns exceed the"
+          text run at (0,112) width 192: "max-height. "
+          text run at (192,112) width 468: "It's not clear that you should"
+          text run at (0,130) width 416: "suddenly shift to a fill. "
+          text run at (416,130) width 320: "Our current behavior"
+          text run at (0,146) width 688: "(which matches Firefox) is to just overflow"
+          text run at (0,162) width 608: "without changing from balance to fill."
+layer at (8,186) size 404x64
+  RenderBlock {DIV} at (0,178) size 404x64 [border: (2px solid #000000)]
+    RenderMultiColumnSet at (2,2) size 400x60
+layer at (10,188) size 61x588 backgroundClip at (0,0) size 834x600 clip at (0,0) size 834x600
+  RenderMultiColumnFlowThread at (2,2) size 61x588
+    RenderText {#text} at (0,0) size 96x108
+      text run at (0,0) width 96: "This"
+      text run at (0,24) width 48: "is"
+      text run at (0,60) width 96: "some"
+      text run at (0,84) width 96: "text"
+    RenderBR {BR} at (96,84) size 0x24
+    RenderText {#text} at (0,120) size 96x108
+      text run at (0,120) width 96: "This"
+      text run at (0,144) width 48: "is"
+      text run at (0,180) width 96: "some"
+      text run at (0,204) width 96: "text"
+    RenderBR {BR} at (96,204) size 0x24
+    RenderText {#text} at (0,240) size 96x108
+      text run at (0,240) width 96: "This"
+      text run at (0,264) width 48: "is"
+      text run at (0,300) width 96: "some"
+      text run at (0,324) width 96: "text"
+    RenderBR {BR} at (96,324) size 0x24
+    RenderText {#text} at (0,360) size 96x108
+      text run at (0,360) width 96: "This"
+      text run at (0,384) width 48: "is"
+      text run at (0,420) width 96: "some"
+      text run at (0,444) width 96: "text"
+    RenderBR {BR} at (96,444) size 0x24
+    RenderText {#text} at (0,480) size 96x108
+      text run at (0,480) width 96: "This"
+      text run at (0,504) width 48: "is"
+      text run at (0,540) width 96: "some"
+      text run at (0,564) width 96: "text"
+    RenderBR {BR} at (96,564) size 0x24

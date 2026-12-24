@@ -1,0 +1,94 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderTable {TABLE} at (0,0) size 784x42
+        RenderTableSection {TBODY} at (0,0) size 784x42
+          RenderTableRow {TR} at (0,0) size 784x42
+            RenderTableCell {TD} at (0,9) size 38x24 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (4,13) size 16x16
+                text run at (4,4) width 16: "d"
+            RenderTableCell {TD} at (38,0) size 510x42 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=1 rs=1 cs=1]
+              RenderTable {TABLE} at (4,4) size 502x34
+                RenderTableSection {TBODY} at (0,0) size 502x34
+                  RenderTableRow {TR} at (0,2) size 502x30
+                    RenderTableCell {TD} at (2,2) size 498x30 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                      RenderTable {TABLE} at (2,2) size 494x26
+                        RenderTableSection {TBODY} at (0,0) size 494x26
+                          RenderTableRow {TR} at (0,2) size 494x22
+                            RenderTableCell {TD} at (2,11) size 4x4 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                            RenderTableCell {TD} at (8,2) size 478x22 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=1 rs=1 cs=2]
+                              RenderImage {IMG} at (2,2) size 21x15 [bgcolor=#800080]
+                              RenderText {#text} at (23,4) size 16x16
+                                text run at (23,4) width 16: " "
+                              RenderInline {B} at (39,4) size 192x16
+                                RenderText {#text} at (39,4) size 192x16
+                                  text run at (39,4) width 192: "Yellow Pages"
+                              RenderText {#text} at (231,4) size 16x16
+                                text run at (231,4) width 16: " "
+                              RenderImage {IMG} at (247,2) size 21x15 [bgcolor=#800080]
+                              RenderText {#text} at (268,4) size 16x16
+                                text run at (268,4) width 16: " "
+                              RenderInline {B} at (284,4) size 176x16
+                                RenderText {#text} at (284,4) size 176x16
+                                  text run at (284,4) width 176: "White Pages"
+                              RenderText {#text} at (460,4) size 16x16
+                                text run at (460,4) width 16: " "
+                            RenderTableCell {TD} at (488,11) size 4x4 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=3 rs=1 cs=1]
+            RenderTableCell {TD} at (548,0) size 236x42 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=2 rs=1 cs=1]
+              RenderTable {TABLE} at (4,4) size 228x34
+                RenderTableSection {TBODY} at (0,0) size 228x34
+                  RenderTableRow {TR} at (0,2) size 228x30
+                    RenderTableCell {TD} at (2,2) size 224x30 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                      RenderTable {TABLE} at (2,2) size 220x26
+                        RenderTableSection {TBODY} at (0,0) size 220x26
+                          RenderTableRow {TR} at (0,2) size 220x22
+                            RenderTableCell {TD} at (2,2) size 216x22 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                              RenderImage {IMG} at (2,2) size 212x18 [bgcolor=#800080]
+                              RenderText {#text} at (0,0) size 0x0
+      RenderBlock {P} at (0,58) size 784x0
+      RenderTable {TABLE} at (0,58) size 784x42
+        RenderTableSection {TBODY} at (0,0) size 784x42
+          RenderTableRow {TR} at (0,0) size 784x42
+            RenderTableCell {TD} at (0,9) size 38x24 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (4,13) size 16x16
+                text run at (4,4) width 16: "d"
+            RenderTableCell {TD} at (38,0) size 510x42 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=1 rs=1 cs=1]
+              RenderTable {TABLE} at (4,4) size 502x34
+                RenderTableSection {TBODY} at (0,0) size 502x34
+                  RenderTableRow {TR} at (0,2) size 502x30
+                    RenderTableCell {TD} at (2,2) size 498x30 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                      RenderTable {TABLE} at (2,2) size 494x26
+                        RenderTableSection {TBODY} at (0,0) size 494x26
+                          RenderTableRow {TR} at (0,2) size 494x22
+                            RenderTableCell {TD} at (2,11) size 4x4 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                            RenderTableCell {TD} at (8,2) size 478x22 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=1 rs=1 cs=2]
+                              RenderImage {IMG} at (2,2) size 21x15 [bgcolor=#800080]
+                              RenderText {#text} at (23,4) size 16x16
+                                text run at (23,4) width 16: " "
+                              RenderInline {B} at (39,4) size 192x16
+                                RenderText {#text} at (39,4) size 192x16
+                                  text run at (39,4) width 192: "Yellow Pages"
+                              RenderText {#text} at (231,4) size 16x16
+                                text run at (231,4) width 16: " "
+                              RenderImage {IMG} at (247,2) size 21x15 [bgcolor=#800080]
+                              RenderText {#text} at (268,4) size 16x16
+                                text run at (268,4) width 16: " "
+                              RenderInline {B} at (284,4) size 176x16
+                                RenderText {#text} at (284,4) size 176x16
+                                  text run at (284,4) width 176: "White Pages"
+                              RenderText {#text} at (460,4) size 16x16
+                                text run at (460,4) width 16: " "
+                            RenderTableCell {TD} at (488,11) size 4x4 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=3 rs=1 cs=1]
+            RenderTableCell {TD} at (548,0) size 236x42 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=2 rs=1 cs=1]
+              RenderTable {TABLE} at (4,4) size 228x34
+                RenderTableSection {TBODY} at (0,0) size 228x34
+                  RenderTableRow {TR} at (0,2) size 228x30
+                    RenderTableCell {TD} at (2,2) size 224x30 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                      RenderTable {TABLE} at (2,2) size 220x26
+                        RenderTableSection {TBODY} at (0,0) size 220x26
+                          RenderTableRow {TR} at (0,2) size 220x22
+                            RenderTableCell {TD} at (2,2) size 216x22 [bgcolor=#FFA500] [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+                              RenderImage {IMG} at (2,2) size 212x18 [bgcolor=#800080]
+                              RenderText {#text} at (0,0) size 0x0

@@ -1,0 +1,10 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x172
+  RenderBlock {HTML} at (0,0) size 800x172
+    RenderBody {BODY} at (8,16) size 784x148
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "This test checks that getting computed style of"
+          text run at (0,16) width 480: "grid shorthand does not crash."
+      RenderGrid {DIV} at (0,48) size 784x100 [bgcolor=#808080]

@@ -31,9 +31,6 @@
 #include "LayoutShape.h"
 
 #include "BoxLayoutShape.h"
-#include "GraphicsContext.h"
-#include "ImageBuffer.h"
-#include "PixelBuffer.h"
 #include "PolygonLayoutShape.h"
 #include "RasterLayoutShape.h"
 #include "RectangleLayoutShape.h"
@@ -169,43 +166,15 @@ Ref<const LayoutShape> LayoutShape::createShape(const Style::BasicShape& basicSh
     return shape;
 }
 
-Ref<const LayoutShape> LayoutShape::createRasterShape(Image* image, float threshold, const LayoutRect& logicalImageRect, const LayoutRect& logicalMarginRect, WritingMode writingMode, float logicalMargin)
+Ref<const LayoutShape> LayoutShape::createRasterShape(std::span<const uint8_t> alpha, float threshold, const LayoutRect& logicalImageRect, const LayoutRect& logicalMarginRect, WritingMode writingMode, float logicalMargin)
 {
     ASSERT(logicalMarginRect.height() >= 0);
 
     auto snappedLogicalImageRect = snappedIntRect(logicalImageRect);
-    auto snappedPhysicalImageSize = writingMode.isHorizontal() ? snappedLogicalImageRect.size() : snappedLogicalImageRect.size().transposedSize();
     auto snappedLogicalMarginRect = snappedIntRect(logicalMarginRect);
     auto intervals = makeUnique<RasterShapeIntervals>(snappedLogicalMarginRect.height(), -snappedLogicalMarginRect.y());
-    // FIXME (149420): This buffer should not be unconditionally unaccelerated.
-    auto imageBuffer = ImageBuffer::create(snappedPhysicalImageSize, RenderingMode::Unaccelerated, RenderingPurpose::Unspecified, 1, DestinationColorSpace::SRGB(), PixelFormat::BGRA8);
 
-    auto createShape = [&]() {
-        auto rasterShape = adoptRef(*new RasterLayoutShape(WTF::move(intervals), snappedLogicalMarginRect.size()));
-        rasterShape->m_writingMode = writingMode;
-        rasterShape->m_margin = logicalMargin;
-        return rasterShape;
-    };
-
-    if (!imageBuffer)
-        return createShape();
-
-    GraphicsContext& graphicsContext = imageBuffer->context();
-    if (image)
-        graphicsContext.drawImage(*image, IntRect({ }, snappedPhysicalImageSize));
-
-    PixelBufferFormat format { AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColorSpace::SRGB() };
-    auto pixelBuffer = imageBuffer->getPixelBuffer(format, { { }, snappedPhysicalImageSize });
-
-    // We could get to a value where PixelBuffer could be nullptr because snappedPhysicalImageSize
-    // is huge and the data size overflows. Refer rdar://problem/61793884.
-    if (!pixelBuffer)
-        return createShape();
-
-    constexpr unsigned pixelArraySize = 4; // Each pixel is four bytes: RGBA.
-    constexpr unsigned alphaBitOffset = 3;
-
-    if (snappedLogicalImageRect.area() * pixelArraySize == pixelBuffer->bytes().size()) {
+    if (!alpha.empty() && snappedLogicalImageRect.area() == alpha.size()) {
         uint8_t alphaPixelThreshold = static_cast<uint8_t>(lroundf(clampTo<float>(threshold, 0, 1) * 255.0f));
 
         int minBufferY = std::max(0, snappedLogicalMarginRect.y() - snappedLogicalImageRect.y());
@@ -215,9 +184,8 @@ Ref<const LayoutShape> LayoutShape::createRasterShape(Image* image, float thresh
             int startX = -1;
             for (int x = 0; x < snappedLogicalImageRect.width(); ++x) {
                 size_t pixelPosition = writingMode.isHorizontal() ? snappedLogicalImageRect.width() * y + x : snappedLogicalImageRect.height() * (x + 1) - (y + 1);
-                uint8_t alpha = pixelBuffer->item(pixelPosition * pixelArraySize + alphaBitOffset);
 
-                bool alphaAboveThreshold = alpha > alphaPixelThreshold;
+                bool alphaAboveThreshold = alpha[pixelPosition] > alphaPixelThreshold;
                 if (startX == -1 && alphaAboveThreshold) {
                     startX = x;
                 } else if (startX != -1 && (!alphaAboveThreshold || x == snappedLogicalImageRect.width() - 1)) {
@@ -232,7 +200,10 @@ Ref<const LayoutShape> LayoutShape::createRasterShape(Image* image, float thresh
         }
     }
 
-    return createShape();
+    auto rasterShape = adoptRef(*new RasterLayoutShape(WTF::move(intervals), snappedLogicalMarginRect.size()));
+    rasterShape->m_writingMode = writingMode;
+    rasterShape->m_margin = logicalMargin;
+    return rasterShape;
 }
 
 Ref<const LayoutShape> LayoutShape::createBoxShape(const LayoutRoundedRect& roundedRect, WritingMode writingMode, float logicalMargin)

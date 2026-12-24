@@ -29,7 +29,6 @@
 #include "RenderWidget.h"
 
 #include "AXNotificationSink.h"
-#include "BackgroundPainter.h"
 #include "DocumentSecurityOrigin.h"
 #include "FloatRoundedRect.h"
 #include "HTMLFrameOwnerElement.h"
@@ -40,7 +39,6 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderLayer.h"
-#include "RenderLayerBacking.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"

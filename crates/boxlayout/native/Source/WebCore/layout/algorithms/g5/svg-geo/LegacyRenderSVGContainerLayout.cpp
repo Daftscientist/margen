@@ -29,7 +29,6 @@
 #include "config.h"
 #include "LegacyRenderSVGContainer.h"
 
-#include "GraphicsContext.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"

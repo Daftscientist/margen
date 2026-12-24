@@ -1,0 +1,13 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x188
+  RenderBlock {HTML} at (0,0) size 800x188
+    RenderBody {BODY} at (8,16) size 784x164
+      RenderBlock {P} at (0,0) size 784x16
+        RenderText {#text} at (0,0) size 752x16
+          text run at (0,0) width 752: "crbug.com/697317 - height >= 0 in LayoutBox.cpp"
+      RenderBlock {P} at (0,32) size 784x16
+        RenderText {#text} at (0,0) size 672x16
+          text run at (0,0) width 672: "This test has PASSED if it does not CRASH."
+      RenderGrid {DIV} at (0,64) size 784x100
+        RenderBlock {DIV} at (0,50) size 100x20

@@ -37,7 +37,6 @@
 #include "config.h"
 #include "RenderFragmentContainer.h"
 
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "IntRect.h"
 #include "LayoutRepainter.h"

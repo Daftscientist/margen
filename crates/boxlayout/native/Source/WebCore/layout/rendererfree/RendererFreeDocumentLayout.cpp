@@ -4,6 +4,7 @@
 #include "config.h"
 #include "RendererFreeDocumentLayout.h"
 
+#include "BlockFormattingState.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "Document.h"
@@ -934,6 +935,25 @@ const ElementBox* RendererFreeDocumentLayout::inlineFormattingContextRoot(const 
     return nullptr;
 }
 
+// The margins of the box itself. Its geometry has what is left of them after collapsing with other boxes' margins.
+static UsedVerticalMargin::NonCollapsedValues ownVerticalMargins(const LayoutState& layoutState, const ElementBox& box)
+{
+    // A table's vertical margins are on its wrapper box (see BoxTreeBuilder::appendTable).
+    auto& marginBox = box.isTableBox() ? box.parent() : box;
+    for (auto* root = marginBox.isInitialContainingBlock() ? nullptr : &marginBox.parent(); root; root = root->isInitialContainingBlock() ? nullptr : &root->parent()) {
+        if (!root->establishesFormattingContext())
+            continue;
+        if (root->establishesBlockFormattingContext() && layoutState.hasFormattingState(*root)) {
+            auto& formattingState = layoutState.formattingStateForBlockFormattingContext(*root);
+            if (formattingState.hasUsedVerticalMargin(marginBox))
+                return formattingState.usedVerticalMargin(marginBox).nonCollapsedValues;
+        }
+        break;
+    }
+    auto& geometry = layoutState.geometryForBox(marginBox);
+    return { geometry.marginBefore(), geometry.marginAfter() };
+}
+
 std::optional<RendererFreeDocumentLayout::BoxGeometry> RendererFreeDocumentLayout::boxGeometry(const Node& node) const
 {
     auto* box = dynamicDowncast<ElementBox>(m_boxForNode.get(&node));
@@ -941,13 +961,24 @@ std::optional<RendererFreeDocumentLayout::BoxGeometry> RendererFreeDocumentLayou
         return std::nullopt;
     auto& geometry = m_layoutState->geometryForBox(*box);
     auto topLeft = absoluteBorderBoxTopLeft(*box);
-    // A table's vertical margins are on its wrapper box (see BoxTreeBuilder::appendTable).
-    auto& verticalMargins = box->isTableBox() ? m_layoutState->geometryForBox(box->parent()) : geometry;
+    auto verticalMargins = ownVerticalMargins(*m_layoutState, *box);
+    auto paddingBefore = geometry.paddingBefore();
+    auto paddingAfter = geometry.paddingAfter();
+    if (box->isTableCell()) {
+        // Layout adds the space that aligns the content of the cell vertically to its padding.
+        auto containingBlockWidth = m_layoutState->geometryForBox(FormattingContext::containingBlock(*box)).contentBoxWidth();
+        paddingBefore = Style::evaluate<LayoutUnit>(box->style().paddingBefore(), containingBlockWidth, box->style().usedZoomForLength());
+        paddingAfter = Style::evaluate<LayoutUnit>(box->style().paddingAfter(), containingBlockWidth, box->style().usedZoomForLength());
+    } else if (box->isTableBody() || box->isTableHeader() || box->isTableFooter() || box->isTableRow()) {
+        // Row groups and rows have no padding (CSS 2 17.5); the table's border spacing is kept there.
+        paddingBefore = { };
+        paddingAfter = { };
+    }
     return BoxGeometry {
         { topLeft, LayoutSize { geometry.borderBoxWidth(), geometry.borderBoxHeight() } },
-        verticalMargins.marginBefore(), geometry.marginEnd(), verticalMargins.marginAfter(), geometry.marginStart(),
+        verticalMargins.before, geometry.marginEnd(), verticalMargins.after, geometry.marginStart(),
         geometry.borderBefore(), geometry.borderEnd(), geometry.borderAfter(), geometry.borderStart(),
-        geometry.paddingBefore(), geometry.paddingEnd(), geometry.paddingAfter(), geometry.paddingStart(),
+        paddingBefore, geometry.paddingEnd(), paddingAfter, geometry.paddingStart(),
     };
 }
 
@@ -1039,13 +1070,22 @@ RefPtr<Element> RendererFreeDocumentLayout::offsetParent(const Element& element)
     if (!box || element.document().documentElement() == &element || isBody(element))
         return nullptr;
     auto position = positioningStyle(*box).position();
-    if (position == PositionType::Fixed)
+    // A fixed box is placed against the viewport, or against an ancestor with a transform (or another property that makes it
+    // the containing block).
+    auto& positionedBox = box->isTableBox() ? static_cast<const Box&>(box->parent()) : *box;
+    CheckedPtr fixedContainingBlock = position == PositionType::Fixed ? &FormattingContext::containingBlock(positionedBox) : nullptr;
+    if (fixedContainingBlock && is<InitialContainingBlock>(*fixedContainingBlock))
         return nullptr;
     for (RefPtr ancestor = element.parentElement(); ancestor; ancestor = ancestor->parentElement()) {
         // An ancestor without a box (display: contents) is not a box the element is placed in.
         CheckedPtr ancestorBox = m_boxForNode.get(ancestor.get());
         if (!ancestorBox)
             continue;
+        if (fixedContainingBlock) {
+            if (ancestorBox == fixedContainingBlock)
+                return ancestor;
+            continue;
+        }
         if (isBody(*ancestor) || isContainingBlockForAbsolutelyPositionedBoxes(*ancestorBox))
             return ancestor;
         if (position == PositionType::Static && (ancestor->hasTagName(HTMLNames::tdTag) || ancestor->hasTagName(HTMLNames::thTag) || ancestor->hasTagName(HTMLNames::tableTag)))
@@ -1054,9 +1094,17 @@ RefPtr<Element> RendererFreeDocumentLayout::offsetParent(const Element& element)
     return nullptr;
 }
 
+// Extends `area` to the right and bottom edges of `rect`, also when `rect` has no width or no height.
+static void extendArea(LayoutRect& area, const LayoutRect& rect)
+{
+    area.shiftMaxXEdgeTo(std::max(area.maxX(), rect.maxX()));
+    area.shiftMaxYEdgeTo(std::max(area.maxY(), rect.maxY()));
+}
+
 // The scrollable overflow of `container`'s descendants that `scrollContainer` contains: their border boxes and the text
-// on their lines. A descendant that clips its own overflow contributes its border box only, and an out-of-flow box
-// whose containing block is outside the scroll container does not count.
+// on their lines. A descendant that clips its own overflow contributes its border box only. An out-of-flow box whose
+// containing block is outside the scroll container does not count, and neither does a float that is placed in a formatting
+// context outside it.
 void RendererFreeDocumentLayout::addScrollableOverflow(const ElementBox& container, const ElementBox& scrollContainer, LayoutRect& area) const
 {
     auto isInsideScrollContainer = [&](const Box& box) {
@@ -1076,7 +1124,7 @@ void RendererFreeDocumentLayout::addScrollableOverflow(const ElementBox& contain
                     continue;
                 auto rect = displayBox.visualRectIgnoringBlockDirection();
                 rect.moveBy(topLeft);
-                area.unite(LayoutRect { rect });
+                extendArea(area, LayoutRect { rect });
             }
         }
     }
@@ -1086,8 +1134,16 @@ void RendererFreeDocumentLayout::addScrollableOverflow(const ElementBox& contain
             continue;
         if (childBox->isOutOfFlowPositioned() && !isInsideScrollContainer(FormattingContext::containingBlock(*childBox)))
             continue;
-        if (auto borderBox = absoluteBorderBox(*childBox))
-            area.unite(*borderBox);
+        if (childBox->isFloatingPositioned()) {
+            const ElementBox* root = &container;
+            while (!root->establishesFormattingContext() && !is<InitialContainingBlock>(*root))
+                root = &root->parent();
+            if (!isInsideScrollContainer(*root))
+                continue;
+        }
+        // Of the boxes that are out of the flow, WebKit does not count those without a width or a height.
+        if (auto borderBox = absoluteBorderBox(*childBox); borderBox && (childBox->isInFlow() || !borderBox->isEmpty()))
+            extendArea(area, *borderBox);
         auto clipsOverflow = childBox->style().overflowX() != Overflow::Visible || childBox->style().overflowY() != Overflow::Visible;
         if (!clipsOverflow)
             addScrollableOverflow(*childBox, scrollContainer, area);
@@ -1152,6 +1208,11 @@ auto RendererFreeDocumentLayout::elementMetrics(const Node& node) const -> std::
     }
     auto offsetLeft = firstBorderBox.x() - origin.x();
     auto offsetTop = firstBorderBox.y() - origin.y();
+    // <body> has no offset (CSSOM View 7), and WebKit gives a line break none.
+    if (isBody(*element) || box->isLineBreakBox()) {
+        offsetLeft = { };
+        offsetTop = { };
+    }
     metrics.offsetLeft = offsetLeft.round();
     metrics.offsetTop = offsetTop.round();
     auto bounds = LayoutRect { metrics.boundingClientRect };
@@ -1168,8 +1229,10 @@ auto RendererFreeDocumentLayout::elementMetrics(const Node& node) const -> std::
         borderBox->width() - geometry.borderStart() - geometry.borderEnd(), borderBox->height() - geometry.borderBefore() - geometry.borderAfter() };
     metrics.clientLeft = geometry.borderStart().round();
     metrics.clientTop = geometry.borderBefore().round();
-    metrics.clientWidth = snappedSize(paddingBox.width(), paddingBox.x());
-    metrics.clientHeight = snappedSize(paddingBox.height(), paddingBox.y());
+    // The client size of a table is that of its wrapper box, which has no border.
+    auto& clientBox = box->isTableBox() ? *borderBox : paddingBox;
+    metrics.clientWidth = snappedSize(clientBox.width(), clientBox.x());
+    metrics.clientHeight = snappedSize(clientBox.height(), clientBox.y());
 
     // Element::clientWidth and scrollWidth: the root element (<body> in quirks mode) reports the viewport, and scrolls
     // the document.

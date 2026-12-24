@@ -1,0 +1,39 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x292
+  RenderBlock {HTML} at (0,0) size 800x292
+    RenderBody {BODY} at (0,16) size 800x276
+      RenderBlock {P} at (0,0) size 800x48
+        RenderText {#text} at (0,0) size 752x48
+          text run at (0,0) width 752: "Regresison test for bug 628565 - Ensure that we"
+          text run at (0,16) width 736: "get the same sizing results when doing several"
+          text run at (0,32) width 128: "layouts."
+      RenderGrid {DIV} at (0,64) size 160x60 [bgcolor=#808080] [border: (5px solid #000000)]
+        RenderBlock {DIV} at (5,5) size 50x50 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 50x50
+            text run at (0,0) width 50: "XX"
+            text run at (25,0) width 25: "X"
+        RenderBlock {DIV} at (55,5) size 100x50 [bgcolor=#00FF00]
+          RenderText {#text} at (0,0) size 100x25
+            text run at (0,0) width 100: "XX X"
+      RenderBlock (anonymous) at (0,124) size 800x16
+        RenderBR {BR} at (0,0) size 0x16
+      RenderGrid {DIV} at (0,140) size 110x60 [bgcolor=#808080] [border: (5px solid #000000)]
+        RenderBlock {DIV} at (5,5) size 50x50 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 50x50
+            text run at (0,0) width 50: "XX"
+            text run at (25,0) width 25: "X"
+        RenderBlock {DIV} at (55,5) size 50x50 [bgcolor=#00FF00]
+          RenderText {#text} at (0,0) size 50x50
+            text run at (0,0) width 50: "XX"
+            text run at (0,25) width 25: "X"
+      RenderBlock (anonymous) at (0,200) size 800x16
+        RenderBR {BR} at (0,0) size 0x16
+      RenderGrid {DIV} at (0,216) size 160x60 [bgcolor=#808080] [border: (5px solid #000000)]
+        RenderBlock {DIV} at (5,5) size 50x50 [bgcolor=#0000FF]
+          RenderText {#text} at (0,0) size 50x50
+            text run at (0,0) width 50: "XX"
+            text run at (25,0) width 25: "X"
+        RenderBlock {DIV} at (55,5) size 100x50 [bgcolor=#00FF00]
+          RenderText {#text} at (0,0) size 100x25
+            text run at (0,0) width 100: "XX X"

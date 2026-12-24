@@ -1,0 +1,15 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x294
+  RenderBlock {HTML} at (0,0) size 800x294
+    RenderBody {BODY} at (8,16) size 784x270
+      RenderBlock {P} at (0,0) size 784x54
+        RenderText {#text} at (0,0) size 736x54
+          text run at (0,0) width 736: "Test that changing grid tracks size forces the"
+          text run at (0,20) width 708: "grid items' to resolve percentage padding and"
+          text run at (0,38) width 96: "margin"
+      RenderGrid {DIV} at (0,70) size 400x200 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 200x200 [bgcolor=#0000FF]
+        RenderBlock {DIV} at (300,100) size 0x0 [bgcolor=#00FF00]
+        RenderBlock {DIV} at (40,140) size 40x40 [bgcolor=#800080]
+        RenderBlock {DIV} at (240,140) size 40x40 [bgcolor=#FFA500]

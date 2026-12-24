@@ -40,7 +40,6 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderLayer.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "ShadowRoot.h"
 #include "SliderThumbElement.h"

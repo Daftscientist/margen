@@ -30,7 +30,7 @@
 #include "HTMLNames.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <WebCore/NativeControlStageClients.h>
 
@@ -40,7 +40,7 @@ void RenderMeter::updateLogicalWidthImplementation()
 {
     RenderBox::updateLogicalWidth();
 
-    auto frameSize = theme().meterSizeForBounds(*this, snappedIntRect(borderBoxRectInContainer()));
+    auto frameSize = RenderTreeTheme::singleton().meterSizeForBounds(*this, snappedIntRect(borderBoxRectInContainer()));
     setLogicalWidth(LayoutUnit(isHorizontalWritingMode() ? frameSize.width() : frameSize.height()));
 }
 
@@ -52,7 +52,7 @@ RenderBox::LogicalExtentComputedValues RenderMeter::computeLogicalHeightImplemen
         frame.setHeight(computedValues.extent);
     else
         frame.setWidth(computedValues.extent);
-    auto frameSize = theme().meterSizeForBounds(*this, snappedIntRect(frame));
+    auto frameSize = RenderTreeTheme::singleton().meterSizeForBounds(*this, snappedIntRect(frame));
     computedValues.extent = isHorizontalWritingMode() ? frameSize.height() : frameSize.width();
     return computedValues;
 }

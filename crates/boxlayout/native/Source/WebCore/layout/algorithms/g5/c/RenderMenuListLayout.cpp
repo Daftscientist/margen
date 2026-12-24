@@ -39,13 +39,12 @@
 #include "HTMLSelectElement.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "NodeRenderStyle.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "TextRun.h"
 #include <math.h>
@@ -59,10 +58,10 @@ std::pair<LayoutUnit, LayoutUnit> RenderMenuList::computeIntrinsicLogicalWidthsI
     if (style().fieldSizing() == FieldSizing::Content)
         return RenderFlexibleBox::computeIntrinsicLogicalWidths();
 
-    auto minimumSize = LayoutUnit { theme().minimumMenuListSize(style()) };
+    auto minimumSize = LayoutUnit { RenderTreeTheme::singleton().minimumMenuListSize(style()) };
     auto maxLogicalWidth = shouldApplySizeContainment() ? minimumSize : std::max(LayoutUnit { m_optionsWidth }, minimumSize);
 
-    auto internalPadding = theme().popupInternalPaddingBox(style());
+    auto internalPadding = RenderTreeTheme::singleton().popupInternalPaddingBox(style());
     if (auto start = internalPadding.start(writingMode()).tryFixed())
         maxLogicalWidth += LayoutUnit(start->resolveZoom(style().usedZoomForLength()));
     if (auto end = internalPadding.end(writingMode()).tryFixed())
@@ -104,26 +103,5 @@ void RenderMenuList::computeIntrinsicLogicalWidthContributionsImplementation()
     clearContentLogicalWidthsInvalidation();
 }
 
-#if PLATFORM(IOS_FAMILY)
-void RenderMenuList::layoutImplementation()
-{
-    RenderFlexibleBox::layout();
-
-    // Ideally, we should not be adjusting styles during layout. However, for a
-    // pill-shaped appearance, the horizontal border radius is dependent on the
-    // computed height of the box. This means that the appearance cannot be declared
-    // prior to layout, since CSS only allows the horizontal border radius to be
-    // dependent on the computed width of the box.
-    //
-    // Ignoring the style's border radius and forcing a pill-shaped appearance at
-    // paint time is not an option, since focus rings and tap highlights will not
-    // use the correct border radius. Consequently, we need to adjust the border
-    // radius here.
-    //
-    // Note that similar adjustments are made in RenderSliderThumb, RenderButton
-    // and RenderTextControlSingleLine.
-    RenderThemeIOS::adjustRoundBorderRadius(mutableStyle(), *this);
-}
-#endif
 
 } // namespace WebCore

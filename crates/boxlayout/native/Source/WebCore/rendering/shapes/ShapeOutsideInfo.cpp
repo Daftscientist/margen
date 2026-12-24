@@ -35,10 +35,10 @@
 
 #include "BoxLayoutShape.h"
 #include "FloatingObjects.h"
-#include "NullGraphicsContext.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
+#include "RenderBoxStageClients.h"
 #include "RenderFragmentContainer.h"
 #include "RenderImage.h"
 #include "RenderView.h"
@@ -279,8 +279,17 @@ Ref<const LayoutShape> makeShapeForShapeOutside(const RenderBox& renderer)
             ASSERT(!styleImage->isPending());
             auto physicalImageSize = writingMode.isHorizontal() ? logicalImageSize : logicalImageSize.transposedSize();
 
-            RefPtr image = StyleImageRenderer(styleImage.get()).image(const_cast<RenderBox*>(&renderer), physicalImageSize, NullGraphicsContext());
-            return LayoutShape::createRasterShape(image.get(), shapeImageThreshold.value, logicalImageRect, logicalMarginRect, writingMode, logicalMargin);
+            auto pixelSize = snappedIntRect(logicalImageRect).size();
+            if (!writingMode.isHorizontal())
+                pixelSize = pixelSize.transposedSize();
+
+            // Only the paint stage can draw the image. Without one nothing is drawn, and the shape is empty.
+            Vector<uint8_t> alpha;
+            if (auto* services = renderStageServices(renderer)) {
+                if (auto* paintClient = services->family<RenderBoxPaintClient>().get())
+                    alpha = paintClient->shapeImageAlpha(renderer, styleImage.get(), physicalImageSize, pixelSize);
+            }
+            return LayoutShape::createRasterShape(alpha.span(), shapeImageThreshold.value, logicalImageRect, logicalMarginRect, writingMode, logicalMargin);
         },
         [&](const Style::ShapeOutside::ShapeBox&) {
             auto shapeRect = computeRoundedRectForBoxShape(shapeOutside.effectiveCSSBox(), renderer);

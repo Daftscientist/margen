@@ -1,0 +1,55 @@
+layer at (0,0) size 926x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x377
+  RenderBlock {HTML} at (0,0) size 800x377
+    RenderBody {BODY} at (8,21) size 784x348
+      RenderBlock {H1} at (0,0) size 784x64
+        RenderText {#text} at (0,0) size 704x64
+          text run at (0,0) width 704: "Vertical alignment and"
+          text run at (0,32) width 384: "table height"
+      RenderBlock {P} at (0,85) size 784x39
+        RenderText {#text} at (0,0) size 736x36
+          text run at (0,0) width 736: "In each of the following tables the cells with"
+          text run at (0,20) width 632: "'Data' should all have the same baseline:"
+      RenderTable {TABLE} at (0,139) size 918x105
+        RenderTableSection {TBODY} at (0,0) size 918x104
+          RenderTableRow {TR} at (0,2) size 918x100
+            RenderTableCell {TD} at (2,66) size 68x20 [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (2,66) size 64x16
+                text run at (2,2) width 64: "Data"
+            RenderTableCell {TD} at (72,41) size 196x52 [border: (1px solid #000000)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (2,41) size 192x48
+                text run at (2,2) width 192: "Data"
+            RenderTableCell {TD} at (270,2) size 388x100 [border: (1px solid #000000)] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (2,2) size 384x96
+                text run at (2,2) width 384: "Data"
+            RenderTableCell {TD} at (660,2) size 52x20 [border: (1px solid #000000)] [r=0 c=3 rs=1 cs=1]
+              RenderText {#text} at (2,2) size 48x16
+                text run at (2,2) width 48: "Top"
+            RenderTableCell {TD} at (714,42) size 100x20 [border: (1px solid #000000)] [r=0 c=4 rs=1 cs=1]
+              RenderText {#text} at (2,42) size 96x16
+                text run at (2,2) width 96: "Middle"
+            RenderTableCell {TD} at (816,82) size 100x20 [border: (1px solid #000000)] [r=0 c=5 rs=1 cs=1]
+              RenderText {#text} at (2,82) size 96x16
+                text run at (2,2) width 96: "Bottom"
+      RenderTable {TABLE} at (0,243) size 918x105
+        RenderTableSection {TBODY} at (0,0) size 918x104
+          RenderTableRow {TR} at (0,2) size 918x100
+            RenderTableCell {TD} at (2,2) size 52x20 [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderText {#text} at (2,2) size 48x16
+                text run at (2,2) width 48: "Top"
+            RenderTableCell {TD} at (56,42) size 100x20 [border: (1px solid #000000)] [r=0 c=1 rs=1 cs=1]
+              RenderText {#text} at (2,42) size 96x16
+                text run at (2,2) width 96: "Middle"
+            RenderTableCell {TD} at (158,82) size 100x20 [border: (1px solid #000000)] [r=0 c=2 rs=1 cs=1]
+              RenderText {#text} at (2,82) size 96x16
+                text run at (2,2) width 96: "Bottom"
+            RenderTableCell {TD} at (260,2) size 388x100 [border: (1px solid #000000)] [r=0 c=3 rs=1 cs=1]
+              RenderText {#text} at (2,2) size 384x96
+                text run at (2,2) width 384: "Data"
+            RenderTableCell {TD} at (650,66) size 68x20 [border: (1px solid #000000)] [r=0 c=4 rs=1 cs=1]
+              RenderText {#text} at (2,66) size 64x16
+                text run at (2,2) width 64: "Data"
+            RenderTableCell {TD} at (720,41) size 196x52 [border: (1px solid #000000)] [r=0 c=5 rs=1 cs=1]
+              RenderText {#text} at (2,41) size 192x48
+                text run at (2,2) width 192: "Data"

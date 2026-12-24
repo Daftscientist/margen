@@ -1,0 +1,64 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x299
+  RenderBlock {HTML} at (0,0) size 800x299
+    RenderBody {BODY} at (8,8) size 784x283
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 272x16
+          text run at (0,0) width 272: "Testcase for bug "
+        RenderInline {A} at (272,0) size 64x16 [color=#0000EE]
+          RenderText {#text} at (272,0) size 64x16
+            text run at (272,0) width 64: "4874"
+        RenderText {#text} at (0,0) size 720x32
+          text run at (336,0) width 352: " - Table with absolute"
+          text run at (0,16) width 720: "bottom positioning is positioned incorrectly."
+      RenderBlock {H1} at (0,53) size 784x33
+        RenderText {#text} at (0,0) size 320x32
+          text run at (0,0) width 320: "Look Down!"
+      RenderBlock {P} at (0,106) size 784x177
+        RenderText {#text} at (0,0) size 784x176
+          text run at (0,0) width 736: "At the bottom of the window you should see the"
+          text run at (0,16) width 464: "word \"Paragraph\" followed by "
+          text run at (464,16) width 176: "three boxes"
+          text run at (0,32) width 720: "containing text. The entire red border around"
+          text run at (0,48) width 256: "each box should "
+          text run at (256,48) width 528: "be visible without scrolling (the"
+          text run at (0,64) width 656: "window should not be scrollable at all). "
+          text run at (656,64) width 48: "The"
+          text run at (0,80) width 768: "three boxes should be aligned at the bottom with"
+          text run at (0,96) width 288: "the bottom of the "
+          text run at (288,96) width 464: "window. The text \"Tall table\""
+          text run at (0,112) width 672: "should be vertically centered in its box, "
+          text run at (672,112) width 80: "which"
+          text run at (0,128) width 752: "should be 50px tall. The other two boxes should"
+          text run at (0,144) width 336: "both be shorter than "
+          text run at (336,144) width 368: "50px, and have the same"
+          text run at (0,160) width 112: "height."
+layer at (120,550) size 120x50
+  RenderTable {TABLE} at (120,550) size 120x50 [border: (1px solid #FF0000)]
+    RenderTableSection {TBODY} at (1,1) size 118x48
+      RenderTableRow {TR} at (0,2) size 118x44
+        RenderTableCell {TD} at (2,7) size 114x34 [r=0 c=0 rs=1 cs=1]
+          RenderText {#text} at (1,6) size 80x32
+            text run at (1,1) width 64: "Tall"
+            text run at (1,17) width 80: "table"
+layer at (240,560) size 120x40
+  RenderTable {TABLE} at (240,560) size 120x40 [border: (1px solid #FF0000)]
+    RenderTableSection {TBODY} at (1,1) size 118x38
+      RenderTableRow {TR} at (0,2) size 118x34
+        RenderTableCell {TD} at (2,2) size 114x34 [r=0 c=0 rs=1 cs=1]
+          RenderText {#text} at (1,1) size 96x32
+            text run at (1,1) width 96: "Normal"
+            text run at (1,17) width 80: "table"
+layer at (360,560) size 120x40
+  RenderTable {TABLE} at (360,560) size 120x40 [border: (1px solid #FF0000)]
+    RenderTableSection {TBODY} at (1,1) size 118x38
+      RenderTableRow {TR} at (0,2) size 118x34
+        RenderTableCell {TD} at (2,2) size 114x34 [r=0 c=0 rs=1 cs=1]
+          RenderText {#text} at (1,1) size 80x32
+            text run at (1,1) width 80: "Short"
+            text run at (1,17) width 80: "table"
+layer at (0,584) size 144x16
+  RenderBlock (positioned) {P} at (0,584) size 144x16
+    RenderText {#text} at (0,0) size 144x16
+      text run at (0,0) width 144: "Paragraph"

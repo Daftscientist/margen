@@ -1,0 +1,8 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x116
+  RenderBlock {HTML} at (0,0) size 800x116
+    RenderBody {BODY} at (8,8) size 784x100
+      RenderGrid {DIV} at (0,0) size 200x100 [bgcolor=#008000]
+        RenderBlock {DIV} at (10,10) size 80x80 [bgcolor=#0000FF]
+          RenderBlock {DIV} at (5,5) size 20x20 [bgcolor=#FF0000]

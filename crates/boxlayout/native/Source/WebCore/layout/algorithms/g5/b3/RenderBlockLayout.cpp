@@ -76,9 +76,9 @@
 #include "RenderObjectInlines.h"
 #include "RenderTableCell.h"
 #include "RenderTextFragment.h"
-#include "RenderTheme.h"
 #include "RenderTreeBuilder.h"
 #include "RenderTreePosition.h"
+#include "RenderTreeTheme.h"
 #include "RenderView.h"
 #include "ScrollbarUpdateScope.h"
 #include "ShadowRoot.h"
@@ -1618,7 +1618,7 @@ LayoutSize RenderBlock::intrinsicSizeImplementation() const
     // CSS UI 4: widgets are replaced elements, but WebKit has them as RenderBlock with appearance (not RenderReplaced).
     // Provide intrinsic size from the theme so they participate in replaced-element sizing paths.
     auto zoom = style().evaluationTimeZoomEnabled() ? 1.0f : style().usedZoom();
-    auto controlSize = theme().controlSize(style().usedAppearance(), style().fontCascade(), { Style::PreferredSize { CSS::Keyword::Auto { } }, Style::PreferredSize { CSS::Keyword::Auto { } } }, zoom);
+    auto controlSize = RenderTreeTheme::singleton().controlSize(style().usedAppearance(), style().fontCascade(), { Style::PreferredSize { CSS::Keyword::Auto { } }, Style::PreferredSize { CSS::Keyword::Auto { } } }, zoom);
 
     auto width = LayoutUnit { };
     if (auto fixedWidth = controlSize.width().tryFixed())

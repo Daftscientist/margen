@@ -30,7 +30,6 @@
 #include "config.h"
 #include "RenderSVGContainer.h"
 
-#include "GraphicsContext.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"

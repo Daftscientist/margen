@@ -37,7 +37,6 @@
 
 #include "FloatPoint.h"
 #include "FloatQuad.h"
-#include "GraphicsContext.h"
 #include "HitTestRequest.h"
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"

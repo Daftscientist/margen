@@ -1,0 +1,13 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x120
+  RenderGrid {HTML} at (0,0) size 800x120
+    RenderGrid {HEAD} at (0,0) size 0x120
+    RenderGrid {BODY} at (8,8) size 644x104
+      RenderGrid {P} at (0,16) size 608x72
+        RenderBlock (anonymous) at (0,0) size 608x16
+          RenderText {#text} at (0,0) size 608x16
+            text run at (0,0) width 608: "This test passes if it does not crash."
+      RenderGrid {FIELDSET} at (610,0) size 32x104 [border: (2px groove #C0C0C0)]
+        RenderGrid {LEGEND} at (14,1) size 4x0
+          RenderGrid {DIV} at (2,0) size 0x0

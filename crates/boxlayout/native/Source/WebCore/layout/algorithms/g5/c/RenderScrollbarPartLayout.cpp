@@ -34,7 +34,6 @@
 #include "RenderScrollbarPart.h"
 #include "LocalFrameViewBase.h"
 
-#include "PaintInfo.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderScrollbar.h"

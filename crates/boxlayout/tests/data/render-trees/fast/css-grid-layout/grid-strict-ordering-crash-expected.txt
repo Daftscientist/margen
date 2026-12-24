@@ -1,0 +1,18 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x110
+  RenderBlock {HTML} at (0,0) size 800x110
+    RenderBody {BODY} at (8,16) size 784x86
+      RenderBlock {P} at (0,0) size 784x32
+        RenderInline {A} at (0,0) size 160x16 [color=#0000EE]
+          RenderText {#text} at (0,0) size 160x16
+            text run at (0,0) width 160: "Bug 108834"
+        RenderText {#text} at (0,0) size 672x32
+          text run at (160,0) width 512: ": [CSS Grid Layout] Heap-buffer-"
+          text run at (0,16) width 336: "overflow in std::sort"
+      RenderBlock {P} at (0,48) size 784x22
+        RenderText {#text} at (0,4) size 644x16
+          text run at (0,4) width 644: "This test has PASSED if it doesn't CRASH."
+      RenderGrid {DIV} at (0,86) size 784x0 [bgcolor=#808080]
+        RenderBlock {DIV} at (774,0) size 9x0
+        RenderBlock {DIV} at (0,0) size 8x0

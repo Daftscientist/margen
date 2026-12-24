@@ -1,0 +1,29 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock (anonymous) at (0,0) size 784x16
+        RenderText {#text} at (0,0) size 688x16
+          text run at (0,0) width 688: "The popup buttons below should not overlap."
+      RenderTable {TABLE} at (0,16) size 784x32
+        RenderTableSection {TBODY} at (0,0) size 784x32
+          RenderTableRow {TR} at (0,1) size 784x30
+            RenderTableCell {TD} at (1,1) size 4x30 [r=0 c=0 rs=1 cs=1]
+              RenderMenuList {SELECT} at (1,1) size 2x28 [bgcolor=#FFFFFF] [border: (1px solid #000000)]
+                RenderBlock {DIV} at (1,1) size 26x26
+                  RenderText {#text} at (5,5) size 48x16
+                    text run at (5,5) width 48: "one"
+            RenderTableCell {TD} at (6,1) size 4x30 [r=0 c=1 rs=1 cs=1]
+              RenderMenuList {SELECT} at (1,1) size 2x28 [bgcolor=#FFFFFF] [border: (1px solid #000000)]
+                RenderBlock {DIV} at (1,1) size 26x26
+                  RenderText {#text} at (5,5) size 48x16
+                    text run at (5,5) width 48: "two"
+            RenderTableCell {TD} at (11,1) size 4x30 [r=0 c=2 rs=1 cs=1]
+              RenderMenuList {SELECT} at (1,1) size 2x28 [bgcolor=#FFFFFF] [border: (1px solid #000000)]
+                RenderBlock {DIV} at (1,1) size 26x26
+                  RenderText {#text} at (5,5) size 80x16
+                    text run at (5,5) width 80: "three"
+            RenderTableCell {TD} at (16,7) size 767x18 [r=0 c=3 rs=1 cs=1]
+              RenderText {#text} at (1,7) size 16x16
+                text run at (1,1) width 16: " "

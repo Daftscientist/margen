@@ -14,6 +14,7 @@ WebCore/BlockMarginCollapse.h	Source/WebCore/layout/formattingContexts/block/Blo
 WebCore/BlockStepSizing.h	Source/WebCore/rendering/BlockStepSizing.h
 WebCore/BreakablePositions.h	Source/WebCore/rendering/BreakablePositions.h
 WebCore/BreakingContext.h	Source/WebCore/rendering/line/BreakingContext.h
+WebCore/DocumentGeometry.h	Source/WebCore/layout/DocumentGeometry.h
 WebCore/FixedTableLayout.h	Source/WebCore/rendering/FixedTableLayout.h
 WebCore/FlexFormattingContext.h	Source/WebCore/layout/formattingContexts/flex/FlexFormattingContext.h
 WebCore/FlexFormattingUtils.h	Source/WebCore/layout/formattingContexts/flex/FlexFormattingUtils.h
@@ -107,6 +108,7 @@ WebCore/RectangleLayoutShape.h	Source/WebCore/rendering/shapes/RectangleLayoutSh
 WebCore/RelayoutScopeForScrollbarChange.h	Source/WebCore/rendering/RelayoutScopeForScrollbarChange.h
 WebCore/RenderGridLayoutState.h	Source/WebCore/rendering/RenderGridLayoutState.h
 WebCore/RenderTextLayoutInlines.h	Source/WebCore/layout/algorithms/g5/i1/RenderTextLayoutInlines.h
+WebCore/RenderTreeDocumentLayout.h	Source/WebCore/layout/rendertree/RenderTreeDocumentLayout.h
 WebCore/RendererFreeDocumentLayout.h	Source/WebCore/layout/rendererfree/RendererFreeDocumentLayout.h
 WebCore/RubyFormattingContext.h	Source/WebCore/layout/formattingContexts/inline/ruby/RubyFormattingContext.h
 WebCore/SVGContainerLayout.h	Source/WebCore/rendering/svg/SVGContainerLayout.h

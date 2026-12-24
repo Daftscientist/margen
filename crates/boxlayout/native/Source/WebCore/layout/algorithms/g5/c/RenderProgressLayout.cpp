@@ -29,7 +29,7 @@
 #include "HTMLProgressElement.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementInlines.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -45,7 +45,7 @@ RenderBox::LogicalExtentComputedValues RenderProgress::computeLogicalHeightImple
         frame.setHeight(computedValues.extent);
     else
         frame.setWidth(computedValues.extent);
-    IntSize frameSize = theme().progressBarRectForBounds(*this, snappedIntRect(frame)).size();
+    IntSize frameSize = RenderTreeTheme::singleton().progressBarRectForBounds(*this, snappedIntRect(frame)).size();
     computedValues.extent = isHorizontalWritingMode() ? frameSize.height() : frameSize.width();
     return computedValues;
 }

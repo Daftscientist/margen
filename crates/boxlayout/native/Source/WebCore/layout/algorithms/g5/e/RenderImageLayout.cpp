@@ -34,14 +34,12 @@
 #include "RenderImage.h"
 
 #include "AXNotificationSink.h"
-#include "BitmapImage.h"
 #include "CachedImage.h"
 #include "CachedImageRendererInputs.h"
 #include "FontCache.h"
 #include "FontCascadeInlines.h"
 #include "DocumentEditing.h"
 #include "GeometryUtilities.h"
-#include "GraphicsContext.h"
 #include "HTMLAreaElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
@@ -54,8 +52,6 @@
 #include "InlineIteratorLineBox.h"
 #include "LineSelection.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
-#include "PaintInfo.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderChildIterator.h"
@@ -64,7 +60,6 @@
 #include "RenderFragmentedFlow.h"
 #include "RenderImageResource.h"
 #include "RenderObjectInlines.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
@@ -72,15 +67,11 @@
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
-#include "TextPainter.h"
 #include <wtf/StackStats.h>
 #include <wtf/TypeCasts.h>
 #include <wtf/TZoneMallocInlines.h>
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
 #include "MultiRepresentationHEICMetrics.h"
-#endif
-#if USE(CG)
-#include "PDFDocumentImage.h"
 #endif
 #if ENABLE(SPATIAL_IMAGE_CONTROLS)
 #include "SpatialImageControls.h"

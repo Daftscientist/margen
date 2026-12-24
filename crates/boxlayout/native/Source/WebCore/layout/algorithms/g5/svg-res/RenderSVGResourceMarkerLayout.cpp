@@ -32,8 +32,6 @@
 #include "Element.h"
 #include "ElementIterator.h"
 #include "FloatPoint.h"
-#include "Image.h"
-#include "ImageBuffer.h"
 #include "IntRect.h"
 #include "RenderLayer.h"
 #include "RenderLayerInlines.h"

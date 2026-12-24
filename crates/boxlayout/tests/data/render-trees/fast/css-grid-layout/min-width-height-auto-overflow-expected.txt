@@ -1,0 +1,45 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x562
+  RenderBlock {HTML} at (0,0) size 800x562
+    RenderBody {BODY} at (8,16) size 784x496
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 768x48
+          text run at (0,0) width 688: "This test checks that min-width|height auto"
+          text run at (0,16) width 768: "behavior for grid items only applies if overflow"
+          text run at (0,32) width 176: "is visible."
+      RenderBlock {P} at (0,64) size 784x32
+        RenderText {#text} at (0,0) size 736x32
+          text run at (0,0) width 736: "The test passes if you see three 50x50 squares"
+          text run at (0,16) width 368: "and one 100x100 square."
+      RenderGrid {DIV} at (50,146) size 50x50 [bgcolor=#808080]
+      RenderGrid {DIV} at (50,246) size 50x50 [bgcolor=#808080]
+      RenderGrid {DIV} at (50,346) size 50x50 [bgcolor=#808080]
+      RenderGrid {DIV} at (50,446) size 50x50 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 50x50
+          RenderText {#text} at (0,0) size 100x50
+            text run at (0,0) width 100: "XX"
+          RenderBR {BR} at (100,0) size 0x50
+          RenderText {#text} at (0,50) size 100x50
+            text run at (0,50) width 100: "XX"
+layer at (58,162) size 50x50 scrollWidth 100 scrollHeight 100
+  RenderBlock {DIV} at (0,0) size 50x50
+    RenderText {#text} at (0,0) size 100x50
+      text run at (0,0) width 100: "XX"
+    RenderBR {BR} at (100,0) size 0x50
+    RenderText {#text} at (0,50) size 100x50
+      text run at (0,50) width 100: "XX"
+layer at (58,262) size 50x50 clip at (58,262) size 35x35 scrollWidth 100 scrollHeight 100
+  RenderBlock {DIV} at (0,0) size 50x50
+    RenderText {#text} at (0,0) size 100x50
+      text run at (0,0) width 100: "XX"
+    RenderBR {BR} at (100,0) size 0x50
+    RenderText {#text} at (0,50) size 100x50
+      text run at (0,50) width 100: "XX"
+layer at (58,362) size 50x50 clip at (58,362) size 35x35 scrollWidth 100 scrollHeight 100
+  RenderBlock {DIV} at (0,0) size 50x50
+    RenderText {#text} at (0,0) size 100x50
+      text run at (0,0) width 100: "XX"
+    RenderBR {BR} at (100,0) size 0x50
+    RenderText {#text} at (0,50) size 100x50
+      text run at (0,50) width 100: "XX"

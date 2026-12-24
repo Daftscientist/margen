@@ -33,10 +33,8 @@
 #include "LegacyRenderSVGModelObjectInlines.h"
 
 #include "FloatQuad.h"
-#include "GraphicsContext.h"
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
-#include "ImageQualityController.h"
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGResource.h"
 #include "PointerEventsHitRules.h"

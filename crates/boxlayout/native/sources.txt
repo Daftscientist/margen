@@ -155,6 +155,7 @@ native/Source/WebCore/layout/layouttree/LayoutInitialContainingBlock.cpp
 native/Source/WebCore/layout/layouttree/LayoutInlineTextBox.cpp
 native/Source/WebCore/layout/layouttree/LayoutTreeBuilder.cpp
 native/Source/WebCore/layout/rendererfree/RendererFreeDocumentLayout.cpp
+native/Source/WebCore/layout/rendertree/RenderTreeDocumentLayout.cpp
 native/Source/WebCore/platform/text/Hyphenation.cpp
 native/Source/WebCore/platform/text/UnicodeHelpers.cpp
 native/Source/WebCore/rendering/AutoTableLayout.cpp

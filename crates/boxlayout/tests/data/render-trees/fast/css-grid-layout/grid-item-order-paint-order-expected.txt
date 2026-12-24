@@ -1,0 +1,18 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x310
+  RenderBlock {HTML} at (0,0) size 800x310
+    RenderBody {BODY} at (8,16) size 784x286
+      RenderBlock {P} at (0,0) size 784x38
+        RenderText {#text} at (0,4) size 728x34
+          text run at (0,4) width 728: "This test checks that 'order' changes the paint"
+          text run at (0,22) width 144: "ordering."
+      RenderBlock {P} at (0,54) size 784x16
+        RenderText {#text} at (0,0) size 608x16
+          text run at (0,0) width 608: "There should be 2 green squares below."
+      RenderGrid {DIV} at (0,86) size 100x100 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#008000]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#FF0000]
+      RenderGrid {DIV} at (0,186) size 100x100 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#008000]
+        RenderBlock {DIV} at (0,0) size 100x100 [bgcolor=#FF0000]

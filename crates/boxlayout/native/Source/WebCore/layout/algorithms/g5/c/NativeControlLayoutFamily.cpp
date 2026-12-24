@@ -48,10 +48,6 @@ public:
     void layout(RenderListBox& renderer) final { renderer.layoutImplementation(); }
     void layout(RenderListMarker& renderer) final { renderer.layoutImplementation(); }
     void layout(RenderScrollbarPart& renderer) final { renderer.layoutImplementation(); }
-#if PLATFORM(IOS_FAMILY)
-    void layout(RenderButton& renderer) final { renderer.layoutImplementation(); }
-    void layout(RenderMenuList& renderer) final { renderer.layoutImplementation(); }
-#endif
 };
 
 void installNativeControlLayoutFamily(RenderStageServices& services)

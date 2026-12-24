@@ -31,13 +31,11 @@
 #include "config.h"
 #include "RenderReplaced.h"
 
-#include "BackgroundPainter.h"
 #include "BorderShape.h"
 #include "DocumentMarkerController.h"
 #include "ElementRuleCollector.h"
 #include "FloatRoundedRect.h"
 #include "GeometryUtilities.h"
-#include "GraphicsContext.h"
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLParserIdioms.h"
@@ -48,7 +46,6 @@
 #include "LegacyRenderSVGRoot.h"
 #include "LineSelection.h"
 #include "PositionedLayoutConstraints.h"
-#include "PaintInfoInlines.h"
 #include "RenderBlock.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
@@ -61,7 +58,6 @@
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGRoot.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderedDocumentMarker.h"
 #include "SVGResources.h"
@@ -76,9 +72,6 @@
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/TypeCasts.h>
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
 #include <WebCore/RenderReplacedStageClients.h>
 
 namespace WebCore {
@@ -763,11 +756,6 @@ bool RenderReplaced::replacedMinMaxLogicalHeightComputesAsNone(const auto& logic
     // Note that the "height" case for replaced elements was handled by hasReplacedLogicalHeight, which is why
     // min and max-height are the only ones handled here.
     // FIXME: For now we put in a quirk for Apple Books until we can move them to viewport units.
-#if PLATFORM(COCOA)
-    // Allow min-max percentages in auto height blocks quirk.
-    if (WTF::CocoaApplication::isAppleBooks())
-        return false;
-#endif
     if (CheckedPtr containingBlock = containingBlockForAutoHeightDetection(logicalHeight))
         return containingBlock->hasAutoHeightOrContainingBlockWithAutoHeight();
     return false;

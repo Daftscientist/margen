@@ -34,7 +34,6 @@
 
 #include "DocumentHost.h"
 #include "FrameViewHost.h"
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGResource.h"

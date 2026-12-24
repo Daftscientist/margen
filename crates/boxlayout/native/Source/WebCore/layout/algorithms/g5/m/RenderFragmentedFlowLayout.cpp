@@ -44,10 +44,9 @@
 #include "RenderFragmentContainer.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TransformState.h"
@@ -220,7 +219,7 @@ void RenderFragmentedFlow::addFragmentsVisualOverflowFromTheme(const RenderBlock
         borderBox = fragment.rectFlowPortionForBox(block, borderBox);
 
         FloatRect inflatedRect = borderBox;
-        block.theme().adjustRepaintRect(block, inflatedRect);
+        RenderTreeTheme::singleton().adjustRepaintRect(block, inflatedRect);
 
         fragment.addVisualOverflowForBox(block, snappedIntRect(LayoutRect(inflatedRect)));
         if (&fragment == endFragment)

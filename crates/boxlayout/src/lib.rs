@@ -42,9 +42,14 @@ use domtree::{Document, Node};
 use margen_wtf::engine::NativePtr;
 use core::ffi::{c_char, c_int};
 
+mod tree;
+
+pub use tree::TreeLayout;
+
 // The native code calls the DOM, the style layer, the SVG classes, the CSS model, resources and the font backend; name
 // the crates so their static libraries are part of the link.
 extern crate cssparse;
+extern crate rendertree;
 extern crate resload;
 extern crate svgdom;
 extern crate fontcore;
@@ -71,7 +76,10 @@ pub enum LayoutError {
     /// The document has no viewport: give it one with [`cssstyle::set_viewport`]. The viewport is the initial
     /// containing block.
     NoViewport,
-    /// The document needs a box that this layout does not build yet; the text names the element and what it needs.
+    /// The document has a render tree already. [`TreeLayout`] builds the tree it lays out, because renderers find the layout
+    /// code when they are created.
+    HasRenderTree,
+    /// The document needs something that this layout cannot do; the text names the element and what it needs.
     Unsupported(String),
 }
 
@@ -79,6 +87,7 @@ impl core::fmt::Display for LayoutError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             LayoutError::NoViewport => write!(f, "the document has no viewport"),
+            LayoutError::HasRenderTree => write!(f, "the document has a render tree already"),
             LayoutError::Unsupported(what) => write!(f, "not supported yet: {what}"),
         }
     }
@@ -213,14 +222,20 @@ pub fn layout(document: &Document) -> Result<Layout, LayoutError> {
         match status {
             0 => Ok(Layout { raw }),
             2 => Err(LayoutError::NoViewport),
-            3 => {
-                let text = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(detail as *const u8, detail_len)).into_owned() };
-                unsafe { margen_boxlayout_string_free(detail) };
-                Err(LayoutError::Unsupported(text))
-            }
+            3 => Err(LayoutError::Unsupported(unsafe { take_string(detail, detail_len) })),
             _ => unreachable!("the node of a document is a document"),
         }
     })
+}
+
+/// Takes over a string the native side allocated.
+///
+/// # Safety
+/// `string` must be `length` bytes returned by a `margen_boxlayout_*` function.
+unsafe fn take_string(string: *mut c_char, length: usize) -> String {
+    let text = String::from_utf8_lossy(unsafe { core::slice::from_raw_parts(string as *const u8, length) }).into_owned();
+    unsafe { margen_boxlayout_string_free(string) };
+    text
 }
 
 impl Layout {

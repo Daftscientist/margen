@@ -45,7 +45,6 @@
 #include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
 #include "NodeRendererInlines.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
@@ -54,7 +53,6 @@
 #include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
 #include "RenderScrollbar.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleResolver.h"
@@ -263,11 +261,6 @@ void RenderTextControlSingleLine::layoutImplementation()
         }
     }
 
-#if PLATFORM(IOS_FAMILY)
-    // FIXME: We should not be adjusting styles during layout. <rdar://problem/7675493>
-    if (inputElement().isSearchField())
-        RenderThemeIOS::adjustRoundBorderRadius(mutableStyle(), *this);
-#endif
     if (innerTextSizeChanged && editing().isFocusedAndActive() && document().focusedElement() == &inputElement()) {
         // The caps lock indicator was hidden or shown. If it is now visible then it may be occluding
         // the current selection (say, the caret was after the last character in the text field).
@@ -278,14 +271,12 @@ void RenderTextControlSingleLine::layoutImplementation()
 
 float RenderTextControlSingleLine::getAverageCharWidthImplementation()
 {
-#if !PLATFORM(IOS_FAMILY)
     // Since Lucida Grande is the default font, we want this to match the width
     // of MS Shell Dlg, the default font for textareas in Firefox, Safari Win and
     // IE for some encodings (in IE, the default font is encoding specific).
     // 901 is the avgCharWidth value in the OS/2 table for MS Shell Dlg.
     if (style().fontCascade().firstFamily().name == "Lucida Grande"_s)
         return scaleEmToUnits(901);
-#endif
 
     return RenderTextControl::getAverageCharWidth();
 }
@@ -301,7 +292,6 @@ LayoutUnit RenderTextControlSingleLine::preferredContentLogicalWidthImplementati
 
     float maxCharWidth = 0.f;
 
-#if !PLATFORM(IOS_FAMILY)
     const auto& family = style().fontCascade().firstFamily().name;
     // Since Lucida Grande is the default font, we want this to match the width
     // of MS Shell Dlg, the default font for textareas in Firefox, Safari Win and
@@ -311,7 +301,6 @@ LayoutUnit RenderTextControlSingleLine::preferredContentLogicalWidthImplementati
         maxCharWidth = scaleEmToUnits(4027);
     else if (style().fontCascade().hasValidAverageCharWidth())
         maxCharWidth = roundf(style().fontCascade().primaryFont().maxCharWidth());
-#endif
 
     // For text inputs, IE adds some extra width.
     if (maxCharWidth > 0.f)

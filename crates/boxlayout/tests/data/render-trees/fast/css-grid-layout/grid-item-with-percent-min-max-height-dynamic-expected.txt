@@ -1,0 +1,14 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x508
+  RenderBlock {HTML} at (0,0) size 800x508
+    RenderBody {BODY} at (8,16) size 784x484
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 736x48
+          text run at (0,0) width 736: "Test that grid items with a percentage logical"
+          text run at (0,16) width 688: "min-height or max-height resolve their size"
+          text run at (0,32) width 144: "properly."
+      RenderGrid {DIV} at (0,64) size 784x210 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 50x35
+      RenderGrid {DIV} at (0,274) size 784x210 [bgcolor=#808080]
+        RenderBlock {DIV} at (0,0) size 50x35

@@ -32,8 +32,11 @@
 #include "GridLayoutUtils.h"
 #include "LayoutIntegrationBoxGeometryUpdater.h"
 #include "LayoutIntegrationBoxTreeUpdater.h"
+#include "RenderBoxInlines.h"
 #include "RenderGrid.h"
+#include "RenderObjectDocument.h"
 #include "RenderView.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleKeyword+Logging.h"
 #include "UsedTrackSizes.h"
 #include <wtf/CheckedPtr.h>

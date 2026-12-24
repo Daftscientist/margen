@@ -36,7 +36,6 @@
 #include "HTMLTextFormControlElement.h"
 #include "HitTestResult.h"
 #include "NodeRendererInlines.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -44,7 +43,7 @@
 #include "RenderFlexibleBox.h"
 #include "RenderText.h"
 #include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "ScrollbarTheme.h"
 #include "StyleCustomStyleResolvers+TextControls.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -152,7 +151,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderTextControl::computeIntrinsicLogicalWidt
     // Use average character width. Matches IE.
     auto minLogicalWidth = LayoutUnit { };
     auto maxLogicalWidth = preferredContentLogicalWidth(const_cast<RenderTextControl*>(this)->getAverageCharWidth());
-    maxLogicalWidth = RenderTheme::singleton().adjustedMaximumLogicalWidthForControl(style(), protect(textFormControlElement()), maxLogicalWidth);
+    maxLogicalWidth = RenderTreeTheme::singleton().adjustedMaximumLogicalWidthForControl(style(), protect(textFormControlElement()), maxLogicalWidth);
 
     auto& logicalWidth = style().logicalWidth();
     if (logicalWidth.isCalculated())

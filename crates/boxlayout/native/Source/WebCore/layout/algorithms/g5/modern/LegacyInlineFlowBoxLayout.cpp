@@ -31,9 +31,7 @@
 #include "Document.h"
 #include "FontCascade.h"
 #include "FontCascadeFonts.h"
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
-#include "InlineBoxPainter.h"
 #include "LegacyInlineTextBox.h"
 #include "LegacyRootInlineBox.h"
 #include "RenderBlock.h"
@@ -42,13 +40,12 @@
 #include "RenderInline.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
+#include "RenderSVGInlineText.h"
 #include "RenderTableCell.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "Text.h"
-#include "TextBoxPainter.h"
 #include <math.h>
 #include <wtf/TZoneMallocInlines.h>
 

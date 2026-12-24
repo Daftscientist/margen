@@ -53,6 +53,7 @@
 #include "config.h"
 #include "RenderLayerScrollableArea.h"
 
+#include "LayerTreeCompositor.h"
 #include "LocalFrameViewBase.h"
 #include "DocumentHost.h"
 #include "DocumentEditing.h"
@@ -66,7 +67,6 @@
 #include "ElementInlines.h"
 #include "ElementInlinesLight.h"
 #include "ElementRuleCollector.h"
-#include "GraphicsLayer.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
 #include "HitTestResult.h"
@@ -78,13 +78,10 @@
 #include "RenderElementInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderGeometryMap.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderScrollbar.h"
 #include "RenderScrollbarPart.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "ScrollAnchoringController.h"
 #include "ScrollAnimator.h"
@@ -201,8 +198,8 @@ void RenderLayerScrollableArea::computeHasCompositedScrollableOverflowImplementa
         paintParent->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
 
     m_hasCompositedScrollableOverflow = hasCompositedScrollableOverflow;
-    if (m_hasCompositedScrollableOverflow)
-        m_layer.compositor().layerGainedCompositedScrollableOverflow(m_layer);
+    if (auto* compositor = m_layer.layerTreeCompositor(); compositor && m_hasCompositedScrollableOverflow)
+        compositor->layerGainedCompositedScrollableOverflow(m_layer);
 }
 
 void RenderLayerScrollableArea::updateScrollbarPresenceAndState(std::optional<bool> hasHorizontalOverflow, std::optional<bool> hasVerticalOverflow)

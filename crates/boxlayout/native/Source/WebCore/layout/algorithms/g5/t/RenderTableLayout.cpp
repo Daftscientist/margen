@@ -36,8 +36,6 @@
 #include "RenderTable.h"
 
 #include "AutoTableLayout.h"
-#include "BackgroundPainter.h"
-#include "BorderPainter.h"
 #include "BorderShape.h"
 #include "CollapsedBorderValue.h"
 #include "Document.h"
@@ -47,7 +45,6 @@
 #include "InlineIteratorInlineBox.h"
 #include "LayoutRepainter.h"
 #include "LocalFrameViewBase.h"
-#include "PaintInfoInlines.h"
 #include "RenderBlockFlow.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"

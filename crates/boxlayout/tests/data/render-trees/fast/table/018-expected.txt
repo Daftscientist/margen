@@ -1,0 +1,45 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x576
+      RenderBlock (anonymous) at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 784x32
+          text run at (0,0) width 784: "This is a test for bug 3166276. Set the following"
+          text run at (0,16) width 352: "preferences to see it:"
+      RenderBlock {UL} at (0,48) size 784x32
+        RenderListItem {LI} at (40,0) size 744x16
+          RenderListMarker at (-16,0) size 6x16: bullet
+          RenderText {#text} at (0,0) size 560x16
+            text run at (0,0) width 560: "Proportional font -- Times 15 point"
+        RenderListItem {LI} at (40,16) size 744x16
+          RenderListMarker at (-16,0) size 6x16: bullet
+          RenderText {#text} at (0,0) size 560x16
+            text run at (0,0) width 560: "Fixed width font -- Monaco 11 point"
+      RenderBlock {P} at (0,96) size 784x122
+        RenderTable {TABLE} at (0,0) size 784x122 [border: (1px outset #000000)]
+          RenderTableSection {TBODY} at (1,1) size 782x120
+            RenderTableRow {TR} at (0,2) size 782x116
+              RenderTableCell {TD} at (2,2) size 778x116 [border: (1px inset #000000)] [r=0 c=0 rs=1 cs=1]
+                RenderText {#text} at (2,2) size 320x16
+                  text run at (2,2) width 320: "The following text: "
+                RenderInline {TT} at (322,2) size 176x16
+                  RenderText {#text} at (322,2) size 176x16
+                    text run at (322,2) width 176: "hello world"
+                RenderText {#text} at (2,2) size 768x112
+                  text run at (498,2) width 192: ", is written"
+                  text run at (2,18) width 752: "using the <tt> tag. It should show up as Monaco"
+                  text run at (2,34) width 768: "11 point, but instead it is showing up as Monaco"
+                  text run at (2,50) width 704: "15 point. The font is correct, but the point"
+                  text run at (2,66) width 704: "size is whatever is set for the proportional"
+                  text run at (2,82) width 768: "font. Note that this only happens to text inside"
+                  text run at (2,98) width 144: "a <table>"
+      RenderBlock {P} at (0,234) size 784x48
+        RenderText {#text} at (0,0) size 736x16
+          text run at (0,0) width 736: "Here is the same text again outside a <table>:"
+        RenderInline {TT} at (0,16) size 176x16
+          RenderText {#text} at (0,16) size 176x16
+            text run at (0,16) width 176: "hello world"
+        RenderText {#text} at (0,16) size 720x32
+          text run at (176,16) width 544: ". Notice it is displayed correctly"
+          text run at (0,32) width 64: "now."

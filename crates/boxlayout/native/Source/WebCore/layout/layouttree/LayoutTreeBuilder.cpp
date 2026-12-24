@@ -60,6 +60,7 @@
 #include "RenderTableCaption.h"
 #include "RenderTableCell.h"
 #include "RenderView.h"
+#include "RenderViewOf.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "TextUtil.h"
 #include "WidthIterator.h"
@@ -553,17 +554,17 @@ void showLayoutTree(const InitialContainingBlock& initialContainingBlock)
 void printLayoutTreeForLiveDocuments()
 {
     for (auto& document : Document::allDocuments()) {
-        if (!document->renderView())
+        CheckedPtr renderView = renderViewOf(document.get());
+        if (!renderView)
             continue;
         if (document->boundHost() && document->boundHost()->isMainFrame())
             fprintf(stderr, "----------------------main frame--------------------------\n");
         SAFE_FPRINTF(stderr, "%s\n", document->url().string().utf8());
         // FIXME: Need to find a way to output geometry without layout context.
-        auto& renderView = *document->renderView();
-        auto layoutTree = TreeBuilder::buildLayoutTree(renderView);
+        auto layoutTree = TreeBuilder::buildLayoutTree(*renderView);
         auto layoutState = LayoutState { document->securityOrigin(), LayoutIntegration::layoutQuirksMode(document.get()), LayoutIntegration::boxLayoutSettings(document.get()), layoutTree->root(), Layout::LayoutState::Type::Secondary, { }, { }, { }, { } };
 
-        LayoutContext(layoutState).layout(renderView.borderBoxSize());
+        LayoutContext(layoutState).layout(renderView->borderBoxSize());
         showLayoutTree(downcast<InitialContainingBlock>(layoutState.root()), &layoutState);
     }
 }

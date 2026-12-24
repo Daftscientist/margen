@@ -31,9 +31,13 @@
 #include "LayoutIntegrationCoverage.h"
 #include "RenderChildIterator.h"
 #include "RenderDescendantIterator.h"
+#include "RenderBoxInlines.h"
 #include "RenderGrid.h"
+#include "RenderObjectDocument.h"
 #include "RenderText.h"
 #include "RenderView.h"
+#include "RenderViewOf.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include <pal/Logging.h>
 #include <wtf/text/TextStream.h>
 
@@ -680,11 +684,12 @@ static Vector<const RenderGrid*> collectGridsForCurrentPage()
 {
     Vector<const RenderGrid*> grids;
     for (auto document : Document::allDocuments()) {
-        if (!document->renderView() || document->backForwardCacheState() != Document::NotInBackForwardCache)
+        CheckedPtr view = renderViewOf(document.get());
+        if (!view || document->backForwardCacheState() != Document::NotInBackForwardCache)
             continue;
         if (!document->isHTMLDocument() && !document->isXHTMLDocument())
             continue;
-        for (auto& descendant : descendantsOfType<RenderGrid>(*document->renderView()))
+        for (auto& descendant : descendantsOfType<RenderGrid>(*view))
             grids.append(&descendant);
     }
     return grids;
@@ -900,10 +905,11 @@ static void printLegacyGridReasons()
 bool canUseForGridLayout(const RenderGrid& renderGrid)
 {
 #ifndef NDEBUG
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static bool isRegistered = false;
+    if (!isRegistered) {
+        isRegistered = true;
         PAL::registerNotifyCallback("com.apple.WebKit.showLegacyGridReasons"_s, Function<void()> { printLegacyGridReasons });
-    });
+    }
 #endif
     auto reasons = gridLayoutAvoidanceReason(renderGrid, ReasonCollectionMode::FirstOnly);
     return reasons.isEmpty();

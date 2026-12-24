@@ -9,11 +9,12 @@ fn main() {
     // generated from.
     let ffi = margen_build::Ffi::new("boxlayout").dep("margen_domtree", "domtree::sys");
     let mut build = cc::Build::new();
-    // This crate's sources, then the native roots of the crates below it: computed style (cssstyle, and through it the DOM,
-    // svgdom with the layout box and line geometry headers, the CSS model, fonts, resources, the value crates and WTF).
-    // No render tree, page, painting or compositing header is on the include path.
+    // This crate's sources, then the native roots of the crates below it: the render tree, computed style (cssstyle, and
+    // through it the DOM, svgdom with the layout box and line geometry headers, the CSS model, fonts, resources, the value
+    // crates and WTF). No page, painting or compositing header is on the include path.
     margen_build::Native::new()
         .root(&native)
+        .dep("margen_rendertree")
         .dep("margen_cssstyle")
         .dep("margen_svgdom")
         .dep("margen_domtree")

@@ -268,10 +268,6 @@ void LocalFrameViewLayoutContext::performLayoutImplementation(bool canDeferUpdat
     if (m_firstLayout && !view().host().ownerElement())
         LOG_WITH_STREAM(Layout, stream << "LocalFrameView " << &view() << " elapsed time before first layout: " << document()->timeSinceDocumentCreation());
 #endif
-#if PLATFORM(IOS_FAMILY)
-    if (protect(view())->updateFixedPositionLayoutRect() && subtreeLayoutRoot())
-        convertSubtreeLayoutToFullLayout();
-#endif
     {
         SetForScope layoutPhase(m_layoutPhase, LayoutPhase::InPreLayout);
 

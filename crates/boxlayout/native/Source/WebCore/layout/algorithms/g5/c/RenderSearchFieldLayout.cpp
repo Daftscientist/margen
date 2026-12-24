@@ -47,7 +47,6 @@
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "SearchInputType.h"
 #include "StyleComputedStyle+SettersInlines.h"

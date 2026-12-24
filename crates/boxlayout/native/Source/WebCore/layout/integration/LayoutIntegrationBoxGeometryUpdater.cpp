@@ -63,7 +63,7 @@
 #include "RenderTableInlines.h"
 #include "RenderTextControlMultiLine.h"
 #include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "RenderViewTransitionCapture.h"
 #include "ShapeOutsideInfo.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
@@ -410,7 +410,7 @@ static std::optional<LayoutUnit> baselineForBox(const RenderBox& renderBox)
             // Fallback to the bottom of the attachment if there is no image.
             return borderBoxBottom - marginBefore;
         }
-        return rendererAttachment->theme().attachmentBaseline(*rendererAttachment) - marginBefore;
+        return RenderTreeTheme::singleton().attachmentBaseline(*rendererAttachment) - marginBefore;
     }
 #endif
 
@@ -483,8 +483,8 @@ static std::optional<LayoutUnit> baselineForBox(const RenderBox& renderBox)
 
     if (renderBox.element() && renderBox.element()->isFormControlElement()) {
         // For "leaf" theme objects like checkbox, let the theme decide what the baseline position is.
-        if (renderBox.style().hasUsedAppearance() && !renderBox.theme().isControlContainer(renderBox.style().usedAppearance()))
-            return renderBox.theme().baselinePosition(renderBox);
+        if (renderBox.style().hasUsedAppearance() && !RenderTreeTheme::singleton().isControlContainer(renderBox.style().usedAppearance()))
+            return RenderTreeTheme::singleton().baselinePosition(renderBox);
 
         // Non-RenderTextControlSingleLine input type like input type color.
         if (CheckedPtr container = dynamicDowncast<RenderBox>(renderBox.firstInFlowChild())) {
@@ -593,7 +593,7 @@ static inline void setIntegrationBaseline(const RenderBox& renderBox)
         auto* blockFlow = dynamicDowncast<RenderBlockFlow>(renderBox);
         if (!blockFlow)
             return false;
-        auto hasAppearance = blockFlow->style().hasUsedAppearance() && !blockFlow->theme().isControlContainer(blockFlow->style().usedAppearance());
+        auto hasAppearance = blockFlow->style().hasUsedAppearance() && !RenderTreeTheme::singleton().isControlContainer(blockFlow->style().usedAppearance());
         return hasAppearance || !blockFlow->childrenInline() || blockFlow->hasContentfulInlineOrBlockLine() || blockFlow->hasLineIfEmpty();
     };
 

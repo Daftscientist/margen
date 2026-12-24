@@ -1,0 +1,228 @@
+layer at (0,0) size 800x5644
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x5644
+  RenderBlock {HTML} at (0,0) size 800x5644
+    RenderBody {BODY} at (0,16) size 800x5608
+      RenderBlock {P} at (0,0) size 800x60
+        RenderText {#text} at (0,4) size 680x56
+          text run at (0,4) width 680: "This test checks that the 'stretch' value is"
+          text run at (0,26) width 639: "applied correctly for 'align' and 'justify'"
+          text run at (0,44) width 176: "properties."
+layer at (0,92) size 800x432
+  RenderBlock (relative positioned) {DIV} at (0,76) size 800x432
+    RenderBlock {P} at (0,0) size 800x16
+      RenderText {#text} at (0,0) size 672x16
+        text run at (0,0) width 672: "direction: LTR | margin: 4px 8px 12px 16px"
+layer at (0,124) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,32) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (16,4) size 76x184 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 75x60
+        text run at (0,0) width 75: "X X X"
+        text run at (0,15) width 75: "X X X"
+        text run at (0,30) width 75: "X X X"
+        text run at (0,45) width 15: "X"
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (116,204) size 76x184 [bgcolor=#FFA500]
+layer at (0,544) size 800x432
+  RenderBlock (relative positioned) {DIV} at (0,528) size 800x432
+    RenderBlock {P} at (0,0) size 800x16
+      RenderText {#text} at (0,0) size 688x16
+        text run at (0,0) width 688: "direction: LTR | border: 5px 10px 15px 20px"
+layer at (0,576) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,32) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#0000FF] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+      RenderText {#text} at (20,5) size 45x75
+        text run at (20,5) width 45: "X X"
+        text run at (20,20) width 45: "X X"
+        text run at (20,35) width 45: "X X"
+        text run at (20,50) width 45: "X X"
+        text run at (20,65) width 45: "X X"
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#FFA500] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+layer at (0,996) size 800x432
+  RenderBlock (relative positioned) {DIV} at (0,980) size 800x432
+    RenderBlock {P} at (0,0) size 800x16
+      RenderText {#text} at (0,0) size 672x16
+        text run at (0,0) width 672: "direction: LTR | padding: 4px 6px 8px 10px"
+layer at (0,1028) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,32) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#0000FF]
+      RenderText {#text} at (10,4) size 75x60
+        text run at (10,4) width 75: "X X X"
+        text run at (10,19) width 75: "X X X"
+        text run at (10,34) width 75: "X X X"
+        text run at (10,49) width 15: "X"
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#FFA500]
+layer at (0,1448) size 800x448
+  RenderBlock (relative positioned) {DIV} at (0,1432) size 800x448
+    RenderBlock {P} at (0,0) size 800x32
+      RenderText {#text} at (0,0) size 704x32
+        text run at (0,0) width 704: "direction: LTR | margin: 4px 8px 12px 16px |"
+        text run at (0,16) width 416: "border: 5px 10px 15px 20px"
+layer at (0,1496) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,48) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (16,4) size 76x184 [bgcolor=#0000FF] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+      RenderText {#text} at (20,5) size 45x75
+        text run at (20,5) width 45: "X X"
+        text run at (20,20) width 45: "X X"
+        text run at (20,35) width 45: "X X"
+        text run at (20,50) width 45: "X X"
+        text run at (20,65) width 45: "X X"
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (116,204) size 76x184 [bgcolor=#FFA500] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+layer at (0,1916) size 800x448
+  RenderBlock (relative positioned) {DIV} at (0,1900) size 800x448
+    RenderBlock {P} at (0,0) size 800x32
+      RenderText {#text} at (0,0) size 704x32
+        text run at (0,0) width 704: "direction: LTR | margin: 4px 8px 12px 16px |"
+        text run at (0,16) width 400: "padding: 4px 6px 8px 10px"
+layer at (0,1964) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,48) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (16,4) size 76x184 [bgcolor=#0000FF]
+      RenderText {#text} at (10,4) size 45x75
+        text run at (10,4) width 45: "X X"
+        text run at (10,19) width 45: "X X"
+        text run at (10,34) width 45: "X X"
+        text run at (10,49) width 45: "X X"
+        text run at (10,64) width 45: "X X"
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (116,204) size 76x184 [bgcolor=#FFA500]
+layer at (0,2384) size 800x464
+  RenderBlock (relative positioned) {DIV} at (0,2368) size 800x464
+    RenderBlock {P} at (0,0) size 800x48
+      RenderText {#text} at (0,0) size 784x48
+        text run at (0,0) width 704: "direction: LTR | margin: 4px 8px 12px 16px |"
+        text run at (0,16) width 784: "border: 5px 10px 15px 20px | padding: 4px 6px 8px"
+        text run at (0,32) width 64: "10px"
+layer at (0,2448) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,64) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (16,4) size 76x184 [bgcolor=#0000FF] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+      RenderText {#text} at (30,9) size 15x150
+        text run at (30,9) width 15: "X"
+        text run at (30,24) width 15: "X"
+        text run at (30,39) width 15: "X"
+        text run at (30,54) width 15: "X"
+        text run at (30,69) width 15: "X"
+        text run at (30,84) width 15: "X"
+        text run at (30,99) width 15: "X"
+        text run at (30,114) width 15: "X"
+        text run at (30,129) width 15: "X"
+        text run at (30,144) width 15: "X"
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (116,204) size 76x184 [bgcolor=#FFA500] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+layer at (0,2868) size 800x432
+  RenderBlock (relative positioned) {DIV} at (0,2852) size 800x432
+    RenderBlock {P} at (0,0) size 800x16
+      RenderText {#text} at (0,0) size 672x16
+        text run at (0,0) width 672: "direction: RTL | margin: 4px 8px 12px 16px"
+layer at (0,2900) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,32) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (116,4) size 76x184 [bgcolor=#0000FF]
+      RenderText {#text} at (1,0) size 75x60
+        text run at (1,0) width 75: "X X X"
+        text run at (1,15) width 75: "X X X"
+        text run at (1,30) width 75: "X X X"
+        text run at (61,45) width 15: "X"
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (16,204) size 76x184 [bgcolor=#FFA500]
+layer at (0,3320) size 800x432
+  RenderBlock (relative positioned) {DIV} at (0,3304) size 800x432
+    RenderBlock {P} at (0,0) size 800x16
+      RenderText {#text} at (0,0) size 688x16
+        text run at (0,0) width 688: "direction: RTL | border: 5px 10px 15px 20px"
+layer at (0,3352) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,32) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#0000FF] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+      RenderText {#text} at (45,5) size 45x75
+        text run at (45,5) width 45: "X X"
+        text run at (45,20) width 45: "X X"
+        text run at (45,35) width 45: "X X"
+        text run at (45,50) width 45: "X X"
+        text run at (45,65) width 45: "X X"
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#FFA500] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+layer at (0,3772) size 800x432
+  RenderBlock (relative positioned) {DIV} at (0,3756) size 800x432
+    RenderBlock {P} at (0,0) size 800x16
+      RenderText {#text} at (0,0) size 672x16
+        text run at (0,0) width 672: "direction: RTL | padding: 4px 6px 8px 10px"
+layer at (0,3804) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,32) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (100,0) size 100x200 [bgcolor=#0000FF]
+      RenderText {#text} at (19,4) size 75x60
+        text run at (19,4) width 75: "X X X"
+        text run at (19,19) width 75: "X X X"
+        text run at (19,34) width 75: "X X X"
+        text run at (79,49) width 15: "X"
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (0,200) size 100x200 [bgcolor=#FFA500]
+layer at (0,4224) size 800x448
+  RenderBlock (relative positioned) {DIV} at (0,4208) size 800x448
+    RenderBlock {P} at (0,0) size 800x32
+      RenderText {#text} at (0,0) size 704x32
+        text run at (0,0) width 704: "direction: RTL | margin: 4px 8px 12px 16px |"
+        text run at (0,16) width 416: "border: 5px 10px 15px 20px"
+layer at (0,4272) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,48) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (116,4) size 76x184 [bgcolor=#0000FF] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+      RenderText {#text} at (21,5) size 45x75
+        text run at (21,5) width 45: "X X"
+        text run at (21,20) width 45: "X X"
+        text run at (21,35) width 45: "X X"
+        text run at (21,50) width 45: "X X"
+        text run at (21,65) width 45: "X X"
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (16,204) size 76x184 [bgcolor=#FFA500] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+layer at (0,4692) size 800x448
+  RenderBlock (relative positioned) {DIV} at (0,4676) size 800x448
+    RenderBlock {P} at (0,0) size 800x32
+      RenderText {#text} at (0,0) size 704x32
+        text run at (0,0) width 704: "direction: RTL | margin: 4px 8px 12px 16px |"
+        text run at (0,16) width 400: "padding: 4px 6px 8px 10px"
+layer at (0,4740) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,48) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (116,4) size 76x184 [bgcolor=#0000FF]
+      RenderText {#text} at (25,4) size 45x75
+        text run at (25,4) width 45: "X X"
+        text run at (25,19) width 45: "X X"
+        text run at (25,34) width 45: "X X"
+        text run at (25,49) width 45: "X X"
+        text run at (25,64) width 45: "X X"
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (16,204) size 76x184 [bgcolor=#FFA500]
+layer at (0,5160) size 800x464
+  RenderBlock (relative positioned) {DIV} at (0,5144) size 800x464
+    RenderBlock {P} at (0,0) size 800x48
+      RenderText {#text} at (0,0) size 784x48
+        text run at (0,0) width 704: "direction: RTL | margin: 4px 8px 12px 16px |"
+        text run at (0,16) width 784: "border: 5px 10px 15px 20px | padding: 4px 6px 8px"
+        text run at (0,32) width 64: "10px"
+layer at (0,5224) size 200x400
+  RenderGrid (relative positioned) {DIV} at (0,64) size 200x400 [bgcolor=#808080]
+    RenderBlock {DIV} at (116,4) size 76x184 [bgcolor=#0000FF] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]
+      RenderText {#text} at (45,9) size 15x150
+        text run at (45,9) width 15: "X"
+        text run at (45,24) width 15: "X"
+        text run at (45,39) width 15: "X"
+        text run at (45,54) width 15: "X"
+        text run at (45,69) width 15: "X"
+        text run at (45,84) width 15: "X"
+        text run at (45,99) width 15: "X"
+        text run at (45,114) width 15: "X"
+        text run at (45,129) width 15: "X"
+        text run at (45,144) width 15: "X"
+    RenderBlock {DIV} at (0,0) size 100x200 [bgcolor=#00FF00]
+    RenderBlock {DIV} at (100,200) size 100x200 [bgcolor=#800080]
+    RenderBlock {DIV} at (16,204) size 76x184 [bgcolor=#FFA500] [border: (5px dotted #000000) (10px dotted #000000) (15px dotted #000000) (20px dotted #000000)]

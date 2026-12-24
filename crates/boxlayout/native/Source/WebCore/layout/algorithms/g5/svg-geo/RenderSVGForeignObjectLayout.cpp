@@ -29,7 +29,6 @@
 #include "RenderSVGForeignObject.h"
 #include "RenderObjectNode.h"
 
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "RenderBoxModelObjectInlines.h"

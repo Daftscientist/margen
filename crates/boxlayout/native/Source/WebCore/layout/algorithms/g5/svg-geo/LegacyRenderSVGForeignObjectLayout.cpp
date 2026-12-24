@@ -27,7 +27,6 @@
 #include "config.h"
 #include "LegacyRenderSVGForeignObject.h"
 
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGResource.h"

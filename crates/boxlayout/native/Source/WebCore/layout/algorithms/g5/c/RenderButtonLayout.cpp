@@ -28,17 +28,14 @@
 #include "RenderButton.h"
 
 #include "Document.h"
-#include "GraphicsContext.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "LayoutIntegrationLineLayout.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementInlines.h"
-#include "RenderTheme.h"
 #include "RenderTreeBuilder.h"
 #include "RenderViewOf.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -47,14 +44,5 @@
 
 namespace WebCore {
 
-#if PLATFORM(IOS_FAMILY)
-void RenderButton::layoutImplementation()
-{
-    RenderFlexibleBox::layout();
-
-    // FIXME: We should not be adjusting styles during layout. See <rdar://problem/7675493>.
-    RenderThemeIOS::adjustRoundBorderRadius(mutableStyle(), *this);
-}
-#endif
 
 } // namespace WebCore

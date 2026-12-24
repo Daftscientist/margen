@@ -1,0 +1,110 @@
+<!DOCTYPE html><style>* { font-family: Ahem !important } ::-webkit-scrollbar { width: 15px; height: 15px } html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0 }</style>
+<html>
+<head>
+
+<style>
+.grid {
+    grid-template-areas: "firstArea secondArea"
+                                 "thirdArea thirdArea";
+
+    grid-template-columns: [first nav] 10px 10px;
+    grid-template-rows: [last] 10px 10px;
+}
+
+.gridItemWithPositiveInteger {
+    grid-column: 10;
+    grid-row: 15;
+}
+.gridItemWithNegativeInteger {
+    grid-column: -10;
+    grid-row: -15;
+}
+.gridItemWithAuto {
+    grid-column: auto;
+    grid-row: auto;
+}
+.gridItemWith2Integer {
+    grid-column: 10 / 15;
+    grid-row: 5 / 5;
+}
+.gridItemWithNegativePositiveInteger {
+    grid-column: 10 / -10;
+    grid-row: -8 / 5;
+}
+.gridItemWithBeforeSpan {
+    grid-column: span 2 / 4;
+    grid-row: 3 / span 5;
+}
+.gridItemWithAfterSpan {
+    grid-column: 2 span / 4;
+    grid-row: 3 / 5 span;
+}
+.gridItemWith2OnlySpan {
+    grid-column: span / span;
+    grid-row: span / span;
+}
+.gridItemWith2Auto {
+    grid-column: auto / auto;
+    grid-row: auto / auto;
+}
+.gridItemWithBothLongHand {
+    grid-column-end: 11;
+    grid-row-start: 4;
+}
+.gridItemWithNoSpace {
+    grid-column: auto/1;
+    grid-row: 5/auto;
+}
+.gridItemWithCustomIdent {
+    grid-column: first;
+    grid-row: last;
+}
+.gridItemWithNonExistingCustomIdent {
+    grid-column: nav;
+    grid-row: foo;
+}
+.gridItemWithSpanCustomIdent {
+    grid-column: 1 /span first;
+    grid-row: -1 / span last;
+}
+.gridItemWithSpanNumberCustomIdent {
+    grid-column: 1 /span 3 first;
+    grid-row: -1 / last 2 span ;
+}
+.gridItemWithSingleNamedGridArea {
+    grid-column: thirdArea;
+    grid-row: firstArea;
+}
+.gridItemWithNamedGridAreaAndSpan {
+    grid-column: thirdArea / span 1;
+    grid-row: firstArea / span 2;
+}
+</style>
+
+</head>
+<body>
+<div class="grid">
+    <!-- The first has no properties set on it. -->
+    <div id="gridItemWithNoCSSRule"></div>
+    <div class="gridItemWithPositiveInteger" id="gridItemWithPositiveInteger"></div>
+    <div class="gridItemWithNegativeInteger" id="gridItemWithNegativeInteger"></div>
+    <div class="gridItemWithAuto" id="gridItemWithAutoElement"></div>
+    <div class="gridItemWith2Integer" id="gridItemWith2IntegerElement"></div>
+    <div class="gridItemWithNegativePositiveInteger" id="gridItemWithNegativePositiveIntegerElement"></div>
+    <div class="gridItemWith2Auto" id="gridItemWith2AutoElement"></div>
+    <div class="gridItemWithBeforeSpan" id="gridItemWithBeforeSpanElement"></div>
+    <div class="gridItemWithAfterSpan" id="gridItemWithAfterSpanElement"></div>
+    <div class="gridItemWith2OnlySpan" id="gridItemWith2OnlySpanElement"></div>
+    <div class="gridItemWithNegativePositiveInteger gridItemWithBothLongHand" id="gridItemWithBothShortLongHandElement"></div>
+    <div class="gridItemWithNoSpace" id="gridItemWithNoSpaceElement"></div>
+    <div class="gridItemWithCustomIdent" id="gridItemWithCustomIdent"></div>
+    <div class="gridItemWithNonExistingCustomIdent" id="gridItemWithNonExistingCustomIdent"></div>
+    <div class="gridItemWithSpanCustomIdent" id="gridItemWithSpanCustomIdent"></div>
+    <div class="gridItemWithSpanNumberCustomIdent" id="gridItemWithSpanNumberCustomIdent"></div>
+    <div class="gridItemWithSingleNamedGridArea" id="gridItemWithSingleNamedGridArea"></div>
+    <div class="gridItemWithNamedGridAreaAndSpan" id="gridItemWithNamedGridAreaAndSpan"></div>
+</div>
+
+
+</body>
+</html>

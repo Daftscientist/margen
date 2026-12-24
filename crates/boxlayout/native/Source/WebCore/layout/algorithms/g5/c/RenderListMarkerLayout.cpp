@@ -42,8 +42,6 @@
 #include "FontCascade.h"
 #include "FontCascadeInlines.h"
 #include "FontCascadeDescription.h"
-#include "GraphicsContext.h"
-#include "PaintInfoInlines.h"
 #include "RenderBlockFlow.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"

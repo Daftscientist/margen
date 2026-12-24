@@ -55,11 +55,8 @@
 #include "config.h"
 #include "RenderLayer.h"
 
-#include "AccessibilityRegionContext.h"
-#include "BitmapImage.h"
 #include "BorderShape.h"
 #include "BoxLayoutShape.h"
-#include "CSSFilterRenderer.h"
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"
 #include "DebugOverlayRegions.h"
@@ -68,15 +65,10 @@
 #include "DocumentMarkerController.h"
 #include "Element.h"
 #include "ElementInlines.h"
-#include "FEColorMatrix.h"
-#include "FEMerge.h"
 #include "FloatConversion.h"
 #include "FloatPoint3D.h"
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
-#include "Gradient.h"
-#include "GraphicsContext.h"
-#include "GraphicsLayer.h"
 #include "HTMLFormControlElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLNames.h"
@@ -84,6 +76,7 @@
 #include "HitTestResult.h"
 #include "HitTestingTransformState.h"
 #include "ImageDocument.h"
+#include "LayerTreeCompositor.h"
 #include "LegacyRenderSVGForeignObject.h"
 #include "LegacyRenderSVGImage.h"
 #include "LegacyRenderSVGResourceClipper.h"
@@ -104,9 +97,6 @@
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
-#include "RenderLayerFilters.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerModelObjectInlines.h"
 #include "RenderLayerSVGAdditionsInlines.h"
@@ -128,10 +118,10 @@
 #include "RenderTableCell.h"
 #include "RenderTableRow.h"
 #include "RenderText.h"
-#include "RenderTheme.h"
 #include "RenderTreeAsText.h"
 #include "RenderTreeMutationDisallowedScope.h"
 #include "RenderView.h"
+#include "RenderWidget.h"
 #include "SVGClipPathElement.h"
 #include "SVGFilterElement.h"
 #include "SVGNames.h"
@@ -143,7 +133,6 @@
 #include "ScrollingNodeRegistry.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
-#include "SourceGraphic.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleAttributeMutationScope.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -156,7 +145,6 @@
 #include "Styleable.h"
 #include "StyleableRenderAdapter.h"
 #include "TransformOperationData.h"
-#include "TransformPaintScope.h"
 #include "TransformationMatrix.h"
 #include "ViewTransition.h"
 #include <WebCore/RenderLayerStageClients.h>
@@ -509,7 +497,9 @@ void RenderLayer::recursiveUpdateLayerPositions(OptionSet<UpdateLayerPositionsFl
     }
 
     if (renderer().isFixedPositioned() && renderer().settings().acceleratedCompositingForFixedPositionEnabled()) {
-        bool intersectsViewport = compositor().fixedLayerIntersectsViewport(*this);
+        // Without a compositor no layer gets a backing, and the answer decides nothing.
+        auto* compositor = layerTreeCompositor();
+        bool intersectsViewport = compositor && compositor->fixedLayerIntersectsViewport(*this);
         LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, intersectsViewport == m_isFixedIntersectingViewport);
         if (intersectsViewport != m_isFixedIntersectingViewport) {
             m_isFixedIntersectingViewport = intersectsViewport;
@@ -520,7 +510,7 @@ void RenderLayer::recursiveUpdateLayerPositions(OptionSet<UpdateLayerPositionsFl
     LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !flags.contains(ContainingClippingLayerChangedSize));
     LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !flags.contains(NeedsFullRepaintInBacking));
     if (mode == Write && isComposited())
-        backing()->updateAfterLayout(flags.contains(ContainingClippingLayerChangedSize), flags.contains(NeedsFullRepaintInBacking));
+        layerBacking()->updateAfterLayout(flags.contains(ContainingClippingLayerChangedSize), flags.contains(NeedsFullRepaintInBacking));
 
     LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, m_layerPositionDirtyBits.isEmpty());
     ASSERT(m_backingProviderLayer == m_backingProviderLayerAtEndOfCompositingUpdate);
@@ -664,8 +654,8 @@ bool RenderLayer::updateLayerPosition(OptionSet<UpdateLayerPositionsFlag>* flags
         if (flags && renderer().hasNonVisibleOverflow())
             flags->add(ContainingClippingLayerChangedSize);
 
-        // Trigger RenderLayerCompositor::requiresCompositingForFrame() which depends on the contentBoxRect size.
-        if (compositor().hasCompositedWidgetContents(renderer()))
+        // Whether a frame's content is composited depends on the size of its content box.
+        if (auto* widget = dynamicDowncast<RenderWidget>(renderer()); widget && widget->requiresAcceleratedCompositing())
             setNeedsPostLayoutCompositingUpdate();
     }
 
@@ -732,7 +722,7 @@ bool RenderLayer::updateLayerPosition(OptionSet<UpdateLayerPositionsFlag>* flags
     LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, oldContentsScrollingScope == m_contentsScrollingScope);
     setLocation(localPoint);
     
-    if (geometryChanged && compositor().hasContentCompositingLayers()) {
+    if (auto* compositor = layerTreeCompositor(); geometryChanged && compositor && compositor->hasContentCompositingLayers()) {
         if (isComposited())
             setNeedsCompositingGeometryUpdate();
         // This layer's footprint can affect the location of a composited descendant (which may be a sibling in z-order),

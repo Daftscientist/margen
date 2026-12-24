@@ -1,0 +1,31 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (354,0) size 446x600
+  RenderBlock {HTML} at (0,0) size 446x600
+    RenderBody {BODY} at (16,8) size 398x584
+      RenderBlock {P} at (0,0) size 96x584
+        RenderText {#text} at (0,0) size 16x480
+          text run at (0,0) width 480: "The black border below should "
+        RenderInline {I} at (0,480) size 16x48
+          RenderText {#text} at (0,480) size 16x48
+            text run at (0,480) width 48: "not"
+        RenderText {#text} at (16,0) size 48x544
+          text run at (16,0) width 544: "cut through the top left corner of"
+          text run at (32,0) width 464: "the blue border. It would cut"
+          text run at (48,0) width 544: "through with our old behavior, but"
+        RenderInline {A} at (64,0) size 16x64 [color=#0000EE]
+          RenderText {#text} at (64,0) size 16x64
+            text run at (64,0) width 64: "this"
+        RenderText {#text} at (64,0) size 32x576
+          text run at (64,64) width 16: " "
+          text run at (64,80) width 496: "bug fix changed our behavior to"
+          text run at (80,0) width 240: "match the spec."
+      RenderBlock {DIV} at (128,32) size 270x520 [border: (1px solid #0000FF)]
+        RenderTable {DIV} at (1,1) size 220x115 [border: (1px none #000000)]
+          RenderTableSection (anonymous) at (10,1) size 200x104
+            RenderTableRow {P} at (0,0) size 100x104
+              RenderTableCell {SPAN} at (0,0) size 100x-37 [border: (1px solid #000000)] [r=0 c=0 rs=1 cs=1]
+              RenderTableCell {SPAN} at (0,52) size 100x20 [border: (10px solid #000000)] [r=0 c=1 rs=1 cs=1]
+            RenderTableRow {P} at (100,0) size 100x104 [border: (1px solid #0000FF)]
+              RenderTableCell {SPAN} at (100,0) size 100x-28 [border: (10px solid #000000)] [r=1 c=0 rs=1 cs=1]
+              RenderTableCell {SPAN} at (100,52) size 100x20 [border: (10px solid #000000)] [r=1 c=1 rs=1 cs=1]

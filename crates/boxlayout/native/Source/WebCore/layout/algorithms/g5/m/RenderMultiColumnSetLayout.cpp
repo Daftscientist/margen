@@ -34,11 +34,9 @@
 #include "config.h"
 #include "RenderMultiColumnSet.h"
 
-#include "BorderPainter.h"
 #include "HitTestResult.h"
 #include "InlineIteratorLineBoxInlines.h"
 #include "LocalFrameViewBase.h"
-#include "PaintInfo.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"

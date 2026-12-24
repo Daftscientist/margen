@@ -33,13 +33,9 @@
 #include "RenderSVGImage.h"
 
 #include "AXNotificationSink.h"
-#include "BitmapImage.h"
 #include "GeometryUtilities.h"
-#include "GraphicsContext.h"
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
-#include "ImageBuffer.h"
-#include "ImageQualityController.h"
 #include "LayoutRepainter.h"
 #include "PointerEventsHitRules.h"
 #include "RenderElementStyleInlines.h"

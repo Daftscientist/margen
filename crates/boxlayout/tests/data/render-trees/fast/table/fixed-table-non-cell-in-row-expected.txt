@@ -1,0 +1,23 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x600
+    RenderBody {BODY} at (8,8) size 784x584
+      RenderBlock {P} at (0,0) size 784x48
+        RenderText {#text} at (0,0) size 176x16
+          text run at (0,0) width 176: "This tests "
+        RenderInline {A} at (176,0) size 128x16 [color=#0000EE]
+          RenderText {#text} at (176,0) size 128x16
+            text run at (176,0) width 128: "bug 6960"
+        RenderText {#text} at (0,0) size 768x48
+          text run at (304,0) width 464: ", which was an assertion that"
+          text run at (0,16) width 768: "failed for fixed-layout tables with non-cells in"
+          text run at (0,32) width 672: "them. This can arise with forms, at least."
+      RenderBlock {P} at (0,64) size 784x32
+        RenderText {#text} at (0,0) size 720x32
+          text run at (0,0) width 720: "The test is simply that the empty table below"
+          text run at (0,16) width 368: "does not cause a crash."
+      RenderTable {TABLE} at (0,112) size 100x100 [border: (3px solid #FF0000)]
+        RenderTableSection {TBODY} at (3,3) size 94x94
+          RenderTableRow {TR} at (0,2) size 94x90
+            RenderTableCell {TD} at (2,46) size 90x2 [r=0 c=0 rs=1 cs=1]

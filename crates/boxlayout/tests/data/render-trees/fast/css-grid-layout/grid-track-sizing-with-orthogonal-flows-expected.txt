@@ -1,0 +1,725 @@
+layer at (0,0) size 800x7908
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x7908
+  RenderBlock {HTML} at (0,0) size 800x7908
+    RenderBody {BODY} at (0,16) size 800x7892
+      RenderBlock {DIV} at (0,0) size 800x0
+      RenderBlock {P} at (0,0) size 800x70
+        RenderText {#text} at (0,0) size 704x70
+          text run at (0,0) width 704: "This test checks that grid tracks are sizing"
+          text run at (0,16) width 640: "correctly with orthogonal flows, so grid"
+          text run at (0,36) width 596: "container's intrinsic size is computed"
+          text run at (0,54) width 192: "accordingly."
+layer at (0,102) size 800x344
+  RenderBlock (relative positioned) {DIV} at (0,86) size 800x344
+    RenderBlock {P} at (0,0) size 800x128
+      RenderText {#text} at (0,0) size 176x16
+        text run at (0,0) width 176: "Grid using "
+      RenderInline {B} at (176,0) size 80x16
+        RenderText {#text} at (176,0) size 80x16
+          text run at (176,0) width 80: "fixed"
+      RenderText {#text} at (256,0) size 288x16
+        text run at (256,0) width 288: " width and height."
+      RenderBR {BR} at (544,0) size 0x16
+      RenderText {#text} at (0,16) size 416x16
+        text run at (0,16) width 416: "All grid items sized with "
+      RenderInline {B} at (0,16) size 720x32
+        RenderText {#text} at (0,16) size 720x32
+          text run at (416,16) width 304: "min-{width, height}"
+          text run at (0,32) width 64: "auto"
+      RenderText {#text} at (64,32) size 16x16
+        text run at (64,32) width 16: "."
+      RenderBR {BR} at (80,32) size 0x16
+      RenderText {#text} at (0,48) size 752x80
+        text run at (0,48) width 720: "Enough available space in the inline axis, so"
+        text run at (0,64) width 640: "parallel tracks grow until their limits;"
+        text run at (0,80) width 736: "orthogonal tracks, however, are limited to the"
+        text run at (0,96) width 752: "bloc-axis available space, which will determine"
+        text run at (0,112) width 400: "their column tracks size."
+layer at (0,246) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,144) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 40x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 20x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,462) size 800x328
+  RenderBlock (relative positioned) {DIV} at (0,446) size 800x328
+    RenderBlock {P} at (0,0) size 800x112
+      RenderText {#text} at (0,0) size 272x16
+        text run at (0,0) width 272: "Grid width under "
+      RenderInline {B} at (272,0) size 176x16
+        RenderText {#text} at (272,0) size 176x16
+          text run at (272,0) width 176: "min-content"
+      RenderText {#text} at (448,0) size 240x16
+        text run at (448,0) width 240: " constrain and "
+      RenderInline {B} at (688,0) size 80x16
+        RenderText {#text} at (688,0) size 80x16
+          text run at (688,0) width 80: "fixed"
+      RenderText {#text} at (0,16) size 112x16
+        text run at (0,16) width 112: "height."
+      RenderBR {BR} at (112,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 720x32
+        RenderText {#text} at (0,32) size 720x32
+          text run at (416,32) width 304: "min-{width, height}"
+          text run at (0,48) width 64: "auto"
+      RenderText {#text} at (64,48) size 16x16
+        text run at (64,48) width 16: "."
+      RenderBR {BR} at (80,48) size 0x16
+      RenderText {#text} at (0,64) size 800x48
+        text run at (0,64) width 752: "Orthogonal green row track assumed as infinity,"
+        text run at (0,80) width 800: "hence 10px for the column track. Actual row tracks"
+        text run at (0,96) width 592: "size is different, hence overflowing."
+layer at (0,590) size 40x200
+  RenderGrid (relative positioned) {DIV} at (0,128) size 40x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 30x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x50
+        text run at (0,0) width 20: "XX"
+        text run at (0,10) width 30: "XXX"
+        text run at (0,20) width 10: "X"
+        text run at (0,30) width 30: "XXX"
+        text run at (0,40) width 20: "XX"
+    RenderBlock {DIV} at (30,0) size 40x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 20x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,806) size 800x360
+  RenderBlock (relative positioned) {DIV} at (0,790) size 800x360
+    RenderBlock {P} at (0,0) size 800x144
+      RenderText {#text} at (0,0) size 272x16
+        text run at (0,0) width 272: "Grid width under "
+      RenderInline {B} at (272,0) size 176x16
+        RenderText {#text} at (272,0) size 176x16
+          text run at (272,0) width 176: "max-content"
+      RenderText {#text} at (448,0) size 240x16
+        text run at (448,0) width 240: " constrain and "
+      RenderInline {B} at (688,0) size 80x16
+        RenderText {#text} at (688,0) size 80x16
+          text run at (688,0) width 80: "fixed"
+      RenderText {#text} at (0,16) size 112x16
+        text run at (0,16) width 112: "height."
+      RenderBR {BR} at (112,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 720x32
+        RenderText {#text} at (0,32) size 720x32
+          text run at (416,32) width 304: "min-{width, height}"
+          text run at (0,48) width 64: "auto"
+      RenderText {#text} at (64,48) size 16x16
+        text run at (64,48) width 16: "."
+      RenderBR {BR} at (80,48) size 0x16
+      RenderText {#text} at (0,64) size 784x80
+        text run at (0,64) width 736: "Parallel blue column track sized as its max of"
+        text run at (0,80) width 704: "150x, while Orthogonal green row, assumed as"
+        text run at (0,96) width 768: "infinity, sized as 10px. Since actual row tracks"
+        text run at (0,112) width 784: "size is different, green column track will occupy"
+        text run at (0,128) width 720: "some space initally assigned to the blue one."
+layer at (0,966) size 160x200
+  RenderGrid (relative positioned) {DIV} at (0,160) size 160x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 120x20 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 120x20
+        text run at (0,0) width 120: "XX XXX X XXX"
+        text run at (0,10) width 20: "XX"
+    RenderBlock {DIV} at (120,0) size 40x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 20x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,1182) size 800x328
+  RenderBlock (relative positioned) {DIV} at (0,1166) size 800x328
+    RenderBlock {P} at (0,0) size 800x112
+      RenderText {#text} at (0,0) size 272x16
+        text run at (0,0) width 272: "Grid width under "
+      RenderInline {B} at (272,0) size 176x16
+        RenderText {#text} at (272,0) size 176x16
+          text run at (272,0) width 176: "fit-content"
+      RenderText {#text} at (448,0) size 240x16
+        text run at (448,0) width 240: " constrain and "
+      RenderInline {B} at (688,0) size 80x16
+        RenderText {#text} at (688,0) size 80x16
+          text run at (688,0) width 80: "fixed"
+      RenderText {#text} at (0,16) size 112x16
+        text run at (0,16) width 112: "height."
+      RenderBR {BR} at (112,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 720x32
+        RenderText {#text} at (0,32) size 720x32
+          text run at (416,32) width 304: "min-{width, height}"
+          text run at (0,48) width 64: "auto"
+      RenderText {#text} at (64,48) size 16x16
+        text run at (64,48) width 16: "."
+      RenderBR {BR} at (80,48) size 0x16
+      RenderText {#text} at (0,64) size 800x48
+        text run at (0,64) width 800: "Since we use assumed row tracks sizes, minimum and"
+        text run at (0,80) width 768: "maximum will be the same, hence fit-content will"
+        text run at (0,96) width 656: "produce the same result than max-content."
+layer at (0,1310) size 160x200
+  RenderGrid (relative positioned) {DIV} at (0,128) size 160x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 120x20 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 120x20
+        text run at (0,0) width 120: "XX XXX X XXX"
+        text run at (0,10) width 20: "XX"
+    RenderBlock {DIV} at (120,0) size 40x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 20x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,1526) size 800x618
+  RenderBlock (relative positioned) {DIV} at (0,1510) size 800x618
+    RenderBlock {P} at (0,0) size 800x112
+      RenderText {#text} at (0,0) size 160x16
+        text run at (0,0) width 160: "Grid with "
+      RenderInline {B} at (160,0) size 80x16
+        RenderText {#text} at (160,0) size 80x16
+          text run at (160,0) width 80: "fixed"
+      RenderText {#text} at (240,0) size 384x16
+        text run at (240,0) width 384: " width and height under "
+      RenderInline {B} at (624,0) size 176x16
+        RenderText {#text} at (624,0) size 176x16
+          text run at (624,0) width 176: "min-content"
+      RenderText {#text} at (0,16) size 160x16
+        text run at (0,16) width 160: "constrain."
+      RenderBR {BR} at (160,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 720x32
+        RenderText {#text} at (0,32) size 720x32
+          text run at (416,32) width 304: "min-{width, height}"
+          text run at (0,48) width 64: "auto"
+      RenderText {#text} at (64,48) size 16x16
+        text run at (64,48) width 16: "."
+      RenderBR {BR} at (80,48) size 0x16
+      RenderText {#text} at (0,64) size 768x48
+        text run at (0,64) width 752: "Since there is enough space in the inline-axis,"
+        text run at (0,80) width 720: "the orthogonal green row sets the min-content"
+        text run at (0,96) width 768: "size, which is 50px because of the 5 chars line."
+layer at (0,1654) size 300x490
+  RenderGrid (relative positioned) {DIV} at (0,128) size 300x490 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 10x330 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x330
+        text run at (0,0) width 330: "X XXX XX XXXXX XX XXX X XXXX X XX"
+    RenderBlock {DIV} at (0,330) size 10x160 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x160
+        text run at (0,0) width 160: "XXXX XX X XX XXX"
+layer at (0,2160) size 800x602
+  RenderBlock (relative positioned) {DIV} at (0,2144) size 800x602
+    RenderBlock {P} at (0,0) size 800x96
+      RenderText {#text} at (0,0) size 160x16
+        text run at (0,0) width 160: "Grid with "
+      RenderInline {B} at (160,0) size 80x16
+        RenderText {#text} at (160,0) size 80x16
+          text run at (160,0) width 80: "fixed"
+      RenderText {#text} at (240,0) size 384x16
+        text run at (240,0) width 384: " width and height under "
+      RenderInline {B} at (624,0) size 176x16
+        RenderText {#text} at (624,0) size 176x16
+          text run at (624,0) width 176: "min-content"
+      RenderText {#text} at (0,16) size 160x16
+        text run at (0,16) width 160: "constrain."
+      RenderBR {BR} at (160,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 720x32
+        RenderText {#text} at (0,32) size 720x32
+          text run at (416,32) width 304: "min-{width, height}"
+          text run at (0,48) width 64: "auto"
+      RenderText {#text} at (64,48) size 16x16
+        text run at (64,48) width 16: "."
+      RenderBR {BR} at (80,48) size 0x16
+      RenderText {#text} at (0,64) size 752x32
+        text run at (0,64) width 752: "Both paralell and orthogonal tracks reach their"
+        text run at (0,80) width 224: "maximum sizes."
+layer at (0,2272) size 300x490
+  RenderGrid (relative positioned) {DIV} at (0,112) size 300x490 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 10x330 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x330
+        text run at (0,0) width 330: "X XXX XX XXXXX XX XXX X XXXX X XX"
+    RenderBlock {DIV} at (0,330) size 10x160 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x160
+        text run at (0,0) width 160: "XXXX XX X XX XXX"
+layer at (0,2778) size 800x586
+  RenderBlock (relative positioned) {DIV} at (0,2762) size 800x586
+    RenderBlock {P} at (0,0) size 800x80
+      RenderText {#text} at (0,0) size 160x16
+        text run at (0,0) width 160: "Grid with "
+      RenderInline {B} at (160,0) size 80x16
+        RenderText {#text} at (160,0) size 80x16
+          text run at (160,0) width 80: "fixed"
+      RenderText {#text} at (240,0) size 384x16
+        text run at (240,0) width 384: " width and height under "
+      RenderInline {B} at (624,0) size 176x16
+        RenderText {#text} at (624,0) size 176x16
+          text run at (624,0) width 176: "min-content"
+      RenderText {#text} at (0,16) size 160x16
+        text run at (0,16) width 160: "constrain."
+      RenderBR {BR} at (160,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 720x32
+        RenderText {#text} at (0,32) size 720x32
+          text run at (416,32) width 304: "min-{width, height}"
+          text run at (0,48) width 64: "auto"
+      RenderText {#text} at (64,48) size 16x16
+        text run at (64,48) width 16: "."
+      RenderBR {BR} at (80,48) size 0x16
+      RenderText {#text} at (0,64) size 800x16
+        text run at (0,64) width 800: "Same result as sizing under max-content constrain."
+layer at (0,2874) size 300x490
+  RenderGrid (relative positioned) {DIV} at (0,96) size 300x490 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 10x330 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x330
+        text run at (0,0) width 330: "X XXX XX XXXXX XX XXX X XXXX X XX"
+    RenderBlock {DIV} at (0,330) size 10x160 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x160
+        text run at (0,0) width 160: "XXXX XX X XX XXX"
+layer at (0,3380) size 800x312
+  RenderBlock (relative positioned) {DIV} at (0,3364) size 800x312
+    RenderBlock {P} at (0,0) size 800x96
+      RenderText {#text} at (0,0) size 176x16
+        text run at (0,0) width 176: "Grid using "
+      RenderInline {B} at (176,0) size 80x16
+        RenderText {#text} at (176,0) size 80x16
+          text run at (176,0) width 80: "fixed"
+      RenderText {#text} at (256,0) size 288x16
+        text run at (256,0) width 288: " width and height."
+      RenderBR {BR} at (544,0) size 0x16
+      RenderText {#text} at (0,16) size 416x16
+        text run at (0,16) width 416: "All grid items sized with "
+      RenderInline {B} at (0,16) size 736x32
+        RenderText {#text} at (0,16) size 736x32
+          text run at (416,16) width 320: "min-width: 0px, min-"
+          text run at (0,32) width 192: "height: auto"
+      RenderText {#text} at (192,32) size 16x16
+        text run at (192,32) width 16: "."
+      RenderBR {BR} at (208,32) size 0x16
+      RenderText {#text} at (0,48) size 752x48
+        text run at (0,48) width 736: "Since grid container has definite size in both"
+        text run at (0,64) width 704: "axis, all grid tracks grow until reach their"
+        text run at (0,80) width 752: "maximum breadth, hence min-width has no effect."
+layer at (0,3492) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,112) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 40x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 20x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,3708) size 800x334
+  RenderBlock (relative positioned) {DIV} at (0,3692) size 800x334
+    RenderBlock {P} at (0,0) size 800x118
+      RenderText {#text} at (0,0) size 272x16
+        text run at (0,0) width 272: "Grid width under "
+      RenderInline {B} at (272,0) size 176x16
+        RenderText {#text} at (272,0) size 176x16
+          text run at (272,0) width 176: "min-content"
+      RenderText {#text} at (448,0) size 240x16
+        text run at (448,0) width 240: " constrain and "
+      RenderInline {B} at (688,0) size 80x16
+        RenderText {#text} at (688,0) size 80x16
+          text run at (688,0) width 80: "fixed"
+      RenderText {#text} at (0,16) size 112x16
+        text run at (0,16) width 112: "height."
+      RenderBR {BR} at (112,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 736x32
+        RenderText {#text} at (0,32) size 736x32
+          text run at (416,32) width 320: "min-width: 0px, min-"
+          text run at (0,48) width 192: "height: auto"
+      RenderText {#text} at (192,48) size 16x16
+        text run at (192,48) width 16: "."
+      RenderBR {BR} at (208,48) size 0x16
+      RenderText {#text} at (0,64) size 800x54
+        text run at (0,64) width 800: "Both parallel and orthogonal column tracks are 0px"
+        text run at (0,84) width 744: "because of item's min-width and container's min-"
+        text run at (0,102) width 288: "content constrain."
+layer at (0,3842) size 0x200
+  RenderGrid (relative positioned) {DIV} at (0,134) size 0x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 30x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 30x50
+        text run at (0,0) width 20: "XX"
+        text run at (0,10) width 30: "XXX"
+        text run at (0,20) width 10: "X"
+        text run at (0,30) width 30: "XXX"
+        text run at (0,40) width 20: "XX"
+    RenderBlock {DIV} at (0,0) size 40x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 20x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,4058) size 800x312
+  RenderBlock (relative positioned) {DIV} at (0,4042) size 800x312
+    RenderBlock {P} at (0,0) size 800x96
+      RenderText {#text} at (0,0) size 272x16
+        text run at (0,0) width 272: "Grid width under "
+      RenderInline {B} at (272,0) size 176x16
+        RenderText {#text} at (272,0) size 176x16
+          text run at (272,0) width 176: "max-content"
+      RenderText {#text} at (448,0) size 240x16
+        text run at (448,0) width 240: " constrain and "
+      RenderInline {B} at (688,0) size 80x16
+        RenderText {#text} at (688,0) size 80x16
+          text run at (688,0) width 80: "fixed"
+      RenderText {#text} at (0,16) size 112x16
+        text run at (0,16) width 112: "height."
+      RenderBR {BR} at (112,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 736x32
+        RenderText {#text} at (0,32) size 736x32
+          text run at (416,32) width 320: "min-width: 0px, min-"
+          text run at (0,48) width 192: "height: auto"
+      RenderText {#text} at (192,48) size 16x16
+        text run at (192,48) width 16: "."
+      RenderBR {BR} at (208,48) size 0x16
+      RenderText {#text} at (0,64) size 800x32
+        text run at (0,64) width 800: "Since container is sized under max-content, tracks"
+        text run at (0,80) width 416: "will use its maximum size."
+layer at (0,4170) size 160x200
+  RenderGrid (relative positioned) {DIV} at (0,112) size 160x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 120x20 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 120x20
+        text run at (0,0) width 120: "XX XXX X XXX"
+        text run at (0,10) width 20: "XX"
+    RenderBlock {DIV} at (120,0) size 40x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 20x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,4386) size 800x624
+  RenderBlock (relative positioned) {DIV} at (0,4370) size 800x624
+    RenderBlock {P} at (0,0) size 800x118
+      RenderText {#text} at (0,0) size 160x16
+        text run at (0,0) width 160: "Grid with "
+      RenderInline {B} at (160,0) size 80x16
+        RenderText {#text} at (160,0) size 80x16
+          text run at (160,0) width 80: "fixed"
+      RenderText {#text} at (240,0) size 384x16
+        text run at (240,0) width 384: " width and height under "
+      RenderInline {B} at (624,0) size 176x16
+        RenderText {#text} at (624,0) size 176x16
+          text run at (624,0) width 176: "min-content"
+      RenderText {#text} at (0,16) size 160x16
+        text run at (0,16) width 160: "constrain."
+      RenderBR {BR} at (160,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 752x32
+        RenderText {#text} at (0,32) size 752x32
+          text run at (416,32) width 336: "min-width: auto, min-"
+          text run at (0,48) width 176: "height: 0px"
+      RenderText {#text} at (176,48) size 16x16
+        text run at (176,48) width 16: "."
+      RenderBR {BR} at (192,48) size 0x16
+      RenderText {#text} at (0,64) size 800x54
+        text run at (0,64) width 800: "Both parallel and orthogonal column tracks are 0px"
+        text run at (0,84) width 744: "because of item's min-width and container's min-"
+        text run at (0,102) width 288: "content constrain."
+layer at (0,4520) size 300x490
+  RenderGrid (relative positioned) {DIV} at (0,134) size 300x490 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 10x330 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x330
+        text run at (0,0) width 330: "X XXX XX XXXXX XX XXX X XXXX X XX"
+    RenderBlock {DIV} at (0,330) size 10x160 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x160
+        text run at (0,0) width 160: "XXXX XX X XX XXX"
+layer at (0,5026) size 800x624
+  RenderBlock (relative positioned) {DIV} at (0,5010) size 800x624
+    RenderBlock {P} at (0,0) size 800x118
+      RenderText {#text} at (0,0) size 160x16
+        text run at (0,0) width 160: "Grid with "
+      RenderInline {B} at (160,0) size 80x16
+        RenderText {#text} at (160,0) size 80x16
+          text run at (160,0) width 80: "fixed"
+      RenderText {#text} at (240,0) size 384x16
+        text run at (240,0) width 384: " width and height under "
+      RenderInline {B} at (624,0) size 176x16
+        RenderText {#text} at (624,0) size 176x16
+          text run at (624,0) width 176: "max-content"
+      RenderText {#text} at (0,16) size 160x16
+        text run at (0,16) width 160: "constrain."
+      RenderBR {BR} at (160,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 752x32
+        RenderText {#text} at (0,32) size 752x32
+          text run at (416,32) width 336: "min-width: auto, min-"
+          text run at (0,48) width 176: "height: 0px"
+      RenderText {#text} at (176,48) size 16x16
+        text run at (176,48) width 16: "."
+      RenderBR {BR} at (192,48) size 0x16
+      RenderText {#text} at (0,64) size 800x54
+        text run at (0,64) width 800: "Both parallel and orthogonal column tracks are 0px"
+        text run at (0,84) width 744: "because of item's min-width and container's min-"
+        text run at (0,102) width 288: "content constrain."
+layer at (0,5160) size 300x490
+  RenderGrid (relative positioned) {DIV} at (0,134) size 300x490 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 10x330 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x330
+        text run at (0,0) width 330: "X XXX XX XXXXX XX XXX X XXXX X XX"
+    RenderBlock {DIV} at (0,330) size 10x160 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x160
+        text run at (0,0) width 160: "XXXX XX X XX XXX"
+layer at (0,5666) size 800x312
+  RenderBlock (relative positioned) {DIV} at (0,5650) size 800x312
+    RenderBlock {P} at (0,0) size 800x96
+      RenderText {#text} at (0,0) size 176x16
+        text run at (0,0) width 176: "Grid using "
+      RenderInline {B} at (176,0) size 80x16
+        RenderText {#text} at (176,0) size 80x16
+          text run at (176,0) width 80: "fixed"
+      RenderText {#text} at (256,0) size 288x16
+        text run at (256,0) width 288: " width and height."
+      RenderBR {BR} at (544,0) size 0x16
+      RenderText {#text} at (0,16) size 416x16
+        text run at (0,16) width 416: "All grid items sized with "
+      RenderInline {B} at (0,16) size 752x32
+        RenderText {#text} at (0,16) size 752x32
+          text run at (416,16) width 336: "min-width: 50px, min-"
+          text run at (0,32) width 192: "height: auto"
+      RenderText {#text} at (192,32) size 16x16
+        text run at (192,32) width 16: "."
+      RenderBR {BR} at (208,32) size 0x16
+      RenderText {#text} at (0,48) size 752x48
+        text run at (0,48) width 736: "Since grid container has definite size in both"
+        text run at (0,64) width 704: "axis, all grid tracks grow until reach their"
+        text run at (0,80) width 752: "maximum breadth, hence min-width has no effect."
+layer at (0,5778) size 300x200
+  RenderGrid (relative positioned) {DIV} at (0,112) size 300x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 50x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 50x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,5994) size 800x312
+  RenderBlock (relative positioned) {DIV} at (0,5978) size 800x312
+    RenderBlock {P} at (0,0) size 800x96
+      RenderText {#text} at (0,0) size 272x16
+        text run at (0,0) width 272: "Grid width under "
+      RenderInline {B} at (272,0) size 176x16
+        RenderText {#text} at (272,0) size 176x16
+          text run at (272,0) width 176: "min-content"
+      RenderText {#text} at (448,0) size 240x16
+        text run at (448,0) width 240: " constrain and "
+      RenderInline {B} at (688,0) size 80x16
+        RenderText {#text} at (688,0) size 80x16
+          text run at (688,0) width 80: "fixed"
+      RenderText {#text} at (0,16) size 112x16
+        text run at (0,16) width 112: "height."
+      RenderBR {BR} at (112,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 752x32
+        RenderText {#text} at (0,32) size 752x32
+          text run at (416,32) width 336: "min-width: 50px, min-"
+          text run at (0,48) width 192: "height: auto"
+      RenderText {#text} at (192,48) size 16x16
+        text run at (192,48) width 16: "."
+      RenderBR {BR} at (208,48) size 0x16
+      RenderText {#text} at (0,64) size 800x32
+        text run at (0,64) width 800: "Column tracks size is set by min-width, while rows"
+        text run at (0,80) width 640: "grow until exhaust the available height."
+layer at (0,6106) size 100x200
+  RenderGrid (relative positioned) {DIV} at (0,112) size 100x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 50x40 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 50x40
+        text run at (0,0) width 20: "XX"
+        text run at (0,10) width 50: "XXX X"
+        text run at (0,20) width 30: "XXX"
+        text run at (0,30) width 20: "XX"
+    RenderBlock {DIV} at (50,0) size 50x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 50x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,6322) size 800x296
+  RenderBlock (relative positioned) {DIV} at (0,6306) size 800x296
+    RenderBlock {P} at (0,0) size 800x80
+      RenderText {#text} at (0,0) size 272x16
+        text run at (0,0) width 272: "Grid width under "
+      RenderInline {B} at (272,0) size 176x16
+        RenderText {#text} at (272,0) size 176x16
+          text run at (272,0) width 176: "max-content"
+      RenderText {#text} at (0,0) size 768x32
+        text run at (448,0) width 320: " constrain and fixed"
+        text run at (0,16) width 112: "height."
+      RenderBR {BR} at (112,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 752x32
+        RenderText {#text} at (0,32) size 752x32
+          text run at (416,32) width 336: "min-width: 50px, min-"
+          text run at (0,48) width 192: "height: auto"
+      RenderText {#text} at (192,48) size 16x16
+        text run at (192,48) width 16: "."
+      RenderBR {BR} at (208,48) size 0x16
+      RenderText {#text} at (0,64) size 16x16
+        text run at (0,64) width 16: "."
+layer at (0,6418) size 200x200
+  RenderGrid (relative positioned) {DIV} at (0,96) size 200x200 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x10 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 50x105 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 40x100
+        text run at (0,0) width 80: "X XXX XX"
+        text run at (10,0) width 80: "XXXXX XX"
+        text run at (20,0) width 100: "XXX X XXXX"
+        text run at (30,0) width 40: "X XX"
+    RenderBlock {DIV} at (0,105) size 50x95 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 20x90
+        text run at (0,0) width 90: "XXXX XX X"
+        text run at (10,0) width 60: "XX XXX"
+layer at (0,6634) size 800x624
+  RenderBlock (relative positioned) {DIV} at (0,6618) size 800x624
+    RenderBlock {P} at (0,0) size 800x118
+      RenderText {#text} at (0,0) size 160x16
+        text run at (0,0) width 160: "Grid with "
+      RenderInline {B} at (160,0) size 80x16
+        RenderText {#text} at (160,0) size 80x16
+          text run at (160,0) width 80: "fixed"
+      RenderText {#text} at (240,0) size 384x16
+        text run at (240,0) width 384: " width and height under "
+      RenderInline {B} at (624,0) size 176x16
+        RenderText {#text} at (624,0) size 176x16
+          text run at (624,0) width 176: "min-content"
+      RenderText {#text} at (0,16) size 160x16
+        text run at (0,16) width 160: "constrain."
+      RenderBR {BR} at (160,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 752x32
+        RenderText {#text} at (0,32) size 752x32
+          text run at (416,32) width 336: "min-width: auto, min-"
+          text run at (0,48) width 192: "height: 50px"
+      RenderText {#text} at (192,48) size 16x16
+        text run at (192,48) width 16: "."
+      RenderBR {BR} at (208,48) size 0x16
+      RenderText {#text} at (0,64) size 784x52
+        text run at (0,64) width 784: "Parallel blue row track must grow to fulfill min-"
+        text run at (0,80) width 736: "height restriction, while orthogonal shrink to"
+        text run at (0,100) width 660: "satisfy container's min-content constrain."
+layer at (0,6768) size 300x490
+  RenderGrid (relative positioned) {DIV} at (0,134) size 300x490 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 10x330 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x330
+        text run at (0,0) width 330: "X XXX XX XXXXX XX XXX X XXXX X XX"
+    RenderBlock {DIV} at (0,330) size 10x160 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x160
+        text run at (0,0) width 160: "XXXX XX X XX XXX"
+layer at (0,7274) size 800x634
+  RenderBlock (relative positioned) {DIV} at (0,7258) size 800x634
+    RenderBlock {P} at (0,0) size 800x128
+      RenderText {#text} at (0,0) size 160x16
+        text run at (0,0) width 160: "Grid with "
+      RenderInline {B} at (160,0) size 80x16
+        RenderText {#text} at (160,0) size 80x16
+          text run at (160,0) width 80: "fixed"
+      RenderText {#text} at (240,0) size 384x16
+        text run at (240,0) width 384: " width and height under "
+      RenderInline {B} at (624,0) size 176x16
+        RenderText {#text} at (624,0) size 176x16
+          text run at (624,0) width 176: "max-content"
+      RenderText {#text} at (0,16) size 160x16
+        text run at (0,16) width 160: "constrain."
+      RenderBR {BR} at (160,16) size 0x16
+      RenderText {#text} at (0,32) size 416x16
+        text run at (0,32) width 416: "All grid items sized with "
+      RenderInline {B} at (0,32) size 752x32
+        RenderText {#text} at (0,32) size 752x32
+          text run at (416,32) width 336: "min-width: auto, min-"
+          text run at (0,48) width 192: "height: 50px"
+      RenderText {#text} at (192,48) size 16x16
+        text run at (192,48) width 16: "."
+      RenderBR {BR} at (208,48) size 0x16
+      RenderText {#text} at (0,64) size 768x64
+        text run at (0,64) width 688: "Orthogonal rows can grow now to reach their"
+        text run at (0,80) width 704: "maximum, exceeding min-height as well, while"
+        text run at (0,96) width 768: "parallel row tracks are still sized according to"
+        text run at (0,112) width 176: "min-height."
+layer at (0,7418) size 300x490
+  RenderGrid (relative positioned) {DIV} at (0,144) size 300x490 [bgcolor=#808080]
+    RenderBlock {DIV} at (0,0) size 150x50 [bgcolor=#0000FF]
+      RenderText {#text} at (0,0) size 150x10
+        text run at (0,0) width 150: "XX XXX X XXX XX"
+    RenderBlock {DIV} at (150,0) size 10x330 [bgcolor=#00FF00]
+      RenderText {#text} at (0,0) size 10x330
+        text run at (0,0) width 330: "X XXX XX XXXXX XX XXX X XXXX X XX"
+    RenderBlock {DIV} at (0,330) size 10x160 [bgcolor=#800080]
+      RenderText {#text} at (0,0) size 10x160
+        text run at (0,0) width 160: "XXXX XX X XX XXX"

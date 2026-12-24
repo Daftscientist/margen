@@ -31,7 +31,6 @@
 #include "ElementRareData.h"
 #include "FileList.h"
 #include "FontCascadeInlines.h"
-#include "GraphicsContext.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "Icon.h"
@@ -39,14 +38,13 @@
 #include "InlineIteratorTextBox.h"
 #include "LocalizedStrings.h"
 #include "NodeRendererInlines.h"
-#include "PaintInfo.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderButton.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderText.h"
-#include "RenderTheme.h"
+#include "RenderTreeTheme.h"
 #include "ShadowRoot.h"
 #include "StringTruncator.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -59,11 +57,7 @@
 
 namespace WebCore {
 
-#if !PLATFORM(IOS_FAMILY)
 constexpr int defaultWidthNumChars = 34;
-#else
-constexpr int defaultWidthNumChars = 38;
-#endif
 
 std::pair<LayoutUnit, LayoutUnit> RenderFileUploadControl::computeIntrinsicLogicalWidthsImplementation() const
 {
@@ -83,7 +77,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderFileUploadControl::computeIntrinsicLogic
     // FIXME: Remove the need for this const_cast by making constructTextRun take a const RenderObject*.
     float minDefaultLabelWidth = defaultWidthNumChars * font.width(constructTextRun(characterAsString, style(), ExpansionBehavior::allowRightOnly()));
 
-    const String label = theme().fileListDefaultLabel(inputElement().multiple());
+    const String label = RenderTreeTheme::singleton().fileListDefaultLabel(inputElement().multiple());
     float defaultLabelWidth = font.width(constructTextRun(label, style(), ExpansionBehavior::allowRightOnly()));
     if (RefPtr button = uploadButton()) {
         if (CheckedPtr buttonRenderer = dynamicDowncast<RenderBox>(button->renderer()))

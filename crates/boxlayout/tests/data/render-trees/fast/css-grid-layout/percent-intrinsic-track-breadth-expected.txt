@@ -1,0 +1,14 @@
+layer at (0,0) size 800x600
+  RenderView at (0,0) size 800x600
+layer at (0,0) size 800x572
+  RenderBlock {HTML} at (0,0) size 800x572
+    RenderBody {BODY} at (8,16) size 784x548
+      RenderBlock {P} at (0,0) size 784x32
+        RenderText {#text} at (0,0) size 752x32
+          text run at (0,0) width 752: "This test checks that percentage track breadths"
+          text run at (0,16) width 608: "of intrinsic size are treated as auto."
+      RenderGrid {DIV} at (0,48) size 500x500 [bgcolor=#808080]
+        RenderGrid {DIV} at (0,0) size 50x10
+          RenderBlock {DIV} at (0,0) size 50x10
+            RenderText {#text} at (0,0) size 50x10
+              text run at (0,0) width 50: "XXXXX"
