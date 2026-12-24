@@ -191,6 +191,26 @@ static void resolveBoxPseudoElementStyles(Element& element, const Style::Compute
     }
 }
 
+// What the teardown of renderers does in a document that has them: the elements below one with display: none are not displayed,
+// so they keep no CSS animation or transition, and their style of before starts no transition when they are displayed again.
+static void cancelAnimationsOfUndisplayedDescendants(Element& undisplayed)
+{
+    auto cancel = [](const Styleable& styleable) {
+        if (styleable.animations())
+            StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
+        if (styleable.lastStyleChangeEventStyle())
+            styleable.setLastStyleChangeEventStyle(nullptr);
+    };
+    for (auto& node : composedTreeDescendants(undisplayed)) {
+        RefPtr element = dynamicDowncast<Element>(node);
+        if (!element)
+            continue;
+        cancel(Styleable::fromElement(*element));
+        for (auto type : { PseudoElementType::Marker, PseudoElementType::Before, PseudoElementType::After })
+            cancel(Styleable { *element, Style::PseudoElementIdentifier { type } });
+    }
+}
+
 void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& document)
 {
     auto& style = DOMLayerRegistry::style();
@@ -207,6 +227,7 @@ void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& documen
         }
         CheckedPtr computedStyle = element->isConnected() ? style.resolveComputedStyle(*element, ResolveComputedStyleMode::Normal) : nullptr;
         if (!computedStyle || computedStyle->display() == Style::DisplayType::None) {
+            cancelAnimationsOfUndisplayedDescendants(*element);
             it.traverseNextSkippingChildren();
             continue;
         }

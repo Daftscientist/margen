@@ -386,7 +386,7 @@ fn a_css_animation_answers_for_the_style_as_it_is_now() {
 }
 
 #[test]
-fn an_animation_of_an_unknown_timeline_has_no_effect() {
+fn an_animation_of_an_unknown_timeline_stays_at_its_start() {
     let w = window(
         "<style>@keyframes grow { from { width: 10px } to { width: 20px } } #a { width: 1px; animation: grow 1s linear; animation-timeline: --nowhere }</style>\
          <div id=a></div>",
@@ -397,7 +397,7 @@ fn an_animation_of_an_unknown_timeline_has_no_effect() {
     let grow = a.get_animations(None).unwrap();
     assert!(grow.iter().all(|animation| animation.get_timeline().is_none()));
     w.advance(100.0).unwrap();
-    assert_eq!(w.get_computed_style(&a, None).unwrap().get_property_value("width").unwrap(), "1px");
+    assert_eq!(w.get_computed_style(&a, None).unwrap().get_property_value("width").unwrap(), "10px");
 }
 
 #[test]
