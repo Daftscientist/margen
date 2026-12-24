@@ -60,7 +60,7 @@ run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun
 # crates/margen/tests/geometry.rs.
 geometry=$here/conformance/geometry.json
 include="-I$here/../crates/margen/include -I$here/../crates/margen/webapi -I$here/../crates/domtree/webapi -I$here/../crates/markdom/webapi"
-include="$include -I$here/../crates/cssstyle/webapi -I$here/../crates/boxlayout/webapi -I$here/../crates/internal/margen-abi/include"
+include="$include -I$here/../crates/cssstyle/webapi -I$here/../crates/boxlayout/webapi -I$here/../crates/loader/include -I$here/../crates/internal/margen-abi/include"
 warnings="-O1 -g -Wall -Wextra -Werror -pedantic"
 link="'$library' -lpthread -Wl,-rpath,'$(dirname "$library")'"
 run "c geometry" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/build/geometry' '$here/c/test/geometry.c' $link \
@@ -69,6 +69,16 @@ run "c++ geometry" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/c
     && '$here/cpp/build/geometry' '$geometry'"
 run "python geometry" sh -c "env $pytest_env python3 -X faulthandler '$here/python/tests/engine_geometry.py'"
 run "bun geometry" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/geometry.mjs'"
+
+# Loading (the page in loading/, and hooks that answer later, fail or never answer), which only the engine has. Rust loads the
+# same page in crates/margen/tests/loading.rs.
+site=$here/conformance/loading
+run "c loading" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/build/loading' '$here/c/test/loading.c' $link \
+    && '$here/c/build/loading' '$site'"
+run "c++ loading" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/cpp/build/loading' '$here/cpp/test/loading.cpp' $link \
+    && '$here/cpp/build/loading' '$site'"
+run "python loading" sh -c "env $pytest_env python3 -X faulthandler '$here/python/tests/engine_loading.py'"
+run "bun loading" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/loading.mjs'"
 
 # The languages that are not supported yet (docs/STUBS.md).
 run_if() {

@@ -24,12 +24,13 @@ from .web import *  # noqa: F401,F403  (the generated interfaces)
 from .errors import *  # noqa: F401,F403
 from .errors import DOMException
 from .window import Engine, Layout, Style, Window
+from .loader import Load
 from . import errors as _errors
 from . import web as _web
 
 __all__ = (
     ["ABI_VERSION", "AbiMismatchError", "LibraryNotFoundError", "drain_release_queue", "load", "run_async", "run_on_document_thread", "DOMException"]
-    + ["Window", "Engine", "Style", "Layout"]
+    + ["Window", "Engine", "Style", "Layout", "Load"]
     + list(_web.__all__)
     + [name for name in dir(_errors) if name.endswith("Error")]
 )

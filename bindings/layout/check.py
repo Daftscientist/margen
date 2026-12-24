@@ -33,12 +33,12 @@ ROOT = BINDINGS.parent
 
 REAL_INCLUDES = [ROOT / "crates" / part for part in (
     "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "boxlayout/webapi",
-    "internal/margen-abi/include")]
+    "loader/include", "internal/margen-abi/include")]
 DOUBLE_INCLUDES = [BINDINGS / "testdouble" / "include"]
 
 API = ROOT / "crates" / "margen" / "webapi" / "api.json"
 WINDOW_INIT = ["struct_size", "html", "content_type", "base_url", "width", "height", "device_pixel_ratio", "media_type",
-               "color_scheme", "engines", "engine_count"]
+               "color_scheme", "engines", "engine_count", "load_hook", "load_cors", "load_csp", "load_limits"]
 
 
 def wanted():

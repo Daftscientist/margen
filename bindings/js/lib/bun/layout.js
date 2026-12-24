@@ -18,6 +18,7 @@ const { STRUCTS } = require('./abi');
 const KINDS = {
   size: [8, 8], bool: [1, 1], u16: [2, 2], u32: [4, 4], i32: [4, 4], f64: [8, 8], ptr: [8, 8], ref: [8, 8],
   str: [16, 8], string: [16, 8], slice: [16, 8], optional_u32: [8, 4], optional_bool: [2, 1], optional_f64: [16, 8],
+  load_limits: [56, 8],   // uint64_t[MARGEN_WINDOW_LOAD_LIMIT_COUNT]
 };
 
 function kindOf(kind) {
@@ -90,6 +91,10 @@ const WINDOW_INIT = structLayout({
   color_scheme: 'str',
   engines: 'ptr',
   engine_count: 'size',
+  load_hook: 'ptr',
+  load_cors: 'bool',
+  load_csp: 'bool',
+  load_limits: 'load_limits',
 });
 
 module.exports = { layoutOf, WINDOW_INIT };

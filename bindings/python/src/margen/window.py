@@ -10,18 +10,18 @@
     )
     print(window.inner_width, window.document.node_name)   # 800 #document
 
-A window holds a document made from the content you give it and the settings a browser window has. Nothing is fetched
-and no script runs: style sheets, fonts and images named by URL are not loaded, and `<script>` elements stay in the
-document as inert elements.
+A window holds a document made from the content you give it and the settings a browser window has. No script runs:
+`<script>` elements stay in the document as inert elements. Style sheets, fonts and images named by URL are loaded only
+when `engines` has a `margen.loader.Load(hook)`, through your hook.
 """
 
 import ctypes
-from ctypes import POINTER, byref, c_bool, c_double, c_int32, c_size_t, c_uint32, c_void_p
+from ctypes import POINTER, byref, c_bool, c_double, c_int32, c_size_t, c_uint32, c_uint64, c_void_p
 from typing import Any, Callable, Iterable, Optional
 
 from . import _runtime
 from ._runtime import Library, Str, check, handle_arg, integer, number, optional_str_arg, run_async, run_on_document_thread, wrap
-from .web import CSSStyleDeclaration, CSSStyleProperties, Document, Element
+from .web import CSSStyleDeclaration, CSSStyleProperties, Document, Element, Event, EventTarget
 
 __all__ = ["Window", "Engine", "Style", "Layout"]
 
@@ -31,6 +31,9 @@ class Engine:
 
     __slots__ = ()
     _value = 0
+
+    def _fill(self, init) -> None:
+        """Writes what the engine needs into a `margen_window_init`, if anything."""
 
     def __repr__(self):
         return f"{type(self).__name__}()"
@@ -51,6 +54,12 @@ class Layout(Engine):
     _value = 2
 
 
+def _loader():
+    from . import loader   # not at the top: loader.py needs `Engine` from here
+
+    return loader
+
+
 class _WindowInitC(ctypes.Structure):
     """`margen_window_init`, laid out as margen/window.h declares it."""
 
@@ -66,6 +75,10 @@ class _WindowInitC(ctypes.Structure):
         ("color_scheme", Str),
         ("engines", POINTER(c_int32)),
         ("engine_count", c_size_t),
+        ("load_hook", c_void_p),
+        ("load_cors", c_bool),
+        ("load_csp", c_bool),
+        ("load_limits", c_uint64 * 7),
     ]
 
 
@@ -79,6 +92,8 @@ _c = Library({
     "margen_window_device_pixel_ratio": (c_double, [c_void_p]),
     "margen_window_has_engine": (c_bool, [c_void_p, c_int32]),
     "margen_window_get_computed_style": (c_int32, [c_void_p, c_void_p, Str, c_void_p]),
+    "margen_window_poll_loaded": (c_int32, [c_void_p, c_void_p]),
+    "margen_window_event_target": (c_void_p, [c_void_p]),
 })
 
 
@@ -109,7 +124,7 @@ class Window:
         engines = list(engines)
         for engine in engines:
             if not isinstance(engine, Engine):
-                raise TypeError(f"engines takes margen.Style() and margen.Layout(), not {type(engine).__name__}")
+                raise TypeError(f"engines takes margen.Style(), margen.Layout() and margen.Load(hook), not {type(engine).__name__}")
         init = _WindowInitC()
         _c.margen_window_init_default(byref(init))
         strings = [optional_str_arg(value) for value in (html, content_type, base_url, media_type, color_scheme)]
@@ -120,6 +135,8 @@ class Window:
         values = (c_int32 * max(len(engines), 1))(*[engine._value for engine in engines])
         init.engines = ctypes.cast(values, POINTER(c_int32))
         init.engine_count = len(engines)
+        for engine in engines:
+            engine._fill(init)
         result = c_void_p()
         check(_c.margen_window_new(byref(init), byref(result)))
         self._ptr = result.value
@@ -175,6 +192,42 @@ class Window:
         check(_c.margen_window_get_computed_style(
             self._live(), handle_arg(element, Element), optional_str_arg(pseudo_element), byref(result)))
         return wrap(result.value, CSSStyleDeclaration)
+
+    def loaded(self) -> None:
+        """Loads the page: returns when every style sheet, font and image it asked for has arrived or failed.
+        `document.ready_state` is then "complete" and the window's `load` event has fired. Call it again after a change
+        that needs something new. Without a `Load` engine it returns at once.
+
+        The hook runs on this thread, while the engine is free, so it may use the window. A hook that is a coroutine
+        function runs on an event loop made for this call; where a loop is running already, use
+        `await window.loaded_async()`. An exception in a hook goes to `sys.unraisablehook`, and that load fails."""
+        _loader()._wait(self._poll_loaded)
+
+    async def loaded_async(self) -> None:
+        """`loaded`, for asyncio: the event loop keeps running while the page loads, and hooks that are coroutine
+        functions run on it. A hook that is a plain function runs on the thread of the other `_async` calls."""
+        await _loader()._Waiter(self._poll_loaded).wait_async()
+
+    def _poll_loaded(self) -> bool:
+        result = c_bool()
+        check(_c.margen_window_poll_loaded(self._live(), byref(result)))
+        return result.value
+
+    def _event_target(self) -> EventTarget:
+        return wrap(_c.margen_window_event_target(self._live()), EventTarget)
+
+    def add_event_listener(self, type: str, listener: Any, options: Any = None) -> None:
+        """`window.addEventListener(type, listener, options)`. The page's `load` event fires here, and events that bubble
+        past the document arrive here."""
+        self._event_target().add_event_listener(type, listener, options)
+
+    def remove_event_listener(self, type: str, listener: Any, options: Any = None) -> None:
+        """`window.removeEventListener(type, listener, options)`."""
+        self._event_target().remove_event_listener(type, listener, options)
+
+    def dispatch_event(self, event: Event) -> bool:
+        """`window.dispatchEvent(event)`. False if a listener cancelled the event."""
+        return self._event_target().dispatch_event(event)
 
     def __reduce_ex__(self, protocol):
         raise TypeError("Window wraps an object of the engine and cannot be copied or pickled")

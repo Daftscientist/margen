@@ -5,6 +5,7 @@
 const runtime = require('./runtime');
 const dom = require('./dom');
 const { Window } = require('./window');
+const { Load } = require('./loader');
 const { Engine, Style, Layout } = require('../engines');
 const { errorFor, ...errors } = require('../errors');
 
@@ -20,5 +21,6 @@ module.exports = {
   Engine,
   Style,
   Layout,
+  Load,
   ...errors,
 };

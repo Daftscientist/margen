@@ -5,6 +5,7 @@ from typing import Optional
 
 import margen
 from margen.cssstyle import CSSStyleSheetInit, Style
+from margen.loader import Controls, Limits, Load, Recording, Request, Response, Rule
 
 window = margen.Window(html="<p>", engines=[Style()], color_scheme="dark")
 document = window.document
@@ -33,6 +34,24 @@ init: CSSStyleSheetInit = {"media": "print"}
 card.style = "color: red"
 card.class_list = "card active"
 
+
+# Loading
+def hook(request: Request) -> Response:
+    return Response(200, {"content-type": "text/css"}, request.url)
+
+
+async def later(request: Request) -> Response:
+    return hook(request)
+
+
+record = Recording()
+controls = Controls(later, deny=[Rule(kind="font")], limits=Limits(requests=10, page_timeout=None), record=record)
+page = margen.Window(engines=[Style(), Load(controls, csp=False), Load(hook), Load(record.replay())])
+page.loaded()
+page.add_event_listener("load", lambda event: None)
+sizes: list[int] = [entry.bytes for entry in controls.log]
+
+Load(5)  # type: ignore[arg-type]
 card.append_child(5)  # type: ignore[arg-type]
 card.nothing  # type: ignore[attr-defined]
 card.id = 5  # type: ignore[assignment]

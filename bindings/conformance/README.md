@@ -107,6 +107,20 @@ Every case starts from the page and the window at the top of the file. A step ha
 | Python | [`../python/tests/engine_geometry.py`](../python/tests/engine_geometry.py) | `run-engine.sh` |
 | Bun | [`../js/test/geometry.mjs`](../js/test/geometry.mjs) | `run-engine.sh` |
 
+## Loading
+
+[loading/](loading/) is a page with a style sheet, an `@import`, a font and images, for the `Load` engine; the test double loads nothing. Each language's test makes a window from `index.html`, answers its requests with the files of the directory (404 for one that is not there), waits for the page, and compares with [expected.json](loading/expected.json): what was asked for, each once; the `load` and `error` events of the elements; the geometry, which only comes out right when the font, the images and the imported sheet are all applied; and the images' natural sizes. It then loads the page again from a recording and compares the same numbers. The files are Margen's own but for the font, which is the web-platform-tests' Ahem, in the public domain.
+
+Beside the page, each test covers what its language's hooks can do: answer later, use the window, fail, and never answer.
+
+| Language | Runner | Run by |
+|---|---|---|
+| Rust | [`crates/margen/tests/loading.rs`](../../crates/margen/tests/loading.rs) | `cargo test -p margen` |
+| C | [`../c/test/loading.c`](../c/test/loading.c) | `run-engine.sh` |
+| C++ | [`../cpp/test/loading.cpp`](../cpp/test/loading.cpp) | `run-engine.sh` |
+| Python | [`../python/tests/engine_loading.py`](../python/tests/engine_loading.py) | `run-engine.sh` |
+| Bun | [`../js/test/loading.mjs`](../js/test/loading.mjs) | `run-engine.sh` |
+
 ## The checker
 
 ```sh

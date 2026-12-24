@@ -6,11 +6,12 @@
  * or leave "dom" out of `lib` in tsconfig.json.
  */
 
-import type { CSSStyleProperties, Document, Element } from './web';
+import type { AddEventListenerOptions, CSSStyleProperties, Document, Element, Event, EventListener, EventListenerOptions } from './web';
+import type { Controls } from './loader';
 
 export * from './web';
 
-/** What a window runs besides the DOM. Construct `Style` or `Layout`. */
+/** What a window runs besides the DOM. Construct `Style`, `Layout` or `Load`. */
 export abstract class Engine {
   private readonly _engine: never;
 }
@@ -24,13 +25,76 @@ export class Style extends Engine {}
  */
 export class Layout extends Engine {}
 
+/** What a request is for. */
+export type LoadKind = 'style' | 'font' | 'image' | 'object' | 'svg' | 'other';
+
+/** What the page asks for, as a load hook gets it. */
+export interface LoadRequest {
+  /** The absolute address. */
+  readonly url: string;
+  readonly kind: LoadKind;
+  /** The Fetch mode. */
+  readonly mode: 'no-cors' | 'cors' | 'same-origin';
+  readonly method: string;
+  /** The page's origin, or null if it is not known. */
+  readonly origin: string | null;
+  /** What the engine would send: the web's `Headers`. */
+  readonly headers: { get(name: string): string | null; has(name: string): boolean; forEach(callback: (value: string, name: string) => void): void };
+  /** How many redirects led here. */
+  readonly redirects: number;
+}
+
+/** What a load hook returns: the web's `Response`, or anything with these members. */
+export interface LoadResponse {
+  readonly status: number;
+  readonly headers: { forEach(callback: (value: string, name: string) => void): void };
+  /** The address the body came from, when the hook followed redirects itself. */
+  readonly url?: string;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+/** Answers what a page asks for: `(request) => fetch(request.url)`, `Controls` around such a function, or a replay. */
+export type LoadHook = ((request: LoadRequest) => LoadResponse | Promise<LoadResponse>) | Controls;
+
+/** What may be loaded. A limit left out has its default; null turns it off. */
+export interface LoadLimits {
+  /** Bytes in one response. */
+  responseBytes?: number | null;
+  /** Bytes in all responses together. */
+  totalBytes?: number | null;
+  /** Requests. A redirect is one more. */
+  requests?: number | null;
+  /** Redirects in a row for one load. */
+  redirects?: number | null;
+  /** Requests the hook works on at once. */
+  concurrent?: number | null;
+  /** Milliseconds from asking the hook to its answer. */
+  requestTimeout?: number | null;
+  /** Milliseconds from the first request on. */
+  pageTimeout?: number | null;
+}
+
+/**
+ * What the page refers to by URL: its style sheets, `@import`, fonts and images, through `hook`. Bun only. Call
+ * `await window.loaded()` to load.
+ */
+export class Load extends Engine {
+  constructor(hook: LoadHook, options?: {
+    /** Check cross-origin fonts and CORS requests as a browser does. Default true. */
+    cors?: boolean;
+    /** Apply the document's Content-Security-Policy. Default true. */
+    csp?: boolean;
+    limits?: LoadLimits;
+  });
+}
+
 /** The content and settings of a window. Every one is optional. */
 export interface WindowInit {
   /** The page, parsed as a browser parses one. Left out: an empty document. */
   html?: string;
   /** How `html` is parsed. Default "text/html". */
   contentType?: 'text/html' | 'application/xhtml+xml' | 'application/xml';
-  /** The document's address, which relative URLs start from. Default "about:blank". Nothing is fetched. */
+  /** The document's address, which relative URLs start from. Default "about:blank". The page itself is not fetched. */
   baseURL?: string;
   /** The viewport's width in CSS pixels. Default 1280. */
   width?: number;
@@ -58,9 +122,19 @@ export class Window {
   /** Lets go of the window now, not when it is collected. Its document and elements stay valid. */
   close(): void;
   /** Whether the window runs an engine: `window.hasEngine(Style)`. */
-  hasEngine(engine: new () => Engine): boolean;
+  hasEngine(engine: new (...args: never[]) => Engine): boolean;
   /** The live computed style of an element of this window. Needs the `Style` engine. */
   getComputedStyle(element: Element, pseudoElement?: string | null): CSSStyleProperties;
+  /**
+   * Loads the page: fulfilled when every style sheet, font and image it asked for has arrived or failed. The document is
+   * then complete and the window's `load` event has fired. Without a `Load` engine there is nothing to wait for.
+   */
+  loaded(): Promise<void>;
+  /** The page's `load` event fires here, and events that bubble past the document arrive here. */
+  addEventListener(type: string, listener: EventListener | null, options?: AddEventListenerOptions | boolean): void;
+  removeEventListener(type: string, listener: EventListener | null, options?: EventListenerOptions | boolean): void;
+  /** False if a listener cancelled the event. */
+  dispatchEvent(event: Event): boolean;
 }
 
 /** A failed web API call. The web's TypeError and RangeError are JavaScript's own. */

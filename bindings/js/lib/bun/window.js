@@ -13,15 +13,16 @@
  *     const card = window.document.querySelector('.card');
  *     console.log(card.children[0].textContent, window.getComputedStyle(card).display);   // Hello block
  *
- * A window holds a document made from the content you give it and the settings a browser window has. Nothing is
- * fetched and no script runs: style sheets, fonts and images named by URL are not loaded, and `<script>` elements stay
- * in the document as inert elements.
+ * A window holds a document made from the content you give it and the settings a browser window has. No script runs:
+ * `<script>` elements stay in the document as inert elements. Style sheets, fonts and images named by URL are loaded only
+ * when `engines` has a `new Load(hook)`, through your hook.
  */
 
 const rt = require('./runtime');
 const { memory } = require('./library');
 const { WINDOW_INIT } = require('./layout');
-const { Document, Element, CSSStyleDeclaration } = require('./web');
+const { Document, Element, CSSStyleDeclaration, EventTarget } = require('./web');
+const { nextAnswer } = require('./loader');
 const { Engine, engineValues } = require('../engines');
 const { errorFor } = require('../errors');
 
@@ -36,6 +37,8 @@ const _c = rt.library({
   margen_window_device_pixel_ratio: ['f64', 'ptr'],
   margen_window_has_engine: ['bool', 'ptr', 'i32'],
   margen_window_get_computed_style: ['status', 'ptr', 'ptr', 'str', 'ptr'],
+  margen_window_poll_loaded: ['status', 'ptr', 'ptr'],
+  margen_window_event_target: ['ptr', 'ptr'],
 });
 
 /** Releases the window of a wrapper that was collected without being closed. */
@@ -53,7 +56,8 @@ class Window {
    */
   constructor(init = {}) {
     rt.load();
-    const engines = Int32Array.from(engineValues(init.engines));
+    const given = [...(init.engines ?? [])];
+    const engines = Int32Array.from(engineValues(given));
     const struct = memory(WINDOW_INIT.size);
     _c.margen_window_init_default(struct.address);
     const { view } = struct;
@@ -72,6 +76,10 @@ class Window {
     put('device_pixel_ratio', 'f64', init.devicePixelRatio);
     put('media_type', 'str', init.mediaType);
     put('color_scheme', 'str', init.colorScheme);
+    for (const engine of given) {
+      keep[0].push(engine);
+      engine._fill((member, kind, value, index = 0) => rt.store(view, WINDOW_INIT.offsets[member] + 8 * index, kind, value));
+    }
     if (engines.length > 0) {
       const values = memory(engines.byteLength);
       values.bytes.set(new Uint8Array(engines.buffer));
@@ -143,6 +151,48 @@ class Window {
     rt.need(arguments, 1);
     rt.check(_c.margen_window_get_computed_style(this.#live, rt.handle(element, Element), rt.nullableStr(pseudoElement), rt.out.address));
     return rt.wrap(rt.out.ptr(), CSSStyleDeclaration);
+  }
+
+  /**
+   * Loads the page: the promise is fulfilled when every style sheet, font and image it asked for has arrived or failed.
+   * `document.readyState` is then "complete" and the window's `load` event has fired. Call it again after a change that
+   * needs something new. Without a `Load` engine there is nothing to wait for.
+   *
+   * The hook runs on this JavaScript thread, while the engine is free, so it may use the window, and the event loop goes
+   * on while its promises are pending. What it throws goes to `setCallbackErrorHandler`'s function, and that load fails.
+   */
+  async loaded() {
+    for (;;) {
+      const answer = nextAnswer();   // before the step, so that an answer that comes during it is not missed
+      rt.check(_c.margen_window_poll_loaded(this.#live, rt.out.address));
+      if (rt.out.bool()) return;
+      await answer;
+    }
+  }
+
+  get #eventTarget() {
+    return rt.wrap(_c.margen_window_event_target(this.#live), EventTarget);
+  }
+
+  /**
+   * `window.addEventListener(type, listener, options)`. The page's `load` event fires here, and events that bubble past the
+   * document arrive here.
+   */
+  addEventListener(type, listener, options) {
+    rt.need(arguments, 2);
+    this.#eventTarget.addEventListener(type, listener, options);
+  }
+
+  /** `window.removeEventListener(type, listener, options)`. */
+  removeEventListener(type, listener, options) {
+    rt.need(arguments, 2);
+    this.#eventTarget.removeEventListener(type, listener, options);
+  }
+
+  /** `window.dispatchEvent(event)`: false if a listener cancelled the event. */
+  dispatchEvent(event) {
+    rt.need(arguments, 1);
+    return this.#eventTarget.dispatchEvent(event);
   }
 }
 

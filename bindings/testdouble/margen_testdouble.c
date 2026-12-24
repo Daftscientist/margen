@@ -259,7 +259,7 @@ margen_string margen_last_error_message(void) { return make_cstring(t_error_mess
  * Objects
  * ---------------------------------------------------------------------------------------------------------------- */
 
-typedef enum { KIND_DOCUMENT, KIND_ELEMENT, KIND_EVENT, KIND_LISTENER, KIND_TOKEN_LIST } kind_t;
+typedef enum { KIND_DOCUMENT, KIND_ELEMENT, KIND_EVENT, KIND_LISTENER, KIND_TOKEN_LIST, KIND_WINDOW_TARGET } kind_t;
 
 typedef struct obj obj;
 
@@ -875,6 +875,7 @@ margen_status margen_dom_token_list_add(margen_dom_token_list* self, margen_str_
 struct margen_window {
     int refcount;
     obj* document;      /* owns one reference */
+    obj* event_target;  /* owns one reference; NULL until it is asked for */
     uint32_t width;
     uint32_t height;
     double device_pixel_ratio;
@@ -888,6 +889,8 @@ void margen_window_init_default(margen_window_init* out)
     out->width = 1280;
     out->height = 720;
     out->device_pixel_ratio = 1;
+    out->load_cors = true;
+    out->load_csp = true;
 }
 
 margen_status margen_window_new(const margen_window_init* init, margen_window** result)
@@ -909,6 +912,8 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
             style = true;
         else if (values.engines[i] == MARGEN_ENGINE_LAYOUT)
             return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no layout engine: leave Layout out.");
+        else if (values.engines[i] == MARGEN_ENGINE_LOAD)
+            return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no loader: leave Load out.");
         else
             return fail(MARGEN_TYPE_ERROR, "engines holds a value that is not a margen_engine.");
     }
@@ -937,6 +942,8 @@ void margen_window_release(margen_window* self)
     check_thread();
     if (self && --self->refcount == 0) {
         release_obj(self->document);
+        if (self->event_target)
+            release_obj(self->event_target);
         free(self);
     }
 }
@@ -955,3 +962,24 @@ uint32_t margen_window_inner_width(margen_window* self) { check_thread(); return
 uint32_t margen_window_inner_height(margen_window* self) { check_thread(); return self->height; }
 double margen_window_device_pixel_ratio(margen_window* self) { check_thread(); return self->device_pixel_ratio; }
 bool margen_window_has_engine(margen_window* self, margen_engine engine) { check_thread(); return engine == MARGEN_ENGINE_STYLE && self->style; }
+
+margen_status margen_window_loaded(margen_window* self)
+{
+    (void)self;
+    return MARGEN_OK;
+}
+
+margen_status margen_window_poll_loaded(margen_window* self, bool* loaded)
+{
+    (void)self;
+    *loaded = true;
+    return MARGEN_OK;
+}
+
+margen_event_target* margen_window_event_target(margen_window* self)
+{
+    check_thread();
+    if (!self->event_target)
+        self->event_target = new_obj(KIND_WINDOW_TARGET);
+    return (margen_event_target*)retain_obj(self->event_target);
+}

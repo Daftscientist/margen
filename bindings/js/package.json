@@ -16,6 +16,10 @@
     "./boxlayout": {
       "types": "./lib/boxlayout.d.ts",
       "default": "./lib/boxlayout.js"
+    },
+    "./loader": {
+      "types": "./lib/loader.d.ts",
+      "default": "./lib/loader.js"
     }
   },
   "license": "LGPL-2.1-or-later",
