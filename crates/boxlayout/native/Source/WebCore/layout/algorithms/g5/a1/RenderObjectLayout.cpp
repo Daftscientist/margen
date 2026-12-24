@@ -142,20 +142,11 @@ static SelectionEndpointDirections computeSelectionEndpointDirections(const Simp
     return { primaryDirection(start), primaryDirection(end), false };
 }
 
-
-static void makeBidiSelectionVisuallyContiguousIfNeeded(const SelectionEndpointDirections directions, const SimpleRange& range, Vector<SelectionGeometry>& geometries)
-{
-    UNUSED_PARAM(directions);
-    UNUSED_PARAM(range);
-    UNUSED_PARAM(geometries);
-}
-
 class IntegratedRenderObjectLayout final : public RenderObjectLayoutClient, public RefCounted<IntegratedRenderObjectLayout> {
 public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     SelectionEndpointDirections selectionEndpointDirections(const SimpleRange& range) final { return computeSelectionEndpointDirections(range); }
-    void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections d, const SimpleRange& r, Vector<SelectionGeometry>& g) final { WebCore::makeBidiSelectionVisuallyContiguousIfNeeded(d, r, g); }
 #if ASSERT_ENABLED
     void didClearNeedsLayout(RenderObject& renderer) final
     {

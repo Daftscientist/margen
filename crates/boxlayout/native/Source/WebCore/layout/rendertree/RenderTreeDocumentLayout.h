@@ -45,7 +45,8 @@ public:
     // Lays out what changed in the render tree since the last call: all of it the first time.
     Status layout(String& detail);
 
-    // The geometry of the last layout. After a call to layout() that failed there is none.
+    // The geometry of the last layout. There is none after a call to layout() that failed, while a box waits for layout because
+    // the tree changed, or for the content of an element with content-visibility: hidden, which layout skips.
     std::optional<BoxGeometry> boxGeometry(const Node&) const final;
     Vector<Fragment> fragments(const Node&) const final;
     Vector<FloatRect> lineBoxes(const Node&) const final;
@@ -59,6 +60,8 @@ public:
 private:
     explicit RenderTreeDocumentLayout(Document&);
 
+    // Whether the last layout succeeded and no box waits for another one.
+    bool hasCurrentLayout() const;
     bool isLaidOut(const Node&) const;
 
     const Ref<Document> m_document;

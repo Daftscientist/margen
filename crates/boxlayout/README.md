@@ -68,7 +68,7 @@ cargo test -p boxlayout
 | | The line boxes of each block that holds inline content |
 | | The geometry each element reports to script: client rects, the bounding rectangle, the offset parent and offsets, the client and scroll sizes |
 
-Text is measured with the fonts of [`fontcore`](../support/fontcore/README.md), which read font files through the font backend your program installs: `textshape::install()` for the fonts on the machine. Without a backend every font is empty and text has no width. What you read describes the document as it was when laid out: after a change, call `TreeLayout::update()`, or `layout()` again.
+Text is measured with the fonts of [`fontcore`](../support/fontcore/README.md), which read font files through the font backend your program installs: `textshape::install()` for the fonts on the machine. Without a backend every font is empty and text has no width. After a change to the document, call `TreeLayout::update()`, or `layout()` again. Until then, a `Layout` from `layout()` describes the document as it was. A `TreeLayout` describes it as it was only as long as its boxes are still there: once the change has taken a box away or marked one for layout, it gives no geometry at all until `update()`.
 
 ## What works today, and what is planned
 
@@ -87,10 +87,11 @@ It reports `LayoutError::Unsupported`, naming the element, for what needs anothe
 
 - Anchor positioning (`position-anchor`, `anchor()`), and `container-type: size` or `inline-size`: the style composer resolves style again once sizes are known.
 - A floating box whose `shape-outside` is an image: the shape comes from the painter. Other shapes work.
+- `content-visibility: auto`: only a page knows what is on the screen, and so whose content is left out. (`content-visibility: hidden` works: the element is laid out as if it were empty, and its content has no geometry.)
 
 It loads no images, so an `<img>` has the size its style and attributes give it. The viewport has no scrollbars and nothing is scrolled. Margen has no `<canvas>`, `<iframe>`, `<video>` or plugins; they show their fallback content.
 
-**`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`. Every call lays out the whole document.
+**`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`. Every call lays out the whole document.
 
 **Planned.** The `Window` does not use this crate yet: in a program made from the crates, `Element.getBoundingClientRect()` and the rest answer only from the document's render tree, which exists while a `TreeLayout` does. Next are the `Window`, and a tree that [`stylecompose`](../stylecompose/README.md) keeps up to date.
 
@@ -124,7 +125,7 @@ The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS
 
 ## Inside: the C++ it compiles
 
-192 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+191 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|

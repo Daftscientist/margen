@@ -937,7 +937,6 @@ layout/algorithms/g5/b3/FloatingObjectsLayout.cpp @no-unify
 layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
 layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp @no-unify
 layout/algorithms/g5/c/NativeControlLayoutFamily.cpp @no-unify
-layout/algorithms/g5/c/RenderButtonLayout.cpp @no-unify
 layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp @no-unify
 layout/algorithms/g5/c/RenderListBoxLayout.cpp @no-unify
 layout/algorithms/g5/c/RenderListItemLayout.cpp @no-unify

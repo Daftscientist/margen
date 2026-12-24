@@ -124,8 +124,8 @@ String describe(const RenderElement& renderer)
     return "an anonymous box"_s;
 }
 
-// What of a renderer's style layout cannot do on its own, or null. These need another stage during layout: the style composer,
-// which resolves style again when a size is known, or the painter, which has the pixels of an image.
+// What of a renderer's style layout cannot do on its own, or null. These need another part of the engine during layout: the
+// style composer, which resolves style again when a size is known, the painter, which has the pixels of an image, or the page.
 ASCIILiteral unsupportedStyle(const RenderElement& renderer)
 {
     auto& style = renderer.style();
@@ -133,6 +133,10 @@ ASCIILiteral unsupportedStyle(const RenderElement& renderer)
         return "anchor positioning needs the style composer"_s;
     if (style.containerType().hasSize() || style.containerType().hasInlineSize())
         return "container-type: size and inline-size need the style composer"_s;
+    // Without a page nothing says which of these elements are on the screen, so the engine would skip the content of all of them.
+    // Where content-visibility does not apply (an inline box, a table), there is nothing to skip.
+    if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer); box && style.contentVisibility() == ContentVisibility::Auto && isSkippedContentRoot(*box))
+        return "content-visibility: auto needs a page that knows what is on the screen"_s;
     bool hasShapeImage = WTF::switchOn(style.shapeOutside(),
         [](const Style::ShapeOutside::Image&) { return true; },
         [](const auto&) { return false; }
@@ -215,9 +219,23 @@ auto RenderTreeDocumentLayout::layout(String& detail) -> Status
     return Status::Ok;
 }
 
+bool RenderTreeDocumentLayout::hasCurrentLayout() const
+{
+    if (!m_isLaidOut)
+        return false;
+    // The DOM takes the renderers of a removed node out of the tree at once. The boxes around them then wait for a layout, and
+    // their lines may still name what is gone.
+    CheckedPtr view = renderViewOf(m_document.get());
+    return view && !view->frameView().layoutContext().needsLayout();
+}
+
 bool RenderTreeDocumentLayout::isLaidOut(const Node& node) const
 {
-    return m_isLaidOut && &node.document() == m_document.ptr();
+    if (&node.document() != m_document.ptr() || !hasCurrentLayout())
+        return false;
+    // Layout leaves out what is inside an element with content-visibility: hidden.
+    CheckedPtr renderer = node.renderer();
+    return !renderer || !renderer->isSkippedContent();
 }
 
 auto RenderTreeDocumentLayout::boxGeometry(const Node& node) const -> std::optional<BoxGeometry>
@@ -325,7 +343,7 @@ auto RenderTreeDocumentLayout::elementMetrics(const Node& node) const -> std::op
 
 String RenderTreeDocumentLayout::dump() const
 {
-    if (!m_isLaidOut)
+    if (!hasCurrentLayout())
         return { };
     return externalRepresentation(*renderViewOf(m_document.get()), { });
 }

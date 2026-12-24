@@ -755,7 +755,6 @@ bool RenderReplaced::replacedMinMaxLogicalHeightComputesAsNone(const auto& logic
     // Make sure % min-height and % max-height resolve to none if the containing block has auto height.
     // Note that the "height" case for replaced elements was handled by hasReplacedLogicalHeight, which is why
     // min and max-height are the only ones handled here.
-    // FIXME: For now we put in a quirk for Apple Books until we can move them to viewport units.
     if (CheckedPtr containingBlock = containingBlockForAutoHeightDetection(logicalHeight))
         return containingBlock->hasAutoHeightOrContainingBlockWithAutoHeight();
     return false;

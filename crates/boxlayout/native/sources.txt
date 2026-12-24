@@ -12,7 +12,6 @@ native/Source/WebCore/layout/algorithms/g5/b3/FloatingObjectsLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/b3/RenderBlockLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/c/NativeControlLayoutFamily.cpp
-native/Source/WebCore/layout/algorithms/g5/c/RenderButtonLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/c/RenderListBoxLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/c/RenderListItemLayout.cpp

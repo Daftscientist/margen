@@ -36,6 +36,7 @@
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StyleContainmentCheckerInlines.h"
 #include "StyleEnvironment.h"
 #include "StyleStandaloneViewport.h"
 #include "Text.h"
@@ -413,6 +414,12 @@ private:
         // counterpart for.
         if (style.specifiesColumns()) {
             fail(element, "multi-column layout is not laid out without the render tree yet"_s);
+            return true;
+        }
+        // content-visibility: hidden, and auto off the screen, make the box as if it were empty. Nothing here skips content, and
+        // nothing says what is on the screen.
+        if (Style::ContainmentChecker { style, element }.isSkippedContentRoot()) {
+            fail(element, "content-visibility is not laid out without the render tree"_s);
             return true;
         }
         return false;

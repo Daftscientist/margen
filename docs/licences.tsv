@@ -252,7 +252,6 @@ crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/b3/FloatingObjectsLa
 crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/b3/RenderBlockLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/c/NativeControlLayoutFamily.cpp	LGPL-2.1-or-later	copyleft	tag	webkit	boxlayout
-crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/c/RenderButtonLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/c/RenderListBoxLayout.cpp	BSD-3-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/algorithms/g5/c/RenderListItemLayout.cpp	LGPL-2.0-or-later	copyleft	header	webkit	boxlayout

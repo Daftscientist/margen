@@ -30,6 +30,7 @@ fn what_needs_another_part_of_the_engine_is_an_error_that_names_the_element() {
             "<nav>",
             "anchor positioning",
         ),
+        ("<main style='content-visibility: auto'><p>a</p></main>", "<main>", "content-visibility: auto"),
         ("<aside style='float: left; shape-outside: url(x.png)'></aside>", "<aside>", "shape-outside"),
         ("<aside style='float: left; shape-outside: linear-gradient(red, blue)'></aside>", "<aside>", "shape-outside"),
     ] {
@@ -48,6 +49,90 @@ fn an_update_can_make_a_document_unsupported_and_supported_again() {
     a.set_attribute("style", "height: 20px").unwrap();
     layout.update().unwrap();
     assert_eq!(border_box(&doc, &layout, "#a"), (0.0, 0.0, 800.0, 20.0));
+}
+
+#[test]
+fn an_update_reports_content_visibility_auto_when_it_comes_and_lays_out_the_content_when_it_goes() {
+    let (doc, mut layout) = laid_out_render_tree("<div id=a><div id=b style='height: 100px'></div></div><div id=c>c</div>");
+    let a = element(&doc, "#a");
+    a.set_attribute("style", "content-visibility: auto").unwrap();
+    match layout.update() {
+        Err(LayoutError::Unsupported(what)) => assert!(what.contains("<div>") && what.contains("content-visibility: auto"), "{what}"),
+        other => panic!("{other:?}"),
+    }
+    assert!(layout.box_geometry(&a).is_none());
+    element(&doc, "#b").set_attribute("style", "height: 60px").unwrap();
+    a.remove_attribute("style").unwrap();
+    layout.update().unwrap();
+    assert_eq!(border_box(&doc, &layout, "#a"), (0.0, 0.0, 800.0, 60.0));
+    assert_eq!(border_box(&doc, &layout, "#b"), (0.0, 0.0, 800.0, 60.0));
+    assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 60.0, 800.0, 10.0));
+}
+
+#[test]
+fn content_visibility_auto_does_nothing_to_an_inline_box() {
+    let (doc, layout) = laid_out_render_tree("<div><span id=s style='content-visibility: auto'>abc</span></div>");
+    assert_eq!(border_box(&doc, &layout, "#s"), (0.0, 0.0, 30.0, 10.0));
+}
+
+#[test]
+fn hidden_content_takes_no_space_and_has_no_geometry() {
+    let (doc, mut layout) = laid_out_render_tree(
+        "<div id=a style='content-visibility: hidden'><div id=b style='height: 100px'>text</div></div><div id=c>c</div>",
+    );
+    let (a, b) = (element(&doc, "#a"), element(&doc, "#b"));
+    assert_eq!(border_box(&doc, &layout, "#a"), (0.0, 0.0, 800.0, 0.0));
+    assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 0.0, 800.0, 10.0));
+    assert!(layout.box_geometry(&b).is_none());
+    assert!(layout.client_rects(&b).is_empty());
+    assert!(layout.element_metrics(&b).is_none());
+    assert!(layout.fragments(&b.first_child().unwrap()).is_empty());
+
+    a.remove_attribute("style").unwrap();
+    layout.update().unwrap();
+    assert_eq!(border_box(&doc, &layout, "#b"), (0.0, 0.0, 800.0, 100.0));
+    assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 100.0, 800.0, 10.0));
+}
+
+#[test]
+fn the_layout_without_a_render_tree_reports_content_visibility_too() {
+    for value in ["auto", "hidden"] {
+        let doc = common::document(&format!("<main style='content-visibility: {value}'><p>a</p></main>"), 800, 600);
+        match boxlayout::layout(&doc) {
+            Err(LayoutError::Unsupported(what)) => assert!(what.contains("<main>") && what.contains("content-visibility"), "{what}"),
+            Err(error) => panic!("{value}: {error}"),
+            Ok(_) => panic!("{value}: laid out"),
+        }
+    }
+}
+
+#[test]
+fn after_a_node_is_removed_there_is_no_geometry_until_the_update() {
+    let (doc, mut layout) =
+        laid_out_render_tree("<div id=a><span id=s>abc</span> <b id=b>de</b></div><div id=c style='height: 20px'>c</div>");
+    let (a, s, b, c) = (element(&doc, "#a"), element(&doc, "#s"), element(&doc, "#b"), element(&doc, "#c"));
+    assert_eq!(border_box(&doc, &layout, "#b"), (40.0, 0.0, 20.0, 10.0));
+    a.remove_child(&s).unwrap();
+    // The removed node, the line it was on, and boxes that had nothing to do with it.
+    for node in [&a, &s, &b, &c] {
+        assert!(layout.box_geometry(node).is_none());
+        assert!(layout.fragments(node).is_empty());
+        assert!(layout.lines(node).is_empty());
+        assert!(layout.client_rects(node).is_empty());
+        assert!(layout.element_metrics(node).is_none());
+    }
+    assert!(layout.dump().is_empty());
+
+    layout.update().unwrap();
+    assert!(layout.box_geometry(&s).is_none());
+    assert_eq!(border_box(&doc, &layout, "#b"), (0.0, 0.0, 20.0, 10.0));
+    assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 10.0, 800.0, 20.0));
+
+    // A new style is only read by the update, so until then the boxes are where they were.
+    c.set_attribute("style", "height: 50px").unwrap();
+    assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 10.0, 800.0, 20.0));
+    layout.update().unwrap();
+    assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 10.0, 800.0, 50.0));
 }
 
 #[test]

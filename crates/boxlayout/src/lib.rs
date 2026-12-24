@@ -28,9 +28,10 @@
 //!
 //! # What is laid out
 //!
-//! [`TreeLayout`] lays out everything the render tree has. Three things need another part of the engine while layout runs, and are
-//! reported as [`LayoutError::Unsupported`] with the element: anchor positioning, `container-type: size` and `inline-size`, and
-//! a floating box whose `shape-outside` is an image. No images are loaded, and the viewport has no scrollbars.
+//! [`TreeLayout`] lays out everything the render tree has. Four things need another part of the engine while layout runs, and are
+//! reported as [`LayoutError::Unsupported`] with the element: anchor positioning, `container-type: size` and `inline-size`,
+//! `content-visibility: auto`, and a floating box whose `shape-outside` is an image. No images are loaded, and the viewport has
+//! no scrollbars.
 //!
 //! [`layout`] builds the layout boxes straight from the DOM and the computed style of its elements, following the
 //! render tree's rules for the boxes it supports, and runs the layout formatting contexts on them from the initial
@@ -38,8 +39,8 @@
 //! marker), inline boxes, `inline-block`, line breaks, text, floats, relative, absolute and fixed positioning, tables
 //! (without captions), `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`.
 //! A document that needs anything else (flex, grid, multi-column, ruby, table captions and inline tables, other
-//! replaced elements and form controls, sticky positioning, shadow trees, a block inside an inline box) is reported as
-//! [`LayoutError::Unsupported`] instead of being laid out wrongly.
+//! replaced elements and form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an
+//! inline box) is reported as [`LayoutError::Unsupported`] instead of being laid out wrongly.
 //!
 //! [`Layout::client_rects`] and [`Layout::element_metrics`] give the geometry elements report to script (CSSOM View).
 //!

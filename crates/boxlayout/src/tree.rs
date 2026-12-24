@@ -34,7 +34,12 @@ use crate::{sys, take_string, Layout, LayoutError};
 /// ```
 ///
 /// Script-visible geometry ([`Layout::client_rects`], [`Layout::element_metrics`]) has transforms applied, as in a browser. The
-/// other functions give the boxes as they were laid out, before transforms.
+/// other functions give the boxes as they were laid out, before transforms. What is inside an element with
+/// `content-visibility: hidden` is not laid out and has no geometry.
+///
+/// After a change to the document, call [`update`](TreeLayout::update) before reading geometry again. Until then the geometry is
+/// that of the last layout, or none at all: as soon as the change takes a box out of the tree or marks one for layout, every
+/// function returns what it returns for a node without a box, and [`Layout::element_metrics`] returns `None`.
 ///
 /// Dropping this destroys the render tree and leaves the document as it was.
 pub struct TreeLayout {
@@ -80,7 +85,8 @@ impl TreeLayout {
     }
 
     /// The render tree and the geometry of its boxes, lines of text and layers as text, in the format of WebKit's own render tree
-    /// dumps. Positions are relative to the parent box. Meant for debugging and tests. Empty after an update that failed.
+    /// dumps. Positions are relative to the parent box. Meant for debugging and tests. Empty when there is no geometry: after an update that
+    /// failed, or when a change to the document waits for an update.
     pub fn dump(&self) -> String {
         let layout = self.layout.raw;
         crate::run(move || {

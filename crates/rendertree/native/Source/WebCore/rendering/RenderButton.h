@@ -73,13 +73,6 @@ private:
 
     SingleThreadWeakPtr<RenderTextFragment> m_buttonText;
     SingleThreadWeakPtr<RenderBlock> m_inner;
-
-    // G5 C1. The original body of the iOS layout member above, which RenderButton executes through the typed
-    // layout family (rendering/stage/c/NativeControlStageClients.h). The member keeps its signature and forwards
-    // to the family; the body is defined in layout/algorithms/g5/c/RenderButtonLayout.cpp and called only by
-    // the integrated family defined next to the others.
-    friend class IntegratedNativeControlLayout;
-
 };
 
 } // namespace WebCore
