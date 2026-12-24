@@ -75,7 +75,7 @@ typedef struct margen_window_or_element {
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/DisplayList.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_display_list* margen_display_list_retain(margen_display_list* self);
@@ -107,7 +107,7 @@ MARGEN_API void margen_display_list_release(margen_display_list* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/DisplayList.html#length
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API uint32_t margen_display_list_length(margen_display_list* self);
@@ -122,7 +122,7 @@ MARGEN_API uint32_t margen_display_list_length(margen_display_list* self);
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/paintlist.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 /**
@@ -143,7 +143,7 @@ MARGEN_API uint32_t margen_display_list_length(margen_display_list* self);
  * @return a `DisplayList`.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the window has no `Layout` engine (and `Style`); `WrongDocumentError` (`MARGEN_WRONG_DOCUMENT_ERR`) if the element is not in a window's document.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the window has no `Layout` engine (and `Style`); `MARGEN_WRONG_DOCUMENT_ERR` if the element is not in a window's document.
  *
  * @par Example
  * ```c
@@ -154,7 +154,7 @@ MARGEN_API uint32_t margen_display_list_length(margen_display_list* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/paintlist.html#record
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_paintlist_record(margen_window_or_element target, margen_display_list** result);

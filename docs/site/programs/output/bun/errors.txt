@@ -1,0 +1,2 @@
+SyntaxError 12
+true HierarchyRequestError

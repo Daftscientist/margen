@@ -19,6 +19,6 @@ value = element.getAttribute("href")
 
 ## id
 
-The element's id, with a spec link given by hand.
+The `id` attribute, with a spec link given by hand. Read it with `getAttribute`. Setting it fires no `id` event.
 
 Spec: https://dom.spec.whatwg.org/#dom-element-id-test

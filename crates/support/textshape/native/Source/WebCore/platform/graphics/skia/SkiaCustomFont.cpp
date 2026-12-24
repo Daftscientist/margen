@@ -98,7 +98,7 @@ FontPlatformData SkiaCustomFont::fontPlatformData(const FontDescription& descrip
     auto features = SkiaFontCache::computeFeatures(description, fontCreationContext);
 
     // FontCustomPlatformData applies font-size-adjust.
-    FontMetadata metadata { size, description.orientation(), description.widthVariant(), description.textRenderingMode(), computeSyntheticBold(hasWeightVariationAxis, description, fontCreationContext), computeSyntheticItalic(hasSlopeVariationAxis, description, fontCreationContext) };
+    auto metadata = skiaFontMetadata(size, description, computeSyntheticBold(hasWeightVariationAxis, description, fontCreationContext), computeSyntheticItalic(hasSlopeVariationAxis, description, fontCreationContext));
     return FontPlatformData(SkiaFontFace::create(WTF::move(typeface), metadata, WTF::move(features)), metadata, &customPlatformData);
 }
 

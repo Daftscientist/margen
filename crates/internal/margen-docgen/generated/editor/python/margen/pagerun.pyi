@@ -124,14 +124,14 @@ ResizeObserverBoxOptions = Literal["border-box", "content-box"]
 class DataTransfer:
     """The `DataTransfer` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-datatransfer
     See: https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer
     """
     def __init__(self) -> None:
         """The `constructor` constructor of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-datatransfer
         """
         ...
@@ -139,7 +139,7 @@ class DataTransfer:
     def drop_effect(self) -> str:
         """The `dropEffect` property of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#dropEffect
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-dropeffect
         """
         ...
@@ -150,7 +150,7 @@ class DataTransfer:
     def effect_allowed(self) -> str:
         """The `effectAllowed` property of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#effectAllowed
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-effectallowed
         """
         ...
@@ -161,14 +161,14 @@ class DataTransfer:
     def items(self) -> DataTransferItemList:
         """The `items` property of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#items
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-items
         """
         ...
     def set_drag_image(self, image: Element, x: int, y: int) -> None:
         """The `setDragImage` method of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#setDragImage
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-setdragimage
         """
         ...
@@ -176,28 +176,28 @@ class DataTransfer:
     def types(self) -> list[str]:
         """The `types` property of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#types
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-types
         """
         ...
     def get_data(self, document: Document, format: str) -> str:
         """The `getData` method of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#getData
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-getdata
         """
         ...
     def set_data(self, document: Document, format: str, data: str) -> None:
         """The `setData` method of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#setData
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-setdata
         """
         ...
     def clear_data(self, format: str | None = None) -> None:
         """The `clearData` method of `DataTransfer`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransfer.html#clearData
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransfer-cleardata
         """
         ...
@@ -205,7 +205,7 @@ class DataTransfer:
 class DataTransferItem:
     """The `DataTransferItem` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/DataTransferItem.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-datatransferitem
     See: https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem
     """
@@ -213,14 +213,14 @@ class DataTransferItem:
 class DataTransferItemList:
     """The `DataTransferItemList` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/DataTransferItemList.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-datatransferitemlist
     See: https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItemList
     """
     def add(self, document: Document, data: str, type: str) -> DataTransferItem | None:
         """The `add` method of `DataTransferItemList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DataTransferItemList.html#add
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-datatransferitemlist-add
         """
         ...
@@ -228,14 +228,14 @@ class DataTransferItemList:
 class IntersectionObserver:
     """The `IntersectionObserver` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/IntersectionObserver/#interface-intersectionobserver
     See: https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver
     """
     def __init__(self, document: Document, callback: Callable[[Sequence[IntersectionObserverEntry], IntersectionObserver], None], *, root: Element | Document | None = None, root_margin: str = "0px", scroll_margin: str = "0px", threshold: float | Sequence[float] = 0) -> None:
         """The `constructor` constructor of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-intersectionobserver
         """
         ...
@@ -243,7 +243,7 @@ class IntersectionObserver:
     def root(self) -> Node | None:
         """The `root` property of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#root
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-root
         """
         ...
@@ -251,7 +251,7 @@ class IntersectionObserver:
     def root_margin(self) -> str:
         """The `rootMargin` property of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#rootMargin
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-rootmargin
         """
         ...
@@ -259,7 +259,7 @@ class IntersectionObserver:
     def scroll_margin(self) -> str:
         """The `scrollMargin` property of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#scrollMargin
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-scrollmargin
         """
         ...
@@ -267,35 +267,35 @@ class IntersectionObserver:
     def thresholds(self) -> list[float]:
         """The `thresholds` property of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#thresholds
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-thresholds
         """
         ...
     def observe(self, target: Element) -> None:
         """The `observe` method of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#observe
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-observe
         """
         ...
     def unobserve(self, target: Element) -> None:
         """The `unobserve` method of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#unobserve
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-unobserve
         """
         ...
     def disconnect(self) -> None:
         """The `disconnect` method of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#disconnect
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-disconnect
         """
         ...
     def take_records(self) -> list[IntersectionObserverEntry]:
         """The `takeRecords` method of `IntersectionObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserver.html#takeRecords
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-takerecords
         """
         ...
@@ -303,14 +303,14 @@ class IntersectionObserver:
 class IntersectionObserverEntry:
     """The `IntersectionObserverEntry` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/IntersectionObserver/#interface-intersectionobserverentry
     See: https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserverEntry
     """
     def __init__(self, *, time: float, root_bounds: DOMRectInit | None, bounding_client_rect: DOMRectInit, intersection_rect: DOMRectInit, is_intersecting: bool, intersection_ratio: float, target: Element) -> None:
         """The `constructor` constructor of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionobserverentry
         """
         ...
@@ -318,7 +318,7 @@ class IntersectionObserverEntry:
     def time(self) -> float:
         """The `time` property of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#time
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-time
         """
         ...
@@ -326,7 +326,7 @@ class IntersectionObserverEntry:
     def root_bounds(self) -> DOMRectReadOnly | None:
         """The `rootBounds` property of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#rootBounds
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-rootbounds
         """
         ...
@@ -334,7 +334,7 @@ class IntersectionObserverEntry:
     def bounding_client_rect(self) -> DOMRectReadOnly:
         """The `boundingClientRect` property of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#boundingClientRect
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-boundingclientrect
         """
         ...
@@ -342,7 +342,7 @@ class IntersectionObserverEntry:
     def intersection_rect(self) -> DOMRectReadOnly:
         """The `intersectionRect` property of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#intersectionRect
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionrect
         """
         ...
@@ -350,7 +350,7 @@ class IntersectionObserverEntry:
     def is_intersecting(self) -> bool:
         """The `isIntersecting` property of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#isIntersecting
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-isintersecting
         """
         ...
@@ -358,7 +358,7 @@ class IntersectionObserverEntry:
     def intersection_ratio(self) -> float:
         """The `intersectionRatio` property of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#intersectionRatio
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionratio
         """
         ...
@@ -366,7 +366,7 @@ class IntersectionObserverEntry:
     def target(self) -> Element:
         """The `target` property of `IntersectionObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/IntersectionObserverEntry.html#target
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-target
         """
         ...
@@ -374,35 +374,35 @@ class IntersectionObserverEntry:
 class ResizeObserver:
     """The `ResizeObserver` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/ResizeObserver.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/resize-observer/#interface-resizeobserver
     See: https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
     """
     def __init__(self, document: Document, callback: Callable[[Sequence[ResizeObserverEntry], ResizeObserver], None]) -> None:
         """The `constructor` constructor of `ResizeObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserver.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserver-resizeobserver
         """
         ...
     def observe(self, target: Element, *, box: ResizeObserverBoxOptions = "content-box") -> None:
         """The `observe` method of `ResizeObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserver.html#observe
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserver-observe
         """
         ...
     def unobserve(self, target: Element) -> None:
         """The `unobserve` method of `ResizeObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserver.html#unobserve
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserver-unobserve
         """
         ...
     def disconnect(self) -> None:
         """The `disconnect` method of `ResizeObserver`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserver.html#disconnect
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserver-disconnect
         """
         ...
@@ -410,7 +410,7 @@ class ResizeObserver:
 class ResizeObserverEntry:
     """The `ResizeObserverEntry` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/ResizeObserverEntry.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/resize-observer/#interface-resizeobserverentry
     See: https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverEntry
     """
@@ -418,7 +418,7 @@ class ResizeObserverEntry:
     def target(self) -> Element:
         """The `target` property of `ResizeObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserverEntry.html#target
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-target
         """
         ...
@@ -426,7 +426,7 @@ class ResizeObserverEntry:
     def content_rect(self) -> DOMRectReadOnly:
         """The `contentRect` property of `ResizeObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserverEntry.html#contentRect
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-contentrect
         """
         ...
@@ -434,7 +434,7 @@ class ResizeObserverEntry:
     def border_box_size(self) -> list[ResizeObserverSize]:
         """The `borderBoxSize` property of `ResizeObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserverEntry.html#borderBoxSize
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-borderboxsize
         """
         ...
@@ -442,7 +442,7 @@ class ResizeObserverEntry:
     def content_box_size(self) -> list[ResizeObserverSize]:
         """The `contentBoxSize` property of `ResizeObserverEntry`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserverEntry.html#contentBoxSize
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-contentboxsize
         """
         ...
@@ -450,7 +450,7 @@ class ResizeObserverEntry:
 class ResizeObserverSize:
     """The `ResizeObserverSize` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/ResizeObserverSize.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/resize-observer/#interface-resizeobserversize
     See: https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverSize
     """
@@ -458,7 +458,7 @@ class ResizeObserverSize:
     def inline_size(self) -> float:
         """The `inlineSize` property of `ResizeObserverSize`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserverSize.html#inlineSize
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserversize-inlinesize
         """
         ...
@@ -466,7 +466,7 @@ class ResizeObserverSize:
     def block_size(self) -> float:
         """The `blockSize` property of `ResizeObserverSize`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ResizeObserverSize.html#blockSize
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/resize-observer/#dom-resizeobserversize-blocksize
         """
         ...
@@ -474,7 +474,7 @@ class ResizeObserverSize:
 class Selection:
     """The `Selection` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/Selection.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/selection-api/#interface-selection
     See: https://developer.mozilla.org/en-US/docs/Web/API/Selection
     """
@@ -482,7 +482,7 @@ class Selection:
     def anchor_node(self) -> Node | None:
         """The `anchorNode` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#anchorNode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-anchornode
         """
         ...
@@ -490,7 +490,7 @@ class Selection:
     def anchor_offset(self) -> int:
         """The `anchorOffset` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#anchorOffset
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-anchoroffset
         """
         ...
@@ -498,7 +498,7 @@ class Selection:
     def focus_node(self) -> Node | None:
         """The `focusNode` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#focusNode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-focusnode
         """
         ...
@@ -506,7 +506,7 @@ class Selection:
     def focus_offset(self) -> int:
         """The `focusOffset` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#focusOffset
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-focusoffset
         """
         ...
@@ -514,7 +514,7 @@ class Selection:
     def is_collapsed(self) -> bool:
         """The `isCollapsed` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#isCollapsed
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-iscollapsed
         """
         ...
@@ -522,7 +522,7 @@ class Selection:
     def range_count(self) -> int:
         """The `rangeCount` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#rangeCount
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-rangecount
         """
         ...
@@ -530,7 +530,7 @@ class Selection:
     def type(self) -> str:
         """The `type` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#type
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-type
         """
         ...
@@ -538,126 +538,126 @@ class Selection:
     def direction(self) -> str:
         """The `direction` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#direction
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-direction
         """
         ...
     def get_range_at(self, index: int) -> Range:
         """The `getRangeAt` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#getRangeAt
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-getrangeat
         """
         ...
     def add_range(self, range: Range) -> None:
         """The `addRange` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#addRange
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-addrange
         """
         ...
     def remove_range(self, range: Range) -> None:
         """The `removeRange` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#removeRange
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-removerange
         """
         ...
     def remove_all_ranges(self) -> None:
         """The `removeAllRanges` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#removeAllRanges
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-removeallranges
         """
         ...
     def get_composed_ranges(self, options: ShadowRoot | GetComposedRangesOptions | None = None, *shadow_roots: ShadowRoot) -> list[StaticRange]:
         """The `getComposedRanges` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#getComposedRanges
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-getcomposedranges
         """
         ...
     def empty(self) -> None:
         """The `empty` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#empty
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-empty
         """
         ...
     def collapse(self, node: Node | None, offset: int = 0) -> None:
         """The `collapse` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#collapse
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-collapse
         """
         ...
     def set_position(self, node: Node | None, offset: int = 0) -> None:
         """The `setPosition` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#setPosition
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-setposition
         """
         ...
     def collapse_to_start(self) -> None:
         """The `collapseToStart` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#collapseToStart
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-collapsetostart
         """
         ...
     def collapse_to_end(self) -> None:
         """The `collapseToEnd` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#collapseToEnd
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-collapsetoend
         """
         ...
     def extend(self, node: Node, offset: int = 0) -> None:
         """The `extend` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#extend
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-extend
         """
         ...
     def set_base_and_extent(self, anchor_node: Node, anchor_offset: int, focus_node: Node, focus_offset: int) -> None:
         """The `setBaseAndExtent` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#setBaseAndExtent
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-setbaseandextent
         """
         ...
     def select_all_children(self, node: Node) -> None:
         """The `selectAllChildren` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#selectAllChildren
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-selectallchildren
         """
         ...
     def delete_from_document(self) -> None:
         """The `deleteFromDocument` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#deleteFromDocument
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-deletefromdocument
         """
         ...
     def contains_node(self, node: Node, allow_partial_containment: bool = False) -> bool:
         """The `containsNode` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#containsNode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-containsnode
         """
         ...
     def __str__(self) -> str:
         """The `toString` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#toString
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-tostring
         """
         ...
     def modify(self, alter: str | None = None, direction: str | None = None, granularity: str | None = None) -> None:
         """The `modify` method of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#modify
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-modify
         """
         ...
@@ -665,7 +665,7 @@ class Selection:
     def base_node(self) -> Node | None:
         """The `baseNode` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#baseNode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-basenode
         """
         ...
@@ -673,7 +673,7 @@ class Selection:
     def base_offset(self) -> int:
         """The `baseOffset` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#baseOffset
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-baseoffset
         """
         ...
@@ -681,7 +681,7 @@ class Selection:
     def extent_node(self) -> Node | None:
         """The `extentNode` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#extentNode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-extentnode
         """
         ...
@@ -689,7 +689,7 @@ class Selection:
     def extent_offset(self) -> int:
         """The `extentOffset` property of `Selection`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Selection.html#extentOffset
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/selection-api/#dom-selection-extentoffset
         """
         ...
@@ -697,14 +697,14 @@ class Selection:
 class ClipboardEvent(Event):
     """The `ClipboardEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/ClipboardEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-clipboardevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, clipboard_data: DataTransfer | None = None) -> None:
         """The `constructor` constructor of `ClipboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ClipboardEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-clipboardevent-clipboardevent
         """
         ...
@@ -712,7 +712,7 @@ class ClipboardEvent(Event):
     def clipboard_data(self) -> DataTransfer | None:
         """The `clipboardData` property of `ClipboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ClipboardEvent.html#clipboardData
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-clipboardevent-clipboarddata
         """
         ...
@@ -720,14 +720,14 @@ class ClipboardEvent(Event):
 class UIEvent(Event):
     """The `UIEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/UIEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/uievents/#interface-uievent
     See: https://developer.mozilla.org/en-US/docs/Web/API/UIEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0) -> None:
         """The `constructor` constructor of `UIEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-uievent-uievent
         """
         ...
@@ -735,7 +735,7 @@ class UIEvent(Event):
     def detail(self) -> int:
         """The `detail` property of `UIEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#detail
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-uievent-detail
         """
         ...
@@ -743,7 +743,7 @@ class UIEvent(Event):
     def layer_x(self) -> int:
         """The `layerX` property of `UIEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#layerX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-uievent-layerx
         """
         ...
@@ -751,7 +751,7 @@ class UIEvent(Event):
     def layer_y(self) -> int:
         """The `layerY` property of `UIEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#layerY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-uievent-layery
         """
         ...
@@ -759,7 +759,7 @@ class UIEvent(Event):
     def page_x(self) -> float:
         """The `pageX` property of `UIEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#pageX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-uievent-pagex
         """
         ...
@@ -767,7 +767,7 @@ class UIEvent(Event):
     def page_y(self) -> float:
         """The `pageY` property of `UIEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#pageY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-uievent-pagey
         """
         ...
@@ -775,7 +775,7 @@ class UIEvent(Event):
     def which(self) -> int:
         """The `which` property of `UIEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#which
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-uievent-which
         """
         ...
@@ -783,14 +783,14 @@ class UIEvent(Event):
 class CompositionEvent(UIEvent):
     """The `CompositionEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CompositionEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/uievents/#interface-compositionevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, data: str = "") -> None:
         """The `constructor` constructor of `CompositionEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CompositionEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-compositionevent-compositionevent
         """
         ...
@@ -798,7 +798,7 @@ class CompositionEvent(UIEvent):
     def data(self) -> str:
         """The `data` property of `CompositionEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CompositionEvent.html#data
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-compositionevent-data
         """
         ...
@@ -806,14 +806,14 @@ class CompositionEvent(UIEvent):
 class FocusEvent(UIEvent):
     """The `FocusEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/FocusEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/uievents/#interface-focusevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, related_target: EventTarget | None = None) -> None:
         """The `constructor` constructor of `FocusEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/FocusEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-focusevent-focusevent
         """
         ...
@@ -821,7 +821,7 @@ class FocusEvent(UIEvent):
     def related_target(self) -> EventTarget | None:
         """The `relatedTarget` property of `FocusEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/FocusEvent.html#relatedTarget
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-focusevent-relatedtarget
         """
         ...
@@ -829,14 +829,14 @@ class FocusEvent(UIEvent):
 class InputEvent(UIEvent):
     """The `InputEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/InputEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/uievents/#interface-inputevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/InputEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, data: str | None = None, is_composing: bool = False, input_type: str = "") -> None:
         """The `constructor` constructor of `InputEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/InputEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-inputevent-inputevent
         """
         ...
@@ -844,7 +844,7 @@ class InputEvent(UIEvent):
     def input_type(self) -> str:
         """The `inputType` property of `InputEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/InputEvent.html#inputType
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-inputevent-inputtype
         """
         ...
@@ -852,7 +852,7 @@ class InputEvent(UIEvent):
     def data(self) -> str | None:
         """The `data` property of `InputEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/InputEvent.html#data
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-inputevent-data
         """
         ...
@@ -860,7 +860,7 @@ class InputEvent(UIEvent):
     def is_composing(self) -> bool:
         """The `isComposing` property of `InputEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/InputEvent.html#isComposing
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-inputevent-iscomposing
         """
         ...
@@ -868,14 +868,14 @@ class InputEvent(UIEvent):
     def data_transfer(self) -> DataTransfer | None:
         """The `dataTransfer` property of `InputEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/InputEvent.html#dataTransfer
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-inputevent-datatransfer
         """
         ...
     def get_target_ranges(self) -> list[StaticRange]:
         """The `getTargetRanges` method of `InputEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/InputEvent.html#getTargetRanges
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-inputevent-gettargetranges
         """
         ...
@@ -883,14 +883,14 @@ class InputEvent(UIEvent):
 class KeyboardEvent(UIEvent):
     """The `KeyboardEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/uievents/#interface-keyboardevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, key: str = "", code: str = "", location: int = 0, repeat: bool = False, is_composing: bool = False, key_identifier: str = "", char_code: int = 0, key_code: int = 0, which: int = 0) -> None:
         """The `constructor` constructor of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-keyboardevent
         """
         ...
@@ -902,7 +902,7 @@ class KeyboardEvent(UIEvent):
     def key(self) -> str:
         """The `key` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#key
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-key
         """
         ...
@@ -910,7 +910,7 @@ class KeyboardEvent(UIEvent):
     def code(self) -> str:
         """The `code` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#code
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-code
         """
         ...
@@ -918,7 +918,7 @@ class KeyboardEvent(UIEvent):
     def location(self) -> int:
         """The `location` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#location
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-location
         """
         ...
@@ -926,7 +926,7 @@ class KeyboardEvent(UIEvent):
     def ctrl_key(self) -> bool:
         """The `ctrlKey` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#ctrlKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-ctrlkey
         """
         ...
@@ -934,7 +934,7 @@ class KeyboardEvent(UIEvent):
     def shift_key(self) -> bool:
         """The `shiftKey` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#shiftKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-shiftkey
         """
         ...
@@ -942,7 +942,7 @@ class KeyboardEvent(UIEvent):
     def alt_key(self) -> bool:
         """The `altKey` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#altKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-altkey
         """
         ...
@@ -950,7 +950,7 @@ class KeyboardEvent(UIEvent):
     def meta_key(self) -> bool:
         """The `metaKey` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#metaKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-metakey
         """
         ...
@@ -958,7 +958,7 @@ class KeyboardEvent(UIEvent):
     def repeat(self) -> bool:
         """The `repeat` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#repeat
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-repeat
         """
         ...
@@ -966,14 +966,14 @@ class KeyboardEvent(UIEvent):
     def is_composing(self) -> bool:
         """The `isComposing` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#isComposing
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-iscomposing
         """
         ...
     def get_modifier_state(self, key_arg: str) -> bool:
         """The `getModifierState` method of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#getModifierState
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-getmodifierstate
         """
         ...
@@ -981,7 +981,7 @@ class KeyboardEvent(UIEvent):
     def key_identifier(self) -> str:
         """The `keyIdentifier` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#keyIdentifier
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-keyidentifier
         """
         ...
@@ -989,7 +989,7 @@ class KeyboardEvent(UIEvent):
     def char_code(self) -> int:
         """The `charCode` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#charCode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-charcode
         """
         ...
@@ -997,7 +997,7 @@ class KeyboardEvent(UIEvent):
     def key_code(self) -> int:
         """The `keyCode` property of `KeyboardEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#keyCode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-keyboardevent-keycode
         """
         ...
@@ -1005,14 +1005,14 @@ class KeyboardEvent(UIEvent):
 class MouseEvent(UIEvent):
     """The `MouseEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/uievents/#interface-mouseevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0) -> None:
         """The `constructor` constructor of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-mouseevent
         """
         ...
@@ -1022,7 +1022,7 @@ class MouseEvent(UIEvent):
     def screen_x(self) -> float:
         """The `screenX` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#screenX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-screenx
         """
         ...
@@ -1030,7 +1030,7 @@ class MouseEvent(UIEvent):
     def screen_y(self) -> float:
         """The `screenY` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#screenY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-screeny
         """
         ...
@@ -1038,7 +1038,7 @@ class MouseEvent(UIEvent):
     def client_x(self) -> float:
         """The `clientX` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#clientX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-clientx
         """
         ...
@@ -1046,7 +1046,7 @@ class MouseEvent(UIEvent):
     def client_y(self) -> float:
         """The `clientY` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#clientY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-clienty
         """
         ...
@@ -1054,7 +1054,7 @@ class MouseEvent(UIEvent):
     def ctrl_key(self) -> bool:
         """The `ctrlKey` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#ctrlKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-ctrlkey
         """
         ...
@@ -1062,7 +1062,7 @@ class MouseEvent(UIEvent):
     def shift_key(self) -> bool:
         """The `shiftKey` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#shiftKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-shiftkey
         """
         ...
@@ -1070,7 +1070,7 @@ class MouseEvent(UIEvent):
     def alt_key(self) -> bool:
         """The `altKey` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#altKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-altkey
         """
         ...
@@ -1078,7 +1078,7 @@ class MouseEvent(UIEvent):
     def meta_key(self) -> bool:
         """The `metaKey` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#metaKey
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-metakey
         """
         ...
@@ -1086,7 +1086,7 @@ class MouseEvent(UIEvent):
     def button(self) -> int:
         """The `button` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#button
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-button
         """
         ...
@@ -1094,7 +1094,7 @@ class MouseEvent(UIEvent):
     def buttons(self) -> int:
         """The `buttons` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#buttons
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-buttons
         """
         ...
@@ -1102,14 +1102,14 @@ class MouseEvent(UIEvent):
     def related_target(self) -> EventTarget | None:
         """The `relatedTarget` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#relatedTarget
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-relatedtarget
         """
         ...
     def get_modifier_state(self, key_arg: str) -> bool:
         """The `getModifierState` method of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#getModifierState
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-getmodifierstate
         """
         ...
@@ -1117,7 +1117,7 @@ class MouseEvent(UIEvent):
     def movement_x(self) -> float:
         """The `movementX` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#movementX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-movementx
         """
         ...
@@ -1125,7 +1125,7 @@ class MouseEvent(UIEvent):
     def movement_y(self) -> float:
         """The `movementY` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#movementY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-movementy
         """
         ...
@@ -1133,7 +1133,7 @@ class MouseEvent(UIEvent):
     def webkit_force(self) -> float:
         """The `webkitForce` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#webkitForce
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-webkitforce
         """
         ...
@@ -1141,7 +1141,7 @@ class MouseEvent(UIEvent):
     def offset_x(self) -> float:
         """The `offsetX` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#offsetX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-offsetx
         """
         ...
@@ -1149,7 +1149,7 @@ class MouseEvent(UIEvent):
     def offset_y(self) -> float:
         """The `offsetY` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#offsetY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-offsety
         """
         ...
@@ -1157,7 +1157,7 @@ class MouseEvent(UIEvent):
     def x(self) -> float:
         """The `x` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#x
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-x
         """
         ...
@@ -1165,7 +1165,7 @@ class MouseEvent(UIEvent):
     def y(self) -> float:
         """The `y` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#y
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-y
         """
         ...
@@ -1173,7 +1173,7 @@ class MouseEvent(UIEvent):
     def from_element(self) -> Node | None:
         """The `fromElement` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#fromElement
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-fromelement
         """
         ...
@@ -1181,7 +1181,7 @@ class MouseEvent(UIEvent):
     def to_element(self) -> Node | None:
         """The `toElement` property of `MouseEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#toElement
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-mouseevent-toelement
         """
         ...
@@ -1189,7 +1189,7 @@ class MouseEvent(UIEvent):
 class TextEvent(UIEvent):
     """The `TextEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/TextEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-textevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/TextEvent
     """
@@ -1197,7 +1197,7 @@ class TextEvent(UIEvent):
     def data(self) -> str:
         """The `data` property of `TextEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/TextEvent.html#data
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-textevent-data
         """
         ...
@@ -1205,14 +1205,14 @@ class TextEvent(UIEvent):
 class DragEvent(MouseEvent):
     """The `DragEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/DragEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://dom.spec.whatwg.org/#interface-dragevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/DragEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0, data_transfer: DataTransfer | None = None) -> None:
         """The `constructor` constructor of `DragEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DragEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-dragevent-dragevent
         """
         ...
@@ -1220,7 +1220,7 @@ class DragEvent(MouseEvent):
     def data_transfer(self) -> DataTransfer | None:
         """The `dataTransfer` property of `DragEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DragEvent.html#dataTransfer
+        See: https://daftscientist.github.io/margen/status.html
         See: https://dom.spec.whatwg.org/#dom-dragevent-datatransfer
         """
         ...
@@ -1228,14 +1228,14 @@ class DragEvent(MouseEvent):
 class PointerEvent(MouseEvent):
     """The `PointerEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/pointerevents/#interface-pointerevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0, pointer_id: int = 0, width: float = 1, height: float = 1, pressure: float = 0, tangential_pressure: float = 0, tilt_x: int | None = None, tilt_y: int | None = None, twist: int = 0, altitude_angle: float | None = None, azimuth_angle: float | None = None, pointer_type: str = "", is_primary: bool = False, coalesced_events: Sequence[PointerEvent] = (), predicted_events: Sequence[PointerEvent] = ()) -> None:
         """The `constructor` constructor of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-pointerevent
         """
         ...
@@ -1243,7 +1243,7 @@ class PointerEvent(MouseEvent):
     def pointer_id(self) -> int:
         """The `pointerId` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#pointerId
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-pointerid
         """
         ...
@@ -1251,7 +1251,7 @@ class PointerEvent(MouseEvent):
     def width(self) -> float:
         """The `width` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#width
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-width
         """
         ...
@@ -1259,7 +1259,7 @@ class PointerEvent(MouseEvent):
     def height(self) -> float:
         """The `height` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#height
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-height
         """
         ...
@@ -1267,7 +1267,7 @@ class PointerEvent(MouseEvent):
     def pressure(self) -> float:
         """The `pressure` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#pressure
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-pressure
         """
         ...
@@ -1275,7 +1275,7 @@ class PointerEvent(MouseEvent):
     def tangential_pressure(self) -> float:
         """The `tangentialPressure` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#tangentialPressure
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-tangentialpressure
         """
         ...
@@ -1283,7 +1283,7 @@ class PointerEvent(MouseEvent):
     def tilt_x(self) -> int:
         """The `tiltX` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#tiltX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-tiltx
         """
         ...
@@ -1291,7 +1291,7 @@ class PointerEvent(MouseEvent):
     def tilt_y(self) -> int:
         """The `tiltY` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#tiltY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-tilty
         """
         ...
@@ -1299,7 +1299,7 @@ class PointerEvent(MouseEvent):
     def twist(self) -> int:
         """The `twist` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#twist
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-twist
         """
         ...
@@ -1307,7 +1307,7 @@ class PointerEvent(MouseEvent):
     def pointer_type(self) -> str:
         """The `pointerType` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#pointerType
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-pointertype
         """
         ...
@@ -1315,21 +1315,21 @@ class PointerEvent(MouseEvent):
     def is_primary(self) -> bool:
         """The `isPrimary` property of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#isPrimary
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-isprimary
         """
         ...
     def get_coalesced_events(self) -> list[PointerEvent]:
         """The `getCoalescedEvents` method of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#getCoalescedEvents
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-getcoalescedevents
         """
         ...
     def get_predicted_events(self) -> list[PointerEvent]:
         """The `getPredictedEvents` method of `PointerEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/PointerEvent.html#getPredictedEvents
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/pointerevents/#dom-pointerevent-getpredictedevents
         """
         ...
@@ -1337,14 +1337,14 @@ class PointerEvent(MouseEvent):
 class WheelEvent(MouseEvent):
     """The `WheelEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://w3c.github.io/uievents/#interface-wheelevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0, delta_x: float = 0, delta_y: float = 0, delta_z: float = 0, delta_mode: int = 0, wheel_delta_x: int = 0, wheel_delta_y: int = 0) -> None:
         """The `constructor` constructor of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-wheelevent
         """
         ...
@@ -1355,7 +1355,7 @@ class WheelEvent(MouseEvent):
     def delta_x(self) -> float:
         """The `deltaX` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-deltax
         """
         ...
@@ -1363,7 +1363,7 @@ class WheelEvent(MouseEvent):
     def delta_y(self) -> float:
         """The `deltaY` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-deltay
         """
         ...
@@ -1371,7 +1371,7 @@ class WheelEvent(MouseEvent):
     def delta_z(self) -> float:
         """The `deltaZ` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaZ
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-deltaz
         """
         ...
@@ -1379,7 +1379,7 @@ class WheelEvent(MouseEvent):
     def delta_mode(self) -> int:
         """The `deltaMode` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaMode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-deltamode
         """
         ...
@@ -1387,7 +1387,7 @@ class WheelEvent(MouseEvent):
     def wheel_delta_x(self) -> int:
         """The `wheelDeltaX` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#wheelDeltaX
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltax
         """
         ...
@@ -1395,7 +1395,7 @@ class WheelEvent(MouseEvent):
     def wheel_delta_y(self) -> int:
         """The `wheelDeltaY` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#wheelDeltaY
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltay
         """
         ...
@@ -1403,7 +1403,7 @@ class WheelEvent(MouseEvent):
     def wheel_delta(self) -> int:
         """The `wheelDelta` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#wheelDelta
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-wheeldelta
         """
         ...
@@ -1411,7 +1411,7 @@ class WheelEvent(MouseEvent):
     def webkit_direction_inverted_from_device(self) -> bool:
         """The `webkitDirectionInvertedFromDevice` property of `WheelEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#webkitDirectionInvertedFromDevice
+        See: https://daftscientist.github.io/margen/status.html
         See: https://w3c.github.io/uievents/#dom-wheelevent-webkitdirectioninvertedfromdevice
         """
         ...

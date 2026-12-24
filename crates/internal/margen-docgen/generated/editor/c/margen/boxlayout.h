@@ -75,7 +75,7 @@ typedef struct margen_window_or_element {
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/BoxTree.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_box_tree* margen_box_tree_retain(margen_box_tree* self);
@@ -107,7 +107,7 @@ MARGEN_API void margen_box_tree_release(margen_box_tree* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/BoxTree.html#length
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API uint32_t margen_box_tree_length(margen_box_tree* self);
@@ -122,7 +122,7 @@ MARGEN_API uint32_t margen_box_tree_length(margen_box_tree* self);
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/boxlayout.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 /**
@@ -141,7 +141,7 @@ MARGEN_API uint32_t margen_box_tree_length(margen_box_tree* self);
  * @return a `BoxTree`.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the window has no `Layout` engine (and `Style`), naming the package to add; `WrongDocumentError` (`MARGEN_WRONG_DOCUMENT_ERR`) if the element is not in a window's document.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the window has no `Layout` engine (and `Style`), naming the package to add; `MARGEN_WRONG_DOCUMENT_ERR` if the element is not in a window's document.
  *
  * @par Example
  * ```c
@@ -158,7 +158,7 @@ MARGEN_API uint32_t margen_box_tree_length(margen_box_tree* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/boxlayout.html#boxes
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_boxlayout_boxes(margen_window_or_element target, margen_box_tree** result);
@@ -173,7 +173,7 @@ MARGEN_API margen_status margen_boxlayout_boxes(margen_window_or_element target,
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Layout.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_layout* margen_layout_retain(margen_layout* self);
@@ -192,7 +192,7 @@ MARGEN_INLINE margen_engine* margen_layout_as_engine(margen_layout* self) { retu
  * @return a `Layout` engine.
  *
  * @par Errors
- * none here; a window whose engines include `Layout` but not `Style` fails to construct with `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`).
+ * none here; a window whose engines include `Layout` but not `Style` fails to construct with `MARGEN_NOT_SUPPORTED_ERR`.
  *
  * @par Example
  * ```c
@@ -211,7 +211,7 @@ MARGEN_INLINE margen_engine* margen_layout_as_engine(margen_layout* self) { retu
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Layout.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_layout_new(margen_layout** result);

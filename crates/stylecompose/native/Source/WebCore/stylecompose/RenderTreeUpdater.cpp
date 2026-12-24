@@ -61,6 +61,7 @@
 #include "StyleableInlines.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StylePipeline.h"
 #include "StylePipelineUpdate.h"
 #include "StyleResolver.h"
 #include "StyleTreeResolver.h"
@@ -242,6 +243,12 @@ void RenderTreeUpdater::updateRenderTree(ContainerNode& root)
 
     m_parentStack.append(Parent(root));
 
+    // The root's own ::before is not updated here, but it comes before the root's children: white space after it is needed.
+    if (RefPtr rootElement = dynamicDowncast<Element>(root)) {
+        if (auto* before = rootElement->beforePseudoElement())
+            storePreviousRenderer(*before);
+    }
+
     auto descendants = composedTreeDescendants(root);
     auto it = descendants.begin();
     auto end = descendants.end();
@@ -311,6 +318,10 @@ void RenderTreeUpdater::updateRenderTree(ContainerNode& root)
     }
 
     popParentsToDepth(0);
+
+    // The blocks on the way down had their markers and first letters updated as they were left. Those above the root did not.
+    if (CheckedPtr renderer = root.renderer(); renderer && renderer->parent())
+        m_builder.updateMarkersAndFirstLettersAround(*renderer->parent());
 }
 
 auto RenderTreeUpdater::renderingParent() -> Parent&
@@ -524,6 +535,7 @@ void RenderTreeUpdater::createRenderer(Element& element, Style::ComputedStyle&& 
     element.setRenderer(newRenderer.get());
 
     newRenderer->initializeStyle();
+    StyleCompose::StylePipeline::didCreateRenderer();
 
     m_builder.attach(insertionPosition.parent(), WTF::move(newRenderer), insertionPosition.nextSibling());
 
@@ -608,6 +620,7 @@ void RenderTreeUpdater::createTextRenderer(Text& textNode, const Style::TextUpda
         return;
 
     textNode.setRenderer(textRenderer.get());
+    StyleCompose::StylePipeline::didCreateRenderer();
 
     if (textUpdate && textUpdate->inheritedDisplayContentsStyle && *textUpdate->inheritedDisplayContentsStyle) {
         // Wrap text renderer into anonymous inline so we can give it a style.

@@ -8,19 +8,24 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | paint |
 | Crates | `textshape`, `boxpaint` |
 | Effort estimate | 3 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
-The emoji font is not present on the CI machine or is not selected for variation selectors, ZWJ sequences and skin tones, so the references (which use the same sequences) differ in fallback.
+There was no colour emoji font. There is one since the [test fonts](../../../tests/fonts/README.md#whole-engine-reference-tests), Noto Color Emoji, and it is chosen for the sequences. The tests that are left have the drawings or the widths of Apple's emoji font written into the reference.
 
 ### Brief
 
-1. After fonts-determinism, check whether a bundled colour emoji font can be added; if not, record the 8 tests as font dependent in docs/STUBS.md.
+1. Nothing to build in the engine. The tests that are left need Apple's font.
 
-Note: 8 tests named emoji-*.
+### Result
 
-Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+Closed on 2026-12-23 (package `gap-text-fonts-g`): 4 of the 11 tests the group has had pass, all since the test fonts.
+
+| Test | Why it fails |
+|---|---|
+| `emoji-gender-3`, `-4`, `-5`, `-6`, `-8`, `-9` | The reference expects a person without a gender sign to look like the man or the woman, as in Apple's font. Noto Color Emoji draws a third person. |
+| `emoji-overlap` | The reference has the width of an emoji of Apple's font written in, 21 pixels. |
 
 ### Done when
 

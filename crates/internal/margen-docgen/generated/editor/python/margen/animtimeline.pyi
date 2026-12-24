@@ -97,28 +97,28 @@ ScrollAxis = Literal["block", "inline", "x", "y"]
 class AnimationEffect:
     """The `AnimationEffect` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/AnimationEffect.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-animationeffect
     See: https://developer.mozilla.org/en-US/docs/Web/API/AnimationEffect
     """
     def get_timing(self) -> EffectTiming:
         """The `getTiming` method of `AnimationEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEffect.html#getTiming
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationeffect-gettiming
         """
         ...
     def get_computed_timing(self) -> ComputedEffectTiming:
         """The `getComputedTiming` method of `AnimationEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEffect.html#getComputedTiming
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationeffect-getcomputedtiming
         """
         ...
     def update_timing(self, document: Document, *, delay: float | None = None, end_delay: float | None = None, fill: FillMode | None = None, iteration_start: float | None = None, iterations: float | None = None, duration: float | str | None = None, direction: PlaybackDirection | None = None, easing: str | None = None) -> None:
         """The `updateTiming` method of `AnimationEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEffect.html#updateTiming
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationeffect-updatetiming
         """
         ...
@@ -126,7 +126,7 @@ class AnimationEffect:
 class AnimationTimeline:
     """The `AnimationTimeline` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/AnimationTimeline.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-animationtimeline
     See: https://developer.mozilla.org/en-US/docs/Web/API/AnimationTimeline
     """
@@ -134,7 +134,7 @@ class AnimationTimeline:
 class Animation(EventTarget):
     """The `Animation` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/Animation.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-animation
     See: https://developer.mozilla.org/en-US/docs/Web/API/Animation
     """
@@ -142,7 +142,7 @@ class Animation(EventTarget):
     def id(self) -> str:
         """The `id` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#id
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-id
         """
         ...
@@ -153,7 +153,7 @@ class Animation(EventTarget):
     def effect(self) -> AnimationEffect | None:
         """The `effect` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#effect
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-effect
         """
         ...
@@ -164,7 +164,7 @@ class Animation(EventTarget):
     def timeline(self) -> AnimationTimeline | None:
         """The `timeline` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#timeline
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
         """
         ...
@@ -187,7 +187,7 @@ class Animation(EventTarget):
     def playback_rate(self) -> float:
         """The `playbackRate` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#playbackRate
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
         """
         ...
@@ -198,7 +198,7 @@ class Animation(EventTarget):
     def overall_progress(self) -> float | None:
         """The `overallProgress` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#overallProgress
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-overallprogress
         """
         ...
@@ -206,7 +206,7 @@ class Animation(EventTarget):
     def play_state(self) -> AnimationPlayState:
         """The `playState` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#playState
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-playstate
         """
         ...
@@ -214,7 +214,7 @@ class Animation(EventTarget):
     def replace_state(self) -> AnimationReplaceState:
         """The `replaceState` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#replaceState
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-replacestate
         """
         ...
@@ -222,63 +222,63 @@ class Animation(EventTarget):
     def pending(self) -> bool:
         """The `pending` property of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#pending
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-pending
         """
         ...
     def cancel(self) -> None:
         """The `cancel` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#cancel
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-cancel
         """
         ...
     def finish(self) -> None:
         """The `finish` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#finish
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-finish
         """
         ...
     def play(self) -> None:
         """The `play` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#play
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-play
         """
         ...
     def pause(self) -> None:
         """The `pause` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#pause
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-pause
         """
         ...
     def update_playback_rate(self, playback_rate: float) -> None:
         """The `updatePlaybackRate` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#updatePlaybackRate
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-updateplaybackrate
         """
         ...
     def reverse(self) -> None:
         """The `reverse` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#reverse
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-reverse
         """
         ...
     def persist(self) -> None:
         """The `persist` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#persist
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-persist
         """
         ...
     def commit_styles(self) -> None:
         """The `commitStyles` method of `Animation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#commitStyles
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-commitstyles
         """
         ...
@@ -286,14 +286,14 @@ class Animation(EventTarget):
 class AnimationEvent(Event):
     """The `AnimationEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/AnimationEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-animationevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/AnimationEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, animation: CSSAnimation | None = None, animation_name: str = "", elapsed_time: float = 0, pseudo_element: str = "") -> None:
         """The `constructor` constructor of `AnimationEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationevent
         """
         ...
@@ -301,7 +301,7 @@ class AnimationEvent(Event):
     def animation(self) -> CSSAnimation | None:
         """The `animation` property of `AnimationEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEvent.html#animation
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationevent-animation
         """
         ...
@@ -309,7 +309,7 @@ class AnimationEvent(Event):
     def animation_name(self) -> str:
         """The `animationName` property of `AnimationEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEvent.html#animationName
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationname
         """
         ...
@@ -317,7 +317,7 @@ class AnimationEvent(Event):
     def elapsed_time(self) -> float:
         """The `elapsedTime` property of `AnimationEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEvent.html#elapsedTime
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationevent-elapsedtime
         """
         ...
@@ -325,7 +325,7 @@ class AnimationEvent(Event):
     def pseudo_element(self) -> str:
         """The `pseudoElement` property of `AnimationEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationEvent.html#pseudoElement
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationevent-pseudoelement
         """
         ...
@@ -333,14 +333,14 @@ class AnimationEvent(Event):
 class AnimationPlaybackEvent(Event):
     """The `AnimationPlaybackEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/AnimationPlaybackEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-animationplaybackevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/AnimationPlaybackEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, current_time: float | None = None, timeline_time: float | None = None) -> None:
         """The `constructor` constructor of `AnimationPlaybackEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/AnimationPlaybackEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-animationplaybackevent
         """
         ...
@@ -348,14 +348,14 @@ class AnimationPlaybackEvent(Event):
 class DocumentTimeline(AnimationTimeline):
     """The `DocumentTimeline` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/DocumentTimeline.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-documenttimeline
     See: https://developer.mozilla.org/en-US/docs/Web/API/DocumentTimeline
     """
     def __init__(self, document: Document, *, origin_time: float = 0) -> None:
         """The `constructor` constructor of `DocumentTimeline`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/DocumentTimeline.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-documenttimeline-documenttimeline
         """
         ...
@@ -363,14 +363,14 @@ class DocumentTimeline(AnimationTimeline):
 class KeyframeEffect(AnimationEffect):
     """The `KeyframeEffect` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/KeyframeEffect.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-keyframeeffect
     See: https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect
     """
     def __init__(self, source: KeyframeEffect) -> None:
         """The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyframeEffect.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-keyframeeffect
         """
         ...
@@ -378,7 +378,7 @@ class KeyframeEffect(AnimationEffect):
     def target(self) -> Element | None:
         """The `target` property of `KeyframeEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyframeEffect.html#target
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
         """
         ...
@@ -389,7 +389,7 @@ class KeyframeEffect(AnimationEffect):
     def pseudo_element(self) -> str | None:
         """The `pseudoElement` property of `KeyframeEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyframeEffect.html#pseudoElement
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
         """
         ...
@@ -400,7 +400,7 @@ class KeyframeEffect(AnimationEffect):
     def iteration_composite(self) -> IterationCompositeOperation:
         """The `iterationComposite` property of `KeyframeEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyframeEffect.html#iterationComposite
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
         """
         ...
@@ -411,7 +411,7 @@ class KeyframeEffect(AnimationEffect):
     def composite(self) -> CompositeOperation:
         """The `composite` property of `KeyframeEffect`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/KeyframeEffect.html#composite
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
         """
         ...
@@ -422,14 +422,14 @@ class KeyframeEffect(AnimationEffect):
 class ScrollTimeline(AnimationTimeline):
     """The `ScrollTimeline` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/ScrollTimeline.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-scrolltimeline
     See: https://developer.mozilla.org/en-US/docs/Web/API/ScrollTimeline
     """
     def __init__(self, document: Document, *, source: Element | None | None = None, axis: ScrollAxis = "block") -> None:
         """The `constructor` constructor of `ScrollTimeline`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ScrollTimeline.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-scrolltimeline
         """
         ...
@@ -437,7 +437,7 @@ class ScrollTimeline(AnimationTimeline):
     def source(self) -> Element | None:
         """The `source` property of `ScrollTimeline`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ScrollTimeline.html#source
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-source
         """
         ...
@@ -445,7 +445,7 @@ class ScrollTimeline(AnimationTimeline):
     def axis(self) -> ScrollAxis:
         """The `axis` property of `ScrollTimeline`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ScrollTimeline.html#axis
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-axis
         """
         ...
@@ -453,14 +453,14 @@ class ScrollTimeline(AnimationTimeline):
 class TransitionEvent(Event):
     """The `TransitionEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/TransitionEvent.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-transitionevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/TransitionEvent
     """
     def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, animation: CSSTransition | None = None, property_name: str = "", elapsed_time: float = 0, pseudo_element: str = "") -> None:
         """The `constructor` constructor of `TransitionEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/TransitionEvent.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-transitionevent-transitionevent
         """
         ...
@@ -468,7 +468,7 @@ class TransitionEvent(Event):
     def animation(self) -> CSSTransition | None:
         """The `animation` property of `TransitionEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/TransitionEvent.html#animation
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-transitionevent-animation
         """
         ...
@@ -476,7 +476,7 @@ class TransitionEvent(Event):
     def property_name(self) -> str:
         """The `propertyName` property of `TransitionEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/TransitionEvent.html#propertyName
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-transitionevent-propertyname
         """
         ...
@@ -484,7 +484,7 @@ class TransitionEvent(Event):
     def elapsed_time(self) -> float:
         """The `elapsedTime` property of `TransitionEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/TransitionEvent.html#elapsedTime
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-transitionevent-elapsedtime
         """
         ...
@@ -492,7 +492,7 @@ class TransitionEvent(Event):
     def pseudo_element(self) -> str:
         """The `pseudoElement` property of `TransitionEvent`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/TransitionEvent.html#pseudoElement
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-transitionevent-pseudoelement
         """
         ...
@@ -500,7 +500,7 @@ class TransitionEvent(Event):
 class CSSAnimation(Animation):
     """The `CSSAnimation` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSAnimation.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-cssanimation
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSAnimation
     """
@@ -508,7 +508,7 @@ class CSSAnimation(Animation):
     def animation_name(self) -> str:
         """The `animationName` property of `CSSAnimation`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSAnimation.html#animationName
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-cssanimation-animationname
         """
         ...
@@ -516,7 +516,7 @@ class CSSAnimation(Animation):
 class CSSTransition(Animation):
     """The `CSSTransition` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSTransition.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-csstransition
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSTransition
     """
@@ -524,7 +524,7 @@ class CSSTransition(Animation):
     def transition_property(self) -> str:
         """The `transitionProperty` property of `CSSTransition`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSTransition.html#transitionProperty
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-csstransition-transitionproperty
         """
         ...
@@ -532,14 +532,14 @@ class CSSTransition(Animation):
 class ViewTimeline(ScrollTimeline):
     """The `ViewTimeline` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/ViewTimeline.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/web-animations-1/#interface-viewtimeline
     See: https://developer.mozilla.org/en-US/docs/Web/API/ViewTimeline
     """
     def __init__(self, document: Document, *, subject: Element | None = None, axis: ScrollAxis = "block", inset: str | Sequence[str] = "auto") -> None:
         """The `constructor` constructor of `ViewTimeline`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ViewTimeline.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-viewtimeline
         """
         ...
@@ -547,7 +547,7 @@ class ViewTimeline(ScrollTimeline):
     def subject(self) -> Element | None:
         """The `subject` property of `ViewTimeline`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ViewTimeline.html#subject
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
         """
         ...

@@ -336,7 +336,8 @@ auto TreeResolver::resolveElement(Element& element, const Style::ComputedStyle* 
 
     if (resolutionType == ResolutionType::RebuildUsingExisting) {
         return {
-            ElementUpdate { Style::ComputedStyle::clonePtr(*existingStyle), Change::Renderer },
+            // With the styles of its pseudo-elements: the rebuild makes the boxes of ::before and ::after from them.
+            ElementUpdate { makeUnique<Style::ComputedStyle>(Style::ComputedStyle::cloneIncludingPseudoElements(*existingStyle)), Change::Renderer },
             DescendantsToResolve::RebuildAllUsingExisting
         };
     }
@@ -345,6 +346,7 @@ auto TreeResolver::resolveElement(Element& element, const Style::ComputedStyle* 
 
     Styleable styleable { element, { } };
     auto resolvedStyle = styleForStyleable(styleable, resolutionType, resolutionContext, existingStyle);
+    StyleCompose::StylePipeline::didResolveElement();
 
     updateForPositionVisibility(*resolvedStyle.style, styleable);
 

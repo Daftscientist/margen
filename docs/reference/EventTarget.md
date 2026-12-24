@@ -10,8 +10,8 @@ Anything that can receive events: every node (and so every document and element)
 it, or passes through it on the way to a descendant.
 
 Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
-run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
-`key` input), on the thread that made that call.
+run synchronously, from inside the call that caused them (`dispatchEvent` or `click()`), on the thread that
+made that call.
 
 ## constructor
 
@@ -33,12 +33,7 @@ on the way down, instead of the bubble phase), `once` (remove the listener after
 listener promises not to call `preventDefault`) and `signal` (an `AbortSignal` that removes the listener when it is
 aborted).
 
-Note: a listener is a function in Python, Rust, C++ and JavaScript, or an object with a `handleEvent` method in
-JavaScript. In C it is a `margen_event_listener` handle made with `margen_event_listener_new` from a function pointer
-and user data; the engine calls `free_user_data` once when it lets go of the listener.
-
-Note: an exception or panic inside a listener is reported and does not reach the engine or the caller of
-`dispatchEvent`, as on the web.
+Note: An error inside a listener is reported. It does not reach the caller of `dispatchEvent`.
 
 ```python
 def on_click(event):
@@ -92,7 +87,7 @@ static margen_status listen(margen_element* button)
 Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
 `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
 
-Note: in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different
+Note: Keep the listener you added, so that you can take it away later. A new one made from the same function is another
 listener.
 
 ```python
@@ -123,11 +118,11 @@ static margen_status stop_listening(margen_element* button, margen_event_listene
 
 ## dispatchEvent
 
-Sends an event to this target: it travels down from the window through each ancestor (capture), reaches the target,
+Sends an event to this target. It travels down from the window through each ancestor (capture), reaches the target,
 then travels back up (bubble) if the event `bubbles`. Each listener on the path runs in turn. The call returns when
-every listener has run.
+every listener has run. A listener stops what a cancelable event would do with `preventDefault`.
 
-Returns: false if a listener called `preventDefault` on a cancelable event, true otherwise.
+Returns: false if a listener stopped what the event would do, true otherwise.
 
 Errors: `InvalidStateError` if the event is already being dispatched, or was never initialised.
 

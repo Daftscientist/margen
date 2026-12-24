@@ -91,6 +91,9 @@ struct FontMetadata {
     TextRenderingMode textRenderingMode = TextRenderingMode::Auto;
     bool isSyntheticBold = false;
     bool isSyntheticOblique = false;
+    // The slant of a synthetic oblique in degrees, positive clockwise as in `font-style: oblique <angle>`. Without a
+    // synthetic oblique it keeps this value, the angle of `italic` and of `oblique` alone.
+    float syntheticObliqueAngle = 14;
 
     friend bool operator==(const FontMetadata&, const FontMetadata&) = default;
 };
@@ -350,6 +353,7 @@ public:
     float size() const { return m_metadata.pointSize; }
     bool syntheticBold() const { return m_metadata.isSyntheticBold; }
     bool syntheticOblique() const { return m_metadata.isSyntheticOblique; }
+    float syntheticObliqueAngle() const { return m_metadata.syntheticObliqueAngle; }
     bool isColorBitmapFont() const { return m_isColorBitmapFont; }
     FontOrientation orientation() const { return m_metadata.orientation; }
     FontWidthVariant widthVariant() const { return m_metadata.widthVariant; }

@@ -58,6 +58,11 @@ public:
     virtual bool percentageLogicalHeightIsResolvable(const RenderBox&) = 0;
     // Whether the height of a box with a preferred aspect ratio follows from its width.
     virtual bool shouldComputeLogicalHeightFromAspectRatio(const RenderBox&) = 0;
+    // Whether the width of a box follows from its content instead of its containing block. The style composer asks before it
+    // answers a read of the width without a full layout.
+    virtual bool sizesLogicalWidthToFitContent(const RenderBox&) = 0;
+    // The height that percentages of the box's height and vertical insets are of. Read for used values.
+    virtual LayoutUnit containingBlockLogicalHeightForContent(const RenderBox&, AvailableLogicalHeightType) = 0;
     // Layout half of the style-change notifications.
     virtual void flexItemWillBeRemoved(RenderBox&) = 0;
     virtual void removePercentHeightDescendant(RenderBox&) = 0;

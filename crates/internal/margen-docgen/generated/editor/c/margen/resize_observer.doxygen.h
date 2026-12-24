@@ -19,7 +19,7 @@ extern "C" {
  * @struct margen_resize_observer
  * The `ResizeObserver` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserver.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#interface-resizeobserver
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
  */
@@ -35,7 +35,7 @@ extern "C" {
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserver.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-resizeobserver
  */
 margen_status margen_resize_observer_new(margen_document* document, margen_resize_observer_callback callback, margen_resize_observer** result);
@@ -49,7 +49,7 @@ margen_status margen_resize_observer_new(margen_document* document, margen_resiz
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserver.html#observe
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-observe
  */
 margen_status margen_resize_observer_observe(margen_resize_observer* self, margen_element* target, const margen_resize_observer_options* options);
@@ -63,7 +63,7 @@ margen_status margen_resize_observer_observe(margen_resize_observer* self, marge
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserver.html#unobserve
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-unobserve
  */
 margen_status margen_resize_observer_unobserve(margen_resize_observer* self, margen_element* target);
@@ -75,7 +75,7 @@ margen_status margen_resize_observer_unobserve(margen_resize_observer* self, mar
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserver.html#disconnect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-disconnect
  */
 margen_status margen_resize_observer_disconnect(margen_resize_observer* self);
@@ -84,7 +84,7 @@ margen_status margen_resize_observer_disconnect(margen_resize_observer* self);
  * @struct margen_resize_observer_entry
  * The `ResizeObserverEntry` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverEntry.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#interface-resizeobserverentry
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverEntry
  */
@@ -98,7 +98,7 @@ margen_status margen_resize_observer_disconnect(margen_resize_observer* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverEntry.html#target
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-target
  */
 margen_element* margen_resize_observer_entry_target(margen_resize_observer_entry* self);
@@ -112,7 +112,7 @@ margen_element* margen_resize_observer_entry_target(margen_resize_observer_entry
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverEntry.html#contentRect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-contentrect
  */
 margen_dom_rect_read_only* margen_resize_observer_entry_content_rect(margen_resize_observer_entry* self);
@@ -126,7 +126,7 @@ margen_dom_rect_read_only* margen_resize_observer_entry_content_rect(margen_resi
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverEntry.html#borderBoxSize
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-borderboxsize
  */
 margen_resize_observer_size_array margen_resize_observer_entry_border_box_size(margen_resize_observer_entry* self);
@@ -140,7 +140,7 @@ margen_resize_observer_size_array margen_resize_observer_entry_border_box_size(m
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverEntry.html#contentBoxSize
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-contentboxsize
  */
 margen_resize_observer_size_array margen_resize_observer_entry_content_box_size(margen_resize_observer_entry* self);
@@ -149,7 +149,7 @@ margen_resize_observer_size_array margen_resize_observer_entry_content_box_size(
  * @struct margen_resize_observer_size
  * The `ResizeObserverSize` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverSize.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#interface-resizeobserversize
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverSize
  */
@@ -161,7 +161,7 @@ margen_resize_observer_size_array margen_resize_observer_entry_content_box_size(
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverSize.html#inlineSize
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserversize-inlinesize
  */
 double margen_resize_observer_size_inline_size(margen_resize_observer_size* self);
@@ -173,7 +173,7 @@ double margen_resize_observer_size_inline_size(margen_resize_observer_size* self
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ResizeObserverSize.html#blockSize
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserversize-blocksize
  */
 double margen_resize_observer_size_block_size(margen_resize_observer_size* self);

@@ -90,14 +90,13 @@ element.className = "card active"
 
 ## classList
 
-The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
-work on single classes.
+The element's classes as a list. A change to the list changes the `class` attribute, and the other way round.
 
-Returns: the element's class list (always the same object).
+Returns: a live view of the element's classes: it changes when the element does.
 
 ```example
 classes = element.classList
-classes.toggle("active")
+classes.add("active")
 ```
 
 ## slot
@@ -835,12 +834,12 @@ names = element.getAttributeNames()
 ## getAttribute
 
 The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
-`getAttribute("HREF")` finds `href`.
+`"HREF"` finds `href`.
 
 Returns: the value as written, or null if the element has no such attribute.
 
-Note: an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written
-(`"/about"`), while `link.href` gives the resolved URL.
+Note: this gives what was written. For the `href` attribute of a link that may be `"/about"`, where the link's own
+address is the whole URL.
 
 ```example
 link = document.querySelector("a")
@@ -1048,7 +1047,7 @@ Returns: true if it matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-active = element.matches(".card.active")
+is_card = element.matches(".card")
 ```
 
 ## webkitMatchesSelector
@@ -1060,7 +1059,7 @@ Returns: true if the element matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-active = element.webkitMatchesSelector(".active")
+is_card = element.webkitMatchesSelector(".card")
 ```
 
 ## getElementsByTagName
@@ -1071,7 +1070,8 @@ element.
 Returns: a live `HTMLCollection`.
 
 ```example
-links = element.getElementsByTagName("a")
+images = element.getElementsByTagName("img")
+count = images.length
 ```
 
 ## getElementsByTagNameNS
@@ -1081,7 +1081,8 @@ All descendant elements with a namespace and local name, as a live collection. `
 Returns: a live `HTMLCollection`.
 
 ```example
-circles = element.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle")
+buttons = element.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "button")
+count = buttons.length
 ```
 
 ## getElementsByClassName
@@ -1091,7 +1092,8 @@ All descendant elements that have every class in a space-separated list, as a li
 Returns: a live `HTMLCollection`.
 
 ```example
-cards = element.getElementsByClassName("card active")
+prices = element.getElementsByClassName("price")
+count = prices.length
 ```
 
 ## insertAdjacentElement
@@ -1355,7 +1357,7 @@ element.replaceChildren("Empty")
 
 ## moveBefore
 
-Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+Moves a node to just before `child` inside this element (or to the end without `child`), keeping its state: unlike
 removing and inserting it, it does not reset focus, animations or iframes.
 
 Errors: `HierarchyRequestError` if the move is not allowed, including moving between documents; `NotFoundError` if
@@ -1375,7 +1377,8 @@ Returns: the first match, or null.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-link = element.querySelector("a[href]")
+price = element.querySelector(".price")
+text = price.textContent
 ```
 
 ## querySelectorAll
@@ -1388,8 +1391,8 @@ Returns: a `NodeList` in document order; empty if nothing matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-items = element.querySelectorAll("li.done")
-count = items.length
+parts = element.querySelectorAll("p, img")
+count = parts.length
 ```
 
 ## setHTMLUnsafe
@@ -1405,7 +1408,7 @@ element.setHTMLUnsafe("<p>Hello</p>")
 
 ## getHTML
 
-The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
+The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots.
 
 Returns: the HTML.
 

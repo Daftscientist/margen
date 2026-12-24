@@ -1,65 +1,40 @@
-//! For agents: `llms.txt`, an index of every page as Markdown (the format of llmstxt.org), and one
-//! `llms-full-<language>.txt` per language with every guide and reference page of that language in one file.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 Margen contributors
+
+//! For agents: `llms.txt`, an index of the pages as Markdown (the format of llmstxt.org), and one
+//! `llms-full-<language>.txt` for each language with all of its pages in one file.
 
 use crate::lang::Lang;
-use crate::{guides, pages, Docs};
+use crate::page::{Page, Section};
 use std::fmt::Write;
 
 /// `llms.txt`.
-pub fn index(docs: &Docs) -> String {
-    let mut o = String::new();
-    let _ = writeln!(o, "# Margen\n");
-    let _ = writeln!(
-        o,
-        "> Margen is a native, modular layout engine: HTML and CSS without the browser. Its API is the web's own DOM and CSSOM, in Rust, C, C++, Python and Bun, plus a Window you create with the engines you choose (Style, Layout) and output functions (boxes, record, rasterize).\n"
-    );
-    let _ = writeln!(
-        o,
-        "Every page below is Markdown. Pages exist in five languages at the same paths: `<language>/guides/<guide>.md` and `<language>/reference/<Interface>.md`, where `<language>` is one of {}; a member is the `#<webName>` anchor of its interface's page (`python/reference/Element.md#getAttribute`). Names follow each language: snake_case in Rust, C++ and Python, the web's names in Bun, `margen_<interface>_<member>` in C. Members marked available are generated in the C ABI; `Window`, the engines and the output functions are designed, not implemented yet.\n",
-        Lang::ALL.iter().map(|l| format!("`{}`", l.slug())).collect::<Vec<_>>().join(", ")
-    );
-    let _ = writeln!(o, "## Whole reference in one file\n");
-    for l in Lang::ALL {
-        let _ = writeln!(o, "- [{} reference, complete](llms-full-{}.txt): every guide and every interface page for {}", l.title(), l.slug(), l.title());
+pub fn index(pages: &[Page]) -> String {
+    let mut o = String::from("# Margen\n\n> HTML and CSS for any program. Build interfaces, make images and edit pages from your own code, in Python, Bun, Rust, C++ or C. No browser needed.\n\n");
+    o.push_str("Every page is also plain Markdown: replace `.html` with `.md`. A call is at `<language>/reference/<Interface>.md`, under the anchor of its web name. A language's reference lists only what that language has. Every program was run, and shows what it printed.\n\n");
+    o.push_str("## Everything about one language in one file\n\n");
+    for lang in Lang::SHOWN {
+        writeln!(o, "- [{}](llms-full-{}.txt)", lang.title(), lang.slug()).unwrap();
     }
-    let _ = writeln!(o, "\n## Guides\n");
-    for g in &docs.guides {
-        let links: Vec<String> = g.languages.iter().map(|l| format!("[{}]({}/guides/{}.md)", l.title(), l.slug(), g.slug)).collect();
-        let _ = writeln!(o, "- {}: {} ({})", g.title, g.summary, links.join(", "));
-    }
-    let _ = writeln!(o, "\n## Reference\n");
-    for l in Lang::ALL {
-        let _ = writeln!(o, "- [{} reference index]({}/reference/index.md): every interface by package", l.title(), l.slug());
-    }
-    let _ = writeln!(o, "\n## Interfaces\n");
-    for i in docs.api.interfaces.values() {
-        let links: Vec<String> = Lang::ALL.iter().map(|l| format!("[{}]({}/reference/{}.md)", l.title(), l.slug(), i.name)).collect();
-        let _ = writeln!(o, "- {}: {} ({})", i.name, pages::summary_of(docs, i), links.join(", "));
+    let mut section = |title: &str, wanted: &dyn Fn(&Page) -> bool| {
+        write!(o, "\n## {title}\n\n").unwrap();
+        for p in pages.iter().filter(|p| wanted(p)) {
+            writeln!(o, "- [{}]({}.md): {}", p.title, p.path, p.summary).unwrap();
+        }
+    };
+    section("Learn Margen", &|p| p.section == Section::Learn);
+    section("Status", &|p| p.section == Section::Site);
+    for lang in Lang::SHOWN {
+        section(lang.title(), &|p| p.section == Section::Lang(lang) && (!p.path.contains("/reference/") || p.path.ends_with("/index")));
     }
     o
 }
 
-/// `llms-full-<language>.txt`: the language's home, guides, reference index and every interface page.
-pub fn full(docs: &Docs, lang: Lang) -> Result<String, String> {
-    let mut o = String::new();
-    let _ = writeln!(
-        o,
-        "# Margen API documentation for {} (complete)\n\nEvery guide and every reference page of the {} documentation, one after the other. Each page starts with a line `Page: <path>`; the same page is on the site at that path.\n",
-        lang.title(),
-        lang.title()
-    );
-    let sep = |o: &mut String, path: &str| {
-        let _ = writeln!(o, "\n---\n\nPage: {path}\n");
-    };
-    for g in docs.guides.iter().filter(|g| g.languages.contains(&lang)) {
-        sep(&mut o, &format!("{}/guides/{}.md", lang.slug(), g.slug));
-        o.push_str(&guides::render(&docs.api, g, lang)?);
+/// `llms-full-<language>.txt`: "Learn Margen", then the language's guides and reference.
+pub fn full(lang: Lang, pages: &[Page]) -> String {
+    let mut o = format!("# Margen for {0}, complete\n\nEvery guide and reference page for {0}. Each page starts with its path on the site.\n", lang.title());
+    for p in pages.iter().filter(|p| p.section.lang().is_none_or(|l| l == lang)) {
+        write!(o, "\n---\n\nPage: {}.md\n\n{}", p.path, p.markdown()).unwrap();
     }
-    sep(&mut o, &format!("{}/reference/index.md", lang.slug()));
-    o.push_str(&pages::reference_index(docs, lang));
-    for i in docs.api.interfaces.values() {
-        sep(&mut o, &format!("{}/reference/{}.md", lang.slug(), i.name));
-        o.push_str(&pages::interface_page(docs, lang, i));
-    }
-    Ok(o)
+    o
 }

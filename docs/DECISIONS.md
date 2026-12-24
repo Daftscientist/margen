@@ -2090,6 +2090,33 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
 
+## 2026-12-22: stylecompose builds on its own, and drives the documents it is given
+
+Package stylecompose-2; decided by the worker.
+
+**Context.** `rendertree` builds the renderers on its own since rendertree v2. The composer still included 5 headers no crate owned, and it could only register as the update driver of every document of the program, with a page behind each.
+
+**Decision.**
+- **One header moved in, four are not included any more.** `StyleQueryFactsAdapter` answers container and anchor questions for the composer only, so it belongs to this crate. Three of the others were not used by the file that included them. `RenderLayerCompositor.h` is replaced by the interface `rendertree` already has for a compositor (`LayerTreeCompositor`), which got four more functions.
+- **The composer drives the documents it is attached to.** `Composer::attach` takes one document. Every other document of the program keeps `cssstyle`'s renderer-free driver, so a program can have both. The whole engine still registers the composer for every document.
+- **No style is carried over.** Attaching and dropping a composer clear the styles kept on elements, because the two drivers keep them up to date in different ways.
+- **Two questions about layout go through the stage interface**: whether a box sizes to its content, and the height its percentages are of. The answers need layout code, so they stay there and the render tree asks for them.
+- **The used-value services are not registered on their own.** They read sizes, and there are none without layout. `getComputedStyle()` keeps giving computed values.
+- **The tests compare with a new document, and list what differs.** A series of random edits that ends in another tree is named by its seed, and the test fails when the list changes in either direction.
+
+**What the tests found.** The first three are fixed; the engine had them before the crate built on its own.
+- A list item lost its marker when the box holding it was removed or hidden. Markers and first letters of the blocks around a change are updated now, after an update and after a removal.
+- A ruby lost its `::before` and `::after` when it was rebuilt.
+- A space put first in an element with `::before` got no renderer.
+- The first-letter, marker position, counter, white space, float and anonymous table cases in [STUBS.md](STUBS.md) ("stylecompose part 2") are not fixed.
+
+**Alternatives.**
+- Moving the two layout functions into `rendertree`. Rejected: they call layout code.
+- Comparing trees loosely, so that no series differs. Rejected: the first version did, and it hid the lost space after `::before`. The second still left out every anonymous box, and white space beside images, controls and inline blocks. Since 2026-12-23 the comparison leaves out only what changes nothing on the page (the list is in the [crate README](../crates/stylecompose/README.md#what-works-today-and-what-is-planned)): an anonymous block that is alone in its container, on which side of the start of an anonymous block a floating or positioned box is, collapsible white space at the ends of a line, and whether a text is a text fragment. 20 more series and 2 of WebKit's pages then differed. Their causes, mostly boxes out of the flow and anonymous table parts, are in STUBS.md too.
+- Registering the composer for every document of a program built from the crates. Rejected: a document would then need a viewport and a render tree before its styles could be read.
+
+**Result.** Measured on 2026-12-23 with `main` at #208 merged and the files the package does not own applied. `margen-build stylecompose rendertree cssstyle svgdom axtree boxlayout margen` is green (42, 39, 78, 5, 19, 70 and 26 tests). The engine job is green with no regression: 18 of 18 plumbing programs, 29 of 29 feature tests, 31,711 of 35,268 web-platform-tests, 1,902 of 2,133 LayoutTests and 1,990 of 2,070 exact render tree dumps. On 2026-12-22 a test program linked once with every object of the crate, used or not, had no undefined symbol from the crate's own files; 33 from crates below it were left, in code a normal link drops.
+
 ## 2026-12-22: the reference tests use the bundled fonts, and the system font is sans-serif
 
 **Problem.** The runners of the web-platform-tests and the LayoutTests included the machine's fontconfig configuration, so a result depended on the fonts of the CI image and could differ from what a Margen program draws. And `font: caption` and the other system font keywords gave the default serif.
@@ -2245,6 +2272,24 @@ The examples, fuzz and sanitizer jobs asked for a Depot secret that the reposito
 - Making the render tree inside `AccessibilityTree::build`. Rejected: a document can have one render tree, so it would fail exactly in the programs that have one.
 
 **Result.** The crate builds and passes its tests on its own. The accessibility dumps of 1,798 pages (samples, web-platform-tests and LayoutTests) from the whole engine are byte for byte the same as before. What the crate does not do alone is in [plans/axtree.md](plans/axtree.md).
+
+## 2026-12-23: fonts: the angle of an oblique, what shaped text is shared by, and tests that need macOS
+
+**Problem.** Groups 50, 58, 59 and 66 of the conformance gap list had causes that nobody had confirmed, and `font-style: oblique <angle>` ignored its angle.
+
+**Decision.**
+- **A synthetic oblique has the angle of the page.** A face is slanted when the page asks for a slope and the face has less than that and less than italic text. WebKit slants from 14 degrees up, always by 14, and never to the left. CSS Fonts 4 asks for the angle, and the web-platform-tests `test-synthetic-italic-2` and `-3` check it. A face that leans to one side is not slanted to the other, because it is an oblique face already.
+- **In vertical text the slant goes along the line**, as WebKit's Core Text code and the web-platform-tests have it. Skia cannot slant a font that way, so the text is drawn one glyph at a time with a rotation and a scale that add up to the slant. Text that is horizontal or upright keeps the usual path.
+- **Kerning is part of the key by which font cascades share shaped text.** It is not part of `FontDescription`, which also chooses fonts and would then load each font twice.
+- **Skia's decoder for SVG glyphs is installed with the font backend.** WebKitGTK does it in the `main()` of its web process, which Margen does not have.
+- **A test that needs a font or a drawing of macOS stays failing, with its cause in its brief.** No font is added for one test, and no reference is changed.
+
+**Alternatives.**
+- Add kerning to `FontDescription`. Rejected: every font with and without kerning would be a font of its own in the caches.
+- Slant vertical text by drawing each glyph as a path. Rejected: colour glyphs have no path.
+- Take British hyphenation patterns from a browser installed on the machine. Rejected: they are in a compiled form without their source or licence text.
+
+**Result.** 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in the web-platform-tests, the LayoutTests, the render tree dumps or the golden list. The golden list of the full reftest run is made with the bundled fonts and has 16,511 tests.
 
 ## 2026-12-22: second names, second colours and a size that is not the page size (gap-css-e)
 
