@@ -1,6 +1,6 @@
 # Conformance gaps: every failing test, grouped by cause
 
-This page lists every test that fails in the engine job today, grouped by the thing that has to change for it to pass, ordered by how many tests each change fixes per day of work. Each group has a brief in [gaps/](gaps/) that can be handed to an agent as a package.
+This page lists every test that failed in the engine job on 2026-12-22, grouped by the thing that has to change for it to pass, ordered by how many tests each change fixes per day of work. It is a work list, not today's result: what has been done since is under [Progress](#progress), and the current numbers are in [TESTING.md](../TESTING.md#results). Each group has a brief in [gaps/](gaps/) that can be handed to an agent as a package.
 
 ## Totals
 
