@@ -152,6 +152,8 @@ Every crate's Rust API runs its native calls on `margen-wtf`'s engine thread, so
 
 ## boxlayout (2026-12-18)
 
+These rows are about `boxlayout::layout()`, which lays out a document without a render tree. `boxlayout::TreeLayout` (2026-12-24) lays out the render tree and has none of these limits; its own are in the section "boxlayout, part 3" below.
+
 `boxlayout` lays out documents without a render tree ([DECISIONS.md](DECISIONS.md), "The boxlayout crate lays out without a render tree"). Nothing was stubbed to make it link or pass. The box builder reports what it does not build (`LayoutError::Unsupported`, naming the element) instead of laying it out wrongly; these are the limits of the first part.
 
 | What | Status |
@@ -747,6 +749,8 @@ The crate builds and links all of its C++ with only the crates below it, `Compos
 
 ## boxlayout, part 2 (2026-12-22)
 
+Like the section above, these rows are about `boxlayout::layout()`, which works without a render tree. Flex, grid, columns, captions, inline tables, form controls, sticky boxes and scroll containers are laid out by `boxlayout::TreeLayout` ("boxlayout, part 3" below).
+
 `boxlayout` part 2 ([DECISIONS.md](DECISIONS.md), "boxlayout part 2: tables, positioning, replaced elements and the geometry for script without a render tree") builds tables, fixed and nested absolutely positioned boxes, `<canvas>`, `<iframe>` and `<img>` with both sizes given, and computes the geometry elements report to script. Nothing was stubbed to make it link or pass. The rows of the 2026-12-18 section above that are not struck through still hold. In the whole engine, flex, grid, tables, multi-column, positioned and replaced elements are laid out by the renderer code (the G5 families F, G, T, M, E and the block families), and the engine job measures them with the WPT and LayoutTests of those areas.
 
 | What | Status |
@@ -758,6 +762,19 @@ The crate builds and links all of its C++ with only the crates below it, `Compos
 | Sticky positioning | Reported as unsupported: a sticky box is offset against the scrollport of its nearest scrolling ancestor, which only the render tree's layers know. Fixed boxes are laid out against the viewport (the initial containing block), which is right because nothing here scrolls. Removed with the frame view's layout and the layers' scrolling (plan, part 3). |
 | The geometry for script without scrolling | `Layout::element_metrics` reports `scrollLeft` and `scrollTop` as 0 (nothing scrolls), scrollbars take no space (a box with `overflow: scroll` reports its whole padding box as its client size), and transforms are not applied to client rects. Scroll sizes count the descendants' border boxes and text; the end padding a scroll container adds (CSS Overflow 3) and the descendants' margins are not counted. Removed with the layers' scrolling (the scrollable area family Q, plan part 3). |
 | `Element`'s geometry members without a render tree | The geometry is in this crate's API (`Layout::client_rects`, `Layout::element_metrics`), but `Element.getBoundingClientRect()`, `offsetTop` and the rest still ask the render layer's `DocumentLayoutQueries` (domtree), which only the render tree answers. The `Window`'s `Layout` engine is not built yet either ("Bindings on the real engine" above). Removed when the window drives this crate's geometry, `domtree` lets a layout crate answer those queries for a document without a render tree, and the `cssom_view` glue builds in this crate ([BINDINGS.md](BINDINGS.md), section 17). |
+
+## boxlayout, part 3 (2026-12-24)
+
+`boxlayout::TreeLayout` lays out a document's render tree with the layout code of WebKit's renderers ([DECISIONS.md](DECISIONS.md), "boxlayout lays out the render tree with the renderers' own layout code"). Nothing was stubbed to make it link. These are the limits.
+
+| What | Status | Removed by |
+|---|---|---|
+| Anchor positioning (`position-anchor`, `anchor()`), and `container-type: size` and `inline-size` | Reported as unsupported, naming the element. Both need the style of boxes to be resolved again once sizes are known, which the style composer does between two layouts | `TreeLayout` on a tree that `stylecompose` keeps up to date |
+| `shape-outside` with an image or a gradient | Reported as unsupported for a floating box. The shape comes from the image's pixels, which only a painter has (`RenderBoxPaintClient::shapeImageAlpha`). Other shapes work | `paintcompose` in a program made from the crates |
+| Images whose size comes from the file | A program made from the crates loads no images, so an `<img>` has the size its style and attributes give it, and otherwise the size of one that has not loaded | A loader connected to the document |
+| The viewport has no scrollbars and does not scroll | The initial containing block is as wide as the viewport given to `cssstyle::set_viewport`, also when the document is taller. Boxes with `overflow: scroll` or `auto` have scrollbars that take space, and are not scrolled | A frame view for the crates that scrolls |
+| The outline of a stroke on an SVG shape | Estimated from the stroke's width, as WebKit does for repainting, where the whole engine asks the painter for the exact outline. It is part of the visual overflow, not of the shape's own box | `paintcompose` in a program made from the crates |
+| Frames, plugins and media | An `<iframe>` has its box and no document in it. `<object>` and `<embed>` show their fallback content. Video and audio are not built in Margen | A page for the crates (`pagerun`) |
 
 ## The loader (2026-12-22)
 

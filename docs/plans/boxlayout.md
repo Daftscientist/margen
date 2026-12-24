@@ -343,3 +343,28 @@ Families L1, L2, L3 and I2 are split as one package (docs/cut/g5/modern-results.
 1. The `Window` drives this crate. `margen::Window` refuses `Engine::Layout` today, and `Element.getBoundingClientRect()`, `offsetTop` and the rest ask the render layer's `DocumentLayoutQueries`, which only the render tree answers. The change is in `crates/margen` (build the layout engine and hand the geometry to the window) and `crates/domtree` (a way for a layout crate to answer those queries for a document without a render tree); then the `cssom_view` glue builds in this crate. `Layout::client_rects` and `Layout::element_metrics` are the answers it would return.
 2. Flex, grid and columns in the crate: the layout halves of the F, G, T and M families and the algorithm-only files move into the crate once `rendertree` builds its renderers on its own (part 4 above; the crate holds them since 2026-12-22 but compiles only the stage contract); the flex formatting context moves here once its renderer includes are cut.
 3. Table captions, inline tables, images whose size comes from the file, sticky positioning and scrolling, each a row in [STUBS.md](../STUBS.md), "boxlayout, part 2".
+
+## Status, 2026-12-24 (package boxlayout-3): the renderers' layout
+
+Parts 2 to 6 of this plan, as far as they can go without the style composer and a painter. The layout halves of all renderer families, `LayoutIntegration`, the grid and table algorithms, `Verification.cpp`, the layout tree builder, `rendering/shapes/`, the frame view's layout and the SVG text layout are in the crate (172 files moved, unchanged in the move), and the crate's own build compiles all of them. `boxlayout::TreeLayout` builds the render tree of a document and lays it out; `TreeLayout::update` brings both up to date after a change. The decisions are in [DECISIONS.md](../DECISIONS.md), "boxlayout lays out the render tree with the renderers' own layout code".
+
+**What the layout halves needed that was not in `rendertree` or below it**, by cause:
+
+| Cause | Where | What was done |
+|---|---|---|
+| Files only layout uses, in `rendering/` | The table layouts, grid track sizing and baselines, masonry, line clamp, text box trimming, block step sizing, the layout scope and state, the SVG text layout and container layout | Moved to this crate |
+| The painting theme's sizes | Menu lists, buttons, progress bars, meters, check boxes, sliders, file upload controls, attachments, and the shadow trees of controls | `RenderTreeTheme` in `rendertree` has the numbers; `RenderTheme` overrides it in the whole engine |
+| The compositor | Layer positions, scrollable areas, the frame view | `LayerTreeCompositor` and `LayerBacking`, interfaces of `rendertree` |
+| Pixels of an image | `shape-outside` | An operation of the painting stage. Without a painter such a document is reported as unsupported |
+| What a page answers to its view | The size of the document, scrollbar controllers, the end of a layout | `rendertree`'s `StandaloneFrameView` and its host |
+| Operations of the painter that a finished layout calls | Repainting, outlines, the drawing overflow of controls, clip rectangles of masks, the outline of SVG strokes | A tree that never had a painter does nothing, or takes an estimate |
+| Includes left over from before the families were split | About 40 files | Removed |
+
+**What is tested.** `tests/render_trees.rs` lays out pages of WebKit's `fast/flexbox`, `fast/css-grid-layout`, `fast/table`, `fast/multicol` and `fast/replaced` and compares them with what the whole engine makes of the same pages; it also changes each page and compares the updated layout with a new one. Every other test of the crate lays out its document with and without a render tree and compares all geometry.
+
+**Next.**
+
+1. The `Window` uses `TreeLayout` for its `Layout` engine (`crates/margen`), and `Element.getBoundingClientRect()` and the rest answer from it. The queries work as they are: the render tree answers them once it is laid out.
+2. A tree kept up to date by `stylecompose` instead of `RenderTree::update`, laid out here. That brings anchor positioning, size container queries and updates that visit only what changed. `RenderTreeDocumentLayout` does not care who built the tree; what is missing is the loop of style and layout that `LocalFrameViewLayoutContext` and the composer run together in the whole engine.
+3. `boxpaint` and the examples read a `TreeLayout`; then `layout()` and `RendererFreeDocumentLayout` can go.
+4. The layout and compositing of a page that scrolls: a frame view for the crates with scrollbars and scroll positions.
