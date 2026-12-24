@@ -7,7 +7,7 @@
  * which is the engine's.
  */
 
-const { cssProperties } = require('../css_properties');
+const { cssProperties, notAnimatable } = require('../css_properties');
 
 /** `margin-left` as a member of a keyframe: `marginLeft`. Two names are taken by the keyframe's own members. */
 function memberOf(property) {
@@ -17,15 +17,16 @@ function memberOf(property) {
   return property.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 }
 
-/** The CSS property of each member. `webkitTransform` is accepted for `WebkitTransform`, as in a style. */
+/** The CSS property of each member that can be animated. `webkitTransform` is accepted for `WebkitTransform`, as in a style. */
 const propertyOf = new Map();
 for (const property of cssProperties) {
+  if (notAnimatable.has(property)) continue;
   const member = memberOf(property);
   propertyOf.set(member, property);
   if (property.startsWith('-webkit-')) propertyOf.set(`w${member.slice(1)}`, property);
 }
 
-/** The members of `keyframe` that are CSS properties, in the order that the web reads them in. */
+/** The members of `keyframe` that are CSS properties an animation can change, in the order that the web reads them in. */
 function animated(keyframe) {
   return Object.keys(keyframe).filter((member) => propertyOf.has(member) || member.startsWith('--')).sort(byCodePoint);
 }

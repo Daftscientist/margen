@@ -32,6 +32,22 @@ def properties(source=SOURCE):
     return sorted(names)
 
 
+def not_animatable(names, source=SOURCE):
+    """Those of `names` that no animation changes, so that a keyframe with one leaves it out: the engine says so of the
+    property itself, or of every longhand of a shorthand."""
+    described = json.loads(source.read_text(encoding="utf-8"))["properties"]
+
+    def ignored(name):
+        details = described[name].get("codegen-properties", {})
+        variants = details if isinstance(details, list) else [details]
+        longhands = next((v["longhands"] for v in variants if v.get("longhands")), None)
+        if longhands and name not in longhands:  # `all` names itself: it stands for every property
+            return all(ignored(longhand) for longhand in longhands)
+        return described[name].get("animation-type", "").startswith("not animatable")
+
+    return [name for name in names if ignored(name)]
+
+
 def python_name(css):
     name = css.lstrip("-").replace("-", "_")
     return name + "_" if keyword.iskeyword(name) else name
@@ -44,6 +60,7 @@ def js_name(css):
 
 
 def outputs(names):
+    ignored = "\n".join(f'    "{n}",' for n in not_animatable(names))
     python = "\n".join(f'    "{n}",' for n in names)
     stubs = "\n".join(f"    {python_name(n)}: str" for n in names)
     script = "\n".join(f'    "{n}",' for n in names)
@@ -55,6 +72,11 @@ def outputs(names):
 NAMES = (
 {python}
 )
+
+#: Those that no animation changes. A keyframe with one leaves it out.
+NOT_ANIMATABLE = frozenset((
+{ignored}
+))
 
 
 def _attribute(css_name):
@@ -89,6 +111,7 @@ _define()
         BINDINGS / "python/src/margen/_css_properties.pyi": f'''"""{NOTE}"""
 
 NAMES: tuple[str, ...]
+NOT_ANIMATABLE: frozenset[str]
 
 class CSSPropertyAttributes:
     css_float: str
@@ -101,6 +124,11 @@ class CSSPropertyAttributes:
 module.exports.cssProperties = [
 {script}
 ];
+
+/** Those that no animation changes. A keyframe with one leaves it out. */
+module.exports.notAnimatable = new Set([
+{ignored}
+]);
 ''',
         BINDINGS / "js/lib/css_properties.d.ts": f'''// {NOTE}
 

@@ -5,13 +5,13 @@ is the engine's.
 
 A property has its name in snake_case, as on a style (`margin_left`), or its CSS name (`margin-left`, `--size`). Two of them
 are called `css_offset` and `css_float`, because a keyframe has an `offset` of its own. A key that is no CSS property is
-ignored, as on the web.
+ignored, as on the web, and so is one that no animation changes (`direction`, `animation_delay`).
 """
 
 from collections.abc import Iterable, Mapping
 from typing import Any, Callable, Dict, List, Optional, Union
 
-from ._css_properties import NAMES
+from ._css_properties import NAMES, NOT_ANIMATABLE
 from ._runtime import number
 
 #: One keyframe: `offset` (0 to 1), `easing`, `composite` and CSS properties.
@@ -33,9 +33,9 @@ def _key_of(css_name: str) -> str:
     return css_name.lstrip("-").replace("-", "_")
 
 
-#: The CSS property of each key.
-_PROPERTIES = {_key_of(name): name for name in NAMES}
-_PROPERTIES.update({name: name for name in NAMES if name != "offset"})
+#: The CSS property of each key, for those that can be animated.
+_PROPERTIES = {_key_of(name): name for name in NAMES if name not in NOT_ANIMATABLE}
+_PROPERTIES.update({name: name for name in _PROPERTIES.values() if name != "offset"})
 
 
 def _text(value) -> str:

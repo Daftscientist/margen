@@ -173,7 +173,7 @@ void StyleOriginatedAnimation::flushPendingStyleChanges() const
 {
     if (RefPtr keyframeEffect = this->keyframeEffect()) {
         if (RefPtr target = keyframeEffect->target())
-            protect(target->document())->updateStyleIfNeeded();
+            DocumentAnimationExtension::updateStyle(protect(target->document()));
     }
 }
 

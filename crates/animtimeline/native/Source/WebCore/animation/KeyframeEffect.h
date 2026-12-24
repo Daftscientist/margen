@@ -79,7 +79,7 @@ public:
     };
 
     struct BaseComputedKeyframe : BaseKeyframe {
-        double computedOffset;
+        double computedOffset { 0 };
     };
 
     struct ComputedKeyframe : BaseComputedKeyframe {

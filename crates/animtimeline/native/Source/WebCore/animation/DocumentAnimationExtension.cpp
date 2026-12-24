@@ -184,7 +184,7 @@ void DocumentAnimationExtension::setKeepsLayout(Document& document, bool keeps)
 // The pseudo-elements of an element that have a box of their own, and so animations of their own.
 static void resolveBoxPseudoElementStyles(Element& element, const Style::ComputedStyle& elementStyle)
 {
-    for (auto type : { PseudoElementType::Before, PseudoElementType::After, PseudoElementType::Marker }) {
+    for (auto type : { PseudoElementType::Marker, PseudoElementType::Before, PseudoElementType::After }) {
         if (!elementStyle.hasPseudoStyle(type) || (type == PseudoElementType::Marker && !elementStyle.display().isListItemType()))
             continue;
         element.computedStyle(Style::PseudoElementIdentifier { type });
@@ -194,6 +194,10 @@ static void resolveBoxPseudoElementStyles(Element& element, const Style::Compute
 void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& document)
 {
     auto& style = DOMLayerRegistry::style();
+    auto& extension = ensure(document);
+    SetForScope resolving(extension.m_isResolvingStyle, true);
+    // Set before: what changes a style meanwhile leaves it out of date.
+    extension.m_resolvedStyleGeneration = style.computedStyleGeneration(document);
     auto descendants = composedTreeDescendants(document);
     for (auto it = descendants.begin(), end = descendants.end(); it != end;) {
         RefPtr element = dynamicDowncast<Element>(*it);
@@ -211,17 +215,33 @@ void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& documen
     }
 }
 
+void DocumentAnimationExtension::updateStyle(Document& document)
+{
+    document.updateStyleIfNeeded();
+    // Without a render tree there is no style update. A document whose time a host moves gets the event all the same; one that
+    // nothing drives (DOMImplementation.createHTMLDocument()) is not displayed and has no animations of its style.
+    auto* extension = resolve(document);
+    if (!extension || !extension->m_timelinesController || !extension->m_timelinesController->isDrivenByHost())
+        return;
+    // A program that reads many animations asks many times; there is nothing to do while no style can have changed. Nor
+    // while the styles are being resolved: the event is going on.
+    if (extension->m_isResolvingStyle || extension->m_resolvedStyleGeneration == DOMLayerRegistry::style().computedStyleGeneration(document))
+        return;
+    resolveStyleWithoutRenderTree(document);
+}
+
+void DocumentAnimationExtension::animatedStyleDidChange(Document& document)
+{
+    if (auto* extension = resolve(document))
+        extension->m_resolvedStyleGeneration = std::nullopt;
+}
+
 // The style change event getAnimations() makes first, so that the list has the animations of the style as it is now.
 static void updateStyleForAnimationList(Document& document)
 {
     if (RefPtr owner = document.ownerElement())
         protect(owner->document())->updateLayout();
-    document.updateStyleIfNeeded();
-    // Without a render tree there is no style update. A document whose time a host moves gets the event all the same; one that
-    // nothing drives (DOMImplementation.createHTMLDocument()) is not displayed and has no animations of its style.
-    CheckedPtr controller = DocumentAnimationExtension::timelinesController(document);
-    if (controller && controller->isDrivenByHost())
-        DocumentAnimationExtension::resolveStyleWithoutRenderTree(document);
+    DocumentAnimationExtension::updateStyle(document);
 }
 
 // ElementAnimationExtension: ElementRareData's animation map.

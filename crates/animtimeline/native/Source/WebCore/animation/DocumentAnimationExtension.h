@@ -79,6 +79,13 @@ public:
     // transitions (the style tree resolver does it for a rendered document in each rendering update).
     static void resolveStyleWithoutRenderTree(Document&);
 
+    // The style change event a member of an animation makes before it answers, so that the answer is that of the style as it
+    // is now: the document's style update and, for a document without a render tree whose time a host moves, the above,
+    // unless no style can have changed since the last one.
+    static void updateStyle(Document&);
+    // An animation changed the style of its target, and with it what the next style change event finds.
+    static void animatedStyleDidChange(Document&);
+
 private:
     static DocumentAnimationExtension& ensure(Document&);
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
@@ -87,6 +94,9 @@ private:
     const std::unique_ptr<StyleOriginatedTimelinesController> m_styleOriginatedTimelinesController;
     bool m_runsAnimations { true };
     bool m_keepsLayout { false };
+    bool m_isResolvingStyle { false };
+    // How often the document's computed styles had been discarded at the last style change event without a render tree.
+    std::optional<uint64_t> m_resolvedStyleGeneration;
 };
 
 // G3 D12: the animation data of an element, hung off ElementRareData's extension slot

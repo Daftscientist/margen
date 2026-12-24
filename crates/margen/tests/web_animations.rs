@@ -76,6 +76,11 @@ fn animate(element: &Element, step: &Json) -> Result<Animation, DomException> {
     element.animate(&keyframes, options.as_ref())
 }
 
+/// A progress is a quotient of times that the engine keeps in seconds: the last digits are rounding.
+fn assert_progress(got: Option<f64>, want: f64) {
+    assert!(got.is_some_and(|got| (got - want).abs() < 1e-9), "{got:?}, not {want}");
+}
+
 fn near(got: Option<f64>, want: &Json, what: &str) {
     match (got, want.as_f64()) {
         (Some(got), Some(want)) => assert!((got - want).abs() < 1e-9, "{what} is {got}, not {want}"),
@@ -207,7 +212,7 @@ fn element_animate_runs_from_the_time_of_the_call() {
     assert!(!animation.pending());
     assert_eq!(animation.start_time().unwrap(), Some(1000.0));
     assert_eq!(animation.current_time().unwrap(), Some(50.0));
-    assert_eq!(animation.overall_progress().unwrap(), Some(0.25));
+    assert_progress(animation.overall_progress().unwrap(), 0.25);
     assert_eq!(value(&w, "#a", "opacity"), "0.25");
     w.advance(150.0).unwrap();
     assert_eq!(animation.get_play_state(), AnimationPlayState::Finished);
@@ -244,7 +249,7 @@ fn the_options_are_the_effects_and_the_animations() {
 
     let easing = OptionalEffectTiming { easing: Some("linear".into()), ..Default::default() };
     effect.update_timing(Some(&easing)).unwrap();
-    assert_eq!(effect.get_computed_timing().unwrap().progress, Some(0.5));
+    assert_progress(effect.get_computed_timing().unwrap().progress, 0.5);
     assert_eq!(effect.get_timing().unwrap().delay, 20.0);
 }
 
@@ -269,6 +274,13 @@ fn keyframes_are_read_back_and_replaced() {
     let copy = KeyframeEffect::new_source(&effect).unwrap();
     effect.set_keyframes(&[]).unwrap();
     assert_eq!((effect.get_keyframes().unwrap().len(), copy.get_keyframes().unwrap().len()), (0, 4));
+
+    // A shorthand stays one, a longhand wins over it whatever the order, and what no animation changes is left out.
+    effect.set_keyframes(&[keyframe(None, &[("margin-top", "3px"), ("margin", "1px 2px"), ("direction", "rtl"), ("color", "no color")])]).unwrap();
+    let read = effect.get_keyframes().unwrap();
+    assert_eq!((read.len(), read[0].offset, read[0].computed_offset), (1, None, 1.0));
+    let properties: Vec<_> = read[0].properties.iter().flatten().map(|p| (p.name.as_str(), p.value.as_str())).collect();
+    assert_eq!(properties, [("margin", "1px 2px"), ("margin-top", "3px")]);
 
     // Without an element there is still a document to parse with.
     let loose = KeyframeEffect::new(&w.document(), None, &fade(), Some(&F64orKeyframeEffectOptions::F64(10.0))).unwrap();
@@ -334,7 +346,7 @@ fn an_animation_can_be_made_from_an_effect() {
 #[test]
 fn css_animations_and_transitions_are_animations() {
     let w = window(
-        "<style>@keyframes grow { to { width: 20px } } #a { animation: grow 1s linear } #b { transition: left 1s; left: 0px } #b.on { left: 5px }</style>\
+        "<style>@keyframes grow { to { width: 20px } } #a { width: 10px; animation: grow 1s linear } #b { transition: left 1s; left: 0px } #b.on { left: 5px }</style>\
          <div id=a></div><div id=b></div>",
         RUNNING,
     );
@@ -348,6 +360,29 @@ fn css_animations_and_transitions_are_animations() {
     grow.set_playback_rate(2.0).unwrap();
     w.advance(250.0).unwrap();
     assert_eq!(value(&w, "#a", "width"), "15px");
+}
+
+#[test]
+fn a_css_animation_answers_for_the_style_as_it_is_now() {
+    let w = window(
+        "<style>@keyframes grow { to { width: 20px } } .run { animation: grow 1s linear } .held { animation-play-state: paused }\
+         .short { animation-duration: 100ms }</style><div id=a><div id=b class=run></div></div>",
+        RUNNING,
+    );
+    let (a, b) = (element(&w, "#a"), element(&w, "#b"));
+    let grow = b.get_animations(None).unwrap().remove(0);
+    let duration = || match grow.get_effect().unwrap().get_timing().unwrap().duration {
+        Some(F64orString::F64(milliseconds)) => milliseconds,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!((grow.get_play_state(), duration()), (AnimationPlayState::Running, 1000.0));
+    b.set_class_name("run held short").unwrap();
+    assert_eq!((grow.get_play_state(), duration()), (AnimationPlayState::Paused, 100.0));
+    b.set_class_name("run").unwrap();
+    assert_eq!(grow.get_play_state(), AnimationPlayState::Running);
+    // The animations of an element that is no longer displayed end, whoever hid it.
+    a.set_attribute("style", "display: none").unwrap();
+    assert_eq!(grow.get_play_state(), AnimationPlayState::Idle);
 }
 
 #[test]

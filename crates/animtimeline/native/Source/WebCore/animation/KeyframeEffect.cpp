@@ -132,6 +132,7 @@ static inline void invalidateElement(const std::optional<const Styleable>& style
     // such a style is being animated: the effect is then applied to the style being resolved.
     if (element->document().hasLivingRenderTree() || DocumentAnimationLayer::isAnimatingRendererFreeStyle())
         return;
+    DocumentAnimationExtension::animatedStyleDidChange(element->document());
     // A layout kept for the document was made from those styles. Its owner looks at how often the styles of the whole
     // document were discarded, so that is what has to happen; the next layout needs all of them anyway. Once is enough for
     // all the effects of a frame: while the root has no style, no layout was made since the last time.
@@ -2751,6 +2752,16 @@ static std::optional<CSSPropertyID> keyframePropertyID(const String& name)
     return id;
 }
 
+// Whether an animation can change the property: for a shorthand, one of its longhands. The web leaves the others out of a
+// keyframe (animation-delay, direction, will-change).
+static bool isAnimatableInKeyframe(CSSPropertyID property)
+{
+    auto shorthand = shorthandForProperty(property);
+    if (!shorthand.length())
+        return Style::Interpolation::canInterpolate(property);
+    return std::ranges::any_of(shorthand, [](auto longhand) { return Style::Interpolation::canInterpolate(longhand); });
+}
+
 ExceptionOr<Vector<KeyframeEffect::HostComputedKeyframe>> KeyframeEffect::keyframesForHost()
 {
     Vector<HostComputedKeyframe> result;
@@ -2809,25 +2820,31 @@ ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vecto
             parsedKeyframe.timingFunction = WTF::move(timingFunction);
         }
 
+        // In the order of their names, as on the web: a longhand comes after its shorthand and wins (margin, margin-left).
+        std::ranges::stable_sort(hostKeyframe.properties, codePointCompareLessThan, &HostKeyframeProperty::name);
         Ref style = parsedKeyframe.style;
         for (auto& [name, value] : hostKeyframe.properties) {
-            if (isCustomPropertyName(name))
+            if (isCustomPropertyName(name)) {
                 style->setCustomProperty(name, value, parserContext);
-            else if (auto property = keyframePropertyID(name))
-                style->setProperty(*property, value, parserContext);
-        }
-        // What the declarations became: a shorthand sets its longhands, a value that did not parse set nothing.
-        for (unsigned i = 0; i < style->propertyCount(); ++i) {
-            auto property = style->propertyAt(i);
-            if (property.id() == CSSPropertyCustom) {
-                const auto& name = property.cssName();
-                parsedKeyframe.customStyleStrings.set(name, style->getCustomPropertyValue(name));
-            } else
-                parsedKeyframe.styleStrings.set(property.id(), style->getPropertyValue(property.id()));
+                if (auto declared = style->getCustomPropertyValue(name); !declared.isNull())
+                    parsedKeyframe.customStyleStrings.set(AtomString { name }, WTF::move(declared));
+                continue;
+            }
+            auto property = keyframePropertyID(name);
+            if (!property || !isAnimatableInKeyframe(*property))
+                continue;
+            // A value that does not parse sets nothing. getKeyframes() has a shorthand as it was given, not its longhands.
+            bool didFailParsing = false;
+            style->setProperty(*property, value, parserContext, IsImportant::No, &didFailParsing);
+            if (!didFailParsing)
+                parsedKeyframe.styleStrings.set(*property, style->getPropertyValue(*property));
         }
         parsedKeyframes.append(WTF::move(parsedKeyframe));
     }
 
+    // An effect that no animation has yet is placed too: getKeyframes() may be asked now. With an animation the offsets are
+    // computed again, for the timeline it has then.
+    computeMissingKeyframeOffsets(parsedKeyframes, activeScrollTimeline().get(), protect(animation()).get());
     m_parsedKeyframes = WTF::move(parsedKeyframes);
     m_needsComputedKeyframeOffsetsUpdate = true;
     // The blending keyframes are made from the parsed ones at the next style resolution of the target.
