@@ -306,7 +306,7 @@ margen_status margen_document_set_dir(margen_document* self, margen_str value);
  * @return the body element, or null if there is none.
  *
  * @par Errors
- * setting it raises `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+ * setting it raises `MARGEN_HIERARCHY_REQUEST_ERR` if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
  *
  * @par Example
  * ```c
@@ -341,7 +341,7 @@ margen_html_element* margen_document_body(margen_document* self);
  * @return the body element, or null if there is none.
  *
  * @par Errors
- * setting it raises `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+ * setting it raises `MARGEN_HIERARCHY_REQUEST_ERR` if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
  *
  * @par Example
  * ```c
@@ -600,10 +600,12 @@ margen_html_collection* margen_document_scripts(margen_document* self);
  * {
  *     margen_status status = MARGEN_OK;
  *     margen_node_list* fields = NULL;
+ *     uint32_t count = 0;
  *
  *     status = margen_document_get_elements_by_name(document, margen_str_from_cstr("email"), &fields);
  *     if (status != MARGEN_OK)
  *         goto done;
+ *     count = margen_node_list_length(fields);
  *
  * done:
  *     margen_node_list_release(fields);
@@ -656,7 +658,7 @@ margen_element* margen_document_current_script(margen_document* self);
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) in an XML document.
+ * `MARGEN_INVALID_STATE_ERR` in an XML document.
  *
  * @par Example
  * ```c
@@ -691,7 +693,7 @@ margen_status margen_document_close(margen_document* self);
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) in an XML document.
+ * `MARGEN_INVALID_STATE_ERR` in an XML document.
  *
  * @par Example
  * ```c
@@ -725,7 +727,7 @@ margen_status margen_document_write(margen_document* self, margen_str_slice text
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) in an XML document.
+ * `MARGEN_INVALID_STATE_ERR` in an XML document.
  *
  * @par Example
  * ```c
@@ -1292,7 +1294,7 @@ margen_status margen_document_release_events(margen_document* self);
  * @return the HTML.
  *
  * @par Errors
- * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on an element whose parent is the document.
+ * `MARGEN_NO_MODIFICATION_ALLOWED_ERR` when setting it on an element whose parent is the document.
  *
  * @par Example
  * ```c
@@ -1327,7 +1329,7 @@ margen_string margen_element_outer_html(margen_element* self);
  * @return the HTML.
  *
  * @par Errors
- * `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) when setting it on an element whose parent is the document.
+ * `MARGEN_NO_MODIFICATION_ALLOWED_ERR` when setting it on an element whose parent is the document.
  *
  * @par Example
  * ```c
@@ -1360,7 +1362,7 @@ margen_status margen_element_set_outer_html(margen_element* self, margen_str val
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `position` is not one of the four positions; `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+ * `MARGEN_SYNTAX_ERR` if `position` is not one of the four positions; `MARGEN_NO_MODIFICATION_ALLOWED_ERR` for `"beforebegin"` or `"afterend"` when the element's parent is the document.
  *
  * @par Example
  * ```c
@@ -1446,7 +1448,7 @@ margen_html_slot_element* margen_element_assigned_slot(margen_element* self);
 margen_status margen_element_set_html_unsafe(margen_element* self, margen_str html);
 
 /**
- * The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
+ * The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4484,7 +4486,7 @@ margen_status margen_html_element_set_hidden(margen_html_element* self, const ma
 margen_status margen_html_element_click(margen_html_element* self);
 
 /**
- * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+ * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -4515,7 +4517,7 @@ margen_status margen_html_element_click(margen_html_element* self);
 margen_string margen_html_element_access_key(margen_html_element* self);
 
 /**
- * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+ * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5044,7 +5046,7 @@ margen_status margen_html_element_set_heading_reset(margen_html_element* self, b
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element is not a popover; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if it is not in the document or is already shown as a dialog.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the element is not a popover; `MARGEN_INVALID_STATE_ERR` if it is not in the document or is already shown as a dialog.
  *
  * @par Example
  * ```c
@@ -5052,6 +5054,9 @@ margen_status margen_html_element_set_heading_reset(margen_html_element* self, b
  * {
  *     margen_status status = MARGEN_OK;
  *
+ *     status = margen_html_element_set_popover(element, margen_str_from_cstr("auto"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *     status = margen_html_element_show_popover(element, NULL);
  *     if (status != MARGEN_OK)
  *         goto done;
@@ -5075,7 +5080,7 @@ margen_status margen_html_element_show_popover(margen_html_element* self, const 
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element is not a popover; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if it is not in the document.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the element is not a popover; `MARGEN_INVALID_STATE_ERR` if it is not in the document.
  *
  * @par Example
  * ```c
@@ -5083,6 +5088,12 @@ margen_status margen_html_element_show_popover(margen_html_element* self, const 
  * {
  *     margen_status status = MARGEN_OK;
  *
+ *     status = margen_html_element_set_popover(element, margen_str_from_cstr("auto"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_html_element_show_popover(element, NULL);
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *     status = margen_html_element_hide_popover(element);
  *     if (status != MARGEN_OK)
  *         goto done;
@@ -5111,7 +5122,7 @@ margen_status margen_html_element_hide_popover(margen_html_element* self);
  * @return true if the popover is showing afterwards.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element is not a popover; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if it is not in the document.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the element is not a popover; `MARGEN_INVALID_STATE_ERR` if it is not in the document.
  *
  * @par Example
  * ```c
@@ -5120,6 +5131,9 @@ margen_status margen_html_element_hide_popover(margen_html_element* self);
  *     margen_status status = MARGEN_OK;
  *     bool open = false;
  *
+ *     status = margen_html_element_set_popover(element, margen_str_from_cstr("auto"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
  *     status = margen_html_element_toggle_popover(element, NULL, &open);
  *     if (status != MARGEN_OK)
  *         goto done;
@@ -5226,7 +5240,7 @@ margen_status margen_html_element_set_popover(margen_html_element* self, margen_
  * @return the rendered text, as `innerText`.
  *
  * @par Errors
- * setting it raises `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) if the element has no parent.
+ * setting it raises `MARGEN_NO_MODIFICATION_ALLOWED_ERR` if the element has no parent.
  *
  * @par Example
  * ```c
@@ -5263,7 +5277,7 @@ margen_string margen_html_element_outer_text(margen_html_element* self);
  * @return the rendered text, as `innerText`.
  *
  * @par Errors
- * setting it raises `NoModificationAllowedError` (`MARGEN_NO_MODIFICATION_ALLOWED_ERR`) if the element has no parent.
+ * setting it raises `MARGEN_NO_MODIFICATION_ALLOWED_ERR` if the element has no parent.
  *
  * @par Example
  * ```c
@@ -5360,7 +5374,7 @@ margen_status margen_html_element_set_webkitdropzone(margen_html_element* self, 
  * @return one of those strings; `"inherit"` when the attribute is missing.
  *
  * @par Errors
- * setting it raises `SyntaxError` (`MARGEN_SYNTAX_ERR`) for any other value.
+ * setting it raises `MARGEN_SYNTAX_ERR` for any other value.
  *
  * @par Example
  * ```c
@@ -5399,7 +5413,7 @@ margen_string margen_html_element_content_editable(margen_html_element* self);
  * @return one of those strings; `"inherit"` when the attribute is missing.
  *
  * @par Errors
- * setting it raises `SyntaxError` (`MARGEN_SYNTAX_ERR`) for any other value.
+ * setting it raises `MARGEN_SYNTAX_ERR` for any other value.
  *
  * @par Example
  * ```c
@@ -5591,8 +5605,6 @@ margen_status margen_html_element_set_input_mode(margen_html_element* self, marg
 /**
  * The element's `data-*` attributes as a map of names to strings. The names lose their `data-` prefix and become camel
  * case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes the attribute.
- *
- * @note in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and `remove`.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5809,8 +5821,8 @@ int32_t margen_html_element_tab_index(margen_html_element* self);
 margen_status margen_html_element_set_tab_index(margen_html_element* self, int32_t value);
 
 /**
- * Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
- * on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+ * Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+ * element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
  * unless `preventScroll` is set in the options.
  *
  * @note an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.

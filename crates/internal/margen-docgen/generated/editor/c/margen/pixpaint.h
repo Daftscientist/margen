@@ -70,7 +70,7 @@ MARGEN_API void margen_rasterize_options_default(margen_rasterize_options* out);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Image.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_image* margen_image_retain(margen_image* self);
@@ -102,7 +102,7 @@ MARGEN_API void margen_image_release(margen_image* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Image.html#width
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API uint32_t margen_image_width(margen_image* self);
@@ -133,7 +133,7 @@ MARGEN_API uint32_t margen_image_width(margen_image* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Image.html#height
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API uint32_t margen_image_height(margen_image* self);
@@ -170,7 +170,7 @@ MARGEN_API uint32_t margen_image_height(margen_image* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Image.html#toPNG
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_image_to_png(margen_image* self, margen_u8_array* result);
@@ -185,7 +185,7 @@ MARGEN_API margen_status margen_image_to_png(margen_image* self, margen_u8_array
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/c/reference/pixpaint.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 /**
@@ -205,7 +205,7 @@ MARGEN_API margen_status margen_image_to_png(margen_image* self, margen_u8_array
  * @return an `Image`.
  *
  * @par Errors
- * `RangeError` (`MARGEN_RANGE_ERROR`) if `scale` is not a positive finite number, or the image would be larger than the rasterizer can allocate.
+ * `MARGEN_RANGE_ERROR` if `scale` is not a positive finite number, or the image would be larger than the rasterizer can allocate.
  *
  * @par Example
  * ```c
@@ -233,7 +233,7 @@ MARGEN_API margen_status margen_image_to_png(margen_image* self, margen_u8_array
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/pixpaint.html#rasterize
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_pixpaint_rasterize(margen_display_list* display_list, const margen_rasterize_options* options, margen_image** result);

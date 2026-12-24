@@ -85,7 +85,7 @@ let rect = DomRect::from_rect(Some(&DomRectInit { width: 100.0, height: 50.0, ..
 ```
 
 ```cpp
-auto rect = margen::DomRect::from_rect({ .width = 100, .height = 50 });
+auto rect = margen::DOMRect::from_rect({ .width = 100, .height = 50 });
 ```
 
 ```c

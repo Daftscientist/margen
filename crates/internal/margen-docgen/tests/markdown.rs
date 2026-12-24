@@ -12,6 +12,22 @@ fn headings_get_anchors() {
 }
 
 #[test]
+fn a_heading_is_a_link_to_itself() {
+    let r = render("# Title\n\n## Use `a`\n\n## See [b](b.md)\n");
+    assert!(r.html.contains("<h1 id=\"title\">Title</h1>"), "{}", r.html);
+    assert!(r.html.contains("<h2 id=\"use-a\"><a href=\"#use-a\">Use <code>a</code></a></h2>"), "{}", r.html);
+    // Not a link in a link.
+    assert!(r.html.contains("<h2 id=\"see-b\">See <a href=\"b.html\">b</a></h2>"), "{}", r.html);
+}
+
+#[test]
+fn names_in_tables_break_between_their_words() {
+    let names = render("| A | B |\n|---|---|\n| `getAttribute` | `get_attribute` `x` |\n").html;
+    assert!(names.contains("<div class=\"table names\">") && names.contains("<code>getAttribute</code>") && names.contains("<code>get_<wbr>attribute</code>"), "{names}");
+    assert!(render("| A |\n|---|\n| words |\n").html.contains("<div class=\"table\">"));
+}
+
+#[test]
 fn code_is_escaped_and_highlighted() {
     let r = render("```c\nif (a < b) margen_string_free(&s);\n```\n");
     assert!(r.html.contains("&lt;"), "{}", r.html);

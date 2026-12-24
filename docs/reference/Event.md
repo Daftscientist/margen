@@ -125,8 +125,7 @@ composed = event.composed
 
 ## isTrusted
 
-Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
-the constructor and `dispatchEvent`.
+Whether the engine made the event, rather than your code with the constructor and `dispatchEvent`.
 
 Returns: true for events the engine dispatched itself.
 
@@ -136,7 +135,7 @@ trusted = event.isTrusted
 
 ## timeStamp
 
-When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+When the event was made, in milliseconds on the window's clock. Nothing moves that clock yet, so it is 0.
 
 Returns: the time in milliseconds.
 

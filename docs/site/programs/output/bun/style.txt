@@ -1,0 +1,2 @@
+light rgb(0, 128, 128) 400px 32px
+dark rgb(255, 215, 0) 400px 32px
