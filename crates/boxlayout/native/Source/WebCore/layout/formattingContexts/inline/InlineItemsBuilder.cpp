@@ -1270,45 +1270,34 @@ void InlineItemsBuilder::handleTextContent(const InlineTextBox& inlineTextBox, I
         currentPosition = endPosition;
         return true;
     };
+    // Where the text may break next. An item can end in front of this position, at a space separator or a line separator. The items after it
+    // reuse the position then: looking for it again from each of them would take quadratic time in text that has no place to break.
+    size_t nextBreakablePosition = 0;
     auto handleNonWhitespace = [&] {
         auto startPosition = currentPosition;
-        auto endPosition = startPosition;
-        auto hasTrailingSoftHyphen = false;
-        if (style->hyphens() == Hyphens::None) {
+        if (nextBreakablePosition <= startPosition) {
+            nextBreakablePosition = startPosition;
             // Let's merge candidate InlineTextItems separated by soft hyphen when the style says so.
             do {
-                endPosition += moveToNextBreakablePosition(endPosition, lineBreakIteratorFactory, style);
-                ASSERT(startPosition < endPosition);
-            } while (endPosition < contentLength && text[endPosition - 1] == softHyphen);
-        } else {
-            endPosition += moveToNextBreakablePosition(startPosition, lineBreakIteratorFactory, style);
-            ASSERT(startPosition < endPosition);
-            hasTrailingSoftHyphen = text[endPosition - 1] == softHyphen;
+                nextBreakablePosition += moveToNextBreakablePosition(nextBreakablePosition, lineBreakIteratorFactory, style);
+                ASSERT(startPosition < nextBreakablePosition);
+            } while (style->hyphens() == Hyphens::None && nextBreakablePosition < contentLength && text[nextBreakablePosition - 1] == softHyphen);
         }
-        // The line break iterator breaks after a form feed or a vertical tab, but these characters are items of their own.
-        for (auto position = startPosition + 1; position < endPosition; ++position) {
-            if (ForcedLineBreak::isForcedLineBreakRegardlessOfStyle(text[position])) {
-                endPosition = position;
-                hasTrailingSoftHyphen = style->hyphens() != Hyphens::None && text[endPosition - 1] == softHyphen;
-                break;
-            }
-        }
-        if (handlesOtherSpaceSeparators) {
+
+        auto endPosition = startPosition + 1;
+        if (handlesOtherSpaceSeparators && OtherSpaceSeparators::isOtherSpaceSeparator(text[startPosition])) {
             // Other space separators get their own items, as they hang at the end of the line, or wrap one by one.
-            auto position = startPosition;
-            if (OtherSpaceSeparators::isOtherSpaceSeparator(text[position])) {
-                m_hasUnbreakableTextItemBoundaries = true;
-                ++position;
-                while (style->whiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces && position < contentLength && OtherSpaceSeparators::isOtherSpaceSeparator(text[position]))
-                    ++position;
-                endPosition = position;
-            } else {
-                while (position < endPosition && !OtherSpaceSeparators::isOtherSpaceSeparator(text[position]))
-                    ++position;
-                endPosition = position;
-            }
-            hasTrailingSoftHyphen = style->hyphens() != Hyphens::None && text[endPosition - 1] == softHyphen;
+            m_hasUnbreakableTextItemBoundaries = true;
+            while (style->whiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces && endPosition < contentLength && OtherSpaceSeparators::isOtherSpaceSeparator(text[endPosition]))
+                ++endPosition;
+        } else {
+            auto startsAnotherItem = [&](auto character) {
+                return ForcedLineBreak::isForcedLineBreakRegardlessOfStyle(character) || (handlesOtherSpaceSeparators && OtherSpaceSeparators::isOtherSpaceSeparator(character));
+            };
+            while (endPosition < nextBreakablePosition && !startsAnotherItem(text[endPosition]))
+                ++endPosition;
         }
+        auto hasTrailingSoftHyphen = style->hyphens() != Hyphens::None && text[endPosition - 1] == softHyphen;
         ASSERT_IMPLIES(style->hyphens() == Hyphens::None, !hasTrailingSoftHyphen);
 
         auto length = endPosition - startPosition;
@@ -1426,13 +1415,12 @@ void InlineItemsBuilder::populateBreakingPositionCache(const InlineItemList& inl
                     breakingPositionList.append(inlineTextItem->start());
                 previousEnd = inlineTextItem->end();
                 breakingPositionList.append(previousEnd);
-            } else if (auto* softLineBreakItem = dynamicDowncast<InlineSoftLineBreakItem>(inlineItem))
-{
+            } else if (auto* softLineBreakItem = dynamicDowncast<InlineSoftLineBreakItem>(inlineItem)) {
                 if (softLineBreakItem->position() > previousEnd)
                     breakingPositionList.append(softLineBreakItem->position());
                 previousEnd = softLineBreakItem->position() + 1;
                 breakingPositionList.append(previousEnd);
-            }            else {
+            } else {
                 ASSERT_NOT_REACHED();
                 breakingPositionList.clear();
                 break;

@@ -375,9 +375,12 @@ bool TextUtil::mayBreakInBetween(const InlineTextItem& previousInlineItem, const
     // its text box we can pass the box content directly. Only when leading content was dropped (e.g.
     // white-space-trim moves start() past 0) do we take the item's substring and pay for the allocation.
     String nextContent = nextInlineItem.start() ? nextInlineItem.content() : nextInlineItem.inlineTextBox().content();
-    // The same goes for the trailing edge of the previous item: a segment break between the two items may have been removed.
+    // The previous item may end before its text box does, when a segment break between the two items was removed. Only the last two characters
+    // in front of that position count (see below), so there is no need to copy all of the text for every removed segment break.
     auto& previousText = previousInlineItem.inlineTextBox().content();
-    String previousContent = previousInlineItem.end() == previousText.length() ? previousText : previousText.left(previousInlineItem.end());
+    auto previousEnd = previousInlineItem.end();
+    auto contextLength = std::min(previousEnd, 2u);
+    String previousContent = previousEnd == previousText.length() ? previousText : previousText.substring(previousEnd - contextLength, contextLength);
     return mayBreakInBetween(previousContent, protect(previousInlineItem.style()), nextContent, protect(nextInlineItem.style()));
 }
 

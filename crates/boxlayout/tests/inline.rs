@@ -308,3 +308,13 @@ fn a_space_inside_unbreakable_content_does_not_make_it_fit() {
     assert_eq!(height(60), 10.0);
     assert_eq!(height(55), 20.0);
 }
+
+#[test]
+fn a_long_text_with_space_separators_and_no_break_is_laid_out_in_linear_time() {
+    // U+202F is a space that does not break. The text may not be searched to its end for every one of them, which takes many minutes here.
+    let count = 100_000;
+    let start = std::time::Instant::now();
+    let (doc, layout) = laid_out_render_tree(&format!("<div id=d style='width: 100px'>{}</div>", "a\u{202f}".repeat(count)));
+    assert_eq!(border_box(&doc, &layout, "#d").3, 10.0);
+    assert!(start.elapsed().as_secs() < 60, "{:?}", start.elapsed());
+}

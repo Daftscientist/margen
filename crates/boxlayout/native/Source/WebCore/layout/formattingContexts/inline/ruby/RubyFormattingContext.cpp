@@ -131,26 +131,23 @@ bool RubyFormattingContext::canOverhangSpacesOnly(const Box& rubyBaseLayoutBox)
     return hasInterlinearAnnotation(rubyBaseLayoutBox) && rubyBaseLayoutBox.style().rubyOverhang() == RubyOverhang::Spaces;
 }
 
-InlineLayoutUnit RubyFormattingContext::overhangableWidth(const InlineTextItem& inlineTextItem, AdjacentEdge edge, bool useFirstLineStyle)
+static InlineLayoutUnit overhangableTextWidth(const InlineTextBox& inlineTextBox, const FontCascade& fontCascade, unsigned textStart, unsigned length, RubyFormattingContext::AdjacentEdge edge)
 {
     // https://drafts.csswg.org/css-ruby-1/#propdef-ruby-overhang
     // For 'ruby-overhang: spaces' the annotation may overhang adjacent content only over "spaces":
     // preserved white space, no-break space and other space separators, half of the advance of a
     // fullwidth opening (inline-start) or closing (inline-end) punctuation, and a quarter of the
     // advance of a fullwidth middle dot punctuation (either side).
-    auto length = inlineTextItem.length();
     if (!length)
         return { };
 
-    CheckedRef inlineTextBox = inlineTextItem.inlineTextBox();
-    CheckedRef fontCascade = useFirstLineStyle ? inlineTextItem.firstLineStyle().fontCascade() : inlineTextItem.style().fontCascade();
-    auto text = StringView { inlineTextBox->content() }.substring(inlineTextItem.start(), length);
-    auto isTrailing = edge == AdjacentEdge::Trailing;
+    auto text = StringView { inlineTextBox.content() }.substring(textStart, length);
+    auto isTrailing = edge == RubyFormattingContext::AdjacentEdge::Trailing;
     auto characterFromEdge = [&](unsigned distance) {
         return isTrailing ? text[length - 1 - distance] : text[distance];
     };
     auto width = [&](unsigned distance, unsigned count) {
-        auto start = inlineTextItem.start() + (isTrailing ? length - distance - count : distance);
+        auto start = textStart + (isTrailing ? length - distance - count : distance);
         return TextUtil::width(inlineTextBox, fontCascade, start, start + count, { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No);
     };
 
@@ -177,6 +174,26 @@ InlineLayoutUnit RubyFormattingContext::overhangableWidth(const InlineTextItem& 
     default:
         return spaceWidth;
     }
+}
+
+InlineLayoutUnit RubyFormattingContext::overhangableWidth(const InlineTextItem& inlineTextItem, AdjacentEdge edge, bool useFirstLineStyle)
+{
+    CheckedRef inlineTextBox = inlineTextItem.inlineTextBox();
+    CheckedRef fontCascade = useFirstLineStyle ? inlineTextItem.firstLineStyle().fontCascade() : inlineTextItem.style().fontCascade();
+    return overhangableTextWidth(inlineTextBox, fontCascade, inlineTextItem.start(), inlineTextItem.length(), edge);
+}
+
+enum class AdjacentSide : bool { Left, Right };
+static InlineLayoutUnit overhangableWidthOfAdjacentBox(const InlineDisplay::Box& adjacentDisplayBox, AdjacentSide side)
+{
+    // The same for content that has its place on the line already. 'side' is where the adjacent box is, seen from the ruby base.
+    CheckedPtr inlineTextBox = dynamicDowncast<InlineTextBox>(adjacentDisplayBox.layoutBox());
+    if (!inlineTextBox || !adjacentDisplayBox.isText())
+        return { };
+    auto isLeftToRightText = !(adjacentDisplayBox.bidiLevel() % 2);
+    auto edge = (side == AdjacentSide::Left) == isLeftToRightText ? RubyFormattingContext::AdjacentEdge::Trailing : RubyFormattingContext::AdjacentEdge::Leading;
+    auto& displayText = adjacentDisplayBox.text();
+    return overhangableTextWidth(*inlineTextBox, protect(adjacentDisplayBox.style().fontCascade()), displayText.start(), displayText.length(), edge);
 }
 
 RubyFormattingContext::Overhang RubyFormattingContext::annotationExcess(const Box& rubyBaseLayoutBox, std::span<const InlineItem> baseContent, InlineLayoutUnit excessWidth)
@@ -534,6 +551,11 @@ InlineLayoutUnit RubyFormattingContext::overhangForAnnotationBefore(const Box& r
         return std::max(0.f, contentVisualRect.y() - baseVisualRect.y());
     };
     auto overhangValue = std::min(halfOfAFullWidthCharacter(*annotationBox), gapBetweenBaseAndContent());
+    if (canOverhangSpacesOnly(rubyBaseLayoutBox)) {
+        overhangValue = std::min(overhangValue, overhangableWidthOfAdjacentBox(boxes[rubyBaseStart - 2], AdjacentSide::Left));
+        if (!overhangValue)
+            return { };
+    }
     auto wouldAnnotationOrBaseOverlapAdjacentContent = [&] {
         // Check of adjacent (previous) content for overlapping.
         auto overhangingAnnotationVisualRect = annotationMarginBoxVisualRect(*annotationBox, lineLogicalHeight, inlineFormattingContext);
@@ -576,6 +598,11 @@ InlineLayoutUnit RubyFormattingContext::overhangForAnnotationAfter(const Box& ru
         return std::max(0.f, baseStartVisualRect.maxY() - baseContentEndVisualRect.maxY());
     };
     auto overhangValue = std::min(halfOfAFullWidthCharacter(*annotationBox), gapBetweenBaseEndAndContent());
+    if (canOverhangSpacesOnly(rubyBaseLayoutBox)) {
+        overhangValue = std::min(overhangValue, overhangableWidthOfAdjacentBox(boxes[rubyBaseRange.end()], AdjacentSide::Right));
+        if (!overhangValue)
+            return { };
+    }
     auto wouldAnnotationOrBaseOverlapLineContent = [&] {
         // Check of adjacent (next) content for overlapping.
         auto overhangingAnnotationVisualRect = annotationMarginBoxVisualRect(*annotationBox, lineLogicalHeight, inlineFormattingContext);
@@ -633,8 +660,8 @@ void RubyFormattingContext::applyRubyOverhang(InlineFormattingContext& parentFor
         ASSERT(rubyBaseLayoutBox->isRubyBase());
         ASSERT(hasInterlinearAnnotation(rubyBaseLayoutBox));
 
-        if (canOverhangSpacesOnly(rubyBaseLayoutBox)) {
-            // The line was built with this overhang already, see LineBuilder::rubyOverhang.
+        if (canOverhangSpacesOnly(rubyBaseLayoutBox) && parentFormattingContext.root().writingMode().isBidiLTR()) {
+            // The line was built with this overhang already, see LineBuilder::rubyOverhang. It does not do that for right-to-left lines.
             continue;
         }
 

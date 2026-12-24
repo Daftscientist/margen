@@ -352,12 +352,20 @@ static inline bool endsWithSoftWrapOpportunity(const InlineTextItem& previousInl
         // The bidi boundary or the space separators may or may not be the reason for splitting the inline text box content.
         // FIXME: We could add a "reason flag" to InlineTextItem to tell why the split happened.
         CheckedRef style = previousInlineTextItem.style();
-        auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { previousInlineTextItem.inlineTextBox().content(), lineBreakLocale(style.get()), TextUtil::lineBreakIteratorMode(style->lineBreak()), TextUtil::contentAnalysis(style->wordBreak()) };
+        auto text = StringView { previousInlineTextItem.inlineTextBox().content() };
         auto softWrapOpportunityCandidate = nextInlineTextItem.start();
         if (hasOtherSpaceSeparator) {
+            // Whether the text may break after a space separator depends on the characters next to it only. The iterator gets no more than those:
+            // it looks for the closest breaks on both sides, and in a text without any it would read all of the text for every separator.
+            constexpr unsigned contextLength = 8;
+            auto contextStart = previousInlineTextItem.start() - std::min(previousInlineTextItem.start(), contextLength);
+            auto contextEnd = softWrapOpportunityCandidate + std::min(text.length() - softWrapOpportunityCandidate, contextLength);
+            auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { text.substring(contextStart, contextEnd - contextStart), lineBreakLocale(style.get()), TextUtil::lineBreakIteratorMode(style->lineBreak()), TextUtil::contentAnalysis(style->wordBreak()) };
             // 'word-break: keep-all' has no say here: these spaces are not letters.
-            return lineBreakIteratorFactory.get().following(softWrapOpportunityCandidate - 1) == softWrapOpportunityCandidate;
+            auto candidateInContext = softWrapOpportunityCandidate - contextStart;
+            return lineBreakIteratorFactory.get().following(candidateInContext - 1) == candidateInContext;
         }
+        auto lineBreakIteratorFactory = CachedLineBreakIteratorFactory { text, lineBreakLocale(style.get()), TextUtil::lineBreakIteratorMode(style->lineBreak()), TextUtil::contentAnalysis(style->wordBreak()) };
         return TextUtil::findNextBreakablePosition(lineBreakIteratorFactory, softWrapOpportunityCandidate, style.get()) == softWrapOpportunityCandidate;
     }
     return TextUtil::mayBreakInBetween(previousInlineTextItem, nextInlineTextItem);

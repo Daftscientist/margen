@@ -211,3 +211,19 @@ fn client_rects_have_transforms_and_boxes_do_not() {
     assert_eq!(layout.client_rects(&t).into_iter().map(rect).collect::<Vec<_>>(), [(5.0, 7.0, 20.0, 10.0)]);
     assert_eq!(rect(layout.element_metrics(&t).unwrap().bounding_client_rect), (5.0, 7.0, 20.0, 10.0));
 }
+
+#[test]
+fn an_annotation_goes_over_spaces_in_right_to_left_lines_too() {
+    // The annotation is 20px wide in letters of 5px, its base 10px: it stands out by 5px on both sides. Over a space it may go by half a letter.
+    let gaps_beside_base = |space: &str| {
+        let (doc, layout) = laid_out_render_tree(&format!(
+            "<div style='direction: rtl; line-height: 30px'><span id=a>aa</span>{space}<ruby style='ruby-overhang: spaces'>\
+             <span id=b>b</span><rt style='font-size: 5px'>cccc</rt></ruby>{space}<span id=c>dd</span></div>",
+        ));
+        let (a, b, c) = (border_box(&doc, &layout, "#a"), border_box(&doc, &layout, "#b"), border_box(&doc, &layout, "#c"));
+        // Latin letters read from left to right in such a line too.
+        (b.0 - (a.0 + a.2), c.0 - (b.0 + b.2))
+    };
+    assert_eq!(gaps_beside_base(" "), (12.5, 12.5));
+    assert_eq!(gaps_beside_base(""), (5.0, 5.0));
+}

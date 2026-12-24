@@ -1754,7 +1754,7 @@ RubyFormattingContext::Overhang LineBuilder::rubyOverhang(size_t rubyBaseEndInde
     CheckedRef rubyBaseLayoutBox = m_inlineItemList[rubyBaseEndIndex].layoutBox();
     if (annotationExcessWidth <= 0 || !RubyFormattingContext::canOverhangSpacesOnly(rubyBaseLayoutBox))
         return { };
-    // FIXME: Lines with a right-to-left base direction keep the annotation over its base.
+    // FIXME: The overhang does not make lines with a right-to-left base direction shorter. RubyFormattingContext::applyRubyOverhang moves their boxes when they are complete.
     if (!rootStyle().writingMode().isBidiLTR())
         return { };
 
