@@ -198,9 +198,13 @@ pub(crate) fn literal(v: &Value) -> String {
     }
 }
 
-/// Is the last parameter an options dictionary that may be left out? Its members are keyword arguments then.
+/// Is the last parameter an options dictionary that may be left out? Its members are keyword arguments then. Not when an
+/// earlier parameter is the same dictionary: `DOMQuad(p1, p2, p3, p4)` takes four points, and the last is one like the others.
 pub(crate) fn keyword_dictionary(f: &Function) -> Option<&Param> {
-    f.params.last().filter(|p| matches!(p.ty.inner(), Ty::Dictionary(_)) && (p.optional || f.kind == FnKind::Constructor))
+    let (last, earlier) = f.params.split_last()?;
+    let Ty::Dictionary(name) = last.ty.inner() else { return None };
+    let one_of_several = earlier.iter().any(|p| matches!(p.ty.inner(), Ty::Dictionary(other) if other == name));
+    ((last.optional || f.kind == FnKind::Constructor) && !one_of_several).then_some(last)
 }
 
 /// The statements that call `f` and return its result, indented by `pad`.

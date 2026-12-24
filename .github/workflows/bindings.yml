@@ -25,7 +25,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: bindings-${{ github.workflow }}-${{ github.ref }}
+  # A push must not cancel a run that was started by hand on the same branch.
+  group: bindings-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -10,13 +10,14 @@ import dataclasses
 import dis
 import gc
 import inspect
+import os
 import subprocess
 import sys
 import types
 import unittest
 from pathlib import Path
 
-from test_dom import Common, live_objects, margen
+from test_dom import ROOT, Common, live_objects, margen
 from margen import _web_abi, web
 from margen.cssstyle import Style
 
@@ -216,6 +217,33 @@ class Engine(Common):
             walker.next_node()
         self.assertIs(walker.current_node, self.card, "the walker did not move")
         self.assertEqual(self.card.node_name, "ARTICLE", "the error is raised once")
+
+    def test_objects_alive_when_the_program_ends_say_nothing(self):
+        """What a program still holds in its modules dies while Python takes itself apart, and prints nothing then."""
+        page = """
+import margen
+window = margen.Window(html="<title>T</title><p>text")
+document = window.document
+observer = margen.MutationObserver(document, lambda records, observer: None)
+observer.observe(document, child_list=True, subtree=True)
+"""
+        loop = """
+class Holder: pass
+holder = Holder()
+holder.itself, holder.document = holder, document
+"""
+        programs = {
+            "an observer": page,
+            "a change it recorded": page + "document.body.append_child(document.create_element('i'))",
+            "a loop that only the collector finds": page + loop,
+            "an observer in a loop": page + loop + "holder.observer = margen.MutationObserver(document, lambda records, observer: holder)",
+            "a listener": page + "document.body.add_event_listener('click', lambda event: None)",
+        }
+        for name, program in programs.items():
+            with self.subTest(name):
+                done = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True,
+                                      env={**os.environ, "PYTHONPATH": str(ROOT / "python" / "src")})
+                self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "", ""))
 
     def test_mutation_records(self):
         observer = margen.MutationObserver(self.document, lambda records, observer: None)

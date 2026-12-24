@@ -510,8 +510,11 @@ class _Reference:
         self.release = release
         self.count = 1
 
-    def __del__(self):
-        release_handle(self.pointer, self.release, self.count)
+    # Arguments, not globals: when the program ends, wrappers that are still alive die after Python has emptied this module.
+    # The process takes the engine's objects with it then, so there is nothing to release.
+    def __del__(self, _ending=sys.is_finalizing, _release=release_handle):
+        if not _ending():
+            _release(self.pointer, self.release, self.count)
 
 
 # Guards the tables of wrappers and the counts above. Reentrant, because a collection can start while it is held; nothing
