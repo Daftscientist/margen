@@ -19,14 +19,14 @@ Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layer
 | [`cssstyle`](cssstyle.md) | Exists (first part). Selector matching, the cascade and computed style |
 | [`animtimeline`](animtimeline.md) | Exists (first part). CSS animations, transitions and the Web Animations timeline (optional) |
 | [`rendertree`](rendertree.md) | Exists. The tree of boxes built from DOM and style; built, walked and updated on its own |
-| [`boxlayout`](boxlayout.md) | Exists (first part: block and inline layout and floats). Layout: block, inline, flex, grid, tables, text lines |
+| [`boxlayout`](boxlayout.md) | Exists. Layout: block, inline, flex, grid, tables, columns, text lines. A `Window` does not use all of it yet |
 | [`stylecompose`](stylecompose.md) | Exists. Keeps style and the box tree in step as the document changes |
 | [`paintcompose`](paintcompose.md) | Exists (owns the painters; built with the whole engine). Paints a laid-out document into a display list |
 | [`axtree`](axtree.md) | Exists. The accessibility tree, for a host's platform bridge (AT-SPI and so on; the bridges themselves are host adapters, not part of the crate) |
 | [`docshot`](docshot.md) | Exists. Structured snapshot of a laid-out document (format and codec so far) |
 | [`pagerun`](pagerun.md) | Live interaction: events, focus, selection, editing, scrolling, observers |
 
-Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` (its decision is in [DECISIONS.md](../DECISIONS.md)), `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `engine-tests`, `fontvalues`, `fontcore`, `margen` (the `Window` and `libmargen`; not the crate of the same name in the superseded plans), `webleaf` and `leaf-compare` (their decision is the leaf libraries entry of 2026-12-21), `margen-platform` and the hosts `margen-host-std` and `margen-host-test` (the platforms entry of 2026-12-21), and `boxpaint`, which is new code written from the CSS specifications (the first pixels entry of 2026-12-21; it is the first part of what `paintcompose` will do with WebKit's own painters).
+Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` (its decision is in [DECISIONS.md](../DECISIONS.md)), `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `margen-abi`, `margen-bindgen`, `margen-docgen`, `engine-tests`, `fontvalues`, `fontcore`, `margen` (the `Window` and `libmargen`; not the crate of the same name in the superseded plans), `webleaf` and `leaf-compare` (their decision is the leaf libraries entry of 2026-12-21), `margen-platform` and the hosts `margen-host-std` and `margen-host-test` (the platforms entry of 2026-12-21), `loader` and `load-files` (the loader entries), `margen-fonts` ([FONTS.md](../FONTS.md)), and `boxpaint`, which is new code written from the CSS specifications (the first pixels entry of 2026-12-21; it is the first part of what `paintcompose` will do with WebKit's own painters).
 
 Also here:
 

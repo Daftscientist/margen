@@ -5,6 +5,7 @@ Helpers the pipeline crates share. They come in with the crates that need them, 
 | Crate | What it does |
 |---|---|
 | [`fontcore`](fontcore/README.md) | The fonts, with no font backend: fonts and font cascades with their fallback, the font cache, and the two shapers that measure text, on an interface a font backend implements. The font values they work on are in [`fontvalues`](../internal/fontvalues/README.md) |
+| [`margen-fonts`](margen-fonts/README.md) | The bundled fonts, and the ordered list of fonts your program can give instead |
 | [`textshape`](textshape/README.md) | The font backend on Skia and HarfBuzz: the bundled fonts by default, installed fonts when you ask, glyph metrics and shaping. Your program installs it with `textshape::install()` |
 | [`imgcodec`](imgcodec/README.md) | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO into pixels |
 | [`resload`](resload/README.md) | Resource loading values: requests, responses, HTTP cache rules and the memory cache, filled through your program's fetch callback |
