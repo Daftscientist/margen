@@ -14,6 +14,8 @@ export type ShadowRootMode = "user-agent" | "closed" | "open";
 export type SlotAssignmentMode = "manual" | "named";
 export type AutofillButtonType = "none" | "credentials" | "contacts" | "strong-password" | "credit-card" | "loading";
 export type AutofillVisibility = "normal" | "visible" | "hidden";
+export type ScrollBehavior = "auto" | "instant" | "smooth";
+export type ScrollLogicalPosition = "start" | "center" | "end" | "nearest";
 export type EventListener = ((event: Event) => void) | { handleEvent(event: Event): void };
 export type NodeFilterFunction = ((node: Node) => number) | { acceptNode(node: Node): number };
 export type MutationCallback = (mutations: MutationRecord[], observer: MutationObserver) => void;
@@ -45,12 +47,77 @@ export interface CSSStyleSheetInit {
   disabled?: boolean;
 }
 
+/** `dictionary CaretPositionFromPointOptions`: a member left out takes its default. */
+export interface CaretPositionFromPointOptions {
+  shadowRoots?: Iterable<ShadowRoot>;
+}
+
+/** `dictionary CheckVisibilityOptions`: a member left out takes its default. */
+export interface CheckVisibilityOptions {
+  opacityProperty?: boolean;
+  visibilityProperty?: boolean;
+  contentVisibilityAuto?: boolean;
+  checkOpacity?: boolean;
+  checkVisibilityCSS?: boolean;
+}
+
 /** `dictionary DOMCSSCustomPropertyDescriptor`: a member left out takes its default. */
 export interface DOMCSSCustomPropertyDescriptor {
   name: string;
   syntax?: string;
   inherits: boolean;
   initialValue?: string;
+}
+
+/** `dictionary DOMMatrixInit`: a member left out takes its default. */
+export interface DOMMatrixInit {
+  a?: number;
+  b?: number;
+  c?: number;
+  d?: number;
+  e?: number;
+  f?: number;
+  m11?: number;
+  m12?: number;
+  m21?: number;
+  m22?: number;
+  m41?: number;
+  m42?: number;
+  m13?: number;
+  m14?: number;
+  m23?: number;
+  m24?: number;
+  m31?: number;
+  m32?: number;
+  m33?: number;
+  m34?: number;
+  m43?: number;
+  m44?: number;
+  is2D?: boolean;
+}
+
+/** `dictionary DOMPointInit`: a member left out takes its default. */
+export interface DOMPointInit {
+  x?: number;
+  y?: number;
+  z?: number;
+  w?: number;
+}
+
+/** `dictionary DOMQuadInit`: a member left out takes its default. */
+export interface DOMQuadInit {
+  p1?: DOMPointInit;
+  p2?: DOMPointInit;
+  p3?: DOMPointInit;
+  p4?: DOMPointInit;
+}
+
+/** `dictionary DOMRectInit`: a member left out takes its default. */
+export interface DOMRectInit {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
 }
 
 /** `dictionary ElementCreationOptions`: a member left out takes its default. */
@@ -110,6 +177,20 @@ export interface MutationObserverInit {
   attributeOldValue?: boolean;
   characterDataOldValue?: boolean;
   attributeFilter?: Iterable<string>;
+}
+
+/** `dictionary ScrollIntoViewOptions`: a member left out takes its default. */
+export interface ScrollIntoViewOptions {
+  behavior?: ScrollBehavior;
+  block?: ScrollLogicalPosition;
+  inline?: ScrollLogicalPosition;
+}
+
+/** `dictionary ScrollToOptions`: a member left out takes its default. */
+export interface ScrollToOptions {
+  behavior?: ScrollBehavior;
+  left?: number;
+  top?: number;
 }
 
 /** `dictionary ShadowRootInit`: a member left out takes its default. */
@@ -746,6 +827,11 @@ export class Document extends Node {
   releaseEventsAsync(): Promise<void>;
   /** `attribute StyleSheetList styleSheets; (getter)` */
   readonly styleSheets: StyleSheetList;
+  /** `attribute Element? scrollingElement; (getter)` */
+  readonly scrollingElement: Element | null;
+  /** `CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})` */
+  caretPositionFromPoint(x: number, y: number, options?: CaretPositionFromPointOptions): CaretPosition | null;
+  caretPositionFromPointAsync(x: number, y: number, options?: CaretPositionFromPointOptions): Promise<CaretPosition | null>;
 }
 
 /** `DocumentFragment`. */
@@ -1071,6 +1157,57 @@ export class Element extends Node {
   /** `attribute (TrustedHTML or DOMString) innerHTML; (getter)` */
   get innerHTML(): string;
   set innerHTML(value: string | null);
+  /** `DOMRectList getClientRects()` */
+  getClientRects(): DOMRectList;
+  getClientRectsAsync(): Promise<DOMRectList>;
+  /** `DOMRect getBoundingClientRect()` */
+  getBoundingClientRect(): DOMRect;
+  getBoundingClientRectAsync(): Promise<DOMRect>;
+  /** `boolean checkVisibility(optional CheckVisibilityOptions options = {})` */
+  checkVisibility(options?: CheckVisibilityOptions): boolean;
+  checkVisibilityAsync(options?: CheckVisibilityOptions): Promise<boolean>;
+  /** `undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {})` */
+  scrollIntoView(arg?: boolean | ScrollIntoViewOptions): void;
+  scrollIntoViewAsync(arg?: boolean | ScrollIntoViewOptions): Promise<void>;
+  /** `undefined scroll(optional ScrollToOptions options = {})` */
+  scroll(options?: ScrollToOptions): void;
+  scrollAsync(options?: ScrollToOptions): Promise<void>;
+  /** `undefined scroll(unrestricted double x, unrestricted double y)` */
+  scroll(x: number, y: number): void;
+  scrollAsync(x: number, y: number): Promise<void>;
+  /** `undefined scrollTo(optional ScrollToOptions options = {})` */
+  scrollTo(options?: ScrollToOptions): void;
+  scrollToAsync(options?: ScrollToOptions): Promise<void>;
+  /** `undefined scrollTo(unrestricted double x, unrestricted double y)` */
+  scrollTo(x: number, y: number): void;
+  scrollToAsync(x: number, y: number): Promise<void>;
+  /** `undefined scrollBy(optional ScrollToOptions options = {})` */
+  scrollBy(options?: ScrollToOptions): void;
+  scrollByAsync(options?: ScrollToOptions): Promise<void>;
+  /** `undefined scrollBy(unrestricted double x, unrestricted double y)` */
+  scrollBy(x: number, y: number): void;
+  scrollByAsync(x: number, y: number): Promise<void>;
+  /** `attribute long scrollTop; (getter)` */
+  scrollTop: number;
+  /** `attribute long scrollLeft; (getter)` */
+  scrollLeft: number;
+  /** `attribute long scrollWidth; (getter)` */
+  readonly scrollWidth: number;
+  /** `attribute long scrollHeight; (getter)` */
+  readonly scrollHeight: number;
+  /** `attribute long clientTop; (getter)` */
+  readonly clientTop: number;
+  /** `attribute long clientLeft; (getter)` */
+  readonly clientLeft: number;
+  /** `attribute long clientWidth; (getter)` */
+  readonly clientWidth: number;
+  /** `attribute long clientHeight; (getter)` */
+  readonly clientHeight: number;
+  /** `attribute double currentCSSZoom; (getter)` */
+  readonly currentCSSZoom: number;
+  /** `undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true)` */
+  scrollIntoViewIfNeeded(centerIfNeeded?: boolean): void;
+  scrollIntoViewIfNeededAsync(centerIfNeeded?: boolean): Promise<void>;
 }
 
 /** `HTMLCollection`. */
@@ -1334,6 +1471,12 @@ export class Range extends AbstractRange {
   /** `DocumentFragment createContextualFragment((TrustedHTML or DOMString) fragment)` */
   createContextualFragment(fragment: string): DocumentFragment;
   createContextualFragmentAsync(fragment: string): Promise<DocumentFragment>;
+  /** `DOMRectList getClientRects()` */
+  getClientRects(): DOMRectList;
+  getClientRectsAsync(): Promise<DOMRectList>;
+  /** `DOMRect getBoundingClientRect()` */
+  getBoundingClientRect(): DOMRect;
+  getBoundingClientRectAsync(): Promise<DOMRect>;
 }
 
 /** `ShadowRoot`. */
@@ -1560,6 +1703,16 @@ export class HTMLElement extends Element {
   /** `attribute CSSStyleProperties style; (getter)` */
   get style(): CSSStyleProperties;
   set style(value: string);
+  /** `attribute Element? offsetParent; (getter)` */
+  readonly offsetParent: Element | null;
+  /** `attribute long offsetTop; (getter)` */
+  readonly offsetTop: number;
+  /** `attribute long offsetLeft; (getter)` */
+  readonly offsetLeft: number;
+  /** `attribute long offsetWidth; (getter)` */
+  readonly offsetWidth: number;
+  /** `attribute long offsetHeight; (getter)` */
+  readonly offsetHeight: number;
 }
 
 /** `HTMLAnchorElement`. */
@@ -2049,6 +2202,10 @@ export class HTMLImageElement extends HTMLElement {
   set border(value: string | null);
   /** `attribute DOMString fetchPriority; (getter)` */
   fetchPriority: string;
+  /** `attribute long x; (getter)` */
+  readonly x: number;
+  /** `attribute long y; (getter)` */
+  readonly y: number;
 }
 
 /** `HTMLInputElement`. */
@@ -3593,6 +3750,320 @@ export class StyleSheetList {
   namedItemAsync(name: string): Promise<CSSStyleSheet>;
   readonly [index: number]: StyleSheet;
   [Symbol.iterator](): IterableIterator<StyleSheet>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `CaretPosition`. */
+export class CaretPosition {
+  protected constructor(...args: never[]);
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `DOMMatrixReadOnly`. */
+export class DOMMatrixReadOnly {
+  /** `constructor(optional (DOMString or sequence<unrestricted double>) init)` */
+  constructor(document: Document, init?: string | Iterable<number>);
+  /** `static DOMMatrixReadOnly fromMatrix(optional DOMMatrixInit other = {})` */
+  static fromMatrix(other?: DOMMatrixInit): DOMMatrixReadOnly;
+  /** `attribute unrestricted double a; (getter)` */
+  readonly a: number;
+  /** `attribute unrestricted double b; (getter)` */
+  readonly b: number;
+  /** `attribute unrestricted double c; (getter)` */
+  readonly c: number;
+  /** `attribute unrestricted double d; (getter)` */
+  readonly d: number;
+  /** `attribute unrestricted double e; (getter)` */
+  readonly e: number;
+  /** `attribute unrestricted double f; (getter)` */
+  readonly f: number;
+  /** `attribute unrestricted double m11; (getter)` */
+  readonly m11: number;
+  /** `attribute unrestricted double m12; (getter)` */
+  readonly m12: number;
+  /** `attribute unrestricted double m13; (getter)` */
+  readonly m13: number;
+  /** `attribute unrestricted double m14; (getter)` */
+  readonly m14: number;
+  /** `attribute unrestricted double m21; (getter)` */
+  readonly m21: number;
+  /** `attribute unrestricted double m22; (getter)` */
+  readonly m22: number;
+  /** `attribute unrestricted double m23; (getter)` */
+  readonly m23: number;
+  /** `attribute unrestricted double m24; (getter)` */
+  readonly m24: number;
+  /** `attribute unrestricted double m31; (getter)` */
+  readonly m31: number;
+  /** `attribute unrestricted double m32; (getter)` */
+  readonly m32: number;
+  /** `attribute unrestricted double m33; (getter)` */
+  readonly m33: number;
+  /** `attribute unrestricted double m34; (getter)` */
+  readonly m34: number;
+  /** `attribute unrestricted double m41; (getter)` */
+  readonly m41: number;
+  /** `attribute unrestricted double m42; (getter)` */
+  readonly m42: number;
+  /** `attribute unrestricted double m43; (getter)` */
+  readonly m43: number;
+  /** `attribute unrestricted double m44; (getter)` */
+  readonly m44: number;
+  /** `attribute boolean is2D; (getter)` */
+  readonly is2D: boolean;
+  /** `attribute boolean isIdentity; (getter)` */
+  readonly isIdentity: boolean;
+  /** `DOMMatrix translate(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)` */
+  translate(tx?: number, ty?: number, tz?: number): DOMMatrix;
+  translateAsync(tx?: number, ty?: number, tz?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix scale(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scale(scaleX?: number, scaleY?: number, scaleZ?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
+  scaleAsync(scaleX?: number, scaleY?: number, scaleZ?: number, originX?: number, originY?: number, originZ?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix scale3d(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scale3d(scale?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
+  scale3dAsync(scale?: number, originX?: number, originY?: number, originZ?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix scaleNonUniform(optional unrestricted double scaleX = 1, optional unrestricted double scaleY = 1)` */
+  scaleNonUniform(scaleX?: number, scaleY?: number): DOMMatrix;
+  scaleNonUniformAsync(scaleX?: number, scaleY?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix rotate(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)` */
+  rotate(rotX?: number, rotY?: number, rotZ?: number): DOMMatrix;
+  rotateAsync(rotX?: number, rotY?: number, rotZ?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix rotateFromVector(optional unrestricted double x = 0, optional unrestricted double y = 0)` */
+  rotateFromVector(x?: number, y?: number): DOMMatrix;
+  rotateFromVectorAsync(x?: number, y?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix rotateAxisAngle(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)` */
+  rotateAxisAngle(x?: number, y?: number, z?: number, angle?: number): DOMMatrix;
+  rotateAxisAngleAsync(x?: number, y?: number, z?: number, angle?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix skewX(optional unrestricted double sx = 0)` */
+  skewX(sx?: number): DOMMatrix;
+  skewXAsync(sx?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix skewY(optional unrestricted double sy = 0)` */
+  skewY(sy?: number): DOMMatrix;
+  skewYAsync(sy?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix multiply(optional DOMMatrixInit other = {})` */
+  multiply(other?: DOMMatrixInit): DOMMatrix;
+  multiplyAsync(other?: DOMMatrixInit): Promise<DOMMatrix>;
+  /** `DOMMatrix flipX()` */
+  flipX(): DOMMatrix;
+  flipXAsync(): Promise<DOMMatrix>;
+  /** `DOMMatrix flipY()` */
+  flipY(): DOMMatrix;
+  flipYAsync(): Promise<DOMMatrix>;
+  /** `DOMMatrix inverse()` */
+  inverse(): DOMMatrix;
+  inverseAsync(): Promise<DOMMatrix>;
+  /** `DOMPoint transformPoint(optional DOMPointInit point = {})` */
+  transformPoint(point?: DOMPointInit): DOMPoint;
+  transformPointAsync(point?: DOMPointInit): Promise<DOMPoint>;
+  /** `DOMString toString()` */
+  toString(): string;
+  toStringAsync(): Promise<string>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `DOMMatrix`. */
+export class DOMMatrix extends DOMMatrixReadOnly {
+  /** `constructor(optional (DOMString or sequence<unrestricted double>) init)` */
+  constructor(document: Document, init?: string | Iterable<number>);
+  /** `static DOMMatrix fromMatrix(optional DOMMatrixInit other = {})` */
+  static fromMatrix(other?: DOMMatrixInit): DOMMatrix;
+  /** `attribute unrestricted double a; (getter)` */
+  a: number;
+  /** `attribute unrestricted double b; (getter)` */
+  b: number;
+  /** `attribute unrestricted double c; (getter)` */
+  c: number;
+  /** `attribute unrestricted double d; (getter)` */
+  d: number;
+  /** `attribute unrestricted double e; (getter)` */
+  e: number;
+  /** `attribute unrestricted double f; (getter)` */
+  f: number;
+  /** `attribute unrestricted double m11; (getter)` */
+  m11: number;
+  /** `attribute unrestricted double m12; (getter)` */
+  m12: number;
+  /** `attribute unrestricted double m13; (getter)` */
+  m13: number;
+  /** `attribute unrestricted double m14; (getter)` */
+  m14: number;
+  /** `attribute unrestricted double m21; (getter)` */
+  m21: number;
+  /** `attribute unrestricted double m22; (getter)` */
+  m22: number;
+  /** `attribute unrestricted double m23; (getter)` */
+  m23: number;
+  /** `attribute unrestricted double m24; (getter)` */
+  m24: number;
+  /** `attribute unrestricted double m31; (getter)` */
+  m31: number;
+  /** `attribute unrestricted double m32; (getter)` */
+  m32: number;
+  /** `attribute unrestricted double m33; (getter)` */
+  m33: number;
+  /** `attribute unrestricted double m34; (getter)` */
+  m34: number;
+  /** `attribute unrestricted double m41; (getter)` */
+  m41: number;
+  /** `attribute unrestricted double m42; (getter)` */
+  m42: number;
+  /** `attribute unrestricted double m43; (getter)` */
+  m43: number;
+  /** `attribute unrestricted double m44; (getter)` */
+  m44: number;
+  /** `DOMMatrix multiplySelf(optional DOMMatrixInit other = {})` */
+  multiplySelf(other?: DOMMatrixInit): DOMMatrix;
+  multiplySelfAsync(other?: DOMMatrixInit): Promise<DOMMatrix>;
+  /** `DOMMatrix preMultiplySelf(optional DOMMatrixInit other = {})` */
+  preMultiplySelf(other?: DOMMatrixInit): DOMMatrix;
+  preMultiplySelfAsync(other?: DOMMatrixInit): Promise<DOMMatrix>;
+  /** `DOMMatrix translateSelf(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)` */
+  translateSelf(tx?: number, ty?: number, tz?: number): DOMMatrix;
+  translateSelfAsync(tx?: number, ty?: number, tz?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix scaleSelf(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scaleSelf(scaleX?: number, scaleY?: number, scaleZ?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
+  scaleSelfAsync(scaleX?: number, scaleY?: number, scaleZ?: number, originX?: number, originY?: number, originZ?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix scale3dSelf(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scale3dSelf(scale?: number, originX?: number, originY?: number, originZ?: number): DOMMatrix;
+  scale3dSelfAsync(scale?: number, originX?: number, originY?: number, originZ?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix rotateSelf(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)` */
+  rotateSelf(rotX?: number, rotY?: number, rotZ?: number): DOMMatrix;
+  rotateSelfAsync(rotX?: number, rotY?: number, rotZ?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix rotateFromVectorSelf(optional unrestricted double x = 0, optional unrestricted double y = 0)` */
+  rotateFromVectorSelf(x?: number, y?: number): DOMMatrix;
+  rotateFromVectorSelfAsync(x?: number, y?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix rotateAxisAngleSelf(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)` */
+  rotateAxisAngleSelf(x?: number, y?: number, z?: number, angle?: number): DOMMatrix;
+  rotateAxisAngleSelfAsync(x?: number, y?: number, z?: number, angle?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix skewXSelf(optional unrestricted double sx = 0)` */
+  skewXSelf(sx?: number): DOMMatrix;
+  skewXSelfAsync(sx?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix skewYSelf(optional unrestricted double sy = 0)` */
+  skewYSelf(sy?: number): DOMMatrix;
+  skewYSelfAsync(sy?: number): Promise<DOMMatrix>;
+  /** `DOMMatrix invertSelf()` */
+  invertSelf(): DOMMatrix;
+  invertSelfAsync(): Promise<DOMMatrix>;
+  /** `DOMMatrix setMatrixValue(DOMString transformList)` */
+  setMatrixValue(document: Document, transformList: string): DOMMatrix;
+  setMatrixValueAsync(document: Document, transformList: string): Promise<DOMMatrix>;
+}
+
+/** `DOMPointReadOnly`. */
+export class DOMPointReadOnly {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)` */
+  constructor(x?: number, y?: number, z?: number, w?: number);
+  /** `static DOMPointReadOnly fromPoint(optional DOMPointInit other = {})` */
+  static fromPoint(other?: DOMPointInit): DOMPointReadOnly;
+  /** `attribute unrestricted double x; (getter)` */
+  readonly x: number;
+  /** `attribute unrestricted double y; (getter)` */
+  readonly y: number;
+  /** `attribute unrestricted double z; (getter)` */
+  readonly z: number;
+  /** `attribute unrestricted double w; (getter)` */
+  readonly w: number;
+  /** `DOMPoint matrixTransform(optional DOMMatrixInit matrix = {})` */
+  matrixTransform(matrix?: DOMMatrixInit): DOMPoint;
+  matrixTransformAsync(matrix?: DOMMatrixInit): Promise<DOMPoint>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `DOMPoint`. */
+export class DOMPoint extends DOMPointReadOnly {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)` */
+  constructor(x?: number, y?: number, z?: number, w?: number);
+  /** `static DOMPoint fromPoint(optional DOMPointInit other = {})` */
+  static fromPoint(other?: DOMPointInit): DOMPoint;
+  /** `attribute unrestricted double x; (getter)` */
+  x: number;
+  /** `attribute unrestricted double y; (getter)` */
+  y: number;
+  /** `attribute unrestricted double z; (getter)` */
+  z: number;
+  /** `attribute unrestricted double w; (getter)` */
+  w: number;
+}
+
+/** `DOMQuad`. */
+export class DOMQuad {
+  /** `constructor(optional DOMPointInit p1 = {}, optional DOMPointInit p2 = {}, optional DOMPointInit p3 = {}, optional DOMPointInit p4 = {})` */
+  constructor(p1?: DOMPointInit, p2?: DOMPointInit, p3?: DOMPointInit, p4?: DOMPointInit);
+  /** `static DOMQuad fromRect(optional DOMRectInit other = {})` */
+  static fromRect(other?: DOMRectInit): DOMQuad;
+  /** `static DOMQuad fromQuad(optional DOMQuadInit other = {})` */
+  static fromQuad(other?: DOMQuadInit): DOMQuad;
+  /** `attribute DOMPoint p1; (getter)` */
+  readonly p1: DOMPoint;
+  /** `attribute DOMPoint p2; (getter)` */
+  readonly p2: DOMPoint;
+  /** `attribute DOMPoint p3; (getter)` */
+  readonly p3: DOMPoint;
+  /** `attribute DOMPoint p4; (getter)` */
+  readonly p4: DOMPoint;
+  /** `DOMRect getBounds()` */
+  getBounds(): DOMRect;
+  getBoundsAsync(): Promise<DOMRect>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `DOMRectReadOnly`. */
+export class DOMRectReadOnly {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)` */
+  constructor(x?: number, y?: number, width?: number, height?: number);
+  /** `static DOMRectReadOnly fromRect(optional DOMRectInit other = {})` */
+  static fromRect(other?: DOMRectInit): DOMRectReadOnly;
+  /** `attribute unrestricted double x; (getter)` */
+  readonly x: number;
+  /** `attribute unrestricted double y; (getter)` */
+  readonly y: number;
+  /** `attribute unrestricted double width; (getter)` */
+  readonly width: number;
+  /** `attribute unrestricted double height; (getter)` */
+  readonly height: number;
+  /** `attribute unrestricted double top; (getter)` */
+  readonly top: number;
+  /** `attribute unrestricted double right; (getter)` */
+  readonly right: number;
+  /** `attribute unrestricted double bottom; (getter)` */
+  readonly bottom: number;
+  /** `attribute unrestricted double left; (getter)` */
+  readonly left: number;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `DOMRect`. */
+export class DOMRect extends DOMRectReadOnly {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)` */
+  constructor(x?: number, y?: number, width?: number, height?: number);
+  /** `static DOMRect fromRect(optional DOMRectInit other = {})` */
+  static fromRect(other?: DOMRectInit): DOMRect;
+  /** `attribute unrestricted double x; (getter)` */
+  x: number;
+  /** `attribute unrestricted double y; (getter)` */
+  y: number;
+  /** `attribute unrestricted double width; (getter)` */
+  width: number;
+  /** `attribute unrestricted double height; (getter)` */
+  height: number;
+}
+
+/** `DOMRectList`. */
+export class DOMRectList {
+  protected constructor(...args: never[]);
+  /** `attribute unsigned long length; (getter)` */
+  readonly length: number;
+  /** `DOMRect? item(unsigned long index)` */
+  item(index: number): DOMRect | null;
+  itemAsync(index: number): Promise<DOMRect | null>;
+  readonly [index: number]: DOMRect;
+  [Symbol.iterator](): IterableIterator<DOMRect>;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
 }

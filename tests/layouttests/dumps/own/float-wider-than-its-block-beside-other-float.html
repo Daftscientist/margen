@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<!-- CSS 2.2, 9.5.1, rules 2, 3 and 7: a float that sticks out of its narrow block, beside a float of the block around it. The left
+     edge of a right float may not be to the left of the right edge of a left float next to it, and the other way round, even where
+     the two would not overlap. Such a float goes below the other one. -->
+<style>
+body { margin: 0 }
+.case { display: flow-root; width: 1000px; height: 100px }
+</style>
+
+<!-- A right float grows to the left, away from the left float, but starts to the left of its right edge. -->
+<div class="case"><div style="width:400px;margin-left:500px"><div style="height:20px"></div><div style="float:left;width:100px;height:40px;background:silver"></div><div style="width:0"><div style="float:right;width:450px;height:30px;background:blue"></div></div></div></div>
+
+<!-- The other float has no height, only a margin. -->
+<div class="case"><div style="width:400px;margin-left:500px"><div style="height:20px"></div><div style="float:left;width:100px;height:0;margin-bottom:40px;background:silver"></div><div style="width:0"><div style="float:right;width:450px;height:30px;background:blue"></div></div></div></div>
+
+<!-- The block has some width. -->
+<div class="case"><div style="width:400px;margin-left:500px"><div style="height:20px"></div><div style="float:left;width:100px;height:40px;background:silver"></div><div style="width:50px"><div style="float:right;width:450px;height:30px;background:blue"></div></div></div></div>
+
+<!-- The other float lies wholly outside the block. -->
+<div class="case"><div style="width:400px;margin-left:500px"><div style="height:20px"></div><div style="float:left;margin-left:150px;width:50px;height:40px;background:silver"></div><div style="width:100px"><div style="float:right;width:200px;height:30px;background:blue"></div></div></div></div>
+
+<!-- The mirrored case: a left float that starts where the right float ends. The two would not overlap, but rule 3 forbids it.
+     (Chrome 159 puts it beside the other float here, and below it in the right-to-left case that follows.) -->
+<div class="case"><div style="width:400px"><div style="height:20px"></div><div style="float:right;width:100px;height:40px;background:silver"></div><div style="width:0;margin-left:400px"><div style="float:left;width:250px;height:30px;background:blue"></div></div></div></div>
+
+<!-- The same, right-to-left. -->
+<div class="case"><div style="width:400px;direction:rtl"><div style="height:20px"></div><div style="float:right;width:100px;height:40px;background:silver"></div><div style="width:0"><div style="float:left;width:250px;height:30px;background:blue"></div></div></div></div>
+
+<!-- Both floats on the same side do not meet. -->
+<div class="case"><div style="width:400px;margin-left:500px"><div style="height:20px"></div><div style="float:right;width:100px;height:40px;background:silver"></div><div style="width:0"><div style="float:right;width:450px;height:30px;background:blue"></div></div></div></div>
+
+<!-- The float would fit in the block without the other one. -->
+<div class="case"><div style="width:400px;margin-left:500px"><div style="height:20px"></div><div style="float:left;width:100px;height:40px;margin-left:200px;background:silver"></div><div style="width:100px"><div style="float:right;width:50px;height:30px;background:blue"></div></div></div></div>

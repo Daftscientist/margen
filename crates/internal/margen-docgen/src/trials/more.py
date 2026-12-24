@@ -259,3 +259,153 @@ def window_batch(window):
     # [example end]
     show_finished()
 
+
+def dom_matrix_constructor(window):
+    document = window.document
+    # [example DOMMatrix.constructor]
+    matrix = DOMMatrix(document, "rotate(90deg)")
+    b = matrix.b
+    show_number("b", b)
+    # [example end]
+    show_finished()
+
+
+def dom_matrix_from_matrix(window):
+    # [example DOMMatrix.fromMatrix]
+    matrix = DOMMatrix.from_matrix(e=10, f=20)
+    e = matrix.e
+    show_number("e", e)
+    # [example end]
+    show_finished()
+
+
+def dom_matrix_read_only_constructor(window):
+    document = window.document
+    # [example DOMMatrixReadOnly.constructor]
+    matrix = DOMMatrixReadOnly(document, "rotate(90deg)")
+    b = matrix.b
+    show_number("b", b)
+    # [example end]
+    show_finished()
+
+
+def dom_matrix_read_only_from_matrix(window):
+    # [example DOMMatrixReadOnly.fromMatrix]
+    matrix = DOMMatrixReadOnly.from_matrix(e=10, f=20)
+    e = matrix.e
+    show_number("e", e)
+    # [example end]
+    show_finished()
+
+
+def dom_matrix_multiply_self(window):
+    matrix = make_dom_matrix(window)
+    # [example DOMMatrix.multiplySelf]
+    matrix.multiply_self(a=2, d=2)
+    e = matrix.e
+    show_number("e", e)
+    # [example end]
+    show_finished()
+
+
+def dom_matrix_pre_multiply_self(window):
+    matrix = make_dom_matrix(window)
+    # [example DOMMatrix.preMultiplySelf]
+    matrix.pre_multiply_self(a=2, d=2)
+    e = matrix.e
+    show_number("e", e)
+    # [example end]
+    show_finished()
+
+
+def dom_matrix_read_only_multiply(window):
+    matrix = make_dom_matrix_read_only(window)
+    # [example DOMMatrixReadOnly.multiply]
+    bigger = matrix.multiply(a=2, d=2)
+    a = bigger.a
+    show_number("a", a)
+    # [example end]
+    show_finished()
+
+
+def dom_matrix_read_only_transform_point(window):
+    matrix = make_dom_matrix_read_only(window)
+    # [example DOMMatrixReadOnly.transformPoint]
+    moved = matrix.transform_point(x=1, y=1)
+    x = moved.x
+    show_number("x", x)
+    # [example end]
+    show_finished()
+
+
+def dom_point_from_point(window):
+    # [example DOMPoint.fromPoint]
+    point = DOMPoint.from_point(x=10, y=20)
+    x = point.x
+    show_number("x", x)
+    # [example end]
+    show_finished()
+
+
+def dom_point_read_only_from_point(window):
+    # [example DOMPointReadOnly.fromPoint]
+    point = DOMPointReadOnly.from_point(x=10, y=20)
+    x = point.x
+    show_number("x", x)
+    # [example end]
+    show_finished()
+
+
+def dom_point_read_only_matrix_transform(window):
+    point = make_dom_point_read_only(window)
+    # [example DOMPointReadOnly.matrixTransform]
+    moved = point.matrix_transform(e=5)
+    x = moved.x
+    show_number("x", x)
+    # [example end]
+    show_finished()
+
+
+def dom_quad_constructor(window):
+    # [example DOMQuad.constructor]
+    quad = DOMQuad({"x": 50}, {"x": 100, "y": 50}, {"x": 50, "y": 100}, x=0, y=50)
+    width = quad.get_bounds().width
+    show_number("width", width)
+    # [example end]
+    show_finished()
+
+
+def dom_quad_from_rect(window):
+    # [example DOMQuad.fromRect]
+    quad = DOMQuad.from_rect(width=100, height=50)
+    width = quad.get_bounds().width
+    show_number("width", width)
+    # [example end]
+    show_finished()
+
+
+def dom_quad_from_quad(window):
+    # [example DOMQuad.fromQuad]
+    quad = DOMQuad.from_quad(p2={"x": 100}, p3={"x": 100, "y": 50})
+    width = quad.get_bounds().width
+    show_number("width", width)
+    # [example end]
+    show_finished()
+
+
+def dom_rect_from_rect(window):
+    # [example DOMRect.fromRect]
+    rect = DOMRect.from_rect(x=10, width=100, height=50)
+    right = rect.right
+    show_number("right", right)
+    # [example end]
+    show_finished()
+
+
+def dom_rect_read_only_from_rect(window):
+    # [example DOMRectReadOnly.fromRect]
+    rect = DOMRectReadOnly.from_rect(x=10, width=100, height=50)
+    right = rect.right
+    show_number("right", right)
+    # [example end]
+    show_finished()

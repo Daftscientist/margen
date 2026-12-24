@@ -1,3 +1,6 @@
+wpt-reftest	css/css-flexbox/checkbox-aspect-ratio-calc-height-in-flex.html
+wpt-reftest	css/css-flexbox/stretch-flex-item-checkbox-input.html
+wpt-reftest	css/css-flexbox/stretch-flex-item-radio-input.html
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/column-subgrid-button.html
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/row-subgrid-button.html
 wpt-reftest	css/css-grid/stretch-grid-item-checkbox-input.html

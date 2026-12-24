@@ -297,7 +297,7 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
             shouldPaintBackgroundImage = false;
         }
 
-        if (layerClip == FillBox::Text)
+        if (layerClip == FillBox::Text || layerClip == FillBox::BorderAreaText)
             layerClip = FillBox::BorderBox;
     }
 
@@ -372,6 +372,7 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
         case FillBox::BorderBox:
         case FillBox::BorderArea:
         case FillBox::Text:
+        case FillBox::BorderAreaText:
         case FillBox::NoClip: {
             auto borderShape = borderShapeRespectingBleedAvoidance(closedEdges, isBorderFill);
             borderShape.clipToOuterShape(context, deviceScaleFactor);
@@ -492,6 +493,16 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
             auto borderPaintInfo = PaintInfo { context, LayoutRect { paintRect }, PaintPhase::BlockBackground, PaintBehavior::ForceBlackBorder };
             auto borderPainter = BorderPainter { m_renderer, borderPaintInfo };
             borderPainter.paintBorder(borderRect, style);
+        });
+        break;
+    }
+    case FillBox::BorderAreaText: {
+        // The mask is the union of the border strokes and the text.
+        setupMaskingBackgroundClip(rect, [&](GraphicsContext& context, const LayoutRect& borderRect, const FloatRect& paintRect) {
+            auto borderPaintInfo = PaintInfo { context, LayoutRect { paintRect }, PaintPhase::BlockBackground, PaintBehavior::ForceBlackBorder };
+            auto borderPainter = BorderPainter { m_renderer, borderPaintInfo };
+            borderPainter.paintBorder(borderRect, style);
+            m_renderer.paintMaskForTextFillBox(context, paintRect, inlineBoxIterator, scrolledPaintRect);
         });
         break;
     }
@@ -989,30 +1000,6 @@ template<typename Layer> LayoutSize BackgroundPainter::calculateFillTileSize(con
     );
 }
 
-// The radii of a shadow that is spread out by a distance from a box (CSS Borders 4, 5.1). A radius smaller than the distance
-// grows by less, so that sharp corners stay sharp without a jump between no radius and a small one. The more of its side the
-// corner takes, the less that counts: the shadow of a circle is a circle.
-static LayoutRoundedRectRadii radiiSpreadBy(const LayoutRoundedRectRadii& radii, LayoutSize boxSize, LayoutUnit distance, const LayoutRect& spreadRect)
-{
-    auto spreadCorner = [&](LayoutSize corner) -> LayoutSize {
-        if (corner.isEmpty() || boxSize.isEmpty())
-            return { };
-        float coverage = 2 * std::min(corner.width().toFloat() / boxSize.width().toFloat(), corner.height().toFloat() / boxSize.height().toFloat());
-        auto spreadRadius = [&](LayoutUnit radius) {
-            float ratio = radius.toFloat() / distance.toFloat();
-            if (ratio >= 1 || coverage >= 1)
-                return radius + distance;
-            return radius + LayoutUnit(distance.toFloat() * (1 - std::pow(1 - ratio, 3.0f) * (1 - std::pow(coverage, 3.0f))));
-        };
-        return { spreadRadius(corner.width()), spreadRadius(corner.height()) };
-    };
-
-    LayoutRoundedRectRadii result { spreadCorner(radii.topLeft()), spreadCorner(radii.topRight()), spreadCorner(radii.bottomLeft()), spreadCorner(radii.bottomRight()) };
-    if (!result.areRenderableInRect(spreadRect))
-        result.makeRenderableInRect(spreadRect);
-    return result;
-}
-
 void BackgroundPainter::paintBoxShadow(const LayoutRect& paintRect, const Style::ComputedStyle& style, Style::ShadowStyle shadowStyle, RectEdges<bool> closedEdges) const
 {
     // FIXME: Deal with border-image. Would be great to use border-image as a mask.
@@ -1069,7 +1056,7 @@ void BackgroundPainter::paintBoxShadow(const LayoutRect& paintRect, const Style:
                     spreadRect.inflate(shadowSpread);
                 auto shape = BorderShape::shapeForOffsetRect(style, paintRect, spreadRect, { }, closedEdges);
                 if (shadowSpread > 0)
-                    shape.setRadii(radiiSpreadBy(borderShape.radii(), paintRect.size(), shadowSpread, spreadRect));
+                    shape.setRadii(BorderShape::radiiSpreadBy(borderShape.radii(), paintRect.size(), RectEdges<LayoutUnit> { shadowSpread }, spreadRect));
                 return shape;
             }();
 
@@ -1154,7 +1141,7 @@ void BackgroundPainter::paintBoxShadow(const LayoutRect& paintRect, const Style:
                 // The hole is larger than the padding box, so its corners are those of a box that is spread out.
                 auto holeRect = shapeForInnerHole.innerEdgeRect();
                 auto innerShape = borderShape.shapeWithBorderWidths(borderShape.borderWidths());
-                shapeForInnerHole = BorderShape(holeRect, { }, radiiSpreadBy(innerShape.innerEdgeRadii(), innerShape.innerEdgeRect().size(), -shadowSpread, holeRect));
+                shapeForInnerHole = BorderShape(holeRect, { }, BorderShape::radiiSpreadBy(innerShape.innerEdgeRadii(), innerShape.innerEdgeRect().size(), RectEdges<LayoutUnit> { -shadowSpread }, holeRect));
             }
             if (shapeForInnerHole.snappedInnerRect(deviceScaleFactor).isEmpty()) {
                 // The shadow covers everything inside the border.

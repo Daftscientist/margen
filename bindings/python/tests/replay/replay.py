@@ -49,8 +49,9 @@ def python_name(name):
     """The package's name for a web name (docs/BINDINGS.md): `innerHTML` is `inner_html`, `is` is `is_`."""
     if name == "toString":
         return "__str__"
+    name = re.sub(r"([A-Za-z])([0-9]+[A-Z])", r"\1_\2", name)   # `is2D` is `is_2d`
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
-    name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
+    name = re.sub(r"([a-z])([A-Z])", r"\1_\2", name).lower()
     return name + "_" if keyword.iskeyword(name) else name
 
 

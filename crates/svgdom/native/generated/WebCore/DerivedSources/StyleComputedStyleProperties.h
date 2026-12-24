@@ -342,6 +342,11 @@ public:
     inline void setBorderImageWidth(Style::BorderImageWidth&&);
     static inline Style::BorderImageWidth initialBorderImageWidth();
 
+    // 'box-decoration-break'
+    inline BoxDecorationBreak boxDecorationBreak() const;
+    inline void setBoxDecorationBreak(BoxDecorationBreak);
+    static constexpr BoxDecorationBreak initialBoxDecorationBreak();
+
     // 'box-shadow'
     inline const Style::BoxShadows& boxShadow() const;
     inline void setBoxShadow(Style::BoxShadows&&);
@@ -772,6 +777,16 @@ public:
     inline void setImageRendering(ImageRendering);
     static constexpr ImageRendering initialImageRendering();
 
+    // 'ime-mode'
+    inline ImeMode imeMode() const;
+    inline void setImeMode(ImeMode);
+    static constexpr ImeMode initialImeMode();
+
+    // 'initial-letter'
+    inline const Style::WebkitInitialLetter& initialLetter() const;
+    inline void setInitialLetter(Style::WebkitInitialLetter&&);
+    static constexpr Style::WebkitInitialLetter initialInitialLetter();
+
     // 'input-security'
     inline InputSecurity inputSecurity() const;
     inline void setInputSecurity(InputSecurity);
@@ -1015,6 +1030,11 @@ public:
     inline Style::SVGPaintOrder paintOrder() const;
     inline void setPaintOrder(Style::SVGPaintOrder);
     static constexpr Style::SVGPaintOrder initialPaintOrder();
+
+    // 'path-length'
+    inline const Style::SVGPathLength& pathLength() const;
+    inline void setPathLength(Style::SVGPathLength&&);
+    static inline Style::SVGPathLength initialPathLength();
 
     // 'perspective'
     inline const Style::Perspective& perspective() const;
@@ -1402,9 +1422,9 @@ public:
     static constexpr TextJustify initialTextJustify();
 
     // 'text-overflow'
-    inline TextOverflow textOverflow() const;
-    inline void setTextOverflow(TextOverflow);
-    static constexpr TextOverflow initialTextOverflow();
+    inline const Style::TextOverflow& textOverflow() const;
+    inline void setTextOverflow(Style::TextOverflow&&);
+    static inline Style::TextOverflow initialTextOverflow();
 
     // 'text-shadow'
     inline const Style::TextShadows& textShadow() const;
@@ -1591,11 +1611,6 @@ public:
     inline void setBoxAlign(BoxAlignment);
     static constexpr BoxAlignment initialBoxAlign();
 
-    // '-webkit-box-decoration-break'
-    inline BoxDecorationBreak boxDecorationBreak() const;
-    inline void setBoxDecorationBreak(BoxDecorationBreak);
-    static constexpr BoxDecorationBreak initialBoxDecorationBreak();
-
     // '-webkit-box-direction'
     inline BoxDirection boxDirection() const;
     inline void setBoxDirection(BoxDirection);
@@ -1660,11 +1675,6 @@ public:
     inline Style::HyphenateLimitEdge hyphenateLimitBefore() const;
     inline void setHyphenateLimitBefore(Style::HyphenateLimitEdge);
     static constexpr Style::HyphenateLimitEdge initialHyphenateLimitBefore();
-
-    // '-webkit-initial-letter'
-    inline const Style::WebkitInitialLetter& initialLetter() const;
-    inline void setInitialLetter(Style::WebkitInitialLetter&&);
-    static constexpr Style::WebkitInitialLetter initialInitialLetter();
 
     // '-webkit-line-align'
     inline LineAlign lineAlign() const;

@@ -641,9 +641,9 @@ bool StyleDOMServices::isTextCombineNone(const Style::ComputedStyle& style) cons
     return style.textCombine() == TextCombine::None;
 }
 
-bool StyleDOMServices::isTextOverflowEllipsis(const Style::ComputedStyle& style) const
+bool StyleDOMServices::truncatesOverflowingText(const Style::ComputedStyle& style) const
 {
-    return style.textOverflow() == TextOverflow::Ellipsis;
+    return !style.textOverflow().isClip();
 }
 
 bool StyleDOMServices::isCursorTypePointer(const Style::ComputedStyle& style) const
@@ -913,6 +913,15 @@ CSSCounterStyleRegistry& Document::counterStyleRegistry()
 }
 
 namespace WebCore {
+uint64_t StyleDOMServices::computedStyleGeneration(Document& document)
+{
+    auto& scope = Style::documentScope(document);
+    // A style sheet change waits until a style is asked for; this is such a question.
+    scope.flushPendingUpdate();
+    scope.discardStaleRendererFreeComputedStyles();
+    return scope.rendererFreeComputedStyleGeneration();
+}
+
 void StyleDOMServices::evaluateMediaQueries(Document& document)
 {
     auto* extension = static_cast<StyleDocumentExtension*>(document.extension(DocumentExtensionSlot::Style));

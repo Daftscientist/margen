@@ -34,9 +34,10 @@ C_NAME = re.compile(r"\bmargen_\w+")
 
 
 def snake(name):
-    """The Python name of a web name: `querySelector` is `query_selector`, `innerHTML` is `inner_html`."""
+    """The Python name of a web name: `querySelector` is `query_selector`, `innerHTML` is `inner_html`, `is2D` is `is_2d`."""
+    name = re.sub(r"([A-Za-z])([0-9]+[A-Z])", r"\1_\2", name)
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
-    name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
+    name = re.sub(r"([a-z])([A-Z])", r"\1_\2", name).lower()
     return name
 
 
@@ -178,7 +179,7 @@ def in_rust():
         if item["what"] == "constant":
             return f"pub const {item['name']}:" in body
         if item["what"] == "field":
-            return re.search(rf"\bpub (?:r#)?{item['c']}_?:", body) is not None
+            return re.search(rf"\bpub (?:r#)?{item['c'].rstrip('_')}_?:", body) is not None
         if item["what"] == "value":
             return f'"{item["name"]}"' in body
         if item["what"] == "callback":

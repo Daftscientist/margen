@@ -162,9 +162,19 @@ void loadPendingResources(Style::ComputedStyle& style, Document& document, const
     if (RefPtr shapeValueImage = style.shapeOutside().image())
         loadPendingImage(document, shapeValueImage.get(), element, LoadPolicy::Anonymous);
 
-    // External/data: SVG paint servers and filters resolve through SVGResources, which only applies
-    // to SVG elements. Restrict loading to them so CSS filter on non-SVG elements (a separate path)
-    // isn't pulled through here.
+    // Filters from another file or a data: address (ReferencedSVGResources::externalDocument()).
+    if (document.settings().svgExternalResourcesEnabled()) {
+        for (auto& value : style.filter()) {
+            WTF::switchOn(value,
+                [&](const Style::FilterReference& filterReference) {
+                    loadExternalSVGResource(document, filterReference.url.resolved);
+                },
+                [](const auto&) { }
+            );
+        }
+    }
+
+    // External/data: SVG paint servers resolve through SVGResources, which only applies to SVG elements.
     if (document.settings().svgExternalResourcesEnabled() && element && is<SVGElement>(*element)) {
         loadPendingExternalSVGPaint(document, style.fill());
         loadPendingExternalSVGPaint(document, style.stroke());
@@ -174,15 +184,6 @@ void loadPendingResources(Style::ComputedStyle& style, Document& document, const
         loadPendingExternalSVGMarker(document, style.markerEnd());
 
         loadPendingExternalSVGClipPath(document, style.clipPath());
-
-        if (style.filter().size() == 1) {
-            WTF::switchOn(style.filter().first(),
-                [&](const Style::FilterReference& filterReference) {
-                    loadExternalSVGResource(document, filterReference.url.resolved);
-                },
-                [](const auto&) { }
-            );
-        }
     }
 
     // Are there other pseudo-elements that need resource loading?

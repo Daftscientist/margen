@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 55 (55 WPT reftests); the list is [tests/css-break-grid-lanes.txt](tests/css-break-grid-lanes.txt) |
+| Tests in this group | 53 (53 WPT reftests); the list is [tests/css-break-grid-lanes.txt](tests/css-break-grid-lanes.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 6 days |
@@ -16,6 +16,8 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 Grid lanes (masonry) place each item in one long column, and the result is cut at the column edges. The lanes should break in parallel.
 
 Examples: `css/css-break/grid/grid-lanes/column-early-breaks-001.html`, `css/css-break/grid/grid-lanes/grid-lanes-container-fragmentation-003.html`.
+
+`column-grid-lanes-oof-fragmentation-003.html` and `column-grid-lanes-oof-fragmentation-004.html` pass since 2026-12-23 (`gap-layout-f`) and left the list: an absolutely positioned child of a grid in columns is aligned in the grid before its column is chosen.
 
 ### Brief
 

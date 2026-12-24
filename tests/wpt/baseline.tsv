@@ -3893,7 +3893,7 @@ css/CSS2/positioning/abspos-containing-block-008.xht	PASS
 css/CSS2/positioning/abspos-containing-block-009.xht	PASS
 css/CSS2/positioning/abspos-containing-block-010.xht	PASS
 css/CSS2/positioning/abspos-float-with-inline-container.html	PASS
-css/CSS2/positioning/abspos-inline-007.xht	FAIL
+css/CSS2/positioning/abspos-inline-007.xht	PASS
 css/CSS2/positioning/abspos-inline-008.xht	PASS
 css/CSS2/positioning/abspos-negative-margin-001.html	PASS
 css/CSS2/positioning/abspos-overflow-001.xht	PASS
@@ -7334,7 +7334,7 @@ css/css-backgrounds/background-clip/clip-border-area-on-body-propagated-to-root.
 css/css-backgrounds/background-clip/clip-border-area-on-root.html	PASS
 css/css-backgrounds/background-clip/clip-border-area-rounded.html	PASS
 css/css-backgrounds/background-clip/clip-border-area-solid.html	PASS
-css/css-backgrounds/background-clip/clip-border-area-text.html	FAIL
+css/css-backgrounds/background-clip/clip-border-area-text.html	PASS
 css/css-backgrounds/background-clip/clip-border-shape-table-part-background.html	FAIL
 css/css-backgrounds/background-clip/clip-rounded-corner.html	PASS
 css/css-backgrounds/background-clip/clip-text-background-table-cell.html	PASS
@@ -7736,7 +7736,7 @@ css/css-backgrounds/box-shadow-radius-002.html	PASS
 css/css-backgrounds/box-shadow-svg-root-fixed-position.html	PASS
 css/css-backgrounds/box-shadow-table-border-collapse-001.html	PASS
 css/css-backgrounds/box-shadow-table-row-display.html	PASS
-css/css-backgrounds/box-shadow/block-in-inline-fragmentation-001.html	FAIL
+css/css-backgrounds/box-shadow/block-in-inline-fragmentation-001.html	PASS
 css/css-backgrounds/box-shadow/box-shadow-table-row-display.html	PASS
 css/css-backgrounds/box-shadow/inset-shadow-large-spread-clipped-to-padding-box.html	PASS
 css/css-backgrounds/box-shadow/inset-shadow-large-spread-cloned-inline.html	PASS
@@ -7776,7 +7776,7 @@ css/css-backgrounds/parsing/background-attachment-invalid.html | e.style['backgr
 css/css-backgrounds/parsing/background-attachment-invalid.html | e.style['background-attachment'] = "local, none" should not set the property value	PASS
 css/css-backgrounds/parsing/background-attachment-valid.html | e.style['background-attachment'] = "fixed" should set the property value	PASS
 css/css-backgrounds/parsing/background-attachment-valid.html | e.style['background-attachment'] = "scroll, fixed, local, fixed, scroll" should set the property value	PASS
-css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-area text'	FAIL
+css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-area text'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-area'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-box'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-box' multiple base values	PASS
@@ -7785,21 +7785,21 @@ css/css-backgrounds/parsing/background-clip-computed.html | Property background-
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-box, padding-box, content-box, border-area'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'content-box'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'padding-box'	PASS
-css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'text border-area'	FAIL
+css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'text border-area'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'text'	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "border" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "fill-box" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "margin-box" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "stroke-box" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "view-box" should not set the property value	PASS
-css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text" should set the property value	FAIL
-css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text, content-box" should set the property value	FAIL
+css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text" should set the property value	PASS
+css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text, content-box" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-box" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-box, padding-box, content-box, border-area" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "content-box" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "padding-box" should set the property value	PASS
-css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "text border-area" should set the property value	FAIL
+css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "text border-area" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "text" should set the property value	PASS
 css/css-backgrounds/parsing/background-color-computed.html | Property background-color value '#00FF00'	PASS
 css/css-backgrounds/parsing/background-color-computed.html | Property background-color value 'currentcolor'	PASS
@@ -7824,8 +7824,8 @@ css/css-backgrounds/parsing/background-computed.html | Property background-attac
 css/css-backgrounds/parsing/background-computed.html | Property background-attachment value 'local, fixed, scroll'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-attachment value 'local, fixed, scroll, fixed'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-attachment value 'scroll, fixed'	PASS
-css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text'	FAIL
-css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text, content-box'	FAIL
+css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text'	PASS
+css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text, content-box'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-box'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-box, padding-box, content-box'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'content-box, border-box'	PASS
@@ -8488,8 +8488,8 @@ css/css-borders/border-width-small-values-001-c.html	PASS
 css/css-borders/border-width-small-values-001-d.html	PASS
 css/css-borders/border-width-small-values-001-e.html	PASS
 css/css-borders/borders-on-sub-unit-sized-elements.html	PASS
-css/css-borders/corner-shape/corner-shape-backdrop-filter-overflow.html	FAIL
-css/css-borders/corner-shape/corner-shape-backdrop-filter.html	FAIL
+css/css-borders/corner-shape/corner-shape-backdrop-filter-overflow.html	PASS
+css/css-borders/corner-shape/corner-shape-backdrop-filter.html	PASS
 css/css-borders/corner-shape/corner-shape-bevel-overflow-composite.html	PASS
 css/css-borders/corner-shape/corner-shape-bevel-overflow.html	PASS
 css/css-borders/corner-shape/corner-shape-bevel-round-scoop-square-outset.html	FAIL
@@ -8671,19 +8671,19 @@ css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "auto" should no
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block 10px" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block block" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block block-start block-end" should not set the property value	PASS
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block inline" should not set the property value	FAIL
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block inline" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-end block-start" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-end" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start block-end block" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start block-end" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start block-start" should not set the property value	PASS
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start inline-start" should not set the property value	FAIL
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start inline-start" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start" should set the property value	PASS
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline" should not set the property value	FAIL
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-end" should not set the property value	FAIL
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start inline-end" should not set the property value	FAIL
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start" should not set the property value	FAIL
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline" should not set the property value	PASS
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-end" should not set the property value	PASS
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start inline-end" should not set the property value	PASS
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "left" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "none block" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "none block-start" should not set the property value	PASS
@@ -8902,8 +8902,8 @@ css/css-break/box-decoration-break-clone-034.html	FAIL
 css/css-break/box-decoration-break-clone-035-crash.html	PASS
 css/css-break/box-decoration-break-clone-036-crash.html	PASS
 css/css-break/box-decoration-break-clone-037.html	PASS
-css/css-break/box-decoration-break-clone-inline-001.html	FAIL
-css/css-break/box-decoration-break-clone-split-inline.html	FAIL
+css/css-break/box-decoration-break-clone-inline-001.html	PASS
+css/css-break/box-decoration-break-clone-split-inline.html	PASS
 css/css-break/box-shadow-001.html	FAIL
 css/css-break/box-shadow-002.html	PASS
 css/css-break/box-shadow-003.html	PASS
@@ -9383,8 +9383,8 @@ css/css-break/grid/grid-item-oof-005.html	FAIL
 css/css-break/grid/grid-item-oof-006.html	PASS
 css/css-break/grid/grid-item-oof-007.html	FAIL
 css/css-break/grid/grid-item-oof-008.html	PASS
-css/css-break/grid/grid-item-oof-009.html	FAIL
-css/css-break/grid/grid-item-oof-010.html	FAIL
+css/css-break/grid/grid-item-oof-009.html	PASS
+css/css-break/grid/grid-item-oof-010.html	PASS
 css/css-break/grid/grid-item-oof-011.html	PASS
 css/css-break/grid/grid-item-oof-012.html	PASS
 css/css-break/grid/grid-item-oof-013.html	PASS
@@ -9415,8 +9415,8 @@ css/css-break/grid/grid-lanes/column-early-breaks-019.html	FAIL
 css/css-break/grid/grid-lanes/column-early-breaks-020.html	FAIL
 css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-001.html	PASS
 css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-002.html	PASS
-css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-003.html	FAIL
-css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-004.html	FAIL
+css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-003.html	PASS
+css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-004.html	PASS
 css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-005.html	PASS
 css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-006.html	PASS
 css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-007.html	PASS
@@ -11396,7 +11396,7 @@ css/css-content/element-replacement-alt.html	PASS
 css/css-content/element-replacement-display-contents.html	PASS
 css/css-content/element-replacement-display-none.html	PASS
 css/css-content/element-replacement-gradient-details-crash.html	PASS
-css/css-content/element-replacement-gradient.html	FAIL
+css/css-content/element-replacement-gradient.html	PASS
 css/css-content/element-replacement-image-alt.html	PASS
 css/css-content/element-replacement-image-no-src.tentative.html	PASS
 css/css-content/element-replacement-image-src.tentative.html	PASS
@@ -11404,8 +11404,8 @@ css/css-content/element-replacement-root-canvas-bg-from-body.html	PASS
 css/css-content/element-replacement-root-canvas-bg.html	PASS
 css/css-content/element-replacement-root.html	PASS
 css/css-content/element-replacement.html	PASS
-css/css-content/pseudo-element-gradient.html	FAIL
-css/css-content/pseudo-element-image-set.html	FAIL
+css/css-content/pseudo-element-gradient.html	PASS
+css/css-content/pseudo-element-image-set.html	PASS
 css/css-content/pseudo-element-inline-box.html	PASS
 css/css-content/quotes-001.html	FAIL
 css/css-content/quotes-002.html	PASS
@@ -12079,7 +12079,7 @@ css/css-flexbox/abspos/abspos-autopos-vrl-ltr.html	PASS
 css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html	PASS
 css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-001.tentative.html	FAIL
 css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-002.tentative.html	FAIL
-css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-003.tentative.html	FAIL
+css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-003.tentative.html	PASS
 css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html	PASS
 css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html	PASS
 css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html	PASS
@@ -12137,7 +12137,7 @@ css/css-flexbox/align-self-011.html	PASS
 css/css-flexbox/align-self-012.html	PASS
 css/css-flexbox/align-self-013.html	PASS
 css/css-flexbox/align-self-015.html	PASS
-css/css-flexbox/align-self-016.html	FAIL
+css/css-flexbox/align-self-016.html	PASS
 css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html	PASS
 css/css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html	PASS
 css/css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html	PASS
@@ -12154,7 +12154,7 @@ css/css-flexbox/aspect-ratio-intrinsic-size-003.html	PASS
 css/css-flexbox/aspect-ratio-intrinsic-size-006.html	PASS
 css/css-flexbox/aspect-ratio-intrinsic-size-007.html	PASS
 css/css-flexbox/aspect-ratio-intrinsic-size-008.html	PASS
-css/css-flexbox/aspect-ratio-intrinsic-size-009.html	FAIL
+css/css-flexbox/aspect-ratio-intrinsic-size-009.html	PASS
 css/css-flexbox/aspect-ratio-intrinsic-size-010.html	PASS
 css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html	PASS
 css/css-flexbox/aspect-ratio-transferred-max-size.html	PASS
@@ -12273,7 +12273,7 @@ css/css-flexbox/flex-aspect-ratio-img-row-015.html	PASS
 css/css-flexbox/flex-aspect-ratio-img-row-017.html	PASS
 css/css-flexbox/flex-aspect-ratio-img-vert-lr.html	PASS
 css/css-flexbox/flex-aspect-ratio-intrinsic-padding-001.html	PASS
-css/css-flexbox/flex-base-size-ignores-max-width.html	FAIL
+css/css-flexbox/flex-base-size-ignores-max-width.html	PASS
 css/css-flexbox/flex-basis-001.html	PASS
 css/css-flexbox/flex-basis-002.html	PASS
 css/css-flexbox/flex-basis-003.html	PASS
@@ -12330,7 +12330,7 @@ css/css-flexbox/flex-item-content-is-min-width-max-content.html	PASS
 css/css-flexbox/flex-item-max-height-min-content.html	PASS
 css/css-flexbox/flex-item-max-width-min-content-002.html	PASS
 css/css-flexbox/flex-item-max-width-min-content.html	PASS
-css/css-flexbox/flex-item-min-block-size-intrinsic-max-block-size.html	FAIL
+css/css-flexbox/flex-item-min-block-size-intrinsic-max-block-size.html	PASS
 css/css-flexbox/flex-item-min-height-min-content-overflow.html	PASS
 css/css-flexbox/flex-item-min-height-min-content.html	PASS
 css/css-flexbox/flex-item-min-width-min-content-max-width.html	PASS
@@ -12386,7 +12386,7 @@ css/css-flexbox/flex-minimum-width-flex-items-010.html	PASS
 css/css-flexbox/flex-minimum-width-flex-items-011.html	PASS
 css/css-flexbox/flex-minimum-width-flex-items-012.html	PASS
 css/css-flexbox/flex-minimum-width-flex-items-013.html	PASS
-css/css-flexbox/flex-minimum-width-flex-items-015.html	FAIL
+css/css-flexbox/flex-minimum-width-flex-items-015.html	PASS
 css/css-flexbox/flex-minimum-width-flex-items-016.html	PASS
 css/css-flexbox/flex-order-last-baseline-multiple.html	PASS
 css/css-flexbox/flex-order-last-baseline.html	PASS
@@ -12563,7 +12563,7 @@ css/css-flexbox/flexbox-overflow-vert-003.html	PASS
 css/css-flexbox/flexbox-overflow-vert-004.html	PASS
 css/css-flexbox/flexbox-overflow-vert-005.html	PASS
 css/css-flexbox/flexbox-paint-ordering-001.xhtml	PASS
-css/css-flexbox/flexbox-paint-ordering-002.xhtml	FAIL
+css/css-flexbox/flexbox-paint-ordering-002.xhtml	PASS
 css/css-flexbox/flexbox-paint-ordering-003.html	PASS
 css/css-flexbox/flexbox-root-node-001a.html	PASS
 css/css-flexbox/flexbox-root-node-001b.html	PASS
@@ -12627,7 +12627,7 @@ css/css-flexbox/flexbox_align-items-flexend.html	PASS
 css/css-flexbox/flexbox_align-items-flexstart-2.html	PASS
 css/css-flexbox/flexbox_align-items-flexstart.html	PASS
 css/css-flexbox/flexbox_align-items-stretch-2.html	PASS
-css/css-flexbox/flexbox_align-items-stretch-3.html	FAIL
+css/css-flexbox/flexbox_align-items-stretch-3.html	PASS
 css/css-flexbox/flexbox_align-items-stretch-4.html	PASS
 css/css-flexbox/flexbox_align-items-stretch.html	PASS
 css/css-flexbox/flexbox_align-self-auto.html	PASS
@@ -12925,7 +12925,7 @@ css/css-flexbox/negative-margins-001.html	PASS
 css/css-flexbox/nested-flex-image-loading-invalidates-intrinsic-sizes.html	PASS
 css/css-flexbox/order-painting.html	PASS
 css/css-flexbox/order/order-abs-children-painting-order-different-container.html	PASS
-css/css-flexbox/order/order-abs-children-painting-order.html	FAIL
+css/css-flexbox/order/order-abs-children-painting-order.html	PASS
 css/css-flexbox/order/order-with-column-reverse.html	PASS
 css/css-flexbox/order/order-with-row-reverse.html	PASS
 css/css-flexbox/ortho-table-item-001.html	PASS
@@ -15088,7 +15088,7 @@ css/css-grid/alignment/grid-align-content-end-001.html	PASS
 css/css-grid/alignment/grid-align-content-space-between-001.html	PASS
 css/css-grid/alignment/grid-baseline-002.html	PASS
 css/css-grid/alignment/grid-baseline-003.html	PASS
-css/css-grid/alignment/grid-baseline-align-001.html	FAIL
+css/css-grid/alignment/grid-baseline-align-001.html	PASS
 css/css-grid/alignment/grid-baseline-align-cycles-001.html	FAIL
 css/css-grid/alignment/grid-baseline-justify-001.html	FAIL
 css/css-grid/alignment/grid-block-axis-alignment-auto-margins-008.html	PASS
@@ -15173,8 +15173,8 @@ css/css-grid/alignment/grid-item-content-baseline-002.html	FAIL
 css/css-grid/alignment/grid-item-content-baseline-003.html	FAIL
 css/css-grid/alignment/grid-item-content-baseline-004.html	FAIL
 css/css-grid/alignment/grid-item-mixed-baseline-001.html	FAIL
-css/css-grid/alignment/grid-item-mixed-baseline-002.html	FAIL
-css/css-grid/alignment/grid-item-mixed-baseline-003.html	FAIL
+css/css-grid/alignment/grid-item-mixed-baseline-002.html	PASS
+css/css-grid/alignment/grid-item-mixed-baseline-003.html	PASS
 css/css-grid/alignment/grid-item-mixed-baseline-004.html	FAIL
 css/css-grid/alignment/grid-item-no-aspect-ratio-stretch-1.html	PASS
 css/css-grid/alignment/grid-item-self-baseline-001.html	PASS
@@ -15539,7 +15539,7 @@ css/css-grid/grid-lanes/alignment/column-track-reverse-dense-packing-align-items
 css/css-grid/grid-lanes/alignment/column-track-reverse-justify-content-001.tentative.html	PASS
 css/css-grid/grid-lanes/alignment/column-track-reverse-justify-items-001.tentative.html	PASS
 css/css-grid/grid-lanes/alignment/column-track-reverse-justify-items-002.tentative.html	PASS
-css/css-grid/grid-lanes/alignment/grid-lanes-align-content-001.html	FAIL
+css/css-grid/grid-lanes/alignment/grid-lanes-align-content-001.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-align-content-002.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-align-content-003.html	PASS
 css/css-grid/grid-lanes/alignment/grid-lanes-align-content-004.html	PASS
@@ -15628,7 +15628,7 @@ css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-006b.html	
 css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-006c.html	PASS
 css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-007a.html	PASS
 css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-007b.html	PASS
-css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-008.html	FAIL
+css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-008.html	PASS
 css/css-grid/grid-lanes/baseline/column-grid-lanes-item-baseline-001.html	PASS
 css/css-grid/grid-lanes/baseline/column-grid-lanes-item-baseline-002.html	PASS
 css/css-grid/grid-lanes/baseline/column-grid-lanes-item-baseline-003.html	PASS
@@ -15891,7 +15891,7 @@ css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-002.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-003.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-004.html	FAIL
-css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-005.html	FAIL
+css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-005.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-006.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-008.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/column-auto-placed-subgrid-standalone-rows-009.html	PASS
@@ -15913,7 +15913,7 @@ css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/row-subgrid-with-column-standalone-axis-size-002.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/row-subgrid-with-different-borders-padding-and-gaps-001.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/row-subgrid-with-margin-001.html	PASS
-css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/row-subgrid-with-scrollbar-001.html	FAIL
+css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid-lanes/track-sizing/row-subgrid-with-scrollbar-001.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/column/grid-lanes-subgrid-001a.html	PASS
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/column/grid-lanes-subgrid-002a.html	FAIL
 css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/column/independent-formatting-context.html	FAIL
@@ -16393,7 +16393,7 @@ css/css-grid/grid-overflowing-item-in-nonstart-cell-is-painted.html	PASS
 css/css-grid/grid-overflowing-item-right-of-container-is-painted.html	PASS
 css/css-grid/grid-overflowing-multiple-items-are-painted.html	PASS
 css/css-grid/grid-with-aspect-ratio-uses-content-box-height-for-track-sizing.html	PASS
-css/css-grid/grid-with-orthogonal-child-within-flexbox.html	FAIL
+css/css-grid/grid-with-orthogonal-child-within-flexbox.html	PASS
 css/css-grid/grid-within-flexbox-definite-change.html	PASS
 css/css-grid/grid-within-flexbox-indefinite.html	PASS
 css/css-grid/implicit-grids/grid-support-grid-auto-columns-rows-001.html	PASS
@@ -17929,11 +17929,11 @@ css/css-inline/initial-letter/initial-letter-raise-initial-srl.html	FAIL
 css/css-inline/initial-letter/initial-letter-raise-initial-vlr.html	FAIL
 css/css-inline/initial-letter/initial-letter-raise-initial-vrl.html	FAIL
 css/css-inline/initial-letter/initial-letter-raised-sunken-caps-raise.html	FAIL
-css/css-inline/initial-letter/initial-letter-raised-sunken-caps-sunken.html	FAIL
+css/css-inline/initial-letter/initial-letter-raised-sunken-caps-sunken.html	PASS
 css/css-inline/initial-letter/initial-letter-short-para-initial-letter-clears.html	FAIL
 css/css-inline/initial-letter/initial-letter-short-para-initial-letter-wraps.html	FAIL
-css/css-inline/initial-letter/initial-letter-sunk-initial-slr.html	FAIL
-css/css-inline/initial-letter/initial-letter-sunk-initial-srl.html	FAIL
+css/css-inline/initial-letter/initial-letter-sunk-initial-slr.html	PASS
+css/css-inline/initial-letter/initial-letter-sunk-initial-srl.html	PASS
 css/css-inline/initial-letter/initial-letter-sunk-initial-vlr.html	FAIL
 css/css-inline/initial-letter/initial-letter-sunk-initial-vrl.html	FAIL
 css/css-inline/initial-letter/initial-letter-with-first-line.html	FAIL
@@ -19118,11 +19118,11 @@ css/css-masking/clip-path/clip-path-shape-winding.html	PASS
 css/css-masking/clip-path/clip-path-strokeBox-1a.html	PASS
 css/css-masking/clip-path/clip-path-strokeBox-1b.html	PASS
 css/css-masking/clip-path/clip-path-strokeBox-1c.html	PASS
-css/css-masking/clip-path/clip-path-svg-text-backdrop-filter.html	FAIL
+css/css-masking/clip-path/clip-path-svg-text-backdrop-filter.html	PASS
 css/css-masking/clip-path/clip-path-svg-text-css.html	FAIL
 css/css-masking/clip-path/clip-path-union-trailing-moveto.html	PASS
-css/css-masking/clip-path/clip-path-url-reference-data-uri-svg-element.html	FAIL
-css/css-masking/clip-path/clip-path-url-reference-external-svg-element.html	FAIL
+css/css-masking/clip-path/clip-path-url-reference-data-uri-svg-element.html	PASS
+css/css-masking/clip-path/clip-path-url-reference-external-svg-element.html	PASS
 css/css-masking/clip-path/clip-path-url-reference-external.html	FAIL
 css/css-masking/clip-path/clip-path-url-reference-svg-foreignobject-zoomed.html	PASS
 css/css-masking/clip-path/clip-path-viewBox-1a.html	PASS
@@ -19169,7 +19169,7 @@ css/css-masking/clip/clip-rect-comma-004.html	PASS
 css/css-masking/clip/clip-transform-order-2.html	PASS
 css/css-masking/clip/clip-transform-order.html	PASS
 css/css-masking/crashtests/mask-repeat-round-one-tile.html	PASS
-css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html	FAIL
+css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html	PASS
 css/css-masking/mask-image/bad-mask-image-svg-2.html	PASS
 css/css-masking/mask-image/bad-mask-image-svg-3.html	PASS
 css/css-masking/mask-image/mask-clip-1.html	PASS
@@ -19808,7 +19808,7 @@ css/css-overflow/clip-004.html	PASS
 css/css-overflow/clip-005.html	PASS
 css/css-overflow/clip-006.html	PASS
 css/css-overflow/clip-007.html	PASS
-css/css-overflow/clip-008.html	FAIL
+css/css-overflow/clip-008.html	PASS
 css/css-overflow/crashtests/text-overflow-ellipsis-multiline-crash.html	PASS
 css/css-overflow/display-flex-svg-overflow-default.html	PASS
 css/css-overflow/ellipsis-with-image-crash.html	PASS
@@ -19866,7 +19866,7 @@ css/css-overflow/line-clamp/block-ellipsis-038.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-039.html	FAIL
 css/css-overflow/line-clamp/block-ellipsis-040.html	FAIL
 css/css-overflow/line-clamp/block-ellipsis-041.html	FAIL
-css/css-overflow/line-clamp/block-ellipsis-042.html	FAIL
+css/css-overflow/line-clamp/block-ellipsis-042.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-043.tentative.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-044.tentative.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-045.tentative.html	PASS
@@ -20192,40 +20192,40 @@ css/css-overflow/overflow-body-propagation-011.html	PASS
 css/css-overflow/overflow-body-propagation-012.html	PASS
 css/css-overflow/overflow-clip-002-crash.html	PASS
 css/css-overflow/overflow-clip-content-visual-overflow.html	PASS
-css/css-overflow/overflow-clip-margin-001.html	FAIL
+css/css-overflow/overflow-clip-margin-001.html	PASS
 css/css-overflow/overflow-clip-margin-002.html	PASS
 css/css-overflow/overflow-clip-margin-003.html	PASS
-css/css-overflow/overflow-clip-margin-004.html	FAIL
+css/css-overflow/overflow-clip-margin-004.html	PASS
 css/css-overflow/overflow-clip-margin-005.html	PASS
 css/css-overflow/overflow-clip-margin-006.html	PASS
 css/css-overflow/overflow-clip-margin-008.html	PASS
 css/css-overflow/overflow-clip-margin-009.html	PASS
 css/css-overflow/overflow-clip-margin-010.html	FAIL
-css/css-overflow/overflow-clip-margin-011.html	FAIL
-css/css-overflow/overflow-clip-margin-013.html	FAIL
-css/css-overflow/overflow-clip-margin-014.html	FAIL
-css/css-overflow/overflow-clip-margin-015.html	FAIL
-css/css-overflow/overflow-clip-margin-016.html	FAIL
-css/css-overflow/overflow-clip-margin-017.html	FAIL
-css/css-overflow/overflow-clip-margin-018.html	FAIL
-css/css-overflow/overflow-clip-margin-019.html	FAIL
-css/css-overflow/overflow-clip-margin-020.html	FAIL
+css/css-overflow/overflow-clip-margin-011.html	PASS
+css/css-overflow/overflow-clip-margin-013.html	PASS
+css/css-overflow/overflow-clip-margin-014.html	PASS
+css/css-overflow/overflow-clip-margin-015.html	PASS
+css/css-overflow/overflow-clip-margin-016.html	PASS
+css/css-overflow/overflow-clip-margin-017.html	PASS
+css/css-overflow/overflow-clip-margin-018.html	PASS
+css/css-overflow/overflow-clip-margin-019.html	PASS
+css/css-overflow/overflow-clip-margin-020.html	PASS
 css/css-overflow/overflow-clip-margin-021.html	PASS
 css/css-overflow/overflow-clip-margin-022.html	PASS
-css/css-overflow/overflow-clip-margin-border-radius-002.html	FAIL
+css/css-overflow/overflow-clip-margin-border-radius-002.html	PASS
 css/css-overflow/overflow-clip-margin-border-radius.html	FAIL
-css/css-overflow/overflow-clip-margin-mul-column-border-box.html	FAIL
-css/css-overflow/overflow-clip-margin-mul-column-content-box.html	FAIL
+css/css-overflow/overflow-clip-margin-mul-column-border-box.html	PASS
+css/css-overflow/overflow-clip-margin-mul-column-content-box.html	PASS
 css/css-overflow/overflow-clip-margin-mul-column-padding-box.html	PASS
-css/css-overflow/overflow-clip-margin-svg.html	FAIL
-css/css-overflow/overflow-clip-margin-visual-box-and-value-with-border-radius.html	FAIL
-css/css-overflow/overflow-clip-margin-visual-box-and-value.html	FAIL
-css/css-overflow/overflow-clip-margin-visual-box.html	FAIL
+css/css-overflow/overflow-clip-margin-svg.html	PASS
+css/css-overflow/overflow-clip-margin-visual-box-and-value-with-border-radius.html	PASS
+css/css-overflow/overflow-clip-margin-visual-box-and-value.html	PASS
+css/css-overflow/overflow-clip-margin-visual-box.html	PASS
 css/css-overflow/overflow-clip-rounded-table.html	PASS
 css/css-overflow/overflow-clip-transform-001.html	PASS
 css/css-overflow/overflow-clip-x-visible-y-svg.html	PASS
-css/css-overflow/overflow-clip-y-visible-x-svg.html	FAIL
-css/css-overflow/overflow-clipped-transparent-border-clip.html	FAIL
+css/css-overflow/overflow-clip-y-visible-x-svg.html	PASS
+css/css-overflow/overflow-clipped-transparent-border-clip.html	PASS
 css/css-overflow/overflow-does-not-apply-to-inline-box.html	PASS
 css/css-overflow/overflow-img-border-radius.html	FAIL
 css/css-overflow/overflow-img-display-table.html	PASS
@@ -20234,13 +20234,13 @@ css/css-overflow/overflow-img-scroll-non-replaced.html	FAIL
 css/css-overflow/overflow-img-scroll-replaced.html	PASS
 css/css-overflow/overflow-img-svg.html	FAIL
 css/css-overflow/overflow-img.html	FAIL
-css/css-overflow/overflow-inline-block-with-opacity.html	FAIL
+css/css-overflow/overflow-inline-block-with-opacity.html	PASS
 css/css-overflow/overflow-negative-margin.html	PASS
 css/css-overflow/overflow-no-frameset-propagation.html	PASS
 css/css-overflow/overflow-overlay.html	PASS
 css/css-overflow/overflow-scroll-intrinsic-001.html	PASS
 css/css-overflow/overflow-scroll-resize-visibility-hidden.html	PASS
-css/css-overflow/paint-containment-svg.html	FAIL
+css/css-overflow/paint-containment-svg.html	PASS
 css/css-overflow/parsing/block-ellipsis-invalid.html | e.style['block-ellipsis'] = "\"first\" \"second\"" should not set the property value	PASS
 css/css-overflow/parsing/block-ellipsis-invalid.html | e.style['block-ellipsis'] = "\"string\" no-ellipsis" should not set the property value	PASS
 css/css-overflow/parsing/block-ellipsis-invalid.html | e.style['block-ellipsis'] = "\"string\" none" should not set the property value	PASS
@@ -20523,17 +20523,17 @@ css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter
 css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter'] = "both-edges stable" should set the property value	PASS
 css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter'] = "stable both-edges" should set the property value	PASS
 css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter'] = "stable" should set the property value	PASS
-css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '""'	FAIL
-css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"-"'	FAIL
-css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"marker string"'	FAIL
+css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '""'	PASS
+css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"-"'	PASS
+css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"marker string"'	PASS
 css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value 'clip'	PASS
 css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value 'ellipsis'	PASS
 css/css-overflow/parsing/text-overflow-invalid.html | e.style['text-overflow'] = "\"marker string\" clip clip" should not set the property value	PASS
 css/css-overflow/parsing/text-overflow-invalid.html | e.style['text-overflow'] = "auto" should not set the property value	PASS
 css/css-overflow/parsing/text-overflow-invalid.html | e.style['text-overflow'] = "clip ellipsis clip" should not set the property value	PASS
-css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"-\"" should set the property value	FAIL
-css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"\"" should set the property value	FAIL
-css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"marker string\"" should set the property value	FAIL
+css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"-\"" should set the property value	PASS
+css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"\"" should set the property value	PASS
+css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"marker string\"" should set the property value	PASS
 css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "clip" should set the property value	PASS
 css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "ellipsis" should set the property value	PASS
 css/css-overflow/parsing/webkit-line-clamp-computed.html | Property -webkit-line-clamp value '1'	PASS
@@ -20548,8 +20548,8 @@ css/css-overflow/parsing/webkit-line-clamp-invalid.html | e.style['-webkit-line-
 css/css-overflow/parsing/webkit-line-clamp-valid.html | e.style['-webkit-line-clamp'] = "1" should set the property value	PASS
 css/css-overflow/parsing/webkit-line-clamp-valid.html | e.style['-webkit-line-clamp'] = "6" should set the property value	PASS
 css/css-overflow/parsing/webkit-line-clamp-valid.html | e.style['-webkit-line-clamp'] = "none" should set the property value	PASS
-css/css-overflow/rounded-overflow-clip-visible.html	FAIL
-css/css-overflow/rounded-overflow-visible-clip.html	FAIL
+css/css-overflow/rounded-overflow-clip-visible.html	PASS
+css/css-overflow/rounded-overflow-visible-clip.html	PASS
 css/css-overflow/scroll-markers/chrome-421199213-crash.html	PASS
 css/css-overflow/scroll-markers/column-scroll-marker-001.html	FAIL
 css/css-overflow/scroll-markers/column-scroll-marker-004.html	FAIL
@@ -20655,33 +20655,33 @@ css/css-overflow/text-overflow-ellipsis-vertical-rtl-001.html	FAIL
 css/css-overflow/text-overflow-in-anonymous-block.html	PASS
 css/css-overflow/text-overflow-in-textarea.html	FAIL
 css/css-overflow/text-overflow-ruby.html	FAIL
-css/css-overflow/text-overflow-string-001.html	FAIL
-css/css-overflow/text-overflow-string-002.html	FAIL
-css/css-overflow/text-overflow-string-003.html	FAIL
-css/css-overflow/text-overflow-string-004.html	FAIL
-css/css-overflow/text-overflow-string-005.html	FAIL
-css/css-overflow/text-overflow-string-006.html	FAIL
-css/css-overflow/text-overflow-string-007.html	FAIL
+css/css-overflow/text-overflow-string-001.html	PASS
+css/css-overflow/text-overflow-string-002.html	PASS
+css/css-overflow/text-overflow-string-003.html	PASS
+css/css-overflow/text-overflow-string-004.html	PASS
+css/css-overflow/text-overflow-string-005.html	PASS
+css/css-overflow/text-overflow-string-006.html	PASS
+css/css-overflow/text-overflow-string-007.html	PASS
 css/css-overflow/text-overflow-string-008.html	FAIL
-css/css-overflow/text-overflow-string-009.html	FAIL
-css/css-overflow/text-overflow-string-010.html	FAIL
-css/css-overflow/text-overflow-string-011.html	FAIL
-css/css-overflow/text-overflow-string-012.html	FAIL
-css/css-overflow/text-overflow-string-013.html	FAIL
-css/css-overflow/text-overflow-string-014.html	FAIL
-css/css-overflow/text-overflow-string-015.html	FAIL
-css/css-overflow/text-overflow-string-016.html	FAIL
-css/css-overflow/text-overflow-string-017.html	FAIL
-css/css-overflow/text-overflow-string-018.html	FAIL
-css/css-overflow/text-overflow-string-019.html	FAIL
-css/css-overflow/text-overflow-string-020.html	FAIL
-css/css-overflow/text-overflow-string-021.html	FAIL
-css/css-overflow/text-overflow-string-022.html	FAIL
-css/css-overflow/text-overflow-string-023.html	FAIL
+css/css-overflow/text-overflow-string-009.html	PASS
+css/css-overflow/text-overflow-string-010.html	PASS
+css/css-overflow/text-overflow-string-011.html	PASS
+css/css-overflow/text-overflow-string-012.html	PASS
+css/css-overflow/text-overflow-string-013.html	PASS
+css/css-overflow/text-overflow-string-014.html	PASS
+css/css-overflow/text-overflow-string-015.html	PASS
+css/css-overflow/text-overflow-string-016.html	PASS
+css/css-overflow/text-overflow-string-017.html	PASS
+css/css-overflow/text-overflow-string-018.html	PASS
+css/css-overflow/text-overflow-string-019.html	PASS
+css/css-overflow/text-overflow-string-020.html	PASS
+css/css-overflow/text-overflow-string-021.html	PASS
+css/css-overflow/text-overflow-string-022.html	PASS
+css/css-overflow/text-overflow-string-023.html	PASS
 css/css-overflow/text-overflow-string-024.tentative.html	FAIL
 css/css-overflow/text-overflow-string-025.tentative.html	FAIL
 css/css-overflow/text-overflow-string-026.tentative.html	FAIL
-css/css-overflow/text-overflow-string-in-input.html	FAIL
+css/css-overflow/text-overflow-string-in-input.html	PASS
 css/css-overflow/text-overflow-string-in-textarea-field-sizing-content-fits.html	PASS
 css/css-overflow/text-overflow-string-in-textarea-field-sizing-content.html	FAIL
 css/css-overflow/text-overflow-string-in-textarea-multiline.html	FAIL
@@ -20690,20 +20690,20 @@ css/css-overflow/text-overflow.html	PASS
 css/css-painting/outline-huge-offset-not-clipped.html	PASS
 css/css-position/crashtests/position-absolute-crash-014.html	PASS
 css/css-position/multicol/static-position/vlr-ltr-ltr-in-multicol.html	PASS
-css/css-position/multicol/static-position/vlr-ltr-rtl-in-multicol.tentative.html	FAIL
-css/css-position/multicol/static-position/vlr-rtl-ltr-in-multicol.tentative.html	FAIL
-css/css-position/multicol/static-position/vlr-rtl-rtl-in-multicol.html	FAIL
+css/css-position/multicol/static-position/vlr-ltr-rtl-in-multicol.tentative.html	PASS
+css/css-position/multicol/static-position/vlr-rtl-ltr-in-multicol.tentative.html	PASS
+css/css-position/multicol/static-position/vlr-rtl-rtl-in-multicol.html	PASS
 css/css-position/multicol/static-position/vrl-ltr-ltr-in-multicol.html	PASS
-css/css-position/multicol/static-position/vrl-ltr-rtl-in-multicol.tentative.html	FAIL
-css/css-position/multicol/static-position/vrl-rtl-ltr-in-multicol.tentative.html	FAIL
-css/css-position/multicol/static-position/vrl-rtl-rtl-in-multicol.html	FAIL
+css/css-position/multicol/static-position/vrl-ltr-rtl-in-multicol.tentative.html	PASS
+css/css-position/multicol/static-position/vrl-rtl-ltr-in-multicol.tentative.html	PASS
+css/css-position/multicol/static-position/vrl-rtl-rtl-in-multicol.html	PASS
 css/css-position/multicol/vlr-ltr-ltr-in-multicols.html	PASS
-css/css-position/multicol/vlr-ltr-rtl-in-multicols.tentative.html	FAIL
-css/css-position/multicol/vlr-rtl-ltr-in-multicols.tentative.html	FAIL
+css/css-position/multicol/vlr-ltr-rtl-in-multicols.tentative.html	PASS
+css/css-position/multicol/vlr-rtl-ltr-in-multicols.tentative.html	PASS
 css/css-position/multicol/vlr-rtl-rtl-in-multicols.html	PASS
 css/css-position/multicol/vrl-ltr-ltr-in-multicols.html	PASS
-css/css-position/multicol/vrl-ltr-rtl-in-multicols.tentative.html	FAIL
-css/css-position/multicol/vrl-rtl-ltr-in-multicols.tentative.html	FAIL
+css/css-position/multicol/vrl-ltr-rtl-in-multicols.tentative.html	PASS
+css/css-position/multicol/vrl-rtl-ltr-in-multicols.tentative.html	PASS
 css/css-position/multicol/vrl-rtl-rtl-in-multicols.html	PASS
 css/css-position/nested-inline-abspos-child-with-siblings.html	PASS
 css/css-position/nested-inline-abspos-child.html	PASS
@@ -20782,26 +20782,26 @@ css/css-position/parsing/z-index-valid.html | e.style['z-index'] = "-789" should
 css/css-position/parsing/z-index-valid.html | e.style['z-index'] = "0" should set the property value	PASS
 css/css-position/parsing/z-index-valid.html | e.style['z-index'] = "123" should set the property value	PASS
 css/css-position/parsing/z-index-valid.html | e.style['z-index'] = "auto" should set the property value	PASS
-css/css-position/position-absolute-center-001.html	FAIL
-css/css-position/position-absolute-center-002.html	FAIL
+css/css-position/position-absolute-center-001.html	PASS
+css/css-position/position-absolute-center-002.html	PASS
 css/css-position/position-absolute-center-003.html	PASS
 css/css-position/position-absolute-center-004.html	PASS
-css/css-position/position-absolute-center-006.html	FAIL
+css/css-position/position-absolute-center-006.html	PASS
 css/css-position/position-absolute-center-007.html	PASS
 css/css-position/position-absolute-fieldset.html	PASS
 css/css-position/position-absolute-fit-content.html	PASS
 css/css-position/position-absolute-in-inline-003.html	PASS
 css/css-position/position-absolute-in-inline-004.html	PASS
-css/css-position/position-absolute-in-inline-005.html	FAIL
-css/css-position/position-absolute-in-inline-006.html	FAIL
-css/css-position/position-absolute-in-inline-007a.html	FAIL
-css/css-position/position-absolute-in-inline-007b.html	FAIL
-css/css-position/position-absolute-in-inline-008a.html	FAIL
-css/css-position/position-absolute-in-inline-008b.html	FAIL
-css/css-position/position-absolute-in-inline-009.html	FAIL
-css/css-position/position-absolute-in-inline-010.html	FAIL
-css/css-position/position-absolute-in-inline-011.html	FAIL
-css/css-position/position-absolute-in-inline-012.html	FAIL
+css/css-position/position-absolute-in-inline-005.html	PASS
+css/css-position/position-absolute-in-inline-006.html	PASS
+css/css-position/position-absolute-in-inline-007a.html	PASS
+css/css-position/position-absolute-in-inline-007b.html	PASS
+css/css-position/position-absolute-in-inline-008a.html	PASS
+css/css-position/position-absolute-in-inline-008b.html	PASS
+css/css-position/position-absolute-in-inline-009.html	PASS
+css/css-position/position-absolute-in-inline-010.html	PASS
+css/css-position/position-absolute-in-inline-011.html	PASS
+css/css-position/position-absolute-in-inline-012.html	PASS
 css/css-position/position-absolute-in-inline-margin-top.html	PASS
 css/css-position/position-absolute-large-negative-inset.html	PASS
 css/css-position/position-absolute-multicol-001.html	PASS
@@ -20822,9 +20822,9 @@ css/css-position/position-relative-007.html	PASS
 css/css-position/position-relative-008.html	PASS
 css/css-position/position-relative-009.html	PASS
 css/css-position/position-relative-010.html	PASS
-css/css-position/position-relative-011.html	FAIL
-css/css-position/position-relative-012.html	FAIL
-css/css-position/position-relative-013.html	FAIL
+css/css-position/position-relative-011.html	PASS
+css/css-position/position-relative-012.html	PASS
+css/css-position/position-relative-013.html	PASS
 css/css-position/position-relative-empty-inline.html	PASS
 css/css-position/position-relative-table-caption.html	PASS
 css/css-position/position-relative-table-tbody-left-absolute-child.html	PASS
@@ -20847,9 +20847,9 @@ css/css-position/position-relative-table-tr-top-absolute-child.html	PASS
 css/css-position/position-relative-table-tr-top.html	PASS
 css/css-position/position-static-001.html	PASS
 css/css-position/static-position/htb-ltr-ltr.html	PASS
-css/css-position/static-position/htb-ltr-rtl.tentative.html	FAIL
-css/css-position/static-position/htb-rtl-ltr.tentative.html	FAIL
-css/css-position/static-position/htb-rtl-rtl.html	FAIL
+css/css-position/static-position/htb-ltr-rtl.tentative.html	PASS
+css/css-position/static-position/htb-rtl-ltr.tentative.html	PASS
+css/css-position/static-position/htb-rtl-rtl.html	PASS
 css/css-position/static-position/inline-level-absolute-in-block-level-context-001.html	PASS
 css/css-position/static-position/inline-level-absolute-in-block-level-context-002.html	PASS
 css/css-position/static-position/inline-level-absolute-in-block-level-context-003.html	PASS
@@ -20865,13 +20865,13 @@ css/css-position/static-position/inline-level-absolute-in-block-level-context-01
 css/css-position/static-position/inline-level-absolute-in-block-level-context-013.html	PASS
 css/css-position/static-position/inline-level-absolute-in-block-level-context-014.html	PASS
 css/css-position/static-position/vlr-ltr-ltr.html	PASS
-css/css-position/static-position/vlr-ltr-rtl.tentative.html	FAIL
-css/css-position/static-position/vlr-rtl-ltr.tentative.html	FAIL
-css/css-position/static-position/vlr-rtl-rtl.html	FAIL
+css/css-position/static-position/vlr-ltr-rtl.tentative.html	PASS
+css/css-position/static-position/vlr-rtl-ltr.tentative.html	PASS
+css/css-position/static-position/vlr-rtl-rtl.html	PASS
 css/css-position/static-position/vrl-ltr-ltr.html	PASS
-css/css-position/static-position/vrl-ltr-rtl.tentative.html	FAIL
-css/css-position/static-position/vrl-rtl-ltr.tentative.html	FAIL
-css/css-position/static-position/vrl-rtl-rtl.html	FAIL
+css/css-position/static-position/vrl-ltr-rtl.tentative.html	PASS
+css/css-position/static-position/vrl-rtl-ltr.tentative.html	PASS
+css/css-position/static-position/vrl-rtl-rtl.html	PASS
 css/css-position/sticky/position-sticky-bottom-002.html	FAIL
 css/css-position/sticky/position-sticky-bottom-003.html	FAIL
 css/css-position/sticky/position-sticky-bottom-004.html	PASS
@@ -20885,7 +20885,7 @@ css/css-position/sticky/position-sticky-margins-002.html	PASS
 css/css-position/sticky/position-sticky-margins-003.html	PASS
 css/css-position/sticky/position-sticky-right-002.html	FAIL
 css/css-position/sticky/position-sticky-right-003.html	FAIL
-css/css-position/sticky/position-sticky-rtl.html	FAIL
+css/css-position/sticky/position-sticky-rtl.html	PASS
 css/css-position/sticky/position-sticky-stacking-context-002.html	PASS
 css/css-position/sticky/position-sticky-table-pixel-rounding.html	FAIL
 css/css-position/sticky/position-sticky-table-td-subpixel-zoom.html	PASS
@@ -22047,16 +22047,16 @@ css/css-sizing/parsing/size-invalid.html | e.style['size'] = "jis-b5" should not
 css/css-sizing/parsing/size-invalid.html | e.style['size'] = "landscape" should not set the property value	PASS
 css/css-sizing/parsing/size-invalid.html | e.style['size'] = "legal landscape" should not set the property value	PASS
 css/css-sizing/parsing/size-invalid.html | e.style['size'] = "letter" should not set the property value	PASS
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "100px 100px" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "3in 10in" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "640px 480px" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "8.5in 11in" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "auto" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "inherit" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "initial" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert-layer" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "unset" should set the property value	FAIL
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "100px 100px" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "3in 10in" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "640px 480px" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "8.5in 11in" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "auto" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "inherit" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "initial" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert-layer" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "unset" should set the property value	PASS
 css/css-sizing/parsing/width-invalid.html | e.style['width'] = "-0.5em" should not set the property value	PASS
 css/css-sizing/parsing/width-invalid.html | e.style['width'] = "-10%" should not set the property value	PASS
 css/css-sizing/parsing/width-invalid.html | e.style['width'] = "min-content max-content" should not set the property value	PASS
@@ -22332,7 +22332,7 @@ css/css-text-decor/crashtests/text-decoration-on-pseudo-first-line-crash.html	PA
 css/css-text-decor/decorating-box/text-decoration-decorating-box-thickness-001.html	PASS
 css/css-text-decor/line-through-vertical.html	PASS
 css/css-text-decor/ruby-text-decoration-01.html	FAIL
-css/css-text-decor/text-combine-emphasis.html	FAIL
+css/css-text-decor/text-combine-emphasis.html	PASS
 css/css-text-decor/text-decoration-color.html	PASS
 css/css-text-decor/text-decoration-decorating-box-001.html	FAIL
 css/css-text-decor/text-decoration-decorating-box-002.html	PASS
@@ -22351,16 +22351,16 @@ css/css-text-decor/text-decoration-inset-010.html	PASS
 css/css-text-decor/text-decoration-inset-011.html	PASS
 css/css-text-decor/text-decoration-inset-012.html	PASS
 css/css-text-decor/text-decoration-inset-013.html	PASS
-css/css-text-decor/text-decoration-inset-014.html	FAIL
+css/css-text-decor/text-decoration-inset-014.html	PASS
 css/css-text-decor/text-decoration-inset-015.html	PASS
 css/css-text-decor/text-decoration-inset-016.html	PASS
 css/css-text-decor/text-decoration-inset-017.html	PASS
-css/css-text-decor/text-decoration-inset-018.html	FAIL
+css/css-text-decor/text-decoration-inset-018.html	PASS
 css/css-text-decor/text-decoration-inset-019.html	PASS
 css/css-text-decor/text-decoration-inset-020.html	PASS
-css/css-text-decor/text-decoration-inset-021.html	FAIL
+css/css-text-decor/text-decoration-inset-021.html	PASS
 css/css-text-decor/text-decoration-inset-022.html	PASS
-css/css-text-decor/text-decoration-inset-023.html	FAIL
+css/css-text-decor/text-decoration-inset-023.html	PASS
 css/css-text-decor/text-decoration-inset-024.html	PASS
 css/css-text-decor/text-decoration-inset-025.html	PASS
 css/css-text-decor/text-decoration-inset-026.html	FAIL
@@ -22464,137 +22464,137 @@ css/css-text-decor/text-decoration-thickness-vertical-001.html	PASS
 css/css-text-decor/text-decoration-thickness-vertical-002.html	FAIL
 css/css-text-decor/text-decoration-underline-wavy-covers-whole-line-length-001.html	PASS
 css/css-text-decor/text-decoration-wavy-phase-across-elements-001.html	FAIL
-css/css-text-decor/text-emphasis-color-001.xht	FAIL
-css/css-text-decor/text-emphasis-color-property-001.html	FAIL
-css/css-text-decor/text-emphasis-color-property-001a.html	FAIL
-css/css-text-decor/text-emphasis-color-property-001b.html	FAIL
-css/css-text-decor/text-emphasis-color-property-002.html	FAIL
-css/css-text-decor/text-emphasis-line-height-001a.html	FAIL
-css/css-text-decor/text-emphasis-line-height-001b.html	FAIL
-css/css-text-decor/text-emphasis-line-height-001z.html	FAIL
-css/css-text-decor/text-emphasis-line-height-002a.html	FAIL
-css/css-text-decor/text-emphasis-line-height-002b.html	FAIL
-css/css-text-decor/text-emphasis-line-height-003a.html	FAIL
-css/css-text-decor/text-emphasis-line-height-003b.html	FAIL
-css/css-text-decor/text-emphasis-line-height-003c.html	FAIL
-css/css-text-decor/text-emphasis-line-height-003d.html	FAIL
-css/css-text-decor/text-emphasis-line-height-004a.html	FAIL
-css/css-text-decor/text-emphasis-line-height-004b.html	FAIL
-css/css-text-decor/text-emphasis-line-height-004c.html	FAIL
-css/css-text-decor/text-emphasis-line-height-004d.html	FAIL
+css/css-text-decor/text-emphasis-color-001.xht	PASS
+css/css-text-decor/text-emphasis-color-property-001.html	PASS
+css/css-text-decor/text-emphasis-color-property-001a.html	PASS
+css/css-text-decor/text-emphasis-color-property-001b.html	PASS
+css/css-text-decor/text-emphasis-color-property-002.html	PASS
+css/css-text-decor/text-emphasis-line-height-001a.html	PASS
+css/css-text-decor/text-emphasis-line-height-001b.html	PASS
+css/css-text-decor/text-emphasis-line-height-001z.html	PASS
+css/css-text-decor/text-emphasis-line-height-002a.html	PASS
+css/css-text-decor/text-emphasis-line-height-002b.html	PASS
+css/css-text-decor/text-emphasis-line-height-003a.html	PASS
+css/css-text-decor/text-emphasis-line-height-003b.html	PASS
+css/css-text-decor/text-emphasis-line-height-003c.html	PASS
+css/css-text-decor/text-emphasis-line-height-003d.html	PASS
+css/css-text-decor/text-emphasis-line-height-004a.html	PASS
+css/css-text-decor/text-emphasis-line-height-004b.html	PASS
+css/css-text-decor/text-emphasis-line-height-004c.html	PASS
+css/css-text-decor/text-emphasis-line-height-004d.html	PASS
 css/css-text-decor/text-emphasis-position-auto-001.html	PASS
 css/css-text-decor/text-emphasis-position-auto-002.html	PASS
 css/css-text-decor/text-emphasis-position-default-001.html	PASS
 css/css-text-decor/text-emphasis-position-over-left-001.xht	PASS
-css/css-text-decor/text-emphasis-position-over-left-002.xht	FAIL
+css/css-text-decor/text-emphasis-position-over-left-002.xht	PASS
 css/css-text-decor/text-emphasis-position-over-right-001.xht	PASS
-css/css-text-decor/text-emphasis-position-over-right-002.xht	FAIL
-css/css-text-decor/text-emphasis-position-property-001.html	FAIL
-css/css-text-decor/text-emphasis-position-property-001a.html	FAIL
-css/css-text-decor/text-emphasis-position-property-001b.html	FAIL
-css/css-text-decor/text-emphasis-position-property-001c.html	FAIL
-css/css-text-decor/text-emphasis-position-property-002.html	FAIL
-css/css-text-decor/text-emphasis-position-property-002a.html	FAIL
-css/css-text-decor/text-emphasis-position-property-002b.html	FAIL
-css/css-text-decor/text-emphasis-position-property-002c.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003a.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003b.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003c.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003d.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003e.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003f.html	FAIL
-css/css-text-decor/text-emphasis-position-property-003g.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004a.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004b.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004c.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004d.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004e.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004f.html	FAIL
-css/css-text-decor/text-emphasis-position-property-004g.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005a.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005b.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005c.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005d.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005e.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005f.html	FAIL
-css/css-text-decor/text-emphasis-position-property-005g.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006a.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006b.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006c.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006d.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006e.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006f.html	FAIL
-css/css-text-decor/text-emphasis-position-property-006g.html	FAIL
+css/css-text-decor/text-emphasis-position-over-right-002.xht	PASS
+css/css-text-decor/text-emphasis-position-property-001.html	PASS
+css/css-text-decor/text-emphasis-position-property-001a.html	PASS
+css/css-text-decor/text-emphasis-position-property-001b.html	PASS
+css/css-text-decor/text-emphasis-position-property-001c.html	PASS
+css/css-text-decor/text-emphasis-position-property-002.html	PASS
+css/css-text-decor/text-emphasis-position-property-002a.html	PASS
+css/css-text-decor/text-emphasis-position-property-002b.html	PASS
+css/css-text-decor/text-emphasis-position-property-002c.html	PASS
+css/css-text-decor/text-emphasis-position-property-003.html	PASS
+css/css-text-decor/text-emphasis-position-property-003a.html	PASS
+css/css-text-decor/text-emphasis-position-property-003b.html	PASS
+css/css-text-decor/text-emphasis-position-property-003c.html	PASS
+css/css-text-decor/text-emphasis-position-property-003d.html	PASS
+css/css-text-decor/text-emphasis-position-property-003e.html	PASS
+css/css-text-decor/text-emphasis-position-property-003f.html	PASS
+css/css-text-decor/text-emphasis-position-property-003g.html	PASS
+css/css-text-decor/text-emphasis-position-property-004.html	PASS
+css/css-text-decor/text-emphasis-position-property-004a.html	PASS
+css/css-text-decor/text-emphasis-position-property-004b.html	PASS
+css/css-text-decor/text-emphasis-position-property-004c.html	PASS
+css/css-text-decor/text-emphasis-position-property-004d.html	PASS
+css/css-text-decor/text-emphasis-position-property-004e.html	PASS
+css/css-text-decor/text-emphasis-position-property-004f.html	PASS
+css/css-text-decor/text-emphasis-position-property-004g.html	PASS
+css/css-text-decor/text-emphasis-position-property-005.html	PASS
+css/css-text-decor/text-emphasis-position-property-005a.html	PASS
+css/css-text-decor/text-emphasis-position-property-005b.html	PASS
+css/css-text-decor/text-emphasis-position-property-005c.html	PASS
+css/css-text-decor/text-emphasis-position-property-005d.html	PASS
+css/css-text-decor/text-emphasis-position-property-005e.html	PASS
+css/css-text-decor/text-emphasis-position-property-005f.html	PASS
+css/css-text-decor/text-emphasis-position-property-005g.html	PASS
+css/css-text-decor/text-emphasis-position-property-006.html	PASS
+css/css-text-decor/text-emphasis-position-property-006a.html	PASS
+css/css-text-decor/text-emphasis-position-property-006b.html	PASS
+css/css-text-decor/text-emphasis-position-property-006c.html	PASS
+css/css-text-decor/text-emphasis-position-property-006d.html	PASS
+css/css-text-decor/text-emphasis-position-property-006e.html	PASS
+css/css-text-decor/text-emphasis-position-property-006f.html	PASS
+css/css-text-decor/text-emphasis-position-property-006g.html	PASS
 css/css-text-decor/text-emphasis-position-under-left-001.xht	PASS
-css/css-text-decor/text-emphasis-position-under-left-002.xht	FAIL
+css/css-text-decor/text-emphasis-position-under-left-002.xht	PASS
 css/css-text-decor/text-emphasis-position-under-right-001.xht	PASS
-css/css-text-decor/text-emphasis-position-under-right-002.xht	FAIL
+css/css-text-decor/text-emphasis-position-under-right-002.xht	PASS
 css/css-text-decor/text-emphasis-property-001.html	PASS
-css/css-text-decor/text-emphasis-property-002.html	FAIL
-css/css-text-decor/text-emphasis-property-003.html	FAIL
-css/css-text-decor/text-emphasis-property-003a.html	FAIL
-css/css-text-decor/text-emphasis-property-003b.html	FAIL
-css/css-text-decor/text-emphasis-property-004.html	FAIL
-css/css-text-decor/text-emphasis-property-004a.html	FAIL
+css/css-text-decor/text-emphasis-property-002.html	PASS
+css/css-text-decor/text-emphasis-property-003.html	PASS
+css/css-text-decor/text-emphasis-property-003a.html	PASS
+css/css-text-decor/text-emphasis-property-003b.html	PASS
+css/css-text-decor/text-emphasis-property-004.html	PASS
+css/css-text-decor/text-emphasis-property-004a.html	PASS
 css/css-text-decor/text-emphasis-punctuation-1.html	PASS
 css/css-text-decor/text-emphasis-punctuation-2.html	PASS
 css/css-text-decor/text-emphasis-punctuation-3.html	FAIL
-css/css-text-decor/text-emphasis-ruby-001.html	FAIL
-css/css-text-decor/text-emphasis-ruby-002.html	FAIL
-css/css-text-decor/text-emphasis-ruby-003.html	FAIL
-css/css-text-decor/text-emphasis-ruby-003a.html	FAIL
-css/css-text-decor/text-emphasis-ruby-004.html	FAIL
-css/css-text-decor/text-emphasis-ruby-004a.html	FAIL
+css/css-text-decor/text-emphasis-ruby-001.html	PASS
+css/css-text-decor/text-emphasis-ruby-002.html	PASS
+css/css-text-decor/text-emphasis-ruby-003.html	PASS
+css/css-text-decor/text-emphasis-ruby-003a.html	PASS
+css/css-text-decor/text-emphasis-ruby-004.html	PASS
+css/css-text-decor/text-emphasis-ruby-004a.html	PASS
 css/css-text-decor/text-emphasis-style-001.html	PASS
-css/css-text-decor/text-emphasis-style-002.html	FAIL
-css/css-text-decor/text-emphasis-style-007.html	FAIL
+css/css-text-decor/text-emphasis-style-002.html	PASS
+css/css-text-decor/text-emphasis-style-007.html	PASS
 css/css-text-decor/text-emphasis-style-008.html	FAIL
-css/css-text-decor/text-emphasis-style-010.html	FAIL
-css/css-text-decor/text-emphasis-style-012.html	FAIL
-css/css-text-decor/text-emphasis-style-016.html	FAIL
-css/css-text-decor/text-emphasis-style-021.html	FAIL
-css/css-text-decor/text-emphasis-style-filled-001.xht	FAIL
+css/css-text-decor/text-emphasis-style-010.html	PASS
+css/css-text-decor/text-emphasis-style-012.html	PASS
+css/css-text-decor/text-emphasis-style-016.html	PASS
+css/css-text-decor/text-emphasis-style-021.html	PASS
+css/css-text-decor/text-emphasis-style-filled-001.xht	PASS
 css/css-text-decor/text-emphasis-style-none-001.xht	PASS
-css/css-text-decor/text-emphasis-style-open-001.xht	FAIL
+css/css-text-decor/text-emphasis-style-open-001.xht	PASS
 css/css-text-decor/text-emphasis-style-property-001.html	PASS
-css/css-text-decor/text-emphasis-style-property-002.html	FAIL
-css/css-text-decor/text-emphasis-style-property-003.html	FAIL
-css/css-text-decor/text-emphasis-style-property-004.html	FAIL
-css/css-text-decor/text-emphasis-style-property-005.html	FAIL
-css/css-text-decor/text-emphasis-style-property-005a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-011.html	FAIL
-css/css-text-decor/text-emphasis-style-property-011a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-011b.html	FAIL
-css/css-text-decor/text-emphasis-style-property-012.html	FAIL
-css/css-text-decor/text-emphasis-style-property-012a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-012b.html	FAIL
-css/css-text-decor/text-emphasis-style-property-012c.html	FAIL
-css/css-text-decor/text-emphasis-style-property-013.html	FAIL
-css/css-text-decor/text-emphasis-style-property-013a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-013b.html	FAIL
-css/css-text-decor/text-emphasis-style-property-014.html	FAIL
-css/css-text-decor/text-emphasis-style-property-014a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-014b.html	FAIL
-css/css-text-decor/text-emphasis-style-property-015.html	FAIL
-css/css-text-decor/text-emphasis-style-property-015a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-015b.html	FAIL
-css/css-text-decor/text-emphasis-style-property-016.html	FAIL
-css/css-text-decor/text-emphasis-style-property-016a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-017.html	FAIL
-css/css-text-decor/text-emphasis-style-property-017a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-017b.html	FAIL
-css/css-text-decor/text-emphasis-style-property-018.html	FAIL
-css/css-text-decor/text-emphasis-style-property-018a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-019.html	FAIL
-css/css-text-decor/text-emphasis-style-property-019a.html	FAIL
-css/css-text-decor/text-emphasis-style-property-020.html	FAIL
-css/css-text-decor/text-emphasis-style-property-020a.html	FAIL
-css/css-text-decor/text-emphasis-style-shape-001.xht	FAIL
-css/css-text-decor/text-emphasis-style-string-001.xht	FAIL
+css/css-text-decor/text-emphasis-style-property-002.html	PASS
+css/css-text-decor/text-emphasis-style-property-003.html	PASS
+css/css-text-decor/text-emphasis-style-property-004.html	PASS
+css/css-text-decor/text-emphasis-style-property-005.html	PASS
+css/css-text-decor/text-emphasis-style-property-005a.html	PASS
+css/css-text-decor/text-emphasis-style-property-011.html	PASS
+css/css-text-decor/text-emphasis-style-property-011a.html	PASS
+css/css-text-decor/text-emphasis-style-property-011b.html	PASS
+css/css-text-decor/text-emphasis-style-property-012.html	PASS
+css/css-text-decor/text-emphasis-style-property-012a.html	PASS
+css/css-text-decor/text-emphasis-style-property-012b.html	PASS
+css/css-text-decor/text-emphasis-style-property-012c.html	PASS
+css/css-text-decor/text-emphasis-style-property-013.html	PASS
+css/css-text-decor/text-emphasis-style-property-013a.html	PASS
+css/css-text-decor/text-emphasis-style-property-013b.html	PASS
+css/css-text-decor/text-emphasis-style-property-014.html	PASS
+css/css-text-decor/text-emphasis-style-property-014a.html	PASS
+css/css-text-decor/text-emphasis-style-property-014b.html	PASS
+css/css-text-decor/text-emphasis-style-property-015.html	PASS
+css/css-text-decor/text-emphasis-style-property-015a.html	PASS
+css/css-text-decor/text-emphasis-style-property-015b.html	PASS
+css/css-text-decor/text-emphasis-style-property-016.html	PASS
+css/css-text-decor/text-emphasis-style-property-016a.html	PASS
+css/css-text-decor/text-emphasis-style-property-017.html	PASS
+css/css-text-decor/text-emphasis-style-property-017a.html	PASS
+css/css-text-decor/text-emphasis-style-property-017b.html	PASS
+css/css-text-decor/text-emphasis-style-property-018.html	PASS
+css/css-text-decor/text-emphasis-style-property-018a.html	PASS
+css/css-text-decor/text-emphasis-style-property-019.html	PASS
+css/css-text-decor/text-emphasis-style-property-019a.html	PASS
+css/css-text-decor/text-emphasis-style-property-020.html	PASS
+css/css-text-decor/text-emphasis-style-property-020a.html	PASS
+css/css-text-decor/text-emphasis-style-shape-001.xht	PASS
+css/css-text-decor/text-emphasis-style-string-001.xht	PASS
 css/css-text-decor/text-shadow/basic-negcoord.html	PASS
 css/css-text-decor/text-shadow/basic-opacity-near-zero.html	PASS
 css/css-text-decor/text-shadow/basic-opacity-zero.html	PASS
@@ -25818,7 +25818,7 @@ css/css-ui/compute-kind-widget-fallback-props-revert-001.html	PASS
 css/css-ui/crashtests/input-range-content-url.html	PASS
 css/css-ui/native-appearance-disabled-for-value-unset.html	PASS
 css/css-ui/neg-outline-offset-border-radius-crash.html	PASS
-css/css-ui/negative-outline-offset.html	FAIL
+css/css-ui/negative-outline-offset.html	PASS
 css/css-ui/outline-001.html	PASS
 css/css-ui/outline-002.html	PASS
 css/css-ui/outline-003.html	PASS
@@ -25830,18 +25830,18 @@ css/css-ui/outline-009.html	PASS
 css/css-ui/outline-010.html	PASS
 css/css-ui/outline-011.html	PASS
 css/css-ui/outline-012.html	PASS
-css/css-ui/outline-013.html	FAIL
-css/css-ui/outline-014.html	FAIL
-css/css-ui/outline-015.html	FAIL
-css/css-ui/outline-016.html	FAIL
+css/css-ui/outline-013.html	PASS
+css/css-ui/outline-014.html	PASS
+css/css-ui/outline-015.html	PASS
+css/css-ui/outline-016.html	PASS
 css/css-ui/outline-019.html	PASS
 css/css-ui/outline-020.html	FAIL
 css/css-ui/outline-021.html	PASS
 css/css-ui/outline-022.html	PASS
 css/css-ui/outline-023.html	PASS
 css/css-ui/outline-024.html	PASS
-css/css-ui/outline-025.html	FAIL
-css/css-ui/outline-026.html	FAIL
+css/css-ui/outline-025.html	PASS
+css/css-ui/outline-026.html	PASS
 css/css-ui/outline-027.html	PASS
 css/css-ui/outline-028.html	PASS
 css/css-ui/outline-auto-width-001.html	PASS
@@ -25864,12 +25864,12 @@ css/css-ui/outline-style-012.html	PASS
 css/css-ui/outline-style-013.html	PASS
 css/css-ui/outline-style-014.html	PASS
 css/css-ui/outline-style-inherit.html	PASS
-css/css-ui/outline-svg-a-001.html	FAIL
-css/css-ui/outline-svg-g-001.html	FAIL
-css/css-ui/outline-svg-g-auto-001.html	FAIL
-css/css-ui/outline-svg-nested-svg-001.html	FAIL
+css/css-ui/outline-svg-a-001.html	PASS
+css/css-ui/outline-svg-g-001.html	PASS
+css/css-ui/outline-svg-g-auto-001.html	PASS
+css/css-ui/outline-svg-nested-svg-001.html	PASS
 css/css-ui/outline-with-001-crash.html	PASS
-css/css-ui/outline-with-padding-001.html	FAIL
+css/css-ui/outline-with-padding-001.html	PASS
 css/css-ui/parsing/box-sizing-computed.html | Property box-sizing value 'border-box'	PASS
 css/css-ui/parsing/box-sizing-computed.html | Property box-sizing value 'content-box'	PASS
 css/css-ui/parsing/box-sizing-invalid.html | e.style['box-sizing'] = "auto" should not set the property value	PASS
@@ -25880,10 +25880,10 @@ css/css-ui/parsing/box-sizing-invalid.html | e.style['box-sizing'] = "padding-bo
 css/css-ui/parsing/box-sizing-invalid.html | e.style['box-sizing'] = "view-box" should not set the property value	PASS
 css/css-ui/parsing/box-sizing-valid.html | e.style['box-sizing'] = "border-box" should set the property value	PASS
 css/css-ui/parsing/box-sizing-valid.html | e.style['box-sizing'] = "content-box" should set the property value	PASS
-css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red rgb(0, 255, 0)'	FAIL
-css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red transparent'	FAIL
+css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red rgb(0, 255, 0)'	PASS
+css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red transparent'	PASS
 css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red'	PASS
-css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'rgb(0, 255, 0) auto'	FAIL
+css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'rgb(0, 255, 0) auto'	PASS
 css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'transparent'	PASS
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "50%" should not set the property value	PASS
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "auto !" should not set the property value	PASS
@@ -25903,15 +25903,15 @@ css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "red gree
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "red green blue" should not set the property value	PASS
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "red, green" should not set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "auto" should set the property value	PASS
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor auto" should set the property value	FAIL
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor currentcolor" should set the property value	FAIL
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor auto" should set the property value	PASS
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor currentcolor" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "inherit" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "initial" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "revert" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "revert-layer" should set the property value	PASS
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "rgba(10, 20, 30, 0.4) auto" should set the property value	FAIL
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "rgba(10, 20, 30, 0.4) auto" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "rgba(10, 20, 30, 0.4)" should set the property value	PASS
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "transparent transparent" should set the property value	FAIL
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "transparent transparent" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "transparent" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "unset" should set the property value	PASS
 css/css-ui/parsing/cursor-computed.html | Property cursor value 'alias'	PASS
@@ -27731,77 +27731,77 @@ css/filter-effects/animation/css-filters-animation-opacity.html	PASS
 css/filter-effects/animation/css-filters-animation-saturate.html	PASS
 css/filter-effects/animation/css-filters-animation-sepia.html	PASS
 css/filter-effects/azimuth-and-elevation.html	PASS
-css/filter-effects/backdrop-filter-3d-transform-perspective.html	FAIL
+css/filter-effects/backdrop-filter-3d-transform-perspective.html	PASS
 css/filter-effects/backdrop-filter-backdrop-root-backdrop-filter.html	PASS
-css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html	FAIL
+css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html	PASS
 css/filter-effects/backdrop-filter-backdrop-root-clip-path.html	PASS
 css/filter-effects/backdrop-filter-backdrop-root-filter.html	PASS
 css/filter-effects/backdrop-filter-backdrop-root-mask.html	PASS
 css/filter-effects/backdrop-filter-backdrop-root-mix-blend-mode.html	PASS
 css/filter-effects/backdrop-filter-backdrop-root-opacity.html	PASS
-css/filter-effects/backdrop-filter-basic-opacity-2.html	FAIL
+css/filter-effects/backdrop-filter-basic-opacity-2.html	PASS
 css/filter-effects/backdrop-filter-basic-opacity.html	PASS
-css/filter-effects/backdrop-filter-basic.html	FAIL
+css/filter-effects/backdrop-filter-basic.html	PASS
 css/filter-effects/backdrop-filter-blur-large-value.html	FAIL
-css/filter-effects/backdrop-filter-box-shadow.html	FAIL
-css/filter-effects/backdrop-filter-clip-radius-zoom.html	FAIL
-css/filter-effects/backdrop-filter-clip-rect-2.html	FAIL
+css/filter-effects/backdrop-filter-box-shadow.html	PASS
+css/filter-effects/backdrop-filter-clip-radius-zoom.html	PASS
+css/filter-effects/backdrop-filter-clip-rect-2.html	PASS
 css/filter-effects/backdrop-filter-clip-rect.html	PASS
-css/filter-effects/backdrop-filter-clip-rounded-clip.html	FAIL
-css/filter-effects/backdrop-filter-clipped.html	FAIL
+css/filter-effects/backdrop-filter-clip-rounded-clip.html	PASS
+css/filter-effects/backdrop-filter-clipped.html	PASS
 css/filter-effects/backdrop-filter-containing-block.html	PASS
 css/filter-effects/backdrop-filter-edge-clipping.html	PASS
 css/filter-effects/backdrop-filter-edge-pixels.html	PASS
 css/filter-effects/backdrop-filter-feimage-crash.html	PASS
-css/filter-effects/backdrop-filter-fixed-clip.html	FAIL
+css/filter-effects/backdrop-filter-fixed-clip.html	PASS
 css/filter-effects/backdrop-filter-image-size-filter-size-mismatch.html	PASS
 css/filter-effects/backdrop-filter-in-transform-clip-surface.html	FAIL
-css/filter-effects/backdrop-filter-inline-positioning.html	FAIL
+css/filter-effects/backdrop-filter-inline-positioning.html	PASS
 css/filter-effects/backdrop-filter-invalid.html	PASS
-css/filter-effects/backdrop-filter-isolation-fixed.html	FAIL
-css/filter-effects/backdrop-filter-isolation-isolate.html	FAIL
-css/filter-effects/backdrop-filter-nested-3d-transform-perspective.html	FAIL
-css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html	FAIL
-css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html	FAIL
-css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html	FAIL
-css/filter-effects/backdrop-filter-nested-border-radius-clip.html	FAIL
+css/filter-effects/backdrop-filter-isolation-fixed.html	PASS
+css/filter-effects/backdrop-filter-isolation-isolate.html	PASS
+css/filter-effects/backdrop-filter-nested-3d-transform-perspective.html	PASS
+css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html	PASS
+css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html	PASS
+css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html	PASS
+css/filter-effects/backdrop-filter-nested-border-radius-clip.html	PASS
 css/filter-effects/backdrop-filter-on-transformed-layer.html	PASS
 css/filter-effects/backdrop-filter-opacity-rounded-clip.html	PASS
-css/filter-effects/backdrop-filter-over-earlier-backdrop-filter.html	FAIL
+css/filter-effects/backdrop-filter-over-earlier-backdrop-filter.html	PASS
 css/filter-effects/backdrop-filter-paint-order.html	PASS
 css/filter-effects/backdrop-filter-plus-filter-2.html	PASS
-css/filter-effects/backdrop-filter-plus-filter.html	FAIL
-css/filter-effects/backdrop-filter-plus-mask-large.html	FAIL
-css/filter-effects/backdrop-filter-plus-mask.html	FAIL
+css/filter-effects/backdrop-filter-plus-filter.html	PASS
+css/filter-effects/backdrop-filter-plus-mask-large.html	PASS
+css/filter-effects/backdrop-filter-plus-mask.html	PASS
 css/filter-effects/backdrop-filter-plus-opacity.html	PASS
-css/filter-effects/backdrop-filter-plus-will-change-opacity.html	FAIL
-css/filter-effects/backdrop-filter-reference-filter.html	PASS
+css/filter-effects/backdrop-filter-plus-will-change-opacity.html	PASS
+css/filter-effects/backdrop-filter-reference-filter.html	FAIL
 css/filter-effects/backdrop-filter-root-element.html	PASS
-css/filter-effects/backdrop-filter-scale-transform.html	FAIL
+css/filter-effects/backdrop-filter-scale-transform.html	PASS
 css/filter-effects/backdrop-filter-svg-background-image-blur.html	PASS
-css/filter-effects/backdrop-filter-svg-displacement.html	FAIL
+css/filter-effects/backdrop-filter-svg-displacement.html	PASS
 css/filter-effects/backdrop-filter-svg-foreignObject.html	FAIL
 css/filter-effects/backdrop-filter-svg.html	PASS
-css/filter-effects/backdrop-filter-transform.html	FAIL
-css/filter-effects/backdrop-filter-with-background-clip-content-box.html	FAIL
-css/filter-effects/backdrop-filter-with-background-clip-padding-box.html	FAIL
-css/filter-effects/backdrop-filter-with-mix-blend-mode-same-element.html	FAIL
+css/filter-effects/backdrop-filter-transform.html	PASS
+css/filter-effects/backdrop-filter-with-background-clip-content-box.html	PASS
+css/filter-effects/backdrop-filter-with-background-clip-padding-box.html	PASS
+css/filter-effects/backdrop-filter-with-mix-blend-mode-same-element.html	PASS
 css/filter-effects/backdrop-filter-zero-size.html	PASS
 css/filter-effects/backdrop-filters-blur-large.html	PASS
-css/filter-effects/backdrop-filters-brightness.html	FAIL
-css/filter-effects/backdrop-filters-contrast.html	FAIL
-css/filter-effects/backdrop-filters-grayscale-001.html	FAIL
-css/filter-effects/backdrop-filters-grayscale-002.html	FAIL
-css/filter-effects/backdrop-filters-grayscale-003.html	FAIL
-css/filter-effects/backdrop-filters-hue-rotate.html	FAIL
-css/filter-effects/backdrop-filters-invert.html	FAIL
+css/filter-effects/backdrop-filters-brightness.html	PASS
+css/filter-effects/backdrop-filters-contrast.html	PASS
+css/filter-effects/backdrop-filters-grayscale-001.html	PASS
+css/filter-effects/backdrop-filters-grayscale-002.html	PASS
+css/filter-effects/backdrop-filters-grayscale-003.html	PASS
+css/filter-effects/backdrop-filters-hue-rotate.html	PASS
+css/filter-effects/backdrop-filters-invert.html	PASS
 css/filter-effects/backdrop-filters-opacity.html	PASS
-css/filter-effects/backdrop-filters-saturate.html	FAIL
-css/filter-effects/backdrop-filters-sepia.html	FAIL
+css/filter-effects/backdrop-filters-saturate.html	PASS
+css/filter-effects/backdrop-filters-sepia.html	PASS
 css/filter-effects/blur-clip-border-radius.html	PASS
 css/filter-effects/blur-clip-stacking-context-001.html	PASS
 css/filter-effects/blur-clip-stacking-context-002.html	PASS
-css/filter-effects/blur-text.html	FAIL
+css/filter-effects/blur-text.html	PASS
 css/filter-effects/clip-under-filter-001.html	PASS
 css/filter-effects/clip-under-filter-002.html	PASS
 css/filter-effects/clip-under-filter-003.html	PASS
@@ -27824,7 +27824,7 @@ css/filter-effects/effect-reference-displacement-negative-scale-001.html	PASS
 css/filter-effects/effect-reference-feimage-001.html	PASS
 css/filter-effects/effect-reference-feimage-002.html	PASS
 css/filter-effects/effect-reference-feimage-004.html	PASS
-css/filter-effects/effect-reference-lighting-no-light.tentative.html	FAIL
+css/filter-effects/effect-reference-lighting-no-light.tentative.html	PASS
 css/filter-effects/effect-reference-local-url-with-base-001.html	PASS
 css/filter-effects/effect-reference-merge-no-inputs.tentative.html	PASS
 css/filter-effects/effect-reference-obb-dimensions.html	PASS
@@ -27832,14 +27832,14 @@ css/filter-effects/effect-reference-on-span.html	PASS
 css/filter-effects/effect-reference-on-transparent-element.html	PASS
 css/filter-effects/effect-reference-source-alpha-001.html	PASS
 css/filter-effects/effect-reference-source-alpha-002.html	PASS
-css/filter-effects/empty-element-with-filter-002.html	FAIL
-css/filter-effects/empty-element-with-filter-003.html	FAIL
-css/filter-effects/empty-element-with-filter-004.html	FAIL
+css/filter-effects/empty-element-with-filter-002.html	PASS
+css/filter-effects/empty-element-with-filter-003.html	PASS
+css/filter-effects/empty-element-with-filter-004.html	PASS
 css/filter-effects/empty-element-with-filter.html	PASS
 css/filter-effects/feComposite-intersection-feTile-input-svg.html	PASS
 css/filter-effects/feComposite-intersection-feTile-input.html	PASS
-css/filter-effects/feDropShadow-negative-deviation.svg	FAIL
-css/filter-effects/feGaussianBlur-negative-deviation.svg	FAIL
+css/filter-effects/feDropShadow-negative-deviation.svg	PASS
+css/filter-effects/feGaussianBlur-negative-deviation.svg	PASS
 css/filter-effects/feGaussianBlur-stdDeviation-axis-zero.html	PASS
 css/filter-effects/feImage-orientation.tentative.html	PASS
 css/filter-effects/feImage-with-hidden-container-defs.html	PASS
@@ -27852,18 +27852,18 @@ css/filter-effects/feImage-with-text-viewport-dependence.html	PASS
 css/filter-effects/fecolormatrix-negative.html	PASS
 css/filter-effects/fecolormatrix-type.html	PASS
 css/filter-effects/fecomposite-non-zero-inoffset-001.html	PASS
-css/filter-effects/feconvolve-divisor.html	FAIL
-css/filter-effects/feconvolve-region-001.html	FAIL
-css/filter-effects/feconvolve-region-002.html	FAIL
+css/filter-effects/feconvolve-divisor.html	PASS
+css/filter-effects/feconvolve-region-001.html	PASS
+css/filter-effects/feconvolve-region-002.html	PASS
 css/filter-effects/fedisplacementmap-non-uniform-transform-001.html	PASS
 css/filter-effects/feflood-with-filter-reference.html	PASS
 css/filter-effects/feimage-element-ref-geometry.html	PASS
 css/filter-effects/feimage-reference-text-with-filter-crash.html	PASS
-css/filter-effects/feimage-subregion-beyond-filter-region.html	FAIL
-css/filter-effects/feimage-svg-fragment.html	FAIL
+css/filter-effects/feimage-subregion-beyond-filter-region.html	PASS
+css/filter-effects/feimage-svg-fragment.html	PASS
 css/filter-effects/feimage-svg-preserveaspectratio-slice.html	PASS
-css/filter-effects/feimage-svg-resolution.html	FAIL
-css/filter-effects/feimage-svg-root-preserveaspectratio.html	FAIL
+css/filter-effects/feimage-svg-resolution.html	PASS
+css/filter-effects/feimage-svg-root-preserveaspectratio.html	PASS
 css/filter-effects/feimage-target-child-reference-crash.html	PASS
 css/filter-effects/filter-3d-child-behind-eye-plane.html	PASS
 css/filter-effects/filter-3d-child-in-3d-filtered-layer.html	PASS
@@ -27879,14 +27879,14 @@ css/filter-effects/filter-contrast-003.html	PASS
 css/filter-effects/filter-degenerate-layer-plane-backdrop.html	PASS
 css/filter-effects/filter-degenerate-layer-plane.html	PASS
 css/filter-effects/filter-external-001-test.html	PASS
-css/filter-effects/filter-external-002-test.html	FAIL
-css/filter-effects/filter-function/filter-function-001.html	FAIL
+css/filter-effects/filter-external-002-test.html	PASS
+css/filter-effects/filter-function/filter-function-001.html	PASS
 css/filter-effects/filter-function/filter-function-002.html	PASS
 css/filter-effects/filter-function/filter-function-003.html	PASS
 css/filter-effects/filter-function/filter-function-004.html	PASS
-css/filter-effects/filter-function/filter-function-005.html	FAIL
+css/filter-effects/filter-function/filter-function-005.html	PASS
 css/filter-effects/filter-function/filter-function-006.html	FAIL
-css/filter-effects/filter-function/filter-function-007.html	FAIL
+css/filter-effects/filter-function/filter-function-007.html	PASS
 css/filter-effects/filter-function/filter-function-008.html	FAIL
 css/filter-effects/filter-function/filter-function-conic-gradient.html	PASS
 css/filter-effects/filter-function/filter-function-linear-gradient.html	PASS
@@ -27901,8 +27901,8 @@ css/filter-effects/filter-grayscale-004.html	PASS
 css/filter-effects/filter-grayscale-005.html	PASS
 css/filter-effects/filter-hue_rotate-001-test.html	PASS
 css/filter-effects/filter-hue_rotate-002-test.html	PASS
-css/filter-effects/filter-in-3d-transformed-ancestor-child-crossing-eye-plane.html	FAIL
-css/filter-effects/filter-in-3d-transformed-ancestor-child-near-eye-plane.html	FAIL
+css/filter-effects/filter-in-3d-transformed-ancestor-child-crossing-eye-plane.html	PASS
+css/filter-effects/filter-in-3d-transformed-ancestor-child-near-eye-plane.html	PASS
 css/filter-effects/filter-in-3d-transformed-ancestor.html	PASS
 css/filter-effects/filter-invalid.html	PASS
 css/filter-effects/filter-invert-001-test.html	PASS
@@ -27911,11 +27911,11 @@ css/filter-effects/filter-outsets-clipped-by-document-edge.html	PASS
 css/filter-effects/filter-outsets-do-not-escape-ancestor-clip.html	PASS
 css/filter-effects/filter-overflow-transformed-child-001.html	PASS
 css/filter-effects/filter-region-calc-001.html	FAIL
-css/filter-effects/filter-region-html-content-viewport.tentative.html	FAIL
+css/filter-effects/filter-region-html-content-viewport.tentative.html	PASS
 css/filter-effects/filter-region-negative-positioned-child-001.html	PASS
-css/filter-effects/filter-region-transformed-child-001.html	FAIL
+css/filter-effects/filter-region-transformed-child-001.html	PASS
 css/filter-effects/filter-region-transformed-composited-child-001.html	PASS
-css/filter-effects/filter-region-units-001.html	FAIL
+css/filter-effects/filter-region-units-001.html	PASS
 css/filter-effects/filter-saturate-001-test.html	PASS
 css/filter-effects/filter-scale-001.html	PASS
 css/filter-effects/filter-scaling-001.html	PASS
@@ -27924,7 +27924,7 @@ css/filter-effects/filter-svg-background-image-blur.html	PASS
 css/filter-effects/filter-target-offscreen-below-viewport-001.html	PASS
 css/filter-effects/filter-target-offscreen-below-viewport-002.html	PASS
 css/filter-effects/filter-target-offscreen-below-viewport-003.html	PASS
-css/filter-effects/filter-turbulence-invalid-001.html	FAIL
+css/filter-effects/filter-turbulence-invalid-001.html	PASS
 css/filter-effects/filter-unbounded-child-in-layer-plane.html	PASS
 css/filter-effects/filter-url-to-non-existent-filter-001.html	PASS
 css/filter-effects/filter-with-mix-blend-mode.html	PASS
@@ -27945,21 +27945,21 @@ css/filter-effects/fixed-pos-filter-clip-001.html	PASS
 css/filter-effects/fixed-pos-filter-clip-002.html	PASS
 css/filter-effects/grayscale-clip-border-radius.html	PASS
 css/filter-effects/hidpi-invert-filter-background.html	PASS
-css/filter-effects/invert-scale.html	FAIL
+css/filter-effects/invert-scale.html	PASS
 css/filter-effects/kernel-unit-length-001.html	PASS
 css/filter-effects/kernel-unit-length-002.html	PASS
 css/filter-effects/lighting-region.html	PASS
 css/filter-effects/limiting-cone-angle.html	PASS
 css/filter-effects/morphology-mirrored.html	PASS
 css/filter-effects/root-element-with-opacity-filter-001.html	FAIL
-css/filter-effects/svg-data-uri-filter-resource.html	FAIL
+css/filter-effects/svg-data-uri-filter-resource.html	PASS
 css/filter-effects/svg-empty-element-with-filter-001.html	PASS
-css/filter-effects/svg-empty-hidden-foreignobject-with-filter-001.html	FAIL
-css/filter-effects/svg-external-filter-resource.html	FAIL
+css/filter-effects/svg-empty-hidden-foreignobject-with-filter-001.html	PASS
+css/filter-effects/svg-external-filter-resource.html	PASS
 css/filter-effects/svg-feflood-001.html	PASS
 css/filter-effects/svg-feimage-001.html	PASS
-css/filter-effects/svg-feimage-002.html	FAIL
-css/filter-effects/svg-feimage-003.html	FAIL
+css/filter-effects/svg-feimage-002.html	PASS
+css/filter-effects/svg-feimage-003.html	PASS
 css/filter-effects/svg-feimage-004.html	PASS
 css/filter-effects/svg-feimage-005.html	PASS
 css/filter-effects/svg-feoffset-001.html	PASS
@@ -27969,17 +27969,17 @@ css/filter-effects/svg-filter-primitive-units-user-space.html	PASS
 css/filter-effects/svg-filter-vs-clip-path.html	PASS
 css/filter-effects/svg-filter-vs-mask.html	PASS
 css/filter-effects/svg-image-root-filter.html	PASS
-css/filter-effects/svg-multiple-filter-functions.html	FAIL
+css/filter-effects/svg-multiple-filter-functions.html	PASS
 css/filter-effects/svg-relative-urls-002.html	PASS
-css/filter-effects/svg-shorthand-drop-shadow-001.html	FAIL
-css/filter-effects/svg-shorthand-hue-rotate-001.html	FAIL
+css/filter-effects/svg-shorthand-drop-shadow-001.html	PASS
+css/filter-effects/svg-shorthand-hue-rotate-001.html	PASS
 css/filter-effects/svg-unknown-input-001.html	PASS
 css/filter-effects/svg-unknown-input-002.html	PASS
-css/filter-effects/svg-visibility-hidden-element-with-filter-001.html	FAIL
+css/filter-effects/svg-visibility-hidden-element-with-filter-001.html	PASS
 css/filter-effects/svg-visibility-hidden-element-with-filter-002.html	FAIL
 css/filter-effects/svg-visibility-hidden-element-with-filter-003.html	PASS
-css/filter-effects/tainting-css-dropshadow-001.html	FAIL
-css/filter-effects/tainting-css-dropshadow-currentcolor.html	FAIL
+css/filter-effects/tainting-css-dropshadow-001.html	PASS
+css/filter-effects/tainting-css-dropshadow-currentcolor.html	PASS
 css/filter-effects/tainting-feblend-001.html	PASS
 css/filter-effects/tainting-feblend-002.html	PASS
 css/filter-effects/tainting-fecomponenttransfer-001.html	PASS
@@ -28019,7 +28019,7 @@ css/filter-effects/tainting-fespecularlighting-003.html	PASS
 css/filter-effects/tainting-fespecularlighting-004.html	PASS
 css/filter-effects/tainting-fetile-001.html	PASS
 css/filter-effects/tainting-fetile-002.html	PASS
-css/filter-effects/visibility-hidden-element-with-filter-001.html	FAIL
+css/filter-effects/visibility-hidden-element-with-filter-001.html	PASS
 css/filter-effects/will-change-blur-filter-under-clip.html	PASS
 css/mediaqueries/aspect-ratio-001.html	PASS
 css/mediaqueries/aspect-ratio-002.html	PASS
@@ -32002,38 +32002,38 @@ html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><h
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><optgroup><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><hr>	PASS
 html/syntax/parsing/resources/webkit02.dat | <table><tr><td><select><option><optgroup><hr>	PASS
-png/cICP-wins.html	FAIL
+png/cICP-wins.html	PASS
 png/errors/unknown-ancillary-error-recovery-2.html	PASS
-png/errors/unknown-ancillary-error-recovery.html	FAIL
-png/progressive/1bit_19x13-progressive.html	FAIL
-png/progressive/I16_37x23-progressive.html	FAIL
-png/progressive/I16_3x5-hdr-progressive.html	FAIL
-png/progressive/I16_3x5-progressive.html	FAIL
-png/progressive/I16_5x3-progressive.html	FAIL
-png/progressive/I16_64x64-progressive.html	FAIL
-png/progressive/L_37x23-progressive.html	FAIL
-png/progressive/L_3x5-progressive.html	FAIL
-png/progressive/L_5x3-progressive.html	FAIL
-png/progressive/L_64x64-progressive.html	FAIL
-png/progressive/P_37x23-hdr-progressive.html	FAIL
-png/progressive/P_37x23-progressive.html	FAIL
-png/progressive/P_3x5-progressive.html	FAIL
-png/progressive/P_5x3-progressive.html	FAIL
-png/progressive/P_64x64-progressive.html	FAIL
-png/progressive/Ptrns_21x17-hdr-progressive.html	FAIL
-png/progressive/Ptrns_21x17-progressive.html	FAIL
-png/progressive/RGBA_37x23-progressive.html	FAIL
-png/progressive/RGBA_3x5-progressive.html	FAIL
-png/progressive/RGBA_5x3-progressive.html	FAIL
-png/progressive/RGBA_64x64-hdr-progressive.html	FAIL
-png/progressive/RGBA_64x64-progressive.html	FAIL
-png/progressive/RGB_37x23-hdr-progressive.html	FAIL
-png/progressive/RGB_37x23-progressive.html	FAIL
-png/progressive/RGB_3x5-progressive.html	FAIL
-png/progressive/RGB_5x3-progressive.html	FAIL
-png/progressive/RGB_64x64-progressive.html	FAIL
-png/progressive/RGBflat_40x40-progressive.html	FAIL
-png/progressive/RGBgradient_64x64-progressive.html	FAIL
+png/errors/unknown-ancillary-error-recovery.html	PASS
+png/progressive/1bit_19x13-progressive.html	PASS
+png/progressive/I16_37x23-progressive.html	PASS
+png/progressive/I16_3x5-hdr-progressive.html	PASS
+png/progressive/I16_3x5-progressive.html	PASS
+png/progressive/I16_5x3-progressive.html	PASS
+png/progressive/I16_64x64-progressive.html	PASS
+png/progressive/L_37x23-progressive.html	PASS
+png/progressive/L_3x5-progressive.html	PASS
+png/progressive/L_5x3-progressive.html	PASS
+png/progressive/L_64x64-progressive.html	PASS
+png/progressive/P_37x23-hdr-progressive.html	PASS
+png/progressive/P_37x23-progressive.html	PASS
+png/progressive/P_3x5-progressive.html	PASS
+png/progressive/P_5x3-progressive.html	PASS
+png/progressive/P_64x64-progressive.html	PASS
+png/progressive/Ptrns_21x17-hdr-progressive.html	PASS
+png/progressive/Ptrns_21x17-progressive.html	PASS
+png/progressive/RGBA_37x23-progressive.html	PASS
+png/progressive/RGBA_3x5-progressive.html	PASS
+png/progressive/RGBA_5x3-progressive.html	PASS
+png/progressive/RGBA_64x64-hdr-progressive.html	PASS
+png/progressive/RGBA_64x64-progressive.html	PASS
+png/progressive/RGB_37x23-hdr-progressive.html	PASS
+png/progressive/RGB_37x23-progressive.html	PASS
+png/progressive/RGB_3x5-progressive.html	PASS
+png/progressive/RGB_5x3-progressive.html	PASS
+png/progressive/RGB_64x64-progressive.html	PASS
+png/progressive/RGBflat_40x40-progressive.html	PASS
+png/progressive/RGBgradient_64x64-progressive.html	PASS
 quirks/body-fill-html-quirk-intrinsic-crash.html	PASS
 quirks/body-fills-html-quirk-float.html	PASS
 quirks/body-fills-html-quirk-inline.html	PASS
@@ -32652,10 +32652,10 @@ svg/painting/parsing/text-rendering-valid.svg | e.style['text-rendering'] = "opt
 svg/painting/reftests/display-none-mask.html	FAIL
 svg/painting/reftests/fallback-001.svg	PASS
 svg/painting/reftests/fallback-002.svg	PASS
-svg/painting/reftests/gradient-external-reference.svg	FAIL
+svg/painting/reftests/gradient-external-reference.svg	PASS
 svg/painting/reftests/large-transform-001.html	PASS
-svg/painting/reftests/marker-data-uri-reference.svg	FAIL
-svg/painting/reftests/marker-external-reference.svg	FAIL
+svg/painting/reftests/marker-data-uri-reference.svg	PASS
+svg/painting/reftests/marker-external-reference.svg	PASS
 svg/painting/reftests/marker-implicit-subpaths.html	PASS
 svg/painting/reftests/marker-orient-auto-closepath.svg	PASS
 svg/painting/reftests/marker-path-001.svg	PASS
@@ -32739,7 +32739,7 @@ svg/painting/reftests/paint-order-001.svg	PASS
 svg/painting/reftests/paint-order-002.svg	PASS
 svg/painting/reftests/paint-order-003.svg	PASS
 svg/painting/reftests/paint-order-text-decorations.svg	PASS
-svg/painting/reftests/pattern-external-reference.svg	FAIL
+svg/painting/reftests/pattern-external-reference.svg	PASS
 svg/painting/reftests/percentage-attribute.svg	FAIL
 svg/painting/reftests/percentage.svg	FAIL
 svg/painting/reftests/small-nested-viewbox.html	PASS
@@ -32755,10 +32755,10 @@ svg/painting/will-change-under-mask.html	PASS
 svg/path/bearing/absolute.svg	FAIL
 svg/path/bearing/relative.svg	FAIL
 svg/path/bearing/zero.svg	FAIL
-svg/path/distance/path-length-css-overrides-presentation-attribute.tentative.svg	FAIL
-svg/path/distance/path-length-css-property.tentative.svg	FAIL
-svg/path/distance/path-length-css-zero.tentative.svg	FAIL
-svg/path/distance/path-length-css-zoom.tentative.svg	FAIL
+svg/path/distance/path-length-css-overrides-presentation-attribute.tentative.svg	PASS
+svg/path/distance/path-length-css-property.tentative.svg	PASS
+svg/path/distance/path-length-css-zero.tentative.svg	PASS
+svg/path/distance/path-length-css-zoom.tentative.svg	PASS
 svg/path/distance/pathLength-positive-percentage.svg	PASS
 svg/path/distance/pathLength-positive.svg	PASS
 svg/path/distance/pathLength-zero-percentage.svg	PASS
@@ -32768,13 +32768,13 @@ svg/path/distance/pathlength-path-zero.svg	PASS
 svg/path/distance/pathlength-path.svg	PASS
 svg/path/distance/pathlength-rect.svg	PASS
 svg/path/error-handling/render-until-error.svg	PASS
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '0'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '100px'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '10em'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '2rem'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(-1px)'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(1px + 2px)'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'none'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '0'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '100px'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '10em'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '2rem'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(-1px)'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(1px + 2px)'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'none'	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-0.5" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-1" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-10px" should not set the property value	PASS
@@ -32788,13 +32788,13 @@ svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "a
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "calc(10px + 5%)" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "calc(infinity)" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "none 1" should not set the property value	PASS
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "0" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "100px" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "10em" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "2rem" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(10px + 2em)" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(1px + 2px)" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "none" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "0" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "100px" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "10em" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "2rem" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(10px + 2em)" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(1px + 2px)" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "none" should set the property value	PASS
 svg/path/property/d-none.svg	FAIL
 svg/path/property/marker-path.svg	FAIL
 svg/path/property/mpath.svg	FAIL
@@ -33254,8 +33254,8 @@ web-animations/animation-model/animation-types/accumulation-per-property-001.htm
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-top-style: "solid" onto "dotted"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-top-width: length	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-top-width: length of rem	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "clone" onto "slice"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "slice" onto "clone"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "clone" onto "slice"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "slice" onto "clone"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-shadow: shadow	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-sizing: "border-box" onto "content-box"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-sizing: "content-box" onto "border-box"	PASS
@@ -33438,10 +33438,10 @@ web-animations/animation-model/animation-types/accumulation-per-property-001.htm
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | hyphens: "none" onto "manual"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | image-orientation: "from-image" onto "none"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | image-orientation: "none" onto "from-image"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "auto" onto "disabled"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "disabled" onto "auto"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "1 2" onto "3 4"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "3 4" onto "1 2"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "auto" onto "disabled"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "disabled" onto "auto"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "1 2" onto "3 4"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "3 4" onto "1 2"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | isolation: "auto" onto "isolate"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | isolation: "isolate" onto "auto"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | justify-content: "end" onto "start"	PASS
@@ -33550,8 +33550,8 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | page-break-inside: "avoid" onto "auto"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | paint-order: "fill" onto "stroke"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | paint-order: "stroke" onto "fill"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length of rem	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length of rem	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | perspective-origin: length pair	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | perspective-origin: length pair of rem	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | perspective: length	PASS
@@ -33828,8 +33828,8 @@ web-animations/animation-model/animation-types/addition-per-property-001.html | 
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-top-style: "solid" onto "dotted"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-top-width: length	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-top-width: length of rem	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "clone" onto "slice"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "slice" onto "clone"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "clone" onto "slice"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "slice" onto "clone"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | box-shadow: shadow	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | box-sizing: "border-box" onto "content-box"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | box-sizing: "content-box" onto "border-box"	PASS
@@ -34012,10 +34012,10 @@ web-animations/animation-model/animation-types/addition-per-property-001.html | 
 web-animations/animation-model/animation-types/addition-per-property-001.html | hyphens: "none" onto "manual"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | image-orientation: "from-image" onto "none"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | image-orientation: "none" onto "from-image"	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "auto" onto "disabled"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "disabled" onto "auto"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "1 2" onto "3 4"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "3 4" onto "1 2"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "auto" onto "disabled"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "disabled" onto "auto"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "1 2" onto "3 4"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "3 4" onto "1 2"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | isolation: "auto" onto "isolate"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | isolation: "isolate" onto "auto"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | justify-content: "end" onto "start"	PASS
@@ -34124,8 +34124,8 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | page-break-inside: "avoid" onto "auto"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | paint-order: "fill" onto "stroke"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | paint-order: "stroke" onto "fill"	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length of rem	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length of rem	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | perspective-origin: length pair	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | perspective-origin: length pair of rem	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | perspective: length	PASS
@@ -34433,9 +34433,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-top-style uses discrete animation when animating between "dotted" and "solid" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-top-width supports animating as a length	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-top-width supports animating as a length of rem	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-shadow: from none to other	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-shadow: from other to none	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-shadow: mismatched list length (from longer to shorter)	PASS
@@ -34690,12 +34690,12 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | image-orientation uses discrete animation when animating between "none" and "from-image" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | image-orientation uses discrete animation when animating between "none" and "from-image" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | image-orientation uses discrete animation when animating between "none" and "from-image" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | isolation uses discrete animation when animating between "auto" and "isolate" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | isolation uses discrete animation when animating between "auto" and "isolate" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | isolation uses discrete animation when animating between "auto" and "isolate" with linear easing	PASS
@@ -34832,8 +34832,8 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | paint-order uses discrete animation when animating between "fill" and "stroke" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | paint-order uses discrete animation when animating between "fill" and "stroke" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | paint-order uses discrete animation when animating between "fill" and "stroke" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length of rem	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length of rem	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | perspective supports animating as a length	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | perspective supports animating as a length of rem	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | perspective-origin supports animating as a length pair	PASS

@@ -32,6 +32,7 @@
 #include <WebCore/StyleColor.h>
 #include <WebCore/StyleOpacity.h>
 #include <WebCore/StyleSVGBaselineShift.h>
+#include <WebCore/StyleSVGPathLength.h>
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 
@@ -55,6 +56,7 @@ public:
     Color floodColor;
     Color lightingColor;
     SVGBaselineShift baselineShift;
+    SVGPathLength pathLength;
 
 private:
     SVGNonInheritedMiscData();

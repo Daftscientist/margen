@@ -41,8 +41,11 @@ typedef struct margen_window margen_window;
  * An engine a window runs, named by the highest stage it adds. Without engines a window has the DOM only. A member
  * that needs an engine the window does not run fails with MARGEN_NOT_SUPPORTED_ERR, naming the engine.
  *   MARGEN_ENGINE_STYLE    computed styles (getComputedStyle), from the cssstyle crate
- *   MARGEN_ENGINE_LAYOUT   geometry, from the boxlayout crate; it needs MARGEN_ENGINE_STYLE. Not part of this library
- *                          yet: asking for it fails with MARGEN_NOT_SUPPORTED_ERR.
+ *   MARGEN_ENGINE_LAYOUT   geometry (getBoundingClientRect, offsetTop, clientWidth, ...: margen/cssom_view.h), from the
+ *                          boxlayout crate; it needs MARGEN_ENGINE_STYLE. The document is laid out when geometry is
+ *                          asked for, and again after it changed. A document with content the engine cannot lay out yet
+ *                          (a flex container, for example) makes those members fail with MARGEN_NOT_SUPPORTED_ERR and a
+ *                          message that names it.
  * Unknown values are refused with MARGEN_TYPE_ERROR.
  */
 typedef int32_t margen_engine;

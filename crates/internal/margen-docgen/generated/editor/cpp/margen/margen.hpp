@@ -1386,7 +1386,7 @@ public:
 /**
  * The `DOMMatrixReadOnly` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html
  * @see https://drafts.fxtf.org/geometry/#interface-dommatrixreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrixReadOnly
  */
@@ -1395,369 +1395,287 @@ public:
     /**
      * The `constructor` constructor of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#constructor
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-dommatrixreadonly
      */
     DOMMatrixReadOnly(const Document& document, std::optional<std::variant<std::string_view, std::vector<double>>> init = std::nullopt);
     /**
      * The `fromMatrix` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#fromMatrix
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-frommatrix
      */
     static DOMMatrixReadOnly from_matrix(const DOMMatrixInit& other = {});
     /**
      * The `a` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#a
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-a
      */
     double a() const;
     /**
      * The `b` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#b
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-b
      */
     double b() const;
     /**
      * The `c` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#c
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-c
      */
     double c() const;
     /**
      * The `d` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#d
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-d
      */
     double d() const;
     /**
      * The `e` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#e
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-e
      */
     double e() const;
     /**
      * The `f` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#f
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-f
      */
     double f() const;
     /**
      * The `m11` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m11
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m11
      */
     double m11() const;
     /**
      * The `m12` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m12
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m12
      */
     double m12() const;
     /**
      * The `m13` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m13
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m13
      */
     double m13() const;
     /**
      * The `m14` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m14
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m14
      */
     double m14() const;
     /**
      * The `m21` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m21
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m21
      */
     double m21() const;
     /**
      * The `m22` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m22
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m22
      */
     double m22() const;
     /**
      * The `m23` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m23
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m23
      */
     double m23() const;
     /**
      * The `m24` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m24
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m24
      */
     double m24() const;
     /**
      * The `m31` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m31
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m31
      */
     double m31() const;
     /**
      * The `m32` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m32
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m32
      */
     double m32() const;
     /**
      * The `m33` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m33
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m33
      */
     double m33() const;
     /**
      * The `m34` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m34
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m34
      */
     double m34() const;
     /**
      * The `m41` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m41
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m41
      */
     double m41() const;
     /**
      * The `m42` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m42
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m42
      */
     double m42() const;
     /**
      * The `m43` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m43
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m43
      */
     double m43() const;
     /**
      * The `m44` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m44
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m44
      */
     double m44() const;
     /**
      * The `is2D` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#is2D
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-is2d
      */
     bool is_2d() const;
     /**
      * The `isIdentity` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#isIdentity
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-isidentity
      */
     bool is_identity() const;
     /**
      * The `translate` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#translate
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-translate
      */
     DOMMatrix translate(double tx = 0.0, double ty = 0.0, double tz = 0.0);
     /**
      * The `scale` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#scale
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale
      */
     DOMMatrix scale(double scale_x = 1.0, std::optional<double> scale_y = std::nullopt, double scale_z = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `scale3d` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#scale3d
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale3d
      */
     DOMMatrix scale3d(double scale = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `scaleNonUniform` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#scaleNonUniform
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scalenonuniform
      */
     DOMMatrix scale_non_uniform(double scale_x = 1.0, double scale_y = 1.0);
     /**
      * The `rotate` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#rotate
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotate
      */
     DOMMatrix rotate(double rot_x = 0.0, std::optional<double> rot_y = std::nullopt, std::optional<double> rot_z = std::nullopt);
     /**
      * The `rotateFromVector` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#rotateFromVector
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotatefromvector
      */
     DOMMatrix rotate_from_vector(double x = 0.0, double y = 0.0);
     /**
      * The `rotateAxisAngle` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#rotateAxisAngle
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotateaxisangle
      */
     DOMMatrix rotate_axis_angle(double x = 0.0, double y = 0.0, double z = 0.0, double angle = 0.0);
     /**
      * The `skewX` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#skewX
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewx
      */
     DOMMatrix skew_x(double sx = 0.0);
     /**
      * The `skewY` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#skewY
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewy
      */
     DOMMatrix skew_y(double sy = 0.0);
     /**
      * The `multiply` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#multiply
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-multiply
      */
     DOMMatrix multiply(const DOMMatrixInit& other = {});
     /**
      * The `flipX` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#flipX
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipx
      */
     DOMMatrix flip_x();
     /**
      * The `flipY` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#flipY
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipy
      */
     DOMMatrix flip_y();
     /**
      * The `inverse` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#inverse
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-inverse
      */
     DOMMatrix inverse();
     /**
      * The `transformPoint` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#transformPoint
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-transformpoint
      */
     DOMPoint transform_point(const DOMPointInit& point = {});
     /**
      * The `toString` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#toString
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-tostring
      */
     std::string to_string();
@@ -1766,7 +1684,7 @@ public:
 /**
  * The `DOMPointReadOnly` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html
  * @see https://drafts.fxtf.org/geometry/#interface-dompointreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPointReadOnly
  */
@@ -1775,63 +1693,49 @@ public:
     /**
      * The `constructor` constructor of `DOMPointReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#constructor
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-dompointreadonly
      */
     DOMPointReadOnly(double x = 0.0, double y = 0.0, double z = 0.0, double w = 1.0);
     /**
      * The `fromPoint` method of `DOMPointReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#fromPoint
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-frompoint
      */
     static DOMPointReadOnly from_point(const DOMPointInit& other = {});
     /**
      * The `x` property of `DOMPointReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#x
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-x
      */
     double x() const;
     /**
      * The `y` property of `DOMPointReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#y
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-y
      */
     double y() const;
     /**
      * The `z` property of `DOMPointReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#z
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-z
      */
     double z() const;
     /**
      * The `w` property of `DOMPointReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#w
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-w
      */
     double w() const;
     /**
      * The `matrixTransform` method of `DOMPointReadOnly`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#matrixTransform
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-matrixtransform
      */
     DOMPoint matrix_transform(const DOMMatrixInit& matrix = {});
@@ -1840,7 +1744,7 @@ public:
 /**
  * The `DOMQuad` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html
  * @see https://drafts.fxtf.org/geometry/#interface-domquad
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMQuad
  */
@@ -1849,72 +1753,56 @@ public:
     /**
      * The `constructor` constructor of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#constructor
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-domquad
      */
     DOMQuad(const DOMPointInit& p1 = {}, const DOMPointInit& p2 = {}, const DOMPointInit& p3 = {}, const DOMPointInit& p4 = {});
     /**
      * The `fromRect` method of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#fromRect
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromrect
      */
     static DOMQuad from_rect(const DOMRectInit& other = {});
     /**
      * The `fromQuad` method of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#fromQuad
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromquad
      */
     static DOMQuad from_quad(const DOMQuadInit& other = {});
     /**
      * The `p1` property of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p1
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p1
      */
     DOMPoint p1() const;
     /**
      * The `p2` property of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p2
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p2
      */
     DOMPoint p2() const;
     /**
      * The `p3` property of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p3
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p3
      */
     DOMPoint p3() const;
     /**
      * The `p4` property of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p4
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p4
      */
     DOMPoint p4() const;
     /**
      * The `getBounds` method of `DOMQuad`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#getBounds
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-getbounds
      */
     DOMRect get_bounds();
@@ -1923,7 +1811,7 @@ public:
 /**
  * The `DOMRectList` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectList.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrectlist
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectList
  */
@@ -1934,7 +1822,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectList.html#length
      * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-length
      */
     std::uint32_t length() const;
@@ -1943,7 +1831,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectList.html#item
      * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-item
      */
     std::optional<DOMRect> item(std::uint32_t index);
@@ -1958,11 +1846,11 @@ public:
  *
  * @par Example
  * ```cpp
- * auto rect = margen::DOMRectReadOnly(10.0, 20.0, 100.0, 50.0);
+ * auto rect = margen::DOMRectReadOnly::create(10.0, 20.0, 100.0, 50.0);
  * auto right = rect.right();
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrectreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly
  */
@@ -1971,24 +1859,20 @@ public:
     /**
      * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return a new rectangle.
      *
      * @par Example
      * ```cpp
-     * auto rect = margen::DOMRectReadOnly(10.0, 20.0, 100.0, 50.0);
+     * auto rect = margen::DOMRectReadOnly::create(10.0, 20.0, 100.0, 50.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#constructor
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
      */
     DOMRectReadOnly(double x = 0.0, double y = 0.0, double width = 0.0, double height = 0.0);
     /**
      * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return a new rectangle.
      *
@@ -1997,15 +1881,13 @@ public:
      * auto rect = margen::DOMRectReadOnly::from_rect({ .x = 10, .y = 20, .width = 100, .height = 50 });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#fromRect
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
      */
     static DOMRectReadOnly from_rect(const DOMRectInit& other = {});
     /**
      * The horizontal position of the rectangle's origin, in CSS pixels.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the position.
      *
@@ -2014,15 +1896,13 @@ public:
      * auto x = rect.x();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#x
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
      */
     double x() const;
     /**
      * The vertical position of the rectangle's origin, in CSS pixels.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the position.
      *
@@ -2031,15 +1911,13 @@ public:
      * auto y = rect.y();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#y
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
      */
     double y() const;
     /**
      * The width in CSS pixels; negative if the rectangle extends left of its origin.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the width.
      *
@@ -2048,15 +1926,13 @@ public:
      * auto width = rect.width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#width
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
      */
     double width() const;
     /**
      * The height in CSS pixels; negative if the rectangle extends above its origin.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the height.
      *
@@ -2065,15 +1941,13 @@ public:
      * auto height = rect.height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#height
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
      */
     double height() const;
     /**
      * The top edge: the smaller of `y` and `y + height`.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the edge's position.
      *
@@ -2082,15 +1956,13 @@ public:
      * auto top = rect.top();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#top
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
      */
     double top() const;
     /**
      * The right edge: the larger of `x` and `x + width`.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the edge's position.
      *
@@ -2099,15 +1971,13 @@ public:
      * auto right = rect.right();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#right
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
      */
     double right() const;
     /**
      * The bottom edge: the larger of `y` and `y + height`.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the edge's position.
      *
@@ -2116,15 +1986,13 @@ public:
      * auto bottom = rect.bottom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#bottom
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
      */
     double bottom() const;
     /**
      * The left edge: the smaller of `x` and `x + width`.
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return the edge's position.
      *
@@ -2133,7 +2001,7 @@ public:
      * auto left = rect.left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#left
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
      */
@@ -5412,7 +5280,7 @@ public:
 /**
  * The `DOMMatrix` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html
  * @see https://drafts.fxtf.org/geometry/#interface-dommatrix
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix
  */
@@ -5421,522 +5289,406 @@ public:
     /**
      * The `constructor` constructor of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#constructor
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-dommatrix
      */
     DOMMatrix(const Document& document, std::optional<std::variant<std::string_view, std::vector<double>>> init = std::nullopt);
     /**
      * The `fromMatrix` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#fromMatrix
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-frommatrix
      */
     static DOMMatrix from_matrix(const DOMMatrixInit& other = {});
     /**
      * The `a` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#a
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-a
      */
     double a() const;
     /**
      * The `a` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#a
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-a
      */
     void set_a(double value);
     /**
      * The `b` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#b
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-b
      */
     double b() const;
     /**
      * The `b` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#b
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-b
      */
     void set_b(double value);
     /**
      * The `c` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#c
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-c
      */
     double c() const;
     /**
      * The `c` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#c
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-c
      */
     void set_c(double value);
     /**
      * The `d` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#d
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-d
      */
     double d() const;
     /**
      * The `d` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#d
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-d
      */
     void set_d(double value);
     /**
      * The `e` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#e
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-e
      */
     double e() const;
     /**
      * The `e` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#e
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-e
      */
     void set_e(double value);
     /**
      * The `f` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#f
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-f
      */
     double f() const;
     /**
      * The `f` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#f
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-f
      */
     void set_f(double value);
     /**
      * The `m11` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m11
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
      */
     double m11() const;
     /**
      * The `m11` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m11
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
      */
     void set_m11(double value);
     /**
      * The `m12` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m12
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
      */
     double m12() const;
     /**
      * The `m12` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m12
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
      */
     void set_m12(double value);
     /**
      * The `m13` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m13
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
      */
     double m13() const;
     /**
      * The `m13` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m13
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
      */
     void set_m13(double value);
     /**
      * The `m14` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m14
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
      */
     double m14() const;
     /**
      * The `m14` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m14
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
      */
     void set_m14(double value);
     /**
      * The `m21` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m21
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
      */
     double m21() const;
     /**
      * The `m21` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m21
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
      */
     void set_m21(double value);
     /**
      * The `m22` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m22
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
      */
     double m22() const;
     /**
      * The `m22` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m22
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
      */
     void set_m22(double value);
     /**
      * The `m23` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m23
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
      */
     double m23() const;
     /**
      * The `m23` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m23
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
      */
     void set_m23(double value);
     /**
      * The `m24` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m24
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
      */
     double m24() const;
     /**
      * The `m24` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m24
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
      */
     void set_m24(double value);
     /**
      * The `m31` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m31
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
      */
     double m31() const;
     /**
      * The `m31` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m31
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
      */
     void set_m31(double value);
     /**
      * The `m32` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m32
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
      */
     double m32() const;
     /**
      * The `m32` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m32
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
      */
     void set_m32(double value);
     /**
      * The `m33` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m33
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
      */
     double m33() const;
     /**
      * The `m33` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m33
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
      */
     void set_m33(double value);
     /**
      * The `m34` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m34
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
      */
     double m34() const;
     /**
      * The `m34` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m34
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
      */
     void set_m34(double value);
     /**
      * The `m41` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m41
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
      */
     double m41() const;
     /**
      * The `m41` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m41
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
      */
     void set_m41(double value);
     /**
      * The `m42` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m42
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
      */
     double m42() const;
     /**
      * The `m42` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m42
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
      */
     void set_m42(double value);
     /**
      * The `m43` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m43
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
      */
     double m43() const;
     /**
      * The `m43` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m43
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
      */
     void set_m43(double value);
     /**
      * The `m44` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m44
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
      */
     double m44() const;
     /**
      * The `m44` property of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m44
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
      */
     void set_m44(double value);
     /**
      * The `multiplySelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#multiplySelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-multiplyself
      */
     DOMMatrix multiply_self(const DOMMatrixInit& other = {});
     /**
      * The `preMultiplySelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#preMultiplySelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-premultiplyself
      */
     DOMMatrix pre_multiply_self(const DOMMatrixInit& other = {});
     /**
      * The `translateSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#translateSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-translateself
      */
     DOMMatrix translate_self(double tx = 0.0, double ty = 0.0, double tz = 0.0);
     /**
      * The `scaleSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#scaleSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scaleself
      */
     DOMMatrix scale_self(double scale_x = 1.0, std::optional<double> scale_y = std::nullopt, double scale_z = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `scale3dSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#scale3dSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scale3dself
      */
     DOMMatrix scale3d_self(double scale = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `rotateSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#rotateSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateself
      */
     DOMMatrix rotate_self(double rot_x = 0.0, std::optional<double> rot_y = std::nullopt, std::optional<double> rot_z = std::nullopt);
     /**
      * The `rotateFromVectorSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#rotateFromVectorSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotatefromvectorself
      */
     DOMMatrix rotate_from_vector_self(double x = 0.0, double y = 0.0);
     /**
      * The `rotateAxisAngleSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#rotateAxisAngleSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateaxisangleself
      */
     DOMMatrix rotate_axis_angle_self(double x = 0.0, double y = 0.0, double z = 0.0, double angle = 0.0);
     /**
      * The `skewXSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#skewXSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewxself
      */
     DOMMatrix skew_x_self(double sx = 0.0);
     /**
      * The `skewYSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#skewYSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewyself
      */
     DOMMatrix skew_y_self(double sy = 0.0);
     /**
      * The `invertSelf` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#invertSelf
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-invertself
      */
     DOMMatrix invert_self();
     /**
      * The `setMatrixValue` method of `DOMMatrix`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#setMatrixValue
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-setmatrixvalue
      */
     DOMMatrix set_matrix_value(const Document& document, std::string_view transform_list);
@@ -5945,7 +5697,7 @@ public:
 /**
  * The `DOMPoint` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html
  * @see https://drafts.fxtf.org/geometry/#interface-dompoint
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPoint
  */
@@ -5954,90 +5706,70 @@ public:
     /**
      * The `constructor` constructor of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#constructor
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-dompoint
      */
     DOMPoint(double x = 0.0, double y = 0.0, double z = 0.0, double w = 1.0);
     /**
      * The `fromPoint` method of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#fromPoint
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-frompoint
      */
     static DOMPoint from_point(const DOMPointInit& other = {});
     /**
      * The `x` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#x
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-x
      */
     double x() const;
     /**
      * The `x` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#x
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-x
      */
     void set_x(double value);
     /**
      * The `y` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#y
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-y
      */
     double y() const;
     /**
      * The `y` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#y
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-y
      */
     void set_y(double value);
     /**
      * The `z` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#z
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-z
      */
     double z() const;
     /**
      * The `z` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#z
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-z
      */
     void set_z(double value);
     /**
      * The `w` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#w
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-w
      */
     double w() const;
     /**
      * The `w` property of `DOMPoint`, as the specification defines it.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#w
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-w
      */
     void set_w(double value);
@@ -6052,11 +5784,11 @@ public:
  *
  * @par Example
  * ```cpp
- * auto rect = margen::DOMRect(0.0, 0.0, 100.0, 50.0);
+ * auto rect = margen::DOMRect::create(0.0, 0.0, 100.0, 50.0);
  * rect.set_width(200.0);
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
  */
@@ -6065,24 +5797,20 @@ public:
     /**
      * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return a new rectangle.
      *
      * @par Example
      * ```cpp
-     * auto rect = margen::DOMRect(0.0, 0.0, 100.0, 50.0);
+     * auto rect = margen::DOMRect::create(0.0, 0.0, 100.0, 50.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#constructor
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-domrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
      */
     DOMRect(double x = 0.0, double y = 0.0, double width = 0.0, double height = 0.0);
     /**
      * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
-     *
-     * Needs the Layout engine (and Style) in the window.
      *
      * @return a new rectangle.
      *
@@ -6091,7 +5819,7 @@ public:
      * auto rect = margen::DOMRect::from_rect({ .width = 100, .height = 50 });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#fromRect
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
      */
@@ -6099,16 +5827,15 @@ public:
     /**
      * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the position.
      *
      * @par Example
      * ```cpp
-     * rect.set_x(10.0);
+     * rect.set_x(30.0);
+     * auto right = rect.right();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#x
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
      */
@@ -6116,16 +5843,15 @@ public:
     /**
      * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the position.
      *
      * @par Example
      * ```cpp
-     * rect.set_x(10.0);
+     * rect.set_x(30.0);
+     * auto right = rect.right();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#x
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
      */
@@ -6133,16 +5859,15 @@ public:
     /**
      * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the position.
      *
      * @par Example
      * ```cpp
-     * rect.set_y(10.0);
+     * rect.set_y(40.0);
+     * auto bottom = rect.bottom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#y
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
      */
@@ -6150,16 +5875,15 @@ public:
     /**
      * The vertical position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the position.
      *
      * @par Example
      * ```cpp
-     * rect.set_y(10.0);
+     * rect.set_y(40.0);
+     * auto bottom = rect.bottom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#y
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
      */
@@ -6167,16 +5891,15 @@ public:
     /**
      * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the width.
      *
      * @par Example
      * ```cpp
      * rect.set_width(200.0);
+     * auto right = rect.right();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#width
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
      */
@@ -6184,16 +5907,15 @@ public:
     /**
      * The width in CSS pixels. Setting it keeps `x` and moves the right edge.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the width.
      *
      * @par Example
      * ```cpp
      * rect.set_width(200.0);
+     * auto right = rect.right();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#width
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
      */
@@ -6201,16 +5923,15 @@ public:
     /**
      * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the height.
      *
      * @par Example
      * ```cpp
      * rect.set_height(80.0);
+     * auto bottom = rect.bottom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#height
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
      */
@@ -6218,16 +5939,15 @@ public:
     /**
      * The height in CSS pixels. Setting it keeps `y` and moves the bottom edge.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return the height.
      *
      * @par Example
      * ```cpp
      * rect.set_height(80.0);
+     * auto bottom = rect.bottom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#height
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
      */
@@ -6452,13 +6172,16 @@ public:
 
 /**
  * The layout engine, from the `margen-boxlayout` package. With it (and `Style`, which it builds on) in a window's
- * engines, the window lays out the document in its viewport: block, inline, flex and grid layout, text shaping and line
- * breaking. Geometry members such as `getBoundingClientRect`, `offsetWidth` and `elementFromPoint` need it, and so do
- * the output functions `boxes`, `record` and `rasterize`.
+ * engines, the window lays out the document in its viewport: block and inline layout, floats, tables, positioning, text
+ * shaping and line breaking. Geometry members need it: `getBoundingClientRect`, `getClientRects`, and the `offset`,
+ * `client` and `scroll` sizes and positions, such as `offsetWidth`. The output functions `boxes`, `record` and
+ * `rasterize` will need it too.
  *
  * Designed, not implemented yet.
  *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+ * @note "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out yet (a flex or grid container, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling and `elementFromPoint` for a point in the viewport fail the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+ *
+ * @note the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -7442,7 +7165,7 @@ public:
     /**
      * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
      *
-     * Needs the Layout engine (and Style) in the window.
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#expand
      * @see https://dom.spec.whatwg.org/#dom-range-expand
@@ -7485,21 +7208,27 @@ public:
      */
     static constexpr std::uint16_t NODE_INSIDE = 3;
     /**
-     * The `getClientRects` method of `Range`, as the specification defines it.
+     * The rectangles of what is in the range, one for each line.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getClientRects
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getClientRects
      */
     DOMRectList get_client_rects();
     /**
-     * The `getBoundingClientRect` method of `Range`, as the specification defines it.
+     * The smallest rectangle around what is in the range.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getBoundingClientRect
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getBoundingClientRect
      */
     DOMRect get_bounding_client_rect();
     /**
@@ -7777,11 +7506,11 @@ public:
  * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
  *
  * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
- * or laid out. Add `Style` for computed styles.
+ * or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```cpp
@@ -8407,7 +8136,7 @@ public:
  *
  * Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
  * make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
- * Members that ask about positions on screen (`elementFromPoint`, `caretPositionFromPoint`) need the `Layout` engine;
+ * Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
  * everything else works on a DOM-only window.
  *
  * A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
@@ -8984,7 +8713,7 @@ public:
      * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
      * there. The point is in CSS pixels from the top left of the viewport.
      *
-     * Needs the Layout engine (and Style) in the window.
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
      *
      * @note `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
      *
@@ -9047,8 +8776,6 @@ public:
     /**
      * The element that scrolls the page as a whole: the root element in standards mode, `<body>` in quirks mode.
      *
-     * Needs the Layout engine (and Style) in the window.
-     *
      * @return that element, or null if it does not exist.
      *
      * @par Example
@@ -9056,7 +8783,7 @@ public:
      * auto scroller = document.scrolling_element();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#scrollingElement
      * @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
      */
@@ -9067,14 +8794,16 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return a `CaretPosition`, or null if the point is outside the page or over nothing that holds text positions.
+     * @return null for a point outside the viewport.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
      *
      * @par Example
      * ```cpp
      * auto position = document.caret_position_from_point(120.0, 48.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#caretPositionFromPoint
      * @see https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
      */
@@ -9877,6 +9606,8 @@ public:
      *
      * @return the element, or null if the point is outside the viewport.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+     *
      * @par Example
      * ```cpp
      * auto hit = document.element_from_point(120.0, 48.0);
@@ -9893,6 +9624,8 @@ public:
      * Needs the Layout engine (and Style) in the window.
      *
      * @return a list of elements; empty if the point is outside the viewport.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
      *
      * @par Example
      * ```cpp
@@ -10105,7 +9838,7 @@ public:
  * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
  * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
  *
- * Members for geometry and scrolling (`getBoundingClientRect`, `clientWidth`, `scrollTop`) need the `Layout` engine.
+ * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
  * Everything else works on a DOM-only window.
  *
  * @par Example
@@ -10804,25 +10537,33 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @note transforms are not applied: a rectangle is where the box is before its `transform`.
+     *
      * @return a `DOMRectList`; empty for an element with no box.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
      *
      * @par Example
      * ```cpp
      * auto rects = element.get_client_rects();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getClientRects
      * @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
      */
     DOMRectList get_client_rects();
     /**
      * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-     * viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
+     * viewport.
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @note transforms are not applied: it is where the box is before its `transform`.
+     *
      * @return a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
      *
      * @par Example
      * ```cpp
@@ -10830,7 +10571,7 @@ public:
      * auto width = rect.width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getBoundingClientRect
      * @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
      */
@@ -10839,16 +10580,18 @@ public:
      * Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
      * hidden by `visibility`, `opacity: 0` or `content-visibility`.
      *
-     * Needs the Style engine in the window.
+     * Needs the Layout engine (and Style) in the window.
      *
      * @return true if the element is visible by the checks asked for.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine does not answer it yet.
      *
      * @par Example
      * ```cpp
      * auto visible = element.check_visibility();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#checkVisibility
      * @see https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
      */
@@ -10860,12 +10603,14 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     *
      * @par Example
      * ```cpp
      * element.scroll_into_view();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollIntoView
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
      */
@@ -10876,12 +10621,14 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     *
      * @par Example
      * ```cpp
-     * element.scroll(0.0, 400.0);
+     * element.scroll_x_y(0.0, 400.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scroll
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
      */
@@ -10892,12 +10639,14 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     *
      * @par Example
      * ```cpp
-     * element.scroll(0.0, 400.0);
+     * element.scroll_x_y(0.0, 400.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scroll
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
      */
@@ -10907,12 +10656,14 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     *
      * @par Example
      * ```cpp
-     * element.scroll_to(0.0, 0.0);
+     * element.scroll_to_x_y(0.0, 0.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTo
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
      */
@@ -10922,12 +10673,14 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     *
      * @par Example
      * ```cpp
-     * element.scroll_to(0.0, 0.0);
+     * element.scroll_to_x_y(0.0, 0.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTo
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
      */
@@ -10937,12 +10690,14 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     *
      * @par Example
      * ```cpp
-     * element.scroll_by(0.0, 100.0);
+     * element.scroll_by_x_y(0.0, 100.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollBy
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
      */
@@ -10952,86 +10707,90 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     *
      * @par Example
      * ```cpp
-     * element.scroll_by(0.0, 100.0);
+     * element.scroll_by_x_y(0.0, 100.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollBy
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
      */
     void scroll_by(double x, double y);
     /**
-     * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
-     * scrollable range.
+     * How far the element's content is scrolled down, in CSS pixels.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return the scroll offset; 0 for an element that does not scroll.
+     * @return 0, because nothing scrolls yet.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
      *
      * @par Example
      * ```cpp
      * auto offset = element.scroll_top();
-     * element.set_scroll_top(0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTop
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
      */
     std::int32_t scroll_top() const;
     /**
-     * How far the element's content is scrolled down, in CSS pixels. Setting it scrolls the element, clamped to the
-     * scrollable range.
+     * How far the element's content is scrolled down, in CSS pixels.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return the scroll offset; 0 for an element that does not scroll.
+     * @return 0, because nothing scrolls yet.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
      *
      * @par Example
      * ```cpp
      * auto offset = element.scroll_top();
-     * element.set_scroll_top(0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTop
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
      */
     void set_scroll_top(std::int32_t value);
     /**
-     * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
-     * scrollable range.
+     * How far the element's content is scrolled to the side, in CSS pixels.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return the scroll offset; 0 for an element that does not scroll.
+     * @return 0, because nothing scrolls yet.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
      *
      * @par Example
      * ```cpp
-     * element.set_scroll_left(120);
+     * auto offset = element.scroll_left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollLeft
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
      */
     std::int32_t scroll_left() const;
     /**
-     * How far the element's content is scrolled to the side, in CSS pixels. Setting it scrolls the element, clamped to the
-     * scrollable range.
+     * How far the element's content is scrolled to the side, in CSS pixels.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return the scroll offset; 0 for an element that does not scroll.
+     * @return 0, because nothing scrolls yet.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
      *
      * @par Example
      * ```cpp
-     * element.set_scroll_left(120);
+     * auto offset = element.scroll_left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollLeft
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
      */
@@ -11043,12 +10802,14 @@ public:
      *
      * @return the width; the same as `clientWidth` when nothing overflows.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto width = element.scroll_width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollWidth
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
      */
@@ -11060,12 +10821,14 @@ public:
      *
      * @return the height; the same as `clientHeight` when nothing overflows.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto height = element.scroll_height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollHeight
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
      */
@@ -11077,12 +10840,14 @@ public:
      *
      * @return the border width; 0 for inline elements.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto border = element.client_top();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientTop
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
      */
@@ -11094,12 +10859,14 @@ public:
      *
      * @return the width; 0 for inline elements.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto border = element.client_left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientLeft
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
      */
@@ -11112,12 +10879,14 @@ public:
      *
      * @return the width; 0 for inline elements and elements with no box.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto width = element.client_width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientWidth
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
      */
@@ -11130,12 +10899,14 @@ public:
      *
      * @return the height; 0 for inline elements and elements with no box.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto height = element.client_height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientHeight
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
      */
@@ -11143,32 +10914,35 @@ public:
     /**
      * The effective CSS `zoom` of the element: the product of its own `zoom` and its ancestors'.
      *
-     * Needs the Style engine in the window.
+     * Needs the Layout engine (and Style) in the window.
      *
      * @return the zoom factor, 1 when nothing is zoomed.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: it is switched off.
      *
      * @par Example
      * ```cpp
      * auto zoom = element.current_css_zoom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#currentCSSZoom
      * @see https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
      */
     double current_css_zoom() const;
     /**
-     * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible, centring it if
-     * `centerIfNeeded` is true (the default). Prefer `scrollIntoView`.
+     * WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible. Prefer `scrollIntoView`.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
      *
      * @par Example
      * ```cpp
      * element.scroll_into_view_if_needed();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollIntoViewIfNeeded
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
      */
@@ -13936,7 +13710,7 @@ public:
      * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
      * elements.
      *
-     * Needs the Layout engine (and Style) in the window.
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
      *
      * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
      *
@@ -13958,7 +13732,7 @@ public:
      * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
      * elements.
      *
-     * Needs the Layout engine (and Style) in the window.
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
      *
      * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
      *
@@ -14159,7 +13933,7 @@ public:
      * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
      * text.
      *
-     * Needs the Layout engine (and Style) in the window.
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
      *
      * @return the rendered text, as `innerText`.
      *
@@ -14179,7 +13953,7 @@ public:
      * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
      * text.
      *
-     * Needs the Layout engine (and Style) in the window.
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
      *
      * @return the rendered text, as `innerText`.
      *
@@ -14233,12 +14007,14 @@ public:
      *
      * @return that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto parent = element.offset_parent();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetParent
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
      */
@@ -14249,16 +14025,18 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @note use `getBoundingClientRect` for fractional positions and for elements with transforms.
+     * @note use `getBoundingClientRect` for fractional positions.
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
      *
      * @par Example
      * ```cpp
      * auto top = element.offset_top();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetTop
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
      */
@@ -14271,12 +14049,14 @@ public:
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto left = element.offset_left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetLeft
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
      */
@@ -14289,12 +14069,14 @@ public:
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto width = element.offset_width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetWidth
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
      */
@@ -14307,12 +14089,14 @@ public:
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     *
      * @par Example
      * ```cpp
      * auto height = element.offset_height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetHeight
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
      */
@@ -16775,7 +16559,7 @@ public:
 };
 
 /**
- * The `HTMLImageElement` interface, as the specification defines it.
+ * An `<img>` of the page.
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html
  * @see https://html.spec.whatwg.org/#interface-htmlimageelement
@@ -17092,21 +16876,27 @@ public:
      */
     void set_fetch_priority(std::string_view value);
     /**
-     * The `x` property of `HTMLImageElement`, as the specification defines it.
+     * How far the image is from the left of the page.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#x
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/x
      */
     std::int32_t x() const;
     /**
-     * The `y` property of `HTMLImageElement`, as the specification defines it.
+     * How far the image is from the top of the page.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#y
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/y
      */
     std::int32_t y() const;
 };

@@ -60,7 +60,7 @@ The whole engine lays out flex, grid, tables, multi-column, positioned and repla
 - Tables: rows, row groups (the header group first, the footer group last), cells with `colspan` and `rowspan`, column widths from `<col>`, `border-spacing`, auto margins, `vertical-align` of cell content (top, middle, bottom, baseline), and the anonymous table, row and cell boxes around table parts in the wrong place.
 - Replaced elements whose size needs no file: `<canvas>` (its `width` and `height` attributes, and their ratio), `<iframe>` (300 by 150), and `<img>` when both its width and height are given.
 - `display: none` and `display: contents`.
-- The geometry elements report to script (CSSOM View): `getClientRects()`, `getBoundingClientRect()`, `offsetParent` and `offsetLeft`, `offsetTop`, `offsetWidth`, `offsetHeight`, `clientLeft`, `clientTop`, `clientWidth`, `clientHeight`, `scrollWidth` and `scrollHeight`, computed as WebKit computes them, through `Layout::client_rects` and `Layout::element_metrics`. Nothing is scrolled, so `scrollLeft` and `scrollTop` are 0. The `Window` does not ask this crate for them yet: in a program made from the crates, `Element.getBoundingClientRect()` and the rest still go to the render tree, which is not built there.
+- The geometry elements report to script (CSSOM View): `getClientRects()`, `getBoundingClientRect()`, `offsetParent` and `offsetLeft`, `offsetTop`, `offsetWidth`, `offsetHeight`, `clientLeft`, `clientTop`, `clientWidth`, `clientHeight`, `scrollWidth` and `scrollHeight`, computed as WebKit computes them, through `Layout::client_rects` and `Layout::element_metrics`. Nothing is scrolled, so `scrollLeft` and `scrollTop` are 0. In a [`margen::Window`](../margen/README.md) with the `Style` and `Layout` engines, `element.getBoundingClientRect()` and the rest are answered from this crate, in every language Margen supports. The C functions and the Rust wrappers of those members are in this crate too (`boxlayout::web::cssom_view`, `margen/cssom_view.h`).
 
 **Planned.** A document that needs any of these gets `LayoutError::Unsupported` with the element named, instead of a wrong layout:
 
@@ -68,7 +68,7 @@ The whole engine lays out flex, grid, tables, multi-column, positioned and repla
 - Table captions, inline tables, a table inside an inline box, and more than one column group.
 - Images whose size comes from the file, media, form controls and embedded content (`<img>` without both sizes, `<video>`, `<input>`, `<select>` and so on), which need image sizes from `imgcodec` and control metrics from the theme.
 - Sticky positioning, shadow trees, a block inside an inline box.
-- Generated content (`::before`, `::after`) and list markers, which come when `stylecompose` builds the boxes.
+- Generated content (`::before`, `::after`) and list markers, which need the boxes [`rendertree`](../rendertree/README.md) builds.
 - `text-transform` and incremental layout (every call lays out the whole document).
 - Vertical writing modes and right-to-left text: not tested yet, and the line placement is only right for left-to-right text.
 
@@ -131,7 +131,7 @@ cargo test -p boxlayout    # links and passes
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the Ahem test font ([tests/data](tests/data/README.md)) installed through a private fontconfig configuration, so every character is a square one em wide and text widths are exact:
+Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the bundled Ahem test font ([tests/data](tests/data/README.md)) picked by name, so every character is a square one em wide and text widths are exact:
 [tests/block.rs](tests/block.rs) (stacking, sibling, parent and child, empty-block and negative margin collapsing, padding and borders, auto, fixed and percentage widths, `box-sizing`, min and max widths, auto margins, heights, relative positioning, `display: none` and `contents`, and the errors),
 [tests/inline.rs](tests/inline.rs) (wrapping, white space, `pre`, `<br>`, `text-align`, inline boxes with padding, borders and margins, inline boxes across lines, taller text, inline-blocks and shrink-to-fit, anonymous blocks),
 [tests/floats.rs](tests/floats.rs) (left and right floats, floats that do not fit, lines beside floats, a float in the middle of text, clearance, block formatting context roots, shrink-to-fit floats, floats from an earlier block),

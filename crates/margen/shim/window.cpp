@@ -3,7 +3,8 @@
 //
 // The Window of margen/window.h: a document made from the content and settings a program gives, with the engines it
 // asked for. The document is an ordinary WebCore document with no host (no page or frame): it is parsed by the markup
-// layer markdom registers and styled by the style layer cssstyle registers, for the environment this file gives it.
+// layer markdom registers, styled by the style layer cssstyle registers, for the environment this file gives it, and laid
+// out by the layout engine the crate's Rust side registers (src/layout.rs).
 #include "config.h"
 
 // cssstyle's C functions take the engine's Node as their handle (margen/cssstyle.h, margen/domtree.h).
@@ -43,6 +44,7 @@ struct margen_window {
     unsigned references { 1 };
     Ref<Document> document;
     bool style { false };
+    bool layout { false };
     margen_cssstyle_environment_values environment { };
 };
 
@@ -142,8 +144,6 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     }
     if (layout && !style)
         return notSupported("Layout needs Style: add MARGEN_ENGINE_STYLE to engines"_s);
-    if (layout)
-        return notSupported("Layout (the boxlayout crate) is not part of this library yet: leave MARGEN_ENGINE_LAYOUT out of engines"_s);
 
     if (!values.width || !values.height)
         return setLastError(MARGEN_RANGE_ERROR, "width and height must be at least one CSS pixel"_s);
@@ -181,7 +181,11 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     if (values.html.data)
         document->setMarkupUnsafe(fromC(values.html), DefaultParserContentPolicy);
 
-    *result = new margen_window { 1, document.releaseNonNull(), style, environment };
+    // Geometry comes from the layout engine margen_init registered, for a window that asked for it. Without it the geometry
+    // members fail and say so.
+    margen_dom_set_document_layout(document.get(), layout ? MARGEN_DOM_LAYOUT_KEPT : MARGEN_DOM_LAYOUT_OFF);
+
+    *result = new margen_window { 1, document.releaseNonNull(), style, layout, environment };
     return MARGEN_OK;
 }
 
@@ -198,8 +202,13 @@ void margen_window_release(margen_window* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_window_release, self);
     MARGEN_ASSERT_DOCUMENT_THREAD();
-    if (self && !--self->references)
-        delete self;
+    if (!self || --self->references)
+        return;
+    // A kept layout holds the document, so it goes with the window. A document the program still has is laid out for each
+    // call from now on.
+    if (self->layout)
+        margen_dom_set_document_layout(self->document.ptr(), MARGEN_DOM_LAYOUT_PER_CALL);
+    delete self;
 }
 
 static void releaseWindow(void* handle)
@@ -243,7 +252,7 @@ bool margen_window_has_engine(margen_window* self, margen_engine engine)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_window_has_engine, self, engine);
     MARGEN_ASSERT_DOCUMENT_THREAD();
-    return engine == MARGEN_ENGINE_STYLE && self->style;
+    return (engine == MARGEN_ENGINE_STYLE && self->style) || (engine == MARGEN_ENGINE_LAYOUT && self->layout);
 }
 
 margen_status margen_window_get_computed_style(margen_window* self, margen_element* element, margen_str pseudoElement, margen_css_style_declaration** result)

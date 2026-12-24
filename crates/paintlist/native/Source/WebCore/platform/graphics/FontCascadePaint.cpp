@@ -34,6 +34,7 @@
 #include "DisplayListRecorderImpl.h"
 #include "FloatRect.h"
 #include "FloatSegment.h"
+#include "FontBackend.h"
 #include "FontCascadeInlines.h"
 #include "FontInlines.h"
 #include "GlyphBuffer.h"
@@ -275,18 +276,29 @@ void FontCascade::drawGlyphBuffer(GraphicsContext& context, const GlyphBuffer& g
     point.setX(nextX);
 }
 
+// A mark is centred on the advance of its character, as ruby text would be, and not on what the character draws there
+// (CSS Text Decoration 3, 3.4).
+//
+// Vertical text is shaped with the horizontal advances of its glyphs, also when the font has other ones for vertical text.
+// The box of a character that no font has (glyph 0) is not shaped and has the vertical one.
+static float advanceInShapedText(const Font& fontData, Glyph glyph)
+{
+    auto* face = fontData.platformData().face();
+    if (glyph && fontData.platformData().orientation() == FontOrientation::Vertical && face)
+        return face->advanceForGlyph(glyph);
+    return fontData.widthForGlyph(glyph);
+}
+
 inline static float offsetToMiddleOfGlyph(const Font& fontData, Glyph glyph)
 {
-    if (fontData.platformData().orientation() == FontOrientation::Horizontal) {
-        FloatRect bounds = fontData.boundsForGlyph(glyph);
-        return bounds.x() + bounds.width() / 2;
-    }
-    // FIXME: Use glyph bounds once they make sense for vertical fonts.
-    return fontData.widthForGlyph(glyph) / 2;
+    return advanceInShapedText(fontData, glyph) / 2;
 }
 
 inline static float offsetToMiddleOfGlyphAtIndex(const GlyphBuffer& glyphBuffer, unsigned i)
 {
+    // What takes no room, such as the placeholder that stands for combined text, has its middle where it starts.
+    if (!WebCore::width(glyphBuffer.advanceAt(i)))
+        return 0;
     return offsetToMiddleOfGlyph(protect(glyphBuffer.fontAt(i)), glyphBuffer.glyphAt(i));
 }
 
@@ -311,19 +323,25 @@ void FontCascade::drawEmphasisMarks(GraphicsContext& context, const GlyphBuffer&
     float middleOfLastGlyph = offsetToMiddleOfGlyphAtIndex(glyphBuffer, 0);
     FloatPoint startPoint(point.x() + middleOfLastGlyph - offsetToMiddleOfGlyph(*markFontData, markGlyph), point.y());
 
+    // How far each mark is from the one before it. In a vertical run a glyph is drawn at the end of its advance and not at
+    // the start, so there the distance belongs to the later mark of the two, and the first has its own advance.
+    bool isVertical = markFontData->platformData().orientation() == FontOrientation::Vertical;
+    float distanceToPreviousMark = advanceInShapedText(*markFontData, markGlyph);
+
     GlyphBuffer markBuffer;
     auto glyphForMarker = [&](unsigned index) {
-        auto glyph = glyphBuffer.glyphAt(index);
-        return (glyph && glyph != deletedGlyph) ? markGlyph : spaceGlyph;
+        // Glyph 0 is a character that no font has: it is drawn as a box and has a mark like any other.
+        return glyphBuffer.glyphAt(index) != deletedGlyph ? markGlyph : spaceGlyph;
     };
 
     for (unsigned i = 0; i + 1 < glyphBuffer.size(); ++i) {
         float middleOfNextGlyph = offsetToMiddleOfGlyphAtIndex(glyphBuffer, i + 1);
         float advance = WebCore::width(glyphBuffer.advanceAt(i)) - middleOfLastGlyph + middleOfNextGlyph;
-        markBuffer.add(glyphForMarker(i), *markFontData, advance);
+        markBuffer.add(glyphForMarker(i), *markFontData, isVertical ? distanceToPreviousMark : advance);
+        distanceToPreviousMark = advance;
         middleOfLastGlyph = middleOfNextGlyph;
     }
-    markBuffer.add(glyphForMarker(glyphBuffer.size() - 1), *markFontData, 0);
+    markBuffer.add(glyphForMarker(glyphBuffer.size() - 1), *markFontData, isVertical ? distanceToPreviousMark : 0);
 
     drawGlyphBuffer(context, markBuffer, startPoint, CustomFontNotReadyAction::DoNotPaintIfFontNotReady);
 }

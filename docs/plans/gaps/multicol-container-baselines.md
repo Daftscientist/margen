@@ -4,13 +4,13 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 2 (2 WPT reftests), of 9 at the start; the list is [tests/multicol-container-baselines.txt](tests/multicol-container-baselines.txt) |
+| Tests in this group | 2 (2 WPT reftests), the last of 9; the list is [tests/multicol-container-baselines.txt](tests/multicol-container-baselines.txt) |
 | First goal (stage) | layout |
 | Crates | `boxlayout` |
 | Effort estimate | 2 days |
 | How sure the cause is | checked (the test, its reference and the engine code were read) |
 
-**Mostly done** (`gap-flex-table-columns`, 2026-12-22): a multi-column container takes its baselines from all its columns. Five of the nine tests pass, and two more (`column-grid-lanes-container-baseline-001a` and `-003c`) with that package's patch to files outside its paths. `grid-lanes-align-content-001` and `column-grid-lanes-container-baseline-008` still fail; their cause was not looked at again after the change, so check it first.
+**First part** (`gap-flex-table-columns`, 2026-12-22): a multi-column container takes its baselines from all its columns. Five of the nine tests pass, and two more (`column-grid-lanes-container-baseline-001a` and `-003c`) with that package's patch to files outside its paths. **Done** (`gap-layout-f`, 2026-12-23): the last two, `grid-lanes-align-content-001` and `column-grid-lanes-container-baseline-008`, pass too.
 
 ### Cause
 

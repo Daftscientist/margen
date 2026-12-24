@@ -1,0 +1,93 @@
+{
+  "about": "What elements report about their geometry (CSSOM View) in a window with the Layout engine. Every language's geometry runner reads this file; bindings/conformance/README.md describes it.",
+  "cases": [
+    {
+      "id": "a-block-and-its-borders",
+      "html": "<!doctype html><style>body { margin: 8px } div { width: 50px; height: 20px; margin: 5px; padding: 3px; border: 2px solid }</style><div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "div", "boundingClientRect": [13, 8, 60, 30], "clientRects": [[13, 8, 60, 30]], "offsetParent": "body", "offset": [13, 8, 60, 30], "client": [2, 2, 56, 26], "scroll": [0, 0, 56, 26] },
+        { "selector": "body", "boundingClientRect": [8, 8, 784, 30], "clientRects": [[8, 8, 784, 30]], "offsetParent": null, "offset": [8, 8, 784, 30], "client": [0, 0, 784, 30], "scroll": [0, 0, 784, 30] }
+      ]
+    },
+    {
+      "id": "sizes-follow-the-viewport",
+      "html": "<!doctype html><style>body { margin: 0 } div { width: 50%; height: 25vh }</style><div></div>",
+      "width": 400,
+      "height": 200,
+      "elements": [
+        { "selector": "div", "boundingClientRect": [0, 0, 200, 50], "clientRects": [[0, 0, 200, 50]], "offsetParent": "body", "offset": [0, 0, 200, 50], "client": [0, 0, 200, 50], "scroll": [0, 0, 200, 50] },
+        { "selector": "html", "boundingClientRect": [0, 0, 400, 50], "clientRects": [[0, 0, 400, 50]], "offsetParent": null, "offset": [0, 0, 400, 50], "client": [0, 0, 400, 200], "scroll": [0, 0, 400, 200] }
+      ]
+    },
+    {
+      "id": "offsets-from-a-positioned-ancestor",
+      "html": "<!doctype html><style>body { margin: 0 } #p { position: relative; margin-left: 20px; border: 4px solid; padding: 6px } #c { margin-top: 3px; width: 30px; height: 5px }</style><div id=p><div><div id=c></div></div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#c", "boundingClientRect": [30, 13, 30, 5], "clientRects": [[30, 13, 30, 5]], "offsetParent": "#p", "offset": [6, 9, 30, 5], "client": [0, 0, 30, 5], "scroll": [0, 0, 30, 5] }
+      ]
+    },
+    {
+      "id": "what-overflows-counts-as-scroll-size",
+      "html": "<!doctype html><style>body { margin: 0 } #s { width: 100px; height: 50px; padding: 5px; border: 1px solid } #s div { width: 300px; height: 210px }</style><div id=s><div></div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#s", "boundingClientRect": [0, 0, 112, 62], "clientRects": [[0, 0, 112, 62]], "offsetParent": "body", "offset": [0, 0, 112, 62], "client": [1, 1, 110, 60], "scroll": [0, 0, 305, 215] }
+      ]
+    },
+    {
+      "id": "an-element-without-a-box",
+      "html": "<!doctype html><p style='display: none'>text</p>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "p", "boundingClientRect": [0, 0, 0, 0], "clientRects": [], "offsetParent": null, "offset": [0, 0, 0, 0], "client": [0, 0, 0, 0], "scroll": [0, 0, 0, 0] }
+      ]
+    },
+    {
+      "id": "a-table",
+      "html": "<!doctype html><style>body { margin: 0 } table { border-spacing: 0; border: 5px solid } td { padding: 4px } td div { width: 40px; height: 10px }</style><table><tr><td><div id=a></div></td><td id=second><div id=b></div></td></tr></table>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#second", "boundingClientRect": [53, 5, 48, 18], "clientRects": [[53, 5, 48, 18]], "offsetParent": "table", "offset": [53, 5, 48, 18], "client": [0, 0, 48, 18], "scroll": [0, 0, 48, 18] },
+        { "selector": "#b", "boundingClientRect": [57, 9, 40, 10], "clientRects": [[57, 9, 40, 10]], "offsetParent": "#second", "offset": [4, 4, 40, 10], "client": [0, 0, 40, 10], "scroll": [0, 0, 40, 10] }
+      ]
+    },
+    {
+      "id": "a-change-lays-the-document-out-again",
+      "html": "<!doctype html><style>body { margin: 0 } div { height: 10px } .tall { height: 70px }</style><div id=first></div><div id=second></div>",
+      "width": 300,
+      "height": 200,
+      "elements": [
+        { "selector": "#second", "boundingClientRect": [0, 10, 300, 10], "clientRects": [[0, 10, 300, 10]], "offsetParent": "body", "offset": [0, 10, 300, 10], "client": [0, 0, 300, 10], "scroll": [0, 0, 300, 10] }
+      ],
+      "change": { "selector": "#first", "attribute": "class", "value": "tall" },
+      "after": [
+        { "selector": "#second", "boundingClientRect": [0, 70, 300, 10], "clientRects": [[0, 70, 300, 10]], "offsetParent": "body", "offset": [0, 70, 300, 10], "client": [0, 0, 300, 10], "scroll": [0, 0, 300, 10] },
+        { "selector": "#first", "boundingClientRect": [0, 0, 300, 70], "clientRects": [[0, 0, 300, 70]], "offsetParent": "body", "offset": [0, 0, 300, 70], "client": [0, 0, 300, 70], "scroll": [0, 0, 300, 70] }
+      ]
+    },
+    {
+      "id": "without-the-layout-engine-the-error-says-what-to-add",
+      "html": "<!doctype html><p>text</p>",
+      "width": 800,
+      "height": 600,
+      "engines": ["Style"],
+      "elements": [],
+      "error": { "selector": "p", "name": "NotSupportedError", "says": ["the Layout engine", "MARGEN_ENGINE_LAYOUT"] }
+    },
+    {
+      "id": "a-document-the-engine-cannot-lay-out-is-an-error",
+      "html": "<!doctype html><div style='display: flex'><p>text</p></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [],
+      "error": { "selector": "p", "name": "NotSupportedError", "says": ["cannot lay this document out", "flex"] }
+    }
+  ]
+}

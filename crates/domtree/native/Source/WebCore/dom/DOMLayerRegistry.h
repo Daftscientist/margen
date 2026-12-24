@@ -10,6 +10,8 @@ class DOMAnimationLayer;
 class DOMMarkupLayer;
 class DOMRenderLayer;
 class DOMStyleLayer;
+class Document;
+class DocumentLayoutQueries;
 class ElementNamespaceProvider;
 class LinkLoadingService;
 
@@ -29,6 +31,11 @@ public:
 
     static void registerStyleLayer(DOMStyleLayer&);
     static void registerRenderLayer(DOMRenderLayer&);
+    // What answers a document's layout questions while no render layer is registered: a layout that needs no render tree. The
+    // provider returns null for a document it does not lay out, which then gets the null answers. A render layer, once
+    // registered, answers for every document and the provider is not asked.
+    using LayoutQueriesProvider = DocumentLayoutQueries* (*)(Document&);
+    static void registerLayoutQueries(LayoutQueriesProvider);
     static void registerAnimationLayer(DOMAnimationLayer&);
     static void registerMarkupLayer(DOMMarkupLayer&);
     static void registerNamespaceProvider(const AtomString& namespaceURI, ElementNamespaceProvider&);

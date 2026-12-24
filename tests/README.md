@@ -14,7 +14,7 @@ Tests for a single crate do not live here. They sit next to the crate, in `crate
 | [`fuzz/`](fuzz/) | Inputs found by fuzzing that once crashed or hung the engine | [`scripts/check-fuzz-regressions.sh`](../scripts/check-fuzz-regressions.sh) |
 | [`standalone/`](standalone/) | Tiny C++ programs that compile one header on its own | [`scripts/check-assertion-state.sh`](../scripts/check-assertion-state.sh) |
 
-The engine-level suites use the whole-engine build. The engine job assembles the C++ owned by the crates and the remaining code in `webkit/`, then builds and tests it on Depot. See [Testing](../docs/TESTING.md) for what runs in CI and how to run it from a checkout. The older checks below use binaries in `build/htmlcss/bin/` by default. Set `BUILD_DIR` to point them at another configured build tree.
+The engine-level suites use the whole-engine build. The engine job assembles the C++ owned by the crates and the remaining code in `webkit/`, then builds and tests it on GitHub's runners. See [Testing](../docs/TESTING.md) for what runs in CI and how to run it from a checkout. The older checks below use binaries in `build/htmlcss/bin/` by default. Set `BUILD_DIR` to point them at another configured build tree.
 
 ## Reference tests (`reftests/`)
 
@@ -141,7 +141,7 @@ Each crate under `crates/` has its own tests in `crates/<name>/tests/`, written 
 cargo test -p cssparse
 ```
 
-To build and test a crate on Depot, run [`scripts/margen-build`](../scripts/margen-build) with the crate name from the repository root.
+To build and test a crate on GitHub's runners, run [`scripts/margen-build`](../scripts/margen-build) with the crate name from the repository root.
 
 ## What changes as the crates take over
 

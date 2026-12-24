@@ -7,12 +7,14 @@
 </p>
 
 <p align="center">
-  <a href="bindings/python/README.md"><img src="docs/assets/readme/python.png" alt="Python" width="66"></a>
-  <a href="bindings/js/README.md"><img src="docs/assets/readme/bun.png" alt="Bun" width="66"></a>
-  <a href="crates/margen/README.md"><img src="docs/assets/readme/rust.png" alt="Rust" width="66"></a>
-  <a href="examples/README.md"><img src="docs/assets/readme/cpp.png" alt="C++" width="66"></a>
-  <a href="examples/README.md"><img src="docs/assets/readme/c.png" alt="C" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/python/"><img src="docs/assets/readme/python.png" alt="Python" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/bun/"><img src="docs/assets/readme/bun.png" alt="Bun" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/rust/"><img src="docs/assets/readme/rust.png" alt="Rust" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/cpp/"><img src="docs/assets/readme/cpp.png" alt="C++" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/c/"><img src="docs/assets/readme/c.png" alt="C" width="66"></a>
 </p>
+
+<p align="center"><a href="https://daftscientist.github.io/margen/"><b>Read the docs</b></a></p>
 
 <p align="center">
   <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github&labelColor=181B17"></a>
@@ -20,9 +22,9 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.9%: 31,719 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-89.9%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT script tests 65.7%: 212,640 of 323,431 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-65.7%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 78.6%: 32,599 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.6%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.2%: 32,165 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-91.2%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT script tests 65.8%: 212,845 of 323,430 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-65.8%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 78.6%: 32,598 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -33,10 +35,10 @@ Margen is the part of WebKit that understands HTML and CSS, made into a library.
 ## What will you make?
 
 <p align="center">
-  <a href="docs/STATUS.md"><img src="docs/assets/readme/app-interfaces.png" alt="App interfaces: HTML and CSS on screen, your code behind it" width="412"></a>
-  <a href="examples/html-to-png/README.md"><img src="docs/assets/readme/images-on-a-server.png" alt="Images on a server: HTML in, PNG out" width="412"></a>
-  <a href="crates/paintlist/README.md"><img src="docs/assets/readme/your-own-renderer.png" alt="Your own renderer: for games, terminals and GPUs" width="412"></a>
-  <a href="docs/CRATES.md#combining-them"><img src="docs/assets/readme/html-and-css-tools.png" alt="HTML and CSS tools: parse, check and rewrite" width="412"></a>
+  <a href="docs/STATUS.md"><img src="docs/assets/readme/app-interfaces.png" alt="App interfaces: HTML and CSS on screen, your code behind it" width="380"></a>
+  <a href="examples/html-to-png/README.md"><img src="docs/assets/readme/images-on-a-server.png" alt="Images on a server: HTML in, PNG out" width="380"></a>
+  <a href="crates/paintlist/README.md"><img src="docs/assets/readme/your-own-renderer.png" alt="Your own renderer: for games, terminals and GPUs" width="380"></a>
+  <a href="docs/CRATES.md#combining-them"><img src="docs/assets/readme/html-and-css-tools.png" alt="HTML and CSS tools: parse, check and rewrite" width="380"></a>
 </p>
 
 These are what Margen is being built for. Tools for HTML and CSS are the furthest along, simple images work, and full app interfaces still need input and the rest of painting. The [status page](docs/STATUS.md) says how far each part is.
@@ -49,7 +51,8 @@ Open a page, find something in it, change it, and ask what the CSS makes of it. 
 use margen::{Engine, Window, WindowInit};
 
 let window = Window::new(WindowInit {
-    html: Some("<style>h1 { color: rebeccapurple }</style><article class=card><h1>Hello</h1><a href=leo>Profile</a></article>".into()),
+    html: Some("<style>h1 { color: rebeccapurple }</style>\
+        <article class=card><h1>Hello</h1><a href=leo>Profile</a></article>".into()),
     base_url: Some("https://example.com/users/".into()),
     engines: vec![Engine::Style],
     ..Default::default()
@@ -85,6 +88,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | To parse CSS | [`cssparse`](crates/cssparse/README.md) |
 | The final style of every element | [`cssstyle`](crates/cssstyle/README.md) |
 | The place and size of everything | [`boxlayout`](crates/boxlayout/README.md) |
+| What a screen reader sees | [`axtree`](crates/axtree/README.md) |
 | A picture of a simple page | [the HTML to PNG example](examples/html-to-png/README.md) |
 | The web's own API, in your language | [`margen`](crates/margen/README.md) |
 
@@ -98,16 +102,15 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Style | Works: selectors, the cascade and computed styles. Animations have a first part |
 | Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. Layout and drawing from a `Window` are next |
+| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
+| Extras | The tree a screen reader reads, and restyling only what changed, both on their own from Rust. Fonts come bundled, so text measures the same on every machine |
 
 [The full status](docs/STATUS.md) covers every crate, and the [roadmap](docs/ROADMAP.md) says what comes next.
 
 ### Web-platform-tests results
 
-The web's own conformance tests, [web-platform-tests](https://web-platform-tests.org/), run on Margen. Page comparisons run on the whole engine. Script tests either have their data read and checked through the engine's DOM and CSSOM, or run as written in Bun on Margen's window ([below](#one-test-suite-five-languages)). [What each area contains](tests/wpt/README.md).
-
-The engine tests take every page comparison and crash test in Margen's scope that the engine can run without a script, a browser or a server, chosen by what the files contain and never by whether they pass ([what is left out](tests/wpt/left-out.tsv)). That rule is from 23 December 2026. It added 12,448 tests, many of features Margen does not have yet, so conformance fell from 96.2% to 89.9% that day while coverage rose from 48.4% to 78.4%. No test that passed before stopped passing. [What fails and why](docs/plans/wpt-coverage.md).
+The web's own conformance tests, [web-platform-tests](https://web-platform-tests.org/), run on Margen in two ways: pages are compared on the whole engine, and tests written in JavaScript run under Bun. Page comparisons are picked by what their files contain, never by whether they pass ([how](docs/TESTING.md#which-engine-tests-are-enrolled), [what fails and why](docs/plans/wpt-coverage.md), [each area](tests/wpt/README.md)).
 
 <details>
 <summary><b>Results for each area</b></summary>
@@ -115,8 +118,8 @@ The engine tests take every page comparison and crash test in Margen's scope tha
 <!-- wpt-results:begin -->
 Two results, which test different things and are not added together:
 
-- **Engine tests: 31,719 of 35,268 pass (89.9%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
-- **Script tests: 212,640 of 323,431 pass (65.7%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 110,791 that do not pass, grouped by their messages: animations and transitions do not run in the window (42%); the window has no layout, so no positions and sizes (21%); an interface or member is not in the C interface yet (18%); the engine gave another answer than the test expects (15%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
+- **Engine tests: 32,165 of 35,268 pass (91.2%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
+- **Script tests: 212,845 of 323,430 pass (65.8%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 110,791 that do not pass, grouped by their messages: animations and transitions do not run in the window (42%); the window has no layout, so no positions and sizes (21%); an interface or member is not in the C interface yet (18%); the engine gave another answer than the test expects (15%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
@@ -124,21 +127,21 @@ Two results, which test different things and are not added together:
 |---|---:|---:|---:|---:|---:|---:|
 | HTML parsing and serialization | 1,950 of 1,960 | 99.5% | 3,274 of 5,673 | 57.7% | 321 of 554 | 57.9% |
 | DOM | 967 of 967 | 100.0% | 57,224 of 66,841 | 85.6% | 827 of 1,257 | 65.8% |
-| HTML elements and rendering | 387 of 463 | 83.6% | 73,461 of 85,296 | 86.1% | 1,777 of 2,666 | 66.7% |
-| CSS selectors | 501 of 549 | 91.3% | 5,123 of 5,913 | 86.6% | 682 of 1,127 | 60.5% |
-| CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,821 of 17,586 | 61.5% | 1,536 of 1,860 | 82.6% |
-| CSS block and inline layout | 10,050 of 10,914 | 92.1% | 18,810 of 33,851 | 55.6% | 9,855 of 11,569 | 85.2% |
-| CSS flexbox, grid, tables and columns | 5,068 of 6,198 | 81.8% | 4,169 of 23,899 | 17.4% | 6,455 of 7,149 | 90.3% |
-| CSS text and fonts | 4,277 of 5,044 | 84.8% | 6,379 of 13,530 | 47.1% | 4,146 of 4,526 | 91.6% |
-| CSS painting and effects | 4,274 of 4,650 | 91.9% | 27,765 of 52,805 | 52.6% | 4,180 of 5,934 | 70.4% |
-| Animations and transitions | 2,690 of 2,741 | 98.1% | 2,438 of 8,652 | 28.2% | 915 of 1,754 | 52.2% |
-| CSSOM and CSSOM View | none | n/a | 2,151 of 4,250 | 50.6% | 478 of 968 | 49.4% |
-| SVG | 927 of 1,075 | 86.2% | 493 of 3,470 | 14.2% | 986 of 1,221 | 80.8% |
+| HTML elements and rendering | 387 of 463 | 83.6% | 73,463 of 85,296 | 86.1% | 1,777 of 2,666 | 66.7% |
+| CSS selectors | 501 of 549 | 91.3% | 5,127 of 5,913 | 86.7% | 682 of 1,127 | 60.5% |
+| CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,820 of 17,586 | 61.5% | 1,536 of 1,860 | 82.6% |
+| CSS block and inline layout | 10,164 of 10,914 | 93.1% | 18,810 of 33,851 | 55.6% | 9,855 of 11,569 | 85.2% |
+| CSS flexbox, grid, tables and columns | 5,091 of 6,198 | 82.1% | 4,165 of 23,899 | 17.4% | 6,455 of 7,149 | 90.3% |
+| CSS text and fonts | 4,398 of 5,044 | 87.2% | 6,382 of 13,530 | 47.2% | 4,146 of 4,526 | 91.6% |
+| CSS painting and effects | 4,382 of 4,650 | 94.2% | 27,974 of 52,805 | 53.0% | 4,180 of 5,934 | 70.4% |
+| Animations and transitions | 2,717 of 2,741 | 99.1% | 2,438 of 8,652 | 28.2% | 915 of 1,754 | 52.2% |
+| CSSOM and CSSOM View | none | n/a | 2,151 of 4,249 | 50.6% | 477 of 968 | 49.3% |
+| SVG | 949 of 1,075 | 88.3% | 485 of 3,470 | 14.0% | 986 of 1,221 | 80.8% |
 | Events, selection and observers | none | n/a | 531 of 1,664 | 31.9% | 408 of 835 | 48.9% |
-| Images | 1 of 32 | 3.1% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
-| **All** | **31,719 of 35,268** | **89.9%** | **212,640 of 323,431** | **65.7%** | **32,599 of 41,488** | **78.6%** |
+| Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
+| **All** | **32,165 of 35,268** | **91.2%** | **212,845 of 323,430** | **65.8%** | **32,598 of 41,488** | **78.6%** |
 
-Measured on 2026-12-24 at commit [`6a8cef0c`](https://github.com/Daftscientist/margen/commit/6a8cef0c7ca308c6013137bdc363516958d81867), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-24 at commit [`84801ce5`](https://github.com/Daftscientist/margen/commit/84801ce5b0f369aacf6efac34a67c4ecd4edc52b), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -172,8 +175,8 @@ Replayed on 2026-12-24 at commit [`338b8307`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,041 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C041-536F0A?labelColor=181B17">
-  <img alt="1,237,023 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C237%2C023-536F0A?labelColor=181B17">
+  <img alt="1,076 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C076-536F0A?labelColor=181B17">
+  <img alt="1,241,235 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C241%2C235-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-24" src="https://img.shields.io/badge/counted-2026--12--24-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
@@ -183,7 +186,7 @@ Replayed on 2026-12-24 at commit [`338b8307`](https://github.com/Daftscientist/m
 | I want to | Go to |
 |---|---|
 | Copy something that works | [Examples](examples/README.md) |
-| Look up a call | [API reference](docs/reference/README.md) |
+| Learn Margen or look up a call | [The docs](https://daftscientist.github.io/margen/): guides, examples and a full reference for each language |
 | Install it | [Installing](docs/INSTALL.md) |
 | Pick the right crates | [The crates](docs/CRATES.md) |
 | See how it works inside | [Architecture](docs/ARCHITECTURE.md) |

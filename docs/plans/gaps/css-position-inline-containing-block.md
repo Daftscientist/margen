@@ -4,20 +4,27 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 10 (10 WPT reftests); the list is [tests/css-position-inline-containing-block.txt](tests/css-position-inline-containing-block.txt) |
+| Tests in this group | 11 (11 WPT reftests); the list is [tests/css-position-inline-containing-block.txt](tests/css-position-inline-containing-block.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree` |
 | Effort estimate | 3 days |
 | How sure the cause is | checked (tests, rendered pages and engine code read) |
+| Result | Done. 10 of 10 pass (`gap-layout-f`, 2026-12-23). |
 
 ### Cause
 
 The containing block of an absolutely positioned box in a relatively positioned inline goes from the start of its first line box to the end of its last one. WebKit uses the box around all lines, so the edges are wrong when the inline is split over lines, in right-to-left text, or over columns.
 
+`css/filter-effects/filtered-inline-is-container-with-block-content.html` (added by `gap-paint-2`, 2026-12-24) has another cause in the same code. A filter makes an inline element the containing block of the positioned boxes in it, but `offsetForInFlowPositionedInline()`, which moves such a box to the first line of the inline, is only called for an inline with `position: relative` (`RenderBox::offsetFromContainer()`, `RenderBox::computeVisibleRectsInContainer()`, `RenderLayoutState`, `RenderLayer::updateLayerPosition()`). So the box is placed from the top of the block around it.
+
 ### Brief
 
 1. Compute the start and end edges from the first and the last box of the inline, in the code of `PositionedLayoutConstraints` that handles a `RenderInline` container; a negative size is 0.
 2. The tests with columns also need the position of each edge in its column.
+
+### What was done
+
+`originOfInlineContainingBlock()` and `lineStartOfInlineContainingBlock()` in `RenderInline.cpp` give the start edge from the first line box of the inline and the end edge from the last one, each in its own column. `PositionedLayoutConstraints` uses them, and a negative size is 0. An inline that is on one line has the same containing block as before.
 
 ### Done when
 

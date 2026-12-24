@@ -88,6 +88,25 @@ The difference is that `op` is always a member of the web API under its web name
 
 Every case starts from the page and the window at the top of the file. A step has `op`, `on`, `args`, `as` and `is` as above, `set` for assigning an attribute, and `throws` with the error's `name` and `code`. A case that leaves an object behind because of an engine bug says so in `leavesBehind`, and fails when that stops being true.
 
+## Geometry
+
+[geometry.json](geometry.json) is a third, smaller list for the engine alone, because the test double has no layout: pages, and what their elements report through `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*` in a window with the `Style` and `Layout` engines. The five supported languages run every case, and none can skip one. A case has
+
+| Key | Meaning |
+|---|---|
+| `html`, `width`, `height`, `engines` | what the window is made from (`engines` defaults to `Style` and `Layout`) |
+| `elements` | the values each element must report; every list of four is left, top, width, height |
+| `change`, `after` | an attribute to set, and what elements must report then |
+| `error` | the geometry members of this element must fail with this error, whose message says these things |
+
+| Language | Runner | Run by |
+|---|---|---|
+| Rust | [`crates/margen/tests/geometry.rs`](../../crates/margen/tests/geometry.rs) | `cargo test -p margen` |
+| C | [`../c/test/geometry.c`](../c/test/geometry.c) | `run-engine.sh` |
+| C++ | [`../cpp/test/geometry.cpp`](../cpp/test/geometry.cpp) | `run-engine.sh` |
+| Python | [`../python/tests/engine_geometry.py`](../python/tests/engine_geometry.py) | `run-engine.sh` |
+| Bun | [`../js/test/geometry.mjs`](../js/test/geometry.mjs) | `run-engine.sh` |
+
 ## The checker
 
 ```sh

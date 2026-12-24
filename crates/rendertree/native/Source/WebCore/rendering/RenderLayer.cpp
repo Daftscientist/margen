@@ -79,6 +79,7 @@
 #include "ReferencedSVGResources.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBoxInlines.h"
+#include "RenderChildIterator.h"
 #include "RenderDescendantIterator.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
@@ -961,6 +962,15 @@ void RenderLayer::dirtyHiddenStackingContextAncestorZOrderLists()
     }
 }
 
+void RenderLayer::dirtyListsOfOrderedDescendants()
+{
+    dirtyNormalFlowList();
+    if (isStackingContext())
+        dirtyZOrderLists();
+    else
+        dirtyStackingContextZOrderLists();
+}
+
 void RenderLayer::dirtyNormalFlowList()
 {
     ASSERT(layerListMutationAllowed());
@@ -983,9 +993,9 @@ void RenderLayer::updateNormalFlowList()
 
     ASSERT(layerListMutationAllowed());
 
-    for (RenderLayer* child = firstChild(); child; child = child->nextSibling()) {
-        // Ignore non-overflow layers and reflections.
-        if (child->isNormalFlowOnly() && !isReflectionLayer(*child)) {
+    for (auto* child : childrenInOrderModifiedDocumentOrder()) {
+        // Ignore non-overflow layers.
+        if (child->isNormalFlowOnly()) {
             if (!m_normalFlowList)
                 m_normalFlowList = makeUnique<Vector<RenderLayer*>>();
             m_normalFlowList->append(child);
@@ -1029,12 +1039,66 @@ void RenderLayer::rebuildZOrderLists()
         setDescendantsNeedUpdateBackingAndHierarchyTraversal();
 }
 
+// The 'order' of a flex or grid item, and 0 for every other renderer. Out-of-flow children of such containers count as 0 too.
+// See https://drafts.csswg.org/css-flexbox/#painting
+static int orderInParent(const RenderElement& renderer)
+{
+    auto* parent = renderer.parent();
+    if (!parent || (!parent->isRenderFlexibleBox() && !parent->isRenderGrid()) || renderer.isOutOfFlowPositioned())
+        return 0;
+    return renderer.style().order().value;
+}
+
+Vector<RenderLayer*> RenderLayer::childrenInOrderModifiedDocumentOrder() const
+{
+    Vector<RenderLayer*> children;
+    bool hasOrder = false;
+    for (auto* child = firstChild(); child; child = child->nextSibling()) {
+        // Ignore reflections.
+        if (isReflectionLayer(*child))
+            continue;
+        children.append(child);
+        for (const RenderElement* current = &child->renderer(); !hasOrder && current && current != &renderer(); current = current->parent())
+            hasOrder = orderInParent(*current);
+    }
+    if (!hasOrder)
+        return children;
+
+    // 'order' can be set on boxes between this layer and its children, so compare the children where their ancestors part.
+    struct Entry {
+        RenderLayer* layer;
+        size_t documentIndex;
+        Vector<const RenderElement*, 8> pathFromThis;
+    };
+    Vector<Entry> entries;
+    entries.reserveInitialCapacity(children.size());
+    for (size_t i = 0; i < children.size(); ++i) {
+        Entry entry { children[i], i, { } };
+        for (const RenderElement* current = &children[i]->renderer(); current && current != &renderer(); current = current->parent())
+            entry.pathFromThis.append(current);
+        entry.pathFromThis.reverse();
+        entries.append(WTF::move(entry));
+    }
+    std::sort(entries.begin(), entries.end(), [](auto& first, auto& second) {
+        auto commonSize = std::min(first.pathFromThis.size(), second.pathFromThis.size());
+        for (size_t i = 0; i < commonSize; ++i) {
+            if (first.pathFromThis[i] == second.pathFromThis[i])
+                continue;
+            auto firstOrder = orderInParent(*first.pathFromThis[i]);
+            auto secondOrder = orderInParent(*second.pathFromThis[i]);
+            if (firstOrder != secondOrder)
+                return firstOrder < secondOrder;
+            break;
+        }
+        return first.documentIndex < second.documentIndex;
+    });
+    return entries.map([](auto& entry) { return entry.layer; });
+}
+
 void RenderLayer::rebuildZOrderLists(std::unique_ptr<Vector<RenderLayer*>>& posZOrderList, std::unique_ptr<Vector<RenderLayer*>>& negZOrderList, OptionSet<Compositing>& accumulatedDirtyFlags)
 {
-    for (RenderLayer* child = firstChild(); child; child = child->nextSibling()) {
-        if (!isReflectionLayer(*child))
-            child->collectLayers(posZOrderList, negZOrderList, accumulatedDirtyFlags);
-    }
+    for (auto* child : childrenInOrderModifiedDocumentOrder())
+        child->collectLayers(posZOrderList, negZOrderList, accumulatedDirtyFlags);
 
     auto compareZIndex = [] (const RenderLayer* first, const RenderLayer* second) -> bool {
         return first->zIndex() < second->zIndex();
@@ -1107,6 +1171,8 @@ void RenderLayer::collectLayers(std::unique_ptr<Vector<RenderLayer*>>& positiveZ
     bool isStacking = isStackingContext();
     bool layerOrDescendantsAreVisible = m_hasVisibleContent || m_alwaysIncludedInZOrderLists || m_hasVisibleDescendant || m_hasAlwaysIncludedInZOrderListsDescendants;
     layerOrDescendantsAreVisible |= viewHost().hasEverSetVisibilityAdjustment();
+    // An SVG filter can paint something for an element that is hidden: a flood, for example.
+    layerOrDescendantsAreVisible |= renderer().style().filter().hasReferenceFilter();
     // Normal flow layers are just painted by their enclosing layers, so they don't get put in zorder lists.
     if (!isNormalFlowOnly()) {
         if (layerOrDescendantsAreVisible) {
@@ -1123,11 +1189,8 @@ void RenderLayer::collectLayers(std::unique_ptr<Vector<RenderLayer*>>& positiveZ
     // Recur into our children to collect more layers, but only if we don't establish
     // a stacking context/container.
     if (!isStacking) {
-        for (RenderLayer* child = firstChild(); child; child = child->nextSibling()) {
-            // Ignore reflections.
-            if (!isReflectionLayer(*child))
-                child->collectLayers(positiveZOrderList, negativeZOrderList, accumulatedDirtyFlags);
-        }
+        for (auto* child : childrenInOrderModifiedDocumentOrder())
+            child->collectLayers(positiveZOrderList, negativeZOrderList, accumulatedDirtyFlags);
     }
 }
 
@@ -3931,6 +3994,26 @@ bool RenderLayer::intersectsDamageRect(const LayoutRect& layerBounds, const Layo
     return boundingBox(rootLayer, offsetFromRoot).intersects(damageRect);
 }
 
+// What the boxes on the lines of an inline element show outside of themselves. The overflow of its lines does not have it.
+static LayoutRect visualOverflowOfAtomicInlineBoxes(const RenderInline& renderer, WritingMode writingMode)
+{
+    LayoutRect result;
+    for (CheckedRef child : childrenOfType<RenderElement>(renderer)) {
+        if (CheckedPtr inlineChild = dynamicDowncast<RenderInline>(child.get())) {
+            if (!inlineChild->hasSelfPaintingLayer())
+                result.unite(visualOverflowOfAtomicInlineBoxes(*inlineChild, writingMode));
+            continue;
+        }
+        CheckedPtr box = dynamicDowncast<RenderBox>(child.get());
+        if (!box || !box->isInline() || box->hasSelfPaintingLayer())
+            continue;
+        auto overflow = box->visualOverflowRectForPropagation(writingMode);
+        overflow.moveBy(box->location());
+        result.unite(overflow);
+    }
+    return result;
+}
+
 LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> flags) const
 {
     // There are three special cases we need to consider.
@@ -3943,8 +4026,10 @@ LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> fla
     // as part of our bounding box.  We do this because we are the responsible layer for both hit testing and painting those
     // floats.
     LayoutRect result;
-    if (CheckedPtr renderInline = dynamicDowncast<RenderInline>(renderer()); renderInline && renderer().isInline())
+    if (CheckedPtr renderInline = dynamicDowncast<RenderInline>(renderer()); renderInline && renderer().isInline()) {
         result = renderInline->linesVisualOverflowBoundingBox();
+        result.unite(visualOverflowOfAtomicInlineBoxes(*renderInline, renderInline->containingBlock()->writingMode()));
+    }
     else if (CheckedPtr modelObject = dynamicDowncast<RenderSVGModelObject>(renderer()))
         result = modelObject->visualOverflowRectEquivalent();
     else if (CheckedPtr tableRow = dynamicDowncast<RenderTableRow>(renderer())) {

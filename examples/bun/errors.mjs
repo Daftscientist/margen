@@ -12,7 +12,6 @@
 import assert from "node:assert/strict";
 import { DOMException, InvalidCharacterError, Window } from "margen";
 import { Layout } from "margen/boxlayout";
-import { Style } from "margen/cssstyle";
 import { expect, openPage } from "./common.mjs";
 
 // The error a call throws; a call that does not fail is a mistake in this example.
@@ -53,4 +52,5 @@ assert.match(unsupported.message, /MARGEN_ENGINE_STYLE/, "the message names the 
 const refused = errorOf(() => new Window({ colorScheme: "sepia" }));
 assert.ok(refused instanceof TypeError, "JavaScript's own TypeError");
 expect('a colour scheme of "sepia"', refused.name, "TypeError");
-expect("the Layout engine, which is not built yet", errorOf(() => new Window({ engines: [new Style(), new Layout()] })).name, "NotSupportedError");
+// Layout works from computed styles, so a window that lists it must list Style too.
+expect("the Layout engine without the Style engine", errorOf(() => new Window({ engines: [new Layout()] })).name, "NotSupportedError");

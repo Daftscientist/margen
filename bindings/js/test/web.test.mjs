@@ -189,6 +189,38 @@ await engineCheck('overloads and optional arguments', () => {
   assert.throws(() => field.setRangeText(), TypeError);
 });
 
+await engineCheck('scrolling takes options or two numbers', () => {
+  // A window does not scroll yet, so a call that is right ends in NotSupportedError, and one that is not in TypeError.
+  const { card } = page();
+  for (const name of ['scroll', 'scrollTo', 'scrollBy']) {
+    for (const args of [[], [{ top: 5 }], [{ behavior: 'smooth', left: 1 }], [0, 5]]) {
+      assert.throws(() => card[name](...args), webError('NotSupportedError'), `${name}(${JSON.stringify(args)})`);
+    }
+    assert.throws(() => card[name](5), TypeError);
+  }
+});
+
+await engineCheck('geometry needs the Layout engine', () => {
+  const { card } = page();
+  assert.throws(() => card.getBoundingClientRect(), /MARGEN_ENGINE_LAYOUT/);
+  assert.throws(() => card.offsetTop, webError('NotSupportedError'));
+});
+
+await engineCheck('matrices: numbers that may be left out', () => {
+  const { document } = page();
+  const matrix = new margen.DOMMatrix(document, [1, 0, 0, 1, 10, 20]);
+  assert.equal(matrix.is2D, true);
+  const parts = ({ a, b, c, d, e, f }) => [a, b, c, d, e, f].map((x) => Math.round(x * 1e9) / 1e9 + 0);
+  assert.deepEqual(parts(matrix), [1, 0, 0, 1, 10, 20]);
+  assert.deepEqual(parts(matrix.scale(2)), [2, 0, 0, 2, 10, 20], 'scaleY is scaleX when it is left out');
+  assert.deepEqual(parts(matrix.scale(2, 3)), [2, 0, 0, 3, 10, 20]);
+  assert.deepEqual(parts(matrix.scale(2, null)), [2, 0, 0, 0, 10, 20], 'null is 0');
+  assert.deepEqual(parts(matrix.scale(2, 3, 1, 1, 1)), [2, 0, 0, 3, 9, 18]);
+  assert.deepEqual(parts(matrix.rotate(90)), [0, 1, -1, 0, 10, 20]);
+  assert.deepEqual(parts(matrix.rotate(0, 0, 90)), [0, 1, -1, 0, 10, 20]);
+  assert.equal(new margen.DOMMatrix(document, 'translate(5px, 6px)').e, 5);
+});
+
 await engineCheck('unions and enumerations', () => {
   const { document, card } = page();
   assert.equal(card.hidden, false);

@@ -2406,6 +2406,11 @@ void Element::removingSteps(RemovalType removalType, ContainerNode& oldParentOfR
         clearBeforePseudoElement();
         clearAfterPseudoElement();
 
+        // An element outside a document has no computed style. Without a render tree nothing else drops the one it had, and it
+        // would be read again, with the rules and the parent of its old place, once the element is inserted somewhere else.
+        if (hasRareData())
+            elementRareData()->resetComputedStyle();
+
 #if ENABLE(FULLSCREEN_API)
         if (hasFullscreenFlag()) [[unlikely]]
             protect(oldDocument->fullscreen())->exitRemovedFullscreenElement(*this);
@@ -2665,6 +2670,9 @@ ExceptionOr<ShadowRoot&> Element::attachShadow(const ShadowRootInit& init, std::
         shadow->setUsesNullCustomElementRegistry(); // Set this flag for Element::insertionSteps.
     shadow->setReferenceTarget(AtomString(init.referenceTarget));
     addShadowRoot(shadow.copyRef());
+    // The children of the element are not displayed as its children any more: what was derived from the tree (computed styles
+    // and the layout of a document without a render tree) is out of date.
+    document().incDOMTreeVersion();
     return shadow.get();
 }
 

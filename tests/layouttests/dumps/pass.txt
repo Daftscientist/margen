@@ -1156,13 +1156,10 @@ fast/text/combining-enclosing-keycap.html
 fast/text/complex-preferred-logical-widths.html
 fast/text/complex-synthetic-bold-space-width.html
 fast/text/complex-text-opacity.html
-fast/text/decorations-with-text-combine.html
 fast/text/drawBidiText.html
 fast/text/embed-at-end-of-pre-wrap-line.html
 fast/text/emoji.html
 fast/text/emphasis-avoid-ruby-001.html
-fast/text/emphasis-combined-text.html
-fast/text/emphasis-vertical.html
 fast/text/fake-italic.html
 fast/text/fallback-traits-fixup.html
 fast/text/firstline/001.html

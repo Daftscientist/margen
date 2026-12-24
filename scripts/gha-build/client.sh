@@ -107,7 +107,7 @@ _gha_tell() { echo "$1"; { echo "$1" >&3; } 2> /dev/null || true; }
 # (.depot/cargo.Dockerfile.dockerignore, .depot/engine.Dockerfile.dockerignore), and the image and scripts the runner uses.
 _gha_paths() {
   case "$1" in
-    crates) printf '%s\n' Cargo.toml Cargo.lock .cargo crates examples bindings/conformance/cases.json .depot scripts/gha-build ;;
+    crates) printf '%s\n' Cargo.toml Cargo.lock .cargo crates examples bindings/conformance/cases.json bindings/conformance/geometry.json .depot scripts/gha-build ;;
     engine) printf '%s\n' webkit scripts tests crates .depot ;;
   esac
 }

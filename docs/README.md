@@ -10,9 +10,13 @@ Start with the [README](../README.md) for what Margen is.
 | [CRATES.md](CRATES.md) | Every crate: what goes in, what comes out, and which to combine for a job |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How Margen is built: the fork, the crates, the rules that keep them independent, the language bindings |
 | [ROADMAP.md](ROADMAP.md) | What works today, what is being worked on, the stages ahead, open questions |
+| [INSTALL.md](INSTALL.md) | The packages for each language (none is published yet), and building from source |
+| [EXAMPLES.md](EXAMPLES.md) | The same five programs in every language, side by side |
+| [LOADING.md](LOADING.md) | How a page gets its style sheets, fonts and images from your program |
 | [BINDINGS.md](BINDINGS.md) | The web APIs as a C ABI and the language packages on top of it: the design, the supported languages, the public API |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, building, testing, changing engine code, branches and reviews |
-| [BUILDING.md](BUILDING.md) | Building on a remote machine: Depot or GitHub Actions, how to choose, how long it takes |
+| [BUILDING.md](BUILDING.md) | Building on GitHub's runners from your checkout, and how long it takes |
+| [DISTRIBUTION.md](DISTRIBUTION.md) | How a release is made |
 
 ## Reference
 
@@ -25,6 +29,7 @@ Start with the [README](../README.md) for what Margen is.
 | [DECISIONS.md](DECISIONS.md) | Every implementation decision, with the reasons (append only) |
 | [STUBS.md](STUBS.md) | Features removed or stubbed on purpose, and why |
 | [SNAPSHOT-SCHEMA.md](SNAPSHOT-SCHEMA.md) | Format of the layout snapshot |
+| [FONTS.md](FONTS.md) | The bundled fonts, and how text finds one |
 | [TESTING.md](TESTING.md) | What is tested where, the engine job and its results (web-platform-tests subset, reference tests) |
 | [FUZZING.md](FUZZING.md) | Fuzzing and sanitizer runs: what runs, what was found, what is not covered |
 | [SIZE.md](SIZE.md) | Release size: measurements, budgets and how the check works |
@@ -57,4 +62,4 @@ These describe earlier stages. They are kept because the reasoning behind many d
 | [`webkit/`](../webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | [`scripts/`](../scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](../scripts/README.md)) |
 | [`tests/`](../tests/) | Reference tests, golden lists, samples, fuzzing ([guide](../tests/README.md)) |
-| [`docs/`]() | [Architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), plans and decisions; [index](README.md). [`docs/reference/`](reference/README.md) and [`docs/site/`](site/README.md) are the sources of the [API documentation](https://daftscientist.github.io/margen/) |
+| `docs/` | [Architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), plans and decisions; [index](README.md). [`docs/reference/`](reference/README.md) and [`docs/site/`](site/README.md) are the sources of the [API documentation](https://daftscientist.github.io/margen/) |

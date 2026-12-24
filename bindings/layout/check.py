@@ -32,7 +32,8 @@ BINDINGS = HERE.parent
 ROOT = BINDINGS.parent
 
 REAL_INCLUDES = [ROOT / "crates" / part for part in (
-    "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "internal/margen-abi/include")]
+    "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "boxlayout/webapi",
+    "internal/margen-abi/include")]
 DOUBLE_INCLUDES = [BINDINGS / "testdouble" / "include"]
 
 API = ROOT / "crates" / "margen" / "webapi" / "api.json"
@@ -62,6 +63,7 @@ def wanted():
         ("margen_string_array", "Array", ["items", "len"]), ("margen_element_array", "Array", ["items", "len"]),
         ("margen_optional_u32", "OptionalU32", ["has_value", "value"]),
         ("margen_optional_bool", "OptionalBool", ["has_value", "value"]),
+        ("margen_optional_f64", "OptionalF64", ["has_value", "value"]),
     ):
         out[c] = {"members": members, "python": ("_runtime", cls)}
     out["margen_window_init"] = {"members": WINDOW_INIT, "python": ("window", "_WindowInitC")}

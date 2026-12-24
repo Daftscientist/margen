@@ -160,8 +160,11 @@ void LegacyRenderSVGRoot::layoutImplementation()
     }
 
     clearOverflow();
-    if (!shouldApplyViewportClip())
-        addVisualOverflow(computeContentsInkOverflow());
+    // The clip can leave one axis open and, with overflow-clip-margin, lie outside the box.
+    auto contentsInkOverflow = computeContentsInkOverflow();
+    if (shouldApplyViewportClip())
+        contentsInkOverflow.intersect(overflowClipRect({ }));
+    addVisualOverflow(contentsInkOverflow);
     addVisualEffectOverflow();
 
     updateLayerTransform();

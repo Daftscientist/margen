@@ -906,7 +906,7 @@ MARGEN_API margen_status margen_element_scroll_by_x_y(margen_element* self, doub
 
 /* Element.attribute long scrollTop; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_top(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
 
 /* Element.attribute long scrollTop; (setter)
  */
@@ -914,7 +914,7 @@ MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int
 
 /* Element.attribute long scrollLeft; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_left(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
 
 /* Element.attribute long scrollLeft; (setter)
  */
@@ -922,27 +922,27 @@ MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, in
 
 /* Element.attribute long scrollWidth; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_width(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_width(margen_element* self, int32_t* result);
 
 /* Element.attribute long scrollHeight; (getter)
  */
-MARGEN_API int32_t margen_element_scroll_height(margen_element* self);
+MARGEN_API margen_status margen_element_scroll_height(margen_element* self, int32_t* result);
 
 /* Element.attribute long clientTop; (getter)
  */
-MARGEN_API int32_t margen_element_client_top(margen_element* self);
+MARGEN_API margen_status margen_element_client_top(margen_element* self, int32_t* result);
 
 /* Element.attribute long clientLeft; (getter)
  */
-MARGEN_API int32_t margen_element_client_left(margen_element* self);
+MARGEN_API margen_status margen_element_client_left(margen_element* self, int32_t* result);
 
 /* Element.attribute long clientWidth; (getter)
  */
-MARGEN_API int32_t margen_element_client_width(margen_element* self);
+MARGEN_API margen_status margen_element_client_width(margen_element* self, int32_t* result);
 
 /* Element.attribute long clientHeight; (getter)
  */
-MARGEN_API int32_t margen_element_client_height(margen_element* self);
+MARGEN_API margen_status margen_element_client_height(margen_element* self, int32_t* result);
 
 /* Element.attribute double currentCSSZoom; (getter)
  * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
@@ -957,33 +957,33 @@ MARGEN_API margen_status margen_element_scroll_into_view_if_needed(margen_elemen
 
 /* HTMLElement.attribute Element? offsetParent; (getter)
  */
-MARGEN_API margen_element* margen_html_element_offset_parent(margen_html_element* self);
+MARGEN_API margen_status margen_html_element_offset_parent(margen_html_element* self, margen_element** result);
 
 /* HTMLElement.attribute long offsetTop; (getter)
  */
-MARGEN_API int32_t margen_html_element_offset_top(margen_html_element* self);
+MARGEN_API margen_status margen_html_element_offset_top(margen_html_element* self, int32_t* result);
 
 /* HTMLElement.attribute long offsetLeft; (getter)
  */
-MARGEN_API int32_t margen_html_element_offset_left(margen_html_element* self);
+MARGEN_API margen_status margen_html_element_offset_left(margen_html_element* self, int32_t* result);
 
 /* HTMLElement.attribute long offsetWidth; (getter)
  */
-MARGEN_API int32_t margen_html_element_offset_width(margen_html_element* self);
+MARGEN_API margen_status margen_html_element_offset_width(margen_html_element* self, int32_t* result);
 
 /* HTMLElement.attribute long offsetHeight; (getter)
  */
-MARGEN_API int32_t margen_html_element_offset_height(margen_html_element* self);
+MARGEN_API margen_status margen_html_element_offset_height(margen_html_element* self, int32_t* result);
 
 /* ---- HTMLImageElement ---- */
 
 /* HTMLImageElement.attribute long x; (getter)
  */
-MARGEN_API int32_t margen_html_image_element_x(margen_html_image_element* self);
+MARGEN_API margen_status margen_html_image_element_x(margen_html_image_element* self, int32_t* result);
 
 /* HTMLImageElement.attribute long y; (getter)
  */
-MARGEN_API int32_t margen_html_image_element_y(margen_html_image_element* self);
+MARGEN_API margen_status margen_html_image_element_y(margen_html_image_element* self, int32_t* result);
 
 /* ---- Range ---- */
 

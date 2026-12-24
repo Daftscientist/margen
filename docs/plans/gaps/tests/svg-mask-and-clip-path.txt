@@ -11,10 +11,7 @@ wpt-reftest	css/css-masking/clip-path/clip-path-shape-svg-rotated-shape.html
 wpt-reftest	css/css-masking/clip-path/clip-path-shape-svg-scaled-shape.html
 wpt-reftest	css/css-masking/clip-path/clip-path-shape-svg-view-box-rotated-shape.html
 wpt-reftest	css/css-masking/clip-path/clip-path-shape-svg-view-box-scaled-shape.html
-wpt-reftest	css/css-masking/clip-path/clip-path-svg-text-backdrop-filter.html
 wpt-reftest	css/css-masking/clip-path/clip-path-svg-text-css.html
-wpt-reftest	css/css-masking/clip-path/clip-path-url-reference-data-uri-svg-element.html
-wpt-reftest	css/css-masking/clip-path/clip-path-url-reference-external-svg-element.html
 wpt-reftest	css/css-masking/clip-path/clip-path-url-reference-external.html
 wpt-reftest	css/css-masking/mask-image/mask-clip-2.html
 wpt-reftest	css/css-masking/mask-image/mask-clip-4.html

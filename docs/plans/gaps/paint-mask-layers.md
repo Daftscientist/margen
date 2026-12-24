@@ -25,7 +25,6 @@ What remains:
 |---|---|---|
 | `mask-clip-3`, `mask-clip-8` | `mask-clip` and `mask-origin` have no `fill-box`, `stroke-box` and `view-box` in the style values (`FillBox`). | `cssstyle` |
 | `mask-image-ib-split`, `-2` | The mask of an inline that is split by a block is not applied to the block. | `rendertree` |
-| `backdrop-filter-good-and-bad-mask-image` | One pixel, by one level. | `pixpaint` |
 
 ### Done when
 

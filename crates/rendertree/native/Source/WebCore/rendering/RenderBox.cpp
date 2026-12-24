@@ -38,6 +38,7 @@
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
 #include "LocalFrameViewBase.h"
+#include "PositionedLayoutConstraints.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"
@@ -59,6 +60,7 @@
 #include "ScrollbarTheme.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
+#include "StyleOverflowClipMargin.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "StyleTransformResolver.h"
@@ -479,6 +481,11 @@ void RenderBox::styleDidChange(Style::Difference diff, const Style::ComputedStyl
     RenderBoxModelObject::styleDidChange(diff, oldStyle);
 
     const Style::ComputedStyle& newStyle = style();
+    if (oldStyle && oldStyle->order() != newStyle.order() && parent() && (parent()->isRenderFlexibleBox() || parent()->isRenderGrid())) {
+        if (CheckedPtr parentLayer = parent()->enclosingLayer())
+            parentLayer->dirtyListsOfOrderedDescendants();
+    }
+
     if (needsLayout() && oldStyle) {
         if (auto* layoutClient = boxLayoutClientIfAvailable())
             layoutClient->removePercentHeightDescendant(*this);
@@ -1628,14 +1635,73 @@ bool RenderBox::nodeAtPoint(const HitTestRequest& request, HitTestResult& result
     return RenderBoxModelObject::nodeAtPoint(request, result, locationInContainer, accumulatedOffset, action);
 }
 
+RectEdges<LayoutUnit> RenderBox::overflowClipOutsets() const
+{
+    auto overflowX = effectiveOverflowX();
+    auto overflowY = effectiveOverflowY();
+    if (overflowX == Overflow::Visible && overflowY == Overflow::Visible)
+        return { };
+
+    // A box that scrolls shows nothing outside its padding box, but can still be cut off further in. An SVG root never scrolls.
+    auto isScrollable = [](Overflow overflow) { return overflow != Overflow::Clip && overflow != Overflow::Visible; };
+    bool scrolls = !isRenderOrLegacyRenderSVGRoot() && (isScrollable(overflowX) || isScrollable(overflowY));
+
+    auto zoom = style().usedZoomForLength();
+    auto outsets = [&](Style::VisualBox box, float length) {
+        // `border-box` has no meaning for a scroller, whatever length comes with it.
+        if (scrolls && box == Style::VisualBox::BorderBox)
+            return RectEdges<LayoutUnit> { };
+        auto margin = LayoutUnit { length };
+        switch (box) {
+        case Style::VisualBox::BorderBox:
+            return RectEdges<LayoutUnit> { borderTop() + margin, borderRight() + margin, borderBottom() + margin, borderLeft() + margin };
+        case Style::VisualBox::ContentBox:
+            return RectEdges<LayoutUnit> { margin - paddingTop(), margin - paddingRight(), margin - paddingBottom(), margin - paddingLeft() };
+        case Style::VisualBox::PaddingBox:
+            break;
+        }
+        return RectEdges<LayoutUnit> { margin, margin, margin, margin };
+    };
+    using Margin = Style::OverflowClipMargin;
+    auto result = style().overflowClipMargin().switchOn(
+        [&](Style::VisualBox box) { return outsets(box, 0); },
+        [&](const Margin::Length& length) { return outsets(Style::VisualBox::PaddingBox, Style::evaluate<float>(length, zoom)); },
+        [&](const SpaceSeparatedTuple<Style::VisualBox, Margin::Length>& value) { return outsets(get<0>(value), Style::evaluate<float>(get<1>(value), zoom)); }
+    );
+
+    if (scrolls)
+        return RectEdges<LayoutUnit>::map(result, [](auto outset) { return std::min(outset, 0_lu); });
+    return result;
+}
+
+std::optional<BorderShape> RenderBox::overflowClipShape(const LayoutRect& borderBoxRect) const
+{
+    if (effectiveOverflowX() == Overflow::Visible || effectiveOverflowY() == Overflow::Visible)
+        return { };
+
+    auto outsets = overflowClipOutsets();
+    auto borderInsets = RectEdges<LayoutUnit> { borderTop() - outsets.top(), borderRight() - outsets.right(), borderBottom() - outsets.bottom(), borderLeft() - outsets.left() };
+    if (outsets.top() <= 0 && outsets.right() <= 0 && outsets.bottom() <= 0 && outsets.left() <= 0)
+        return BorderShape::shapeForBorderRect(style(), borderBoxRect, borderInsets);
+
+    // Outside the padding box its corners grow as those of a box shadow do.
+    auto paddingShape = BorderShape::shapeForBorderRect(style(), borderBoxRect);
+    auto clipRect = paddingShape.innerEdgeRect();
+    clipRect.expand(outsets);
+    auto shape = BorderShape::shapeForOffsetRect(style(), borderBoxRect, clipRect, { });
+    shape.setRadii(BorderShape::radiiSpreadBy(paddingShape.innerEdgeRadii(), paddingShape.innerEdgeRect().size(), outsets, clipRect));
+    return shape.shapeWithBorderWidths({ });
+}
+
 LayoutRect RenderBox::overflowClipRect(const LayoutPoint& location, OverlayScrollbarSizeRelevancy relevancy, PaintPhase) const
 {
     LayoutRect clipRect = borderBoxRect();
     clipRect.setLocation(location + clipRect.location() + LayoutSize(borderLeft(), borderTop()));
     clipRect.setSize(clipRect.size() - LayoutSize(borderLeft() + borderRight(), borderTop() + borderBottom()));
-    if (style().overflowX() == Overflow::Clip && style().overflowY() == Overflow::Visible)
+    clipRect.expand(overflowClipOutsets());
+    if (effectiveOverflowX() == Overflow::Clip && effectiveOverflowY() == Overflow::Visible)
         clipRect.expandToInfiniteY();
-    else if (style().overflowY() == Overflow::Clip && style().overflowX() == Overflow::Visible)
+    else if (effectiveOverflowY() == Overflow::Clip && effectiveOverflowX() == Overflow::Visible)
         clipRect.expandToInfiniteX();
 
     // Subtract out scrollbars if we have them.
@@ -1922,6 +1988,13 @@ auto RenderBox::computeVisibleRectsInContainer(const RepaintRects& rects, const 
 
     if (position == PositionType::Absolute && localContainer->isInFlowPositioned() && is<RenderInline>(*localContainer)) {
         auto offsetForInFlowPosition = downcast<RenderInline>(*localContainer).offsetForInFlowPositionedInline(this);
+        if (localContainer->writingMode().isBlockFlipped()) {
+            // The offset is physical, but the rectangle stays in the flipped block direction until the repaint container.
+            if (localContainer->isHorizontalWritingMode())
+                offsetForInFlowPosition.setHeight(-offsetForInFlowPosition.height());
+            else
+                offsetForInFlowPosition.setWidth(-offsetForInFlowPosition.width());
+        }
         adjustedRects.move(offsetForInFlowPosition);
     } else if (styleToUse.hasInFlowPosition() && layer()) {
         // Apply the relative position offset when invalidating a rectangle.  The layer
@@ -1990,8 +2063,10 @@ void RenderBox::addVisualEffectOverflow()
     bool hasBorderImageOutsets = style().hasBorderImageOutsets();
     bool hasOutline = outlineStyleForRepaint().hasOutlineInVisualOverflow();
     bool hasInflatingFilters = hasFilter() && !computeFilterOutsets().isZero();
+    // With paint containment the children add no overflow of their own, so what overflow-clip-margin lets out is added here.
+    bool hasOverflowClipMargin = paintContainmentApplies() && !overflowClipOutsets().isZero();
 
-    if (!hasBoxShadow && !hasBorderImageOutsets && !hasOutline && !hasInflatingFilters)
+    if (!hasBoxShadow && !hasBorderImageOutsets && !hasOutline && !hasInflatingFilters && !hasOverflowClipMargin)
         return;
 
     addVisualOverflow(applyVisualEffectOverflow(borderBoxRect()));
@@ -2046,6 +2121,17 @@ LayoutRect RenderBox::applyVisualEffectOverflow(const LayoutRect& borderBox, Enu
         overflowMaxX = std::max(overflowMaxX, borderBox.maxX() + borderOutsets.right());
         overflowMinY = std::min(overflowMinY, borderBox.y() - borderOutsets.top());
         overflowMaxY = std::max(overflowMaxY, borderBox.maxY() + borderOutsets.bottom());
+    }
+
+    if (paintContainmentApplies()) {
+        auto clipOutsets = overflowClipOutsets();
+        clipOutsets = { clipOutsets.top() - borderTop(), clipOutsets.right() - borderRight(), clipOutsets.bottom() - borderBottom(), clipOutsets.left() - borderLeft() };
+        convertOutsetsToOverflowCoordinates(clipOutsets, writingMode());
+
+        overflowMinX = std::min(overflowMinX, borderBox.x() - clipOutsets.left());
+        overflowMaxX = std::max(overflowMaxX, borderBox.maxX() + clipOutsets.right());
+        overflowMinY = std::min(overflowMinY, borderBox.y() - clipOutsets.top());
+        overflowMaxY = std::max(overflowMaxY, borderBox.maxY() + clipOutsets.bottom());
     }
 
     if (outlineStyleForRepaint().hasOutlineInVisualOverflow()) {
@@ -2704,7 +2790,7 @@ LayoutRange RenderBox::containingBlockRangeForPositioned(const RenderBoxModelObj
     // Inline containing blocks are formed by relatively-positioned inline boxes.
     if (auto* inlineContainer = dynamicDowncast<RenderInline>(container)) {
         return isContainerInlineAxis
-            ? LayoutRange(startEdge, inlineContainer->innerPaddingBoxWidth())
+            ? LayoutRange(startEdge + lineStartOfInlineContainingBlock(*inlineContainer), inlineContainer->innerPaddingBoxWidth())
             : LayoutRange(startEdge, inlineContainer->innerPaddingBoxHeight());
     }
 

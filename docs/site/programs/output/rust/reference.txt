@@ -329,6 +329,306 @@ done
 == DOMImplementation.hasFeature
 result = true
 done
+== DOMMatrix.a
+a = 3
+done
+== DOMMatrix.b
+b = 3
+done
+== DOMMatrix.c
+c = 3
+done
+== DOMMatrix.d
+d = 3
+done
+== DOMMatrix.e
+e = 3
+done
+== DOMMatrix.f
+f = 3
+done
+== DOMMatrix.invertSelf
+a = 0.5
+done
+== DOMMatrix.m11
+m11 = 3
+done
+== DOMMatrix.m12
+m12 = 3
+done
+== DOMMatrix.m13
+m13 = 3
+done
+== DOMMatrix.m14
+m14 = 3
+done
+== DOMMatrix.m21
+m21 = 3
+done
+== DOMMatrix.m22
+m22 = 3
+done
+== DOMMatrix.m23
+m23 = 3
+done
+== DOMMatrix.m24
+m24 = 3
+done
+== DOMMatrix.m31
+m31 = 3
+done
+== DOMMatrix.m32
+m32 = 3
+done
+== DOMMatrix.m33
+m33 = 3
+done
+== DOMMatrix.m34
+m34 = 3
+done
+== DOMMatrix.m41
+m41 = 3
+done
+== DOMMatrix.m42
+m42 = 3
+done
+== DOMMatrix.m43
+m43 = 3
+done
+== DOMMatrix.m44
+m44 = 3
+done
+== DOMMatrix.rotateAxisAngleSelf
+b = 2
+done
+== DOMMatrix.rotateFromVectorSelf
+b = 2
+done
+== DOMMatrix.rotateSelf
+b = 2
+done
+== DOMMatrix.scale3dSelf
+m33 = 3
+done
+== DOMMatrix.scaleSelf
+a = 6
+done
+== DOMMatrix.setMatrixValue
+a = 5
+done
+== DOMMatrix.skewXSelf
+c = 1.9999999999999998
+done
+== DOMMatrix.skewYSelf
+b = 1.9999999999999998
+done
+== DOMMatrix.translateSelf
+e = 20
+done
+== DOMMatrixReadOnly.a
+a = 2
+done
+== DOMMatrixReadOnly.b
+b = 0
+done
+== DOMMatrixReadOnly.c
+c = 0
+done
+== DOMMatrixReadOnly.d
+d = 2
+done
+== DOMMatrixReadOnly.e
+e = 10
+done
+== DOMMatrixReadOnly.f
+f = 20
+done
+== DOMMatrixReadOnly.flipX
+a = -2
+done
+== DOMMatrixReadOnly.flipY
+d = -2
+done
+== DOMMatrixReadOnly.inverse
+a = 0.5
+done
+== DOMMatrixReadOnly.is2D
+is_2d = true
+done
+== DOMMatrixReadOnly.isIdentity
+is_identity = false
+done
+== DOMMatrixReadOnly.m11
+m11 = 2
+done
+== DOMMatrixReadOnly.m12
+m12 = 0
+done
+== DOMMatrixReadOnly.m13
+m13 = 0
+done
+== DOMMatrixReadOnly.m14
+m14 = 0
+done
+== DOMMatrixReadOnly.m21
+m21 = 0
+done
+== DOMMatrixReadOnly.m22
+m22 = 2
+done
+== DOMMatrixReadOnly.m23
+m23 = 0
+done
+== DOMMatrixReadOnly.m24
+m24 = 0
+done
+== DOMMatrixReadOnly.m31
+m31 = 0
+done
+== DOMMatrixReadOnly.m32
+m32 = 0
+done
+== DOMMatrixReadOnly.m33
+m33 = 1
+done
+== DOMMatrixReadOnly.m34
+m34 = 0
+done
+== DOMMatrixReadOnly.m41
+m41 = 10
+done
+== DOMMatrixReadOnly.m42
+m42 = 20
+done
+== DOMMatrixReadOnly.m43
+m43 = 0
+done
+== DOMMatrixReadOnly.m44
+m44 = 1
+done
+== DOMMatrixReadOnly.rotate
+b = 2
+done
+== DOMMatrixReadOnly.rotateAxisAngle
+b = 2
+done
+== DOMMatrixReadOnly.rotateFromVector
+b = 2
+done
+== DOMMatrixReadOnly.scale
+a = 6
+done
+== DOMMatrixReadOnly.scale3d
+m33 = 3
+done
+== DOMMatrixReadOnly.scaleNonUniform
+a = 6
+done
+== DOMMatrixReadOnly.skewX
+c = 1.9999999999999998
+done
+== DOMMatrixReadOnly.skewY
+b = 1.9999999999999998
+done
+== DOMMatrixReadOnly.toString
+css = "matrix(2, 0, 0, 2, 10, 20)"
+done
+== DOMMatrixReadOnly.translate
+e = 20
+done
+== DOMPoint.constructor
+x = 10
+done
+== DOMPoint.w
+w = 2
+done
+== DOMPoint.x
+x = 30
+done
+== DOMPoint.y
+y = 40
+done
+== DOMPoint.z
+z = 5
+done
+== DOMPointReadOnly.constructor
+x = 10
+done
+== DOMPointReadOnly.w
+w = 1
+done
+== DOMPointReadOnly.x
+x = 10
+done
+== DOMPointReadOnly.y
+y = 20
+done
+== DOMPointReadOnly.z
+z = 0
+done
+== DOMQuad.getBounds
+width = 100
+done
+== DOMQuad.p1
+x = 10
+done
+== DOMQuad.p2
+x = 110
+done
+== DOMQuad.p3
+x = 110
+done
+== DOMQuad.p4
+x = 10
+done
+== DOMRect.constructor
+rect = DomRect
+done
+== DOMRect.height
+bottom = 100
+done
+== DOMRect.width
+right = 210
+done
+== DOMRect.x
+right = 130
+done
+== DOMRect.y
+bottom = 90
+done
+== DOMRectList.item
+width = 224
+done
+== DOMRectList.length
+length = 1
+done
+== DOMRectReadOnly.bottom
+bottom = 70
+done
+== DOMRectReadOnly.constructor
+rect = DomRectReadOnly
+done
+== DOMRectReadOnly.height
+height = 50
+done
+== DOMRectReadOnly.left
+left = 10
+done
+== DOMRectReadOnly.right
+right = 110
+done
+== DOMRectReadOnly.top
+top = 20
+done
+== DOMRectReadOnly.width
+width = 100
+done
+== DOMRectReadOnly.x
+x = 10
+done
+== DOMRectReadOnly.y
+y = 20
+done
 == DOMStringMap.deleteNamedProperty
 done
 == DOMStringMap.namedItem
@@ -392,6 +692,8 @@ body = <body>
 done
 == Document.captureEvents
 done
+== Document.caretPositionFromPoint
+! NotSupportedError: Document.caretPositionFromPoint is not supported yet: the Layout engine does not find what is at a point
 == Document.caretRangeFromPoint
 range = None
 done
@@ -481,11 +783,9 @@ done
 host = ""
 done
 == Document.elementFromPoint
-hit = None
-done
+! NotSupportedError: Document.elementFromPoint is not supported yet: the Layout engine does not find what is at a point
 == Document.elementsFromPoint
-stack = 0 items
-done
+! NotSupportedError: Document.elementsFromPoint is not supported yet: the Layout engine does not find what is at a point
 == Document.embeds
 embeds = HtmlCollection
 done
@@ -558,6 +858,9 @@ done
 done
 == Document.scripts
 scripts = HtmlCollection
+done
+== Document.scrollingElement
+scroller = <html>
 done
 == Document.styleSheets
 sheets = StyleSheetList
@@ -737,6 +1040,8 @@ count = 4
 done
 == Element.before
 done
+== Element.checkVisibility
+! NotSupportedError: Element.checkVisibility is not supported yet: the Layout engine does not answer visibility checks
 == Element.childElementCount
 count = 3
 done
@@ -748,9 +1053,23 @@ done
 == Element.className
 classes = "card"
 done
+== Element.clientHeight
+height = 110
+done
+== Element.clientLeft
+border = 2
+done
+== Element.clientTop
+border = 2
+done
+== Element.clientWidth
+width = 220
+done
 == Element.closest
 card = <div>
 done
+== Element.currentCSSZoom
+! NotSupportedError: Element.currentCSSZoom is disabled by a runtime setting
 == Element.firstElementChild
 first = <p>
 done
@@ -768,6 +1087,12 @@ attr = None
 done
 == Element.getAttributeNodeNS
 attr = None
+done
+== Element.getBoundingClientRect
+width = 224
+done
+== Element.getClientRects
+rects = DomRectList
 done
 == Element.getElementsByClassName
 count = 1
@@ -855,6 +1180,28 @@ done
 == Element.replaceWith
 done
 == Element.role
+done
+== Element.scroll
+! NotSupportedError: Element.scroll is not supported yet: the Layout engine does not scroll
+== Element.scrollBy
+! NotSupportedError: Element.scrollBy is not supported yet: the Layout engine does not scroll
+== Element.scrollHeight
+height = 110
+done
+== Element.scrollIntoView
+! NotSupportedError: Element.scrollIntoView is not supported yet: the Layout engine does not scroll
+== Element.scrollIntoViewIfNeeded
+! NotSupportedError: Element.scrollIntoViewIfNeeded is not supported yet: the Layout engine does not scroll
+== Element.scrollLeft
+offset = 0
+done
+== Element.scrollTo
+! NotSupportedError: Element.scrollTo is not supported yet: the Layout engine does not scroll
+== Element.scrollTop
+offset = 0
+done
+== Element.scrollWidth
+width = 220
 done
 == Element.setAttribute
 done
@@ -1279,6 +1626,21 @@ done
 == HTMLElement.nonce
 nonce = ""
 done
+== HTMLElement.offsetHeight
+height = 114
+done
+== HTMLElement.offsetLeft
+left = 20
+done
+== HTMLElement.offsetParent
+parent = <body>
+done
+== HTMLElement.offsetTop
+top = 20
+done
+== HTMLElement.offsetWidth
+width = 224
+done
 == HTMLElement.outerText
 text = "3Buy"
 done
@@ -1497,6 +1859,10 @@ done
 == HTMLImageElement.width
 width = 80
 done
+== HTMLImageElement.x
+! NotSupportedError: HTMLImageElement.x is not supported yet: the Layout engine does not answer the position of an image; use getBoundingClientRect()
+== HTMLImageElement.y
+! NotSupportedError: HTMLImageElement.y is not supported yet: the Layout engine does not answer the position of an image; use getBoundingClientRect()
 == HTMLInputElement.accept
 accept = "image/*"
 done
@@ -2617,6 +2983,10 @@ done
 == Range.extractContents
 result = #document-fragment
 done
+== Range.getBoundingClientRect
+! NotSupportedError: Range.getBoundingClientRect is not supported yet: the Layout engine does not answer the rectangles of a range
+== Range.getClientRects
+! NotSupportedError: Range.getClientRects is not supported yet: the Layout engine does not answer the rectangles of a range
 == Range.insertNode
 done
 == Range.intersectsNode
@@ -2665,11 +3035,9 @@ done
 delegates_focus = false
 done
 == ShadowRoot.elementFromPoint
-found = None
-done
+! NotSupportedError: ShadowRoot.elementFromPoint is not supported yet: the Layout engine does not find what is at a point
 == ShadowRoot.elementsFromPoint
-found = 0 items
-done
+! NotSupportedError: ShadowRoot.elementsFromPoint is not supported yet: the Layout engine does not find what is at a point
 == ShadowRoot.getHTML
 result = "<slot name=\"label\"></slot>"
 done
@@ -2891,4 +3259,52 @@ styled = true
 done
 == Window.batch
 count = 103
+done
+== DOMMatrix.constructor
+b = 1
+done
+== DOMMatrix.fromMatrix
+e = 10
+done
+== DOMMatrixReadOnly.constructor
+b = 1
+done
+== DOMMatrixReadOnly.fromMatrix
+e = 10
+done
+== DOMMatrix.multiplySelf
+e = 10
+done
+== DOMMatrix.preMultiplySelf
+e = 20
+done
+== DOMMatrixReadOnly.multiply
+a = 4
+done
+== DOMMatrixReadOnly.transformPoint
+x = 12
+done
+== DOMPoint.fromPoint
+x = 10
+done
+== DOMPointReadOnly.fromPoint
+x = 10
+done
+== DOMPointReadOnly.matrixTransform
+x = 15
+done
+== DOMQuad.constructor
+width = 100
+done
+== DOMQuad.fromRect
+width = 100
+done
+== DOMQuad.fromQuad
+width = 100
+done
+== DOMRect.fromRect
+right = 110
+done
+== DOMRectReadOnly.fromRect
+right = 110
 done

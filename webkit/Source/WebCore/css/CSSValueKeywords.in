@@ -2029,6 +2029,13 @@ per-line-all
 justify-all
 ideographic-space
 
+// ime-mode
+// auto
+// normal
+// active
+inactive
+disabled
+
 // CSS UI Level 4: interactivity
 inert
 

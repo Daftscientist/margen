@@ -18,4 +18,4 @@ Plumbing. Everything here is modular and tested like any other crate, but nobody
 | [`engine-tests`](engine-tests/README.md) | Tests that run several crates together in one program |
 | [`leaf-compare`](leaf-compare/README.md) | Tests that run the standards' URL and text encoding data through WebKit's parsers and through the Rust ecosystem's |
 
-The READMEs here are short and plain on purpose. The crates you use are listed under [the crates](../../docs/CRATES.md) in the main README, and the [support crates](../support/README.md) (fonts, images, resource loading) have their own page.
+The READMEs here are short and plain on purpose. The crates you use are listed in [the crates](../../docs/CRATES.md), and the [support crates](../support/README.md) (fonts, images, resource loading) have their own page.

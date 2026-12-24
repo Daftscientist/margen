@@ -28,6 +28,8 @@
 #include "ReferencedSVGResources.h"
 
 #include "ContainerNodeInlines.h"
+#include "DocumentInlines.h"
+#include "IsolatedSVGDocumentContext.h"
 #include "LegacyRenderSVGResourceClipper.h"
 #include "LegacyRenderSVGResourceContainerInlines.h"
 #include "LocalFrameViewBase.h"
@@ -40,11 +42,14 @@
 #include "RenderSVGResourcePaintServer.h"
 #include "RenderSVGResourcePattern.h"
 #include "SVGClipPathElement.h"
+#include "SVGDocument.h"
+#include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFilterElement.h"
 #include "SVGMarkerElement.h"
 #include "SVGMaskElement.h"
 #include "SVGResourceElementClient.h"
+#include "SVGURIReference.h"
 #include "Settings.h"
 #include "StyleComputedStyle.h"
 #include "StyleFilterReference.h"
@@ -352,7 +357,28 @@ RefPtr<SVGFilterElement> ReferencedSVGResources::referencedFilterElement(TreeSco
     if (filterReference.cachedFragment.isEmpty())
         return nullptr;
 
+    if (auto externalDocument = ReferencedSVGResources::externalDocument(protect(treeScope.documentScope()), filterReference.url.resolved)) {
+        RefPtr document = *externalDocument;
+        return document ? downcast<SVGFilterElement>(elementForResourceID(*document, filterReference.cachedFragment, SVGNames::filterTag)) : nullptr;
+    }
+
     return downcast<SVGFilterElement>(elementForResourceID(treeScope, filterReference.cachedFragment, SVGNames::filterTag));
+}
+
+// FIXME: The external-or-not classification could be computed once at style-build time on Style::URL.
+std::optional<RefPtr<SVGDocument>> ReferencedSVGResources::externalDocument(Document& document, const WTF::URL& url)
+{
+    if (!document.settings().svgExternalResourcesEnabled())
+        return std::nullopt;
+
+    if (!url.protocolIsData() && !SVGURIReference::isExternalURIReference(url.string(), document))
+        return std::nullopt;
+
+    auto documentURL = url;
+    documentURL.removeFragmentIdentifier();
+
+    RefPtr isolatedContext = document.svgExtensions().isolatedSVGDocumentContext(documentURL);
+    return RefPtr { isolatedContext ? isolatedContext->document() : nullptr };
 }
 
 LegacyRenderSVGResourceClipper* ReferencedSVGResources::referencedClipperRenderer(TreeScope& treeScope, const Style::ReferencePath& clipPath)

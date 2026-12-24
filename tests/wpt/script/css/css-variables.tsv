@@ -68,7 +68,8 @@ variable-exponential-blowup.html	1/1	pSVJ
 variable-first-letter.html	4/4	7UkrdChNkZpvot5P
 variable-first-line.html	4/4	7UkrdChNkZpvot5P
 variable-invalidation.html	4/4	7PVQApUPSvyOuu1D
-variable-presentation-attribute.html	36/48	-Ofp-yvz0Tw24YUS5UcYCkJSD7BIEV21FTGDKOs5LE9QLbdvLpDTQex0TlXnTy4g_AFT_rxDaDy2aUhuetEyj8JejMVujWBQkE1ZmP9sq_sou4PSu6XIuVX0woc5wzgwxkxhy7T-yOifyOsW
+variable-presentation-attribute.html	35/48	-Ofp-yvz0Tw24YUS5UcYCkJSD7BIEV21FTGDKOs5LE9QLpDTQex0TlXnTy4g_AFT_rxDaDy2aUhuetEyj8JejMVujWBQkE1ZmP9sq_sou4PSu6XIuVX0woc5wzgwxkxhy7T-yOifyOsW
+	F	Testing 'clip' on '#test4'.
 	F	Testing 'color-interpolation-filters'.
 	F	Testing 'dominant-baseline'.
 	F	Testing 'fill'.

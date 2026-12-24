@@ -6,15 +6,15 @@ Many LayoutTests have no reference page. Their expected result is a text file, `
 
 ## Results
 
-Measured on 2026-12-22 by the engine job. These numbers are separate from those of the reference tests.
+Measured on 2026-12-24 by the engine job. These numbers are separate from those of the reference tests.
 
 | Result | Tests | Meaning |
 |---|---:|---|
-| Exact | 1,990 of 2,070 | The dump is WebKit's, character for character. Only this is a pass |
-| Same tree | 64 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
+| Exact | 1,987 of 2,070 | The dump is WebKit's, character for character. Only this is a pass |
+| Same tree | 67 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
 | Failed | 16 | The boxes or layers differ |
 
-Why the other 80 tests do not pass:
+Why the other 83 tests do not pass:
 
 | Tests | Cause | What would fix it |
 |---:|---|---|
@@ -23,6 +23,7 @@ Why the other 80 tests do not pass:
 | 1 | `fast/text/hyphenate-locale.html`: the expected result was made with other dictionaries. It breaks "reciproc-ity" where the TeX patterns give "reci-procity", and it hyphenates `en_GB` | British patterns would fix the `en_GB` lines; the other break stays ([hyphenation brief](../../../docs/plans/gaps/lt-hyphenation.md#render-tree-dump-tests)) |
 | 1 | `fast/text/hyphenate-limit-lines.html`: Margen breaks "Re-public", because it finds the breaks of a word in any letter case. libhyphen, which WebKitGTK uses, does not match a capital | Nothing: a [deliberate difference](../../../docs/DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in) |
 | 2 | White space follows CSS Text and the web-platform-tests, a [deliberate difference](../../../docs/DECISIONS.md) ("white space where a dump disagrees with the web-platform-tests") | Nothing: the change is wanted |
+| 3 | Emphasis marks take the room that ruby text would, also marks that no font has, as the web-platform-tests ask. A [deliberate difference](../../../docs/KNOWN-ISSUES.md) (KI-31) | Nothing: the change is wanted |
 | 2 | List numbers come from the CSS `list-item` counter, a [deliberate change](../../../docs/DECISIONS.md) ("the list item number comes from the counter tree") | Nothing: the change is wanted |
 | 1 | A visited link is matched by `:not(:link)`, as `fast/selectors/061.html` itself asks for ("should have a green background"); WebKit's dump has red. A [deliberate difference](../../../docs/DECISIONS.md) | Nothing: the change is wanted |
 | 2 | A `<textarea>` without a width is 15 pixels narrower, because the stand-in for the test scrollbars (below) does not count in its automatic width | A test scrollbar theme in the engine |
@@ -45,8 +46,25 @@ Every run writes this grouping to `summary.txt`. The groups come from [`causes.t
 | [`same-tree.txt`](same-tree.txt) | Baseline: the tests that have the same tree only |
 | [`causes.tsv`](causes.tsv) | Why a test does not pass. It only groups the report and never changes a result |
 | [`test_runner.py`](test_runner.py) | The test of the runner itself |
+| [`own/`](own/) | Our own pages, each with its expected dump (see [below](#our-own-pages)) |
+| [`test_own_pages.py`](test_own_pages.py) | Compares our own pages with their dumps |
 
 A run fails if a test in `pass.txt` is not exact, if a test in `same-tree.txt` loses its tree, if any page crashes, hangs or gives no dump, or if the list is empty.
+
+## Our own pages
+
+[`own/`](own/) holds pages that Margen's developers wrote, for layout that no enrolled web-platform-test or LayoutTest checks. Each page has several small cases, and a comment that names the rule behind each one:
+
+| Page | What it checks |
+|---|---|
+| `clearance-with-negative-margin.html` | Clearance of a block whose margins are negative or collapse with those of its children |
+| `float-wider-than-its-block-beside-other-float.html` | A float that sticks out of its narrow block, beside a float of the block around it |
+| `formatting-context-beside-wide-float.html` | A box that makes its own formatting context, beside a float that is as wide as the container or wider |
+| `grid-lanes-long-spans-and-empty-tracks.html` | Grid lanes with spans longer than the grid, unused repeated tracks, no tracks, and negative margins |
+
+They are not counted in the numbers above. The `layouttests` step lays them out with the same program and conditions, and fails if one dump is not character for character its `-expected.txt`. The expected dumps were checked against the specification and against Chrome, box by box. Where the two differ, the page says so.
+
+To add one, write the page and leave out its expected file. The run then prints the whole dump. Check every box of it before you save it as `<page>-expected.txt`.
 
 ## Which tests
 

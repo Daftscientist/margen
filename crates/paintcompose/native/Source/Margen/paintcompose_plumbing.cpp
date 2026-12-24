@@ -10,7 +10,7 @@
 //    for pixel.
 // 2. The picture is right. Pixels whose colour follows from the page's CSS by arithmetic are checked, for each
 //    family the painters cover (backgrounds, borders, shadows, gradients, images, transforms, clipping, opacity,
-//    blending, masks, filters, SVG, text decoration) and for the reference pages of the first painter, boxpaint
+//    blending, masks, filters, backdrops, SVG, text decoration, outlines) and for the reference pages of the first painter, boxpaint
 //    (examples/html-to-png/tests/pages, with the checks of examples/html-to-png/tests/pages.rs). Text is set in
 //    Ahem, a test font whose letters are solid squares, so text has exact edges too.
 // 3. The list holds the drawing a family is made of, in painting order: a transparency layer around a see-through
@@ -1294,10 +1294,13 @@ static const char* const clippingPage = R"HTML(<!DOCTYPE html>
   /* Rounded corners cut the content of a box that hides its overflow. */
   #rounded { left: 170px; top: 10px; border-radius: 30px; overflow: hidden }
   #rounded div { width: 60px; height: 60px; background: rgb(0, 102, 0) }
+  /* A box that is clipped in one direction has no corners to round. */
+  #oneway { left: 170px; top: 100px; border-radius: 30px; overflow-x: clip }
+  #oneway div { width: 80px; height: 60px; background: rgb(0, 102, 0) }
   /* The clip property of CSS 2: rect(top, right, bottom, left), measured from the box's top left corner. */
   #rect { left: 10px; top: 100px; background: rgb(255, 136, 0); clip: rect(10px, 50px, 30px, 20px) }
 </style>
-<div class="box" id="inset"></div><div class="box" id="circle"></div><div class="box" id="rounded"><div></div></div><div class="box" id="rect"></div>)HTML";
+<div class="box" id="inset"></div><div class="box" id="circle"></div><div class="box" id="rounded"><div></div></div><div class="box" id="oneway"><div></div></div><div class="box" id="rect"></div>)HTML";
 
 static void clipping()
 {
@@ -1317,6 +1320,9 @@ static void clipping()
     expectArea(picture, 185, 25, 215, 55, rgb(0, 102, 0), "rounded: the child, inside");
     expectArea(picture, 170, 10, 175, 15, white, "rounded: the child is cut at the corner");
     expectArea(picture, 225, 65, 230, 70, white, "rounded: and at the opposite corner");
+
+    expectArea(picture, 170, 100, 230, 160, rgb(0, 102, 0), "clipped in one direction: the child, corners included");
+    expectArea(picture, 230, 100, 260, 160, white, "clipped in one direction: cut on the right");
 
     expectArea(picture, 30, 110, 60, 130, rgb(255, 136, 0), "clip: rect(), inside");
     expectArea(picture, 10, 100, 30, 160, white, "clip: rect(), cut on the left");
@@ -1420,6 +1426,102 @@ static void filters()
     expect(edge[0] > 60 && edge[0] < 200, "blur: about half as dark at the edge, got " + describe(edge));
     expectArea(picture, 80, 80, 100, 120, white, "blur: nothing far from the box");
     expect(findAny(names, { "draw-filtered-image-buffer", "draw-image-buffer" }) >= 0, "a filtered box is drawn from a picture of it");
+}
+
+// An SVG filter paints for an element that has nothing of its own to show.
+static const char* const filtersWithoutContentPage = R"HTML(<!DOCTYPE html>
+<style>body { margin: 0; background: rgb(255, 255, 255) } svg { display: block }</style>
+<svg width="200" height="100">
+  <filter id="flood" filterUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><feFlood flood-color="rgb(0, 128, 0)"/></filter>
+  <g transform="translate(10 10)"><rect width="60" height="60" fill="rgb(204, 0, 0)" visibility="hidden" filter="url(#flood)"/></g>
+  <g transform="translate(110 10)"><foreignObject width="20" height="20" filter="url(#flood)"></foreignObject></g>
+</svg>)HTML";
+
+static void filtersWithoutContent()
+{
+    auto loaded = load("filters-without-content", filtersWithoutContentPage, 200, 100);
+    auto picture = recordWindow(loaded);
+    auto green = rgb(0, 128, 0);
+    expectArea(picture, 10, 10, 50, 50, green, "a hidden rect: the flood");
+    expectArea(picture, 50, 10, 110, 80, white, "a hidden rect: nothing outside the filter region, and not the rect");
+    expectArea(picture, 110, 10, 150, 50, green, "a foreignObject without content: the flood, also outside of its box");
+}
+
+static const char* const backdropsPage = R"HTML(<!DOCTYPE html>
+<style>
+  body { margin: 0; background: rgb(0, 0, 204) }
+  div { position: absolute }
+  .glass { width: 40px; height: 40px }
+  #inverted { left: 10px; top: 10px; backdrop-filter: invert(1) }
+  /* The box's own background is painted over its backdrop. */
+  #painted { left: 70px; top: 10px; backdrop-filter: invert(1); background: linear-gradient(rgb(0, 128, 0), rgb(0, 128, 0)) no-repeat 0 0 / 40px 20px }
+  #round { left: 130px; top: 10px; border-radius: 20px; backdrop-filter: invert(1) }
+  /* A blur takes nothing from outside the box: the red frame around it does not show. */
+  #frame { left: 190px; top: 10px; width: 20px; height: 20px; border: 10px solid rgb(204, 0, 0) }
+  #blurred { left: 200px; top: 20px; width: 20px; height: 20px; backdrop-filter: blur(4px) }
+  /* Opacity on an ancestor gives it a picture of its own, and the backdrop in it is what that picture has: here, nothing. */
+  #group { left: 10px; top: 70px; opacity: 0.5 }
+  #group div { left: 0; top: 0; backdrop-filter: invert(1) }
+  /* What is painted later is not in the backdrop. */
+  #early { left: 70px; top: 70px; backdrop-filter: invert(1) }
+  #late { left: 90px; top: 70px; background: rgb(0, 128, 0) }
+</style>
+<div class="glass" id="inverted"></div><div class="glass" id="painted"></div><div class="glass" id="round"></div>
+<div id="frame"></div><div id="blurred"></div>
+<div id="group"><div class="glass"></div></div>
+<div class="glass" id="early"></div><div class="glass" id="late"></div>)HTML";
+
+static void backdrops()
+{
+    auto loaded = load("backdrops", backdropsPage, 300, 130);
+    std::vector<std::string> names;
+    auto picture = recordWindow(loaded, &names);
+    auto blue = rgb(0, 0, 204);
+    auto inverted = rgb(255, 255, 51);
+    auto green = rgb(0, 128, 0);
+    expectAreaNear(picture, 10, 10, 50, 50, inverted, 1, "invert: what is behind the box");
+    expectArea(picture, 50, 10, 70, 50, blue, "invert: nothing right of the box");
+    expectArea(picture, 70, 10, 110, 30, green, "the box's own background");
+    expectAreaNear(picture, 70, 30, 110, 50, inverted, 1, "the backdrop where the box has no background");
+    expectAreaNear(picture, 140, 20, 160, 40, inverted, 1, "rounded: the middle");
+    expectArea(picture, 130, 10, 134, 14, blue, "rounded: the corner is not filtered");
+    expectAreaNear(picture, 200, 20, 220, 40, blue, 1, "blur: the inside of the frame, without the frame's colour");
+    expectArea(picture, 190, 10, 230, 20, rgb(204, 0, 0), "blur: the frame itself");
+    expectArea(picture, 10, 70, 50, 110, blue, "in a group with opacity: nothing to filter");
+    expectAreaNear(picture, 70, 70, 90, 110, inverted, 1, "early: the backdrop");
+    expectArea(picture, 90, 70, 130, 110, green, "late: painted over it");
+    auto capture = find(names, "capture-backdrop");
+    expect(capture >= 0 && find(names, "draw-backdrop", capture) > capture, "a backdrop is captured and then drawn");
+}
+
+static const char* const outlinesPage = R"HTML(<!DOCTYPE html>
+<style>
+  body { margin: 0; background: rgb(255, 255, 255) }
+  div { position: absolute; top: 20px; width: 40px; height: 40px; outline: 5px solid rgb(0, 128, 0) }
+  #outside { left: 20px; outline-offset: 5px }
+  #inside { left: 90px; outline-offset: -15px }
+  /* An outline cannot be smaller than twice its width. */
+  #smallest { left: 150px; outline-offset: -100px }
+  svg { position: absolute; left: 200px; top: 10px }
+</style>
+<div id="outside"></div><div id="inside"></div><div id="smallest"></div>
+<svg width="60" height="60"><g style="outline: 5px solid rgb(0, 0, 204)"><rect x="10" y="10" width="40" height="40" fill="rgb(255, 221, 0)"/></g></svg>)HTML";
+
+static void outlines()
+{
+    auto loaded = load("outlines", outlinesPage, 280, 80);
+    auto picture = recordWindow(loaded);
+    auto green = rgb(0, 128, 0);
+    expectArea(picture, 10, 10, 70, 15, green, "outside: the top");
+    expectArea(picture, 15, 15, 65, 65, white, "outside: the gap and the box");
+    expectArea(picture, 100, 30, 120, 35, green, "inside: the top");
+    expectArea(picture, 100, 45, 120, 50, green, "inside: the bottom");
+    expectArea(picture, 105, 35, 115, 45, white, "inside: the middle");
+    expectArea(picture, 90, 20, 130, 30, white, "inside: nothing at the edge of the box");
+    expectArea(picture, 165, 35, 175, 45, green, "smallest: a square of the outline alone");
+    expectArea(picture, 150, 20, 190, 35, white, "smallest: nothing around it");
+    expectArea(picture, 205, 15, 255, 20, rgb(0, 0, 204), "around a group in SVG");
+    expectArea(picture, 210, 20, 250, 60, rgb(255, 221, 0), "the content of the group");
 }
 
 // A drawing whose edges all lie on whole pixels, so that every colour in it follows from its markup. The same markup is
@@ -1706,8 +1808,11 @@ int main()
     opacityAndBlending();
     masks();
     filters();
+    filtersWithoutContent();
+    backdrops();
     svg();
     textDecoration();
+    outlines();
 
     oneElement();
     aScrolledWindow();

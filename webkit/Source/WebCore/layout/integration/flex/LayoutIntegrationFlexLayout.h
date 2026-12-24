@@ -43,8 +43,9 @@ public:
     std::optional<LayoutUnit> firstLineBaseline() const;
     std::optional<LayoutUnit> lastLineBaseline() const;
 
-    // Sets the static position of an out-of-flow flex item; returns true if it changed.
-    bool setStaticPositionForPositionedLayout(const RenderBox&);
+    // See the functions of the same names in RenderFlexibleBox.
+    static LayoutUnit staticPositionOffsetForPositionedChild(const RenderFlexibleBox&, const RenderBox& child, LogicalBoxAxis, LayoutUnit freeSpace);
+    static bool hasSafeStaticPosition(const RenderFlexibleBox&, const RenderBox& child, LogicalBoxAxis);
 
 private:
     FlexLayoutItems collectFlexItems(RelayoutChildren);
@@ -52,10 +53,6 @@ private:
     const RenderBox* flexItemForFirstBaseline() const;
     const RenderBox* flexItemForLastBaseline() const;
     const RenderBox* baselineFlexItemInLine(size_t lineStart, size_t itemCount, bool reverse) const;
-    LayoutUnit staticMainAxisPositionForPositionedFlexItem(const RenderBox&);
-    LayoutUnit staticCrossAxisPositionForPositionedFlexItem(const RenderBox&);
-    LayoutUnit staticInlinePositionForPositionedFlexItem(const RenderBox&);
-    LayoutUnit staticBlockPositionForPositionedFlexItem(const RenderBox&);
 
     RenderFlexibleBox& flexBox() const LIFETIME_BOUND { return m_flexBox; }
 

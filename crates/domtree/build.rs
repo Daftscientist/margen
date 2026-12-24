@@ -17,7 +17,7 @@ fn main() {
     // The C functions: margen/localization.h (this crate's include directory) follows margen-abi's conventions and uses its glue.
     let include = manifest.join("include");
     let abi_include = PathBuf::from(std::env::var("DEP_MARGEN_ABI_INCLUDE").expect("margen-abi publishes its include directory"));
-    let ffi = margen_build::Ffi::new("domtree").header("localization.h").dep("margen_abi", "margen_abi::sys");
+    let ffi = margen_build::Ffi::new("domtree").header("localization.h").dep("margen_abi", "margen_abi::sys").callback_structs(&["margen_dom_layout_engine"]);
     ffi.configure(&mut build);
     build.file(manifest.join("shim/domtree_ffi.cpp"));
     build.file(manifest.join("shim/localization.cpp"));

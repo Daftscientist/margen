@@ -13,7 +13,6 @@ Run it with `sh examples/python/run.sh LIBRARY`.
 
 import margen
 from margen.boxlayout import Layout
-from margen.cssstyle import Style
 
 from common import expect, open_page
 
@@ -61,4 +60,5 @@ try:
     raise AssertionError("there is no such colour scheme")
 except TypeError as error:   # Python's own, and still a DOMException
     expect('a colour scheme of "sepia"', error.name, "TypeError")
-expect("the Layout engine, which is not built yet", error_name(lambda: margen.Window(engines=[Style(), Layout()])), "NotSupportedError")
+# Layout works from computed styles, so a window that lists it must list Style too.
+expect("the Layout engine without the Style engine", error_name(lambda: margen.Window(engines=[Layout()])), "NotSupportedError")
