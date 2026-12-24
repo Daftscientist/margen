@@ -103,6 +103,50 @@ fn span(class: &str, text: &str) -> String {
     format!("<span class=\"{class}\">{}</span>", escape(text))
 }
 
+/// Where the string that starts at `i` ends, or `None` when no string starts there. Python's triple quotes, JavaScript's
+/// backticks, raw strings of Rust and C++, and Rust's plain strings go on over line ends.
+fn string_end(lang: &str, chars: &[char], i: usize) -> Option<usize> {
+    let at = |i: usize, s: &str| s.chars().enumerate().all(|(k, c)| chars.get(i + k) == Some(&c));
+    let find = |from: usize, close: &str, escapes: bool| {
+        let mut j = from;
+        while j < chars.len() && !at(j, close) {
+            j += if escapes && chars[j] == '\\' { 2 } else { 1 };
+        }
+        (j + close.chars().count()).min(chars.len())
+    };
+    match lang {
+        "python" | "py" => {
+            for quotes in ["\"\"\"", "\'\'\'"] {
+                if at(i, quotes) {
+                    return Some(find(i + 3, quotes, true));
+                }
+            }
+        }
+        "ts" | "typescript" | "js" | "javascript" if at(i, "`") => return Some(find(i + 1, "`", true)),
+        "rust" if at(i, "r\"") || at(i, "r#") => {
+            let hashes = chars[i + 1..].iter().take_while(|c| **c == '#').count();
+            if chars.get(i + 1 + hashes) == Some(&'"') {
+                return Some(find(i + 2 + hashes, &format!("\"{}", "#".repeat(hashes)), false));
+            }
+        }
+        "cpp" if at(i, "R\"") => {
+            let name: String = chars[i + 2..].iter().take_while(|c| **c != '(').collect();
+            return Some(find(i + 3 + name.chars().count(), &format!("){name}\""), false));
+        }
+        "rust" if at(i, "\"") => return Some(find(i + 1, "\"", true)),
+        _ => {}
+    }
+    let quote = chars[i];
+    if quote != '"' && (quote != '\'' || lang == "rust") {
+        return None;
+    }
+    let mut j = i + 1;
+    while j < chars.len() && chars[j] != quote && chars[j] != '\n' {
+        j += if chars[j] == '\\' { 2 } else { 1 };
+    }
+    Some((j + 1).min(chars.len()))
+}
+
 /// The code as HTML with highlighting spans (escaped either way).
 pub fn highlight(lang: &str, code: &str) -> String {
     let Some(sx) = syntax(lang) else { return escape(code) };
@@ -137,17 +181,9 @@ pub fn highlight(lang: &str, code: &str) -> String {
             o.push_str(&span("c", &chars[start..i].iter().collect::<String>()));
             continue;
         }
-        if c == '"' || (c == '\'' && lang != "rust") {
-            let start = i;
-            i += 1;
-            while i < chars.len() && chars[i] != c && chars[i] != '\n' {
-                if chars[i] == '\\' {
-                    i += 1;
-                }
-                i += 1;
-            }
-            i = (i + 1).min(chars.len());
-            o.push_str(&span("s", &chars[start..i].iter().collect::<String>()));
+        if let Some(end) = string_end(lang, &chars, i) {
+            o.push_str(&span("s", &chars[i..end].iter().collect::<String>()));
+            i = end;
             continue;
         }
         if c.is_ascii_digit() && (i == 0 || !(chars[i - 1].is_alphanumeric() || chars[i - 1] == '_')) {
@@ -185,4 +221,34 @@ pub fn highlight(lang: &str, code: &str) -> String {
         i += 1;
     }
     o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::highlight;
+
+    /// A string over several lines is one string, and the code after it is code again.
+    #[test]
+    fn strings_over_lines() {
+        for (lang, code, string) in [
+            ("python", "a = f(\"\"\"\n<li class=\"x\">Plum\n\"\"\").b", "\"\"\"\n<li class=\"x\">Plum\n\"\"\""),
+            ("ts", "a = f(`\n<li class=\"x\">Plum\n`).b", "`\n<li class=\"x\">Plum\n`"),
+            ("rust", "a = f(r#\"\n<li class=\"x\">Plum\n\"#).b", "r#\"\n<li class=\"x\">Plum\n\"#"),
+            ("rust", "a = f(\"\n<li>Plum\n\").b", "\"\n<li>Plum\n\""),
+            ("cpp", "a = f(R\"x(\n<li class=\"x\">Plum\n)x\").b", "R\"x(\n<li class=\"x\">Plum\n)x\""),
+        ] {
+            let want = format!("a = <span class=\"f\">f</span>(<span class=\"s\">{}</span>).b", crate::markdown::escape(string));
+            assert_eq!(highlight(lang, code), want, "{lang}");
+        }
+    }
+
+    #[test]
+    fn strings_that_never_end() {
+        for lang in ["python", "ts", "rust", "cpp", "c"] {
+            for code in ["\"\"\"a\\", "`a\\", "r#\"a", "R\"x(a", "\"a\\", "R\"", "r#", "\"a\nb"] {
+                let text = highlight(lang, code).replace("&quot;", "\"");
+                assert!(text.contains('a') || !code.contains('a'), "{lang} {code}");
+            }
+        }
+    }
 }
