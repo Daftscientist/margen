@@ -56,6 +56,26 @@ RefPtr<Document> createDocument(margen_str contentType, const Settings& settings
     return nullptr;
 }
 
+// The settings of a window's document. Settings::create() gives WebCore's own defaults, which leave these features out; the
+// ports turn them on (UnifiedWebPreferences.yaml), so a document in a WebKit browser has them. The whole engine sets the same
+// ones, with everything a page needs besides, from its generated list (webkit/Source/Margen/WebKitDefaults.cpp).
+Ref<Settings> createWindowSettings()
+{
+    Ref settings = Settings::create();
+    settings->setDataListElementEnabled(true);
+    settings->setDateTimeInputsEditableComponentsEnabled(true);
+    settings->setInputTypeColorEnabled(true);
+    settings->setInputTypeDateEnabled(true);
+    settings->setInputTypeDateTimeLocalEnabled(true);
+    settings->setInputTypeMonthEnabled(true);
+    settings->setInputTypeTimeEnabled(true);
+    settings->setInputTypeWeekEnabled(true);
+    settings->setInteractiveFormValidationEnabled(true);
+    // In the HTML standard and in WebKit, but not on in WebKit's ports yet. Without it, popover="hint" is a manual popover.
+    settings->setPopoverHintEnabled(true);
+    return settings;
+}
+
 } // namespace
 
 extern "C" {
@@ -139,8 +159,8 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     if (!url.isValid())
         return setLastError(MARGEN_SYNTAX_ERR, makeString("base_url is not a valid URL: "_s, fromC(values.base_url)));
 
-    // The document keeps its settings; a window has the engine's defaults.
-    Ref settings = Settings::create();
+    // The document keeps its settings.
+    Ref settings = createWindowSettings();
     // An image with loading=lazy waits until it is about to be seen, and a window is never scrolled.
     if (load)
         settings->setLazyImageLoadingEnabled(false);
@@ -152,14 +172,15 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     margen_cssstyle_set_environment(document.get(), &environment);
 
     // Parsed as a browser parses a page, with no script engine: <script> elements and event handler attributes stay in
-    // the tree, inert, for the program to read. Without content the document stays empty, to be built with the DOM.
+    // the tree, inert, for the program to read, and <template shadowrootmode> makes a shadow tree. Without content the
+    // document stays empty, to be built with the DOM.
     std::unique_ptr<margen::WindowLoading> loading;
     if (load)
         loading = margen::startLoading(*document, values);
     if (values.html.data && load)
         margen::parseLoadingDocument(*document, fromC(values.html));
     else if (values.html.data)
-        document->setMarkupUnsafe(fromC(values.html), { ParserContentPolicy::AllowScriptingContent });
+        document->setMarkupUnsafe(fromC(values.html), DefaultParserContentPolicy);
 
     // Geometry comes from the layout engine margen_init registered, for a window that asked for it. Without it the geometry
     // members fail and say so.

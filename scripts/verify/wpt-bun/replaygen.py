@@ -41,8 +41,11 @@ def replayed_functions(model):
 
 
 def c_params(fn):
-    """The parameters replay.py sends, in order: everything except out parameters."""
-    return [p for p in fn.params if not p.kind.startswith("out")]
+    """The parameters replay.py sends, in order: everything except out parameters, `self` before the document."""
+    params = [p for p in fn.params if not p.kind.startswith("out")]
+    if fn.is_member and fn.document_first:
+        params[0], params[1] = params[1], params[0]
+    return params
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -263,7 +266,6 @@ def c_call(model, fn):
     params = c_params(fn)
     out.append("    if (a->length != %d) { rp_not_translated(\"argument count\"); return; }" % len(params))
     args, decls, post = [], [], []
-    i = 0
     for p in fn.params:
         if p.kind.startswith("out-"):
             inner = p.kind[len("out-"):]
@@ -272,8 +274,7 @@ def c_call(model, fn):
             post += c_put(model, inner, "out_" + p.name)
             args.append("&out_" + p.name)
             continue
-        args.append(c_in(model, p.kind, "&a->items[%d]" % i))
-        i += 1
+        args.append(c_in(model, p.kind, "&a->items[%d]" % params.index(p)))
     out += ["    " + d for d in decls]
     call = "%s(%s)" % (fn.name, ", ".join(args))
     if fn.returns_status:

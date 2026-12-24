@@ -922,6 +922,8 @@ public:
     inline VisitedLinkState& visitedLinkState() const;
 
     MouseEventWithHitTestResults prepareMouseEvent(const HitTestRequest&, const DoublePoint&, const PlatformMouseEvent&);
+    // Whether the keyboard goes to this document's window. A document without a host counts as having it.
+    bool hasSystemFocus() const;
     // Returns whether focus was blocked. A true value does not necessarily mean the element was focused.
     // The element could have already been focused or may not be focusable (e.g. <input disabled>).
     WEBCORE_EXPORT bool setFocusedElement(Element*, BroadcastFocusedElement = BroadcastFocusedElement::Yes);
@@ -1047,6 +1049,12 @@ public:
         return host && host->hasPage() ? host : nullptr;
     }
     bool hasHost() const { return !!m_host; }
+    // A document a program uses with no browser around it (a margen_window's document): it was created without a host, has
+    // never been bound to one, and no other document created it from a script. Nothing can navigate it away or cover it, so
+    // it counts as its own top-level traversable: it is fully active and has the system focus, and focus, popovers and form
+    // events work in it although there is no page to ask. A document with a context document (DOMParser, createHTMLDocument,
+    // a template's contents) is not one of these.
+    bool isTopLevelWithoutHost() const { return m_isTopLevelWithoutHost; }
     // The environment the document is styled and measured in: its host's, or, for a document without a host (one a program
     // builds itself), the one the style layer gave it with setHostlessStyleEnvironment(); null when it has neither.
     const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : m_hostlessStyleEnvironment.get(); }
@@ -1060,7 +1068,11 @@ public:
     // A render tree of a document without a host brings its own view, which is the document's until the tree goes (the tree
     // owns the view and takes it back with nullptr). Ignored while a frame binding answers.
     void setHostlessFrameView(LocalFrameViewBase* view) { m_hostlessFrameView = view; }
-    void attachToHost(DocumentHost& host) { m_host = host; }
+    void attachToHost(DocumentHost& host)
+    {
+        m_host = host;
+        m_isTopLevelWithoutHost = false;
+    }
     // Frame binding (formerly FrameDestructionObserver). The bound frame delivers these explicitly.
     void hostWillDetachPage();
     void hostDestroyed();
@@ -1070,7 +1082,11 @@ public:
     inline bool hasBrowsingContext() const; // Defined in DocumentInlines.h.
 
     Document& NODELETE contextDocument() const;
-    void setContextDocument(Ref<Document>&& document) { m_contextDocument = WTF::move(document); }
+    void setContextDocument(Ref<Document>&& document)
+    {
+        m_contextDocument = WTF::move(document);
+        m_isTopLevelWithoutHost = false;
+    }
     
     OptionSet<ParserContentPolicy> parserContentPolicy() const { return m_parserContentPolicy; }
     void setParserContentPolicy(OptionSet<ParserContentPolicy> policy) { m_parserContentPolicy = policy; }
@@ -2158,6 +2174,7 @@ private:
     RefPtr<WindowServices> m_window;
     RefPtr<EventTarget> m_hostlessWindowEventTarget; // See setHostlessWindowEventTarget().
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_contextDocument;
+    bool m_isTopLevelWithoutHost { false }; // See isTopLevelWithoutHost().
     OptionSet<ParserContentPolicy> m_parserContentPolicy;
     AsyncNodeDeletionQueue m_asyncNodeDeletionQueue;
 

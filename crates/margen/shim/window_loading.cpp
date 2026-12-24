@@ -135,7 +135,7 @@ void parseLoadingDocument(Document& document, const String& markup)
 {
     // As Document::setMarkupUnsafe, but always with the parser of a page: the shortcut for simple markup has no parser, and
     // a document without one never fires its load event.
-    document.setParserContentPolicy({ ParserContentPolicy::AllowScriptingContent });
+    document.setParserContentPolicy(DefaultParserContentPolicy);
     document.open();
     protect(document.parser())->appendSynchronously(markup.impl());
     document.close();

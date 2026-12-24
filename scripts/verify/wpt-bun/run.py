@@ -70,9 +70,11 @@ CAUSES = [
      r"getBoundingClientRect|getClientRects|(offset|client|scroll)(Left|Top|Width|Height)\b|scroll(To|By|IntoView)\b"
      r"|data-(expected|offset|total)-|(elements?|caretPosition)FromPoint|getBBox|get(ComputedText|Total)Length"),
     ("An interface or member is not in the C interface yet",
-     r"Can't find variable|is not a function|is not a constructor|undefined is not an object|is not an Object"
-     r"|got( disallowed value)? \(?undefined\b"),
-    ("Needs a document in a frame or another window", r"fully active|contentDocument|contentWindow"),
+     r"Can't find variable|\b\w+ is not defined\b|is not a function|is not a constructor|Illegal constructor"
+     r"|undefined is not an object|is not an Object|got( disallowed value)? \(?undefined\b|expected \"function\" but got \"undefined\""),
+    ("Needs a document in a frame or another window",
+     r"fully active|contentDocument|contentWindow|Failed to create new rendered document"),
+    ("Needs simulated keys and mouse, or WPT's own server", r"testdriver|\{\{(host|ports|domains)\b|fetch\(\) URL is invalid"),
     ("Switched off by a setting of the engine", r"disabled by a runtime setting"),
 ]
 UNFINISHED = "Timed out, or never started because an earlier test did not end"
@@ -334,12 +336,13 @@ def selftest():
     page = {"page": "c.html", "calls_engine": True, "tests": [
         test("fine", "PASS"), failing("a", "Can't find variable: DOMParser"), failing("b", "x.getBoundingClientRect is not a function"),
         failing("CSS Transitions: property <top>", "assert_equals: expected 1 but got 2"), failing("c", None, "NOTRUN"),
-        failing("d", 'assert_equals: expected "1" but got "2"')]}
+        failing("d", 'assert_equals: expected "1" but got "2"'), failing("e", "Error: action_sequence() is not implemented by testdriver-vendor.js"),
+        failing("f", "ReferenceError: DOMParser is not defined")]}
     assert {c: n for c, n, _ in count_causes([page, dict(page, page="d.html", tests=[test("z", "NOTRUN")])])} == {
-        CAUSES[2][0]: 1, CAUSES[1][0]: 1, CAUSES[0][0]: 1, UNFINISHED: 1, OTHER: 1}
+        CAUSES[2][0]: 2, CAUSES[1][0]: 1, CAUSES[0][0]: 1, CAUSES[4][0]: 1, UNFINISHED: 1, OTHER: 1}
     # So the causes add up to the rows that did not pass, a page's own row included.
     late = dict(page, harness="TIMEOUT")
-    assert sum(n for _, n, _ in count_causes([late])) == sum(s != "PASS" for s in rows_of(late).values()) == 6
+    assert sum(n for _, n, _ in count_causes([late])) == sum(s != "PASS" for s in rows_of(late).values()) == 8
     # The parts of a sharded run are all the pages, each once.
     pages = ["%d.html" % i for i in range(11)]
     assert sorted(p for i in range(1, 5) for p in shard_of(pages, i, 4)) == sorted(pages) and parse_shard("2/4") == (2, 4)

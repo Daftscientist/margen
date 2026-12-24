@@ -1,24 +1,18 @@
 # Expected results of the script tests in inert/ (scripts/verify/wpt_script_baseline.py has the format).
 dynamic-inert-on-focused-element.html	0/6	6X4f8NGDBoIKL2LqcNu9eU0K
-inert-canvas-fallback-content.html	9/12	63BR6qbb7QDSCC8nULOrcoH9eEJCpHCyuqsJ
-	F	normal `a`
-	F	normal `div`
-	F	normal `span`
+inert-canvas-fallback-content.html	12/12	63BR6A4D6qbb7QDSCC8nULOrcoH9eEJCnoGopHCyrooxuqsJ
 inert-computed-style.html	0/1	gECY
 inert-does-not-match-disabled-selector.html	1/1	Ffid
 inert-form-control.html	0/1	m5oA
 inert-in-shadow-dom.html	1/1	rrhB
 inert-inlines.html	1/1	p4hX
-inert-label-focus.html	1/3	MeFJ
-	F	Calling focus() on a lab…e no effect.~lCda
-	F	Calling focus() on an in… its target.~Trqu
+inert-label-focus.html	3/3	MeFJTrqulCda
 inert-node-is-uneditable.html	0/3	0EfIRvWjbYDc
 inert-on-non-html.html	0/27	-pwu15M790JxDk9SHsZ3IauUKoBaMfHZQ4VCTjrGZ4F4ZapJZyCJcgPPfHu7hC08lGeZlUYzokVQqdKTryCBsi22ssrfuQRhv8o8vN1Zw8h0
-inert-on-slots.html	0/1	oDaR
+inert-on-slots.html	1/1	oDaR
 inert-pseudo-element-hittest.html	0/2	R4NVukTf
 inert-resize-handle.html	0/1	k5Yc
 inert-scrollbar-hittest.html	0/1	jTYJ
 inert-svg-hittest.html	0/2	3sAr8ck0
 inert-with-fullscreen-element.html	0/3	AFDBITbKPzZg
-nested-inert-unfocusable.html	2/3	OZLhlc3_
-	F	Input element focusable …erts removed~bk8r
+nested-inert-unfocusable.html	3/3	OZLhbk8rlc3_

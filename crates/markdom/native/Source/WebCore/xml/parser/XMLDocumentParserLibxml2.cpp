@@ -792,8 +792,17 @@ static void charactersHandler(void* closure, const xmlChar* s, int len)
     protect(getParser(closure))->characters(unsafeMakeSpan(s, len));
 }
 
+// Comments and processing instructions between the brackets of <!DOCTYPE html [ ... ]> are part of the document type, which
+// the DOM does not show; they are not nodes of the document.
+static bool isInDocumentType(void* closure)
+{
+    return static_cast<xmlParserCtxt*>(closure)->inSubset;
+}
+
 static void processingInstructionHandler(void* closure, const xmlChar* target, const xmlChar* data)
 {
+    if (isInDocumentType(closure))
+        return;
     protect(getParser(closure))->processingInstruction(target, data);
 }
 
@@ -804,6 +813,8 @@ static void cdataBlockHandler(void* closure, const xmlChar* s, int len)
 
 static void commentHandler(void* closure, const xmlChar* comment)
 {
+    if (isInDocumentType(closure))
+        return;
     protect(getParser(closure))->comment(comment);
 }
 

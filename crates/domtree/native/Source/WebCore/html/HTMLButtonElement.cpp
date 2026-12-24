@@ -226,7 +226,7 @@ void HTMLButtonElement::handleCommand()
         return;
 
     CommandEvent::Init init {
-        { false, true, false },
+        { false, true, true }, // Not bubbling, cancelable, composed.
         this,
         commandRaw.isNull() ? emptyAtom() : commandRaw,
     };

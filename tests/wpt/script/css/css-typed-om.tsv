@@ -6,12 +6,11 @@ stylevalue-serialization/cssKeywordValue.tentative.html	0/4	XwfGcJBYgEEntO6m
 stylevalue-serialization/cssStyleValue-cssom.html	0/4	7YxfBic0Vqr7ifaU
 stylevalue-serialization/cssUnitValue.tentative.html	0/6	34vp8hYl8w9AAIK8Dvh4lvCF
 stylevalue-serialization/cssUnparsedValue.html	0/6	36myDD0hDc6qUDdsZ0Vthmz0
-the-stylepropertymap/append-space-separated.tentative.html	3/8	-hx6IZ5XhLjY
+the-stylepropertymap/append-space-separated.tentative.html	4/8	-hx6IZ5XhLjYygaE
 	F	Appending to an existing…ist (inline)~C8OK
 	F	Appending to an existing…t (declared)~aOD9
 	F	Appending to filter join…ces (inline)~eOEl
 	F	Appending to filter join…s (declared)~myFg
-	F	Appending to filter: non…ror (inline)~ygaE
 the-stylepropertymap/computed/get-auto-min-size.html	0/6	DHoDOgWhYTtLnFWHsiZxxYNS
 the-stylepropertymap/computed/get-disconnected-element.html	0/1	G1h8
 the-stylepropertymap/computed/get-invalid.html	0/1	d2HL

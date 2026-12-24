@@ -73,8 +73,9 @@ class Interface:
 
 
 class Field:
-    def __init__(self, ctype, name, kind):
+    def __init__(self, ctype, name, kind, note=""):
         self.ctype, self.name, self.kind = ctype, name, kind
+        self.note = note          # the comment after a dictionary member ("required", "default: null"), or ""
 
     def __repr__(self):
         return "%s %s" % (self.kind, self.name)
@@ -82,8 +83,7 @@ class Field:
 
 class Param(Field):
     def __init__(self, ctype, name, kind, note):
-        Field.__init__(self, ctype, name, kind)
-        self.note = note          # the comment after the parameter ("optional, default: false"), or ""
+        Field.__init__(self, ctype, name, kind, note)   # the note is like "optional, default: false"
         self.optional = "optional" in note
 
 
@@ -97,14 +97,32 @@ class Function:
         self.returns_status = ret == "margen_status"
 
     @property
+    def is_member(self):
+        """Whether it is called on an object (`self`)."""
+        return self.kind in ("getter", "setter", "operation")
+
+    @property
+    def document_first(self):
+        """Whether the first parameter is the document the call runs in, which is no argument of the WebIDL member: of a
+        constructor, a static member, or a member that needs it before `self` (Event.timeStamp)."""
+        return bool(self.params) and self.params[0].name == "document" and (
+            self.kind in ("constructor", "static")
+            or (self.is_member and len(self.params) > 1 and self.params[1].name == "self"))
+
+    @property
+    def self_index(self):
+        """The position of `self` among the parameters of a member."""
+        return 1 if self.document_first else 0
+
+    @property
     def inputs(self):
-        """The parameters a caller fills: everything except self, the leading document of constructors and statics
-        (the runner and replayers pass the window's document) and the out parameters."""
+        """The parameters a caller fills: everything except self, the leading document (the runner and replayers pass the
+        window's document) and the out parameters."""
         out = []
         for i, p in enumerate(self.params):
-            if i == 0 and self.kind in ("getter", "setter", "operation"):
+            if self.is_member and i == self.self_index:
                 continue
-            if i == 0 and self.kind in ("constructor", "static") and p.name == "document":
+            if i == 0 and self.document_first:
                 continue
             if p.kind.startswith("out"):
                 continue
@@ -244,8 +262,8 @@ def _read_structs(model, text):
     for m in re.finditer(r"^struct (margen_\w+) \{\n(.*?)^\};", text, re.S | re.M):
         name, body = m.group(1), _strip_comments(m.group(2))
         if "struct_size;" in body:
-            fields = re.findall(r"^\s+(.+?)\s*\b(\w+);", body, re.M)
-            model.dicts[name] = [(t, n) for t, n in fields if n != "struct_size"]
+            fields = re.findall(r"^\s+([^/*\n].*?)\s*\b(\w+);(?:[ \t]*/\*[ \t]*(.*?)[ \t]*\*/)?", m.group(2), re.M)
+            model.dicts[name] = [field for field in fields if field[1] != "struct_size"]
         elif "_tag tag;" in body:
             inner = re.search(r"union \{(.*?)\} value;", body, re.S).group(1)
             model.unions[name] = re.findall(r"^\s+(.+?)\s*\b(\w+);", inner, re.M)
@@ -319,8 +337,8 @@ def _describe(model, fn):
         om = re.match(r"(?:\[[^\]]*\]\s*)?.*?(\w+)\((.*)\);", decl)
         if om:
             fn.member, fn.kind = om.group(1), "operation"
-    if fn.kind in ("getter", "setter", "operation") and fn.params and fn.params[0].name == "self":
-        fn.self_iface = fn.params[0].kind.split(":", 1)[1]
+    if fn.is_member and len(fn.params) > fn.self_index and fn.params[fn.self_index].name == "self":
+        fn.self_iface = fn.params[fn.self_index].kind.split(":", 1)[1]
         iface = model.interfaces.get(fn.self_iface)
         if iface is not None and iface.idl is None:
             iface.idl = fn.iface
@@ -336,7 +354,7 @@ def load(root=ROOT):
         _read_types(model, text, group)
         _read_structs(model, text)
     for name, fields in list(model.dicts.items()):
-        model.dicts[name] = [Field(t, n, classify(model, t)) for t, n in fields]
+        model.dicts[name] = [Field(t, n, classify(model, t), note) for t, n, note in fields]
     for name, members in list(model.unions.items()):
         model.unions[name] = [Field(t, n, classify(model, t)) for t, n in members]
     for group, text in texts:

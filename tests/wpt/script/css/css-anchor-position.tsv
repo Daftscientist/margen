@@ -25,16 +25,15 @@ anchor-getComputedStyle-004.html	1/2	br4B
 	F	'auto' inset properties … non-initial~JrW-
 anchor-ident-function.html	0/13	Cu8KE32OELGCMWP3OnYHQnqKTEbwTGDhXOlFdPgJr_5VwaCHy-V5
 anchor-in-anchor-positioned.html	0/2	-FuYjw5c
+anchor-in-popover.html	0/2	-FuYjw5c
 anchor-in-scroller-with-left-side-scrollbar.html	0/4	13xfV-LHuku1z8KG
 anchor-inherited.html	0/1	c7Ko
 anchor-inline-box-vrl.html	0/5	-FuY7oOaWjXfh6b8jw5c
 anchor-inside-outside.html	0/16	-FuY7oOa9CajK3shOi5PTigJWLR1WjXfc9bNcxnredOvh6b8jw5co_RKunjrvr4X
-anchor-invalid-fallback.html	33/39	-ydt2WK03u6t4jxd5g2a5gUS6eKFCOfMD5FMDXVvGJZaKnGdM5NYPYpeR6kuRncuX_KWYl6eaU1ibISXeCkZg83TgL_Tgv11nYCjo2X5p7XIqA9FsPnVvBXXvd84xrcdzLDH
+anchor-invalid-fallback.html	35/39	-ydt2WK03u6t4jxd5aTd5g2a5gUS6eKFCOfMD5FMDXVvGJZaKnGdM5NYPYpeR6kuRncuX_KWYl6eaU1ibISXeCkZg83TgL_Tgv11nYCjo2X5p7XIqA9FsPnVuKSNvBXXvd84xrcdzLDH
 	F	Element can be anchor positioned
-	F	Element can use <length>…h percentage~5aTd
 	F	Element can use <length>…h percentage~lhg6
 	F	Element can use <length>…h percentage~tTqa
-	F	Element can use <length>…k if present~uKSN
 	F	Flip to invalid anchor()
 anchor-name-001.html	0/3	-FuYWjXfjw5c
 anchor-name-002.html	0/6	-FuY7oOaOi5PWjXfh6b8jw5c
@@ -141,9 +140,9 @@ anchor-position-borders-001.html	0/12	-FuY7oOa9CajK3shOi5PWLR1WjXfedOvh6b8jw5cun
 anchor-position-borders-002.html	0/5	33MIAtWAFnxVOz-c_74z
 anchor-position-flip-sibling-index.html	0/1	cjq2
 anchor-position-in-offset-inline-containing-block.html	0/1	Ii-q
-anchor-position-inline-001.html	0/8	-FuY7oOaOi5PWLR1WjXfh6b8jw5cvr4X
-anchor-position-inline-002.html	0/8	-FuY7oOaOi5PWLR1WjXfh6b8jw5cvr4X
-anchor-position-inline-003.html	0/8	-FuY7oOaOi5PWLR1WjXfh6b8jw5cvr4X
+anchor-position-inline-001.html	0/4	-FuY7oOaWjXfjw5c
+anchor-position-inline-002.html	0/4	-FuY7oOaWjXfjw5c
+anchor-position-inline-003.html	0/4	-FuY7oOaWjXfjw5c
 anchor-position-multicol-001.html	0/4	-FuY7oOaWjXfjw5c
 anchor-position-multicol-005.html	0/1	jw5c
 anchor-position-multicol-006.html	0/4	-FuY7oOaWjXfjw5c
@@ -432,7 +431,7 @@ at-position-try-cssom.html	0/265
 	+	xE00Rt8SttcIp
 	+	yD1wbDLiDOwj5
 	+	z4aPLA2ZV4
-at-position-try-invalidation-shadow-dom.html	0/3	47DE5Q-oecmm
+at-position-try-invalidation-shadow-dom.html	0/4	5Q-o6YjTecmmqcoi
 at-position-try-invalidation.html	0/4	IJHULmXRSIvnxXP0
 at-position-try-parse.html	12/12	0cA43zi2GRLmHwMlSWq9UQiRcvodeRZIiTWrnhgXqNjWuNzY
 auto-inset-margin-getComputedStyle.html	6/12	8XeGQ5J0TaEoZb5ZxfToySwQ
@@ -722,7 +721,7 @@ position-try-rule-caching-001.html	0/1	sV_L
 position-try-rule-caching-002.html	0/1	sV_L
 position-try-transition-basic.html	0/3	47DECzIgpOMR
 position-try-transition-flip.html	0/3	47DEARkqtUgY
-position-try-tree-scoped.html	0/4	18-F47DELjiqqtVP
+position-try-tree-scoped.html	0/12	18-F78MkEEOOHYSiHzF8KDIDLRs5LjiqWe7LYPnro-l6qtVP
 position-try-typed-om.html	0/1	Z4va
 property-interpolations.html	301/546	
 	+	-OzpPlySdwavi

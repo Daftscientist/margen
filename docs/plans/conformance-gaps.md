@@ -306,6 +306,22 @@ Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platfo
 
 Together `gap-css-e` made 44 more web-platform-tests pass in the committed state, 31,711 to 31,755 of 35,268 in the engine job, and 72 more with its patch, to 31,827. The LayoutTests are unchanged at 1,902 of 2,133, with no regression in either baseline. Of the 116, 63 are tests of its groups and 18 are tests of `path-length` in the SVG area, which was added after the groups were made. 33 are reftests that joined on 2026-12-23 ([wpt-coverage](wpt-coverage.md)): 23 of group 179, 4 of group 187, 3 of group 194, 2 of group 196 and 1 of group 172. The other two are reftests: `css/css-backgrounds/box-shadow/block-in-inline-fragmentation-001.html`, which sets `box-decoration-break`, and with the patch `css/css-backgrounds/background-clip/clip-border-area-text.html`.
 
+## Script tests of the DOM and HTML
+
+The groups above are failures of the engine tests. Groups 300 to 346 are failures of the [script tests](../TESTING.md#running-a-page-under-bun): pages of JavaScript that Bun runs on Margen's window. They sort the largest cause, "The engine gave another answer than the test expects", for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/` into what has to change. [gaps/script-dom-html.md](gaps/script-dom-html.md) has the counts, the cause of each group and how to count again.
+
+<!-- script-groups:begin -->
+| Whose | Groups | Failed before | Tests failing |
+|---|---|---|---|
+| Engine | 300, 301, 302, 303, 305, 306 | 3,281 | 108 |
+| C interface | 304, 321, 322, 323, 324 | 178 | 170 |
+| Test layer | 310, 311, 312, 333 | 444 | 30 |
+| Left out on purpose | 330, 331, 334, 335, 336 | 2,234 | 2,202 |
+| Layout | 332 | 202 | 203 |
+| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,738 | 1,555 |
+| **All** | | **8,077** | **4,268** |
+<!-- script-groups:end -->
+
 ## By stage
 
 | Stage | Groups | Tests | Effort (days) |

@@ -1991,28 +1991,7 @@ border-style-length.html	2/2	YMR6axsb
 border-width-computed.html	6/6	8AJE8ZwaCO-s_HcAme4XwGmS
 border-width-cssom.html	12/12	A0faI_R9KU8eQRQGTZaLVHcwYbO1bG0xjxEWmoXnrjcFwFN8
 border-width-hairline.html	0/5	5vjPFT6MfkKXk11KowMO
-border-width-rounding.tentative.html	1/22	qasz
-	F	border-width: 0.1px
-	F	border-width: 0.25px
-	F	border-width: 0.5px
-	F	border-width: 0.9px
-	F	border-width: 1.25px
-	F	border-width: 1.5px
-	F	border-width: 1px
-	F	border-width: 2.75px
-	F	border-width: 2.999px
-	F	border-width: 2px
-	F	outline-width: 0.1px
-	F	outline-width: 0.25px
-	F	outline-width: 0.5px
-	F	outline-width: 0.9px
-	F	outline-width: 0px
-	F	outline-width: 1.25px
-	F	outline-width: 1.5px
-	F	outline-width: 1px
-	F	outline-width: 2.75px
-	F	outline-width: 2.999px
-	F	outline-width: 2px
+border-width-rounding.tentative.html	22/22	0JfK4DYU5oZ-Aq8FFU0MIPfxJcFhKYxrS8zQSAW-Vs2kXcG8Z5dL_dhHcIaqcUh0f1eYoAbvpmn4qaszwJaNzQxw
 corner-shape/corner-block-start-computed.html	0/7	GdPFPYfISvV7TTub_CdQiRixnl4n
 corner-shape/corner-block-start-valid.html	0/23	02iT0blB3teT6DAG9cAlE2QnEv7kHphcJqkyKE96KjM5RKz3TisMVFPWaV0OaZyaaa1mc0VRggVgjqrOsx88x9JKzs2x
 corner-shape/corner-block-start-writing-modes.html	0/5	IC4sJmwmRq65_1iaw3f6

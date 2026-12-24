@@ -48,9 +48,7 @@ HighlightRegistry-highlightsFromPoint.html	0/4	Io6bTWY3mAMlsjgN
 MouseEvent-prototype-offsetX-offsetY.html	0/3	VmTbb_XGmIXh
 Node-prototype-cloneNode.html	4/4	CGVuFN3ugXkCtEoX
 Range-prototype-insertNode.html	1/1	PNAj
-ShadowRoot-interface.html	10/12	-OeV1KwG1vmMSb_aeWowf9cJlcDIqmYgvj0Exkih
-	F	ShadowRoot.activeElement…oot is open.~6YyP
-	F	ShadowRoot.activeElement…t is closed.~6QrH
+ShadowRoot-interface.html	12/12	-OeV1KwG1vmM6QrH6YyPSb_aeWowf9cJlcDIqmYgvj0Exkih
 Slottable-mixin.html	4/4	5IAECQCqIXCTaZKW
 accesskey.tentative.html	0/2	Wec2p8ii
 assign-slottables-after-removing-shadow-tree-from-document.html	1/1	kAwX
@@ -188,14 +186,8 @@ declarative/declarative-shadow-dom-attachment.html	654/654
 	+	x2jJ2yl9589nwBQmCnuLD1MvXSomTJ1UATYuPe56lPUoEfwFL
 	+	y5JiFbvPINbhrgN0geAjHBks9or0
 	+	z7-zB0TFlPHpMI3iQoSRdNSotcs0k46uExw2D
-declarative/declarative-shadow-dom-basic.html	16/22	1o7r5A4V5y8A83TeMyvGQOH0VNPiZhbEZsgsZytWcWAKhGR_oOZOsaKEsuOYuK6n
-	F	Declarative Shadow DOM: Basic test
-	F	Declarative Shadow DOM: Multiple roots
-	F	Declarative Shadow DOM: … shadow root~Fp63
-	F	Declarative Shadow DOM: … shadow root~haFD
-	F	Declarative Shadow DOM: … shadow root~oI-0
-	F	Declarative Shadow DOM: …ootclonable)~l5f-
-declarative/declarative-shadow-dom-opt-in.html	109/121	
+declarative/declarative-shadow-dom-basic.html	22/22	1o7r5A4V5y8A83TeC3RwFp63HaGeMyvGQOH0VNPiZhbEZsgsZytWcWAKhGR_haFDl5f-oI-0oOZOsaKEsuOYuK6n
+declarative/declarative-shadow-dom-opt-in.html	111/121	
 	+	-8PxYWL
 	+	0XhG
 	+	13Vkkv7
@@ -219,7 +211,7 @@ declarative/declarative-shadow-dom-opt-in.html	109/121
 	+	L0xzQsfUt5u7DxAz
 	+	NKPW
 	+	O9YNEkHfxp
-	+	PQfJkMT
+	+	P4tBQfJkMT
 	+	QD-u
 	+	RQrRa7haeasXl
 	+	SLMmSbBUn2
@@ -238,6 +230,7 @@ declarative/declarative-shadow-dom-opt-in.html	109/121
 	+	iHrG
 	+	jVi1
 	+	kTlrUFWh2i
+	+	lxX3
 	+	mxNP
 	+	nbeDg96k1e
 	+	oF70aEY
@@ -249,24 +242,23 @@ declarative/declarative-shadow-dom-opt-in.html	109/121
 	+	y-q23Rp8ihyUM
 	T	
 	F	DOMParser (includeShadow… historical)~nyDG
-	F	Non-fragment parsing needs no opt-in
 	F	XMLHttpRequest - not supported
 	F	XMLHttpRequest cloned do…sly disabled~qqMc
 	F	XMLHttpRequest document.…sly disabled~DZ6m
 	F	document.open() of a doc…w DOM opt-in~9ehj
-	F	document.write allowed f…ain document~lxX3
 	T	iframe
 	T	iframe with no sandbox a…e Shadow DOM~d96g
 	T	iframe, no sandbox
 	T	sandboxed iframe allows …e Shadow DOM~xtt-
-declarative/declarative-shadow-dom-repeats-2.html	0/1	GT3W
-declarative/declarative-shadow-dom-repeats-slot-assignment.html	0/2	0hmGssko
-declarative/declarative-shadow-dom-repeats.html	0/3	ArIdBOexGT3W
+declarative/declarative-shadow-dom-repeats-2.html	1/1	GT3W
+declarative/declarative-shadow-dom-repeats-slot-assignment.html	2/2	0hmGssko
+declarative/declarative-shadow-dom-repeats.html	3/3	ArIdBOexGT3W
 declarative/declarative-shadow-dom-serialization.html	2/2	7Rt8wQYM
 declarative/declarative-shadow-dom-slot-assignment-serialization.html	3/3	O_Yeg4fAw8Eq
 declarative/declarative-shadow-dom-slot-assignment.html	7/8	AuoDDShnHG0aUuk5YH-VdyP8p_uL
 	F	Declarative Shadow DOM: …et to manual~E6g9
 declarative/declarative-shadow-dom-write-to-iframe.html	0/1	Ar3I
+declarative/gethtml-ordering.html	3/3	-wgg5d8nHE7Y
 declarative/gethtml.html	6908/6908	
 	+	--LO0760ne1HA2Ft2Wg2l34Tm5GA5uR7Fw8JN8df9_fAdrAjRBxzD2ID3jD_7D_RE3PEKgF5aFBIGS1GsIHEOHG7HJkHNGIq0Ir6JkcJpzKu0LUKLVMLt7MUYO59OQWQFzQxQQxySPpStTTDMUFCV_sWEMZC4ZFzZlZ_EhaPFaPtaq4b76c_qdqBdqzds0eONeSSeppfdQfhEg7NgJrhY3hb0i2fiSrjDijTZj_skRkllSmGrmjlmtRn21nIinVBnhMnugopVpmUqwwrIBrJVrcls7lsPBsVHtlWtxYubvudBwOjwXyx8cy9nyZ6zcu
 	+	00_t0c_0hW2Pd2vS30v36U3AR4QP4UM4ZD5KE5MM5bT6F86Zj9AuBFEBOSBkpCirCnzCycDKkDRWDUbDVXDZjEBsES1EdDEe3FSPG_nGt5H4_HfFJ0AJAsJjPK-YK2rKYWM7QMF1MOrMRvNFANj0O49OFJPuNPvePvzR6tRpISMUSrISy2UzcVhtWeDZN1_5h_M7ajOaqebW6bs1cKccoleAje_Oeamf-afO3gEcgFegtaicAiqLjOijP5jq3kWzkaklPQnA8nALo2ooECqTErMVristbzu1Pu7GuDounouqMvMUvPbxBNxNaxtMy15y8vzAj
@@ -333,31 +325,20 @@ declarative/gethtml.html	6908/6908
 	+	y0ut1Y430u3Lp4h06Wk7Ko89g8vz9Di9Fl9Ye9ns9xGAOYAdLAq_BEABJUBPqBuyChjFZgFwqHRBJ15JJ8JUqKBtL7DLRGLl3Lu3LzuMa_Mz4NQ3NmKO01ODCOgAPd3PxwQmQQmhQujRQ7SosT3HTFIUbjUj5VeUVm6W4uWg3WmfXCmXgjXmTY62Z-hZ3gZZLZlFZzr_9W_N5a1wbWpbZCdMWe8GeaDfCDfSKhvMjZjjj8jpBkUyl0rlhGmdamy9nH3ng7ot2q0Cq0vqC_qMaqbyqwRr14r3_r5SrL1rNfsoKtOru7swIXwXYxrByQKyTKyitylLz0CzAjzM8zQmzRszpQzw7
 	+	z-0R-Sp-cR-zN0Sb0VM1UW1bT1st2H03rE4Qb4eH4kh4nV6Si6o47c47d78F-9fKANqARrAuQCFLCLICQxCZZCfZCgVD_fDi_DymEIREhdFpZGX8Gh8GutHXfJDQKqEL-UL4fLb7MHcMj2NR_NyKO9lOTpP52QSGQx7R7sRhpSR8SeISfVTJSTLFTd8Tu2VsCW2rWYLXN-XjQYCZYNeYPTYVVYeZZDHZOt_E0a-Sa-raBNaD-adibMCbY5bo7cAJcxhffJfurfyBhdLhmbi6pi8difEjNwkjPl20mTknMynouoBdonWpqQr2ssSct4RtEXv72vACvtqwJewKyx1bxNXxbJ
 declarative/innerhtml-before-closing-tag.html	0/1	3_zs
-declarative/innerhtml-on-ordinary-template.html	0/1	1VDv
-declarative/move-template-before-closing-tag.html	0/3	DD6eVDzJkcxs
+declarative/move-template-before-closing-tag.html	2/3	VDzJkcxs
+	F	Moving the template node…l not attach~DD6e
 declarative/script-access.html	1/2	y_hk
 	F	Streaming Declarative Sh…ould be null~hmOJ
 declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-async-fetch-duplicate-importmap.html	0/1	lx63
-declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-basic.html	0/2	47DET7yE
-declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	1/12	W-Ju
-	T	
-	F	Adopted stylesheets reso…cloned tree.~kVSX
-	F	cloneNode(true) on a non…stylesheets.~n1n1
-	F	cloneNode(true) preserve… specifiers.~x8Mj
-	F	cloneNode(true) preserve…eets values.~FQhC
-	F	cloneNode(true) re-proce…olved sheet.~ov1l
-	F	cloneNode(true) reflects…StyleSheets.~Ez6t
-	F	cloneNode(true) with abs…StyleSheets.~reFc
-	F	cloneNode(true) with emp…n the clone.~5lhk
-	N	document.importNode does… resolution.~6GR3
-	T	document.importNode reso…on document.~G5PI
+declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-basic.html	0/2	T7yEZLou
+declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-clonenode.html	0/12	47DE5lhk6GR3Ez6tFQhCG5PIW-JukVSXn1n1ov1lreFcx8Mj
 declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-absent-and-empty.html	0/2	EzcpuCgw
 declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-idl-reflection.html	0/2	tpHLylSG
 declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-invalid-specifier.html	0/2	eE1JyeDL
-declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-multiple.html	0/2	47DET7yE
+declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-multiple.html	0/2	T7yEWW3x
 declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-nested-sync.html	0/1	1_ZH
-declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-serialization.html	1/4	0pcH
-	F	ShadowRoot.getHTML() ret…g template).~aelT
+declarative/tentative/shadowrootadoptedstylesheets/shadowrootadoptedstylesheets-serialization.html	1/4	aelT
+	F	Element.getHTML() round-…pace values.~0pcH
 	F	getHTML() ignores script…heets value.~9pEW
 	F	getHTML() with an empty …t mutations.~08Sb
 event-composed-path-after-dom-mutation.html	0/2	BsJxbn9h
@@ -456,16 +437,14 @@ focus-navigation/reading-flow/normal.html	0/2	6MF_ZeES
 focus-navigation/reading-flow/simplified-layout.html	0/1	ASNh
 focus-navigation/reading-flow/source-order-invalid.html	0/1	aLhF
 focus-navigation/reading-flow/source-order-valid.html	0/5	7OwkGMm-X8gLdGGetVgE
-focus-navigation/tentative/focus-navigation-scroller-delegatesFocus.html	1/2	hD7j
-	E	
+focus-navigation/tentative/focus-navigation-scroller-delegatesFocus.html	1/1	hD7j
 focus-navigation/tentative/focus-navigation-scroller-interactive-child.html	0/1	cPIL
-focus-navigation/tentative/focus-navigation-scroller-tabindex.html	1/2	YnYN
-	E	
+focus-navigation/tentative/focus-navigation-scroller-tabindex.html	1/1	YnYN
 focus-navigation/tentative/focus-scroller-layout-update.html	0/1	U4_4
-focus-within-shadow.html	0/1	c2m8
-focus/DocumentOrShadowRoot-activeElement.html	0/6	2tC36EuUNlj5YxZvg7LEhCmM
+focus-within-shadow.html	1/1	c2m8
+focus/DocumentOrShadowRoot-activeElement.html	6/6	2tC36EuUNlj5YxZvg7LEhCmM
 focus/ShadowRoot-delegatesFocus.html	3/3	iKIcv88GyBD2
-focus/blur-on-shadow-host-delegatesFocus.html	0/2	9Xmqq7DQ
+focus/blur-on-shadow-host-delegatesFocus.html	2/2	9Xmqq7DQ
 focus/click-focus-delegatesFocus-click.html	2/6	UbNasbzu
 	F	click on the host with d…usable child~3e2L
 	F	click on the host with d…usable child~jv8u
@@ -474,32 +453,14 @@ focus/click-focus-delegatesFocus-click.html	2/6	UbNasbzu
 focus/click-focus-delegatesFocus-tabindex-varies.html	0/1	2dSk
 focus/click-focus-delegatesFocus-tabindex-zero.html	0/1	xybh
 focus/click-focus-slot-ancestor.html	0/3	DQnbRjuHkdVf
-focus/delegatesFocus-tabindex-change.html	0/1	s3jb
-focus/focus-autofocus.html	1/5	9ByG
-	F	Focus should be delegate…e tree order~Zdqb
-	F	Focus should be delegate…egates focus~Jw2X
-	F	Focus should not be dele…ted elements~T3gl
-	F	The second input should …as autofocus~YMGm
+focus/delegatesFocus-tabindex-change.html	1/1	s3jb
+focus/focus-autofocus.html	5/5	9ByGJw2XT3glYMGmZdqb
 focus/focus-click-on-shadow-host.html	0/1	ItB2
 focus/focus-method-delegatesFocus-nested-browsing-context.html	1/1	-OSZ
-focus/focus-method-delegatesFocus.html	2/15	7NL3u2au
-	F	focus() on host with del… tabindex=-1~VP8U
-	F	focus() on host with del… tabindex=-1~bV3j
-	F	focus() on host with del…ble children~dtOb
-	F	focus() on host with del…h tabindex=0~EP2l
-	F	focus() on host with del…h tabindex=0~Q7_S
-	F	focus() on host with del…h tabindex=0~pqb9
-	F	focus() on host with del…h tabindex=1~G7RO
-	F	focus() on host with del…l tabindex=0~QN3y
-	F	focus() on host with del…r tabindex=0~B2xb
-	F	focus() on host with del…r tabindex=0~JlQW
-	F	focus() on host with del…usable child~AKVI
-	F	focus() on host with del…usable child~XY-V
-	F	focus() on host with del…w descendant~ENlq
-focus/focus-preserved-on-slot-reorder.html	0/1	DuM3
+focus/focus-method-delegatesFocus.html	15/15	7NL3AKVIB2xbENlqEP2lG7ROJlQWQ7_SQN3yVP8UXY-VbV3jdtObpqb9u2au
+focus/focus-preserved-on-slot-reorder.html	1/1	DuM3
 focus/focus-scroll-under-delegatesFocus.html	0/1	_h7R
-focus/focus-selector-delegatesFocus.html	0/12	9tJxGKGVHXtpNPwVOMHsP-wnXw9WfULHh3lYidmYmFl1vC95
-focus/focus-shadowhost-display-none.html	0/2	VYFflMr1
+focus/focus-selector-delegatesFocus.html	12/12	9tJxGKGVHXtpNPwVOMHsP-wnXw9WfULHh3lYidmYmFl1vC95
 focus/focus-slot-box-generated-tabindex-0.html	0/1	XVS4
 focus/focus-tab-on-shadow-host.html	0/1	ooTX
 focus/focus-tabindex-order-shadow-negative-delegatesFocus.html	0/1	L0AC
@@ -541,9 +502,7 @@ imperative-slot-api-slotchange.html	3/14	DiHaOAG3ZZaY
 imperative-slot-api.html	16/16	4r-NI2hLLZqkOf3VTddXU97FVZDdYd3S_z4Fe7B5fb0KiRp0kXbulW5jzAXfzBal
 imperative-slot-fallback-clear.html	0/2	SSlyy3BS
 imperative-slot-initial-fallback.html	0/2	iGOFy_6L
-imperative-slot-removed-slot-focused-host-removal.html	2/4	4R0msBFz
-	F	Removing a manual slot, …e rendering)~b8Zt
-	F	Removing a manual slot, …r rendering)~_nUd
+imperative-slot-removed-slot-focused-host-removal.html	4/4	4R0m_nUdb8ZtsBFz
 input-element-list.html	2/2	kSs6pBs7
 input-type-radio.html	1/1	vL1E
 leaktests/get-elements.html	5/5	32ro7qJlIcrmXiUDmbfS
@@ -554,16 +513,28 @@ manual-slot-assignment-with-details.html	1/1	apux
 offsetParent-across-shadow-boundaries.html	0/22	2v2_6UY48rKGBoYbDsTMEP04EeMzF0Y3Iy6CKg5aL_mMMzZaRrDMSzHdWOBN_pQ9af98fSWjl2C4urNLvbltxFiY
 offsetTop-offsetLeft-across-shadow-boundaries.html	0/3	93Y5Rnv-s0dw
 pointer-event-retargeting-leak.https.html	0/8	4hlQ521mI4RHKR7TgcWdsYG-uFbyywEC
-reference-target/tentative/commandfor.html	0/3	1BKl3cB48FLw
+reference-target/tentative/commandfor.html	0/4	1BKl3cB447DE8FLw
 reference-target/tentative/dom-mutation.html	0/15	-QgBHMVlMK_eR5GK_4RjbJbzf_Vih_JTiluYkKu7v8ZXwpUCxwA7yeI5zIO2
-reference-target/tentative/event-path.html	0/12	14wfCMhvGzUlIUtHNevUObB6ZClv_CeOnIMooSPqwA0hwM0X
+reference-target/tentative/event-path.html	1/13	ZClv
+	E	
+	F	Constructed events given…ome composed~GzUl
+	F	Event path includes all …ginal target~NevU
+	F	Event path should go all…ginal target~wA0h
+	F	Event path skips root co…ginal target~ObB6
+	F	Event propagates to sour… shadow root~IUtH
+	F	beforetoggle event propa… shadow root~nIMo
+	F	beforetoggle event propa…ource option~CMhv
+	N	interest event propagate… shadow root~wM0X
+	N	loseinterest event propa… shadow root~_CeO
+	F	submit event propagates … shadow root~14wf
+	T	toggle event propagates … shadow root~oSPq
 reference-target/tentative/form.html	0/8	47DE7iyjJlsdaWMjbU4FhLKYp7WfwIxT
 reference-target/tentative/gethtml-serialization.html	0/3	8F3YA4mkELeT
 reference-target/tentative/interestfor.tentative.html	0/3	P6N6sH1izlwZ
 reference-target/tentative/label-descendant.html	0/22	0Kl-0lNe6xyT7-nY7QILA1M3B5aiFd3fKQcURCQ6VABtWJdAcWaCdr3Odzyqg-F7m2JHmjbGpMiwpmH3wjanxY76
 reference-target/tentative/label-for.html	0/12	-L3f-QozPOb_Pn7aRg_5TZlFUeHQbJIWgEK5kRdvn-OUuQly
 reference-target/tentative/label-lifetime.html	0/3	7DR0Jn2fRDYT
-reference-target/tentative/popovertarget.html	0/3	Ft9ujdPClPx0
+reference-target/tentative/popovertarget.html	0/4	47DEFt9ujdPClPx0
 reference-target/tentative/property-reflection-idl-setters.html	0/465	
 	+	-58C9NSHpCLEKS8UkSumxT
 	+	0BBjBaCC4kNkcTRCaKbd_2fnSql9
@@ -794,10 +765,9 @@ reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	1/5	Vm-
 	F	Setting shadowRootRefere…nt attribute~_zsU
 	F	shadowRootReferenceTarge…nt attribute~sqoH
 	F	shadowRootReferenceTarge…te is absent~M-SV
-scroll-restore-shadow.html	0/1	ybOf
+scroll-restore-shadow.html	1/1	ybOf
 scroll-to-the-fragment-in-shadow-tree.html	0/10	4OjXQHhdRXldV2hiaAxaaoXdhsCNn1igqqzKxIrC
-shadow-root-clonable.html	5/6	LW9pN4xRQXC9SbQ0en-z
-	F	declarative shadow roots…utomatically~9cF5
+shadow-root-clonable.html	6/6	9cF5LW9pN4xRQXC9SbQ0en-z
 slot-reconciliation-at-node-removal.html	1/1	hxGu
 slotchange-event.html	0/32	2W-Y4BS253hi8tkt9-n9DrHVFBYVGk-iLSCWLunJMNfdPb84QrD-UZpMWgMv_nYkbQsyg-qhgVasgo1LiJ3DiTAvinU9o9h4oX-QsbeQstEJvGGZvl0ZwVjgyxJ_zuM_
 slots-fallback-in-document.html	2/2	OeEciR2M

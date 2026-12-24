@@ -1,5 +1,5 @@
 # Expected results of the script tests in css/css-mixins/ (scripts/verify/wpt_script_baseline.py has the format).
-function-definition-scope.html	0/3	84poEZ30wI1L
+function-definition-scope.html	3/3	84poEZ30wI1L
 function-parameter-scoping.html	2/4	mH2OprgZ
 	F	Default referencing a la…ling element~RS0P
 	F	Default referencing a la…teed-invalid~FtZM
@@ -178,10 +178,14 @@ functions/function-parameter-types.tentative.html	3/8	OBSZeWTyvRDp
 	F	A parameter type acts as…stack frame)~iBuD
 	F	Invalid value for typed …ecomes IACVT~P8X-
 functions/function-shadow-animations.html	0/3	1mr-F5yZoiPn
-functions/function-shadow-cache.html	0/1	6_Z0
-functions/function-shadow-container.html	0/3	86IBgfHowqaN
+functions/function-shadow-cache.html	1/1	6_Z0
+functions/function-shadow-container.html	1/3	wqaN
+	F	::part() can see inner named containers
+	F	::slotted() can see inner named containers
 functions/function-shadow-invalidation.html	0/1	_gNA
-functions/function-shadow.html	0/13	1LTd6DAzKEkkNvkvQvFuRgnAcdTPgxrfjdT0miKjoJb0ur5TvCsC
+functions/function-shadow.html	11/13	1LTdKEkkNvkvQvFuRgnAcdTPgxrfjdT0miKjur5TvCsC
+	F	:host resolves local var…ope function~oJb0
+	F	:host resolves nested re…ope function~6DAz
 functions/local-attr-substitution.html	7/7	2Du8GlZ6HDpunf0ypGoqpKiJveeV
 functions/local-if-substitution.html	20/24	6PvJ7C0FDgSeFI2EHykTMKDCOHCVOulWSHtnUzPpYcUJeul1iR_xjDp-nIeiqavprVLTubwWx0jKyZ0e
 	F	CSS-wide keywords are in…ly (initial)~EwpN

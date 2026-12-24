@@ -416,6 +416,7 @@ Document::Document(HostConstruction, DocumentHost* host, const Settings& setting
     , m_settings(settings)
     , m_host(host)
     , m_frameBinding(host)
+    , m_isTopLevelWithoutHost(!host)
     , m_parserContentPolicy(DefaultParserContentPolicy)
     , m_creationURL(url)
     , m_domTreeVersion(++s_globalTreeVersion)
@@ -1294,6 +1295,7 @@ ExceptionOr<Ref<Node>> Document::importNode(Node& nodeToImport, Variant<bool, Im
     case NodeType::CDATASection:
     case NodeType::ProcessingInstruction:
     case NodeType::Comment:
+    case NodeType::DocumentType:
         return nodeToImport.cloneNodeInternal(*this, subtree ? Node::CloningOperation::Everything : Node::CloningOperation::SelfOnly, registry.get());
 
     case NodeType::Attribute: {
@@ -1301,7 +1303,6 @@ ExceptionOr<Ref<Node>> Document::importNode(Node& nodeToImport, Variant<bool, Im
         return Ref<Node> { Attr::create(documentScope(), attribute.qualifiedName(), attribute.value()) };
     }
     case NodeType::Document: // Can't import a document into another document.
-    case NodeType::DocumentType: // FIXME: Support cloning a DocumentType node per DOM4.
         break;
     }
     return Exception { ExceptionCode::NotSupportedError };
@@ -2456,8 +2457,10 @@ void Document::bindToHost(DocumentHost* host)
 
     m_frameBinding = host;
 
-    if (host)
+    if (host) {
+        m_isTopLevelWithoutHost = false;
         host->bindDocument(*this);
+    }
 }
 
 void Document::destroyRenderTree()
@@ -4262,6 +4265,15 @@ void Document::invalidateRenderingDependentRegions()
 
 }
 
+// Whether focus and blur events are for this document: its page is the one the system sends key presses to.
+bool Document::hasSystemFocus() const
+{
+    if (isTopLevelWithoutHost())
+        return true;
+    auto* host = pageHost();
+    return host && host->interaction().isPageFocused();
+}
+
 bool Document::setFocusedElement(Element* element, BroadcastFocusedElement broadcast)
 {
     return setFocusedElement(element, { }, broadcast);
@@ -4298,7 +4310,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
             }
 
             // Dispatch the blur event and let the node do any other blur related activities (important for text fields)
-            if (auto* interaction = pageHost() ? &pageHost()->interaction() : nullptr; interaction && interaction->isPageFocused())
+            if (hasSystemFocus())
                 oldFocusedElement->dispatchBlurEvent(newFocusedElement);
 
             if (m_focusedElement) {
@@ -4374,7 +4386,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
         }
 
         // Dispatch the focus event and let the node do any other focus related activities (important for text fields)
-        if (auto* interaction = pageHost() ? &pageHost()->interaction() : nullptr; interaction && interaction->isPageFocused())
+        if (hasSystemFocus())
             focusedElement->dispatchFocusEvent(oldFocusedElement.copyRef(), options);
 
         if (m_focusedElement != focusedElement) {
@@ -7860,6 +7872,8 @@ GraphicsClient* Document::graphicsClient()
 // https://html.spec.whatwg.org/#fully-active
 bool Document::isFullyActive() const
 {
+    if (isTopLevelWithoutHost())
+        return true;
     RefPtr host = boundHost();
     return host && host->isFullyActive(*this);
 }
@@ -8090,7 +8104,13 @@ void Document::processMetaHttpEquiv(const String& equiv, const AtomString& conte
         break;
 
     case HTTPHeaderName::ContentLanguage:
-        setContentLanguage(content);
+        // The first word, unless it is a list (https://html.spec.whatwg.org/#attr-meta-http-equiv-content-language).
+        if (content.contains(','))
+            setContentLanguage(content);
+        else {
+            auto trimmed = StringView { content }.trim(isASCIIWhitespace<char16_t>);
+            setContentLanguage(trimmed.left(std::min<size_t>(trimmed.length(), trimmed.find(isASCIIWhitespace<char16_t>))).toAtomString());
+        }
         break;
 
     case HTTPHeaderName::XFrameOptions:
