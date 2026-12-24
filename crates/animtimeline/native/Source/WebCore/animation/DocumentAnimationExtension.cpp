@@ -213,6 +213,9 @@ void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& documen
         resolveBoxPseudoElementStyles(*element, *computedStyle);
         it.traverseNext();
     }
+    // An animation whose animation-timeline names a timeline waits until every style is known: only then is it certain
+    // that no element has a timeline of that name, and the animation has none.
+    extension.documentDidResolveStyle();
 }
 
 void DocumentAnimationExtension::updateStyle(Document& document)

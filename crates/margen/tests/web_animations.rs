@@ -373,7 +373,7 @@ fn a_css_animation_answers_for_the_style_as_it_is_now() {
     let grow = b.get_animations(None).unwrap().remove(0);
     let duration = || match grow.get_effect().unwrap().get_timing().unwrap().duration {
         Some(F64orString::F64(milliseconds)) => milliseconds,
-        other => panic!("{other:?}"),
+        _ => panic!("the duration is a number of milliseconds"),
     };
     assert_eq!((grow.get_play_state(), duration()), (AnimationPlayState::Running, 1000.0));
     b.set_class_name("run held short").unwrap();
@@ -383,6 +383,21 @@ fn a_css_animation_answers_for_the_style_as_it_is_now() {
     // The animations of an element that is no longer displayed end, whoever hid it.
     a.set_attribute("style", "display: none").unwrap();
     assert_eq!(grow.get_play_state(), AnimationPlayState::Idle);
+}
+
+#[test]
+fn an_animation_of_an_unknown_timeline_has_no_effect() {
+    let w = window(
+        "<style>@keyframes grow { from { width: 10px } to { width: 20px } } #a { width: 1px; animation: grow 1s linear; animation-timeline: --nowhere }</style>\
+         <div id=a></div>",
+        RUNNING,
+    );
+    let a = element(&w, "#a");
+    w.advance(100.0).unwrap();
+    let grow = a.get_animations(None).unwrap();
+    assert!(grow.iter().all(|animation| animation.get_timeline().is_none()));
+    w.advance(100.0).unwrap();
+    assert_eq!(w.get_computed_style(&a, None).unwrap().get_property_value("width").unwrap(), "1px");
 }
 
 #[test]
