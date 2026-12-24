@@ -122,6 +122,9 @@ public:
     // Kept apart from the animation data so that an element without animations does not look as if it may have some.
     std::unique_ptr<const Style::ComputedStyle> takeRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>&);
     void setRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>&, std::unique_ptr<const Style::ComputedStyle>&&);
+    // The element is not displayed any more: like one whose renderers are gone, it and its pseudo-elements have no
+    // before-change style when they are displayed again.
+    void clearRendererFreeStyles() { m_rendererFreeStyles.clear(); }
 
 private:
     HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;

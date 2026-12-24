@@ -208,6 +208,8 @@ static void cancelAnimationsOfUndisplayedDescendants(Element& undisplayed)
         cancel(Styleable::fromElement(*element));
         for (auto type : { PseudoElementType::Marker, PseudoElementType::Before, PseudoElementType::After })
             cancel(Styleable { *element, Style::PseudoElementIdentifier { type } });
+        if (auto* extension = ElementAnimationExtension::resolve(*element))
+            extension->clearRendererFreeStyles();
     }
 }
 
@@ -424,6 +426,9 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
 void DocumentAnimationLayer::elementWasRemoved(Element& element)
 {
     StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
+    // An element that is put back, or moved, starts no transition from the style it had before.
+    if (auto* extension = ElementAnimationExtension::resolve(element))
+        extension->clearRendererFreeStyles();
 }
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
@@ -649,6 +654,11 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
         return Style::IsInDisplayNoneTree::No;
     }();
 
+    // An element that was not displayed has no before-change style (in a document with a render tree it had no renderer to
+    // take one from): it starts from its @starting-style, if it has one, and not from what it was while hidden.
+    if (oldStyle && oldStyle->display() == Style::DisplayType::None)
+        oldStyle = nullptr;
+
     auto unanimatedDisplay = resolvedStyle->display();
     WeakStyleOriginatedAnimations newStyleOriginatedAnimations;
     bool updatesAnimations = document->backForwardCacheState() == Document::NotInBackForwardCache;
@@ -738,7 +748,8 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
     if (animationsAffectedDisplay)
         animatedStyle->setHasDisplayAffectedByAnimations();
 
-    extension.setRendererFreeStyle(pseudoElementIdentifier, Style::ComputedStyle::clonePtr(*animatedStyle));
+    if (isInDisplayNoneTree == Style::IsInDisplayNoneTree::No)
+        extension.setRendererFreeStyle(pseudoElementIdentifier, Style::ComputedStyle::clonePtr(*animatedStyle));
     return ComputedStyleHandle { animatedStyle.release() };
 }
 

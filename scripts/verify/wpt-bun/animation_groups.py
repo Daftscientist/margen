@@ -36,6 +36,7 @@ UNREAD = r"should be supported|property should be set|(is|be) a (supported|valid
 # (group, pattern in the page, pattern in "<test name> => <message>")
 RULES = [
     (387, r"", r"cannot lay this document out"),
+    (387, r"css-transitions/properties-value-003", r""),   # a container with columns stops the page, so no event comes
     (380, r"calc-size", r""),
     (381, r"css-gaps", r""),
     (388, r"^svg/", r""),

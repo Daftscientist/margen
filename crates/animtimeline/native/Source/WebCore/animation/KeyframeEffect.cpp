@@ -2756,10 +2756,15 @@ static std::optional<CSSPropertyID> keyframePropertyID(const String& name)
 // keyframe (animation-delay, direction, will-change).
 static bool isAnimatableInKeyframe(CSSPropertyID property)
 {
+    // Interpolation knows the physical properties. Which one a flow-relative property (margin-inline-start) stands for
+    // depends on the writing mode of the target, but not whether it can be animated.
+    auto canAnimate = [](CSSPropertyID longhand) {
+        return Style::Interpolation::canInterpolate(CSSProperty::resolveDirectionAwareProperty(longhand, WritingMode { }));
+    };
     auto shorthand = shorthandForProperty(property);
     if (!shorthand.length())
-        return Style::Interpolation::canInterpolate(property);
-    return std::ranges::any_of(shorthand, [](auto longhand) { return Style::Interpolation::canInterpolate(longhand); });
+        return canAnimate(property);
+    return std::ranges::any_of(shorthand, canAnimate);
 }
 
 ExceptionOr<Vector<KeyframeEffect::HostComputedKeyframe>> KeyframeEffect::keyframesForHost()

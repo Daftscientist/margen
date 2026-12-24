@@ -386,6 +386,60 @@ fn a_css_animation_answers_for_the_style_as_it_is_now() {
     assert_eq!(grow.get_play_state(), AnimationPlayState::Idle);
 }
 
+/// "The style before" of a transition is the one the element was last displayed with, in the place it still has.
+#[test]
+fn an_element_that_was_moved_or_hidden_starts_afresh() {
+    let w = window(
+        "<style>div { margin-left: 0px; transition: margin-left 100ms linear } .far { margin-left: 40px }\
+         @starting-style { .enters { margin-left: 20px } }</style><section id=p></section><section><div id=a></div></section>",
+        RUNNING,
+    );
+    let (p, a) = (element(&w, "#p"), element(&w, "#a"));
+    w.advance(0.0).unwrap();
+    a.set_class_name("far").unwrap();
+    w.advance(50.0).unwrap();
+    assert_eq!(value(&w, "#a", "margin-left"), "20px");
+    p.append_child(&a).unwrap();
+    assert_eq!(value(&w, "#a", "margin-left"), "40px");
+    assert_eq!(a.get_animations(None).unwrap().len(), 0);
+
+    // Hidden itself, or below a hidden element: when it is displayed again there is no style before, unless
+    // @starting-style gives one.
+    for hidden in [&a, &p] {
+        for (class, displayed) in [("", "0px"), ("enters", "10px")] {
+            hidden.set_attribute("style", "display: none").unwrap();
+            assert_eq!(value(&w, "#a", "margin-left"), if a.class_name() == "far" { "40px" } else { "0px" });
+            w.advance(0.0).unwrap();
+            a.set_class_name(class).unwrap();
+            hidden.remove_attribute("style").unwrap();
+            w.advance(0.0).unwrap();
+            w.advance(50.0).unwrap();
+            assert_eq!(value(&w, "#a", "margin-left"), displayed, "class {class:?}");
+            w.advance(100.0).unwrap();
+        }
+        a.set_class_name("far").unwrap();
+        w.advance(200.0).unwrap();
+    }
+}
+
+#[test]
+fn a_replaced_animation_is_found_through_flow_relative_properties() {
+    let w = window(BOX, RUNNING);
+    let a = element(&w, "#a");
+    let forwards = |property: &str| {
+        let options = KeyframeAnimationOptions { duration: milliseconds(1.0), fill: FillMode::Forwards, ..Default::default() };
+        a.animate(&[keyframe(None, &[(property, "20px")])], Some(&F64orKeyframeAnimationOptions::KeyframeAnimationOptions(options))).unwrap()
+    };
+    let (left, top, start) = (forwards("margin-left"), forwards("margin-top"), forwards("margin-inline-start"));
+    w.advance(5.0).unwrap();
+    let states = || [left.get_replace_state(), top.get_replace_state(), start.get_replace_state()];
+    use AnimationReplaceState::{Active, Removed};
+    assert_eq!(states(), [Removed, Active, Active]);
+    a.set_attribute("style", "writing-mode: vertical-rl").unwrap();
+    w.advance(5.0).unwrap();
+    assert_eq!(states(), [Removed, Removed, Active]);
+}
+
 #[test]
 fn an_animation_of_an_unknown_timeline_stays_at_its_start() {
     let w = window(

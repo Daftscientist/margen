@@ -30,6 +30,19 @@
       ]
     },
     {
+      "id": "element-animate-with-flow-relative-properties",
+      "html": "<!doctype html><p id=p style='margin: 0'>text</p>",
+      "steps": [
+        { "animate": { "selector": "#p", "keyframes": [{ "properties": { "marginInlineStart": "0px" } }, { "properties": { "marginInlineStart": "40px" } }], "duration": 100 } },
+        { "advance": 25 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "10px" } },
+        { "attribute": { "selector": "#p", "name": "style", "value": "margin: 0; direction: rtl" } },
+        { "advance": 25 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "0px" } },
+        { "style": { "selector": "#p", "property": "margin-right", "is": "20px" } }
+      ]
+    },
+    {
       "id": "element-animate-with-a-duration",
       "html": "<!doctype html><p id=p>text</p>",
       "steps": [
