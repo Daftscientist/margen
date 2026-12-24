@@ -5922,7 +5922,7 @@ declare module "margen" {
          *
          * @returns the zoom factor, 1 when nothing is zoomed.
          *
-         * @throws `DOMException` named `NotSupportedError`: the layout engine does not answer it yet.
+         * @throws `DOMException` named `NotSupportedError`: it is switched off.
          *
          * @example
          * ```ts

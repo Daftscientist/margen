@@ -263,7 +263,7 @@ The effective CSS `zoom` of the element: the product of its own `zoom` and its a
 
 Returns: the zoom factor, 1 when nothing is zoomed.
 
-Errors: `NotSupportedError`: the layout engine does not answer it yet.
+Errors: `NotSupportedError`: it is switched off.
 
 ```example
 zoom = element.currentCSSZoom

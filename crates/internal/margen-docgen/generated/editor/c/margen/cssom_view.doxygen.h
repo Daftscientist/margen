@@ -3173,7 +3173,7 @@ margen_status margen_element_client_height(margen_element* self, int32_t* result
  * @return the zoom factor, 1 when nothing is zoomed.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine does not answer it yet.
+ * `MARGEN_NOT_SUPPORTED_ERR`: it is switched off.
  *
  * @par Example
  * ```c

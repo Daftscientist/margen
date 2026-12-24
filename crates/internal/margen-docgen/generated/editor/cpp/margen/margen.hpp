@@ -10918,7 +10918,7 @@ public:
      *
      * @return the zoom factor, 1 when nothing is zoomed.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine does not answer it yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: it is switched off.
      *
      * @par Example
      * ```cpp

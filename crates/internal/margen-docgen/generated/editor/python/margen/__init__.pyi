@@ -5847,7 +5847,7 @@ class Element(Node):
 
         Returns: the zoom factor, 1 when nothing is zoomed.
 
-        Raises: `margen.NotSupportedError`: the layout engine does not answer it yet.
+        Raises: `margen.NotSupportedError`: it is switched off.
 
         Example:
         ```python
