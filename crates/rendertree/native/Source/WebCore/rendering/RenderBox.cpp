@@ -300,6 +300,12 @@ void RenderBox::paintClippingMask(PaintInfo& paintInfo, const LayoutPoint& paint
 // RenderLayer::localBoundingBox asks for the mask area as part of the layer geometry; the fill-layer geometry behind it is the paint family's.
 LayoutRect RenderBox::maskClipRect(const LayoutPoint& paintOffset)
 {
+    // Layout computes the bounds of layers too. In a tree without painters no mask is drawn, and the bounds are the box's.
+    if (paintServiceNeverInstalled(*this)) {
+        auto borderBox = borderBoxRect();
+        borderBox.moveBy(paintOffset);
+        return borderBox;
+    }
     return boxPaintClient().maskClipRect(*this, paintOffset);
 }
 
