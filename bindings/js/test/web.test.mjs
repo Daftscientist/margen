@@ -20,6 +20,7 @@ const { symbols: counters } = dlopen(process.env.MARGEN_LIBRARY, {
   margen_testing_live_objects: { args: [], returns: 'i32' },
   margen_testing_live_strings: { args: [], returns: 'i32' },
   margen_testing_wrong_thread_calls: { args: [], returns: 'i32' },
+  margen_testing_handed_over_calls: { args: [], returns: 'i32' },
 });
 counters.margen_testing_enable();
 
@@ -116,6 +117,49 @@ await engineCheck('objects are of their most specific class', () => {
   assert.equal(document.createDocumentFragment().constructor, margen.DocumentFragment);
   assert.equal(card.getAttributeNode('id').constructor, margen.Attr);
   assert.ok(card.style instanceof margen.CSSStyleProperties);
+});
+
+await engineCheck('a call that returns a node waits for the engine once', () => {
+  const { document, card } = page();
+  document.createElement('div');   // the first of a class asks which class it is
+  const kept = [];
+  const handOvers = (call) => {
+    const before = counters.margen_testing_handed_over_calls();
+    kept.push(call());
+    return counters.margen_testing_handed_over_calls() - before;
+  };
+  assert.equal(handOvers(() => card.tagName), 1);
+  assert.equal(handOvers(() => document.createElement('div')), 1);
+  assert.equal(handOvers(() => document.createTextNode('x')), 1);
+  assert.equal(handOvers(() => document.querySelector('.card')), 1);
+  assert.equal(handOvers(() => card.querySelector('nothing')), 1);
+});
+
+await engineCheck('arguments, null and errors of the calls that return a node', () => {
+  const { document, card } = page();
+  assert.equal(card.cloneNode(true).childNodes.length, 2);
+  assert.equal(card.cloneNode(false).childNodes.length, 0);
+  assert.equal(card.cloneNode().childNodes.length, 0);
+  assert.equal(card.childNodes.item(1).nodeName, 'A');
+  assert.equal(card.childNodes.item(-1), null);
+  assert.equal(card.childNodes.item(2 ** 32), card.firstChild, 'an unsigned long wraps around');
+  assert.equal(document.querySelector('nothing'), null);
+  assert.throws(() => document.querySelector('!'), (error) => webError('SyntaxError')(error) && error.message.length > 0);
+  assert.throws(() => document.createElement('a b'), webError('InvalidCharacterError'));
+  assert.equal(document.createElement('x-'.repeat(60) + 'x').localName.length, 121, 'a name longer than the buffer');
+  assert.equal(document.createElement('x-'.repeat(60) + 'x').constructor, margen.HTMLElement);
+  assert.equal(counters.margen_testing_live_strings(), 0);
+});
+
+await engineCheck('strings of every length and script', () => {
+  const { card } = page();
+  for (const text of ['', 'a', 'é', '\u{1F600}', '\0', 'a\0b', 'x'.repeat(4096), 'x'.repeat(4097), 'é'.repeat(2048), 'é'.repeat(2049), 'x'.repeat(100000)]) {
+    card.id = text;
+    assert.equal(card.id, text);
+    assert.equal(card.getAttribute('id'), text);
+  }
+  assert.equal(card.getAttribute('missing'), null);
+  assert.equal(counters.margen_testing_live_strings(), 0);
 });
 
 await engineCheck('one node is one object', () => {

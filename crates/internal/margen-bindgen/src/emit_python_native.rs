@@ -11,7 +11,7 @@ use crate::abi;
 use crate::emit_c;
 use crate::emit_python::{doc, ident, keyword_dictionary, literal, method_name, parameters};
 use crate::plan::Function;
-use crate::scope::Scope;
+use crate::scope::{runs_no_callback, Scope};
 use crate::types::{IntKind, Ty};
 use std::fmt::Write;
 
@@ -22,15 +22,17 @@ pub const MEMBERS: &str = "python-native/members.h";
 /// styles. Python's interpreter lock is let go for them on the engine's own thread too, so that other Python threads run
 /// meanwhile. For the rest that would cost as much as the call, and Python itself switches threads only every 5 ms.
 const LONG_OPERATIONS: &[&str] = &[
-    "cloneNode", "getHTML", "getPropertyValue", "importNode", "insertAdjacentHTML", "insertRule", "normalize", "replaceSync", "setHTMLUnsafe", "write", "writeln",
-];
-
-/// Operations that return an object and never run a callback of the program (a listener, a node filter): called from another
-/// thread they are made in one hand-over with the questions that tell the object's class. Reading an attribute never runs one.
-const SILENT: &[&str] = &[
-    "cloneNode", "closest", "createAttribute", "createComment", "createDocumentFragment", "createElement", "createElementNS", "createTextNode",
-    "getAttributeNode", "getElementById", "getElementsByClassName", "getElementsByName", "getElementsByTagName", "getElementsByTagNameNS", "getNamedItem",
-    "getRootNode", "item", "namedItem", "querySelector", "querySelectorAll",
+    "cloneNode",
+    "getHTML",
+    "getPropertyValue",
+    "importNode",
+    "insertAdjacentHTML",
+    "insertRule",
+    "normalize",
+    "replaceSync",
+    "setHTMLUnsafe",
+    "write",
+    "writeln",
 ];
 
 /// Attributes that parse, serialize or walk a part of the document.
@@ -40,7 +42,11 @@ const LONG_ATTRIBUTES: &[&str] = &["cssText", "innerHTML", "innerText", "outerHT
 const LAYOUT_GROUP: &str = "cssom_view";
 
 fn speed(quick: bool) -> &'static str {
-    if quick { "QUICK" } else { "LONG" }
+    if quick {
+        "QUICK"
+    } else {
+        "LONG"
+    }
 }
 
 fn lays_out(f: &Function) -> bool {
@@ -247,11 +253,16 @@ fn method(o: &mut Members, s: &Scope, class: &str, name: &str, f: &Function) {
         let c = abi::c_out(&f.ret);
         let _ = writeln!(o.code, "\ntypedef struct {{ Call call; void *self;{members} }} {function}_call;\nstatic void run_{function}(Call *call)\n{{\n    {function}_call *made = ({function}_call *)call;");
         if f.status {
-            let _ = writeln!(o.code, "    {c} result = NULL;\n    call->status = FUNCTION({at}, {})(made->self{}, &result);\n    call->result = result;\n}}", f.c_name, comma(&inside));
+            let _ = writeln!(
+                o.code,
+                "    {c} result = NULL;\n    call->status = FUNCTION({at}, {})(made->self{}, &result);\n    call->result = result;\n}}",
+                f.c_name,
+                comma(&inside)
+            );
         } else {
             let _ = writeln!(o.code, "    call->result = FUNCTION({at}, {})(made->self{});\n}}", f.c_name, comma(&inside));
         }
-        let silent = if SILENT.contains(&f.idl_name.as_str()) { "SILENT" } else { "WITH_CALLBACKS" };
+        let silent = if runs_no_callback(f) { "SILENT" } else { "WITH_CALLBACKS" };
         let _ = writeln!(
             o.code,
             "{}    {function}_call call = {{ {{ .run = run_{function} }}, address(self){} }};\n    return call_for_object(&call.call, {silent}, {}, &classes[CLASS_{returned}]);\n}}",

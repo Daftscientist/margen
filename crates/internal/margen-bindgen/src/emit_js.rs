@@ -15,7 +15,7 @@ use crate::emit_c;
 use crate::idl::Value;
 use crate::naming;
 use crate::plan::{FnKind, Function, Param};
-use crate::scope::{needs_document_of_event, Scope};
+use crate::scope::{needs_document_of_event, runs_no_callback, Scope};
 use crate::types::{Ty, Union};
 use std::fmt::Write;
 
@@ -594,7 +594,13 @@ const STRUCTS = {{
         };
         line(&f.c_name, &ret, args);
     }
-    o.push_str("};\n\nmodule.exports = { STRUCTS, SIGNATURES };\n");
+    o.push_str("};\n\n/** The functions that return a node and never run a callback: `library.js` asks for the node's class in the same hand-over. */\nconst NODE_FUNCTIONS = new Set([\n");
+    for f in s.functions.iter().map(|i| &s.plan.functions[*i]).filter(|f| runs_no_callback(f)) {
+        if matches!(f.ret.inner(), Ty::Interface(n) if n == "Node" || s.m.ancestors(n).iter().any(|a| a == "Node")) {
+            let _ = writeln!(o, "  {},", quote(&f.c_name));
+        }
+    }
+    o.push_str("]);\n\nmodule.exports = { STRUCTS, SIGNATURES, NODE_FUNCTIONS };\n");
     o
 }
 

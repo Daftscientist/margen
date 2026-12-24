@@ -23,7 +23,6 @@ const { Memory, NULL, memory } = library;
 const ABI_VERSION = 1;
 
 /** The key of a wrapper's address, and of the references it owns. */
-const kAddress = Symbol('margen.address');
 const kReference = Symbol('margen.reference');
 
 let core = null;
@@ -49,6 +48,7 @@ function load(file) {
   }
   core = opened;
   result = new library.Result();
+  library.compileHelpers();
 }
 
 /** Runs the releases that `margen_release_later` queued. Any thread may call it. */
@@ -70,6 +70,7 @@ let thrown = null;
 /** Throws the error of a call that failed. Must be called right after it: the message is the last error of this thread. */
 function check(status) {
   if (thrown) {
+    library.takeDescription(0);
     const { error } = thrown;
     thrown = null;
     throw error;
@@ -78,7 +79,7 @@ function check(status) {
 }
 
 function lastError(status) {
-  const read = (address) => (address ? library.takeText(address, Number(core.strlen(address))) : '');
+  const read = (address) => (address ? library.takeText(address, core.strlen(address)) : '');
   return errorFor(status, read(core.lastErrorName()), read(core.lastErrorMessage()));
 }
 
@@ -199,27 +200,47 @@ class Reference {
     this.count = 1;
   }
 
-  release(count = this.count) {
+  /** Gives back `count` references in one hand-over: the library's queue takes them, and draining it is one call. */
+  release(count) {
+    this.queue(count);
+    core.drainReleaseQueue();
+  }
+
+  /** Gives back every reference, before the event loop's next turn. */
+  releaseLater() {
+    this.queue(this.count);
+    drainSoon();
+  }
+
+  queue(count) {
     this.count -= count;
-    const { functions, c } = this.info;
-    if (count > 1) {
-      // All in one hand-over: the library's queue takes them without waiting, and draining it is one call.
-      this.info.releaseAddress ??= library.addressOf(`${c}_release`);
-      for (let i = 1; i < count; i++) core.releaseLater(this.address, this.info.releaseAddress);
-      core.drainReleaseQueue();
-    }
-    functions[`${c}_release`](this.address);
+    this.info.releaseAddress ??= library.addressOf(`${this.info.c}_release`);
+    for (let i = 0; i < count; i++) core.releaseLater(this.address, this.info.releaseAddress);
   }
 }
 
 /** The most extra references a wrapper collects before it gives them back. */
 const MOST_REFERENCES = 64;
 
+/**
+ * What a collection finds is released together: the library's queue takes the releases without waiting for the engine's
+ * thread, and draining it, in the same turn of the event loop, is one call.
+ */
+let draining = false;
+function drainSoon() {
+  if (draining) return;
+  draining = true;
+  queueMicrotask(() => {
+    draining = false;
+    core.drainReleaseQueue();
+  });
+}
+
 const collected = new FinalizationRegistry((reference) => {
   const { live } = reference.info.root;
   if (live.get(reference.address)?.deref() === undefined) live.delete(reference.address);
   try {
-    reference.release();
+    reference.releaseLater();
   } catch {
     // A finalizer must not throw; the object stays alive, which the leak counters of the tests would show.
   }
@@ -259,15 +280,15 @@ class Handle {
 
 /** The address in `this`, for a method called on a wrapper; a TypeError for one taken off it, as in a browser. */
 function self(wrapper) {
-  const address = wrapper[kAddress];
-  if (address === undefined) throw new TypeError('Illegal invocation');
-  return address;
+  const reference = wrapper[kReference];
+  if (reference === undefined) throw new TypeError('Illegal invocation');
+  return reference.address;
 }
 
 /** The address in an argument, checked to be of the interface the C function needs. */
 function handle(value, Class) {
   if (!(value instanceof Class)) throw new TypeError(`expected a ${Class.name}, not ${described(value)}`);
-  return value[kAddress];
+  return value[kReference].address;
 }
 
 function optionalHandle(value, Class) {
@@ -288,6 +309,7 @@ function wrap(address, Class) {
   if (!address) return null;
   const info = infos.get(Class);
   const { live } = info.root;
+  const description = library.takeDescription(address);
   const known = live.get(address)?.deref();
   if (known !== undefined) {
     const reference = known[kReference];
@@ -295,7 +317,7 @@ function wrap(address, Class) {
     if (reference.count >= MOST_REFERENCES) reference.release(MOST_REFERENCES - 1);
     return known;
   }
-  return adopt(address, info, mostSpecific(address, info).Class.prototype);
+  return adopt(address, info, (classFrom(description) ?? mostSpecific(address, info)).Class.prototype);
 }
 
 /** What a constructor returns: the new object, of the class that was called with `new` (which may derive from ours). */
@@ -306,7 +328,6 @@ function construct(address, Class, newTarget) {
 function adopt(address, info, prototype) {
   const reference = new Reference(address, info);
   const object = Object.create(prototype);
-  Object.defineProperty(object, kAddress, { value: address });
   Object.defineProperty(object, kReference, { value: reference });
   const wrapper = info.named ? new Proxy(object, namedProperties) : object;
   info.root.live.set(address, new WeakRef(wrapper));
@@ -314,10 +335,12 @@ function adopt(address, info, prototype) {
   return wrapper;
 }
 
-/** The wrapper for a handle the engine lends (a callback's argument): takes a reference of its own. */
+/** The wrapper for a handle the engine lends (a callback's argument): takes a reference of its own if it is a new one. */
 function borrow(address, Class) {
   if (!address) return null;
-  const { functions, c } = infos.get(Class);
+  const { functions, c, root } = infos.get(Class);
+  const known = root.live.get(address)?.deref();
+  if (known !== undefined) return known;
   return wrap(functions[`${c}_retain`](address), Class);
 }
 
@@ -365,6 +388,22 @@ function isA(address, info) {
   return has(info.functions, name) && Boolean(info.functions[name](address));
 }
 
+/** The class of a node that the call which returned it described, or undefined if that does not tell. */
+function classFrom(description) {
+  if (!description) return undefined;
+  // Which interface an HTML element has depends on its local name alone (HTML, "Elements in the DOM").
+  if (description.html) return elementClasses.get(description.name);
+  const { type } = description;
+  return type === 9 || type === 11 ? undefined : infoByC.get(NODE_CLASSES[type]);
+}
+
+/** The first of the classes whose cast the object passes. */
+function firstOf(address, classes) {
+  const names = classes.casts?.length === classes.length ? classes.casts : (classes.casts = classes.map(({ c }) => `${c}_downcast`));
+  const position = library.firstCast(address, names);
+  return position === undefined ? classes.find((child) => isA(address, child)) : classes[position];
+}
+
 /** The most specific class of an object known to be of the class of `info`, by the library's checked casts. */
 function mostSpecific(address, info) {
   let found = info;
@@ -376,7 +415,7 @@ function mostSpecific(address, info) {
       if (type !== 1 && type !== 9 && type !== 11) return found;
       continue;
     }
-    const next = found.children.find((child) => isA(address, child));
+    const next = firstOf(address, found.children);
     if (!next) break;
     found = next;
   }
@@ -391,7 +430,7 @@ function elementClass(address, info) {
   if (known && isA(address, known)) return known;
   const html = info.c === 'margen_html_element' ? info : info.children[0];
   if (html !== info && !isA(address, html)) return info;
-  const found = html.children.find((child) => isA(address, child)) ?? html;
+  const found = firstOf(address, html.children) ?? html;
   elementClasses.set(name, found);
   return found;
 }
@@ -850,7 +889,7 @@ function documentOfEvent(event) {
   const { target } = event;
   const document = target?.ownerDocument ?? (target && 'createElement' in target ? target : null) ?? newestWindow?.deref()?.document;
   if (!document) throw errorFor(11, 'InvalidStateError', 'the event has no document to measure its time from');
-  return document[kAddress];
+  return document[kReference].address;
 }
 
 module.exports = {
