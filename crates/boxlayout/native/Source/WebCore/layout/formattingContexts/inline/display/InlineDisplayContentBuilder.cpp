@@ -518,7 +518,7 @@ void InlineDisplayContentBuilder::processNonBidiContent(const LineLayoutResult& 
     auto rootLogicalRect = lineBox.logicalRectForRootInlineBox();
     if (lineLayoutResult.isContentDisplacedByBlockEllipsis) {
         // There are no runs that would tell the direction of this line, but its ellipsis starts at the edge where the content would.
-        rootLogicalRect.setLeft(m_displayLine.contentLogicalLeft());
+        rootLogicalRect.setLeft(m_displayLine.contentLogicalLeftIgnoringInlineDirection());
     }
     auto rootVisualRect = mapInlineRectLogicalToVisual(rootLogicalRect, lineBoxLogicalRect, writingMode);
     rootVisualRect.moveBy(lineBoxVisualOffset);
