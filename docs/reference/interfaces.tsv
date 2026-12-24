@@ -50,7 +50,7 @@ Style rules	CSSNestedDeclarations	Declarations between nested rules.
 Style rules	CSSFontPaletteValuesRule	A `@font-palette-values` rule.
 Style rules	CSSFontFeatureValuesRule	A `@font-feature-values` rule.
 Style rules	CSSViewTransitionRule	A `@view-transition` rule.
-Boxes and places	DOMRect	A rectangle: a place and a size, as `getBoundingClientRect` gives it.
+Boxes and places	DOMRect	A rectangle: a place and a size.
 Boxes and places	DOMRectReadOnly	A rectangle you cannot change.
 Boxes and places	DOMRectList	The rectangles of an element, one for each line it is on.
 Boxes and places	DOMPoint	A point.
