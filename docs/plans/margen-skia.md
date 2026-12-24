@@ -51,7 +51,7 @@ The Skia rows that `cssparse` and `domtree` had in their `PROVENANCE.tsv` (58 an
 
 ## How the build is cached
 
-Every Skia translation unit goes through the compiler cache. The `cc` crate runs the C++ compiler through sccache when sccache is Cargo's `RUSTC_WRAPPER`, which it is on the Depot builders (`.depot/cargo.Dockerfile`), and sccache keeps its objects in Depot Cache, keyed by the preprocessed source and the flags. So a build in which neither Skia nor the flags changed compiles nothing; it only fetches 591 objects and archives them. Measured on Depot with `margen-build margen-skia` (wall time includes sending the build context):
+Every Skia translation unit goes through the compiler cache. The `cc` crate runs the C++ compiler through sccache when sccache is Cargo's `RUSTC_WRAPPER`, as in the build image (`.depot/cargo.Dockerfile`), and sccache keeps its objects in a shared cache, keyed by the preprocessed source and the flags. So a build in which neither Skia nor the flags changed compiles nothing; it only fetches 591 objects and archives them. Measured on Depot with `margen-build margen-skia` (wall time includes sending the build context):
 
 | Run | Build | Wall | Compiles |
 |---|---|---|---|
@@ -77,7 +77,7 @@ No Margen crate: Skia does not use WTF or WebCore.
 
 ## Tests
 
-`margen-build margen-skia` builds the crate and runs them on Depot. They call real Skia through `shim/probe.cpp`, which is compiled the way a dependent compiles (published include directories and definitions only), so its build also checks those.
+`margen-build margen-skia` builds the crate and runs them remotely. They call real Skia through `shim/probe.cpp`, which is compiled the way a dependent compiles (published include directories and definitions only), so its build also checks those.
 
 - `tests/raster.rs`: a rectangle drawn into a raster surface and read back covers exactly its pixels; fractional edges cover the pixels whose centres are inside; a half-transparent fill blends source-over; a zero-sized surface is refused.
 - `tests/fonts.rs`: with a private `FONTCONFIG_FILE` that lists only `tests/data/Ahem.ttf`, `Ahem` is matched by family (also as `ahem`), loaded with FreeType, and its `X` glyph measures one em wide from the ascent (0.8 em) to the descent (0.2 em) at several sizes; a space advances one em with no ink; a family that is not installed matches nothing.

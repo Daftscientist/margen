@@ -52,9 +52,7 @@ cargo test -p domtree
 - The geometry of elements (`offsetTop`, `getBoundingClientRect()` and the like) from a layout engine that a crate above registers with `domtree::geometry`; without one every size is 0.
 - It works alone, with no style, layout or painting code linked.
 
-**Planned:**
-
-- The full DOM API. The Rust API is a thin, hand-written test surface over a small C bridge; the complete API comes from the generated bindings described in the [main README](../../docs/CRATES.md#web-apis-in-any-language).
+**Planned:** nothing further for this crate's own Rust API. It is a thin, hand-written test surface over a small C bridge. The full DOM API, generated from WebIDL, is in [`margen`](../margen/README.md), in every supported language.
 
 ## Rust API
 

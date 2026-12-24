@@ -22,7 +22,7 @@ The engine's C++ is large, so it is compiled and fuzzed on a remote machine. On 
 gh workflow run security.yml --ref <your pushed branch> -f run=fuzzers -f fuzz_seconds=60
 ```
 
-On a Depot builder, from your working tree (setup in [CONTRIBUTING.md](../CONTRIBUTING.md#building-and-testing-a-crate)):
+With a [Depot](../docs/BUILDING.md#depot-optional) account, from your working tree:
 
 ```bash
 scripts/margen-fuzz                      # every target for 60 seconds, with AddressSanitizer

@@ -18,11 +18,11 @@ Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layer
 | [`pixpaint`](pixpaint.md) | Exists (first part). Turns a display list into pixels with Skia |
 | [`cssstyle`](cssstyle.md) | Exists (first part). Selector matching, the cascade and computed style |
 | [`animtimeline`](animtimeline.md) | Exists (first part). CSS animations, transitions and the Web Animations timeline (optional) |
-| [`rendertree`](rendertree.md) | Exists (v0). The tree of boxes built from DOM and style |
+| [`rendertree`](rendertree.md) | Exists. The tree of boxes built from DOM and style; built, walked and updated on its own |
 | [`boxlayout`](boxlayout.md) | Exists (first part: block and inline layout and floats). Layout: block, inline, flex, grid, tables, text lines |
-| [`stylecompose`](stylecompose.md) | Exists (owns the code; built and tested with the whole engine, on its own once `rendertree` has the renderers). Keeps style and the box tree in step as the document changes |
-| [`paintcompose`](paintcompose.md) | Paints a laid-out document into a display list |
-| [`axtree`](axtree.md) | The accessibility tree, for a host's platform bridge (AT-SPI and so on; the bridges themselves are host adapters, not part of the crate) |
+| [`stylecompose`](stylecompose.md) | Exists. Keeps style and the box tree in step as the document changes |
+| [`paintcompose`](paintcompose.md) | Exists (owns the painters; built with the whole engine). Paints a laid-out document into a display list |
+| [`axtree`](axtree.md) | Exists. The accessibility tree, for a host's platform bridge (AT-SPI and so on; the bridges themselves are host adapters, not part of the crate) |
 | [`docshot`](docshot.md) | Exists. Structured snapshot of a laid-out document (format and codec so far) |
 | [`pagerun`](pagerun.md) | Live interaction: events, focus, selection, editing, scrolling, observers |
 

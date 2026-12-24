@@ -80,7 +80,7 @@ A setting the window refuses fails with the web's error for it: `TypeError` for 
 
 ## The languages
 
-The supported languages run the same 34-case [conformance suite](../../bindings/conformance/README.md) against this library, in CI (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml), on Depot through [`scripts/margen-bindings`](../../scripts/margen-bindings)):
+The supported languages run the same two [conformance suites](../../bindings/conformance/README.md) (67 cases) against this library, in CI on GitHub's runners (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml)):
 
 | Language | How it reaches the engine | Runner |
 |---|---|---|

@@ -40,7 +40,7 @@ Never remove a test from the list to accept a regression: fix it, or record in [
 ## Running them
 
 ```bash
-scripts/margen-engine --steps build,layouttests   # on Depot, with the rest of the engine job
+scripts/margen-engine --steps build,layouttests   # remotely, with the rest of the engine job
 scripts/verify/layouttests.py                     # with a local build: BUILD_DIR=<build tree>, after fetch-suites.sh
 scripts/verify/layouttests.py --select            # after changing WEBKIT_REV or the directories
 ```

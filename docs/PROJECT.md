@@ -25,9 +25,9 @@ Paths are relative to the repository root unless absolute.
 | Phase | What | Status |
 |---|---|---|
 | 0 | Setup: pin source, settle scope | Done (this document) |
-| 1 | Strip WebCore to an HTML+CSS engine with a small embedding API, a structured snapshot export (Core), raster output (Graphics), interaction (Runtime) and a viewer (View); no JS, no networking. Fully tested. | In progress. Steps in `PHASE1-GOAL.md` |
+| 1 | Strip WebCore to an HTML+CSS engine with a small embedding API, a structured snapshot export (Core), raster output (Graphics), interaction (Runtime) and a viewer (View); no JS, no networking. Fully tested. | Done ([PHASE1-REPORT.md](PHASE1-REPORT.md)) |
 | 1b | Display list, SVG and PDF export (Graphics) | After the user has tested Phase 1 |
-| 2 | C ABI and language bindings generated from WebCore's IDL | After the user has tested Phase 1 |
+| 2 | C ABI and language bindings generated from WebCore's IDL | In progress ([ROADMAP.md](ROADMAP.md)) |
 | 3 | Canvas returns as a host-writable compositor surface plus Canvas 2D | Deferred; design in section 6 |
 | Later | Optional platform-API packages (clipboard etc.); native webview in place of iframes | Only if needed |
 

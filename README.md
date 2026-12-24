@@ -35,10 +35,10 @@ Margen is the part of WebKit that understands HTML and CSS, made into a library.
 ## What will you make?
 
 <p align="center">
-  <a href="docs/STATUS.md"><img src="docs/assets/readme/app-interfaces.png" alt="App interfaces: HTML and CSS on screen, your code behind it" width="412"></a>
-  <a href="examples/html-to-png/README.md"><img src="docs/assets/readme/images-on-a-server.png" alt="Images on a server: HTML in, PNG out" width="412"></a>
-  <a href="crates/paintlist/README.md"><img src="docs/assets/readme/your-own-renderer.png" alt="Your own renderer: for games, terminals and GPUs" width="412"></a>
-  <a href="docs/CRATES.md#combining-them"><img src="docs/assets/readme/html-and-css-tools.png" alt="HTML and CSS tools: parse, check and rewrite" width="412"></a>
+  <a href="docs/STATUS.md"><img src="docs/assets/readme/app-interfaces.png" alt="App interfaces: HTML and CSS on screen, your code behind it" width="380"></a>
+  <a href="examples/html-to-png/README.md"><img src="docs/assets/readme/images-on-a-server.png" alt="Images on a server: HTML in, PNG out" width="380"></a>
+  <a href="crates/paintlist/README.md"><img src="docs/assets/readme/your-own-renderer.png" alt="Your own renderer: for games, terminals and GPUs" width="380"></a>
+  <a href="docs/CRATES.md#combining-them"><img src="docs/assets/readme/html-and-css-tools.png" alt="HTML and CSS tools: parse, check and rewrite" width="380"></a>
 </p>
 
 These are what Margen is being built for. Tools for HTML and CSS are the furthest along, simple images work, and full app interfaces still need input and the rest of painting. The [status page](docs/STATUS.md) says how far each part is.
@@ -51,7 +51,8 @@ Open a page, find something in it, change it, and ask what the CSS makes of it. 
 use margen::{Engine, Window, WindowInit};
 
 let window = Window::new(WindowInit {
-    html: Some("<style>h1 { color: rebeccapurple }</style><article class=card><h1>Hello</h1><a href=leo>Profile</a></article>".into()),
+    html: Some("<style>h1 { color: rebeccapurple }</style>\
+        <article class=card><h1>Hello</h1><a href=leo>Profile</a></article>".into()),
     base_url: Some("https://example.com/users/".into()),
     engines: vec![Engine::Style],
     ..Default::default()
@@ -87,6 +88,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | To parse CSS | [`cssparse`](crates/cssparse/README.md) |
 | The final style of every element | [`cssstyle`](crates/cssstyle/README.md) |
 | The place and size of everything | [`boxlayout`](crates/boxlayout/README.md) |
+| What a screen reader sees | [`axtree`](crates/axtree/README.md) |
 | A picture of a simple page | [the HTML to PNG example](examples/html-to-png/README.md) |
 | The web's own API, in your language | [`margen`](crates/margen/README.md) |
 
@@ -102,14 +104,13 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
 | Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
+| Extras | The tree a screen reader reads, and restyling only what changed, both on their own from Rust. Fonts come bundled, so text measures the same on every machine |
 
 [The full status](docs/STATUS.md) covers every crate, and the [roadmap](docs/ROADMAP.md) says what comes next.
 
 ### Web-platform-tests results
 
-The web's own conformance tests, [web-platform-tests](https://web-platform-tests.org/), run on Margen. Page comparisons run on the whole engine. Script tests either have their data read and checked through the engine's DOM and CSSOM, or run as written in Bun on Margen's window ([below](#one-test-suite-five-languages)). [What each area contains](tests/wpt/README.md).
-
-The engine tests take every page comparison and crash test in Margen's scope that the engine can run without a script, a browser or a server, chosen by what the files contain and never by whether they pass ([what is left out](tests/wpt/left-out.tsv)). That rule is from 23 December 2026. It added 12,448 tests, many of features Margen does not have yet, so conformance fell from 96.2% to 89.9% that day while coverage rose from 48.4% to 78.4%. No test that passed before stopped passing. [What fails and why](docs/plans/wpt-coverage.md).
+The web's own conformance tests, [web-platform-tests](https://web-platform-tests.org/), run on Margen in two ways: pages are compared on the whole engine, and tests written in JavaScript run under Bun. Page comparisons are picked by what their files contain, never by whether they pass ([how](docs/TESTING.md#which-engine-tests-are-enrolled), [what fails and why](docs/plans/wpt-coverage.md), [each area](tests/wpt/README.md)).
 
 <details>
 <summary><b>Results for each area</b></summary>
@@ -175,7 +176,7 @@ Replayed on 2026-12-23 at commit [`b4f782bf`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
   <img alt="1,075 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C075-536F0A?labelColor=181B17">
-  <img alt="1,241,013 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C241%2C013-536F0A?labelColor=181B17">
+  <img alt="1,241,023 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C241%2C023-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-24" src="https://img.shields.io/badge/counted-2026--12--24-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
