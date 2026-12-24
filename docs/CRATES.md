@@ -20,7 +20,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | [`cssparse`](../crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
 | [`cssstyle`](../crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](../crates/animtimeline/README.md) | Computed styles and a time | Animated values |
-| [`stylecompose`](../crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Works on its own, from Rust; with layout in the whole engine |
+| [`stylecompose`](../crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Works on its own, from Rust, and under `boxlayout`, which lays out while it resolves style |
 
 ## 3. Styles into boxes
 
@@ -65,7 +65,7 @@ The crates the steps share live in [`crates/support/`](../crates/support/README.
 | Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) |
 | Parse CSS | `cssparse` |
 | Computed styles, no layout | `markdom` + `cssstyle` |
-| Box geometry for your own renderer | `markdom` + `cssstyle` + `boxlayout` (which builds the render tree with `rendertree`) |
+| Box geometry for your own renderer | `markdom` + `cssstyle` + `boxlayout` (which builds the render tree with `rendertree` and keeps it up to date with `stylecompose`) |
 | HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `rendertree`, `stylecompose` and `paintcompose`, once `paintcompose` builds on its own; `boxlayout` lays out the render tree already |
 | The web API from your language | `margen`: the `Window`, the DOM, the HTML elements and computed styles, in Rust or through `libmargen` from C, C++, Python and Bun |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |

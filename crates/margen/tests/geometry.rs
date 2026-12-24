@@ -8,7 +8,7 @@ use std::sync::{Arc, Weak};
 use margen::cssom::HtmlElementCssom;
 use margen::cssom_view::{DocumentCssomView, ElementCssomView, HtmlElementCssomView, RangeCssomView};
 use margen::dom::{Document, Element, EventListener, ShadowRootInit, ShadowRootMode};
-use margen::html::{DomImplementationHtml, HtmlElement, HtmlInputElement};
+use margen::html::{DomImplementationHtml, HtmlElement, HtmlInputElement, ShadowRootHtml};
 use margen::{Engine, Window, WindowInit};
 use serde_json::Value as Json;
 
@@ -184,16 +184,16 @@ fn an_element_that_moves_is_laid_out_with_the_styles_of_its_new_place() {
 }
 
 #[test]
-fn a_shadow_root_ends_the_layout_that_was_kept() {
-    let window = window("<!doctype html><div id=host><p style='height: 30px'></p></div>", LAYOUT);
+fn a_shadow_root_shows_its_own_content() {
+    let window = window("<!doctype html><style>body { margin: 0 }</style><div id=host><p style='height: 30px; margin: 0'></p></div>", LAYOUT);
     let document = window.document();
-    let child = html_element(&document, "p");
-    assert_eq!(child.offset_height().unwrap(), 30);
-    // The child is not displayed any more. Shadow trees are not laid out yet, so the answer is an error, not the old height.
-    element(&document, "#host").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
-    let error = child.offset_height().unwrap_err();
-    assert_eq!(error.name, "NotSupportedError");
-    assert!(error.message.contains("shadow tree"), "{}", error.message);
+    let (host, child) = (html_element(&document, "#host"), html_element(&document, "p"));
+    assert_eq!((host.offset_height().unwrap(), child.offset_height().unwrap()), (30, 30));
+    // The child has no slot, so it is not displayed any more.
+    let root = element(&document, "#host").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
+    assert_eq!((host.offset_height().unwrap(), child.offset_height().unwrap()), (0, 0));
+    root.set_inner_html("<div style='height: 12px'></div><slot></slot>").unwrap();
+    assert_eq!((host.offset_height().unwrap(), child.offset_height().unwrap(), child.offset_top().unwrap()), (42, 30, 12));
 }
 
 #[test]

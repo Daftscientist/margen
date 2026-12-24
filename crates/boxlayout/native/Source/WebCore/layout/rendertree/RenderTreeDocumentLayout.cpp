@@ -4,11 +4,13 @@
 #include "config.h"
 #include "RenderTreeDocumentLayout.h"
 
-#include "AnchorPositionEvaluator.h"
+#include "DOMLayerRegistry.h"
 #include "DOMRect.h"
 #include "DOMRectList.h"
+#include "DOMRenderLayer.h"
 #include "Document.h"
 #include "DocumentInlines.h"
+#include "DocumentLayoutQueries.h"
 #include "Element.h"
 #include "ElementInlines.h"
 #include "FrameViewStageClients.h"
@@ -125,14 +127,10 @@ String describe(const RenderElement& renderer)
 }
 
 // What of a renderer's style layout cannot do on its own, or null. These need another part of the engine during layout: the
-// style composer, which resolves style again when a size is known, the painter, which has the pixels of an image, or the page.
+// painter, which has the pixels of an image, or the page.
 ASCIILiteral unsupportedStyle(const RenderElement& renderer)
 {
     auto& style = renderer.style();
-    if (Style::AnchorPositionEvaluator::isAnchorPositioned(style))
-        return "anchor positioning needs the style composer"_s;
-    if (style.containerType().hasSize() || style.containerType().hasInlineSize())
-        return "container-type: size and inline-size need the style composer"_s;
     // Without a page nothing says which of these elements are on the screen, so the engine would skip the content of all of them.
     // Where content-visibility does not apply (an inline box, a table), there is nothing to skip.
     if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer); box && style.contentVisibility() == ContentVisibility::Auto && isSkippedContentRoot(*box))
@@ -194,15 +192,11 @@ auto RenderTreeDocumentLayout::layout(String& detail) -> Status
     CheckedPtr view = renderViewOf(m_document.get());
     if (!view)
         return Status::NoRenderTree;
-    detail = unsupportedContent(*view);
-    if (!detail.isNull())
-        return Status::Unsupported;
 
-    Ref frameView = view->frameView();
     // In quirks mode <body> or the root element is as tall as the viewport, whatever its style says. (The page's frame view
     // does this in LocalFrameView::willDoLayout.)
-    if (auto size = frameView->layoutSize(); size != m_viewportSize) {
-        m_viewportSize = size;
+    auto size = view->frameView().layoutSize();
+    if (auto before = std::exchange(m_viewportSize, size); before && *before != size) {
         RefPtr documentElement = m_document->documentElement();
         CheckedPtr rootBox = documentElement ? documentElement->renderBox() : nullptr;
         RefPtr body = m_document->bodyOrFrameset();
@@ -213,8 +207,20 @@ auto RenderTreeDocumentLayout::layout(String& detail) -> Status
             rootBox->setChildNeedsLayout();
     }
 
-    frameView->layoutContext().layout();
+    // Through the document's update driver: it brings the styles up to date, lays out, and resolves the styles again that depend
+    // on where a box is or how large it is, until nothing changes.
+    m_document->updateLayoutIgnorePendingStylesheets();
     RELEASE_ASSERT(!view->needsLayout());
+
+    // A box gets such a style, or loses it, when style is resolved.
+    if (auto styleUpdates = m_document->styleRecalcCount(); m_checkedStyleUpdates != styleUpdates) {
+        m_checkedStyleUpdates = styleUpdates;
+        m_unsupported = unsupportedContent(*view);
+    }
+    if (!m_unsupported.isNull()) {
+        detail = m_unsupported;
+        return Status::Unsupported;
+    }
     m_isLaidOut = true;
     return Status::Ok;
 }
@@ -321,7 +327,7 @@ Vector<FloatRect> RenderTreeDocumentLayout::clientRects(const Node& node) const
     RefPtr element = isLaidOut(node) ? dynamicDowncast<Element>(const_cast<Node&>(node)) : nullptr;
     if (!element)
         return { };
-    Ref list = element->getClientRects();
+    Ref list = DOMLayerRegistry::render().layoutQueries(m_document).clientRects(*element);
     return Vector<FloatRect>(list->length(), [&](size_t index) {
         return list->item(index)->toFloatRect();
     });
@@ -332,12 +338,14 @@ auto RenderTreeDocumentLayout::elementMetrics(const Node& node) const -> std::op
     RefPtr element = isLaidOut(node) ? dynamicDowncast<Element>(const_cast<Node&>(node)) : nullptr;
     if (!element)
         return std::nullopt;
+    // What Element's own members ask, without the update they make first: these are the values of the last layout.
+    auto& queries = DOMLayerRegistry::render().layoutQueries(m_document);
     return ElementMetrics {
-        element->boundingClientRect(),
-        element->offsetParent(),
-        element->offsetLeft(), element->offsetTop(), element->offsetWidth(), element->offsetHeight(),
-        element->clientLeft(), element->clientTop(), element->clientWidth(), element->clientHeight(),
-        element->scrollWidth(), element->scrollHeight(),
+        queries.boundingClientRect(*element),
+        queries.offsetParent(*element),
+        queries.offsetLeft(*element), queries.offsetTop(*element), queries.offsetWidth(*element), queries.offsetHeight(*element),
+        queries.clientLeft(*element), queries.clientTop(*element), queries.clientWidth(*element), queries.clientHeight(*element),
+        queries.scrollWidth(*element), queries.scrollHeight(*element),
     };
 }
 
