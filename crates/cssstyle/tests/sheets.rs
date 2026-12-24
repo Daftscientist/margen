@@ -296,3 +296,33 @@ fn declaration_blocks_read_and_write_as_on_the_web() {
     assert_eq!(none.remove_property("color"), Err(cssom::NOT_APPLICABLE));
     assert_eq!(none.set_css_text("color: red"), Err(cssom::NOT_APPLICABLE));
 }
+
+#[test]
+fn size_in_a_page_rule_is_the_page_box() {
+    // `size` is also a shorthand of `width` and `height` in a style rule. In @page it stays one descriptor with its own values.
+    let doc = document("<!DOCTYPE html>");
+    let sheet = constructed(&doc, "@page { size: a4 landscape; margin-top: 1in } p { size: 10px 20px }");
+    let rules = sheet.rules();
+    assert_eq!(rules[0].kind(), RuleKind::Page);
+    let page = rules[0].style().unwrap();
+    assert_eq!(page.property("size").unwrap(), "a4 landscape");
+    assert_eq!(page.property("width").unwrap(), "");
+    assert_eq!(page.property("page-size").unwrap(), "");
+    assert_eq!(page.css_text(), "size: a4 landscape; margin-top: 1in;");
+
+    page.set_property("size", "100px 200px").unwrap();
+    assert_eq!(page.property("size").unwrap(), "100px 200px");
+    assert_eq!(rules[0].css_text(), "@page { size: 100px 200px; margin-top: 1in; }");
+    page.set_property("page-size", "a5").unwrap();
+    assert_eq!(page.property("size").unwrap(), "100px 200px");
+    page.remove_property("size").unwrap();
+    assert_eq!(page.property("size").unwrap(), "");
+
+    let paragraph = rules[1].style().unwrap();
+    assert_eq!(paragraph.property("width").unwrap(), "10px");
+    assert_eq!(paragraph.property("height").unwrap(), "20px");
+
+    // The internal name is not one a sheet can use.
+    let sheet = constructed(&doc, "@page { page-size: a4 }");
+    assert_eq!(sheet.rules()[0].style().unwrap().css_text(), "");
+}

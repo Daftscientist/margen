@@ -54,7 +54,7 @@ Fixed in this package:
 | 3 | The path command `B` (bearing) |
 | 3 | `text-shadow` on SVG text |
 
-The rest are one or two tests each: `z-index` on SVG elements, `stroke-linejoin: arcs` and `miter-clip`, `path-length` as a CSS property, `::first-letter`, `overflow: auto` on `<svg>`, `#t=`. A few differ from their reference by the smoothing of an edge only.
+The rest are one or two tests each: `z-index` on SVG elements, `stroke-linejoin: arcs` and `miter-clip`, `::first-letter`, `overflow: auto` on `<svg>`, `#t=`. A few differ from their reference by the smoothing of an edge only.
 
 ### In the engine job
 

@@ -2252,7 +2252,7 @@ bool HTMLInputElement::shouldTruncateText(const Style::ComputedStyle& style) con
 {
     if (!isTextField())
         return false;
-    return document().focusedElement() != this && DOMLayerRegistry::style().facts().isTextOverflowEllipsis(style);
+    return document().focusedElement() != this && DOMLayerRegistry::style().facts().truncatesOverflowingText(style);
 }
 
 void HTMLInputElement::invalidateStyleOnFocusChangeIfNeeded()
@@ -2260,7 +2260,7 @@ void HTMLInputElement::invalidateStyleOnFocusChangeIfNeeded()
     if (!isTextField())
         return;
     // Focus change may affect the result of shouldTruncateText().
-    if (auto* style = renderStyle(); style && DOMLayerRegistry::style().facts().isTextOverflowEllipsis(*style))
+    if (auto* style = renderStyle(); style && DOMLayerRegistry::style().facts().truncatesOverflowingText(*style))
         invalidateStyleForSubtree();
 }
 

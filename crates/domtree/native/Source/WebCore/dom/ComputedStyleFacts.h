@@ -62,7 +62,7 @@ public:
 
     virtual bool isTouchActionAuto(const Style::ComputedStyle&) const = 0;           // touchAction().isAuto()
     virtual bool isTextCombineNone(const Style::ComputedStyle&) const = 0;           // textCombine() == TextCombine::None
-    virtual bool isTextOverflowEllipsis(const Style::ComputedStyle&) const = 0;      // textOverflow() == TextOverflow::Ellipsis
+    virtual bool truncatesOverflowingText(const Style::ComputedStyle&) const = 0;    // !textOverflow().isClip()
     virtual bool isCursorTypePointer(const Style::ComputedStyle&) const = 0;         // cursorType() == CursorType::Pointer
 
     // P0b (N1): ComputedStyleBase::pseudoElementStyle(), the cached style of a pseudo-element of this style (null if none).

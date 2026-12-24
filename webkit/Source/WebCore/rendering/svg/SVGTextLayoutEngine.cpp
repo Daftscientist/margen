@@ -22,6 +22,7 @@
 #include "config.h"
 #include "SVGTextLayoutEngine.h"
 
+#include "ContainerNodeInlines.h"
 #include "PathTraversalState.h"
 #include "RenderElementInlines.h"
 #include "RenderSVGTextPath.h"
@@ -174,11 +175,19 @@ void SVGTextLayoutEngine::beginTextPathLayout(const RenderSVGTextPath& textPath,
     else {
         m_textPathStartOffset = startOffset.valueInSpecifiedUnits();
         if (RefPtr targetElement = textPath.targetElement()) {
-            if (targetElement->hasAttribute(SVGNames::pathLengthAttr)) {
-                float pathLength = targetElement->pathLength();
-                if (pathLength > 0)
-                    m_textPathStartOffset *= m_textPathLength / pathLength;
-                else if (!pathLength && m_textPathStartOffset)
+            // The path-length property wins over the pathLength attribute. startOffset is in unzoomed units, so the
+            // length stays unzoomed too.
+            std::optional<float> pathLength;
+            CheckedPtr targetRenderer = targetElement->renderer();
+            if (auto length = targetRenderer ? targetRenderer->style().pathLength().tryValue() : std::nullopt)
+                pathLength = length->unresolvedValue();
+            else if (targetElement->hasAttribute(SVGNames::pathLengthAttr))
+                pathLength = targetElement->pathLength();
+
+            if (pathLength) {
+                if (*pathLength > 0)
+                    m_textPathStartOffset *= m_textPathLength / *pathLength;
+                else if (!*pathLength && m_textPathStartOffset)
                     m_textPathStartOffset *= std::numeric_limits<float>::infinity();
             }
         }

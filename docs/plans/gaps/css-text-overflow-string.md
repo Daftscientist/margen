@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `boxlayout` |
 | Effort estimate | 2 days |
+| Status | done (2026-12-22, `gap-css-e`): 6 of 6 pass in the engine job with the package's patch to files outside its paths (`gap-css-e.needs-outside.patch`); without it none changes |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -19,6 +20,12 @@ text-overflow takes only clip and ellipsis; the string form ("-", "") and the tw
 1. Accept &lt;string>, store it, and use it as the ellipsis string in line layout.
 
 Note: 6 cases (3 valid, 3 computed). The LayoutTests about ellipsis are in lt-text-overflow.
+
+### Result
+
+- `text-overflow` takes a string, and line layout uses it in place of the "…". Forced line breaks in the string are collapsed to a space, for `block-ellipsis` too. The code is WebKit's later work, listed in [DECISIONS.md](../../DECISIONS.md#2026-12-22-second-names-second-colours-and-a-size-that-is-not-the-page-size-gap-css-e).
+- Input fields keep the string of the field for their text and their placeholder.
+- The two-value form is still rejected ([STUBS.md](../../STUBS.md#renamed-properties-and-second-values-2026-12-22) once the patch is in). No test of the group has it.
 
 ### Done when
 

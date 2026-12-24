@@ -377,7 +377,7 @@
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::CaretColor",
                 "computed-style-visited-link-storage-path": ["m_inheritedRareData"],
-                "parser-grammar": "auto | <color>"
+                "parser-grammar": "auto | [ <color> [ auto | <color> ]? ]"
             },
             "specification": {
                 "category": "css-ui",
@@ -5982,18 +5982,15 @@
             "values": [
                 "none",
                 "block",
-                "inline",
                 "block-start",
-                "inline-start",
-                "block-end",
-                "inline-end"
+                "block-end"
             ],
             "codegen-properties": {
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
                 "computed-style-storage-kind": "raw",
                 "computed-style-type": "Style::MarginTrim",
                 "parser-function": "consumeMarginTrim",
-                "parser-grammar-unused": "none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]",
+                "parser-grammar-unused": "none | block | [ block-start || block-end ]",
                 "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
             },
             "specification": {
@@ -8306,6 +8303,23 @@
                 "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDashing"
             }
         },
+        "path-length": {
+            "animation-type": "by computed value",
+            "initial": "none",
+            "values": [
+                "none"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_svgData", "miscData"],
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::SVGPathLength",
+                "parser-grammar": "none | <length [0,inf]>"
+            },
+            "specification": {
+                "category": "svg",
+                "url": "https://w3c.github.io/svgwg/svg2-draft/paths.html#PathLengthProperty"
+            }
+        },
         "stroke-dashoffset": {
             "animation-type": "by computed value",
             "inherited": true,
@@ -8728,9 +8742,9 @@
             ],
             "codegen-properties": {
                 "computed-style-storage-path": ["m_nonInheritedData", "miscData"],
-                "computed-style-storage-kind": "enum",
-                "computed-style-type": "TextOverflow",
-                "parser-grammar": "<<values>>"
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::TextOverflow",
+                "parser-grammar": "clip | ellipsis | <string>"
             },
             "specification": {
                 "category": "css-overflow",
@@ -9585,6 +9599,21 @@
             "specification": {
                 "category": "css-sizing",
                 "url": "https://drafts.csswg.org/css-sizing-4/"
+            }
+        },
+        "size": {
+            "codegen-properties": {
+                "longhands": [
+                    "width",
+                    "height"
+                ],
+                "shorthand-pattern": "CoalescingPair",
+                "parser-grammar-unused": "<'width'>{1,2}",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-sizing",
+                "url": "https://drafts.csswg.org/css-sizing-4/#sizing-properties"
             }
         },
         "max-size": {
@@ -10468,7 +10497,7 @@
                 "url": "https://www.w3.org/TR/css3-multicol/#columns"
             }
         },
-        "-webkit-box-decoration-break": {
+        "box-decoration-break": {
             "animation-type": "discrete",
             "initial": "slice",
             "values": [
@@ -10476,13 +10505,11 @@
                 "slice"
             ],
             "codegen-properties": {
+                "aliases": ["-webkit-box-decoration-break"],
                 "computed-style-storage-path": ["m_nonInheritedData", "boxData"],
                 "computed-style-storage-kind": "enum",
                 "computed-style-type": "BoxDecorationBreak",
                 "parser-grammar": "<<values>>"
-            },
-            "status": {
-                "status": "experimental"
             },
             "specification":  {
                 "category": "css-break",
@@ -11499,19 +11526,20 @@
                 "url": "https://drafts.csswg.org/css-text-3/"
             }
         },
-        "-webkit-initial-letter": {
+        "initial-letter": {
             "animation-type": "discrete",
             "initial": "normal",
             "values": [
                 "normal"
             ],
             "codegen-properties": {
+                "aliases": ["-webkit-initial-letter"],
                 "computed-style-initial-constexpr": true,
                 "computed-style-storage-path": ["m_nonInheritedData", "rareData"],
                 "computed-style-storage-kind": "reference",
                 "computed-style-type": "Style::WebkitInitialLetter",
-                "parser-grammar": "normal | <number [0,inf]>{1,2}@(type=CSSValuePair default=previous)",
-                "parser-grammar-comment": "Spec does not match our implementation. Spec is 'normal | [ <number [1,inf]> <integer [1,inf]> ] | [ <number [1,inf]> && [ drop | raise ]? ]'"
+                "parser-grammar": "normal | [ <number [1,inf]> <integer [1,inf]>? ]@(type=CSSValuePair)",
+                "parser-grammar-comment": "The keywords of the spec are not read. Spec is 'normal | [ <number [1,inf]> <integer [1,inf]> ] | [ <number [1,inf]> && [ drop | raise ]? ]'"
             },
             "status": {
                 "status": "experimental"
@@ -12787,6 +12815,29 @@
             "specification": {
                 "category": "css-ui",
                 "url": "https://drafts.csswg.org/css-ui-4/#propdef-user-select"
+            }
+        },
+        "ime-mode": {
+            "animation-type": "discrete",
+            "initial": "auto",
+            "values": [
+                "auto",
+                "normal",
+                "active",
+                "inactive",
+                "disabled"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData"],
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "ImeMode",
+                "parser-grammar": "<<values>>",
+                "comment": "Stored and computed only: nothing tells an input method about it."
+            },
+            "status": "obsolete",
+            "specification": {
+                "category": "css-ui",
+                "url": "https://drafts.csswg.org/css-ui-3/#input-method-editor"
             }
         },
         "interactivity": {
@@ -14582,7 +14633,8 @@
             }
         },
         "@page": {
-            "size": {
+            "page-size": {
+                "comment": "The descriptor is written `size`. It has its own name here because `size` is also a shorthand of width and height.",
                 "codegen-properties": {
                     "parser-grammar": "<length [0,inf]>{1,2}@(type=CSSValuePair) | auto | [ <page-size> || [ portrait | landscape ] ]@(type=CSSValuePair)"
                 },
@@ -15293,7 +15345,7 @@
             }
         },
         "<single-background-clip>": {
-            "grammar": "<box> | border-area | text | -webkit-text",
+            "grammar": "<box> | [ border-area || text ]@(type=CSSValuePair) | -webkit-text",
             "exported": true,
             "specification": {
                 "category": "css-backgrounds",

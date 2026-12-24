@@ -7334,7 +7334,7 @@ css/css-backgrounds/background-clip/clip-border-area-on-body-propagated-to-root.
 css/css-backgrounds/background-clip/clip-border-area-on-root.html	PASS
 css/css-backgrounds/background-clip/clip-border-area-rounded.html	PASS
 css/css-backgrounds/background-clip/clip-border-area-solid.html	PASS
-css/css-backgrounds/background-clip/clip-border-area-text.html	FAIL
+css/css-backgrounds/background-clip/clip-border-area-text.html	PASS
 css/css-backgrounds/background-clip/clip-border-shape-table-part-background.html	FAIL
 css/css-backgrounds/background-clip/clip-rounded-corner.html	PASS
 css/css-backgrounds/background-clip/clip-text-background-table-cell.html	PASS
@@ -7736,7 +7736,7 @@ css/css-backgrounds/box-shadow-radius-002.html	PASS
 css/css-backgrounds/box-shadow-svg-root-fixed-position.html	PASS
 css/css-backgrounds/box-shadow-table-border-collapse-001.html	PASS
 css/css-backgrounds/box-shadow-table-row-display.html	PASS
-css/css-backgrounds/box-shadow/block-in-inline-fragmentation-001.html	FAIL
+css/css-backgrounds/box-shadow/block-in-inline-fragmentation-001.html	PASS
 css/css-backgrounds/box-shadow/box-shadow-table-row-display.html	PASS
 css/css-backgrounds/box-shadow/inset-shadow-large-spread-clipped-to-padding-box.html	PASS
 css/css-backgrounds/box-shadow/inset-shadow-large-spread-cloned-inline.html	PASS
@@ -7776,7 +7776,7 @@ css/css-backgrounds/parsing/background-attachment-invalid.html | e.style['backgr
 css/css-backgrounds/parsing/background-attachment-invalid.html | e.style['background-attachment'] = "local, none" should not set the property value	PASS
 css/css-backgrounds/parsing/background-attachment-valid.html | e.style['background-attachment'] = "fixed" should set the property value	PASS
 css/css-backgrounds/parsing/background-attachment-valid.html | e.style['background-attachment'] = "scroll, fixed, local, fixed, scroll" should set the property value	PASS
-css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-area text'	FAIL
+css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-area text'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-area'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-box'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-box' multiple base values	PASS
@@ -7785,21 +7785,21 @@ css/css-backgrounds/parsing/background-clip-computed.html | Property background-
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'border-box, padding-box, content-box, border-area'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'content-box'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'padding-box'	PASS
-css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'text border-area'	FAIL
+css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'text border-area'	PASS
 css/css-backgrounds/parsing/background-clip-computed.html | Property background-clip value 'text'	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "border" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "fill-box" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "margin-box" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "stroke-box" should not set the property value	PASS
 css/css-backgrounds/parsing/background-clip-invalid.html | e.style['background-clip'] = "view-box" should not set the property value	PASS
-css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text" should set the property value	FAIL
-css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text, content-box" should set the property value	FAIL
+css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text" should set the property value	PASS
+css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area text, content-box" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-area" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-box" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "border-box, padding-box, content-box, border-area" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "content-box" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "padding-box" should set the property value	PASS
-css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "text border-area" should set the property value	FAIL
+css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "text border-area" should set the property value	PASS
 css/css-backgrounds/parsing/background-clip-valid.html | e.style['background-clip'] = "text" should set the property value	PASS
 css/css-backgrounds/parsing/background-color-computed.html | Property background-color value '#00FF00'	PASS
 css/css-backgrounds/parsing/background-color-computed.html | Property background-color value 'currentcolor'	PASS
@@ -7824,8 +7824,8 @@ css/css-backgrounds/parsing/background-computed.html | Property background-attac
 css/css-backgrounds/parsing/background-computed.html | Property background-attachment value 'local, fixed, scroll'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-attachment value 'local, fixed, scroll, fixed'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-attachment value 'scroll, fixed'	PASS
-css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text'	FAIL
-css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text, content-box'	FAIL
+css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text'	PASS
+css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-area text, content-box'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-box'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'border-box, padding-box, content-box'	PASS
 css/css-backgrounds/parsing/background-computed.html | Property background-clip value 'content-box, border-box'	PASS
@@ -8671,19 +8671,19 @@ css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "auto" should no
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block 10px" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block block" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block block-start block-end" should not set the property value	PASS
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block inline" should not set the property value	FAIL
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block inline" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-end block-start" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-end" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start block-end block" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start block-end" should set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start block-start" should not set the property value	PASS
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start inline-start" should not set the property value	FAIL
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start inline-start" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "block-start" should set the property value	PASS
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline" should not set the property value	FAIL
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-end" should not set the property value	FAIL
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start inline-end" should not set the property value	FAIL
-css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start" should not set the property value	FAIL
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline" should not set the property value	PASS
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-end" should not set the property value	PASS
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start inline-end" should not set the property value	PASS
+css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "inline-start" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "left" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "none block" should not set the property value	PASS
 css/css-box/parsing/margin-trim.html | e.style['margin-trim'] = "none block-start" should not set the property value	PASS
@@ -8902,8 +8902,8 @@ css/css-break/box-decoration-break-clone-034.html	FAIL
 css/css-break/box-decoration-break-clone-035-crash.html	PASS
 css/css-break/box-decoration-break-clone-036-crash.html	PASS
 css/css-break/box-decoration-break-clone-037.html	PASS
-css/css-break/box-decoration-break-clone-inline-001.html	FAIL
-css/css-break/box-decoration-break-clone-split-inline.html	FAIL
+css/css-break/box-decoration-break-clone-inline-001.html	PASS
+css/css-break/box-decoration-break-clone-split-inline.html	PASS
 css/css-break/box-shadow-001.html	FAIL
 css/css-break/box-shadow-002.html	PASS
 css/css-break/box-shadow-003.html	PASS
@@ -17929,11 +17929,11 @@ css/css-inline/initial-letter/initial-letter-raise-initial-srl.html	FAIL
 css/css-inline/initial-letter/initial-letter-raise-initial-vlr.html	FAIL
 css/css-inline/initial-letter/initial-letter-raise-initial-vrl.html	FAIL
 css/css-inline/initial-letter/initial-letter-raised-sunken-caps-raise.html	FAIL
-css/css-inline/initial-letter/initial-letter-raised-sunken-caps-sunken.html	FAIL
+css/css-inline/initial-letter/initial-letter-raised-sunken-caps-sunken.html	PASS
 css/css-inline/initial-letter/initial-letter-short-para-initial-letter-clears.html	FAIL
 css/css-inline/initial-letter/initial-letter-short-para-initial-letter-wraps.html	FAIL
-css/css-inline/initial-letter/initial-letter-sunk-initial-slr.html	FAIL
-css/css-inline/initial-letter/initial-letter-sunk-initial-srl.html	FAIL
+css/css-inline/initial-letter/initial-letter-sunk-initial-slr.html	PASS
+css/css-inline/initial-letter/initial-letter-sunk-initial-srl.html	PASS
 css/css-inline/initial-letter/initial-letter-sunk-initial-vlr.html	FAIL
 css/css-inline/initial-letter/initial-letter-sunk-initial-vrl.html	FAIL
 css/css-inline/initial-letter/initial-letter-with-first-line.html	FAIL
@@ -19866,7 +19866,7 @@ css/css-overflow/line-clamp/block-ellipsis-038.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-039.html	FAIL
 css/css-overflow/line-clamp/block-ellipsis-040.html	FAIL
 css/css-overflow/line-clamp/block-ellipsis-041.html	FAIL
-css/css-overflow/line-clamp/block-ellipsis-042.html	FAIL
+css/css-overflow/line-clamp/block-ellipsis-042.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-043.tentative.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-044.tentative.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-045.tentative.html	PASS
@@ -20523,17 +20523,17 @@ css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter
 css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter'] = "both-edges stable" should set the property value	PASS
 css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter'] = "stable both-edges" should set the property value	PASS
 css/css-overflow/parsing/scrollbar-gutter-valid.html | e.style['scrollbar-gutter'] = "stable" should set the property value	PASS
-css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '""'	FAIL
-css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"-"'	FAIL
-css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"marker string"'	FAIL
+css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '""'	PASS
+css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"-"'	PASS
+css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value '"marker string"'	PASS
 css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value 'clip'	PASS
 css/css-overflow/parsing/text-overflow-computed.html | Property text-overflow value 'ellipsis'	PASS
 css/css-overflow/parsing/text-overflow-invalid.html | e.style['text-overflow'] = "\"marker string\" clip clip" should not set the property value	PASS
 css/css-overflow/parsing/text-overflow-invalid.html | e.style['text-overflow'] = "auto" should not set the property value	PASS
 css/css-overflow/parsing/text-overflow-invalid.html | e.style['text-overflow'] = "clip ellipsis clip" should not set the property value	PASS
-css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"-\"" should set the property value	FAIL
-css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"\"" should set the property value	FAIL
-css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"marker string\"" should set the property value	FAIL
+css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"-\"" should set the property value	PASS
+css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"\"" should set the property value	PASS
+css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "\"marker string\"" should set the property value	PASS
 css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "clip" should set the property value	PASS
 css/css-overflow/parsing/text-overflow-valid.html | e.style['text-overflow'] = "ellipsis" should set the property value	PASS
 css/css-overflow/parsing/webkit-line-clamp-computed.html | Property -webkit-line-clamp value '1'	PASS
@@ -20655,33 +20655,33 @@ css/css-overflow/text-overflow-ellipsis-vertical-rtl-001.html	FAIL
 css/css-overflow/text-overflow-in-anonymous-block.html	PASS
 css/css-overflow/text-overflow-in-textarea.html	FAIL
 css/css-overflow/text-overflow-ruby.html	FAIL
-css/css-overflow/text-overflow-string-001.html	FAIL
-css/css-overflow/text-overflow-string-002.html	FAIL
-css/css-overflow/text-overflow-string-003.html	FAIL
-css/css-overflow/text-overflow-string-004.html	FAIL
-css/css-overflow/text-overflow-string-005.html	FAIL
-css/css-overflow/text-overflow-string-006.html	FAIL
-css/css-overflow/text-overflow-string-007.html	FAIL
+css/css-overflow/text-overflow-string-001.html	PASS
+css/css-overflow/text-overflow-string-002.html	PASS
+css/css-overflow/text-overflow-string-003.html	PASS
+css/css-overflow/text-overflow-string-004.html	PASS
+css/css-overflow/text-overflow-string-005.html	PASS
+css/css-overflow/text-overflow-string-006.html	PASS
+css/css-overflow/text-overflow-string-007.html	PASS
 css/css-overflow/text-overflow-string-008.html	FAIL
-css/css-overflow/text-overflow-string-009.html	FAIL
-css/css-overflow/text-overflow-string-010.html	FAIL
-css/css-overflow/text-overflow-string-011.html	FAIL
-css/css-overflow/text-overflow-string-012.html	FAIL
-css/css-overflow/text-overflow-string-013.html	FAIL
-css/css-overflow/text-overflow-string-014.html	FAIL
-css/css-overflow/text-overflow-string-015.html	FAIL
-css/css-overflow/text-overflow-string-016.html	FAIL
-css/css-overflow/text-overflow-string-017.html	FAIL
-css/css-overflow/text-overflow-string-018.html	FAIL
-css/css-overflow/text-overflow-string-019.html	FAIL
-css/css-overflow/text-overflow-string-020.html	FAIL
-css/css-overflow/text-overflow-string-021.html	FAIL
-css/css-overflow/text-overflow-string-022.html	FAIL
-css/css-overflow/text-overflow-string-023.html	FAIL
+css/css-overflow/text-overflow-string-009.html	PASS
+css/css-overflow/text-overflow-string-010.html	PASS
+css/css-overflow/text-overflow-string-011.html	PASS
+css/css-overflow/text-overflow-string-012.html	PASS
+css/css-overflow/text-overflow-string-013.html	PASS
+css/css-overflow/text-overflow-string-014.html	PASS
+css/css-overflow/text-overflow-string-015.html	PASS
+css/css-overflow/text-overflow-string-016.html	PASS
+css/css-overflow/text-overflow-string-017.html	PASS
+css/css-overflow/text-overflow-string-018.html	PASS
+css/css-overflow/text-overflow-string-019.html	PASS
+css/css-overflow/text-overflow-string-020.html	PASS
+css/css-overflow/text-overflow-string-021.html	PASS
+css/css-overflow/text-overflow-string-022.html	PASS
+css/css-overflow/text-overflow-string-023.html	PASS
 css/css-overflow/text-overflow-string-024.tentative.html	FAIL
 css/css-overflow/text-overflow-string-025.tentative.html	FAIL
 css/css-overflow/text-overflow-string-026.tentative.html	FAIL
-css/css-overflow/text-overflow-string-in-input.html	FAIL
+css/css-overflow/text-overflow-string-in-input.html	PASS
 css/css-overflow/text-overflow-string-in-textarea-field-sizing-content-fits.html	PASS
 css/css-overflow/text-overflow-string-in-textarea-field-sizing-content.html	FAIL
 css/css-overflow/text-overflow-string-in-textarea-multiline.html	FAIL
@@ -22047,16 +22047,16 @@ css/css-sizing/parsing/size-invalid.html | e.style['size'] = "jis-b5" should not
 css/css-sizing/parsing/size-invalid.html | e.style['size'] = "landscape" should not set the property value	PASS
 css/css-sizing/parsing/size-invalid.html | e.style['size'] = "legal landscape" should not set the property value	PASS
 css/css-sizing/parsing/size-invalid.html | e.style['size'] = "letter" should not set the property value	PASS
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "100px 100px" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "3in 10in" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "640px 480px" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "8.5in 11in" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "auto" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "inherit" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "initial" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert-layer" should set the property value	FAIL
-css/css-sizing/parsing/size-valid.html | e.style['size'] = "unset" should set the property value	FAIL
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "100px 100px" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "3in 10in" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "640px 480px" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "8.5in 11in" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "auto" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "inherit" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "initial" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "revert-layer" should set the property value	PASS
+css/css-sizing/parsing/size-valid.html | e.style['size'] = "unset" should set the property value	PASS
 css/css-sizing/parsing/width-invalid.html | e.style['width'] = "-0.5em" should not set the property value	PASS
 css/css-sizing/parsing/width-invalid.html | e.style['width'] = "-10%" should not set the property value	PASS
 css/css-sizing/parsing/width-invalid.html | e.style['width'] = "min-content max-content" should not set the property value	PASS
@@ -22351,16 +22351,16 @@ css/css-text-decor/text-decoration-inset-010.html	PASS
 css/css-text-decor/text-decoration-inset-011.html	PASS
 css/css-text-decor/text-decoration-inset-012.html	PASS
 css/css-text-decor/text-decoration-inset-013.html	PASS
-css/css-text-decor/text-decoration-inset-014.html	FAIL
+css/css-text-decor/text-decoration-inset-014.html	PASS
 css/css-text-decor/text-decoration-inset-015.html	PASS
 css/css-text-decor/text-decoration-inset-016.html	PASS
 css/css-text-decor/text-decoration-inset-017.html	PASS
-css/css-text-decor/text-decoration-inset-018.html	FAIL
+css/css-text-decor/text-decoration-inset-018.html	PASS
 css/css-text-decor/text-decoration-inset-019.html	PASS
 css/css-text-decor/text-decoration-inset-020.html	PASS
-css/css-text-decor/text-decoration-inset-021.html	FAIL
+css/css-text-decor/text-decoration-inset-021.html	PASS
 css/css-text-decor/text-decoration-inset-022.html	PASS
-css/css-text-decor/text-decoration-inset-023.html	FAIL
+css/css-text-decor/text-decoration-inset-023.html	PASS
 css/css-text-decor/text-decoration-inset-024.html	PASS
 css/css-text-decor/text-decoration-inset-025.html	PASS
 css/css-text-decor/text-decoration-inset-026.html	FAIL
@@ -25880,10 +25880,10 @@ css/css-ui/parsing/box-sizing-invalid.html | e.style['box-sizing'] = "padding-bo
 css/css-ui/parsing/box-sizing-invalid.html | e.style['box-sizing'] = "view-box" should not set the property value	PASS
 css/css-ui/parsing/box-sizing-valid.html | e.style['box-sizing'] = "border-box" should set the property value	PASS
 css/css-ui/parsing/box-sizing-valid.html | e.style['box-sizing'] = "content-box" should set the property value	PASS
-css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red rgb(0, 255, 0)'	FAIL
-css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red transparent'	FAIL
+css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red rgb(0, 255, 0)'	PASS
+css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red transparent'	PASS
 css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'red'	PASS
-css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'rgb(0, 255, 0) auto'	FAIL
+css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'rgb(0, 255, 0) auto'	PASS
 css/css-ui/parsing/caret-color-computed.html | Property caret-color value 'transparent'	PASS
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "50%" should not set the property value	PASS
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "auto !" should not set the property value	PASS
@@ -25903,15 +25903,15 @@ css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "red gree
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "red green blue" should not set the property value	PASS
 css/css-ui/parsing/caret-color-invalid.html | e.style['caret-color'] = "red, green" should not set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "auto" should set the property value	PASS
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor auto" should set the property value	FAIL
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor currentcolor" should set the property value	FAIL
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor auto" should set the property value	PASS
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "currentcolor currentcolor" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "inherit" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "initial" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "revert" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "revert-layer" should set the property value	PASS
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "rgba(10, 20, 30, 0.4) auto" should set the property value	FAIL
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "rgba(10, 20, 30, 0.4) auto" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "rgba(10, 20, 30, 0.4)" should set the property value	PASS
-css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "transparent transparent" should set the property value	FAIL
+css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "transparent transparent" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "transparent" should set the property value	PASS
 css/css-ui/parsing/caret-color-valid.html | e.style['caret-color'] = "unset" should set the property value	PASS
 css/css-ui/parsing/cursor-computed.html | Property cursor value 'alias'	PASS
@@ -32755,10 +32755,10 @@ svg/painting/will-change-under-mask.html	PASS
 svg/path/bearing/absolute.svg	FAIL
 svg/path/bearing/relative.svg	FAIL
 svg/path/bearing/zero.svg	FAIL
-svg/path/distance/path-length-css-overrides-presentation-attribute.tentative.svg	FAIL
-svg/path/distance/path-length-css-property.tentative.svg	FAIL
-svg/path/distance/path-length-css-zero.tentative.svg	FAIL
-svg/path/distance/path-length-css-zoom.tentative.svg	FAIL
+svg/path/distance/path-length-css-overrides-presentation-attribute.tentative.svg	PASS
+svg/path/distance/path-length-css-property.tentative.svg	PASS
+svg/path/distance/path-length-css-zero.tentative.svg	PASS
+svg/path/distance/path-length-css-zoom.tentative.svg	PASS
 svg/path/distance/pathLength-positive-percentage.svg	PASS
 svg/path/distance/pathLength-positive.svg	PASS
 svg/path/distance/pathLength-zero-percentage.svg	PASS
@@ -32768,13 +32768,13 @@ svg/path/distance/pathlength-path-zero.svg	PASS
 svg/path/distance/pathlength-path.svg	PASS
 svg/path/distance/pathlength-rect.svg	PASS
 svg/path/error-handling/render-until-error.svg	PASS
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '0'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '100px'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '10em'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '2rem'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(-1px)'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(1px + 2px)'	FAIL
-svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'none'	FAIL
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '0'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '100px'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '10em'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value '2rem'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(-1px)'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'calc(1px + 2px)'	PASS
+svg/path/parsing/path-length-computed.tentative.svg | Property path-length value 'none'	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-0.5" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-1" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "-10px" should not set the property value	PASS
@@ -32788,13 +32788,13 @@ svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "a
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "calc(10px + 5%)" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "calc(infinity)" should not set the property value	PASS
 svg/path/parsing/path-length-invalid.tentative.svg | e.style['path-length'] = "none 1" should not set the property value	PASS
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "0" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "100px" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "10em" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "2rem" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(10px + 2em)" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(1px + 2px)" should set the property value	FAIL
-svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "none" should set the property value	FAIL
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "0" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "100px" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "10em" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "2rem" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(10px + 2em)" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "calc(1px + 2px)" should set the property value	PASS
+svg/path/parsing/path-length-valid.tentative.svg | e.style['path-length'] = "none" should set the property value	PASS
 svg/path/property/d-none.svg	FAIL
 svg/path/property/marker-path.svg	FAIL
 svg/path/property/mpath.svg	FAIL
@@ -33254,8 +33254,8 @@ web-animations/animation-model/animation-types/accumulation-per-property-001.htm
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-top-style: "solid" onto "dotted"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-top-width: length	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | border-top-width: length of rem	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "clone" onto "slice"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "slice" onto "clone"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "clone" onto "slice"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-decoration-break: "slice" onto "clone"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-shadow: shadow	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-sizing: "border-box" onto "content-box"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | box-sizing: "content-box" onto "border-box"	PASS
@@ -33438,10 +33438,10 @@ web-animations/animation-model/animation-types/accumulation-per-property-001.htm
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | hyphens: "none" onto "manual"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | image-orientation: "from-image" onto "none"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | image-orientation: "none" onto "from-image"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "auto" onto "disabled"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "disabled" onto "auto"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "1 2" onto "3 4"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "3 4" onto "1 2"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "auto" onto "disabled"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | ime-mode: "disabled" onto "auto"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "1 2" onto "3 4"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | initial-letter: "3 4" onto "1 2"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | isolation: "auto" onto "isolate"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | isolation: "isolate" onto "auto"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | justify-content: "end" onto "start"	PASS
@@ -33550,8 +33550,8 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | page-break-inside: "avoid" onto "auto"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | paint-order: "fill" onto "stroke"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | paint-order: "stroke" onto "fill"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length of rem	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | path-length: length of rem	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | perspective-origin: length pair	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | perspective-origin: length pair of rem	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | perspective: length	PASS
@@ -33828,8 +33828,8 @@ web-animations/animation-model/animation-types/addition-per-property-001.html | 
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-top-style: "solid" onto "dotted"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-top-width: length	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | border-top-width: length of rem	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "clone" onto "slice"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "slice" onto "clone"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "clone" onto "slice"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | box-decoration-break: "slice" onto "clone"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | box-shadow: shadow	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | box-sizing: "border-box" onto "content-box"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | box-sizing: "content-box" onto "border-box"	PASS
@@ -34012,10 +34012,10 @@ web-animations/animation-model/animation-types/addition-per-property-001.html | 
 web-animations/animation-model/animation-types/addition-per-property-001.html | hyphens: "none" onto "manual"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | image-orientation: "from-image" onto "none"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | image-orientation: "none" onto "from-image"	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "auto" onto "disabled"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "disabled" onto "auto"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "1 2" onto "3 4"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "3 4" onto "1 2"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "auto" onto "disabled"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | ime-mode: "disabled" onto "auto"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "1 2" onto "3 4"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | initial-letter: "3 4" onto "1 2"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | isolation: "auto" onto "isolate"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | isolation: "isolate" onto "auto"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | justify-content: "end" onto "start"	PASS
@@ -34124,8 +34124,8 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | page-break-inside: "avoid" onto "auto"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | paint-order: "fill" onto "stroke"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | paint-order: "stroke" onto "fill"	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length of rem	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | path-length: length of rem	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | perspective-origin: length pair	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | perspective-origin: length pair of rem	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | perspective: length	PASS
@@ -34433,9 +34433,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-top-style uses discrete animation when animating between "dotted" and "solid" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-top-width supports animating as a length	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | border-top-width supports animating as a length of rem	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-decoration-break uses discrete animation when animating between "slice" and "clone" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-shadow: from none to other	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-shadow: from other to none	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | box-shadow: mismatched list length (from longer to shorter)	PASS
@@ -34690,12 +34690,12 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | image-orientation uses discrete animation when animating between "none" and "from-image" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | image-orientation uses discrete animation when animating between "none" and "from-image" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | image-orientation uses discrete animation when animating between "none" and "from-image" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with linear easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | ime-mode uses discrete animation when animating between "disabled" and "auto" with linear easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | initial-letter uses discrete animation when animating between "1 2" and "3 4" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | isolation uses discrete animation when animating between "auto" and "isolate" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | isolation uses discrete animation when animating between "auto" and "isolate" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | isolation uses discrete animation when animating between "auto" and "isolate" with linear easing	PASS
@@ -34832,8 +34832,8 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | paint-order uses discrete animation when animating between "fill" and "stroke" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | paint-order uses discrete animation when animating between "fill" and "stroke" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | paint-order uses discrete animation when animating between "fill" and "stroke" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length of rem	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | path-length supports animating as a length of rem	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | perspective supports animating as a length	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | perspective supports animating as a length of rem	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | perspective-origin supports animating as a length pair	PASS
