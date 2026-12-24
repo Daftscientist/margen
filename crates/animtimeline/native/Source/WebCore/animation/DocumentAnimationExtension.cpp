@@ -182,13 +182,14 @@ void DocumentAnimationExtension::setKeepsLayout(Document& document, bool keeps)
 }
 
 // The pseudo-elements of an element that have a box of their own, and so animations of their own.
-static void resolveBoxPseudoElementStyles(Element& element, const Style::ComputedStyle& elementStyle)
+static Vector<PseudoElementType, 3> boxPseudoElements(const Style::ComputedStyle& elementStyle)
 {
+    Vector<PseudoElementType, 3> types;
     for (auto type : { PseudoElementType::Marker, PseudoElementType::Before, PseudoElementType::After }) {
-        if (!elementStyle.hasPseudoStyle(type) || (type == PseudoElementType::Marker && !elementStyle.display().isListItemType()))
-            continue;
-        element.computedStyle(Style::PseudoElementIdentifier { type });
+        if (elementStyle.hasPseudoStyle(type) && (type != PseudoElementType::Marker || elementStyle.display().isListItemType()))
+            types.append(type);
     }
+    return types;
 }
 
 // What the teardown of renderers does in a document that has them: the elements below one with display: none are not displayed,
@@ -227,13 +228,20 @@ void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& documen
             it.traverseNext();
             continue;
         }
-        CheckedPtr computedStyle = element->isConnected() ? style.resolveComputedStyle(*element, ResolveComputedStyleMode::Normal) : nullptr;
-        if (!computedStyle || computedStyle->display() == Style::DisplayType::None) {
+        // What the style says is read at once: an animation that starts or is cancelled below replaces the style itself.
+        std::optional<Vector<PseudoElementType, 3>> pseudoElementsIfDisplayed;
+        if (element->isConnected()) {
+            CheckedPtr computedStyle = style.resolveComputedStyle(*element, ResolveComputedStyleMode::Normal);
+            if (computedStyle && computedStyle->display() != Style::DisplayType::None)
+                pseudoElementsIfDisplayed = boxPseudoElements(*computedStyle);
+        }
+        if (!pseudoElementsIfDisplayed) {
             cancelAnimationsOfUndisplayedDescendants(*element);
             it.traverseNextSkippingChildren();
             continue;
         }
-        resolveBoxPseudoElementStyles(*element, *computedStyle);
+        for (auto type : *pseudoElementsIfDisplayed)
+            element->computedStyle(Style::PseudoElementIdentifier { type });
         it.traverseNext();
     }
     // An animation whose animation-timeline names a timeline waits until every style is known: only then is it certain

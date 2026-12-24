@@ -423,6 +423,45 @@ fn an_element_that_was_moved_or_hidden_starts_afresh() {
 }
 
 #[test]
+fn hiding_an_element_ends_the_animations_inside_with_layout_too() {
+    let html = "<style>@keyframes move { to { margin-left: 200px } } #child { animation: move 1s forwards }</style>\
+                <div id=box><div><div id=child></div></div></div>";
+    let window = window(html, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let running = || window.document().get_animations().unwrap().len();
+    assert_eq!(running(), 1);
+    // A layout is kept, so the end of an animation discards the styles of the whole document while they are resolved.
+    let parent = element(&window, "#box");
+    assert_eq!(parent.offset_width().unwrap(), 800);
+    parent.set_attribute("style", "display: none").unwrap();
+    assert_eq!(running(), 0);
+    parent.set_attribute("style", "display: none; margin-left: 50px").unwrap();
+    window.advance(16.0).unwrap();
+    assert_eq!(running(), 0);
+    parent.remove_attribute("style").unwrap();
+    assert_eq!(running(), 1);
+}
+
+#[test]
+fn keyframes_of_a_later_shadow_tree_leave_the_styles_being_resolved_alone() {
+    // The second tree's rules are read while the style of its host is resolved. Their @keyframes have the name of the
+    // animation that runs in the first tree.
+    let tree = |id: &str, color: &str| {
+        format!(
+            "<div id={id}><template shadowrootmode=open><style>@keyframes glow {{ from, to {{ color: {color} }} }}\
+             p {{ animation: glow 10s paused }}</style><p>text</p></template></div>"
+        )
+    };
+    let html = format!("<section>{}{}{}</section>", tree("a", "red"), tree("b", "green"), tree("c", "blue"));
+    let window = window(&html, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    window.advance(16.0).unwrap();
+    for (host, want) in [("#a", "rgb(255, 0, 0)"), ("#b", "rgb(0, 128, 0)"), ("#c", "rgb(0, 0, 255)")] {
+        let paragraph = element(&window, host).get_shadow_root().unwrap().query_selector("p").unwrap().unwrap();
+        let style = window.get_computed_style(&paragraph, None).unwrap();
+        assert_eq!(style.get_property_value("color").unwrap(), want, "{host}");
+    }
+}
+
+#[test]
 fn a_replaced_animation_is_found_through_flow_relative_properties() {
     let w = window(BOX, RUNNING);
     let a = element(&w, "#a");

@@ -57,6 +57,7 @@
 #include "Logging.h"
 #include "NodeDocument.h"
 #include "MutableStyleProperties.h"
+#include "PostResolutionCallbackScope.h"
 #include "PropertyAllowlist.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollTimeline.h"
@@ -133,6 +134,13 @@ static inline void invalidateElement(const std::optional<const Styleable>& style
     if (element->document().hasLivingRenderTree() || DocumentAnimationLayer::isAnimatingRendererFreeStyle())
         return;
     DocumentAnimationExtension::animatedStyleDidChange(element->document());
+    // Nor while the style of another element is being resolved, which needs those of its ancestors: the rules of a shadow tree
+    // are read when the first style in it needs them, and their @keyframes can change an animation that runs. A new version
+    // of the document has the next read discard its styles.
+    if (postResolutionCallbacksAreSuspended(element->document())) {
+        element->document().incDOMTreeVersion();
+        return;
+    }
     // A layout kept for the document was made from those styles. Its owner looks at how often the styles of the whole
     // document were discarded, so that is what has to happen; the next layout needs all of them anyway. Once is enough for
     // all the effects of a frame: while the root has no style, no layout was made since the last time.
