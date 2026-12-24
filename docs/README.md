@@ -28,6 +28,7 @@ Start with the [README](../README.md) for what Margen is.
 | [site/](site/README.md) | The guides and the theme of the [API documentation site](https://daftscientist.github.io/margen/), which the docs workflow publishes from `main` |
 | [DECISIONS.md](DECISIONS.md) | Every implementation decision, with the reasons (append only) |
 | [STUBS.md](STUBS.md) | Features removed or stubbed on purpose, and why |
+| [KNOWN-ISSUES.md](KNOWN-ISSUES.md), [ki/](ki/) | Faults that were found, and tests that changed from passing to failing, each with its cause. The older entries are from Phase 1 |
 | [SNAPSHOT-SCHEMA.md](SNAPSHOT-SCHEMA.md) | Format of the layout snapshot |
 | [FONTS.md](FONTS.md) | The bundled fonts, and how text finds one |
 | [TESTING.md](TESTING.md) | What is tested where, the engine job and its results (web-platform-tests subset, reference tests) |
@@ -49,7 +50,6 @@ These describe earlier stages. They are kept because the reasoning behind many d
 | [API-PHASE1.md](API-PHASE1.md) | The C++ embedding API of the single-library design (`margen.h`), still used by the reference build |
 | [ARCHITECTURE-PHASE2.md](ARCHITECTURE-PHASE2.md) | The first design for separate components |
 | [CUT-PLAN.md](CUT-PLAN.md) | The original plan for splitting WebCore into layers |
-| [KNOWN-ISSUES.md](KNOWN-ISSUES.md), [ki/](ki/) | Phase 1's known issues and their analyses; all closed |
 
 ## Repository layout
 

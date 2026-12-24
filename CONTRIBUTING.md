@@ -35,7 +35,7 @@ Compiling a crate's C++ takes a while and a lot of memory. To build on GitHub's 
 MARGEN_BUILDER=gha scripts/margen-build cssparse htmlparse
 ```
 
-It is free for this public repository and needs only the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`. It pushes your commits and changes to the repository, where anyone can see them, possibly also after the build ([what becomes public](docs/BUILDING.md#what-becomes-public)). The tools can also build on [Depot](docs/BUILDING.md#depot-optional) if you have an account.
+It is free for this public repository and needs only the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`. It pushes your commits and changes to the repository, where anyone can see them, possibly also after the build ([what becomes public](docs/BUILDING.md#what-becomes-public)).
 
 ## Changing engine code
 
