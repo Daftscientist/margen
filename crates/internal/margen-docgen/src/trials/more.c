@@ -771,3 +771,179 @@ static margen_status dom_rect_read_only_from_rect(margen_window* window)
     show_finished();
     return status;
 }
+
+static margen_animation* first_animation(margen_element* element)
+{
+    margen_animation_array animations;
+    check(margen_element_get_animations(element, NULL, &animations));
+    if (!animations.len)
+        stop("no animation");
+    return animations.items[0];
+}
+
+static margen_css_animation* make_css_animation(margen_window* window)
+{
+    return margen_css_animation_downcast(margen_animation_as_event_target(first_animation(find(window, ".card"))));
+}
+
+static margen_css_transition* make_css_transition(margen_window* window)
+{
+    margen_element* price = find(window, ".price");
+    check(margen_window_advance(window, 0));
+    check(margen_element_set_attribute(price, margen_str_from_cstr("class"), margen_str_from_cstr("price sold")));
+    check(margen_window_advance(window, 0));
+    return margen_css_transition_downcast(margen_animation_as_event_target(first_animation(price)));
+}
+
+static margen_status element_animate(margen_window* window)
+{
+    margen_status status;
+    margen_element* box = find(window, "#box");
+    /* [example Element.animate] */
+    margen_keyframe_property widths[2];
+    margen_keyframe keyframes[2];
+    for (size_t i = 0; i < 2; i++) {
+        margen_keyframe_property_default(&widths[i]);
+        widths[i].name = margen_str_from_cstr("width");
+        widths[i].value = margen_str_from_cstr(i ? "200px" : "100px");
+        margen_keyframe_default(&keyframes[i]);
+        keyframes[i].properties = (margen_keyframe_property_slice) { &widths[i], 1 };
+    }
+    margen_f64_or_keyframe_animation_options time = { .tag = MARGEN_F64_OR_KEYFRAME_ANIMATION_OPTIONS_F64 };
+    time.value.f64_value = 1000;
+    margen_animation* animation = NULL;
+    status = margen_element_animate(box, (margen_keyframe_slice) { keyframes, 2 }, &time, &animation);
+    status = margen_window_advance(window, 500);
+    margen_css_style_declaration* style = NULL;
+    status = margen_window_get_computed_style(window, box, margen_str_from_cstr(NULL), &style);
+    margen_string width;
+    status = margen_css_style_declaration_get_property_value(style, margen_str_from_cstr("width"), &width);
+    show_text("width", width);
+    margen_string_free(width);
+    margen_css_style_declaration_release(style);
+    margen_animation_release(animation);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status keyframe_effect_constructor(margen_window* window)
+{
+    margen_status status;
+    margen_document* document = margen_window_document(window);
+    margen_element* box = find(window, "#box");
+    /* [example KeyframeEffect.constructor] */
+    margen_keyframe_property widths[2];
+    margen_keyframe keyframes[2];
+    for (size_t i = 0; i < 2; i++) {
+        margen_keyframe_property_default(&widths[i]);
+        widths[i].name = margen_str_from_cstr("width");
+        widths[i].value = margen_str_from_cstr(i ? "200px" : "100px");
+        margen_keyframe_default(&keyframes[i]);
+        keyframes[i].properties = (margen_keyframe_property_slice) { &widths[i], 1 };
+    }
+    margen_keyframe_effect_options timing;
+    margen_keyframe_effect_options_default(&timing);
+    timing.duration.tag = MARGEN_F64_OR_STRING_F64;
+    timing.duration.value.f64_value = 1000;
+    timing.iterations = 2;
+    margen_f64_or_keyframe_effect_options options = { .tag = MARGEN_F64_OR_KEYFRAME_EFFECT_OPTIONS_KEYFRAME_EFFECT_OPTIONS };
+    options.value.keyframe_effect_options = &timing;
+    margen_keyframe_effect* effect = NULL;
+    status = margen_keyframe_effect_new(document, box, (margen_keyframe_slice) { keyframes, 2 }, &options, &effect);
+    margen_animation* animation = NULL;
+    status = margen_animation_new(document, margen_keyframe_effect_as_animation_effect(effect), &animation);
+    status = margen_animation_play(animation);
+    status = margen_window_advance(window, 1500);
+    margen_css_style_declaration* style = NULL;
+    status = margen_window_get_computed_style(window, box, margen_str_from_cstr(NULL), &style);
+    margen_string width;
+    status = margen_css_style_declaration_get_property_value(style, margen_str_from_cstr("width"), &width);
+    show_text("width", width);
+    margen_string_free(width);
+    margen_css_style_declaration_release(style);
+    margen_animation_release(animation);
+    margen_keyframe_effect_release(effect);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status keyframe_effect_set_keyframes(margen_window* window)
+{
+    margen_status status;
+    margen_element* box = find(window, "#box");
+    margen_keyframe_effect* effect = margen_keyframe_effect_downcast(margen_animation_get_effect(make_animation(window)));
+    /* [example KeyframeEffect.setKeyframes] */
+    margen_keyframe_property widths[2];
+    margen_keyframe keyframes[2];
+    for (size_t i = 0; i < 2; i++) {
+        margen_keyframe_property_default(&widths[i]);
+        widths[i].name = margen_str_from_cstr("width");
+        widths[i].value = margen_str_from_cstr(i ? "40px" : "0px");
+        margen_keyframe_default(&keyframes[i]);
+        keyframes[i].properties = (margen_keyframe_property_slice) { &widths[i], 1 };
+    }
+    status = margen_keyframe_effect_set_keyframes(effect, (margen_keyframe_slice) { keyframes, 2 });
+    margen_css_style_declaration* style = NULL;
+    status = margen_window_get_computed_style(window, box, margen_str_from_cstr(NULL), &style);
+    margen_string width;
+    status = margen_css_style_declaration_get_property_value(style, margen_str_from_cstr("width"), &width);
+    show_text("width", width);
+    margen_string_free(width);
+    margen_css_style_declaration_release(style);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status animation_effect_get_timing(margen_window* window)
+{
+    margen_status status;
+    margen_animation_effect* effect = margen_animation_get_effect(make_animation(window));
+    /* [example AnimationEffect.getTiming] */
+    margen_effect_timing_result timing;
+    status = margen_animation_effect_get_timing(effect, &timing);
+    double iterations = timing.iterations;
+    show_number("iterations", iterations);
+    margen_effect_timing_result_clear(&timing);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status animation_effect_get_computed_timing(margen_window* window)
+{
+    margen_status status;
+    margen_animation_effect* effect = margen_animation_get_effect(make_animation(window));
+    /* [example AnimationEffect.getComputedTiming] */
+    margen_computed_effect_timing_result timing;
+    status = margen_animation_effect_get_computed_timing(effect, &timing);
+    margen_optional_f64 progress = timing.progress;
+    show_maybe_number("progress", progress);
+    margen_computed_effect_timing_result_clear(&timing);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status animation_effect_update_timing(margen_window* window)
+{
+    margen_status status;
+    margen_animation_effect* effect = margen_animation_get_effect(make_animation(window));
+    /* [example AnimationEffect.updateTiming] */
+    margen_f64_or_string duration = { .tag = MARGEN_F64_OR_STRING_F64 };
+    duration.value.f64_value = 500;
+    margen_optional_effect_timing timing;
+    margen_optional_effect_timing_default(&timing);
+    timing.duration = &duration;
+    status = margen_animation_effect_update_timing(effect, &timing);
+    margen_computed_effect_timing_result now;
+    status = margen_animation_effect_get_computed_timing(effect, &now);
+    margen_optional_f64 progress = now.progress;
+    show_maybe_number("progress", progress);
+    margen_computed_effect_timing_result_clear(&now);
+    /* [example end] */
+    show_finished();
+    return status;
+}

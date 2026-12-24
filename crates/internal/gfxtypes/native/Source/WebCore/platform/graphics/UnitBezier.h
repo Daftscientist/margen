@@ -152,7 +152,11 @@ namespace WebCore {
                     t0 = t2;
                 else
                     t1 = t2;
-                t2 = std::midpoint(t0, t1);
+                double middle = std::midpoint(t0, t1);
+                // No number lies between the two. An epsilon of 0, which an infinite duration gives, is never reached.
+                if (middle == t2)
+                    break;
+                t2 = middle;
             }
 
             // Failure.
