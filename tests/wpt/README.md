@@ -37,7 +37,8 @@ The third kind is tests that call `testharness.js` and whose data can be read wi
 | Flex, grid, tables, columns and positioning | Reftests of the layout modes beyond block and inline layout: flexbox, grid, tables, multi-column layout and positioned boxes (`position: absolute`, `fixed`, `sticky`, `relative`) | `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/`, `css/css-position/` |
 | Painting and effects | Reftests of what WebKit's painters ([`paintcompose`](../../crates/paintcompose/README.md)) draw: backgrounds, borders and border images, shadows, colours, gradients and other images, transforms, blending, filters and masks; gaps between items; PNG images | `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/`, `css/css-masking/`, `css/filter-effects/`, `css/css-gaps/`, `css/css-ui/`, `png/`, `apng/` |
 | SVG | Reftests of SVG drawing: shapes, paths, text, gradients and patterns, markers, clipping and masks, coordinate systems, `use`, `<foreignObject>`, SVG as an image; and the values of SVG's own properties | reftests in `svg/`; `test_valid_value`, `test_invalid_value` and `test_computed_value` calls in `svg/{geometry,interact,painting,path,pservers,text}/parsing/`, in `.svg` files too |
-| Script tests run under Bun | Every other testharness.js page of the directories in scope, run as written | the directories that [`scope.tsv`](scope.tsv) marks `in`, less the pages the areas above read and the `.sub.` pages that WPT's server must fill in |
+| Loading | Which style sheets, fonts and images a page loads, and what it hears about it: the `load` and `error` events of `<link>`, `<style>` and `<img>`, the page's Content-Security-Policy, CORS settings | testharness.js pages of `html/semantics/document-metadata/the-link-element/` and `the-style-element/`, `html/semantics/embedded-content/the-img-element/`, `html/infrastructure/fetching-resources/` and the directories of `content-security-policy/` about styles, fonts and images. They run under Bun too ([how](#pages-that-load-files)) |
+| Script tests run under Bun | Every other testharness.js page of the directories in scope, run as written | the directories that [`scope.tsv`](scope.tsv) marks `in`, less the pages the areas above read and the `.sub.` pages that WPT's server must fill in (but for the pages about loading, where the runner does it) |
 
 The CSS modules read for the CSSOM, computed-style and animation areas are listed in `CSS_PARSING_MODULES` in [`scripts/verify/wpt_cases.py`](../../scripts/verify/wpt_cases.py); the area of a result is the one `scope.tsv` gives its directory, as in the README's table.
 
@@ -58,6 +59,18 @@ scripts/verify/wpt-readme.py --baseline --write
 ```
 
 A page is enrolled when it tested Margen: at least one of its tests came to a result, `PASS` or `FAIL`, and its scripts called the engine. Its other tests are then listed too, with testharness.js's status (`TIMEOUT`, `NOTRUN`, `PRECONDITION_FAILED`), and the page itself is listed as `ERROR`, `TIMEOUT` or `CRASH` when its harness did not finish cleanly. Any other page is left out, and so are the pages about something Bun or the test layer supplies in place of the engine (`dom/abort/` and `css/css-font-loading/`); the run lists each in `wpt/bun-not-run.tsv` with the reason.
+
+### Pages that load files
+
+The windows of most script tests load nothing. The pages about loading, listed in `LOADING` in [`run.py`](../../scripts/verify/wpt-bun/run.py), get a window with the [`Load`](../../docs/LOADING.md) engine. Its hook answers from the checkout, as the static part of WPT's server does ([`files.js`](../../scripts/verify/wpt-bun/files.js)): every host name of the test server serves the same files, a `.headers` file gives a file its headers, and `.sub.` pages are filled in.
+
+What needs more than that is not tested:
+
+- requests to the server's Python handlers and to URLs with `?pipe=` fail, as when a server is down;
+- a page that WPT sends with a Content-Security-Policy *header* is left out, because a window takes the page's text only. Policies in `<meta>` are tested;
+- `fetch()`, `XMLHttpRequest`, frames and navigation are a browser's, so the tests of `fetch/`, `xhr/` and `cors/` do not apply ([`scope.tsv`](scope.tsv)).
+
+The calls of these pages are not replayed in the other languages, because a replay has no files to give to its window.
 
 ### The expected results of the script tests
 

@@ -63,7 +63,13 @@ contacts	out	-	-	device sensors and hardware are not planned
 container-timing	out	-	-	performance timing APIs are the host's
 content-dpr	out	-	-	not engine behaviour: data models, validators and legacy submissions
 content-index	out	-	-	service workers and the features built on them are not planned
-content-security-policy	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
+content-security-policy	later	-	-	[nobrowser] scripts, frames, navigation and reports: the owner has not decided on these hooks and loader policies
+content-security-policy/default-src	in	Loading of style sheets, fonts and images	4	[nobrowser] the load hook is built: which files a page may load, and what it hears about it
+content-security-policy/font-src	in	Loading of style sheets, fonts and images	7	[nobrowser] the load hook is built: which fonts a page may load, and what it hears about it
+content-security-policy/img-src	in	Loading of style sheets, fonts and images	21	[nobrowser] the load hook is built: which images a page may load, and what it hears about it
+content-security-policy/meta	in	Loading of style sheets, fonts and images	5	[nobrowser] the load hook is built: which files a page may load, and what it hears about it
+content-security-policy/style-src	in	Loading of style sheets, fonts and images	45	[nobrowser] the load hook is built: which style sheets a page may load, and what it hears about it
+content-security-policy/style-src-attr-elem	in	Loading of style sheets, fonts and images	7	[nobrowser] the load hook is built: which style sheets a page may load, and what it hears about it
 contenteditable	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
 cookies	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
 cookiestore	later	-	-	[nobrowser] the owner has not decided on these hooks and loader policies
@@ -232,7 +238,7 @@ html/dom	in	HTML elements and rendering	372	[goal] reflection of HTML element at
 html/editing	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
 html/iana	out	-	-	HTTP response header policies need a server and browsing contexts
 html/infrastructure	in	HTML elements and rendering	10	[goal] common DOM interfaces and microsyntaxes
-html/infrastructure/fetching-resources	later	-	-	[nobrowser] the loader hook is not decided
+html/infrastructure/fetching-resources	in	Loading of style sheets, fonts and images	1	[nobrowser] the load hook is built: the CORS settings of what a page loads
 html/infrastructure/safe-passing-of-structured-data	out	-	-	structured clone needs a JavaScript engine
 html/infrastructure/urls	later	-	-	URL parsing is the url crate decision, not yet taken (leaf libraries entry)
 html/interaction	later	-	-	editing, focus and interaction belong to pagerun, which comes after painting ([goal])
