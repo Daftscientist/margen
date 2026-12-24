@@ -282,6 +282,13 @@ void SVGRenderSupport::applyResourceEffectsToRect(const RenderElement& renderer,
 
 void SVGRenderSupport::intersectRepaintRectWithResources(const RenderElement& renderer, FloatRect& repaintRect, RepaintRectCalculation repaintRectCalculation)
 {
+    // Filter functions can paint outside of the element. A single <filter> is a resource, and the layer of an <svg> root has its filter.
+    auto& filter = renderer.style().filter();
+    if (!filter.isNone() && !renderer.isRenderOrLegacyRenderSVGRoot() && !repaintRect.isEmpty()) {
+        if (auto outsets = filter.calculateOutsets(renderer.style().usedZoomForLength()))
+            repaintRect.expand({ static_cast<float>(outsets->top()), static_cast<float>(outsets->right()), static_cast<float>(outsets->bottom()), static_cast<float>(outsets->left()) });
+    }
+
     auto* resources = SVGResourcesCache::cachedResourcesForRenderer(renderer);
     if (!resources)
         return;

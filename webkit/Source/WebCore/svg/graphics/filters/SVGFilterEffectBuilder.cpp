@@ -67,9 +67,11 @@
 #include "FESpecularLighting.h"
 #include "FETile.h"
 #include "FETurbulence.h"
+#include "Filter.h"
 #include "FloatRect.h"
 #include "Image.h"
 #include "ImageBuffer.h"
+#include "LocalFrameView.h"
 #include "NativeImage.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
@@ -105,9 +107,11 @@
 #include "SVGFETurbulenceElement.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include "SVGFilterRenderer.h"
+#include "SVGImage.h"
 #include "SVGNames.h"
 #include "SVGPreserveAspectRatioValue.h"
 #include "SVGRenderingContext.h"
+#include "SVGSVGElement.h"
 
 
 namespace WebCore {
@@ -415,7 +419,8 @@ RefPtr<FilterEffect> SVGFEConvolveMatrixElement::createFilterEffect(const Filter
     };
 
     auto filterDivisor = [&] (const SVGNumberList& kernelMatrix) {
-        if (hasAttribute(SVGNames::divisorAttr))
+        // The spec says a divisor of zero is the same as none.
+        if (hasAttribute(SVGNames::divisorAttr) && divisor())
             return divisor();
 
         float filterDivisor = 0;
@@ -454,10 +459,7 @@ RefPtr<FilterEffect> SVGFEConvolveMatrixElement::createFilterEffect(const Filter
     if (order.unclampedArea() != kernelMatrix->length())
         return nullptr;
 
-    // Spec says the specified divisor cannot be 0.
     auto divisor = filterDivisor(kernelMatrix.get());
-    if (!divisor)
-        return nullptr;
 
     auto target = filterTarget(order);
     if (!IntRect({ }, order).contains(target))
@@ -471,10 +473,20 @@ RefPtr<FilterEffect> SVGFEConvolveMatrixElement::createFilterEffect(const Filter
     return FEConvolveMatrix::create(order, divisor, bias(), target, edgeMode(), FloatPoint(kernelUnitLength), preserveAlpha(), kernelMatrix.get());
 }
 
+// A lighting primitive without a light source is transparent black. The rest of the filter still applies.
+static Ref<FilterEffect> transparentBlack()
+{
+    return FEFlood::create(Color::transparentBlack, 0);
+}
+
 // SVGFEDiffuseLightingElement
 
 bool SVGFEDiffuseLightingElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
 {
+    // Without a light source the effect is a transparent flood, which has nothing to set.
+    if (!is<FEDiffuseLighting>(filterEffect))
+        return false;
+
     auto& effect = downcast<FEDiffuseLighting>(filterEffect);
     auto lightElement = [this] {
         return SVGFELightElement::findLightElement(this);
@@ -518,7 +530,7 @@ RefPtr<FilterEffect> SVGFEDiffuseLightingElement::createFilterEffect(const Filte
 {
     RefPtr lightElement = SVGFELightElement::findLightElement(this);
     if (!lightElement)
-        return nullptr;
+        return transparentBlack();
 
     CheckedPtr renderer = rendererHandle();
     if (!renderer)
@@ -562,12 +574,22 @@ RefPtr<FilterEffect> SVGFEDisplacementMapElement::createFilterEffect(const Filte
 
 // SVGFEDropShadowElement
 
+// The spec says a negative standard deviation is the same as zero, each axis on its own.
+template<typename Primitive> static FloatSize usedStdDeviation(const Primitive& primitive)
+{
+    return { std::max(primitive.stdDeviationX(), 0.0f), std::max(primitive.stdDeviationY(), 0.0f) };
+}
+
 bool SVGFEDropShadowElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
 {
     auto& effect = downcast<FEDropShadow>(filterEffect);
     switch (attrName.nodeName()) {
-    case AttributeNames::stdDeviationAttr:
-        return effect.setStdDeviationX(stdDeviationX()) || effect.setStdDeviationY(stdDeviationY());
+    case AttributeNames::stdDeviationAttr: {
+        auto stdDeviation = usedStdDeviation(*this);
+        bool stdDeviationXChanged = effect.setStdDeviationX(stdDeviation.width());
+        bool stdDeviationYChanged = effect.setStdDeviationY(stdDeviation.height());
+        return stdDeviationXChanged || stdDeviationYChanged;
+    }
     case AttributeNames::dxAttr:
         return effect.setDx(dx());
     case AttributeNames::dyAttr:
@@ -586,7 +608,7 @@ bool SVGFEDropShadowElement::setFilterEffectAttribute(FilterEffect& filterEffect
 IntOutsets SVGFEDropShadowElement::outsets(const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits) const
 {
     auto offset = SVGFilterRenderer::calculateResolvedSize({ dx(), dy() }, targetBoundingBox, primitiveUnits);
-    auto stdDeviation = SVGFilterRenderer::calculateResolvedSize({ stdDeviationX(), stdDeviationY() }, targetBoundingBox, primitiveUnits);
+    auto stdDeviation = SVGFilterRenderer::calculateResolvedSize(usedStdDeviation(*this), targetBoundingBox, primitiveUnits);
     return FEDropShadow::calculateOutsets(offset, stdDeviation);
 }
 
@@ -596,11 +618,9 @@ RefPtr<FilterEffect> SVGFEDropShadowElement::createFilterEffect(const FilterEffe
     if (!renderer)
         return nullptr;
 
-    if (stdDeviationX() < 0 || stdDeviationY() < 0)
-        return nullptr;
-
+    auto stdDeviation = usedStdDeviation(*this);
     auto& style = renderer->computedStyle();
-    return FEDropShadow::create(stdDeviationX(), stdDeviationY(), dx(), dy(), DOMLayerRegistry::style().svg().floodColorResolvingCurrentColorApplyingColorFilter(style), DOMLayerRegistry::style().svg().floodOpacity(style));
+    return FEDropShadow::create(stdDeviation.width(), stdDeviation.height(), dx(), dy(), DOMLayerRegistry::style().svg().floodColorResolvingCurrentColorApplyingColorFilter(style), DOMLayerRegistry::style().svg().floodOpacity(style));
 }
 
 // SVGFEFloodElement
@@ -638,8 +658,9 @@ bool SVGFEGaussianBlurElement::setFilterEffectAttribute(FilterEffect& effect, co
     auto& feGaussianBlur = downcast<FEGaussianBlur>(effect);
 
     if (attrName == SVGNames::stdDeviationAttr) {
-        bool stdDeviationXChanged = feGaussianBlur.setStdDeviationX(stdDeviationX());
-        bool stdDeviationYChanged = feGaussianBlur.setStdDeviationY(stdDeviationY());
+        auto stdDeviation = usedStdDeviation(*this);
+        bool stdDeviationXChanged = feGaussianBlur.setStdDeviationX(stdDeviation.width());
+        bool stdDeviationYChanged = feGaussianBlur.setStdDeviationY(stdDeviation.height());
         return stdDeviationXChanged || stdDeviationYChanged;
     }
 
@@ -652,16 +673,14 @@ bool SVGFEGaussianBlurElement::setFilterEffectAttribute(FilterEffect& effect, co
 
 IntOutsets SVGFEGaussianBlurElement::outsets(const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits) const
 {
-    auto stdDeviation = SVGFilterRenderer::calculateResolvedSize({ stdDeviationX(), stdDeviationY() }, targetBoundingBox, primitiveUnits);
+    auto stdDeviation = SVGFilterRenderer::calculateResolvedSize(usedStdDeviation(*this), targetBoundingBox, primitiveUnits);
     return FEGaussianBlur::calculateOutsets(stdDeviation);
 }
 
 RefPtr<FilterEffect> SVGFEGaussianBlurElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
 {
-    if (stdDeviationX() < 0 || stdDeviationY() < 0)
-        return nullptr;
-
-    return FEGaussianBlur::create(stdDeviationX(), stdDeviationY(), edgeMode());
+    auto stdDeviation = usedStdDeviation(*this);
+    return FEGaussianBlur::create(stdDeviation.width(), stdDeviation.height(), edgeMode());
 }
 
 // SVGFEImageElement
@@ -686,6 +705,75 @@ RefPtr<FilterEffect> SVGFEImageElement::createFilterEffect(const FilterEffectVec
         return nullptr;
 
     return FEImage::create({ imageBuffer.releaseNonNull() }, imageRect, preserveAspectRatio());
+}
+
+// An SVG image has no pixels of its own. Drawn at its natural size and then enlarged it would be blurred, and the view that
+// the fragment of the URL names would be lost.
+RefPtr<FilterEffect> SVGFilterEffectBuilder::createVectorImageEffect(const SVGFilterPrimitiveStandardAttributes& primitive, const Filter& filter, const std::optional<FilterEffectGeometry>& geometry, const GraphicsContext& destinationContext)
+{
+    auto* element = dynamicDowncast<SVGFEImageElement>(primitive);
+    if (!element || !element->m_cachedImage)
+        return nullptr;
+
+    RefPtr image = protect(element->m_cachedImage)->imageForRenderer(element->renderer());
+    if (!image || image->isNull() || !image->isSVGImage())
+        return nullptr;
+
+    // The primitive subregion, as FilterEffect::calculatePrimitiveSubregion() has it for an effect without inputs.
+    auto subregionSize = filter.filterRegion().size();
+    if (geometry) {
+        subregionSize.setWidth(geometry->width().value_or(subregionSize.width()));
+        subregionSize.setHeight(geometry->height().value_or(subregionSize.height()));
+    }
+    if (subregionSize.isEmpty())
+        return nullptr;
+
+    // What the image shows of itself: the view its address asks for, or else its view box.
+    auto url = element->document().encodingParseURL(element->href());
+    FloatSize viewSize;
+    if (RefPtr frameView = downcast<SVGImage>(*image).frameView())
+        frameView->scrollToFragment(url);
+    if (RefPtr rootElement = downcast<SVGImage>(*image).rootElement())
+        viewSize = rootElement->currentViewBoxRect().size();
+
+    // Without a size of its own the image takes that of the view, and without a view that of the subregion.
+    float width = 0;
+    float height = 0;
+    FloatSize ratio;
+    image->computeIntrinsicDimensions(width, height, ratio);
+    auto imageSize = width > 0 && height > 0 ? FloatSize { width, height } : viewSize;
+    if (imageSize.isEmpty())
+        imageSize = subregionSize;
+
+    auto preserveAspectRatio = element->preserveAspectRatio();
+    auto shownSize = subregionSize;
+    if (preserveAspectRatio.align() != SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_NONE) {
+        auto horizontal = subregionSize.width() / imageSize.width();
+        auto vertical = subregionSize.height() / imageSize.height();
+        bool fillsSubregion = preserveAspectRatio.meetOrSlice() == SVGPreserveAspectRatioValue::SVG_MEETORSLICE_SLICE;
+        shownSize = imageSize * (fillsSubregion ? std::max(horizontal, vertical) : std::min(horizontal, vertical));
+    }
+
+    auto scale = filter.filterScale();
+    ImageBuffer::sizeNeedsClamping(shownSize, scale);
+    auto pixelSize = expandedIntSize(shownSize * scale);
+
+    // The image is laid out in the shape of its view and stretched to the size shown, so the preserveAspectRatio of its root
+    // element has nothing to decide (SVG 2, 12.3). A container has whole pixels, so a small view is laid out larger. Without
+    // a view the content does not scale with its container.
+    auto containerSize = imageSize;
+    if (!viewSize.isEmpty())
+        containerSize = viewSize * std::ceil(std::max({ 1.f, pixelSize.width() / viewSize.width(), pixelSize.height() / viewSize.height() }));
+    RefPtr sizedImage = image->createForContainer(containerSize, 1, url);
+    RefPtr buffer = ImageBuffer::create(pixelSize, destinationContext.renderingMode(), RenderingPurpose::Unspecified, 1, DestinationColorSpace::SRGB(), PixelFormat::BGRA8);
+    if (!sizedImage || !buffer)
+        return nullptr;
+    buffer->context().drawImage(*sizedImage, FloatRect { { }, FloatSize { pixelSize } });
+
+    RefPtr nativeImage = ImageBuffer::sinkIntoNativeImage(WTF::move(buffer));
+    if (!nativeImage)
+        return nullptr;
+    return FEImage::create({ nativeImage.releaseNonNull() }, FloatRect { { }, FloatSize { pixelSize } }, preserveAspectRatio);
 }
 
 // SVGFEMergeElement
@@ -758,6 +846,10 @@ RefPtr<FilterEffect> SVGFEOffsetElement::createFilterEffect(const FilterEffectVe
 
 bool SVGFESpecularLightingElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
 {
+    // Without a light source the effect is a transparent flood, which has nothing to set.
+    if (!is<FESpecularLighting>(filterEffect))
+        return false;
+
     auto& effect = downcast<FESpecularLighting>(filterEffect);
     auto lightElement = [this] {
         return SVGFELightElement::findLightElement(this);
@@ -801,7 +893,7 @@ RefPtr<FilterEffect> SVGFESpecularLightingElement::createFilterEffect(const Filt
 {
     RefPtr lightElement = SVGFELightElement::findLightElement(this);
     if (!lightElement)
-        return nullptr;
+        return transparentBlack();
 
     CheckedPtr renderer = rendererHandle();
     if (!renderer)
@@ -820,6 +912,13 @@ RefPtr<FilterEffect> SVGFETileElement::createFilterEffect(const FilterEffectVect
 
 // SVGFETurbulenceElement
 
+// The spec says a negative value is an error, for which the attribute has its initial value: zero on both axes.
+static FloatSize usedBaseFrequency(const SVGFETurbulenceElement& primitive)
+{
+    FloatSize frequency { primitive.baseFrequencyX(), primitive.baseFrequencyY() };
+    return frequency.width() < 0 || frequency.height() < 0 ? FloatSize { } : frequency;
+}
+
 bool SVGFETurbulenceElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
 {
     auto& effect = downcast<FETurbulence>(filterEffect);
@@ -829,8 +928,9 @@ bool SVGFETurbulenceElement::setFilterEffectAttribute(FilterEffect& filterEffect
     case AttributeNames::stitchTilesAttr:
         return effect.setStitchTiles(stitchTiles());
     case AttributeNames::baseFrequencyAttr: {
-        bool baseFrequencyXChanged = effect.setBaseFrequencyX(baseFrequencyX());
-        bool baseFrequencyYChanged = effect.setBaseFrequencyY(baseFrequencyY());
+        auto baseFrequency = usedBaseFrequency(*this);
+        bool baseFrequencyXChanged = effect.setBaseFrequencyX(baseFrequency.width());
+        bool baseFrequencyYChanged = effect.setBaseFrequencyY(baseFrequency.height());
         return baseFrequencyXChanged || baseFrequencyYChanged;
     }
     case AttributeNames::seedAttr:
@@ -846,10 +946,8 @@ bool SVGFETurbulenceElement::setFilterEffectAttribute(FilterEffect& filterEffect
 
 RefPtr<FilterEffect> SVGFETurbulenceElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
 {
-    if (baseFrequencyX() < 0 || baseFrequencyY() < 0)
-        return nullptr;
-
-    return FETurbulence::create(type(), baseFrequencyX(), baseFrequencyY(), numOctaves(), seed(), stitchTiles() == SVG_STITCHTYPE_STITCH);
+    auto baseFrequency = usedBaseFrequency(*this);
+    return FETurbulence::create(type(), baseFrequency.width(), baseFrequency.height(), numOctaves(), seed(), stitchTiles() == SVG_STITCHTYPE_STITCH);
 }
 
 } // namespace WebCore

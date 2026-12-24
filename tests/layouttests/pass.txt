@@ -1230,7 +1230,6 @@ fast/text/emoji-single-parent-family-2.html
 fast/text/emoji-style.html
 fast/text/emoji-synthesis.html
 fast/text/emoji-variation-selector.html
-fast/text/emphasis-avoid-ruby-002.html
 fast/text/emphasis-horizontal-left-right.html
 fast/text/emphasis-vertical-over-right.html
 fast/text/emphasis-vertical-over-under.html
@@ -1712,7 +1711,6 @@ svg/filters/feConvolveMatrix-negative-kernelUnitLengthY.svg
 svg/filters/feConvolveMatrix-negative-orderX.svg
 svg/filters/feConvolveMatrix-negative-orderY.svg
 svg/filters/feConvolveMatrix-non-integral-order.svg
-svg/filters/feConvolveMatrix-zero-divisor.svg
 svg/filters/feDiffuseLighting-fePointLight-primitiveUnits-objectBoundingBox.svg
 svg/filters/feDiffuseLighting-feSpotLight-primitiveUnits-objectBoundingBox.svg
 svg/filters/feDisplacementMap-color-interpolation-filters.svg
@@ -1843,6 +1841,9 @@ svg/paint-order/paint-order-text-normal.svg
 svg/paint-order/paint-order-text-stroke.svg
 svg/paint-order/paint-order-text-tspan-001.svg
 svg/paint-order/paint-order-text-tspan-002.svg
+svg/paint-servers/external-paint-server-css.html
+svg/paint-servers/external-paint-server-gradient.html
+svg/paint-servers/external-paint-server-pattern.html
 svg/stroke/non-scaling-stroke-pattern.svg
 svg/stroke/non-scaling-stroke-text-decoration.html
 svg/stroke/non-scaling-stroke-text.html

@@ -152,10 +152,14 @@ IntOutsets RenderLayerFilters::calculateOutsets(RenderElement& renderer, const F
     return CSSFilterRenderer::calculateOutsets(renderer, filter, targetBoundingBox);
 }
 
-GraphicsContext* RenderLayerFilters::beginFilterEffect(RenderElement& renderer, GraphicsContext& context, OptionSet<PaintBehavior> paintBehavior, const LayoutRect& filterBoxRect, const LayoutRect& dirtyRect, const LayoutRect& layerRepaintRect, const LayoutRect& clipRect, NOESCAPE const Function<void(GraphicsContext&)>& applyAdditionalDestinationClip)
+GraphicsContext* RenderLayerFilters::beginFilterEffect(RenderElement& renderer, GraphicsContext& context, OptionSet<PaintBehavior> paintBehavior, const LayoutRect& bounds, const LayoutRect& borderBox, const LayoutRect& dirtyRect, const LayoutRect& layerRepaintRect, const LayoutRect& clipRect, NOESCAPE const Function<void(GraphicsContext&)>& applyAdditionalDestinationClip)
 {
     auto preferredFilterRenderingModes = renderer.viewHost().preferredFilterRenderingModes(context);
-    auto outsets = calculateOutsets(renderer, filterBoxRect);
+    // Boxes are painted on whole pixels, and so is the box that a filter region is relative to. Text can reach further.
+    auto deviceScaleFactor = renderer.document().deviceScaleFactor();
+    LayoutRect filterBoxRect = enclosingIntRect(bounds);
+    auto referenceBox = snapRectToDevicePixels(bounds, deviceScaleFactor);
+    auto outsets = calculateOutsets(renderer, referenceBox);
 
     auto dirtyFilterRegion = dirtyRect;
     auto filterRegion = dirtyRect;
@@ -171,7 +175,14 @@ GraphicsContext* RenderLayerFilters::beginFilterEffect(RenderElement& renderer, 
             dirtyFilterRegion.expand(flippedOutsets);
         }
 
-        dirtyFilterRegion = intersection(filterBoxRect, dirtyFilterRegion);
+        // An SVG filter can paint without a source: a flood, for example. Give it one transparent pixel.
+        auto sourceRect = filterBoxRect;
+        if (sourceRect.isEmpty() && renderer.style().filter().hasReferenceFilter()) {
+            sourceRect.setSize({ 1, 1 });
+            dirtyFilterRegion.unite(sourceRect);
+        }
+
+        dirtyFilterRegion = intersection(sourceRect, dirtyFilterRegion);
         // Nothing to filter when the target doesn't overlap the dirty rect.
         if (dirtyFilterRegion.isEmpty())
             return nullptr;
@@ -185,17 +196,23 @@ GraphicsContext* RenderLayerFilters::beginFilterEffect(RenderElement& renderer, 
         return nullptr;
 
     auto geometryReferenceGeometryChanged = [](auto& existingGeometry, auto& newGeometry) {
-        return existingGeometry.referenceBox != newGeometry.referenceBox || existingGeometry.scale != newGeometry.scale;
+        return existingGeometry.referenceBox != newGeometry.referenceBox || existingGeometry.userSpaceBox != newGeometry.userSpaceBox || existingGeometry.scale != newGeometry.scale;
     };
 
     auto filterScale = m_filterScale;
     if (renderer.isSVGLayerAwareRenderer())
         filterScale = m_filterScale * SVGTransformComputation(downcast<RenderLayerModelObject>(renderer)).calculateAccumulatedSVGAncestorTransformScale();
+    else if (!context.hasProjection()) {
+        // An enlarged element is filtered at the size it is shown, as it is drawn without a filter.
+        auto contextScale = context.scaleFactor();
+        filterScale = { std::max(filterScale.width(), contextScale.width()), std::max(filterScale.height(), contextScale.height()) };
+    }
 
     auto geometry = FilterGeometry {
-        .referenceBox = filterBoxRect,
+        .referenceBox = referenceBox,
         .filterRegion = filterRegion,
         .scale = filterScale,
+        .userSpaceBox = snapRectToDevicePixels(borderBox, deviceScaleFactor),
     };
 
     bool hasUpdatedBackingStore = false;

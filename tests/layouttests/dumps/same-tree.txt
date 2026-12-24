@@ -20,7 +20,10 @@ fast/lists/ordered-list-with-no-ol-tag.html
 fast/selectors/061.html
 fast/table/003.html
 fast/table/table-display-types-vertical.html
+fast/text/decorations-with-text-combine.html
+fast/text/emphasis-combined-text.html
 fast/text/emphasis-overlap.html
+fast/text/emphasis-vertical.html
 fast/text/hyphenate-limit-lines.html
 fast/text/hyphenate-locale.html
 fast/text/international/unicode-bidi-plaintext-in-textarea.html

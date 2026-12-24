@@ -32,6 +32,7 @@
 namespace WebCore {
 
 class GraphicsContext;
+class GraphicsContextSwitcher;
 class ImageBuffer;
 
 struct PaintInfo;
@@ -87,6 +88,8 @@ public:
     const RenderElement* renderer() const { return m_renderer; }
 
 private:
+    void beginFilterFunctions();
+
     // To properly revert partially successful initializtions in the destructor, we record all successful steps.
     enum RenderingFlags {
         RenderingPrepared = 1,
@@ -103,6 +106,8 @@ private:
     PaintInfo* m_paintInfo { nullptr };
     GraphicsContext* m_savedContext  { nullptr };
     LegacyRenderSVGResourceFilter* m_filter  { nullptr };
+    // For a filter that is not one <filter> element: filter functions, or a list of filters.
+    StageOwnedPtr<GraphicsContextSwitcher> m_filterFunctions;
     LayoutRect m_savedPaintRect;
     int m_renderingFlags { 0 };
     // True with path-based clipping is known to contrain the clipped area to within the renderer; used to optimize away a context clip.

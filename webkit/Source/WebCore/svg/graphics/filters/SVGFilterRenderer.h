@@ -35,6 +35,7 @@ class FilterImage;
 class GraphicsContext;
 class SVGElement;
 class SVGFilterElement;
+class SVGFilterPrimitiveStandardAttributes;
 
 class SVGFilterRenderer final : public Filter {
 public:
@@ -57,6 +58,10 @@ public:
 
     RefPtr<FilterImage> apply(FilterImage* sourceImage, FilterResults&) final;
     FilterStyleVector createFilterStyles(GraphicsContext&, const FilterStyle& sourceStyle) const final;
+
+    // The region of a <filter> or of one of its primitives, for the filter geometry of the element it is used on.
+    static FloatRect resolveRectangle(SVGElement* contextElement, SVGFilterElement&, SVGUnitTypes::SVGUnitType, const FilterGeometry&);
+    static FloatRect resolveRectangle(SVGElement* contextElement, SVGFilterPrimitiveStandardAttributes&, SVGUnitTypes::SVGUnitType, const FilterGeometry&);
 
     static FloatSize NODELETE calculateResolvedSize(const FloatSize&, const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits);
 

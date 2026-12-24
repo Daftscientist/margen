@@ -646,10 +646,12 @@ bool RenderBox::pushContentsClip(PaintInfo& paintInfo, const LayoutPoint& accumu
     float deviceScaleFactor = protect(document())->deviceScaleFactor();
     FloatRect clipRect = snapRectToDevicePixels((isControlClip ? controlClipRect(accumulatedOffset) : overflowClipRect(accumulatedOffset, OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, paintInfo.phase)), deviceScaleFactor);
     paintInfo.context().save();
-    // A box that clips the overflow of one axis only has no corners to round (CSS Overflow 3, 3.1).
-    bool clipsBothAxes = isControlClip || (effectiveOverflowX() != Overflow::Visible && effectiveOverflowY() != Overflow::Visible);
-    if (clipsBothAxes && style().border().hasBorderRadius())
-        clipToPaddingBoxShape(paintInfo.context(), accumulatedOffset, deviceScaleFactor);
+    if (style().border().hasBorderRadius()) {
+        if (isControlClip)
+            clipToPaddingBoxShape(paintInfo.context(), accumulatedOffset, deviceScaleFactor);
+        else if (auto clipShape = overflowClipShape({ accumulatedOffset, borderBoxSize() }))
+            clipShape->clipToInnerShape(paintInfo.context(), deviceScaleFactor);
+    }
 
     paintInfo.context().clip(clipRect);
 

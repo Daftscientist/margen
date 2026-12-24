@@ -26,6 +26,7 @@
 #pragma once
 
 #include "SVGNames.h"
+#include <optional>
 #include <wtf/CheckedPtr.h>
 #include <wtf/RobinHoodHashMap.h>
 #include <wtf/TZoneMalloc.h>
@@ -41,6 +42,7 @@ class Document;
 class LegacyRenderSVGResourceClipper;
 class LegacyRenderSVGResourceContainer;
 class QualifiedName;
+class SVGDocument;
 class RenderElement;
 class RenderSVGResourceFilter;
 class RenderSVGResourcePaintServer;
@@ -77,6 +79,10 @@ public:
     // Legacy: Clipping needs a renderer, filters use an element.
     static LegacyRenderSVGResourceClipper* referencedClipperRenderer(TreeScope&, const Style::ReferencePath&);
     static RefPtr<SVGFilterElement> referencedFilterElement(TreeScope&, const Style::FilterReference&);
+
+    // The document of a reference to another file or to a data: address. Nothing for a reference within the document,
+    // and a null document while the file is not loaded.
+    static std::optional<RefPtr<SVGDocument>> externalDocument(Document&, const WTF::URL&);
 
     static LegacyRenderSVGResourceContainer* referencedRenderResource(TreeScope&, const AtomString& fragment);
 

@@ -4,6 +4,7 @@
 #pragma once
 
 #include "FilterEffect.h"
+#include "FilterEffectGeometry.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 
 namespace WebCore {
@@ -23,6 +24,9 @@ public:
     }
 
     static RefPtr<FilterEffect> createFilterEffect(SVGFilterPrimitiveStandardAttributes&, const FilterEffectVector& inputs, const GraphicsContext& destination);
+    // For an feImage that shows an SVG image: an effect with the image drawn at the size at which this filter shows it.
+    // Nothing for every other primitive.
+    static RefPtr<FilterEffect> createVectorImageEffect(const SVGFilterPrimitiveStandardAttributes&, const Filter&, const std::optional<FilterEffectGeometry>&, const GraphicsContext& destination);
     // Whether the effect changed (and needs repainting).
     static bool setFilterEffectAttribute(SVGFilterPrimitiveStandardAttributes&, FilterEffect&, const QualifiedName&);
     static bool setFilterEffectAttributeFromChild(SVGFilterPrimitiveStandardAttributes&, FilterEffect&, const Element& child, const QualifiedName&);

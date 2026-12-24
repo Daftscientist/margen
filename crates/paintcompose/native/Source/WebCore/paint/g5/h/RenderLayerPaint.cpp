@@ -328,13 +328,6 @@ void RenderLayer::clipToRect(GraphicsContext& context, GraphicsContextStateSaver
         applyAncestorClippingForBorderRadius(context, paintingInfo, paintBehavior, rule);
 }
 
-// A box that clips one axis only has no corners to round (CSS Overflow 3, 3.1).
-static bool overflowClipHasRoundedCorners(const RenderLayerModelObject& renderer)
-{
-    return renderer.hasNonVisibleOverflow() && renderer.style().border().hasBorderRadius()
-        && renderer.effectiveOverflowX() != Overflow::Visible && renderer.effectiveOverflowY() != Overflow::Visible;
-}
-
 void RenderLayer::applyAncestorClippingForBorderRadius(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintBehavior> paintBehavior, BorderRadiusClippingRule rule)
 {
     float deviceScaleFactor = renderer().document().deviceScaleFactor();
@@ -346,14 +339,16 @@ void RenderLayer::applyAncestorClippingForBorderRadius(GraphicsContext& context,
         if (paintBehavior.contains(PaintBehavior::CompositedOverflowScrollContent) && layer->usesCompositedScrolling())
             break;
 
-        if (overflowClipHasRoundedCorners(layer->renderer()) && ancestorLayerIsInContainingBlockChain(*layer)) {
+        CheckedPtr box = layer->renderBox();
+        if (box && box->hasNonVisibleOverflow() && box->style().border().hasBorderRadius() && ancestorLayerIsInContainingBlockChain(*layer)) {
             auto adjustedClipRect = LayoutRect { LayoutPoint { layer->offsetFromAncestor(paintingInfo.rootLayer, AdjustForColumns) }, layer->rendererBorderBoxRect().size() };
             adjustedClipRect.move(paintingInfo.subpixelOffset);
-            auto borderShape = BorderShape::shapeForBorderRect(layer->renderer().style(), adjustedClipRect);
-            if (borderShape.innerShapeContains(paintingInfo.paintDirtyRect))
-                context.clip(snapRectToDevicePixels(intersection(paintingInfo.paintDirtyRect, adjustedClipRect), deviceScaleFactor));
-            else
-                borderShape.clipToInnerShape(context, deviceScaleFactor);
+            if (auto clipShape = box->overflowClipShape(adjustedClipRect)) {
+                if (clipShape->innerShapeContains(paintingInfo.paintDirtyRect))
+                    context.clip(snapRectToDevicePixels(paintingInfo.paintDirtyRect, deviceScaleFactor));
+                else
+                    clipShape->clipToInnerShape(context, deviceScaleFactor);
+            }
         }
 
         if (layer == paintingInfo.rootLayer)
@@ -755,6 +750,9 @@ GraphicsContext* RenderLayer::setupFilters(GraphicsContext& destinationContext, 
     auto rootRelativeBounds = calculateLayerBounds(paintingInfo.rootLayer, offsetFromRoot, { });
     rootRelativeBounds.unite(IntegratedRenderLayerPaint::boundsOfChildrenInPerspective(*this, paintingInfo, rootRelativeBounds));
 
+    auto userSpaceBox = rendererBorderBoxRect();
+    userSpaceBox.move(offsetFromRoot);
+
     // When the filter is applied via a transparency layer directly on the destination context (e.g. CG drop-shadow),
     // the switcher doesn't consult applyFilters's clipToRect path, so the ancestor border-radius clip would be lost.
     // Provide a callback that applies that rounded clip on the destination before the transparency layer begins.
@@ -765,7 +763,7 @@ GraphicsContext* RenderLayer::setupFilters(GraphicsContext& destinationContext, 
         };
     }
 
-    GraphicsContext* filterContext = paintingFilters->beginFilterEffect(renderer(), destinationContext, paintingInfo.paintBehavior, enclosingIntRect(rootRelativeBounds), enclosingIntRect(paintingInfo.paintDirtyRect), enclosingIntRect(filterRepaintRect),
+    GraphicsContext* filterContext = paintingFilters->beginFilterEffect(renderer(), destinationContext, paintingInfo.paintBehavior, rootRelativeBounds, userSpaceBox, enclosingIntRect(paintingInfo.paintDirtyRect), enclosingIntRect(filterRepaintRect),
         backgroundRect.rect(), applyAdditionalDestinationClip);
     if (!filterContext)
         return nullptr;

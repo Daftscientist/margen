@@ -47,7 +47,7 @@ Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23),
 | Web-platform-tests, script tests under Bun | 206,482 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,525 of 41,488 applicable test files are enrolled (78.4%): 22,934 by the engine tests, and 9,591 more by the script tests |
 | LayoutTests reftests | 1,902 of 2,133 tests pass (89.2%) |
-| LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
+| LayoutTests render tree dumps | 1,987 of 2,070 tests are exact (96.0%). 67 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
 ### Web-platform-tests subset, by area
 

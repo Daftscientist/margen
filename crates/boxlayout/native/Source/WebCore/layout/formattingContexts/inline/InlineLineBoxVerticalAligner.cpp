@@ -431,6 +431,9 @@ InlineLayoutUnit LineBoxVerticalAligner::adjustForAnnotationIfNeeded(LineBox& li
 {
     auto lineBoxTop = InlineLayoutUnit { };
     auto lineBoxBottom = lineBoxHeight;
+    // As ruby annotations do, marks after the first line may use the leading of the line before: such a line grows only when
+    // its whole height is not enough (see RubyFormattingContext::adjustLayoutBoundsAndStretchAncestorRubyBase).
+    auto isFirstFormattedLine = !lineBox.lineIndex();
     // At this point we have a properly aligned set of inline level boxes. Let's find out if annotation marks have enough space.
     auto adjustLineBoxHeightIfNeeded = [&] {
         auto adjustLineBoxTopAndBottomForInlineBox = [&](const InlineLevelBox& inlineLevelBox) {
@@ -439,10 +442,12 @@ InlineLayoutUnit LineBoxVerticalAligner::adjustForAnnotationIfNeeded(LineBox& li
             auto inlineBoxBottom = inlineBoxTop + inlineLevelBox.logicalHeight();
 
             auto defaultCase = [&] {
+                auto leadingAbove = isFirstFormattedLine ? 0.f : std::max(0.f, inlineBoxTop);
+                auto leadingBelow = isFirstFormattedLine ? 0.f : std::max(0.f, lineBoxHeight - inlineBoxBottom);
                 if (auto aboveSpace = inlineLevelBox.textEmphasisAbove())
-                    lineBoxTop = std::min(lineBoxTop, inlineBoxTop - *aboveSpace);
+                    lineBoxTop = std::min(lineBoxTop, inlineBoxTop - *aboveSpace + leadingBelow);
                 if (auto belowSpace = inlineLevelBox.textEmphasisBelow())
-                    lineBoxBottom = std::max(lineBoxBottom, inlineBoxBottom + *belowSpace);
+                    lineBoxBottom = std::max(lineBoxBottom, inlineBoxBottom + *belowSpace - leadingAbove);
             };
 
             WTF::switchOn(inlineLevelBox.verticalAlign(),

@@ -84,6 +84,28 @@ SVGFilterRenderer::SVGFilterRenderer(const FilterGeometry& geometry, SVGUnitType
 {
 }
 
+template<typename ElementWithRegion>
+static FloatRect resolveRegion(SVGElement* contextElement, ElementWithRegion& element, SVGUnitTypes::SVGUnitType units, const FilterGeometry& geometry)
+{
+    if (contextElement || units != SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE || !geometry.userSpaceBox)
+        return SVGLengthContext::resolveRectangle(contextElement, element, units, geometry.referenceBox);
+
+    // User space of an element outside SVG starts at its border box, which is also what percentages are of.
+    auto region = SVGLengthContext::resolveRectangle(contextElement, element, units, *geometry.userSpaceBox);
+    region.moveBy(geometry.userSpaceBox->location());
+    return region;
+}
+
+FloatRect SVGFilterRenderer::resolveRectangle(SVGElement* contextElement, SVGFilterElement& element, SVGUnitTypes::SVGUnitType units, const FilterGeometry& geometry)
+{
+    return resolveRegion(contextElement, element, units, geometry);
+}
+
+FloatRect SVGFilterRenderer::resolveRectangle(SVGElement* contextElement, SVGFilterPrimitiveStandardAttributes& element, SVGUnitTypes::SVGUnitType units, const FilterGeometry& geometry)
+{
+    return resolveRegion(contextElement, element, units, geometry);
+}
+
 static std::optional<std::tuple<SVGFilterEffectGraph, FilterEffectGeometryMap>> buildFilterEffectGraph(SVGElement *contextElement, SVGFilterElement& filterElement, const SVGFilterRenderer& filter, const GraphicsContext& destinationContext)
 {
     if (filterElement.countChildNodes() > maxCountChildNodes)
@@ -95,7 +117,12 @@ static std::optional<std::tuple<SVGFilterEffectGraph, FilterEffectGeometryMap>> 
     const auto colorSpace = DestinationColorSpace::SRGB();
 #endif
 
-    SVGFilterEffectGraph graph(SourceGraphic::create(colorSpace), SourceAlpha::create(colorSpace));
+    Ref sourceGraphic = SourceGraphic::create(colorSpace);
+    Ref sourceAlpha = SourceAlpha::create(colorSpace);
+    bool sourceTaintsOrigin = filter.renderingOptions().contains(FilterRenderingOption::SourceTaintsOrigin);
+    sourceGraphic->setTaintsOrigin(sourceTaintsOrigin);
+    sourceAlpha->setTaintsOrigin(sourceTaintsOrigin);
+    SVGFilterEffectGraph graph(WTF::move(sourceGraphic), WTF::move(sourceAlpha));
     FilterEffectGeometryMap effectGeometryMap;
 
     for (Ref effectElement : childrenOfType<SVGFilterPrimitiveStandardAttributes>(filterElement)) {
@@ -107,10 +134,17 @@ static std::optional<std::tuple<SVGFilterEffectGraph, FilterEffectGeometryMap>> 
         if (!effect)
             return std::nullopt;
 
-        if (auto flags = effectElement->effectGeometryFlags()) {
-            auto effectBoundaries = SVGLengthContext::resolveRectangle(contextElement, effectElement.get(), filter.primitiveUnits(), filter.referenceBox());
-            effectGeometryMap.add(*effect, FilterEffectGeometry(effectBoundaries, flags));
+        std::optional<FilterEffectGeometry> effectGeometry;
+        if (auto flags = effectElement->effectGeometryFlags())
+            effectGeometry = FilterEffectGeometry(SVGFilterRenderer::resolveRectangle(contextElement, effectElement.get(), filter.primitiveUnits(), filter.geometry()), flags);
+
+        if (RefPtr vectorImage = SVGFilterEffectBuilder::createVectorImageEffect(effectElement, filter, effectGeometry, destinationContext)) {
+            vectorImage->setTaintsOrigin(effect->taintsOrigin());
+            effect = WTF::move(vectorImage);
         }
+
+        if (effectGeometry)
+            effectGeometryMap.add(*effect, *effectGeometry);
 
         if (effectElement->colorInterpolation() == ColorInterpolation::LinearRGB)
             effect->setOperatingColorSpace(DestinationColorSpace::LinearSRGB());
