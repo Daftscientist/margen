@@ -69,7 +69,7 @@ inline bool init() { return margen_init(); }
 /* An engine a window runs. Without engines a window has the DOM only. */
 enum class Engine : margen_engine {
     Style = MARGEN_ENGINE_STYLE, /* computed styles (get_computed_style), from the cssstyle crate */
-    Layout = MARGEN_ENGINE_LAYOUT, /* geometry, from the boxlayout crate; needs Style. Not part of the library yet: refused */
+    Layout = MARGEN_ENGINE_LAYOUT, /* geometry (get_bounding_client_rect, offset_top, ...), from the boxlayout crate; needs Style */
 };
 
 /* What a Window is made from. An empty std::optional means the default. */

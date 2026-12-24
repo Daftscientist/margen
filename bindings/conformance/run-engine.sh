@@ -55,6 +55,8 @@ python_tests() {
     for tests in test_conformance test_threads test_semantics test_web_conformance test_web test_native; do
         python3 -X faulthandler -m unittest discover -s tests -p "$tests.py" || return 1
     done
+    # Geometry (geometry.json), which only the engine has.
+    python3 -X faulthandler tests/engine_geometry.py
 }
 in_a_shell() { (python_tests "$1"); }
 run python in_a_shell 1
@@ -64,6 +66,19 @@ run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun
     && MARGEN_LIBRARY='$library' bun '$here/js/test/semantics.test.mjs' \
     && MARGEN_LIBRARY='$library' bun '$here/js/test/web.test.mjs' \
     && MARGEN_LIBRARY='$library' MARGEN_WEB_CONFORMANCE_REPORT='$reports/bun-web.txt' bun '$here/js/test/web-conformance.mjs'"
+
+# Geometry (geometry.json), which only the engine has: the test double has no layout. Python ran them above, and Rust
+# runs them in crates/margen/tests/geometry.rs.
+geometry=$here/conformance/geometry.json
+include="-I$here/../crates/margen/include -I$here/../crates/margen/webapi -I$here/../crates/domtree/webapi -I$here/../crates/markdom/webapi"
+include="$include -I$here/../crates/cssstyle/webapi -I$here/../crates/boxlayout/webapi -I$here/../crates/internal/margen-abi/include"
+warnings="-O1 -g -Wall -Wextra -Werror -pedantic"
+link="'$library' -lpthread -Wl,-rpath,'$(dirname "$library")'"
+run "c geometry" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/build/geometry' '$here/c/test/geometry.c' $link \
+    && '$here/c/build/geometry' '$geometry'"
+run "c++ geometry" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/cpp/build/geometry' '$here/cpp/test/geometry.cpp' $link \
+    && '$here/cpp/build/geometry' '$geometry'"
+run "bun geometry" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/geometry.mjs'"
 
 # The languages that are not supported yet (docs/STUBS.md).
 run_if() {

@@ -589,11 +589,11 @@ MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_loa
  * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
  *
  * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
- * or laid out. Add `Style` for computed styles.
+ * or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```c

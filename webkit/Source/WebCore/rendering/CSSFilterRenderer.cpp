@@ -78,6 +78,7 @@ CSSFilterRenderer::CSSFilterRenderer(const FilterGeometry& geometry, OptionSet<F
     , m_hasFilterThatMovesPixels(hasFilterThatMovesPixels)
     , m_hasFilterThatShouldBeRestrictedBySecurityOrigin(hasFilterThatShouldBeRestrictedBySecurityOrigin)
 {
+    clampFilterRegionIfNeeded();
 }
 
 CSSFilterRenderer::CSSFilterRenderer(Vector<Ref<FilterFunction>>&& functions, const FilterGeometry& geometry, OptionSet<FilterRenderingOption> renderingOptions)
@@ -129,7 +130,7 @@ static RefPtr<SVGFilterRenderer> createReferenceFilter(const CSSFilterRenderer& 
     RefPtr contextElement = dynamicDowncast<SVGElement>(renderer.element());
 
     auto geometry = filter.geometry();
-    geometry.filterRegion = SVGLengthContext::resolveRectangle(contextElement.get(), *filterElement, filterElement->filterUnits(), filter.referenceBox());
+    geometry.filterRegion = SVGFilterRenderer::resolveRectangle(contextElement.get(), *filterElement, filterElement->filterUnits(), geometry);
     if (geometry.filterRegion.isEmpty())
         return nullptr;
 
@@ -160,6 +161,11 @@ bool CSSFilterRenderer::buildFilterFunctions(RenderElement& renderer, const Styl
         auto function = buildFilterFunction(renderer, value, preferredRenderingModes, renderingOptions, destinationContext);
         if (!function)
             continue;
+
+        // Filter Effects 1, 16.3: the filters after this one see the current colour.
+        auto* dropShadow = std::get_if<Style::DropShadowFunction>(&value.value);
+        if (dropShadow && (*dropShadow)->color.containsCurrentColor())
+            renderingOptions.add(FilterRenderingOption::SourceTaintsOrigin);
 
         if (m_functions.isEmpty())
             m_functions.append(SourceGraphic::create());

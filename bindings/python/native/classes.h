@@ -141,6 +141,15 @@ enum {
     CLASS_CSSViewTransitionRule,
     CLASS_MediaList,
     CLASS_StyleSheetList,
+    CLASS_CaretPosition,
+    CLASS_DOMMatrixReadOnly,
+    CLASS_DOMMatrix,
+    CLASS_DOMPointReadOnly,
+    CLASS_DOMPoint,
+    CLASS_DOMQuad,
+    CLASS_DOMRectReadOnly,
+    CLASS_DOMRect,
+    CLASS_DOMRectList,
 };
 
 static Class classes[] = {
@@ -281,5 +290,14 @@ static Class classes[] = {
     { "margen_css_view_transition_rule", CLASS_CSSRule, true, NULL, NULL },
     { "margen_media_list", -1, true, NULL, NULL },
     { "margen_style_sheet_list", -1, true, NULL, NULL },
+    { "margen_caret_position", -1, true, NULL, NULL },
+    { "margen_dom_matrix_read_only", -1, true, NULL, NULL },
+    { "margen_dom_matrix", CLASS_DOMMatrixReadOnly, true, NULL, NULL },
+    { "margen_dom_point_read_only", -1, true, NULL, NULL },
+    { "margen_dom_point", CLASS_DOMPointReadOnly, true, NULL, NULL },
+    { "margen_dom_quad", -1, true, NULL, NULL },
+    { "margen_dom_rect_read_only", -1, true, NULL, NULL },
+    { "margen_dom_rect", CLASS_DOMRectReadOnly, true, NULL, NULL },
+    { "margen_dom_rect_list", -1, true, NULL, NULL },
     { NULL, -1, false, NULL, NULL },
 };

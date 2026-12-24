@@ -908,8 +908,7 @@ invalidation/has-with-nesting-parent-containing-complex.html	37/37	-uKb0C-l2CPB2
 invalidation/has-with-nesting-parent-containing-hover.html	0/1	Kr1O
 invalidation/has-with-not.html	21/21	-jJ86iI29U9h9kmoFJwQIHWrJ8C2JZ8dN1pnYKYY_swrcTgocrYdcx9bdaZIfH5AmHr3ojv7p77kvVmRvmPw
 invalidation/has-with-nth-child.html	5/5	5SWu6lpmDONtTerZmef8
-invalidation/has-with-pseudo-class.html	40/41	-KO--Oah0i-w2Cvp4TBIBQq9BTT7CCTmDdpkE5aPEQr-H1HcH81zKqQmLX1SLsXYQJbbRz6BTMDSTv4mU57RURDlUdI6WF6IWKY2ZNvf_SBHaU-Ne1yDgH-Uia_ulmqgp-cTp85jpNPwpjUAqEz2rKcFsrIzufCP
-	F	Set checked on checkbox, testing subject
+invalidation/has-with-pseudo-class.html	41/41	-KO--Oah0i-w2Cvp4TBIBQq9BTT7CCTmDdpkE5aPEQr-H1HcH81zKqQmLX1SLsXYQJbbRz6BTMDSTv4mU57RURDlUdI6WF6IWKY2ZNvf_SBHaU-NdbJae1yDgH-Uia_ulmqgp-cTp85jpNPwpjUAqEz2rKcFsrIzufCP
 invalidation/heading-pseudo-class-in-has-with-headingoffset.html	56/56	-0AC-pUA254l2BkH2TkB2tE94VU54xBG63ML9g-yAPNCAZzIApIAB0cFBuZqDJh_DvV9G0M6GQorI3QpM7IfML3YPDbxQ4LDQuBOR3PsSSkNSmw2SqDAVm1CW0LfWPUcZTE7Ze0oZpPga70Wb9DhbQeJbYZrbrrDbv67dKfDh6OajdT6lD8Mlzp_nHJJnan2nwR7ojJmpumNvEBKvZ4Evh7Sw-srwDLj
 invalidation/heading-pseudo-class-in-has.html	72/72	
 	+	-lwS
@@ -967,8 +966,7 @@ invalidation/host-pseudo-class-in-has.html	2/4	nnptqCyu
 	F	After adding 'a' to #hos…bject2 color~tdu7
 invalidation/hover-active-pseudo-classes-when-ancestor-changes.html	0/2	47DE5OTg
 invalidation/input-in-range-in-has-with-readonly.html	4/4	0WbAKMFOhJYulL6K
-invalidation/input-pseudo-classes-in-has.html	9/10	0DHzBjwZLCyCM3eoW4MK_Vr8eU7SrHSnzyCe
-	F	:checked & :indeterminat…n on <input>~jFyj
+invalidation/input-pseudo-classes-in-has.html	10/10	0DHzBjwZLCyCM3eoW4MK_Vr8eU7SjFyjrHSnzyCe
 invalidation/insert-sibling-001.html	1/1	opXt
 invalidation/insert-sibling-002.html	1/1	rLl_
 invalidation/insert-sibling-003.html	1/1	slR1
@@ -1126,7 +1124,7 @@ invalidation/quirks-mode-stylesheet-dynamic-add-001.html	1/1	zk1H
 invalidation/selectorText-dynamic-001.html	1/1	Ouzh
 invalidation/sheet-going-away-001.html	1/1	GeZ1
 invalidation/sibling.html	7/7	FlzdRLHaRiX3WNdCZOi3aMKucCIa
-invalidation/subject-has-invalidation-with-display-none-anchor-element.html	0/1	WByK
+invalidation/subject-has-invalidation-with-display-none-anchor-element.html	1/1	WByK
 invalidation/typed-child-indexed-pseudo-classes-in-has.html	102/102	
 	+	-DVUGg8UL-
 	+	0CVN

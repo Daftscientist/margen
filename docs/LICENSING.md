@@ -97,12 +97,12 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 |---|---|---|---|---|
 | `animtimeline` (`crates/animtimeline`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 13 | 120 | 7 |
 | `axtree` (`crates/axtree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 13 | 75 | 16 |
-| `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)` | 18 | 152 | 5 |
+| `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)` | 18 | 152 | 9 |
 | `boxpaint` (`crates/boxpaint`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
 | `cssparse` (`crates/cssparse`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 11 | 1025 | 111 |
 | `cssstyle` (`crates/cssstyle`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 16 | 350 | 110 |
 | `docshot` (`crates/docshot`) | `MIT OR Apache-2.0` | 49 | 0 | 0 |
-| `domtree` (`crates/domtree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 17 | 929 | 393 |
+| `domtree` (`crates/domtree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 19 | 929 | 395 |
 | `engine-tests` (`crates/internal/engine-tests`) | `MIT OR Apache-2.0` | 7 | 0 | 0 |
 | `fontcore` (`crates/support/fontcore`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 14 | 54 | 19 |
 | `fontvalues` (`crates/internal/fontvalues`) | `LGPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 19 | 25 | 3 |
@@ -113,12 +113,12 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `leaf-compare` (`crates/internal/leaf-compare`) | `MIT OR Apache-2.0` | 5 | 0 | 0 |
 | `load-files` (`crates/adapters/load-files`) | `MIT OR Apache-2.0` | 4 | 0 | 0 |
 | `loader` (`crates/loader`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 25 | 0 | 2 |
-| `margen` (`crates/margen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 11 | 0 | 6 |
+| `margen` (`crates/margen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 13 | 0 | 6 |
 | `margen-abi` (`crates/internal/margen-abi`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 27 | 0 | 2 |
-| `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 351 | 0 | 44 |
+| `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 351 | 0 | 40 |
 | `margen-build` (`crates/internal/margen-build`) | `MIT OR Apache-2.0` | 6 | 0 | 0 |
-| `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 127 | 0 | 42 |
-| `margen-docs-programs` (`docs/site/programs/rust`) | `MIT OR Apache-2.0` | 28 | 0 | 0 |
+| `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 129 | 0 | 42 |
+| `margen-docs-programs` (`docs/site/programs/rust`) | `MIT OR Apache-2.0` | 30 | 0 | 0 |
 | `margen-examples` (`examples/rust`) | `MIT OR Apache-2.0` | 9 | 0 | 0 |
 | `margen-fonts` (`crates/support/margen-fonts`) | `CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 10 | 11 | 0 |
 | `margen-fuzz` (`fuzz`) | `MIT OR Apache-2.0` | 533 | 0 | 0 |

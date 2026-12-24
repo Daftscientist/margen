@@ -26,7 +26,7 @@ default = ["parts"]
 parts = ["dep:animtimeline", "dep:boxlayout", "dep:cssparse", "dep:cssstyle", "dep:domtree", "dep:html-to-png", "dep:markdom"]
 
 [[bin]]
-name = "measure"
+name = "layout-crate"
 required-features = ["parts"]
 
 [[bin]]

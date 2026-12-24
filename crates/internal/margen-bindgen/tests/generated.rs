@@ -150,6 +150,7 @@ fn each_group_is_written_to_the_crate_that_compiles_it() {
     assert_eq!(output_path("glue/dom.cpp"), "crates/domtree/webapi/glue/dom.cpp");
     assert_eq!(output_path("glue/glue/html.h"), "crates/markdom/webapi/glue/html.h");
     assert_eq!(output_path("rust/cssom.rs"), "crates/cssstyle/webapi/rust/cssom.rs");
+    assert_eq!(output_path("rust/cssom_view.rs"), "crates/boxlayout/webapi/rust/cssom_view.rs");
     // The shared runtime is the runtime group's, exported by domtree.
     assert_eq!(output_path("margen/common.h"), "crates/domtree/webapi/margen/common.h");
     assert_eq!(output_path("glue/MargenGlue.h"), "crates/domtree/webapi/glue/MargenGlue.h");

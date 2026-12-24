@@ -26,7 +26,7 @@ import threading
 import weakref
 from collections import deque
 from collections.abc import Mapping
-from ctypes import POINTER, byref, c_bool, c_char_p, c_int32, c_size_t, c_uint16, c_uint32, c_void_p
+from ctypes import POINTER, byref, c_bool, c_char_p, c_double, c_int32, c_size_t, c_uint16, c_uint32, c_void_p
 from pathlib import Path
 from types import BuiltinMethodType, FunctionType, MethodType, MethodWrapperType
 from typing import Any, Callable, Dict, Optional
@@ -313,6 +313,16 @@ class OptionalBool(ctypes.Structure):
     @classmethod
     def make(cls, value):
         return cls(False, False) if value is None else cls(True, bool(value))
+
+
+class OptionalF64(ctypes.Structure):
+    """`margen_optional_f64`."""
+
+    _fields_ = [("has_value", c_bool), ("value", c_double)]
+
+    @classmethod
+    def make(cls, value):
+        return cls(False, 0) if value is None else cls(True, number(value))
 
 
 def take_optional(value):

@@ -58,11 +58,14 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
     p.set_attribute("style", "margin-left: 1em").unwrap();
     assert_eq!(style.get_property_value("margin-left").unwrap(), "16px", "the declaration is live");
 
-    // Layout is refused, and Layout without Style says what to add.
+    // Layout runs on Style, in any order (tests/geometry.rs tests what it answers); without Style the error says what to
+    // add.
+    assert!(!styled.has_engine(Engine::Layout));
+    let laid_out = Window::new(WindowInit { engines: vec![Engine::Layout, Engine::Style], ..Default::default() }).unwrap();
+    assert!(laid_out.has_engine(Engine::Layout) && laid_out.has_engine(Engine::Style));
     let error = Window::new(WindowInit { engines: vec![Engine::Layout], ..Default::default() }).err().unwrap();
-    assert!(error.message.contains("Layout needs Style"), "{}", error.message);
-    let error = Window::new(WindowInit { engines: vec![Engine::Style, Engine::Layout], ..Default::default() }).err().unwrap();
     assert_eq!(error.name, "NotSupportedError");
+    assert!(error.message.contains("Layout needs Style: add MARGEN_ENGINE_STYLE"), "{}", error.message);
 
     // Nothing is fetched and no script runs: a linked style sheet does not apply, a script stays in the tree as text and
     // an event handler attribute stays an attribute.

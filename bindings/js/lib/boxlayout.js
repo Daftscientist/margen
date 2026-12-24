@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * Geometry: the `Layout` engine for `new Window({ engines: [new Style(), new Layout()] })`. The library does not run it yet: a
- * window asked for it throws a NotSupportedError.
+ * Geometry: the `Layout` engine for `new Window({ engines: [new Style(), new Layout()] })`. With it, elements answer
+ * `getBoundingClientRect()`, `offsetTop`, `clientWidth` and the other members about where they are.
  */
 
 const { Layout } = require('./index');

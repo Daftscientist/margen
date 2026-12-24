@@ -63,8 +63,9 @@ def rust_files(crate):
 
 
 def cxx_files(crate):
-    """The crate's own C++ around the engine code: shim/, cxx/, src/, and native/Source/WebCore/margen/."""
-    dirs = [crate / 'shim', crate / 'cxx', crate / 'src', crate / 'native' / 'Source' / 'WebCore' / 'margen']
+    """The crate's own C++ around the engine code: shim/, cxx/, src/, native/Source/WebCore/margen/ and native/Source/Margen/."""
+    dirs = [crate / 'shim', crate / 'cxx', crate / 'src', crate / 'native' / 'Source' / 'WebCore' / 'margen',
+            crate / 'native' / 'Source' / 'Margen']
     return sorted(p for d in dirs if d.is_dir() for p in d.rglob('*') if p.suffix in ('.cpp', '.cc', '.mm'))
 
 

@@ -58,6 +58,20 @@ pub enum Call {
     Glue { name: String },
 }
 
+/// What a member needs besides the DOM and styles. Either way the call can fail for a document of a window, so the function
+/// returns a status.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Geometry {
+    /// The document's layout, which the Layout engine keeps up to date.
+    Layout,
+    /// Something the Layout engine does not do yet; the text says what. The function fails instead of giving the answer of a
+    /// document that is not displayed.
+    RenderTree(&'static str),
+    /// What is at a point (the parameters `x` and `y`), which the Layout engine does not find yet either. Outside the
+    /// viewport the answer is known without looking: nothing.
+    HitTest,
+}
+
 #[derive(Clone, Debug)]
 pub struct Function {
     pub c_name: String,
@@ -81,6 +95,8 @@ pub struct Function {
     pub return_value_arg: Option<usize>,
     /// `[EnabledBySetting]`: the `settingsValues()` fields that must all be true (`A&B`), or any (`A|B`).
     pub setting: Option<(Vec<String>, bool)>,
+    /// The member reads or changes what only layout or a render tree knows.
+    pub geometry: Option<Geometry>,
     /// `[Conditional]` features that are on (the glue checks them at compile time).
     pub conditional: Vec<String>,
     /// The C function was renamed to avoid a collision; the header says so.
@@ -130,6 +146,44 @@ const GLUE_OVERRIDES: &[(&str, &str, &str)] = &[
     ("EventTarget", "dispatchEvent", "dispatchEvent"),
     ("Element", "shadowRoot", "openShadowRoot"),
 ];
+
+const NO_SCROLLING: Geometry = Geometry::RenderTree("the Layout engine does not scroll");
+
+/// The members that need the document laid out (CSSOM View), by interface.
+const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
+    (
+        "Element",
+        &[
+            "getClientRects",
+            "getBoundingClientRect",
+            "clientTop",
+            "clientLeft",
+            "clientWidth",
+            "clientHeight",
+            "scrollWidth",
+            "scrollHeight",
+        ],
+        Geometry::Layout,
+    ),
+    ("HTMLElement", &["offsetParent", "offsetTop", "offsetLeft", "offsetWidth", "offsetHeight"], Geometry::Layout),
+    ("Element", &["scroll", "scrollTo", "scrollBy", "scrollIntoView", "scrollIntoViewIfNeeded"], NO_SCROLLING),
+    ("Element", &["checkVisibility"], Geometry::RenderTree("the Layout engine does not answer visibility checks")),
+    ("Element", &["currentCSSZoom"], Geometry::RenderTree("the Layout engine does not answer the zoom of an element")),
+    ("HTMLImageElement", &["x", "y"], Geometry::RenderTree("the Layout engine does not answer the position of an image; use getBoundingClientRect()")),
+    ("Range", &["getClientRects", "getBoundingClientRect"], Geometry::RenderTree("the Layout engine does not answer the rectangles of a range")),
+    ("Document", &["elementFromPoint", "elementsFromPoint", "caretPositionFromPoint"], Geometry::HitTest),
+    ("ShadowRoot", &["elementFromPoint", "elementsFromPoint"], Geometry::HitTest),
+];
+
+/// `scrollTop` and `scrollLeft` can be read (0: nothing is scrolled) but not set.
+const SCROLL_POSITION: &[&str] = &["scrollTop", "scrollLeft"];
+
+fn geometry(iface: &str, member: &str, kind: FnKind) -> Option<Geometry> {
+    if iface == "Element" && SCROLL_POSITION.contains(&member) {
+        return Some(if kind == FnKind::Setter { NO_SCROLLING } else { Geometry::Layout });
+    }
+    GEOMETRY.iter().find(|(i, members, _)| *i == iface && members.contains(&member)).map(|(_, _, g)| *g)
+}
 
 /// Members the IDL declares but Margen's engine does not implement: their C++ went with the parts of WebKit Margen removed
 /// (timers, the HTML fragment parser entry points). Checked against WebCore's headers by the glue syntax check; each is
@@ -718,8 +772,9 @@ fn make_function(
         }
     };
 
+    let geometry = geometry(iface, idl_name, kind);
     let status = match kind {
-        FnKind::Getter => ext.has("GetterMayThrowException") || setting.is_some() || explicit_document,
+        FnKind::Getter => ext.has("GetterMayThrowException") || setting.is_some() || explicit_document || geometry.is_some(),
         _ => true,
     };
     let p = prefix(iface);
@@ -751,6 +806,7 @@ fn make_function(
         result_field: ext.get("ResultField").map(str::to_string),
         return_value_arg,
         setting,
+        geometry,
         conditional,
         renamed_from: None,
     })

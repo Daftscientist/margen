@@ -1,18 +1,29 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
-use domtree::Document;
+use margen::cssom::HtmlElementCssom;
+use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
+use margen::html::HtmlElement;
+use margen::{DomException, Engine, Window, WindowInit};
 
-fn main() {
-    let page = Document::new("about:blank");
-    cssstyle::set_viewport(&page, 800, 600);
-    markdom::parse_html_document(&page, "<!doctype html>
-        <style>body { margin: 20px } div { width: 50%; padding: 10px; height: 40px }</style>
-        <div>Lemon</div>").unwrap();
+const PAGE: &str = "<!doctype html>
+<style>body { margin: 20px } div { width: 50%; padding: 10px; height: 40px }</style>
+<div>Lemon</div>";
 
-    let layout = boxlayout::layout(&page).unwrap();
-    let div = page.node().query_selector("div").unwrap().unwrap();
-    let place = layout.box_geometry(&div).unwrap().border_box;
-    println!("at {}, {}", place.x, place.y);
-    println!("{} by {}", place.width, place.height);
+fn main() -> Result<(), DomException> {
+    let window = Window::new(WindowInit {
+        html: Some(PAGE.into()),
+        width: 800,
+        engines: vec![Engine::Style, Engine::Layout],
+        ..Default::default()
+    })?;
+    let div = window.document().query_selector("div")?.unwrap();
+    let place = div.get_bounding_client_rect()?;
+    println!("at {} {}", place.x(), place.y());
+    println!("{} by {}", place.width(), place.height());
+
+    let div = HtmlElement::downcast(&div).unwrap();
+    div.style().set_property("width", "100px", None)?;
+    println!("now {} wide", div.offset_width()?);
+    Ok(())
 }

@@ -7,18 +7,18 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 | Check | Runs on | What it checks |
 |---|---|---|
 | [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers and replay table match the result files |
-| Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot or GitHub Actions ([BUILDING.md](BUILDING.md)) | Each crate builds on its own and passes its Rust tests |
-| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners. From a checkout, on Depot or GitHub Actions | The whole engine: built, linked and tested end to end, as described below |
-| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml). From a checkout, on Depot | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
+| Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on GitHub Actions ([BUILDING.md](BUILDING.md)) | Each crate builds on its own and passes its Rust tests |
+| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners. From a checkout, on GitHub Actions | The whole engine: built, linked and tested end to end, as described below |
+| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml). From a checkout only [with Depot](BUILDING.md#depot-optional) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
 | [Examples workflow](../.github/workflows/examples.yml) | Every pull request, every push to `main`, on GitHub's runners | Every example in Rust, C, C++, Python and Bun runs against the engine, and prints what the documents show |
 | [Security workflow](../.github/workflows/security.yml) | Every night and by hand, on GitHub's runners; a short form on pull requests that change the fuzzers or their tools | The crates' tests under AddressSanitizer and UndefinedBehaviorSanitizer, and the fuzzers ([FUZZING.md](FUZZING.md#on-github-the-security-workflow)) |
 | [Release workflow](../.github/workflows/release.yml) | By hand, as a rehearsal that publishes nothing, and on a version tag | Every package of a release is built, installed in a clean image and run through the conformance suite ([DISTRIBUTION.md](DISTRIBUTION.md#rehearsing-a-release)) |
 
-The engine workflow with its script tests, and the bindings workflow's engine job, build C++ on GitHub's own runners, because the repository has no Depot credentials ([BUILDING.md](BUILDING.md#the-engine-workflow)). So do the examples, the fuzzers and the sanitizer runs, which need no secret either. Only the size measurements build on Depot and do not run on GitHub; [`scripts/size-report.py`](../scripts/size-report.py) runs them by hand.
+All of these build C++ on GitHub's own runners, with no secret ([BUILDING.md](BUILDING.md#the-engine-workflow)). The one exception is the Size workflow, whose size measurements still ask for Depot and so do not run ([SIZE.md](SIZE.md)).
 
 ## The engine job
 
-The crates hold the engine's C++ (each file in the one crate that owns it, the rest still in `webkit/`). The engine job puts it back together as one tree (as [`scripts/margen-vendor`](../scripts/margen-vendor) does), configures it with [`scripts/configure.sh`](../scripts/configure.sh) and builds it with CMake and Ninja in the image of [`.depot/engine.Dockerfile`](../.depot/engine.Dockerfile). A Depot builder keeps the build tree and the compiler cache; a GitHub runner starts without a build tree and gets the compiler cache back. Either way only what changed is compiled again. Then it runs, in order:
+The crates hold the engine's C++ (each file in the one crate that owns it, the rest still in `webkit/`). The engine job puts it back together as one tree (as [`scripts/margen-vendor`](../scripts/margen-vendor) does), configures it with [`scripts/configure.sh`](../scripts/configure.sh) and builds it with CMake and Ninja in the image of [`.depot/engine.Dockerfile`](../.depot/engine.Dockerfile). A GitHub runner starts without a build tree and gets the compiler cache back, so only what changed is compiled again. Then it runs, in order:
 
 | Step | What it runs | Passes when |
 |---|---|---|
@@ -32,22 +32,22 @@ A failed step fails the job; the steps after a failed build are skipped. Results
 
 ### On every pull request, not nightly
 
-The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) has its times on GitHub's runners, where a pull request runs it. On Depot's 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The LayoutTests take about 6 seconds: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner. The web-platform-tests subset is the longest test step: 92 to 132 seconds in three runs on GitHub's runners on 2026-12-23, 46 seconds before the tests of that day joined.
+The job is fast enough for every pull request: [BUILDING.md](BUILDING.md#times) has its times on GitHub's runners. The LayoutTests take about 6 seconds: 2 for the reftests, 2 for the render tree dumps, 2 for the test of their runner. The web-platform-tests subset is the longest test step: 92 to 132 seconds in three runs on GitHub's runners on 2026-12-23, 46 seconds before the tests of that day joined.
 
 ## Results
 
-Measured on 2026-12-22 by the engine job (the web-platform-tests on 2026-12-23), except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
+Measured by the engine job on 2026-12-24 (commit `aa79ccfe`), except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 24 programs build and link |
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 31,827 of 35,268 pass (90.2%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
-| Web-platform-tests, script tests under Bun | 206,482 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
+| Web-platform-tests, engine tests | 32,165 of 35,268 pass (91.2%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
+| Web-platform-tests, script tests under Bun | 206,740 of 322,898 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,525 of 41,488 applicable test files are enrolled (78.4%): 22,934 by the engine tests, and 9,591 more by the script tests |
-| LayoutTests reftests | 1,902 of 2,133 tests pass (89.2%) |
-| LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
+| LayoutTests reftests | 1,906 of 2,133 tests pass (89.4%) |
+| LayoutTests render tree dumps | 1,987 of 2,070 tests are exact (96.0%). 67 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
 ### Web-platform-tests subset, by area
 
@@ -98,7 +98,7 @@ Most failures are the engine's: WebKitGTK 2.54.3 is older than the tests at the 
 | `fast/replaced` | 1 | 3 |
 | `fast/selectors` | 14 | 15 |
 | `fast/table` | 73 | 75 |
-| `fast/text` | 322 | 405 |
+| `fast/text` | 326 | 405 |
 | `fast/transforms` | 4 | 4 |
 | `svg` | 410 | 451 |
 
@@ -129,13 +129,13 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | | Conformance: the engine tests | The script tests |
 |---|---|---|
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
-| What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. Its `Window` has no layout and no running animations yet |
+| What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the `Style` engine only, without layout, and has no running animations yet |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 31,711 of 35,268 (89.9%) | 206,482 of 322,804 (64.0%) |
+| Result | 32,165 of 35,268 (91.2%) | 206,740 of 322,898 (64.0%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 
-**The two are never added together.** There are about 14 times as many script tests, and they run on a smaller build. A sum would mostly say how far the `Window` has got, and would hide a change in the engine. Why script tests fail is [counted below](#running-a-page-under-bun). A page that cannot run at all in Margen's window is not enrolled, and so does not lower the result; coverage is what shows it.
+**The two are never added together.** There are about 9 times as many script tests, and they run on a smaller build. A sum would mostly say how far the `Window` has got, and would hide a change in the engine. Why script tests fail is [counted below](#running-a-page-under-bun). A page that cannot run at all in Margen's window is not enrolled, and so does not lower the result; coverage is what shows it.
 
 **Coverage** is how much of WPT Margen runs: the enrolled test files, divided by the applicable test files. It is one figure for both kinds of test: a file counts once, when at least one of its tests is enrolled in either. The *applicable* files are the tests of WPT in the directories that Margen implements, or will implement in the first goal and painting. The results can be raised by fixing the engine or by letting the `Window` reach more of it, and coverage by enrolling more tests; a run that passes everything it has still has a low coverage when it has little.
 
@@ -212,9 +212,9 @@ scripts/verify/wpt-bun/margen-wpt-bun --keep                   # also bring back
 scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also bring back new expected results (tests/wpt/README.md)
 ```
 
-That command builds on [Depot](BUILDING.md#depot), also when `MARGEN_BUILDER` is not set. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test that passed does not, when a listed test or page is missing, or when a language differs from Bun.
+That command builds on [Depot](BUILDING.md#depot-optional) only, so it needs an account; without one, open a pull request. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test that passed does not, when a listed test or page is missing, or when a language differs from Bun.
 
-**On GitHub** the [engine workflow](../.github/workflows/engine.yml) runs the same steps ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores where the Depot builder has 64, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the expected results. To run it on a branch that has no pull request: `gh workflow run engine.yml --ref BRANCH`. `MARGEN_BUILDER=gha` does not start it from a checkout, as it does for `margen-build` and `margen-engine`: the command says so and stops.
+**On GitHub** the [engine workflow](../.github/workflows/engine.yml) runs the same steps ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the expected results. To run it on a branch that has no pull request: `gh workflow run engine.yml --ref BRANCH`. `MARGEN_BUILDER=gha` does not start it from a checkout, as it does for `margen-build` and `margen-engine`: the command says so and stops.
 
 The engine job has no Bun. It says that it does not check the script tests, and compares the engine tests only.
 
@@ -233,20 +233,20 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-22, 12,037 pages were run and 9,591 enrolled, with 322,804 cases, of which 206,498 pass. Of the other pages, 1,760 came to no result and 686 did not test the engine. The run sorts the 116,306 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
+In the run of 2026-12-23, 12,037 pages were run and 9,591 enrolled, with 322,898 cases, of which 206,740 pass. Of the other pages, 1,760 came to no result and 686 did not test the engine. The run sorts the 116,158 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
 
 | Why cases do not pass | Cases | Share | Pages |
 |---|---:|---:|---:|
-| Animations and transitions do not run in the window | 46,217 | 39.7% | 958 |
-| The window has no layout, so no positions and sizes | 21,633 | 18.6% | 2,169 |
-| The engine gave another answer than the test expects | 21,313 | 18.3% | 2,381 |
+| Animations and transitions do not run in the window | 46,235 | 39.8% | 958 |
+| The window has no layout, so no positions and sizes | 21,859 | 18.8% | 2,230 |
+| The engine gave another answer than the test expects | 20,921 | 18.0% | 2,305 |
 | An interface or member is not in the C interface yet | 20,885 | 18.0% | 1,687 |
 | Timed out, or never started because an earlier test did not end | 3,519 | 3.0% | 201 |
 | Needs a document in a frame or another window | 1,356 | 1.2% | 61 |
 | Switched off by a setting of the engine | 1,083 | 0.9% | 62 |
 | The page itself ended with an error or ran out of time | 300 | 0.3% | 300 |
 
-Animations and layout are parts of the engine that the `Window` of `libmargen` does not reach yet; the whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer.
+Running animations are a part of the engine that the `Window` of `libmargen` does not reach yet. Layout it does reach, with the `Layout` engine in its list, but the script tests still run with `Style` only ([STUBS.md](STUBS.md#the-layout-engine-on-the-window-2026-12-22)). The whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer.
 
 ### The trace
 
@@ -336,7 +336,7 @@ The reference tests do not depend on the fonts installed: the runners use Margen
 
 ## Running it yourself
 
-`scripts/margen-engine` runs the same job from a checkout. It runs on Depot or on GitHub Actions ([BUILDING.md](BUILDING.md)), and writes the results to `build/.margen-engine/result/`.
+`scripts/margen-engine` runs the same job from a checkout. It runs on GitHub Actions ([BUILDING.md](BUILDING.md)), and writes the results to `build/.margen-engine/result/`.
 
 ```bash
 scripts/margen-engine                              # every step, as CI runs it

@@ -70,9 +70,14 @@ namespace WebCore {
 
 static FloatRect calculateDocumentMarkerBounds(const InlineIterator::TextBoxIterator&, const MarkedText&);
 
-static std::optional<bool> emphasisMarkExistsAndIsAbove(const RenderText& renderer, const Style::ComputedStyle& style)
+struct EmphasisMarkPlacement {
+    bool isAbove { true };
+    // The ruby annotation on the same side, which the marks are drawn outside of (CSS Text Decoration 3, 3.4).
+    float annotationHeight { 0 };
+};
+
+static std::optional<EmphasisMarkPlacement> emphasisMarkPlacement(const RenderText& renderer, const Style::ComputedStyle& style)
 {
-    // This function returns true if there are text emphasis marks and they are suppressed by ruby text.
     if (style.textEmphasisStyle().isNone())
         return { };
 
@@ -95,12 +100,11 @@ static std::optional<bool> emphasisMarkExistsAndIsAbove(const RenderText& render
     };
 
     if (auto* annotation = findRubyAnnotation()) {
-        // The emphasis marks are suppressed only if there is a ruby annotation box on the same side and it is not empty.
         if (annotation->hasContentfulInlineLine() && isAbove == (annotation->style().rubyPosition() == RubyPosition::Over))
-            return { };
+            return EmphasisMarkPlacement { isAbove, annotation->logicalHeight().toFloat() };
     }
 
-    return isAbove;
+    return EmphasisMarkPlacement { isAbove };
 }
 
 struct ShapedContent {
@@ -667,10 +671,13 @@ void TextBoxPainter::paintForeground(const StyledMarkedText& markedText)
     const FontCascade& font = fontCascade();
 
     float emphasisMarkOffset = 0;
-    auto emphasisExistsAndIsAbove = emphasisMarkExistsAndIsAbove(m_renderer, m_style);
-    auto& emphasisMark = emphasisExistsAndIsAbove ? m_style->textEmphasisStyle().markString() : nullAtom();
-    if (!emphasisMark.isEmpty())
-        emphasisMarkOffset = *emphasisExistsAndIsAbove ? -font.metricsOfPrimaryFont().ascent()  - font.emphasisMarkDescent(emphasisMark) : font.metricsOfPrimaryFont().descent() + font.emphasisMarkAscent(emphasisMark);
+    auto placement = emphasisMarkPlacement(m_renderer, m_style);
+    auto& emphasisMark = placement ? m_style->textEmphasisStyle().markString() : nullAtom();
+    if (!emphasisMark.isEmpty()) {
+        emphasisMarkOffset = placement->isAbove
+            ? -font.metricsOfPrimaryFont().ascent() - placement->annotationHeight - font.emphasisMarkDescent(emphasisMark)
+            : font.metricsOfPrimaryFont().descent() + placement->annotationHeight + font.emphasisMarkAscent(emphasisMark);
+    }
 
     TextPainter textPainter {
         context,

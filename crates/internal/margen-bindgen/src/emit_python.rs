@@ -16,7 +16,7 @@ use crate::idl::Value;
 use crate::model::Model;
 use crate::naming;
 use crate::plan::{FnKind, Function, Param, Plan};
-use crate::scope::{needs_document_of_event, Scope};
+use crate::scope::{differs_in_count, is_beginning_of, needs_document_of_event, Scope};
 use crate::types::{Ty, Union};
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -326,12 +326,14 @@ pub(crate) fn doc(f: &Function) -> String {
 fn method(o: &mut String, s: &Scope, name: &str, fs: &[&Function]) {
     let constructor = fs[0].kind == FnKind::Constructor;
     let longest = fs.last().expect("a method has a function");
+    if let [options, values] = fs {
+        if !constructor && !values.is_static && !is_beginning_of(options, values) && differs_in_count(options, values) && options.params.len() == 1 && keyword_dictionary(options).is_some() {
+            return options_or_values(o, name, options, values);
+        }
+    }
     for f in &fs[..fs.len() - 1] {
         // The dispatch reads the longest overload's names, so the shorter ones must be its beginning.
-        assert!(
-            f.params.iter().zip(&longest.params).all(|(a, b)| a.ty == b.ty) && f.params.len() < longest.params.len(),
-            "{name}: these overloads need a dispatch by type, which emit_python does not write"
-        );
+        assert!(is_beginning_of(f, longest), "{name}: these overloads need a dispatch by type, which emit_python does not write");
     }
     let common = fs[0].params.len();
     let mut params = parameters(s, longest, false, common);
@@ -370,6 +372,24 @@ fn method(o: &mut String, s: &Scope, name: &str, fs: &[&Function]) {
     }
 }
 
+/// A method that takes either an options dictionary, which is keyword arguments in Python, or plain values:
+/// `scroll(top=100)` and `scroll(0, 100)`.
+fn options_or_values(o: &mut String, name: &str, options: &Function, values: &Function) {
+    let names: Vec<String> = values.params.iter().map(|p| param_name(values, p)).collect();
+    let parameters = names.iter().map(|n| format!("{n}=MISSING")).collect::<Vec<_>>().join(", ");
+    let test = |joint: &str| names.iter().map(|n| format!("{n} is MISSING")).collect::<Vec<_>>().join(joint);
+    let _ = writeln!(o, "\n    def {}(self, {parameters}, **options):", method_name(name));
+    let _ = writeln!(o, "        \"\"\"{}; {}\"\"\"", doc(options), doc(values));
+    let _ = writeln!(o, "        if {}:", test(" and "));
+    call(o, options, "            ", false);
+    if options.ret == Ty::Undefined {
+        o.push_str("            return\n");
+    }
+    let _ = writeln!(o, "        if options or {}:", test(" or "));
+    let _ = writeln!(o, "            raise TypeError(\"{} takes {}, or keyword arguments\")", method_name(name), names.join(" and "));
+    call(o, values, "        ", false);
+}
+
 pub(crate) fn method_name(web: &str) -> String {
     match web {
         "toString" => "__str__".into(),
@@ -393,9 +413,9 @@ fn converter(t: &Ty) -> String {
 
 fn abi_module(s: &Scope) -> String {
     let mut o = String::new();
-    let _ = writeln!(o, "\"\"\"The C ABI of the web APIs for ctypes: the structs of margen/dom.h, html.h and cssom.h and the signature of every function.\n\n{}\n\"\"\"\n", emit_c::BANNER);
+    let _ = writeln!(o, "\"\"\"The C ABI of the web APIs for ctypes: the structs of the web API's headers (margen/dom.h and the others) and the signature of\nevery function.\n\n{}\n\"\"\"\n", emit_c::BANNER);
     o.push_str("import ctypes\nfrom ctypes import c_bool, c_double, c_int16, c_int32, c_size_t, c_uint16, c_uint32, c_void_p\n\n");
-    o.push_str("from ._runtime import Array, OptionalBool, OptionalU32, OwnedString, Slice, Str\n");
+    o.push_str("from ._runtime import Array, OptionalBool, OptionalF64, OptionalU32, OwnedString, Slice, Str\n");
     let mut structs: BTreeMap<String, String> = BTreeMap::new();
     let mut unions: Vec<(String, Vec<(String, String)>)> = Vec::new();
     for (u, (input, out)) in &s.unions {
@@ -537,9 +557,9 @@ from typing import Callable, Literal
 from . import _web_abi as abi
 from ._css_properties import CSSPropertyAttributes
 from ._runtime import (
-    MISSING, Array, Callback, CallbackInterface, Dictionary, Enumeration, Handle, Library, Named, OptionalBool, OptionalU32, OwnedString, UnionType,
-    check, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, number, number_slice_arg, optional_handle_arg, optional_str_arg, str_arg,
-    str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
+    MISSING, Array, Callback, CallbackInterface, Dictionary, Enumeration, Handle, Library, Named, OptionalBool, OptionalF64,
+    OptionalU32, OwnedString, UnionType, check, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, number, number_slice_arg,
+    optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
 
 _c = Library(abi.SIGNATURES)
@@ -828,6 +848,7 @@ mod tests {
         assert_eq!(ident("is"), "is_");
         assert_eq!(struct_class("margen_event_init"), "EventInitC");
         assert_eq!(ctype("margen_optional_u32"), "OptionalU32");
+        assert_eq!(ctype("margen_optional_f64"), "OptionalF64");
         assert_eq!(ctype("margen_node_or_string_slice"), "Slice");
     }
 }

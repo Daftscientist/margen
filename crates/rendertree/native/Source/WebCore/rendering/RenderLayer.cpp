@@ -79,6 +79,7 @@
 #include "ReferencedSVGResources.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBoxInlines.h"
+#include "RenderChildIterator.h"
 #include "RenderDescendantIterator.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
@@ -1170,6 +1171,8 @@ void RenderLayer::collectLayers(std::unique_ptr<Vector<RenderLayer*>>& positiveZ
     bool isStacking = isStackingContext();
     bool layerOrDescendantsAreVisible = m_hasVisibleContent || m_alwaysIncludedInZOrderLists || m_hasVisibleDescendant || m_hasAlwaysIncludedInZOrderListsDescendants;
     layerOrDescendantsAreVisible |= viewHost().hasEverSetVisibilityAdjustment();
+    // An SVG filter can paint something for an element that is hidden: a flood, for example.
+    layerOrDescendantsAreVisible |= renderer().style().filter().hasReferenceFilter();
     // Normal flow layers are just painted by their enclosing layers, so they don't get put in zorder lists.
     if (!isNormalFlowOnly()) {
         if (layerOrDescendantsAreVisible) {
@@ -3991,6 +3994,26 @@ bool RenderLayer::intersectsDamageRect(const LayoutRect& layerBounds, const Layo
     return boundingBox(rootLayer, offsetFromRoot).intersects(damageRect);
 }
 
+// What the boxes on the lines of an inline element show outside of themselves. The overflow of its lines does not have it.
+static LayoutRect visualOverflowOfAtomicInlineBoxes(const RenderInline& renderer, WritingMode writingMode)
+{
+    LayoutRect result;
+    for (CheckedRef child : childrenOfType<RenderElement>(renderer)) {
+        if (CheckedPtr inlineChild = dynamicDowncast<RenderInline>(child.get())) {
+            if (!inlineChild->hasSelfPaintingLayer())
+                result.unite(visualOverflowOfAtomicInlineBoxes(*inlineChild, writingMode));
+            continue;
+        }
+        CheckedPtr box = dynamicDowncast<RenderBox>(child.get());
+        if (!box || !box->isInline() || box->hasSelfPaintingLayer())
+            continue;
+        auto overflow = box->visualOverflowRectForPropagation(writingMode);
+        overflow.moveBy(box->location());
+        result.unite(overflow);
+    }
+    return result;
+}
+
 LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> flags) const
 {
     // There are three special cases we need to consider.
@@ -4003,8 +4026,10 @@ LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> fla
     // as part of our bounding box.  We do this because we are the responsible layer for both hit testing and painting those
     // floats.
     LayoutRect result;
-    if (CheckedPtr renderInline = dynamicDowncast<RenderInline>(renderer()); renderInline && renderer().isInline())
+    if (CheckedPtr renderInline = dynamicDowncast<RenderInline>(renderer()); renderInline && renderer().isInline()) {
         result = renderInline->linesVisualOverflowBoundingBox();
+        result.unite(visualOverflowOfAtomicInlineBoxes(*renderInline, renderInline->containingBlock()->writingMode()));
+    }
     else if (CheckedPtr modelObject = dynamicDowncast<RenderSVGModelObject>(renderer()))
         result = modelObject->visualOverflowRectEquivalent();
     else if (CheckedPtr tableRow = dynamicDowncast<RenderTableRow>(renderer())) {

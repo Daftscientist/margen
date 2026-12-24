@@ -15,7 +15,7 @@ use crate::emit_c;
 use crate::idl::Value;
 use crate::naming;
 use crate::plan::{FnKind, Function, Param};
-use crate::scope::{needs_document_of_event, runs_no_callback, Scope};
+use crate::scope::{differs_in_count, is_beginning_of, needs_document_of_event, runs_no_callback, Scope};
 use crate::types::{Ty, Union};
 use std::fmt::Write;
 
@@ -68,6 +68,7 @@ fn kind(c: &str) -> String {
         "margen_str" => "str",
         "margen_string" => "string",
         "margen_optional_u32" => "optional_u32",
+        "margen_optional_f64" => "optional_f64",
         "margen_optional_bool" => "optional_bool",
         c if c.ends_with("_slice") => "slice",
         c if c.ends_with("_array") => "array",
@@ -108,6 +109,8 @@ fn arg(t: &Ty, x: &str, omittable: bool) -> String {
             "u16" => format!("{x} & 0xffff"),
             k => unreachable!("no parameter is an {k}"),
         },
+        Ty::Float { .. } if nullable => format!("rt.optionalF64({x} ?? undefined)"),
+        Ty::Float { .. } if omittable => format!("rt.optionalF64({x})"),
         Ty::Float { .. } => format!("Number({x})"),
         Ty::Interface(n) if optional => format!("rt.optionalHandle({x}, {n})"),
         Ty::Interface(n) => format!("rt.handle({x}, {n})"),
@@ -277,7 +280,7 @@ fn method(o: &mut String, name: &str, fs: &[&Function]) {
     let longest = fs.last().expect("a method has a function");
     for f in &fs[..fs.len() - 1] {
         assert!(
-            f.params.iter().zip(&longest.params).all(|(a, b)| a.ty == b.ty) && f.params.len() < longest.params.len(),
+            is_beginning_of(f, longest) || differs_in_count(f, longest),
             "{name}: these overloads need a dispatch by type, which emit_js does not write"
         );
     }
@@ -502,8 +505,8 @@ fn abi_module(s: &Scope) -> String {
         r#"'use strict';
 
 /**
- * The C ABI of the web APIs for library.js: the structs of margen/dom.h, html.h and cssom.h and the signature of every
- * function. The kinds are explained in layout.js and library.js.
+ * The C ABI of the web APIs for library.js: the structs of the web API's headers (margen/dom.h and the others) and the
+ * signature of every function. The kinds are explained in layout.js and library.js.
  *
  * {}
  */

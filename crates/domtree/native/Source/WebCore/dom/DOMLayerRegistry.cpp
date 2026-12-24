@@ -40,6 +40,7 @@
 #include "FormControlTheme.h"
 #include "HTMLDocument.h"
 #include "NodeDocument.h"
+#include "NullDocumentLayoutQueries.h"
 #include "Position.h"
 #include "SimpleRange.h"
 #include "StyleSheet.h"
@@ -226,6 +227,7 @@ public:
     Token beginPseudoClassChangeAnyValue(Element&, CSSSelector::PseudoClass) final { return 0; }
     Token beginPseudoClassChanges(Element&, std::initializer_list<std::pair<CSSSelector::PseudoClass, bool>>) final { return 0; }
     Token beginPseudoClassChangesAnyValue(Element&, std::initializer_list<CSSSelector::PseudoClass>) final { return 0; }
+    Token beginPseudoClassChangeWithoutRenderTree(Element&) final { return 0; }
     Token beginAttributeChange(Ref<Element>&&, const QualifiedName&, const AtomString&, const AtomString&) final { return 0; }
     Token beginClassChange(Ref<Element>&&, const SpaceSplitString&, const SpaceSplitString&) final { return 0; }
     Token beginIdChange(Ref<Element>&&, const AtomString&, const AtomString&) final { return 0; }
@@ -433,6 +435,7 @@ public:
     const Style::ComputedStyle& initialStyle(const Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     void invalidateCachedInitialStyle(Document&) final { }
     void evaluateMediaQueries(Document&) final { }
+    uint64_t computedStyleGeneration(Document&) final { return 0; }
     MediaQueryMatcher& mediaQueryMatcher(Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
     DOMSVGStyleLayer& svg() final { return m_svg; }
@@ -444,94 +447,6 @@ private:
     NullComputedStyleFacts m_facts;
     NullDocumentUpdateDriver m_updateDriver;
     NullDOMSVGStyleLayer m_svg;
-};
-
-class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
-public:
-    bool resizeObservationSizes(Element&, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final { content = { }; logicalContent = { }; border = { }; return true; }
-    LayoutPoint resizeObservationLocation(Element&) final { return { }; }
-    void dumpResizeObservationTarget(WTF::TextStream&, Element&) final {  }
-    bool isBlockRenderer(const Node&) final { return false; }
-    bool isVisibleTextRenderer(const Node&) final { return false; }
-    bool isReplacedRenderer(const Node&) final { return false; }
-    FloatRect clippedOverflowRectForRepaint(const Node&) final { return { }; }
-    Vector<FloatRect> markerRects(Node&, const SimpleRange&) final { return { }; }
-    void updateMainFrameLayoutForMarkers(Document&) final {  }
-    std::unique_ptr<DocumentMarkerFrame> markerFrame(Document&) final { return nullptr; }
-    IntRect imageOverlayContainerRect(HTMLElement&) final { return { }; }
-
-    int offsetLeft(Element&) final { return 0; }
-    int offsetTop(Element&) final { return 0; }
-    int offsetWidth(Element&) final { return 0; }
-    int offsetHeight(Element&) final { return 0; }
-    Element* offsetParent(Element&) final { return nullptr; }
-    int clientLeft(Element&) final { return 0; }
-    int clientTop(Element&) final { return 0; }
-    int clientWidth(Element&) final { return 0; }
-    int clientHeight(Element&) final { return 0; }
-    int scrollLeft(Element&) final { return 0; }
-    int scrollTop(Element&) final { return 0; }
-    void setScrollLeft(Element&, int) final { }
-    void setScrollTop(Element&, int) final { }
-    int scrollWidth(Element&) final { return 0; }
-    int scrollHeight(Element&) final { return 0; }
-    double currentCSSZoom(Element&) final { return 1.0; }
-    FloatRect boundingClientRect(Element&) final { return { }; }
-    Ref<DOMRectList> clientRects(Element&) final { return DOMRectList::create(); }
-    IntRect boundingBoxInRootViewCoordinates(const Element&) const final { return { }; }
-    std::optional<FrameIdentifier> rootFrameID(const Document&) const final { return std::nullopt; }
-    // Element::absoluteEventBounds's no-renderer path: both flags are cleared before the empty rect is returned.
-    LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final
-    {
-        boundsIncludeAllDescendantElements = false;
-        includesFixedPositionElements = false;
-        return { };
-    }
-    RefPtr<Node> nodeFromPoint(TreeScope&, const LayoutPoint&, LayoutPoint*, HitTestSource) final { return nullptr; }
-    Vector<Ref<Element>> elementsFromPoint(TreeScope&, double, double, HitTestSource) final { return { }; }
-    std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint&, HitTestSource) final { return std::nullopt; }
-    Ref<DOMRectList> clientRects(const Range&) final { return DOMRectList::create(); }
-    Ref<DOMRect> boundingClientRect(const Range&) final { return DOMRect::create(); }
-    Ref<DOMRect> boundingClientRect(const SimpleRange&) final { return DOMRect::create(); }
-    LayoutRect absoluteBoundingRect(Node&, bool* isReplaced) final
-    {
-        *isReplaced = false;
-        return { };
-    }
-    MouseEventRelativeLocation mouseEventRelativeLocation(Node&, const DoublePoint&, float, const MouseEventRelativeLocation& defaults) final { return defaults; }
-    FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
-    FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
-    LayoutSize imageSizeForElement(const Element&, CachedImage& image, float multiplier) final { return image.imageSize({ }, multiplier); }
-    LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage& image, float density) final { return image.unclampedImageSize({ }, 1.0f, CachedImage::IntrinsicSize, density); }
-    std::optional<IntSize> contentBoxSizeAdjustedForZoom(const Element&) final { return std::nullopt; }
-    std::optional<float> contentBoxWidth(const Element&) final { return std::nullopt; }
-    LayoutSize absoluteOutlineSize(const Node&) final { return { }; }
-    float usedZoom(const Node&) final { return 1; }
-    Element* tableCellAbove(const Element&) final { return nullptr; }
-    bool haveSameOutOfFlowAncestor(const Node&, const Node&) final { return true; }
-    std::optional<IntSize> visibleViewSize(Document&) final { return std::nullopt; }
-    void setViewScrollPosition(Document&, const IntPoint&) final { }
-    bool frameViewNeedsLayout(const Document&) final { return false; }
-    std::optional<ViewScrollGeometry> viewScrollGeometry(const Document&) final { return std::nullopt; }
-    IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
-    std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
-    std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final { return std::nullopt; }
-    std::optional<SliderThumbPosition> sliderThumbPositionFromPoint(Element&, Element&, Element&, const LayoutPoint&) final { return std::nullopt; }
-    std::optional<SpinButtonPointerHit> spinButtonPointerHit(Element&, const DoublePoint&) final { return std::nullopt; }
-    float spinButtonDecorationWidth(Element&, float) final { return 0; }
-    bool resetTextFieldInnerScrollOnBlur(Element&, Element&) final { return false; }
-    std::optional<Vector<SoftLineBreakPosition>> softLineBreakPositions(Element&) final { return std::nullopt; }
-    std::optional<String> renderedTextOfFirstText(Element&) final { return std::nullopt; }
-    bool hasNonEmptyBorderBoxHeight(const Node&) final { return false; }
-    std::optional<FloatSize> containingBlockBorderBoxOrigin(Element&) final { return std::nullopt; }
-    void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) final { }
-    void scrollIntoViewAligned(Element&, bool) final { }
-    void scrollIntoViewIfNeeded(Element&, bool) final { }
-    void scrollIntoViewIfNotVisible(Element&, bool, AllowScrollingOverflowHidden) final { }
-    void scrollBoxTo(Element&, const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) final { }
-    String innerTextOfContents(Element& element) final { return element.textContent(true); }
-    IntRect boundsInRootViewSpace(Element&) final { return { }; }
-    IntRect screenRect(const Element&) const final { return { }; }
 };
 
 // RenderTheme's base-class answers, which are what a page without a platform theme gets: the constants of
@@ -708,6 +623,9 @@ public:
     }
 };
 
+// Answers layout questions for the documents it knows, when no render layer is registered (registerLayoutQueries).
+DOMLayerRegistry::LayoutQueriesProvider registeredLayoutQueries;
+
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) final
@@ -726,7 +644,14 @@ public:
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
     void suspendWidgetHierarchyUpdates() final { }
     void resumeWidgetHierarchyUpdates() final { }
-    DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
+    DocumentLayoutQueries& layoutQueries(Document& document) final
+    {
+        if (registeredLayoutQueries) {
+            if (auto* queries = registeredLayoutQueries(document))
+                return *queries;
+        }
+        return m_layoutQueries;
+    }
     FormControlTheme& formControlTheme() final { return FormControlThemeBase::baseTheme(); }
     DOMSVGRenderLayer& svg() final { return m_svg; }
     FormControlRendererOperations& formControlRenderers() final { return m_formControlRenderers; }
@@ -902,6 +827,12 @@ void DOMLayerRegistry::registerRenderLayer(DOMRenderLayer& layer)
 {
     ASSERT(!registeredRenderLayer || registeredRenderLayer == &layer);
     registeredRenderLayer = &layer;
+}
+
+void DOMLayerRegistry::registerLayoutQueries(LayoutQueriesProvider provider)
+{
+    ASSERT(!registeredLayoutQueries || registeredLayoutQueries == provider);
+    registeredLayoutQueries = provider;
 }
 
 void DOMLayerRegistry::registerAnimationLayer(DOMAnimationLayer& layer)

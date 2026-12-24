@@ -201,6 +201,17 @@ void RecorderImpl::drawFilteredImageBuffer(ImageBuffer* sourceImage, const Float
     m_items.append(DrawFilteredImageBuffer(sourceImage, sourceImageRect, filter));
 }
 
+void RecorderImpl::captureBackdrop(Filter& filter, const FloatRect& area, const FloatBoxExtent& mirroredMargin)
+{
+    m_items.append(CaptureBackdrop(filter, area, mirroredMargin));
+}
+
+void RecorderImpl::drawBackdrop(const Path& shape)
+{
+    appendStateChangeItemIfNecessary();
+    m_items.append(DrawBackdrop(shape));
+}
+
 void RecorderImpl::drawGlyphs(const PaintFont& paintFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& localAnchor, FontSmoothingMode smoothingMode)
 {
     if (decomposeDrawGlyphsIfNeeded(paintFont, glyphs, advances, localAnchor, smoothingMode))

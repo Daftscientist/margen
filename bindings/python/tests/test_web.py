@@ -177,6 +177,34 @@ class Engine(Common):
         with self.assertRaises(TypeError):
             field.set_range_text()
 
+    def test_scrolling_takes_options_or_two_numbers(self):
+        """A window does not scroll yet, so a call that is right ends in NotSupportedError, and one that is not in TypeError."""
+        for method in (self.card.scroll, self.card.scroll_to, self.card.scroll_by):
+            for call in (method, lambda: method(top=5), lambda: method(behavior="smooth", left=1), lambda: method(0, 5), lambda: method(y=5, x=0)):
+                with self.assertRaises(margen.NotSupportedError):
+                    call()
+            for call in (lambda: method(5), lambda: method(y=5), lambda: method(0, 5, behavior="smooth"), lambda: method("a", 5), lambda: method(up=1)):
+                with self.assertRaises(TypeError):
+                    call()
+
+    def test_geometry_needs_the_layout_engine(self):
+        with self.assertRaisesRegex(margen.NotSupportedError, "MARGEN_ENGINE_LAYOUT"):
+            self.card.get_bounding_client_rect()
+        with self.assertRaisesRegex(margen.NotSupportedError, "MARGEN_ENGINE_LAYOUT"):
+            self.card.offset_top
+
+    def test_matrices(self):
+        """Numbers that may be left out: `scale(2)` is not `scale(2, 0)`."""
+        matrix = margen.DOMMatrix(self.document, [1, 0, 0, 1, 10, 20])
+        self.assertEqual((matrix.e, matrix.f, matrix.is_2d), (10, 20, True))
+        parts = lambda m: (m.a, m.b, m.c, m.d, m.e, m.f)   # noqa: E731
+        self.assertEqual(parts(matrix.scale(2)), (2, 0, 0, 2, 10, 20))
+        self.assertEqual(parts(matrix.scale(2, 3)), (2, 0, 0, 3, 10, 20))
+        self.assertEqual(parts(matrix.scale(2, 3, 1, 1, 1)), (2, 0, 0, 3, 9, 18))
+        self.assertEqual([round(x, 9) for x in parts(matrix.rotate(90))], [0, 1, -1, 0, 10, 20])
+        self.assertEqual([round(x, 9) for x in parts(matrix.rotate(0, 0, 90))], [0, 1, -1, 0, 10, 20])
+        self.assertEqual(margen.DOMMatrix(self.document, "translate(5px, 6px)").e, 5)
+
     def test_unions_and_enumerations(self):
         card = self.card
         self.assertIs(card.hidden, False)
@@ -351,6 +379,15 @@ holder.itself, holder.document = holder, document
 
     # What the engine does not free yet, in any language. Each runs in a process of its own, because what it leaves behind
     # would fail the tests after it. When the engine is fixed the test succeeds unexpectedly: then remove its mark.
+
+    def test_a_quad_takes_four_corners(self):
+        """The last one is a corner like the others, not the call's options."""
+        corners = [{"x": 1, "y": 2}, {"x": 11, "y": 3}, {"x": 12, "y": 23}, {"x": 4, "y": 25}]
+        for quad in (web.DOMQuad(*corners), web.DOMQuad(p4=corners[3], p1=corners[0], p2=corners[1], p3=corners[2])):
+            self.assertEqual([{"x": p.x, "y": p.y} for p in (quad.p1, quad.p2, quad.p3, quad.p4)], corners)
+        self.assertEqual(web.DOMQuad().p4.x, 0)
+        with self.assertRaises(TypeError):
+            web.DOMQuad(corners[0], x=1)
 
     def left_behind(self, html, statement):
         program = (f"import sys; sys.path[:0] = [{str(Path(__file__).parent)!r}]\n"

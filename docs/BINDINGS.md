@@ -563,7 +563,7 @@ let png = margen_pixpaint::rasterize(&margen_paintlist::record(&card)?, 2.0)?.to
 | Bun | 10 to 20 ns | `bun:ffi` compiles each binding to a direct call; numbers and handles pass as plain values, strings as pointer and length. A few lines of C that Bun compiles when the package loads make several calls of the library in one. |
 | Node | 20 to 40 ns | A Node-API addon; hot getters use V8 Fast API calls where Node exposes them. |
 
-Where they stand (2026-12-24), for a simple getter and without the hand-over: all but Node, which has only a first part of the API, meet the target. Reading a number takes 10 ns in C and 29 ns in Python and in Bun, so each language adds 19 ns. A string adds 20 ns in Python and 66 ns in Bun, which has to copy it into a JavaScript string. In a Bun program the hand-over to the engine's thread always comes on top, some microseconds. All measurements are in [bindings/README.md](../bindings/README.md#cost-of-a-call), and what is left in [STUBS.md](STUBS.md#calls-from-python-and-bun-2026-12-24).
+Where they stand (2026-12-24), for a simple getter and without the hand-over: all but Node, which has only a first part of the API, meet the target. Reading a number takes 10 ns in C and 29 ns in Python and in Bun, so each language adds 19 ns; on a slower runner it was 29 ns in Python and 24 ns in Bun, just over its target. A string adds 20 ns in Python and 66 ns in Bun, which has to copy it into a JavaScript string. In a Bun program the hand-over to the engine's thread always comes on top, some microseconds. All measurements are in [bindings/README.md](../bindings/README.md#cost-of-a-call), and what is left in [STUBS.md](STUBS.md#calls-from-python-and-bun-2026-12-24).
 
 The same four techniques apply in every language with wrappers:
 - **One wrapper per node:** the native node keeps its wrapper, so the same node is always the same object (`is` and `===` work) and nothing is allocated on repeat access.
@@ -625,7 +625,7 @@ DOMRect getBoundingClientRect();
 readonly attribute unrestricted double x; /* ... y, width, height, top, right, bottom, left */
 ```
 
-The operation is declared in `Element+CSSOMView.idl`, so it is in the `cssom_view` group, exported by `boxlayout`.
+The operation is declared in `Element+CSSOMView.idl`, so it is in the `cssom_view` group, exported by `boxlayout`. It works in a window whose engines are `Style` and `Layout`; without `Layout`, or for a document the engine cannot lay out yet, it fails with `NotSupportedError` and says why. Every member that reads geometry can fail this way, so its C function returns a `margen_status`, attributes (`offsetTop`, `clientWidth`) included.
 
 ```c
 #include <margen/cssom_view.h>

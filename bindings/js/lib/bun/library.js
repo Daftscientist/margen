@@ -22,7 +22,7 @@
  *
  * Kinds of parameters: `ptr` (a handle's address), `ref` (a `Memory`, by address, or null), `bool`, `u16`, `u32`, `i32`,
  * `f64`, `str` and `slice` (a `Memory`'s address and a length, two words by value), `optional_u32` and `optional_bool`
- * (as `runtime.js` packs them), and the name of a struct in `STRUCTS` (a `Memory`, by value).
+ * (as `runtime.js` packs them), `optional_f64` (a `Memory`, by value), and the name of a struct in `STRUCTS` (a `Memory`, by value).
  *
  * Kinds of results: `void`, `status`, the plain kinds above, `ptr` (null for none), `string` (null for none),
  * `optional_u32`, `array` (`[items, length]`) and the name of a union (a `DataView`).
@@ -81,6 +81,11 @@ class Memory {
   /** The words of a struct that is passed by value. */
   word(index) {
     return this.view.getBigUint64(index * 8, true);
+  }
+
+  /** The same word as a double. */
+  double(index) {
+    return this.view.getFloat64(index * 8, true);
   }
 }
 
@@ -190,7 +195,7 @@ class Result {
 
 /** How many words a struct of this kind is, or 0 for a plain value. */
 function wordsOf(kind) {
-  if (kind === 'str' || kind === 'slice') return 2;
+  if (kind === 'str' || kind === 'slice' || kind === 'optional_f64') return 2;
   if (kind in PLAIN || kind === 'ref' || kind.startsWith('optional_')) return 0;
   const layout = layoutOf(kind);
   if (layout.size <= 16 && layout.hasFloat) throw new Error(`${kind}: a small struct with a double is not supported`);
@@ -207,6 +212,8 @@ function wordsOf(kind) {
  *  - AArch64: the same with eight registers, but once something does not fit, everything after goes on the stack, and a
  *    struct larger than two words is passed as the address of a copy.
  *  - Windows x64: every struct larger than a word is passed as the address of a copy.
+ *  - `margen_optional_f64` (a flag, then a double) is a struct of two words, but System V passes each word in the kind of
+ *    register that fits it: the flag in an integer register and the double in one of the eight for doubles.
  *
  * Doubles have registers of their own (on Windows their place in the list matters, so the order is kept there).
  */
@@ -234,6 +241,10 @@ function placeArguments(kinds) {
     if (kind === 'str' || kind === 'slice') {
       if (IS_WINDOWS) place([{ type: ADDRESS, value: `copyOfPair(${name})` }]);
       else place([{ type: ADDRESS, value: `${name}.address` }, { type: ADDRESS, value: `${name}.length` }]);
+    } else if (kind === 'optional_f64' && !IS_WINDOWS && !IS_ARM64) {
+      if (registers.length >= available || doubles.length >= 8) throw new Error('an optional double on the stack is not supported');
+      registers.push({ type: 'u64', value: `${name}.word(0)` });
+      doubles.push({ type: 'f64', value: `${name}.double(1)` });
     } else if (kind === 'ref') {
       place([{ type: ADDRESS, value: `${name}.address` }]);
     } else if (words === 0) {

@@ -39,6 +39,7 @@
 #include "LayoutRoundedRect.h"
 #include "Path.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <cmath>
 
 namespace WebCore {
 
@@ -160,6 +161,34 @@ BorderShape::BorderShape(const LayoutRect& borderRect, const RectEdges<LayoutUni
 {
     // The caller should have adjusted the radii already.
     ASSERT(m_borderRect.isRenderable());
+}
+
+LayoutRoundedRectRadii BorderShape::radiiSpreadBy(const LayoutRoundedRectRadii& radii, LayoutSize boxSize, const RectEdges<LayoutUnit>& distances, const LayoutRect& spreadRect)
+{
+    auto spreadCorner = [&](LayoutSize corner, LayoutUnit horizontalDistance, LayoutUnit verticalDistance) -> LayoutSize {
+        if (corner.isEmpty() || boxSize.isEmpty())
+            return { };
+        float coverage = 2 * std::min(corner.width().toFloat() / boxSize.width().toFloat(), corner.height().toFloat() / boxSize.height().toFloat());
+        auto spreadRadius = [&](LayoutUnit radius, LayoutUnit distance) {
+            if (distance <= 0)
+                return std::max(0_lu, radius + distance);
+            float ratio = radius.toFloat() / distance.toFloat();
+            if (ratio >= 1 || coverage >= 1)
+                return radius + distance;
+            return radius + LayoutUnit(distance.toFloat() * (1 - std::pow(1 - ratio, 3.0f) * (1 - std::pow(coverage, 3.0f))));
+        };
+        return { spreadRadius(corner.width(), horizontalDistance), spreadRadius(corner.height(), verticalDistance) };
+    };
+
+    LayoutRoundedRectRadii result {
+        spreadCorner(radii.topLeft(), distances.left(), distances.top()),
+        spreadCorner(radii.topRight(), distances.right(), distances.top()),
+        spreadCorner(radii.bottomLeft(), distances.left(), distances.bottom()),
+        spreadCorner(radii.bottomRight(), distances.right(), distances.bottom())
+    };
+    if (!result.areRenderableInRect(spreadRect))
+        result.makeRenderableInRect(spreadRect);
+    return result;
 }
 
 BorderShape BorderShape::shapeWithBorderWidths(const RectEdges<LayoutUnit>& borderWidths) const

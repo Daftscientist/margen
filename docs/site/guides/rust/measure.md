@@ -1,27 +1,36 @@
 ---
-title: Measure a page
+title: Measure boxes
 group: Tasks
 order: 4
 summary: Find where every box is and how big it is.
-short: The `boxlayout` crate lays a page out. Ask it for the box of any element.
-search: getBoundingClientRect, offsetWidth, size, position, layout
+short: Open the window with the style and layout engines. Then ask any element for its rectangle.
+search: getBoundingClientRect, offsetWidth, size, position, layout, flex, grid
 ---
 
 {{program measure}}
 
-## The parts it uses
+## The rectangle
 
-This works one level below the window, with four crates:
+{{Element.getBoundingClientRect}} counts from the top left of the window, in CSS pixels. Padding and borders are part of the box.
 
-- `domtree` holds the page.
-- `markdom` reads the HTML into it.
-- `cssstyle` works out the styles.
-- `boxlayout` puts the boxes in place.
+{{HTMLElement.offsetWidth}} gives a whole number. {{Element.clientWidth}} leaves the border out, and {{Element.getClientRects}} has one rectangle for each line of a link.
 
-## What you get
-
-`box_geometry` has the border box, and the margins, borders and padding around the content. `lines` gives each line of text.
+Change the page and ask again. Margen lays it out anew only when something changed.
 
 ## Pages it cannot lay out
 
-You get an error that names what is missing, never a wrong answer. {{status}} has the list.
+{{program measure-error}}
+
+A page with flex or grid gives an `Err` that names the element. So does one with form controls, or a picture without a size. Blocks, text, floats, positioned boxes and tables work.
+
+## What is not there yet
+
+- Nothing scrolls. The scroll position is 0, and asking for another is an error.
+- Transforms are not applied. You get the place before the `transform`.
+- {{Document.elementFromPoint}} cannot say what is at a point of the page.
+
+## Without a window
+
+{{program layout-crate}}
+
+The `boxlayout` crate does the same one level below. There, `box_geometry` also has the margins and the padding, and `lines` gives each line of text.

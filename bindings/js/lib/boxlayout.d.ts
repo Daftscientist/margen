@@ -1,3 +1,3 @@
-/** Geometry: the `Layout` engine. The library does not run it yet: a window asked for it throws a NotSupportedError. */
+/** Geometry: the `Layout` engine, for `getBoundingClientRect()`, `offsetTop` and the like. It needs `Style`. */
 
 export { Layout } from './index';

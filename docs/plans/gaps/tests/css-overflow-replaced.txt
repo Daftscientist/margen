@@ -1,0 +1,5 @@
+wpt-reftest	css/css-overflow/overflow-img-border-radius.html
+wpt-reftest	css/css-overflow/overflow-img-object-position.html
+wpt-reftest	css/css-overflow/overflow-img-scroll-non-replaced.html
+wpt-reftest	css/css-overflow/overflow-img-svg.html
+wpt-reftest	css/css-overflow/overflow-img.html
