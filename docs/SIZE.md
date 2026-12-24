@@ -97,6 +97,8 @@ The stripped `html-to-png` program went over too, from 18,434,752 to 21,461,696 
 
 On 2026-12-24 `margen-docgen` went over as well, when the new docs site merged: from 3,789,036 to 6,013,334 bytes. It is the tool that writes the site, now with a reference for each language, and is not in a program. Its limit is 6,314,001 bytes, 5% above.
 
+The same day `boxlayout` and `margen` went over when a `Window` learned to lay out (#212). `boxlayout` grew from 2,599,080 to 3,762,088 bytes: it now holds the generated web API that reads positions and sizes. `margen` grew from 151,812 to 170,662 bytes, for the `Layout` engine's interface. Their limits are 3,950,193 bytes (5% above) and 187,046 bytes (16 KiB above). The stripped `html-to-png` program grew by 16,384 bytes and stayed within its limit.
+
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):

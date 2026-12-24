@@ -2,7 +2,7 @@
 # product	max_bytes
 animtimeline	2527256
 axtree	5441019
-boxlayout	2958747
+boxlayout	3950193
 boxpaint	389504
 cssparse	18154503
 cssstyle	18760132
@@ -18,7 +18,7 @@ imgcodec	1259045
 leaf-compare	21030
 load-files	73742
 loader	1114162
-margen	168196
+margen	187046
 margen-abi	460047
 margen-bindgen	6455088
 margen-build	588584
