@@ -35,10 +35,13 @@ from .errors import exception_for
 
 try:
     # The members programs call most, compiled (bindings/python/native). Where it was not built, or cannot be loaded (the
-    # free-threaded build of Python, versions before 3.10), every member goes through ctypes, with the same results.
+    # free-threaded build of Python), every member goes through ctypes, with the same results. So it does before Python
+    # 3.10, whose stable ABI the module is built for: an older Python might load it all the same, and nothing tests that.
     # The environment variable is for tests: MARGEN_NATIVE=0 leaves the module out, 1 insists on it.
     if os.environ.get("MARGEN_NATIVE") == "0":
         _native = None
+    elif sys.version_info < (3, 10):
+        raise ImportError("margen._native needs Python 3.10 or later")
     else:
         from . import _native
 except ImportError:

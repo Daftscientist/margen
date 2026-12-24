@@ -377,9 +377,6 @@ holder.itself, holder.document = holder, document
         gc.collect()
         self.assertLess(live_objects(), 20)
 
-    # What the engine does not free yet, in any language. Each runs in a process of its own, because what it leaves behind
-    # would fail the tests after it. When the engine is fixed the test succeeds unexpectedly: then remove its mark.
-
     def test_a_quad_takes_four_corners(self):
         """The last one is a corner like the others, not the call's options."""
         corners = [{"x": 1, "y": 2}, {"x": 11, "y": 3}, {"x": 12, "y": 23}, {"x": 4, "y": 25}]
@@ -388,6 +385,9 @@ holder.itself, holder.document = holder, document
         self.assertEqual(web.DOMQuad().p4.x, 0)
         with self.assertRaises(TypeError):
             web.DOMQuad(corners[0], x=1)
+
+    # What the engine does not free yet, in any language. Each runs in a process of its own, because what it leaves behind
+    # would fail the tests after it. When the engine is fixed the test succeeds unexpectedly: then remove its mark.
 
     def left_behind(self, html, statement):
         program = (f"import sys; sys.path[:0] = [{str(Path(__file__).parent)!r}]\n"

@@ -109,6 +109,20 @@ def describe():
                 print(cls.__name__, name, "deleted", outcome(lambda: delattr(item, name)))
 
 
+class OldPython(unittest.TestCase):
+    def test_python_before_3_10_goes_through_ctypes(self):
+        """Even where the compiled module could be loaded: nothing tests it there."""
+        program = ("import sys, types\n"
+                   "sys.path[:0] = [sys.argv[1]]\n"
+                   "sys.modules['margen._native'] = types.ModuleType('margen._native')\n"
+                   "sys.version_info = (3, 9, 0, 'final', 0)\n"
+                   "from margen import _runtime\n"
+                   "print(_runtime._native)")
+        environment = {name: value for name, value in os.environ.items() if name != "MARGEN_NATIVE"}
+        done = subprocess.run([sys.executable, "-c", program, str(Path(margen.__file__).parent.parent)], env=environment, capture_output=True, text=True)
+        self.assertEqual((done.stdout.strip(), done.returncode), ("None", 0), done.stderr)
+
+
 @unittest.skipIf(_runtime._native is None, "the compiled module is not built (bindings/python/native/build.sh)")
 class Compiled(Common):
     @unittest.skipUnless(web._c.find("margen_document_query_selector"), "needs the real library")
