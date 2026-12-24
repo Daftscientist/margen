@@ -27,7 +27,7 @@ namespace margen {
 /**
  * The error every failing call throws: a DOMException with the web's name (`NotFoundError`, `SyntaxError`, ...),
  * or `TypeError` and `RangeError` for wrong arguments.
- * @see https://daftscientist.github.io/margen/cpp/guides/errors.html
+ * @see https://daftscientist.github.io/margen/cpp/errors.html
  */
 class DomException : public std::runtime_error {
 public:
@@ -52,43 +52,43 @@ class AnimationPlaybackEvent;
 class AnimationTimeline;
 class Attr;
 class BoxTree;
-class CdataSection;
-class CssAnimation;
-class CssConditionRule;
-class CssContainerRule;
-class CssCounterStyleRule;
-class CssFontFaceDescriptors;
-class CssFontFaceRule;
-class CssFontFeatureValuesRule;
-class CssFontPaletteValuesRule;
-class CssFunctionDeclarations;
-class CssFunctionDescriptors;
-class CssFunctionRule;
-class CssGroupingRule;
-class CssImportRule;
-class CssKeyframeRule;
-class CssKeyframesRule;
-class CssLayerBlockRule;
-class CssLayerStatementRule;
-class CssMediaRule;
-class CssNamespaceRule;
-class CssNestedDeclarations;
-class CssPageDescriptors;
-class CssPageRule;
-class CssPositionTryDescriptors;
-class CssPositionTryRule;
-class CssPropertyRule;
-class CssRule;
-class CssRuleList;
-class CssScopeRule;
-class CssStartingStyleRule;
-class CssStyleDeclaration;
-class CssStyleProperties;
-class CssStyleRule;
-class CssStyleSheet;
-class CssSupportsRule;
-class CssTransition;
-class CssViewTransitionRule;
+class CDATASection;
+class CSSAnimation;
+class CSSConditionRule;
+class CSSContainerRule;
+class CSSCounterStyleRule;
+class CSSFontFaceDescriptors;
+class CSSFontFaceRule;
+class CSSFontFeatureValuesRule;
+class CSSFontPaletteValuesRule;
+class CSSFunctionDeclarations;
+class CSSFunctionDescriptors;
+class CSSFunctionRule;
+class CSSGroupingRule;
+class CSSImportRule;
+class CSSKeyframeRule;
+class CSSKeyframesRule;
+class CSSLayerBlockRule;
+class CSSLayerStatementRule;
+class CSSMediaRule;
+class CSSNamespaceRule;
+class CSSNestedDeclarations;
+class CSSPageDescriptors;
+class CSSPageRule;
+class CSSPositionTryDescriptors;
+class CSSPositionTryRule;
+class CSSPropertyRule;
+class CSSRule;
+class CSSRuleList;
+class CSSScopeRule;
+class CSSStartingStyleRule;
+class CSSStyleDeclaration;
+class CSSStyleProperties;
+class CSSStyleRule;
+class CSSStyleSheet;
+class CSSSupportsRule;
+class CSSTransition;
+class CSSViewTransitionRule;
 class CaretPosition;
 class CharacterData;
 class ClipboardEvent;
@@ -96,17 +96,17 @@ class CommandEvent;
 class Comment;
 class CompositionEvent;
 class CustomEvent;
-class DomImplementation;
-class DomMatrix;
-class DomMatrixReadOnly;
-class DomPoint;
-class DomPointReadOnly;
-class DomQuad;
-class DomRect;
-class DomRectList;
-class DomRectReadOnly;
-class DomStringMap;
-class DomTokenList;
+class DOMImplementation;
+class DOMMatrix;
+class DOMMatrixReadOnly;
+class DOMPoint;
+class DOMPointReadOnly;
+class DOMQuad;
+class DOMRect;
+class DOMRectList;
+class DOMRectReadOnly;
+class DOMStringMap;
+class DOMTokenList;
 class DataTransfer;
 class DataTransferItem;
 class DataTransferItemList;
@@ -125,69 +125,69 @@ class FocusEvent;
 class FontSource;
 class FormData;
 class FormDataEvent;
-class HtmlAnchorElement;
-class HtmlAreaElement;
-class HtmlbrElement;
-class HtmlBaseElement;
-class HtmlBodyElement;
-class HtmlButtonElement;
-class HtmlCollection;
-class HtmldListElement;
-class HtmlDataElement;
-class HtmlDataListElement;
-class HtmlDetailsElement;
-class HtmlDirectoryElement;
-class HtmlDivElement;
-class HtmlDocument;
-class HtmlElement;
-class HtmlFieldSetElement;
-class HtmlFontElement;
-class HtmlFormControlsCollection;
-class HtmlFormElement;
-class HtmlhrElement;
-class HtmlHeadElement;
-class HtmlHeadingElement;
-class HtmlHtmlElement;
-class HtmlImageElement;
-class HtmlInputElement;
-class HtmlliElement;
-class HtmlLabelElement;
-class HtmlLegendElement;
-class HtmlLinkElement;
-class HtmlMapElement;
-class HtmlMenuElement;
-class HtmlMetaElement;
-class HtmlMeterElement;
-class HtmlModElement;
-class HtmloListElement;
-class HtmlOptGroupElement;
-class HtmlOptionElement;
-class HtmlOptionsCollection;
-class HtmlOutputElement;
-class HtmlParagraphElement;
-class HtmlPictureElement;
-class HtmlPreElement;
-class HtmlProgressElement;
-class HtmlQuoteElement;
-class HtmlScriptElement;
-class HtmlSelectElement;
-class HtmlSelectedContentElement;
-class HtmlSlotElement;
-class HtmlSourceElement;
-class HtmlSpanElement;
-class HtmlStyleElement;
-class HtmlTableCaptionElement;
-class HtmlTableCellElement;
-class HtmlTableColElement;
-class HtmlTableElement;
-class HtmlTableRowElement;
-class HtmlTableSectionElement;
-class HtmlTemplateElement;
-class HtmlTextAreaElement;
-class HtmlTimeElement;
-class HtmlTitleElement;
-class HtmluListElement;
-class HtmlUnknownElement;
+class HTMLAnchorElement;
+class HTMLAreaElement;
+class HTMLBRElement;
+class HTMLBaseElement;
+class HTMLBodyElement;
+class HTMLButtonElement;
+class HTMLCollection;
+class HTMLDListElement;
+class HTMLDataElement;
+class HTMLDataListElement;
+class HTMLDetailsElement;
+class HTMLDirectoryElement;
+class HTMLDivElement;
+class HTMLDocument;
+class HTMLElement;
+class HTMLFieldSetElement;
+class HTMLFontElement;
+class HTMLFormControlsCollection;
+class HTMLFormElement;
+class HTMLHRElement;
+class HTMLHeadElement;
+class HTMLHeadingElement;
+class HTMLHtmlElement;
+class HTMLImageElement;
+class HTMLInputElement;
+class HTMLLIElement;
+class HTMLLabelElement;
+class HTMLLegendElement;
+class HTMLLinkElement;
+class HTMLMapElement;
+class HTMLMenuElement;
+class HTMLMetaElement;
+class HTMLMeterElement;
+class HTMLModElement;
+class HTMLOListElement;
+class HTMLOptGroupElement;
+class HTMLOptionElement;
+class HTMLOptionsCollection;
+class HTMLOutputElement;
+class HTMLParagraphElement;
+class HTMLPictureElement;
+class HTMLPreElement;
+class HTMLProgressElement;
+class HTMLQuoteElement;
+class HTMLScriptElement;
+class HTMLSelectElement;
+class HTMLSelectedContentElement;
+class HTMLSlotElement;
+class HTMLSourceElement;
+class HTMLSpanElement;
+class HTMLStyleElement;
+class HTMLTableCaptionElement;
+class HTMLTableCellElement;
+class HTMLTableColElement;
+class HTMLTableElement;
+class HTMLTableRowElement;
+class HTMLTableSectionElement;
+class HTMLTemplateElement;
+class HTMLTextAreaElement;
+class HTMLTimeElement;
+class HTMLTitleElement;
+class HTMLUListElement;
+class HTMLUnknownElement;
 class Image;
 class InputEvent;
 class IntersectionObserver;
@@ -225,30 +225,30 @@ class TextEvent;
 class ToggleEvent;
 class TransitionEvent;
 class TreeWalker;
-class UiEvent;
+class UIEvent;
 class ValidityState;
 class ViewTimeline;
 class WheelEvent;
 class Window;
-class XmlDocument;
+class XMLDocument;
 
 struct AddEventListenerOptions;
 struct AnimationEventInit;
 struct AnimationPlaybackEventInit;
 struct AriaNotifyOptions;
 struct AssignedNodesOptions;
-struct CssStyleSheetInit;
+struct CSSStyleSheetInit;
 struct CaretPositionFromPointOptions;
 struct CheckVisibilityOptions;
 struct ClipboardEventInit;
 struct CompositionEventInit;
 struct ComputedEffectTiming;
-struct DomcssCustomPropertyDescriptor;
-struct DomMatrix2dInit;
-struct DomMatrixInit;
-struct DomPointInit;
-struct DomQuadInit;
-struct DomRectInit;
+struct DOMCSSCustomPropertyDescriptor;
+struct DOMMatrix2DInit;
+struct DOMMatrixInit;
+struct DOMPointInit;
+struct DOMQuadInit;
+struct DOMRectInit;
 struct DocumentTimelineOptions;
 struct DragEventInit;
 struct EffectTiming;
@@ -261,7 +261,7 @@ struct FocusOptions;
 struct FormDataEventInit;
 struct GetAnimationsOptions;
 struct GetComposedRangesOptions;
-struct GetHtmlOptions;
+struct GetHTMLOptions;
 struct GetRootNodeOptions;
 struct ImportNodeOptions;
 struct InputEventInit;
@@ -292,7 +292,7 @@ struct TimelineRangeOffset;
 struct ToggleEventInit;
 struct TogglePopoverOptions;
 struct TransitionEventInit;
-struct UiEventInit;
+struct UIEventInit;
 struct ViewTimelineOptions;
 struct WheelEventInit;
 struct WindowInit;
@@ -396,7 +396,7 @@ struct AssignedNodesOptions {
     bool flatten = false;
 };
 /** `dictionary CSSStyleSheetInit`. */
-struct CssStyleSheetInit {
+struct CSSStyleSheetInit {
     std::string base_url{};
     std::variant<const MediaList*, std::string> media = "";
     bool disabled = false;
@@ -414,14 +414,14 @@ struct CheckVisibilityOptions {
     bool check_visibility_css = false;
 };
 /** `dictionary DOMCSSCustomPropertyDescriptor`. */
-struct DomcssCustomPropertyDescriptor {
+struct DOMCSSCustomPropertyDescriptor {
     std::string name{};
     std::string syntax = "*";
     bool inherits{};
     std::optional<std::string> initial_value{};
 };
 /** `dictionary DOMMatrix2DInit`. */
-struct DomMatrix2dInit {
+struct DOMMatrix2DInit {
     std::optional<double> a{};
     std::optional<double> b{};
     std::optional<double> c{};
@@ -436,21 +436,21 @@ struct DomMatrix2dInit {
     std::optional<double> m42{};
 };
 /** `dictionary DOMPointInit`. */
-struct DomPointInit {
+struct DOMPointInit {
     double x = 0.0;
     double y = 0.0;
     double z = 0.0;
     double w = 1.0;
 };
 /** `dictionary DOMQuadInit`. */
-struct DomQuadInit {
-    const DomPointInit* p1 = nullptr;
-    const DomPointInit* p2 = nullptr;
-    const DomPointInit* p3 = nullptr;
-    const DomPointInit* p4 = nullptr;
+struct DOMQuadInit {
+    const DOMPointInit* p1 = nullptr;
+    const DOMPointInit* p2 = nullptr;
+    const DOMPointInit* p3 = nullptr;
+    const DOMPointInit* p4 = nullptr;
 };
 /** `dictionary DOMRectInit`. */
-struct DomRectInit {
+struct DOMRectInit {
     double x = 0.0;
     double y = 0.0;
     double width = 0.0;
@@ -499,7 +499,7 @@ struct GetComposedRangesOptions {
     std::vector<const ShadowRoot*> shadow_roots{};
 };
 /** `dictionary GetHTMLOptions`. */
-struct GetHtmlOptions {
+struct GetHTMLOptions {
     bool serializable_shadow_roots = false;
     std::vector<const ShadowRoot*> shadow_roots{};
 };
@@ -514,9 +514,9 @@ struct ImportNodeOptions {
 /** `dictionary IntersectionObserverEntryInit`. */
 struct IntersectionObserverEntryInit {
     double time{};
-    const DomRectInit* root_bounds = nullptr;
-    const DomRectInit* bounding_client_rect = nullptr;
-    const DomRectInit* intersection_rect = nullptr;
+    const DOMRectInit* root_bounds = nullptr;
+    const DOMRectInit* bounding_client_rect = nullptr;
+    const DOMRectInit* intersection_rect = nullptr;
     bool is_intersecting{};
     double intersection_ratio{};
     const Element* target = nullptr;
@@ -625,7 +625,7 @@ struct ShadowRootInit {
 };
 /** `dictionary ShowPopoverOptions`. */
 struct ShowPopoverOptions {
-    const HtmlElement* source = nullptr;
+    const HTMLElement* source = nullptr;
 };
 /** `dictionary StaticRangeInit`. */
 struct StaticRangeInit {
@@ -668,7 +668,7 @@ struct AddEventListenerOptions : EventListenerOptions {
 };
 /** `dictionary AnimationEventInit`. */
 struct AnimationEventInit : EventInit {
-    const CssAnimation* animation = nullptr;
+    const CSSAnimation* animation = nullptr;
     std::string animation_name = "";
     double elapsed_time = 0;
     std::string pseudo_element = "";
@@ -691,7 +691,7 @@ struct ComputedEffectTiming : EffectTiming {
     std::optional<double> current_iteration{};
 };
 /** `dictionary DOMMatrixInit`. */
-struct DomMatrixInit : DomMatrix2dInit {
+struct DOMMatrixInit : DOMMatrix2DInit {
     double m13 = 0.0;
     double m14 = 0.0;
     double m23 = 0.0;
@@ -720,7 +720,7 @@ struct ScrollToOptions : ScrollOptions {
 };
 /** `dictionary SubmitEventInit`. */
 struct SubmitEventInit : EventInit {
-    const HtmlElement* submitter = nullptr;
+    const HTMLElement* submitter = nullptr;
 };
 /** `dictionary ToggleEventInit`. */
 struct ToggleEventInit : EventInit {
@@ -734,21 +734,21 @@ struct TogglePopoverOptions : ShowPopoverOptions {
 };
 /** `dictionary TransitionEventInit`. */
 struct TransitionEventInit : EventInit {
-    const CssTransition* animation = nullptr;
+    const CSSTransition* animation = nullptr;
     std::string property_name = "";
     double elapsed_time = 0;
     std::string pseudo_element = "";
 };
 /** `dictionary UIEventInit`. */
-struct UiEventInit : EventInit {
+struct UIEventInit : EventInit {
     std::int32_t detail = 0;
 };
 /** `dictionary CompositionEventInit`. */
-struct CompositionEventInit : UiEventInit {
+struct CompositionEventInit : UIEventInit {
     std::string data = "";
 };
 /** `dictionary EventModifierInit`. */
-struct EventModifierInit : UiEventInit {
+struct EventModifierInit : UIEventInit {
     bool ctrl_key = false;
     bool shift_key = false;
     bool alt_key = false;
@@ -757,11 +757,11 @@ struct EventModifierInit : UiEventInit {
     bool modifier_caps_lock = false;
 };
 /** `dictionary FocusEventInit`. */
-struct FocusEventInit : UiEventInit {
+struct FocusEventInit : UIEventInit {
     const EventTarget* related_target = nullptr;
 };
 /** `dictionary InputEventInit`. */
-struct InputEventInit : UiEventInit {
+struct InputEventInit : UIEventInit {
     std::optional<std::string> data{};
     bool is_composing = false;
     std::string input_type = "";
@@ -895,7 +895,7 @@ public:
 /**
  * The `AnimationEffect` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationeffect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEffect
  */
@@ -904,21 +904,21 @@ public:
     /**
      * The `getTiming` method of `AnimationEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html#getTiming
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-gettiming
      */
     EffectTiming get_timing();
     /**
      * The `getComputedTiming` method of `AnimationEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html#getComputedTiming
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-getcomputedtiming
      */
     ComputedEffectTiming get_computed_timing();
     /**
      * The `updateTiming` method of `AnimationEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html#updateTiming
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-updatetiming
      */
     void update_timing(const Document& document, const OptionalEffectTiming& timing = {});
@@ -927,7 +927,7 @@ public:
 /**
  * The `AnimationTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/AnimationTimeline.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationtimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationTimeline
  */
@@ -955,7 +955,7 @@ public:
  * auto count = tree.length();
  * ```
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/BoxTree.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 class BoxTree {
@@ -974,7 +974,7 @@ public:
      * auto count = tree.length();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/BoxTree.html#length
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::uint32_t length() const;
@@ -987,7 +987,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSRule
  */
-class CssRule {
+class CSSRule {
 public:
     /**
      * The `cssText` property of `CSSRule`, as the specification defines it.
@@ -1009,14 +1009,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSRule.html#parentRule
      * @see https://drafts.csswg.org/cssom/#dom-cssrule-parentrule
      */
-    std::optional<CssRule> parent_rule() const;
+    std::optional<CSSRule> parent_rule() const;
     /**
      * The `parentStyleSheet` property of `CSSRule`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSRule.html#parentStyleSheet
      * @see https://drafts.csswg.org/cssom/#dom-cssrule-parentstylesheet
      */
-    std::optional<CssStyleSheet> parent_style_sheet() const;
+    std::optional<CSSStyleSheet> parent_style_sheet() const;
     /**
      * The `type` property of `CSSRule`, as the specification defines it.
      *
@@ -1124,7 +1124,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssrulelist
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSRuleList
  */
-class CssRuleList {
+class CSSRuleList {
 public:
     /**
      * The `item` method of `CSSRuleList`, as the specification defines it.
@@ -1132,7 +1132,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSRuleList.html#item
      * @see https://drafts.csswg.org/cssom/#dom-cssrulelist-item
      */
-    std::optional<CssRule> item(std::uint32_t index);
+    std::optional<CSSRule> item(std::uint32_t index);
     /**
      * The `length` property of `CSSRuleList`, as the specification defines it.
      *
@@ -1164,7 +1164,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssstyledeclaration
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration
  */
-class CssStyleDeclaration {
+class CSSStyleDeclaration {
 public:
     /**
      * All the declarations as one string, in CSS syntax (`color: red; margin: 0px;`). Setting it replaces every declaration
@@ -1172,7 +1172,7 @@ public:
      *
      * @return the declarations as text.
      *
-     * @throws margen::DomException `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) when setting it on a computed style, which is read-only.
+     * @throws margen::DomException `margen::DomException` named `NoModificationAllowedError` when setting it on a computed style, which is read-only.
      *
      * @par Example
      * ```cpp
@@ -1191,7 +1191,7 @@ public:
      *
      * @return the declarations as text.
      *
-     * @throws margen::DomException `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) when setting it on a computed style, which is read-only.
+     * @throws margen::DomException `margen::DomException` named `NoModificationAllowedError` when setting it on a computed style, which is read-only.
      *
      * @par Example
      * ```cpp
@@ -1217,7 +1217,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleDeclaration.html#cssRules
      * @see https://drafts.csswg.org/cssom/#the-cssstyledeclaration-interface
      */
-    std::optional<CssRuleList> css_rules() const;
+    std::optional<CSSRuleList> css_rules() const;
     /**
      * The number of properties declared. Shorthands count as the longhands they set: `margin: 0` counts as four.
      *
@@ -1285,7 +1285,7 @@ public:
      *
      * @note custom properties (`--name`) accept any value and keep it as written.
      *
-     * @throws margen::DomException `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) on a computed style, which is read-only.
+     * @throws margen::DomException `margen::DomException` named `NoModificationAllowedError` on a computed style, which is read-only.
      *
      * @par Example
      * ```cpp
@@ -1303,7 +1303,7 @@ public:
      *
      * @return the value the property had, or the empty string if it was not declared.
      *
-     * @throws margen::DomException `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) on a computed style, which is read-only.
+     * @throws margen::DomException `margen::DomException` named `NoModificationAllowedError` on a computed style, which is read-only.
      *
      * @par Example
      * ```cpp
@@ -1330,13 +1330,13 @@ public:
      * @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-parentrule
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/parentRule
      */
-    std::optional<CssRule> parent_rule() const;
+    std::optional<CSSRule> parent_rule() const;
 };
 
 /**
  * The `CaretPosition` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CaretPosition.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-caretposition
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CaretPosition
  */
@@ -1351,7 +1351,7 @@ public:
  * @see https://dom.spec.whatwg.org/#interface-domimplementation
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMImplementation
  */
-class DomImplementation {
+class DOMImplementation {
 public:
     /**
      * The `createDocumentType` method of `DOMImplementation`, as the specification defines it.
@@ -1366,14 +1366,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/DOMImplementation.html#createDocument
      * @see https://dom.spec.whatwg.org/#dom-domimplementation-createdocument
      */
-    XmlDocument create_document(std::optional<std::string_view> namespace_uri, std::string_view qualified_name, const DocumentType* doctype = nullptr);
+    XMLDocument create_document(std::optional<std::string_view> namespace_uri, std::string_view qualified_name, const DocumentType* doctype = nullptr);
     /**
      * The `createHTMLDocument` method of `DOMImplementation`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/DOMImplementation.html#createHTMLDocument
      * @see https://dom.spec.whatwg.org/#dom-domimplementation-createhtmldocument
      */
-    HtmlDocument create_html_document(std::optional<std::string_view> title = std::nullopt);
+    HTMLDocument create_html_document(std::optional<std::string_view> title = std::nullopt);
     /**
      * The `hasFeature` method of `DOMImplementation`, as the specification defines it.
      *
@@ -1386,36 +1386,36 @@ public:
 /**
  * The `DOMMatrixReadOnly` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-dommatrixreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrixReadOnly
  */
-class DomMatrixReadOnly {
+class DOMMatrixReadOnly {
 public:
     /**
      * The `constructor` constructor of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-dommatrixreadonly
      */
-    DomMatrixReadOnly(const Document& document, std::optional<std::variant<std::string_view, std::vector<double>>> init = std::nullopt);
+    DOMMatrixReadOnly(const Document& document, std::optional<std::variant<std::string_view, std::vector<double>>> init = std::nullopt);
     /**
      * The `fromMatrix` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#fromMatrix
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-frommatrix
      */
-    static DomMatrixReadOnly from_matrix(const DomMatrixInit& other = {});
+    static DOMMatrixReadOnly from_matrix(const DOMMatrixInit& other = {});
     /**
      * The `a` property of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#a
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-a
      */
     double a() const;
@@ -1424,7 +1424,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#b
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-b
      */
     double b() const;
@@ -1433,7 +1433,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#c
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-c
      */
     double c() const;
@@ -1442,7 +1442,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#d
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-d
      */
     double d() const;
@@ -1451,7 +1451,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#e
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-e
      */
     double e() const;
@@ -1460,7 +1460,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#f
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-f
      */
     double f() const;
@@ -1469,7 +1469,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m11
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m11
      */
     double m11() const;
@@ -1478,7 +1478,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m12
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m12
      */
     double m12() const;
@@ -1487,7 +1487,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m13
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m13
      */
     double m13() const;
@@ -1496,7 +1496,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m14
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m14
      */
     double m14() const;
@@ -1505,7 +1505,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m21
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m21
      */
     double m21() const;
@@ -1514,7 +1514,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m22
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m22
      */
     double m22() const;
@@ -1523,7 +1523,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m23
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m23
      */
     double m23() const;
@@ -1532,7 +1532,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m24
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m24
      */
     double m24() const;
@@ -1541,7 +1541,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m31
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m31
      */
     double m31() const;
@@ -1550,7 +1550,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m32
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m32
      */
     double m32() const;
@@ -1559,7 +1559,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m33
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m33
      */
     double m33() const;
@@ -1568,7 +1568,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m34
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m34
      */
     double m34() const;
@@ -1577,7 +1577,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m41
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m41
      */
     double m41() const;
@@ -1586,7 +1586,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m42
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m42
      */
     double m42() const;
@@ -1595,7 +1595,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m43
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m43
      */
     double m43() const;
@@ -1604,7 +1604,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#m44
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-m44
      */
     double m44() const;
@@ -1613,7 +1613,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#is2D
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-is2d
      */
     bool is_2d() const;
@@ -1622,7 +1622,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#isIdentity
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-isidentity
      */
     bool is_identity() const;
@@ -1631,133 +1631,133 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#translate
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-translate
      */
-    DomMatrix translate(double tx = 0.0, double ty = 0.0, double tz = 0.0);
+    DOMMatrix translate(double tx = 0.0, double ty = 0.0, double tz = 0.0);
     /**
      * The `scale` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#scale
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale
      */
-    DomMatrix scale(double scale_x = 1.0, std::optional<double> scale_y = std::nullopt, double scale_z = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
+    DOMMatrix scale(double scale_x = 1.0, std::optional<double> scale_y = std::nullopt, double scale_z = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `scale3d` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#scale3d
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scale3d
      */
-    DomMatrix scale3d(double scale = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
+    DOMMatrix scale3d(double scale = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `scaleNonUniform` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#scaleNonUniform
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-scalenonuniform
      */
-    DomMatrix scale_non_uniform(double scale_x = 1.0, double scale_y = 1.0);
+    DOMMatrix scale_non_uniform(double scale_x = 1.0, double scale_y = 1.0);
     /**
      * The `rotate` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#rotate
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotate
      */
-    DomMatrix rotate(double rot_x = 0.0, std::optional<double> rot_y = std::nullopt, std::optional<double> rot_z = std::nullopt);
+    DOMMatrix rotate(double rot_x = 0.0, std::optional<double> rot_y = std::nullopt, std::optional<double> rot_z = std::nullopt);
     /**
      * The `rotateFromVector` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#rotateFromVector
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotatefromvector
      */
-    DomMatrix rotate_from_vector(double x = 0.0, double y = 0.0);
+    DOMMatrix rotate_from_vector(double x = 0.0, double y = 0.0);
     /**
      * The `rotateAxisAngle` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#rotateAxisAngle
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-rotateaxisangle
      */
-    DomMatrix rotate_axis_angle(double x = 0.0, double y = 0.0, double z = 0.0, double angle = 0.0);
+    DOMMatrix rotate_axis_angle(double x = 0.0, double y = 0.0, double z = 0.0, double angle = 0.0);
     /**
      * The `skewX` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#skewX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewx
      */
-    DomMatrix skew_x(double sx = 0.0);
+    DOMMatrix skew_x(double sx = 0.0);
     /**
      * The `skewY` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#skewY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-skewy
      */
-    DomMatrix skew_y(double sy = 0.0);
+    DOMMatrix skew_y(double sy = 0.0);
     /**
      * The `multiply` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#multiply
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-multiply
      */
-    DomMatrix multiply(const DomMatrixInit& other = {});
+    DOMMatrix multiply(const DOMMatrixInit& other = {});
     /**
      * The `flipX` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#flipX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipx
      */
-    DomMatrix flip_x();
+    DOMMatrix flip_x();
     /**
      * The `flipY` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#flipY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-flipy
      */
-    DomMatrix flip_y();
+    DOMMatrix flip_y();
     /**
      * The `inverse` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#inverse
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-inverse
      */
-    DomMatrix inverse();
+    DOMMatrix inverse();
     /**
      * The `transformPoint` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#transformPoint
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-transformpoint
      */
-    DomPoint transform_point(const DomPointInit& point = {});
+    DOMPoint transform_point(const DOMPointInit& point = {});
     /**
      * The `toString` method of `DOMMatrixReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrixReadOnly.html#toString
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-tostring
      */
     std::string to_string();
@@ -1766,36 +1766,36 @@ public:
 /**
  * The `DOMPointReadOnly` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-dompointreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPointReadOnly
  */
-class DomPointReadOnly {
+class DOMPointReadOnly {
 public:
     /**
      * The `constructor` constructor of `DOMPointReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-dompointreadonly
      */
-    DomPointReadOnly(double x = 0.0, double y = 0.0, double z = 0.0, double w = 1.0);
+    DOMPointReadOnly(double x = 0.0, double y = 0.0, double z = 0.0, double w = 1.0);
     /**
      * The `fromPoint` method of `DOMPointReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#fromPoint
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-frompoint
      */
-    static DomPointReadOnly from_point(const DomPointInit& other = {});
+    static DOMPointReadOnly from_point(const DOMPointInit& other = {});
     /**
      * The `x` property of `DOMPointReadOnly`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#x
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-x
      */
     double x() const;
@@ -1804,7 +1804,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#y
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-y
      */
     double y() const;
@@ -1813,7 +1813,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#z
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-z
      */
     double z() const;
@@ -1822,7 +1822,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#w
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-w
      */
     double w() const;
@@ -1831,110 +1831,110 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPointReadOnly.html#matrixTransform
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompointreadonly-matrixtransform
      */
-    DomPoint matrix_transform(const DomMatrixInit& matrix = {});
+    DOMPoint matrix_transform(const DOMMatrixInit& matrix = {});
 };
 
 /**
  * The `DOMQuad` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-domquad
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMQuad
  */
-class DomQuad {
+class DOMQuad {
 public:
     /**
      * The `constructor` constructor of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-domquad
      */
-    DomQuad(const DomPointInit& p1 = {}, const DomPointInit& p2 = {}, const DomPointInit& p3 = {}, const DomPointInit& p4 = {});
+    DOMQuad(const DOMPointInit& p1 = {}, const DOMPointInit& p2 = {}, const DOMPointInit& p3 = {}, const DOMPointInit& p4 = {});
     /**
      * The `fromRect` method of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#fromRect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromrect
      */
-    static DomQuad from_rect(const DomRectInit& other = {});
+    static DOMQuad from_rect(const DOMRectInit& other = {});
     /**
      * The `fromQuad` method of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#fromQuad
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-fromquad
      */
-    static DomQuad from_quad(const DomQuadInit& other = {});
+    static DOMQuad from_quad(const DOMQuadInit& other = {});
     /**
      * The `p1` property of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p1
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p1
      */
-    DomPoint p1() const;
+    DOMPoint p1() const;
     /**
      * The `p2` property of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p2
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p2
      */
-    DomPoint p2() const;
+    DOMPoint p2() const;
     /**
      * The `p3` property of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p3
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p3
      */
-    DomPoint p3() const;
+    DOMPoint p3() const;
     /**
      * The `p4` property of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#p4
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-p4
      */
-    DomPoint p4() const;
+    DOMPoint p4() const;
     /**
      * The `getBounds` method of `DOMQuad`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMQuad.html#getBounds
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domquad-getbounds
      */
-    DomRect get_bounds();
+    DOMRect get_bounds();
 };
 
 /**
  * The `DOMRectList` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectList.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrectlist
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectList
  */
-class DomRectList {
+class DOMRectList {
 public:
     /**
      * The `length` property of `DOMRectList`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectList.html#length
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-length
      */
     std::uint32_t length() const;
@@ -1943,10 +1943,10 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectList.html#item
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectlist-item
      */
-    std::optional<DomRect> item(std::uint32_t index);
+    std::optional<DOMRect> item(std::uint32_t index);
 };
 
 /**
@@ -1958,15 +1958,15 @@ public:
  *
  * @par Example
  * ```cpp
- * auto rect = margen::DomRectReadOnly(10.0, 20.0, 100.0, 50.0);
+ * auto rect = margen::DOMRectReadOnly(10.0, 20.0, 100.0, 50.0);
  * auto right = rect.right();
  * ```
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrectreadonly
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly
  */
-class DomRectReadOnly {
+class DOMRectReadOnly {
 public:
     /**
      * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
@@ -1977,14 +1977,14 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto rect = margen::DomRectReadOnly(10.0, 20.0, 100.0, 50.0);
+     * auto rect = margen::DOMRectReadOnly(10.0, 20.0, 100.0, 50.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-domrectreadonly
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/DOMRectReadOnly
      */
-    DomRectReadOnly(double x = 0.0, double y = 0.0, double width = 0.0, double height = 0.0);
+    DOMRectReadOnly(double x = 0.0, double y = 0.0, double width = 0.0, double height = 0.0);
     /**
      * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
      *
@@ -1994,14 +1994,14 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto rect = margen::DomRectReadOnly::from_rect({ .x = 10, .y = 20, .width = 100, .height = 50 });
+     * auto rect = margen::DOMRectReadOnly::from_rect({ .x = 10, .y = 20, .width = 100, .height = 50 });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#fromRect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-fromrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect
      */
-    static DomRectReadOnly from_rect(const DomRectInit& other = {});
+    static DOMRectReadOnly from_rect(const DOMRectInit& other = {});
     /**
      * The horizontal position of the rectangle's origin, in CSS pixels.
      *
@@ -2014,7 +2014,7 @@ public:
      * auto x = rect.x();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#x
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-x
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/x
      */
@@ -2031,7 +2031,7 @@ public:
      * auto y = rect.y();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#y
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-y
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/y
      */
@@ -2048,7 +2048,7 @@ public:
      * auto width = rect.width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#width
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-width
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/width
      */
@@ -2065,7 +2065,7 @@ public:
      * auto height = rect.height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#height
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-height
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/height
      */
@@ -2082,7 +2082,7 @@ public:
      * auto top = rect.top();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#top
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-top
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/top
      */
@@ -2099,7 +2099,7 @@ public:
      * auto right = rect.right();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#right
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-right
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/right
      */
@@ -2116,7 +2116,7 @@ public:
      * auto bottom = rect.bottom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#bottom
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-bottom
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/bottom
      */
@@ -2133,7 +2133,7 @@ public:
      * auto left = rect.left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRectReadOnly.html#left
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrectreadonly-left
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/left
      */
@@ -2147,7 +2147,7 @@ public:
  * @see https://dom.spec.whatwg.org/#interface-domstringmap
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMStringMap
  */
-class DomStringMap {
+class DOMStringMap {
 public:
     /**
      * The `namedItem` method of `DOMStringMap`, as the specification defines it.
@@ -2183,7 +2183,7 @@ public:
  * @par Example
  * ```cpp
  * auto classes = element.class_list();
- * classes.add({"card", "selected"});
+ * classes.add({ "card", "selected" });
  * auto selected = classes.contains("selected");
  * ```
  *
@@ -2191,7 +2191,7 @@ public:
  * @see https://dom.spec.whatwg.org/#interface-domtokenlist
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList
  */
-class DomTokenList {
+class DOMTokenList {
 public:
     /**
      * The number of tokens in the list.
@@ -2242,11 +2242,11 @@ public:
      * Adds one or more tokens to the end of the list, skipping any that are already there, then writes the attribute.
      * Calling it with no tokens still normalises the attribute: duplicates and extra spaces are removed.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if a token is the empty string; `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if a token contains a space, tab or newline.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if a token is the empty string; `margen::DomException` named `InvalidCharacterError` if a token contains a space, tab or newline.
      *
      * @par Example
      * ```cpp
-     * list.add({"card", "highlighted"});
+     * list.add({ "card", "highlighted" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/DOMTokenList.html#add
@@ -2257,11 +2257,11 @@ public:
     /**
      * Removes one or more tokens wherever they appear, ignoring any that are absent, then writes the attribute.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if a token is the empty string; `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if a token contains whitespace.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if a token is the empty string; `margen::DomException` named `InvalidCharacterError` if a token contains whitespace.
      *
      * @par Example
      * ```cpp
-     * list.remove({"highlighted"});
+     * list.remove({ "highlighted" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/DOMTokenList.html#remove
@@ -2275,7 +2275,7 @@ public:
      *
      * @return true if the token is in the list afterwards.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the token is the empty string; `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if it contains whitespace.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the token is the empty string; `margen::DomException` named `InvalidCharacterError` if it contains whitespace.
      *
      * @par Example
      * ```cpp
@@ -2294,7 +2294,7 @@ public:
      *
      * @return true if the old token was found and replaced, false if it was not in the list (and nothing changed).
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if either token is the empty string; `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if either contains whitespace.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if either token is the empty string; `margen::DomException` named `InvalidCharacterError` if either contains whitespace.
      *
      * @par Example
      * ```cpp
@@ -2312,11 +2312,11 @@ public:
      *
      * @return true if the token is supported.
      *
-     * @throws margen::DomException `TypeError` (`margen::DomException` named `TypeError`) for lists without a set of supported tokens, such as `classList`.
+     * @throws margen::DomException `margen::DomException` named `TypeError` for lists without a set of supported tokens, such as `classList`.
      *
      * @par Example
      * ```cpp
-     * auto ok = list.supports("preload");
+     * auto ok = rel.supports("preload");
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/DOMTokenList.html#supports
@@ -2363,7 +2363,7 @@ public:
 /**
  * The `DataTransfer` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-datatransfer
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer
  */
@@ -2372,77 +2372,77 @@ public:
     /**
      * The `constructor` constructor of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-datatransfer
      */
     DataTransfer();
     /**
      * The `dropEffect` property of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#dropEffect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-dropeffect
      */
     std::string drop_effect() const;
     /**
      * The `dropEffect` property of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#dropEffect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-dropeffect
      */
     void set_drop_effect(std::string_view value);
     /**
      * The `effectAllowed` property of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#effectAllowed
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-effectallowed
      */
     std::string effect_allowed() const;
     /**
      * The `effectAllowed` property of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#effectAllowed
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-effectallowed
      */
     void set_effect_allowed(std::string_view value);
     /**
      * The `items` property of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#items
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-items
      */
     DataTransferItemList items() const;
     /**
      * The `setDragImage` method of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#setDragImage
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-setdragimage
      */
     void set_drag_image(const Element& image, std::int32_t x, std::int32_t y);
     /**
      * The `types` property of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#types
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-types
      */
     std::vector<std::string> types() const;
     /**
      * The `getData` method of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#getData
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-getdata
      */
     std::string get_data(const Document& document, std::string_view format);
     /**
      * The `setData` method of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#setData
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-setdata
      */
     void set_data(const Document& document, std::string_view format, std::string_view data);
     /**
      * The `clearData` method of `DataTransfer`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransfer.html#clearData
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransfer-cleardata
      */
     void clear_data(std::optional<std::string_view> format = std::nullopt);
@@ -2451,7 +2451,7 @@ public:
 /**
  * The `DataTransferItem` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DataTransferItem.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-datatransferitem
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItem
  */
@@ -2462,7 +2462,7 @@ public:
 /**
  * The `DataTransferItemList` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DataTransferItemList.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-datatransferitemlist
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DataTransferItemList
  */
@@ -2471,7 +2471,7 @@ public:
     /**
      * The `add` method of `DataTransferItemList`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DataTransferItemList.html#add
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-datatransferitemlist-add
      */
     std::optional<DataTransferItem> add(const Document& document, std::string_view data, std::string_view type);
@@ -2495,7 +2495,7 @@ public:
  * auto image = margen::pixpaint::rasterize(list);
  * ```
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DisplayList.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 class DisplayList {
@@ -2514,7 +2514,7 @@ public:
      * auto count = list.length();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DisplayList.html#length
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::uint32_t length() const;
@@ -2536,7 +2536,7 @@ public:
  * auto engines = window.engines();
  * ```
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/Engine.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 class Engine {
@@ -2553,7 +2553,7 @@ public:
      * auto name = engine.name();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Engine.html#name
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::string name() const;
@@ -2570,7 +2570,7 @@ public:
  *
  * @par Example
  * ```cpp
- * auto event = margen::Event("refresh");
+ * auto event = margen::Event::create("refresh");
  * auto type = event.type();
  * ```
  *
@@ -2588,7 +2588,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto event = margen::Event("refresh");
+     * auto event = margen::Event::create("refresh");
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Event.html#constructor
@@ -2618,7 +2618,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto target = event.target();
+     * auto target = event.get_target();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Event.html#target
@@ -2826,8 +2826,7 @@ public:
      */
     bool composed() const;
     /**
-     * Whether the engine made the event (for example from the window's `pointer` or `key` input), rather than your code with
-     * the constructor and `dispatchEvent`.
+     * Whether the engine made the event, rather than your code with the constructor and `dispatchEvent`.
      *
      * @return true for events the engine dispatched itself.
      *
@@ -2842,13 +2841,13 @@ public:
      */
     bool is_trusted() const;
     /**
-     * When the event was made, in milliseconds on the window's clock (the time `advance` moves).
+     * When the event was made, in milliseconds on the window's clock. Nothing moves that clock yet, so it is 0.
      *
      * @return the time in milliseconds.
      *
      * @par Example
      * ```cpp
-     * auto time = event.time_stamp();
+     * auto time = event.time_stamp(document);
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Event.html#timeStamp
@@ -2925,8 +2924,8 @@ public:
  * it, or passes through it on the way to a descendant.
  *
  * Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
- * run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
- * `key` input), on the thread that made that call.
+ * run synchronously, from inside the call that caused them (`dispatchEvent` or `click()`), on the thread that
+ * made that call.
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/EventTarget.html
  * @see https://dom.spec.whatwg.org/#interface-eventtarget
@@ -2941,7 +2940,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto target = margen::EventTarget(document);
+     * auto target = margen::EventTarget::create(document);
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/EventTarget.html#constructor
@@ -2958,9 +2957,7 @@ public:
      * listener promises not to call `preventDefault`) and `signal` (an `AbortSignal` that removes the listener when it is
      * aborted).
      *
-     * @note a listener is a function in Python, Rust, C++ and JavaScript, or an object with a `handleEvent` method in JavaScript. In C it is a `margen_event_listener` handle made with `margen_event_listener_new` from a function pointer and user data; the engine calls `free_user_data` once when it lets go of the listener.
-     *
-     * @note an exception or panic inside a listener is reported and does not reach the engine or the caller of `dispatchEvent`, as on the web.
+     * @note An error inside a listener is reported. It does not reach the caller of `dispatchEvent`.
      *
      * @par Example
      * ```cpp
@@ -2983,7 +2980,7 @@ public:
      * Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
      * `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
      *
-     * @note in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different listener.
+     * @note Keep the listener you added, so that you can take it away later. A new one made from the same function is another listener.
      *
      * @par Example
      * ```cpp
@@ -2999,17 +2996,17 @@ public:
      */
     void remove_event_listener(std::string_view type, const EventListener* listener, std::optional<std::variant<EventListenerOptions, bool>> options = std::nullopt);
     /**
-     * Sends an event to this target: it travels down from the window through each ancestor (capture), reaches the target,
+     * Sends an event to this target. It travels down from the window through each ancestor (capture), reaches the target,
      * then travels back up (bubble) if the event `bubbles`. Each listener on the path runs in turn. The call returns when
-     * every listener has run.
+     * every listener has run. A listener stops what a cancelable event would do with `preventDefault`.
      *
-     * @return false if a listener called `preventDefault` on a cancelable event, true otherwise.
+     * @return false if a listener stopped what the event would do, true otherwise.
      *
-     * @throws margen::DomException `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if the event is already being dispatched, or was never initialised.
+     * @throws margen::DomException `margen::DomException` named `InvalidStateError` if the event is already being dispatched, or was never initialised.
      *
      * @par Example
      * ```cpp
-     * auto event = margen::Event("refresh");
+     * auto event = margen::Event::create("refresh");
      * auto handled = element.dispatch_event(event);
      * ```
      *
@@ -3037,7 +3034,7 @@ public:
  *
  * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/FontSource.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
  */
 class FontSource {
@@ -3059,7 +3056,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/FormData.html#constructor
      * @see https://html.spec.whatwg.org/#dom-formdata-formdata
      */
-    FormData(const Document& document, const HtmlFormElement* form = nullptr, const HtmlElement* submitter = nullptr);
+    FormData(const Document& document, const HTMLFormElement* form = nullptr, const HTMLElement* submitter = nullptr);
     /**
      * The `append` method of `FormData`, as the specification defines it.
      *
@@ -3106,7 +3103,7 @@ public:
  * @see https://dom.spec.whatwg.org/#interface-htmlcollection
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLCollection
  */
-class HtmlCollection {
+class HTMLCollection {
 public:
     /**
      * The number of elements in the collection now.
@@ -3172,7 +3169,7 @@ public:
  * auto png = image.to_png();
  * ```
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/Image.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 class Image {
@@ -3191,7 +3188,7 @@ public:
      * auto width = image.width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Image.html#width
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::uint32_t width() const;
@@ -3209,7 +3206,7 @@ public:
      * auto height = image.height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Image.html#height
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::uint32_t height() const;
@@ -3227,7 +3224,7 @@ public:
      * auto png = image.to_png();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Image.html#toPNG
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::vector<std::uint8_t> to_png();
@@ -3236,7 +3233,7 @@ public:
 /**
  * The `IntersectionObserver` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#interface-intersectionobserver
  * @see https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver
  */
@@ -3245,63 +3242,63 @@ public:
     /**
      * The `constructor` constructor of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-intersectionobserver
      */
     IntersectionObserver(const Document& document, std::function<void(std::span<const IntersectionObserverEntry>, const IntersectionObserver&)> callback, const IntersectionObserverInit& options = {});
     /**
      * The `root` property of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#root
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-root
      */
     std::optional<Node> root() const;
     /**
      * The `rootMargin` property of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#rootMargin
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-rootmargin
      */
     std::string root_margin() const;
     /**
      * The `scrollMargin` property of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#scrollMargin
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-scrollmargin
      */
     std::string scroll_margin() const;
     /**
      * The `thresholds` property of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#thresholds
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-thresholds
      */
     std::vector<double> thresholds() const;
     /**
      * The `observe` method of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#observe
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-observe
      */
     void observe(const Element& target);
     /**
      * The `unobserve` method of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#unobserve
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-unobserve
      */
     void unobserve(const Element& target);
     /**
      * The `disconnect` method of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#disconnect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-disconnect
      */
     void disconnect();
     /**
      * The `takeRecords` method of `IntersectionObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserver.html#takeRecords
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-takerecords
      */
     std::vector<IntersectionObserverEntry> take_records();
@@ -3310,7 +3307,7 @@ public:
 /**
  * The `IntersectionObserverEntry` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#interface-intersectionobserverentry
  * @see https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserverEntry
  */
@@ -3319,56 +3316,56 @@ public:
     /**
      * The `constructor` constructor of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionobserverentry
      */
     explicit IntersectionObserverEntry(const IntersectionObserverEntryInit& intersection_observer_entry_init);
     /**
      * The `time` property of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#time
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-time
      */
     double time() const;
     /**
      * The `rootBounds` property of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#rootBounds
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-rootbounds
      */
-    std::optional<DomRectReadOnly> root_bounds() const;
+    std::optional<DOMRectReadOnly> root_bounds() const;
     /**
      * The `boundingClientRect` property of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#boundingClientRect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-boundingclientrect
      */
-    DomRectReadOnly bounding_client_rect() const;
+    DOMRectReadOnly bounding_client_rect() const;
     /**
      * The `intersectionRect` property of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#intersectionRect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionrect
      */
-    DomRectReadOnly intersection_rect() const;
+    DOMRectReadOnly intersection_rect() const;
     /**
      * The `isIntersecting` property of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#isIntersecting
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-isintersecting
      */
     bool is_intersecting() const;
     /**
      * The `intersectionRatio` property of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#intersectionRatio
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionratio
      */
     double intersection_ratio() const;
     /**
      * The `target` property of `IntersectionObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/IntersectionObserverEntry.html#target
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-target
      */
     Element target() const;
@@ -3723,7 +3720,7 @@ public:
 /**
  * The `ResizeObserver` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserver.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#interface-resizeobserver
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
  */
@@ -3732,28 +3729,28 @@ public:
     /**
      * The `constructor` constructor of `ResizeObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserver.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-resizeobserver
      */
     ResizeObserver(const Document& document, std::function<void(std::span<const ResizeObserverEntry>, const ResizeObserver&)> callback);
     /**
      * The `observe` method of `ResizeObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserver.html#observe
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-observe
      */
     void observe(const Element& target, const ResizeObserverOptions& options = {});
     /**
      * The `unobserve` method of `ResizeObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserver.html#unobserve
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-unobserve
      */
     void unobserve(const Element& target);
     /**
      * The `disconnect` method of `ResizeObserver`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserver.html#disconnect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserver-disconnect
      */
     void disconnect();
@@ -3762,7 +3759,7 @@ public:
 /**
  * The `ResizeObserverEntry` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverEntry.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#interface-resizeobserverentry
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverEntry
  */
@@ -3771,28 +3768,28 @@ public:
     /**
      * The `target` property of `ResizeObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverEntry.html#target
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-target
      */
     Element target() const;
     /**
      * The `contentRect` property of `ResizeObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverEntry.html#contentRect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-contentrect
      */
-    DomRectReadOnly content_rect() const;
+    DOMRectReadOnly content_rect() const;
     /**
      * The `borderBoxSize` property of `ResizeObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverEntry.html#borderBoxSize
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-borderboxsize
      */
     std::vector<ResizeObserverSize> border_box_size() const;
     /**
      * The `contentBoxSize` property of `ResizeObserverEntry`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverEntry.html#contentBoxSize
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserverentry-contentboxsize
      */
     std::vector<ResizeObserverSize> content_box_size() const;
@@ -3801,7 +3798,7 @@ public:
 /**
  * The `ResizeObserverSize` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverSize.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/resize-observer/#interface-resizeobserversize
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverSize
  */
@@ -3810,14 +3807,14 @@ public:
     /**
      * The `inlineSize` property of `ResizeObserverSize`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverSize.html#inlineSize
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserversize-inlinesize
      */
     double inline_size() const;
     /**
      * The `blockSize` property of `ResizeObserverSize`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ResizeObserverSize.html#blockSize
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserversize-blocksize
      */
     double block_size() const;
@@ -3826,7 +3823,7 @@ public:
 /**
  * The `Selection` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#interface-selection
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Selection
  */
@@ -3835,203 +3832,203 @@ public:
     /**
      * The `anchorNode` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#anchorNode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-anchornode
      */
     std::optional<Node> anchor_node() const;
     /**
      * The `anchorOffset` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#anchorOffset
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-anchoroffset
      */
     std::uint32_t anchor_offset() const;
     /**
      * The `focusNode` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#focusNode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-focusnode
      */
     std::optional<Node> focus_node() const;
     /**
      * The `focusOffset` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#focusOffset
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-focusoffset
      */
     std::uint32_t focus_offset() const;
     /**
      * The `isCollapsed` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#isCollapsed
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-iscollapsed
      */
     bool is_collapsed() const;
     /**
      * The `rangeCount` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#rangeCount
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-rangecount
      */
     std::uint32_t range_count() const;
     /**
      * The `type` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#type
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-type
      */
     std::string type() const;
     /**
      * The `direction` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#direction
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-direction
      */
     std::string direction() const;
     /**
      * The `getRangeAt` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#getRangeAt
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-getrangeat
      */
     Range get_range_at(std::uint32_t index);
     /**
      * The `addRange` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#addRange
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-addrange
      */
     void add_range(const Range& range);
     /**
      * The `removeRange` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#removeRange
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-removerange
      */
     void remove_range(const Range& range);
     /**
      * The `removeAllRanges` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#removeAllRanges
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-removeallranges
      */
     void remove_all_ranges();
     /**
      * The `getComposedRanges` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#getComposedRanges
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-getcomposedranges
      */
     std::vector<StaticRange> get_composed_ranges(std::optional<std::variant<const ShadowRoot*, GetComposedRangesOptions>> options = std::nullopt, std::initializer_list<ShadowRoot> shadow_roots = {});
     /**
      * The `empty` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#empty
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-empty
      */
     void empty();
     /**
      * The `collapse` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#collapse
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-collapse
      */
     void collapse(const Node* node, std::uint32_t offset = 0);
     /**
      * The `setPosition` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#setPosition
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-setposition
      */
     void set_position(const Node* node, std::uint32_t offset = 0);
     /**
      * The `collapseToStart` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#collapseToStart
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-collapsetostart
      */
     void collapse_to_start();
     /**
      * The `collapseToEnd` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#collapseToEnd
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-collapsetoend
      */
     void collapse_to_end();
     /**
      * The `extend` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#extend
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-extend
      */
     void extend(const Node& node, std::uint32_t offset = 0);
     /**
      * The `setBaseAndExtent` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#setBaseAndExtent
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-setbaseandextent
      */
     void set_base_and_extent(const Node& anchor_node, std::uint32_t anchor_offset, const Node& focus_node, std::uint32_t focus_offset);
     /**
      * The `selectAllChildren` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#selectAllChildren
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-selectallchildren
      */
     void select_all_children(const Node& node);
     /**
      * The `deleteFromDocument` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#deleteFromDocument
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-deletefromdocument
      */
     void delete_from_document();
     /**
      * The `containsNode` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#containsNode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-containsnode
      */
     bool contains_node(const Node& node, bool allow_partial_containment = false);
     /**
      * The `toString` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#toString
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-tostring
      */
     std::string to_string();
     /**
      * The `modify` method of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#modify
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-modify
      */
     void modify(std::optional<std::string_view> alter = std::nullopt, std::optional<std::string_view> direction = std::nullopt, std::optional<std::string_view> granularity = std::nullopt);
     /**
      * The `baseNode` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#baseNode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-basenode
      */
     std::optional<Node> base_node() const;
     /**
      * The `baseOffset` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#baseOffset
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-baseoffset
      */
     std::uint32_t base_offset() const;
     /**
      * The `extentNode` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#extentNode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-extentnode
      */
     std::optional<Node> extent_node() const;
     /**
      * The `extentOffset` property of `Selection`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Selection.html#extentOffset
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/selection-api/#dom-selection-extentoffset
      */
     std::uint32_t extent_offset() const;
@@ -4133,7 +4130,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/StyleSheetList.html#namedItem
      * @see https://drafts.csswg.org/cssom/#dom-stylesheetlist-nameditem
      */
-    CssStyleSheet named_item(std::string_view name);
+    CSSStyleSheet named_item(std::string_view name);
 };
 
 /**
@@ -4340,7 +4337,7 @@ public:
 /**
  * The `Animation` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animation
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Animation
  */
@@ -4349,168 +4346,168 @@ public:
     /**
      * The `id` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#id
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-id
      */
     std::string id() const;
     /**
      * The `id` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#id
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-id
      */
     void set_id(std::string_view value);
     /**
      * The `effect` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#effect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
      */
     std::optional<AnimationEffect> effect() const;
     /**
      * The `effect` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#effect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
      */
     void set_effect(const AnimationEffect* value);
     /**
      * The `timeline` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#timeline
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
      */
     std::optional<AnimationTimeline> timeline() const;
     /**
      * The `timeline` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#timeline
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
      */
     void set_timeline(const AnimationTimeline* value);
     /**
      * The `startTime` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#startTime
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
      */
     void set_start_time(std::optional<double> value);
     /**
      * The `currentTime` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#currentTime
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
      */
     void set_current_time(std::optional<double> value);
     /**
      * The `rangeStart` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#rangeStart
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-rangestart
      */
     void set_range_start(const std::variant<TimelineRangeOffset, std::string_view>& value);
     /**
      * The `rangeEnd` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#rangeEnd
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-rangeend
      */
     void set_range_end(const std::variant<TimelineRangeOffset, std::string_view>& value);
     /**
      * The `playbackRate` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#playbackRate
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
      */
     double playback_rate() const;
     /**
      * The `playbackRate` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#playbackRate
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
      */
     void set_playback_rate(double value);
     /**
      * The `overallProgress` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#overallProgress
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-overallprogress
      */
     std::optional<double> overall_progress() const;
     /**
      * The `playState` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#playState
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playstate
      */
     AnimationPlayState play_state() const;
     /**
      * The `replaceState` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#replaceState
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-replacestate
      */
     AnimationReplaceState replace_state() const;
     /**
      * The `pending` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#pending
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pending
      */
     bool pending() const;
     /**
      * The `cancel` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#cancel
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-cancel
      */
     void cancel();
     /**
      * The `finish` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#finish
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-finish
      */
     void finish();
     /**
      * The `play` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#play
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-play
      */
     void play();
     /**
      * The `pause` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#pause
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pause
      */
     void pause();
     /**
      * The `updatePlaybackRate` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#updatePlaybackRate
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-updateplaybackrate
      */
     void update_playback_rate(double playback_rate);
     /**
      * The `reverse` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#reverse
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-reverse
      */
     void reverse();
     /**
      * The `persist` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#persist
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-persist
      */
     void persist();
     /**
      * The `commitStyles` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#commitStyles
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-commitstyles
      */
     void commit_styles();
@@ -4519,7 +4516,7 @@ public:
 /**
  * The `AnimationEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEvent
  */
@@ -4528,35 +4525,35 @@ public:
     /**
      * The `constructor` constructor of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationevent
      */
     AnimationEvent(std::string_view type, const AnimationEventInit& animation_event_init_dict = {});
     /**
      * The `animation` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#animation
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animation
      */
-    std::optional<CssAnimation> animation() const;
+    std::optional<CSSAnimation> animation() const;
     /**
      * The `animationName` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#animationName
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationname
      */
     std::string animation_name() const;
     /**
      * The `elapsedTime` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#elapsedTime
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-elapsedtime
      */
     double elapsed_time() const;
     /**
      * The `pseudoElement` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#pseudoElement
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-pseudoelement
      */
     std::string pseudo_element() const;
@@ -4565,7 +4562,7 @@ public:
 /**
  * The `AnimationPlaybackEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationplaybackevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationPlaybackEvent
  */
@@ -4574,7 +4571,7 @@ public:
     /**
      * The `constructor` constructor of `AnimationPlaybackEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-animationplaybackevent
      */
     AnimationPlaybackEvent(std::string_view type, const AnimationPlaybackEventInit& event_init_dict = {});
@@ -4587,7 +4584,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csscounterstylerule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSCounterStyleRule
  */
-class CssCounterStyleRule : public CssRule {
+class CSSCounterStyleRule : public CSSRule {
 public:
     /**
      * The `name` property of `CSSCounterStyleRule`, as the specification defines it.
@@ -4748,11 +4745,11 @@ public:
 /**
  * The `CSSFontFaceDescriptors` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSFontFaceDescriptors.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-cssfontfacedescriptors
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFaceDescriptors
  */
-class CssFontFaceDescriptors : public CssStyleDeclaration {
+class CSSFontFaceDescriptors : public CSSStyleDeclaration {
 public:
 };
 
@@ -4763,7 +4760,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssfontfacerule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFaceRule
  */
-class CssFontFaceRule : public CssRule {
+class CSSFontFaceRule : public CSSRule {
 public:
     /**
      * The `style` property of `CSSFontFaceRule`, as the specification defines it.
@@ -4771,7 +4768,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSFontFaceRule.html#style
      * @see https://drafts.csswg.org/cssom/#dom-cssfontfacerule-style
      */
-    CssFontFaceDescriptors style() const;
+    CSSFontFaceDescriptors style() const;
 };
 
 /**
@@ -4781,7 +4778,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssfontfeaturevaluesrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFeatureValuesRule
  */
-class CssFontFeatureValuesRule : public CssRule {
+class CSSFontFeatureValuesRule : public CSSRule {
 public:
     /**
      * The `fontFamily` property of `CSSFontFeatureValuesRule`, as the specification defines it.
@@ -4806,7 +4803,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssfontpalettevaluesrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFontPaletteValuesRule
  */
-class CssFontPaletteValuesRule : public CssRule {
+class CSSFontPaletteValuesRule : public CSSRule {
 public:
     /**
      * The `name` property of `CSSFontPaletteValuesRule`, as the specification defines it.
@@ -4841,22 +4838,22 @@ public:
 /**
  * The `CSSFunctionDeclarations` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSFunctionDeclarations.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-cssfunctiondeclarations
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionDeclarations
  */
-class CssFunctionDeclarations : public CssRule {
+class CSSFunctionDeclarations : public CSSRule {
 public:
 };
 
 /**
  * The `CSSFunctionDescriptors` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSFunctionDescriptors.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-cssfunctiondescriptors
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionDescriptors
  */
-class CssFunctionDescriptors : public CssStyleDeclaration {
+class CSSFunctionDescriptors : public CSSStyleDeclaration {
 public:
 };
 
@@ -4867,7 +4864,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssgroupingrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSGroupingRule
  */
-class CssGroupingRule : public CssRule {
+class CSSGroupingRule : public CSSRule {
 public:
     /**
      * The `cssRules` property of `CSSGroupingRule`, as the specification defines it.
@@ -4875,7 +4872,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSGroupingRule.html#cssRules
      * @see https://drafts.csswg.org/cssom/#dom-cssgroupingrule-cssrules
      */
-    CssRuleList css_rules() const;
+    CSSRuleList css_rules() const;
     /**
      * The `insertRule` method of `CSSGroupingRule`, as the specification defines it.
      *
@@ -4899,7 +4896,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssimportrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSImportRule
  */
-class CssImportRule : public CssRule {
+class CSSImportRule : public CSSRule {
 public:
     /**
      * The `href` property of `CSSImportRule`, as the specification defines it.
@@ -4921,7 +4918,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSImportRule.html#styleSheet
      * @see https://drafts.csswg.org/cssom/#dom-cssimportrule-stylesheet
      */
-    std::optional<CssStyleSheet> style_sheet() const;
+    std::optional<CSSStyleSheet> style_sheet() const;
     /**
      * The `layerName` property of `CSSImportRule`, as the specification defines it.
      *
@@ -4945,7 +4942,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csskeyframerule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSKeyframeRule
  */
-class CssKeyframeRule : public CssRule {
+class CSSKeyframeRule : public CSSRule {
 public:
     /**
      * The `keyText` property of `CSSKeyframeRule`, as the specification defines it.
@@ -4967,7 +4964,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSKeyframeRule.html#style
      * @see https://drafts.csswg.org/cssom/#dom-csskeyframerule-style
      */
-    CssStyleProperties style() const;
+    CSSStyleProperties style() const;
 };
 
 /**
@@ -4977,7 +4974,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csskeyframesrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSKeyframesRule
  */
-class CssKeyframesRule : public CssRule {
+class CSSKeyframesRule : public CSSRule {
 public:
     /**
      * The `name` property of `CSSKeyframesRule`, as the specification defines it.
@@ -4999,7 +4996,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSKeyframesRule.html#cssRules
      * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-cssrules
      */
-    CssRuleList css_rules() const;
+    CSSRuleList css_rules() const;
     /**
      * The `length` property of `CSSKeyframesRule`, as the specification defines it.
      *
@@ -5027,14 +5024,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSKeyframesRule.html#findRule
      * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-findrule
      */
-    std::optional<CssKeyframeRule> find_rule(std::string_view key);
+    std::optional<CSSKeyframeRule> find_rule(std::string_view key);
     /**
      * The `item` method of `CSSKeyframesRule`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSKeyframesRule.html#item
      * @see https://drafts.csswg.org/cssom/#dom-csskeyframesrule-item
      */
-    CssKeyframeRule item(std::uint32_t index);
+    CSSKeyframeRule item(std::uint32_t index);
 };
 
 /**
@@ -5044,7 +5041,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csslayerstatementrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSLayerStatementRule
  */
-class CssLayerStatementRule : public CssRule {
+class CSSLayerStatementRule : public CSSRule {
 public:
     /**
      * The `nameList` property of `CSSLayerStatementRule`, as the specification defines it.
@@ -5062,7 +5059,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssnamespacerule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSNamespaceRule
  */
-class CssNamespaceRule : public CssRule {
+class CSSNamespaceRule : public CSSRule {
 public:
     /**
      * The `namespaceURI` property of `CSSNamespaceRule`, as the specification defines it.
@@ -5087,7 +5084,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssnesteddeclarations
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSNestedDeclarations
  */
-class CssNestedDeclarations : public CssRule {
+class CSSNestedDeclarations : public CSSRule {
 public:
     /**
      * The `style` property of `CSSNestedDeclarations`, as the specification defines it.
@@ -5095,17 +5092,17 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSNestedDeclarations.html#style
      * @see https://drafts.csswg.org/cssom/#dom-cssnesteddeclarations-style
      */
-    CssStyleProperties style() const;
+    CSSStyleProperties style() const;
 };
 
 /**
  * The `CSSPageDescriptors` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSPageDescriptors.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-csspagedescriptors
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSPageDescriptors
  */
-class CssPageDescriptors : public CssStyleDeclaration {
+class CSSPageDescriptors : public CSSStyleDeclaration {
 public:
 };
 
@@ -5116,7 +5113,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csspagerule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSPageRule
  */
-class CssPageRule : public CssRule {
+class CSSPageRule : public CSSRule {
 public:
     /**
      * The `selectorText` property of `CSSPageRule`, as the specification defines it.
@@ -5138,28 +5135,28 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSPageRule.html#style
      * @see https://drafts.csswg.org/cssom/#dom-csspagerule-style
      */
-    CssPageDescriptors style() const;
+    CSSPageDescriptors style() const;
 };
 
 /**
  * The `CSSPositionTryDescriptors` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSPositionTryDescriptors.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-csspositiontrydescriptors
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSPositionTryDescriptors
  */
-class CssPositionTryDescriptors : public CssStyleDeclaration {
+class CSSPositionTryDescriptors : public CSSStyleDeclaration {
 public:
 };
 
 /**
  * The `CSSPositionTryRule` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSPositionTryRule.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-csspositiontryrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSPositionTryRule
  */
-class CssPositionTryRule : public CssRule {
+class CSSPositionTryRule : public CSSRule {
 public:
 };
 
@@ -5170,7 +5167,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csspropertyrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSPropertyRule
  */
-class CssPropertyRule : public CssRule {
+class CSSPropertyRule : public CSSRule {
 public:
     /**
      * The `name` property of `CSSPropertyRule`, as the specification defines it.
@@ -5205,11 +5202,11 @@ public:
 /**
  * The `CSSStyleProperties` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleProperties.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-cssstyleproperties
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleProperties
  */
-class CssStyleProperties : public CssStyleDeclaration {
+class CSSStyleProperties : public CSSStyleDeclaration {
 public:
 };
 
@@ -5220,7 +5217,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssstylerule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleRule
  */
-class CssStyleRule : public CssRule {
+class CSSStyleRule : public CSSRule {
 public:
     /**
      * The `selectorText` property of `CSSStyleRule`, as the specification defines it.
@@ -5242,14 +5239,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleRule.html#style
      * @see https://drafts.csswg.org/cssom/#dom-cssstylerule-style
      */
-    CssStyleProperties style() const;
+    CSSStyleProperties style() const;
     /**
      * The `cssRules` property of `CSSStyleRule`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleRule.html#cssRules
      * @see https://drafts.csswg.org/cssom/#dom-cssstylerule-cssrules
      */
-    CssRuleList css_rules() const;
+    CSSRuleList css_rules() const;
     /**
      * The `insertRule` method of `CSSStyleRule`, as the specification defines it.
      *
@@ -5273,7 +5270,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssstylesheet
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet
  */
-class CssStyleSheet : public StyleSheet {
+class CSSStyleSheet : public StyleSheet {
 public:
     /**
      * The `constructor` constructor of `CSSStyleSheet`, as the specification defines it.
@@ -5281,21 +5278,21 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleSheet.html#constructor
      * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-cssstylesheet
      */
-    CssStyleSheet(const Document& document, const CssStyleSheetInit& options = {});
+    CSSStyleSheet(const Document& document, const CSSStyleSheetInit& options = {});
     /**
      * The `ownerRule` property of `CSSStyleSheet`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleSheet.html#ownerRule
      * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-ownerrule
      */
-    std::optional<CssRule> owner_rule() const;
+    std::optional<CSSRule> owner_rule() const;
     /**
      * The `cssRules` property of `CSSStyleSheet`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleSheet.html#cssRules
      * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-cssrules
      */
-    CssRuleList css_rules() const;
+    CSSRuleList css_rules() const;
     /**
      * The `insertRule` method of `CSSStyleSheet`, as the specification defines it.
      *
@@ -5323,7 +5320,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/CSSStyleSheet.html#rules
      * @see https://drafts.csswg.org/cssom/#dom-cssstylesheet-rules
      */
-    CssRuleList rules() const;
+    CSSRuleList rules() const;
     /**
      * The `addRule` method of `CSSStyleSheet`, as the specification defines it.
      *
@@ -5347,7 +5344,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssviewtransitionrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSViewTransitionRule
  */
-class CssViewTransitionRule : public CssRule {
+class CSSViewTransitionRule : public CSSRule {
 public:
     /**
      * The `navigation` property of `CSSViewTransitionRule`, as the specification defines it.
@@ -5368,7 +5365,7 @@ public:
 /**
  * The `ClipboardEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/ClipboardEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-clipboardevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent
  */
@@ -5377,14 +5374,14 @@ public:
     /**
      * The `constructor` constructor of `ClipboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ClipboardEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-clipboardevent-clipboardevent
      */
     ClipboardEvent(std::string_view type, const ClipboardEventInit& event_init_dict = {});
     /**
      * The `clipboardData` property of `ClipboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ClipboardEvent.html#clipboardData
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-clipboardevent-clipboarddata
      */
     std::optional<DataTransfer> clipboard_data() const;
@@ -5393,7 +5390,7 @@ public:
 /**
  * The `CommandEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CommandEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-commandevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CommandEvent
  */
@@ -5404,7 +5401,7 @@ public:
 /**
  * The `CustomEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CustomEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-customevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent
  */
@@ -5415,36 +5412,36 @@ public:
 /**
  * The `DOMMatrix` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-dommatrix
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix
  */
-class DomMatrix : public DomMatrixReadOnly {
+class DOMMatrix : public DOMMatrixReadOnly {
 public:
     /**
      * The `constructor` constructor of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-dommatrix
      */
-    DomMatrix(const Document& document, std::optional<std::variant<std::string_view, std::vector<double>>> init = std::nullopt);
+    DOMMatrix(const Document& document, std::optional<std::variant<std::string_view, std::vector<double>>> init = std::nullopt);
     /**
      * The `fromMatrix` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#fromMatrix
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-frommatrix
      */
-    static DomMatrix from_matrix(const DomMatrixInit& other = {});
+    static DOMMatrix from_matrix(const DOMMatrixInit& other = {});
     /**
      * The `a` property of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#a
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-a
      */
     double a() const;
@@ -5453,7 +5450,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#a
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-a
      */
     void set_a(double value);
@@ -5462,7 +5459,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#b
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-b
      */
     double b() const;
@@ -5471,7 +5468,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#b
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-b
      */
     void set_b(double value);
@@ -5480,7 +5477,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#c
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-c
      */
     double c() const;
@@ -5489,7 +5486,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#c
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-c
      */
     void set_c(double value);
@@ -5498,7 +5495,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#d
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-d
      */
     double d() const;
@@ -5507,7 +5504,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#d
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-d
      */
     void set_d(double value);
@@ -5516,7 +5513,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#e
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-e
      */
     double e() const;
@@ -5525,7 +5522,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#e
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-e
      */
     void set_e(double value);
@@ -5534,7 +5531,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#f
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-f
      */
     double f() const;
@@ -5543,7 +5540,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#f
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-f
      */
     void set_f(double value);
@@ -5552,7 +5549,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m11
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
      */
     double m11() const;
@@ -5561,7 +5558,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m11
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m11
      */
     void set_m11(double value);
@@ -5570,7 +5567,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m12
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
      */
     double m12() const;
@@ -5579,7 +5576,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m12
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m12
      */
     void set_m12(double value);
@@ -5588,7 +5585,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m13
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
      */
     double m13() const;
@@ -5597,7 +5594,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m13
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m13
      */
     void set_m13(double value);
@@ -5606,7 +5603,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m14
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
      */
     double m14() const;
@@ -5615,7 +5612,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m14
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m14
      */
     void set_m14(double value);
@@ -5624,7 +5621,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m21
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
      */
     double m21() const;
@@ -5633,7 +5630,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m21
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m21
      */
     void set_m21(double value);
@@ -5642,7 +5639,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m22
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
      */
     double m22() const;
@@ -5651,7 +5648,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m22
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m22
      */
     void set_m22(double value);
@@ -5660,7 +5657,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m23
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
      */
     double m23() const;
@@ -5669,7 +5666,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m23
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m23
      */
     void set_m23(double value);
@@ -5678,7 +5675,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m24
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
      */
     double m24() const;
@@ -5687,7 +5684,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m24
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m24
      */
     void set_m24(double value);
@@ -5696,7 +5693,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m31
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
      */
     double m31() const;
@@ -5705,7 +5702,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m31
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m31
      */
     void set_m31(double value);
@@ -5714,7 +5711,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m32
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
      */
     double m32() const;
@@ -5723,7 +5720,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m32
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m32
      */
     void set_m32(double value);
@@ -5732,7 +5729,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m33
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
      */
     double m33() const;
@@ -5741,7 +5738,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m33
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m33
      */
     void set_m33(double value);
@@ -5750,7 +5747,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m34
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
      */
     double m34() const;
@@ -5759,7 +5756,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m34
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m34
      */
     void set_m34(double value);
@@ -5768,7 +5765,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m41
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
      */
     double m41() const;
@@ -5777,7 +5774,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m41
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m41
      */
     void set_m41(double value);
@@ -5786,7 +5783,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m42
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
      */
     double m42() const;
@@ -5795,7 +5792,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m42
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m42
      */
     void set_m42(double value);
@@ -5804,7 +5801,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m43
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
      */
     double m43() const;
@@ -5813,7 +5810,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m43
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m43
      */
     void set_m43(double value);
@@ -5822,7 +5819,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m44
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
      */
     double m44() const;
@@ -5831,7 +5828,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#m44
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-m44
      */
     void set_m44(double value);
@@ -5840,144 +5837,144 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#multiplySelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-multiplyself
      */
-    DomMatrix multiply_self(const DomMatrixInit& other = {});
+    DOMMatrix multiply_self(const DOMMatrixInit& other = {});
     /**
      * The `preMultiplySelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#preMultiplySelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-premultiplyself
      */
-    DomMatrix pre_multiply_self(const DomMatrixInit& other = {});
+    DOMMatrix pre_multiply_self(const DOMMatrixInit& other = {});
     /**
      * The `translateSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#translateSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-translateself
      */
-    DomMatrix translate_self(double tx = 0.0, double ty = 0.0, double tz = 0.0);
+    DOMMatrix translate_self(double tx = 0.0, double ty = 0.0, double tz = 0.0);
     /**
      * The `scaleSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#scaleSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scaleself
      */
-    DomMatrix scale_self(double scale_x = 1.0, std::optional<double> scale_y = std::nullopt, double scale_z = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
+    DOMMatrix scale_self(double scale_x = 1.0, std::optional<double> scale_y = std::nullopt, double scale_z = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `scale3dSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#scale3dSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-scale3dself
      */
-    DomMatrix scale3d_self(double scale = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
+    DOMMatrix scale3d_self(double scale = 1.0, double origin_x = 0.0, double origin_y = 0.0, double origin_z = 0.0);
     /**
      * The `rotateSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#rotateSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateself
      */
-    DomMatrix rotate_self(double rot_x = 0.0, std::optional<double> rot_y = std::nullopt, std::optional<double> rot_z = std::nullopt);
+    DOMMatrix rotate_self(double rot_x = 0.0, std::optional<double> rot_y = std::nullopt, std::optional<double> rot_z = std::nullopt);
     /**
      * The `rotateFromVectorSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#rotateFromVectorSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotatefromvectorself
      */
-    DomMatrix rotate_from_vector_self(double x = 0.0, double y = 0.0);
+    DOMMatrix rotate_from_vector_self(double x = 0.0, double y = 0.0);
     /**
      * The `rotateAxisAngleSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#rotateAxisAngleSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-rotateaxisangleself
      */
-    DomMatrix rotate_axis_angle_self(double x = 0.0, double y = 0.0, double z = 0.0, double angle = 0.0);
+    DOMMatrix rotate_axis_angle_self(double x = 0.0, double y = 0.0, double z = 0.0, double angle = 0.0);
     /**
      * The `skewXSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#skewXSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewxself
      */
-    DomMatrix skew_x_self(double sx = 0.0);
+    DOMMatrix skew_x_self(double sx = 0.0);
     /**
      * The `skewYSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#skewYSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-skewyself
      */
-    DomMatrix skew_y_self(double sy = 0.0);
+    DOMMatrix skew_y_self(double sy = 0.0);
     /**
      * The `invertSelf` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#invertSelf
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-invertself
      */
-    DomMatrix invert_self();
+    DOMMatrix invert_self();
     /**
      * The `setMatrixValue` method of `DOMMatrix`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMMatrix.html#setMatrixValue
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dommatrix-setmatrixvalue
      */
-    DomMatrix set_matrix_value(const Document& document, std::string_view transform_list);
+    DOMMatrix set_matrix_value(const Document& document, std::string_view transform_list);
 };
 
 /**
  * The `DOMPoint` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-dompoint
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMPoint
  */
-class DomPoint : public DomPointReadOnly {
+class DOMPoint : public DOMPointReadOnly {
 public:
     /**
      * The `constructor` constructor of `DOMPoint`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-dompoint
      */
-    DomPoint(double x = 0.0, double y = 0.0, double z = 0.0, double w = 1.0);
+    DOMPoint(double x = 0.0, double y = 0.0, double z = 0.0, double w = 1.0);
     /**
      * The `fromPoint` method of `DOMPoint`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#fromPoint
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-frompoint
      */
-    static DomPoint from_point(const DomPointInit& other = {});
+    static DOMPoint from_point(const DOMPointInit& other = {});
     /**
      * The `x` property of `DOMPoint`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#x
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-x
      */
     double x() const;
@@ -5986,7 +5983,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#x
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-x
      */
     void set_x(double value);
@@ -5995,7 +5992,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#y
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-y
      */
     double y() const;
@@ -6004,7 +6001,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#y
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-y
      */
     void set_y(double value);
@@ -6013,7 +6010,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#z
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-z
      */
     double z() const;
@@ -6022,7 +6019,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#z
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-z
      */
     void set_z(double value);
@@ -6031,7 +6028,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#w
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-w
      */
     double w() const;
@@ -6040,7 +6037,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMPoint.html#w
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-dompoint-w
      */
     void set_w(double value);
@@ -6055,15 +6052,15 @@ public:
  *
  * @par Example
  * ```cpp
- * auto rect = margen::DomRect(0.0, 0.0, 100.0, 50.0);
+ * auto rect = margen::DOMRect(0.0, 0.0, 100.0, 50.0);
  * rect.set_width(200.0);
  * ```
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.fxtf.org/geometry/#interface-domrect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
  */
-class DomRect : public DomRectReadOnly {
+class DOMRect : public DOMRectReadOnly {
 public:
     /**
      * Makes a rectangle from its position and size. Every argument is optional and defaults to 0.
@@ -6074,14 +6071,14 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto rect = margen::DomRect(0.0, 0.0, 100.0, 50.0);
+     * auto rect = margen::DOMRect(0.0, 0.0, 100.0, 50.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-domrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/DOMRect
      */
-    DomRect(double x = 0.0, double y = 0.0, double width = 0.0, double height = 0.0);
+    DOMRect(double x = 0.0, double y = 0.0, double width = 0.0, double height = 0.0);
     /**
      * Makes a rectangle from a `DOMRectInit` dictionary (`x`, `y`, `width`, `height`, each 0 when left out).
      *
@@ -6091,14 +6088,14 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto rect = margen::DomRect::from_rect({ .width = 100, .height = 50 });
+     * auto rect = margen::DOMRect::from_rect({ .width = 100, .height = 50 });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#fromRect
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-fromrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect
      */
-    static DomRect from_rect(const DomRectInit& other = {});
+    static DOMRect from_rect(const DOMRectInit& other = {});
     /**
      * The horizontal position of the origin, in CSS pixels. Setting it moves the rectangle without changing its size.
      *
@@ -6111,7 +6108,7 @@ public:
      * rect.set_x(10.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#x
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
      */
@@ -6128,7 +6125,7 @@ public:
      * rect.set_x(10.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#x
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-x
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/x
      */
@@ -6145,7 +6142,7 @@ public:
      * rect.set_y(10.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#y
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
      */
@@ -6162,7 +6159,7 @@ public:
      * rect.set_y(10.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#y
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-y
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/y
      */
@@ -6179,7 +6176,7 @@ public:
      * rect.set_width(200.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#width
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
      */
@@ -6196,7 +6193,7 @@ public:
      * rect.set_width(200.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#width
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-width
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/width
      */
@@ -6213,7 +6210,7 @@ public:
      * rect.set_height(80.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#height
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
      */
@@ -6230,7 +6227,7 @@ public:
      * rect.set_height(80.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DOMRect.html#height
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.fxtf.org/geometry/#dom-domrect-height
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/height
      */
@@ -6240,7 +6237,7 @@ public:
 /**
  * The `DocumentTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DocumentTimeline.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-documenttimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DocumentTimeline
  */
@@ -6249,7 +6246,7 @@ public:
     /**
      * The `constructor` constructor of `DocumentTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DocumentTimeline.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-documenttimeline-documenttimeline
      */
     DocumentTimeline(const Document& document, const DocumentTimelineOptions& options = {});
@@ -6287,7 +6284,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlformcontrolscollection
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormControlsCollection
  */
-class HtmlFormControlsCollection : public HtmlCollection {
+class HTMLFormControlsCollection : public HTMLCollection {
 public:
     /**
      * The `namedItem` method of `HTMLFormControlsCollection`, as the specification defines it.
@@ -6302,7 +6299,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLFormControlsCollection.html#item
      * @see https://html.spec.whatwg.org/#dom-htmlformcontrolscollection-item
      */
-    std::optional<HtmlElement> item(std::uint32_t index);
+    std::optional<HTMLElement> item(std::uint32_t index);
 };
 
 /**
@@ -6312,7 +6309,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmloptionscollection
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptionsCollection
  */
-class HtmlOptionsCollection : public HtmlCollection {
+class HTMLOptionsCollection : public HTMLCollection {
 public:
     /**
      * The `length` property of `HTMLOptionsCollection`, as the specification defines it.
@@ -6334,7 +6331,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLOptionsCollection.html#add
      * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-add
      */
-    void add(const std::variant<const HtmlOptionElement*, const HtmlOptGroupElement*>& element, std::optional<std::variant<const HtmlElement*, std::int32_t>> before = std::nullopt);
+    void add(const std::variant<const HTMLOptionElement*, const HTMLOptGroupElement*>& element, std::optional<std::variant<const HTMLElement*, std::int32_t>> before = std::nullopt);
     /**
      * The `remove` method of `HTMLOptionsCollection`, as the specification defines it.
      *
@@ -6362,27 +6359,27 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLOptionsCollection.html#item
      * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-item
      */
-    std::optional<HtmlOptionElement> item(std::uint32_t index);
+    std::optional<HTMLOptionElement> item(std::uint32_t index);
     /**
      * The `namedItem` method of `HTMLOptionsCollection`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLOptionsCollection.html#namedItem
      * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-nameditem
      */
-    std::optional<HtmlOptionElement> named_item(std::string_view name);
+    std::optional<HTMLOptionElement> named_item(std::string_view name);
     /**
      * The `setItem` method of `HTMLOptionsCollection`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLOptionsCollection.html#setItem
      * @see https://html.spec.whatwg.org/#dom-htmloptionscollection-setitem
      */
-    void set_item(std::uint32_t index, const HtmlOptionElement* option);
+    void set_item(std::uint32_t index, const HTMLOptionElement* option);
 };
 
 /**
  * The `KeyframeEffect` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-keyframeeffect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect
  */
@@ -6391,63 +6388,63 @@ public:
     /**
      * The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-keyframeeffect
      */
     explicit KeyframeEffect(const KeyframeEffect& source);
     /**
      * The `target` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#target
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
      */
     std::optional<Element> target() const;
     /**
      * The `target` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#target
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
      */
     void set_target(const Element* value);
     /**
      * The `pseudoElement` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#pseudoElement
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
      */
     std::optional<std::string> pseudo_element() const;
     /**
      * The `pseudoElement` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#pseudoElement
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
      */
     void set_pseudo_element(std::optional<std::string_view> value);
     /**
      * The `iterationComposite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#iterationComposite
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
      */
     IterationCompositeOperation iteration_composite() const;
     /**
      * The `iterationComposite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#iterationComposite
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
      */
     void set_iteration_composite(IterationCompositeOperation value);
     /**
      * The `composite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#composite
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
      */
     CompositeOperation composite() const;
     /**
      * The `composite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#composite
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
      */
     void set_composite(CompositeOperation value);
@@ -6466,7 +6463,7 @@ public:
  *
  * @note the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/Layout.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 class Layout : public Engine {
@@ -6478,14 +6475,14 @@ public:
      *
      * @return a `Layout` engine.
      *
-     * @throws margen::DomException none here; a window whose engines include `Layout` but not `Style` fails to construct with `NotSupportedError` (`margen::DomException` named `NotSupportedError`).
+     * @throws margen::DomException none here; a window whose engines include `Layout` but not `Style` fails to construct with `margen::DomException` named `NotSupportedError`.
      *
      * @par Example
      * ```cpp
      * auto layout = margen::Layout();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Layout.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     Layout();
@@ -6511,7 +6508,7 @@ public:
  *
  * @note designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/Load.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
  */
 class Load : public Engine {
@@ -6548,7 +6545,7 @@ public:
      * }
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Load.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     Load(std::function<LoadResponse(const LoadRequest&)> hook, const LoadOptions& options = {});
@@ -6692,8 +6689,8 @@ public:
      */
     std::uint16_t node_type() const;
     /**
-     * A name for the node that depends on its kind: the tag name in upper case for HTML elements (`"DIV"`), `"#text"` for
-     * text, `"#comment"` for comments, `"#document"` for the document.
+     * A name for the node that depends on its kind: the tag name, in upper case for HTML elements in HTML documents
+     * (`"DIV"`), `"#text"` for text, `"#comment"` for comments, `"#document"` for the document.
      *
      * @return the name.
      *
@@ -6709,7 +6706,7 @@ public:
     std::string node_name() const;
     /**
      * The absolute URL relative links in this node's document are resolved against: the document's `<base href>` if it has
-     * one, otherwise the window's `baseURL`.
+     * one, otherwise the base URL of the window.
      *
      * @return the URL.
      *
@@ -6983,7 +6980,7 @@ public:
      *
      * @return the copy.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) for a shadow root, which cannot be cloned this way.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` for a shadow root, which cannot be cloned this way.
      *
      * @par Example
      * ```cpp
@@ -7154,13 +7151,13 @@ public:
      */
     bool is_default_namespace(std::optional<std::string_view> namespace_uri);
     /**
-     * Inserts a node as a child of this one, just before `child`; with `child` null it goes at the end, like `appendChild`.
+     * Inserts a node as a child of this one, just before `child`. Without `child` it goes at the end, like `appendChild`.
      * If the node is already somewhere in a tree it is moved, not copied. A document fragment inserts all its children
      * instead of itself and is left empty.
      *
      * @return the inserted node.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `NotFoundError` (`margen::DomException` named `NotFoundError`) if `child` is not a child of this node.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `margen::DomException` named `NotFoundError` if `child` is not a child of this node.
      *
      * @par Example
      * ```cpp
@@ -7179,7 +7176,7 @@ public:
      *
      * @return the added node.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
      *
      * @par Example
      * ```cpp
@@ -7198,7 +7195,7 @@ public:
      *
      * @return the replaced child, now detached.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would be an invalid tree; `NotFoundError` (`margen::DomException` named `NotFoundError`) if `child` is not a child of this node.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the result would be an invalid tree; `margen::DomException` named `NotFoundError` if `child` is not a child of this node.
      *
      * @par Example
      * ```cpp
@@ -7215,7 +7212,7 @@ public:
      *
      * @return the removed child.
      *
-     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) if it is not a child of this node.
+     * @throws margen::DomException `margen::DomException` named `NotFoundError` if it is not a child of this node.
      *
      * @par Example
      * ```cpp
@@ -7255,7 +7252,7 @@ public:
 };
 
 /**
- * The `Range` interface, as the specification defines it.
+ * A part of a document between two points.
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/Range.html
  * @see https://dom.spec.whatwg.org/#interface-range
@@ -7446,10 +7443,13 @@ public:
      */
     bool intersects_node(const Node& node);
     /**
-     * The `expand` method of `Range`, as the specification defines it.
+     * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
+     *
+     * Needs the Layout engine (and Style) in the window.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#expand
      * @see https://dom.spec.whatwg.org/#dom-range-expand
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/expand
      */
     void expand(std::optional<std::string_view> unit = std::nullopt);
     /**
@@ -7492,19 +7492,19 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getClientRects
+     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
      */
-    DomRectList get_client_rects();
+    DOMRectList get_client_rects();
     /**
      * The `getBoundingClientRect` method of `Range`, as the specification defines it.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getBoundingClientRect
+     * @see https://daftscientist.github.io/margen/cpp/reference/Range.html
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
      */
-    DomRect get_bounding_client_rect();
+    DOMRect get_bounding_client_rect();
     /**
      * The `createContextualFragment` method of `Range`, as the specification defines it.
      *
@@ -7524,7 +7524,7 @@ public:
 /**
  * The `ScrollTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-scrolltimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ScrollTimeline
  */
@@ -7533,21 +7533,21 @@ public:
     /**
      * The `constructor` constructor of `ScrollTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-scrolltimeline
      */
     ScrollTimeline(const Document& document, const ScrollTimelineOptions& options = {});
     /**
      * The `source` property of `ScrollTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html#source
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-source
      */
     std::optional<Element> source() const;
     /**
      * The `axis` property of `ScrollTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html#axis
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-axis
      */
     ScrollAxis axis() const;
@@ -7581,7 +7581,7 @@ public:
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/Style.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 class Style : public Engine {
@@ -7598,7 +7598,7 @@ public:
      * auto style = margen::Style();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Style.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     Style();
@@ -7626,7 +7626,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/SubmitEvent.html#submitter
      * @see https://html.spec.whatwg.org/#dom-submitevent-submitter
      */
-    std::optional<HtmlElement> submitter() const;
+    std::optional<HTMLElement> submitter() const;
 };
 
 /**
@@ -7671,7 +7671,7 @@ public:
 /**
  * The `TransitionEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-transitionevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/TransitionEvent
  */
@@ -7680,35 +7680,35 @@ public:
     /**
      * The `constructor` constructor of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-transitionevent
      */
     TransitionEvent(std::string_view type, const TransitionEventInit& transition_event_init_dict = {});
     /**
      * The `animation` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#animation
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-animation
      */
-    std::optional<CssTransition> animation() const;
+    std::optional<CSSTransition> animation() const;
     /**
      * The `propertyName` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#propertyName
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-propertyname
      */
     std::string property_name() const;
     /**
      * The `elapsedTime` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#elapsedTime
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-elapsedtime
      */
     double elapsed_time() const;
     /**
      * The `pseudoElement` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#pseudoElement
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-pseudoelement
      */
     std::string pseudo_element() const;
@@ -7717,58 +7717,58 @@ public:
 /**
  * The `UIEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-uievent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/UIEvent
  */
-class UiEvent : public Event {
+class UIEvent : public Event {
 public:
     /**
      * The `constructor` constructor of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-uievent-uievent
      */
-    UiEvent(std::string_view type, const UiEventInit& event_init_dict = {});
+    UIEvent(std::string_view type, const UIEventInit& event_init_dict = {});
     /**
      * The `detail` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#detail
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-uievent-detail
      */
     std::int32_t detail() const;
     /**
      * The `layerX` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#layerX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-uievent-layerx
      */
     std::int32_t layer_x() const;
     /**
      * The `layerY` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#layerY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-uievent-layery
      */
     std::int32_t layer_y() const;
     /**
      * The `pageX` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#pageX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-uievent-pagex
      */
     double page_x() const;
     /**
      * The `pageY` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#pageY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-uievent-pagey
      */
     double page_y() const;
     /**
      * The `which` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#which
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-uievent-which
      */
     std::uint32_t which() const;
@@ -7780,12 +7780,11 @@ public:
  * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
  *
  * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
- * or laid out. Add `Style` for computed styles and `Layout` for geometry; the output functions (`boxes`, `record`,
- * `rasterize`) need both.
+ * or laid out. Add `Style` for computed styles.
  *
  * Designed, not implemented yet.
  *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet. The signatures on this page are the design; the bindings do not provide them so far.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `Layout`, `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```cpp
@@ -7815,30 +7814,18 @@ public:
 class Window : public EventTarget {
 public:
     /**
-     * Makes a window from a `WindowInit`: the content (`html`, or `url` with `baseURL`), the settings and the engines. Every
-     * setting has a default, so the smallest window is just some HTML: 1280 by 720 CSS pixels, a pixel ratio of 1, `screen`
-     * media and the `light` colour scheme, with no engines.
+     * Opens a page: your HTML, the size of the window, and the engines to run on it.
      *
-     * `html` is parsed as the document's source, as if it had been loaded from `baseURL` (or `about:blank`), with
-     * `contentType` deciding how: `text/html` (the default) parses HTML, `application/xhtml+xml` and the XML types parse
-     * XML. `url` asks the window to load the document itself, through the `Load` engine's hook, so it needs `Load` in the
-     * engines. Engines are listed in any order; the window checks that every engine has the ones it builds on.
-     *
-     * `fonts` lists where fonts come from, in the order they are tried (see `FontSource`). Left out, the window uses
-     * Margen's bundled fonts, so the same page lays out the same on every computer; `fonts.system()` adds the machine's
-     * installed fonts. `userStyleSheets` adds style sheets of your own below the page's, as a browser's user style sheet
-     * would (a print theme, or defaults for unstyled pages).
-     *
-     * Nothing outside the window is touched unless you ask: with no `Load` engine, only inline style and `data:` URLs are
-     * used, and scripts never run (see `Document`).
+     * Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
+     * sheets and pictures named by an address are not fetched, and scripts never run.
      *
      * Designed, not implemented yet.
      *
      * @note `engines` is the only way to choose what runs. Listing an engine twice is allowed and has no extra effect.
      *
-     * @return the new window, with its document parsed and, if `Style` and `Layout` are in the list, ready to be styled and laid out on first use.
+     * @return the new window, with its document parsed.
      *
-     * @throws margen::DomException `TypeError` (`margen::DomException` named `TypeError`) if neither `html` nor `url` is given, or both are; `SyntaxError` (`margen::DomException` named `SyntaxError`) if `url` or `baseURL` is not a valid URL; `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if an engine is missing one it needs, with a message that names what to add (for example, `Layout` needs `Style`, and `url` needs `Load`); `NotFoundError` (`margen::DomException` named `NotFoundError`) or `DataError` (`margen::DomException` named `DataError`) if a font source cannot be read.
+     * @throws margen::DomException `margen::DomException` named `RangeError` for a size or a pixel ratio of zero; `margen::DomException` named `TypeError` for an unknown content type, media type or colour scheme; `margen::DomException` named `SyntaxError` for a base URL that is not one; `margen::DomException` named `NotSupportedError` for an engine this version does not have.
      *
      * @par Example
      * ```cpp
@@ -7881,7 +7868,7 @@ public:
      * auto engines = window.engines();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#engines
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::vector<Engine> engines() const;
@@ -7921,7 +7908,7 @@ public:
     std::int32_t inner_height() const;
     /**
      * How many device pixels make one CSS pixel. It decides which images `srcset` picks, what the `resolution` media
-     * feature matches, and the default scale of `rasterize`.
+     * feature matches.
      *
      * Designed, not implemented yet.
      *
@@ -7949,7 +7936,7 @@ public:
      *
      * @return a read-only `CSSStyleDeclaration`. Read single properties with `getPropertyValue`; resolved values are in absolute units where the specification says so (`font-size` in `px`, colours as `rgb()`).
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the window has no `Style` engine.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the window does not run the style engine.
      *
      * @par Example
      * ```cpp
@@ -7961,7 +7948,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#getComputedStyle
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
-    CssStyleDeclaration get_computed_style(const Element& element, std::optional<std::string_view> pseudo_element = std::nullopt);
+    CSSStyleDeclaration get_computed_style(const Element& element, std::optional<std::string_view> pseudo_element = std::nullopt);
     /**
      * Asks for a function to be called before the next frame. Frames happen when you move time forward with `advance`: the
      * callback runs once, receiving the window's time in milliseconds, and must request again to run on the next frame.
@@ -7970,7 +7957,7 @@ public:
      *
      * @return a handle (a whole number greater than 0) to pass to `cancelAnimationFrame`.
      *
-     * @throws margen::DomException `TypeError` (`margen::DomException` named `TypeError`) if the callback is not callable.
+     * @throws margen::DomException `margen::DomException` named `TypeError` if the callback is not callable.
      *
      * @par Example
      * ```cpp
@@ -7978,7 +7965,7 @@ public:
      * window.advance(16);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#requestAnimationFrame
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     std::uint32_t request_animation_frame(std::function<void(double)> callback);
@@ -7993,7 +7980,7 @@ public:
      * window.cancel_animation_frame(handle);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#cancelAnimationFrame
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void cancel_animation_frame(std::uint32_t handle);
@@ -8004,14 +7991,14 @@ public:
      *
      * Designed, not implemented yet.
      *
-     * @throws margen::DomException `RangeError` (`margen::DomException` named `RangeError`) if `ms` is negative or not a finite number.
+     * @throws margen::DomException `margen::DomException` named `RangeError` if `ms` is negative or not a finite number.
      *
      * @par Example
      * ```cpp
      * window.advance(16.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#advance
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void advance(double ms);
@@ -8024,7 +8011,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the window has no `Layout` engine, since finding the element under a point needs geometry.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the window has no `Layout` engine, since finding the element under a point needs geometry.
      *
      * @par Example
      * ```cpp
@@ -8032,7 +8019,7 @@ public:
      * window.pointer({ .type = margen::PointerInputType::Up, .x = 120, .y = 40 });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#pointer
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void pointer(const PointerInput& input);
@@ -8048,26 +8035,20 @@ public:
      * window.key({ .type = margen::KeyInputType::Down, .key = "Enter", .code = "Enter" });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#key
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void key(const KeyInput& input);
     /**
-     * Runs a function on the window's thread, in one hop, and waits for it. Any thread may use a window: the engine runs on a
-     * thread of its own, and each call from your program's threads is handed to it and waited for. `batch` hands over the
-     * whole function at once instead, so the calls inside it are direct, which is much faster for many small calls.
+     * Runs a function on Margen's own thread, where every call is quicker. Margen works on a thread of its own. A call from
+     * your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
+     * for hundreds of calls in a row. It returns when the function has finished.
      *
      * Designed, not implemented yet.
      *
-     * @note the function runs on the window's thread, not on yours, so your thread's thread-local values are not visible inside it. Do not make it wait for another thread that is using the library: the two would wait for each other.
+     * @note do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
      *
-     * @note Python and Rust pass the window's document to the function, and Python, Rust and C++ return what it returns.
-     *
-     * @note C has no `margen_window_batch` yet. Use `margen_run_on_document_thread(job, context)`, which does the same.
-     *
-     * @note Bun has no `batch`: a JavaScript function cannot run on the engine's thread.
-     *
-     * @throws margen::DomException whatever the function raises is raised again by `batch`.
+     * @throws margen::DomException whatever your function raises, `batch` raises again.
      *
      * @par Example
      * ```cpp
@@ -8096,7 +8077,7 @@ public:
      * window.loaded();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#loaded
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void loaded();
@@ -8172,16 +8153,16 @@ public:
 /**
  * The `CSSAnimation` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSAnimation.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-cssanimation
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSAnimation
  */
-class CssAnimation : public Animation {
+class CSSAnimation : public Animation {
 public:
     /**
      * The `animationName` property of `CSSAnimation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/CSSAnimation.html#animationName
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-cssanimation-animationname
      */
     std::string animation_name() const;
@@ -8194,7 +8175,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssconditionrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSConditionRule
  */
-class CssConditionRule : public CssGroupingRule {
+class CSSConditionRule : public CSSGroupingRule {
 public:
     /**
      * The `conditionText` property of `CSSConditionRule`, as the specification defines it.
@@ -8208,11 +8189,11 @@ public:
 /**
  * The `CSSFunctionRule` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSFunctionRule.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-cssfunctionrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionRule
  */
-class CssFunctionRule : public CssGroupingRule {
+class CSSFunctionRule : public CSSGroupingRule {
 public:
 };
 
@@ -8223,7 +8204,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csslayerblockrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSLayerBlockRule
  */
-class CssLayerBlockRule : public CssGroupingRule {
+class CSSLayerBlockRule : public CSSGroupingRule {
 public:
     /**
      * The `name` property of `CSSLayerBlockRule`, as the specification defines it.
@@ -8241,7 +8222,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssscoperule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSScopeRule
  */
-class CssScopeRule : public CssGroupingRule {
+class CSSScopeRule : public CSSGroupingRule {
 public:
     /**
      * The `start` property of `CSSScopeRule`, as the specification defines it.
@@ -8262,27 +8243,27 @@ public:
 /**
  * The `CSSStartingStyleRule` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSStartingStyleRule.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-cssstartingstylerule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSStartingStyleRule
  */
-class CssStartingStyleRule : public CssGroupingRule {
+class CSSStartingStyleRule : public CSSGroupingRule {
 public:
 };
 
 /**
  * The `CSSTransition` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSTransition.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-csstransition
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSTransition
  */
-class CssTransition : public Animation {
+class CSSTransition : public Animation {
 public:
     /**
      * The `transitionProperty` property of `CSSTransition`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/CSSTransition.html#transitionProperty
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-csstransition-transitionproperty
      */
     std::string transition_property() const;
@@ -8400,23 +8381,23 @@ public:
 /**
  * The `CompositionEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CompositionEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-compositionevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent
  */
-class CompositionEvent : public UiEvent {
+class CompositionEvent : public UIEvent {
 public:
     /**
      * The `constructor` constructor of `CompositionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/CompositionEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-compositionevent-compositionevent
      */
     CompositionEvent(std::string_view type, const CompositionEventInit& event_init_dict = {});
     /**
      * The `data` property of `CompositionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/CompositionEvent.html#data
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-compositionevent-data
      */
     std::string data() const;
@@ -8442,7 +8423,7 @@ public:
  * auto main = document.query_selector("main").value();
  * auto heading = document.create_element("h1");
  * heading.set_text_content("Hello");
- * main.prepend({&heading});
+ * main.prepend(std::vector<margen::NodeOrString>{ heading });
  * ```
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
@@ -8461,7 +8442,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto doc = margen::Document(document);
+     * auto doc = margen::Document::create(document);
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#constructor
@@ -8483,7 +8464,7 @@ public:
      * @see https://dom.spec.whatwg.org/#dom-document-implementation
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/implementation
      */
-    DomImplementation implementation() const;
+    DOMImplementation implementation() const;
     /**
      * The document's address. For a window made from `html`, this is the `baseURL` you gave (or `about:blank`); for one
      * made from `url`, it is that URL.
@@ -8623,13 +8604,13 @@ public:
      */
     std::optional<Element> document_element() const;
     /**
-     * Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+     * Makes a new element with the given tag name, not yet in the document. Add it with `appendChild`.
      * In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
      * a `<div>` that is an `HTMLDivElement`.
      *
      * @return the new element.
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not a valid element name (it is empty or contains a space, for example).
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the name is not a valid element name (it is empty or contains a space, for example).
      *
      * @par Example
      * ```cpp
@@ -8647,7 +8628,7 @@ public:
      *
      * @return the new element.
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen::DomException` named `NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the name is not valid; `margen::DomException` named `NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
      *
      * @par Example
      * ```cpp
@@ -8667,13 +8648,14 @@ public:
      * @par Example
      * ```cpp
      * auto paragraphs = document.get_elements_by_tag_name("p");
+     * auto count = paragraphs.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByTagName
      * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagname
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagName
      */
-    HtmlCollection get_elements_by_tag_name(std::string_view qualified_name);
+    HTMLCollection get_elements_by_tag_name(std::string_view qualified_name);
     /**
      * Every element with the given namespace and local name. `"*"` for either matches anything. The collection is live.
      *
@@ -8681,14 +8663,15 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto circles = document.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle");
+     * auto items = document.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "li");
+     * auto count = items.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByTagNameNS
      * @see https://dom.spec.whatwg.org/#dom-document-getelementsbytagnamens
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByTagNameNS
      */
-    HtmlCollection get_elements_by_tag_name_ns(std::optional<std::string_view> namespace_uri, std::string_view local_name);
+    HTMLCollection get_elements_by_tag_name_ns(std::optional<std::string_view> namespace_uri, std::string_view local_name);
     /**
      * Every element that has all the given classes (separated by spaces, in any order), live.
      *
@@ -8696,14 +8679,15 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto cards = document.get_elements_by_class_name("card active");
+     * auto items = document.get_elements_by_class_name("item");
+     * auto count = items.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByClassName
      * @see https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName
      */
-    HtmlCollection get_elements_by_class_name(std::string_view class_names);
+    HTMLCollection get_elements_by_class_name(std::string_view class_names);
     /**
      * Makes an empty `DocumentFragment`: a lightweight container for building several nodes before adding them all at
      * once. Appending a fragment moves its children, not the fragment itself.
@@ -8738,20 +8722,22 @@ public:
     /**
      * Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
      *
-     * @return the new `CDATASection`.
+     * @return the new CDATA section.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) in an HTML document; `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the data contains `]]>`.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` in an HTML document; `margen::DomException` named `InvalidCharacterError` if the data contains `]]>`.
      *
      * @par Example
      * ```cpp
-     * auto section = document.create_cdata_section("a < b");
+     * auto factory = document.implementation();
+     * auto drawing = factory.create_document("http://www.w3.org/2000/svg", "svg");
+     * auto section = drawing.create_cdata_section("a < b");
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#createCDATASection
      * @see https://dom.spec.whatwg.org/#dom-document-createcdatasection
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/createCDATASection
      */
-    CdataSection create_cdata_section(std::string_view data);
+    CDATASection create_cdata_section(std::string_view data);
     /**
      * Makes a comment node with the given text.
      *
@@ -8772,7 +8758,7 @@ public:
      *
      * @return the new `ProcessingInstruction`.
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the target is not a valid name or the data contains `?>`.
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the target is not a valid name or the data contains `?>`.
      *
      * @par Example
      * ```cpp
@@ -8791,7 +8777,7 @@ public:
      *
      * @return the copy, not yet in the document.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the node is a document or a shadow root.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the node is a document or a shadow root.
      *
      * @par Example
      * ```cpp
@@ -8809,7 +8795,7 @@ public:
      *
      * @return the same node.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the node is a document; `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if it is a shadow root.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the node is a document; `margen::DomException` named `HierarchyRequestError` if it is a shadow root.
      *
      * @par Example
      * ```cpp
@@ -8827,7 +8813,7 @@ public:
      *
      * @return the new `Attr`.
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not valid.
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the name is not valid.
      *
      * @par Example
      * ```cpp
@@ -8844,7 +8830,7 @@ public:
      *
      * @return the new `Attr`.
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen::DomException` named `NamespaceError`) if the prefix and namespace do not fit together.
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the name is not valid; `margen::DomException` named `NamespaceError` if the prefix and namespace do not fit together.
      *
      * @par Example
      * ```cpp
@@ -8858,11 +8844,11 @@ public:
     Attr create_attribute_ns(std::optional<std::string_view> namespace_uri, std::string_view qualified_name);
     /**
      * The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
-     * call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+     * start it with its own old method before you send it. Prefer the constructor of the event.
      *
      * @return a new, uninitialised event of that interface.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the name is not an interface this method knows.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the name is not an interface this method knows.
      *
      * @par Example
      * ```cpp
@@ -9046,8 +9032,8 @@ public:
      */
     void aria_notify(std::string_view announcement, const AriaNotifyOptions& options);
     /**
-     * The document's default animation timeline. Its current time is the window's clock, so it moves when you call
-     * `window.advance(ms)`.
+     * The document's default animation timeline. Its current time is the window's clock, which nothing
+     * moves yet.
      *
      * @return the `DocumentTimeline`.
      *
@@ -9056,7 +9042,7 @@ public:
      * auto timeline = document.timeline();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#timeline
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
      */
@@ -9073,7 +9059,7 @@ public:
      * auto scroller = document.scrolling_element();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#scrollingElement
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
      * @see https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
      */
@@ -9091,7 +9077,7 @@ public:
      * auto position = document.caret_position_from_point(120.0, 48.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#caretPositionFromPoint
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
      * @see https://drafts.csswg.org/cssom-view/#dom-document-caretpositionfrompoint
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint
      */
@@ -9122,7 +9108,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto state = document.ready_state();
+     * auto state = document.get_ready_state();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#readyState
@@ -9206,7 +9192,7 @@ public:
      *
      * @return the body element, or null if there is none.
      *
-     * @throws margen::DomException setting it raises `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+     * @throws margen::DomException setting it raises `margen::DomException` named `HierarchyRequestError` if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
      *
      * @par Example
      * ```cpp
@@ -9217,14 +9203,14 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-body
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
      */
-    std::optional<HtmlElement> body() const;
+    std::optional<HTMLElement> body() const;
     /**
      * The document's `<body>` (or outermost `<frameset>`). Setting it replaces the current body, or adds one to the root
      * element.
      *
      * @return the body element, or null if there is none.
      *
-     * @throws margen::DomException setting it raises `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
+     * @throws margen::DomException setting it raises `margen::DomException` named `HierarchyRequestError` if the new value is not a `<body>` or `<frameset>` element, or if the document has no root element.
      *
      * @par Example
      * ```cpp
@@ -9235,7 +9221,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-body
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/body
      */
-    void set_body(const HtmlElement* value);
+    void set_body(const HTMLElement* value);
     /**
      * The document's `<head>` element.
      *
@@ -9250,7 +9236,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-head
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/head
      */
-    std::optional<HtmlHeadElement> head() const;
+    std::optional<HTMLHeadElement> head() const;
     /**
      * Every `<img>` element in the document, in document order. The collection is live: it changes as the document does.
      *
@@ -9265,7 +9251,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-images
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/images
      */
-    HtmlCollection images() const;
+    HTMLCollection images() const;
     /**
      * Every `<embed>` element in the document, live.
      *
@@ -9280,7 +9266,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-embeds
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/embeds
      */
-    HtmlCollection embeds() const;
+    HTMLCollection embeds() const;
     /**
      * The same collection as `embeds`, under an older name.
      *
@@ -9295,7 +9281,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-plugins
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/plugins
      */
-    HtmlCollection plugins() const;
+    HTMLCollection plugins() const;
     /**
      * Every `<a>` and `<area>` element that has an `href` attribute, in document order, live.
      *
@@ -9310,7 +9296,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-links
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/links
      */
-    HtmlCollection links() const;
+    HTMLCollection links() const;
     /**
      * Every `<form>` element in the document, live.
      *
@@ -9325,7 +9311,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-forms
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/forms
      */
-    HtmlCollection forms() const;
+    HTMLCollection forms() const;
     /**
      * Every `<script>` element in the document, live. The scripts are there to read: Margen never runs them.
      *
@@ -9340,7 +9326,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-scripts
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/scripts
      */
-    HtmlCollection scripts() const;
+    HTMLCollection scripts() const;
     /**
      * Every element whose `name` attribute equals the given value (form controls, mostly), in document order. The list is
      * live.
@@ -9350,6 +9336,7 @@ public:
      * @par Example
      * ```cpp
      * auto fields = document.get_elements_by_name("email");
+     * auto count = fields.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementsByName
@@ -9375,7 +9362,7 @@ public:
     /**
      * Ends a stream of `document.write` calls started with `document.open`, so the parser finishes the document.
      *
-     * @throws margen::DomException `InvalidStateError` (`margen::DomException` named `InvalidStateError`) in an XML document.
+     * @throws margen::DomException `margen::DomException` named `InvalidStateError` in an XML document.
      *
      * @par Example
      * ```cpp
@@ -9392,11 +9379,11 @@ public:
      * on a document that has finished loading, as Margen documents usually have, it first clears the whole document, so it is
      * rarely what you want: use `innerHTML`, `insertAdjacentHTML` or `append` instead.
      *
-     * @throws margen::DomException `InvalidStateError` (`margen::DomException` named `InvalidStateError`) in an XML document.
+     * @throws margen::DomException `margen::DomException` named `InvalidStateError` in an XML document.
      *
      * @par Example
      * ```cpp
-     * document.write({"<p>Generated</p>"});
+     * document.write({ "<p>Generated</p>" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#write
@@ -9407,11 +9394,11 @@ public:
     /**
      * The same as `write`, followed by a newline.
      *
-     * @throws margen::DomException `InvalidStateError` (`margen::DomException` named `InvalidStateError`) in an XML document.
+     * @throws margen::DomException `margen::DomException` named `InvalidStateError` in an XML document.
      *
      * @par Example
      * ```cpp
-     * document.writeln({"<p>Generated</p>"});
+     * document.writeln({ "<p>Generated</p>" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#writeln
@@ -9619,7 +9606,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-anchors
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/anchors
      */
-    HtmlCollection anchors() const;
+    HTMLCollection anchors() const;
     /**
      * An obsolete collection kept so old code does not break. Browsers no longer support applets.
      *
@@ -9634,13 +9621,13 @@ public:
      * @see https://html.spec.whatwg.org/#dom-document-applets
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/applets
      */
-    HtmlCollection applets() const;
+    HTMLCollection applets() const;
     /**
      * Does nothing. It once cleared the document, and is kept so old code does not break.
      *
      * @par Example
      * ```cpp
-     * document.clear();
+     * document.clear_member();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#clear
@@ -9684,7 +9671,7 @@ public:
      * auto selection = document.get_selection();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getSelection
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
      * @see https://w3c.github.io/selection-api/#dom-document-getselection
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
      */
@@ -9703,7 +9690,7 @@ public:
      * @see https://dom.spec.whatwg.org/#dom-parentnode-children
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/children
      */
-    HtmlCollection children() const;
+    HTMLCollection children() const;
     /**
      * The first element child: for a document, the root element.
      *
@@ -9753,12 +9740,12 @@ public:
      * Inserts nodes or strings before the first child. A string becomes a text node. For a document, the result must still
      * have at most one element and one doctype.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would not be a valid document (two root elements, for example).
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the result would not be a valid document (two root elements, for example).
      *
      * @par Example
      * ```cpp
      * auto comment = document.create_comment("generated");
-     * document.prepend({&comment});
+     * document.prepend(std::vector<margen::NodeOrString>{ comment });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#prepend
@@ -9770,12 +9757,12 @@ public:
      * Inserts nodes or strings after the last child. A string becomes a text node. For a document, the result must still
      * have at most one element and one doctype.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would not be a valid document (two root elements, or text at the top level).
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the result would not be a valid document (two root elements, or text at the top level).
      *
      * @par Example
      * ```cpp
      * auto comment = document.create_comment("end");
-     * document.append({&comment});
+     * document.append(std::vector<margen::NodeOrString>{ comment });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#append
@@ -9786,12 +9773,12 @@ public:
     /**
      * Removes every child and inserts the given nodes or strings in their place.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the result would not be a valid document.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the result would not be a valid document.
      *
      * @par Example
      * ```cpp
      * auto root = document.create_element("html");
-     * document.replace_children({&root});
+     * document.replace_children(std::vector<margen::NodeOrString>{ root });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#replaceChildren
@@ -9804,7 +9791,7 @@ public:
      * the end for null). Unlike removing and inserting it again, the node keeps its state: focus, running animations and
      * the like are not reset.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the move would make an invalid document or the node is not in the same document; `NotFoundError` (`margen::DomException` named `NotFoundError`) if `child` is not a child of the document.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the move would make an invalid document or the node is not in the same document; `margen::DomException` named `NotFoundError` if `child` is not a child of the document.
      *
      * @par Example
      * ```cpp
@@ -9821,11 +9808,12 @@ public:
      *
      * @return the first match, or null.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the selector is not valid CSS.
      *
      * @par Example
      * ```cpp
-     * auto main = document.query_selector("main");
+     * auto title = document.query_selector("h1").value();
+     * auto text = title.text_content();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#querySelector
@@ -9839,11 +9827,12 @@ public:
      *
      * @return a `NodeList` in document order; empty if nothing matches.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the selector is not valid CSS.
      *
      * @par Example
      * ```cpp
-     * auto items = document.query_selector_all("li.done");
+     * auto items = document.query_selector_all("li.item");
+     * auto count = items.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#querySelectorAll
@@ -9859,7 +9848,8 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto main = document.get_element_by_id("main");
+     * auto list = document.get_element_by_id("list").value();
+     * auto name = list.tag_name();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getElementById
@@ -9868,8 +9858,7 @@ public:
      */
     std::optional<Element> get_element_by_id(std::string_view element_id);
     /**
-     * The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
-     * (`pointer`, `key`) moves it, as a click or the Tab key would.
+     * The element that has focus. Focus moves when you call `focus()` on an element.
      *
      * @return the focused element; `<body>` when nothing is focused; null when there is no body either.
      *
@@ -9931,7 +9920,7 @@ public:
      * auto animations = document.get_animations();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getAnimations
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
      */
@@ -9978,7 +9967,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/DocumentFragment.html#children
      * @see https://dom.spec.whatwg.org/#dom-parentnode-children
      */
-    HtmlCollection children() const;
+    HTMLCollection children() const;
     /**
      * The `firstElementChild` property of `DocumentFragment`, as the specification defines it.
      *
@@ -10127,7 +10116,7 @@ public:
  * auto card = document.query_selector(".card").value();
  * card.set_attribute("data-state", "open");
  * auto classes = card.class_list();
- * classes.add({"active"});
+ * classes.add({ "active" });
  * auto link = card.query_selector("a");
  * ```
  *
@@ -10266,22 +10255,21 @@ public:
      */
     void set_class_name(std::string_view value);
     /**
-     * The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
-     * work on single classes.
+     * The element's classes as a list. A change to the list changes the `class` attribute, and the other way round.
      *
-     * @return the element's class list (always the same object).
+     * @return a live view of the element's classes: it changes when the element does.
      *
      * @par Example
      * ```cpp
      * auto classes = element.class_list();
-     * classes.toggle("active");
+     * classes.add({ "active" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#classList
      * @see https://dom.spec.whatwg.org/#dom-element-classlist
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/classList
      */
-    DomTokenList class_list() const;
+    DOMTokenList class_list() const;
     /**
      * The `slot` attribute: the name of the slot this element goes into when its parent has a shadow root with named
      * `<slot>` elements.
@@ -10323,14 +10311,14 @@ public:
      * @par Example
      * ```cpp
      * auto parts = element.part();
-     * parts.add({"label"});
+     * parts.add({ "label" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#part
      * @see https://dom.spec.whatwg.org/#dom-element-part
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/part
      */
-    DomTokenList part() const;
+    DOMTokenList part() const;
     /**
      * Whether the element has any attributes at all.
      *
@@ -10381,9 +10369,9 @@ public:
     std::vector<std::string> get_attribute_names();
     /**
      * The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
-     * `getAttribute("HREF")` finds `href`.
+     * `"HREF"` finds `href`.
      *
-     * @note an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
+     * @note this gives what was written. For the `href` attribute of a link that may be `"/about"`, where the link's own address is the whole URL.
      *
      * @return the value as written, or null if the element has no such attribute.
      *
@@ -10417,7 +10405,7 @@ public:
      * Sets an attribute's value, adding the attribute if it is missing. In an HTML document the name is lowered for HTML
      * elements.
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
      *
      * @par Example
      * ```cpp
@@ -10432,7 +10420,7 @@ public:
     /**
      * Sets an attribute in a namespace. `qualifiedName` may have a prefix (`xlink:href`).
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not valid; `NamespaceError` (`margen::DomException` named `NamespaceError`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the name is not valid; `margen::DomException` named `NamespaceError` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
      *
      * @par Example
      * ```cpp
@@ -10476,7 +10464,7 @@ public:
      *
      * @return true if the attribute is present afterwards.
      *
-     * @throws margen::DomException `InvalidCharacterError` (`margen::DomException` named `InvalidCharacterError`) if the name is not a valid attribute name.
+     * @throws margen::DomException `margen::DomException` named `InvalidCharacterError` if the name is not a valid attribute name.
      *
      * @par Example
      * ```cpp
@@ -10553,7 +10541,7 @@ public:
      *
      * @return the attribute node it replaced, or null.
      *
-     * @throws margen::DomException `InUseAttributeError` (`margen::DomException` named `InUseAttributeError`) if the attribute belongs to another element.
+     * @throws margen::DomException `margen::DomException` named `InUseAttributeError` if the attribute belongs to another element.
      *
      * @par Example
      * ```cpp
@@ -10570,7 +10558,7 @@ public:
      *
      * @return the attribute node it replaced, or null.
      *
-     * @throws margen::DomException `InUseAttributeError` (`margen::DomException` named `InUseAttributeError`) if the attribute belongs to another element.
+     * @throws margen::DomException `margen::DomException` named `InUseAttributeError` if the attribute belongs to another element.
      *
      * @par Example
      * ```cpp
@@ -10587,7 +10575,7 @@ public:
      *
      * @return the removed attribute node.
      *
-     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) if the attribute is not one of this element's.
+     * @throws margen::DomException `margen::DomException` named `NotFoundError` if the attribute is not one of this element's.
      *
      * @par Example
      * ```cpp
@@ -10606,7 +10594,7 @@ public:
      *
      * @return the new shadow root.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
      *
      * @par Example
      * ```cpp
@@ -10656,7 +10644,7 @@ public:
      *
      * @return the matching element, or null if neither it nor any ancestor matches.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the selector is not valid CSS.
      *
      * @par Example
      * ```cpp
@@ -10673,11 +10661,11 @@ public:
      *
      * @return true if it matches.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the selector is not valid CSS.
      *
      * @par Example
      * ```cpp
-     * auto active = element.matches(".card.active");
+     * auto is_card = element.matches(".card");
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#matches
@@ -10690,11 +10678,11 @@ public:
      *
      * @return true if the element matches.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the selector is not valid CSS.
      *
      * @par Example
      * ```cpp
-     * auto active = element.webkit_matches_selector(".active");
+     * auto is_card = element.webkit_matches_selector(".card");
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#webkitMatchesSelector
@@ -10710,14 +10698,15 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto links = element.get_elements_by_tag_name("a");
+     * auto images = element.get_elements_by_tag_name("img");
+     * auto count = images.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getElementsByTagName
      * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagname
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagName
      */
-    HtmlCollection get_elements_by_tag_name(std::string_view qualified_name);
+    HTMLCollection get_elements_by_tag_name(std::string_view qualified_name);
     /**
      * All descendant elements with a namespace and local name, as a live collection. `"*"` matches any namespace or name.
      *
@@ -10725,14 +10714,15 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto circles = element.get_elements_by_tag_name_ns("http://www.w3.org/2000/svg", "circle");
+     * auto buttons = element.get_elements_by_tag_name_ns("http://www.w3.org/1999/xhtml", "button");
+     * auto count = buttons.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getElementsByTagNameNS
      * @see https://dom.spec.whatwg.org/#dom-element-getelementsbytagnamens
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagNameNS
      */
-    HtmlCollection get_elements_by_tag_name_ns(std::optional<std::string_view> namespace_uri, std::string_view local_name);
+    HTMLCollection get_elements_by_tag_name_ns(std::optional<std::string_view> namespace_uri, std::string_view local_name);
     /**
      * All descendant elements that have every class in a space-separated list, as a live collection.
      *
@@ -10740,21 +10730,22 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto cards = element.get_elements_by_class_name("card active");
+     * auto prices = element.get_elements_by_class_name("price");
+     * auto count = prices.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getElementsByClassName
      * @see https://dom.spec.whatwg.org/#dom-element-getelementsbyclassname
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByClassName
      */
-    HtmlCollection get_elements_by_class_name(std::string_view name);
+    HTMLCollection get_elements_by_class_name(std::string_view name);
     /**
      * Inserts an element relative to this one: `"beforebegin"` (before it, as a sibling), `"afterbegin"` (as its first
      * child), `"beforeend"` (as its last child) or `"afterend"` (after it, as a sibling).
      *
      * @return the inserted element, or null if it could not be placed (before or after an element with no parent).
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if `where` is not one of the four positions.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if `where` is not one of the four positions.
      *
      * @par Example
      * ```cpp
@@ -10770,7 +10761,7 @@ public:
     /**
      * Inserts text relative to this element, at one of the same four positions as `insertAdjacentElement`.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if `where` is not one of the four positions.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if `where` is not one of the four positions.
      *
      * @par Example
      * ```cpp
@@ -10823,11 +10814,11 @@ public:
      * auto rects = element.get_client_rects();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getClientRects
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getClientRects
      */
-    DomRectList get_client_rects();
+    DOMRectList get_client_rects();
     /**
      * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
      * viewport. Add `window.scrollX` and `scrollY` for coordinates relative to the document.
@@ -10842,11 +10833,11 @@ public:
      * auto width = rect.width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getBoundingClientRect
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
      */
-    DomRect get_bounding_client_rect();
+    DOMRect get_bounding_client_rect();
     /**
      * Whether the element is rendered: false if it or an ancestor has `display: none`, or (when the options ask) if it is
      * hidden by `visibility`, `opacity: 0` or `content-visibility`.
@@ -10860,7 +10851,7 @@ public:
      * auto visible = element.check_visibility();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#checkVisibility
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
      */
@@ -10877,7 +10868,7 @@ public:
      * element.scroll_into_view();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollIntoView
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
      */
@@ -10893,7 +10884,7 @@ public:
      * element.scroll(0.0, 400.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scroll
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
      */
@@ -10909,7 +10900,7 @@ public:
      * element.scroll(0.0, 400.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scroll
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scroll
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scroll
      */
@@ -10924,7 +10915,7 @@ public:
      * element.scroll_to(0.0, 0.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTo
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
      */
@@ -10939,7 +10930,7 @@ public:
      * element.scroll_to(0.0, 0.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTo
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollto
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
      */
@@ -10954,7 +10945,7 @@ public:
      * element.scroll_by(0.0, 100.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollBy
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
      */
@@ -10969,7 +10960,7 @@ public:
      * element.scroll_by(0.0, 100.0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollBy
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollby
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollBy
      */
@@ -10988,7 +10979,7 @@ public:
      * element.set_scroll_top(0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTop
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
      */
@@ -11007,7 +10998,7 @@ public:
      * element.set_scroll_top(0);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollTop
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrolltop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTop
      */
@@ -11025,7 +11016,7 @@ public:
      * element.set_scroll_left(120);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollLeft
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
      */
@@ -11043,7 +11034,7 @@ public:
      * element.set_scroll_left(120);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollLeft
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollLeft
      */
@@ -11060,7 +11051,7 @@ public:
      * auto width = element.scroll_width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollWidth
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollwidth
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth
      */
@@ -11077,7 +11068,7 @@ public:
      * auto height = element.scroll_height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollHeight
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollheight
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight
      */
@@ -11094,7 +11085,7 @@ public:
      * auto border = element.client_top();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientTop
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clienttop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientTop
      */
@@ -11111,7 +11102,7 @@ public:
      * auto border = element.client_left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientLeft
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clientleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
      */
@@ -11129,7 +11120,7 @@ public:
      * auto width = element.client_width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientWidth
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clientwidth
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientWidth
      */
@@ -11147,7 +11138,7 @@ public:
      * auto height = element.client_height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#clientHeight
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-clientheight
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight
      */
@@ -11164,7 +11155,7 @@ public:
      * auto zoom = element.current_css_zoom();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#currentCSSZoom
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-currentcsszoom
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/currentCSSZoom
      */
@@ -11180,7 +11171,7 @@ public:
      * element.scroll_into_view_if_needed();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#scrollIntoViewIfNeeded
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/cssom-view/#dom-element-scrollintoview
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoViewIfNeeded
      */
@@ -11191,7 +11182,7 @@ public:
      *
      * @return the HTML.
      *
-     * @throws margen::DomException `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) when setting it on an element whose parent is the document.
+     * @throws margen::DomException `margen::DomException` named `NoModificationAllowedError` when setting it on an element whose parent is the document.
      *
      * @par Example
      * ```cpp
@@ -11209,7 +11200,7 @@ public:
      *
      * @return the HTML.
      *
-     * @throws margen::DomException `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) when setting it on an element whose parent is the document.
+     * @throws margen::DomException `margen::DomException` named `NoModificationAllowedError` when setting it on an element whose parent is the document.
      *
      * @par Example
      * ```cpp
@@ -11225,7 +11216,7 @@ public:
      * Parses a string as HTML and inserts the result relative to this element, at one of the four positions of
      * `insertAdjacentElement`, without touching the element's existing children.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if `position` is not one of the four positions; `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) for `"beforebegin"` or `"afterend"` when the element's parent is the document.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if `position` is not one of the four positions; `margen::DomException` named `NoModificationAllowedError` for `"beforebegin"` or `"afterend"` when the element's parent is the document.
      *
      * @par Example
      * ```cpp
@@ -11241,14 +11232,14 @@ public:
      * Sends all further events of one pointer to this element until it is released, wherever the pointer moves: what a
      * slider or drag handle needs.
      *
-     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) if `pointerId` is not an active pointer; `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if the element is not connected.
+     * @throws margen::DomException `margen::DomException` named `NotFoundError` if `pointerId` is not an active pointer; `margen::DomException` named `InvalidStateError` if the element is not connected.
      *
      * @par Example
      * ```cpp
      * element.set_pointer_capture(1);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#setPointerCapture
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://w3c.github.io/pointerevents/#dom-element-setpointercapture
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture
      */
@@ -11256,14 +11247,14 @@ public:
     /**
      * Ends a pointer capture set with `setPointerCapture`.
      *
-     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) if `pointerId` is not an active pointer.
+     * @throws margen::DomException `margen::DomException` named `NotFoundError` if `pointerId` is not an active pointer.
      *
      * @par Example
      * ```cpp
      * element.release_pointer_capture(1);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#releasePointerCapture
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://w3c.github.io/pointerevents/#dom-element-releasepointercapture
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/releasePointerCapture
      */
@@ -11278,7 +11269,7 @@ public:
      * auto captured = element.has_pointer_capture(1);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#hasPointerCapture
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://w3c.github.io/pointerevents/#dom-element-haspointercapture
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasPointerCapture
      */
@@ -12648,7 +12639,7 @@ public:
      * auto animations = element.get_animations();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getAnimations
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
      */
@@ -12656,11 +12647,11 @@ public:
     /**
      * Inserts nodes, or strings as text, just before this element, as siblings.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if a node cannot go there.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if a node cannot go there.
      *
      * @par Example
      * ```cpp
-     * element.before({"Note: "});
+     * element.before(std::vector<margen::NodeOrString>{ "Note: " });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#before
@@ -12671,12 +12662,12 @@ public:
     /**
      * Inserts nodes, or strings as text, just after this element, as siblings.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if a node cannot go there.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if a node cannot go there.
      *
      * @par Example
      * ```cpp
      * auto hint = document.create_element("small");
-     * element.after({&hint});
+     * element.after(std::vector<margen::NodeOrString>{ hint });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#after
@@ -12687,11 +12678,11 @@ public:
     /**
      * Replaces this element, in its parent, with nodes or strings (as text).
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if a node cannot go there.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if a node cannot go there.
      *
      * @par Example
      * ```cpp
-     * element.replace_with({"Removed"});
+     * element.replace_with(std::vector<margen::NodeOrString>{ "Removed" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#replaceWith
@@ -12757,7 +12748,7 @@ public:
      * @see https://dom.spec.whatwg.org/#dom-parentnode-children
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/children
      */
-    HtmlCollection children() const;
+    HTMLCollection children() const;
     /**
      * The element's first child element, skipping text and comments.
      *
@@ -12806,11 +12797,11 @@ public:
     /**
      * Inserts nodes, or strings as text, before the element's first child.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if a node cannot go there.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if a node cannot go there.
      *
      * @par Example
      * ```cpp
-     * element.prepend({"Step 1: "});
+     * element.prepend(std::vector<margen::NodeOrString>{ "Step 1: " });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#prepend
@@ -12822,12 +12813,12 @@ public:
      * Inserts nodes, or strings as text, after the element's last child. Unlike `appendChild`, it takes any number of
      * arguments and plain strings.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if a node cannot go there.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if a node cannot go there.
      *
      * @par Example
      * ```cpp
      * auto item = document.create_element("li");
-     * list.append({&item, "and text"});
+     * list.append(std::vector<margen::NodeOrString>{ item, "and text" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#append
@@ -12838,11 +12829,11 @@ public:
     /**
      * Replaces all the element's children with nodes or strings (as text). With no arguments it removes every child.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if a node cannot go there.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if a node cannot go there.
      *
      * @par Example
      * ```cpp
-     * element.replace_children({"Empty"});
+     * element.replace_children(std::vector<margen::NodeOrString>{ "Empty" });
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#replaceChildren
@@ -12851,10 +12842,10 @@ public:
      */
     void replace_children(std::initializer_list<std::variant<const Node*, std::string_view>> nodes = {});
     /**
-     * Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+     * Moves a node to just before `child` inside this element (or to the end without `child`), keeping its state: unlike
      * removing and inserting it, it does not reset focus, animations or iframes.
      *
-     * @throws margen::DomException `HierarchyRequestError` (`margen::DomException` named `HierarchyRequestError`) if the move is not allowed, including moving between documents; `NotFoundError` (`margen::DomException` named `NotFoundError`) if `child` is not a child of this element.
+     * @throws margen::DomException `margen::DomException` named `HierarchyRequestError` if the move is not allowed, including moving between documents; `margen::DomException` named `NotFoundError` if `child` is not a child of this element.
      *
      * @par Example
      * ```cpp
@@ -12872,11 +12863,12 @@ public:
      *
      * @return the first match, or null.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the selector is not valid CSS.
      *
      * @par Example
      * ```cpp
-     * auto link = element.query_selector("a[href]");
+     * auto price = element.query_selector(".price").value();
+     * auto text = price.text_content();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#querySelector
@@ -12890,12 +12882,12 @@ public:
      *
      * @return a `NodeList` in document order; empty if nothing matches.
      *
-     * @throws margen::DomException `SyntaxError` (`margen::DomException` named `SyntaxError`) if the selector is not valid CSS.
+     * @throws margen::DomException `margen::DomException` named `SyntaxError` if the selector is not valid CSS.
      *
      * @par Example
      * ```cpp
-     * auto items = element.query_selector_all("li.done");
-     * auto count = items.length();
+     * auto parts = element.query_selector_all("p, img");
+     * auto count = parts.length();
      * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#querySelectorAll
@@ -12917,7 +12909,7 @@ public:
      * @see https://dom.spec.whatwg.org/#dom-slottable-assignedslot
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/assignedSlot
      */
-    std::optional<HtmlSlotElement> assigned_slot() const;
+    std::optional<HTMLSlotElement> assigned_slot() const;
     /**
      * Parses a string as HTML, including declarative shadow roots (`<template shadowrootmode>`), and replaces the
      * element's children with the result. "Unsafe" means nothing is sanitized: only pass HTML you trust.
@@ -12933,7 +12925,7 @@ public:
      */
     void set_html_unsafe(std::string_view html);
     /**
-     * The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots (`serializableShadowRoots`, `shadowRoots`).
+     * The element's content serialized as HTML, like `innerHTML`, with options to include shadow roots.
      *
      * @return the HTML.
      *
@@ -12946,7 +12938,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-element-gethtml
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getHTML
      */
-    std::string get_html(const GetHtmlOptions& options = {});
+    std::string get_html(const GetHTMLOptions& options = {});
     /**
      * Everything inside the element, serialized as HTML. Setting it parses the string as HTML (as the element's content, so
      * `<td>` works inside a `<tr>`) and replaces all the element's children with the result. Scripts in the string do not
@@ -12992,23 +12984,23 @@ public:
 /**
  * The `FocusEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/FocusEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-focusevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent
  */
-class FocusEvent : public UiEvent {
+class FocusEvent : public UIEvent {
 public:
     /**
      * The `constructor` constructor of `FocusEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/FocusEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-focusevent-focusevent
      */
     FocusEvent(std::string_view type, const FocusEventInit& event_init_dict = {});
     /**
      * The `relatedTarget` property of `FocusEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/FocusEvent.html#relatedTarget
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-focusevent-relatedtarget
      */
     std::optional<EventTarget> related_target() const;
@@ -13017,51 +13009,51 @@ public:
 /**
  * The `InputEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/InputEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-inputevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/InputEvent
  */
-class InputEvent : public UiEvent {
+class InputEvent : public UIEvent {
 public:
     /**
      * The `constructor` constructor of `InputEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/InputEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-inputevent-inputevent
      */
     InputEvent(std::string_view type, const InputEventInit& event_init_dict = {});
     /**
      * The `inputType` property of `InputEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/InputEvent.html#inputType
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-inputevent-inputtype
      */
     std::string input_type() const;
     /**
      * The `data` property of `InputEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/InputEvent.html#data
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-inputevent-data
      */
     std::optional<std::string> data() const;
     /**
      * The `isComposing` property of `InputEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/InputEvent.html#isComposing
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-inputevent-iscomposing
      */
     bool is_composing() const;
     /**
      * The `dataTransfer` property of `InputEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/InputEvent.html#dataTransfer
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-inputevent-datatransfer
      */
     std::optional<DataTransfer> data_transfer() const;
     /**
      * The `getTargetRanges` method of `InputEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/InputEvent.html#getTargetRanges
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-inputevent-gettargetranges
      */
     std::vector<StaticRange> get_target_ranges();
@@ -13070,135 +13062,135 @@ public:
 /**
  * The `KeyboardEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-keyboardevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
  */
-class KeyboardEvent : public UiEvent {
+class KeyboardEvent : public UIEvent {
 public:
     /**
      * The `constructor` constructor of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyboardevent
      */
     KeyboardEvent(std::string_view type, const KeyboardEventInit& event_init_dict = {});
     /**
      * The `DOM_KEY_LOCATION_STANDARD` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_STANDARD
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_standard
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_STANDARD = 0;
     /**
      * The `DOM_KEY_LOCATION_LEFT` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_LEFT
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_left
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_LEFT = 1;
     /**
      * The `DOM_KEY_LOCATION_RIGHT` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_RIGHT
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_right
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_RIGHT = 2;
     /**
      * The `DOM_KEY_LOCATION_NUMPAD` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_NUMPAD
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_numpad
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_NUMPAD = 3;
     /**
      * The `key` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#key
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-key
      */
     std::string key() const;
     /**
      * The `code` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#code
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-code
      */
     std::string code() const;
     /**
      * The `location` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#location
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-location
      */
     std::uint32_t location() const;
     /**
      * The `ctrlKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#ctrlKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-ctrlkey
      */
     bool ctrl_key() const;
     /**
      * The `shiftKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#shiftKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-shiftkey
      */
     bool shift_key() const;
     /**
      * The `altKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#altKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-altkey
      */
     bool alt_key() const;
     /**
      * The `metaKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#metaKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-metakey
      */
     bool meta_key() const;
     /**
      * The `repeat` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#repeat
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-repeat
      */
     bool repeat() const;
     /**
      * The `isComposing` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#isComposing
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-iscomposing
      */
     bool is_composing() const;
     /**
      * The `getModifierState` method of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#getModifierState
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-getmodifierstate
      */
     bool get_modifier_state(std::string_view key_arg);
     /**
      * The `keyIdentifier` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#keyIdentifier
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyidentifier
      */
     std::string key_identifier() const;
     /**
      * The `charCode` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#charCode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-charcode
      */
     std::uint32_t char_code() const;
     /**
      * The `keyCode` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#keyCode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-keycode
      */
     std::uint32_t key_code() const;
@@ -13207,177 +13199,177 @@ public:
 /**
  * The `MouseEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-mouseevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
  */
-class MouseEvent : public UiEvent {
+class MouseEvent : public UIEvent {
 public:
     /**
      * The `constructor` constructor of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-mouseevent
      */
     MouseEvent(std::string_view type, const MouseEventInit& event_init_dict = {});
     /**
      * The `WEBKIT_FORCE_AT_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#WEBKIT_FORCE_AT_MOUSE_DOWN
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_mouse_down
      */
     static constexpr double WEBKIT_FORCE_AT_MOUSE_DOWN = 1;
     /**
      * The `WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_force_mouse_down
      */
     static constexpr double WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN = 2;
     /**
      * The `screenX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#screenX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-screenx
      */
     double screen_x() const;
     /**
      * The `screenY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#screenY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-screeny
      */
     double screen_y() const;
     /**
      * The `clientX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#clientX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-clientx
      */
     double client_x() const;
     /**
      * The `clientY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#clientY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-clienty
      */
     double client_y() const;
     /**
      * The `ctrlKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#ctrlKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-ctrlkey
      */
     bool ctrl_key() const;
     /**
      * The `shiftKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#shiftKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-shiftkey
      */
     bool shift_key() const;
     /**
      * The `altKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#altKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-altkey
      */
     bool alt_key() const;
     /**
      * The `metaKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#metaKey
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-metakey
      */
     bool meta_key() const;
     /**
      * The `button` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#button
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-button
      */
     std::int16_t button() const;
     /**
      * The `buttons` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#buttons
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-buttons
      */
     std::uint16_t buttons() const;
     /**
      * The `relatedTarget` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#relatedTarget
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-relatedtarget
      */
     std::optional<EventTarget> related_target() const;
     /**
      * The `getModifierState` method of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#getModifierState
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-getmodifierstate
      */
     bool get_modifier_state(std::string_view key_arg);
     /**
      * The `movementX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#movementX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-movementx
      */
     double movement_x() const;
     /**
      * The `movementY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#movementY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-movementy
      */
     double movement_y() const;
     /**
      * The `webkitForce` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#webkitForce
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-webkitforce
      */
     double webkit_force() const;
     /**
      * The `offsetX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#offsetX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-offsetx
      */
     double offset_x() const;
     /**
      * The `offsetY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#offsetY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-offsety
      */
     double offset_y() const;
     /**
      * The `x` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#x
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-x
      */
     double x() const;
     /**
      * The `y` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#y
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-y
      */
     double y() const;
     /**
      * The `fromElement` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#fromElement
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-fromelement
      */
     std::optional<Node> from_element() const;
     /**
      * The `toElement` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#toElement
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-mouseevent-toelement
      */
     std::optional<Node> to_element() const;
@@ -13386,16 +13378,16 @@ public:
 /**
  * The `TextEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/TextEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-textevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/TextEvent
  */
-class TextEvent : public UiEvent {
+class TextEvent : public UIEvent {
 public:
     /**
      * The `data` property of `TextEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/TextEvent.html#data
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-textevent-data
      */
     std::string data() const;
@@ -13404,7 +13396,7 @@ public:
 /**
  * The `ViewTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-viewtimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ViewTimeline
  */
@@ -13413,14 +13405,14 @@ public:
     /**
      * The `constructor` constructor of `ViewTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-viewtimeline
      */
     ViewTimeline(const Document& document, const ViewTimelineOptions& options = {});
     /**
      * The `subject` property of `ViewTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html#subject
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
      */
     std::optional<Element> subject() const;
@@ -13433,7 +13425,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-csscontainerrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSContainerRule
  */
-class CssContainerRule : public CssConditionRule {
+class CSSContainerRule : public CSSConditionRule {
 public:
     /**
      * The `containerName` property of `CSSContainerRule`, as the specification defines it.
@@ -13458,7 +13450,7 @@ public:
  * @see https://drafts.csswg.org/cssom/#interface-cssmediarule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSMediaRule
  */
-class CssMediaRule : public CssConditionRule {
+class CSSMediaRule : public CSSConditionRule {
 public:
     /**
      * The `media` property of `CSSMediaRule`, as the specification defines it.
@@ -13472,11 +13464,11 @@ public:
 /**
  * The `CSSSupportsRule` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CSSSupportsRule.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/cssom/#interface-csssupportsrule
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSSupportsRule
  */
-class CssSupportsRule : public CssConditionRule {
+class CSSSupportsRule : public CSSConditionRule {
 public:
 };
 
@@ -13501,7 +13493,7 @@ public:
 /**
  * The `DragEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/DragEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-dragevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DragEvent
  */
@@ -13510,14 +13502,14 @@ public:
     /**
      * The `constructor` constructor of `DragEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DragEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-dragevent-dragevent
      */
     DragEvent(std::string_view type, const DragEventInit& event_init_dict = {});
     /**
      * The `dataTransfer` property of `DragEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/DragEvent.html#dataTransfer
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://dom.spec.whatwg.org/#dom-dragevent-datatransfer
      */
     std::optional<DataTransfer> data_transfer() const;
@@ -13526,11 +13518,11 @@ public:
 /**
  * The `HTMLDocument` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/HTMLDocument.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://html.spec.whatwg.org/#interface-htmldocument
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDocument
  */
-class HtmlDocument : public Document {
+class HTMLDocument : public Document {
 public:
 };
 
@@ -13558,7 +13550,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement
  */
-class HtmlElement : public Element {
+class HTMLElement : public Element {
 public:
     /**
      * The `title` attribute: advisory text about the element, which browsers show as a tooltip.
@@ -13754,7 +13746,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * void hide(margen::HtmlElement& element)
+     * void hide(margen::HTMLElement& element)
      * {
      *     element.set_hidden(true);
      * }
@@ -13773,7 +13765,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * void hide(margen::HtmlElement& element)
+     * void hide(margen::HTMLElement& element)
      * {
      *     element.set_hidden(true);
      * }
@@ -13802,7 +13794,7 @@ public:
      */
     void click();
     /**
-     * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+     * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
      *
      * @return the attribute's value, or the empty string.
      *
@@ -13817,7 +13809,7 @@ public:
      */
     std::string access_key() const;
     /**
-     * The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+     * The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
      *
      * @return the attribute's value, or the empty string.
      *
@@ -14083,10 +14075,11 @@ public:
     /**
      * Shows a popover element (one with the `popover` attribute) in the top layer, above everything else.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if it is not in the document or is already shown as a dialog.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the element is not a popover; `margen::DomException` named `InvalidStateError` if it is not in the document or is already shown as a dialog.
      *
      * @par Example
      * ```cpp
+     * element.set_popover("auto");
      * element.show_popover();
      * ```
      *
@@ -14098,10 +14091,12 @@ public:
     /**
      * Hides a popover element that is showing. Hiding one that is already hidden does nothing.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if it is not in the document.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the element is not a popover; `margen::DomException` named `InvalidStateError` if it is not in the document.
      *
      * @par Example
      * ```cpp
+     * element.set_popover("auto");
+     * element.show_popover();
      * element.hide_popover();
      * ```
      *
@@ -14116,10 +14111,11 @@ public:
      *
      * @return true if the popover is showing afterwards.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the element is not a popover; `InvalidStateError` (`margen::DomException` named `InvalidStateError`) if it is not in the document.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the element is not a popover; `margen::DomException` named `InvalidStateError` if it is not in the document.
      *
      * @par Example
      * ```cpp
+     * element.set_popover("auto");
      * auto open = element.toggle_popover();
      * ```
      *
@@ -14170,7 +14166,7 @@ public:
      *
      * @return the rendered text, as `innerText`.
      *
-     * @throws margen::DomException setting it raises `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) if the element has no parent.
+     * @throws margen::DomException setting it raises `margen::DomException` named `NoModificationAllowedError` if the element has no parent.
      *
      * @par Example
      * ```cpp
@@ -14190,7 +14186,7 @@ public:
      *
      * @return the rendered text, as `innerText`.
      *
-     * @throws margen::DomException setting it raises `NoModificationAllowedError` (`margen::DomException` named `NoModificationAllowedError`) if the element has no parent.
+     * @throws margen::DomException setting it raises `margen::DomException` named `NoModificationAllowedError` if the element has no parent.
      *
      * @par Example
      * ```cpp
@@ -14245,7 +14241,7 @@ public:
      * auto parent = element.offset_parent();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetParent
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetParent
      */
@@ -14265,7 +14261,7 @@ public:
      * auto top = element.offset_top();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetTop
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsettop
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
      */
@@ -14283,7 +14279,7 @@ public:
      * auto left = element.offset_left();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetLeft
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetleft
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetLeft
      */
@@ -14301,7 +14297,7 @@ public:
      * auto width = element.offset_width();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetWidth
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetwidth
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth
      */
@@ -14319,7 +14315,7 @@ public:
      * auto height = element.offset_height();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html#offsetHeight
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLElement.html
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetheight
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight
      */
@@ -14330,7 +14326,7 @@ public:
      *
      * @return one of those strings; `"inherit"` when the attribute is missing.
      *
-     * @throws margen::DomException setting it raises `SyntaxError` (`margen::DomException` named `SyntaxError`) for any other value.
+     * @throws margen::DomException setting it raises `margen::DomException` named `SyntaxError` for any other value.
      *
      * @par Example
      * ```cpp
@@ -14349,7 +14345,7 @@ public:
      *
      * @return one of those strings; `"inherit"` when the attribute is missing.
      *
-     * @throws margen::DomException setting it raises `SyntaxError` (`margen::DomException` named `SyntaxError`) for any other value.
+     * @throws margen::DomException setting it raises `margen::DomException` named `SyntaxError` for any other value.
      *
      * @par Example
      * ```cpp
@@ -14446,8 +14442,6 @@ public:
      * The element's `data-*` attributes as a map of names to strings. The names lose their `data-` prefix and become camel
      * case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes the attribute.
      *
-     * @note in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and `remove`.
-     *
      * @return a `DOMStringMap`, the same object every time.
      *
      * @par Example
@@ -14459,7 +14453,7 @@ public:
      * @see https://html.spec.whatwg.org/#dom-dataset
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
      */
-    DomStringMap dataset() const;
+    DOMStringMap dataset() const;
     /**
      * The `nonce` attribute, used by a Content Security Policy to allow one inline style or script. For security, reading it
      * gives the value even after the attribute has been hidden from `getAttribute`, as on the web.
@@ -14557,8 +14551,8 @@ public:
      */
     void set_tab_index(std::int32_t value);
     /**
-     * Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
-     * on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+     * Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+     * element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
      * unless `preventScroll` is set in the options.
      *
      * @note an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered. Whether it is rendered needs styles, so on a DOM-only window only the attribute rules apply.
@@ -14604,13 +14598,13 @@ public:
      * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
      */
-    CssStyleProperties style() const;
+    CSSStyleProperties style() const;
 };
 
 /**
  * The `PointerEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#interface-pointerevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent
  */
@@ -14619,91 +14613,91 @@ public:
     /**
      * The `constructor` constructor of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pointerevent
      */
     PointerEvent(std::string_view type, const PointerEventInit& event_init_dict = {});
     /**
      * The `pointerId` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#pointerId
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pointerid
      */
     std::int32_t pointer_id() const;
     /**
      * The `width` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#width
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-width
      */
     double width() const;
     /**
      * The `height` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#height
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-height
      */
     double height() const;
     /**
      * The `pressure` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#pressure
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pressure
      */
     float pressure() const;
     /**
      * The `tangentialPressure` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#tangentialPressure
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-tangentialpressure
      */
     float tangential_pressure() const;
     /**
      * The `tiltX` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#tiltX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-tiltx
      */
     std::int32_t tilt_x() const;
     /**
      * The `tiltY` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#tiltY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-tilty
      */
     std::int32_t tilt_y() const;
     /**
      * The `twist` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#twist
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-twist
      */
     std::int32_t twist() const;
     /**
      * The `pointerType` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#pointerType
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pointertype
      */
     std::string pointer_type() const;
     /**
      * The `isPrimary` property of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#isPrimary
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-isprimary
      */
     bool is_primary() const;
     /**
      * The `getCoalescedEvents` method of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#getCoalescedEvents
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-getcoalescedevents
      */
     std::vector<PointerEvent> get_coalesced_events();
     /**
      * The `getPredictedEvents` method of `PointerEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/PointerEvent.html#getPredictedEvents
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/pointerevents/#dom-pointerevent-getpredictedevents
      */
     std::vector<PointerEvent> get_predicted_events();
@@ -14823,7 +14817,7 @@ public:
     /**
      * The `getAnimations` method of `ShadowRoot`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ShadowRoot.html#getAnimations
+     * @see https://daftscientist.github.io/margen/cpp/reference/ShadowRoot.html
      * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
      */
     std::vector<Animation> get_animations();
@@ -14847,7 +14841,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/ShadowRoot.html#getHTML
      * @see https://html.spec.whatwg.org/#dom-element-gethtml
      */
-    std::string get_html(const GetHtmlOptions& options = {});
+    std::string get_html(const GetHTMLOptions& options = {});
     /**
      * The `innerHTML` property of `ShadowRoot`, as the specification defines it.
      *
@@ -14900,13 +14894,13 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/Text.html#assignedSlot
      * @see https://dom.spec.whatwg.org/#dom-slottable-assignedslot
      */
-    std::optional<HtmlSlotElement> assigned_slot() const;
+    std::optional<HTMLSlotElement> assigned_slot() const;
 };
 
 /**
  * The `WheelEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/uievents/#interface-wheelevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
  */
@@ -14915,84 +14909,84 @@ public:
     /**
      * The `constructor` constructor of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#constructor
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheelevent
      */
     WheelEvent(std::string_view type, const WheelEventInit& event_init_dict = {});
     /**
      * The `DOM_DELTA_PIXEL` constant of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#DOM_DELTA_PIXEL
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_pixel
      */
     static constexpr std::uint32_t DOM_DELTA_PIXEL = 0;
     /**
      * The `DOM_DELTA_LINE` constant of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#DOM_DELTA_LINE
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_line
      */
     static constexpr std::uint32_t DOM_DELTA_LINE = 1;
     /**
      * The `DOM_DELTA_PAGE` constant of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#DOM_DELTA_PAGE
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_page
      */
     static constexpr std::uint32_t DOM_DELTA_PAGE = 2;
     /**
      * The `deltaX` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltax
      */
     double delta_x() const;
     /**
      * The `deltaY` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltay
      */
     double delta_y() const;
     /**
      * The `deltaZ` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaZ
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltaz
      */
     double delta_z() const;
     /**
      * The `deltaMode` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaMode
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltamode
      */
     std::uint32_t delta_mode() const;
     /**
      * The `wheelDeltaX` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#wheelDeltaX
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltax
      */
     std::int32_t wheel_delta_x() const;
     /**
      * The `wheelDeltaY` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#wheelDeltaY
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltay
      */
     std::int32_t wheel_delta_y() const;
     /**
      * The `wheelDelta` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#wheelDelta
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldelta
      */
     std::int32_t wheel_delta() const;
     /**
      * The `webkitDirectionInvertedFromDevice` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#webkitDirectionInvertedFromDevice
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://w3c.github.io/uievents/#dom-wheelevent-webkitdirectioninvertedfromdevice
      */
     bool webkit_direction_inverted_from_device() const;
@@ -15001,22 +14995,22 @@ public:
 /**
  * The `XMLDocument` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/XMLDocument.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-xmldocument
  * @see https://developer.mozilla.org/en-US/docs/Web/API/XMLDocument
  */
-class XmlDocument : public Document {
+class XMLDocument : public Document {
 public:
 };
 
 /**
  * The `CDATASection` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/CDATASection.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://dom.spec.whatwg.org/#interface-cdatasection
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CDATASection
  */
-class CdataSection : public Text {
+class CDATASection : public Text {
 public:
 };
 
@@ -15027,7 +15021,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlanchorelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement
  */
-class HtmlAnchorElement : public HtmlElement {
+class HTMLAnchorElement : public HTMLElement {
 public:
     /**
      * The `attributionSourceId` property of `HTMLAnchorElement`, as the specification defines it.
@@ -15231,7 +15225,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLAnchorElement.html#relList
      * @see https://html.spec.whatwg.org/#dom-htmlanchorelement-rellist
      */
-    DomTokenList rel_list() const;
+    DOMTokenList rel_list() const;
     /**
      * The `referrerPolicy` property of `HTMLAnchorElement`, as the specification defines it.
      *
@@ -15416,7 +15410,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlareaelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement
  */
-class HtmlAreaElement : public HtmlElement {
+class HTMLAreaElement : public HTMLElement {
 public:
     /**
      * The `alt` property of `HTMLAreaElement`, as the specification defines it.
@@ -15536,7 +15530,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLAreaElement.html#relList
      * @see https://html.spec.whatwg.org/#dom-htmlareaelement-rellist
      */
-    DomTokenList rel_list() const;
+    DOMTokenList rel_list() const;
     /**
      * The `origin` property of `HTMLAreaElement`, as the specification defines it.
      *
@@ -15707,7 +15701,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlbrelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLBRElement
  */
-class HtmlbrElement : public HtmlElement {
+class HTMLBRElement : public HTMLElement {
 public:
     /**
      * The `clear` property of `HTMLBRElement`, as the specification defines it.
@@ -15732,7 +15726,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlbaseelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLBaseElement
  */
-class HtmlBaseElement : public HtmlElement {
+class HTMLBaseElement : public HTMLElement {
 public:
     /**
      * The `href` property of `HTMLBaseElement`, as the specification defines it.
@@ -15771,7 +15765,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlbodyelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLBodyElement
  */
-class HtmlBodyElement : public HtmlElement {
+class HTMLBodyElement : public HTMLElement {
 public:
     /**
      * The `aLink` property of `HTMLBodyElement`, as the specification defines it.
@@ -15866,7 +15860,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlbuttonelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement
  */
-class HtmlButtonElement : public HtmlElement {
+class HTMLButtonElement : public HTMLElement {
 public:
     /**
      * The `disabled` property of `HTMLButtonElement`, as the specification defines it.
@@ -15888,7 +15882,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLButtonElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmlbuttonelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `formAction` property of `HTMLButtonElement`, as the specification defines it.
      *
@@ -16115,7 +16109,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmldlistelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDListElement
  */
-class HtmldListElement : public HtmlElement {
+class HTMLDListElement : public HTMLElement {
 public:
     /**
      * The `compact` property of `HTMLDListElement`, as the specification defines it.
@@ -16140,7 +16134,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmldataelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDataElement
  */
-class HtmlDataElement : public HtmlElement {
+class HTMLDataElement : public HTMLElement {
 public:
     /**
      * The `value` property of `HTMLDataElement`, as the specification defines it.
@@ -16165,7 +16159,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmldatalistelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDataListElement
  */
-class HtmlDataListElement : public HtmlElement {
+class HTMLDataListElement : public HTMLElement {
 public:
     /**
      * The `options` property of `HTMLDataListElement`, as the specification defines it.
@@ -16173,7 +16167,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLDataListElement.html#options
      * @see https://html.spec.whatwg.org/#dom-htmldatalistelement-options
      */
-    HtmlCollection options() const;
+    HTMLCollection options() const;
 };
 
 /**
@@ -16183,7 +16177,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmldetailselement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement
  */
-class HtmlDetailsElement : public HtmlElement {
+class HTMLDetailsElement : public HTMLElement {
 public:
     /**
      * The `name` property of `HTMLDetailsElement`, as the specification defines it.
@@ -16222,7 +16216,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmldirectoryelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDirectoryElement
  */
-class HtmlDirectoryElement : public HtmlElement {
+class HTMLDirectoryElement : public HTMLElement {
 public:
     /**
      * The `compact` property of `HTMLDirectoryElement`, as the specification defines it.
@@ -16247,7 +16241,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmldivelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDivElement
  */
-class HtmlDivElement : public HtmlElement {
+class HTMLDivElement : public HTMLElement {
 public:
     /**
      * The `align` property of `HTMLDivElement`, as the specification defines it.
@@ -16272,7 +16266,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlfieldsetelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFieldSetElement
  */
-class HtmlFieldSetElement : public HtmlElement {
+class HTMLFieldSetElement : public HTMLElement {
 public:
     /**
      * The `disabled` property of `HTMLFieldSetElement`, as the specification defines it.
@@ -16294,7 +16288,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLFieldSetElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `name` property of `HTMLFieldSetElement`, as the specification defines it.
      *
@@ -16322,7 +16316,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLFieldSetElement.html#elements
      * @see https://html.spec.whatwg.org/#dom-htmlfieldsetelement-elements
      */
-    HtmlCollection elements() const;
+    HTMLCollection elements() const;
     /**
      * The `willValidate` property of `HTMLFieldSetElement`, as the specification defines it.
      *
@@ -16374,7 +16368,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlfontelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFontElement
  */
-class HtmlFontElement : public HtmlElement {
+class HTMLFontElement : public HTMLElement {
 public:
     /**
      * The `color` property of `HTMLFontElement`, as the specification defines it.
@@ -16427,7 +16421,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlformelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement
  */
-class HtmlFormElement : public HtmlElement {
+class HTMLFormElement : public HTMLElement {
 public:
     /**
      * The `acceptCharset` property of `HTMLFormElement`, as the specification defines it.
@@ -16575,14 +16569,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLFormElement.html#relList
      * @see https://html.spec.whatwg.org/#dom-htmlformelement-rellist
      */
-    DomTokenList rel_list() const;
+    DOMTokenList rel_list() const;
     /**
      * The `elements` property of `HTMLFormElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLFormElement.html#elements
      * @see https://html.spec.whatwg.org/#dom-htmlformelement-elements
      */
-    HtmlFormControlsCollection elements() const;
+    HTMLFormControlsCollection elements() const;
     /**
      * The `length` property of `HTMLFormElement`, as the specification defines it.
      *
@@ -16603,7 +16597,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLFormElement.html#requestSubmit
      * @see https://html.spec.whatwg.org/#dom-htmlformelement-requestsubmit
      */
-    void request_submit(const HtmlElement* submitter = nullptr);
+    void request_submit(const HTMLElement* submitter = nullptr);
     /**
      * The `reset` method of `HTMLFormElement`, as the specification defines it.
      *
@@ -16648,7 +16642,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlhrelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLHRElement
  */
-class HtmlhrElement : public HtmlElement {
+class HTMLHRElement : public HTMLElement {
 public:
     /**
      * The `align` property of `HTMLHRElement`, as the specification defines it.
@@ -16725,11 +16719,11 @@ public:
 /**
  * The `HTMLHeadElement` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/HTMLHeadElement.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://html.spec.whatwg.org/#interface-htmlheadelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLHeadElement
  */
-class HtmlHeadElement : public HtmlElement {
+class HTMLHeadElement : public HTMLElement {
 public:
 };
 
@@ -16740,7 +16734,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlheadingelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLHeadingElement
  */
-class HtmlHeadingElement : public HtmlElement {
+class HTMLHeadingElement : public HTMLElement {
 public:
     /**
      * The `align` property of `HTMLHeadingElement`, as the specification defines it.
@@ -16765,7 +16759,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlhtmlelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLHtmlElement
  */
-class HtmlHtmlElement : public HtmlElement {
+class HTMLHtmlElement : public HTMLElement {
 public:
     /**
      * The `version` property of `HTMLHtmlElement`, as the specification defines it.
@@ -16790,7 +16784,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlimageelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement
  */
-class HtmlImageElement : public HtmlElement {
+class HTMLImageElement : public HTMLElement {
 public:
     /**
      * The `alt` property of `HTMLImageElement`, as the specification defines it.
@@ -17105,7 +17099,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#x
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
      */
     std::int32_t x() const;
@@ -17114,7 +17108,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#y
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
      */
     std::int32_t y() const;
@@ -17127,7 +17121,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlinputelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement
  */
-class HtmlInputElement : public HtmlElement {
+class HTMLInputElement : public HTMLElement {
 public:
     /**
      * The `accept` property of `HTMLInputElement`, as the specification defines it.
@@ -17261,7 +17255,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLInputElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmlinputelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `formAction` property of `HTMLInputElement`, as the specification defines it.
      *
@@ -17366,7 +17360,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLInputElement.html#list
      * @see https://html.spec.whatwg.org/#dom-htmlinputelement-list
      */
-    std::optional<HtmlElement> list() const;
+    std::optional<HTMLElement> list() const;
     /**
      * The `max` property of `HTMLInputElement`, as the specification defines it.
      *
@@ -17943,7 +17937,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmllielement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLIElement
  */
-class HtmlliElement : public HtmlElement {
+class HTMLLIElement : public HTMLElement {
 public:
     /**
      * The `type` property of `HTMLLIElement`, as the specification defines it.
@@ -17982,7 +17976,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmllabelelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement
  */
-class HtmlLabelElement : public HtmlElement {
+class HTMLLabelElement : public HTMLElement {
 public:
     /**
      * The `form` property of `HTMLLabelElement`, as the specification defines it.
@@ -17990,7 +17984,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLLabelElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmllabelelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `htmlFor` property of `HTMLLabelElement`, as the specification defines it.
      *
@@ -18011,7 +18005,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLLabelElement.html#control
      * @see https://html.spec.whatwg.org/#dom-htmllabelelement-control
      */
-    std::optional<HtmlElement> control() const;
+    std::optional<HTMLElement> control() const;
 };
 
 /**
@@ -18021,7 +18015,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmllegendelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLegendElement
  */
-class HtmlLegendElement : public HtmlElement {
+class HTMLLegendElement : public HTMLElement {
 public:
     /**
      * The `form` property of `HTMLLegendElement`, as the specification defines it.
@@ -18029,7 +18023,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLLegendElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmllegendelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `align` property of `HTMLLegendElement`, as the specification defines it.
      *
@@ -18053,7 +18047,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmllinkelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement
  */
-class HtmlLinkElement : public HtmlElement {
+class HTMLLinkElement : public HTMLElement {
 public:
     /**
      * The `href` property of `HTMLLinkElement`, as the specification defines it.
@@ -18117,7 +18111,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLLinkElement.html#relList
      * @see https://html.spec.whatwg.org/#dom-htmllinkelement-rellist
      */
-    DomTokenList rel_list() const;
+    DOMTokenList rel_list() const;
     /**
      * The `media` property of `HTMLLinkElement`, as the specification defines it.
      *
@@ -18180,7 +18174,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLLinkElement.html#sizes
      * @see https://html.spec.whatwg.org/#dom-htmllinkelement-sizes
      */
-    DomTokenList sizes() const;
+    DOMTokenList sizes() const;
     /**
      * The `imageSrcset` property of `HTMLLinkElement`, as the specification defines it.
      *
@@ -18229,7 +18223,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLLinkElement.html#blocking
      * @see https://html.spec.whatwg.org/#dom-htmllinkelement-blocking
      */
-    DomTokenList blocking() const;
+    DOMTokenList blocking() const;
     /**
      * The `disabled` property of `HTMLLinkElement`, as the specification defines it.
      *
@@ -18306,7 +18300,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLLinkElement.html#sheet
      * @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
      */
-    std::optional<CssStyleSheet> sheet() const;
+    std::optional<CSSStyleSheet> sheet() const;
 };
 
 /**
@@ -18316,7 +18310,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlmapelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMapElement
  */
-class HtmlMapElement : public HtmlElement {
+class HTMLMapElement : public HTMLElement {
 public:
     /**
      * The `areas` property of `HTMLMapElement`, as the specification defines it.
@@ -18324,7 +18318,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLMapElement.html#areas
      * @see https://html.spec.whatwg.org/#dom-htmlmapelement-areas
      */
-    HtmlCollection areas() const;
+    HTMLCollection areas() const;
     /**
      * The `name` property of `HTMLMapElement`, as the specification defines it.
      *
@@ -18348,7 +18342,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlmenuelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMenuElement
  */
-class HtmlMenuElement : public HtmlElement {
+class HTMLMenuElement : public HTMLElement {
 public:
     /**
      * The `compact` property of `HTMLMenuElement`, as the specification defines it.
@@ -18373,7 +18367,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlmetaelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMetaElement
  */
-class HtmlMetaElement : public HtmlElement {
+class HTMLMetaElement : public HTMLElement {
 public:
     /**
      * The `content` property of `HTMLMetaElement`, as the specification defines it.
@@ -18454,7 +18448,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlmeterelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMeterElement
  */
-class HtmlMeterElement : public HtmlElement {
+class HTMLMeterElement : public HTMLElement {
 public:
     /**
      * The `value` property of `HTMLMeterElement`, as the specification defines it.
@@ -18556,7 +18550,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlmodelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLModElement
  */
-class HtmlModElement : public HtmlElement {
+class HTMLModElement : public HTMLElement {
 public:
     /**
      * The `cite` property of `HTMLModElement`, as the specification defines it.
@@ -18595,7 +18589,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlolistelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOListElement
  */
-class HtmloListElement : public HtmlElement {
+class HTMLOListElement : public HTMLElement {
 public:
     /**
      * The `compact` property of `HTMLOListElement`, as the specification defines it.
@@ -18662,7 +18656,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmloptgroupelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptGroupElement
  */
-class HtmlOptGroupElement : public HtmlElement {
+class HTMLOptGroupElement : public HTMLElement {
 public:
     /**
      * The `disabled` property of `HTMLOptGroupElement`, as the specification defines it.
@@ -18701,7 +18695,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmloptionelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptionElement
  */
-class HtmlOptionElement : public HtmlElement {
+class HTMLOptionElement : public HTMLElement {
 public:
     /**
      * The `disabled` property of `HTMLOptionElement`, as the specification defines it.
@@ -18723,7 +18717,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLOptionElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmloptionelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `label` property of `HTMLOptionElement`, as the specification defines it.
      *
@@ -18810,7 +18804,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmloutputelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLOutputElement
  */
-class HtmlOutputElement : public HtmlElement {
+class HTMLOutputElement : public HTMLElement {
 public:
     /**
      * The `htmlFor` property of `HTMLOutputElement`, as the specification defines it.
@@ -18818,14 +18812,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLOutputElement.html#htmlFor
      * @see https://html.spec.whatwg.org/#dom-htmloutputelement-htmlfor
      */
-    DomTokenList html_for() const;
+    DOMTokenList html_for() const;
     /**
      * The `form` property of `HTMLOutputElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLOutputElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmloutputelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `name` property of `HTMLOutputElement`, as the specification defines it.
      *
@@ -18933,7 +18927,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlparagraphelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLParagraphElement
  */
-class HtmlParagraphElement : public HtmlElement {
+class HTMLParagraphElement : public HTMLElement {
 public:
     /**
      * The `align` property of `HTMLParagraphElement`, as the specification defines it.
@@ -18954,11 +18948,11 @@ public:
 /**
  * The `HTMLPictureElement` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/HTMLPictureElement.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://html.spec.whatwg.org/#interface-htmlpictureelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLPictureElement
  */
-class HtmlPictureElement : public HtmlElement {
+class HTMLPictureElement : public HTMLElement {
 public:
 };
 
@@ -18969,7 +18963,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlpreelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLPreElement
  */
-class HtmlPreElement : public HtmlElement {
+class HTMLPreElement : public HTMLElement {
 public:
     /**
      * The `width` property of `HTMLPreElement`, as the specification defines it.
@@ -18994,7 +18988,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlprogresselement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLProgressElement
  */
-class HtmlProgressElement : public HtmlElement {
+class HTMLProgressElement : public HTMLElement {
 public:
     /**
      * The `value` property of `HTMLProgressElement`, as the specification defines it.
@@ -19047,7 +19041,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlquoteelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLQuoteElement
  */
-class HtmlQuoteElement : public HtmlElement {
+class HTMLQuoteElement : public HTMLElement {
 public:
     /**
      * The `cite` property of `HTMLQuoteElement`, as the specification defines it.
@@ -19072,7 +19066,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlscriptelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement
  */
-class HtmlScriptElement : public HtmlElement {
+class HTMLScriptElement : public HTMLElement {
 public:
     /**
      * The `text` property of `HTMLScriptElement`, as the specification defines it.
@@ -19223,7 +19217,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlselectelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement
  */
-class HtmlSelectElement : public HtmlElement {
+class HTMLSelectElement : public HTMLElement {
 public:
     /**
      * The `autocomplete` property of `HTMLSelectElement`, as the specification defines it.
@@ -19259,7 +19253,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmlselectelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `multiple` property of `HTMLSelectElement`, as the specification defines it.
      *
@@ -19329,7 +19323,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectElement.html#options
      * @see https://html.spec.whatwg.org/#dom-htmlselectelement-options
      */
-    HtmlOptionsCollection options() const;
+    HTMLOptionsCollection options() const;
     /**
      * The `length` property of `HTMLSelectElement`, as the specification defines it.
      *
@@ -19350,21 +19344,21 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectElement.html#item
      * @see https://html.spec.whatwg.org/#dom-htmlselectelement-item
      */
-    std::optional<HtmlOptionElement> item(std::uint32_t index);
+    std::optional<HTMLOptionElement> item(std::uint32_t index);
     /**
      * The `namedItem` method of `HTMLSelectElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectElement.html#namedItem
      * @see https://html.spec.whatwg.org/#dom-htmlselectelement-nameditem
      */
-    std::optional<HtmlOptionElement> named_item(std::string_view name);
+    std::optional<HTMLOptionElement> named_item(std::string_view name);
     /**
      * The `add` method of `HTMLSelectElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectElement.html#add
      * @see https://html.spec.whatwg.org/#dom-htmlselectelement-add
      */
-    void add(const std::variant<const HtmlOptionElement*, const HtmlOptGroupElement*>& element, std::optional<std::variant<const HtmlElement*, std::int32_t>> before = std::nullopt);
+    void add(const std::variant<const HTMLOptionElement*, const HTMLOptGroupElement*>& element, std::optional<std::variant<const HTMLElement*, std::int32_t>> before = std::nullopt);
     /**
      * The `remove` method of `HTMLSelectElement`, as the specification defines it.
      *
@@ -19385,7 +19379,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectElement.html#selectedOptions
      * @see https://html.spec.whatwg.org/#dom-htmlselectelement-selectedoptions
      */
-    HtmlCollection selected_options() const;
+    HTMLCollection selected_options() const;
     /**
      * The `selectedIndex` property of `HTMLSelectElement`, as the specification defines it.
      *
@@ -19476,17 +19470,17 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectElement.html#setItem
      * @see https://html.spec.whatwg.org/#dom-htmlselectelement-setitem
      */
-    void set_item(std::uint32_t index, const HtmlOptionElement* option);
+    void set_item(std::uint32_t index, const HTMLOptionElement* option);
 };
 
 /**
  * The `HTMLSelectedContentElement` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSelectedContentElement.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://html.spec.whatwg.org/#interface-htmlselectedcontentelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectedContentElement
  */
-class HtmlSelectedContentElement : public HtmlElement {
+class HTMLSelectedContentElement : public HTMLElement {
 public:
 };
 
@@ -19497,7 +19491,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlslotelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement
  */
-class HtmlSlotElement : public HtmlElement {
+class HTMLSlotElement : public HTMLElement {
 public:
     /**
      * The `name` property of `HTMLSlotElement`, as the specification defines it.
@@ -19543,7 +19537,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlsourceelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement
  */
-class HtmlSourceElement : public HtmlElement {
+class HTMLSourceElement : public HTMLElement {
 public:
     /**
      * The `src` property of `HTMLSourceElement`, as the specification defines it.
@@ -19648,11 +19642,11 @@ public:
 /**
  * The `HTMLSpanElement` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/HTMLSpanElement.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://html.spec.whatwg.org/#interface-htmlspanelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLSpanElement
  */
-class HtmlSpanElement : public HtmlElement {
+class HTMLSpanElement : public HTMLElement {
 public:
 };
 
@@ -19663,7 +19657,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlstyleelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLStyleElement
  */
-class HtmlStyleElement : public HtmlElement {
+class HTMLStyleElement : public HTMLElement {
 public:
     /**
      * The `disabled` property of `HTMLStyleElement`, as the specification defines it.
@@ -19713,14 +19707,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLStyleElement.html#blocking
      * @see https://html.spec.whatwg.org/#dom-htmlstyleelement-blocking
      */
-    DomTokenList blocking() const;
+    DOMTokenList blocking() const;
     /**
      * The `sheet` property of `HTMLStyleElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLStyleElement.html#sheet
      * @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
      */
-    std::optional<CssStyleSheet> sheet() const;
+    std::optional<CSSStyleSheet> sheet() const;
 };
 
 /**
@@ -19730,7 +19724,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltablecaptionelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableCaptionElement
  */
-class HtmlTableCaptionElement : public HtmlElement {
+class HTMLTableCaptionElement : public HTMLElement {
 public:
     /**
      * The `align` property of `HTMLTableCaptionElement`, as the specification defines it.
@@ -19755,7 +19749,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltablecellelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableCellElement
  */
-class HtmlTableCellElement : public HtmlElement {
+class HTMLTableCellElement : public HTMLElement {
 public:
     /**
      * The `cellIndex` property of `HTMLTableCellElement`, as the specification defines it.
@@ -19969,7 +19963,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltablecolelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableColElement
  */
-class HtmlTableColElement : public HtmlElement {
+class HTMLTableColElement : public HTMLElement {
 public:
     /**
      * The `align` property of `HTMLTableColElement`, as the specification defines it.
@@ -20064,7 +20058,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltableelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableElement
  */
-class HtmlTableElement : public HtmlElement {
+class HTMLTableElement : public HTMLElement {
 public:
     /**
      * The `caption` property of `HTMLTableElement`, as the specification defines it.
@@ -20072,21 +20066,21 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#caption
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-caption
      */
-    std::optional<HtmlTableCaptionElement> caption() const;
+    std::optional<HTMLTableCaptionElement> caption() const;
     /**
      * The `caption` property of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#caption
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-caption
      */
-    void set_caption(const HtmlTableCaptionElement* value);
+    void set_caption(const HTMLTableCaptionElement* value);
     /**
      * The `createCaption` method of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#createCaption
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-createcaption
      */
-    HtmlTableCaptionElement create_caption();
+    HTMLTableCaptionElement create_caption();
     /**
      * The `deleteCaption` method of `HTMLTableElement`, as the specification defines it.
      *
@@ -20100,21 +20094,21 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#tHead
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-thead
      */
-    std::optional<HtmlTableSectionElement> t_head() const;
+    std::optional<HTMLTableSectionElement> t_head() const;
     /**
      * The `tHead` property of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#tHead
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-thead
      */
-    void set_t_head(const HtmlTableSectionElement* value);
+    void set_t_head(const HTMLTableSectionElement* value);
     /**
      * The `createTHead` method of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#createTHead
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-createthead
      */
-    HtmlTableSectionElement create_t_head();
+    HTMLTableSectionElement create_t_head();
     /**
      * The `deleteTHead` method of `HTMLTableElement`, as the specification defines it.
      *
@@ -20128,21 +20122,21 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#tFoot
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-tfoot
      */
-    std::optional<HtmlTableSectionElement> t_foot() const;
+    std::optional<HTMLTableSectionElement> t_foot() const;
     /**
      * The `tFoot` property of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#tFoot
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-tfoot
      */
-    void set_t_foot(const HtmlTableSectionElement* value);
+    void set_t_foot(const HTMLTableSectionElement* value);
     /**
      * The `createTFoot` method of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#createTFoot
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-createtfoot
      */
-    HtmlTableSectionElement create_t_foot();
+    HTMLTableSectionElement create_t_foot();
     /**
      * The `deleteTFoot` method of `HTMLTableElement`, as the specification defines it.
      *
@@ -20156,28 +20150,28 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#tBodies
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-tbodies
      */
-    HtmlCollection t_bodies() const;
+    HTMLCollection t_bodies() const;
     /**
      * The `createTBody` method of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#createTBody
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-createtbody
      */
-    HtmlTableSectionElement create_t_body();
+    HTMLTableSectionElement create_t_body();
     /**
      * The `rows` property of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#rows
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-rows
      */
-    HtmlCollection rows() const;
+    HTMLCollection rows() const;
     /**
      * The `insertRow` method of `HTMLTableElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableElement.html#insertRow
      * @see https://html.spec.whatwg.org/#dom-htmltableelement-insertrow
      */
-    HtmlTableRowElement insert_row(std::int32_t index = -1);
+    HTMLTableRowElement insert_row(std::int32_t index = -1);
     /**
      * The `deleteRow` method of `HTMLTableElement`, as the specification defines it.
      *
@@ -20320,7 +20314,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltablerowelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableRowElement
  */
-class HtmlTableRowElement : public HtmlElement {
+class HTMLTableRowElement : public HTMLElement {
 public:
     /**
      * The `rowIndex` property of `HTMLTableRowElement`, as the specification defines it.
@@ -20342,7 +20336,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableRowElement.html#cells
      * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-cells
      */
-    HtmlCollection cells() const;
+    HTMLCollection cells() const;
     /**
      * The `align` property of `HTMLTableRowElement`, as the specification defines it.
      *
@@ -20419,7 +20413,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableRowElement.html#insertCell
      * @see https://html.spec.whatwg.org/#dom-htmltablerowelement-insertcell
      */
-    HtmlElement insert_cell(std::int32_t index = -1);
+    HTMLElement insert_cell(std::int32_t index = -1);
     /**
      * The `deleteCell` method of `HTMLTableRowElement`, as the specification defines it.
      *
@@ -20436,7 +20430,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltablesectionelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableSectionElement
  */
-class HtmlTableSectionElement : public HtmlElement {
+class HTMLTableSectionElement : public HTMLElement {
 public:
     /**
      * The `rows` property of `HTMLTableSectionElement`, as the specification defines it.
@@ -20444,14 +20438,14 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableSectionElement.html#rows
      * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-rows
      */
-    HtmlCollection rows() const;
+    HTMLCollection rows() const;
     /**
      * The `insertRow` method of `HTMLTableSectionElement`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTableSectionElement.html#insertRow
      * @see https://html.spec.whatwg.org/#dom-htmltablesectionelement-insertrow
      */
-    HtmlTableRowElement insert_row(std::int32_t index = -1);
+    HTMLTableRowElement insert_row(std::int32_t index = -1);
     /**
      * The `deleteRow` method of `HTMLTableSectionElement`, as the specification defines it.
      *
@@ -20524,7 +20518,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltemplateelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement
  */
-class HtmlTemplateElement : public HtmlElement {
+class HTMLTemplateElement : public HTMLElement {
 public:
     /**
      * The `content` property of `HTMLTemplateElement`, as the specification defines it.
@@ -20640,7 +20634,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltextareaelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement
  */
-class HtmlTextAreaElement : public HtmlElement {
+class HTMLTextAreaElement : public HTMLElement {
 public:
     /**
      * The `dirName` property of `HTMLTextAreaElement`, as the specification defines it.
@@ -20676,7 +20670,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLTextAreaElement.html#form
      * @see https://html.spec.whatwg.org/#dom-htmltextareaelement-form
      */
-    std::optional<HtmlFormElement> form() const;
+    std::optional<HTMLFormElement> form() const;
     /**
      * The `minLength` property of `HTMLTextAreaElement`, as the specification defines it.
      *
@@ -20994,7 +20988,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltimeelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTimeElement
  */
-class HtmlTimeElement : public HtmlElement {
+class HTMLTimeElement : public HTMLElement {
 public:
     /**
      * The `dateTime` property of `HTMLTimeElement`, as the specification defines it.
@@ -21019,7 +21013,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmltitleelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLTitleElement
  */
-class HtmlTitleElement : public HtmlElement {
+class HTMLTitleElement : public HTMLElement {
 public:
     /**
      * The `text` property of `HTMLTitleElement`, as the specification defines it.
@@ -21044,7 +21038,7 @@ public:
  * @see https://html.spec.whatwg.org/#interface-htmlulistelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLUListElement
  */
-class HtmluListElement : public HtmlElement {
+class HTMLUListElement : public HTMLElement {
 public:
     /**
      * The `compact` property of `HTMLUListElement`, as the specification defines it.
@@ -21079,11 +21073,11 @@ public:
 /**
  * The `HTMLUnknownElement` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/HTMLUnknownElement.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://html.spec.whatwg.org/#interface-htmlunknownelement
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLUnknownElement
  */
-class HtmlUnknownElement : public HtmlElement {
+class HTMLUnknownElement : public HTMLElement {
 public:
 };
 
@@ -21094,14 +21088,14 @@ public:
  * @see https://drafts.csswg.org/cssom/#namespacedef-css
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSS
  */
-namespace Css {
+namespace CSS {
     /**
      * The `registerProperty` method of `CSS`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/CSS.html#registerProperty
      * @see https://drafts.csswg.org/cssom/#dom-css-registerproperty
      */
-    void register_property(const Document& document, const DomcssCustomPropertyDescriptor& descriptor);
+    void register_property(const Document& document, const DOMCSSCustomPropertyDescriptor& descriptor);
     /**
      * The `supports` method of `CSS`, as the specification defines it.
      *
@@ -21123,7 +21117,7 @@ namespace Css {
      * @see https://drafts.csswg.org/cssom/#dom-css-escape
      */
     std::string escape(std::string_view ident);
-} // namespace Css
+} // namespace CSS
 
 /**
  * The layout package's output function. `boxes` lays out the window (if anything changed since the last layout) and
@@ -21135,7 +21129,7 @@ namespace Css {
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/boxlayout.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 namespace boxlayout {
@@ -21148,7 +21142,7 @@ namespace boxlayout {
      *
      * @return a `BoxTree`.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the window has no `Layout` engine (and `Style`), naming the package to add; `WrongDocumentError` (`margen::DomException` named `WrongDocumentError`) if the element is not in a window's document.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the window has no `Layout` engine (and `Style`), naming the package to add; `margen::DomException` named `WrongDocumentError` if the element is not in a window's document.
      *
      * @par Example
      * ```cpp
@@ -21156,7 +21150,7 @@ namespace boxlayout {
      * std::cout << tree.length() << " boxes\n";
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/boxlayout.html#boxes
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     BoxTree boxes(const std::variant<const Window*, const Element*>& target);
@@ -21173,7 +21167,7 @@ namespace boxlayout {
  *
  * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
  */
 namespace fonts {
@@ -21184,14 +21178,14 @@ namespace fonts {
      *
      * @return a `FontSource` for the file.
      *
-     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) when the window is made, if the file cannot be read; `DataError` (`margen::DomException` named `DataError`) if it is not a font.
+     * @throws margen::DomException `margen::DomException` named `NotFoundError` when the window is made, if the file cannot be read; `margen::DomException` named `DataError` if it is not a font.
      *
      * @par Example
      * ```cpp
      * auto source = margen::fonts::file("fonts/Inter-Regular.ttf");
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#file
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     FontSource file(std::string_view path);
@@ -21202,14 +21196,14 @@ namespace fonts {
      *
      * @return a `FontSource` for the directory.
      *
-     * @throws margen::DomException `NotFoundError` (`margen::DomException` named `NotFoundError`) when the window is made, if the directory cannot be read.
+     * @throws margen::DomException `margen::DomException` named `NotFoundError` when the window is made, if the directory cannot be read.
      *
      * @par Example
      * ```cpp
      * auto source = margen::fonts::directory("fonts");
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#directory
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     FontSource directory(std::string_view path);
@@ -21220,9 +21214,9 @@ namespace fonts {
      *
      * @return a `FontSource` for the data.
      *
-     * @throws margen::DomException `DataError` (`margen::DomException` named `DataError`) when the window is made, if the data is not a font.
+     * @throws margen::DomException `margen::DomException` named `DataError` when the window is made, if the data is not a font.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#bytes
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     FontSource bytes(std::span<const std::uint8_t> data);
@@ -21241,7 +21235,7 @@ namespace fonts {
      * auto source = margen::fonts::system();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/fonts.html#system
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     FontSource system();
@@ -21257,7 +21251,7 @@ namespace fonts {
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/paintlist.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 namespace paintlist {
@@ -21272,14 +21266,14 @@ namespace paintlist {
      *
      * @return a `DisplayList`.
      *
-     * @throws margen::DomException `NotSupportedError` (`margen::DomException` named `NotSupportedError`) if the window has no `Layout` engine (and `Style`); `WrongDocumentError` (`margen::DomException` named `WrongDocumentError`) if the element is not in a window's document.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the window has no `Layout` engine (and `Style`); `margen::DomException` named `WrongDocumentError` if the element is not in a window's document.
      *
      * @par Example
      * ```cpp
      * auto display_list = margen::paintlist::record(&window);
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/paintlist.html#record
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     DisplayList record(const std::variant<const Window*, const Element*>& target);
@@ -21295,7 +21289,7 @@ namespace paintlist {
  *
  * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
- * @see https://daftscientist.github.io/margen/cpp/reference/pixpaint.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 namespace pixpaint {
@@ -21309,7 +21303,7 @@ namespace pixpaint {
      *
      * @return an `Image`.
      *
-     * @throws margen::DomException `RangeError` (`margen::DomException` named `RangeError`) if `scale` is not a positive finite number, or the image would be larger than the rasterizer can allocate.
+     * @throws margen::DomException `margen::DomException` named `RangeError` if `scale` is not a positive finite number, or the image would be larger than the rasterizer can allocate.
      *
      * @par Example
      * ```cpp
@@ -21317,7 +21311,7 @@ namespace pixpaint {
      * auto png = image.to_png();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/pixpaint.html#rasterize
+     * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     Image rasterize(const DisplayList& display_list, const RasterizeOptions& options = {});

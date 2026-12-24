@@ -175,8 +175,8 @@ standalone = document.xmlStandalone
 
 ## timeline
 
-The document's default animation timeline. Its current time is the window's clock, so it moves when you call
-`window.advance(ms)`.
+The document's default animation timeline. Its current time is the window's clock, which nothing
+moves yet.
 
 Returns: the `DocumentTimeline`.
 
@@ -498,8 +498,7 @@ count = document.childElementCount
 
 ## activeElement
 
-The element that has focus. Focus moves when you call `focus()` on an element, or when input you deliver to the window
-(`pointer`, `key`) moves it, as a click or the Tab key would.
+The element that has focus. Focus moves when you call `focus()` on an element.
 
 Returns: the focused element; `<body>` when nothing is focused; null when there is no body either.
 
@@ -523,7 +522,7 @@ sheets = document.styleSheets
 
 ## createElement
 
-Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+Makes a new element with the given tag name, not yet in the document. Add it with `appendChild`.
 In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
 a `<div>` that is an `HTMLDivElement`.
 
@@ -558,6 +557,7 @@ Returns: an `HTMLCollection`.
 
 ```example
 paragraphs = document.getElementsByTagName("p")
+count = paragraphs.length
 ```
 
 ## getElementsByTagNameNS
@@ -567,7 +567,8 @@ Every element with the given namespace and local name. `"*"` for either matches 
 Returns: an `HTMLCollection`.
 
 ```example
-circles = document.getElementsByTagNameNS("http://www.w3.org/2000/svg", "circle")
+items = document.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "li")
+count = items.length
 ```
 
 ## getElementsByClassName
@@ -577,7 +578,8 @@ Every element that has all the given classes (separated by spaces, in any order)
 Returns: an `HTMLCollection`.
 
 ```example
-cards = document.getElementsByClassName("card active")
+items = document.getElementsByClassName("item")
+count = items.length
 ```
 
 ## createDocumentFragment
@@ -605,12 +607,14 @@ text = document.createTextNode("Saved at 10:42")
 
 Makes a CDATA section (`<![CDATA[...]]>`), which exists only in XML documents.
 
-Returns: the new `CDATASection`.
+Returns: the new CDATA section.
 
 Errors: `NotSupportedError` in an HTML document; `InvalidCharacterError` if the data contains `]]>`.
 
 ```example
-section = document.createCDATASection("a < b")
+factory = document.implementation
+drawing = factory.createDocument("http://www.w3.org/2000/svg", "svg")
+section = drawing.createCDATASection("a < b")
 ```
 
 ## createComment
@@ -691,7 +695,7 @@ attribute = document.createAttributeNS("http://www.w3.org/1999/xlink", "xlink:hr
 ## createEvent
 
 The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
-call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+start it with its own old method before you send it. Prefer the constructor of the event.
 
 Returns: a new, uninitialised event of that interface.
 
@@ -780,6 +784,7 @@ Returns: a `NodeList`.
 
 ```example
 fields = document.getElementsByName("email")
+count = fields.length
 ```
 
 ## close
@@ -978,7 +983,8 @@ Returns: the first match, or null.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-main = document.querySelector("main")
+title = document.querySelector("h1")
+text = title.textContent
 ```
 
 ## querySelectorAll
@@ -991,7 +997,8 @@ Returns: a `NodeList` in document order; empty if nothing matches.
 Errors: `SyntaxError` if the selector is not valid CSS.
 
 ```example
-items = document.querySelectorAll("li.done")
+items = document.querySelectorAll("li.item")
+count = items.length
 ```
 
 ## getElementById
@@ -1002,7 +1009,8 @@ document order is returned.
 Returns: the element, or null.
 
 ```example
-main = document.getElementById("main")
+list = document.getElementById("list")
+name = list.tagName
 ```
 
 ## elementFromPoint

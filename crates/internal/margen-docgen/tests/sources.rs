@@ -23,7 +23,7 @@ fn an_example_in_every_language() {
     assert!(rust.contains("let classes = element.class_list();"), "{rust}");
     assert!(rust.contains("classes.add(&[\"card\"])?;"), "{rust}");
     let cpp = render(code, "DOMTokenList", Lang::Cpp);
-    assert!(cpp.contains("auto classes = element.class_list();") && cpp.contains("classes.add({\"card\"});"), "{cpp}");
+    assert!(cpp.contains("auto classes = element.class_list();") && cpp.contains("classes.add({ \"card\" });"), "{cpp}");
     // C spells out ownership: the list is released, every status is checked.
     let c = render(code, "DOMTokenList", Lang::C);
     assert!(c.contains("classes = margen_element_class_list(element);"), "{c}");
@@ -54,32 +54,62 @@ fn examples_are_checked_against_the_api() {
     assert!(check("x = element.classList.add(\"a\")", "Element").unwrap_err().contains("do not chain"));
 }
 
+fn guide(lang: Option<Lang>, body: &str) -> guides::Guide {
+    guides::parse(lang, "test", &format!("---\ntitle: Test\nsummary: A test.\nshort: It is short.\n---\n\n{body}\n")).unwrap()
+}
+
+/// A guide's page as Markdown, or what is wrong with it.
+fn page(lang: Option<Lang>, body: &str) -> Result<String, String> {
+    guides::page(common::fixture(), &guide(lang, body)).map(|p| p.markdown())
+}
+
 #[test]
-fn a_guide_shows_each_language_its_own_passages() {
-    let api = &common::fixture().api;
-    let g = guides::parse(
-        "test",
-        "---\ntitle: Test\norder: 1\nsummary: A test.\n---\n\nFor everyone.\n\n::: c\nOnly C.\n:::\n\n```python\nprint(1)\n```\n\n```ts\nconsole.log(1);\n```\n\nSee {{Element.getAttribute}}.\n",
-    )
-    .unwrap();
-    let c = guides::render(api, &g, Lang::C).unwrap();
-    assert!(c.contains("For everyone.") && c.contains("Only C.") && !c.contains("print(1)"), "{c}");
-    assert!(c.contains("[`margen_element_get_attribute`](../reference/Element.md#getAttribute)"), "{c}");
-    let py = guides::render(api, &g, Lang::Python).unwrap();
-    assert!(!py.contains("Only C.") && py.contains("print(1)") && !py.contains("console.log"), "{py}");
-    assert!(py.contains("[`get_attribute`](../reference/Element.md#getAttribute)"), "{py}");
-    assert!(py.contains("*Checked: parsed in CI.*"), "checked blocks say so");
+fn a_guide_names_members_as_its_language_does() {
+    let c = page(Some(Lang::C), "See {{Element.getAttribute}}.").unwrap();
+    assert!(c.contains("[`margen_element_get_attribute`](reference/Element.md#getAttribute)"), "{c}");
+    let py = page(Some(Lang::Python), "See {{Element.getAttribute}} and {{Element}}.").unwrap();
+    assert!(py.contains("[`get_attribute`](reference/Element.md#getAttribute) and [`Element`](reference/Element.md)"), "{py}");
+    let cpp = page(Some(Lang::Cpp), "See {{Element.id=}}.").unwrap();
+    assert!(cpp.contains("[`set_id`](reference/Element.md#id)"), "{cpp}");
+}
+
+#[test]
+fn a_guide_shows_a_program_with_what_it_printed() {
+    let py = page(Some(Lang::Python), "{{program read}}").unwrap();
+    assert!(py.contains("```python\nprint(\"read\")\n```") && py.contains("Prints:\n\n```text\nread in python\n```"), "{py}");
+    assert!(!py.contains("SPDX"), "the licence header is not shown: {py}");
+}
+
+#[test]
+fn a_guide_cannot_promise_what_a_language_lacks() {
+    // C has DOMTokenList.contains; Python does not.
+    assert!(page(Some(Lang::C), "{{DOMTokenList.contains}}").is_ok());
+    assert!(page(Some(Lang::Python), "See {{DOMTokenList.contains}}.").unwrap_err().contains("Python does not have it"));
+    assert!(page(Some(Lang::Python), "See {{Element.noSuchMember}}.").unwrap_err().contains("does not have it"));
+    // "Learn Margen" knows no language, so it cannot name a member or show a program.
+    assert!(page(None, "See {{Element.getAttribute}}.").unwrap_err().contains("cannot name a member"));
+    assert!(page(None, "{{program read}}").unwrap_err().contains("only a language's guide"));
 }
 
 #[test]
 fn guide_errors_are_reported() {
-    let api = &common::fixture().api;
-    assert!(guides::parse("x", "no front matter").is_err());
-    assert!(guides::parse("x", "---\norder: 1\n---\n").unwrap_err().contains("title"));
-    let open = guides::parse("x", "---\ntitle: X\n---\n::: c\nnever closed\n").unwrap();
-    assert!(guides::render(api, &open, Lang::C).unwrap_err().contains("not closed"));
-    let bad = guides::parse("x", "---\ntitle: X\n---\nSee {{Element.noSuchMember}}.\n").unwrap();
-    assert!(guides::render(api, &bad, Lang::Rust).unwrap_err().contains("no member"));
+    assert!(guides::parse(None, "x", "no front matter").is_err());
+    assert!(guides::parse(None, "x", "---\norder: 1\n---\n").unwrap_err().contains("title"));
+    assert!(guides::parse(None, "x", "---\ntitle: X\nsummary: Y.\n---\n").unwrap_err().contains("short"));
+    assert!(guides::parse(None, "x", "---\ntitle: X\ncolour: red\n---\n").unwrap_err().contains("unknown front matter"));
+    assert!(page(Some(Lang::Rust), "{{program no-such-program}}").unwrap_err().contains("there is none"));
+    assert!(page(Some(Lang::Rust), "See [this](nowhere.md).").unwrap_err().contains("no such guide"));
+    assert!(page(Some(Lang::Rust), "See {{Element").unwrap_err().contains("without"));
+}
+
+#[test]
+fn an_example_reaches_a_page_only_if_it_ran() {
+    let docs = common::fixture();
+    let (code, result) = docs.examples.shown(Lang::Python, "Element", "getAttribute").expect("it ran");
+    assert_eq!((code.as_str(), result.as_str()), ("lang = element.get_attribute(\"lang\")", "lang = \"en\""), "without the line that prints the result");
+    assert_eq!(docs.examples.shown(Lang::Python, "Element", "id"), None, "it stopped with an error");
+    assert_eq!(docs.examples.failure(Lang::Python, "Element", "id"), Some(margen_docgen::results::Failure::Broken));
+    assert_eq!(docs.examples.shown(Lang::Rust, "Element", "getAttribute"), None, "it was never run in Rust");
 }
 
 #[test]
@@ -90,13 +120,26 @@ fn loading_checks_the_descriptions_against_the_api() {
     let dir = std::env::temp_dir().join(format!("margen-docgen-test-{}-reference", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(common::crate_dir().join("tests/fixture/reference/margen.idl"), dir.join("margen.idl")).unwrap();
+    for file in ["margen.idl", "interfaces.tsv", "groups.tsv", "members.tsv", "params.tsv"] {
+        std::fs::copy(common::crate_dir().join("tests/fixture/reference").join(file), dir.join(file)).unwrap();
+    }
     let page = "---\ninterface: Element\n---\n\n# Element\n\nAn element.\n\n## noSuchMember\n\nNot there.\n\n## getAttribute\n\nReads one.\n\n```example\nx = element.getAttribute()\n```\n";
     std::fs::write(dir.join("Element.md"), page).unwrap();
     let inputs = margen_docgen::Inputs { reference: dir.clone(), ..common::fixture_inputs() };
     let err = margen_docgen::load(&inputs).err().expect("the load fails");
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(err.contains("2 problem(s)"), "{err}");
+    // Without a description or a short sentence, a member of a page is a problem too.
+    assert!(err.contains("no sentence for DOMTokenList.add"), "{err}");
     assert!(err.contains("Element has no member noSuchMember"), "{err}");
     assert!(err.contains("example of Element.getAttribute"), "{err}");
+}
+
+#[test]
+fn the_list_of_crates_follows_the_status() {
+    let status = std::fs::read_to_string(common::fixture_inputs().root.join("docs/STATUS.md")).unwrap();
+    let alone = |text: &str| margen_docgen::status::standalone_crates(text, &common::fixture_inputs().root).into_iter().collect::<Vec<_>>();
+    // `markdom` runs in the whole engine only, and `pagerun` is planned.
+    assert_eq!(alone(&status), ["domtree"]);
+    // When a crate begins to work on its own, the list on the site must follow.
+    assert_eq!(alone(&status.replace("In the whole engine", "Works on its own")), ["domtree", "markdom"]);
 }

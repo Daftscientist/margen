@@ -1,0 +1,4 @@
+Page	Window	A page.
+Page	Element	One element, such as `<p>`.
+Page	EventListener	Your function.
+Page	DOMTokenList	A set of words.

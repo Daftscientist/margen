@@ -1,6 +1,6 @@
 //! Choosing a face from a family (CSS Fonts 4, section 5.2 "Matching font styles") and the relative weights.
 
-use fontvalues::{bolder_weight, lighter_weight, select_face, FaceCapabilities, FontRequest, ITALIC_SLOPE, NORMAL_WIDTH};
+use fontvalues::{bolder_weight, lighter_weight, needs_synthetic_oblique, select_face, FaceCapabilities, FontRequest, ITALIC_SLOPE, NORMAL_WIDTH};
 
 fn weights(list: &[f32]) -> Vec<FaceCapabilities> {
     list.iter().map(|&w| FaceCapabilities::fixed(w, NORMAL_WIDTH, 0.0)).collect()
@@ -65,6 +65,22 @@ fn italic_text_takes_the_italic_face() {
     assert_eq!(select_face(FontRequest::default(), &faces), Some(0));
     // Without an italic face, italic text uses the upright one (the browser synthesizes the slant later).
     assert_eq!(select_face(italic, &faces[..1]), Some(0));
+}
+
+#[test]
+fn a_face_is_slanted_for_every_slope_it_does_not_have() {
+    let upright = (0.0, 0.0);
+    assert!(!needs_synthetic_oblique(0.0, upright));
+    // Small and negative angles too, not only those that count as italic.
+    for slope in [1.0, 10.0, ITALIC_SLOPE, 45.0, -1.0, -20.0] {
+        assert!(needs_synthetic_oblique(slope, upright), "{slope}");
+    }
+    // An italic face is not slanted further, and a face that has the angle not at all.
+    assert!(!needs_synthetic_oblique(45.0, (ITALIC_SLOPE, ITALIC_SLOPE)));
+    assert!(!needs_synthetic_oblique(10.0, (0.0, 12.0)));
+    // A face that leans right is not slanted to the left.
+    assert!(!needs_synthetic_oblique(-10.0, (0.0, 10.0)));
+    assert!(!needs_synthetic_oblique(-20.0, (ITALIC_SLOPE, ITALIC_SLOPE)));
 }
 
 #[test]

@@ -94,6 +94,8 @@ public:
 
     // The same face at another size.
     virtual Ref<FontBackendFace> copyWithSize(float) const = 0;
+    // The same face for text of another orientation, which a synthetic oblique is slanted for.
+    virtual Ref<FontBackendFace> copyWithOrientation(FontOrientation) const = 0;
 
     // FontPlatformData's identity: faces of the same font file, variations and features are equal.
     virtual unsigned hash() const = 0;

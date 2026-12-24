@@ -24,7 +24,7 @@ extern "C" {
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `pointerId` is not an active pointer; `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if the element is not connected.
+ * `MARGEN_NOT_FOUND_ERR` if `pointerId` is not an active pointer; `MARGEN_INVALID_STATE_ERR` if the element is not connected.
  *
  * @par Example
  * ```c
@@ -41,7 +41,7 @@ extern "C" {
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html#setPointerCapture
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html
  * @see https://w3c.github.io/pointerevents/#dom-element-setpointercapture
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture
  */
@@ -55,7 +55,7 @@ margen_status margen_element_set_pointer_capture(margen_element* self, int32_t p
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `pointerId` is not an active pointer.
+ * `MARGEN_NOT_FOUND_ERR` if `pointerId` is not an active pointer.
  *
  * @par Example
  * ```c
@@ -72,7 +72,7 @@ margen_status margen_element_set_pointer_capture(margen_element* self, int32_t p
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html#releasePointerCapture
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html
  * @see https://w3c.github.io/pointerevents/#dom-element-releasepointercapture
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/releasePointerCapture
  */
@@ -103,7 +103,7 @@ margen_status margen_element_release_pointer_capture(margen_element* self, int32
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html#hasPointerCapture
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html
  * @see https://w3c.github.io/pointerevents/#dom-element-haspointercapture
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/hasPointerCapture
  */
@@ -113,7 +113,7 @@ margen_status margen_element_has_pointer_capture(margen_element* self, int32_t p
  * @struct margen_pointer_event
  * The `PointerEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#interface-pointerevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent
  */
@@ -127,7 +127,7 @@ margen_status margen_element_has_pointer_capture(margen_element* self, int32_t p
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pointerevent
  */
 margen_status margen_pointer_event_new(margen_str type, const margen_pointer_event_init* event_init_dict, margen_pointer_event** result);
@@ -139,7 +139,7 @@ margen_status margen_pointer_event_new(margen_str type, const margen_pointer_eve
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#pointerId
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pointerid
  */
 int32_t margen_pointer_event_pointer_id(margen_pointer_event* self);
@@ -151,7 +151,7 @@ int32_t margen_pointer_event_pointer_id(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#width
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-width
  */
 double margen_pointer_event_width(margen_pointer_event* self);
@@ -163,7 +163,7 @@ double margen_pointer_event_width(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#height
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-height
  */
 double margen_pointer_event_height(margen_pointer_event* self);
@@ -175,7 +175,7 @@ double margen_pointer_event_height(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#pressure
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pressure
  */
 float margen_pointer_event_pressure(margen_pointer_event* self);
@@ -187,7 +187,7 @@ float margen_pointer_event_pressure(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#tangentialPressure
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-tangentialpressure
  */
 float margen_pointer_event_tangential_pressure(margen_pointer_event* self);
@@ -199,7 +199,7 @@ float margen_pointer_event_tangential_pressure(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#tiltX
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-tiltx
  */
 int32_t margen_pointer_event_tilt_x(margen_pointer_event* self);
@@ -211,7 +211,7 @@ int32_t margen_pointer_event_tilt_x(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#tiltY
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-tilty
  */
 int32_t margen_pointer_event_tilt_y(margen_pointer_event* self);
@@ -223,7 +223,7 @@ int32_t margen_pointer_event_tilt_y(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#twist
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-twist
  */
 int32_t margen_pointer_event_twist(margen_pointer_event* self);
@@ -237,7 +237,7 @@ int32_t margen_pointer_event_twist(margen_pointer_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#pointerType
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-pointertype
  */
 margen_string margen_pointer_event_pointer_type(margen_pointer_event* self);
@@ -249,7 +249,7 @@ margen_string margen_pointer_event_pointer_type(margen_pointer_event* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#isPrimary
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-isprimary
  */
 bool margen_pointer_event_is_primary(margen_pointer_event* self);
@@ -263,7 +263,7 @@ bool margen_pointer_event_is_primary(margen_pointer_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#getCoalescedEvents
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-getcoalescedevents
  */
 margen_status margen_pointer_event_get_coalesced_events(margen_pointer_event* self, margen_pointer_event_array* result);
@@ -277,7 +277,7 @@ margen_status margen_pointer_event_get_coalesced_events(margen_pointer_event* se
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/PointerEvent.html#getPredictedEvents
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/pointerevents/#dom-pointerevent-getpredictedevents
  */
 margen_status margen_pointer_event_get_predicted_events(margen_pointer_event* self, margen_pointer_event_array* result);

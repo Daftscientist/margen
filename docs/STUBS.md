@@ -537,9 +537,10 @@ The CSS object model on the crate's own engine ([DECISIONS.md](DECISIONS.md), "c
 
 | What | Status |
 |---|---|
-| The `Window` API (`Window`, `engines`, `boxes`, `record`, `rasterize`) | The `Window` with its content, settings and the `Style` and `Layout` engines is built (2026-12-22, the `margen` crate). `boxes`, `record` and `rasterize` are documented as designed in `docs/BINDINGS.md`, not built yet; their pages say so. Removed with the output functions row of "Bindings on the real engine" below. |
-| Examples on the reference pages | Compiled (Rust, C, C++) or parsed (Python, Bun) in CI, not run. Since 2026-12-22 all five languages have the whole API on the engine (`libmargen`, "Bindings on the real engine" below), so all of them could run. Removed when `margen-docgen`'s example check links and runs them against `libmargen` (owner: the api-docs package). |
-| Descriptions | 389 of 1,450 members have a written description; the others show their signature and an MDN link, and are listed on the site's coverage page. |
+| The designed parts of the `Window` API (`boxes`, `record`, `rasterize`) | Not on the site: a reference page shows only what the bindings have, and the status page lists the rest. They stay described in `docs/reference/` and `margen.idl`, and in the editor files. They appear on the site by themselves when a binding has them ("Bindings on the real engine" below). |
+| Calls without an example | Every call that works has an example that ran on the real engine (`docs/site/programs/`), except the 53 constants, which are only names for numbers. The 33 calls that exist and fail in every language (24 switched off, 6 in need of layout, 3 for popovers) have a badge and no example, and the status page lists them. They get one when they work. `margen-docgen check` prints them. |
+| The programs on GitHub | The docs workflow builds the engine on GitHub's own runner, runs every program and compares the results with the site, on pull requests and on `main`. It needs no secret. It does not run on a push to a branch without a pull request. The job takes 20 to 50 minutes, depending on what the compiler cache holds. |
+| Editor files show the designed API | The declarations in `generated/editor/` come from the WebIDL and hold more than the bindings do. In C++ some names differ from the binding's own header (`Event::create`, `get_target`), so the C++ examples are compiled against either. Removed when the bindings carry these comments themselves ("Editor comments in the bindings" below). |
 
 ## stylecompose (2026-12-22)
 
@@ -803,11 +804,23 @@ These values parse, compute and serialize as the specifications say, and the web
 | `outline-color: auto` | Always computes to `currentcolor`; the specification keeps `auto` where `outline-style` is `auto` too. Removed when the value is kept. |
 | `user-select: contain` | Selects like `text`: a selection that starts in the element can leave it. The property is inherited, as in WebKit, where the specification derives the used value of `auto` from the parent. Removed when selection respects the element. |
 
+## Fonts: angles, vertical text and font data (2026-12-23)
+
+What the font crates leave out after groups 50, 58, 59 and 66 of the [conformance gap list](plans/conformance-gaps.md). Nothing was stubbed.
+
+| What | Status |
+|---|---|
+| Upright glyphs in vertical text | Drawn from their horizontal origin and advanced by their horizontal width, and the vertical forms of the font are used only in text that needs shaping. The same in WebKitGTK. Removed by [group 160](plans/gaps/lt-upright-vertical-origin.md). |
+| `font-style: oblique <angle>` | A face with no slope of its own is slanted by the angle, up to 80 degrees. A face that leans is not slanted to the other side. |
+| Glyphs that differ by language | Work with a font that has rules for the language. The bundled fonts have none: the Chinese and Japanese subset has one design for all regions. |
+| Synthetic bold | Skia thickens the outline. Core Graphics draws the glyph twice, so a few pixels differ from WebKit on macOS. Not a goal. |
+| Outlines of upright vertical text in a made-up oblique | The drawn glyphs are slanted along the line, but outlines taken from the same font (`skiaPathForGlyph`) are upright. No enrolled test shows it. Removed when that function applies the same slant. |
+
 ## Hyphenation (2026-12-22)
 
 | What | Status |
 |---|---|
-| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`, and with `-webkit-locale` set to `en`, `en-US` or `en_US`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
+| `hyphens: auto` in English text | Works with `lang="en"` and `lang="en-US"`, and with `-webkit-locale` set to `en`, `en-US` or `en_US`. The patterns are for American English, so `en-GB` and other regions are not hyphenated. British patterns (`hyph-en-gb`) are not in the repository or the pinned suites; adding them needs the file, with a licence that allows shipping it. A word breaks after two letters at the earliest and before three at the latest, unless the page sets other limits. |
 | `hyphens: auto` in any other language | Does nothing, as in a browser without a dictionary for the language. `hyphens: manual` and soft hyphens work in every language. Removed when a host can supply patterns, or when more languages are built in ([DECISIONS.md](DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
 | Line breaks equal to those of macOS | Not a goal. Four LayoutTests have them written into the reference and still fail ([group 66](plans/gaps/lt-hyphenation.md#result)). |
 

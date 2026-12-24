@@ -2,7 +2,8 @@
 # Checks every documentation example and every editor file against the generated declarations:
 #
 #   C        compiled with cc -std=c11 -fsyntax-only against margen-bindgen's headers and the designed headers
-#   C++      compiled with c++ -std=c++20 -fsyntax-only against generated/editor/cpp/margen/margen.hpp
+#   C++      compiled with c++ -std=c++20 -fsyntax-only against the binding's own headers, or against the editor header for
+#            the part of the API that is designed and not built
 #   Rust     parsed with rustfmt (formatting is not checked)
 #   Python   parsed with Python's own parser (the .pyi stubs too)
 #   Bun      parsed with the TypeScript compiler's parser (the .d.ts too), if TYPESCRIPT names its module
@@ -24,7 +25,9 @@ include="$include -I crates/internal/margen-bindgen/generated -I $editor/c"
 # Reading a value into a variable and not using it is what most examples show, so unused variables are not errors.
 quiet="-Wno-unused-variable -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-function"
 cc_cmd="${CC:-cc} -std=c11 -Wall -Wextra -Werror $quiet -fsyntax-only $include"
-cxx_cmd="${CXX:-c++} -std=c++20 -Wall -Wextra -Werror $quiet -fsyntax-only -I $editor/cpp"
+cxx_cmd="${CXX:-c++} -std=c++20 -Wall -Wextra -Werror $quiet -fsyntax-only"
+binding="-I crates/margen/include -I crates/margen/webapi -I crates/internal/margen-abi/include"
+binding="$binding -I crates/domtree/webapi -I crates/markdom/webapi -I crates/cssstyle/webapi"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -40,9 +43,9 @@ for f in $(find "$examples/c" -name '*.c' 2>/dev/null | sort); do
     add "$cc_cmd $f"
 done
 printf '#include <margen/margen.hpp>\n' > "$work/header.cpp"
-add "$cxx_cmd $work/header.cpp"
+add "$cxx_cmd -I $editor/cpp $work/header.cpp"
 for f in $(find "$examples/cpp" -name '*.cpp' 2>/dev/null | sort); do
-    add "$cxx_cmd $f"
+    add "$cxx_cmd -I $editor/cpp $f 2> /dev/null || $cxx_cmd $binding $f"
 done
 for f in $(find "$examples/rust" -name '*.rs' 2>/dev/null | sort); do
     add "rustfmt --edition 2021 --emit stdout $f"

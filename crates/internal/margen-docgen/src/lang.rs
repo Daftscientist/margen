@@ -27,6 +27,9 @@ pub enum Lang {
 impl Lang {
     pub const ALL: [Lang; 5] = [Lang::Rust, Lang::C, Lang::Cpp, Lang::Python, Lang::Bun];
 
+    /// The order the site shows them in.
+    pub const SHOWN: [Lang; 5] = [Lang::Python, Lang::Bun, Lang::Rust, Lang::Cpp, Lang::C];
+
     /// The path segment of the language's pages (`/python/reference/Element.html`).
     pub fn slug(self) -> &'static str {
         match self {
@@ -127,9 +130,8 @@ pub fn js_param(name: &str) -> String {
 pub fn type_name(lang: Lang, name: &str) -> String {
     match lang {
         Lang::Rust => naming::rust_type(name),
-        Lang::Cpp => naming::rust_type(name),
         Lang::C => format!("margen_{}", naming::snake(name)),
-        Lang::Python | Lang::Bun => name.to_string(),
+        Lang::Cpp | Lang::Python | Lang::Bun => name.to_string(),
     }
 }
 
@@ -148,6 +150,7 @@ pub fn member_name(lang: Lang, iface: &Interface, m: &Member) -> String {
         (Lang::Cpp, MemberKind::Constructor) => type_name(Lang::Cpp, &iface.name),
         (Lang::Cpp, _) => cpp_ident(&m.name),
         (Lang::Python, MemberKind::Constructor) => iface.name.clone(),
+        (Lang::Python, _) if m.name == "toString" => "__str__".to_string(),
         (Lang::Python, _) => py_ident(&m.name),
         (Lang::Bun, MemberKind::Constructor) => format!("new {}", iface.name),
         (Lang::Bun, _) => m.name.clone(),
@@ -350,13 +353,18 @@ pub fn rust_signature(api: &Api, f: &Function) -> String {
 // ---------------------------------------------------------------------------------------------------------------------
 // C++: a header-only C++20 layer over the C API (docs/BINDINGS.md, "Supported languages").
 
+/// Types keep the web's names in C++ (`CSSStyleSheet`), where Rust writes `CssStyleSheet`.
+fn cpp_ty(name: &str) -> String {
+    type_name(Lang::Cpp, name)
+}
+
 fn cpp_scalar(t: &Ty) -> String {
     match t {
         Ty::Bool => "bool".into(),
         Ty::Int(k) => format!("std::{}", k.c()),
         Ty::Float { double: true, .. } => "double".into(),
         Ty::Float { double: false, .. } => "float".into(),
-        Ty::Enum(e) => rty(e),
+        Ty::Enum(e) => cpp_ty(e),
         other => format!("/* {other} */"),
     }
 }
@@ -367,7 +375,7 @@ fn cpp_union(api: &Api, u: &Union, input: bool) -> String {
         .members
         .iter()
         .map(|m| match m {
-            Ty::Interface(n) | Ty::CallbackInterface(n) if input => format!("const {}*", rty(n)),
+            Ty::Interface(n) | Ty::CallbackInterface(n) if input => format!("const {}*", cpp_ty(n)),
             m if input => cpp_value_in(api, m),
             m => cpp_out(api, m),
         })
@@ -379,8 +387,8 @@ fn cpp_union(api: &Api, u: &Union, input: bool) -> String {
 fn cpp_value_in(api: &Api, t: &Ty) -> String {
     match t {
         Ty::Str { .. } => "std::string_view".into(),
-        Ty::Interface(n) | Ty::CallbackInterface(n) => rty(n),
-        Ty::Dictionary(d) => rty(d),
+        Ty::Interface(n) | Ty::CallbackInterface(n) => cpp_ty(n),
+        Ty::Dictionary(d) => cpp_ty(d),
         Ty::Nullable(x) => format!("std::optional<{}>", cpp_value_in(api, x)),
         Ty::Sequence(e) => format!("std::vector<{}>", cpp_value_in(api, e)),
         Ty::Union(u) => cpp_union(api, u, true),
@@ -395,14 +403,14 @@ fn cpp_callback(api: &Api, c: &str) -> String {
         .iter()
         .map(|(_, t)| match t {
             Ty::Str { .. } => "std::string_view".into(),
-            Ty::Interface(n) | Ty::Dictionary(n) => format!("const {}&", rty(n)),
+            Ty::Interface(n) | Ty::Dictionary(n) => format!("const {}&", cpp_ty(n)),
             Ty::Sequence(e) => format!("std::span<const {}>", cpp_value_in(api, e)),
             other => cpp_value_in(api, other),
         })
         .collect();
     let ret = match ret {
         Ty::Undefined => "void".to_string(),
-        Ty::Dictionary(d) => rty(&d),
+        Ty::Dictionary(d) => cpp_ty(&d),
         t => cpp_scalar(&t),
     };
     format!("std::function<{ret}({})>", args.join(", "))
@@ -415,8 +423,8 @@ pub fn cpp_in(api: &Api, p: &Param) -> String {
         Ty::Nullable(x) => match &**x {
             p if p.is_plain() => format!("std::optional<{}>", cpp_scalar(p)),
             Ty::Str { .. } => "std::optional<std::string_view>".into(),
-            Ty::Interface(n) | Ty::CallbackInterface(n) => format!("const {}*", rty(n)),
-            Ty::Dictionary(d) => format!("const {}*", rty(d)),
+            Ty::Interface(n) | Ty::CallbackInterface(n) => format!("const {}*", cpp_ty(n)),
+            Ty::Dictionary(d) => format!("const {}*", cpp_ty(d)),
             Ty::Union(u) => format!("std::optional<{}>", cpp_union(api, u, true)),
             Ty::Callback(c) => cpp_callback(api, c),
             Ty::Sequence(e) => format!("std::optional<std::span<const {}>>", cpp_value_in(api, e)),
@@ -426,9 +434,9 @@ pub fn cpp_in(api: &Api, p: &Param) -> String {
         x if x.is_plain() => cpp_scalar(x),
         Ty::Str { .. } if omittable => "std::optional<std::string_view>".into(),
         Ty::Str { .. } => "std::string_view".into(),
-        Ty::Interface(n) | Ty::CallbackInterface(n) if omittable => format!("const {}*", rty(n)),
-        Ty::Interface(n) | Ty::CallbackInterface(n) => format!("const {}&", rty(n)),
-        Ty::Dictionary(d) => format!("const {}&", rty(d)),
+        Ty::Interface(n) | Ty::CallbackInterface(n) if omittable => format!("const {}*", cpp_ty(n)),
+        Ty::Interface(n) | Ty::CallbackInterface(n) => format!("const {}&", cpp_ty(n)),
+        Ty::Dictionary(d) => format!("const {}&", cpp_ty(d)),
         Ty::Union(u) if omittable => format!("std::optional<{}>", cpp_union(api, u, true)),
         Ty::Union(u) => format!("const {}&", cpp_union(api, u, true)),
         Ty::Callback(c) => cpp_callback(api, c),
@@ -458,7 +466,7 @@ fn cpp_default(api: &Api, p: &Param) -> Option<String> {
     }
     let _ = api;
     p.default.as_ref().map(|v| match (&p.ty, v) {
-        (Ty::Enum(e), Value::Str(s)) => format!("{}::{}", rty(e), naming::enum_value_rust(s)),
+        (Ty::Enum(e), Value::Str(s)) => format!("{}::{}", cpp_ty(e), naming::enum_value_rust(s)),
         (_, Value::Str(s)) => format!("\"{s}\""),
         (Ty::Float { .. }, Value::Int(i)) => format!("{i}.0"),
         (_, v) => v.to_string(),
@@ -474,9 +482,9 @@ fn cpp_out(api: &Api, t: &Ty) -> String {
         },
         p if p.is_plain() => cpp_scalar(p),
         Ty::Str { .. } => "std::string".into(),
-        Ty::Interface(n) => rty(n),
+        Ty::Interface(n) => cpp_ty(n),
         Ty::Sequence(e) => format!("std::vector<{}>", cpp_out(api, e)),
-        Ty::Dictionary(d) => rty(d),
+        Ty::Dictionary(d) => cpp_ty(d),
         Ty::Union(u) => cpp_union(api, u, false),
         other => format!("/* {other} */"),
     }
@@ -494,7 +502,7 @@ pub fn cpp_signature(api: &Api, iface: &Interface, f: &Function) -> String {
         }
         params.push(s);
     }
-    let class = rty(&iface.name);
+    let class = cpp_ty(&iface.name);
     match f.kind {
         FnKind::Constructor => format!("{}{class}({})", if params.len() == 1 { "explicit " } else { "" }, params.join(", ")),
         // Reading an attribute does not change the handle, so a getter can be called on a `const` one (an event

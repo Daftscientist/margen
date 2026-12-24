@@ -71,7 +71,7 @@ Every run uses the same fixed conditions:
 
 A crash or hang affects only the comparison that was running; the run carries on. Results are written to `build/reftests/runs/<name>/`, including `pass.txt`, the sorted list of passing tests.
 
-The lists in [`golden/`](golden/README.md) are older: they were captured with one machine's system fonts, whose hash is in [`golden/FONTS_FINGERPRINT`](golden/FONTS_FINGERPRINT). Some of their tests give another result with the test fonts, so they cannot be compared with a new run until they are captured again.
+The reftest list in [`golden/`](golden/README.md) was captured with the same fonts, whose hash is in [`golden/FONTS_FINGERPRINT`](golden/FONTS_FINGERPRINT), so a run on any machine can be compared with it.
 
 ## Pass lists that only grow (`golden/`)
 

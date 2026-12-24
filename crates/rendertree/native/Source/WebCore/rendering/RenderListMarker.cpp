@@ -163,6 +163,10 @@ auto textRunForContent(ListMarkerTextContent textContent, const Style::ComputedS
             textForRun = makeString(reversed(textContent.textWithoutSuffix()), textContent.suffix());
     }
     auto textRun = RenderBlock::constructTextRun(textForRun, style);
+    // The characters are in visual order now. Without the override FontCascade::width() would shape them in the natural direction of
+    // their script, with the kerning of other pairs of letters than the ones that are painted.
+    if (textContent.textDirection == TextDirection::RTL)
+        textRun.setDirectionalOverride(true);
     return { WTF::move(textRun), WTF::move(textForRun) };
 }
 

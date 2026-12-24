@@ -120,6 +120,8 @@ pub struct Interface {
 
 /// Everything the documentation describes.
 pub struct Api {
+    /// The C++ header's names: by interface, member and kind, with the number of arguments each declaration takes.
+    pub cpp_names: BTreeMap<(String, String), Vec<(bool, usize, String)>>,
     pub bindings: Bindings,
     /// Interfaces by name, web APIs and Margen-only together.
     pub interfaces: BTreeMap<String, Interface>,
@@ -159,7 +161,15 @@ impl Api {
                 interfaces.insert(iface.name.clone(), iface);
             }
         }
-        Ok(Api { bindings, interfaces, margen_defs })
+        Ok(Api { cpp_names: BTreeMap::new(), bindings, interfaces, margen_defs })
+    }
+
+    /// What the C++ header calls a member: the declaration that takes as many arguments, or the longest one.
+    pub fn cpp_name(&self, interface: &str, member: &str, kind: FnKind, arguments: usize) -> Option<&str> {
+        let all = self.cpp_names.get(&(interface.to_string(), member.to_string()))?;
+        let mut same = all.iter().filter(|(setter, ..)| *setter == (kind == FnKind::Setter));
+        let exact = same.clone().find(|(_, n, _)| *n == arguments);
+        exact.or_else(|| same.next()).map(|(_, _, name)| name.as_str())
     }
 
     pub fn model(&self) -> &Model {

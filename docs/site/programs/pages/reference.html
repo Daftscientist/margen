@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Fresh fruit">
+<title>Fruit stand</title>
+<base href="https://fruit.example/shop/" target="_self">
+<link rel="stylesheet" href="shop.css" media="screen">
+<script type="module" src="shop.js"></script>
+<style id="styles" media="all">
+@layer base, theme;
+@import url("print.css") print;
+@namespace svg url("http://www.w3.org/2000/svg");
+h1 { color: tomato; & em { color: teal } margin: 0 }
+@media (min-width: 600px) { p { color: teal } }
+@container shop (min-width: 400px) { p { margin: 0 } }
+@keyframes drop { from { top: 0 } to { top: 100px } }
+@font-face { font-family: "Fruit"; src: url("fruit.woff2") }
+@property --juice { syntax: "<color>"; inherits: true; initial-value: gold }
+@layer theme { a { color: green } }
+@scope (.card) to (.price) { b { color: red } }
+@page :first { margin: 2cm }
+@counter-style fruit { system: cyclic; symbols: "*"; suffix: " " }
+@font-palette-values --fresh { font-family: Fruit; base-palette: 1 }
+@font-feature-values Fruit { @styleset { nice: 1 } }
+@view-transition { navigation: auto }
+</style>
+</head>
+<body>
+<!-- Open every day -->
+<h1 id="title" class="big">Fruit <em>stand</em></h1>
+<p>Fresh today: <a id="more" href="/lemons?ripe=yes#top" target="_blank" rel="nofollow">lemons</a> and <b>plums</b></p>
+<div class="card" data-price="3" data-state="new" title="A card"><p class="price">3</p><img src="lemon.png" alt="A lemon" width="40"><button type="button">Buy</button></div>
+<ul id="list"><li class="item">Lemon</li><li class="item">Orange</li><li class="item">Plum</li></ul>
+<ol start="2" type="a"><li value="2">Wash</li><li>Eat</li></ol>
+<dl><dt>Lime</dt><dd>Green</dd></dl>
+<table border="1"><caption>Prices</caption><colgroup><col span="2"></colgroup>
+<thead><tr><th scope="col">Fruit</th><th>Price</th></tr></thead>
+<tbody><tr><td>Lemon</td><td headers="x">1</td></tr><tr><td>Plum</td><td>2</td></tr></tbody>
+<tfoot><tr><td>Total</td><td>3</td></tr></tfoot></table>
+<form id="order" name="order" action="/order" method="post">
+<fieldset name="who"><legend>You</legend>
+<label for="email">Email</label> <input id="email" name="email" type="email" value="ada@fruit.example" required>
+<input id="count" name="count" type="number" value="2" min="1" max="9">
+<input type="radio" name="size" value="small"><input type="radio" name="size" value="big" checked>
+<select name="fruit"><optgroup label="Sour"><option value="lemon">Lemon</option><option value="lime">Lime</option></optgroup><option value="plum" selected>Plum</option></select>
+<textarea name="note" rows="3">Ripe, please</textarea></fieldset>
+<datalist id="fruits"><option value="Lemon"></option></datalist>
+<output name="total" for="count">4</output> <button id="send" name="send" value="1">Order</button>
+</form>
+<meter min="0" max="10" value="6"></meter> <progress max="100" value="40"></progress>
+<details><summary>More</summary>Open from 8 to 6</details>
+<map name="shelf"><area shape="rect" coords="0,0,50,50" href="/shelf" alt="Shelf"></map>
+<picture><source srcset="big.png" media="(min-width: 800px)"><img id="photo" src="small.png" alt=""></picture>
+<blockquote cite="/quotes">Sweet</blockquote> <del datetime="2026-01-02">Old price</del> <pre>  a  b</pre> <br><hr>
+<time datetime="2026-12-24">Christmas Eve</time> <data value="42">Forty-two</data>
+<menu><li>Peel</li></menu><dir><li>Old</li></dir><font color="red" face="serif" size="3">Sale</font>
+<template id="row"><p>New row</p></template>
+<section id="host"><span slot="label">Lemon</span></section>
+</body>
+</html>

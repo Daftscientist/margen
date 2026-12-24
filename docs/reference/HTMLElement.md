@@ -113,7 +113,7 @@ element.set_hidden(Some(&BoolOrF64orString::Bool(true)))?;
 ```
 
 ```cpp
-void hide(margen::HtmlElement& element)
+void hide(margen::HTMLElement& element)
 {
     element.set_hidden(true);
 }
@@ -129,7 +129,7 @@ static margen_status hide(margen_html_element* element)
 
 ## accessKey
 
-The `accessKey` attribute: a keyboard shortcut that focuses or activates the element.
+The `accesskey` attribute: a keyboard shortcut that focuses or activates the element.
 
 Returns: the attribute's value, or the empty string.
 
@@ -398,9 +398,6 @@ case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes t
 
 Returns: a `DOMStringMap`, the same object every time.
 
-Note: in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and
-`remove`.
-
 ```example
 data = element.dataset
 ```
@@ -475,6 +472,7 @@ Errors: `NotSupportedError` if the element is not a popover; `InvalidStateError`
 already shown as a dialog.
 
 ```example
+element.popover = "auto"
 element.showPopover()
 ```
 
@@ -485,6 +483,8 @@ Hides a popover element that is showing. Hiding one that is already hidden does 
 Errors: `NotSupportedError` if the element is not a popover; `InvalidStateError` if it is not in the document.
 
 ```example
+element.popover = "auto"
+element.showPopover()
 element.hidePopover()
 ```
 
@@ -498,13 +498,14 @@ Returns: true if the popover is showing afterwards.
 Errors: `NotSupportedError` if the element is not a popover; `InvalidStateError` if it is not in the document.
 
 ```example
+element.popover = "auto"
 open = element.togglePopover()
 ```
 
 ## focus
 
-Moves focus to the element, if it can be focused, and fires `focus` and `focusin` on it (and `blur` and `focusout`
-on the element that had focus). An element that cannot be focused is left alone. The page scrolls to show the element
+Moves focus to the element, if it can be focused, and tells listeners with a `focus` event and a `focusin` event. The
+element that had focus gets a `blur` event and a `focusout` event. An element that cannot be focused is left alone. The page scrolls to show the element
 unless `preventScroll` is set in the options.
 
 Note: an element is focusable if it is a link, a form control, has a `tabindex`, or is editable, and it is rendered.

@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 24 (24 WPT reftests); the list is [tests/css-sizing-other.txt](tests/css-sizing-other.txt) |
+| Tests in this group | 21 (21 WPT reftests); the list is [tests/css-sizing-other.txt](tests/css-sizing-other.txt). Opened with 24 |
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `rendertree`, `cssstyle` |
 | Effort estimate | 4 days |
@@ -16,6 +16,8 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 Separate causes: `min-content` and `max-content` as a block size are computed with the wrong width; the aspect ratio of grid and flex items is ignored in some cases; `ch` uses another advance in upright vertical text; text fields have a fixed intrinsic width.
 
 Examples: `css/css-sizing/aspect-ratio/flex-aspect-ratio-038.html`, `css/css-sizing/replaced-max-width-with-height-min-content.html`.
+
+Fixed 2026-12-23 by the package `gap-text-fonts-g`: `grid-aspect-ratio-017`, `intrinsic-size-014` and `intrinsic-size-015`. An empty box with `width: min-content`, a height and an aspect ratio added nothing to the width of its parent.
 
 ### Brief
 

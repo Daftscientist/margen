@@ -77,7 +77,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |
 | 48 | [caret-color with two colours](gaps/css-caret-color-pair.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle | checked |
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) **(done: 4 pass, 5 moved to group 101)** | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
-| 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) **(4 of 12 pass)** | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
+| 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) **(4 of 12 pass; closed)** | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | checked |
 | 51 | [cross-fade() images](gaps/css-cross-fade.md) **(done: 8 pass)** | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
 | 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | harness issue | - | checked |
 | 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) **(done: 2 pass)** | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
@@ -85,8 +85,8 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) **(7 of 12 pass)** | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | checked |
 | 56 | [text-overflow with a string value](gaps/css-text-overflow-string.md) | 6 | 6 |  |  | 2 | 3.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 57 | [min-width and max-width on table-column-group](gaps/wpt-ref-table-column-width.md) **(done: 6 pass)** | 6 |  | 6 |  | 2 | 3.0 | layout | boxlayout | probable |
-| 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) **(4 of 8 pass; 3 tests added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | unconfirmed |
-| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) **(2 of 8 pass; 1 test added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | unconfirmed |
+| 58 | [Emoji presentation and colour emoji fonts](gaps/lt-emoji.md) **(4 of 8 pass; 3 tests added; closed)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape, boxpaint | checked |
+| 59 | [Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType](gaps/lt-font-features-and-synthesis.md) **(6 of 8 pass; 1 test added)** | 8 |  |  | 8 | 3 | 2.7 | paint | textshape | checked |
 | 60 | [inline-block with vertical-align: bottom and a bottom margin](gaps/wpt-ref-inline-block-valign-margin.md) **(0 of 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | layout | boxlayout | checked |
 | 61 | [:nth-last-child(An+B of S) matches nothing](gaps/wpt-ref-nth-child-of.md) **(done: 4 pass)** | 4 |  | 4 |  | 1.5 | 2.7 | document | cssparse, domtree | probable |
 | 62 | [Text layout singletons](gaps/lt-text-layout-edge-cases.md) **(4 of 10 pass)** | 10 |  |  | 10 | 4 | 2.5 | layout | boxlayout, textshape | checked |
@@ -168,6 +168,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 139 | [Shadows, rounded corners and border images: spread radii, fragments, whole tiles](gaps/paint-shadows-and-borders.md) **(6 of 14 pass)** (opened 2026-12-22) | 14 |  | 14 |  | 3 | 4.7 | paint | paintcompose, paintlist, rendertree | checked |
 | 140 | [Pages that differ from their reference by rounding or edge antialiasing](gaps/paint-rounding-differences.md) (opened 2026-12-22) | 17 |  | 17 |  | 4 | 4.2 | paint | pixpaint | checked |
 | 141 | [Painting tests that fail before painting: style, layout and SVG images](gaps/style-and-layout-in-painting-tests.md) (opened 2026-12-22) | 9 |  | 9 |  | 4 | 2.2 | layout | rendertree, cssstyle | probable |
+| 160 | [Upright vertical text: origin, advance and vertical forms](gaps/lt-upright-vertical-origin.md) (opened 2026-12-23; tests from groups 68 and 205) | 4 |  | 2 | 2 | 3 | 1.3 | paint | textshape, fontcore | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
 The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals. Groups 103 to 109 and 115 to 125 hold the 166 reftests of `css/css-multicol`, `css/css-flexbox`, `css/css-tables` and `css/css-position` that still fail after the package `gap-flex-table-columns`, with its patch to files outside its paths applied; these areas were enrolled after the first triage, so they are not in the totals. Two more failures of `css/css-flexbox` are group 100.
@@ -251,6 +252,12 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 137. image-orientation on backgrounds and borders, and in PNG files | `gap-paint` (2026-12-22) | Partly done. 8 of 10 pass with the package's changes outside its paths, 5 without them; the causes of the other 2 are in the [brief](gaps/paint-image-orientation.md). |
 | 138. background-clip: text and border-area | `gap-paint` (2026-12-22) | Partly done. 3 of 9 pass; the causes of the other 6 are in the [brief](gaps/paint-background-clip-text.md). |
 | 139. Shadows, rounded corners and border images: spread radii, fragments, whole tiles | `gap-paint` (2026-12-22) | Partly done. 6 of 14 pass with the package's changes outside its paths, 5 without them; the causes of the other 8 are in the [brief](gaps/paint-shadows-and-borders.md). |
+| 50. Language-dependent font choice and shaping | `gap-text-fonts-g` (2026-12-23) | Closed. 4 of 12 pass, all since the test fonts. The others need fonts we do not have, or the fonts and system language of macOS. ([brief](gaps/lt-locale-fonts.md#result)) |
+| 58. Emoji presentation and colour emoji fonts | `gap-text-fonts-g` (2026-12-23) | Closed. 4 of 8 pass, all since the test fonts. The others have Apple's emoji written into the reference. ([brief](gaps/lt-emoji.md#result)) |
+| 59. Kerning, feature properties, synthetic bold, font collections, SVG-in-OpenType | `gap-text-fonts-g` (2026-12-23) | 6 of 8 pass. Fixed: text that differs only in kerning, named faces of font collections, SVG glyphs, `optimizeSpeed`, oblique angles. ([brief](gaps/lt-font-features-and-synthesis.md#result)) |
+| 66. Hyphenation (hyphens: auto and soft hyphen rendering) | `gap-text-fonts-g` (2026-12-23) | Checked again: no change, 3 of 9 pass. British patterns are not in the repository, and no test of the group needs them. ([brief](gaps/lt-hyphenation.md#result)) |
+
+Together `gap-text-fonts-g` made 8 more web-platform-tests and 4 more LayoutTests pass, with no regression in either baseline.
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -1039,10 +1046,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/bulgarian-system-language-shaping.html`
   - LayoutTest: `fast/text/line-break-with-locale.html`
   - LayoutTest: `fast/text/international/system-language/jp-circled.html`
-- **Cause:** lang and the system language do not select a locale-specific face (Bulgarian forms, Han unification by language, cursive CJK, Japanese sans-serif), because the font fallback has no language-aware list.
+- **Cause:** Checked: the tests that are left need fonts with other glyphs for a language (Lithuanian, Bulgarian, Traditional Chinese), or the fonts and the system language of macOS. The engine passes the language to the font.
+- **Status:** 4 of 12 pass (`gap-text-fonts-g`, 2026-12-23). Closed: nothing to build. The [brief](gaps/lt-locale-fonts.md#result) names the cause of every test that fails.
 - **Crates:** `textshape`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
-- **Stage:** paint. **Effort:** 3 days; 4.0 tests per day. **Cause is:** unconfirmed.
+- **Stage:** paint. **Effort:** 3 days; 4.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 9 of 12 LayoutTests.
 - **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `cursive-zh`, `fallback-language-han` and `font-cursive-italic-cjk` pass: the pages now find Chinese and Japanese fonts. With one that passed before, 8 are left.
 - **Brief:** [gaps/lt-locale-fonts.md](gaps/lt-locale-fonts.md)
@@ -1154,10 +1162,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/emoji-gender-3.html`
   - LayoutTest: `fast/text/emoji-overlap.html`
   - LayoutTest: `fast/text/emoji-synthesis.html`
-- **Cause:** The emoji font is not present on the CI machine or is not selected for variation selectors, ZWJ sequences and skin tones, so the references (which use the same sequences) differ in fallback.
+- **Cause:** Checked: the references have the drawings or the widths of Apple's emoji font.
+- **Status:** 4 of 8 pass (`gap-text-fonts-g`, 2026-12-23). Closed: nothing to build. The [brief](gaps/lt-emoji.md#result) names the cause of every test that fails.
 - **Crates:** `textshape`, `boxpaint`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `crates/support/textshape/native/Source/WebCore/platform/text/`
-- **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
+- **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 4 of 8 LayoutTests.
 - **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `emoji-gender`, `emoji-single-parent-family-2`, `emoji-style` and `emoji-synthesis` pass: the pages now find a colour emoji font. `emoji-gender-5`, `-8` and `-9` are new here: they passed only while both pages were blank. 7 are left.
 - **Brief:** [gaps/lt-emoji.md](gaps/lt-emoji.md)
@@ -1169,10 +1178,11 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/ch-unit-synthetic-bold.html`
   - LayoutTest: `fast/text/multiple-feature-properties.html`
   - LayoutTest: `fast/text/synthetic-bold-transformed.html`
-- **Cause:** Eight separate font features; several depend on a font the machine lacks.
+- **Cause:** Checked: a separate one for each feature.
+- **Status:** 6 of 8 pass (`gap-text-fonts-g`, 2026-12-23). The [brief](gaps/lt-font-features-and-synthesis.md#result) names the cause of every test that fails.
 - **Crates:** `textshape`
 - **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`
-- **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** unconfirmed.
+- **Stage:** paint. **Effort:** 3 days; 2.7 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 4 of 8 LayoutTests.
 - **Since the [test fonts](../../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts) (2026-12-22):** `ch-unit-synthetic-bold` and `postscript-bold` pass. `international/synthesized-italic-vertical` is new here: it passed only while both pages were blank. 7 are left.
 - **Brief:** [gaps/lt-font-features-and-synthesis.md](gaps/lt-font-features-and-synthesis.md)
@@ -1301,7 +1311,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/multiple-codeunit-vertical-upright.html`
   - LayoutTest: `fast/text/international/synthesized-italic-vertical.html`
 - **Cause:** Checked: a decoration line is snapped to device pixels along the text in vertical modes; the others need fonts or widths the machine does not have.
-- **Status:** 1 of 6 passes (`gap-inline-floats`, 2026-12-22). The [brief](gaps/lt-vertical-text.md#result) names the cause of every test that fails.
+- **Status:** 1 of 6 passes (`gap-inline-floats`, 2026-12-22). `multiple-codeunit-vertical-upright` and `-2` moved to group 160. The [brief](gaps/lt-vertical-text.md#result) names the cause of every test that fails.
 - **Crates:** `boxlayout`, `textshape`
 - **Files:** `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`
 - **Stage:** layout. **Effort:** 3 days; 2.0 tests per day. **Cause is:** checked.
@@ -2226,3 +2236,16 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `crates/rendertree/native/`; `crates/cssstyle/native/`; `webkit/Source/WebCore/svg/graphics/SVGImage.cpp`
 - **Stage:** layout. **Effort:** 4 days; 2.2 tests per day. **Cause is:** probable.
 - **Brief:** [gaps/style-and-layout-in-painting-tests.md](gaps/style-and-layout-in-painting-tests.md)
+
+### 160. Upright vertical text: origin, advance and vertical forms
+
+- **Tests:** 4 (2 WPT reftests and 2 LayoutTests). List: [gaps/tests/lt-upright-vertical-origin.txt](gaps/tests/lt-upright-vertical-origin.txt). Opened 2026-12-23 by `gap-text-fonts-g`.
+- **Examples:**
+  - LayoutTest: `fast/text/multiple-codeunit-vertical-upright.html`
+  - LayoutTest: `fast/text/multiple-codeunit-vertical-upright-2.html`
+- **Cause:** Glyphs that stand upright in vertical text are placed and advanced with the metrics of horizontal text, and the vertical forms of the font are not used in text that needs no shaping. WebKit's code for it is compiled only with `ENABLE(OPENTYPE_VERTICAL)`, which the Skia port does not set.
+- **Crates:** `textshape`, `fontcore`
+- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/`; `crates/support/fontcore/native/Source/WebCore/platform/graphics/`
+- **Stage:** paint. **Effort:** 3 days; 1.3 tests per day. **Cause is:** checked.
+- **Also fails in WebKit:** 2 of 2 LayoutTests.
+- **Brief:** [gaps/lt-upright-vertical-origin.md](gaps/lt-upright-vertical-origin.md)

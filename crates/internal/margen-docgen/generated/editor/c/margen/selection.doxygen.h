@@ -43,7 +43,7 @@ extern "C" {
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Document.html#getSelection
+ * @see https://daftscientist.github.io/margen/c/reference/Document.html
  * @see https://w3c.github.io/selection-api/#dom-document-getselection
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
  */
@@ -53,7 +53,7 @@ margen_status margen_document_get_selection(margen_document* self, margen_select
  * @struct margen_selection
  * The `Selection` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#interface-selection
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Selection
  */
@@ -67,7 +67,7 @@ margen_status margen_document_get_selection(margen_document* self, margen_select
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#anchorNode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-anchornode
  */
 margen_node* margen_selection_anchor_node(margen_selection* self);
@@ -79,7 +79,7 @@ margen_node* margen_selection_anchor_node(margen_selection* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#anchorOffset
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-anchoroffset
  */
 uint32_t margen_selection_anchor_offset(margen_selection* self);
@@ -93,7 +93,7 @@ uint32_t margen_selection_anchor_offset(margen_selection* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#focusNode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-focusnode
  */
 margen_node* margen_selection_focus_node(margen_selection* self);
@@ -105,7 +105,7 @@ margen_node* margen_selection_focus_node(margen_selection* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#focusOffset
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-focusoffset
  */
 uint32_t margen_selection_focus_offset(margen_selection* self);
@@ -117,7 +117,7 @@ uint32_t margen_selection_focus_offset(margen_selection* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#isCollapsed
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-iscollapsed
  */
 bool margen_selection_is_collapsed(margen_selection* self);
@@ -129,7 +129,7 @@ bool margen_selection_is_collapsed(margen_selection* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#rangeCount
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-rangecount
  */
 uint32_t margen_selection_range_count(margen_selection* self);
@@ -143,7 +143,7 @@ uint32_t margen_selection_range_count(margen_selection* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#type
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-type
  */
 margen_string margen_selection_type(margen_selection* self);
@@ -157,7 +157,7 @@ margen_string margen_selection_type(margen_selection* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#direction
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-direction
  */
 margen_string margen_selection_direction(margen_selection* self);
@@ -171,7 +171,7 @@ margen_string margen_selection_direction(margen_selection* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#getRangeAt
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-getrangeat
  */
 margen_status margen_selection_get_range_at(margen_selection* self, uint32_t index, margen_range** result);
@@ -185,7 +185,7 @@ margen_status margen_selection_get_range_at(margen_selection* self, uint32_t ind
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#addRange
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-addrange
  */
 margen_status margen_selection_add_range(margen_selection* self, margen_range* range);
@@ -199,7 +199,7 @@ margen_status margen_selection_add_range(margen_selection* self, margen_range* r
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#removeRange
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-removerange
  */
 margen_status margen_selection_remove_range(margen_selection* self, margen_range* range);
@@ -211,7 +211,7 @@ margen_status margen_selection_remove_range(margen_selection* self, margen_range
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#removeAllRanges
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-removeallranges
  */
 margen_status margen_selection_remove_all_ranges(margen_selection* self);
@@ -227,7 +227,7 @@ margen_status margen_selection_remove_all_ranges(margen_selection* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#getComposedRanges
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-getcomposedranges
  */
 margen_status margen_selection_get_composed_ranges(margen_selection* self, const margen_shadow_root_or_get_composed_ranges_options* options, margen_shadow_root_slice shadow_roots, margen_static_range_array* result);
@@ -239,7 +239,7 @@ margen_status margen_selection_get_composed_ranges(margen_selection* self, const
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#empty
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-empty
  */
 margen_status margen_selection_empty(margen_selection* self);
@@ -253,7 +253,7 @@ margen_status margen_selection_empty(margen_selection* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#collapse
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-collapse
  */
 margen_status margen_selection_collapse(margen_selection* self, margen_node* node, uint32_t offset);
@@ -267,7 +267,7 @@ margen_status margen_selection_collapse(margen_selection* self, margen_node* nod
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#setPosition
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-setposition
  */
 margen_status margen_selection_set_position(margen_selection* self, margen_node* node, uint32_t offset);
@@ -279,7 +279,7 @@ margen_status margen_selection_set_position(margen_selection* self, margen_node*
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#collapseToStart
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-collapsetostart
  */
 margen_status margen_selection_collapse_to_start(margen_selection* self);
@@ -291,7 +291,7 @@ margen_status margen_selection_collapse_to_start(margen_selection* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#collapseToEnd
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-collapsetoend
  */
 margen_status margen_selection_collapse_to_end(margen_selection* self);
@@ -305,7 +305,7 @@ margen_status margen_selection_collapse_to_end(margen_selection* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#extend
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-extend
  */
 margen_status margen_selection_extend(margen_selection* self, margen_node* node, uint32_t offset);
@@ -319,7 +319,7 @@ margen_status margen_selection_extend(margen_selection* self, margen_node* node,
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#setBaseAndExtent
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-setbaseandextent
  */
 margen_status margen_selection_set_base_and_extent(margen_selection* self, margen_node* anchor_node, uint32_t anchor_offset, margen_node* focus_node, uint32_t focus_offset);
@@ -333,7 +333,7 @@ margen_status margen_selection_set_base_and_extent(margen_selection* self, marge
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#selectAllChildren
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-selectallchildren
  */
 margen_status margen_selection_select_all_children(margen_selection* self, margen_node* node);
@@ -345,7 +345,7 @@ margen_status margen_selection_select_all_children(margen_selection* self, marge
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#deleteFromDocument
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-deletefromdocument
  */
 margen_status margen_selection_delete_from_document(margen_selection* self);
@@ -359,7 +359,7 @@ margen_status margen_selection_delete_from_document(margen_selection* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#containsNode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-containsnode
  */
 margen_status margen_selection_contains_node(margen_selection* self, margen_node* node, bool allow_partial_containment, bool* result);
@@ -373,7 +373,7 @@ margen_status margen_selection_contains_node(margen_selection* self, margen_node
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#toString
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-tostring
  */
 margen_status margen_selection_to_string(margen_selection* self, margen_string* result);
@@ -387,7 +387,7 @@ margen_status margen_selection_to_string(margen_selection* self, margen_string* 
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#modify
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-modify
  */
 margen_status margen_selection_modify(margen_selection* self, margen_str alter, margen_str direction, margen_str granularity);
@@ -401,7 +401,7 @@ margen_status margen_selection_modify(margen_selection* self, margen_str alter, 
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#baseNode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-basenode
  */
 margen_node* margen_selection_base_node(margen_selection* self);
@@ -413,7 +413,7 @@ margen_node* margen_selection_base_node(margen_selection* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#baseOffset
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-baseoffset
  */
 uint32_t margen_selection_base_offset(margen_selection* self);
@@ -427,7 +427,7 @@ uint32_t margen_selection_base_offset(margen_selection* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#extentNode
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-extentnode
  */
 margen_node* margen_selection_extent_node(margen_selection* self);
@@ -439,7 +439,7 @@ margen_node* margen_selection_extent_node(margen_selection* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Selection.html#extentOffset
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/selection-api/#dom-selection-extentoffset
  */
 uint32_t margen_selection_extent_offset(margen_selection* self);

@@ -70,6 +70,11 @@ FontPlatformData FontPlatformData::cloneWithOrientation(const FontPlatformData& 
 {
     FontPlatformData copy(source);
     copy.m_metadata.orientation = orientation;
+#if USE(SKIA)
+    // The face slants a synthetic oblique for its orientation.
+    if (copy.m_face)
+        copy.m_face = copy.m_face->copyWithOrientation(orientation);
+#endif
     return copy;
 }
 #endif

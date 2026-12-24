@@ -25,3 +25,9 @@ Spec: https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-document-
 Moves the clock.
 
 Spec: https://example.org/margen/advance
+
+## batch
+
+Runs your function in one go.
+
+Spec: https://example.org/margen/batch
