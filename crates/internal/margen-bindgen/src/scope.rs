@@ -203,6 +203,17 @@ pub struct Member<'a> {
     pub operations: Vec<&'a Function>,
 }
 
+/// Is a call of the overload `shorter` a call of `longest` with arguments left out at the end?
+pub fn is_beginning_of(shorter: &Function, longest: &Function) -> bool {
+    shorter.params.len() < longest.params.len() && shorter.params.iter().zip(&longest.params).all(|(a, b)| a.ty == b.ty)
+}
+
+/// Can `longest` never be called with as few arguments as `shorter` takes? The number of arguments tells the two apart then,
+/// whatever their types: `scroll(options)` and `scroll(x, y)`.
+pub fn differs_in_count(shorter: &Function, longest: &Function) -> bool {
+    shorter.params.len() < longest.params.iter().filter(|p| !p.optional && !p.variadic).count()
+}
+
 /// An event has no document of its own, but reads its time from one: the runtime finds it, so `timeStamp` stays a property.
 pub fn needs_document_of_event(f: &Function) -> bool {
     f.explicit_document && !f.is_static && f.kind == FnKind::Getter

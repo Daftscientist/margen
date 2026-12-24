@@ -35,6 +35,10 @@ public:
     virtual Token beginPseudoClassChanges(Element&, std::initializer_list<std::pair<CSSSelector::PseudoClass, bool>>) = 0;
     virtual Token beginPseudoClassChangesAnyValue(Element&, std::initializer_list<CSSSelector::PseudoClass>) = 0;
 
+    // A pseudo-class of a connected element changes (checked, focused, valid, ...) in a document that is not rendered. When the
+    // scope ends, the styles computed on demand for that document are dropped. 0 when no such styles are kept.
+    virtual Token beginPseudoClassChangeWithoutRenderTree(Element&) = 0;
+
     virtual Token beginAttributeChange(Ref<Element>&&, const QualifiedName&, const AtomString& oldValue, const AtomString& newValue) = 0;
     virtual Token beginClassChange(Ref<Element>&&, const SpaceSplitString& oldClasses, const SpaceSplitString& newClasses) = 0;
     virtual Token beginIdChange(Ref<Element>&&, const AtomString& oldId, const AtomString& newId) = 0;

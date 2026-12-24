@@ -72,14 +72,14 @@ The path is as wide as its narrowest crate. A page that needs one of these gets 
 | `opacity` below 1 | `render` returns `Error::NotSupported` | `paintlist` (transparency layers in its Rust interface) |
 | Background images and gradients, `border-radius`, `box-shadow`, `outline`, `text-shadow`, transforms, filters, list markers | Painted without them; each is listed in `Picture::not_painted` | `boxpaint`, until this example paints with WebKit's own painters ([`paintcompose`](../../crates/paintcompose/README.md)), which paint all of them but cannot be linked into a program yet |
 | Style sheets, fonts and images in other files | Not loaded: the page must carry its style | A program that fetches them; the crates do no I/O |
-| Text in a generic family (`serif`, `monospace`, or no `font-family` at all) on a machine where fontconfig has no font for it | Lines of no height | `textshape` |
 
 [docs/STUBS.md](../../docs/STUBS.md) has the full list with what each waits for, under "First pixels".
 
 ## Tests
 
 ```sh
-PATH=$HOME/bin:$HOME/.depot/bin:$PATH margen-build html-to-png
+cargo test -p html-to-png             # here
+scripts/margen-build html-to-png      # or on GitHub's runners
 ```
 
 [tests/pages.rs](tests/pages.rs) renders the pages in [tests/pages](tests/pages) and checks each picture twice:

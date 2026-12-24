@@ -1,5 +1,5 @@
 # Expected results of the script tests in css/css-shadow/ (scripts/verify/wpt_script_baseline.py has the format).
-css-scoping-shadow-dynamic-remove-style-detached.html	0/1	nqKQ
+css-scoping-shadow-dynamic-remove-style-detached.html	1/1	nqKQ
 font-face-001.html	0/1	VsFw
 font-face-002.html	0/1	sNng
 font-face-003.html	0/1	7h1K

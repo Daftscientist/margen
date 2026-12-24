@@ -122,3 +122,11 @@ MutationRecord		by hand
 FormDataEvent		by hand
 RadioNodeList		by hand
 DOMTokenList rel	HTMLLinkElement	link.relList
+DOMRect		new DOMRect(10, 20, 100, 50)
+DOMRectReadOnly		new DOMRectReadOnly(10, 20, 100, 50)
+DOMRectList	Element	card = document.querySelector(".card"); card.getClientRects()
+DOMPoint		new DOMPoint(10, 20)
+DOMPointReadOnly		new DOMPointReadOnly(10, 20)
+DOMQuad		by hand
+DOMMatrix		by hand
+DOMMatrixReadOnly	DOMMatrix	matrix.translate(0, 0)

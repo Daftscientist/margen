@@ -14,7 +14,10 @@ class Style extends Engine {
   static _value = 1;
 }
 
-/** Geometry, from the boxlayout crate; needs `Style`. Not part of the library yet: a window refuses it. */
+/**
+ * Geometry (`getBoundingClientRect()`, `offsetTop`, `clientWidth`, ...), from the boxlayout crate; needs `Style`. A document
+ * with content the engine cannot lay out yet makes those members throw a `NotSupportedError`.
+ */
 class Layout extends Engine {
   static _value = 2;
 }

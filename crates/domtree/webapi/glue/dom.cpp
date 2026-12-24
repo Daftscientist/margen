@@ -1922,6 +1922,8 @@ MARGEN_API margen_status margen_document_element_from_point(margen_document* sel
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl, "Document.elementFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element*>([&]() -> decltype(auto) { return impl.elementFromPoint(v_1, v_2); }, result);
@@ -1936,6 +1938,8 @@ MARGEN_API margen_status margen_document_elements_from_point(margen_document* se
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl, "Document.elementsFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element_array>([&]() -> decltype(auto) { return impl.elementsFromPoint(v_1, v_2); }, result);
@@ -4632,6 +4636,8 @@ MARGEN_API margen_status margen_shadow_root_element_from_point(margen_shadow_roo
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element*>([&]() -> decltype(auto) { return impl.elementFromPoint(v_1, v_2); }, result);
@@ -4646,6 +4652,8 @@ MARGEN_API margen_status margen_shadow_root_elements_from_point(margen_shadow_ro
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
+    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementsFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_element_array>([&]() -> decltype(auto) { return impl.elementsFromPoint(v_1, v_2); }, result);

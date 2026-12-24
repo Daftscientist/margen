@@ -14,4 +14,5 @@ paintlist	Records drawing commands and plays them back
 pixpaint	Turns drawing commands into pixels
 axtree	Says what a page is to a screen reader or a test
 docshot	A file format for a page and its boxes
+loader	Asks your program for the style sheets, fonts and images a page names
 margen	The whole window, as in these docs

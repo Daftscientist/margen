@@ -79,7 +79,8 @@ language only.
   description or a `Note:`.
 - **Plain words.** Readers come from five languages; write for someone who has not read the specification.
 - **Name the engine.** A member that needs computed style or layout says `Engine: Style` or `Engine: Layout`, so the
-  page can say which engine the window must have.
+  page can say which engine the window must have. `Engine: Layout, later` is for a member that answers without layout
+  today, also in a window that has the engine; its page says that it is not finished.
 
 ## After a change
 

@@ -29,6 +29,7 @@ public:
     Token beginPseudoClassChangeAnyValue(Element&, CSSSelector::PseudoClass) final;
     Token beginPseudoClassChanges(Element&, std::initializer_list<std::pair<CSSSelector::PseudoClass, bool>>) final;
     Token beginPseudoClassChangesAnyValue(Element&, std::initializer_list<CSSSelector::PseudoClass>) final;
+    Token beginPseudoClassChangeWithoutRenderTree(Element&) final;
     Token beginAttributeChange(Ref<Element>&&, const QualifiedName&, const AtomString& oldValue, const AtomString& newValue) final;
     Token beginClassChange(Ref<Element>&&, const SpaceSplitString& oldClasses, const SpaceSplitString& newClasses) final;
     Token beginIdChange(Ref<Element>&&, const AtomString& oldId, const AtomString& newId) final;

@@ -38,6 +38,11 @@ auto PseudoClassChangeInvalidation::beginAnyValue(Element& element, std::initial
     return client().beginPseudoClassChangesAnyValue(element, pseudoClasses);
 }
 
+auto PseudoClassChangeInvalidation::beginWithoutRenderTree(Element& element) -> Token
+{
+    return client().beginPseudoClassChangeWithoutRenderTree(element);
+}
+
 auto AttributeChangeInvalidation::begin(Ref<Element>&& element, const QualifiedName& attributeName, const AtomString& oldValue, const AtomString& newValue) -> Token
 {
     return client().beginAttributeChange(WTF::move(element), attributeName, oldValue, newValue);

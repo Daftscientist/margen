@@ -4,6 +4,7 @@ group: Rust and Margen
 order: 1
 summary: Take a single crate of the engine.
 short: Each step of the engine is a crate. Add only the one you need.
+search: requestAnimationFrame, animation, crate
 ---
 
 {{program css-check}}

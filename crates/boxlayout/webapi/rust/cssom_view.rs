@@ -409,25 +409,25 @@ pub mod ffi {
         pub fn margen_element_scroll_to_x_y(self_: *mut margen_element, x: f64, y: f64) -> margen_status;
         pub fn margen_element_scroll_by(self_: *mut margen_element, options: *const margen_scroll_to_options) -> margen_status;
         pub fn margen_element_scroll_by_x_y(self_: *mut margen_element, x: f64, y: f64) -> margen_status;
-        pub fn margen_element_scroll_top(self_: *mut margen_element) -> i32;
+        pub fn margen_element_scroll_top(self_: *mut margen_element, result: *mut i32) -> margen_status;
         pub fn margen_element_set_scroll_top(self_: *mut margen_element, value: i32) -> margen_status;
-        pub fn margen_element_scroll_left(self_: *mut margen_element) -> i32;
+        pub fn margen_element_scroll_left(self_: *mut margen_element, result: *mut i32) -> margen_status;
         pub fn margen_element_set_scroll_left(self_: *mut margen_element, value: i32) -> margen_status;
-        pub fn margen_element_scroll_width(self_: *mut margen_element) -> i32;
-        pub fn margen_element_scroll_height(self_: *mut margen_element) -> i32;
-        pub fn margen_element_client_top(self_: *mut margen_element) -> i32;
-        pub fn margen_element_client_left(self_: *mut margen_element) -> i32;
-        pub fn margen_element_client_width(self_: *mut margen_element) -> i32;
-        pub fn margen_element_client_height(self_: *mut margen_element) -> i32;
+        pub fn margen_element_scroll_width(self_: *mut margen_element, result: *mut i32) -> margen_status;
+        pub fn margen_element_scroll_height(self_: *mut margen_element, result: *mut i32) -> margen_status;
+        pub fn margen_element_client_top(self_: *mut margen_element, result: *mut i32) -> margen_status;
+        pub fn margen_element_client_left(self_: *mut margen_element, result: *mut i32) -> margen_status;
+        pub fn margen_element_client_width(self_: *mut margen_element, result: *mut i32) -> margen_status;
+        pub fn margen_element_client_height(self_: *mut margen_element, result: *mut i32) -> margen_status;
         pub fn margen_element_current_css_zoom(self_: *mut margen_element, result: *mut f64) -> margen_status;
         pub fn margen_element_scroll_into_view_if_needed(self_: *mut margen_element, center_if_needed: bool) -> margen_status;
-        pub fn margen_html_element_offset_parent(self_: *mut margen_html_element) -> *mut margen_element;
-        pub fn margen_html_element_offset_top(self_: *mut margen_html_element) -> i32;
-        pub fn margen_html_element_offset_left(self_: *mut margen_html_element) -> i32;
-        pub fn margen_html_element_offset_width(self_: *mut margen_html_element) -> i32;
-        pub fn margen_html_element_offset_height(self_: *mut margen_html_element) -> i32;
-        pub fn margen_html_image_element_x(self_: *mut margen_html_image_element) -> i32;
-        pub fn margen_html_image_element_y(self_: *mut margen_html_image_element) -> i32;
+        pub fn margen_html_element_offset_parent(self_: *mut margen_html_element, result: *mut *mut margen_element) -> margen_status;
+        pub fn margen_html_element_offset_top(self_: *mut margen_html_element, result: *mut i32) -> margen_status;
+        pub fn margen_html_element_offset_left(self_: *mut margen_html_element, result: *mut i32) -> margen_status;
+        pub fn margen_html_element_offset_width(self_: *mut margen_html_element, result: *mut i32) -> margen_status;
+        pub fn margen_html_element_offset_height(self_: *mut margen_html_element, result: *mut i32) -> margen_status;
+        pub fn margen_html_image_element_x(self_: *mut margen_html_image_element, result: *mut i32) -> margen_status;
+        pub fn margen_html_image_element_y(self_: *mut margen_html_image_element, result: *mut i32) -> margen_status;
         pub fn margen_range_get_client_rects(self_: *mut margen_range, result: *mut *mut margen_dom_rect_list) -> margen_status;
         pub fn margen_range_get_bounding_client_rect(self_: *mut margen_range, result: *mut *mut margen_dom_rect) -> margen_status;
     }
@@ -2861,34 +2861,34 @@ pub trait ElementCssomView {
     fn scroll_by_x_y(&self, x: f64, y: f64) -> Result<(), DomException>;
 
     /// `Element.attribute long scrollTop; (getter)`
-    fn scroll_top(&self) -> i32;
+    fn scroll_top(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute long scrollTop; (setter)`
     fn set_scroll_top(&self, value: i32) -> Result<(), DomException>;
 
     /// `Element.attribute long scrollLeft; (getter)`
-    fn scroll_left(&self) -> i32;
+    fn scroll_left(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute long scrollLeft; (setter)`
     fn set_scroll_left(&self, value: i32) -> Result<(), DomException>;
 
     /// `Element.attribute long scrollWidth; (getter)`
-    fn scroll_width(&self) -> i32;
+    fn scroll_width(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute long scrollHeight; (getter)`
-    fn scroll_height(&self) -> i32;
+    fn scroll_height(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute long clientTop; (getter)`
-    fn client_top(&self) -> i32;
+    fn client_top(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute long clientLeft; (getter)`
-    fn client_left(&self) -> i32;
+    fn client_left(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute long clientWidth; (getter)`
-    fn client_width(&self) -> i32;
+    fn client_width(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute long clientHeight; (getter)`
-    fn client_height(&self) -> i32;
+    fn client_height(&self) -> Result<i32, DomException>;
 
     /// `Element.attribute double currentCSSZoom; (getter)`
     ///
@@ -2987,10 +2987,12 @@ impl ElementCssomView for Element {
         }
     }
 
-    fn scroll_top(&self) -> i32 {
+    fn scroll_top(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_top(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_top(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
@@ -3001,10 +3003,12 @@ impl ElementCssomView for Element {
         }
     }
 
-    fn scroll_left(&self) -> i32 {
+    fn scroll_left(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_left(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_left(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
@@ -3015,45 +3019,57 @@ impl ElementCssomView for Element {
         }
     }
 
-    fn scroll_width(&self) -> i32 {
+    fn scroll_width(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_width(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_width(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn scroll_height(&self) -> i32 {
+    fn scroll_height(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_scroll_height(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_scroll_height(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn client_top(&self) -> i32 {
+    fn client_top(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_top(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_top(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn client_left(&self) -> i32 {
+    fn client_left(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_left(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_left(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn client_width(&self) -> i32 {
+    fn client_width(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_width(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_width(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn client_height(&self) -> i32 {
+    fn client_height(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_element_client_height(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_element_client_height(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
@@ -3079,55 +3095,65 @@ impl ElementCssomView for Element {
 /// Bring this trait into scope (`use ...::cssom_view::*`) to call them.
 pub trait HtmlElementCssomView {
     /// `HTMLElement.attribute Element? offsetParent; (getter)`
-    fn offset_parent(&self) -> Option<Element>;
+    fn offset_parent(&self) -> Result<Option<Element>, DomException>;
 
     /// `HTMLElement.attribute long offsetTop; (getter)`
-    fn offset_top(&self) -> i32;
+    fn offset_top(&self) -> Result<i32, DomException>;
 
     /// `HTMLElement.attribute long offsetLeft; (getter)`
-    fn offset_left(&self) -> i32;
+    fn offset_left(&self) -> Result<i32, DomException>;
 
     /// `HTMLElement.attribute long offsetWidth; (getter)`
-    fn offset_width(&self) -> i32;
+    fn offset_width(&self) -> Result<i32, DomException>;
 
     /// `HTMLElement.attribute long offsetHeight; (getter)`
-    fn offset_height(&self) -> i32;
+    fn offset_height(&self) -> Result<i32, DomException>;
 
 }
 
 impl HtmlElementCssomView for HtmlElement {
-    fn offset_parent(&self) -> Option<Element> {
+    fn offset_parent(&self) -> Result<Option<Element>, DomException> {
         unsafe {
-            let result = ffi::margen_html_element_offset_parent(self.as_raw());
-            Element::from_owned(result)
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            check(ffi::margen_html_element_offset_parent(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Element::from_owned(result))
         }
     }
 
-    fn offset_top(&self) -> i32 {
+    fn offset_top(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_html_element_offset_top(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_html_element_offset_top(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn offset_left(&self) -> i32 {
+    fn offset_left(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_html_element_offset_left(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_html_element_offset_left(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn offset_width(&self) -> i32 {
+    fn offset_width(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_html_element_offset_width(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_html_element_offset_width(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn offset_height(&self) -> i32 {
+    fn offset_height(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_html_element_offset_height(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_html_element_offset_height(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
@@ -3137,25 +3163,29 @@ impl HtmlElementCssomView for HtmlElement {
 /// Bring this trait into scope (`use ...::cssom_view::*`) to call them.
 pub trait HtmlImageElementCssomView {
     /// `HTMLImageElement.attribute long x; (getter)`
-    fn x(&self) -> i32;
+    fn x(&self) -> Result<i32, DomException>;
 
     /// `HTMLImageElement.attribute long y; (getter)`
-    fn y(&self) -> i32;
+    fn y(&self) -> Result<i32, DomException>;
 
 }
 
 impl HtmlImageElementCssomView for HtmlImageElement {
-    fn x(&self) -> i32 {
+    fn x(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_html_image_element_x(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_html_image_element_x(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 
-    fn y(&self) -> i32 {
+    fn y(&self) -> Result<i32, DomException> {
         unsafe {
-            let result = ffi::margen_html_image_element_y(self.as_raw());
-            result
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_html_image_element_y(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
         }
     }
 

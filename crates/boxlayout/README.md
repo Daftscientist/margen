@@ -83,6 +83,8 @@ Text is measured with the fonts of [`fontcore`](../support/fontcore/README.md), 
 
 The tests compare it with the whole engine, line by line, on 443 pages of WebKit's own flexbox, grid, table, multi-column and replaced-element tests ([tests/data/render-trees](tests/data/render-trees/README.md)).
 
+In a [`margen::Window`](../margen/README.md) with the `Style` and `Layout` engines, `element.getBoundingClientRect()` and the rest are answered from this crate's `layout()`, in every language Margen supports. The C functions and the Rust wrappers of those members are in this crate too (`boxlayout::web::cssom_view`, `margen/cssom_view.h`).
+
 It reports `LayoutError::Unsupported`, naming the element, for what needs another part of the engine while it runs:
 
 - Anchor positioning (`position-anchor`, `anchor()`), and `container-type: size` or `inline-size`: the style composer resolves style again once sizes are known.
@@ -93,7 +95,7 @@ It loads no images, so an `<img>` has the size its style and attributes give it.
 
 **`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`. Every call lays out the whole document.
 
-**Planned.** The `Window` does not use this crate yet: in a program made from the crates, `Element.getBoundingClientRect()` and the rest answer only from the document's render tree, which exists while a `TreeLayout` does. Next are the `Window`, and a tree that [`stylecompose`](../stylecompose/README.md) keeps up to date.
+**Planned.** The `Window` lays out with `layout()`, so flex, grid and columns are still an error there. Next are the `Window` on `TreeLayout`, and a tree that [`stylecompose`](../stylecompose/README.md) keeps up to date. Until then, do not use a `TreeLayout` in a program that also asks a `Window` for geometry: from the first `TreeLayout` on, the DOM's geometry members answer from render trees only, and a window's document has none.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("boxlayout", parts 1 to 3); what follows is in [docs/plans/boxlayout.md](../../docs/plans/boxlayout.md).
 
@@ -119,7 +121,7 @@ The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`rendertree`](../rendertree/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`fontcore`](../support/fontcore/README.md), [`markdom`](../markdom/README.md) and [`textshape`](../support/textshape/README.md) (their test builds only) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`rendertree`](../rendertree/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`fontcore`](../support/fontcore/README.md), [`markdom`](../markdom/README.md) and [`margen-abi`](../internal/margen-abi/README.md) (the HTML elements and the C conventions under the web API of element geometry), and [`textshape`](../support/textshape/README.md) (test builds only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 
@@ -159,7 +161,7 @@ cargo test -p boxlayout    # links and passes
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the Ahem test font ([tests/data](tests/data/README.md)) installed through a private fontconfig configuration, so every character is a square one em wide and text widths are exact:
+Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the bundled Ahem test font ([tests/data](tests/data/README.md)) picked by name, so every character is a square one em wide and text widths are exact:
 [tests/block.rs](tests/block.rs) (stacking, sibling, parent and child, empty-block and negative margin collapsing, padding and borders, auto, fixed and percentage widths, `box-sizing`, min and max widths, auto margins, heights, relative positioning, `display: none` and `contents`, and the errors),
 [tests/inline.rs](tests/inline.rs) (wrapping, white space, `pre`, `<br>`, `text-align`, inline boxes with padding, borders and margins, inline boxes across lines, taller text, inline-blocks and shrink-to-fit, anonymous blocks),
 [tests/floats.rs](tests/floats.rs) (left and right floats, floats that do not fit, lines beside floats, a float in the middle of text, clearance, block formatting context roots, shrink-to-fit floats, floats from an earlier block),

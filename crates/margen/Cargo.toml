@@ -18,7 +18,7 @@ default = ["std-host"]
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses. libmargen (the cdylib)
 # needs it, or a program of your own that supplies a panic handler and a global allocator.
-std-host = ["margen-wtf/std-host", "margen-abi/std-host", "domtree/std-host", "markdom/std-host", "cssstyle/std-host", "svgdom/std-host"]
+std-host = ["margen-wtf/std-host", "margen-abi/std-host", "domtree/std-host", "markdom/std-host", "cssstyle/std-host", "svgdom/std-host", "boxlayout/std-host", "textshape/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
@@ -32,6 +32,11 @@ domtree = { path = "../domtree", default-features = false }
 markdom = { path = "../markdom", default-features = false }
 # Computed styles (the Style engine) and the CSS object model's web API (margen/cssom.h).
 cssstyle = { path = "../cssstyle", default-features = false }
+# Geometry (the Layout engine) and the web API that reads it (margen/cssom_view.h).
+boxlayout = { path = "../boxlayout", default-features = false }
+# The font backend text is measured with: Skia, with the fonts it bundles. No system font is used, so a document has the
+# same layout on every machine.
+textshape = { path = "../support/textshape", default-features = false }
 # The SVG namespace, which the style layer styles (the window's native code includes its headers).
 svgdom = { path = "../svgdom", default-features = false }
 

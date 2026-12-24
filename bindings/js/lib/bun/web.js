@@ -23,6 +23,8 @@ const SHADOW_ROOT_MODE = new rt.Enumeration("ShadowRootMode", ["user-agent", "cl
 const SLOT_ASSIGNMENT_MODE = new rt.Enumeration("SlotAssignmentMode", ["manual", "named"]);
 const AUTOFILL_BUTTON_TYPE = new rt.Enumeration("AutofillButtonType", ["none", "credentials", "contacts", "strong-password", "credit-card", "loading"]);
 const AUTOFILL_VISIBILITY = new rt.Enumeration("AutofillVisibility", ["normal", "visible", "hidden"]);
+const SCROLL_BEHAVIOR = new rt.Enumeration("ScrollBehavior", ["auto", "instant", "smooth"]);
+const SCROLL_LOGICAL_POSITION = new rt.Enumeration("ScrollLogicalPosition", ["start", "center", "end", "nearest"]);
 
 // Dictionaries: plain objects in JavaScript. A member left out keeps the default the library writes.
 const ADD_EVENT_LISTENER_OPTIONS = new rt.Dictionary(_c, "AddEventListenerOptions", "margen_add_event_listener_options", {
@@ -44,11 +46,64 @@ const CSS_STYLE_SHEET_INIT = new rt.Dictionary(_c, "CSSStyleSheetInit", "margen_
   media: { member: "media", convert: (x) => MEDIA_LIST_OR_STRING.arg(x) },
   disabled: { member: "disabled", convert: (x) => Boolean(x) },
 });
+const CARET_POSITION_FROM_POINT_OPTIONS = new rt.Dictionary(_c, "CaretPositionFromPointOptions", "margen_caret_position_from_point_options", {
+  shadowRoots: { member: "shadow_roots", convert: (x) => rt.handles(x, ShadowRoot) },
+});
+const CHECK_VISIBILITY_OPTIONS = new rt.Dictionary(_c, "CheckVisibilityOptions", "margen_check_visibility_options", {
+  opacityProperty: { member: "opacity_property", convert: (x) => Boolean(x) },
+  visibilityProperty: { member: "visibility_property", convert: (x) => Boolean(x) },
+  contentVisibilityAuto: { member: "content_visibility_auto", convert: (x) => Boolean(x) },
+  checkOpacity: { member: "check_opacity", convert: (x) => Boolean(x) },
+  checkVisibilityCSS: { member: "check_visibility_css", convert: (x) => Boolean(x) },
+});
 const DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = new rt.Dictionary(_c, "DOMCSSCustomPropertyDescriptor", "margen_domcss_custom_property_descriptor", {
   name: { member: "name", convert: (x) => rt.str(x), required: true },
   syntax: { member: "syntax", convert: (x) => rt.str(x) },
   inherits: { member: "inherits", convert: (x) => Boolean(x), required: true },
   initialValue: { member: "initial_value", convert: (x) => rt.str(x) },
+});
+const DOM_MATRIX_INIT = new rt.Dictionary(_c, "DOMMatrixInit", "margen_dom_matrix_init", {
+  a: { member: "a", convert: (x) => Number(x) },
+  b: { member: "b", convert: (x) => Number(x) },
+  c: { member: "c", convert: (x) => Number(x) },
+  d: { member: "d", convert: (x) => Number(x) },
+  e: { member: "e", convert: (x) => Number(x) },
+  f: { member: "f", convert: (x) => Number(x) },
+  m11: { member: "m11", convert: (x) => Number(x) },
+  m12: { member: "m12", convert: (x) => Number(x) },
+  m21: { member: "m21", convert: (x) => Number(x) },
+  m22: { member: "m22", convert: (x) => Number(x) },
+  m41: { member: "m41", convert: (x) => Number(x) },
+  m42: { member: "m42", convert: (x) => Number(x) },
+  m13: { member: "m13", convert: (x) => Number(x) },
+  m14: { member: "m14", convert: (x) => Number(x) },
+  m23: { member: "m23", convert: (x) => Number(x) },
+  m24: { member: "m24", convert: (x) => Number(x) },
+  m31: { member: "m31", convert: (x) => Number(x) },
+  m32: { member: "m32", convert: (x) => Number(x) },
+  m33: { member: "m33", convert: (x) => Number(x) },
+  m34: { member: "m34", convert: (x) => Number(x) },
+  m43: { member: "m43", convert: (x) => Number(x) },
+  m44: { member: "m44", convert: (x) => Number(x) },
+  is2D: { member: "is_2d", convert: (x) => Boolean(x) },
+});
+const DOM_POINT_INIT = new rt.Dictionary(_c, "DOMPointInit", "margen_dom_point_init", {
+  x: { member: "x", convert: (x) => Number(x) },
+  y: { member: "y", convert: (x) => Number(x) },
+  z: { member: "z", convert: (x) => Number(x) },
+  w: { member: "w", convert: (x) => Number(x) },
+});
+const DOM_QUAD_INIT = new rt.Dictionary(_c, "DOMQuadInit", "margen_dom_quad_init", {
+  p1: { member: "p1", convert: (x) => DOM_POINT_INIT.arg(x) },
+  p2: { member: "p2", convert: (x) => DOM_POINT_INIT.arg(x) },
+  p3: { member: "p3", convert: (x) => DOM_POINT_INIT.arg(x) },
+  p4: { member: "p4", convert: (x) => DOM_POINT_INIT.arg(x) },
+});
+const DOM_RECT_INIT = new rt.Dictionary(_c, "DOMRectInit", "margen_dom_rect_init", {
+  x: { member: "x", convert: (x) => Number(x) },
+  y: { member: "y", convert: (x) => Number(x) },
+  width: { member: "width", convert: (x) => Number(x) },
+  height: { member: "height", convert: (x) => Number(x) },
 });
 const ELEMENT_CREATION_OPTIONS = new rt.Dictionary(_c, "ElementCreationOptions", "margen_element_creation_options", {
 });
@@ -90,6 +145,16 @@ const MUTATION_OBSERVER_INIT = new rt.Dictionary(_c, "MutationObserverInit", "ma
   attributeOldValue: { member: "attribute_old_value", convert: (x) => Boolean(x) },
   characterDataOldValue: { member: "character_data_old_value", convert: (x) => Boolean(x) },
   attributeFilter: { member: "attribute_filter", convert: (x) => rt.strings(x) },
+});
+const SCROLL_INTO_VIEW_OPTIONS = new rt.Dictionary(_c, "ScrollIntoViewOptions", "margen_scroll_into_view_options", {
+  behavior: { member: "behavior", convert: (x) => SCROLL_BEHAVIOR.arg(x) },
+  block: { member: "block", convert: (x) => SCROLL_LOGICAL_POSITION.arg(x) },
+  inline: { member: "inline_", convert: (x) => SCROLL_LOGICAL_POSITION.arg(x) },
+});
+const SCROLL_TO_OPTIONS = new rt.Dictionary(_c, "ScrollToOptions", "margen_scroll_to_options", {
+  behavior: { member: "behavior", convert: (x) => SCROLL_BEHAVIOR.arg(x) },
+  left: { member: "left", convert: (x) => Number(x) },
+  top: { member: "top", convert: (x) => Number(x) },
 });
 const SHADOW_ROOT_INIT = new rt.Dictionary(_c, "ShadowRootInit", "margen_shadow_root_init", {
   mode: { member: "mode", convert: (x) => SHADOW_ROOT_MODE.arg(x), required: true },
@@ -142,6 +207,10 @@ const BOOL_OR_F64_OR_STRING = new rt.Union("boolean | number | string", "margen_
 const BOOL_OR_IMPORT_NODE_OPTIONS = new rt.Union("boolean | ImportNodeOptions", "margen_bool_or_import_node_options", [
   { kind: "boolean", member: "bool_value", convert: (x) => Boolean(x) },
   { kind: "dictionary", member: "import_node_options", convert: (x) => IMPORT_NODE_OPTIONS.arg(x) },
+]);
+const BOOL_OR_SCROLL_INTO_VIEW_OPTIONS = new rt.Union("boolean | ScrollIntoViewOptions", "margen_bool_or_scroll_into_view_options", [
+  { kind: "boolean", member: "bool_value", convert: (x) => Boolean(x) },
+  { kind: "dictionary", member: "scroll_into_view_options", convert: (x) => SCROLL_INTO_VIEW_OPTIONS.arg(x) },
 ]);
 const ELEMENT_OR_DOCUMENT = new rt.Union("Element | Document", "margen_element_or_document", [
   { kind: "interface", member: "element", class: () => Element, convert: (x) => rt.handle(x, Element) },
@@ -1360,6 +1429,18 @@ class Document extends Node {
   get styleSheets() {
     return rt.wrap(_c.margen_document_style_sheets(rt.self(this)), StyleSheetList);
   }
+
+  /** `attribute Element? scrollingElement; (getter)` */
+  get scrollingElement() {
+    return rt.wrap(_c.margen_document_scrolling_element(rt.self(this)), Element);
+  }
+
+  /** `CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})` */
+  caretPositionFromPoint(x, y, options) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_document_caret_position_from_point(rt.self(this), Number(x), Number(y), CARET_POSITION_FROM_POINT_OPTIONS.arg(options), rt.out.address));
+    return rt.wrap(rt.out.ptr(), CaretPosition);
+  }
 }
 rt.define(Document, _c, { c: "margen_document", downcast: true });
 
@@ -2270,6 +2351,123 @@ class Element extends Node {
   set innerHTML(value) {
     rt.check(_c.margen_element_set_inner_html(rt.self(this), rt.strOrEmpty(value)));
   }
+
+  /** `DOMRectList getClientRects()` */
+  getClientRects() {
+    rt.check(_c.margen_element_get_client_rects(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRectList);
+  }
+
+  /** `DOMRect getBoundingClientRect()` */
+  getBoundingClientRect() {
+    rt.check(_c.margen_element_get_bounding_client_rect(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRect);
+  }
+
+  /** `boolean checkVisibility(optional CheckVisibilityOptions options = {})` */
+  checkVisibility(options) {
+    rt.check(_c.margen_element_check_visibility(rt.self(this), CHECK_VISIBILITY_OPTIONS.arg(options), rt.out.address));
+    return rt.out.bool();
+  }
+
+  /** `undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {})` */
+  scrollIntoView(arg) {
+    rt.check(_c.margen_element_scroll_into_view(rt.self(this), BOOL_OR_SCROLL_INTO_VIEW_OPTIONS.optional(arg)));
+  }
+
+  /** `undefined scroll(optional ScrollToOptions options = {})`; `undefined scroll(unrestricted double x, unrestricted double y)` */
+  scroll(x, y) {
+    if (arguments.length <= 1) {
+      rt.check(_c.margen_element_scroll(rt.self(this), SCROLL_TO_OPTIONS.arg(x)));
+      return;
+    }
+    rt.check(_c.margen_element_scroll_x_y(rt.self(this), Number(x), Number(y)));
+  }
+
+  /** `undefined scrollTo(optional ScrollToOptions options = {})`; `undefined scrollTo(unrestricted double x, unrestricted double y)` */
+  scrollTo(x, y) {
+    if (arguments.length <= 1) {
+      rt.check(_c.margen_element_scroll_to(rt.self(this), SCROLL_TO_OPTIONS.arg(x)));
+      return;
+    }
+    rt.check(_c.margen_element_scroll_to_x_y(rt.self(this), Number(x), Number(y)));
+  }
+
+  /** `undefined scrollBy(optional ScrollToOptions options = {})`; `undefined scrollBy(unrestricted double x, unrestricted double y)` */
+  scrollBy(x, y) {
+    if (arguments.length <= 1) {
+      rt.check(_c.margen_element_scroll_by(rt.self(this), SCROLL_TO_OPTIONS.arg(x)));
+      return;
+    }
+    rt.check(_c.margen_element_scroll_by_x_y(rt.self(this), Number(x), Number(y)));
+  }
+
+  /** `attribute long scrollTop; (getter)` */
+  get scrollTop() {
+    rt.check(_c.margen_element_scroll_top(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  set scrollTop(value) {
+    rt.check(_c.margen_element_set_scroll_top(rt.self(this), value | 0));
+  }
+
+  /** `attribute long scrollLeft; (getter)` */
+  get scrollLeft() {
+    rt.check(_c.margen_element_scroll_left(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  set scrollLeft(value) {
+    rt.check(_c.margen_element_set_scroll_left(rt.self(this), value | 0));
+  }
+
+  /** `attribute long scrollWidth; (getter)` */
+  get scrollWidth() {
+    rt.check(_c.margen_element_scroll_width(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long scrollHeight; (getter)` */
+  get scrollHeight() {
+    rt.check(_c.margen_element_scroll_height(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long clientTop; (getter)` */
+  get clientTop() {
+    rt.check(_c.margen_element_client_top(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long clientLeft; (getter)` */
+  get clientLeft() {
+    rt.check(_c.margen_element_client_left(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long clientWidth; (getter)` */
+  get clientWidth() {
+    rt.check(_c.margen_element_client_width(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long clientHeight; (getter)` */
+  get clientHeight() {
+    rt.check(_c.margen_element_client_height(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute double currentCSSZoom; (getter)` */
+  get currentCSSZoom() {
+    rt.check(_c.margen_element_current_css_zoom(rt.self(this), rt.out.address));
+    return rt.out.f64();
+  }
+
+  /** `undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true)` */
+  scrollIntoViewIfNeeded(centerIfNeeded = true) {
+    rt.check(_c.margen_element_scroll_into_view_if_needed(rt.self(this), Boolean(centerIfNeeded)));
+  }
 }
 rt.define(Element, _c, { c: "margen_element", downcast: true });
 
@@ -2683,6 +2881,18 @@ class Range extends AbstractRange {
     rt.need(arguments, 1);
     rt.check(_c.margen_range_create_contextual_fragment(rt.self(this), rt.str(fragment), rt.out.address));
     return rt.wrap(rt.out.ptr(), DocumentFragment);
+  }
+
+  /** `DOMRectList getClientRects()` */
+  getClientRects() {
+    rt.check(_c.margen_range_get_client_rects(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRectList);
+  }
+
+  /** `DOMRect getBoundingClientRect()` */
+  getBoundingClientRect() {
+    rt.check(_c.margen_range_get_bounding_client_rect(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRect);
   }
 }
 rt.define(Range, _c, { c: "margen_range", downcast: true, constants: { START_TO_START: 0, START_TO_END: 1, END_TO_END: 2, END_TO_START: 3, NODE_BEFORE: 0, NODE_AFTER: 1, NODE_BEFORE_AND_AFTER: 2, NODE_INSIDE: 3 } });
@@ -3225,6 +3435,36 @@ class HTMLElement extends Element {
 
   set style(value) {
     this.style.cssText = value;
+  }
+
+  /** `attribute Element? offsetParent; (getter)` */
+  get offsetParent() {
+    rt.check(_c.margen_html_element_offset_parent(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), Element);
+  }
+
+  /** `attribute long offsetTop; (getter)` */
+  get offsetTop() {
+    rt.check(_c.margen_html_element_offset_top(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long offsetLeft; (getter)` */
+  get offsetLeft() {
+    rt.check(_c.margen_html_element_offset_left(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long offsetWidth; (getter)` */
+  get offsetWidth() {
+    rt.check(_c.margen_html_element_offset_width(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long offsetHeight; (getter)` */
+  get offsetHeight() {
+    rt.check(_c.margen_html_element_offset_height(rt.self(this), rt.out.address));
+    return rt.out.i32();
   }
 }
 rt.define(HTMLElement, _c, { c: "margen_html_element", downcast: true });
@@ -4643,6 +4883,18 @@ class HTMLImageElement extends HTMLElement {
 
   set fetchPriority(value) {
     rt.check(_c.margen_html_image_element_set_fetch_priority(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute long x; (getter)` */
+  get x() {
+    rt.check(_c.margen_html_image_element_x(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `attribute long y; (getter)` */
+  get y() {
+    rt.check(_c.margen_html_image_element_y(rt.self(this), rt.out.address));
+    return rt.out.i32();
   }
 }
 rt.define(HTMLImageElement, _c, { c: "margen_html_image_element", downcast: true });
@@ -8365,6 +8617,790 @@ class StyleSheetList extends rt.Handle {
 }
 rt.define(StyleSheetList, _c, { c: "margen_style_sheet_list", list: true });
 
+class CaretPosition extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(CaretPosition, _c, { c: "margen_caret_position" });
+
+class DOMMatrixReadOnly extends rt.Handle {
+  /** `constructor(optional (DOMString or sequence<unrestricted double>) init)` */
+  constructor(document, init) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_dom_matrix_read_only_new(rt.handle(document, Document), STRING_OR_F64_SEQUENCE.optional(init), rt.out.address));
+    return rt.construct(rt.out.ptr(), DOMMatrixReadOnly, new.target);
+  }
+
+  /** `static DOMMatrixReadOnly fromMatrix(optional DOMMatrixInit other = {})` */
+  static fromMatrix(other) {
+    rt.check(_c.margen_dom_matrix_read_only_from_matrix(DOM_MATRIX_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrixReadOnly);
+  }
+
+  /** `attribute unrestricted double a; (getter)` */
+  get a() {
+    return _c.margen_dom_matrix_read_only_a(rt.self(this));
+  }
+
+  /** `attribute unrestricted double b; (getter)` */
+  get b() {
+    return _c.margen_dom_matrix_read_only_b(rt.self(this));
+  }
+
+  /** `attribute unrestricted double c; (getter)` */
+  get c() {
+    return _c.margen_dom_matrix_read_only_c(rt.self(this));
+  }
+
+  /** `attribute unrestricted double d; (getter)` */
+  get d() {
+    return _c.margen_dom_matrix_read_only_d(rt.self(this));
+  }
+
+  /** `attribute unrestricted double e; (getter)` */
+  get e() {
+    return _c.margen_dom_matrix_read_only_e(rt.self(this));
+  }
+
+  /** `attribute unrestricted double f; (getter)` */
+  get f() {
+    return _c.margen_dom_matrix_read_only_f(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m11; (getter)` */
+  get m11() {
+    return _c.margen_dom_matrix_read_only_m11(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m12; (getter)` */
+  get m12() {
+    return _c.margen_dom_matrix_read_only_m12(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m13; (getter)` */
+  get m13() {
+    return _c.margen_dom_matrix_read_only_m13(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m14; (getter)` */
+  get m14() {
+    return _c.margen_dom_matrix_read_only_m14(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m21; (getter)` */
+  get m21() {
+    return _c.margen_dom_matrix_read_only_m21(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m22; (getter)` */
+  get m22() {
+    return _c.margen_dom_matrix_read_only_m22(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m23; (getter)` */
+  get m23() {
+    return _c.margen_dom_matrix_read_only_m23(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m24; (getter)` */
+  get m24() {
+    return _c.margen_dom_matrix_read_only_m24(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m31; (getter)` */
+  get m31() {
+    return _c.margen_dom_matrix_read_only_m31(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m32; (getter)` */
+  get m32() {
+    return _c.margen_dom_matrix_read_only_m32(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m33; (getter)` */
+  get m33() {
+    return _c.margen_dom_matrix_read_only_m33(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m34; (getter)` */
+  get m34() {
+    return _c.margen_dom_matrix_read_only_m34(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m41; (getter)` */
+  get m41() {
+    return _c.margen_dom_matrix_read_only_m41(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m42; (getter)` */
+  get m42() {
+    return _c.margen_dom_matrix_read_only_m42(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m43; (getter)` */
+  get m43() {
+    return _c.margen_dom_matrix_read_only_m43(rt.self(this));
+  }
+
+  /** `attribute unrestricted double m44; (getter)` */
+  get m44() {
+    return _c.margen_dom_matrix_read_only_m44(rt.self(this));
+  }
+
+  /** `attribute boolean is2D; (getter)` */
+  get is2D() {
+    return _c.margen_dom_matrix_read_only_is_2d(rt.self(this));
+  }
+
+  /** `attribute boolean isIdentity; (getter)` */
+  get isIdentity() {
+    return _c.margen_dom_matrix_read_only_is_identity(rt.self(this));
+  }
+
+  /** `DOMMatrix translate(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)` */
+  translate(tx = 0, ty = 0, tz = 0) {
+    rt.check(_c.margen_dom_matrix_read_only_translate(rt.self(this), Number(tx), Number(ty), Number(tz), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix scale(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scale(scaleX = 1, scaleY, scaleZ = 1, originX = 0, originY = 0, originZ = 0) {
+    rt.check(_c.margen_dom_matrix_read_only_scale(rt.self(this), Number(scaleX), rt.optionalF64(scaleY), Number(scaleZ), Number(originX), Number(originY), Number(originZ), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix scale3d(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scale3d(scale = 1, originX = 0, originY = 0, originZ = 0) {
+    rt.check(_c.margen_dom_matrix_read_only_scale3d(rt.self(this), Number(scale), Number(originX), Number(originY), Number(originZ), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix scaleNonUniform(optional unrestricted double scaleX = 1, optional unrestricted double scaleY = 1)` */
+  scaleNonUniform(scaleX = 1, scaleY = 1) {
+    rt.check(_c.margen_dom_matrix_read_only_scale_non_uniform(rt.self(this), Number(scaleX), Number(scaleY), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix rotate(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)` */
+  rotate(rotX = 0, rotY, rotZ) {
+    rt.check(_c.margen_dom_matrix_read_only_rotate(rt.self(this), Number(rotX), rt.optionalF64(rotY), rt.optionalF64(rotZ), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix rotateFromVector(optional unrestricted double x = 0, optional unrestricted double y = 0)` */
+  rotateFromVector(x = 0, y = 0) {
+    rt.check(_c.margen_dom_matrix_read_only_rotate_from_vector(rt.self(this), Number(x), Number(y), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix rotateAxisAngle(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)` */
+  rotateAxisAngle(x = 0, y = 0, z = 0, angle = 0) {
+    rt.check(_c.margen_dom_matrix_read_only_rotate_axis_angle(rt.self(this), Number(x), Number(y), Number(z), Number(angle), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix skewX(optional unrestricted double sx = 0)` */
+  skewX(sx = 0) {
+    rt.check(_c.margen_dom_matrix_read_only_skew_x(rt.self(this), Number(sx), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix skewY(optional unrestricted double sy = 0)` */
+  skewY(sy = 0) {
+    rt.check(_c.margen_dom_matrix_read_only_skew_y(rt.self(this), Number(sy), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix multiply(optional DOMMatrixInit other = {})` */
+  multiply(other) {
+    rt.check(_c.margen_dom_matrix_read_only_multiply(rt.self(this), DOM_MATRIX_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix flipX()` */
+  flipX() {
+    rt.check(_c.margen_dom_matrix_read_only_flip_x(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix flipY()` */
+  flipY() {
+    rt.check(_c.margen_dom_matrix_read_only_flip_y(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix inverse()` */
+  inverse() {
+    rt.check(_c.margen_dom_matrix_read_only_inverse(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMPoint transformPoint(optional DOMPointInit point = {})` */
+  transformPoint(point) {
+    rt.check(_c.margen_dom_matrix_read_only_transform_point(rt.self(this), DOM_POINT_INIT.arg(point), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMPoint);
+  }
+
+  /** `DOMString toString()` */
+  toString() {
+    rt.check(_c.margen_dom_matrix_read_only_to_string(rt.self(this), rt.out.address));
+    return rt.text(rt.out.string());
+  }
+}
+rt.define(DOMMatrixReadOnly, _c, { c: "margen_dom_matrix_read_only" });
+
+class DOMMatrix extends DOMMatrixReadOnly {
+  /** `constructor(optional (DOMString or sequence<unrestricted double>) init)` */
+  constructor(document, init) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_dom_matrix_new(rt.handle(document, Document), STRING_OR_F64_SEQUENCE.optional(init), rt.out.address));
+    return rt.construct(rt.out.ptr(), DOMMatrix, new.target);
+  }
+
+  /** `static DOMMatrix fromMatrix(optional DOMMatrixInit other = {})` */
+  static fromMatrix(other) {
+    rt.check(_c.margen_dom_matrix_from_matrix(DOM_MATRIX_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `attribute unrestricted double a; (getter)` */
+  get a() {
+    return _c.margen_dom_matrix_a(rt.self(this));
+  }
+
+  set a(value) {
+    rt.check(_c.margen_dom_matrix_set_a(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double b; (getter)` */
+  get b() {
+    return _c.margen_dom_matrix_b(rt.self(this));
+  }
+
+  set b(value) {
+    rt.check(_c.margen_dom_matrix_set_b(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double c; (getter)` */
+  get c() {
+    return _c.margen_dom_matrix_c(rt.self(this));
+  }
+
+  set c(value) {
+    rt.check(_c.margen_dom_matrix_set_c(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double d; (getter)` */
+  get d() {
+    return _c.margen_dom_matrix_d(rt.self(this));
+  }
+
+  set d(value) {
+    rt.check(_c.margen_dom_matrix_set_d(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double e; (getter)` */
+  get e() {
+    return _c.margen_dom_matrix_e(rt.self(this));
+  }
+
+  set e(value) {
+    rt.check(_c.margen_dom_matrix_set_e(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double f; (getter)` */
+  get f() {
+    return _c.margen_dom_matrix_f(rt.self(this));
+  }
+
+  set f(value) {
+    rt.check(_c.margen_dom_matrix_set_f(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m11; (getter)` */
+  get m11() {
+    return _c.margen_dom_matrix_m11(rt.self(this));
+  }
+
+  set m11(value) {
+    rt.check(_c.margen_dom_matrix_set_m11(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m12; (getter)` */
+  get m12() {
+    return _c.margen_dom_matrix_m12(rt.self(this));
+  }
+
+  set m12(value) {
+    rt.check(_c.margen_dom_matrix_set_m12(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m13; (getter)` */
+  get m13() {
+    return _c.margen_dom_matrix_m13(rt.self(this));
+  }
+
+  set m13(value) {
+    rt.check(_c.margen_dom_matrix_set_m13(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m14; (getter)` */
+  get m14() {
+    return _c.margen_dom_matrix_m14(rt.self(this));
+  }
+
+  set m14(value) {
+    rt.check(_c.margen_dom_matrix_set_m14(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m21; (getter)` */
+  get m21() {
+    return _c.margen_dom_matrix_m21(rt.self(this));
+  }
+
+  set m21(value) {
+    rt.check(_c.margen_dom_matrix_set_m21(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m22; (getter)` */
+  get m22() {
+    return _c.margen_dom_matrix_m22(rt.self(this));
+  }
+
+  set m22(value) {
+    rt.check(_c.margen_dom_matrix_set_m22(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m23; (getter)` */
+  get m23() {
+    return _c.margen_dom_matrix_m23(rt.self(this));
+  }
+
+  set m23(value) {
+    rt.check(_c.margen_dom_matrix_set_m23(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m24; (getter)` */
+  get m24() {
+    return _c.margen_dom_matrix_m24(rt.self(this));
+  }
+
+  set m24(value) {
+    rt.check(_c.margen_dom_matrix_set_m24(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m31; (getter)` */
+  get m31() {
+    return _c.margen_dom_matrix_m31(rt.self(this));
+  }
+
+  set m31(value) {
+    rt.check(_c.margen_dom_matrix_set_m31(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m32; (getter)` */
+  get m32() {
+    return _c.margen_dom_matrix_m32(rt.self(this));
+  }
+
+  set m32(value) {
+    rt.check(_c.margen_dom_matrix_set_m32(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m33; (getter)` */
+  get m33() {
+    return _c.margen_dom_matrix_m33(rt.self(this));
+  }
+
+  set m33(value) {
+    rt.check(_c.margen_dom_matrix_set_m33(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m34; (getter)` */
+  get m34() {
+    return _c.margen_dom_matrix_m34(rt.self(this));
+  }
+
+  set m34(value) {
+    rt.check(_c.margen_dom_matrix_set_m34(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m41; (getter)` */
+  get m41() {
+    return _c.margen_dom_matrix_m41(rt.self(this));
+  }
+
+  set m41(value) {
+    rt.check(_c.margen_dom_matrix_set_m41(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m42; (getter)` */
+  get m42() {
+    return _c.margen_dom_matrix_m42(rt.self(this));
+  }
+
+  set m42(value) {
+    rt.check(_c.margen_dom_matrix_set_m42(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m43; (getter)` */
+  get m43() {
+    return _c.margen_dom_matrix_m43(rt.self(this));
+  }
+
+  set m43(value) {
+    rt.check(_c.margen_dom_matrix_set_m43(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double m44; (getter)` */
+  get m44() {
+    return _c.margen_dom_matrix_m44(rt.self(this));
+  }
+
+  set m44(value) {
+    rt.check(_c.margen_dom_matrix_set_m44(rt.self(this), Number(value)));
+  }
+
+  /** `DOMMatrix multiplySelf(optional DOMMatrixInit other = {})` */
+  multiplySelf(other) {
+    rt.check(_c.margen_dom_matrix_multiply_self(rt.self(this), DOM_MATRIX_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix preMultiplySelf(optional DOMMatrixInit other = {})` */
+  preMultiplySelf(other) {
+    rt.check(_c.margen_dom_matrix_pre_multiply_self(rt.self(this), DOM_MATRIX_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix translateSelf(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)` */
+  translateSelf(tx = 0, ty = 0, tz = 0) {
+    rt.check(_c.margen_dom_matrix_translate_self(rt.self(this), Number(tx), Number(ty), Number(tz), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix scaleSelf(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scaleSelf(scaleX = 1, scaleY, scaleZ = 1, originX = 0, originY = 0, originZ = 0) {
+    rt.check(_c.margen_dom_matrix_scale_self(rt.self(this), Number(scaleX), rt.optionalF64(scaleY), Number(scaleZ), Number(originX), Number(originY), Number(originZ), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix scale3dSelf(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)` */
+  scale3dSelf(scale = 1, originX = 0, originY = 0, originZ = 0) {
+    rt.check(_c.margen_dom_matrix_scale3d_self(rt.self(this), Number(scale), Number(originX), Number(originY), Number(originZ), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix rotateSelf(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)` */
+  rotateSelf(rotX = 0, rotY, rotZ) {
+    rt.check(_c.margen_dom_matrix_rotate_self(rt.self(this), Number(rotX), rt.optionalF64(rotY), rt.optionalF64(rotZ), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix rotateFromVectorSelf(optional unrestricted double x = 0, optional unrestricted double y = 0)` */
+  rotateFromVectorSelf(x = 0, y = 0) {
+    rt.check(_c.margen_dom_matrix_rotate_from_vector_self(rt.self(this), Number(x), Number(y), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix rotateAxisAngleSelf(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)` */
+  rotateAxisAngleSelf(x = 0, y = 0, z = 0, angle = 0) {
+    rt.check(_c.margen_dom_matrix_rotate_axis_angle_self(rt.self(this), Number(x), Number(y), Number(z), Number(angle), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix skewXSelf(optional unrestricted double sx = 0)` */
+  skewXSelf(sx = 0) {
+    rt.check(_c.margen_dom_matrix_skew_x_self(rt.self(this), Number(sx), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix skewYSelf(optional unrestricted double sy = 0)` */
+  skewYSelf(sy = 0) {
+    rt.check(_c.margen_dom_matrix_skew_y_self(rt.self(this), Number(sy), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix invertSelf()` */
+  invertSelf() {
+    rt.check(_c.margen_dom_matrix_invert_self(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+
+  /** `DOMMatrix setMatrixValue(DOMString transformList)` */
+  setMatrixValue(document, transformList) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_dom_matrix_set_matrix_value(rt.handle(document, Document), rt.self(this), rt.str(transformList), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMMatrix);
+  }
+}
+rt.define(DOMMatrix, _c, { c: "margen_dom_matrix" });
+
+class DOMPointReadOnly extends rt.Handle {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)` */
+  constructor(x = 0, y = 0, z = 0, w = 1) {
+    rt.check(_c.margen_dom_point_read_only_new(Number(x), Number(y), Number(z), Number(w), rt.out.address));
+    return rt.construct(rt.out.ptr(), DOMPointReadOnly, new.target);
+  }
+
+  /** `static DOMPointReadOnly fromPoint(optional DOMPointInit other = {})` */
+  static fromPoint(other) {
+    rt.check(_c.margen_dom_point_read_only_from_point(DOM_POINT_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMPointReadOnly);
+  }
+
+  /** `attribute unrestricted double x; (getter)` */
+  get x() {
+    return _c.margen_dom_point_read_only_x(rt.self(this));
+  }
+
+  /** `attribute unrestricted double y; (getter)` */
+  get y() {
+    return _c.margen_dom_point_read_only_y(rt.self(this));
+  }
+
+  /** `attribute unrestricted double z; (getter)` */
+  get z() {
+    return _c.margen_dom_point_read_only_z(rt.self(this));
+  }
+
+  /** `attribute unrestricted double w; (getter)` */
+  get w() {
+    return _c.margen_dom_point_read_only_w(rt.self(this));
+  }
+
+  /** `DOMPoint matrixTransform(optional DOMMatrixInit matrix = {})` */
+  matrixTransform(matrix) {
+    rt.check(_c.margen_dom_point_read_only_matrix_transform(rt.self(this), DOM_MATRIX_INIT.arg(matrix), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMPoint);
+  }
+}
+rt.define(DOMPointReadOnly, _c, { c: "margen_dom_point_read_only" });
+
+class DOMPoint extends DOMPointReadOnly {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)` */
+  constructor(x = 0, y = 0, z = 0, w = 1) {
+    rt.check(_c.margen_dom_point_new(Number(x), Number(y), Number(z), Number(w), rt.out.address));
+    return rt.construct(rt.out.ptr(), DOMPoint, new.target);
+  }
+
+  /** `static DOMPoint fromPoint(optional DOMPointInit other = {})` */
+  static fromPoint(other) {
+    rt.check(_c.margen_dom_point_from_point(DOM_POINT_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMPoint);
+  }
+
+  /** `attribute unrestricted double x; (getter)` */
+  get x() {
+    return _c.margen_dom_point_x(rt.self(this));
+  }
+
+  set x(value) {
+    rt.check(_c.margen_dom_point_set_x(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double y; (getter)` */
+  get y() {
+    return _c.margen_dom_point_y(rt.self(this));
+  }
+
+  set y(value) {
+    rt.check(_c.margen_dom_point_set_y(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double z; (getter)` */
+  get z() {
+    return _c.margen_dom_point_z(rt.self(this));
+  }
+
+  set z(value) {
+    rt.check(_c.margen_dom_point_set_z(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double w; (getter)` */
+  get w() {
+    return _c.margen_dom_point_w(rt.self(this));
+  }
+
+  set w(value) {
+    rt.check(_c.margen_dom_point_set_w(rt.self(this), Number(value)));
+  }
+}
+rt.define(DOMPoint, _c, { c: "margen_dom_point" });
+
+class DOMQuad extends rt.Handle {
+  /** `constructor(optional DOMPointInit p1 = {}, optional DOMPointInit p2 = {}, optional DOMPointInit p3 = {}, optional DOMPointInit p4 = {})` */
+  constructor(p1, p2, p3, p4) {
+    rt.check(_c.margen_dom_quad_new(DOM_POINT_INIT.arg(p1), DOM_POINT_INIT.arg(p2), DOM_POINT_INIT.arg(p3), DOM_POINT_INIT.arg(p4), rt.out.address));
+    return rt.construct(rt.out.ptr(), DOMQuad, new.target);
+  }
+
+  /** `static DOMQuad fromRect(optional DOMRectInit other = {})` */
+  static fromRect(other) {
+    rt.check(_c.margen_dom_quad_from_rect(DOM_RECT_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMQuad);
+  }
+
+  /** `static DOMQuad fromQuad(optional DOMQuadInit other = {})` */
+  static fromQuad(other) {
+    rt.check(_c.margen_dom_quad_from_quad(DOM_QUAD_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMQuad);
+  }
+
+  /** `attribute DOMPoint p1; (getter)` */
+  get p1() {
+    return rt.wrap(_c.margen_dom_quad_p1(rt.self(this)), DOMPoint);
+  }
+
+  /** `attribute DOMPoint p2; (getter)` */
+  get p2() {
+    return rt.wrap(_c.margen_dom_quad_p2(rt.self(this)), DOMPoint);
+  }
+
+  /** `attribute DOMPoint p3; (getter)` */
+  get p3() {
+    return rt.wrap(_c.margen_dom_quad_p3(rt.self(this)), DOMPoint);
+  }
+
+  /** `attribute DOMPoint p4; (getter)` */
+  get p4() {
+    return rt.wrap(_c.margen_dom_quad_p4(rt.self(this)), DOMPoint);
+  }
+
+  /** `DOMRect getBounds()` */
+  getBounds() {
+    rt.check(_c.margen_dom_quad_get_bounds(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRect);
+  }
+}
+rt.define(DOMQuad, _c, { c: "margen_dom_quad" });
+
+class DOMRectReadOnly extends rt.Handle {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)` */
+  constructor(x = 0, y = 0, width = 0, height = 0) {
+    rt.check(_c.margen_dom_rect_read_only_new(Number(x), Number(y), Number(width), Number(height), rt.out.address));
+    return rt.construct(rt.out.ptr(), DOMRectReadOnly, new.target);
+  }
+
+  /** `static DOMRectReadOnly fromRect(optional DOMRectInit other = {})` */
+  static fromRect(other) {
+    rt.check(_c.margen_dom_rect_read_only_from_rect(DOM_RECT_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRectReadOnly);
+  }
+
+  /** `attribute unrestricted double x; (getter)` */
+  get x() {
+    return _c.margen_dom_rect_read_only_x(rt.self(this));
+  }
+
+  /** `attribute unrestricted double y; (getter)` */
+  get y() {
+    return _c.margen_dom_rect_read_only_y(rt.self(this));
+  }
+
+  /** `attribute unrestricted double width; (getter)` */
+  get width() {
+    return _c.margen_dom_rect_read_only_width(rt.self(this));
+  }
+
+  /** `attribute unrestricted double height; (getter)` */
+  get height() {
+    return _c.margen_dom_rect_read_only_height(rt.self(this));
+  }
+
+  /** `attribute unrestricted double top; (getter)` */
+  get top() {
+    return _c.margen_dom_rect_read_only_top(rt.self(this));
+  }
+
+  /** `attribute unrestricted double right; (getter)` */
+  get right() {
+    return _c.margen_dom_rect_read_only_right(rt.self(this));
+  }
+
+  /** `attribute unrestricted double bottom; (getter)` */
+  get bottom() {
+    return _c.margen_dom_rect_read_only_bottom(rt.self(this));
+  }
+
+  /** `attribute unrestricted double left; (getter)` */
+  get left() {
+    return _c.margen_dom_rect_read_only_left(rt.self(this));
+  }
+}
+rt.define(DOMRectReadOnly, _c, { c: "margen_dom_rect_read_only" });
+
+class DOMRect extends DOMRectReadOnly {
+  /** `constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)` */
+  constructor(x = 0, y = 0, width = 0, height = 0) {
+    rt.check(_c.margen_dom_rect_new(Number(x), Number(y), Number(width), Number(height), rt.out.address));
+    return rt.construct(rt.out.ptr(), DOMRect, new.target);
+  }
+
+  /** `static DOMRect fromRect(optional DOMRectInit other = {})` */
+  static fromRect(other) {
+    rt.check(_c.margen_dom_rect_from_rect(DOM_RECT_INIT.arg(other), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRect);
+  }
+
+  /** `attribute unrestricted double x; (getter)` */
+  get x() {
+    return _c.margen_dom_rect_x(rt.self(this));
+  }
+
+  set x(value) {
+    rt.check(_c.margen_dom_rect_set_x(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double y; (getter)` */
+  get y() {
+    return _c.margen_dom_rect_y(rt.self(this));
+  }
+
+  set y(value) {
+    rt.check(_c.margen_dom_rect_set_y(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double width; (getter)` */
+  get width() {
+    return _c.margen_dom_rect_width(rt.self(this));
+  }
+
+  set width(value) {
+    rt.check(_c.margen_dom_rect_set_width(rt.self(this), Number(value)));
+  }
+
+  /** `attribute unrestricted double height; (getter)` */
+  get height() {
+    return _c.margen_dom_rect_height(rt.self(this));
+  }
+
+  set height(value) {
+    rt.check(_c.margen_dom_rect_set_height(rt.self(this), Number(value)));
+  }
+}
+rt.define(DOMRect, _c, { c: "margen_dom_rect" });
+
+class DOMRectList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned long length; (getter)` */
+  get length() {
+    return _c.margen_dom_rect_list_length(rt.self(this));
+  }
+
+  /** `DOMRect? item(unsigned long index)` */
+  item(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_dom_rect_list_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), DOMRect);
+  }
+}
+rt.define(DOMRectList, _c, { c: "margen_dom_rect_list", list: true });
+
 class CSS {
   constructor() {
     throw rt.illegalConstructor(new.target);
@@ -8437,11 +9473,20 @@ module.exports = {
   CSSStyleSheet,
   CSSSupportsRule,
   CSSViewTransitionRule,
+  CaretPosition,
   CharacterData,
   CommandEvent,
   Comment,
   CustomEvent,
   DOMImplementation,
+  DOMMatrix,
+  DOMMatrixReadOnly,
+  DOMPoint,
+  DOMPointReadOnly,
+  DOMQuad,
+  DOMRect,
+  DOMRectList,
+  DOMRectReadOnly,
   DOMStringMap,
   DOMTokenList,
   Document,

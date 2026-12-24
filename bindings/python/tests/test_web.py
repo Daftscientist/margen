@@ -172,6 +172,34 @@ class Engine(Common):
         with self.assertRaises(TypeError):
             field.set_range_text()
 
+    def test_scrolling_takes_options_or_two_numbers(self):
+        """A window does not scroll yet, so a call that is right ends in NotSupportedError, and one that is not in TypeError."""
+        for method in (self.card.scroll, self.card.scroll_to, self.card.scroll_by):
+            for call in (method, lambda: method(top=5), lambda: method(behavior="smooth", left=1), lambda: method(0, 5), lambda: method(y=5, x=0)):
+                with self.assertRaises(margen.NotSupportedError):
+                    call()
+            for call in (lambda: method(5), lambda: method(y=5), lambda: method(0, 5, behavior="smooth"), lambda: method("a", 5), lambda: method(up=1)):
+                with self.assertRaises(TypeError):
+                    call()
+
+    def test_geometry_needs_the_layout_engine(self):
+        with self.assertRaisesRegex(margen.NotSupportedError, "MARGEN_ENGINE_LAYOUT"):
+            self.card.get_bounding_client_rect()
+        with self.assertRaisesRegex(margen.NotSupportedError, "MARGEN_ENGINE_LAYOUT"):
+            self.card.offset_top
+
+    def test_matrices(self):
+        """Numbers that may be left out: `scale(2)` is not `scale(2, 0)`."""
+        matrix = margen.DOMMatrix(self.document, [1, 0, 0, 1, 10, 20])
+        self.assertEqual((matrix.e, matrix.f, matrix.is_2d), (10, 20, True))
+        parts = lambda m: (m.a, m.b, m.c, m.d, m.e, m.f)   # noqa: E731
+        self.assertEqual(parts(matrix.scale(2)), (2, 0, 0, 2, 10, 20))
+        self.assertEqual(parts(matrix.scale(2, 3)), (2, 0, 0, 3, 10, 20))
+        self.assertEqual(parts(matrix.scale(2, 3, 1, 1, 1)), (2, 0, 0, 3, 9, 18))
+        self.assertEqual([round(x, 9) for x in parts(matrix.rotate(90))], [0, 1, -1, 0, 10, 20])
+        self.assertEqual([round(x, 9) for x in parts(matrix.rotate(0, 0, 90))], [0, 1, -1, 0, 10, 20])
+        self.assertEqual(margen.DOMMatrix(self.document, "translate(5px, 6px)").e, 5)
+
     def test_unions_and_enumerations(self):
         card = self.card
         self.assertIs(card.hidden, False)

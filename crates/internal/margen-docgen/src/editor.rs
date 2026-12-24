@@ -97,6 +97,7 @@ fn engine_line(e: Engine) -> Option<String> {
         Engine::None => None,
         Engine::Style => Some("Needs the Style engine in the window.".into()),
         Engine::Layout => Some("Needs the Layout engine (and Style) in the window.".into()),
+        Engine::LayoutLater => Some("Not finished: it answers without the layout, also in a window with the Layout engine.".into()),
     }
 }
 

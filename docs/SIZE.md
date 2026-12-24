@@ -2,14 +2,16 @@
 
 The [Size workflow](../.github/workflows/size.yml) checks release products against [byte limits](../scripts/size-budget.tsv). The most useful numbers for an application are the stripped executables. A library archive includes Rust metadata and bundled native objects. The linker can discard much of that code, and system libraries are separate. Adding archive sizes will overstate the size of a program.
 
+> **The measurements do not run at the moment.** The workflow's measuring jobs still build on [Depot](BUILDING.md#depot-optional), which the project no longer has, and the list of limits is missing the newest crates. The numbers below are from December 2026.
+
 ## Linked programs
 
 | Program | Stripped bytes | What was measured |
 |---|---:|---|
 | [html-to-png](../examples/html-to-png/README.md) | 18,434,752 | Cargo release at `220d87966`, from parsing HTML through painting a PNG |
-| `margen_render` | 31,456,864 | Full integrated Release build on Depot, 41,855,488 bytes before stripping |
+| `margen_render` | 31,456,864 | Full integrated Release build, 41,855,488 bytes before stripping |
 
-On 2026-12-21 we measured Depot's cached `bin/margen_render` with GNU strip 2.42 on Linux x86-64. The build used clang 20.1.2 with `MARGEN_PROFILE_CORE=OFF` and Skia encoders enabled. The reassembled engine sources and configuration matched `9165068a4`. The only difference from the size branch at `ca32a020e` was the order of two entries in WebCore's `Sources.txt`. The [bundle generator](../webkit/Source/WTF/Scripts/generate-unified-source-bundles.py) sorts those entries by filename. This binary predates the WTF platform changes in the Cargo run below.
+On 2026-12-21 we measured the cached `bin/margen_render` of a remote build with GNU strip 2.42 on Linux x86-64. The build used clang 20.1.2 with `MARGEN_PROFILE_CORE=OFF` and Skia encoders enabled. The reassembled engine sources and configuration matched `9165068a4`. The only difference from the size branch at `ca32a020e` was the order of two entries in WebCore's `Sources.txt`. The [bundle generator](../webkit/Source/WTF/Scripts/generate-unified-source-bundles.py) sorts those entries by filename. This binary predates the WTF platform changes in the Cargo run below.
 
 Ninja's `.ninja_log` records the renderer link from **179.130 to 179.393 s** (263 ms). The last engine program finished at **195.330 s**. These times start when Ninja ran and exclude configuration. The [Size workflow](../.github/workflows/size.yml) checks the Release profile and encoder settings before measuring a stripped copy. It reports the time for all engine programs. A warm builder can have very little work to do.
 
@@ -17,7 +19,7 @@ The engine limit is **33,029,708 bytes**, 5% above the measured size, rounded up
 
 ## Cargo measurements
 
-Depot on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
+A remote build on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
 
 | Package | Bytes | Build (s) |
 |---|---:|---:|
@@ -65,7 +67,7 @@ Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-
 
 ## Reproduce and review a change
 
-Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md). Put `depot` on the path.
+Run from the repository root with Python 3.11 or later, Cargo and a [Depot](BUILDING.md#depot-optional) account, with `depot` on the path.
 
 ```bash
 python3 scripts/size-report.py --selftest

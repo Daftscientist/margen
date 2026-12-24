@@ -8,7 +8,7 @@
 
 A program that uses Margen creates one object, the `Window` a browser gives a page, with the content, the settings of a browser window and the engines it wants. From then on everything is the standard web API: `document.querySelector`, `element.classList.add`, `addEventListener`, `getComputedStyle`, with the web's names in each language's spelling. The design is in [docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21).
 
-The functions themselves are generated from WebKit's WebIDL by [`margen-bindgen`](../internal/margen-bindgen/README.md) and compiled into the crates that own their C++: the DOM and events into [`domtree`](../domtree/README.md), the HTML elements into [`markdom`](../markdom/README.md), the CSS object model into [`cssstyle`](../cssstyle/README.md). This crate adds the `Window` and puts them together, as a Rust library and as one C library.
+The functions themselves are generated from WebKit's WebIDL by [`margen-bindgen`](../internal/margen-bindgen/README.md) and compiled into the crates that own their C++: the DOM and events into [`domtree`](../domtree/README.md), the HTML elements into [`markdom`](../markdom/README.md), the CSS object model into [`cssstyle`](../cssstyle/README.md), the geometry of elements into [`boxlayout`](../boxlayout/README.md). This crate adds the `Window` and puts them together, as a Rust library and as one C library.
 
 ## Example
 
@@ -33,6 +33,24 @@ let style = window.get_computed_style(&heading, None).unwrap();
 assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 ```
 
+With `Layout` in the engines, elements have geometry in the window's viewport:
+
+```rust
+use margen::cssom_view::ElementCssomView;
+use margen::{Engine, Window, WindowInit};
+
+let window = Window::new(WindowInit {
+    html: Some("<!doctype html><style>body { margin: 10px } div { width: 50%; height: 40px }</style><div></div>".into()),
+    width: 800,
+    engines: vec![Engine::Style, Engine::Layout],
+    ..Default::default()
+})
+.unwrap();
+let div = window.document().query_selector("div").unwrap().unwrap();
+let rect = div.get_bounding_client_rect().unwrap();
+assert_eq!((rect.x(), rect.width()), (10.0, 390.0));
+```
+
 C++, with the header-only layer over the C API ([include/margen/margen.hpp](include/margen/margen.hpp)). A failing call throws `margen::DomException`; handles release themselves.
 
 ```cpp
@@ -53,20 +71,20 @@ C: `margen_window_new` with a `margen_window_init`, then the web API as `margen_
 |---|---|
 | The content: `html` (parsed as a browser parses a page; leave it out for an empty document to build with the DOM), `content_type` (`text/html`, `application/xhtml+xml` or `application/xml`) and `base_url` | `window.document`, a document made from it; relative URLs resolve against the base URL |
 | The settings of a browser window: `width` and `height` (the viewport in CSS pixels), `device_pixel_ratio`, `media_type` (`screen` or `print`), `color_scheme` (`light` or `dark`) | `inner_width`, `inner_height`, `device_pixel_ratio`; media queries, viewport units and `light-dark()` follow them |
-| The engines to run: `Style` | `get_computed_style(element)`, live: it follows changes to the document and its style sheets |
-| Calls of the web API | The DOM, the HTML elements and the CSS object model, as generated from WebIDL (some 1,800 functions); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
+| The engines to run: `Style`, `Layout` (which needs `Style`) | `Style`: `get_computed_style(element)`, live: it follows changes to the document and its style sheets. `Layout`: where elements are (`get_bounding_client_rect`, `offset_top`), also live |
+| Calls of the web API | The DOM, the HTML elements, the CSS object model and the geometry of elements, as generated from WebIDL (some 1,600 functions); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
 
-A setting the window refuses fails with the web's error for it: `TypeError` for an unknown colour scheme, `NotSupportedError` for an engine that is not built yet. A member whose engine is not in the list fails with `NotSupportedError`, naming the engine to add.
+A setting the window refuses fails with the web's error for it: `TypeError` for an unknown colour scheme, `NotSupportedError` for `Layout` without `Style`. A member whose engine is not in the list fails with `NotSupportedError`, naming the engine to add.
 
 **Nothing is fetched and no script runs** ([DECISIONS.md](../../docs/DECISIONS.md), "fonts, style sheets and other resources, and scripts"). Style sheets, fonts and images named by URL are not loaded; inline `<style>`, `style` attributes and `data:` URLs apply. `<script>` elements stay in the document as inert elements, with their text, and `onclick` and the other handler attributes stay attributes. The window's own test checks all of this ([tests/window.rs](tests/window.rs)).
 
 ## The languages
 
-The supported languages run the same 34-case [conformance suite](../../bindings/conformance/README.md) against this library, in CI (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml), on Depot through [`scripts/margen-bindings`](../../scripts/margen-bindings)):
+The supported languages run the same two [conformance suites](../../bindings/conformance/README.md) (67 cases) against this library, in CI on GitHub's runners (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml)):
 
 | Language | How it reaches the engine | Runner |
 |---|---|---|
-| Rust | this crate: `margen::Window`, `margen::dom`, `margen::html`, `margen::cssom` | [tests/conformance.rs](tests/conformance.rs) |
+| Rust | this crate: `margen::Window`, `margen::dom`, `margen::html`, `margen::cssom`, `margen::cssom_view` | [tests/conformance.rs](tests/conformance.rs) |
 | C | `libmargen.so` and `#include <margen/margen.h>` | [bindings/c](../../bindings/c/test/conformance.c) |
 | C++ | the same library and `#include <margen/margen.hpp>`, header-only C++20 | [bindings/cpp](../../bindings/cpp/test/conformance.cpp) |
 | Python | [bindings/python](../../bindings/python/README.md) loads `libmargen.so` | [test_conformance.py](../../bindings/python/tests/test_conformance.py) |
@@ -82,7 +100,8 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 
 **Works today:**
 
-- The `Window` with its content, settings and the `Style` engine, in Rust, C, C++, Python and Bun.
+- The `Window` with its content, settings and engines, in Rust, C, C++, Python and Bun: `Style` for `getComputedStyle()`, and `Layout` for the geometry of elements.
+- Geometry, answered by [`boxlayout`](../boxlayout/README.md) when you list `Style` and `Layout`: `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*`. The document is laid out when you ask, in the window's viewport, and again after a change. Text is measured with the fonts Margen bundles, so the numbers are the same on every machine. An engine that is missing from the list, a document with something `boxlayout` cannot lay out yet (a flex container, for example) and a member it does not answer (scrolling, `elementFromPoint`) are errors that say so; the limits are in [docs/STUBS.md](../../docs/STUBS.md), "The Layout engine on the Window".
 - The DOM, events and mutation observers, the HTML elements and the CSS object model, as far as the generator covers them.
 - `libmargen.so` exports the C API and nothing else: the names the headers declare, checked by [tests/exports.rs](tests/exports.rs). WebKit's and Rust's own symbols stay inside it.
 - Calls from any thread: a `Window` and every object are `Send` and `Sync`, a call from a thread other than the engine's is handed to it, a listener runs on the thread that dispatched, and `window.batch(f)` runs many calls in one hop (Rust, C++ and Python; `margen_run_on_document_thread` in C). Python has coroutines and Bun promises for every call. The engine's thread is one Margen starts, so each call your program makes, from its main thread too, is handed over: from Rust that costs about 3 microseconds, against about 40 nanoseconds for a call inside `batch`; other languages are in [bindings/README.md](../../bindings/README.md#on-and-off-the-document-thread), and the rules in [docs/BINDINGS.md](../../docs/BINDINGS.md#18-threading).
@@ -90,8 +109,8 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 
 **Planned** (each listed with its owner in [docs/STUBS.md](../../docs/STUBS.md), "Bindings on the real engine"):
 
-- The `Layout` engine, `boxes`, `record` and `rasterize`, when `boxlayout` and the painting crates join the window.
-- The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), `fonts` with Margen's bundled fonts by default, and a clock on the window.
+- The output functions `boxes`, `record` and `rasterize`, when the painting crates join the window.
+- The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), a choice of `fonts` (today the bundled ones), and a clock on the window.
 - One package per crate, as the design asks; today `margen` holds everything.
 - Python as a generated CPython extension, for speed.
 - Windows and macOS builds of the library.
@@ -100,7 +119,9 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 
 | Path | What |
 |---|---|
-| [src/lib.rs](src/lib.rs) | The Rust API: `Window`, `WindowInit`, `Engine`, `init`, and the generated `dom`, `html`, `cssom` modules |
+| [src/lib.rs](src/lib.rs) | The Rust API: `Window`, `WindowInit`, `Engine`, `init`, and the generated `dom`, `html`, `cssom`, `cssom_view` modules |
+| [src/layout.rs](src/layout.rs) | The `Layout` engine: connects `boxlayout` to the DOM's questions about geometry |
+| [tests/geometry.rs](tests/geometry.rs) | The `Layout` engine: the shared geometry cases, changes, a document that outlives its window, and what is refused |
 | [tests/semantics.rs](tests/semantics.rs) | Rust's own rules applied to the library's types: ownership and drop order, `Send` and `Sync`, closures, errors |
 | [tests/threads.rs](tests/threads.rs) | Threads: eight threads on one document, a window made, used and dropped on three, listeners on the dispatching thread, batches, concurrent re-entrant listeners, and what a call costs on and off the document thread |
 | [tests/own_thread.rs](tests/own_thread.rs) | A program that gives the engine a thread of its own: direct calls there, an error elsewhere |

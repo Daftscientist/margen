@@ -43,6 +43,74 @@ typedef struct margen_dom_node margen_dom_node;
 /* An HTML document with its own settings. */
 typedef struct margen_dom_document margen_dom_document;
 
+/* The document laid out by a layout engine: the engine's own object, which only the engine looks into. */
+typedef struct margen_dom_layout margen_dom_layout;
+
+/* Where a layout engine writes why it cannot lay a document out (margen_dom_layout_error_set()). */
+typedef struct margen_dom_layout_error margen_dom_layout_error;
+
+/* Where a layout engine writes the rectangles of an element's boxes (margen_dom_client_rects_append()). */
+typedef struct margen_dom_client_rects margen_dom_client_rects;
+
+/* ==== Geometry ============================================================================================== */
+
+/*
+ * The geometry an element reports to script (CSSOM View): getBoundingClientRect() (x, y, width, height), offsetParent
+ * (a node whose reference the reader of the struct takes over, or null), offset*, client* and scroll*.
+ */
+typedef struct margen_dom_element_geometry {
+    float x;
+    float y;
+    float width;
+    float height;
+    margen_dom_node* offset_parent;
+    int offset_left;
+    int offset_top;
+    int offset_width;
+    int offset_height;
+    int client_left;
+    int client_top;
+    int client_width;
+    int client_height;
+    int scroll_left;
+    int scroll_top;
+    int scroll_width;
+    int scroll_height;
+} margen_dom_element_geometry;
+
+/*
+ * A layout engine from a crate above, which answers an element's geometry for documents without a render tree. Every
+ * function is called on the engine thread. The nodes given to element_geometry and client_rects are lent for the call.
+ */
+typedef struct margen_dom_layout_engine {
+    /* Given to `layout` as it is. */
+    void* context;
+    /*
+     * Lays the document out. The engine takes over the document handle (margen_dom_release_document). Returns null when it
+     * cannot, after saying why with margen_dom_layout_error_set().
+     */
+    margen_dom_layout* (*layout)(void* context, margen_dom_document* document, margen_dom_layout_error* error);
+    /* Fills in the geometry of an element: `out` starts as zeros, which is the answer for an element without a box. */
+    void (*element_geometry)(margen_dom_layout* layout, margen_dom_node* element, margen_dom_element_geometry* out);
+    /* Appends the rectangles of getClientRects(); none for an element without a box. */
+    void (*client_rects)(margen_dom_layout* layout, margen_dom_node* element, margen_dom_client_rects* out);
+    /* Frees a layout. */
+    void (*release)(margen_dom_layout* layout);
+} margen_dom_layout_engine;
+
+/* Whether a document is laid out when script asks for geometry. */
+typedef enum margen_dom_layout_mode {
+    /* It is not: asking for geometry through the web API fails and says that the Layout engine is missing. */
+    MARGEN_DOM_LAYOUT_OFF = 0,
+    /*
+     * It is, and the layout is kept until the document or its styles change. A kept layout holds references to the document
+     * and its nodes, so whoever chooses this mode must end it, or the document is never freed.
+     */
+    MARGEN_DOM_LAYOUT_KEPT = 1,
+    /* It is, for each call again. */
+    MARGEN_DOM_LAYOUT_PER_CALL = 2
+} margen_dom_layout_mode;
+
 /* ==== Functions ============================================================================================= */
 
 /*
@@ -56,6 +124,9 @@ margen_dom_document* margen_dom_document_new(const char* url, size_t url_length)
 void margen_dom_release_document(margen_dom_document* document);
 
 margen_dom_node* margen_dom_document_node(margen_dom_document* document);
+
+/* A document handle for the document `node` belongs to (for a document node, itself), released like any other. */
+margen_dom_document* margen_dom_document_of(margen_dom_node* node);
 
 void margen_dom_release(margen_dom_node* node);
 
@@ -138,6 +209,31 @@ void margen_dom_text_control_set_value(margen_dom_node* node, const char* data, 
 void margen_dom_text_control_set_inner_text(margen_dom_node* node, const char* data, size_t length);
 
 char* margen_dom_text_control_value(margen_dom_node* node, size_t* length);
+
+/*
+ * Registers the process's layout engine (the struct is copied). The first one stays; registering again does nothing. A
+ * render layer registered with the DOM comes before it.
+ */
+void margen_dom_register_layout_engine(const margen_dom_layout_engine* engine);
+
+/* For a layout engine, inside `layout`: why the document cannot be laid out, in UTF-8. */
+void margen_dom_layout_error_set(margen_dom_layout_error* error, const char* message, size_t length);
+
+/* For a layout engine, inside `client_rects`: one more rectangle. */
+void margen_dom_client_rects_append(margen_dom_client_rects* list, float x, float y, float width, float height);
+
+/*
+ * Turns layout on or off for a document (`document` is the document node). A document this was never called for is in no
+ * window: its elements have no boxes, and every value is zero.
+ */
+void margen_dom_set_document_layout(margen_dom_node* document, margen_dom_layout_mode mode);
+
+/*
+ * The geometry of an element as script reads it, through the same members of the engine's Element. Returns 0 on success; 1
+ * when the node is not an element; 2 when layout is off for its document; 3 when the document cannot be laid out, with the
+ * reason in `detail` (UTF-8, free it with margen_dom_free_string()).
+ */
+int margen_dom_geometry(margen_dom_node* element, margen_dom_element_geometry* out, char** detail, size_t* detail_length);
 
 /*
  * The web API (margen/dom.h, generated in webapi/): the same node as a handle of the web API's Node interface, a new

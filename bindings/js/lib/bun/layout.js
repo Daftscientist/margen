@@ -9,7 +9,7 @@
  *
  * Kinds: `size` (a `size_t`), `bool`, `u16`, `u32`, `i32` (an enumeration too), `f64`, `ptr` (a handle or a function) and
  * `ref` (memory of the caller's), `str` (`margen_str`), `string` (`margen_string`), `slice` (any `margen_*_slice`),
- * `optional_u32` and `optional_bool`. The name of another struct is that struct, held by value.
+ * `optional_u32`, `optional_bool` and `optional_f64`. The name of another struct is that struct, held by value.
  */
 
 const { STRUCTS } = require('./abi');
@@ -17,7 +17,7 @@ const { STRUCTS } = require('./abi');
 /** [size, alignment] of each kind. */
 const KINDS = {
   size: [8, 8], bool: [1, 1], u16: [2, 2], u32: [4, 4], i32: [4, 4], f64: [8, 8], ptr: [8, 8], ref: [8, 8],
-  str: [16, 8], string: [16, 8], slice: [16, 8], optional_u32: [8, 4], optional_bool: [2, 1],
+  str: [16, 8], string: [16, 8], slice: [16, 8], optional_u32: [8, 4], optional_bool: [2, 1], optional_f64: [16, 8],
 };
 
 function kindOf(kind) {

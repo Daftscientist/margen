@@ -14,10 +14,12 @@
 #include "Exception.h"
 #include "ExceptionOr.h"
 #include <concepts>
+#include <memory>
 #include <optional>
 #include <span>
 #include <type_traits>
 #include <wtf/FixedVector.h>
+#include <wtf/Noncopyable.h>
 #include <wtf/Ref.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TypeCasts.h>
@@ -31,6 +33,7 @@
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
+class Document;
 class Node;
 }
 
@@ -60,6 +63,33 @@ inline margen_status settingOff(const char* member)
 {
     return setLastError(MARGEN_NOT_SUPPORTED_ERR, WTF::makeString(WTF::String::fromLatin1(member), " is disabled by a runtime setting"_s));
 }
+
+// Geometry needs the document laid out. A generated function of a member that reads it holds one of these for the length
+// of the call: it brings the document's layout up to date, and the member then reads that layout. The status is not
+// MARGEN_OK when the document's window does not run the Layout engine, or the engine cannot lay the document out; the last
+// error then says what to add or what is not supported. A document that is in no window (made with
+// DOMImplementation.createHTMLDocument(), for example) is not displayed: its elements have no box and every size is 0, as on
+// the web. Defined in domtree (native/Source/Margen/DocumentGeometry.cpp).
+class LayoutForCall {
+    WTF_MAKE_NONCOPYABLE(LayoutForCall);
+public:
+    LayoutForCall(WebCore::Document&, WTF::ASCIILiteral member);
+    ~LayoutForCall();
+    margen_status status() const { return m_status; }
+
+private:
+    struct Use;
+    std::unique_ptr<Use> m_use;
+    margen_status m_status { MARGEN_OK };
+};
+
+// For a member that only a render tree can answer (scrolling, for example): not MARGEN_OK for a document of a window, with
+// `reason` in the last error. Defined next to LayoutForCall.
+margen_status needsRenderTree(const WebCore::Document&, WTF::ASCIILiteral member, WTF::ASCIILiteral reason);
+
+// For a member that asks what is at a point of the viewport: like needsRenderTree, but MARGEN_OK for a point outside the
+// viewport. Nothing is found there on the web either (CSSOM View), and the member says so without a render tree.
+margen_status needsHitTest(const WebCore::Document&, WTF::ASCIILiteral member, double x, double y);
 
 // The engine returned a value whose type the C API leaves out (a union member outside the bound API set, such as a CSS
 // Typed OM object for a CSSNumberish). The result is the zero value and this is the last error.

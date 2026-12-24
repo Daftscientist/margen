@@ -2,7 +2,8 @@
 //!
 //! Nothing above the tree is linked: no style resolution, no render tree, no layout, no painting, no page runtime and no loader. Where
 //! the DOM asks an upper layer something (is there a renderer, what is the computed style, schedule a style update) it asks the layer
-//! registry, which answers with its null implementation until a composition root registers the real layers.
+//! registry, which answers with its null implementation until a composition root registers the real layers. A crate that lays documents
+//! out without a render tree answers an element's geometry through [`geometry`].
 //!
 //! The native DOM runs on one thread, the process's [engine thread](margen_wtf::engine), which every Margen crate
 //! shares; documents and nodes can be used from any thread, and every operation is carried out there, after the
@@ -25,6 +26,7 @@ extern crate alloc;
 use alloc::string::String;
 use core::ffi::{c_char, c_int};
 
+pub mod geometry;
 pub mod localization;
 
 use margen_wtf::engine::{Initializer, NativePtr};
@@ -131,6 +133,14 @@ impl Document {
 
     fn ptr(&self) -> NativePtr {
         NativePtr::new(self.raw)
+    }
+
+    /// Another handle to the document `node` belongs to; for a document node, itself. The crates above use it for documents
+    /// they did not make with [`Document::new`].
+    pub fn of(node: &Node) -> Document {
+        let node = node.ptr();
+        let raw = run(move || NativePtr::new(unsafe { margen_dom_document_of(node.get()) }));
+        Document { raw: raw.get() }
     }
 
     /// The document as a node (the root of the tree).

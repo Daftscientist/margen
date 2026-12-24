@@ -8,7 +8,7 @@ Steps 2 and 3 of "Order from here" in the next section are done. `cargo build -p
 
 **Next:**
 
-1. `Layout` on the `Window` (package window-layout). Then the `margen` crate attaches a composer to the document of a window that runs it.
+1. `Layout` on the `Window` is there (2026-12-22). Next, the `margen` crate attaches a composer to the document of a window that runs it.
 2. The view half of `DocumentUpdateDriver.cpp` moves to `pagerun` (step 2 of the older order below).
 3. The first-letter, marker, counter, white space, float and anonymous table cases in STUBS.md, in `rendertree`'s tree builder.
 

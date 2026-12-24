@@ -50,6 +50,14 @@ Style rules	CSSNestedDeclarations	Declarations between nested rules.
 Style rules	CSSFontPaletteValuesRule	A `@font-palette-values` rule.
 Style rules	CSSFontFeatureValuesRule	A `@font-feature-values` rule.
 Style rules	CSSViewTransitionRule	A `@view-transition` rule.
+Boxes and places	DOMRect	A rectangle: a place and a size.
+Boxes and places	DOMRectReadOnly	A rectangle you cannot change.
+Boxes and places	DOMRectList	The rectangles of an element, one for each line it is on.
+Boxes and places	DOMPoint	A point.
+Boxes and places	DOMPointReadOnly	A point you cannot change.
+Boxes and places	DOMQuad	A shape with four corners.
+Boxes and places	DOMMatrix	A transform, such as a turn or a move, as numbers.
+Boxes and places	DOMMatrixReadOnly	A transform you cannot change.
 Forms	HTMLFormElement	A form.
 Forms	HTMLInputElement	A text field, box, button or other input.
 Forms	HTMLButtonElement	A button.

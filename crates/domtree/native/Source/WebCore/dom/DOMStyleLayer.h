@@ -93,6 +93,10 @@ public:
     virtual const Style::ComputedStyle& initialStyle(const Document&) = 0;
     virtual void invalidateCachedInitialStyle(Document&) = 0;
     virtual void evaluateMediaQueries(Document&) = 0;
+    // A number that changes whenever computed styles of a document without a render tree may have changed (its tree, an inline
+    // style, a style sheet, the state of an element (:checked, :focus) or its environment changed), so that what was derived
+    // from them (a layout) can tell that it is out of date. Applies pending style sheet changes first. 0 without a style layer.
+    virtual uint64_t computedStyleGeneration(Document&) = 0;
     virtual MediaQueryMatcher& mediaQueryMatcher(Document&) = 0;
 
     // D8: implemented by the compose component through the layer registrations (O5).

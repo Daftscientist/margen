@@ -1576,6 +1576,8 @@ MARGEN_API margen_status margen_document_caret_position_from_point(margen_docume
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
     WebCore::CaretPositionFromPointOptions v_3;
     if (auto s = dictFromC(options, v_3)) return s;
+    if (auto s = needsHitTest(impl, "Document.caretPositionFromPoint"_s, x, y))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_caret_position*>([&]() -> decltype(auto) { return impl.caretPositionFromPoint(v_1, v_2, WTF::move(v_3)); }, result);
@@ -1586,6 +1588,9 @@ MARGEN_API margen_status margen_element_get_client_rects(margen_element* self, m
     MARGEN_ON_DOCUMENT_THREAD(margen_element_get_client_rects, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    LayoutForCall layout { impl.document(), "Element.getClientRects"_s };
+    if (auto s = layout.status())
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_dom_rect_list*>([&]() -> decltype(auto) { return impl.getClientRects(); }, result);
@@ -1596,6 +1601,9 @@ MARGEN_API margen_status margen_element_get_bounding_client_rect(margen_element*
     MARGEN_ON_DOCUMENT_THREAD(margen_element_get_bounding_client_rect, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
+    LayoutForCall layout { impl.document(), "Element.getBoundingClientRect"_s };
+    if (auto s = layout.status())
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_dom_rect*>([&]() -> decltype(auto) { return impl.getBoundingClientRect(); }, result);
@@ -1608,6 +1616,8 @@ MARGEN_API margen_status margen_element_check_visibility(margen_element* self, c
     auto& impl = fromHandle<margen_element>(self);
     WebCore::CheckVisibilityOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
+    if (auto s = needsRenderTree(impl.document(), "Element.checkVisibility"_s, "the Layout engine does not answer visibility checks"_s))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<bool>([&]() -> decltype(auto) { return impl.checkVisibility(WTF::move(v_1)); }, result);
@@ -1622,6 +1632,8 @@ MARGEN_API margen_status margen_element_scroll_into_view(margen_element* self, c
     if (arg) { if (auto s = unionFromC(*arg, v_1)) return s; }
     if (!v_1)
         v_1.emplace(WTF::InPlaceIndex<1>);
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollIntoView"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollIntoView(WTF::move(*v_1)); });
 }
 
@@ -1632,6 +1644,8 @@ MARGEN_API margen_status margen_element_scroll(margen_element* self, const marge
     auto& impl = fromHandle<margen_element>(self);
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
+    if (auto s = needsRenderTree(impl.document(), "Element.scroll"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
 }
 
@@ -1642,6 +1656,8 @@ MARGEN_API margen_status margen_element_scroll_x_y(margen_element* self, double 
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = x;
     auto v_2 = y;
+    if (auto s = needsRenderTree(impl.document(), "Element.scroll"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
 }
 
@@ -1652,6 +1668,8 @@ MARGEN_API margen_status margen_element_scroll_to(margen_element* self, const ma
     auto& impl = fromHandle<margen_element>(self);
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollTo"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
 }
 
@@ -1662,6 +1680,8 @@ MARGEN_API margen_status margen_element_scroll_to_x_y(margen_element* self, doub
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = x;
     auto v_2 = y;
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollTo"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
 }
 
@@ -1672,6 +1692,8 @@ MARGEN_API margen_status margen_element_scroll_by(margen_element* self, const ma
     auto& impl = fromHandle<margen_element>(self);
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollBy"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollBy(WTF::move(v_1)); });
 }
 
@@ -1682,14 +1704,22 @@ MARGEN_API margen_status margen_element_scroll_by_x_y(margen_element* self, doub
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = x;
     auto v_2 = y;
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollBy"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollBy(v_1, v_2); });
 }
 
-MARGEN_API int32_t margen_element_scroll_top(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_top(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_top, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_top, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollTop(); });
+    LayoutForCall layout { impl.document(), "Element.scrollTop"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollTop(); }, result);
 }
 
 MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
@@ -1698,14 +1728,22 @@ MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = value;
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollTop"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.setScrollTop(v_1); });
 }
 
-MARGEN_API int32_t margen_element_scroll_left(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_left(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_left, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_left, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollLeft(); });
+    LayoutForCall layout { impl.document(), "Element.scrollLeft"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollLeft(); }, result);
 }
 
 MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, int32_t value)
@@ -1714,49 +1752,87 @@ MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, in
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = value;
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollLeft"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.setScrollLeft(v_1); });
 }
 
-MARGEN_API int32_t margen_element_scroll_width(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_width(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_width, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_width, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollWidth(); });
+    LayoutForCall layout { impl.document(), "Element.scrollWidth"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollWidth(); }, result);
 }
 
-MARGEN_API int32_t margen_element_scroll_height(margen_element* self)
+MARGEN_API margen_status margen_element_scroll_height(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_height, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_scroll_height, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollHeight(); });
+    LayoutForCall layout { impl.document(), "Element.scrollHeight"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.scrollHeight(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_top(margen_element* self)
+MARGEN_API margen_status margen_element_client_top(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_top, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_top, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientTop(); });
+    LayoutForCall layout { impl.document(), "Element.clientTop"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientTop(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_left(margen_element* self)
+MARGEN_API margen_status margen_element_client_left(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_left, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_left, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientLeft(); });
+    LayoutForCall layout { impl.document(), "Element.clientLeft"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientLeft(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_width(margen_element* self)
+MARGEN_API margen_status margen_element_client_width(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_width, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_width, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientWidth(); });
+    LayoutForCall layout { impl.document(), "Element.clientWidth"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientWidth(); }, result);
 }
 
-MARGEN_API int32_t margen_element_client_height(margen_element* self)
+MARGEN_API margen_status margen_element_client_height(margen_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_height, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_client_height, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientHeight(); });
+    LayoutForCall layout { impl.document(), "Element.clientHeight"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.clientHeight(); }, result);
 }
 
 MARGEN_API margen_status margen_element_current_css_zoom(margen_element* self, double* result)
@@ -1766,6 +1842,8 @@ MARGEN_API margen_status margen_element_current_css_zoom(margen_element* self, d
     auto& impl = fromHandle<margen_element>(self);
     if (!(impl.document().settingsValues().enableElementCurrentCSSZoom))
         return settingOff("Element.currentCSSZoom");
+    if (auto s = needsRenderTree(impl.document(), "Element.currentCSSZoom"_s, "the Layout engine does not answer the zoom of an element"_s))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<double>([&]() -> decltype(auto) { return impl.currentCSSZoom(); }, result);
@@ -1777,56 +1855,98 @@ MARGEN_API margen_status margen_element_scroll_into_view_if_needed(margen_elemen
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = center_if_needed;
+    if (auto s = needsRenderTree(impl.document(), "Element.scrollIntoViewIfNeeded"_s, "the Layout engine does not scroll"_s))
+        return s;
     return call([&]() -> decltype(auto) { return impl.scrollIntoViewIfNeeded(v_1); });
 }
 
-MARGEN_API margen_element* margen_html_element_offset_parent(margen_html_element* self)
+MARGEN_API margen_status margen_html_element_offset_parent(margen_html_element* self, margen_element** result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_parent, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_parent, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_element>(self);
-    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.offsetParentForBindings(); });
+    LayoutForCall layout { impl.document(), "HTMLElement.offsetParent"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.offsetParentForBindings(); }, result);
 }
 
-MARGEN_API int32_t margen_html_element_offset_top(margen_html_element* self)
+MARGEN_API margen_status margen_html_element_offset_top(margen_html_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_top, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_top, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.offsetTopForBindings(); });
+    LayoutForCall layout { impl.document(), "HTMLElement.offsetTop"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.offsetTopForBindings(); }, result);
 }
 
-MARGEN_API int32_t margen_html_element_offset_left(margen_html_element* self)
+MARGEN_API margen_status margen_html_element_offset_left(margen_html_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_left, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_left, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.offsetLeftForBindings(); });
+    LayoutForCall layout { impl.document(), "HTMLElement.offsetLeft"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.offsetLeftForBindings(); }, result);
 }
 
-MARGEN_API int32_t margen_html_element_offset_width(margen_html_element* self)
+MARGEN_API margen_status margen_html_element_offset_width(margen_html_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_width, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_width, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.offsetWidth(); });
+    LayoutForCall layout { impl.document(), "HTMLElement.offsetWidth"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.offsetWidth(); }, result);
 }
 
-MARGEN_API int32_t margen_html_element_offset_height(margen_html_element* self)
+MARGEN_API margen_status margen_html_element_offset_height(margen_html_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_height, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_element_offset_height, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.offsetHeight(); });
+    LayoutForCall layout { impl.document(), "HTMLElement.offsetHeight"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.offsetHeight(); }, result);
 }
 
-MARGEN_API int32_t margen_html_image_element_x(margen_html_image_element* self)
+MARGEN_API margen_status margen_html_image_element_x(margen_html_image_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_html_image_element_x, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_image_element_x, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_image_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.x(); });
+    if (auto s = needsRenderTree(impl.document(), "HTMLImageElement.x"_s, "the Layout engine does not answer the position of an image; use getBoundingClientRect()"_s))
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.x(); }, result);
 }
 
-MARGEN_API int32_t margen_html_image_element_y(margen_html_image_element* self)
+MARGEN_API margen_status margen_html_image_element_y(margen_html_image_element* self, int32_t* result)
 {
-    MARGEN_ON_DOCUMENT_THREAD(margen_html_image_element_y, self);
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_image_element_y, self, result);
+    if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_image_element>(self);
-    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.y(); });
+    if (auto s = needsRenderTree(impl.document(), "HTMLImageElement.y"_s, "the Layout engine does not answer the position of an image; use getBoundingClientRect()"_s))
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.y(); }, result);
 }
 
 MARGEN_API margen_status margen_range_get_client_rects(margen_range* self, margen_dom_rect_list** result)
@@ -1834,6 +1954,8 @@ MARGEN_API margen_status margen_range_get_client_rects(margen_range* self, marge
     MARGEN_ON_DOCUMENT_THREAD(margen_range_get_client_rects, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_range>(self);
+    if (auto s = needsRenderTree(impl.startContainer().document(), "Range.getClientRects"_s, "the Layout engine does not answer the rectangles of a range"_s))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_dom_rect_list*>([&]() -> decltype(auto) { return impl.getClientRects(); }, result);
@@ -1844,6 +1966,8 @@ MARGEN_API margen_status margen_range_get_bounding_client_rect(margen_range* sel
     MARGEN_ON_DOCUMENT_THREAD(margen_range_get_bounding_client_rect, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_range>(self);
+    if (auto s = needsRenderTree(impl.startContainer().document(), "Range.getBoundingClientRect"_s, "the Layout engine does not answer the rectangles of a range"_s))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_dom_rect*>([&]() -> decltype(auto) { return impl.getBoundingClientRect(); }, result);
