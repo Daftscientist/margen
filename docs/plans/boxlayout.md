@@ -360,7 +360,7 @@ Parts 2 to 6 of this plan, as far as they can go without the style composer and 
 | Operations of the painter that a finished layout calls | Repainting, outlines, the drawing overflow of controls, clip rectangles of masks, the outline of SVG strokes | A tree that never had a painter does nothing, or takes an estimate |
 | Includes left over from before the families were split | About 40 files | Removed |
 
-**What is tested.** `tests/render_trees.rs` lays out pages of WebKit's `fast/flexbox`, `fast/css-grid-layout`, `fast/table`, `fast/multicol` and `fast/replaced` and compares them with what the whole engine makes of the same pages; it also changes each page and compares the updated layout with a new one. Every other test of the crate lays out its document with and without a render tree and compares all geometry.
+**What is tested.** `tests/render_trees.rs` lays out pages of WebKit's `fast/flexbox`, `fast/css-grid-layout`, `fast/table`, `fast/multicol` and `fast/replaced` and compares them with what the whole engine makes of the same pages; it also changes each page five times and compares the updated layout with a new one, or with the whole engine's in the five pages where WebKit's own result depends on the layout before. Every other test of the crate lays out its document with and without a render tree and compares all geometry.
 
 **Next.**
 

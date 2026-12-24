@@ -88,7 +88,7 @@ cargo test -p rendertree
 
 - **A tree from a `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)), and output such as a box tree is a function that takes one. The Rust API here takes a `domtree` document; the function that takes a window, and the other languages, come with the layout engine on the `Window`.
 - **Animations and transitions in `update()`.** `RenderTree` gives the tree the style the cascade gives. The style composer, [`stylecompose`](../stylecompose/README.md), also applies running animations and transitions, on its own. View transitions and anchor positioning need layout too and work in the whole engine.
-- **Geometry.** Renderers have no size or position here. The layout engine that computes them for this tree runs in the whole engine only; [`boxlayout`](../boxlayout/README.md) lays out documents without a render tree.
+- **Geometry.** Renderers have no size or position here. [`boxlayout`](../boxlayout/README.md) computes them: its `TreeLayout` builds the tree of a document and lays it out.
 - The details, with what removes each limit, are in [docs/STUBS.md](../../docs/STUBS.md) ("rendertree v1") and the plan in [docs/plans/rendertree.md](../../docs/plans/rendertree.md).
 
 ## Rust API
