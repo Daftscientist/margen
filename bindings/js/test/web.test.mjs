@@ -481,27 +481,33 @@ await engineCheck('workers drop nodes with listeners at the same time, and each 
           for (let i = 0; i < 70; i += 1) parent.firstChild;   // enough references for the wrapper to give some back
         }
       };
-      self.onmessage = async () => {
+      self.onmessage = async ({ data: nodes }) => {
         const { document } = new margen.Window({ html: '<p>' });
-        for (let made = 0; made < ${NODES}; made += 10) {
+        freed = 0;
+        for (let made = 0; made < nodes; made += 10) {
           use(document);
           Bun.gc(true);
           await new Promise((resolve) => setTimeout(resolve, 0));
         }
-        for (let i = 0; i < 200 && freed < ${NODES}; i += 1) {
+        for (let i = 0; i < 200 && freed < nodes; i += 1) {
           Bun.gc(true);
           await new Promise((resolve) => setTimeout(resolve, 1));
         }
         postMessage(freed);
       };
     `);
-    const freed = await Promise.all(Array.from({ length: 6 }, () => new Promise((resolve, reject) => {
-      const worker = new Worker(script);
-      workers.push(worker);
+    const ask = (worker, nodes) => new Promise((resolve, reject) => {
       worker.onmessage = (message) => resolve(message.data);
       worker.onerror = (error) => reject(new Error(error.message));
-      worker.postMessage('start');
-    })));
+      worker.postMessage(nodes);
+    });
+    // One after the other first, so that each has made the functions it calls: Bun may crash when several threads make
+    // functions of bun:ffi at the same time (docs/KNOWN-ISSUES.md, KI-50).
+    for (let index = 0; index < 6; index += 1) {
+      workers.push(new Worker(script));
+      await ask(workers[index], 20);
+    }
+    const freed = await Promise.all(workers.map((worker) => ask(worker, NODES)));
     // The collector may still find a few addresses on the stack.
     for (const count of freed) assert.ok(count > NODES * 0.9, `${count} of ${NODES} listeners were freed`);
   } finally {
