@@ -102,7 +102,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Style | Works: selectors, the cascade and computed styles. Animations have a first part |
 | Layout | Blocks, text, floats, positioning and tables work on their own. Flexbox and grid work in the whole engine, not yet as a separate crate |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables. Drawing from a `Window` is next |
+| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables. With the `Load` engine it loads the style sheets, fonts and images your program supplies. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
 | Extras | The tree a screen reader reads, and restyling only what changed, both on their own from Rust. Fonts come bundled, so text measures the same on every machine |
 
@@ -200,7 +200,7 @@ Replayed on 2026-12-23 at commit [`b4f782bf`](https://github.com/Daftscientist/m
 Your program is in charge, so Margen leaves these to you:
 
 - **Scripts.** There is no JavaScript engine. Your code does that job, through the same API.
-- **The network.** Margen never fetches anything. It asks your code for the bytes.
+- **The network.** Margen never fetches anything. With the `Load` engine it asks your code for the style sheets, fonts and images a page names ([how](docs/LOADING.md)).
 - **The window.** You own the window, the event loop and the clipboard. [How hosts fit in](docs/ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
 
 Video, audio, WebGL, WebRTC, service workers and storage are not part of it.

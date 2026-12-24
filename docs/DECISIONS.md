@@ -2373,3 +2373,26 @@ Package stylecompose-2; decided by the worker.
 - Skia's own backdrop layers (`SaveLayerRec::fBackdrop`). Rejected: WebKit's filters are its own graph of effects, only some of which have a Skia filter, and other backends than Skia could not take part.
 
 **Result.** 166 more web-platform-tests pass, and 273 with the changes outside the package's paths. The six groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+
+## 2026-12-24: the engine never calls the load hook; the thread that waits for the page does (loader-2)
+
+**Problem.** A window's engine runs on a thread of its own, and a call from any other thread waits for it. A page asks for its files while the engine is busy. If the engine called the program's hook at that moment, a hook that uses the window, or waits for a thread that does, would wait for an engine that waits for the hook. In Python it would also hold the interpreter's lock meanwhile.
+
+**Decision.**
+
+- **Requests wait in a queue; the waiting thread takes them.** `window.loaded()` (and `poll_loaded()`) takes the requests from the window's `Session` and gives them to the hook while the engine is free. Then it asks the engine to apply what has been answered, and goes on until nothing is left. A program that gave the engine its own thread waits, and is asked, on that thread.
+- **Waiting inside `window.batch(...)` is an `InvalidStateError`.** A batch runs on the engine's thread. A hook that answers from another thread that uses the window would never answer.
+- **Making a window calls no hook.** Parsing queues requests. A page that is never waited for loads nothing, and it can still be read.
+- **`loaded()` called by a hook, or by a listener of an event that loading fires, is an `InvalidStateError`.** It would wait for itself.
+- **One hook interface under every shape.** A coroutine, a promise, a Rust future and a callback on another thread all end in the same `Reply`. Python drives coroutines on the loop that awaits `loaded_async()`, or on a private one. JavaScript's `loaded()` is always a promise, because a promise in a hook needs the thread that would wait.
+- **A document has its own requester** (`Document::setResourceRequester`), owned by the document and closed with the window. The global provider stays for programs that use the crates without a window.
+- **Safe limits without a setting:** 32 MiB for a response, 256 MiB for a page, 2,000 requests, 20 redirects, 30 seconds for a request and 120 for a page. A page that asks again each time a request fails would go on for ever, so one second after its time limit `loaded()` gives up with a `TimeoutError`.
+- **`Load` alone does not refuse private addresses.** `Controls` do, and they are a wrapper around the hook. A window whose own files come from `http://localhost/` is common, and the program that wrote the hook knows what it fetches.
+- **A page asks once** for a style sheet, image or font that several places use while one of them still holds it, as a browser's memory cache does.
+
+**Alternatives.**
+- Calling the hook on the engine's thread, as the first design said. Rejected: it deadlocks with a hook that uses the window from any thread, and the program cannot see why.
+- A thread of Margen's own that calls hooks. Rejected: programs would have to make their hooks safe for a thread they did not start, and Bun cannot run JavaScript on one.
+- Loading in the background without a wait. Rejected: a call that reads the layout would then depend on timing. With a wait the program says when the page may change.
+
+**Result.** One page with sheets, `@import`, a font and images gives the same layout in Rust, C, C++, Python and Bun, and the same again from a recording ([bindings/conformance/loading](../bindings/conformance/loading)).

@@ -11,6 +11,7 @@ from pathlib import Path
 from margen import *
 from margen.boxlayout import Layout
 from margen.cssstyle import Style
+from margen.loader import Cache, Controls, Limits, Load, Recording, Response, Rule
 
 
 def run_boxes(name, example):
@@ -1256,6 +1257,161 @@ def dom_rect_read_only_from_rect(window):
     rect = DOMRectReadOnly.from_rect(x=10, width=100, height=50)
     right = rect.right
     show_number("right", right)
+    # [example end]
+    show_finished()
+
+
+html = '<link rel=stylesheet href="https://example.com/a.css"><h1>Hello</h1>'
+
+
+def answer(request):
+    return Response(200, {"Content-Type": "text/css"}, "h1 { color: green }")
+
+
+def open_page(hook):
+    return Window(html=html, engines=[Style(), Load(hook)])
+
+
+def window_loaded(_):
+    window = open_page(answer)
+    # [example Window.loaded]
+    window.loaded()
+    state = window.document.ready_state
+    show_text("state", state)
+    # [example end]
+    show_finished()
+
+
+def window_add_event_listener(_):
+    window = open_page(answer)
+    seen = []
+    # [example Window.addEventListener]
+    window.add_event_listener("load", lambda event: seen.append(event.type))
+    window.loaded()
+    # [example end]
+    show_texts("seen", seen)
+    show_finished()
+
+
+def window_remove_event_listener(window):
+    seen = []
+    # [example Window.removeEventListener]
+    def listener(event):
+        seen.append(event.type)
+
+    window.add_event_listener("load", listener)
+    window.remove_event_listener("load", listener)
+    window.dispatch_event(Event("load"))
+    show_count("seen", seen)
+    # [example end]
+    show_finished()
+
+
+def window_dispatch_event(window):
+    # [example Window.dispatchEvent]
+    window.add_event_listener("save", lambda event: event.prevent_default())
+    allowed = window.dispatch_event(Event("save", cancelable=True))
+    show_flag("allowed", allowed)
+    # [example end]
+    show_finished()
+
+
+def load_constructor(_):
+    # [example Load.constructor]
+    def answer(request):
+        if request.url.endswith("/a.css"):
+            return Response(200, {"Content-Type": "text/css"}, "h1 { color: green }")
+        return Response(404)
+
+    html = '<link rel=stylesheet href="https://example.com/a.css"><h1>Hello</h1>'
+    window = Window(html=html, engines=[Style(), Load(answer)])
+    window.loaded()
+    color = window.get_computed_style(window.document.query_selector("h1")).color
+    show_text("color", color)
+    # [example end]
+    show_finished()
+
+
+def controls_constructor(_):
+    # [example Controls.constructor]
+    controls = Controls(answer, allow=[Rule(host="*.my-site.example")], limits=Limits(requests=100))
+    window = Window(html=html, engines=[Style(), Load(controls)])
+    window.loaded()
+    reason = controls.log[0].error_kind
+    show_text("reason", reason)
+    # [example end]
+    show_finished()
+
+
+def controls_log(_):
+    controls = Controls(answer)
+    window = open_page(controls)
+    # [example Controls.log]
+    window.loaded()
+    entry = controls.log[0]
+    url = entry.url
+    status = entry.status
+    show_text("url", url)
+    show_whole("status", status)
+    # [example end]
+    show_finished()
+
+
+def recording_constructor(_):
+    # [example Recording.constructor]
+    recording = Recording()
+    window = Window(html=html, engines=[Style(), Load(Controls(answer, record=recording))])
+    window.loaded()
+    answers = len(recording)
+    show_whole("answers", answers)
+    # [example end]
+    show_finished()
+
+
+def make_recording():
+    recording = Recording()
+    open_page(Controls(answer, record=recording)).loaded()
+    return recording
+
+
+def recording_save(_):
+    recording = make_recording()
+    # [example Recording.save]
+    Path("page.recording").write_bytes(recording.save())
+    # [example end]
+    show_finished()
+
+
+def recording_load(_):
+    data = make_recording().save()
+    # [example Recording.load]
+    recording = Recording.load(data)
+    answers = len(recording)
+    show_whole("answers", answers)
+    # [example end]
+    show_finished()
+
+
+def recording_replay(_):
+    recording = make_recording()
+    # [example Recording.replay]
+    window = Window(html=html, engines=[Style(), Load(recording.replay())])
+    window.loaded()
+    color = window.get_computed_style(window.document.query_selector("h1")).color
+    show_text("color", color)
+    # [example end]
+    show_finished()
+
+
+def cache_constructor(_):
+    # [example Cache.constructor]
+    cache = Cache(max_bytes=10_000_000)
+    for _ in range(2):
+        controls = Controls(answer, cache=cache)
+        window = Window(html=html, engines=[Style(), Load(controls)])
+        window.loaded()
+    from_cache = controls.log[0].from_cache
+    show_flag("from_cache", from_cache)
     # [example end]
     show_finished()
 
@@ -12927,3 +13083,15 @@ run("DOMQuad.fromRect", dom_quad_from_rect)
 run("DOMQuad.fromQuad", dom_quad_from_quad)
 run("DOMRect.fromRect", dom_rect_from_rect)
 run("DOMRectReadOnly.fromRect", dom_rect_read_only_from_rect)
+run("Window.loaded", window_loaded)
+run("Window.addEventListener", window_add_event_listener)
+run("Window.removeEventListener", window_remove_event_listener)
+run("Window.dispatchEvent", window_dispatch_event)
+run("Load.constructor", load_constructor)
+run("Controls.constructor", controls_constructor)
+run("Controls.log", controls_log)
+run("Recording.constructor", recording_constructor)
+run("Recording.save", recording_save)
+run("Recording.load", recording_load)
+run("Recording.replay", recording_replay)
+run("Cache.constructor", cache_constructor)

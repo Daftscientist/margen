@@ -10,7 +10,8 @@ use margen::cssom::*;
 use margen::cssom_view::*;
 use margen::dom::*;
 use margen::html::*;
-use margen::{DomException, Engine, Window, WindowInit};
+use margen::loader::{hook, Cache, Controls, Hook, Limits, LoadResult, Recording, Request, Response, Rule};
+use margen::{DomException, Engine, Load, Window, WindowInit};
 use std::fmt::Display;
 
 fn run(name: &str, example: fn(&Window) -> Result<(), DomException>) {
@@ -1422,6 +1423,188 @@ fn dom_rect_read_only_from_rect(_: &Window) -> Result<(), DomException> {
     let rect = DomRectReadOnly::from_rect(Some(&place))?;
     let right = rect.right();
     show_number("right", right);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+const HTML: &str = "<link rel=stylesheet href='https://example.com/a.css'><h1>Hello</h1>";
+
+fn answer(_: &Request) -> LoadResult {
+    Ok(Response::ok("text/css", "h1 { color: green }"))
+}
+
+fn open_page(hook: impl Hook + 'static) -> Result<Window, DomException> {
+    Window::new(WindowInit { html: Some(HTML.into()), engines: vec![Engine::Style, Engine::Load(Load::new(hook))], ..Default::default() })
+}
+
+fn color_of_the_heading(window: &Window) -> Result<String, DomException> {
+    let heading = window.document().query_selector("h1")?.expect("a heading");
+    window.get_computed_style(&heading, None)?.get_property_value("color")
+}
+
+fn window_loaded(_: &Window) -> Result<(), DomException> {
+    let window = open_page(hook::from_fn(answer))?;
+    // [example Window.loaded]
+    window.loaded()?;
+    let state = window.document().get_ready_state().as_str();
+    show_text("state", state);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn window_poll_loaded(_: &Window) -> Result<(), DomException> {
+    let window = open_page(hook::from_fn(answer))?;
+    // [example Window.pollLoaded]
+    while !window.poll_loaded()? {
+        std::thread::yield_now(); // your event loop's turn
+    }
+    let state = window.document().get_ready_state().as_str();
+    show_text("state", state);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn window_event_target(_: &Window) -> Result<(), DomException> {
+    let window = open_page(hook::from_fn(answer))?;
+    // [example Window.eventTarget]
+    let listener = EventListener::new(|event| println!("{}", event.type_()));
+    window.event_target().add_event_listener("load", Some(&listener), None)?;
+    window.loaded()?;
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn load_constructor(_: &Window) -> Result<(), DomException> {
+    // [example Load.constructor]
+    let answer = hook::from_fn(|request: &Request| match request.url.as_str() {
+        "https://example.com/a.css" => Ok(Response::ok("text/css", "h1 { color: green }")),
+        _ => Ok(Response::with_status(404, "")),
+    });
+    let window = Window::new(WindowInit {
+        html: Some("<link rel=stylesheet href='https://example.com/a.css'><h1>Hello</h1>".into()),
+        engines: vec![Engine::Style, Engine::Load(Load::new(answer))],
+        ..Default::default()
+    })?;
+    window.loaded()?;
+    let heading = window.document().query_selector("h1")?.unwrap();
+    let color = window.get_computed_style(&heading, None)?.get_property_value("color")?;
+    show_text("color", &color);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn controls_constructor(_: &Window) -> Result<(), DomException> {
+    // [example Controls.constructor]
+    let controls = Controls::new(hook::from_fn(answer))
+        .allow(Rule::new().host("*.my-site.example"))
+        .limits(Limits { requests: Some(100), ..Limits::safe_defaults() });
+    let controls = std::sync::Arc::new(controls);
+    let window = Window::new(WindowInit {
+        html: Some(HTML.into()),
+        engines: vec![Engine::Style, Engine::Load(Load::shared(controls.clone()))],
+        ..Default::default()
+    })?;
+    window.loaded()?;
+    let loaded = controls.log()[0].outcome.is_loaded();
+    show_flag("loaded", loaded);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn controls_log(_: &Window) -> Result<(), DomException> {
+    let controls = std::sync::Arc::new(Controls::new(hook::from_fn(answer)));
+    let load = Load::shared(controls.clone());
+    let window = Window::new(WindowInit { html: Some(HTML.into()), engines: vec![Engine::Load(load)], ..Default::default() })?;
+    // [example Controls.log]
+    window.loaded()?;
+    let entry = controls.log().remove(0);
+    let url = entry.url;
+    let loaded = entry.outcome.is_loaded();
+    show_text("url", &url);
+    show_flag("loaded", loaded);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn make_recording() -> Result<Recording, DomException> {
+    let recording = Recording::new();
+    open_page(Controls::new(hook::from_fn(answer)).record(&recording))?.loaded()?;
+    Ok(recording)
+}
+
+fn recording_constructor(_: &Window) -> Result<(), DomException> {
+    // [example Recording.constructor]
+    let recording = Recording::new();
+    let controls = Controls::new(hook::from_fn(answer)).record(&recording);
+    let window = Window::new(WindowInit {
+        html: Some(HTML.into()),
+        engines: vec![Engine::Style, Engine::Load(Load::new(controls))],
+        ..Default::default()
+    })?;
+    window.loaded()?;
+    let answers = recording.len();
+    show_whole("answers", answers);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn recording_save(_: &Window) -> Result<(), DomException> {
+    let recording = make_recording()?;
+    // [example Recording.save]
+    std::fs::write("page.recording", recording.to_bytes()).unwrap();
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn recording_load(_: &Window) -> Result<(), DomException> {
+    let bytes = make_recording()?.to_bytes();
+    // [example Recording.load]
+    let recording = Recording::from_bytes(&bytes).unwrap();
+    let answers = recording.len();
+    show_whole("answers", answers);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn recording_replay(_: &Window) -> Result<(), DomException> {
+    let recording = make_recording()?;
+    // [example Recording.replay]
+    let window = Window::new(WindowInit {
+        html: Some(HTML.into()),
+        engines: vec![Engine::Style, Engine::Load(Load::new(recording.replay()))],
+        ..Default::default()
+    })?;
+    window.loaded()?;
+    // [example end]
+    show_text("color", &color_of_the_heading(&window)?);
+    show_finished();
+    Ok(())
+}
+
+fn cache_constructor(_: &Window) -> Result<(), DomException> {
+    // [example Cache.constructor]
+    let cache = Cache::with_limit(10_000_000);
+    for _ in 0..2 {
+        let controls = Controls::new(hook::from_fn(answer)).cache(&cache);
+        let window = Window::new(WindowInit {
+            html: Some(HTML.into()),
+            engines: vec![Engine::Style, Engine::Load(Load::new(controls))],
+            ..Default::default()
+        })?;
+        window.loaded()?;
+    }
+    let responses = cache.len();
+    show_whole("responses", responses);
     // [example end]
     show_finished();
     Ok(())
@@ -14217,4 +14400,15 @@ fn main() {
     run("DOMQuad.fromQuad", dom_quad_from_quad);
     run("DOMRect.fromRect", dom_rect_from_rect);
     run("DOMRectReadOnly.fromRect", dom_rect_read_only_from_rect);
+    run("Window.loaded", window_loaded);
+    run("Window.pollLoaded", window_poll_loaded);
+    run("Window.eventTarget", window_event_target);
+    run("Load.constructor", load_constructor);
+    run("Controls.constructor", controls_constructor);
+    run("Controls.log", controls_log);
+    run("Recording.constructor", recording_constructor);
+    run("Recording.save", recording_save);
+    run("Recording.load", recording_load);
+    run("Recording.replay", recording_replay);
+    run("Cache.constructor", cache_constructor);
 }

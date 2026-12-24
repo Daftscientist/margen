@@ -41,7 +41,7 @@ from) or an **error** with a kind and a message:
 | `network` | The source could not be reached or failed. |
 | `refused` | A rule refused it, or there is no hook. |
 | `timeout` | A time limit passed. |
-| `limit` | A byte, request or redirect limit was reached. |
+| `limit-exceeded` | A byte, request or redirect limit was reached. |
 | `not-found` | Nothing is there: a missing file, or a request a recording does not hold. |
 | `cancelled` | The load was given up before an answer came. |
 
@@ -50,13 +50,29 @@ applied.
 
 ### Answering now or later
 
-The engine never applies an answer inside your hook. Answers are applied on the document's thread the next time the
-engine looks for them, so a hook can be any of these:
+A hook can be any of these:
 
 - **Synchronous**: answer before returning.
 - **Callback**: keep the reply object and answer it later, from any thread (when your HTTP client calls back, say).
-- **Asynchronous**: a Rust `async` function, a Python coroutine or a JavaScript promise (see section 7 for which
-  languages have this today).
+- **Asynchronous**: a Rust `async` function, a Python coroutine function or a JavaScript function that returns a promise.
+
+The first answer counts and a second one does nothing. An answer that comes after the window is gone does nothing either.
+A reply that is dropped without an answer ends the request with `cancelled`. An error in the hook (an exception, a
+rejected promise) fails that one request. In Rust a panic comes out of `window.loaded()`.
+
+### Which thread calls the hook
+
+**The thread that waits for the page calls the hook**: the one that called `window.loaded()` or, for programs with an event
+loop, `window.poll_loaded()`. Requests wait in a queue until then, so making a window calls no hook.
+
+The engine runs on a thread of its own, and it is never busy while a hook runs. So a hook may call the window it answers
+for, start threads, take locks and block. While it blocks, the other requests of the page wait; answer later instead when
+that matters. A hook must not call `window.loaded()` itself, because it would wait for its own answer: that fails with
+`InvalidStateError`.
+
+A function given to `window.batch(...)` runs on the engine's thread, so it cannot wait for the page: `window.loaded()` fails
+there with `InvalidStateError`. Call it after the batch. Python's coroutines run on the event loop that awaits `window.loaded_async()`, or on a private
+one when plain `window.loaded()` was called.
 
 In Rust:
 
@@ -69,7 +85,7 @@ let site = hook::from_fn(|request: &Request| match request.url.as_str() {
     _ => Ok(Response::with_status(404, "")),
 });
 
-// An async function; its futures are polled on the document thread, so no executor is needed.
+// An async function; its futures are polled on the thread that waits for the page, so no executor is needed.
 let slow = hook::from_future(|request: Request| async move { Ok(Response::ok("text/plain", request.url.into_bytes())) });
 ```
 
@@ -88,7 +104,36 @@ static void serve(void* site, const margen_load_request* request, margen_load_re
 margen_load_hook* hook = margen_load_hook_new(serve, NULL, NULL);
 ```
 
-C++ has the same in [`margen/loader.hpp`](../crates/loader/include/margen/loader.hpp), with lambdas.
+C++ has the same in [`margen/loader.hpp`](../crates/loader/include/margen/loader.hpp), with lambdas: one that returns the
+response, or one that also takes a `Reply` and answers later.
+
+```cpp
+margen::Load load([](const margen::load::Request& request) {
+    return margen::load::Response(200).header("Content-Type", "text/css").body("h1 { color: green }");
+});
+```
+
+In Python a hook is a function or a coroutine function:
+
+```python
+from margen.loader import Load, LoadError, Response
+
+async def fetch(request):
+    answer = await client.get(request.url, headers=request.headers)
+    if answer.status_code >= 500:
+        raise LoadError("the server is down", "network")
+    return Response(answer.status_code, answer.headers, answer.content)
+
+load = Load(fetch)
+```
+
+In Bun a hook returns the web's own `Response`, or a promise of one:
+
+```js
+import { Load } from "margen/loader";
+
+const load = new Load((request) => fetch(request.url, { headers: request.headers }));
+```
 
 ## 3. What the engine does for you
 
@@ -118,14 +163,14 @@ and decide what reaches it. In the order they apply:
 | Control | What it does |
 |---|---|
 | Page time limit | After it, waiting requests end with `timeout` and new ones are refused. |
-| Request and redirect limits | A request over the count, or a redirect over the limit for one load, is refused with `limit`. |
+| Request and redirect limits | A request over the count, or a redirect over the limit for one load, is refused with `limit-exceeded`. |
 | Deny rules | A request that matches any deny rule is refused. |
 | Allow rules | Once there is an allow rule, a request must match one. |
 | Private and local addresses | **On by default.** Requests to `localhost`, loopback, private networks (10/8, 172.16/12, 192.168/16, fc00::/7), link-local and the cloud metadata address (169.254.169.254, `metadata.google.internal`) are refused, including the odd spellings such as `0x7f.1`. Allow them only for a hook that serves local content, such as files. |
 | Cache | A shared cache answers repeated requests without asking the hook; `Cache-Control: no-store` answers and errors are not kept. |
 | Concurrency | At most this many requests reach the hook at once; the rest wait their turn. |
 | Request time limit | A request the hook has not answered in time ends with `timeout`. |
-| Byte limits | An answer over the limit per response, or over the total, fails with `limit`. |
+| Byte limits | An answer over the limit per response, or over the total, fails with `limit-exceeded`. |
 | Headers | Headers to add to every request that does not set them (`User-Agent`). |
 | Recording | Every answer the hook gave is kept. |
 | Log | Every request, in order, with how it ended and why. |
@@ -176,32 +221,79 @@ behind controls.
 ## 6. In a window
 
 A window gets loading the way it gets style: as an engine in its `engines` list, `Load(hook, cors=True, csp=True)`.
-Without `Load` a window loads nothing but `data:` URLs and inline style, and `window.loaded()` returns at once. With
-it, the page's requests go to the hook while the page is parsed and used; `window.loaded()` waits (it can be awaited,
-or it blocks in C) until every answer has been applied, so what you read or render afterwards is the finished page;
-`document.readyState` and the `load` event follow the requests, as in a browser.
+Without `Load` a window loads nothing but `data:` URLs and inline style, and `window.loaded()` returns at once.
+
+```python
+from margen import Layout, Load, Style, Window
+
+window = Window(html=page, base_url="https://example.com/", engines=[Style(), Layout(), Load(hook)])
+window.loaded()                   # or: await window.loaded_async()
+window.document.ready_state       # "complete"
+```
+
+| Language | Wait for the page | One step, for an event loop |
+|---|---|---|
+| Rust, C++ | `window.loaded()` | `window.poll_loaded()` |
+| C | `margen_window_loaded` | `margen_window_poll_loaded` |
+| Python | `window.loaded()` | `await window.loaded_async()` |
+| Bun | `await window.loaded()` | the same |
+
+What happens, in order:
+
+1. Making the window parses the page. Its requests are queued. `document.readyState` is `interactive`, and
+   `DOMContentLoaded` has already fired. A window made without `html` is `complete` from the start.
+2. `window.loaded()` gives the requests to your hook and applies the answers. A style sheet brings its `@import` sheets. A
+   layout asks for the fonts it measures text with, and pictures of styles are asked for once the style is known. Each round
+   may ask for more.
+3. When nothing is left, `readyState` becomes `complete` and the `load` event fires on the window.
+
+Styles and layout follow what arrives: the size of an `<img>` without `width` and `height`, the metrics of a web font, the
+rules of a sheet. `load` and `error` events fire on `<link>`, `<style>` and `<img>` elements as in a browser. After you
+change the page, call `window.loaded()` again to get what it needs now; the window's `load` event does not fire twice.
+
+A page asks once for a style sheet, picture or font that it uses in several places at the same time.
+
+### Limits of a window
+
+Everything a hook answers is input the engine does not trust, and so is the page that asks. These limits hold without any
+setting:
+
+| Limit | Default |
+|---|---|
+| Bytes in one response | 32 MiB |
+| Bytes in all responses | 256 MiB |
+| Requests | 2,000 |
+| Redirects in a row | 20 |
+| Time for one request | 30 seconds |
+| Time for the page | 120 seconds |
+
+Change them with the `limits` of `Load`. A hook that never answers therefore ends `window.loaded()` after the time for one
+request, and a page that asks for more each time something fails ends it with a `TimeoutError`.
+
+`Load` does not refuse private addresses by itself: your hook may well serve `http://localhost/`. Put `Controls` around the
+hook when a page you do not trust chooses the addresses.
 
 ## 7. What works today
 
-Works and is tested:
+Works and is tested, in Rust, C, C++, Python and Bun, with one page that all five load
+([`bindings/conformance/loading`](../bindings/conformance/loading)):
 
-- The hook, in Rust (immediate, later from any thread, `async`) and in C and C++ (immediate and later).
-- The engine side, as WebKit's code asks it: a style sheet and its `@import`, fonts with and without CORS headers, an
-  image, `data:` URLs, Content-Security-Policy refusals before the hook is asked, redirects (up to 20, with the CORS
-  checks), status codes of 400 and above as failed loads, and a page with no hook.
-- Controls on the requests a page makes: private addresses, rules, every limit, the cache, the log, and a page
-  recorded, saved, read back and replayed with the same answers and no second request to the source.
-- `load-files`.
+- `Load` in a window's `engines`: `<link rel=stylesheet>`, `@import`, `@font-face`, `<img>`, `<picture>` and `srcset`, and
+  pictures of styles, with the elements' events, `document.readyState` and the `load` event.
+- Recording a page, and playing it back with the same layout and no request to the source.
+- Hooks that answer at once, later or from another thread, that use the window, that never answer, answer twice, throw, or
+  outlive the window.
+- Content-Security-Policy, CORS, redirects, status codes of 400 and above as failed loads, every limit, rules, the shared
+  cache and the log.
+- `load-files`, from Rust.
 
 Not yet:
 
-- **`Load` in a window's `engines`.** The engine side is not yet attached to a `Window`'s document, so a window made
-  from markup does not load its `<link>` style sheets yet, and `window.loaded()`, `document.readyState` and the load
-  event do not follow loads yet. This needs a small addition to the DOM (a document's requester chosen when the
-  window makes the document) and the `Window` code.
-- **Python and Bun.** The hook as a Python coroutine or a JavaScript promise comes with `Load` in the window.
-- **SVG documents by URL** (`<use href="icons.svg#star">`) and `<object>` data that is not an image are refused with a
-  message saying so.
+- **SVG documents by URL** (`<use href="icons.svg#star">`), and `<object>`, `<embed>` and `<iframe>`: nothing is loaded for
+  them.
+- **What a browser shows for a broken image.** An `<img>` that failed and has no size is empty (0 by 0). With an `alt` text,
+  which a browser would show, the `Layout` engine says that it cannot lay the page out.
 - **Cookies and credentials.** Requests carry no cookies; a hook that needs them adds its own headers.
+- **Node.** `Load` is for Bun; under Node it throws a `NotSupportedError`.
 
-The full list of what is left out on purpose is in [STUBS.md](STUBS.md).
+Navigation, storage and scripts are not part of loading. The full list of what is left out is in [STUBS.md](STUBS.md).

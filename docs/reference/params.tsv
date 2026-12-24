@@ -268,3 +268,32 @@ python:DOMQuad.constructor.x	the fourth corner: how far from the left
 python:DOMQuad.constructor.y	the fourth corner: how far from the top
 python:DOMQuad.constructor.z	the fourth corner: how far towards you
 python:DOMQuad.constructor.w	the fourth corner: its perspective, 1 for a plain point
+Cache.constructor.max_bytes	how many bytes it may hold; 0 for no bound
+Controls.constructor.allow	when there are any, a request must match one of these rules
+Controls.constructor.allow_private_addresses	let requests reach this computer and the local network
+Controls.constructor.cache	a `Cache` to answer from and to fill
+Controls.constructor.deny	a request that matches one of these rules is refused
+Controls.constructor.headers	to add to every request that your hook sees
+Controls.constructor.hook	your function, or another hook
+Controls.constructor.init	`allow` and `deny` rules, `allowPrivateAddresses`, `limits`, a `cache`, a `record` to fill, and `headers`
+Controls.constructor.inner	your hook
+Controls.constructor.limits	how much may be loaded, and for how long
+Controls.constructor.record	a `Recording` that keeps every answer
+Controls.log.controls	the controls to ask
+Load.constructor.cors	check files of other sites as a browser does; on when left out
+Load.constructor.csp	apply the page's Content-Security-Policy; on when left out
+Load.constructor.free_user_data	frees `user_data` when the hook is released; may be `NULL`
+Load.constructor.function	your function: it gets a request and gives back a response
+Load.constructor.hook	your function: it gets a request and gives back a response
+Load.constructor.limits	how much the page may load, and for how long; safe limits when left out
+Load.constructor.load	your function: it gets a request, and answers through `reply` now or later
+Load.constructor.options	`cors` and `csp`, two checks that are on when left out, and `limits`
+Load.constructor.user_data	passed to your function as it is
+Recording.load.bytes	what was saved
+Recording.load.data	what was saved
+Recording.load.length	how many bytes there are
+Recording.replay.recording	the recording to answer from
+Recording.save.capacity	how many bytes fit there
+Recording.save.destination	where to write; `NULL` to ask only for the size
+Recording.save.recording	the recording to save
+Window.pollLoaded.loaded	set to whether the page has everything
