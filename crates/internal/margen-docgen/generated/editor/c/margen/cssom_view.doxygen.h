@@ -3421,7 +3421,7 @@ margen_status margen_html_element_offset_width(margen_html_element* self, int32_
 margen_status margen_html_element_offset_height(margen_html_element* self, int32_t* result);
 
 /**
- * The `x` property of `HTMLImageElement`, as the specification defines it.
+ * How far the image is from the left of the page.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3429,13 +3429,17 @@ margen_status margen_html_element_offset_height(margen_html_element* self, int32
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: not answered yet. The rectangle of the element says where the image is.
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#x
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/x
  */
 margen_status margen_html_image_element_x(margen_html_image_element* self, int32_t* result);
 
 /**
- * The `y` property of `HTMLImageElement`, as the specification defines it.
+ * How far the image is from the top of the page.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3443,13 +3447,17 @@ margen_status margen_html_image_element_x(margen_html_image_element* self, int32
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: not answered yet. The rectangle of the element says where the image is.
+ *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#y
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/y
  */
 margen_status margen_html_image_element_y(margen_html_image_element* self, int32_t* result);
 
 /**
- * The `getClientRects` method of `Range`, as the specification defines it.
+ * The rectangles of what is in the range, one for each line.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3459,13 +3467,17 @@ margen_status margen_html_image_element_y(margen_html_image_element* self, int32
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine answers for elements only, so far.
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Range.html#getClientRects
  * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getClientRects
  */
 margen_status margen_range_get_client_rects(margen_range* self, margen_dom_rect_list** result);
 
 /**
- * The `getBoundingClientRect` method of `Range`, as the specification defines it.
+ * The smallest rectangle around what is in the range.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -3475,8 +3487,12 @@ margen_status margen_range_get_client_rects(margen_range* self, margen_dom_rect_
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine answers for elements only, so far.
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Range.html#getBoundingClientRect
  * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getBoundingClientRect
  */
 margen_status margen_range_get_bounding_client_rect(margen_range* self, margen_dom_rect** result);
 

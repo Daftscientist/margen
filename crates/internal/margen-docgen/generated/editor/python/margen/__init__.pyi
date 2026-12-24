@@ -2609,21 +2609,27 @@ class Range(AbstractRange):
     NODE_BEFORE_AND_AFTER: Final = 2
     NODE_INSIDE: Final = 3
     def get_client_rects(self) -> DOMRectList:
-        """The `getClientRects` method of `Range`, as the specification defines it.
+        """The rectangles of what is in the range, one for each line.
 
         Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError`: the layout engine answers for elements only, so far.
 
         See: https://daftscientist.github.io/margen/python/reference/Range.html#getClientRects
         See: https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Range/getClientRects
         """
         ...
     def get_bounding_client_rect(self) -> DOMRect:
-        """The `getBoundingClientRect` method of `Range`, as the specification defines it.
+        """The smallest rectangle around what is in the range.
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: the layout engine answers for elements only, so far.
+
         See: https://daftscientist.github.io/margen/python/reference/Range.html#getBoundingClientRect
         See: https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Range/getBoundingClientRect
         """
         ...
     def create_contextual_fragment(self, fragment: str) -> DocumentFragment:
@@ -9615,7 +9621,7 @@ class HTMLHtmlElement(HTMLElement):
         ...
 
 class HTMLImageElement(HTMLElement):
-    """The `HTMLImageElement` interface, as the specification defines it.
+    """An `<img>` of the page.
 
     See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html
     See: https://html.spec.whatwg.org/#interface-htmlimageelement
@@ -9875,22 +9881,28 @@ class HTMLImageElement(HTMLElement):
         ...
     @property
     def x(self) -> int:
-        """The `x` property of `HTMLImageElement`, as the specification defines it.
+        """How far the image is from the left of the page.
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+
         See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#x
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/x
         """
         ...
     @property
     def y(self) -> int:
-        """The `y` property of `HTMLImageElement`, as the specification defines it.
+        """How far the image is from the top of the page.
 
         Needs the Layout engine (and Style) in the window.
 
+        Raises: `margen.NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+
         See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#y
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
+        See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/y
         """
         ...
 

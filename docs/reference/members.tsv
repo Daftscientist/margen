@@ -562,10 +562,6 @@ ShadowRoot.referenceTarget	The id of the element that stands in for the host.
 Window.close	Ends the window. Its page stays for as long as you hold a part of it.
 Window.closed	Whether the window has been closed.
 # --- boxes and places
-Range.getClientRects	The rectangles of what is in the range, one for each line.
-Range.getBoundingClientRect	The smallest rectangle around what is in the range.
-HTMLImageElement.x	How far the image is from the left of the page.
-HTMLImageElement.y	How far the image is from the top of the page.
 DOMPoint.constructor	Makes a point.
 DOMPoint.fromPoint	Copies a point.
 DOMPoint.x	How far from the left.

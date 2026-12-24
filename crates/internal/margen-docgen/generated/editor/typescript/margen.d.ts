@@ -2822,21 +2822,27 @@ declare module "margen" {
          */
         readonly NODE_INSIDE: 3;
         /**
-         * The `getClientRects` method of `Range`, as the specification defines it.
+         * The rectangles of what is in the range, one for each line.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError`: the layout engine answers for elements only, so far.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Range.html#getClientRects
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getClientRects
          */
         getClientRects(): DOMRectList;
         /**
-         * The `getBoundingClientRect` method of `Range`, as the specification defines it.
+         * The smallest rectangle around what is in the range.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/Range.html#getBoundingClientRect
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getBoundingClientRect
          */
         getBoundingClientRect(): DOMRect;
         /**
@@ -9026,7 +9032,7 @@ declare module "margen" {
     }
 
     /**
-     * The `HTMLImageElement` interface, as the specification defines it.
+     * An `<img>` of the page.
      *
      * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html
      * @see https://html.spec.whatwg.org/#interface-htmlimageelement
@@ -9202,21 +9208,27 @@ declare module "margen" {
          */
         fetchPriority: string;
         /**
-         * The `x` property of `HTMLImageElement`, as the specification defines it.
+         * How far the image is from the left of the page.
          *
          * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#x
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/x
          */
         readonly x: number;
         /**
-         * The `y` property of `HTMLImageElement`, as the specification defines it.
+         * How far the image is from the top of the page.
          *
          * Needs the Layout engine (and Style) in the window.
          *
+         * @throws `DOMException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+         *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#y
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/y
          */
         readonly y: number;
     }

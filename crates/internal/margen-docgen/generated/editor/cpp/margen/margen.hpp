@@ -7208,21 +7208,27 @@ public:
      */
     static constexpr std::uint16_t NODE_INSIDE = 3;
     /**
-     * The `getClientRects` method of `Range`, as the specification defines it.
+     * The rectangles of what is in the range, one for each line.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine answers for elements only, so far.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getClientRects
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getClientRects
      */
     DOMRectList get_client_rects();
     /**
-     * The `getBoundingClientRect` method of `Range`, as the specification defines it.
+     * The smallest rectangle around what is in the range.
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+     *
      * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getBoundingClientRect
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/getBoundingClientRect
      */
     DOMRect get_bounding_client_rect();
     /**
@@ -16553,7 +16559,7 @@ public:
 };
 
 /**
- * The `HTMLImageElement` interface, as the specification defines it.
+ * An `<img>` of the page.
  *
  * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html
  * @see https://html.spec.whatwg.org/#interface-htmlimageelement
@@ -16870,21 +16876,27 @@ public:
      */
     void set_fetch_priority(std::string_view value);
     /**
-     * The `x` property of `HTMLImageElement`, as the specification defines it.
+     * How far the image is from the left of the page.
      *
      * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#x
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/x
      */
     std::int32_t x() const;
     /**
-     * The `y` property of `HTMLImageElement`, as the specification defines it.
+     * How far the image is from the top of the page.
      *
      * Needs the Layout engine (and Style) in the window.
      *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+     *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#y
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/y
      */
     std::int32_t y() const;
 };

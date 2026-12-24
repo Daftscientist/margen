@@ -126,7 +126,7 @@ for (const [language, query, address] of [["python", "get_attribute", "getAttrib
   });
 }
 
-for (const [language, query, title] of [["python", "ModuleNotFoundError", "Install"], ["cpp", "find_package", "CMake"], ["rust", "getBoundingClientRect", "Measure a page"], ["c", "margen_str", "margen_str"], ["c", "margen_last_error_message", "margen_last_error_message"], ["bun", "compile", "One file to ship"], ["python", "libmargen.so: cannot open shared object file: No such file or directory", "Install"], ["python", "add class", "Change a page"], ["c", "margen_element_append_child", "margen_node_append_child"], ["rust", "set_te", "set_text_content"], ["cpp", "text", "text_content"], ["c", "set_text", "margen_node_set_text_content"]]) {
+for (const [language, query, title] of [["python", "ModuleNotFoundError", "Install"], ["cpp", "find_package", "CMake"], ["rust", "getBoundingClientRect", "get_bounding_client_rect"], ["rust", "flex", "Measure boxes"], ["c", "margen_str", "margen_str"], ["c", "margen_last_error_message", "margen_last_error_message"], ["bun", "compile", "One file to ship"], ["python", "libmargen.so: cannot open shared object file: No such file or directory", "Install"], ["python", "add class", "Change a page"], ["c", "margen_element_append_child", "margen_node_append_child"], ["rust", "set_te", "set_text_content"], ["cpp", "text", "text_content"], ["c", "set_text", "margen_node_set_text_content"]]) {
   await visit(`the ${language} search leads from ${query} to ${title}`, PHONE, `${language}/index.html`, async (tab) => {
     await tab.click(".top .find");
     await tab.until("document.querySelector('#search-hits a')");
@@ -138,7 +138,7 @@ for (const [language, query, title] of [["python", "ModuleNotFoundError", "Insta
 await visit("the search says what a language does not have yet", DESK, "python/index.html", async (tab) => {
   await tab.key("/", "Slash", 191);
   await tab.until("document.querySelector('#search-hits a')");
-  await type(tab, "offsetWidth");
+  await type(tab, "requestAnimationFrame");
   await tab.until("document.querySelector('#search-hits a span')?.textContent === 'Not in Python yet'");
   await tab.key("Enter", "Enter", 13);
   await at(tab, "/status.html");

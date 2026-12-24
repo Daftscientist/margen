@@ -6833,7 +6833,7 @@ margen_status margen_html_html_element_set_version(margen_html_html_element* sel
 
 /**
  * @struct margen_html_image_element
- * The `HTMLImageElement` interface, as the specification defines it.
+ * An `<img>` of the page.
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html
  * @see https://html.spec.whatwg.org/#interface-htmlimageelement
