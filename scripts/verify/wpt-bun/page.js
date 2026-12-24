@@ -24,12 +24,13 @@
  *  3. Mutation observers get their records in a microtask, as in a browser (the engine queues them; its C interface has
  *     no event loop to deliver them).
  *  4. Timers, `requestAnimationFrame` and `performance.now()` run on a virtual clock that only moves when nothing else
- *     is left to run, so promise tests and timeouts finish at once and in the same order every time. Frames are 1/60 s
- *     apart. Each moves the window's clock (`margen_window_advance`), which updates the animations and dispatches their
- *     events, and then calls the `requestAnimationFrame` callbacks: the order of a browser's rendering update. Nothing
- *     looks at the real time. The page ends when testharness.js reports completion, when the clock passes the harness
- *     timeout, or when nothing but frames was left for QUIET_MS. `animation.ready` and `animation.finished` are
- *     JavaScript's: animations.js has them.
+ *     is left to run, so promise tests and timeouts finish at once and in the same order every time. Only a script that
+ *     reads `performance.now()` in a loop, to wait, sees it move meanwhile; the frames of that time are left out. Frames
+ *     are 1/60 s apart. Each moves the window's clock (`margen_window_advance`), which updates the animations and
+ *     dispatches their events, and then calls the `requestAnimationFrame` callbacks: the order of a browser's rendering
+ *     update. Nothing looks at the real time. The page ends when testharness.js reports completion, when the clock passes
+ *     the harness timeout, or when nothing but frames was left for QUIET_MS. `animation.ready` and `animation.finished`
+ *     are JavaScript's: animations.js has them.
  *
  * With --trace, every call into Margen's C interface (and every callback out of it, and what only JavaScript did) is
  * written to FILE as JSON lines: the trace the binding replayers read (docs/TESTING.md, "One test suite, five
@@ -47,6 +48,9 @@ const animations = require('./animations.js');
 const STATUS = ['PASS', 'FAIL', 'TIMEOUT', 'NOTRUN', 'PRECONDITION_FAILED'];
 const HARNESS = ['OK', 'ERROR', 'TIMEOUT', 'PRECONDITION_FAILED'];
 const FRAME_MS = 1000 / 60;
+/** After this many reads of `performance.now()` without a turn of the event loop, a script is waiting for it to change. */
+const BUSY_READS = 1000;
+const BUSY_READ_MS = 0.1;
 /** How long a page without a timer or a frame callback may wait, on the virtual clock, for the event of an animation. */
 const QUIET_MS = 10000;
 const ORIGIN = 'http://web-platform.test:8000';
@@ -170,7 +174,8 @@ async function main() {
   for (const [k, v] of Object.entries(props)) {
     Object.defineProperty(g, k, { value: v, writable: true, configurable: true, enumerable: true });
   }
-  g.performance = { now: () => now, timeOrigin: 0, mark() {}, measure() {} };
+  let reads = 0;   // of performance.now() since the event loop last turned
+  g.performance = { now: () => (++reads > BUSY_READS ? now += BUSY_READ_MS : now), timeOrigin: 0, mark() {}, measure() {} };
 
   function addTimer(fn, ms, rest, interval) {
     const id = nextTimer++;
@@ -352,7 +357,8 @@ async function main() {
       if (done) return;
     }
     const last = frame * FRAME_MS;
-    frame++;
+    // The next frame after now: usually the one after the last, and a later one when a script waited in a loop.
+    frame = Math.max(frame + 1, Math.ceil(now / FRAME_MS - 1e-6));
     now = frame * FRAME_MS;
     animationLayer.moveClock(now - last);
     await settle();
@@ -369,6 +375,7 @@ async function main() {
    * observers' records, as a browser's microtask checkpoint does, until neither has anything left.
    */
   async function settle() {
+    reads = 0;
     for (let round = 0; round < 100; round++) {
       await new Promise((resolve) => realSetImmediate(resolve));
       if (!rt.notifyMutationObservers()) break;
