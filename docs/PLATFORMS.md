@@ -12,7 +12,7 @@ Which systems Margen's core runs on, what it needs from them, and how that is ch
 | `thumbv7em-none-eabihf` (Arm Cortex-M4 and M7, no operating system) | yes, as libraries | cannot run there | [What a program still needs](#targets-with-no-operating-system) |
 | `wasm32-unknown-unknown` (WebAssembly, no operating system) | yes, as libraries | cannot run there | The same |
 
-"Core crates" means all 32, C++ included. `stylecompose` and `paintcompose` are among them, but their own build compiles no C++ yet on any system; the engine workflow builds theirs, on Linux ([STATUS.md](STATUS.md)).
+"Core crates" means all 32, C++ included. `paintcompose` is among them, but its own build compiles no C++ yet on any system; the engine workflow builds that C++, on Linux ([STATUS.md](STATUS.md)).
 
 The [Platforms workflow](../.github/workflows/platforms.yml) checks every row. On `main` it builds all 32 crates on all five; on a pull request, the crates that the change can affect, which is all of them when something they share changes. A failure on any system fails the run: no job is allowed to fail. It runs on GitHub's own runners and needs no secret, so it also runs for pull requests from forks.
 
