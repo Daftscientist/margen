@@ -7,12 +7,14 @@
 </p>
 
 <p align="center">
-  <a href="bindings/python/README.md"><img src="docs/assets/readme/python.png" alt="Python" width="66"></a>
-  <a href="bindings/js/README.md"><img src="docs/assets/readme/bun.png" alt="Bun" width="66"></a>
-  <a href="crates/margen/README.md"><img src="docs/assets/readme/rust.png" alt="Rust" width="66"></a>
-  <a href="examples/README.md"><img src="docs/assets/readme/cpp.png" alt="C++" width="66"></a>
-  <a href="examples/README.md"><img src="docs/assets/readme/c.png" alt="C" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/python/"><img src="docs/assets/readme/python.png" alt="Python" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/bun/"><img src="docs/assets/readme/bun.png" alt="Bun" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/rust/"><img src="docs/assets/readme/rust.png" alt="Rust" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/cpp/"><img src="docs/assets/readme/cpp.png" alt="C++" width="66"></a>
+  <a href="https://daftscientist.github.io/margen/c/"><img src="docs/assets/readme/c.png" alt="C" width="66"></a>
 </p>
+
+<p align="center"><a href="https://daftscientist.github.io/margen/"><b>Read the docs</b></a></p>
 
 <p align="center">
   <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github&labelColor=181B17"></a>
@@ -183,7 +185,7 @@ Replayed on 2026-12-23 at commit [`b4f782bf`](https://github.com/Daftscientist/m
 | I want to | Go to |
 |---|---|
 | Copy something that works | [Examples](examples/README.md) |
-| Look up a call | [API reference](docs/reference/README.md) |
+| Learn Margen or look up a call | [The docs](https://daftscientist.github.io/margen/): guides, examples and a full reference for each language |
 | Install it | [Installing](docs/INSTALL.md) |
 | Pick the right crates | [The crates](docs/CRATES.md) |
 | See how it works inside | [Architecture](docs/ARCHITECTURE.md) |
