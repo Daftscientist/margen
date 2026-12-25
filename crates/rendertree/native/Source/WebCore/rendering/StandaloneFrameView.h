@@ -209,7 +209,7 @@ class StandaloneFrameView final : public LocalFrameViewBase {
 public:
     static Ref<StandaloneFrameView> create(Document& document) { return adoptRef(*new StandaloneFrameView(document)); }
 
-    // Takes the size of the document's viewport.
+    // Takes the size of the document's viewport. A render tree that is there already then waits for a layout.
     void updateViewportSize();
 
     // Takes the size of the document, and where it starts: a document that overflows to the left or the top starts before 0.

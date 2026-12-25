@@ -65,6 +65,8 @@ Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-
 
 `paintcompose` joined the workspace on 2026-12-22 in the same way and was measured on its own that day: 6,246 bytes, so its limit is 22,630 bytes. Measure it again when the crate gets its build script.
 
+The renderers and their layout moved into `rendertree` and `boxlayout` after their limits were set, and nothing measured them then. Measured on 2026-12-25 with the Cargo release build of the remote runner: 16,007,308 and 8,098,268 bytes, so the limits are 16,807,674 and 8,503,182 bytes (5% above). `stylecompose` was 1,263,274 bytes, within its limit.
+
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and a [Depot](BUILDING.md#depot-optional) account, with `depot` on the path.

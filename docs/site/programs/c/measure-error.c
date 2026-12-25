@@ -8,7 +8,7 @@ int main(void)
     const margen_engine engines[] = { MARGEN_ENGINE_STYLE, MARGEN_ENGINE_LAYOUT };
     margen_window_init init;
     margen_window_init_default(&init);
-    init.html = S("<!doctype html><div style='display: flex'>Lemon</div>");
+    init.html = S("<!doctype html><div style='content-visibility: auto'>Lemon</div>");
     init.engines = engines;
     init.engine_count = 2;
     margen_window* window = NULL;

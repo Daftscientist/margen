@@ -26,6 +26,7 @@
 #include "StyleImageRenderer.h"
 
 #include "RenderElement.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <WebCore/RenderElementStageClients.h>
 #include <wtf/ZippedRange.h>
 
@@ -84,7 +85,6 @@
 #include "RenderTreeTheme.h"
 #include "RenderTreeBuilderRuby.h"
 #include "RenderView.h"
-#include "RendererFreeDocumentUpdateDriver.h"
 #include "ResolvedStyle.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleEnvironment.h"
@@ -1801,8 +1801,8 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::resolvePseudoElementStyle(c
     std::unique_ptr<Style::ComputedStyle> resolvedStyle;
     if (auto* client = elementStyleClientIfAvailable())
         resolvedStyle = client->resolvePseudoElementStyle(element, pseudoElementRequest, *parentStyle);
-    else if (isRendererFree(document())) {
-        // Without a style composer the document's own resolver styles the tree.
+    else {
+        // A document without a page installs no such client. The answer is the same: that of the element's own resolver.
         if (auto resolved = element->styleResolver().styleForPseudoElement(element, pseudoElementRequest, { parentStyle }))
             resolvedStyle = WTF::move(resolved->style);
     }
@@ -2493,9 +2493,10 @@ void RenderElement::layoutIfNeeded()
     }
     layout();
     if (Style::AnchorPositionEvaluator::isAnchorPositioned(style())) {
-        // Without the style composer nothing resolved the anchors of this box, so there is nothing to follow when they scroll.
         if (auto* client = elementStyleClientIfAvailable())
             client->captureAnchorScrollSnapshots(downcast<RenderBox>(*this));
+        else
+            G4AnchorScrollSnapshots::captureScrollSnapshots(downcast<RenderBox>(*this));
     }
 }
 

@@ -35,16 +35,26 @@ using namespace Style;
 
 namespace {
 
+StyleAnchorDependencyIdentifier newAnchorIdentifier()
+{
+    static StyleAnchorDependencyIdentifier nextIdentifier;
+    RELEASE_ASSERT(nextIdentifier < std::numeric_limits<StyleAnchorDependencyIdentifier>::max() - 1);
+    return ++nextIdentifier;
+}
+
+// Whether the anchor had a box when its elements were placed, and has none any more: it left the document, or is not displayed.
+// The weak pointer of an anchor that was never found has nothing behind it, not even the record of a dead box.
+bool hasLostItsBox(const ResolvedAnchor& anchor)
+{
+    return !anchor.renderer && !anchor.renderer.isHashTableEmptyValue();
+}
+
 StyleAnchorDependencyIdentifier identifierForAnchor(const RenderBoxModelObject& box)
 {
     // Weak keys distinguish reconstruction even when the allocator reuses an
     // address. The lower snapshot map never owns or dereferences a render box.
     static NeverDestroyed<SingleThreadWeakHashMap<const RenderBoxModelObject, StyleAnchorDependencyIdentifier>> identifiers;
-    static StyleAnchorDependencyIdentifier nextIdentifier;
-    return identifiers.get().ensure(box, [] {
-        RELEASE_ASSERT(nextIdentifier < std::numeric_limits<StyleAnchorDependencyIdentifier>::max() - 1);
-        return ++nextIdentifier;
-    }).iterator->value;
+    return identifiers.get().ensure(box, newAnchorIdentifier).iterator->value;
 }
 
 // The live services of one document. Long-lived: owned by the document's style scope, so it refers to the document
@@ -107,9 +117,13 @@ public:
     {
         Vector<StyleAnchorDependencySnapshot> result;
         auto* view = renderViewOf(m_document.get());
-        if (!view || view->anchors().isEmptyIgnoringNullReferences())
+        if (!view)
             return result;
-        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(Style::anchorPositionedToAnchorMap(m_document.get()));
+        auto& anchorPositionedMap = Style::anchorPositionedToAnchorMap(m_document.get());
+        appendLostAnchors(anchorPositionedMap, result);
+        if (view->anchors().isEmptyIgnoringNullReferences())
+            return result;
+        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(anchorPositionedMap);
         for (auto& box : view->anchors()) {
             StyleAnchorDependencySnapshot snapshot;
             snapshot.identifier = identifierForAnchor(box);
@@ -166,6 +180,28 @@ public:
     }
 
 private:
+    // An element whose anchor lost its box has to look for another one, or go where it is without. No box is left to report
+    // that, so the anchor is reported here under a new identifier, which counts as a change. That happens once: resolving the
+    // element's style again also replaces its list of anchors.
+    void appendLostAnchors(const AnchorPositionedToAnchorMap& anchorPositionedMap, Vector<StyleAnchorDependencySnapshot>& result) const
+    {
+        for (auto& [weakStyleable, entry] : anchorPositionedMap) {
+            auto styleable = weakStyleable.styleable();
+            if (!styleable || !entry.anchors.containsIf(hasLostItsBox))
+                continue;
+            RefPtr element = &styleable->element;
+            if (styleable->pseudoElementIdentifier)
+                element = element->pseudoElementIfExists(*styleable->pseudoElementIdentifier);
+            if (!element)
+                continue;
+            retain(*element);
+            StyleAnchorDependencySnapshot snapshot;
+            snapshot.identifier = newAnchorIdentifier();
+            snapshot.dependents.append({ element.get(), { } });
+            result.append(WTF::move(snapshot));
+        }
+    }
+
     static Element* hostElement(Element* element)
     {
         if (auto* pseudo = dynamicDowncast<PseudoElement>(element))

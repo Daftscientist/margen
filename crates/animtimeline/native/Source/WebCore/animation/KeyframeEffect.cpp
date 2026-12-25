@@ -1923,8 +1923,9 @@ const Style::ComputedStyle& KeyframeEffect::currentStyle() const
     if (auto target = targetStyleable()) {
         if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(*target))
             return *boxStyle;
-        // Without a render tree the style of the target is its computed style, when it has been resolved.
-        if (!target->element.document().hasLivingRenderTree()) {
+        // A program made from the crates has nothing that looks at boxes for animations. There, and without a render tree, the
+        // style of the target is its computed style, when it has been resolved.
+        if (Ref document = target->element.document(); !document->hasLivingRenderTree() || !document->windowServices()) {
             if (auto* style = target->element.existingComputedStyle()) {
                 if (!target->pseudoElementIdentifier)
                     return *style;
