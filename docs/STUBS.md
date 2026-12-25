@@ -610,7 +610,7 @@ Per-file licences, `MIT OR Apache-2.0` for the project's own code, the LGPL guid
 
 ## Bindings on the real engine (2026-12-22)
 
-The generated web API is compiled into `domtree`, `markdom` and `cssstyle`; the `margen` crate adds the `Window` and builds `libmargen.so`; Rust, C, C++, Python and Bun have the whole generated API and run two conformance suites against it (34 cases for how a binding behaves, 33 for selectors, text, the tree, styles and the CSS object model), on Depot through `scripts/margen-bindings` and on GitHub's runners in the bindings workflow's engine job ([DECISIONS.md](DECISIONS.md), "the language bindings run on the real engine"). Nothing was stubbed to make them pass. This is what the public API of [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) asks for and the code does not do yet, each with the work that removes it.
+The generated web API is compiled into `domtree`, `markdom` and `cssstyle`; the `margen` crate adds the `Window` and builds `libmargen.so`; Rust, C, C++, Python and Bun have the whole generated API and run two conformance suites against it (34 cases for how a binding behaves, 33 for selectors, text, the tree, styles and the CSS object model), on GitHub's runners in the bindings workflow's engine job ([DECISIONS.md](DECISIONS.md), "the language bindings run on the real engine"). Nothing was stubbed to make them pass. This is what the public API of [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) asks for and the code does not do yet, each with the work that removes it.
 
 | What | Status | Owner |
 |---|---|---|

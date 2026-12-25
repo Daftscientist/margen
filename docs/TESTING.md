@@ -36,7 +36,7 @@ The job is fast enough for every pull request: [BUILDING.md](BUILDING.md#times) 
 
 ## Results
 
-Measured by the engine job on 2026-12-24 (commit `edc1eecd`), except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
+The figures of `main` on 2026-12-25, measured by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
