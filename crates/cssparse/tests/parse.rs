@@ -872,6 +872,7 @@ fn grid_template_needs_a_size_for_every_row_of_areas() {
     );
 }
 
+#[test]
 fn gap_rule_longhands_take_lists_with_repeat() {
     for axis in ["column", "row"] {
         let width = format!("{axis}-rule-width");
@@ -892,6 +893,7 @@ fn gap_rule_longhands_take_lists_with_repeat() {
     }
 }
 
+#[test]
 fn gap_rule_lists_are_kept_as_written() {
     // A repeat count is a number to keep and not an amount of values to make, however large it is.
     assert_round_trips("column-rule-width", &["repeat(2147483647, 1px, 2px)"]);
@@ -899,6 +901,7 @@ fn gap_rule_lists_are_kept_as_written() {
     assert_eq!(parse_value("row-rule-width", &long_list).as_deref(), Some(long_list.as_str()));
 }
 
+#[test]
 fn gap_rule_shorthands_leave_out_initial_parts() {
     for shorthand in ["column-rule", "row-rule", "rule"] {
         assert_serializes(
@@ -917,6 +920,7 @@ fn gap_rule_shorthands_leave_out_initial_parts() {
     }
 }
 
+#[test]
 fn gap_rule_shorthands_fill_in_the_lists_of_their_longhands() {
     let longhands = "column-rule-width: medium, 5px; column-rule-style: solid, none; column-rule-color: red, blue";
     let text = parse_declarations(&format!("row-rule: solid red, 5px blue; {longhands}")).unwrap();
@@ -928,6 +932,7 @@ fn gap_rule_shorthands_fill_in_the_lists_of_their_longhands() {
     assert!(!text.contains("column-rule:"), "{text}");
 }
 
+#[test]
 fn gap_rule_shorthands_for_both_axes() {
     assert_round_trips("rule-width", &["1px", "1px, repeat(auto, 2px)"]);
     assert_round_trips("rule-style", &["solid", "repeat(2, solid, none)"]);
@@ -939,6 +944,7 @@ fn gap_rule_shorthands_for_both_axes() {
     assert_rejects("rule-overlap", &["row", "row-over-column column-over-row"]);
 }
 
+#[test]
 fn gap_rule_insets() {
     for axis in ["column-", "row-", ""] {
         for longhand in ["inset-start", "inset-end"] {
