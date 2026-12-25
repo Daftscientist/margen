@@ -35,7 +35,7 @@ Examples: `css/css-text-decor/text-combine-emphasis.html`, `css/css-text-decor/t
 
 ### Result (`gap-paint-2`, 2026-12-24)
 
-117 of 119 pass with the package's changes outside its paths, 71 without them.
+117 of 119 pass.
 
 Checked causes, and what was done:
 

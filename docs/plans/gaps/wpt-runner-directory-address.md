@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 2 (2 WPT crash tests); the list is [tests/wpt-runner-directory-address.txt](tests/wpt-runner-directory-address.txt) |
+| Tests in this group | 2 (2 WPT crash tests) when it was opened; none left in [tests/wpt-runner-directory-address.txt](tests/wpt-runner-directory-address.txt) |
 | First goal (stage) | harness issue |
 | Crates | - (a test program) |
 | Effort estimate | 0.5 days |
@@ -19,6 +19,12 @@ Examples: `css/css-lists/crashtests/chrome-bug-1377573.html`, `css/css-text/cras
 ### Brief
 
 1. Answer with "not found" when the path is not a regular file.
+
+### Result (`gap-css-f`, 2026-12-24)
+
+All 2 pass.
+
+The cause was right. The file reader of the test programs answers "not found" for anything that is not a regular file.
 
 ### Done when
 

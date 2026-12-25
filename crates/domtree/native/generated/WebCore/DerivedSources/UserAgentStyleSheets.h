@@ -1,6 +1,6 @@
 #include <array>
 namespace WebCore {
-extern const std::array<const char, 19060> counterStylesUserAgentStyleSheet;
+extern const std::array<const char, 19131> counterStylesUserAgentStyleSheet;
 extern const std::array<const char, 0> fullscreenUserAgentStyleSheet;
 extern const std::array<const char, 135> horizontalFormControlsUserAgentStyleSheet;
 extern const std::array<const char, 30916> htmlUserAgentStyleSheet;

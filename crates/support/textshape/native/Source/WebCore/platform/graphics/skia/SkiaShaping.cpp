@@ -50,18 +50,28 @@ FontBackendShapedRun SkiaFontFace::shape(const FontBackendShapingRequest& reques
     auto* font = hbFont();
     RELEASE_ASSERT(font);
 
-    // Kerning is not handled as font features, so only in case it's explicitly disabled
-    // we need to create a new vector to include kern feature.
+    // Some features depend on how the text is set and not on the font's own list. Kerning can be explicitly disabled. For
+    // upright text in vertical lines, https://www.w3.org/TR/css-fonts-4/#default-features requires the vertical
+    // alternates ("vert") and https://www.w3.org/TR/css-fonts-4/#font-kerning-prop vertical kerning ("vkrn") in place of
+    // "kern". HarfBuzz chooses these for a vertical direction only, and vertical text is shaped with a horizontal one.
+    // Glyphs that are set sideways have a face of horizontal orientation. The font's features come last, so that
+    // font-feature-settings overrides these.
     const hb_feature_t* featuresData = m_features.isEmpty() ? nullptr : m_features.span().data();
     unsigned featuresSize = m_features.size();
-    Vector<hb_feature_t> featuresWithKerning;
-    if (!request.enableKerning) {
-        featuresWithKerning.reserveInitialCapacity(featuresSize + 1);
-        static hb_feature_t kernFeature { HB_TAG('k', 'e', 'r', 'n'), 0, 0, static_cast<unsigned>(-1) };
-        featuresWithKerning.append(kernFeature);
-        featuresWithKerning.appendVector(m_features);
-        featuresData = featuresWithKerning.span().data();
-        featuresSize = featuresWithKerning.size();
+    Vector<hb_feature_t> extendedFeatures;
+    bool isUprightInVerticalText = m_metadata.orientation == FontOrientation::Vertical;
+    if (!request.enableKerning || isUprightInVerticalText) {
+        extendedFeatures.reserveInitialCapacity(featuresSize + 3);
+        if (!request.enableKerning || isUprightInVerticalText)
+            extendedFeatures.append({ HB_TAG('k', 'e', 'r', 'n'), 0, 0, static_cast<unsigned>(-1) });
+        if (isUprightInVerticalText) {
+            extendedFeatures.append({ HB_TAG('v', 'e', 'r', 't'), 1, 0, static_cast<unsigned>(-1) });
+            if (request.enableKerning)
+                extendedFeatures.append({ HB_TAG('v', 'k', 'r', 'n'), 1, 0, static_cast<unsigned>(-1) });
+        }
+        extendedFeatures.appendVector(m_features);
+        featuresData = extendedFeatures.span().data();
+        featuresSize = extendedFeatures.size();
     }
 
     static thread_local HbUniquePtr<hb_buffer_t> buffer(hb_buffer_create());

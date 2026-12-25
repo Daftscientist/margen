@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <WebCore/FontCreationContext.h>
 #include <WebCore/SharedBuffer.h>
 #include <WebCore/ShouldLocalizeAxisNames.h>
 #include <WebCore/TextFlags.h>
@@ -94,6 +95,8 @@ struct FontMetadata {
     // The slant of a synthetic oblique in degrees, positive clockwise as in `font-style: oblique <angle>`. Without a
     // synthetic oblique it keeps this value, the angle of `italic` and of `oblique` alone.
     float syntheticObliqueAngle = 14;
+    // From the @font-face rule. Font applies it to the metrics that the face reports.
+    FontMetricsOverride metricsOverride { };
 
     friend bool operator==(const FontMetadata&, const FontMetadata&) = default;
 };

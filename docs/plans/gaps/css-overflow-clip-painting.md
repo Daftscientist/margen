@@ -37,7 +37,7 @@ Examples: `css/css-overflow/clip-008.html`, `css/css-overflow/overflow-clip-marg
 
 ### Result (`gap-paint-2`, 2026-12-24)
 
-25 of 32 pass with the package's changes outside its paths, 3 without them.
+25 of 32 pass.
 
 Checked causes, and what was done:
 
