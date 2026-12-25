@@ -2864,6 +2864,10 @@ ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vecto
     // The blending keyframes are made from the parsed ones at the next style resolution of the target.
     clearBlendingKeyframes();
     invalidate();
+    // The new keyframes may set other properties than the old ones, and an "!important" declaration wins over them: the whole
+    // style of the target has to be made again, not only what the animation adds to it.
+    if (auto target = targetStyleable())
+        protect(target->element)->invalidateStyle();
     return { };
 }
 

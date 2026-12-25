@@ -140,6 +140,28 @@ const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
             doc.document_element().unwrap().set_attribute("data-theme", "dark").unwrap();
             element(doc, "#t").set_inner_html("<section><p><select><option>a</option></select></p></section>").unwrap();
         }),
+    ("an @layer statement in a sheet that was empty",
+        "<style id=order></style><style>@layer a { #t { width: 10px } } @layer b { #t { width: 20px } }</style><div id=t></div>",
+        |doc| element(doc, "#order").set_text_content(Some("@layer b, a;")).unwrap()),
+    ("a custom property that a child inherits explicitly",
+        "<style>@property --l { syntax: '<length>'; inherits: false; initial-value: 5px } #t { --l: inherit; width: var(--l) }</style>\
+         <div id=p style='--l: 10px'><div id=t></div></div>",
+        |doc| element(doc, "#p").set_attribute("style", "--l: 40px").unwrap()),
+    ("an attribute that attr() reads, after a sheet is added",
+        "<style>#t { width: attr(data-w type(<length>)) }</style><div id=t data-w=10px></div>",
+        |doc| {
+            let sheet = doc.create_element("style", None).unwrap();
+            sheet.set_text_content(Some("#u { color: red }")).unwrap();
+            element(doc, "head").append_child(&sheet).unwrap();
+            html_element(doc, "body").offset_width().unwrap();
+            element(doc, "#t").set_attribute("data-w", "30px").unwrap();
+        }),
+    ("hyphenate-limit-lines",
+        "<html lang=en><style>#t { font: 32px/1 monospace; width: 6ch; hyphens: auto; hyphenate-limit-lines: 0 }</style><div id=t>implementation</div>",
+        |doc| element(doc, "#t").set_attribute("style", "hyphenate-limit-lines: no-limit").unwrap()),
+    ("the colour scheme of the page",
+        "<body style='color: CanvasText'>",
+        |doc| element(doc, "head").set_inner_html("<meta name=color-scheme content=dark>").unwrap()),
 ];
 
 /// The geometry of every element, and the computed properties that the pages above change.
