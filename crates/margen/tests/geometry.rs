@@ -504,3 +504,14 @@ fn sizes_from_the_content_and_tables_with_missing_cells() {
     assert_eq!(html_element(&document, "#table").offset_height().unwrap(), 3 * 20 + 4 * 2, "three rows and their shared borders");
     assert_eq!(width("#table"), 2 * 20 + 3 * 2);
 }
+
+#[test]
+fn a_rectangle_has_the_transforms_in_three_dimensions() {
+    let page = "<!doctype html><style>body { margin: 0 } div { width: 200px; height: 200px } .turned { transform: rotateY(-60deg) } \
+        .back { transform: rotateY(60deg) }</style>\
+        <div class=turned style='transform-style: preserve-3d'><div class=back id=space></div></div><div class=turned><div class=back id=flat></div></div>";
+    let window = window(page, LAYOUT);
+    let width = |selector| element(&window.document(), selector).get_bounding_client_rect().unwrap().width();
+    // Turned there and back in the same space it is as wide as it was; flat, each turn halves it.
+    assert_eq!((width("#space").round(), width("#flat").round()), (200.0, 50.0));
+}

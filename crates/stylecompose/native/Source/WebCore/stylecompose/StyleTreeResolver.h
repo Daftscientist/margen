@@ -209,7 +209,6 @@ private:
     Vector<Ref<Scope>, 4> m_scopeStack;
     Vector<Parent, 32> m_parentStack;
     bool m_didSeePendingStylesheet { false };
-    bool m_isFullDocumentStyleRebuild { false };
 
     // States relevant to deferring and resuming descendant resolution.
     // Also see deferDescendantResolution and resumeDescendantResolutionIfNeeded.

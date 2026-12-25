@@ -435,6 +435,10 @@ void RenderTreeUpdater::updateElementRenderer(Element& element, const Style::Ele
     ContentChangeObserver::StyleChangeScope observingScope(m_document, element);
 #endif
 
+    // Code that runs while styles are resolved may ask for the computed style of an element (a <select> that looks at its
+    // popover, a keyframe effect). It is made from ancestors whose new styles are not here yet, and kept: drop it now.
+    element.resetComputedStyle();
+
     auto elementUpdateStyle = Style::ComputedStyle::cloneIncludingPseudoElements(*elementUpdate.style);
 
     bool shouldTearDownRenderers = [&]() {

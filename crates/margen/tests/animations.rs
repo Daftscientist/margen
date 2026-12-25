@@ -145,6 +145,18 @@ fn animations_run_in_a_window_with_layout() {
     }
 }
 
+#[test]
+fn an_animation_can_take_an_element_away_and_bring_it_back() {
+    let all = &[Engine::Style, Engine::Layout, Engine::Animations];
+    let w = window("<!doctype html><style>@keyframes come { from { display: none } to { display: flex } } #a { animation: come 1s linear }</style><div id=a>x</div>", all);
+    let boxes = || element(&w, "#a").get_client_rects().unwrap().length();
+    assert_eq!((value(&w, "#a", "display").as_str(), boxes()), ("none", 0));
+    w.advance(500.0).unwrap();
+    assert_eq!((value(&w, "#a", "display").as_str(), boxes()), ("flex", 1));
+    w.advance(500.0).unwrap();
+    assert_eq!((value(&w, "#a", "display").as_str(), boxes()), ("block", 1));
+}
+
 /// The animation layer is part of the library, and must not hold a value back in a window that has no clock.
 #[test]
 fn a_window_with_layout_alone_changes_at_once() {
