@@ -75,6 +75,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyPositionTryFallbacks:
     case CSSPropertyID::CSSPropertyResize:
     case CSSPropertyID::CSSPropertyRotate:
+    case CSSPropertyID::CSSPropertyRowRuleStyle:
     case CSSPropertyID::CSSPropertyScale:
     case CSSPropertyID::CSSPropertyScrollMarkerGroup:
     case CSSPropertyID::CSSPropertyScrollSnapAlign:
@@ -122,6 +123,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyBackgroundBlendMode:
     case CSSPropertyID::CSSPropertyColorScheme:
     case CSSPropertyID::CSSPropertyColumnGap:
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
     case CSSPropertyID::CSSPropertyContainerType:
     case CSSPropertyID::CSSPropertyContent:
     case CSSPropertyID::CSSPropertyContinue:
@@ -156,6 +159,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyPositionAnchor:
     case CSSPropertyID::CSSPropertyPositionTryOrder:
     case CSSPropertyID::CSSPropertyRowGap:
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
     case CSSPropertyID::CSSPropertyScrollSnapStop:
     case CSSPropertyID::CSSPropertySpeakAs:
     case CSSPropertyID::CSSPropertyTimelineTriggerActivationRangeEnd:
@@ -315,6 +320,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyColumnRuleWidth:
     case CSSPropertyID::CSSPropertyFontSize:
     case CSSPropertyID::CSSPropertyOutlineWidth:
+    case CSSPropertyID::CSSPropertyRowRuleWidth:
         return CSSValueMedium;
     case CSSPropertyID::CSSPropertyTextOrientation:
         return CSSValueMixed;
@@ -422,6 +428,7 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyBorderTopColor:
     case CSSPropertyID::CSSPropertyColumnRuleColor:
     case CSSPropertyID::CSSPropertyOutlineColor:
+    case CSSPropertyID::CSSPropertyRowRuleColor:
     case CSSPropertyID::CSSPropertyTextDecorationColor:
     case CSSPropertyID::CSSPropertyTextEmphasisColor:
     case CSSPropertyID::CSSPropertyWebkitTextFillColor:
@@ -435,6 +442,10 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyBorderStartStartRadius:
     case CSSPropertyID::CSSPropertyBorderTopLeftRadius:
     case CSSPropertyID::CSSPropertyBorderTopRightRadius:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
     case CSSPropertyID::CSSPropertyCx:
     case CSSPropertyID::CSSPropertyCy:
     case CSSPropertyID::CSSPropertyMarginBlockEnd:
@@ -459,6 +470,10 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
     case CSSPropertyID::CSSPropertyPaddingRight:
     case CSSPropertyID::CSSPropertyPaddingTop:
     case CSSPropertyID::CSSPropertyR:
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
     case CSSPropertyID::CSSPropertyScrollMarginBlockEnd:
     case CSSPropertyID::CSSPropertyScrollMarginBlockStart:
     case CSSPropertyID::CSSPropertyScrollMarginBottom:
@@ -527,6 +542,8 @@ static constexpr InitialValue initialValueForLonghand(CSSPropertyID longhand)
         return CSSValueEconomy;
     case CSSPropertyID::CSSPropertyRubyAlign:
         return CSSValueSpaceAround;
+    case CSSPropertyID::CSSPropertyRuleOverlap:
+        return CSSValueRowOverColumn;
     case CSSPropertyID::CSSPropertyScrollTimelineAxis:
     case CSSPropertyID::CSSPropertyViewTimelineAxis:
         return CSSValueBlock;

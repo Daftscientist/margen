@@ -218,6 +218,7 @@ static bool isValueOutOfRangeForProperty(CSSPropertyID propertyID, double value,
     case CSSPropertyPerspective:
     case CSSPropertyR:
     case CSSPropertyRowGap:
+    case CSSPropertyRowRuleWidth:
     case CSSPropertyRx:
     case CSSPropertyRy:
     case CSSPropertyScrollPaddingBlockEnd:
@@ -292,6 +293,7 @@ static CSS::Range NODELETE rangeForProperty(CSSPropertyID propertyID, CSSUnitTyp
     case CSSPropertyPerspective:
     case CSSPropertyR:
     case CSSPropertyRowGap:
+    case CSSPropertyRowRuleWidth:
     case CSSPropertyRx:
     case CSSPropertyRy:
     case CSSPropertyScrollPaddingBlockEnd:

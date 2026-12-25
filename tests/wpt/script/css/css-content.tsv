@@ -8,18 +8,8 @@ inheritance.html	2/6	U5wif0WG
 	F	Property bookmark-level …l value none~bSRn
 	F	Property bookmark-state does not inherit
 	F	Property bookmark-state …l value open~dXZ-
-parsing/content-computed.html	40/51	2FBx3aan3cQp4HZC5AtU6J4u7SDM8_hEAfeUCI3nEO8nEPNNEfimEoDTF0uKFITYGXVEIaPJKaPxNUdpOtFXRFI8RgR2SxlhTeq3Tkw3XjsEYbGXZGES_LP-chn6eWlGeySIg8E-hDFHjFjFnfR8pviRr6zauXfL
-	F	Property content value '… "alt text"'~VbwH
-	F	Property content value '… "alt text"'~Wp_4
-	F	Property content value '… "alt text"'~YuY1
-	F	Property content value '… "alt text"'~gQUD
-	F	Property content value '… "alt text"'~mEe0
-	F	Property content value '…bolic "a"))'~baD7
-	F	Property content value '…c "a" "b"))'~IrK2
-	F	Property content value '…fixed "a"))'~MkD8
+parsing/content-computed.html	50/51	-w5Z2FBx3aan3cQp4HZC5AtU6J4u7SDM8_hEAfeUCI3nEO8nEPNNEfimEoDTF0uKFITYGXVEIaPJIrK2KaPxMkD8NUdpOtFXQGmZRFI8RgR2SxlhTeq3Tkw3VbwHWp_4XjsEYbGXYuY1ZGES_LP-baD7chn6eWlGeySIg8E-gQUDhDFHjFjFmEe0nfR8pviRr6zauXfL
 	F	Property content value '…g - 10deg))'~ujY6
-	F	Property content value '…mbols("a"))'~-w5Z
-	F	Property content value '…yclic "a"))'~QGmZ
 parsing/content-counter-valid.html	0/3	QvhX_3ZKoaCc
 parsing/content-invalid.html	84/84	
 	+	-D6r
@@ -69,25 +59,7 @@ parsing/content-invalid.html	84/84
 	+	w7-Xg7L
 	+	xqkE
 	+	z4km6Ya
-parsing/content-valid.html	46/64	0VUA2stw4CDs4Xby5Axe6Qt67ei6Bk3nDTOWEdtGG3pMGWzoHqNPKOm1Kj0pPk7sPlX_QJPGRzZfSbRbTgJjVvamWjkQYb7pYhL4ZanRggB6hG91hQG4hfbFi8R6ja0TmPOCpDIOqc2Ir3ATrWrcriUyrsvNsdcotl_OuUpPvigiyZ4Vyj89z567
-	F	e.style['content'] = "co…operty value~99Aa
-	F	e.style['content'] = "co…operty value~AEfX
-	F	e.style['content'] = "co…operty value~ELuk
-	F	e.style['content'] = "co…operty value~MDOy
-	F	e.style['content'] = "co…operty value~MNkC
-	F	e.style['content'] = "co…operty value~Mo5X
-	F	e.style['content'] = "co…operty value~Pdro
-	F	e.style['content'] = "co…operty value~R_dF
-	F	e.style['content'] = "co…operty value~ahBU
-	F	e.style['content'] = "co…operty value~bZpe
-	F	e.style['content'] = "co…operty value~cJwt
-	F	e.style['content'] = "co…operty value~cYyR
-	F	e.style['content'] = "co…operty value~eCFI
-	F	e.style['content'] = "co…operty value~sWLU
-	F	e.style['content'] = "co…operty value~vGDs
-	F	e.style['content'] = "co…operty value~x9Cq
-	F	e.style['content'] = "co…operty value~yAxZ
-	F	e.style['content'] = "co…operty value~yvGt
+parsing/content-valid.html	64/64	0VUA2stw4CDs4Xby5Axe6Qt67ei699AaAEfXBk3nDTOWELukEdtGG3pMGWzoHqNPKOm1Kj0pMDOyMNkCMo5XPdroPk7sPlX_QJPGR_dFRzZfSbRbTgJjVvamWjkQYb7pYhL4ZanRahBUbZpecJwtcYyReCFIggB6hG91hQG4hfbFi8R6ja0TmPOCpDIOqc2Ir3ATrWrcriUyrsvNsWLUsdcotl_OuUpPvGDsvigix9CqyAxZyZ4Vyj89yvGtz567
 parsing/quotes-computed.html	7/9	4gzL6yyHLw0ENtdEXEE3kKnEpXTx
 	F	Property quotes value 'Match-Parent'
 	F	Property quotes value 'match-parent'

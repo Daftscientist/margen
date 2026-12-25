@@ -97,11 +97,21 @@ class FlexFormattingContext {
 public:
     FlexFormattingContext(RenderFlexibleBox&);
 
+    // A flex line as it was laid out, for the gaps of the container.
+    struct UsedFlexLine {
+        // Counted from the edge of the container where its first line is, unless the lines are reversed.
+        LayoutUnit crossStart;
+        LayoutUnit crossSize;
+        Vector<CheckedRef<RenderBox>> items;
+    };
+
     struct Result {
         std::optional<LayoutUnit> alignContentStartOverflow;
         LayoutUnit justifyContentStartOverflow;
         size_t numberOfFlexItemsOnFirstLine { 0 };
         size_t numberOfFlexItemsOnLastLine { 0 };
+        // Only for a container that has rules in its gaps or is inside columns.
+        Vector<UsedFlexLine> usedFlexLines;
     };
     Result layout(FlexLayoutItems&);
 

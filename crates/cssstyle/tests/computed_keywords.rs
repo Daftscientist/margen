@@ -235,3 +235,46 @@ fn text_overflow_keeps_its_string() {
 fn size_sets_width_and_height() {
     check(&[("size", "10px 20px", "10px 20px"), ("size", "1em", "40px"), ("size", "auto", "auto")]);
 }
+
+#[test]
+fn gap_rule_lists_are_computed_value_by_value() {
+    check(&[
+        ("column-rule-width", "medium", "3px"),
+        // The style does not change the computed width any more.
+        ("column-rule-width", "1em, thin, repeat(2, 5.7px)", "40px, 1px, repeat(2, 5px)"),
+        ("row-rule-width", "repeat(calc(5 + 3), 1px)", "repeat(8, 1px)"),
+        ("row-rule-width", "repeat(1, 1px, thick), 2px", "repeat(1, 1px, 5px), 2px"),
+        ("row-rule-width", "repeat(auto, 1px, thick), 2px", "repeat(auto, 1px, 5px), 2px"),
+        ("column-rule-style", "solid, repeat(3, none, double)", "solid, repeat(3, none, double)"),
+        ("row-rule-color", "red, repeat(auto, currentcolor)", "rgb(255, 0, 0), repeat(auto, rgb(0, 0, 0))"),
+        ("rule-break", "intersection", "intersection"),
+        ("rule-overlap", "column-over-row", "column-over-row"),
+        ("column-rule-visibility-items", "between", "between"),
+    ]);
+}
+
+#[test]
+fn gap_rule_shorthands_have_a_computed_value() {
+    check(&[
+        ("column-rule", "medium none", "3px rgb(0, 0, 0)"),
+        ("column-rule", "10px solid red", "10px solid rgb(255, 0, 0)"),
+        ("row-rule", "red, repeat(2, solid)", "3px rgb(255, 0, 0), repeat(2, 3px solid rgb(0, 0, 0))"),
+        ("rule", "1px solid red", "1px solid rgb(255, 0, 0)"),
+        ("rule", "repeat(1, 1px solid red)", "repeat(1, 1px solid rgb(255, 0, 0))"),
+        // One axis on its own leaves nothing to say about both.
+        ("rule-width", "4px", "4px"),
+        ("rule-inset", "1em", "40px"),
+        ("rule-inset", "1em 10%", "40px 10% / 40px 10%"),
+        ("column-rule-inset-cap", "1px overlap-join", "1px overlap-join"),
+        ("column-rule-inset-cap", "calc(1px + 50%) calc(1px + 50%)", "calc(50% + 1px)"),
+        ("row-rule-inset-start", "-5px", "-5px"),
+    ]);
+}
+
+#[test]
+fn a_huge_repeat_count_is_only_a_number() {
+    check(&[
+        ("column-rule-width", "repeat(2147483647, 1px, 2px)", "repeat(2147483647, 1px, 2px)"),
+        ("column-rule-color", "repeat(99999999, red), blue", "repeat(99999999, rgb(255, 0, 0)), rgb(0, 0, 255)"),
+    ]);
+}

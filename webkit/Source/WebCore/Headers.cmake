@@ -1966,6 +1966,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/line/G4InlineTextBoxStyle.h
     rendering/anchors/G4AnchorGeometry.h
     rendering/anchors/G4AnchorScrollSnapshots.h
+    rendering/gaps/GapRuleGeometry.h
+    rendering/gaps/RenderGapRules.h
     rendering/grid/G4GridPositionsResolver.h
 
     rendering/line/LineWidth.h
@@ -2077,6 +2079,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleAnimationInputs.h
     style/StyleChange.h
     style/StyleColorResolver.h
+    style/StyleGapRuleColorResolver.h
     style/StyleContainmentChecker.h
     style/StyleContainmentCheckerInlines.h
     style/StyleCustomProperty.h
@@ -2132,6 +2135,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/computed/data/StyleMarqueeData.h
     style/computed/data/StyleMaskBorderData.h
     style/computed/data/StyleMultiColumnData.h
+    style/computed/data/StyleGapRuleData.h
     style/computed/data/StyleNonInheritedData.h
     style/computed/data/StyleNonInheritedMiscData.h
     style/computed/data/StyleNonInheritedRareData.h
@@ -2156,6 +2160,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/align/StyleAlignSelf.h
     style/values/align/StyleBaselineAlignmentPreference.h
     style/values/align/StyleGapGutter.h
+    style/values/gaps/StyleGapRules.h
     style/values/align/StyleJustifyContent.h
     style/values/align/StyleJustifyItems.h
     style/values/align/StyleJustifySelf.h

@@ -148,6 +148,27 @@ enum class ColumnWrap : uint8_t {
     Wrap
 };
 
+// https://drafts.csswg.org/css-gaps-1/#break
+enum class RuleBreak : uint8_t {
+    None,
+    Normal,
+    Intersection
+};
+
+// https://drafts.csswg.org/css-gaps-1/#visibility
+enum class RuleVisibilityItems : uint8_t {
+    All,
+    Around,
+    Between,
+    Normal
+};
+
+// https://drafts.csswg.org/css-gaps-1/#overlap
+enum class RuleOverlap : bool {
+    RowOverColumn,
+    ColumnOverRow
+};
+
 enum class ColumnSpan : bool {
     None,
     All
@@ -1286,6 +1307,9 @@ WTF::TextStream& operator<<(WTF::TextStream&, PseudoElementType);
 WTF::TextStream& operator<<(WTF::TextStream&, QuoteType);
 WTF::TextStream& operator<<(WTF::TextStream&, ReflectionDirection);
 WTF::TextStream& operator<<(WTF::TextStream&, RubyPosition);
+WTF::TextStream& operator<<(WTF::TextStream&, RuleBreak);
+WTF::TextStream& operator<<(WTF::TextStream&, RuleOverlap);
+WTF::TextStream& operator<<(WTF::TextStream&, RuleVisibilityItems);
 WTF::TextStream& operator<<(WTF::TextStream&, RubyAlign);
 WTF::TextStream& operator<<(WTF::TextStream&, RubyOverhang);
 WTF::TextStream& operator<<(WTF::TextStream&, ScrollSnapAxis);

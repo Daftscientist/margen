@@ -112,6 +112,7 @@ public:
     static void applyInitialBorderLeftWidth(BuilderState&);
     static void applyInitialOutlineWidth(BuilderState&);
     static void applyInitialColumnRuleWidth(BuilderState&);
+    static void applyInitialRowRuleWidth(BuilderState&);
     static void applyInitialColor(BuilderState&);
 
     // Custom handling of value setting only.
@@ -712,9 +713,17 @@ inline void BuilderCustom::applyInitialOutlineWidth(BuilderState& builderState)
 inline void BuilderCustom::applyInitialColumnRuleWidth(BuilderState& builderState)
 {
     if (!builderState.cssToLengthConversionData().evaluationTimeZoomEnabled())
-        builderState.style().setColumnRuleWidth(LineWidth::snapLengthAsBorderWidth(3.0f * builderState.style().usedZoom(), builderState.style().deviceScaleFactor()));
+        builderState.style().setColumnRuleWidth(LineWidth { LineWidth::snapLengthAsBorderWidth(3.0f * builderState.style().usedZoom(), builderState.style().deviceScaleFactor()) });
     else
         builderState.style().setColumnRuleWidth(ComputedStyle::initialColumnRuleWidth());
+}
+
+inline void BuilderCustom::applyInitialRowRuleWidth(BuilderState& builderState)
+{
+    if (!builderState.cssToLengthConversionData().evaluationTimeZoomEnabled())
+        builderState.style().setRowRuleWidth(LineWidth { LineWidth::snapLengthAsBorderWidth(3.0f * builderState.style().usedZoom(), builderState.style().deviceScaleFactor()) });
+    else
+        builderState.style().setRowRuleWidth(ComputedStyle::initialRowRuleWidth());
 }
 
 inline void BuilderCustom::applyInitialFontSize(BuilderState& builderState)

@@ -38,7 +38,8 @@ class FlexLayout {
 public:
     FlexLayout(RenderFlexibleBox&);
 
-    void layout(RelayoutChildren);
+    // Returns the flex lines if the container has rules in its gaps or is inside columns.
+    Vector<WebCore::FlexFormattingContext::UsedFlexLine> layout(RelayoutChildren);
 
     std::optional<LayoutUnit> firstLineBaseline() const;
     std::optional<LayoutUnit> lastLineBaseline() const;

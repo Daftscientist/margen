@@ -113,7 +113,12 @@ constexpr LineWidth ComputedStyleProperties::initialBorderTopWidth()
     return LineWidth { 3.0f };
 }
 
-constexpr LineWidth ComputedStyleProperties::initialColumnRuleWidth()
+inline GapRuleWidths ComputedStyleProperties::initialColumnRuleWidth()
+{
+    return LineWidth { 3.0f };
+}
+
+inline GapRuleWidths ComputedStyleProperties::initialRowRuleWidth()
 {
     return LineWidth { 3.0f };
 }
