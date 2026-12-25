@@ -687,6 +687,7 @@ void RenderTreeBuilder::normalizeTreeAfterStyleChange(RenderElement& renderer, S
                     move(downcast<RenderBoxModelObject>(parent), *previousSibling, renderer, RenderTreeBuilder::NormalizeAfterInsertion::No);
             }
         }
+        joinInlineContentAround(renderer);
     }
 
     handleFragmentedFlowStateChange();
@@ -837,6 +838,43 @@ void RenderTreeBuilder::removeAnonymousWrappersForInlineChildrenIfNeeded(RenderE
         if (auto* block = dynamicDowncast<RenderBlock>(*current); block && block->isAnonymousBlock())
             blockBuilder().dropAnonymousBoxChild(*blockParent, *block);
     }
+}
+
+// A block between inline content splits it into two anonymous blocks. When the block leaves the flow, the content is on the same lines again, with the box in
+// the middle of it. That is where Block::attach() puts such a box in a new tree.
+void RenderTreeBuilder::joinInlineContentAround(RenderElement& outOfFlowBox)
+{
+    auto anonymousBlockWithInlineContent = [](RenderObject* renderer) -> RenderBlockFlow* {
+        auto* block = dynamicDowncast<RenderBlockFlow>(renderer);
+        return block && block->isAnonymousBlock() && !block->isRenderFragmentedFlow() && block->firstChild() && block->childrenInline() ? block : nullptr;
+    };
+
+    // A float is in the block before it already.
+    CheckedPtr contentBefore = anonymousBlockWithInlineContent(outOfFlowBox.parent());
+    bool isInContentBefore = contentBefore;
+    if (isInContentBefore && outOfFlowBox.nextSibling())
+        return;
+    if (!isInContentBefore)
+        contentBefore = anonymousBlockWithInlineContent(outOfFlowBox.previousSibling());
+    if (!contentBefore)
+        return;
+    CheckedPtr container = dynamicDowncast<RenderBlockFlow>(contentBefore->parent());
+    if (!container || !container->canDropAnonymousBlockChild())
+        return;
+
+    if (!isInContentBefore)
+        move(*container, *contentBefore, outOfFlowBox, NormalizeAfterInsertion::No);
+    while (CheckedPtr next = dynamicDowncast<RenderBox>(contentBefore->nextSibling())) {
+        if (!next->isFloatingOrOutOfFlowPositioned())
+            break;
+        move(*container, *contentBefore, *next, NormalizeAfterInsertion::No);
+    }
+    if (auto* contentAfter = anonymousBlockWithInlineContent(contentBefore->nextSibling())) {
+        moveAllChildrenIncludingFloats(*contentAfter, *contentBefore, NormalizeAfterInsertion::No);
+        contentAfter->invalidateLineLayout(RenderBlockFlow::InvalidationReason::InternalMove);
+        destroy(*contentAfter, CanCollapseAnonymousBlock::No);
+    }
+    contentBefore->setNeedsLayoutAndInvalidateContentLogicalWidths();
 }
 
 void RenderTreeBuilder::childFlowStateChangesAndNoLongerAffectsParentBlock(RenderElement& child)
