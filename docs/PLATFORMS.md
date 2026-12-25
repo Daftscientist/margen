@@ -77,7 +77,7 @@ export CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_RUSTDOCFLAGS="-Clink-arg=-Wl,-Xlin
 
 **What it means for you.**
 
-- The link of `margen.dll` names 45 missing functions (December 2026), among them the pasteboard's, the drag image's and those that measure SVG text. The linker reports them as warnings and leaves the calls to them pointing at nothing. **A program that did reach such a call would crash.**
+- The link of `margen.dll` names 24 missing functions (December 2026), most of them the pasteboard's and the drag image's. The linker reports them as warnings and leaves the calls to them pointing at nothing. **A program that did reach such a call would crash.**
 - We expect that none can be reached: the same code on Linux links with every missing function an error. On Windows nothing checks it except the tests, which pass.
 - A function that is missing by mistake does not fail the Windows build either. The Linux and macOS builds are the ones that catch it. When something crashes on Windows only, look for "undefined symbol" in the build's output first.
 
