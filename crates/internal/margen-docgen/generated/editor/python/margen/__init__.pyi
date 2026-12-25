@@ -2590,7 +2590,9 @@ class Range(AbstractRange):
     def expand(self, unit: str | None = None) -> None:
         """Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
 
-        Not finished: it answers without the layout, also in a window with the Layout engine.
+        Needs the Layout engine (and Style) in the window.
+
+        Note: in a window without the layout engine there are no words and lines to find, and this fails with a `TypeError`.
 
         See: https://daftscientist.github.io/margen/python/reference/Range.html#expand
         See: https://dom.spec.whatwg.org/#dom-range-expand
@@ -2613,7 +2615,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: the layout engine answers for elements only, so far.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         See: https://daftscientist.github.io/margen/python/reference/Range.html#getClientRects
         See: https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
@@ -2625,7 +2627,7 @@ class Range(AbstractRange):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: the layout engine answers for elements only, so far.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         See: https://daftscientist.github.io/margen/python/reference/Range.html#getBoundingClientRect
         See: https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
@@ -3777,11 +3779,13 @@ class Document(Node):
         """The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
         there. The point is in CSS pixels from the top left of the viewport.
 
-        Not finished: it answers without the layout, also in a window with the Layout engine.
+        Needs the Layout engine (and Style) in the window.
 
         Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
 
         Returns: a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+
+        Raises: for a point in the viewport, `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -3864,7 +3868,7 @@ class Document(Node):
 
         Returns: null for a point outside the viewport.
 
-        Raises: `margen.NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+        Raises: for a point in the viewport, `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -4581,7 +4585,7 @@ class Document(Node):
 
         Returns: the element, or null if the point is outside the viewport.
 
-        Raises: `margen.NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+        Raises: for a point in the viewport, `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -4600,7 +4604,7 @@ class Document(Node):
 
         Returns: a list of elements; empty if the point is outside the viewport.
 
-        Raises: `margen.NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+        Raises: for a point in the viewport, `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5479,15 +5483,13 @@ class Element(Node):
         ...
     def get_client_rects(self) -> DOMRectList:
         """The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
-        for an inline element that wraps.
+        for an inline element that wraps. A `transform` counts: a box scaled to double size has a rectangle twice as large.
 
         Needs the Layout engine (and Style) in the window.
 
-        Note: transforms are not applied: a rectangle is where the box is before its `transform`.
-
         Returns: a `DOMRectList`; empty for an element with no box.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5501,15 +5503,13 @@ class Element(Node):
         ...
     def get_bounding_client_rect(self) -> DOMRect:
         """The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-        viewport.
+        viewport. A `transform` counts: a box scaled to double size has a rectangle twice as large.
 
         Needs the Layout engine (and Style) in the window.
 
-        Note: transforms are not applied: it is where the box is before its `transform`.
-
         Returns: a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5530,7 +5530,7 @@ class Element(Node):
 
         Returns: true if the element is visible by the checks asked for.
 
-        Raises: `margen.NotSupportedError`: the layout engine does not answer it yet.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5725,7 +5725,7 @@ class Element(Node):
 
         Returns: the width; the same as `clientWidth` when nothing overflows.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5745,7 +5745,7 @@ class Element(Node):
 
         Returns: the height; the same as `clientHeight` when nothing overflows.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5765,7 +5765,7 @@ class Element(Node):
 
         Returns: the border width; 0 for inline elements.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5785,7 +5785,7 @@ class Element(Node):
 
         Returns: the width; 0 for inline elements.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5806,7 +5806,7 @@ class Element(Node):
 
         Returns: the width; 0 for inline elements and elements with no box.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -5827,7 +5827,7 @@ class Element(Node):
 
         Returns: the height; 0 for inline elements and elements with no box.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -7463,7 +7463,9 @@ class HTMLElement(Element):
         white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
         elements.
 
-        Not finished: it answers without the layout, also in a window with the Layout engine.
+        Needs the Layout engine (and Style) in the window.
+
+        Note: in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
 
         Note: `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
 
@@ -7620,7 +7622,9 @@ class HTMLElement(Element):
         """Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
         text.
 
-        Not finished: it answers without the layout, also in a window with the Layout engine.
+        Needs the Layout engine (and Style) in the window.
+
+        Note: in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
 
         Returns: the rendered text, as `innerText`.
 
@@ -7667,7 +7671,7 @@ class HTMLElement(Element):
 
         Returns: that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -7690,7 +7694,7 @@ class HTMLElement(Element):
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -7711,7 +7715,7 @@ class HTMLElement(Element):
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -7732,7 +7736,7 @@ class HTMLElement(Element):
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -7753,7 +7757,7 @@ class HTMLElement(Element):
 
         Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         Example:
         ```python
@@ -9885,7 +9889,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#x
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
@@ -9898,7 +9902,7 @@ class HTMLImageElement(HTMLElement):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+        Raises: `margen.NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
         See: https://daftscientist.github.io/margen/python/reference/HTMLImageElement.html#y
         See: https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y

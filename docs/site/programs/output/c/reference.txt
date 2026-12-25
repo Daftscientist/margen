@@ -693,9 +693,10 @@ done
 == Document.captureEvents
 done
 == Document.caretPositionFromPoint
-! Document.caretPositionFromPoint is not supported yet: the Layout engine does not find what is at a point
+position = margen_caret_position
+done
 == Document.caretRangeFromPoint
-range = NULL
+range = margen_range
 done
 == Document.characterSet
 encoding = "UTF-8"
@@ -783,9 +784,11 @@ done
 host = ""
 done
 == Document.elementFromPoint
-! Document.elementFromPoint is not supported yet: the Layout engine does not find what is at a point
+hit = <p>
+done
 == Document.elementsFromPoint
-! Document.elementsFromPoint is not supported yet: the Layout engine does not find what is at a point
+stack = 4 items
+done
 == Document.embeds
 embeds = margen_html_collection
 done
@@ -1041,7 +1044,8 @@ done
 == Element.before
 done
 == Element.checkVisibility
-! Element.checkVisibility is not supported yet: the Layout engine does not answer visibility checks
+visible = true
+done
 == Element.childElementCount
 count = 3
 done
@@ -1612,7 +1616,7 @@ done
 inert = false
 done
 == HTMLElement.innerText
-text = "3Buy"
+text = "3"
 done
 == HTMLElement.inputMode
 mode = ""
@@ -1642,7 +1646,7 @@ done
 width = 224
 done
 == HTMLElement.outerText
-text = "3Buy"
+text = "3"
 done
 == HTMLElement.popover
 kind = NULL
@@ -1860,9 +1864,11 @@ done
 width = 80
 done
 == HTMLImageElement.x
-! HTMLImageElement.x is not supported yet: the Layout engine does not answer the position of an image; use getBoundingClientRect()
+x = 32
+done
 == HTMLImageElement.y
-! HTMLImageElement.y is not supported yet: the Layout engine does not answer the position of an image; use getBoundingClientRect()
+y = 62
+done
 == HTMLInputElement.accept
 accept = "image/*"
 done
@@ -2984,9 +2990,11 @@ done
 result = #document-fragment
 done
 == Range.getBoundingClientRect
-! Range.getBoundingClientRect is not supported yet: the Layout engine does not answer the rectangles of a range
+around = margen_dom_rect
+done
 == Range.getClientRects
-! Range.getClientRects is not supported yet: the Layout engine does not answer the rectangles of a range
+rects = margen_dom_rect_list
+done
 == Range.insertNode
 done
 == Range.intersectsNode
@@ -3035,9 +3043,9 @@ done
 delegates_focus = false
 done
 == ShadowRoot.elementFromPoint
-! ShadowRoot.elementFromPoint is not supported yet: the Layout engine does not find what is at a point
+! ShadowRoot.elementFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
 == ShadowRoot.elementsFromPoint
-! ShadowRoot.elementsFromPoint is not supported yet: the Layout engine does not find what is at a point
+! ShadowRoot.elementsFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
 == ShadowRoot.getHTML
 result = "<slot name=\"label\"></slot>"
 done

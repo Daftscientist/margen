@@ -359,9 +359,8 @@ class Engine(Common):
     def test_a_page_is_freed(self):
         self.assertEqual(self.left_behind("<p class=a>", "document.query_selector_all('p.a')[0]"), 0)
 
-    @unittest.expectedFailure
     def test_a_page_with_a_title_is_freed(self):
-        """docs/STUBS.md, "A page with a title is never freed"."""
+        """The task that announces the title goes with the window."""
         self.assertEqual(self.left_behind("<title>Users</title><p>", "document.body"), 0)
 
     @unittest.expectedFailure

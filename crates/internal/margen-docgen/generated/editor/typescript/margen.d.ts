@@ -2779,7 +2779,9 @@ declare module "margen" {
         /**
          * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
          *
-         * Not finished: it answers without the layout, also in a window with the Layout engine.
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * Note: in a window without the layout engine there are no words and lines to find, and this fails with a `TypeError`.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Range.html#expand
          * @see https://dom.spec.whatwg.org/#dom-range-expand
@@ -2826,7 +2828,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Range.html#getClientRects
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
@@ -2838,7 +2840,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Range.html#getBoundingClientRect
          * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
@@ -3955,11 +3957,13 @@ declare module "margen" {
          * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
          * there. The point is in CSS pixels from the top left of the viewport.
          *
-         * Not finished: it answers without the layout, also in a window with the Layout engine.
+         * Needs the Layout engine (and Style) in the window.
          *
          * Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
          *
          * @returns a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+         *
+         * @throws for a point in the viewport, `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -4038,7 +4042,7 @@ declare module "margen" {
          *
          * @returns null for a point outside the viewport.
          *
-         * @throws `DOMException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+         * @throws for a point in the viewport, `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -4702,7 +4706,7 @@ declare module "margen" {
          *
          * @returns the element, or null if the point is outside the viewport.
          *
-         * @throws `DOMException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+         * @throws for a point in the viewport, `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -4721,7 +4725,7 @@ declare module "margen" {
          *
          * @returns a list of elements; empty if the point is outside the viewport.
          *
-         * @throws `DOMException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+         * @throws for a point in the viewport, `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5575,15 +5579,13 @@ declare module "margen" {
         ariaNotify(announcement: string, options: AriaNotifyOptions): void;
         /**
          * The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
-         * for an inline element that wraps.
+         * for an inline element that wraps. A `transform` counts: a box scaled to double size has a rectangle twice as large.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * Note: transforms are not applied: a rectangle is where the box is before its `transform`.
-         *
          * @returns a `DOMRectList`; empty for an element with no box.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5597,15 +5599,13 @@ declare module "margen" {
         getClientRects(): DOMRectList;
         /**
          * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-         * viewport.
+         * viewport. A `transform` counts: a box scaled to double size has a rectangle twice as large.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * Note: transforms are not applied: it is where the box is before its `transform`.
-         *
          * @returns a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5626,7 +5626,7 @@ declare module "margen" {
          *
          * @returns true if the element is visible by the checks asked for.
          *
-         * @throws `DOMException` named `NotSupportedError`: the layout engine does not answer it yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5806,7 +5806,7 @@ declare module "margen" {
          *
          * @returns the width; the same as `clientWidth` when nothing overflows.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5825,7 +5825,7 @@ declare module "margen" {
          *
          * @returns the height; the same as `clientHeight` when nothing overflows.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5844,7 +5844,7 @@ declare module "margen" {
          *
          * @returns the border width; 0 for inline elements.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5863,7 +5863,7 @@ declare module "margen" {
          *
          * @returns the width; 0 for inline elements.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5883,7 +5883,7 @@ declare module "margen" {
          *
          * @returns the width; 0 for inline elements and elements with no box.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -5903,7 +5903,7 @@ declare module "margen" {
          *
          * @returns the height; 0 for inline elements and elements with no box.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -7303,7 +7303,9 @@ declare module "margen" {
          * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
          * elements.
          *
-         * Not finished: it answers without the layout, also in a window with the Layout engine.
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * Note: in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
          *
          * Note: `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
          *
@@ -7440,7 +7442,9 @@ declare module "margen" {
          * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
          * text.
          *
-         * Not finished: it answers without the layout, also in a window with the Layout engine.
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * Note: in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
          *
          * @returns the rendered text, as `innerText`.
          *
@@ -7479,7 +7483,7 @@ declare module "margen" {
          *
          * @returns that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -7501,7 +7505,7 @@ declare module "margen" {
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -7521,7 +7525,7 @@ declare module "margen" {
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -7541,7 +7545,7 @@ declare module "margen" {
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -7561,7 +7565,7 @@ declare module "margen" {
          *
          * @returns a whole number of CSS pixels; 0 for an element with no box.
          *
-         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @example
          * ```ts
@@ -9212,7 +9216,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#x
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
@@ -9224,7 +9228,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/HTMLImageElement.html#y
          * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
@@ -13501,13 +13505,16 @@ declare module "@margen/boxlayout" {
     /**
      * The layout engine, from the `margen-boxlayout` package. With it (and `Style`, which it builds on) in a window's
      * engines, the window lays out the document in its viewport: block and inline layout, floats, tables, positioning, text
-     * shaping and line breaking. Geometry members need it: `getBoundingClientRect`, `getClientRects`, and the `offset`,
-     * `client` and `scroll` sizes and positions, such as `offsetWidth`. The output functions `boxes`, `record` and
-     * `rasterize` will need it too.
+     * shaping and line breaking, flexbox, grid, columns and form controls. After a change, only what changed is laid out again.
+     *
+     * Geometry members need it: `getBoundingClientRect` and `getClientRects` of an element or a range, `checkVisibility`,
+     * `elementFromPoint`, and the `offset`, `client` and `scroll` sizes and positions, such as `offsetWidth`. With it,
+     * `getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
+     * too.
      *
      * Designed, not implemented yet.
      *
-     * Note: "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out yet (a flex or grid container, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling and `elementFromPoint` for a point in the viewport fail the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+     * Note: "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
      *
      * Note: the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
      *

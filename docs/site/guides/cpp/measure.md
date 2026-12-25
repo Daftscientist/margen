@@ -15,16 +15,18 @@ search: getBoundingClientRect, offsetWidth, size, position, layout, flex, grid
 
 {{HTMLElement.offsetWidth}} gives a whole number. {{Element.clientWidth}} leaves the border out, and {{Element.getClientRects}} has one rectangle for each line of a link.
 
-Change the page and ask again. Margen lays it out anew only when something changed.
+{{Document.elementFromPoint}} goes the other way: it finds the topmost element at a point.
+
+Change the page and ask again. Margen lays out only what changed.
 
 ## Pages it cannot lay out
 
 {{program measure-error}}
 
-A page with flex or grid throws a `NotSupportedError` that names the element. So does one with form controls, or a picture without a size. Blocks, text, floats, positioned boxes and tables work.
+Margen lays out what a browser does: text, floats, tables, flex, grid, columns and form controls.
+
+The main exception is `content-visibility: auto`. It throws a `NotSupportedError` that names the element.
 
 ## What is not there yet
 
 - Nothing scrolls. The scroll position is 0, and asking for another is an error.
-- Transforms are not applied. You get the place before the `transform`.
-- {{Document.elementFromPoint}} cannot say what is at a point of the page.

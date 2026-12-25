@@ -81,6 +81,7 @@
 #include "ViewTransition.h"
 #include "WebAnimationTypes.h"
 #include "WebAnimationUtilities.h"
+#include <WebCore/DOMLayerRegistry.h>
 #include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/StyleAnchorSessionAdapter.h>
 #include <ranges>
@@ -96,6 +97,7 @@ TreeResolver::TreeResolver(Document& document, std::unique_ptr<Update> update)
     : m_document(document)
     , m_session(document, m_treeResolutionState.anchorPositionedStates)
     , m_update(WTF::move(update))
+    , m_runsAnimations(&DOMLayerRegistry::animation() == &DocumentAnimationLayer::singleton())
 {
 }
 
@@ -832,7 +834,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         if (auto* styleBefore = beforeResolutionStyle(element.get(), styleable.pseudoElementIdentifier))
             return styleBefore;
 
-        if (!resolvedStyle.style->transitions().isInitial()) {
+        if (m_runsAnimations && !resolvedStyle.style->transitions().isInitial()) {
             // https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
             // "If an element does not have a before-change style for a given style change event, the starting style is used instead."
             startingStyle = resolveStartingStyle(resolvedStyle, styleable, resolutionContext);
@@ -841,7 +843,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         return nullptr;
     }();
 
-    if (skipAnimationForAnchorPosition) {
+    if (skipAnimationForAnchorPosition && m_runsAnimations) {
         // A styleable gets its style resolved multiple times for anchor positioning.
         // Therefore when updating animation is deferred, save the old style so it's restored
         // (using beforeResolutionStyle) and can be used when animation is finally updated/applied.
@@ -853,7 +855,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     WeakStyleOriginatedAnimations newStyleOriginatedAnimations;
 
     auto updateTransitionsAndTimelines = [&] {
-        if (document->backForwardCacheState() != Document::NotInBackForwardCache || document->printing())
+        if (!m_runsAnimations || document->backForwardCacheState() != Document::NotInBackForwardCache || document->printing())
             return;
 
         if (skipAnimationForAnchorPosition)
@@ -875,6 +877,9 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     };
 
     auto applyAnimations = [&]() -> std::pair<std::unique_ptr<Style::ComputedStyle>, OptionSet<AnimationImpact>> {
+        if (!m_runsAnimations)
+            return { WTF::move(resolvedStyle.style), OptionSet<AnimationImpact> { } };
+
         if (skipAnimationForAnchorPosition) {
             auto newStyle = WTF::move(resolvedStyle.style);
             ASSERT(newStyle);
@@ -937,7 +942,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     // The order in which CSS Transitions and CSS Animations are updated matters since CSS Transitions define the after-change style
     // to use CSS Animations as defined in the previous style change event. As such, we update CSS Animations after CSS Transitions
     // such that when CSS Transitions are updated the CSS Animations data is the same as during the previous style change event.
-    if (document->backForwardCacheState() == Document::NotInBackForwardCache && !skipAnimationForAnchorPosition) {
+    if (m_runsAnimations && document->backForwardCacheState() == Document::NotInBackForwardCache && !skipAnimationForAnchorPosition) {
         if ((oldStyle && !oldStyle->animations().isInitial()) || !resolvedStyle.style->animations().isInitial())
             StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
     }
