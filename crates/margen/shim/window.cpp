@@ -81,9 +81,6 @@ Ref<Settings> createWindowSettings()
     settings->setDataListElementEnabled(true);
     settings->setDateTimeInputsEditableComponentsEnabled(true);
     settings->setInputTypeColorEnabled(true);
-    // <input type=color> takes any CSS colour as its value, and has the attributes `alpha` and `colorspace`, as in the HTML
-    // standard.
-    settings->setInputTypeColorEnhancementsEnabled(true);
     settings->setInputTypeDateEnabled(true);
     settings->setInputTypeDateTimeLocalEnabled(true);
     settings->setInputTypeMonthEnabled(true);

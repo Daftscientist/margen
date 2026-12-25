@@ -42,10 +42,14 @@ LCHLike convertToPolarForm(const LabLike& color)
     // https://drafts.csswg.org/css-color/#lab-to-lch
     auto [lightness, a, b, alpha] = color.resolved();
 
-    float chroma = std::hypot(a, b);
-    if (LCHLike::Model::isAchromatic({ lightness, chroma, 0, alpha }))
+    constexpr float epsilon = LabLike::Model::achromaticEpsilon;
+
+    bool achromatic = std::abs(a) < epsilon && std::abs(b) < epsilon;
+
+    if (achromatic)
         return { lightness, 0, std::numeric_limits<float>::quiet_NaN(), alpha };
 
+    float chroma = std::hypot(a, b);
     float hue = rad2deg(atan2(b, a));
 
     return { lightness, chroma, hue >= 0.0f ? hue : hue + 360.0f, alpha };
@@ -55,8 +59,10 @@ template<typename LabLike, typename LCHLike>
 LabLike convertToRectangularForm(const LCHLike& color)
 {
     // https://drafts.csswg.org/css-color/#lch-to-lab
-    // A missing hue counts as 0, like any other missing component: https://drafts.csswg.org/css-color-4/#missing
     auto [lightness, chroma, hue, alpha] = color.resolved();
+
+    if (std::isnan(color.unresolved().hue))
+        return { lightness, 0, 0, alpha };
 
     float hueAngleRadians = deg2rad(hue);
     float a = chroma * std::cos(hueAngleRadians);
