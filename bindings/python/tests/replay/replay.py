@@ -121,7 +121,7 @@ def to_python(t, v):
     """The Python value for the argument `v` of the type `t` (api.json)."""
     kind = t["kind"]
     if kind == "dictionary":
-        return to_dictionary(t["name"], v)
+        return to_keyframe(v) if t["name"] == "Keyframe" else to_dictionary(t["name"], v)
     if v is None:
         return None
     if kind == "interface":
@@ -143,6 +143,27 @@ def to_python(t, v):
     if kind in ("f32", "f64"):
         return float(number(v))
     return int(number(v))
+
+
+def to_keyframe(v):
+    """A keyframe as Python writes one, `{"offset": 0, "margin-left": "1px"}`, for the C function's list of properties."""
+    keyframe = to_dictionary("Keyframe", v)
+    for declaration in keyframe.pop("properties", None) or []:
+        name = declaration["name"]
+        keyframe["css_offset" if name == "offset" else name] = declaration["value"]
+    return keyframe
+
+
+def from_keyframe(keyframe):
+    """A keyframe that Python returned, with the properties in a list as in C. Vendor prefixes have no dash in Python."""
+    own = ("offset", "computed_offset", "easing", "composite")
+    properties = []
+    for key, value in keyframe.items():
+        if key in own:
+            continue
+        name = key if key.startswith("--") else {"css_offset": "offset", "css_float": "float"}.get(key, key.replace("_", "-"))
+        properties.append({"name": "-" + name if name.startswith("webkit-") else name, "value": value})
+    return {**{key: keyframe.get(key) for key in own}, "properties": properties}
 
 
 def to_dictionary(name, v):
@@ -184,6 +205,12 @@ def from_python(t, value):
             if is_member(member["type"], value):
                 return {"u": tag, "v": from_python(member["type"], value)}
         raise Difference("a %s, which is no member of %s" % (type(value).__name__, t["name"]))
+    if kind == "dictionary":
+        value = from_keyframe(value) if t["name"] == "ComputedKeyframe" else value
+        return {field["c"]: from_python(field["type"], value.get(python_name(field["name"])))
+                for field in DICTIONARIES[t["name"]]["fields"]}
+    if kind == "enum":
+        return ENUMS[t["name"]].index(value)
     return json_number(value)
 
 
@@ -224,6 +251,7 @@ def mutation_callback(callback_id):
 # ---- Steps -----------------------------------------------------------------------------------------------------------
 
 window = [None]
+ENGINES = [("style", margen.Style), ("layout", margen.Layout), ("animations", margen.Animations)]
 
 
 class Member:
@@ -270,7 +298,9 @@ class Member:
         if len(args) != len(self.types):
             raise Difference("%d arguments where the member has %d" % (len(args), len(self.types)))
         values = [to_python(t, a) for t, a in zip(self.types, args)]
-        options = (values.pop() or {}) if self.keywords else {}
+        options = {}
+        if self.keywords and (values[-1] is None or isinstance(values[-1], dict)):   # not a number: `animate(keyframes, 100)`
+            options = values.pop() or {}
         if self.variadic:
             values += values.pop() or []
         return from_python(self.returns or self.constructed(), self.callee(*first, *values, **options))
@@ -293,11 +323,14 @@ def run(step):
     if op == "window":
         window[0] = margen.Window(html=step.get("html"), base_url=step.get("url"), content_type=step.get("type"),
                                   width=int(step.get("width") or 0), height=int(step.get("height") or 0),
-                                  engines=[margen.Style()] if step.get("style") else [])
+                                  engines=[engine() for key, engine in ENGINES if step.get(key)])
         return number_of(window[0].document)
     if op == "computed_style":
         element, pseudo_element = step["args"]
         return number_of(window[0].get_computed_style(object_as(element, "Element"), pseudo_element))
+    if op == "advance":
+        window[0].advance(step["ms"])
+        return None
     if op in ("listener", "filter"):
         # An EventListener or a NodeFilter is a function in Python. It is numbered like an object, because the page gives
         # the same one to several calls.

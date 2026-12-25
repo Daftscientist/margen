@@ -34,6 +34,7 @@
 #include "CSSKeyframesRule.h"
 #include "CSSStyleSheet.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentUpdateDriver.h"
 #include "DocumentInlines.h"
 #include "Element.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -43,6 +44,7 @@
 #include "RuleSet.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
+#include "StyleDOMServices.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "PaginationValues.h"
 #include "StyleCustomPropertyRegistry.h"
@@ -53,6 +55,7 @@
 #include "StyleScopeInvalidationServices.h"
 #include "StyleSheetContents.h"
 #include "StyleStandaloneViewport.h"
+#include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -191,12 +194,29 @@ void DocumentScope::discardStaleRendererFreeComputedStyles()
     discardRendererFreeComputedStyles();
 }
 
+// Drops the computed style of every element of the tree and of the shadow trees in it. Element::resetComputedStyle() leaves
+// out shadow trees, and elements with display: none or contents, whose style the style invalidation of a rendered document
+// keeps up to date.
+static void resetComputedStylesOfTree(ContainerNode& root)
+{
+    for (Ref element : descendantsOfType<Element>(root)) {
+        element->resetComputedStyle(); // does nothing for an element without a style
+        if (RefPtr shadowRoot = element->shadowRoot())
+            resetComputedStylesOfTree(*shadowRoot);
+    }
+}
+
 void DocumentScope::discardRendererFreeComputedStyles()
 {
+    // Not while a style is being resolved, which needs those of its ancestors: the rules of a shadow tree are read when the
+    // first style in it needs them, and their @keyframes can change an animation that runs. The next question discards them.
+    if (StyleDOMServices::singleton().updateDriver(m_document.get()).postResolutionCallbacksAreSuspended()) {
+        m_rendererFreeComputedStyleVersion = std::nullopt;
+        return;
+    }
     m_rendererFreeComputedStyleVersion = m_document->domTreeVersion();
     ++m_rendererFreeComputedStyleGeneration;
-    if (RefPtr root = m_document->documentElement())
-        root->resetComputedStyle();
+    resetComputedStylesOfTree(m_document.get());
 }
 
 std::unique_ptr<StyleScopeInvalidationServices> DocumentScope::exchangeServices(std::unique_ptr<StyleScopeInvalidationServices>&& services)

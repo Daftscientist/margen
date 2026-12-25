@@ -274,8 +274,8 @@ typedef struct margen_window_init {
 MARGEN_API void margen_window_init_default(margen_window_init* out);
 
 /**
- * One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package) or `Layout`
- * (geometry, from `margen-boxlayout`). More arrive as their crates do. You make each engine on its own and list them in
+ * One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package), `Layout`
+ * (geometry, from `margen-boxlayout`) or `Animations` (time, from `margen-animtimeline`). More arrive as their crates do. You make each engine on its own and list them in
  * the window's `engines`; the window checks the list and reports any engine that is missing one it builds on.
  *
  * An engine object is only a choice: it holds no state of its own, and the same object can be listed in many windows.
@@ -305,7 +305,7 @@ MARGEN_API margen_engine* margen_engine_retain(margen_engine* self);
 MARGEN_API void margen_engine_release(margen_engine* self);
 
 /**
- * The engine's name, as error messages and `engines` report it: `"Style"` or `"Layout"`.
+ * The engine's name, as error messages and `engines` report it: `"Style"`, `"Layout"` or `"Animations"`.
  *
  * Designed, not implemented yet.
  *
@@ -589,11 +589,12 @@ MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_loa
  * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
  *
  * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
- * or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
+ * or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
+ * for what moves.
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```c
@@ -967,11 +968,16 @@ MARGEN_API margen_status margen_window_request_animation_frame(margen_window* se
 MARGEN_API margen_status margen_window_cancel_animation_frame(margen_window* self, uint32_t handle);
 
 /**
- * Moves the window's clock forward by `ms` milliseconds and runs everything that became due: animation frame callbacks,
- * CSS transitions and animations, and timers. Time in a window only moves when you call this, so rendering the same
- * content at the same time always gives the same result.
+ * Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+ * they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
+ * always give the same result.
+ *
+ * A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
+ * time.
  *
  * Designed, not implemented yet.
+ *
+ * Needs the Animations engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -982,20 +988,37 @@ MARGEN_API margen_status margen_window_cancel_animation_frame(margen_window* sel
  *
  * @par Example
  * ```c
- * static margen_status example(margen_window* window)
+ * static margen_status example(margen_document* document, margen_window* window)
  * {
  *     margen_status status = MARGEN_OK;
+ *     margen_element* card = NULL;
+ *     margen_css_style_declaration* style = NULL;
+ *     margen_string margin = { NULL, 0 };
  *
- *     status = margen_window_advance(window, 16);
+ *     status = margen_document_query_selector(document, margen_str_from_cstr(".card"), &card);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     if (card == NULL)
+ *         goto done; // null: nothing matched
+ *     status = margen_window_get_computed_style(window, card, margen_str_from_cstr(NULL), &style);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_window_advance(window, 500);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_css_style_declaration_get_property_value(style, margen_str_from_cstr("margin-left"), &margin);
  *     if (status != MARGEN_OK)
  *         goto done;
  *
  * done:
+ *     margen_string_free(margin);
+ *     margen_css_style_declaration_release(style);
+ *     margen_element_release(card);
  *     return status;
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html#advance
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_advance(margen_window* self, double ms);

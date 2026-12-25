@@ -1,22 +1,5 @@
 # Expected results of the script tests in css/css-color-adjust/ (scripts/verify/wpt_script_baseline.py has the format).
-animation/color-scheme-no-interpolation.html	25/42	-SA21R425N6l7rIk8leKARXLBuN5DDCxV44HVxbLYq9zecMOgJPmhQwDiTkrjVRgl8SYmqnzn2ZxnDbipZ4MvOFUwF_0wJw8x2-G
-	F	CSS Animations: property…ld be [dark]~3CEq
-	F	CSS Animations: property…ld be [dark]~669e
-	F	CSS Animations: property…ld be [dark]~Bgxy
-	F	CSS Animations: property…ld be [dark]~Kacy
-	F	CSS Transitions with tra…be [initial]~-Dqi
-	F	CSS Transitions with tra…be [initial]~IamQ
-	F	CSS Transitions with tra…be [initial]~MnFs
-	F	CSS Transitions with tra…be [initial]~kcGb
-	F	CSS Transitions with tra…be [initial]~klbN
-	F	CSS Transitions with tra…be [initial]~ujTs
-	F	Web Animations: property…be [initial]~ksoX
-	F	Web Animations: property…be [initial]~lxPW
-	F	Web Animations: property…be [initial]~uZt1
-	F	Web Animations: property…ld be [dark]~Ec5X
-	F	Web Animations: property…ld be [dark]~fK0-
-	F	Web Animations: property…ld be [dark]~xOQy
-	F	Web Animations: property…ld be [dark]~xZfd
+animation/color-scheme-no-interpolation.html	42/42	-Dqi-SA21R423CEq5N6l669e7rIk8leKARXLBgxyBuN5DDCxEc5XIamQKacyMnFsV44HVxbLYq9zecMOfK0-gJPmhQwDiTkrjVRgkcGbklbNksoXl8SYlxPWmqnzn2ZxnDbipZ4MuZt1ujTsvOFUwF_0wJw8x2-GxOQyxZfd
 animation/forced-color-adjust-no-interpolation.html	0/42	4xop7M4Z7f4F9WMfBtHUCdT-EUExEiUBHi-oJH1MLqJzOaUcPmlrQkwyTmYfV-GgW-68WkqwWvnfbU-tc0Npe4_CeutWf4YJisvEj-tyjrKplBn-m7NRmE3CpY0Xpsl4rkqQs0ZrsEjxsNuXuBqqua_Zw5fEx7VVxEMbyCKu
 inheritance.html	6/8	A4wPShawUk7OoarypUwsw4Lk
 	F	Property forced-color-adjust inherits

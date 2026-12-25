@@ -10,7 +10,7 @@ import type { CSSStyleProperties, Document, Element } from './web';
 
 export * from './web';
 
-/** What a window runs besides the DOM. Construct `Style` or `Layout`. */
+/** What a window runs besides the DOM. Construct `Style`, `Layout` or `Animations`. */
 export abstract class Engine {
   private readonly _engine: never;
 }
@@ -23,6 +23,12 @@ export class Style extends Engine {}
  * content the engine cannot lay out yet, those members throw a `NotSupportedError` that names it.
  */
 export class Layout extends Engine {}
+
+/**
+ * CSS animations, CSS transitions and the Web Animations API (`element.animate()`, `getAnimations()` and the rest); needs
+ * `Style`. They run on the window's clock, which `window.advance()` moves.
+ */
+export class Animations extends Engine {}
 
 /** The content and settings of a window. Every one is optional. */
 export interface WindowInit {
@@ -61,6 +67,11 @@ export class Window {
   hasEngine(engine: new () => Engine): boolean;
   /** The live computed style of an element of this window. Needs the `Style` engine. */
   getComputedStyle(element: Element, pseudoElement?: string | null): CSSStyleProperties;
+  /**
+   * Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
+   * nothing else moves it. One call is one frame, however long. Needs the `Animations` engine.
+   */
+  advance(milliseconds: number): void;
 }
 
 /** A failed web API call. The web's TypeError and RangeError are JavaScript's own. */

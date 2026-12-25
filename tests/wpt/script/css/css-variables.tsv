@@ -26,18 +26,16 @@ var-parsing.html	10/18	0unJ1PjfJlgkV3_CWa2PjIF5pGWPvrm1wIDCzM03
 	F	e.style['width'] = "var(…operty value~rnMI
 	F	e.style['width'] = "var(…operty value~v-_5
 	F	e.style['width'] = "var(…operty value~xjcX
-variable-animation-from-to.html	0/5	47DE5b2PNF_MQzc7_PCe
-variable-animation-guaranteed-invalid.html	0/6	2__M7OU0LcLN_V9whrcEw8MQ
-variable-animation-over-transition.html	0/5	47DE5b2PNF_MQzc7_PCe
-variable-animation-substitute-into-keyframe-shorthand.html	0/3	47DEdHvMzpr_
-variable-animation-substitute-into-keyframe-transform.html	0/3	47DE8hpXnnMc
-variable-animation-substitute-into-keyframe.html	0/3	47DEVL1oompe
-variable-animation-substitute-within-keyframe-fallback.html	0/3	47DEVL1oompe
-variable-animation-substitute-within-keyframe-multiple.html	0/3	47DEVL1oompe
-variable-animation-substitute-within-keyframe.html	0/3	47DEVL1oompe
-variable-animation-to-only.html	1/3	NF_M
-	T	
-	T	Verify CSS variable value after animation
+variable-animation-from-to.html	4/4	5b2PNF_MQzc7_PCe
+variable-animation-guaranteed-invalid.html	6/6	2__M7OU0LcLN_V9whrcEw8MQ
+variable-animation-over-transition.html	4/4	5b2PNF_MQzc7_PCe
+variable-animation-substitute-into-keyframe-shorthand.html	2/2	dHvMzpr_
+variable-animation-substitute-into-keyframe-transform.html	0/2	8hpXnnMc
+variable-animation-substitute-into-keyframe.html	2/2	VL1oompe
+variable-animation-substitute-within-keyframe-fallback.html	2/2	VL1oompe
+variable-animation-substitute-within-keyframe-multiple.html	2/2	VL1oompe
+variable-animation-substitute-within-keyframe.html	2/2	VL1oompe
+variable-animation-to-only.html	2/2	5b2PNF_M
 variable-created-document.html	2/2	17uXVqRC
 variable-created-element.html	3/3	XMQwbuplvo9k
 variable-css-wide-keywords-after-substitution.html	6/6	3BoN3e2KAwuPSMKijWRaulcu
@@ -132,48 +130,8 @@ variable-substitution-shadow-properties.html	3/3	KdlfPE61y0ZK
 variable-substitution-shorthands.html	51/51	0TdQ1syR3HfA3K8C3Q1b5cdK78i17dyyA9WvA9reDDH5G3S0HG5WIoLoJQYUKoamMbNQNXbFPXFRPZRXSsvST3hdU9zNUCYjXT3TY5Q-YqYi_pPXa2jWa6s4aeutbhKXdOqji5dkjy2-koBFlNCmmGsVmlGfpFCepcEyq2BHq_mHssgVsyIoww7Px42TxGfMxZM-xbv2yylz
 variable-substitution-variable-declaration.html	30/31	0TdQ0zD62-wV3XCE48KvAuJ7BfD4DODsFireMI_jNVFXON0qOQ7rQzYQUZMlYd1-a2jWe1zgfKpzi5dkii4-jy2-ncUZnsWBpSGWpZDWuAafw3Z0xqhry9a3
 	F	target6 --varC
-variable-transitions-transition-property-all-before-value.html	2/5	3okfLFNo
-	T	
-	N	Verify CSS variable value after transition
-	N	Verify substituted color…r transition~LX4p
-variable-transitions-value-before-transition-property-all.html	2/5	3okfLFNo
-	T	
-	N	Verify CSS variable value after transition
-	N	Verify substituted color…r transition~LX4p
-variables-animation-math-functions.html	2/36	OwZ-iG3f
-	F	CSS Animations: property… be [100deg]~5QTN
-	F	CSS Animations: property… be [100deg]~s8yt
-	F	CSS Animations: property… be [110deg]~4Ze_
-	F	CSS Animations: property… be [110deg]~tSK6
-	F	CSS Animations: property… be [170deg]~4nyk
-	F	CSS Animations: property… be [170deg]~Biin
-	F	CSS Animations: property… be [180deg]~KRV4
-	F	CSS Animations: property… be [180deg]~LDJv
-	F	CSS Animations: property… be [260deg]~RyxE
-	F	CSS Animations: property… be [260deg]~YzUj
-	F	CSS Animations: property…d be [20deg]~Je-0
-	F	CSS Animations: property…d be [20deg]~Nq-o
-	F	CSS Transitions: propert… be [100deg]~DDNA
-	F	CSS Transitions: propert… be [100deg]~cwtS
-	F	CSS Transitions: propert… be [110deg]~i4ab
-	F	CSS Transitions: propert… be [110deg]~kLh8
-	F	CSS Transitions: propert… be [170deg]~1hdq
-	F	CSS Transitions: propert… be [170deg]~nbrd
-	F	CSS Transitions: propert… be [260deg]~ZJgR
-	F	CSS Transitions: propert… be [260deg]~hyjM
-	F	CSS Transitions: propert…d be [20deg]~15IN
-	F	CSS Transitions: propert…d be [20deg]~XJK7
-	F	Web Animations: property… be [100deg]~YnQ7
-	F	Web Animations: property… be [100deg]~kYR9
-	F	Web Animations: property… be [110deg]~U1lR
-	F	Web Animations: property… be [110deg]~i8PC
-	F	Web Animations: property… be [170deg]~GY4H
-	F	Web Animations: property… be [170deg]~HPDT
-	F	Web Animations: property… be [180deg]~-EvT
-	F	Web Animations: property… be [180deg]~DvbL
-	F	Web Animations: property… be [260deg]~3t1e
-	F	Web Animations: property… be [260deg]~XDz_
-	F	Web Animations: property…d be [20deg]~Yj2H
-	F	Web Animations: property…d be [20deg]~zOnd
+variable-transitions-transition-property-all-before-value.html	4/4	3okfLFNoLX4p_jOj
+variable-transitions-value-before-transition-property-all.html	4/4	3okfLFNoLX4p_jOj
+variables-animation-math-functions.html	36/36	-EvT15IN1hdq3t1e4Ze_4nyk5QTNBiinDDNADvbLGY4HHPDTJe-0KRV4LDJvNq-oOwZ-RyxEU1lRXDz_XJK7Yj2HYnQ7YzUjZJgRcwtShyjMi4abi8PCiG3fkLh8kYR9nbrds8yttSK6zOnd
 variables-substitute-guaranteed-invalid.html	3/3	-cDLLT0zXnrg
 vars-border-shorthand-serialize.html	3/3	8cLIUWnkfhG6

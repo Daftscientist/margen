@@ -1,0 +1,352 @@
+==== KeyframeEffect: coverage ====
+
+- **`KeyframeEffect`** (`animation/KeyframeEffect.idl`): 12 generated; nothing skipped.
+
+==== KeyframeEffect: C ====
+
+/* KeyframeEffect: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_keyframe_effect_release(margen_keyframe_effect* self);
+MARGEN_API margen_keyframe_effect* margen_keyframe_effect_retain(margen_keyframe_effect* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_keyframe_effect_release_later(margen_keyframe_effect* self);
+/* Returns object as a KeyframeEffect, or NULL if it is not one. Does not change the reference count. */
+MARGEN_API margen_keyframe_effect* margen_keyframe_effect_downcast(margen_animation_effect* object);
+MARGEN_INLINE margen_animation_effect* margen_keyframe_effect_as_animation_effect(margen_keyframe_effect* self) { return (margen_animation_effect*)self; }
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute Element? target; (getter)
+ */
+MARGEN_API margen_element* margen_keyframe_effect_target(margen_keyframe_effect* self);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute Element? target; (setter)
+ */
+MARGEN_API margen_status margen_keyframe_effect_set_target(margen_keyframe_effect* self, margen_element* value);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute CSSOMString? pseudoElement; (getter)
+ */
+MARGEN_API margen_string margen_keyframe_effect_pseudo_element(margen_keyframe_effect* self);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute CSSOMString? pseudoElement; (setter)
+ */
+MARGEN_API margen_status margen_keyframe_effect_set_pseudo_element(margen_keyframe_effect* self, margen_str value);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute IterationCompositeOperation iterationComposite; (getter)
+ */
+MARGEN_API margen_iteration_composite_operation margen_keyframe_effect_iteration_composite(margen_keyframe_effect* self);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute IterationCompositeOperation iterationComposite; (setter)
+ */
+MARGEN_API margen_status margen_keyframe_effect_set_iteration_composite(margen_keyframe_effect* self, margen_iteration_composite_operation value);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute CompositeOperation composite; (getter)
+ */
+MARGEN_API margen_composite_operation margen_keyframe_effect_composite(margen_keyframe_effect* self);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.attribute CompositeOperation composite; (setter)
+ */
+MARGEN_API margen_status margen_keyframe_effect_set_composite(margen_keyframe_effect* self, margen_composite_operation value);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {});
+ * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
+ */
+MARGEN_API margen_status margen_keyframe_effect_new(margen_document* document, margen_element* target, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_effect_options* options /* optional */, margen_keyframe_effect** result);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.constructor(KeyframeEffect source);
+ */
+MARGEN_API margen_status margen_keyframe_effect_new_source(margen_keyframe_effect* source, margen_keyframe_effect** result);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.sequence<ComputedKeyframe> getKeyframes();
+ */
+MARGEN_API margen_status margen_keyframe_effect_get_keyframes(margen_keyframe_effect* self, margen_computed_keyframe_array* result);
+
+/* in margen/web_animations.h */
+/* KeyframeEffect.undefined setKeyframes(sequence<Keyframe> keyframes);
+ */
+MARGEN_API margen_status margen_keyframe_effect_set_keyframes(margen_keyframe_effect* self, margen_keyframe_slice keyframes);
+
+==== KeyframeEffect: C++ glue ====
+
+MARGEN_API margen_element* margen_keyframe_effect_target(margen_keyframe_effect* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_target, self);
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.target(); });
+}
+
+MARGEN_API margen_status margen_keyframe_effect_set_target(margen_keyframe_effect* self, margen_element* value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_target, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    auto* v_1 = fromNullableHandle<margen_element>(value);
+    return call([&]() -> decltype(auto) { return impl.setTarget(v_1); });
+}
+
+MARGEN_API margen_string margen_keyframe_effect_pseudo_element(margen_keyframe_effect* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_pseudo_element, self);
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); });
+}
+
+MARGEN_API margen_status margen_keyframe_effect_set_pseudo_element(margen_keyframe_effect* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_pseudo_element, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setPseudoElement(WTF::move(v_2)); });
+}
+
+MARGEN_API margen_iteration_composite_operation margen_keyframe_effect_iteration_composite(margen_keyframe_effect* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_iteration_composite, self);
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    return callDirect<margen_iteration_composite_operation>([&]() -> decltype(auto) { return impl.iterationComposite(); });
+}
+
+MARGEN_API margen_status margen_keyframe_effect_set_iteration_composite(margen_keyframe_effect* self, margen_iteration_composite_operation value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_iteration_composite, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    auto v_1_c = enumFromC(value);
+    if (!v_1_c) return typeError("value is not a valid IterationCompositeOperation value");
+    auto v_1 = *v_1_c;
+    return call([&]() -> decltype(auto) { return impl.setIterationComposite(v_1); });
+}
+
+MARGEN_API margen_composite_operation margen_keyframe_effect_composite(margen_keyframe_effect* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_composite, self);
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    return callDirect<margen_composite_operation>([&]() -> decltype(auto) { return impl.bindingsComposite(); });
+}
+
+MARGEN_API margen_status margen_keyframe_effect_set_composite(margen_keyframe_effect* self, margen_composite_operation value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_composite, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    auto v_1_c = enumFromC(value);
+    if (!v_1_c) return typeError("value is not a valid CompositeOperation value");
+    auto v_1 = *v_1_c;
+    return call([&]() -> decltype(auto) { return impl.setBindingsComposite(v_1); });
+}
+
+MARGEN_API margen_status margen_keyframe_effect_new(margen_document* document, margen_element* target, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_effect_options* options, margen_keyframe_effect** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_new, document, target, keyframes, options, result);
+    if (!document) return nullArgument("document");
+    auto& documentImpl = fromHandle<margen_document>(document);
+    auto* v_1 = fromNullableHandle<margen_element>(target);
+    WTF::Vector<WebCore::KeyframeEffect::HostKeyframe> v_2;
+    if (!keyframes.items && keyframes.len) return nullArgument("keyframes");
+    v_2.reserveInitialCapacity(keyframes.len);
+    for (size_t i = 0; i < keyframes.len; ++i) {
+        WebCore::KeyframeEffect::HostKeyframe v_3;
+        if (auto s = dictFromC(&keyframes.items[i], v_3)) return s;
+        v_2.append(WTF::move(v_3));
+    }
+    std::optional<WTF::Variant<double, WebCore::KeyframeEffectOptions>> v_4;
+    if (options) { if (auto s = unionFromC(*options, v_4)) return s; }
+    if (!v_4)
+        v_4.emplace(WTF::InPlaceIndex<1>);
+    if (auto s = needsAnimations(documentImpl, "new KeyframeEffect()"_s))
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_keyframe_effect*>([&]() -> decltype(auto) { return WebCore::KeyframeEffect::create(documentImpl, v_1, WTF::move(v_2), WTF::move(*v_4)); }, result);
+}
+
+MARGEN_API margen_status margen_keyframe_effect_new_source(margen_keyframe_effect* source, margen_keyframe_effect** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_new_source, source, result);
+    if (!source) return nullArgument("source");
+    auto& v_1 = fromHandle<margen_keyframe_effect>(source);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_keyframe_effect*>([&]() -> decltype(auto) { return WebCore::KeyframeEffect::create(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_keyframe_effect_get_keyframes(margen_keyframe_effect* self, margen_computed_keyframe_array* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_get_keyframes, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_computed_keyframe_array>([&]() -> decltype(auto) { return impl.keyframesForHost(); }, result);
+}
+
+MARGEN_API margen_status margen_keyframe_effect_set_keyframes(margen_keyframe_effect* self, margen_keyframe_slice keyframes)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_keyframe_effect_set_keyframes, self, keyframes);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_keyframe_effect>(self);
+    WTF::Vector<WebCore::KeyframeEffect::HostKeyframe> v_1;
+    if (!keyframes.items && keyframes.len) return nullArgument("keyframes");
+    v_1.reserveInitialCapacity(keyframes.len);
+    for (size_t i = 0; i < keyframes.len; ++i) {
+        WebCore::KeyframeEffect::HostKeyframe v_2;
+        if (auto s = dictFromC(&keyframes.items[i], v_2)) return s;
+        v_1.append(WTF::move(v_2));
+    }
+    return call([&]() -> decltype(auto) { return WebCore::AnimationsForHosts::setKeyframes(impl, WTF::move(v_1)); });
+}
+
+==== KeyframeEffect: Rust ====
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute Element? target; (getter)`
+    pub fn target(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_keyframe_effect_target(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute Element? target; (setter)`
+    pub fn set_target(&self, value: Option<&Element>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_keyframe_effect_set_target(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute CSSOMString? pseudoElement; (getter)`
+    pub fn pseudo_element(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_keyframe_effect_pseudo_element(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute CSSOMString? pseudoElement; (setter)`
+    pub fn set_pseudo_element(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_keyframe_effect_set_pseudo_element(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute IterationCompositeOperation iterationComposite; (getter)`
+    pub fn iteration_composite(&self) -> IterationCompositeOperation {
+        unsafe {
+            let result = ffi::margen_keyframe_effect_iteration_composite(self.as_raw());
+            IterationCompositeOperation::from_c(result)
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute IterationCompositeOperation iterationComposite; (setter)`
+    pub fn set_iteration_composite(&self, value: IterationCompositeOperation) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_keyframe_effect_set_iteration_composite(self.as_raw(), value.to_c()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute CompositeOperation composite; (getter)`
+    pub fn composite(&self) -> CompositeOperation {
+        unsafe {
+            let result = ffi::margen_keyframe_effect_composite(self.as_raw());
+            CompositeOperation::from_c(result)
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.attribute CompositeOperation composite; (setter)`
+    pub fn set_composite(&self, value: CompositeOperation) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_keyframe_effect_set_composite(self.as_raw(), value.to_c()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {})`
+    pub fn new(document: &Document, target: Option<&Element>, keyframes: &[Keyframe], options: Option<&F64orKeyframeEffectOptions>) -> Result<KeyframeEffect, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s2: Vec<_> = keyframes.iter().map(|x| x.to_c(&mut arena)).collect();
+            let u3 = options.map(|u| u.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_keyframe_effect>::uninit();
+            check(ffi::margen_keyframe_effect_new(document.as_raw(), target.map_or(core::ptr::null_mut(), |x| x.as_raw()), ffi::margen_keyframe_slice { items: s2.as_ptr(), len: s2.len() }, u3.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(KeyframeEffect::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.constructor(KeyframeEffect source)`
+    pub fn new_source(source: &KeyframeEffect) -> Result<KeyframeEffect, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_keyframe_effect>::uninit();
+            check(ffi::margen_keyframe_effect_new_source(source.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(KeyframeEffect::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.sequence<ComputedKeyframe> getKeyframes()`
+    pub fn get_keyframes(&self) -> Result<Vec<ComputedKeyframe>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_computed_keyframe_array>::uninit();
+            check(ffi::margen_keyframe_effect_get_keyframes(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok({ let v: Vec<_> = (0..result.len).map(|i| ComputedKeyframe::copy_result(&*result.items.add(i))).collect(); ffi::margen_computed_keyframe_array_free(result); v })
+        }
+    }
+
+}
+
+impl KeyframeEffect {
+    /// `KeyframeEffect.undefined setKeyframes(sequence<Keyframe> keyframes)`
+    pub fn set_keyframes(&self, keyframes: &[Keyframe]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = keyframes.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_keyframe_effect_set_keyframes(self.as_raw(), ffi::margen_keyframe_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+

@@ -623,3 +623,62 @@ DOMMatrix.setMatrixValue
 
 DOMMatrixReadOnly.toString
   css = matrix.toString()
+
+Animation.constructor
+  animation = new Animation(effect)
+  animation.play()
+  window.advance(250)
+  time = animation.currentTime
+
+Animation.play
+  animation.pause()
+  animation.play()
+  window.advance(100)
+  time = animation.currentTime
+
+Animation.pause
+  animation.pause()
+  window.advance(100)
+  time = animation.currentTime
+
+Animation.cancel
+  animation.cancel()
+  time = animation.currentTime
+
+Animation.finish
+  animation.finish()
+  time = animation.currentTime
+
+Animation.reverse
+  animation.reverse()
+  window.advance(100)
+  time = animation.currentTime
+
+Animation.updatePlaybackRate
+  animation.updatePlaybackRate(2)
+  window.advance(100)
+  time = animation.currentTime
+
+Animation.commitStyles
+  animation.commitStyles()
+  box = document.querySelector("#box")
+  style = box.getAttribute("style")
+
+AnimationEvent.constructor
+  event = new AnimationEvent("animationend")
+
+TransitionEvent.constructor
+  event = new TransitionEvent("transitionend")
+
+AnimationPlaybackEvent.constructor
+  event = new AnimationPlaybackEvent("finish")
+
+DocumentTimeline.constructor
+  clock = new DocumentTimeline()
+  time = clock.currentTime
+
+ScrollTimeline.constructor
+  clock = new ScrollTimeline()
+
+ViewTimeline.constructor
+  clock = new ViewTimeline()

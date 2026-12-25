@@ -12,6 +12,8 @@
 
 const rt = require('./runtime');
 const { SIGNATURES } = require('./abi');
+const { keyframeOf, keyframesOf } = require('./keyframes');
+const { ResultDictionary, copyUnion } = require('./results');
 
 const _c = rt.library(SIGNATURES);
 
@@ -23,6 +25,14 @@ const SHADOW_ROOT_MODE = new rt.Enumeration("ShadowRootMode", ["user-agent", "cl
 const SLOT_ASSIGNMENT_MODE = new rt.Enumeration("SlotAssignmentMode", ["manual", "named"]);
 const AUTOFILL_BUTTON_TYPE = new rt.Enumeration("AutofillButtonType", ["none", "credentials", "contacts", "strong-password", "credit-card", "loading"]);
 const AUTOFILL_VISIBILITY = new rt.Enumeration("AutofillVisibility", ["normal", "visible", "hidden"]);
+const ANIMATION_PLAY_STATE = new rt.Enumeration("AnimationPlayState", ["idle", "running", "paused", "finished"]);
+const ANIMATION_REPLACE_STATE = new rt.Enumeration("AnimationReplaceState", ["active", "removed", "persisted"]);
+const COMPOSITE_OPERATION = new rt.Enumeration("CompositeOperation", ["replace", "add", "accumulate"]);
+const COMPOSITE_OPERATION_OR_AUTO = new rt.Enumeration("CompositeOperationOrAuto", ["replace", "add", "accumulate", "auto"]);
+const FILL_MODE = new rt.Enumeration("FillMode", ["none", "forwards", "backwards", "both", "auto"]);
+const ITERATION_COMPOSITE_OPERATION = new rt.Enumeration("IterationCompositeOperation", ["replace", "accumulate"]);
+const PLAYBACK_DIRECTION = new rt.Enumeration("PlaybackDirection", ["normal", "reverse", "alternate", "alternate-reverse"]);
+const SCROLL_AXIS = new rt.Enumeration("ScrollAxis", ["block", "inline", "x", "y"]);
 const SCROLL_BEHAVIOR = new rt.Enumeration("ScrollBehavior", ["auto", "instant", "smooth"]);
 const SCROLL_LOGICAL_POSITION = new rt.Enumeration("ScrollLogicalPosition", ["start", "center", "end", "nearest"]);
 
@@ -33,6 +43,24 @@ const ADD_EVENT_LISTENER_OPTIONS = new rt.Dictionary(_c, "AddEventListenerOption
   once: { member: "once", convert: (x) => Boolean(x) },
   signal: { member: "signal", convert: (x) => rt.handle(x, AbortSignal) },
   webkitTrustedOnly: { member: "webkit_trusted_only", convert: (x) => Boolean(x) },
+});
+const ANIMATION_EVENT_INIT = new rt.Dictionary(_c, "AnimationEventInit", "margen_animation_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  animation: { member: "animation", convert: (x) => rt.optionalHandle(x, CSSAnimation) },
+  animationName: { member: "animation_name", convert: (x) => rt.str(x) },
+  elapsedTime: { member: "elapsed_time", convert: (x) => Number(x) },
+  pseudoElement: { member: "pseudo_element", convert: (x) => rt.str(x) },
+});
+const ANIMATION_PLAYBACK_EVENT_INIT = new rt.Dictionary(_c, "AnimationPlaybackEventInit", "margen_animation_playback_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  currentTime: { member: "current_time", convert: (x) => rt.optionalF64(x ?? undefined) },
+  timelineTime: { member: "timeline_time", convert: (x) => rt.optionalF64(x ?? undefined) },
 });
 const ARIA_NOTIFY_OPTIONS = new rt.Dictionary(_c, "AriaNotifyOptions", "margen_aria_notify_options", {
   priority: { member: "priority", convert: (x) => ARIA_NOTIFICATION_PRIORITY.arg(x) },
@@ -105,6 +133,9 @@ const DOM_RECT_INIT = new rt.Dictionary(_c, "DOMRectInit", "margen_dom_rect_init
   width: { member: "width", convert: (x) => Number(x) },
   height: { member: "height", convert: (x) => Number(x) },
 });
+const DOCUMENT_TIMELINE_OPTIONS = new rt.Dictionary(_c, "DocumentTimelineOptions", "margen_document_timeline_options", {
+  originTime: { member: "origin_time", convert: (x) => Number(x) },
+});
 const ELEMENT_CREATION_OPTIONS = new rt.Dictionary(_c, "ElementCreationOptions", "margen_element_creation_options", {
 });
 const EVENT_INIT = new rt.Dictionary(_c, "EventInit", "margen_event_init", {
@@ -127,6 +158,9 @@ const FORM_DATA_EVENT_INIT = new rt.Dictionary(_c, "FormDataEventInit", "margen_
   trusted: { member: "trusted", convert: (x) => Boolean(x) },
   formData: { member: "form_data", convert: (x) => rt.handle(x, FormData), required: true },
 });
+const GET_ANIMATIONS_OPTIONS = new rt.Dictionary(_c, "GetAnimationsOptions", "margen_get_animations_options", {
+  subtree: { member: "subtree", convert: (x) => Boolean(x) },
+});
 const GET_HTML_OPTIONS = new rt.Dictionary(_c, "GetHTMLOptions", "margen_get_html_options", {
   serializableShadowRoots: { member: "serializable_shadow_roots", convert: (x) => Boolean(x) },
   shadowRoots: { member: "shadow_roots", convert: (x) => rt.handles(x, ShadowRoot) },
@@ -137,6 +171,46 @@ const GET_ROOT_NODE_OPTIONS = new rt.Dictionary(_c, "GetRootNodeOptions", "marge
 const IMPORT_NODE_OPTIONS = new rt.Dictionary(_c, "ImportNodeOptions", "margen_import_node_options", {
   selfOnly: { member: "self_only", convert: (x) => Boolean(x) },
 });
+const KEYFRAME = new rt.Dictionary(_c, "Keyframe", "margen_keyframe", {
+  offset: { member: "offset", convert: (x) => rt.optionalF64(x ?? undefined) },
+  easing: { member: "easing", convert: (x) => rt.str(x) },
+  composite: { member: "composite", convert: (x) => COMPOSITE_OPERATION_OR_AUTO.arg(x) },
+  properties: { member: "properties", convert: (x) => KEYFRAME_PROPERTY.slice(x) },
+});
+const KEYFRAME_ANIMATION_OPTIONS = new rt.Dictionary(_c, "KeyframeAnimationOptions", "margen_keyframe_animation_options", {
+  delay: { member: "delay", convert: (x) => Number(x) },
+  endDelay: { member: "end_delay", convert: (x) => Number(x) },
+  fill: { member: "fill", convert: (x) => FILL_MODE.arg(x) },
+  iterationStart: { member: "iteration_start", convert: (x) => Number(x) },
+  iterations: { member: "iterations", convert: (x) => Number(x) },
+  duration: { member: "duration", convert: (x) => F64_OR_STRING.arg(x) },
+  direction: { member: "direction", convert: (x) => PLAYBACK_DIRECTION.arg(x) },
+  easing: { member: "easing", convert: (x) => rt.str(x) },
+  iterationComposite: { member: "iteration_composite", convert: (x) => ITERATION_COMPOSITE_OPERATION.arg(x) },
+  composite: { member: "composite", convert: (x) => COMPOSITE_OPERATION.arg(x) },
+  pseudoElement: { member: "pseudo_element", convert: (x) => rt.nullableStr(x) },
+  id: { member: "id", convert: (x) => rt.str(x) },
+  timeline: { member: "timeline", convert: (x) => rt.optionalHandle(x, AnimationTimeline) },
+  rangeStart: { member: "range_start", convert: (x) => TIMELINE_RANGE_OFFSET_OR_STRING.arg(x) },
+  rangeEnd: { member: "range_end", convert: (x) => TIMELINE_RANGE_OFFSET_OR_STRING.arg(x) },
+});
+const KEYFRAME_EFFECT_OPTIONS = new rt.Dictionary(_c, "KeyframeEffectOptions", "margen_keyframe_effect_options", {
+  delay: { member: "delay", convert: (x) => Number(x) },
+  endDelay: { member: "end_delay", convert: (x) => Number(x) },
+  fill: { member: "fill", convert: (x) => FILL_MODE.arg(x) },
+  iterationStart: { member: "iteration_start", convert: (x) => Number(x) },
+  iterations: { member: "iterations", convert: (x) => Number(x) },
+  duration: { member: "duration", convert: (x) => F64_OR_STRING.arg(x) },
+  direction: { member: "direction", convert: (x) => PLAYBACK_DIRECTION.arg(x) },
+  easing: { member: "easing", convert: (x) => rt.str(x) },
+  iterationComposite: { member: "iteration_composite", convert: (x) => ITERATION_COMPOSITE_OPERATION.arg(x) },
+  composite: { member: "composite", convert: (x) => COMPOSITE_OPERATION.arg(x) },
+  pseudoElement: { member: "pseudo_element", convert: (x) => rt.nullableStr(x) },
+});
+const KEYFRAME_PROPERTY = new rt.Dictionary(_c, "KeyframeProperty", "margen_keyframe_property", {
+  name: { member: "name", convert: (x) => rt.str(x), required: true },
+  value: { member: "value", convert: (x) => rt.str(x), required: true },
+});
 const MUTATION_OBSERVER_INIT = new rt.Dictionary(_c, "MutationObserverInit", "margen_mutation_observer_init", {
   childList: { member: "child_list", convert: (x) => Boolean(x) },
   attributes: { member: "attributes", convert: (x) => Boolean(x) },
@@ -146,10 +220,24 @@ const MUTATION_OBSERVER_INIT = new rt.Dictionary(_c, "MutationObserverInit", "ma
   characterDataOldValue: { member: "character_data_old_value", convert: (x) => Boolean(x) },
   attributeFilter: { member: "attribute_filter", convert: (x) => rt.strings(x) },
 });
+const OPTIONAL_EFFECT_TIMING = new rt.Dictionary(_c, "OptionalEffectTiming", "margen_optional_effect_timing", {
+  delay: { member: "delay", convert: (x) => Number(x) },
+  endDelay: { member: "end_delay", convert: (x) => Number(x) },
+  fill: { member: "fill", convert: (x) => FILL_MODE.arg(x) },
+  iterationStart: { member: "iteration_start", convert: (x) => Number(x) },
+  iterations: { member: "iterations", convert: (x) => Number(x) },
+  duration: { member: "duration", convert: (x) => F64_OR_STRING.optional(x) },
+  direction: { member: "direction", convert: (x) => PLAYBACK_DIRECTION.arg(x) },
+  easing: { member: "easing", convert: (x) => rt.str(x) },
+});
 const SCROLL_INTO_VIEW_OPTIONS = new rt.Dictionary(_c, "ScrollIntoViewOptions", "margen_scroll_into_view_options", {
   behavior: { member: "behavior", convert: (x) => SCROLL_BEHAVIOR.arg(x) },
   block: { member: "block", convert: (x) => SCROLL_LOGICAL_POSITION.arg(x) },
   inline: { member: "inline_", convert: (x) => SCROLL_LOGICAL_POSITION.arg(x) },
+});
+const SCROLL_TIMELINE_OPTIONS = new rt.Dictionary(_c, "ScrollTimelineOptions", "margen_scroll_timeline_options", {
+  source: { member: "source", convert: (x) => rt.optionalHandle(x, Element) },
+  axis: { member: "axis", convert: (x) => SCROLL_AXIS.arg(x) },
 });
 const SCROLL_TO_OPTIONS = new rt.Dictionary(_c, "ScrollToOptions", "margen_scroll_to_options", {
   behavior: { member: "behavior", convert: (x) => SCROLL_BEHAVIOR.arg(x) },
@@ -180,6 +268,9 @@ const SUBMIT_EVENT_INIT = new rt.Dictionary(_c, "SubmitEventInit", "margen_submi
   trusted: { member: "trusted", convert: (x) => Boolean(x) },
   submitter: { member: "submitter", convert: (x) => rt.optionalHandle(x, HTMLElement) },
 });
+const TIMELINE_RANGE_OFFSET = new rt.Dictionary(_c, "TimelineRangeOffset", "margen_timeline_range_offset", {
+  rangeName: { member: "range_name", convert: (x) => rt.str(x) },
+});
 const TOGGLE_EVENT_INIT = new rt.Dictionary(_c, "ToggleEventInit", "margen_toggle_event_init", {
   bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
   cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
@@ -192,6 +283,21 @@ const TOGGLE_EVENT_INIT = new rt.Dictionary(_c, "ToggleEventInit", "margen_toggl
 const TOGGLE_POPOVER_OPTIONS = new rt.Dictionary(_c, "TogglePopoverOptions", "margen_toggle_popover_options", {
   source: { member: "source", convert: (x) => rt.handle(x, HTMLElement) },
   force: { member: "force", convert: (x) => Boolean(x) },
+});
+const TRANSITION_EVENT_INIT = new rt.Dictionary(_c, "TransitionEventInit", "margen_transition_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  animation: { member: "animation", convert: (x) => rt.optionalHandle(x, CSSTransition) },
+  propertyName: { member: "property_name", convert: (x) => rt.str(x) },
+  elapsedTime: { member: "elapsed_time", convert: (x) => Number(x) },
+  pseudoElement: { member: "pseudo_element", convert: (x) => rt.str(x) },
+});
+const VIEW_TIMELINE_OPTIONS = new rt.Dictionary(_c, "ViewTimelineOptions", "margen_view_timeline_options", {
+  subject: { member: "subject", convert: (x) => rt.handle(x, Element) },
+  axis: { member: "axis", convert: (x) => SCROLL_AXIS.arg(x) },
+  inset: { member: "inset", convert: (x) => STRING_OR_STRING_SEQUENCE.arg(x) },
 });
 
 // Unions: the JavaScript value's own type chooses the member.
@@ -227,6 +333,14 @@ const EVENT_LISTENER_OPTIONS_OR_BOOL = new rt.Union("EventListenerOptions | bool
 const F64_OR_F64_SEQUENCE = new rt.Union("number | Iterable<number>", "margen_f64_or_f64_sequence", [
   { kind: "number", member: "f64_value", convert: (x) => Number(x) },
   { kind: "sequence", member: "f64_sequence", convert: (x) => rt.numbers(x) },
+]);
+const F64_OR_KEYFRAME_ANIMATION_OPTIONS = new rt.Union("number | KeyframeAnimationOptions", "margen_f64_or_keyframe_animation_options", [
+  { kind: "number", member: "f64_value", convert: (x) => Number(x) },
+  { kind: "dictionary", member: "keyframe_animation_options", convert: (x) => KEYFRAME_ANIMATION_OPTIONS.arg(x) },
+]);
+const F64_OR_KEYFRAME_EFFECT_OPTIONS = new rt.Union("number | KeyframeEffectOptions", "margen_f64_or_keyframe_effect_options", [
+  { kind: "number", member: "f64_value", convert: (x) => Number(x) },
+  { kind: "dictionary", member: "keyframe_effect_options", convert: (x) => KEYFRAME_EFFECT_OPTIONS.arg(x) },
 ]);
 const F64_OR_STRING = new rt.Union("number | string", "margen_f64_or_string", [
   { kind: "number", member: "f64_value", convert: (x) => Number(x) },
@@ -264,10 +378,61 @@ const STRING_OR_STRING_SEQUENCE = new rt.Union("string | Iterable<string>", "mar
   { kind: "string", member: "string", convert: (x) => rt.str(x) },
   { kind: "sequence", member: "string_sequence", convert: (x) => rt.strings(x) },
 ]);
+const TIMELINE_RANGE_OFFSET_OR_STRING = new rt.Union("TimelineRangeOffset | string", "margen_timeline_range_offset_or_string", [
+  { kind: "dictionary", member: "timeline_range_offset", convert: (x) => TIMELINE_RANGE_OFFSET.arg(x) },
+  { kind: "string", member: "string", convert: (x) => rt.str(x) },
+]);
 const TOGGLE_POPOVER_OPTIONS_OR_BOOL = new rt.Union("TogglePopoverOptions | boolean", "margen_toggle_popover_options_or_bool", [
   { kind: "dictionary", member: "toggle_popover_options", convert: (x) => TOGGLE_POPOVER_OPTIONS.arg(x) },
   { kind: "boolean", member: "bool_value", convert: (x) => Boolean(x) },
 ]);
+
+// Dictionaries that a member returns: plain objects. A member that the engine left out is not there.
+const COMPUTED_EFFECT_TIMING_RESULT = new ResultDictionary(_c, "margen_computed_effect_timing_result", {
+  delay: { member: "delay", convert: (x) => x },
+  endDelay: { member: "end_delay", convert: (x) => x },
+  fill: { member: "fill", convert: (x) => FILL_MODE.values[x] },
+  iterationStart: { member: "iteration_start", convert: (x) => x },
+  iterations: { member: "iterations", convert: (x) => x },
+  duration: { member: "duration", convert: (x) => copyUnion(F64_OR_STRING, x) },
+  direction: { member: "direction", convert: (x) => PLAYBACK_DIRECTION.values[x] },
+  easing: { member: "easing", convert: (x) => rt.text(x) },
+  endTime: { member: "end_time", convert: (x) => x, optional: true },
+  activeDuration: { member: "active_duration", convert: (x) => x, optional: true },
+  localTime: { member: "local_time", convert: (x) => x },
+  progress: { member: "progress", convert: (x) => x },
+  currentIteration: { member: "current_iteration", convert: (x) => x },
+});
+const COMPUTED_KEYFRAME_RESULT = new ResultDictionary(_c, "margen_computed_keyframe_result", {
+  offset: { member: "offset", convert: (x) => x },
+  easing: { member: "easing", convert: (x) => rt.text(x) },
+  composite: { member: "composite", convert: (x) => COMPOSITE_OPERATION_OR_AUTO.values[x] },
+  properties: { member: "properties", convert: (x) => KEYFRAME_PROPERTY_RESULT.copyList(x) },
+  computedOffset: { member: "computed_offset", convert: (x) => x },
+});
+const EFFECT_TIMING_RESULT = new ResultDictionary(_c, "margen_effect_timing_result", {
+  delay: { member: "delay", convert: (x) => x },
+  endDelay: { member: "end_delay", convert: (x) => x },
+  fill: { member: "fill", convert: (x) => FILL_MODE.values[x] },
+  iterationStart: { member: "iteration_start", convert: (x) => x },
+  iterations: { member: "iterations", convert: (x) => x },
+  duration: { member: "duration", convert: (x) => copyUnion(F64_OR_STRING, x) },
+  direction: { member: "direction", convert: (x) => PLAYBACK_DIRECTION.values[x] },
+  easing: { member: "easing", convert: (x) => rt.text(x) },
+});
+const KEYFRAME_PROPERTY_RESULT = new ResultDictionary(_c, "margen_keyframe_property_result", {
+  name: { member: "name", convert: (x) => rt.text(x) },
+  value: { member: "value", convert: (x) => rt.text(x) },
+});
+
+/**
+ * Throws the web's TypeError for an easing that is not one: an effect without a target takes it or refuses it. `place` is
+ * the document, or what the keyframes are given to.
+ */
+function checkEasing(place, easing) {
+  const node = place instanceof KeyframeEffect ? place.target : place;
+  if (node) new KeyframeEffect(node.ownerDocument ?? node, null, null, { easing });
+}
 
 // Callbacks: functions. What the engine passes is converted before the call.
 const EVENT_LISTENER = new rt.CallbackInterface(_c, "EventListener", "margen_event_listener", "handleEvent", "void", ["ptr"], (event) => [rt.borrow(event, Event)]);
@@ -1430,6 +1595,18 @@ class Document extends Node {
     return rt.wrap(_c.margen_document_style_sheets(rt.self(this)), StyleSheetList);
   }
 
+  /** `attribute DocumentTimeline timeline; (getter)` */
+  get timeline() {
+    rt.check(_c.margen_document_get_timeline(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), DocumentTimeline);
+  }
+
+  /** `sequence<WebAnimation> getAnimations()` */
+  getAnimations() {
+    rt.check(_c.margen_document_get_animations(rt.self(this), rt.out.address));
+    return rt.takeHandles(rt.out.array(), Animation, _c.margen_animation_array_free);
+  }
+
   /** `attribute Element? scrollingElement; (getter)` */
   get scrollingElement() {
     return rt.wrap(_c.margen_document_scrolling_element(rt.self(this)), Element);
@@ -2352,6 +2529,19 @@ class Element extends Node {
     rt.check(_c.margen_element_set_inner_html(rt.self(this), rt.strOrEmpty(value)));
   }
 
+  /** `sequence<WebAnimation> getAnimations(optional GetAnimationsOptions options = {})` */
+  getAnimations(options) {
+    rt.check(_c.margen_element_get_animations(rt.self(this), GET_ANIMATIONS_OPTIONS.arg(options), rt.out.address));
+    return rt.takeHandles(rt.out.array(), Animation, _c.margen_animation_array_free);
+  }
+
+  /** `WebAnimation animate(sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {})` */
+  animate(keyframes, options) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_element_animate(rt.self(this), KEYFRAME.slice(keyframesOf(keyframes, (easing) => checkEasing(this, easing))), F64_OR_KEYFRAME_ANIMATION_OPTIONS.optional(options), rt.out.address));
+    return rt.wrap(rt.out.ptr(), Animation);
+  }
+
   /** `DOMRectList getClientRects()` */
   getClientRects() {
     rt.check(_c.margen_element_get_client_rects(rt.self(this), rt.out.address));
@@ -2985,6 +3175,12 @@ class ShadowRoot extends DocumentFragment {
   /** `attribute StyleSheetList styleSheets; (getter)` */
   get styleSheets() {
     return rt.wrap(_c.margen_shadow_root_style_sheets(rt.self(this)), StyleSheetList);
+  }
+
+  /** `sequence<WebAnimation> getAnimations()` */
+  getAnimations() {
+    rt.check(_c.margen_shadow_root_get_animations(rt.self(this), rt.out.address));
+    return rt.takeHandles(rt.out.array(), Animation, _c.margen_animation_array_free);
   }
 }
 rt.define(ShadowRoot, _c, { c: "margen_shadow_root", downcast: true });
@@ -8617,6 +8813,414 @@ class StyleSheetList extends rt.Handle {
 }
 rt.define(StyleSheetList, _c, { c: "margen_style_sheet_list", list: true });
 
+class Animation extends EventTarget {
+  /** `attribute DOMString id; (getter)` */
+  get id() {
+    return rt.text(_c.margen_animation_id(rt.self(this)));
+  }
+
+  set id(value) {
+    rt.check(_c.margen_animation_set_id(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute AnimationEffect? effect; (getter)` */
+  get effect() {
+    return rt.wrap(_c.margen_animation_get_effect(rt.self(this)), AnimationEffect);
+  }
+
+  set effect(value) {
+    rt.check(_c.margen_animation_set_effect(rt.self(this), rt.optionalHandle(value, AnimationEffect)));
+  }
+
+  /** `attribute AnimationTimeline? timeline; (getter)` */
+  get timeline() {
+    return rt.wrap(_c.margen_animation_get_timeline(rt.self(this)), AnimationTimeline);
+  }
+
+  set timeline(value) {
+    rt.check(_c.margen_animation_set_timeline(rt.self(this), rt.optionalHandle(value, AnimationTimeline)));
+  }
+
+  /** `attribute CSSNumberish? startTime; (getter)` */
+  get startTime() {
+    rt.check(_c.margen_animation_start_time(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+
+  set startTime(value) {
+    rt.check(_c.margen_animation_set_start_time(rt.self(this), rt.optionalF64(value ?? undefined)));
+  }
+
+  /** `attribute CSSNumberish? currentTime; (getter)` */
+  get currentTime() {
+    rt.check(_c.margen_animation_current_time(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+
+  set currentTime(value) {
+    rt.check(_c.margen_animation_set_current_time(rt.self(this), rt.optionalF64(value ?? undefined)));
+  }
+
+  /** `attribute double playbackRate; (getter)` */
+  get playbackRate() {
+    return _c.margen_animation_playback_rate(rt.self(this));
+  }
+
+  set playbackRate(value) {
+    rt.check(_c.margen_animation_set_playback_rate(rt.self(this), Number(value)));
+  }
+
+  /** `attribute double? overallProgress; (getter)` */
+  get overallProgress() {
+    rt.check(_c.margen_animation_overall_progress(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+
+  /** `attribute AnimationPlayState playState; (getter)` */
+  get playState() {
+    return ANIMATION_PLAY_STATE.values[_c.margen_animation_get_play_state(rt.self(this))];
+  }
+
+  /** `attribute AnimationReplaceState replaceState; (getter)` */
+  get replaceState() {
+    return ANIMATION_REPLACE_STATE.values[_c.margen_animation_get_replace_state(rt.self(this))];
+  }
+
+  /** `attribute boolean pending; (getter)` */
+  get pending() {
+    return _c.margen_animation_pending(rt.self(this));
+  }
+
+  /** `undefined cancel()` */
+  cancel() {
+    rt.check(_c.margen_animation_cancel(rt.self(this)));
+  }
+
+  /** `undefined finish()` */
+  finish() {
+    rt.check(_c.margen_animation_finish(rt.self(this)));
+  }
+
+  /** `undefined play()` */
+  play() {
+    rt.check(_c.margen_animation_play(rt.self(this)));
+  }
+
+  /** `undefined pause()` */
+  pause() {
+    rt.check(_c.margen_animation_pause(rt.self(this)));
+  }
+
+  /** `undefined updatePlaybackRate(double playbackRate)` */
+  updatePlaybackRate(playbackRate) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_animation_update_playback_rate(rt.self(this), Number(playbackRate)));
+  }
+
+  /** `undefined reverse()` */
+  reverse() {
+    rt.check(_c.margen_animation_reverse(rt.self(this)));
+  }
+
+  /** `undefined persist()` */
+  persist() {
+    rt.check(_c.margen_animation_persist(rt.self(this)));
+  }
+
+  /** `undefined commitStyles()` */
+  commitStyles() {
+    rt.check(_c.margen_animation_commit_styles(rt.self(this)));
+  }
+
+  /** `constructor(optional AnimationEffect? effect = null)`; `constructor(AnimationEffect? effect, AnimationTimeline? timeline)` */
+  constructor(document, effect, timeline) {
+    rt.need(arguments, 1);
+    if (arguments.length <= 2) {
+      rt.check(_c.margen_animation_new(rt.handle(document, Document), rt.optionalHandle(effect, AnimationEffect), rt.out.address));
+      return rt.construct(rt.out.ptr(), Animation, new.target);
+    }
+    rt.check(_c.margen_animation_new_effect_timeline(rt.handle(document, Document), rt.optionalHandle(effect, AnimationEffect), rt.optionalHandle(timeline, AnimationTimeline), rt.out.address));
+    return rt.construct(rt.out.ptr(), Animation, new.target);
+  }
+
+  /** `attribute DOMString rangeStart; (getter)` */
+  get rangeStart() {
+    return rt.text(_c.margen_animation_range_start(rt.self(this)));
+  }
+
+  set rangeStart(value) {
+    rt.check(_c.margen_animation_set_range_start(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute DOMString rangeEnd; (getter)` */
+  get rangeEnd() {
+    return rt.text(_c.margen_animation_range_end(rt.self(this)));
+  }
+
+  set rangeEnd(value) {
+    rt.check(_c.margen_animation_set_range_end(rt.self(this), rt.str(value)));
+  }
+}
+rt.define(Animation, _c, { c: "margen_animation", downcast: true });
+
+class AnimationEffect extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `EffectTiming getTiming()` */
+  getTiming() {
+    rt.check(_c.margen_animation_effect_get_timing(rt.self(this), rt.out.address));
+    return EFFECT_TIMING_RESULT.take(rt.out.view());
+  }
+
+  /** `ComputedEffectTiming getComputedTiming()` */
+  getComputedTiming() {
+    rt.check(_c.margen_animation_effect_get_computed_timing(rt.self(this), rt.out.address));
+    return COMPUTED_EFFECT_TIMING_RESULT.take(rt.out.view());
+  }
+
+  /** `undefined updateTiming(optional OptionalEffectTiming timing = {})` */
+  updateTiming(timing) {
+    rt.check(_c.margen_animation_effect_update_timing(rt.self(this), OPTIONAL_EFFECT_TIMING.arg(timing)));
+  }
+}
+rt.define(AnimationEffect, _c, { c: "margen_animation_effect" });
+
+class AnimationEvent extends Event {
+  /** `constructor(DOMString type, optional AnimationEventInit animationEventInitDict = {})` */
+  constructor(type, animationEventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_animation_event_new(rt.str(type), ANIMATION_EVENT_INIT.arg(animationEventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), AnimationEvent, new.target);
+  }
+
+  /** `attribute CSSAnimation? animation; (getter)` */
+  get animation() {
+    return rt.wrap(_c.margen_animation_event_animation(rt.self(this)), CSSAnimation);
+  }
+
+  /** `attribute DOMString animationName; (getter)` */
+  get animationName() {
+    return rt.text(_c.margen_animation_event_animation_name(rt.self(this)));
+  }
+
+  /** `attribute double elapsedTime; (getter)` */
+  get elapsedTime() {
+    return _c.margen_animation_event_elapsed_time(rt.self(this));
+  }
+
+  /** `attribute DOMString pseudoElement; (getter)` */
+  get pseudoElement() {
+    return rt.text(_c.margen_animation_event_pseudo_element(rt.self(this)));
+  }
+}
+rt.define(AnimationEvent, _c, { c: "margen_animation_event", downcast: true });
+
+class AnimationPlaybackEvent extends Event {
+  /** `constructor(DOMString type, optional AnimationPlaybackEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_animation_playback_event_new(rt.str(type), ANIMATION_PLAYBACK_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), AnimationPlaybackEvent, new.target);
+  }
+
+  /** `attribute CSSNumberish? currentTime; (getter)` */
+  get currentTime() {
+    rt.check(_c.margen_animation_playback_event_current_time(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+
+  /** `attribute CSSNumberish? timelineTime; (getter)` */
+  get timelineTime() {
+    rt.check(_c.margen_animation_playback_event_timeline_time(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+}
+rt.define(AnimationPlaybackEvent, _c, { c: "margen_animation_playback_event", downcast: true });
+
+class AnimationTimeline extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute CSSNumberish? currentTime; (getter)` */
+  get currentTime() {
+    rt.check(_c.margen_animation_timeline_current_time(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+
+  /** `attribute CSSNumberish? duration; (getter)` */
+  get duration() {
+    rt.check(_c.margen_animation_timeline_duration(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+}
+rt.define(AnimationTimeline, _c, { c: "margen_animation_timeline" });
+
+class CSSAnimation extends Animation {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute CSSOMString animationName; (getter)` */
+  get animationName() {
+    return rt.text(_c.margen_css_animation_animation_name(rt.self(this)));
+  }
+}
+rt.define(CSSAnimation, _c, { c: "margen_css_animation", downcast: true });
+
+class CSSTransition extends Animation {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute CSSOMString transitionProperty; (getter)` */
+  get transitionProperty() {
+    return rt.text(_c.margen_css_transition_transition_property(rt.self(this)));
+  }
+}
+rt.define(CSSTransition, _c, { c: "margen_css_transition", downcast: true });
+
+class DocumentTimeline extends AnimationTimeline {
+  /** `constructor(optional DocumentTimelineOptions options = {})` */
+  constructor(document, options) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_document_timeline_new(rt.handle(document, Document), DOCUMENT_TIMELINE_OPTIONS.arg(options), rt.out.address));
+    return rt.construct(rt.out.ptr(), DocumentTimeline, new.target);
+  }
+}
+rt.define(DocumentTimeline, _c, { c: "margen_document_timeline", downcast: true });
+
+class KeyframeEffect extends AnimationEffect {
+  /** `attribute Element? target; (getter)` */
+  get target() {
+    return rt.wrap(_c.margen_keyframe_effect_target(rt.self(this)), Element);
+  }
+
+  set target(value) {
+    rt.check(_c.margen_keyframe_effect_set_target(rt.self(this), rt.optionalHandle(value, Element)));
+  }
+
+  /** `attribute CSSOMString? pseudoElement; (getter)` */
+  get pseudoElement() {
+    return _c.margen_keyframe_effect_pseudo_element(rt.self(this));
+  }
+
+  set pseudoElement(value) {
+    rt.check(_c.margen_keyframe_effect_set_pseudo_element(rt.self(this), rt.nullableStr(value)));
+  }
+
+  /** `attribute IterationCompositeOperation iterationComposite; (getter)` */
+  get iterationComposite() {
+    return ITERATION_COMPOSITE_OPERATION.values[_c.margen_keyframe_effect_iteration_composite(rt.self(this))];
+  }
+
+  set iterationComposite(value) {
+    if (!ITERATION_COMPOSITE_OPERATION.has(value)) return;
+    rt.check(_c.margen_keyframe_effect_set_iteration_composite(rt.self(this), ITERATION_COMPOSITE_OPERATION.arg(value)));
+  }
+
+  /** `attribute CompositeOperation composite; (getter)` */
+  get composite() {
+    return COMPOSITE_OPERATION.values[_c.margen_keyframe_effect_composite(rt.self(this))];
+  }
+
+  set composite(value) {
+    if (!COMPOSITE_OPERATION.has(value)) return;
+    rt.check(_c.margen_keyframe_effect_set_composite(rt.self(this), COMPOSITE_OPERATION.arg(value)));
+  }
+
+  /** `constructor(KeyframeEffect source)`; `constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {})` */
+  constructor(document, target, keyframes, options) {
+    rt.need(arguments, 1);
+    if (arguments.length <= 1) {
+      rt.check(_c.margen_keyframe_effect_new_source(rt.handle(document, KeyframeEffect), rt.out.address));
+      return rt.construct(rt.out.ptr(), KeyframeEffect, new.target);
+    }
+    rt.check(_c.margen_keyframe_effect_new(rt.handle(document, Document), rt.optionalHandle(target, Element), KEYFRAME.slice(keyframesOf(keyframes, (easing) => checkEasing(document, easing))), F64_OR_KEYFRAME_EFFECT_OPTIONS.optional(options), rt.out.address));
+    return rt.construct(rt.out.ptr(), KeyframeEffect, new.target);
+  }
+
+  /** `sequence<ComputedKeyframe> getKeyframes()` */
+  getKeyframes() {
+    rt.check(_c.margen_keyframe_effect_get_keyframes(rt.self(this), rt.out.address));
+    return COMPUTED_KEYFRAME_RESULT.takeList(rt.out.array(), _c.margen_computed_keyframe_array_free).map(keyframeOf);
+  }
+
+  /** `undefined setKeyframes(sequence<Keyframe> keyframes)` */
+  setKeyframes(keyframes) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_keyframe_effect_set_keyframes(rt.self(this), KEYFRAME.slice(keyframesOf(keyframes, (easing) => checkEasing(this, easing)))));
+  }
+}
+rt.define(KeyframeEffect, _c, { c: "margen_keyframe_effect", downcast: true });
+
+class ScrollTimeline extends AnimationTimeline {
+  /** `constructor(optional ScrollTimelineOptions options = {})` */
+  constructor(document, options) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_scroll_timeline_new(rt.handle(document, Document), SCROLL_TIMELINE_OPTIONS.arg(options), rt.out.address));
+    return rt.construct(rt.out.ptr(), ScrollTimeline, new.target);
+  }
+
+  /** `attribute Element? source; (getter)` */
+  get source() {
+    return rt.wrap(_c.margen_scroll_timeline_source(rt.self(this)), Element);
+  }
+
+  /** `attribute ScrollAxis axis; (getter)` */
+  get axis() {
+    return SCROLL_AXIS.values[_c.margen_scroll_timeline_axis(rt.self(this))];
+  }
+}
+rt.define(ScrollTimeline, _c, { c: "margen_scroll_timeline", downcast: true });
+
+class TransitionEvent extends Event {
+  /** `constructor(DOMString type, optional TransitionEventInit transitionEventInitDict = {})` */
+  constructor(type, transitionEventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_transition_event_new(rt.str(type), TRANSITION_EVENT_INIT.arg(transitionEventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), TransitionEvent, new.target);
+  }
+
+  /** `attribute CSSTransition? animation; (getter)` */
+  get animation() {
+    return rt.wrap(_c.margen_transition_event_animation(rt.self(this)), CSSTransition);
+  }
+
+  /** `attribute DOMString propertyName; (getter)` */
+  get propertyName() {
+    return rt.text(_c.margen_transition_event_property_name(rt.self(this)));
+  }
+
+  /** `attribute double elapsedTime; (getter)` */
+  get elapsedTime() {
+    return _c.margen_transition_event_elapsed_time(rt.self(this));
+  }
+
+  /** `attribute DOMString pseudoElement; (getter)` */
+  get pseudoElement() {
+    return rt.text(_c.margen_transition_event_pseudo_element(rt.self(this)));
+  }
+}
+rt.define(TransitionEvent, _c, { c: "margen_transition_event", downcast: true });
+
+class ViewTimeline extends ScrollTimeline {
+  /** `constructor(optional ViewTimelineOptions options = {})` */
+  constructor(document, options) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_view_timeline_new(rt.handle(document, Document), VIEW_TIMELINE_OPTIONS.arg(options), rt.out.address));
+    return rt.construct(rt.out.ptr(), ViewTimeline, new.target);
+  }
+
+  /** `attribute Element? subject; (getter)` */
+  get subject() {
+    return rt.wrap(_c.margen_view_timeline_subject(rt.self(this)), Element);
+  }
+}
+rt.define(ViewTimeline, _c, { c: "margen_view_timeline", downcast: true });
+
 class CaretPosition extends rt.Handle {
   constructor() {
     throw rt.illegalConstructor(new.target);
@@ -9436,9 +10040,15 @@ module.exports = {
   AbortController,
   AbortSignal,
   AbstractRange,
+  Animation,
+  AnimationEffect,
+  AnimationEvent,
+  AnimationPlaybackEvent,
+  AnimationTimeline,
   Attr,
   CDATASection,
   CSS,
+  CSSAnimation,
   CSSConditionRule,
   CSSContainerRule,
   CSSCounterStyleRule,
@@ -9472,6 +10082,7 @@ module.exports = {
   CSSStyleRule,
   CSSStyleSheet,
   CSSSupportsRule,
+  CSSTransition,
   CSSViewTransitionRule,
   CaretPosition,
   CharacterData,
@@ -9491,6 +10102,7 @@ module.exports = {
   DOMTokenList,
   Document,
   DocumentFragment,
+  DocumentTimeline,
   DocumentType,
   Element,
   Event,
@@ -9560,6 +10172,7 @@ module.exports = {
   HTMLTitleElement,
   HTMLUListElement,
   HTMLUnknownElement,
+  KeyframeEffect,
   MediaList,
   MutationObserver,
   MutationRecord,
@@ -9571,6 +10184,7 @@ module.exports = {
   ProcessingInstruction,
   RadioNodeList,
   Range,
+  ScrollTimeline,
   ShadowRoot,
   StaticRange,
   StyleSheet,
@@ -9578,7 +10192,9 @@ module.exports = {
   SubmitEvent,
   Text,
   ToggleEvent,
+  TransitionEvent,
   TreeWalker,
   ValidityState,
+  ViewTimeline,
   XMLDocument,
 };

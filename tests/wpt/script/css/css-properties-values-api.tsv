@@ -1,93 +1,79 @@
 # Expected results of the script tests in css/css-properties-values-api/ (scripts/verify/wpt_script_baseline.py has the format).
-animate-invalid.html	0/1	zpYY
-animation/custom-property-animation-angle-comma-list.html	0/6	CrsgDKySEuolfCG5mYZosS7n
-animation/custom-property-animation-angle-space-list.html	0/6	RZNRhzUBlG6ss6j9tVKOzWEx
-animation/custom-property-animation-angle.html	0/5	0iKpFioTQgaTw3djzDuM
-animation/custom-property-animation-color-comma-list.html	0/6	3DL3IPz0PX7bfyxvh1rYvYxe
-animation/custom-property-animation-color-space-list.html	0/6	EWm8EwlTRsTDac8AbFcLnL2o
-animation/custom-property-animation-color.html	0/6	-tuv3I0Z52Ns9VLQPAR7jNQv
-animation/custom-property-animation-custom-ident.html	0/3	OO6zYhgZgcy3
-animation/custom-property-animation-image.html	0/3	4hWYo7TRsCy3
-animation/custom-property-animation-inherited-used-by-standard-property.html	0/1	ZPfZ
-animation/custom-property-animation-integer-comma-list.html	0/6	1dTb7VEHCMPqVOnfYIl7rOoZ
-animation/custom-property-animation-integer-space-list.html	0/6	-D72D8WkVve_mD5XskdpuMXb
-animation/custom-property-animation-integer.html	0/5	-ieGA9Q7B11L_44XgiYd
-animation/custom-property-animation-length-comma-list.html	0/6	3s49HCirO74KYqWIc1x3vgg5
-animation/custom-property-animation-length-percentage-comma-list.html	0/6	KpxZesdggrVLqRDOsCzAttxP
-animation/custom-property-animation-length-percentage-space-list.html	0/6	1eZd4JDV5S2-akAoswriwrbc
-animation/custom-property-animation-length-percentage.html	0/5	0hHE7rCbHCBsPji0WBbr
-animation/custom-property-animation-length-space-list.html	0/6	6u4nDCIRV_gp_3-JoGGUuA9T
-animation/custom-property-animation-length.html	0/5	8UF5FFZaa6s5hxYljTwv
-animation/custom-property-animation-list-type-mismatch.html	0/7	8ML7Cr08GRpATz88WMyItM02vAji
-animation/custom-property-animation-non-inherited-used-by-standard-property.html	0/1	lAW0
-animation/custom-property-animation-number-comma-list.html	0/6	67QC6l20b62aoKlothTjtnXM
-animation/custom-property-animation-number-space-list.html	0/6	0tyfAFg5C90aYenOi89yu2lT
-animation/custom-property-animation-number.html	0/5	0GLgYdUgnFzaqoWzyyaR
-animation/custom-property-animation-percentage-comma-list.html	0/6	5NEbR5aqZcegkSi1vF8PzUoV
-animation/custom-property-animation-percentage-space-list.html	0/6	8UvnI6DuIkqbYErCioaaoBtK
-animation/custom-property-animation-percentage.html	0/5	28naSBACmTn2pR7vsL7L
-animation/custom-property-animation-resolution-comma-list.html	0/6	3D7q3F145lsCQ3KuvocIvuuc
-animation/custom-property-animation-resolution-space-list.html	0/6	E4GZF2c2IhyVPpFrTFWmjaHh
-animation/custom-property-animation-resolution.html	0/5	H0vzNNXcNj5ep0rMw4Sw
-animation/custom-property-animation-time-comma-list.html	0/6	61uI7O97W7n_XJq7ny4jtUgd
-animation/custom-property-animation-time-space-list.html	0/6	1nz3PwlibEmEc3f9dao0uXCB
-animation/custom-property-animation-time.html	0/5	0tJVEeyrJswQhryJyrOr
-animation/custom-property-animation-transform-function.html	0/5	1vNvIx9yR_MJawHHhOqz
-animation/custom-property-animation-transform-list-multiple-values.html	0/11	-Mw40oqr53aaBYzzFl1gKVGqPBM6WxqzXVN8bujSfpfk
-animation/custom-property-animation-transform-list-single-values.html	0/5	12LO4ysGL_yHhkcGouK2
-animation/custom-property-animation-transform-none.tentative.html	0/2	OhInrh_F
-animation/custom-property-animation-url.html	0/3	1IeWpO4suVmg
-animation/custom-property-animation-used-in-shorthand.html	0/1	9nUp
-animation/custom-property-animation-with-zoom.html	0/3	Q5NZbIPHgp3t
-animation/custom-property-transition-angle.html	0/1	0yll
-animation/custom-property-transition-color.html	0/1	3BC3
-animation/custom-property-transition-custom-ident.html	0/1	W64D
-animation/custom-property-transition-image.html	0/1	lwJJ
-animation/custom-property-transition-inherited-used-by-standard-property.html	0/1	To2e
-animation/custom-property-transition-integer.html	0/1	xYfc
-animation/custom-property-transition-length-percentage.html	0/1	KehK
-animation/custom-property-transition-length.html	0/2	9ANaesth
-animation/custom-property-transition-mismatched-inherited-property-numbers.html	0/1	t-fQ
-animation/custom-property-transition-mismatched-list.html	0/24	1lDq57nU6HJW8B3e8DRxAGDCCEHyFRgsHPvqHXa0PbIiRPibXpeGYBygYNnE_AFu_G2FakRwbQHvcSEtgl9RpuKaqa19w999
-animation/custom-property-transition-mismatched-property-numbers.html	0/1	BnYq
-animation/custom-property-transition-non-inherited-used-by-standard-property.html	0/1	9G-t
-animation/custom-property-transition-number-percentage.html	0/1	awe_
-animation/custom-property-transition-number.html	0/2	esthr1IV
-animation/custom-property-transition-percentage.html	0/1	I9oc
-animation/custom-property-transition-property-all.html	0/1	If_g
-animation/custom-property-transition-resolution.html	0/1	9e1W
-animation/custom-property-transition-time.html	0/1	h-Cc
+animate-invalid.html	1/1	zpYY
+animation/custom-property-animation-angle-comma-list.html	6/6	CrsgDKySEuolfCG5mYZosS7n
+animation/custom-property-animation-angle-space-list.html	6/6	RZNRhzUBlG6ss6j9tVKOzWEx
+animation/custom-property-animation-angle.html	5/5	0iKpFioTQgaTw3djzDuM
+animation/custom-property-animation-color-comma-list.html	6/6	3DL3IPz0PX7bfyxvh1rYvYxe
+animation/custom-property-animation-color-space-list.html	6/6	EWm8EwlTRsTDac8AbFcLnL2o
+animation/custom-property-animation-color.html	6/6	-tuv3I0Z52Ns9VLQPAR7jNQv
+animation/custom-property-animation-custom-ident.html	3/3	OO6zYhgZgcy3
+animation/custom-property-animation-image.html	3/3	4hWYo7TRsCy3
+animation/custom-property-animation-inherited-used-by-standard-property.html	1/1	ZPfZ
+animation/custom-property-animation-integer-comma-list.html	6/6	1dTb7VEHCMPqVOnfYIl7rOoZ
+animation/custom-property-animation-integer-space-list.html	6/6	-D72D8WkVve_mD5XskdpuMXb
+animation/custom-property-animation-integer.html	5/5	-ieGA9Q7B11L_44XgiYd
+animation/custom-property-animation-length-comma-list.html	6/6	3s49HCirO74KYqWIc1x3vgg5
+animation/custom-property-animation-length-percentage-comma-list.html	6/6	KpxZesdggrVLqRDOsCzAttxP
+animation/custom-property-animation-length-percentage-space-list.html	6/6	1eZd4JDV5S2-akAoswriwrbc
+animation/custom-property-animation-length-percentage.html	5/5	0hHE7rCbHCBsPji0WBbr
+animation/custom-property-animation-length-space-list.html	6/6	6u4nDCIRV_gp_3-JoGGUuA9T
+animation/custom-property-animation-length.html	5/5	8UF5FFZaa6s5hxYljTwv
+animation/custom-property-animation-list-type-mismatch.html	6/7	8ML7Cr08GRpATz88tM02vAji
+	F	Additive <transform-func…value update~WMyI
+animation/custom-property-animation-non-inherited-used-by-standard-property.html	1/1	lAW0
+animation/custom-property-animation-number-comma-list.html	6/6	67QC6l20b62aoKlothTjtnXM
+animation/custom-property-animation-number-space-list.html	6/6	0tyfAFg5C90aYenOi89yu2lT
+animation/custom-property-animation-number.html	5/5	0GLgYdUgnFzaqoWzyyaR
+animation/custom-property-animation-percentage-comma-list.html	6/6	5NEbR5aqZcegkSi1vF8PzUoV
+animation/custom-property-animation-percentage-space-list.html	6/6	8UvnI6DuIkqbYErCioaaoBtK
+animation/custom-property-animation-percentage.html	5/5	28naSBACmTn2pR7vsL7L
+animation/custom-property-animation-resolution-comma-list.html	6/6	3D7q3F145lsCQ3KuvocIvuuc
+animation/custom-property-animation-resolution-space-list.html	6/6	E4GZF2c2IhyVPpFrTFWmjaHh
+animation/custom-property-animation-resolution.html	5/5	H0vzNNXcNj5ep0rMw4Sw
+animation/custom-property-animation-time-comma-list.html	6/6	61uI7O97W7n_XJq7ny4jtUgd
+animation/custom-property-animation-time-space-list.html	6/6	1nz3PwlibEmEc3f9dao0uXCB
+animation/custom-property-animation-time.html	5/5	0tJVEeyrJswQhryJyrOr
+animation/custom-property-animation-transform-function.html	5/5	1vNvIx9yR_MJawHHhOqz
+animation/custom-property-animation-transform-list-multiple-values.html	9/11	-Mw40oqr53aaBYzzFl1gKVGqPBM6XVN8fpfk
+	F	Additive <transform-list…d) animation~Wxqz
+	F	Animating a custom prope…ionComposite~bujS
+animation/custom-property-animation-transform-list-single-values.html	5/5	12LO4ysGL_yHhkcGouK2
+animation/custom-property-animation-transform-none.tentative.html	2/2	OhInrh_F
+animation/custom-property-animation-url.html	3/3	1IeWpO4suVmg
+animation/custom-property-animation-used-in-shorthand.html	1/1	9nUp
+animation/custom-property-animation-with-zoom.html	3/3	Q5NZbIPHgp3t
+animation/custom-property-transition-angle.html	1/1	0yll
+animation/custom-property-transition-color.html	1/1	3BC3
+animation/custom-property-transition-custom-ident.html	1/1	W64D
+animation/custom-property-transition-image.html	1/1	lwJJ
+animation/custom-property-transition-inherited-used-by-standard-property.html	1/1	To2e
+animation/custom-property-transition-integer.html	1/1	xYfc
+animation/custom-property-transition-length-percentage.html	1/1	KehK
+animation/custom-property-transition-length.html	2/2	9ANaesth
+animation/custom-property-transition-mismatched-inherited-property-numbers.html	1/1	t-fQ
+animation/custom-property-transition-mismatched-list.html	24/24	1lDq57nU6HJW8B3e8DRxAGDCCEHyFRgsHPvqHXa0PbIiRPibXpeGYBygYNnE_AFu_G2FakRwbQHvcSEtgl9RpuKaqa19w999
+animation/custom-property-transition-mismatched-property-numbers.html	1/1	BnYq
+animation/custom-property-transition-non-inherited-used-by-standard-property.html	1/1	9G-t
+animation/custom-property-transition-number-percentage.html	1/1	awe_
+animation/custom-property-transition-number.html	2/2	esthr1IV
+animation/custom-property-transition-percentage.html	1/1	I9oc
+animation/custom-property-transition-property-all.html	1/1	If_g
+animation/custom-property-transition-resolution.html	1/1	9e1W
+animation/custom-property-transition-time.html	1/1	h-Cc
 animation/custom-property-transition-transform-function-box-size.tentative.html	0/1	mEvu
 animation/custom-property-transition-transform-function-matrix.html	0/1	Bx04
-animation/custom-property-transition-transform-function-none.tentative.html	0/1	dzwj
-animation/custom-property-transition-transform-function-to-list.html	0/1	_8ih
-animation/custom-property-transition-transform-function.html	0/1	Q6Lg
+animation/custom-property-transition-transform-function-none.tentative.html	1/1	dzwj
+animation/custom-property-transition-transform-function-to-list.html	1/1	_8ih
+animation/custom-property-transition-transform-function.html	1/1	Q6Lg
 animation/custom-property-transition-transform-list-box-size.tentative.html	0/1	gOQa
-animation/custom-property-transition-transform-list-matrix.html	0/1	qCtn
-animation/custom-property-transition-transform-list-none.tentative.html	0/1	FH3w
-animation/custom-property-transition-transform-list.html	0/1	DqGS
-animation/custom-property-transition-url.html	0/1	XXIF
-animation/registered-neutral-keyframe.html	0/1	Lr1q
+animation/custom-property-transition-transform-list-matrix.html	1/1	qCtn
+animation/custom-property-transition-transform-list-none.tentative.html	1/1	FH3w
+animation/custom-property-transition-transform-list.html	1/1	DqGS
+animation/custom-property-transition-url.html	1/1	XXIF
+animation/registered-neutral-keyframe.html	1/1	Lr1q
 animation/registered-var-to-registered-animating.html	0/1	wVGU
-at-property-animation.html	1/19	sZ3N
-	F	@keyframes picks up the …the document~sFtg
-	F	@keyframes works with @property
-	F	CSS animation setting "c… the parent.~G9N-
-	F	CSS animation setting "i… the parent.~sw4H
-	F	JS-originated animation … the parent.~jzIx
-	F	JS-originated animation … the parent.~lqXD
-	F	No transition when removing @property rule
-	F	Ongoing animation matche…registration~6K8A
-	F	Ongoing animation picks …g of 'unset'~miDY
-	F	Ongoing animation picks …intial value~-YEq
-	F	Ongoing animation picks …nherits flag~uzPD
-	F	Ongoing animation picks …tom property~vk9k
+at-property-animation.html	18/19	-YEq-jvR3geP6K8AFb1yG9N-Rw5sXwTndFD_jzIxlqXDmiDYsFtgsZ3Nsw4HuzPDvk9kw8Ti
 	F	Ongoing transition rever…nitial state~e1Rh
-	F	Registered properties re…e correctly.~3geP
-	F	Transition triggered by …value change~dFD_
-	F	Transitioning from initial value
-	F	Transitioning from specified value
-	F	Unregistered properties …e correctly.~Rw5s
 at-property-cssom.html	33/68	-67H0LRE1bcz2Vhk8d6CBKtVCNnBELAaGXWQJ-4SKiJ2L7m8LUzHLdu5MKaOPIyePcumTncRZulQcRJYdwgneT6VgoqDgs87i86CislDktsUlsGFo1NEpAymtHP9vXlZzuxj
 	F	Rule for --inherits-only…cted cssText~bTD9
 	F	Rule for --inherits-only…initialValue~pAGv
@@ -234,7 +220,7 @@ font-property-unit-cycles.tentative.html	49/95	-bGQ2CCM2m7V3pNE4R7l5NRn6PJt7aFD7
 	F	font-weight calc() with …es parent ic~uIBE
 	F	font-weight calc() with …s parent cap~8NkE
 	F	font-weight calc() with …s parent cap~TnwL
-font-size-animation.html	0/1	kJoM
+font-size-animation.html	1/1	kJoM
 get-computed-style-enumeration.html	5/5	1ztqR987YhrPeKN2wGii
 initial-value-unit-arithmetic.html	1/1	f4KQ
 invalid-at-computed-value-time.html	5/5	RNC7VQCUXhbfbG0Qqf0W
@@ -363,9 +349,7 @@ registered-property-cssom.html	8/8	EUdVGWNdOB7SYxr0_Rjj_zYyi0onzLhs
 registered-property-dependency-through-fallback.html	2/2	pBwbqe35
 registered-property-ident-function.html	0/1	cmVh
 registered-property-initial.html	29/29	-L-322t94c9v5XPl9cSAGND-IutPKAQyKk5GMAeIPjMHRSM4UZybW76BYDo2_PgGaViMbhPyeu2li0bpitiGnm7LoNEwsZEjtKKWtYAhvcQbxdGfzdPt
-registered-property-revert.html	2/4	Qi-Hqj6T
-	F	Inherited registered cus…in animation~EV7Y
-	F	Non-inherited registered…in animation~vzhc
+registered-property-revert.html	4/4	EV7YQi-Hqj6Tvzhc
 resolved-color-value.html	1/1	V3JO
 self-utils.html	3/3	0spHVs40i4y7
 typedom.html	0/2	47DEgLjG

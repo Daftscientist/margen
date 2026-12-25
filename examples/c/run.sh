@@ -21,7 +21,8 @@ for source in "$here"/*.c; do
     # -pedantic and -Werror: the examples are plain C11 and compile without a warning.
     if ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
         -I"$root/crates/margen/include" -I"$root/crates/domtree/webapi" -I"$root/crates/markdom/webapi" \
-        -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" -I"$root/crates/internal/margen-abi/include" \
+        -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" \
+        -I"$root/crates/animtimeline/webapi" -I"$root/crates/internal/margen-abi/include" \
         -o "$here/build/$name" "$source" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"; then
         run_example "$out" c "$name" "$here/build/$name"
     else

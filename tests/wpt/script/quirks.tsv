@@ -1,7 +1,7 @@
 # Expected results of the script tests in quirks/ (scripts/verify/wpt_script_baseline.py has the format).
 classname-query-after-sibling-adoption.html	1/1	PmMJ
 supports.html	6/6	9mRAETKScHBJmbCQphytqQRA
-table-cell-width-calculation-applies-to.html	0/1	5PRg
+table-cell-width-calculation-applies-to.html	1/1	5PRg
 tables-inherit-color-from-body-quirk-first-body-removed.html	0/1	899B
 unitless-length/excluded-properties-001.html	55/55	-BYi0a8J23a62yv67dk_7lKw8dSfATwqAVwvCXNnD7SWEPoHFwlkGD7qGH7xIiUqIx2IJCfIK8sYKVZwKg-3Kob0KvukLtnPMXaTNu8OPK3YPzjbRxidTh3KThvAUX0-VFTJWMAZWkyjX_Q2_PMoaFGgbN1wbW0tcxRDgA2GluJTm4acmbhHmkF9sPymtO7Bu3B_uEFFuW3FvTBxxSiJyJYEzjN3
 unitless-length/excluded-properties-002.html	11/11	31dA3ZHm4X068ZWHEsJwGcJHGyMvLZHwSbQ3ouTRvnJv

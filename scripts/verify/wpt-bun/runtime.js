@@ -4,7 +4,7 @@
 
 /**
  * Margen's whole web API in Bun, for running web-platform-tests pages: the classes (`Node`, `Element`, `Document`,
- * `Event`, `CSSStyleSheet` and the other 135 interfaces libmargen compiles) built at load time from `api.json`, each
+ * `Event`, `CSSStyleSheet` and the other interfaces libmargen compiles) built at load time from `api.json`, each
  * member calling the real engine through `bun:ffi` and the thunks of `thunks.c` (both written by gen.py).
  *
  * Why not the `margen` npm package: its Bun backend binds the sample of the API its conformance suite uses (about 20
@@ -20,6 +20,8 @@
 
 const ffi = require('bun:ffi');
 const fs = require('fs');
+// Keyframes in the shapes a script writes them are lists of dictionaries in the C interface. The package's own conversion.
+const { keyframeOf, keyframesOf } = require('../../../bindings/js/lib/bun/keyframes.js');
 
 const HANDLE = Symbol('margen.handle');
 const CINTERFACE = Symbol('margen.interface');
@@ -70,6 +72,7 @@ function load(thunksPath, apiPath) {
     mwt_window_new: { args: ['ptr', 'ptr'], returns: 'i32' },
     mwt_window_release: { args: ['u64'], returns: 'void' },
     mwt_window_get_computed_style: { args: ['ptr', 'ptr'], returns: 'i32' },
+    mwt_window_advance: { args: ['ptr', 'ptr'], returns: 'i32' },
     mwt_window_inner_width: { args: ['u64'], returns: 'u64_fast' },
     mwt_window_inner_height: { args: ['u64'], returns: 'u64_fast' },
     mwt_window_device_pixel_ratio: { args: ['u64'], returns: 'f64' },
@@ -79,7 +82,10 @@ function load(thunksPath, apiPath) {
   const S = lib.symbols;
   if (!Number(S.mwt_start())) throw new Error('another thread already has the engine');
 
-  const IN = new Words(512);
+  // The words of a call's arguments. Converting an argument can make another call (a getter or `toString` of the page, the
+  // check of an easing), which must not write over the words of the call that is waiting: each depth has its own.
+  const argumentWords = [];
+  let callDepth = 0;
   const OUT = new Words(16);
   let tracer = null;          // function(step) or null
   let callWatcher = null;     // called before each web API call, until it returns true (see watchCalls)
@@ -110,6 +116,13 @@ function load(thunksPath, apiPath) {
     }
   }
   const rootOf = (c) => { let i = ifaces.get(c); while (i && i.parent) i = ifaces.get(i.parent); return i ? i.c : c; };
+
+  /** Runs `make(IN)` with words for the arguments that no call made meanwhile touches. */
+  function withArgumentWords(make) {
+    const words = argumentWords[callDepth] ||= new Words(512);
+    callDepth++;
+    try { return make(words); } finally { callDepth--; }
+  }
 
   function rawCall(name, words) {
     const status = S['mwt_' + name.slice('margen_'.length)](words.bytes, OUT.bytes);
@@ -317,7 +330,7 @@ function load(thunksPath, apiPath) {
         writeNumber(words, i + 1, arg, n);
         return arg === 'bool' ? !!n : traceNumber(n);
       }
-      case 'slice': return putSlice(words, i, arg, value, idl, keep);
+      case 'slice': return putSlice(words, i, arg, arg === 'dict:margen_keyframe' ? keyframesOf(value, checkEasing) : value, idl, keep);
       case 'union': return putUnion(words, i, arg, value, keep);
       case 'union-ptr': {
         if (value === null || value === undefined) { words.setInt(i, 0); return null; }
@@ -345,6 +358,12 @@ function load(thunksPath, apiPath) {
     if (/^-?[\d.]+$/.test(text)) return Number(text);
     if (text === 'null') return null;
     return undefined;
+  }
+
+  /** Throws the engine's TypeError for a text that is no easing: an effect without a target or keyframes is made with it. */
+  function checkEasing(easing) {
+    const KeyframeEffect = classes.get('margen_keyframe_effect');
+    new KeyframeEffect(null, null, { easing });
   }
 
   function sequenceOf(value, idl) {
@@ -424,6 +443,7 @@ function load(thunksPath, apiPath) {
 
   /** The dictionary members of type `DOMString?`; the C headers do not tell them from a `DOMString`. */
   const NULLABLE_TEXT = new Set(['margen_shadow_root_init.reference_target']);
+  const isNullableText = (name, f) => f.nullable || NULLABLE_TEXT.has(`${name}.${f.name}`);
 
   function putDict(words, i, name, value, keep) {
     if (value === null || value === undefined) { words.setInt(i, 0); return null; }
@@ -441,9 +461,13 @@ function load(thunksPath, apiPath) {
       if (v === null && f.kind.startsWith('handle:') && !f.nullable) throw new TypeError(`${name}.${f.js} is not an object of the right type`);
       block.setInt(j * stride, 1);
       if (f.kind.startsWith('dict:')) traced[f.js] = putDict(block, j * stride + 1, f.kind.slice(5), v, keep);
-      else {
+      else if (v === null && f.kind.startsWith('union-ptr:') && !f.nullable) {
+        // The null pointer is a member that is absent. The null of a script is "null" to a union with a DOMString.
+        block.setInt(j * stride + 1, 1);
+        traced[f.js] = putUnion(block, j * stride + 2, f.kind.slice(10), 'null', keep);
+      } else {
         // null is a value of its own only for a member that may be null; as a DOMString it is "null".
-        const nullable = f.kind !== 'str' || NULLABLE_TEXT.has(`${name}.${f.name}`);
+        const nullable = f.kind !== 'str' || isNullableText(name, f);
         traced[f.js] = put(block, j * stride + 1, f.kind, v, { nullable, optional: true, name: f.js }, keep);
       }
     });
@@ -473,7 +497,57 @@ function load(thunksPath, apiPath) {
       return s;
     }
     auxWord() { return this.aux.getU(this.auxAt++); }
+    auxInt() { return this.aux.getI(this.auxAt++); }
+    auxNumber() { return this.aux.getF64(this.auxAt++); }
     auxIsMax() { return this.aux.isMax(this.auxAt); }
+  }
+
+  /** Reads a value of `kind` from the pool of words (gen.py, aux_lines); returns [JavaScript value, traced value]. */
+  function takeAux(kind, pools) {
+    const colon = kind.indexOf(':');
+    const k = colon < 0 ? kind : kind.slice(0, colon);
+    const arg = colon < 0 ? '' : kind.slice(colon + 1);
+    switch (k) {
+      case 'handle': {
+        const p = pools.auxWord();
+        const id = traceId(p);
+        return [wrap(p, arg), id === null ? null : { h: id }];
+      }
+      case 'string': {
+        const isNull = pools.auxIsMax();
+        const length = pools.auxWord();
+        const s = pools.string(isNull ? 0 : length, isNull);
+        return [s, s];
+      }
+      case 'f32': case 'f64': { const d = pools.auxNumber(); return [d, traceNumber(d)]; }
+      case 'bool': { const b = pools.auxWord() !== 0; return [b, b]; }
+      case 'enum': { const v = api.enums[arg][pools.auxInt()]; return [v, v]; }
+      case 'opt': case 'opt-enum': {
+        const has = pools.auxWord() !== 0;
+        const value = takeAux(k === 'opt' ? arg : `enum:${arg}`, pools);
+        return has ? value : [null, null];
+      }
+      case 'array': {
+        const items = Array.from({ length: pools.auxWord() }, () => takeAux(arg, pools));
+        return [items.map(([v]) => v), items.map(([, t]) => t)];
+      }
+      case 'record': {
+        const value = {}, traced = {};
+        for (const f of api.records[arg]) [value[f.js], traced[f.js]] = takeAux(f.kind, pools);
+        return [arg === 'margen_computed_keyframe_result' ? keyframeOf(value) : value, traced];
+      }
+      case 'union-result': {
+        const tag = pools.auxInt();
+        if (tag < 0) return [null, null];
+        const member = api.unions[arg][tag];
+        const [value, traced] = takeAux(member.kind, pools);
+        return [value, { member: member.name, value: traced }];
+      }
+      default:
+        if (k.startsWith('u')) { const n = pools.auxWord(); return [n, n]; }
+        if (NUMBER_KINDS.has(k)) { const n = pools.auxInt(); return [n, n]; }
+        throw new TypeError(`unsupported result kind ${kind}`);
+    }
   }
 
   /** Reads the result of `kind` (without its `out-` prefix); returns [JavaScript value, traced value]. */
@@ -501,26 +575,10 @@ function load(thunksPath, apiPath) {
       return [v, arg === 'f64' ? traceNumber(v) : v];
     }
     if (k === 'array') {
-      const n = OUT.getU(0);
-      const out = [], traced = [];
-      const ek = arg.split(':')[0];
-      for (let j = 0; j < n; j++) {
-        if (ek === 'string') {
-          const isNull = pools.auxIsMax();
-          const len = pools.auxWord();
-          const s = pools.string(isNull ? 0 : len, isNull);
-          out.push(s); traced.push(s);
-        } else if (ek === 'handle') {
-          const p = pools.auxWord();
-          traced.push({ h: traceId(p) });
-          out.push(wrap(p, arg.slice(7)));
-        } else {
-          const v = ek === 'f64' ? pools.aux.getF64(pools.auxAt++) : pools.auxWord();
-          out.push(v); traced.push(ek === 'f64' ? traceNumber(v) : v);
-        }
-      }
-      return [out, traced];
+      const items = Array.from({ length: OUT.getU(0) }, () => takeAux(arg, pools));
+      return [items.map(([v]) => v), items.map(([, t]) => t)];
     }
+    if (k === 'record') return takeAux(kind, pools);
     if (k === 'union-result') {
       const tag = OUT.getI(0);
       if (tag < 0) return [null, null];
@@ -566,13 +624,13 @@ function load(thunksPath, apiPath) {
     const step = tracer ? { t: 'engine', id: 0, in: activeCallback, fn: name } : null;
     const outer = activeCall;
     try {
-      return callTraced(fn, name, self, args, document, step);
+      return withArgumentWords((IN) => callTraced(IN, fn, name, self, args, document, step));
     } finally {
       activeCall = outer;
     }
   }
 
-  function callTraced(fn, name, self, args, document, step) {
+  function callTraced(IN, fn, name, self, args, document, step) {
     const keep = [];
     let w = 0;
     const traced = [];
@@ -1194,11 +1252,13 @@ function load(thunksPath, apiPath) {
   }
 
   /** Makes a window from a page's text: `{ window pointer, document wrapper }`. */
-  function createWindow(html, url, contentType, { width = 800, height = 600, style = true } = {}) {
+  function createWindow(...args) { return withArgumentWords((IN) => createWindowWith(IN, ...args)); }
+
+  function createWindowWith(IN, html, url, contentType, { width = 800, height = 600, style = true, layout = style, animations = style } = {}) {
     const keep = [];
     put(IN, 0, 'str', html, null, keep);
     put(IN, 2, 'str', url, null, keep);
-    IN.setInt(4, width); IN.setInt(5, height); IN.setInt(6, style ? 1 : 0);
+    IN.setInt(4, width); IN.setInt(5, height); IN.setInt(6, style ? 1 : 0); IN.setInt(9, animations ? 1 : 0); IN.setInt(10, layout ? 1 : 0);
     if (contentType) put(IN, 7, 'str', contentType, null, keep); else { IN.setInt(7, 0); IN.setInt(8, 0); }
     const stepId = tracer ? ++seq : null;
     const status = S.mwt_window_new(IN.bytes, OUT.bytes);
@@ -1206,11 +1266,13 @@ function load(thunksPath, apiPath) {
     const windowPointer = OUT.getU(0);
     const document = wrap(OUT.getU(1), 'margen_document');
     currentDocument = document;
-    if (tracer) tracer({ t: 'engine', id: stepId, in: null, fn: 'margen_window_new', args: [html, url, contentType || null, width, height, style], result: { h: traceId(document[HANDLE]) }, status: 0 });
+    if (tracer) tracer({ t: 'engine', id: stepId, in: null, fn: 'margen_window_new', args: [html, url, contentType || null, width, height, style, layout, animations], result: { h: traceId(document[HANDLE]) }, status: 0 });
     return { windowPointer, document };
   }
 
-  function getComputedStyle(windowPointer, element, pseudo) {
+  function getComputedStyle(...args) { return withArgumentWords((IN) => getComputedStyleWith(IN, ...args)); }
+
+  function getComputedStyleWith(IN, windowPointer, element, pseudo) {
     if (callWatcher && callWatcher()) callWatcher = null;
     if (!isA(element, 'margen_element')) throw new TypeError("Failed to execute 'getComputedStyle': parameter 1 is not of type 'Element'.");
     const keep = [];
@@ -1234,11 +1296,28 @@ function load(thunksPath, apiPath) {
     return result;
   }
 
+  /** Moves the window's clock. The engine dispatches the events of animations and transitions during the call. */
+  function advance(...args) { return withArgumentWords((IN) => advanceWith(IN, ...args)); }
+
+  function advanceWith(IN, windowPointer, milliseconds) {
+    IN.setInt(0, windowPointer);
+    IN.setF64(1, milliseconds);
+    const stepId = tracer ? ++seq : null;
+    const outer = activeCall;
+    activeCall = stepId;
+    let status;
+    try { status = S.mwt_window_advance(IN.bytes, OUT.bytes); } finally { activeCall = outer; }
+    const error = status !== 0 ? lastError() : null;
+    if (tracer) tracer({ t: 'engine', id: stepId, in: activeCallback, fn: 'margen_window_advance', args: [milliseconds], result: null, status, ...(error && { error: error.name }) });
+    if (error) throw exceptionFor(error);
+  }
+
   return {
     classes,
     staticHolders,
     createWindow,
     getComputedStyle,
+    advance,
     windowNumber(name, windowPointer) { return S['mwt_window_' + name](windowPointer); },
     releaseWindow(windowPointer) { releaseAll(); S.mwt_window_release(windowPointer); },
     setTracer(fn) { tracer = fn; },

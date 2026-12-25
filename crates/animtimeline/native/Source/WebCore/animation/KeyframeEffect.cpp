@@ -57,12 +57,14 @@
 #include "Logging.h"
 #include "NodeDocument.h"
 #include "MutableStyleProperties.h"
+#include "PostResolutionCallbackScope.h"
 #include "PropertyAllowlist.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollTimeline.h"
 #include "Settings.h"
 #include "StyleAdjuster.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StyleDocumentScope.h"
 #include "StyleEasingFunction.h"
 #include "StyleInterpolation.h"
 #include "StylePendingResources.h"
@@ -129,7 +131,24 @@ static inline void invalidateElement(const std::optional<const Styleable>& style
     // Without a render tree no style update follows the invalidation: the computed styles of the element and its
     // descendants are discarded instead, so that the next read resolves them with the new animated values. Not while
     // such a style is being animated: the effect is then applied to the style being resolved.
-    if (!element->document().hasLivingRenderTree() && !DocumentAnimationLayer::isAnimatingRendererFreeStyle())
+    if (element->document().hasLivingRenderTree() || DocumentAnimationLayer::isAnimatingRendererFreeStyle())
+        return;
+    DocumentAnimationExtension::animatedStyleDidChange(element->document());
+    // Nor while the style of another element is being resolved, which needs those of its ancestors: the rules of a shadow tree
+    // are read when the first style in it needs them, and their @keyframes can change an animation that runs. A new version
+    // of the document has the next read discard its styles.
+    if (postResolutionCallbacksAreSuspended(element->document())) {
+        element->document().incDOMTreeVersion();
+        return;
+    }
+    // A layout kept for the document was made from those styles. Its owner looks at how often the styles of the whole
+    // document were discarded, so that is what has to happen; the next layout needs all of them anyway. Once is enough for
+    // all the effects of a frame: while the root has no style, no layout was made since the last time.
+    Ref document = element->document();
+    RefPtr root = document->documentElement();
+    if (root && root->existingComputedStyle() && DocumentAnimationExtension::keepsLayout(document))
+        Style::documentScope(document.get()).discardRendererFreeComputedStyles();
+    else
         element->resetComputedStyle();
 }
 
@@ -260,6 +279,57 @@ Ref<KeyframeEffect> KeyframeEffect::create(Ref<KeyframeEffect>&& source)
 Ref<KeyframeEffect> KeyframeEffect::create(const Element& target, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
 {
     return adoptRef(*new KeyframeEffect(const_cast<Element*>(&target), pseudoElementIdentifier));
+}
+
+// The timing members of the options, as the update that sets them all. None when the duration is a CSS Typed OM value that
+// is not a time.
+static std::optional<OptionalEffectTiming> timingFromOptions(const KeyframeEffectOptions& options)
+{
+    auto duration = options.durationAsDoubleOrString();
+    if (!duration)
+        return std::nullopt;
+    OptionalEffectTiming timing;
+    timing.delay = options.delay;
+    timing.endDelay = options.endDelay;
+    timing.fill = options.fill;
+    timing.iterationStart = options.iterationStart;
+    timing.iterations = options.iterations;
+    timing.duration = WTF::move(*duration);
+    timing.direction = options.direction;
+    timing.easing = options.easing;
+    return timing;
+}
+
+ExceptionOr<Ref<KeyframeEffect>> KeyframeEffect::create(Document& document, Element* target, Vector<HostKeyframe>&& keyframes, Variant<double, KeyframeEffectOptions>&& options)
+{
+    // https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-keyframeeffect
+
+    Ref effect = adoptRef(*new KeyframeEffect(target, { }));
+    // An effect without a target has no document to parse with; it uses the one it was made in.
+    if (!target)
+        effect->m_document = document;
+
+    if (auto* duration = std::get_if<double>(&options)) {
+        OptionalEffectTiming timing;
+        timing.duration = Variant<double, String> { *duration };
+        if (auto result = effect->updateTiming(document, timing); result.hasException())
+            return result.releaseException();
+    } else {
+        auto& members = std::get<KeyframeEffectOptions>(options);
+        if (auto result = effect->setPseudoElement(members.pseudoElement); result.hasException())
+            return result.releaseException();
+        auto timing = timingFromOptions(members);
+        if (!timing)
+            return Exception { ExceptionCode::TypeError, "The duration is not a time"_s };
+        if (auto result = effect->updateTiming(document, *timing); result.hasException())
+            return result.releaseException();
+        effect->setComposite(members.composite);
+        effect->setIterationComposite(members.iterationComposite);
+    }
+
+    if (auto result = effect->setKeyframesFromHost(document, WTF::move(keyframes)); result.hasException())
+        return result.releaseException();
+    return effect;
 }
 
 KeyframeEffect::KeyframeEffect(Element* target, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
@@ -2690,6 +2760,43 @@ static std::optional<CSSPropertyID> keyframePropertyID(const String& name)
     return id;
 }
 
+// Whether an animation can change the property: for a shorthand, one of its longhands. The web leaves the others out of a
+// keyframe (animation-delay, direction, will-change).
+static bool isAnimatableInKeyframe(CSSPropertyID property)
+{
+    // Interpolation knows the physical properties. Which one a flow-relative property (margin-inline-start) stands for
+    // depends on the writing mode of the target, but not whether it can be animated.
+    auto canAnimate = [](CSSPropertyID longhand) {
+        return Style::Interpolation::canInterpolate(CSSProperty::resolveDirectionAwareProperty(longhand, WritingMode { }));
+    };
+    auto shorthand = shorthandForProperty(property);
+    if (!shorthand.length())
+        return canAnimate(property);
+    return std::ranges::any_of(shorthand, canAnimate);
+}
+
+ExceptionOr<Vector<KeyframeEffect::HostComputedKeyframe>> KeyframeEffect::keyframesForHost()
+{
+    Vector<HostComputedKeyframe> result;
+    for (auto& keyframe : getKeyframes()) {
+        HostComputedKeyframe host;
+        if (auto* offset = std::get_if<double>(&keyframe.offset))
+            host.offset = *offset;
+        else if (!std::holds_alternative<std::nullptr_t>(keyframe.offset))
+            return Exception { ExceptionCode::NotSupportedError, "The offset of a keyframe is a range of a scroll-driven timeline, not a number"_s };
+        host.easing = keyframe.easing;
+        host.composite = keyframe.composite;
+        host.computedOffset = keyframe.computedOffset;
+        for (auto& [property, value] : keyframe.styleStrings)
+            host.properties.append({ nameString(property), value });
+        for (auto& [name, value] : keyframe.customStyleStrings)
+            host.properties.append({ name.string(), value });
+        std::ranges::sort(host.properties, codePointCompareLessThan, &HostKeyframeProperty::name);
+        result.append(WTF::move(host));
+    }
+    return result;
+}
+
 ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vector<HostKeyframe>&& keyframes)
 {
     // https://drafts.csswg.org/web-animations-1/#processing-a-keyframes-argument
@@ -2726,25 +2833,31 @@ ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vecto
             parsedKeyframe.timingFunction = WTF::move(timingFunction);
         }
 
+        // In the order of their names, as on the web: a longhand comes after its shorthand and wins (margin, margin-left).
+        std::ranges::stable_sort(hostKeyframe.properties, codePointCompareLessThan, &HostKeyframeProperty::name);
         Ref style = parsedKeyframe.style;
         for (auto& [name, value] : hostKeyframe.properties) {
-            if (isCustomPropertyName(name))
+            if (isCustomPropertyName(name)) {
                 style->setCustomProperty(name, value, parserContext);
-            else if (auto property = keyframePropertyID(name))
-                style->setProperty(*property, value, parserContext);
-        }
-        // What the declarations became: a shorthand sets its longhands, a value that did not parse set nothing.
-        for (unsigned i = 0; i < style->propertyCount(); ++i) {
-            auto property = style->propertyAt(i);
-            if (property.id() == CSSPropertyCustom) {
-                const auto& name = property.cssName();
-                parsedKeyframe.customStyleStrings.set(name, style->getCustomPropertyValue(name));
-            } else
-                parsedKeyframe.styleStrings.set(property.id(), style->getPropertyValue(property.id()));
+                if (auto declared = style->getCustomPropertyValue(name); !declared.isNull())
+                    parsedKeyframe.customStyleStrings.set(AtomString { name }, WTF::move(declared));
+                continue;
+            }
+            auto property = keyframePropertyID(name);
+            if (!property || !isAnimatableInKeyframe(*property))
+                continue;
+            // A value that does not parse sets nothing. getKeyframes() has a shorthand as it was given, not its longhands.
+            bool didFailParsing = false;
+            style->setProperty(*property, value, parserContext, IsImportant::No, &didFailParsing);
+            if (!didFailParsing)
+                parsedKeyframe.styleStrings.set(*property, style->getPropertyValue(*property));
         }
         parsedKeyframes.append(WTF::move(parsedKeyframe));
     }
 
+    // An effect that no animation has yet is placed too: getKeyframes() may be asked now. With an animation the offsets are
+    // computed again, for the timeline it has then.
+    computeMissingKeyframeOffsets(parsedKeyframes, activeScrollTimeline().get(), protect(animation()).get());
     m_parsedKeyframes = WTF::move(parsedKeyframes);
     m_needsComputedKeyframeOffsetsUpdate = true;
     // The blending keyframes are made from the parsed ones at the next style resolution of the target.

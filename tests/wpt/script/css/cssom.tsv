@@ -105,7 +105,7 @@ CSSStyleSheet-constructable-replace-cssRules.html	0/2	FhxAszba
 CSSStyleSheet-constructable-replace-on-regular-sheet.html	0/3	ER6YaJDAmhaC
 CSSStyleSheet-constructable-replace-thenable.html	0/1	08eR
 CSSStyleSheet-constructable-replaceSync-detached.html	5/5	3JTnDb7qfQnttyA1v9Dp
-CSSStyleSheet-constructable.html	9/33	8VsdECPcEpgRFP0tWhpoXqsJiHhWkUSQrnmE
+CSSStyleSheet-constructable.html	8/33	8VsdECPcFP0tWhpoXqsJiHhWkUSQrnmE
 	T	
 	F	Adding non-constructed s…cument trees~wvu8
 	F	Adding non-constructed s…dStyleSheets~jaAh
@@ -124,6 +124,7 @@ CSSStyleSheet-constructable.html	9/33	8VsdECPcEpgRFP0tWhpoXqsJiHhWkUSQrnmE
 	F	Constructed style sheets… on document~b1WH
 	F	Constructed style sheets… shadow root~MZxX
 	F	Constructed stylesheet c…e TreeScopes~BWyg
+	F	Forcing a style update a…d not crash.~EpgR
 	F	Importing a shadow host …dStyleSheets~1mqf
 	F	Re-attaching shadow host…esheets work~yxPu
 	F	Re-attaching shadow host…ributes work~rIIR
@@ -173,7 +174,7 @@ StyleSheet-properties.html	14/35	0BLr0KMB2Pb0Dl2VFObPIvgFNJhKQHZTRCgTTrRocW2fdKH
 	F	@import: imported sheet …se initially~NRE3
 	F	@import: imported sheet …t with rules~yei9
 	F	Removing a <link> elemen…nd ownerRule~kfij
-StyleSheetList-constructable-shadow-with-style-recalc.html	1/1	wbQe
+StyleSheetList-constructable-shadow-with-style-recalc.html	0/1	wbQe
 StyleSheetList-constructable-shadow.html	1/1	wbQe
 StyleSheetList-constructable-with-style-recalc.html	1/1	2y-2
 StyleSheetList-constructable.html	1/1	2y-2
@@ -183,30 +184,27 @@ adoptedstylesheets-modify-array-and-sheet.html	0/3	EYjFPgbVX3_0
 adoptedstylesheets-observablearray-removal.html	0/12	6piEBoVRC7ZSD_9JFlpXLk2cSMUVU39TcEkHjiVsmpbisnG8
 adoptedstylesheets-observablearray.html	0/5	-kusUkNjXnyMhUe0q3d0
 at-namespace.html	1/1	UwDV
-base-uri.html	1/3	8zt2
-	F	KeyframeEffect constructor
-	F	KeyframeEffect.setKeyframes
+base-uri.html	3/3	815l8zt2nSoA
 border-shorthand-serialization.html	3/3	4wTk9KgSVpNs
 caretPositionFromPoint-audioVideo.html	0/2	_NMFq2jU
 caretPositionFromPoint-in-flex-container.html	0/3	6nX1dONal_fM
 caretPositionFromPoint-svg-text-scaled.html	0/2	XQXwtB8r
 caretPositionFromPoint-textarea.html	0/4	5rgZK_ENL3ONkXo-
-caretPositionFromPoint.html	1/7	IN-1
+caretPositionFromPoint.html	3/7	IN-1YHKierCI
 	F	CaretRange.getClientRect…ructed Range~Hgtj
-	F	document.caretPositionFr… no viewport~YHKi
 	F	document.caretPositionFr…SVG elements~iOZV
 	F	document.caretPositionFr…elect: none`~EgVK
 	F	document.caretPositionFr…ied location~cBYt
-	F	document.caretPositionFr…the viewport~erCI
 caretRangeFromPoint-replace-document.tentative.html	0/1	ovwi
 caretRangeFromPoint-textarea-transform.tentative.html	0/2	7RIGovwi
-caretRangeFromPoint.tentative.html	2/8	-eJb3Paf
+caretRangeFromPoint.tentative.html	1/8	3Paf
 	F	document.caretRangeFromP…given coords~e7dM
 	F	document.caretRangeFromP…h 0 0 values~rX6_
 	F	document.caretRangeFromP…ied location~72pn
 	F	document.caretRangeFromP…ionFromPoint~uEPW
 	F	document.caretRangeFromP…ith offset 0~vKjS
 	F	document.caretRangeFromP…ng at canvas~OZVU
+	F	document.caretRangeFromP…the viewport~-eJb
 computed-style-001.html	3/4	euSEnFhqq6fy
 	F	relative_property_values
 computed-style-002.html	0/1	SvQG
@@ -335,15 +333,14 @@ getComputedStyle-calc.html	4/5	291da6oDje2HsDn4
 	F	getComputedStyle() retur…100% - 40px)~63BP
 getComputedStyle-detached-subtree.html	1/2	QeU2
 	E	
-getComputedStyle-display-none-001.html	1/2	uJIA
-	F	getComputedStyle gets in… shadow host~Tv84
+getComputedStyle-display-none-001.html	2/2	Tv84uJIA
 getComputedStyle-display-none-002.html	1/1	07i7
 getComputedStyle-display-none-003.html	1/1	tQD3
-getComputedStyle-display-none-shadow-invalidation.html	1/2	G5Ca
-	F	getComputedStyle gets in… shadow host~3vxI
+getComputedStyle-display-none-shadow-invalidation.html	2/2	3vxIG5Ca
 getComputedStyle-dynamic-subdoc.html	0/1	NCyb
 getComputedStyle-getter-v-properties.tentative.html	10/10	-oi23cYc3sDw7Ukr9chWTJafTxpVb7s3eV6jmjIy
 getComputedStyle-important.html	2/2	W1dyvC48
+getComputedStyle-inset-inline-containing-block-vertical.html	0/2	D48GjYD8
 getComputedStyle-insets-absolute-roundtrip.html	0/4	CtyWWIgHrMERzVXN
 getComputedStyle-insets-grid.html	0/5	g-nJn-iRpkhPsmR1wbQz
 getComputedStyle-insets-relpos-block-in-inline.html	0/4	JwQvKHIDNg-Evpt2
@@ -387,8 +384,7 @@ getComputedStyle-root-variables.html	1/1	6O0b
 getComputedStyle-root.html	1/1	49UF
 getComputedStyle-ruby-width-height.html	4/5	HF8hPXFVl0tuuDvq
 	F	Resolved width of a bloc…e used value~42rC
-getComputedStyle-shadow-inherit.html	1/2	axsb
-	F	toggle shadowRoot.host visibility
+getComputedStyle-shadow-inherit.html	2/2	0PWzaxsb
 getComputedStyle-sticky-pos-percent.html	0/1	9Mz0
 getComputedStyle-style-element-updates.html	4/4	5S3CHU-PKg7pvwC6
 getComputedStyle-visibility-nominal-case.html	2/2	7XMBHFFB
@@ -446,8 +442,7 @@ resolved-border-width.html	0/2	b-nrqjoF
 rule-restrictions.html	1/2	2PdB
 	F	@page
 selectorSerialize.html	23/23	1Ewc1ob-3Abg6--C7e-sEGWDGDijHkddJc7TLyf9Q3WJRt3QT54VX3xhXLfNfVSUffEhn5JmnE1JoXj5tG_bycBpzy5E
-selectorText-modification-restyle-002.html	1/2	1IXh
-	F	Check that color changes… is changed.~1k3C
+selectorText-modification-restyle-002.html	2/2	1IXh1k3C
 serialization-CSSDeclaration-with-important.html	4/4	0i4QZjTDuFfcvepi
 serialize-all-longhands.html	2/2	IY6dt1gQ
 serialize-custom-props.html	20/20	3c4G5Jwf7uht8J3MGlN_KsqSMWzfOUU4OVjMRSrpWZtHY_PxZzYwcEubn2r7nJxIqhXVunFNyYdPyhrW
@@ -546,7 +541,7 @@ setproperty-null-undefined.html	3/4	231O7mXoAajp
 	F	Verify that setting a CS…mpty string.~2YYu
 shadow-dom-style-sheet.html	3/3	4rZiE4VoGo7G
 shorthand-serialization.html	7/7	_qzTbhh5iHz1mDd-qBGprO-FsC4y
-shorthand-values.html	20/20	39V-3YwhB2pVCqPYDUoqDWvYFg6aJxSaMyZaSwoLZod_adh8bu05cT_4gsaEinRMkAZcoY-uql0uvI-w
+shorthand-values.html	21/21	39V-3YwhB2pVCqPYDUoqDWvYFg6aJxSaMyZaSwoLZod_adh8bu05cT_4gsaEinRMkAZcoY-uql0usJdKvI-w
 style-attr-stray-braces.tentative.html	16/16	-UJS-d_w0-pL1noo4QH1GBH8OJUKQThmTn1PV03kaTYGiamFmQb7mxmptNSZybic
 style-background-position-longhands.html	3/3	-Kr071jCILZF
 style-background-position.html	7/7	9N7lI0unagwpaxsbf9EQrK9rvX9I

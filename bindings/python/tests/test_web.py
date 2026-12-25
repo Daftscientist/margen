@@ -52,7 +52,9 @@ class TheModule(unittest.TestCase):
     def test_every_c_function_has_a_member_that_calls_it(self):
         source = Path(web.__file__).read_text(encoding="utf-8")
         for function in _web_abi.SIGNATURES:
-            if not function.endswith(("_retain", "_release", "_downcast", "_default", "_new")):
+            if function.endswith("_result_clear"):
+                self.assertIn(f'ResultDictionary(_c, "{function}"', source)  # called by the dictionary it belongs to
+            elif not function.endswith(("_retain", "_release", "_downcast", "_default", "_new")):
                 self.assertIn(f"_c.{function}", source)
 
     def test_every_name_the_module_uses_exists(self):

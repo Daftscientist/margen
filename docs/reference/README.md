@@ -27,7 +27,7 @@ page of the site; [the status page](https://daftscientist.github.io/margen/statu
 interface: Element
 spec: https://dom.spec.whatwg.org/#interface-element      (optional: the default is found from the IDL file)
 mdn: https://developer.mozilla.org/en-US/docs/Web/API/Element   (optional; "none" for no MDN page)
-engine: none                                              (none, Style or Layout: what the members need)
+engine: none                                              (none, Style, Layout or Animations: what the members need)
 ---
 
 # Element
@@ -78,7 +78,8 @@ language only.
 - **Say what Margen does.** When Margen differs from a browser (no script, no network, no navigation), say so in the
   description or a `Note:`.
 - **Plain words.** Readers come from five languages; write for someone who has not read the specification.
-- **Name the engine.** A member that needs computed style or layout says `Engine: Style` or `Engine: Layout`, so the
+- **Name the engine.** A member that needs computed style, layout or animations says `Engine: Style`, `Engine: Layout` or
+  `Engine: Animations`, so the
   page can say which engine the window must have. `Engine: Layout, later` is for a member that answers without layout
   today, also in a window that has the engine; its page says that it is not finished.
 

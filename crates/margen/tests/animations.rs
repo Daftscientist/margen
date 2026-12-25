@@ -1,0 +1,238 @@
+//! The Animations engine in a window: CSS animations and transitions on the window's clock, which only `advance` moves.
+
+use std::sync::{Arc, Mutex, Weak};
+
+use margen::cssom::HtmlElementCssom;
+use margen::cssom_view::ElementCssomView;
+use margen::dom::{Element, EventListener};
+use margen::html::HtmlElement;
+use margen::{Engine, Window, WindowInit};
+
+const RUNNING: &[Engine] = &[Engine::Style, Engine::Animations];
+const FADE: &str = "<style>@keyframes fade { from { opacity: 0 } to { opacity: 1 } } #a { animation: fade 1s linear }</style><div id=a></div>";
+const MOVE: &str = "<style>#a { margin-left: 0px; transition: margin-left 1s linear } #a.moved { margin-left: 100px }</style><div id=a></div>";
+
+fn window(html: &str, engines: &[Engine]) -> Window {
+    Window::new(WindowInit { html: Some(html.into()), width: 800, height: 600, engines: engines.to_vec(), ..Default::default() }).unwrap()
+}
+
+fn element(window: &Window, selector: &str) -> Element {
+    window.document().query_selector(selector).unwrap().unwrap_or_else(|| panic!("no element matches {selector}"))
+}
+
+fn value(window: &Window, selector: &str, property: &str) -> String {
+    window.get_computed_style(&element(window, selector), None).unwrap().get_property_value(property).unwrap()
+}
+
+/// Writes "type target" to the list for every event of `types` that reaches the document.
+fn record(window: &Window, types: &[&str]) -> Arc<Mutex<Vec<String>>> {
+    let heard = Arc::new(Mutex::new(Vec::new()));
+    for name in types {
+        let list = heard.clone();
+        window
+            .document()
+            .add_event_listener(
+                name,
+                Some(&EventListener::new(move |event| {
+                    let target = event.get_target().and_then(|t| Element::downcast(&t)).map(|e| e.id()).unwrap_or_default();
+                    list.lock().unwrap().push(format!("{} {target}", event.type_()));
+                })),
+                None,
+            )
+            .unwrap();
+    }
+    heard
+}
+
+#[test]
+fn a_css_animation_runs_on_the_windows_clock() {
+    let w = window(FADE, RUNNING);
+    assert!(w.has_engine(Engine::Animations));
+    // It started with the window, at 0, and time stands still.
+    assert_eq!(value(&w, "#a", "opacity"), "0");
+    assert_eq!(value(&w, "#a", "opacity"), "0");
+    w.advance(250.0).unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "0.25");
+    w.advance(500.0).unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "0.75");
+    w.advance(0.0).unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "0.75");
+    // Over, with no fill mode.
+    w.advance(250.0).unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "1");
+}
+
+#[test]
+fn a_transition_starts_at_the_time_before_the_step() {
+    let w = window(MOVE, RUNNING);
+    w.advance(5000.0).unwrap();
+    element(&w, "#a").set_class_name("moved").unwrap();
+    // Nothing moves before the clock does.
+    assert_eq!(value(&w, "#a", "margin-left"), "0px");
+    w.advance(400.0).unwrap();
+    assert_eq!(value(&w, "#a", "margin-left"), "40px");
+    // Reversed half way, it goes back from where it is.
+    element(&w, "#a").set_class_name("").unwrap();
+    w.advance(200.0).unwrap();
+    assert_eq!(value(&w, "#a", "margin-left"), "20px");
+    w.advance(200.0).unwrap();
+    assert_eq!(value(&w, "#a", "margin-left"), "0px");
+}
+
+#[test]
+fn a_style_read_or_not_gives_the_same_transition() {
+    for read in [false, true] {
+        let w = window(MOVE, RUNNING);
+        element(&w, "#a").set_class_name("moved").unwrap();
+        if read {
+            assert_eq!(value(&w, "#a", "margin-left"), "0px");
+        }
+        w.advance(250.0).unwrap();
+        assert_eq!(value(&w, "#a", "margin-left"), "25px", "read before the step: {read}");
+    }
+}
+
+#[test]
+fn an_animated_size_moves_the_layout() {
+    let html = "<!doctype html><style>body { margin: 0 } @keyframes grow { from { height: 0px } to { height: 100px } } \
+        #a { animation: grow 1s linear } #b { height: 10px }</style><div id=a></div><div id=b></div>";
+    for engines in [&[Engine::Style, Engine::Layout, Engine::Animations], &[Engine::Animations, Engine::Layout, Engine::Style]] {
+        let w = window(html, engines);
+        let (a, b) = (element(&w, "#a"), element(&w, "#b"));
+        let measure = || (a.get_bounding_client_rect().unwrap().height(), b.get_bounding_client_rect().unwrap().y());
+        assert_eq!(measure(), (0.0, 0.0));
+        w.advance(250.0).unwrap();
+        assert_eq!(measure(), (25.0, 25.0));
+        w.advance(250.0).unwrap();
+        assert_eq!(measure(), (50.0, 50.0));
+        w.advance(1000.0).unwrap();
+        assert_eq!(measure(), (0.0, 0.0));
+    }
+}
+
+#[test]
+fn events_are_dispatched_by_the_step_that_reaches_them() {
+    let w = window(&format!("{FADE}<style>#b {{ animation: fade 100ms 3 }}</style><div id=b></div>"), RUNNING);
+    let heard = record(&w, &["animationstart", "animationiteration", "animationend"]);
+    let take = || std::mem::take(&mut *heard.lock().unwrap());
+    assert!(take().is_empty());
+    w.advance(0.0).unwrap();
+    assert_eq!(take(), ["animationstart a", "animationstart b"]);
+    w.advance(150.0).unwrap();
+    assert_eq!(take(), ["animationiteration b"]);
+    // One step is one frame: b ends in it, without the iteration it passed.
+    w.advance(500.0).unwrap();
+    assert_eq!(take(), ["animationend b"]);
+    w.advance(500.0).unwrap();
+    assert_eq!(take(), ["animationend a"]);
+}
+
+#[test]
+fn a_pseudo_element_animates_and_ends_like_an_element() {
+    let w = window(
+        "<style>@keyframes fade { from { opacity: 0 } to { opacity: 1 } } #a::before { content: 'x'; animation: fade 1s linear }</style><div id=a></div>",
+        RUNNING,
+    );
+    let heard = record(&w, &["animationend"]);
+    let opacity = || w.get_computed_style(&element(&w, "#a"), Some("::before")).unwrap().get_property_value("opacity").unwrap();
+    // Nothing read its style before: the window's own frames start it.
+    w.advance(500.0).unwrap();
+    assert_eq!(opacity(), "0.5");
+    w.advance(500.0).unwrap();
+    assert_eq!(*heard.lock().unwrap(), ["animationend a"]);
+}
+
+#[test]
+fn without_the_engine_nothing_runs_and_advance_says_what_to_add() {
+    for engines in [&[][..], &[Engine::Style]] {
+        let error = window(FADE, engines).advance(10.0).unwrap_err();
+        assert_eq!(error.name, "NotSupportedError");
+        assert!(error.message.contains("Animations engine") && error.message.contains("MARGEN_ENGINE_ANIMATIONS"), "{}", error.message);
+    }
+    let w = window(FADE, &[Engine::Style]);
+    assert!(!w.has_engine(Engine::Animations));
+    // The properties are computed values, the element has the style without them.
+    assert_eq!(value(&w, "#a", "opacity"), "1");
+    assert_eq!(value(&w, "#a", "animation-name"), "fade");
+    let w = window(MOVE, &[Engine::Style]);
+    element(&w, "#a").set_class_name("moved").unwrap();
+    assert_eq!(value(&w, "#a", "margin-left"), "100px");
+}
+
+#[test]
+fn animations_need_style() {
+    let error = Window::new(WindowInit { engines: vec![Engine::Animations], ..Default::default() }).err().unwrap();
+    assert_eq!(error.name, "NotSupportedError");
+    assert_eq!(error.message, "Animations needs Style: add MARGEN_ENGINE_STYLE to engines");
+}
+
+#[test]
+fn a_time_that_makes_no_sense_is_refused_and_moves_nothing() {
+    let w = window(FADE, RUNNING);
+    w.advance(500.0).unwrap();
+    assert_eq!(w.advance(-1.0).unwrap_err().name, "RangeError");
+    for time in [f64::NAN, f64::INFINITY] {
+        assert_eq!(w.advance(time).unwrap_err().name, "TypeError");
+    }
+    assert_eq!(value(&w, "#a", "opacity"), "0.5");
+    // The clock itself stays a number.
+    w.advance(1e308).unwrap();
+    assert_eq!(w.advance(1e308).unwrap_err().name, "RangeError");
+}
+
+#[test]
+fn a_listener_may_edit_and_let_go_of_the_window_but_not_advance_it() {
+    let w = Arc::new(window(MOVE, RUNNING));
+    let inner: Weak<Window> = Arc::downgrade(&w);
+    let errors = Arc::new(Mutex::new(Vec::new()));
+    let list = errors.clone();
+    w.document()
+        .add_event_listener(
+            "transitionend",
+            Some(&EventListener::new(move |event| {
+                let window = inner.upgrade().unwrap();
+                list.lock().unwrap().push(window.advance(10.0).unwrap_err().name);
+                let target = event.get_target().and_then(|t| Element::downcast(&t)).unwrap();
+                target.set_class_name("").unwrap(); // starts the way back
+            })),
+            None,
+        )
+        .unwrap();
+    element(&w, "#a").set_class_name("moved").unwrap();
+    w.advance(1000.0).unwrap();
+    assert_eq!(*errors.lock().unwrap(), ["InvalidStateError"]);
+    w.advance(100.0).unwrap();
+    assert_eq!(value(&w, "#a", "margin-left"), "90px");
+}
+
+#[test]
+fn each_window_has_a_clock_of_its_own() {
+    let (one, two) = (window(FADE, RUNNING), window(FADE, RUNNING));
+    one.advance(250.0).unwrap();
+    two.advance(750.0).unwrap();
+    assert_eq!((value(&one, "#a", "opacity"), value(&two, "#a", "opacity")), ("0.25".into(), "0.75".into()));
+}
+
+#[test]
+fn a_long_animation_gives_the_same_values_every_time() {
+    let run = || {
+        let w = window(FADE, RUNNING);
+        (0..60)
+            .map(|_| {
+                w.advance(1000.0 / 60.0).unwrap();
+                value(&w, "#a", "opacity")
+            })
+            .collect::<Vec<_>>()
+    };
+    let first = run();
+    assert_eq!(first, run());
+    assert_eq!(first[59], "1");
+}
+
+#[test]
+fn an_important_declaration_wins_over_an_animation() {
+    let w = window(FADE, RUNNING);
+    HtmlElement::downcast(&element(&w, "#a")).unwrap().style().set_property("opacity", "0.9", Some("important")).unwrap();
+    w.advance(500.0).unwrap();
+    assert_eq!(value(&w, "#a", "opacity"), "0.9");
+}

@@ -10,10 +10,11 @@ page (viewport size, pixel ratio, media type, colour scheme) and the engines you
 use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
 
 A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
+or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
+for what moves.
 
 Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet:
-`requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because
+`requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because
 it lists only what the bindings declare.
 
 ```python
@@ -310,14 +311,22 @@ window.cancelAnimationFrame(handle)
 
 ## advance
 
-Moves the window's clock forward by `ms` milliseconds and runs everything that became due: animation frame callbacks,
-CSS transitions and animations, and timers. Time in a window only moves when you call this, so rendering the same
-content at the same time always gives the same result.
+Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
+always give the same result.
+
+A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
+time.
 
 Errors: `RangeError` if `ms` is negative or not a finite number.
 
+Engine: Animations
+
 ```example
-window.advance(16)
+card = document.querySelector(".card")
+style = window.getComputedStyle(card)
+window.advance(500)
+margin = style.getPropertyValue("margin-left")
 ```
 
 ## pointer

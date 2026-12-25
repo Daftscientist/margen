@@ -34,13 +34,21 @@ typedef struct margen_animation_event_init margen_animation_event_init;
 typedef struct margen_animation_playback_event_init margen_animation_playback_event_init;
 typedef struct margen_document_timeline_options margen_document_timeline_options;
 typedef struct margen_get_animations_options margen_get_animations_options;
+typedef struct margen_keyframe margen_keyframe;
+typedef struct margen_keyframe_animation_options margen_keyframe_animation_options;
+typedef struct margen_keyframe_effect_options margen_keyframe_effect_options;
+typedef struct margen_keyframe_property margen_keyframe_property;
 typedef struct margen_optional_effect_timing margen_optional_effect_timing;
 typedef struct margen_scroll_timeline_options margen_scroll_timeline_options;
 typedef struct margen_timeline_range_offset margen_timeline_range_offset;
 typedef struct margen_transition_event_init margen_transition_event_init;
 typedef struct margen_view_timeline_options margen_view_timeline_options;
 typedef struct margen_computed_effect_timing_result margen_computed_effect_timing_result;
+typedef struct margen_computed_keyframe_result margen_computed_keyframe_result;
 typedef struct margen_effect_timing_result margen_effect_timing_result;
+typedef struct margen_keyframe_property_result margen_keyframe_property_result;
+typedef struct margen_f64_or_keyframe_animation_options margen_f64_or_keyframe_animation_options;
+typedef struct margen_f64_or_keyframe_effect_options margen_f64_or_keyframe_effect_options;
 typedef struct margen_timeline_range_offset_or_string margen_timeline_range_offset_or_string;
 
 /* enum AnimationPlayState */
@@ -67,6 +75,15 @@ typedef enum margen_composite_operation {
     MARGEN_COMPOSITE_OPERATION_ACCUMULATE = 2, /* "accumulate" */
 } margen_composite_operation;
 typedef struct margen_optional_composite_operation { bool has_value; margen_composite_operation value; } margen_optional_composite_operation;
+
+/* enum CompositeOperationOrAuto */
+typedef enum margen_composite_operation_or_auto {
+    MARGEN_COMPOSITE_OPERATION_OR_AUTO_REPLACE = 0, /* "replace" */
+    MARGEN_COMPOSITE_OPERATION_OR_AUTO_ADD = 1, /* "add" */
+    MARGEN_COMPOSITE_OPERATION_OR_AUTO_ACCUMULATE = 2, /* "accumulate" */
+    MARGEN_COMPOSITE_OPERATION_OR_AUTO_AUTO = 3, /* "auto" */
+} margen_composite_operation_or_auto;
+typedef struct margen_optional_composite_operation_or_auto { bool has_value; margen_composite_operation_or_auto value; } margen_optional_composite_operation_or_auto;
 
 /* enum FillMode */
 typedef enum margen_fill_mode {
@@ -103,9 +120,43 @@ typedef enum margen_scroll_axis {
 } margen_scroll_axis;
 typedef struct margen_optional_scroll_axis { bool has_value; margen_scroll_axis value; } margen_optional_scroll_axis;
 
+typedef struct margen_keyframe_slice { const margen_keyframe* items; size_t len; } margen_keyframe_slice;
+typedef struct margen_keyframe_property_slice { const margen_keyframe_property* items; size_t len; } margen_keyframe_property_slice;
 typedef struct margen_animation_array { margen_animation** items; size_t len; } margen_animation_array;
 /* Releases every handle, then frees the array. */
 MARGEN_API void margen_animation_array_free(margen_animation_array array);
+typedef struct margen_computed_keyframe_array { margen_computed_keyframe_result* items; size_t len; } margen_computed_keyframe_array;
+/* Releases what every item owns, then frees the array. */
+MARGEN_API void margen_computed_keyframe_array_free(margen_computed_keyframe_array array);
+typedef struct margen_keyframe_property_array { margen_keyframe_property_result* items; size_t len; } margen_keyframe_property_array;
+/* Releases what every item owns, then frees the array. */
+MARGEN_API void margen_keyframe_property_array_free(margen_keyframe_property_array array);
+
+typedef enum margen_f64_or_keyframe_animation_options_tag {
+    MARGEN_F64_OR_KEYFRAME_ANIMATION_OPTIONS_F64 = 0,
+    MARGEN_F64_OR_KEYFRAME_ANIMATION_OPTIONS_KEYFRAME_ANIMATION_OPTIONS = 1,
+    MARGEN_F64_OR_KEYFRAME_ANIMATION_OPTIONS_NONE = -1 /* null; only in results */
+} margen_f64_or_keyframe_animation_options_tag;
+struct margen_f64_or_keyframe_animation_options {
+    margen_f64_or_keyframe_animation_options_tag tag;
+    union {
+        double f64_value;
+        const margen_keyframe_animation_options* keyframe_animation_options;
+    } value;
+};
+
+typedef enum margen_f64_or_keyframe_effect_options_tag {
+    MARGEN_F64_OR_KEYFRAME_EFFECT_OPTIONS_F64 = 0,
+    MARGEN_F64_OR_KEYFRAME_EFFECT_OPTIONS_KEYFRAME_EFFECT_OPTIONS = 1,
+    MARGEN_F64_OR_KEYFRAME_EFFECT_OPTIONS_NONE = -1 /* null; only in results */
+} margen_f64_or_keyframe_effect_options_tag;
+struct margen_f64_or_keyframe_effect_options {
+    margen_f64_or_keyframe_effect_options_tag tag;
+    union {
+        double f64_value;
+        const margen_keyframe_effect_options* keyframe_effect_options;
+    } value;
+};
 
 typedef enum margen_timeline_range_offset_or_string_tag {
     MARGEN_TIMELINE_RANGE_OFFSET_OR_STRING_TIMELINE_RANGE_OFFSET = 0,
@@ -164,6 +215,67 @@ struct margen_get_animations_options {
 /* Sets struct_size and every member to its default. */
 MARGEN_API void margen_get_animations_options_default(margen_get_animations_options* out);
 
+/* dictionary Keyframe (section 5). Initialise with margen_keyframe_default. */
+struct margen_keyframe {
+    size_t struct_size; /* sizeof(margen_keyframe) */
+    margen_optional_f64 offset; /* default: null */
+    margen_str easing; /* default: "linear" */
+    margen_composite_operation_or_auto composite; /* default: "auto" */
+    margen_keyframe_property_slice properties; /* default: [] */
+};
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_keyframe_default(margen_keyframe* out);
+
+/* dictionary KeyframeAnimationOptions (section 5). Initialise with margen_keyframe_animation_options_default. */
+struct margen_keyframe_animation_options {
+    size_t struct_size; /* sizeof(margen_keyframe_animation_options) */
+    double delay; /* default: 0 */
+    double end_delay; /* default: 0 */
+    margen_fill_mode fill; /* default: "auto" */
+    double iteration_start; /* default: 0 */
+    double iterations; /* default: 1 */
+    margen_f64_or_string duration; /* default: "auto" */
+    margen_playback_direction direction; /* default: "normal" */
+    margen_str easing; /* default: "linear" */
+    margen_iteration_composite_operation iteration_composite; /* default: "replace" */
+    margen_composite_operation composite; /* default: "replace" */
+    margen_str pseudo_element; /* default: null */
+    margen_str id; /* default: "" */
+    bool has_timeline;
+    margen_animation_timeline* timeline; /* absent unless set; null needs has_timeline */
+    margen_timeline_range_offset_or_string range_start; /* default: "normal" */
+    margen_timeline_range_offset_or_string range_end; /* default: "normal" */
+};
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_keyframe_animation_options_default(margen_keyframe_animation_options* out);
+
+/* dictionary KeyframeEffectOptions (section 5). Initialise with margen_keyframe_effect_options_default. */
+struct margen_keyframe_effect_options {
+    size_t struct_size; /* sizeof(margen_keyframe_effect_options) */
+    double delay; /* default: 0 */
+    double end_delay; /* default: 0 */
+    margen_fill_mode fill; /* default: "auto" */
+    double iteration_start; /* default: 0 */
+    double iterations; /* default: 1 */
+    margen_f64_or_string duration; /* default: "auto" */
+    margen_playback_direction direction; /* default: "normal" */
+    margen_str easing; /* default: "linear" */
+    margen_iteration_composite_operation iteration_composite; /* default: "replace" */
+    margen_composite_operation composite; /* default: "replace" */
+    margen_str pseudo_element; /* default: null */
+};
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_keyframe_effect_options_default(margen_keyframe_effect_options* out);
+
+/* dictionary KeyframeProperty (section 5). Initialise with margen_keyframe_property_default. */
+struct margen_keyframe_property {
+    size_t struct_size; /* sizeof(margen_keyframe_property) */
+    margen_str name; /* required */
+    margen_str value; /* required */
+};
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_keyframe_property_default(margen_keyframe_property* out);
+
 /* dictionary OptionalEffectTiming (section 5). Initialise with margen_optional_effect_timing_default. */
 struct margen_optional_effect_timing {
     size_t struct_size; /* sizeof(margen_optional_effect_timing) */
@@ -188,7 +300,8 @@ MARGEN_API void margen_optional_effect_timing_default(margen_optional_effect_tim
 /* dictionary ScrollTimelineOptions (section 5). Initialise with margen_scroll_timeline_options_default. */
 struct margen_scroll_timeline_options {
     size_t struct_size; /* sizeof(margen_scroll_timeline_options) */
-    margen_element* source; /* absent unless set */
+    bool has_source;
+    margen_element* source; /* absent unless set; null needs has_source */
     margen_scroll_axis axis; /* default: "block" */
 };
 /* Sets struct_size and every member to its default. */
@@ -246,6 +359,17 @@ struct margen_computed_effect_timing_result {
 /* Releases what the result owns. */
 MARGEN_API void margen_computed_effect_timing_result_clear(margen_computed_effect_timing_result* value);
 
+/* dictionary ComputedKeyframe, as returned (owned members). */
+struct margen_computed_keyframe_result {
+    margen_optional_f64 offset;
+    margen_string easing;
+    margen_composite_operation_or_auto composite;
+    margen_keyframe_property_array properties;
+    double computed_offset;
+};
+/* Releases what the result owns. */
+MARGEN_API void margen_computed_keyframe_result_clear(margen_computed_keyframe_result* value);
+
 /* dictionary EffectTiming, as returned (owned members). */
 struct margen_effect_timing_result {
     double delay;
@@ -259,6 +383,14 @@ struct margen_effect_timing_result {
 };
 /* Releases what the result owns. */
 MARGEN_API void margen_effect_timing_result_clear(margen_effect_timing_result* value);
+
+/* dictionary KeyframeProperty, as returned (owned members). */
+struct margen_keyframe_property_result {
+    margen_string name;
+    margen_string value;
+};
+/* Releases what the result owns. */
+MARGEN_API void margen_keyframe_property_result_clear(margen_keyframe_property_result* value);
 
 /* Animation: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_animation_release(margen_animation* self);
@@ -393,21 +525,21 @@ MARGEN_API margen_animation_timeline* margen_animation_get_timeline(margen_anima
  */
 MARGEN_API margen_status margen_animation_set_timeline(margen_animation* self, margen_animation_timeline* value);
 
+/* Animation.attribute CSSNumberish? startTime; (getter)
+ */
+MARGEN_API margen_status margen_animation_start_time(margen_animation* self, margen_optional_f64* result);
+
 /* Animation.attribute CSSNumberish? startTime; (setter)
  */
 MARGEN_API margen_status margen_animation_set_start_time(margen_animation* self, margen_optional_f64 value);
 
+/* Animation.attribute CSSNumberish? currentTime; (getter)
+ */
+MARGEN_API margen_status margen_animation_current_time(margen_animation* self, margen_optional_f64* result);
+
 /* Animation.attribute CSSNumberish? currentTime; (setter)
  */
 MARGEN_API margen_status margen_animation_set_current_time(margen_animation* self, margen_optional_f64 value);
-
-/* Animation.attribute (TimelineRangeOffset or CSSNumericValue or CSSOMKeywordValue or DOMString) rangeStart; (setter)
- */
-MARGEN_API margen_status margen_animation_set_range_start(margen_animation* self, margen_timeline_range_offset_or_string value);
-
-/* Animation.attribute (TimelineRangeOffset or CSSNumericValue or CSSOMKeywordValue or DOMString) rangeEnd; (setter)
- */
-MARGEN_API margen_status margen_animation_set_range_end(margen_animation* self, margen_timeline_range_offset_or_string value);
 
 /* Animation.attribute double playbackRate; (getter)
  */
@@ -419,7 +551,7 @@ MARGEN_API margen_status margen_animation_set_playback_rate(margen_animation* se
 
 /* Animation.attribute double? overallProgress; (getter)
  */
-MARGEN_API margen_optional_f64 margen_animation_overall_progress(margen_animation* self);
+MARGEN_API margen_status margen_animation_overall_progress(margen_animation* self, margen_optional_f64* result);
 
 /* Animation.attribute AnimationPlayState playState; (getter)
  * Named margen_animation_get_play_state instead of margen_animation_play_state to avoid a name collision.
@@ -467,6 +599,32 @@ MARGEN_API margen_status margen_animation_persist(margen_animation* self);
  */
 MARGEN_API margen_status margen_animation_commit_styles(margen_animation* self);
 
+/* Animation.constructor(optional AnimationEffect? effect = null);
+ * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
+ */
+MARGEN_API margen_status margen_animation_new(margen_document* document, margen_animation_effect* effect /* optional, default: null */, margen_animation** result);
+
+/* Animation.constructor(AnimationEffect? effect, AnimationTimeline? timeline);
+ * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
+ */
+MARGEN_API margen_status margen_animation_new_effect_timeline(margen_document* document, margen_animation_effect* effect, margen_animation_timeline* timeline, margen_animation** result);
+
+/* Animation.attribute DOMString rangeStart; (getter)
+ */
+MARGEN_API margen_string margen_animation_range_start(margen_animation* self);
+
+/* Animation.attribute DOMString rangeStart; (setter)
+ */
+MARGEN_API margen_status margen_animation_set_range_start(margen_animation* self, margen_str value);
+
+/* Animation.attribute DOMString rangeEnd; (getter)
+ */
+MARGEN_API margen_string margen_animation_range_end(margen_animation* self);
+
+/* Animation.attribute DOMString rangeEnd; (setter)
+ */
+MARGEN_API margen_status margen_animation_set_range_end(margen_animation* self, margen_str value);
+
 /* ---- AnimationEffect ---- */
 
 /* AnimationEffect.EffectTiming getTiming();
@@ -478,9 +636,8 @@ MARGEN_API margen_status margen_animation_effect_get_timing(margen_animation_eff
 MARGEN_API margen_status margen_animation_effect_get_computed_timing(margen_animation_effect* self, margen_computed_effect_timing_result* result);
 
 /* AnimationEffect.undefined updateTiming(optional OptionalEffectTiming timing = {});
- * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
  */
-MARGEN_API margen_status margen_animation_effect_update_timing(margen_document* document, margen_animation_effect* self, const margen_optional_effect_timing* timing /* optional */);
+MARGEN_API margen_status margen_animation_effect_update_timing(margen_animation_effect* self, const margen_optional_effect_timing* timing /* optional */);
 
 /* ---- AnimationEvent ---- */
 
@@ -510,6 +667,24 @@ MARGEN_API margen_string margen_animation_event_pseudo_element(margen_animation_
  */
 MARGEN_API margen_status margen_animation_playback_event_new(margen_str type, const margen_animation_playback_event_init* event_init_dict /* optional */, margen_animation_playback_event** result);
 
+/* AnimationPlaybackEvent.attribute CSSNumberish? currentTime; (getter)
+ */
+MARGEN_API margen_status margen_animation_playback_event_current_time(margen_animation_playback_event* self, margen_optional_f64* result);
+
+/* AnimationPlaybackEvent.attribute CSSNumberish? timelineTime; (getter)
+ */
+MARGEN_API margen_status margen_animation_playback_event_timeline_time(margen_animation_playback_event* self, margen_optional_f64* result);
+
+/* ---- AnimationTimeline ---- */
+
+/* AnimationTimeline.attribute CSSNumberish? currentTime; (getter)
+ */
+MARGEN_API margen_status margen_animation_timeline_current_time(margen_animation_timeline* self, margen_optional_f64* result);
+
+/* AnimationTimeline.attribute CSSNumberish? duration; (getter)
+ */
+MARGEN_API margen_status margen_animation_timeline_duration(margen_animation_timeline* self, margen_optional_f64* result);
+
 /* ---- CSSAnimation ---- */
 
 /* CSSAnimation.attribute CSSOMString animationName; (getter)
@@ -527,7 +702,7 @@ MARGEN_API margen_string margen_css_transition_transition_property(margen_css_tr
 /* Document.attribute DocumentTimeline timeline; (getter)
  * Named margen_document_get_timeline instead of margen_document_timeline to avoid a name collision.
  */
-MARGEN_API margen_document_timeline* margen_document_get_timeline(margen_document* self);
+MARGEN_API margen_status margen_document_get_timeline(margen_document* self, margen_document_timeline** result);
 
 /* Document.sequence<WebAnimation> getAnimations();
  */
@@ -546,11 +721,11 @@ MARGEN_API margen_status margen_document_timeline_new(margen_document* document,
  */
 MARGEN_API margen_status margen_element_get_animations(margen_element* self, const margen_get_animations_options* options /* optional */, margen_animation_array* result);
 
-/* ---- KeyframeEffect ---- */
-
-/* KeyframeEffect.constructor(KeyframeEffect source);
+/* Element.WebAnimation animate(sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {});
  */
-MARGEN_API margen_status margen_keyframe_effect_new_source(margen_keyframe_effect* source, margen_keyframe_effect** result);
+MARGEN_API margen_status margen_element_animate(margen_element* self, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_animation_options* options /* optional */, margen_animation** result);
+
+/* ---- KeyframeEffect ---- */
 
 /* KeyframeEffect.attribute Element? target; (getter)
  */
@@ -583,6 +758,23 @@ MARGEN_API margen_composite_operation margen_keyframe_effect_composite(margen_ke
 /* KeyframeEffect.attribute CompositeOperation composite; (setter)
  */
 MARGEN_API margen_status margen_keyframe_effect_set_composite(margen_keyframe_effect* self, margen_composite_operation value);
+
+/* KeyframeEffect.constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {});
+ * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
+ */
+MARGEN_API margen_status margen_keyframe_effect_new(margen_document* document, margen_element* target, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_effect_options* options /* optional */, margen_keyframe_effect** result);
+
+/* KeyframeEffect.constructor(KeyframeEffect source);
+ */
+MARGEN_API margen_status margen_keyframe_effect_new_source(margen_keyframe_effect* source, margen_keyframe_effect** result);
+
+/* KeyframeEffect.sequence<ComputedKeyframe> getKeyframes();
+ */
+MARGEN_API margen_status margen_keyframe_effect_get_keyframes(margen_keyframe_effect* self, margen_computed_keyframe_array* result);
+
+/* KeyframeEffect.undefined setKeyframes(sequence<Keyframe> keyframes);
+ */
+MARGEN_API margen_status margen_keyframe_effect_set_keyframes(margen_keyframe_effect* self, margen_keyframe_slice keyframes);
 
 /* ---- ScrollTimeline ---- */
 

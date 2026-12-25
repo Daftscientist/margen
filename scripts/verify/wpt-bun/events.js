@@ -306,6 +306,7 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
   // An SVG or MathML element has the interface Element in Margen's C interface, so the handlers are there and not on
   // HTMLElement.
   defineHandlers(prototypeOf('Element'), GLOBAL_HANDLERS, handlerTarget);
+  defineHandlers(prototypeOf('Animation'), ['cancel', 'finish', 'remove'], (owner) => owner);
   defineHandlers(prototypeOf('HTMLBodyElement'), WINDOW_HANDLERS, handlerTarget);
   defineHandlers(prototypeOf('Document'), [...GLOBAL_HANDLERS, 'readystatechange', 'visibilitychange'], (owner) => owner);
   defineHandlers(window, [...GLOBAL_HANDLERS, ...WINDOW_HANDLERS], () => window);

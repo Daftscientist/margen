@@ -130,3 +130,15 @@ DOMPointReadOnly		new DOMPointReadOnly(10, 20)
 DOMQuad		by hand
 DOMMatrix		by hand
 DOMMatrixReadOnly	DOMMatrix	matrix.translate(0, 0)
+Animation		by hand
+CSSAnimation		by hand
+CSSTransition		by hand
+AnimationEffect	Animation	animation.effect
+KeyframeEffect	Animation	animation.effect
+AnimationTimeline		document.timeline
+DocumentTimeline		document.timeline
+ScrollTimeline		new ScrollTimeline()
+ViewTimeline		new ViewTimeline()
+AnimationEvent		new AnimationEvent("animationend")
+TransitionEvent		new TransitionEvent("transitionend")
+AnimationPlaybackEvent		new AnimationPlaybackEvent("finish")
