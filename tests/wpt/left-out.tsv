@@ -174,7 +174,7 @@ css/css-shapes	script	9
 css/css-sizing	canvas	46
 css/css-sizing	frame	23
 css/css-sizing	media	5
-css/css-sizing	no-result	31
+css/css-sizing	no-result	29
 css/css-sizing	script	44
 css/css-sizing	server	3
 css/css-syntax	script	2
@@ -206,7 +206,7 @@ css/css-values	script	38
 css/css-values	server	34
 css/css-variables	no-result	1
 css/css-variables	script	4
-css/css-view-transitions	no-result	112
+css/css-view-transitions	no-result	111
 css/css-view-transitions	script	363
 css/css-view-transitions	server	4
 css/css-will-change	script	5
@@ -263,7 +263,7 @@ html/rendering	script	78
 html/rendering	server	3
 html/semantics	frame	1
 html/semantics	media	1
-html/semantics	no-result	294
+html/semantics	no-result	228
 html/semantics	print	2
 html/semantics	script	298
 html/semantics	server	5
