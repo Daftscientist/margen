@@ -27,6 +27,68 @@ fn a_canvas_keeps_its_ratio_when_one_size_is_given() {
     assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 0.0, 300.0, 150.0));
 }
 
+/// The ratio of a canvas 100 times as tall as it is wide does not fit in a layout unit, which holds 1/64 at the least.
+#[test]
+fn a_very_tall_or_wide_canvas_keeps_its_ratio() {
+    for (canvas, size) in [
+        ("width=1 height=100 style='width: 10px'", (10.0, 1000.0)),
+        ("width=1 height=1000 style='width: 1px'", (1.0, 1000.0)),
+        ("width=100 height=1 style='height: 10px'", (1000.0, 10.0)),
+        ("width=1600 height=900 style='width: 900px'", (900.0, 506.25)),
+        ("width=0 height=100 style='width: 10px'", (10.0, 100.0)),
+    ] {
+        let (doc, layout) = laid_out_without_render_tree(&format!("<canvas id=c {canvas}></canvas>"));
+        let (_, _, width, height) = border_box(&doc, &layout, "#c");
+        assert_eq!((width, height), size, "{canvas}");
+    }
+}
+
+#[test]
+fn minimum_and_maximum_sizes_keep_the_ratio_of_a_canvas() {
+    let (doc, layout) = laid_out_without_render_tree(
+        "<canvas id=a width=1600 height=900 style='display: block; max-width: 100%'></canvas>\
+         <div id=b style='float: left'><canvas width=1600 height=900 style='display: block; height: 90px'></canvas></div>",
+    );
+    assert_eq!(border_box(&doc, &layout, "#a"), (0.0, 0.0, 800.0, 450.0));
+    assert_eq!(border_box(&doc, &layout, "#b"), (0.0, 450.0, 160.0, 90.0));
+}
+
+/// Cases of web-platform-tests' css/css-sizing/aspect-ratio/replaced-element-043.html: the natural size is square, and the ratio
+/// of the style decides.
+#[test]
+fn a_canvas_takes_the_aspect_ratio_of_its_style() {
+    for (style, size) in [
+        ("", (15.0, 7.5)),
+        ("width: 20px", (20.0, 10.0)),
+        ("height: 5px", (10.0, 5.0)),
+        ("min-width: 30px", (30.0, 15.0)),
+        ("min-height: 25px", (50.0, 25.0)),
+        ("max-width: 10px", (10.0, 5.0)),
+        ("max-height: 5px", (10.0, 5.0)),
+        ("max-height: 10px", (15.0, 7.5)),
+        ("min-width: 20px; min-height: 15px", (30.0, 15.0)),
+        ("min-width: 10px; max-height: 0px", (10.0, 0.0)),
+        ("min-width: 20px; max-height: 5px", (20.0, 5.0)),
+        ("min-width: 20px; max-height: 15px", (20.0, 10.0)),
+        ("max-width: 20px; min-height: 5px", (15.0, 7.5)),
+        ("max-width: 20px; min-height: 25px", (20.0, 25.0)),
+        ("max-width: 20px; max-height: 5px", (10.0, 5.0)),
+    ] {
+        let (doc, layout) = laid_out_without_render_tree(&format!("<canvas id=c width=15 height=15 style='aspect-ratio: 2; {style}'></canvas>"));
+        let (_, _, width, height) = border_box(&doc, &layout, "#c");
+        assert_eq!((width, height), size, "{style}");
+    }
+}
+
+#[test]
+fn an_iframe_takes_the_aspect_ratio_of_its_style() {
+    for (style, size) in [("aspect-ratio: 1", (300.0, 300.0)), ("aspect-ratio: auto 1", (300.0, 300.0)), ("aspect-ratio: 2; width: 600px", (600.0, 300.0))] {
+        let (doc, layout) = laid_out_without_render_tree(&format!("<iframe id=f style='display: block; border: 0; {style}'></iframe>"));
+        let (_, _, width, height) = border_box(&doc, &layout, "#f");
+        assert_eq!((width, height), size, "{style}");
+    }
+}
+
 #[test]
 fn an_iframe_is_300_by_150() {
     let (doc, layout) = laid_out_without_render_tree("<iframe id=f style='display: block'>not rendered</iframe><div id=after style='height: 5px'></div>");

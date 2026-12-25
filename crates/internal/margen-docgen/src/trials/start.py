@@ -12,6 +12,7 @@ from margen import *
 from margen.animtimeline import Animations
 from margen.boxlayout import Layout
 from margen.cssstyle import Style
+from margen.loader import Cache, Controls, Limits, Load, Recording, Response, Rule
 
 
 def run_boxes(name, example):

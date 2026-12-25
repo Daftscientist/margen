@@ -507,49 +507,40 @@ MARGEN_API margen_status margen_fonts_bytes(margen_u8_slice data, margen_font_so
 MARGEN_API margen_status margen_fonts_system(margen_font_source** result);
 
 /**
- * The loading engine. With it in a window's engines, the page's own resources load: style sheets from
- * `<link rel=stylesheet>` and `@import`, web fonts from `@font-face`, images, `<object>` data and SVG references.
- * Without it, nothing is loaded except `data:` URLs and inline style (`<style>` elements and `style` attributes), and
- * every other request fails with an error that says to add `Load`.
+ * The loading engine. With it in a window's engines, the page's own files load: style sheets from `<link rel=stylesheet>`
+ * and `@import`, web fonts from `@font-face`, and pictures. Without it nothing is loaded except `data:` URLs and inline
+ * style (`<style>` elements and `style` attributes).
  *
  * The engine does what a browser's loader does: it decides what the page needs, resolves each URL against the
- * document's base URL, builds the request, checks the response against CORS and the page's Content-Security-Policy,
+ * document's base URL, builds the request, checks the answer against CORS and the page's Content-Security-Policy,
  * and applies what arrives (a style sheet restyles the page, a font lays out the text that uses it again). It never
- * touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a
- * `LoadRequest` to a `LoadResponse`, and it calls the hook once for each resource.
+ * touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a request
+ * to a response, and it is called once for each file.
  *
- * That keeps you in control of what a page can reach. A hook can serve files from one directory, call an HTTP client,
- * answer from a recording, or refuse. Ready-made hooks for files and HTTP will come as separate, optional packages; none
- * is part of the engine.
+ * That keeps you in control of what a page can reach. A hook can read files from one directory, call an HTTP client,
+ * answer from a recording, or refuse. docs/LOADING.md describes requests, answers, limits and recordings in full.
  *
  * Designed, not implemented yet.
  *
- * @note designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
- *
- * @see https://daftscientist.github.io/margen/status.html
- * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
+ * @see https://daftscientist.github.io/margen/c/reference/Load.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/LOADING.md
  */
 MARGEN_API margen_load* margen_load_retain(margen_load* self);
 MARGEN_API void margen_load_release(margen_load* self);
 MARGEN_INLINE margen_engine* margen_load_as_engine(margen_load* self) { return (margen_engine*)self; }
 
 /**
- * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called once per request, on the
- * thread whose call caused the request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the
- * request headers. It returns the response: a status, a content type, headers and the body; or a response with `error`
- * set to fail the request as a network error would.
+ * Makes the engine from your function, the hook. It gets a request, with the address and the kind of file, and gives back
+ * the file with its status and type. It runs while the program waits for the page, on the thread that waits, and never while
+ * the engine is busy. So a hook may use the window.
  *
- * The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
- * would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
- * Content-Security-Policy. Both are on by default, so a page renders as a browser would render it.
+ * An error in a hook fails that one file, and the page goes on without it. A page may use 32 MiB for one answer, 256 MiB in
+ * all and 2000 requests. One request may take 30 seconds and the page 120. You can change every limit.
+ *
+ * The checks of a browser are on, for fonts and pictures of other sites (CORS) and for the page's own
+ * Content-Security-Policy. You can turn each off.
  *
  * Designed, not implemented yet.
- *
- * @note the hook answers synchronously for now. Asynchronous hooks (an `async def` in Python, a function returning a promise in Bun, a future in Rust) are planned with the completions of docs/BINDINGS.md section 14, which bring back every promise-shaped member. Call `window.loaded()` to wait until every response has been applied before you read styles, geometry or output.
- *
- * @note in C the hook writes its answer into `out`, which the engine has filled with the defaults. Strings and byte slices you put there only need to stay valid until the hook returns: the engine copies them.
- *
- * @note an exception or panic inside the hook fails that request; it never reaches the engine.
  *
  * @note options is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
@@ -559,26 +550,36 @@ MARGEN_INLINE margen_engine* margen_load_as_engine(margen_load* self) { return (
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return a `Load` engine.
+ * @return the engine, for the window's `engines`.
  *
  * @par Example
  * ```c
- * // A hook that refuses every request: the page renders with inline style and data: URLs only.
- * static void refuse_all(void* user_data, const margen_load_request* request, margen_load_response* out)
+ * #include <margen/loader.h>
+ * #include <string.h>
+ *
+ * static void answer(void* user_data, const margen_load_request* request, margen_load_reply* reply)
  * {
  *     (void)user_data;
- *     (void)request;
- *     out->error = margen_str_from_cstr("this host loads nothing");
+ *     char url[256] = "";
+ *     margen_load_request_url(request, url, sizeof url);
+ *     if (strcmp(url, "https://example.com/app.css") != 0) {
+ *         margen_load_reply_send(reply, margen_load_response_new(404));
+ *         return;
+ *     }
+ *     static const char css[] = "h1 { color: green }";
+ *     margen_load_response* response = margen_load_response_new(200);
+ *     margen_load_response_set_header(response, margen_str_from_cstr("Content-Type"), margen_str_from_cstr("text/css"));
+ *     margen_load_response_set_body(response, (const uint8_t*)css, sizeof css - 1);
+ *     margen_load_reply_send(reply, response);
  * }
  *
- * static margen_status make_load(margen_load** out)
+ * static margen_load_hook* make_hook(void)
  * {
- *     margen_load_hook hook = { .invoke = refuse_all, .user_data = NULL, .free_user_data = NULL };
- *     return margen_load_new(hook, NULL, out);
+ *     return margen_load_hook_new(answer, NULL, NULL);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/c/reference/Load.html#constructor
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_load_options* options, margen_load** result);
@@ -594,7 +595,7 @@ MARGEN_API margen_status margen_load_new(margen_load_hook hook, const margen_loa
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer` and `key`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```c
@@ -643,8 +644,8 @@ MARGEN_INLINE margen_event_target* margen_window_as_event_target(margen_window* 
 /**
  * Opens a page: your HTML, the size of the window, and the engines to run on it.
  *
- * Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
- * sheets and pictures named by an address are not fetched, and scripts never run.
+ * Every setting has a value when you leave it out, so some HTML is enough. Style sheets, fonts and pictures named by an
+ * address are left out unless `engines` has a `Load`, which asks your code for them. Scripts never run.
  *
  * Designed, not implemented yet.
  *
@@ -1132,36 +1133,22 @@ MARGEN_API margen_status margen_window_key(margen_window* self, const margen_key
 MARGEN_API margen_status margen_window_batch(margen_window* self, margen_batch_callback callback);
 
 /**
- * Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
- * `@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
- * so you see the finished page. A request the page makes later, after a change you make, needs another call.
+ * Loads the page: waits until every style sheet, font and picture it asked for has arrived or failed. Your hook is called
+ * meanwhile, on the thread that waits. The page's `load` event has then fired. A file that fails does not stop the others.
+ * Call it again after a change that needs another file, such as a picture you added.
  *
  * Designed, not implemented yet.
  *
- * @note without a `Load` engine there is nothing to wait for, and it returns at once.
- *
- * @note it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes with the promise support of docs/BINDINGS.md section 14.
+ * @note without a `Load` engine there is nothing to wait for.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @par Example
- * ```c
- * static margen_status example(margen_window* window)
- * {
- *     margen_status status = MARGEN_OK;
+ * @par Errors
+ * `MARGEN_INVALID_STATE_ERR` when a hook calls it, a listener of an event that loading fires, or a batch; `MARGEN_TIMEOUT_ERR` for a page that never stops asking.
  *
- *     status = margen_window_loaded(window);
- *     if (status != MARGEN_OK)
- *         goto done;
- *
- * done:
- *     return status;
- * }
- * ```
- *
- * @see https://daftscientist.github.io/margen/c/reference/Window.html
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html#loaded
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_loaded(margen_window* self);

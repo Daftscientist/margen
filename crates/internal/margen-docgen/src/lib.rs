@@ -25,6 +25,7 @@ pub mod lang;
 pub mod library;
 pub mod limits;
 pub mod llms;
+pub mod loading;
 pub mod markdown;
 pub mod page;
 pub mod pages;

@@ -6478,63 +6478,51 @@ public:
 };
 
 /**
- * The loading engine. With it in a window's engines, the page's own resources load: style sheets from
- * `<link rel=stylesheet>` and `@import`, web fonts from `@font-face`, images, `<object>` data and SVG references.
- * Without it, nothing is loaded except `data:` URLs and inline style (`<style>` elements and `style` attributes), and
- * every other request fails with an error that says to add `Load`.
+ * The loading engine. With it in a window's engines, the page's own files load: style sheets from `<link rel=stylesheet>`
+ * and `@import`, web fonts from `@font-face`, and pictures. Without it nothing is loaded except `data:` URLs and inline
+ * style (`<style>` elements and `style` attributes).
  *
  * The engine does what a browser's loader does: it decides what the page needs, resolves each URL against the
- * document's base URL, builds the request, checks the response against CORS and the page's Content-Security-Policy,
+ * document's base URL, builds the request, checks the answer against CORS and the page's Content-Security-Policy,
  * and applies what arrives (a style sheet restyles the page, a font lays out the text that uses it again). It never
- * touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a
- * `LoadRequest` to a `LoadResponse`, and it calls the hook once for each resource.
+ * touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a request
+ * to a response, and it is called once for each file.
  *
- * That keeps you in control of what a page can reach. A hook can serve files from one directory, call an HTTP client,
- * answer from a recording, or refuse. Ready-made hooks for files and HTTP will come as separate, optional packages; none
- * is part of the engine.
+ * That keeps you in control of what a page can reach. A hook can read files from one directory, call an HTTP client,
+ * answer from a recording, or refuse. docs/LOADING.md describes requests, answers, limits and recordings in full.
  *
  * Designed, not implemented yet.
  *
- * @note designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
- *
- * @see https://daftscientist.github.io/margen/status.html
- * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
+ * @see https://daftscientist.github.io/margen/cpp/reference/Load.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/LOADING.md
  */
 class Load : public Engine {
 public:
     /**
-     * Makes the loading engine with your hook, to put in a window's `engines`. The hook is called once per request, on the
-     * thread whose call caused the request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the
-     * request headers. It returns the response: a status, a content type, headers and the body; or a response with `error`
-     * set to fail the request as a network error would.
+     * Makes the engine from your function, the hook. It gets a request, with the address and the kind of file, and gives back
+     * the file with its status and type. It runs while the program waits for the page, on the thread that waits, and never while
+     * the engine is busy. So a hook may use the window.
      *
-     * The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
-     * would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
-     * Content-Security-Policy. Both are on by default, so a page renders as a browser would render it.
+     * An error in a hook fails that one file, and the page goes on without it. A page may use 32 MiB for one answer, 256 MiB in
+     * all and 2000 requests. One request may take 30 seconds and the page 120. You can change every limit.
+     *
+     * The checks of a browser are on, for fonts and pictures of other sites (CORS) and for the page's own
+     * Content-Security-Policy. You can turn each off.
      *
      * Designed, not implemented yet.
      *
-     * @note the hook answers synchronously for now. Asynchronous hooks (an `async def` in Python, a function returning a promise in Bun, a future in Rust) are planned with the completions of docs/BINDINGS.md section 14, which bring back every promise-shaped member. Call `window.loaded()` to wait until every response has been applied before you read styles, geometry or output.
-     *
-     * @note in C the hook writes its answer into `out`, which the engine has filled with the defaults. Strings and byte slices you put there only need to stay valid until the hook returns: the engine copies them.
-     *
-     * @note an exception or panic inside the hook fails that request; it never reaches the engine.
-     *
-     * @return a `Load` engine.
+     * @return the engine, for the window's `engines`.
      *
      * @par Example
      * ```cpp
-     * void with_loading()
-     * {
-     *     margen::Load load([](const margen::LoadRequest& request) {
-     *         margen::LoadResponse response;
-     *         response.error = "nothing is served yet: " + request.url;
-     *         return response;
-     *     });
-     * }
+     * margen::Load load([](const margen::load::Request& request) {
+     *     if (request.url() != "https://example.com/app.css")
+     *         return margen::load::Response(404);
+     *     return margen::load::Response(200).header("Content-Type", "text/css").body("h1 { color: green }");
+     * });
      * ```
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Load.html#constructor
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     Load(std::function<LoadResponse(const LoadRequest&)> hook, const LoadOptions& options = {});
@@ -7786,7 +7774,7 @@ public:
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer` and `key`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```cpp
@@ -7818,8 +7806,8 @@ public:
     /**
      * Opens a page: your HTML, the size of the window, and the engines to run on it.
      *
-     * Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
-     * sheets and pictures named by an address are not fetched, and scripts never run.
+     * Every setting has a value when you leave it out, so some HTML is enough. Style sheets, fonts and pictures named by an
+     * address are left out unless `engines` has a `Load`, which asks your code for them. Scripts never run.
      *
      * Designed, not implemented yet.
      *
@@ -8072,22 +8060,17 @@ public:
      */
     void batch(std::function<void()> callback);
     /**
-     * Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
-     * `@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
-     * so you see the finished page. A request the page makes later, after a change you make, needs another call.
+     * Loads the page: waits until every style sheet, font and picture it asked for has arrived or failed. Your hook is called
+     * meanwhile, on the thread that waits. The page's `load` event has then fired. A file that fails does not stop the others.
+     * Call it again after a change that needs another file, such as a picture you added.
      *
      * Designed, not implemented yet.
      *
-     * @note without a `Load` engine there is nothing to wait for, and it returns at once.
+     * @note without a `Load` engine there is nothing to wait for.
      *
-     * @note it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes with the promise support of docs/BINDINGS.md section 14.
+     * @throws margen::DomException `margen::DomException` named `InvalidStateError` when a hook calls it, a listener of an event that loading fires, or a batch; `margen::DomException` named `TimeoutError` for a page that never stops asking.
      *
-     * @par Example
-     * ```cpp
-     * window.loaded();
-     * ```
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#loaded
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void loaded();

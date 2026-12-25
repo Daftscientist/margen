@@ -30,6 +30,7 @@
 #include "CachedCSSStyleSheet.h"
 #include "CachedResource.h"
 #include "CachedResourceRequest.h"
+#include "CachePolicy.h"
 #include "CachedStyleSheetImport.h"
 #include "ContentSecurityPolicy.h"
 #include "CrossOriginAccessControl.h"
@@ -318,7 +319,7 @@ void HTMLLinkElement::process()
 
     LOG_WITH_STREAM(StyleSheets, stream << "HTMLLinkElement " << this << " process() - treatAsStyleSheet " << treatAsStyleSheet);
 
-    if (m_disabledState != Disabled && treatAsStyleSheet && document->boundHost() && m_url.isValid()) {
+    if (m_disabledState != Disabled && treatAsStyleSheet && (document->boundHost() || document->loadsWithoutHost()) && m_url.isValid()) {
         String charset = attributeWithoutSynchronization(charsetAttr);
         if (!PAL::TextEncoding { charset }.isValid())
             charset = document->charset();
@@ -567,7 +568,7 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href, const URL& baseURL, A
     }
     Ref document = this->document();
     RefPtr host = document->boundHost();
-    if (!host)
+    if (!host && !document->loadsWithoutHost())
         return;
 
     // Completing the sheet load may cause scripts to execute.
@@ -583,9 +584,9 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href, const URL& baseURL, A
     }
 
     auto parserContext = makeCSSParserContext(document.get(), baseURL, charset);
-    auto cachePolicy = host->subresourceCachePolicy(baseURL);
+    auto cachePolicy = host ? host->subresourceCachePolicy(baseURL) : CachePolicy::Verify;
 
-    if (auto restoredSheet = host->restoreParsedStyleSheet(*const_cast<CachedCSSStyleSheet*>(cachedStyleSheet), parserContext, cachePolicy)) {
+    if (auto restoredSheet = !host ? nullptr : host->restoreParsedStyleSheet(*const_cast<CachedCSSStyleSheet*>(cachedStyleSheet), parserContext, cachePolicy)) {
         ASSERT(restoredSheet->isCacheable());
         ASSERT(!restoredSheet->isLoading());
         initializeStyleSheet(restoredSheet.releaseNonNull(), *cachedStyleSheet, MediaQueryParserContext(parserContext));
@@ -674,6 +675,11 @@ bool HTMLLinkElement::sheetLoaded()
 void HTMLLinkElement::dispatchPendingLoadEvents(Page* page)
 {
     linkLoadEventSenderSingleton().dispatchPendingEvents(page);
+}
+
+bool HTMLLinkElement::dispatchPendingLoadEvents(Document& document)
+{
+    return linkLoadEventSenderSingleton().dispatchPendingEvents(document);
 }
 
 void HTMLLinkElement::dispatchPendingEvent(LinkEventSender* eventSender, const AtomString& eventType)

@@ -666,7 +666,7 @@ URL CSSStyleSheet::completeURLForImport(const String& value) const
 bool CSSStyleSheet::canRequestImports() const
 {
     RefPtr owner = ownerNode();
-    return owner && owner->document().host();
+    return owner && (owner->document().host() || owner->document().loadsWithoutHost());
 }
 
 bool CSSStyleSheet::isSameOriginRequest(const URL& url) const
@@ -718,10 +718,10 @@ RefPtr<CSSImportFetch> CSSStyleSheet::requestImport(URL&& url, const CSSImportRe
     if (!owner)
         return nullptr;
     Ref document = owner->document();
-    // A document that has no host loads no imports. The host stays referenced for the whole request, as it did when
-    // this check sat inside requestCSSImport.
+    // A document that has no host loads no imports, unless it was given a requester. The host stays referenced for the
+    // whole request, as it did when this check sat inside requestCSSImport.
     RefPtr host = document->host();
-    if (!host)
+    if (!host && !document->loadsWithoutHost())
         return nullptr;
     return requestCSSImport(document->resourceRequester(), WTF::move(url), request, client, previousFetch);
 }

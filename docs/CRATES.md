@@ -45,7 +45,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | [`docshot`](../crates/docshot/README.md) | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers. Today the format and codec exist; capturing a live document comes later |
 | `pagerun` (planned) | A laid-out document and your input events | A live page: events, focus, selection, editing, forms, scrolling, observers. No windows of its own |
 | [`axtree`](../crates/axtree/README.md) | A document with a render tree | The accessibility tree: roles, names, values and states, for a test, a tool, or a platform bridge in your program. Bounds are in the whole engine only today: the crate does not read a layout yet |
-| [`loader`](../crates/loader/README.md) | A page that names other files, and your load hook | Its style sheets, fonts and images, fetched your way, with limits and record and replay. Not attached to the `Window` yet |
+| [`loader`](../crates/loader/README.md) | A page that names other files, and your load hook | Its style sheets, fonts and images, fetched your way, with limits and record and replay. A `Window` takes it as its `Load` engine |
 | [`load-files`](../crates/adapters/load-files/README.md) | A folder | A ready-made load hook that answers from it |
 
 ## The web API

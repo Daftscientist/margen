@@ -156,8 +156,11 @@ fn search_finds_types_errors_and_what_is_not_there_yet() {
 fn every_language_has_the_same_calls() {
     // bindings/parity/check.py counts the bindings themselves; this is what a reader finds.
     let surface = &common::checkout().surface;
-    // A plain function is a listener in Python and Bun, and only they close a window.
-    let own = |interface: &str, member: &str| interface == "EventListener" || matches!((interface, member), ("Window", "close" | "closed" | "batch"));
+    // A plain function is a listener in Python and Bun, and only they close a window. The window itself takes listeners there, and
+    // an event loop awaits it (`loaded_async()`, a promise) where Rust, C and C++ have `event_target()` and `poll_loaded()`.
+    let own = |interface: &str, member: &str| {
+        interface == "EventListener" || matches!((interface, member), ("Window", "close" | "closed" | "batch" | "eventTarget" | "pollLoaded"))
+    };
     for lang in Lang::ALL {
         for interface in surface.interfaces(Lang::C) {
             for member in surface.members(Lang::C, interface).unwrap().keys().filter(|m| !own(interface, m)) {
