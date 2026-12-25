@@ -6,10 +6,11 @@ use alloc::vec::Vec;
 use core::ffi::c_void;
 use core::ptr::{self, NonNull};
 
+use crate::files;
 use crate::fonts::{self, FontData, FontFace};
 use crate::sync::{RawCondvar, RawMutex};
 use crate::tls::TlsKey;
-use crate::{pages, random, stack, thread, time, tls, PageAccess, ThreadHandle};
+use crate::{pages, random, stack, system, thread, time, tls, PageAccess, ThreadHandle};
 
 /// `MARGEN_PLATFORM_TLS_INVALID`: the key returned when no slot could be created.
 const TLS_INVALID: u32 = u32::MAX;
@@ -364,4 +365,131 @@ pub unsafe extern "C" fn margen_platform_font_list_free(list: *mut MargenFontLis
         // SAFETY: as above.
         drop(unsafe { Box::from_raw(list) })
     }
+}
+
+/// `MargenFileInfo` in C.
+#[repr(C)]
+pub struct MargenFileInfo {
+    size: u64,
+    modified_nanos: i64,
+    id: u64,
+    volume: u64,
+    kind: u8,
+    has_modified_nanos: bool,
+    has_id: bool,
+    has_volume: bool,
+}
+
+/// The path a C caller gives, or `None` if it is not UTF-8 (no such file then).
+///
+/// # Safety
+/// `path` points to `length` readable bytes, unless `length` is 0.
+unsafe fn path_argument<'a>(path: *const u8, length: usize) -> Option<&'a str> {
+    if length == 0 {
+        return None;
+    }
+    // SAFETY: as above.
+    core::str::from_utf8(unsafe { core::slice::from_raw_parts(path, length) }).ok()
+}
+
+/// # Safety
+/// `path` points to `path_length` readable bytes and `info` is valid for writes.
+#[no_mangle]
+pub unsafe extern "C" fn margen_platform_file_info(
+    path: *const u8,
+    path_length: usize,
+    follow_links: bool,
+    info: *mut MargenFileInfo,
+) -> bool {
+    // SAFETY: as above.
+    let Some(found) = (unsafe { path_argument(path, path_length) }).and_then(|path| files::info(path, follow_links)) else {
+        return false;
+    };
+    // SAFETY: as above.
+    unsafe {
+        *info = MargenFileInfo {
+            size: found.size,
+            modified_nanos: found.modified_nanos.unwrap_or(0),
+            id: found.id.unwrap_or(0),
+            volume: found.volume.unwrap_or(0),
+            kind: found.kind as u8,
+            has_modified_nanos: found.modified_nanos.is_some(),
+            has_id: found.id.is_some(),
+            has_volume: found.volume.is_some(),
+        };
+    }
+    true
+}
+
+/// # Safety
+/// `path` points to `path_length` readable bytes; `receive` may be called with `context`.
+#[no_mangle]
+pub unsafe extern "C" fn margen_platform_file_read(
+    path: *const u8,
+    path_length: usize,
+    receive: extern "C" fn(*mut c_void, *const u8, usize),
+    context: *mut c_void,
+) -> bool {
+    // SAFETY: as above.
+    let Some(bytes) = (unsafe { path_argument(path, path_length) }).and_then(files::read) else { return false };
+    receive(context, bytes.as_ptr(), bytes.len());
+    true
+}
+
+/// # Safety
+/// `path` points to `path_length` readable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn margen_platform_file_remove(path: *const u8, path_length: usize) -> bool {
+    // SAFETY: as above.
+    unsafe { path_argument(path, path_length) }.is_some_and(files::remove)
+}
+
+/// # Safety
+/// `path` points to `path_length` readable bytes; `receive` may be called with `context`.
+#[no_mangle]
+pub unsafe extern "C" fn margen_platform_directory_list(
+    path: *const u8,
+    path_length: usize,
+    receive: extern "C" fn(*mut c_void, *const u8, usize, u8),
+    context: *mut c_void,
+) -> bool {
+    // SAFETY: as above.
+    let Some(entries) = (unsafe { path_argument(path, path_length) }).and_then(files::list) else { return false };
+    for entry in &entries {
+        receive(context, entry.name.as_ptr(), entry.name.len(), entry.kind as u8);
+    }
+    true
+}
+
+/// # Safety
+/// `daylight_saving` is valid for writes.
+#[no_mangle]
+pub unsafe extern "C" fn margen_platform_local_time_offset(unix_seconds: i64, daylight_saving: *mut bool) -> i32 {
+    let offset = system::local_time_offset(unix_seconds);
+    // SAFETY: as above.
+    unsafe { *daylight_saving = offset.daylight_saving };
+    offset.seconds
+}
+
+/// # Safety
+/// `total` and `used_by_process` are valid for writes.
+#[no_mangle]
+pub unsafe extern "C" fn margen_platform_memory_status(total: *mut u64, used_by_process: *mut u64) -> bool {
+    let Some(status) = system::memory_status() else { return false };
+    // SAFETY: as above.
+    unsafe {
+        *total = status.total;
+        *used_by_process = status.used_by_process;
+    }
+    true
+}
+
+#[no_mangle]
+pub extern "C" fn margen_platform_processor_count() -> usize {
+    system::processor_count()
+}
+
+#[no_mangle]
+pub extern "C" fn margen_platform_process_id() -> u32 {
+    system::process_id()
 }

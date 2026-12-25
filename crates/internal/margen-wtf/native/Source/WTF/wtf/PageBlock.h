@@ -51,7 +51,14 @@ namespace WTF {
 // aarch64 by default. USE(64KB_PAGE_BLOCK) allows overriding this.
 //
 // Use 64 KiB for any unknown CPUs to be conservative.
-#if CPU(MIPS) || CPU(MIPS64) || CPU(LOONGARCH64) || OS(LINUX) && CPU(ARM64) && !USE(64KB_PAGE_BLOCK)
+//
+// Margen: on margen-platform there is no OS() to tell systems apart; every ARM64 target gets the 16 KiB of Apple's,
+// and WebAssembly's page is 64 KiB. A host whose pages are larger than this stops WTF's start-up with a message.
+#if USE(MARGEN_PLATFORM) && defined(__wasm__)
+constexpr size_t CeilingOnPageSize = 64 * KB;
+#elif USE(MARGEN_PLATFORM) && CPU(ARM64)
+constexpr size_t CeilingOnPageSize = 16 * KB;
+#elif CPU(MIPS) || CPU(MIPS64) || CPU(LOONGARCH64) || OS(LINUX) && CPU(ARM64) && !USE(64KB_PAGE_BLOCK)
 constexpr size_t CeilingOnPageSize = 16 * KB;
 #elif USE(64KB_PAGE_BLOCK) || CPU(PPC) || CPU(PPC64) || CPU(PPC64LE) || CPU(UNKNOWN)
 constexpr size_t CeilingOnPageSize = 64 * KB;

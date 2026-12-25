@@ -133,7 +133,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 - The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), and a choice of `fonts` (today the bundled ones).
 - One package per crate, as the design asks; today `margen` holds everything.
 - Python as a generated CPython extension, for speed.
-- Windows and macOS builds of the library.
+- Windows and macOS packages of the library. The crate builds it there and its tests pass ([docs/PLATFORMS.md](../../docs/PLATFORMS.md)), on Windows only with [a linker option](../../docs/PLATFORMS.md#the-linker-option-on-windows) that you set; no package or other language uses those builds yet.
 
 ## What is in the crate
 

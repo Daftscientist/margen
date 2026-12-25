@@ -1006,7 +1006,8 @@ String unknownFileSizeText()
 
 String imageTitle(const String& filename, const IntSize& size)
 {
-#if USE(GLIB)
+// Margen: the crates keep the texts of the port they are configured as, GTK, without GLib.
+#if USE(GLIB) || USE(MARGEN_PLATFORM)
     return WEB_UI_FORMAT_STRING("%s %d×%d pixels", "window title for a standalone image (uses multiplication symbol, not x)", filename.utf8().data(), size.width(), size.height());
 #else
     return makeStringByReplacingAll(WEB_UI_FORMAT_STRING("<filename> %d×%d pixels", "window title for a standalone image (uses multiplication symbol, not x)", size.width(), size.height()), "<filename>"_s, filename);
@@ -1201,7 +1202,7 @@ String validationMessagePatternMismatchText()
 
 String validationMessagePatternMismatchText(const String& title)
 {
-#if USE(GLIB)
+#if USE(GLIB) || USE(MARGEN_PLATFORM)
     return WEB_UI_FORMAT_STRING("Match the requested format: %s", "Validation message for input form controls requiring a constrained value according to pattern followed by a website-provided description of the pattern", title.utf8().data());
 #else
     UNUSED_PARAM(title);
@@ -1235,7 +1236,7 @@ String validationMessageTooLongText(int, int maxLength)
 
 String validationMessageRangeUnderflowText(const String& minimum)
 {
-#if USE(GLIB)
+#if USE(GLIB) || USE(MARGEN_PLATFORM)
     return WEB_UI_FORMAT_STRING("Value must be greater than or equal to %s", "Validation message for input form controls with value lower than allowed minimum", minimum.utf8().data());
 #else
     UNUSED_PARAM(minimum);
@@ -1245,7 +1246,7 @@ String validationMessageRangeUnderflowText(const String& minimum)
 
 String validationMessageRangeOverflowText(const String& maximum)
 {
-#if USE(GLIB)
+#if USE(GLIB) || USE(MARGEN_PLATFORM)
     return WEB_UI_FORMAT_STRING("Value must be less than or equal to %s", "Validation message for input form controls with value higher than allowed maximum", maximum.utf8().data());
 #else
     UNUSED_PARAM(maximum);

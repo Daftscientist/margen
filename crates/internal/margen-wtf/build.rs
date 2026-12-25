@@ -72,15 +72,15 @@ fn main() {
     build.compile("margen_wtf");
     ffi.generate();
 
-    // Platform libraries WTF's GLib/ICU layer needs.
-    for lib in ["glib-2.0", "gio-2.0", "gobject-2.0"] {
-        pkg_config::probe_library(lib).unwrap_or_else(|e| panic!("{lib}: {e}"));
-    }
+    // WTF's text code uses ICU.
     for lib in ["icu-uc", "icu-i18n"] {
         pkg_config::probe_library(lib).unwrap_or_else(|e| panic!("{lib}: {e}"));
     }
-    println!("cargo:rustc-link-lib=atomic");
-    println!("cargo:rustc-link-lib=pthread");
+    // GCC's runtime keeps the atomic operations the processor has no instruction for in a library of their own;
+    // the runtimes of the other systems include them.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+        println!("cargo:rustc-link-lib=atomic");
+    }
 
     // Own root for dependents that read DEP_MARGEN_WTF_ROOT; configure() above already published the root list
     // (DEP_MARGEN_WTF_ROOTS) that margen-build prefers, and told Cargo to run this script again when one of the
