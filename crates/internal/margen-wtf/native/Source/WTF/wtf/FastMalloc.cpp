@@ -30,6 +30,7 @@
 #include <string.h>
 #include <wtf/Atomics.h>
 #include <wtf/CheckedArithmetic.h>
+#include <wtf/OSAllocator.h>
 #include <wtf/PageBlock.h>
 #include <wtf/Threading.h>
 
@@ -315,7 +316,11 @@ void fastMallocDumpMallocStats()
 
 bool isFastMallocEnabled()
 {
+#if USE(SYSTEM_MALLOC)
+    return false;
+#else
     return bmalloc::api::isEnabled();
+#endif
 }
 
 void* fastMalloc(size_t size)
@@ -577,12 +582,20 @@ TryMallocReturnValue tryFastCompactRealloc(void* object, size_t newSize)
 
 void releaseFastMallocFreeMemoryForThisThread()
 {
+#if USE(SYSTEM_MALLOC)
+    // The C library keeps no memory of ours to give back.
+#else
     bmalloc::api::scavengeThisThread();
+#endif
 }
 
 void releaseFastMallocFreeMemory()
 {
+#if USE(SYSTEM_MALLOC)
+    // The C library keeps no memory of ours to give back.
+#else
     bmalloc::api::scavenge();
+#endif
 }
 
 FastMallocStatistics fastMallocStatistics()
@@ -605,27 +618,47 @@ FastMallocStatistics fastMallocStatistics()
 
 void fastCommitAlignedMemory(void* ptr, size_t size)
 {
+#if USE(SYSTEM_MALLOC)
+    OSAllocator::commit(ptr, size, true, false);
+#else
     bmalloc::api::commitAlignedPhysical(ptr, size);
+#endif
 }
 
 void fastDecommitAlignedMemory(void* ptr, size_t size)
 {
+#if USE(SYSTEM_MALLOC)
+    OSAllocator::decommit(ptr, size);
+#else
     bmalloc::api::decommitAlignedPhysical(ptr, size);
+#endif
 }
 
 void fastEnableMiniMode(bool forceMiniMode)
 {
+#if USE(SYSTEM_MALLOC)
+    UNUSED_PARAM(forceMiniMode); // A mode of bmalloc.
+#else
     bmalloc::api::enableMiniMode(forceMiniMode);
+#endif
 }
 
 void fastDisableScavenger()
 {
+#if USE(SYSTEM_MALLOC)
+    // The scavenger is a thread of bmalloc.
+#else
     bmalloc::api::disableScavenger();
+#endif
 }
 
 void forceEnablePGM(uint16_t guardMallocRate)
 {
+#if USE(SYSTEM_MALLOC)
+    UNUSED_PARAM(guardMallocRate); // A debugging mode of bmalloc.
+#else
     bmalloc::api::forceEnablePGM(guardMallocRate);
+#endif
 }
 
 } // namespace WTF
@@ -691,7 +724,11 @@ void free(Kind kind, void* p)
 
 void* tryAllocateZeroedVirtualPages(Kind kind, size_t size)
 {
+#if USE(SYSTEM_MALLOC)
+    void* result = WTF::OSAllocator::tryReserveAndCommit(size);
+#else
     void* result = bmalloc::api::tryLargeZeroedMemalignVirtual(WTF::pageSize(), size, bmalloc::CompactAllocationMode::Compact, bmalloc::heapKind(kind));
+#endif
     BPROFILE_TRY_ALLOCATION(GIGACAGE, kind, result, size);
     WTF::compilerFence();
     return result;
@@ -702,7 +739,11 @@ void freeVirtualPages(Kind kind, void* basePtr, size_t size)
     if (!basePtr)
         return;
     RELEASE_ASSERT(isCaged(kind, basePtr));
+#if USE(SYSTEM_MALLOC)
+    WTF::OSAllocator::decommitAndRelease(basePtr, size);
+#else
     bmalloc::api::freeLargeVirtual(basePtr, size, bmalloc::heapKind(kind));
+#endif
     WTF::compilerFence();
 }
 

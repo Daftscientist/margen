@@ -32,7 +32,7 @@ namespace WTF {
 
 WTF_EXPORT_PRIVATE size_t availableMemory();
 
-#if OS(LINUX)
+#if OS(LINUX) || USE(MARGEN_PLATFORM)
 struct MemoryStatus {
     MemoryStatus(size_t memoryFootprint, double percentAvailableMemoryInUse)
         : memoryFootprint(memoryFootprint)
@@ -55,7 +55,7 @@ inline double percentAvailableMemoryInUse()
 
 inline bool isUnderMemoryPressure()
 {
-#if OS(LINUX)
+#if OS(LINUX) || USE(MARGEN_PLATFORM)
     constexpr double memoryPressureThreshold = 0.75;
     return percentAvailableMemoryInUse() > memoryPressureThreshold;
 #else
