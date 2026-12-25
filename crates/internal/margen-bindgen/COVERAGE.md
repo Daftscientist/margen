@@ -11,7 +11,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `dom` | `margen/dom.h` | `domtree` | 32 | 403 |
 | `html` | `margen/html.h` | `markdom` | 70 | 920 |
 | `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 127 |
-| `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 59 |
+| `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 73 |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 179 |
 | `ui_events` | `margen/ui_events.h` | `pagerun` | 9 | 62 |
 | `pointer_events` | `margen/pointer_events.h` | `pagerun` | 1 | 16 |
@@ -20,22 +20,22 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 1840 functions for 181 interfaces; 853 members skipped; 0 interfaces not generated.
+In total 1854 functions for 181 interfaces; 840 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
 | Reason | Members |
 |---|---|
 | event handler attribute (use addEventListener) | 454 |
-| JavaScript-only type | 22 |
+| JavaScript-only type | 19 |
 | returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) | 4 |
 | feature compiled out of the engine | 24 |
 | needs the JavaScript global object or window | 3 |
-| custom JavaScript binding with no C ABI override yet | 14 |
-| uses a type outside the bound API set | 36 |
+| custom JavaScript binding with no C ABI override yet | 12 |
+| uses a type outside the bound API set | 28 |
 | uses a type no IDL file defines (removed from the engine) | 5 |
-| runtime setting gate without a document | 22 |
-| not exposed in the C ABI by design | 9 |
+| runtime setting gate without a document | 23 |
+| not exposed in the C ABI by design | 8 |
 | declared in a file outside the bound API set | 131 |
 | CSS property shortcut (use getPropertyValue / setProperty) | 107 |
 | declared in the IDL but not implemented by Margen's engine | 22 |
@@ -46,6 +46,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 
 | Interface | IDL | C function |
 |---|---|---|
+| `Animation` | `constructor(optional AnimationEffect? effect = null);` | `margen_animation_new` |
+| `Animation` | `constructor(AnimationEffect? effect, AnimationTimeline? timeline);` | `margen_animation_new_effect_timeline` |
 | `CSS` | `static boolean supports(DOMString property, DOMString value);` | `margen_css_supports` |
 | `CSS` | `static boolean supports(DOMString conditionText);` | `margen_css_supports_condition_text` |
 | `Document` | `undefined ariaNotify(DOMString announcement);` | `margen_document_aria_notify` |
@@ -64,6 +66,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 | `HTMLSelectElement` | `undefined remove(long index);` | `margen_html_select_element_remove_index` |
 | `HTMLTextAreaElement` | `undefined setRangeText(DOMString replacement);` | `margen_html_text_area_element_set_range_text` |
 | `HTMLTextAreaElement` | `undefined setRangeText(DOMString replacement, unsigned long start, unsigned long end, optional DOMString selectionMode);` | `margen_html_text_area_element_set_range_text_replacement_start_end_selection_mode` |
+| `KeyframeEffect` | `constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {});` | `margen_keyframe_effect_new` |
+| `KeyframeEffect` | `constructor(KeyframeEffect source);` | `margen_keyframe_effect_new_source` |
 | `Animation` | `attribute AnimationEffect? effect; (getter)` | `margen_animation_get_effect` (instead of `margen_animation_effect`) |
 | `Animation` | `attribute AnimationTimeline? timeline; (getter)` | `margen_animation_get_timeline` (instead of `margen_animation_timeline`) |
 | `Animation` | `attribute AnimationPlayState playState; (getter)` | `margen_animation_get_play_state` (instead of `margen_animation_play_state`) |
@@ -375,7 +379,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `readonly attribute fonts`: declared in a file outside the bound API set (style/fonts/FontFaceSource.idl)
 - **`DocumentFragment`** (`dom/DocumentFragment.idl`): 12 generated; nothing skipped.
 - **`DocumentType`** (`dom/DocumentType.idl`): 7 generated; nothing skipped.
-- **`Element`** (`dom/Element.idl`): 182 generated (148 here, 8 in `html` (`markdom`), 1 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 33 skipped:
+- **`Element`** (`dom/Element.idl`): 183 generated (148 here, 8 in `html` (`markdom`), 2 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 32 skipped:
   - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
   - `attribute onfocusin`: event handler attribute (use addEventListener) (EventHandler)
   - `attribute onfocusin`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
@@ -408,7 +412,6 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `attribute ariaFlowToElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
   - `attribute ariaLabelledByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
   - `attribute ariaOwnsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `animate(keyframes, options)`: JavaScript-only type (argument keyframes: object?)
 - **`Event`** (`dom/Event.idl`): 20 generated, 4 constants; 1 skipped:
   - `composedPath()`: needs the JavaScript global object or window ([CallWith=CurrentGlobalObject])
 - **`EventListener`** (`dom/EventListener.idl`): 0 generated; a callback interface, created with `margen_event_listener_new`; nothing skipped.
@@ -905,7 +908,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `attribute result`: CSS property shortcut (use getPropertyValue / setProperty) (result)
 - **`CSSFunctionRule`** (`dom/cssom/CSSFunctionRule.idl`): 0 generated; 3 skipped:
   - `readonly attribute name`: runtime setting gate without a document ([EnabledBySetting=CSSFunctionAtRuleEnabled] on an interface that is not a node)
-  - `getParameters()`: not exposed in the C ABI by design (returned sequence of FunctionParameter)
+  - `getParameters()`: runtime setting gate without a document ([EnabledBySetting=CSSFunctionAtRuleEnabled] on an interface that is not a node)
   - `readonly attribute returnType`: runtime setting gate without a document ([EnabledBySetting=CSSFunctionAtRuleEnabled] on an interface that is not a node)
 - **`CSSGroupingRule`** (`dom/cssom/CSSGroupingRule.idl`): 3 generated; nothing skipped.
 - **`CSSImportRule`** (`dom/cssom/CSSImportRule.idl`): 5 generated; nothing skipped.
@@ -1023,12 +1026,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 
 ### Group `web_animations` (`animtimeline`)
 
-- **`Animation`** (`animation/WebAnimation.idl`): 24 generated; 15 skipped:
-  - `constructor()`: custom JavaScript binding with no C ABI override yet ([Custom] constructor)
-  - `attribute startTime`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
-  - `attribute currentTime`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
-  - `attribute rangeStart`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
-  - `attribute rangeEnd`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
+- **`Animation`** (`animation/WebAnimation.idl`): 30 generated; 10 skipped:
   - `attribute frameRate`: uses a type outside the bound API set (AnimationFrameRatePreset (animation/AnimationFrameRatePreset.idl))
   - `attribute frameRate`: runtime setting gate without a document (setter: [EnabledBySetting=WebAnimationsCustomFrameRateEnabled] on an interface that is not a node)
   - `attribute onfinish`: event handler attribute (use addEventListener) (EventHandler)
@@ -1041,21 +1039,14 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `readonly attribute finished`: returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) (Promise<WebAnimation>)
 - **`AnimationEffect`** (`animation/AnimationEffect.idl`): 3 generated; nothing skipped.
 - **`AnimationEvent`** (`animation/CSSAnimationEvent.idl`): 5 generated; nothing skipped.
-- **`AnimationPlaybackEvent`** (`animation/AnimationPlaybackEvent.idl`): 1 generated; 2 skipped:
-  - `readonly attribute currentTime`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
-  - `readonly attribute timelineTime`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
-- **`AnimationTimeline`** (`animation/AnimationTimeline.idl`): 0 generated; 2 skipped:
-  - `readonly attribute currentTime`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
-  - `readonly attribute duration`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
+- **`AnimationPlaybackEvent`** (`animation/AnimationPlaybackEvent.idl`): 3 generated; nothing skipped.
+- **`AnimationTimeline`** (`animation/AnimationTimeline.idl`): 2 generated; nothing skipped.
 - **`CSSAnimation`** (`animation/CSSAnimation.idl`): 1 generated; nothing skipped.
 - **`CSSTransition`** (`animation/CSSTransition.idl`): 1 generated; nothing skipped.
 - **`DocumentTimeline`** (`animation/DocumentTimeline.idl`): 1 generated; 2 skipped:
   - `animate(callback, options)`: uses a type no IDL file defines (removed from the engine) (argument callback: CustomEffectCallback)
   - `readonly attribute maximumFrameRate`: runtime setting gate without a document ([EnabledBySetting=WebAnimationsCustomFrameRateEnabled] on an interface that is not a node)
-- **`KeyframeEffect`** (`animation/KeyframeEffect.idl`): 9 generated; 3 skipped:
-  - `constructor(target, keyframes, options)`: JavaScript-only type (argument keyframes: object?)
-  - `getKeyframes()`: custom JavaScript binding with no C ABI override yet ([Custom])
-  - `setKeyframes(keyframes)`: JavaScript-only type (argument keyframes: object?)
+- **`KeyframeEffect`** (`animation/KeyframeEffect.idl`): 12 generated; nothing skipped.
 - **`ScrollTimeline`** (`animation/ScrollTimeline.idl`): 3 generated; nothing skipped.
 - **`TransitionEvent`** (`animation/CSSTransitionEvent.idl`): 5 generated; nothing skipped.
 - **`ViewTimeline`** (`animation/ViewTimeline.idl`): 2 generated; 2 skipped:
@@ -1157,6 +1148,7 @@ These members are left out of the C struct; the engine sees them as absent.
 | `ImportNodeOptions` | `customElementRegistry` | uses a type outside the bound API set: CustomElementRegistry (dom/CustomElementRegistry.idl) |
 | `InputEventInit` | `view` | uses a type outside the bound API set: WindowProxy (the window is not in the bound set) |
 | `KeyboardEventInit` | `view` | uses a type outside the bound API set: WindowProxy (the window is not in the bound set) |
+| `KeyframeAnimationOptions` | `frameRate` | not exposed in the C ABI by design: the default is a string, and the C type is u32 |
 | `MouseEventInit` | `view` | uses a type outside the bound API set: WindowProxy (the window is not in the bound set) |
 | `PointerEventInit` | `view` | uses a type outside the bound API set: WindowProxy (the window is not in the bound set) |
 | `ShadowRootInit` | `customElementRegistry` | uses a type outside the bound API set: CustomElementRegistry (dom/CustomElementRegistry.idl) |

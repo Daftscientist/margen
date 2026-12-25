@@ -295,3 +295,24 @@ fn what_layout_does_not_answer_is_an_error_that_says_so() {
     let body = html_element(&other, "body");
     assert_eq!((body.offset_width().unwrap(), body.get_client_rects().unwrap().length()), (0, 0));
 }
+
+/// Boxes that ended the program in the layout without a render tree, which a window used before (KI-72).
+#[test]
+fn sizes_from_the_content_and_tables_with_missing_cells() {
+    let window = window(
+        "<!doctype html><style>body { margin: 0; font: 20px/20px Ahem } table { border-collapse: collapse } td { padding: 0; border: 2px solid; \
+         width: 20px; height: 20px }</style><div id=min style='width: min-content'>XX X</div><div id=max style='width: max-content'>XX X</div>\
+         <div id=fit style='max-width: fit-content; height: 10px'></div><div id=floor style='width: 0; min-width: min-content'>XX X</div>\
+         <table id=table><tr><td><td rowspan=2><tr><td><tr><td></table>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let width = |selector| html_element(&document, selector).offset_width().unwrap();
+    let words = |selector| html_element(&document, selector).client_height().unwrap() / 20;
+    assert!(width("#min") > 0 && width("#min") < width("#max"), "{} {}", width("#min"), width("#max"));
+    assert_eq!(width("#floor"), width("#min"));
+    assert_eq!((words("#min"), words("#max")), (2, 1));
+    assert_eq!(html_element(&document, "#fit").offset_height().unwrap(), 10);
+    assert_eq!(html_element(&document, "#table").offset_height().unwrap(), 3 * 20 + 4 * 2, "three rows and their shared borders");
+    assert_eq!(width("#table"), 2 * 20 + 3 * 2);
+}

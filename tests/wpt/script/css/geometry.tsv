@@ -1,2 +1,201 @@
 # Expected results of the script tests in css/geometry/ (scripts/verify/wpt_script_baseline.py has the format).
-structured-serialization.html	0/31	-tnb1KP75zTt8QobCj-PEWRVGtTjH_ZQKOEzKS8gMOOGMOuOTQM1Tp1HUdv-UfDaV4gKZ_qPZehLZm_R_gejah1XifsplP23nOCxoYvNqO_etBrotf3KvTjpwhvX
+DOMMatrix-001.html	136/138	
+	+	-EEgRSvf7T
+	+	04WMN_6dVhqlF
+	+	13ppTaOsHz
+	+	23uy
+	+	3A7cD1CG6-Qw8ezGuTX
+	+	4QFDl7Iwok
+	+	6VlIhvD
+	+	75TBE_CT9VxO_
+	+	8H1_p2k
+	+	94XFkhc
+	+	C6HK
+	+	D7t9mERyEiznH
+	+	FIJ4bai
+	+	G-K3B4Yh2Ewd1
+	+	HM4RRqV
+	+	I34YNHgoz3
+	+	J0-cAS_ULo
+	+	KYIHoml
+	+	Lj0mlp-r4g
+	+	MOKiy1d
+	+	NC1M
+	+	OGuO
+	+	P8avW1f
+	+	QDrHO2zXbCYZGzRU
+	+	RZNzlBZnrW
+	+	TKdInic
+	+	U7BoR-0e3z
+	+	VaAo
+	+	WF7sIsRQqpWsXrTM
+	+	XbHgo24
+	+	Y-vL3E14Oh6BZILFWZ5aKS
+	+	a3BrQVgU3tYkd
+	+	bYKEl5C
+	+	cZ0k
+	+	dDVs
+	+	eKjlnhayOo
+	+	fGjcIudMUS_1C
+	+	i3nA
+	+	jfif
+	+	kaEpkuC
+	+	mMKGbyFtLR
+	+	n2Wtravys8
+	+	o949GfU
+	+	pU0UXUw
+	+	qNYl
+	+	rUaI
+	+	tDP6knu
+	+	uTj6n8q
+	+	vIm5O4ceYgg3g
+	+	wBc9OhMRGh
+	+	xjxCxK3
+	+	ysp-t6D
+	+	z1w7T8F
+	F	new DOMMatrix(null)
+	F	new DOMMatrixReadOnly(null)
+DOMMatrix-002.html	13/13	Ezk9JZ63MuXuSkzcTJcmVRkvW0sEXy-eYBKdrMwQs6xTx3tWylMO
+DOMMatrix-003.html	24/24	-7gw2k4_3-iE7zW-AXNQCFgoD8MsFzmcGV_TNoKYOrNsX57dbPf6cgGKe4H2eVgXhRAmhnAPkTiel7WsnGeoqR5Ju7fJuU-z
+DOMMatrix-a-f-alias.html	36/36	-DOp1VPs2Zra42uZ47WM4OBe7c9C7tAQAC5pBt05COdUDMQGFk3aGZXiNqm5NvBYPUfGPuXBQC7mQzocUj8zWo5RXCvNXQqdbBnlhWorlId0leiEnzoKoOHyoURdu0Pwvtglx0tzxUP7zyn1
+DOMMatrix-attributes.html	22/22	-J5r1IMd5Cw093mtA1SHFAWYJTbBKlFZLcLDNeIbPWd6PsitRcBqSBKPTS_dTbq-UL9QWZ5c_hUkf1OFnkB5wR0P
+DOMMatrix-invert-invertible.html	6/6	6ks19GmAB3OJaJ9qf9aQlnFU
+DOMMatrix-invert-non-invertible.html	0/2	75J9to4w
+DOMMatrix-invert-preserves-2d.html	2/2	9GmAKZvP
+DOMMatrix-invertSelf.html	4/4	3tjlerEIjDjssqRX
+DOMMatrix-newobject.html	26/30	-iXx2Uvs5yqF7DDH89Pw9aJOADB5JsPOROK9RUzKYkVgYtVx_Bte_gJL_xKmb1TWeEOSf8IlfLT3flMFjL_llBTllTxRsnCzuIHZyVc0
+	F	DOMMatrix toFloat32Array
+	F	DOMMatrix toFloat64Array
+	F	DOMMatrixReadOnly toFloat32Array
+	F	DOMMatrixReadOnly toFloat64Array
+DOMMatrix-stringifier.html	48/78	-4HC-L4N-RKo0Wbv1ghL336K3vHa4_oE5y6j9edSBZjzBaLNDQ2lDQsBEiz9I4L1JzjKKgItM93aPUx2Pd9-VcipYpjtZzZN_M4u_dgsaH0pbf29biCocFwCcpaGcuE3eIByed6dfEHafdsrfoAugfSdhBhdhh5Yi0HdjXQWk1YgkCA2oWPwpQBJrkQ0uEw9
+	F	DOMMatrix stringifier: identity (3d)
+	F	DOMMatrix stringifier: t…getters (3d)~oxEl
+	F	DOMMatrixReadOnly string…dentity (3d)~rKdt
+	F	DOMMatrixReadOnly string…getters (3d)~4RX5
+	F	WebKitCSSMatrix stringifier: 1/3 (2d)
+	F	WebKitCSSMatrix stringifier: 1/3 (3d)
+	F	WebKitCSSMatrix stringifier: 1/300000 (2d)
+	F	WebKitCSSMatrix stringifier: 1/300000 (3d)
+	F	WebKitCSSMatrix stringifier: Infinity (2d)
+	F	WebKitCSSMatrix stringifier: Infinity (3d)
+	F	WebKitCSSMatrix stringifier: NaN (2d)
+	F	WebKitCSSMatrix stringifier: NaN (3d)
+	F	WebKitCSSMatrix stringifier: identity (2d)
+	F	WebKitCSSMatrix stringifier: identity (3d)
+	F	WebKitCSSMatrix stringif…+ (1/3) (2d)~VtEf
+	F	WebKitCSSMatrix stringif…+ (1/3) (3d)~3Xdu
+	F	WebKitCSSMatrix stringif…0000000 (2d)~G1YE
+	F	WebKitCSSMatrix stringif…0000000 (3d)~FT3A
+	F	WebKitCSSMatrix stringif…53) + 1 (2d)~xqv2
+	F	WebKitCSSMatrix stringif…53) + 1 (3d)~hrUp
+	F	WebKitCSSMatrix stringif…53) + 2 (2d)~VZox
+	F	WebKitCSSMatrix stringif…53) + 2 (3d)~uFWK
+	F	WebKitCSSMatrix stringif…N_VALUE (2d)~RQwy
+	F	WebKitCSSMatrix stringif…N_VALUE (3d)~PbgL
+	F	WebKitCSSMatrix stringif…X_VALUE (2d)~1Y9v
+	F	WebKitCSSMatrix stringif…X_VALUE (3d)~tF2R
+	F	WebKitCSSMatrix stringif…getters (2d)~lEor
+	F	WebKitCSSMatrix stringif…getters (3d)~DSF4
+	F	WebKitCSSMatrix stringif…nfinity (2d)~MeBS
+	F	WebKitCSSMatrix stringif…nfinity (3d)~ObpF
+DOMMatrixInit-validate-fixup.html	77/91	
+	+	-1l6HUXK9_
+	+	0N7rWWzh58
+	+	1EmAIT7sum
+	+	2FOzrRd
+	+	32xs
+	+	6ESz
+	+	71HKGBJKZw
+	+	9hqq
+	+	A8XH
+	+	Bdvc
+	+	C3p0TSLzQ7
+	+	DS70VHDjDA
+	+	GmTLuluwkn
+	+	K3l-
+	+	LUB6
+	+	MbtZvGB
+	+	NE7BSCv
+	+	Owcr
+	+	P-7C527
+	+	QFxD
+	+	R4-YJ0_Q8UonW
+	+	Uspd
+	+	W0hdkKmz7l
+	+	XA5c
+	+	Z3Ts
+	+	_FZD
+	+	dV5p
+	+	gDtv
+	+	hHtASBiWZp
+	+	kHqjYLx
+	+	l7RLNjjQqGb77
+	+	n6utFhB
+	+	oC-HSYhoOT
+	+	pGmT
+	+	qoH3
+	+	rUzgyQf
+	+	seoGfeU
+	+	uQ_r
+	+	v2ID
+	+	xnVF
+	+	y4Nhd_u
+	+	zxxq
+	F	{is2D: false} (3d)
+	F	{is2D: null} (3d)
+	F	{m13: 1, is2D: true} (invalid)
+	F	{m14: 1, is2D: true} (invalid)
+	F	{m23: 1, is2D: true} (invalid)
+	F	{m24: 1, is2D: true} (invalid)
+	F	{m31: 1, is2D: true} (invalid)
+	F	{m32: 1, is2D: true} (invalid)
+	F	{m33: -0, is2D: true} (invalid)
+	F	{m33: -1, is2D: true} (invalid)
+	F	{m33: 0, is2D: true} (invalid)
+	F	{m34: 1, is2D: true} (invalid)
+	F	{m43: 1, is2D: true} (invalid)
+	F	{m44: 0, is2D: true} (invalid)
+DOMPoint-001.html	16/16	2llo3Wp355JeBUpCD_D4MsgLQCYxVQbFZQgy_c_khwn5kv9dnKTvrABouM8HvlF2
+DOMPoint-002.html	39/40	0B0Y0LYa3kTn3vv_4RGt5-6f6Vfo7qmT9Vq-9ddgATnzBQiwCS3qDf-DFpg3JTm9L5j8NTgJNjw-O340Pv2VST9aTv1aVClKVzXfZIpo_A8Q_EHhctiCfu28iYkum184rWNLt-uMu8f3vH6WwvzNyLRhyUMn
+	F	test DOMPoint matrixTran…istent input~BerQ
+DOMPoint-matrixTransform-translation-w.html	1/4	V-rh
+	F	DOMMatrix.transformPoint…slation by w~eF4X
+	F	DOMMatrix.transformPoint…untranslated~rhs9
+	F	DOMPoint.matrixTransform…slation by w~Wa2W
+DOMQuad-001.html	33/33	0XkQ1k5p2MA32llo55Je8TVVBUpCB_DOFhp3GGxvGgUOHx6gJgLlLYIzMEvsNfMLRxsQUk6qXUuzXXaeZQgycUvWeUrKfsdQjB_ylxwZmLgOmlneokhMqO-lueaIvqvnwvjd
+DOMQuad-002.html	17/17	-v3C-vAn051V1odn5o5aHeu4MyYWRTEDTghxZx7R_HPbaHTcagv9dGl5fzOkh41tzC_A
+DOMQuad-nan.html	8/8	7fW6DcBHTeWBTf2ccdu6dOBQjuNHpZCh
+DOMRect-001.html	30/30	-51t2llo546755Je9n_CBUpCEgosHgBnMcddMsgLNHBOREibRS99VQbFYL_LYh81ZQgyZdeAeBQ8hpfHlQKynKTvo7LpoNqjrKbLsnWwt8nVuM8HvvsDycDM
+DOMRect-002.html	32/32	3BEU6yI97Gyg7sPl9jWCC_X0FR04FWynGwSHIEFdJKUXLwtVMbwRQ_FkV51IVMRAX4MaXGD5ZbEr_FaMaZcbeiLGgruDiO47k0Oolbfcn5p8nb8zoFG3sDxpvyUTzRa-
+DOMRect-nan.html	0/8	-9HP2mt6Q6gKSJ7IT6vv_4hr_uqKinWC
+DOMRectList.html	3/5	Xl6Bxms1xuRg
+	F	DOMRectList indexed getter
+	F	DOMRectList item()
+historical.html	39/39	-beI0GJ10NgP1oKc3kr05F7y5a0Z7e5V8PUlCgwbJMQbL-8QNLlvNuNdQEKCQULRThXMWAYHWK-rWo-ZWsiOYrHzZCb0ZN2PZvlQbhrMbx2IdOtldnKbi3RbkNVlkbmEm78qmUhKnYrjnqdIo_PIuYPVvP4i
+spec-examples.html	7/7	4m6T9Gl9da8PfJanrqNLuZNox38f
+structured-serialization.html	7/31	H_ZQKOEzZ_qPZm_RnOCxvTjpwhvX
+	F	DOMMatrix clone: basic
+	F	DOMMatrix clone: custom property
+	F	DOMMatrix clone: non-initial values (2d)
+	F	DOMMatrix clone: non-initial values (3d)
+	F	DOMMatrixReadOnly clone: basic
+	F	DOMMatrixReadOnly clone: custom property
+	F	DOMMatrixReadOnly clone:… values (2d)~Cj-P
+	F	DOMMatrixReadOnly clone:… values (3d)~MOOG
+	F	DOMPoint clone: basic
+	F	DOMPoint clone: custom property
+	F	DOMPoint clone: non-initial values
+	F	DOMPointReadOnly clone: basic
+	F	DOMPointReadOnly clone: custom property
+	F	DOMPointReadOnly clone: non-initial values
+	F	DOMQuad clone: basic
+	F	DOMQuad clone: custom property
+	F	DOMQuad clone: non-initial values
+	F	DOMRect clone: basic
+	F	DOMRect clone: custom property
+	F	DOMRect clone: non-initial values
+	F	DOMRectList clone
+	F	DOMRectReadOnly clone: basic
+	F	DOMRectReadOnly clone: custom property
+	F	DOMRectReadOnly clone: non-initial values

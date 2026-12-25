@@ -178,6 +178,7 @@ static Member members[] = {
     { "margen_document_capture_events", NULL, NULL },
     { "margen_document_release_events", NULL, NULL },
     { "margen_document_style_sheets", NULL, NULL },
+    { "margen_document_get_timeline", NULL, NULL },
     { "margen_document_scrolling_element", NULL, NULL },
     { "margen_document_caret_position_from_point", NULL, NULL },
     { "margen_document_fragment_children", NULL, NULL },
@@ -1394,6 +1395,41 @@ static Member members[] = {
     { "margen_style_sheet_list_item", NULL, NULL },
     { "margen_style_sheet_list_length", NULL, NULL },
     { "margen_style_sheet_list_named_item", NULL, NULL },
+    { "margen_animation_id", NULL, NULL },
+    { "margen_animation_set_id", NULL, NULL },
+    { "margen_animation_get_effect", NULL, NULL },
+    { "margen_animation_get_timeline", NULL, NULL },
+    { "margen_animation_playback_rate", NULL, NULL },
+    { "margen_animation_set_playback_rate", NULL, NULL },
+    { "margen_animation_pending", NULL, NULL },
+    { "margen_animation_cancel", NULL, NULL },
+    { "margen_animation_finish", NULL, NULL },
+    { "margen_animation_play", NULL, NULL },
+    { "margen_animation_pause", NULL, NULL },
+    { "margen_animation_update_playback_rate", NULL, NULL },
+    { "margen_animation_reverse", NULL, NULL },
+    { "margen_animation_persist", NULL, NULL },
+    { "margen_animation_commit_styles", NULL, NULL },
+    { "margen_animation_range_start", NULL, NULL },
+    { "margen_animation_set_range_start", NULL, NULL },
+    { "margen_animation_range_end", NULL, NULL },
+    { "margen_animation_set_range_end", NULL, NULL },
+    { "margen_animation_effect_update_timing", NULL, NULL },
+    { "margen_animation_event_animation", NULL, NULL },
+    { "margen_animation_event_animation_name", NULL, NULL },
+    { "margen_animation_event_elapsed_time", NULL, NULL },
+    { "margen_animation_event_pseudo_element", NULL, NULL },
+    { "margen_css_animation_animation_name", NULL, NULL },
+    { "margen_css_transition_transition_property", NULL, NULL },
+    { "margen_keyframe_effect_target", NULL, NULL },
+    { "margen_keyframe_effect_pseudo_element", NULL, NULL },
+    { "margen_keyframe_effect_set_pseudo_element", NULL, NULL },
+    { "margen_scroll_timeline_source", NULL, NULL },
+    { "margen_transition_event_animation", NULL, NULL },
+    { "margen_transition_event_property_name", NULL, NULL },
+    { "margen_transition_event_elapsed_time", NULL, NULL },
+    { "margen_transition_event_pseudo_element", NULL, NULL },
+    { "margen_view_timeline_subject", NULL, NULL },
     { "margen_dom_matrix_read_only_a", NULL, NULL },
     { "margen_dom_matrix_read_only_b", NULL, NULL },
     { "margen_dom_matrix_read_only_c", NULL, NULL },
@@ -2718,45 +2754,47 @@ static PyObject *call_Document_release_events(PyObject *self, PyObject *const *a
 }
 OBJECT_GETTER(172, get_Document_style_sheets, margen_document_style_sheets, QUICK, CLASS_StyleSheetList, read_object)
 SETTER_IN_PYTHON(172, set_Document_style_sheets)
-OBJECT_GETTER(173, get_Document_scrolling_element, margen_document_scrolling_element, LONG, CLASS_Element, read_object)
-SETTER_IN_PYTHON(173, set_Document_scrolling_element)
+OBJECT_GETTER(173, get_Document_timeline, margen_document_get_timeline, QUICK, CLASS_DocumentTimeline, read_object_or_fail)
+SETTER_IN_PYTHON(173, set_Document_timeline)
+OBJECT_GETTER(174, get_Document_scrolling_element, margen_document_scrolling_element, LONG, CLASS_Element, read_object)
+SETTER_IN_PYTHON(174, set_Document_scrolling_element)
 
 typedef struct { Call call; void *self; double a0; double a1; } Document_caret_position_from_point_call;
 static void run_Document_caret_position_from_point(Call *call)
 {
     Document_caret_position_from_point_call *made = (Document_caret_position_from_point_call *)call;
     margen_caret_position* result = NULL;
-    call->status = FUNCTION(174, margen_document_caret_position_from_point)(made->self, made->a0, made->a1, NULL, &result);
+    call->status = FUNCTION(175, margen_document_caret_position_from_point)(made->self, made->a0, made->a1, NULL, &result);
     call->result = result;
 }
 static PyObject *call_Document_caret_position_from_point(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0;
     double a1;
-    if (names || count != 2 || !ready(&members[174]) || !take_number(arguments[0], &a0) || !take_number(arguments[1], &a1))
-        return call_in_python(&members[174], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[175]) || !take_number(arguments[0], &a0) || !take_number(arguments[1], &a1))
+        return call_in_python(&members[175], self, arguments, count, names);
     Document_caret_position_from_point_call call = { { .run = run_Document_caret_position_from_point }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_CaretPosition]);
 }
 
 // DocumentFragment
-OBJECT_GETTER(175, get_DocumentFragment_children, margen_document_fragment_children, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(175, set_DocumentFragment_children)
-OBJECT_GETTER(176, get_DocumentFragment_first_element_child, margen_document_fragment_first_element_child, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(176, set_DocumentFragment_first_element_child)
-OBJECT_GETTER(177, get_DocumentFragment_last_element_child, margen_document_fragment_last_element_child, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(177, set_DocumentFragment_last_element_child)
-GETTER(178, get_DocumentFragment_child_element_count, margen_document_fragment_child_element_count, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(178, set_DocumentFragment_child_element_count)
+OBJECT_GETTER(176, get_DocumentFragment_children, margen_document_fragment_children, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(176, set_DocumentFragment_children)
+OBJECT_GETTER(177, get_DocumentFragment_first_element_child, margen_document_fragment_first_element_child, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(177, set_DocumentFragment_first_element_child)
+OBJECT_GETTER(178, get_DocumentFragment_last_element_child, margen_document_fragment_last_element_child, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(178, set_DocumentFragment_last_element_child)
+GETTER(179, get_DocumentFragment_child_element_count, margen_document_fragment_child_element_count, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(179, set_DocumentFragment_child_element_count)
 
 static PyObject *call_DocumentFragment_move_before(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
     void * a1;
-    if (names || count != 2 || !ready(&members[179]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_optional_object(arguments[1], CLASS_Node, &a1))
-        return call_in_python(&members[179], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[180]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_optional_object(arguments[1], CLASS_Node, &a1))
+        return call_in_python(&members[180], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(179, margen_document_fragment_move_before)(address(self), a0, a1);
+    margen_status status = FUNCTION(180, margen_document_fragment_move_before)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -2766,14 +2804,14 @@ static void run_DocumentFragment_query_selector(Call *call)
 {
     DocumentFragment_query_selector_call *made = (DocumentFragment_query_selector_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(180, margen_document_fragment_query_selector)(made->self, made->a0, &result);
+    call->status = FUNCTION(181, margen_document_fragment_query_selector)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DocumentFragment_query_selector(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[180]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[180], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[181]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[181], self, arguments, count, names);
     DocumentFragment_query_selector_call call = { { .run = run_DocumentFragment_query_selector }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Element]);
 }
@@ -2783,14 +2821,14 @@ static void run_DocumentFragment_query_selector_all(Call *call)
 {
     DocumentFragment_query_selector_all_call *made = (DocumentFragment_query_selector_all_call *)call;
     margen_node_list* result = NULL;
-    call->status = FUNCTION(181, margen_document_fragment_query_selector_all)(made->self, made->a0, &result);
+    call->status = FUNCTION(182, margen_document_fragment_query_selector_all)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DocumentFragment_query_selector_all(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[181]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[181], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[182]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[182], self, arguments, count, names);
     DocumentFragment_query_selector_all_call call = { { .run = run_DocumentFragment_query_selector_all }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_NodeList]);
 }
@@ -2800,77 +2838,77 @@ static void run_DocumentFragment_get_element_by_id(Call *call)
 {
     DocumentFragment_get_element_by_id_call *made = (DocumentFragment_get_element_by_id_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(182, margen_document_fragment_get_element_by_id)(made->self, made->a0, &result);
+    call->status = FUNCTION(183, margen_document_fragment_get_element_by_id)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DocumentFragment_get_element_by_id(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[182]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[182], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[183]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[183], self, arguments, count, names);
     DocumentFragment_get_element_by_id_call call = { { .run = run_DocumentFragment_get_element_by_id }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Element]);
 }
 
 // DocumentType
-GETTER(183, get_DocumentType_name, margen_document_type_name, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(183, set_DocumentType_name)
-GETTER(184, get_DocumentType_public_id, margen_document_type_public_id, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(184, set_DocumentType_public_id)
-GETTER(185, get_DocumentType_system_id, margen_document_type_system_id, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(185, set_DocumentType_system_id)
+GETTER(184, get_DocumentType_name, margen_document_type_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(184, set_DocumentType_name)
+GETTER(185, get_DocumentType_public_id, margen_document_type_public_id, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(185, set_DocumentType_public_id)
+GETTER(186, get_DocumentType_system_id, margen_document_type_system_id, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(186, set_DocumentType_system_id)
 
 static PyObject *call_DocumentType_remove(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[186]))
-        return call_in_python(&members[186], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[187]))
+        return call_in_python(&members[187], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(186, margen_document_type_remove)(address(self));
+    margen_status status = FUNCTION(187, margen_document_type_remove)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // Element
-GETTER(187, get_Element_namespace_uri, margen_element_namespace_uri, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(187, set_Element_namespace_uri)
-GETTER(188, get_Element_prefix, margen_element_prefix, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(188, set_Element_prefix)
-GETTER(189, get_Element_local_name, margen_element_local_name, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(189, set_Element_local_name)
-GETTER(190, get_Element_tag_name, margen_element_tag_name, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(190, set_Element_tag_name)
-GETTER(191, get_Element_id, margen_element_id, QUICK, margen_string, from_text)
-SETTER(192, set_Element_id, margen_element_set_id, QUICK, margen_str, take_text, )
-GETTER(193, get_Element_class_name, margen_element_class_name, QUICK, margen_string, from_text)
-SETTER(194, set_Element_class_name, margen_element_set_class_name, QUICK, margen_str, take_text, )
-OBJECT_GETTER(195, get_Element_class_list, margen_element_class_list, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(195, set_Element_class_list)
-GETTER(196, get_Element_slot, margen_element_slot, QUICK, margen_string, from_text)
-SETTER(197, set_Element_slot, margen_element_set_slot, QUICK, margen_str, take_text, )
-OBJECT_GETTER(198, get_Element_part, margen_element_part, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(198, set_Element_part)
+GETTER(188, get_Element_namespace_uri, margen_element_namespace_uri, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(188, set_Element_namespace_uri)
+GETTER(189, get_Element_prefix, margen_element_prefix, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(189, set_Element_prefix)
+GETTER(190, get_Element_local_name, margen_element_local_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(190, set_Element_local_name)
+GETTER(191, get_Element_tag_name, margen_element_tag_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(191, set_Element_tag_name)
+GETTER(192, get_Element_id, margen_element_id, QUICK, margen_string, from_text)
+SETTER(193, set_Element_id, margen_element_set_id, QUICK, margen_str, take_text, )
+GETTER(194, get_Element_class_name, margen_element_class_name, QUICK, margen_string, from_text)
+SETTER(195, set_Element_class_name, margen_element_set_class_name, QUICK, margen_str, take_text, )
+OBJECT_GETTER(196, get_Element_class_list, margen_element_class_list, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(196, set_Element_class_list)
+GETTER(197, get_Element_slot, margen_element_slot, QUICK, margen_string, from_text)
+SETTER(198, set_Element_slot, margen_element_set_slot, QUICK, margen_str, take_text, )
+OBJECT_GETTER(199, get_Element_part, margen_element_part, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(199, set_Element_part)
 
 static PyObject *call_Element_has_attributes(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[199]))
-        return call_in_python(&members[199], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[200]))
+        return call_in_python(&members[200], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(199, margen_element_has_attributes)(address(self), &result);
+    margen_status status = FUNCTION(200, margen_element_has_attributes)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
-OBJECT_GETTER(200, get_Element_attributes, margen_element_attributes, QUICK, CLASS_NamedNodeMap, read_object)
-SETTER_IN_PYTHON(200, set_Element_attributes)
+OBJECT_GETTER(201, get_Element_attributes, margen_element_attributes, QUICK, CLASS_NamedNodeMap, read_object)
+SETTER_IN_PYTHON(201, set_Element_attributes)
 
 static PyObject *call_Element_get_attribute(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[201]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[201], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[202]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[202], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(201, margen_element_get_attribute)(address(self), a0, &result);
+    margen_status status = FUNCTION(202, margen_element_get_attribute)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_nullable_text(result) : NULL;
 }
@@ -2879,11 +2917,11 @@ static PyObject *call_Element_get_attribute_ns(PyObject *self, PyObject *const *
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[202]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[202], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[203]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[203], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(202, margen_element_get_attribute_ns)(address(self), a0, a1, &result);
+    margen_status status = FUNCTION(203, margen_element_get_attribute_ns)(address(self), a0, a1, &result);
     enter_python(state);
     return settle(status) ? from_nullable_text(result) : NULL;
 }
@@ -2892,10 +2930,10 @@ static PyObject *call_Element_set_attribute(PyObject *self, PyObject *const *arg
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[203]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[203], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[204]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[204], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(203, margen_element_set_attribute)(address(self), a0, a1);
+    margen_status status = FUNCTION(204, margen_element_set_attribute)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -2905,10 +2943,10 @@ static PyObject *call_Element_set_attribute_ns(PyObject *self, PyObject *const *
     margen_str a0;
     margen_str a1;
     margen_str a2;
-    if (names || count != 3 || !ready(&members[204]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1) || !take_text(arguments[2], &a2))
-        return call_in_python(&members[204], self, arguments, count, names);
+    if (names || count != 3 || !ready(&members[205]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1) || !take_text(arguments[2], &a2))
+        return call_in_python(&members[205], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(204, margen_element_set_attribute_ns)(address(self), a0, a1, a2);
+    margen_status status = FUNCTION(205, margen_element_set_attribute_ns)(address(self), a0, a1, a2);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -2916,10 +2954,10 @@ static PyObject *call_Element_set_attribute_ns(PyObject *self, PyObject *const *
 static PyObject *call_Element_remove_attribute(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[205]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[205], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[206]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[206], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(205, margen_element_remove_attribute)(address(self), a0);
+    margen_status status = FUNCTION(206, margen_element_remove_attribute)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -2928,10 +2966,10 @@ static PyObject *call_Element_remove_attribute_ns(PyObject *self, PyObject *cons
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[206]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[206], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[207]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[207], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(206, margen_element_remove_attribute_ns)(address(self), a0, a1);
+    margen_status status = FUNCTION(207, margen_element_remove_attribute_ns)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -2940,11 +2978,11 @@ static PyObject *call_Element_toggle_attribute(PyObject *self, PyObject *const *
 {
     margen_str a0;
     margen_optional_bool a1;
-    if (names || count < 1 || count > 2 || !ready(&members[207]) || !take_text(arguments[0], &a0) || !take_optional_flag(count > 1 ? arguments[1] : NULL, &a1))
-        return call_in_python(&members[207], self, arguments, count, names);
+    if (names || count < 1 || count > 2 || !ready(&members[208]) || !take_text(arguments[0], &a0) || !take_optional_flag(count > 1 ? arguments[1] : NULL, &a1))
+        return call_in_python(&members[208], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(207, margen_element_toggle_attribute)(address(self), a0, a1, &result);
+    margen_status status = FUNCTION(208, margen_element_toggle_attribute)(address(self), a0, a1, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -2952,11 +2990,11 @@ static PyObject *call_Element_toggle_attribute(PyObject *self, PyObject *const *
 static PyObject *call_Element_has_attribute(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[208]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[208], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[209]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[209], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(208, margen_element_has_attribute)(address(self), a0, &result);
+    margen_status status = FUNCTION(209, margen_element_has_attribute)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -2965,11 +3003,11 @@ static PyObject *call_Element_has_attribute_ns(PyObject *self, PyObject *const *
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[209]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[209], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[210]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[210], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(209, margen_element_has_attribute_ns)(address(self), a0, a1, &result);
+    margen_status status = FUNCTION(210, margen_element_has_attribute_ns)(address(self), a0, a1, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -2979,14 +3017,14 @@ static void run_Element_get_attribute_node(Call *call)
 {
     Element_get_attribute_node_call *made = (Element_get_attribute_node_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(210, margen_element_get_attribute_node)(made->self, made->a0, &result);
+    call->status = FUNCTION(211, margen_element_get_attribute_node)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_get_attribute_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[210]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[210], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[211]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[211], self, arguments, count, names);
     Element_get_attribute_node_call call = { { .run = run_Element_get_attribute_node }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Attr]);
 }
@@ -2996,15 +3034,15 @@ static void run_Element_get_attribute_node_ns(Call *call)
 {
     Element_get_attribute_node_ns_call *made = (Element_get_attribute_node_ns_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(211, margen_element_get_attribute_node_ns)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(212, margen_element_get_attribute_node_ns)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_Element_get_attribute_node_ns(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[211]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[211], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[212]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[212], self, arguments, count, names);
     Element_get_attribute_node_ns_call call = { { .run = run_Element_get_attribute_node_ns }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
@@ -3014,14 +3052,14 @@ static void run_Element_set_attribute_node(Call *call)
 {
     Element_set_attribute_node_call *made = (Element_set_attribute_node_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(212, margen_element_set_attribute_node)(made->self, made->a0, &result);
+    call->status = FUNCTION(213, margen_element_set_attribute_node)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_set_attribute_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[212]) || !take_object(arguments[0], CLASS_Attr, &a0))
-        return call_in_python(&members[212], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[213]) || !take_object(arguments[0], CLASS_Attr, &a0))
+        return call_in_python(&members[213], self, arguments, count, names);
     Element_set_attribute_node_call call = { { .run = run_Element_set_attribute_node }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
@@ -3031,14 +3069,14 @@ static void run_Element_set_attribute_node_ns(Call *call)
 {
     Element_set_attribute_node_ns_call *made = (Element_set_attribute_node_ns_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(213, margen_element_set_attribute_node_ns)(made->self, made->a0, &result);
+    call->status = FUNCTION(214, margen_element_set_attribute_node_ns)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_set_attribute_node_ns(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[213]) || !take_object(arguments[0], CLASS_Attr, &a0))
-        return call_in_python(&members[213], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[214]) || !take_object(arguments[0], CLASS_Attr, &a0))
+        return call_in_python(&members[214], self, arguments, count, names);
     Element_set_attribute_node_ns_call call = { { .run = run_Element_set_attribute_node_ns }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
@@ -3048,35 +3086,35 @@ static void run_Element_remove_attribute_node(Call *call)
 {
     Element_remove_attribute_node_call *made = (Element_remove_attribute_node_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(214, margen_element_remove_attribute_node)(made->self, made->a0, &result);
+    call->status = FUNCTION(215, margen_element_remove_attribute_node)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_remove_attribute_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[214]) || !take_object(arguments[0], CLASS_Attr, &a0))
-        return call_in_python(&members[214], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[215]) || !take_object(arguments[0], CLASS_Attr, &a0))
+        return call_in_python(&members[215], self, arguments, count, names);
     Element_remove_attribute_node_call call = { { .run = run_Element_remove_attribute_node }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
-OBJECT_GETTER(215, get_Element_shadow_root, margen_element_shadow_root, QUICK, CLASS_ShadowRoot, read_object)
-SETTER_IN_PYTHON(215, set_Element_shadow_root)
-OBJECT_GETTER(216, get_Element_open_or_closed_shadow_root, margen_element_open_or_closed_shadow_root, QUICK, CLASS_ShadowRoot, read_object)
-SETTER_IN_PYTHON(216, set_Element_open_or_closed_shadow_root)
+OBJECT_GETTER(216, get_Element_shadow_root, margen_element_shadow_root, QUICK, CLASS_ShadowRoot, read_object)
+SETTER_IN_PYTHON(216, set_Element_shadow_root)
+OBJECT_GETTER(217, get_Element_open_or_closed_shadow_root, margen_element_open_or_closed_shadow_root, QUICK, CLASS_ShadowRoot, read_object)
+SETTER_IN_PYTHON(217, set_Element_open_or_closed_shadow_root)
 
 typedef struct { Call call; void *self; margen_str a0; } Element_closest_call;
 static void run_Element_closest(Call *call)
 {
     Element_closest_call *made = (Element_closest_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(217, margen_element_closest)(made->self, made->a0, &result);
+    call->status = FUNCTION(218, margen_element_closest)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_closest(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[217]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[217], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[218]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[218], self, arguments, count, names);
     Element_closest_call call = { { .run = run_Element_closest }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Element]);
 }
@@ -3084,11 +3122,11 @@ static PyObject *call_Element_closest(PyObject *self, PyObject *const *arguments
 static PyObject *call_Element_matches(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[218]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[218], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[219]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[219], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(218, margen_element_matches)(address(self), a0, &result);
+    margen_status status = FUNCTION(219, margen_element_matches)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -3096,11 +3134,11 @@ static PyObject *call_Element_matches(PyObject *self, PyObject *const *arguments
 static PyObject *call_Element_webkit_matches_selector(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[219]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[219], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[220]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[220], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(219, margen_element_webkit_matches_selector)(address(self), a0, &result);
+    margen_status status = FUNCTION(220, margen_element_webkit_matches_selector)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -3110,14 +3148,14 @@ static void run_Element_get_elements_by_tag_name(Call *call)
 {
     Element_get_elements_by_tag_name_call *made = (Element_get_elements_by_tag_name_call *)call;
     margen_html_collection* result = NULL;
-    call->status = FUNCTION(220, margen_element_get_elements_by_tag_name)(made->self, made->a0, &result);
+    call->status = FUNCTION(221, margen_element_get_elements_by_tag_name)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_get_elements_by_tag_name(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[220]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[220], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[221]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[221], self, arguments, count, names);
     Element_get_elements_by_tag_name_call call = { { .run = run_Element_get_elements_by_tag_name }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLCollection]);
 }
@@ -3127,15 +3165,15 @@ static void run_Element_get_elements_by_tag_name_ns(Call *call)
 {
     Element_get_elements_by_tag_name_ns_call *made = (Element_get_elements_by_tag_name_ns_call *)call;
     margen_html_collection* result = NULL;
-    call->status = FUNCTION(221, margen_element_get_elements_by_tag_name_ns)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(222, margen_element_get_elements_by_tag_name_ns)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_Element_get_elements_by_tag_name_ns(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[221]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[221], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[222]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[222], self, arguments, count, names);
     Element_get_elements_by_tag_name_ns_call call = { { .run = run_Element_get_elements_by_tag_name_ns }, address(self), a0, a1 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLCollection]);
 }
@@ -3145,14 +3183,14 @@ static void run_Element_get_elements_by_class_name(Call *call)
 {
     Element_get_elements_by_class_name_call *made = (Element_get_elements_by_class_name_call *)call;
     margen_html_collection* result = NULL;
-    call->status = FUNCTION(222, margen_element_get_elements_by_class_name)(made->self, made->a0, &result);
+    call->status = FUNCTION(223, margen_element_get_elements_by_class_name)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_get_elements_by_class_name(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[222]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[222], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[223]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[223], self, arguments, count, names);
     Element_get_elements_by_class_name_call call = { { .run = run_Element_get_elements_by_class_name }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLCollection]);
 }
@@ -3162,15 +3200,15 @@ static void run_Element_insert_adjacent_element(Call *call)
 {
     Element_insert_adjacent_element_call *made = (Element_insert_adjacent_element_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(223, margen_element_insert_adjacent_element)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(224, margen_element_insert_adjacent_element)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_Element_insert_adjacent_element(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     void * a1;
-    if (names || count != 2 || !ready(&members[223]) || !take_text(arguments[0], &a0) || !take_object(arguments[1], CLASS_Element, &a1))
-        return call_in_python(&members[223], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[224]) || !take_text(arguments[0], &a0) || !take_object(arguments[1], CLASS_Element, &a1))
+        return call_in_python(&members[224], self, arguments, count, names);
     Element_insert_adjacent_element_call call = { { .run = run_Element_insert_adjacent_element }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Element]);
 }
@@ -3179,134 +3217,134 @@ static PyObject *call_Element_insert_adjacent_text(PyObject *self, PyObject *con
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[224]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[224], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[225]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[225], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(224, margen_element_insert_adjacent_text)(address(self), a0, a1);
+    margen_status status = FUNCTION(225, margen_element_insert_adjacent_text)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(225, get_Element_role, margen_element_role, QUICK, margen_string, from_nullable_text)
-SETTER(226, set_Element_role, margen_element_set_role, QUICK, margen_str, take_optional_text, )
-OBJECT_GETTER(227, get_Element_aria_active_descendant_element, margen_element_aria_active_descendant_element, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(227, set_Element_aria_active_descendant_element)
-GETTER(228, get_Element_aria_atomic, margen_element_aria_atomic, QUICK, margen_string, from_nullable_text)
-SETTER(229, set_Element_aria_atomic, margen_element_set_aria_atomic, QUICK, margen_str, take_optional_text, )
-GETTER(230, get_Element_aria_auto_complete, margen_element_aria_auto_complete, QUICK, margen_string, from_nullable_text)
-SETTER(231, set_Element_aria_auto_complete, margen_element_set_aria_auto_complete, QUICK, margen_str, take_optional_text, )
-GETTER(232, get_Element_aria_braille_label, margen_element_aria_braille_label, QUICK, margen_string, from_nullable_text)
-SETTER(233, set_Element_aria_braille_label, margen_element_set_aria_braille_label, QUICK, margen_str, take_optional_text, )
-GETTER(234, get_Element_aria_braille_role_description, margen_element_aria_braille_role_description, QUICK, margen_string, from_nullable_text)
-SETTER(235, set_Element_aria_braille_role_description, margen_element_set_aria_braille_role_description, QUICK, margen_str, take_optional_text, )
-GETTER(236, get_Element_aria_busy, margen_element_aria_busy, QUICK, margen_string, from_nullable_text)
-SETTER(237, set_Element_aria_busy, margen_element_set_aria_busy, QUICK, margen_str, take_optional_text, )
-GETTER(238, get_Element_aria_checked, margen_element_aria_checked, QUICK, margen_string, from_nullable_text)
-SETTER(239, set_Element_aria_checked, margen_element_set_aria_checked, QUICK, margen_str, take_optional_text, )
-GETTER(240, get_Element_aria_col_count, margen_element_aria_col_count, QUICK, margen_string, from_nullable_text)
-SETTER(241, set_Element_aria_col_count, margen_element_set_aria_col_count, QUICK, margen_str, take_optional_text, )
-GETTER(242, get_Element_aria_col_index, margen_element_aria_col_index, QUICK, margen_string, from_nullable_text)
-SETTER(243, set_Element_aria_col_index, margen_element_set_aria_col_index, QUICK, margen_str, take_optional_text, )
-GETTER(244, get_Element_aria_col_index_text, margen_element_aria_col_index_text, QUICK, margen_string, from_nullable_text)
-SETTER(245, set_Element_aria_col_index_text, margen_element_set_aria_col_index_text, QUICK, margen_str, take_optional_text, )
-GETTER(246, get_Element_aria_col_span, margen_element_aria_col_span, QUICK, margen_string, from_nullable_text)
-SETTER(247, set_Element_aria_col_span, margen_element_set_aria_col_span, QUICK, margen_str, take_optional_text, )
-GETTER(248, get_Element_aria_current, margen_element_aria_current, QUICK, margen_string, from_nullable_text)
-SETTER(249, set_Element_aria_current, margen_element_set_aria_current, QUICK, margen_str, take_optional_text, )
-GETTER(250, get_Element_aria_description, margen_element_aria_description, QUICK, margen_string, from_nullable_text)
-SETTER(251, set_Element_aria_description, margen_element_set_aria_description, QUICK, margen_str, take_optional_text, )
-GETTER(252, get_Element_aria_disabled, margen_element_aria_disabled, QUICK, margen_string, from_nullable_text)
-SETTER(253, set_Element_aria_disabled, margen_element_set_aria_disabled, QUICK, margen_str, take_optional_text, )
-GETTER(254, get_Element_aria_expanded, margen_element_aria_expanded, QUICK, margen_string, from_nullable_text)
-SETTER(255, set_Element_aria_expanded, margen_element_set_aria_expanded, QUICK, margen_str, take_optional_text, )
-GETTER(256, get_Element_aria_has_popup, margen_element_aria_has_popup, QUICK, margen_string, from_nullable_text)
-SETTER(257, set_Element_aria_has_popup, margen_element_set_aria_has_popup, QUICK, margen_str, take_optional_text, )
-GETTER(258, get_Element_aria_hidden, margen_element_aria_hidden, QUICK, margen_string, from_nullable_text)
-SETTER(259, set_Element_aria_hidden, margen_element_set_aria_hidden, QUICK, margen_str, take_optional_text, )
-GETTER(260, get_Element_aria_invalid, margen_element_aria_invalid, QUICK, margen_string, from_nullable_text)
-SETTER(261, set_Element_aria_invalid, margen_element_set_aria_invalid, QUICK, margen_str, take_optional_text, )
-GETTER(262, get_Element_aria_key_shortcuts, margen_element_aria_key_shortcuts, QUICK, margen_string, from_nullable_text)
-SETTER(263, set_Element_aria_key_shortcuts, margen_element_set_aria_key_shortcuts, QUICK, margen_str, take_optional_text, )
-GETTER(264, get_Element_aria_label, margen_element_aria_label, QUICK, margen_string, from_nullable_text)
-SETTER(265, set_Element_aria_label, margen_element_set_aria_label, QUICK, margen_str, take_optional_text, )
-GETTER(266, get_Element_aria_level, margen_element_aria_level, QUICK, margen_string, from_nullable_text)
-SETTER(267, set_Element_aria_level, margen_element_set_aria_level, QUICK, margen_str, take_optional_text, )
-GETTER(268, get_Element_aria_live, margen_element_aria_live, QUICK, margen_string, from_nullable_text)
-SETTER(269, set_Element_aria_live, margen_element_set_aria_live, QUICK, margen_str, take_optional_text, )
-GETTER(270, get_Element_aria_modal, margen_element_aria_modal, QUICK, margen_string, from_nullable_text)
-SETTER(271, set_Element_aria_modal, margen_element_set_aria_modal, QUICK, margen_str, take_optional_text, )
-GETTER(272, get_Element_aria_multi_line, margen_element_aria_multi_line, QUICK, margen_string, from_nullable_text)
-SETTER(273, set_Element_aria_multi_line, margen_element_set_aria_multi_line, QUICK, margen_str, take_optional_text, )
-GETTER(274, get_Element_aria_multi_selectable, margen_element_aria_multi_selectable, QUICK, margen_string, from_nullable_text)
-SETTER(275, set_Element_aria_multi_selectable, margen_element_set_aria_multi_selectable, QUICK, margen_str, take_optional_text, )
-GETTER(276, get_Element_aria_orientation, margen_element_aria_orientation, QUICK, margen_string, from_nullable_text)
-SETTER(277, set_Element_aria_orientation, margen_element_set_aria_orientation, QUICK, margen_str, take_optional_text, )
-GETTER(278, get_Element_aria_placeholder, margen_element_aria_placeholder, QUICK, margen_string, from_nullable_text)
-SETTER(279, set_Element_aria_placeholder, margen_element_set_aria_placeholder, QUICK, margen_str, take_optional_text, )
-GETTER(280, get_Element_aria_pos_in_set, margen_element_aria_pos_in_set, QUICK, margen_string, from_nullable_text)
-SETTER(281, set_Element_aria_pos_in_set, margen_element_set_aria_pos_in_set, QUICK, margen_str, take_optional_text, )
-GETTER(282, get_Element_aria_pressed, margen_element_aria_pressed, QUICK, margen_string, from_nullable_text)
-SETTER(283, set_Element_aria_pressed, margen_element_set_aria_pressed, QUICK, margen_str, take_optional_text, )
-GETTER(284, get_Element_aria_read_only, margen_element_aria_read_only, QUICK, margen_string, from_nullable_text)
-SETTER(285, set_Element_aria_read_only, margen_element_set_aria_read_only, QUICK, margen_str, take_optional_text, )
-GETTER(286, get_Element_aria_relevant, margen_element_aria_relevant, QUICK, margen_string, from_nullable_text)
-SETTER(287, set_Element_aria_relevant, margen_element_set_aria_relevant, QUICK, margen_str, take_optional_text, )
-GETTER(288, get_Element_aria_required, margen_element_aria_required, QUICK, margen_string, from_nullable_text)
-SETTER(289, set_Element_aria_required, margen_element_set_aria_required, QUICK, margen_str, take_optional_text, )
-GETTER(290, get_Element_aria_role_description, margen_element_aria_role_description, QUICK, margen_string, from_nullable_text)
-SETTER(291, set_Element_aria_role_description, margen_element_set_aria_role_description, QUICK, margen_str, take_optional_text, )
-GETTER(292, get_Element_aria_row_count, margen_element_aria_row_count, QUICK, margen_string, from_nullable_text)
-SETTER(293, set_Element_aria_row_count, margen_element_set_aria_row_count, QUICK, margen_str, take_optional_text, )
-GETTER(294, get_Element_aria_row_index, margen_element_aria_row_index, QUICK, margen_string, from_nullable_text)
-SETTER(295, set_Element_aria_row_index, margen_element_set_aria_row_index, QUICK, margen_str, take_optional_text, )
-GETTER(296, get_Element_aria_row_index_text, margen_element_aria_row_index_text, QUICK, margen_string, from_nullable_text)
-SETTER(297, set_Element_aria_row_index_text, margen_element_set_aria_row_index_text, QUICK, margen_str, take_optional_text, )
-GETTER(298, get_Element_aria_row_span, margen_element_aria_row_span, QUICK, margen_string, from_nullable_text)
-SETTER(299, set_Element_aria_row_span, margen_element_set_aria_row_span, QUICK, margen_str, take_optional_text, )
-GETTER(300, get_Element_aria_selected, margen_element_aria_selected, QUICK, margen_string, from_nullable_text)
-SETTER(301, set_Element_aria_selected, margen_element_set_aria_selected, QUICK, margen_str, take_optional_text, )
-GETTER(302, get_Element_aria_set_size, margen_element_aria_set_size, QUICK, margen_string, from_nullable_text)
-SETTER(303, set_Element_aria_set_size, margen_element_set_aria_set_size, QUICK, margen_str, take_optional_text, )
-GETTER(304, get_Element_aria_sort, margen_element_aria_sort, QUICK, margen_string, from_nullable_text)
-SETTER(305, set_Element_aria_sort, margen_element_set_aria_sort, QUICK, margen_str, take_optional_text, )
-GETTER(306, get_Element_aria_value_max, margen_element_aria_value_max, QUICK, margen_string, from_nullable_text)
-SETTER(307, set_Element_aria_value_max, margen_element_set_aria_value_max, QUICK, margen_str, take_optional_text, )
-GETTER(308, get_Element_aria_value_min, margen_element_aria_value_min, QUICK, margen_string, from_nullable_text)
-SETTER(309, set_Element_aria_value_min, margen_element_set_aria_value_min, QUICK, margen_str, take_optional_text, )
-GETTER(310, get_Element_aria_value_now, margen_element_aria_value_now, QUICK, margen_string, from_nullable_text)
-SETTER(311, set_Element_aria_value_now, margen_element_set_aria_value_now, QUICK, margen_str, take_optional_text, )
-GETTER(312, get_Element_aria_value_text, margen_element_aria_value_text, QUICK, margen_string, from_nullable_text)
-SETTER(313, set_Element_aria_value_text, margen_element_set_aria_value_text, QUICK, margen_str, take_optional_text, )
+GETTER(226, get_Element_role, margen_element_role, QUICK, margen_string, from_nullable_text)
+SETTER(227, set_Element_role, margen_element_set_role, QUICK, margen_str, take_optional_text, )
+OBJECT_GETTER(228, get_Element_aria_active_descendant_element, margen_element_aria_active_descendant_element, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(228, set_Element_aria_active_descendant_element)
+GETTER(229, get_Element_aria_atomic, margen_element_aria_atomic, QUICK, margen_string, from_nullable_text)
+SETTER(230, set_Element_aria_atomic, margen_element_set_aria_atomic, QUICK, margen_str, take_optional_text, )
+GETTER(231, get_Element_aria_auto_complete, margen_element_aria_auto_complete, QUICK, margen_string, from_nullable_text)
+SETTER(232, set_Element_aria_auto_complete, margen_element_set_aria_auto_complete, QUICK, margen_str, take_optional_text, )
+GETTER(233, get_Element_aria_braille_label, margen_element_aria_braille_label, QUICK, margen_string, from_nullable_text)
+SETTER(234, set_Element_aria_braille_label, margen_element_set_aria_braille_label, QUICK, margen_str, take_optional_text, )
+GETTER(235, get_Element_aria_braille_role_description, margen_element_aria_braille_role_description, QUICK, margen_string, from_nullable_text)
+SETTER(236, set_Element_aria_braille_role_description, margen_element_set_aria_braille_role_description, QUICK, margen_str, take_optional_text, )
+GETTER(237, get_Element_aria_busy, margen_element_aria_busy, QUICK, margen_string, from_nullable_text)
+SETTER(238, set_Element_aria_busy, margen_element_set_aria_busy, QUICK, margen_str, take_optional_text, )
+GETTER(239, get_Element_aria_checked, margen_element_aria_checked, QUICK, margen_string, from_nullable_text)
+SETTER(240, set_Element_aria_checked, margen_element_set_aria_checked, QUICK, margen_str, take_optional_text, )
+GETTER(241, get_Element_aria_col_count, margen_element_aria_col_count, QUICK, margen_string, from_nullable_text)
+SETTER(242, set_Element_aria_col_count, margen_element_set_aria_col_count, QUICK, margen_str, take_optional_text, )
+GETTER(243, get_Element_aria_col_index, margen_element_aria_col_index, QUICK, margen_string, from_nullable_text)
+SETTER(244, set_Element_aria_col_index, margen_element_set_aria_col_index, QUICK, margen_str, take_optional_text, )
+GETTER(245, get_Element_aria_col_index_text, margen_element_aria_col_index_text, QUICK, margen_string, from_nullable_text)
+SETTER(246, set_Element_aria_col_index_text, margen_element_set_aria_col_index_text, QUICK, margen_str, take_optional_text, )
+GETTER(247, get_Element_aria_col_span, margen_element_aria_col_span, QUICK, margen_string, from_nullable_text)
+SETTER(248, set_Element_aria_col_span, margen_element_set_aria_col_span, QUICK, margen_str, take_optional_text, )
+GETTER(249, get_Element_aria_current, margen_element_aria_current, QUICK, margen_string, from_nullable_text)
+SETTER(250, set_Element_aria_current, margen_element_set_aria_current, QUICK, margen_str, take_optional_text, )
+GETTER(251, get_Element_aria_description, margen_element_aria_description, QUICK, margen_string, from_nullable_text)
+SETTER(252, set_Element_aria_description, margen_element_set_aria_description, QUICK, margen_str, take_optional_text, )
+GETTER(253, get_Element_aria_disabled, margen_element_aria_disabled, QUICK, margen_string, from_nullable_text)
+SETTER(254, set_Element_aria_disabled, margen_element_set_aria_disabled, QUICK, margen_str, take_optional_text, )
+GETTER(255, get_Element_aria_expanded, margen_element_aria_expanded, QUICK, margen_string, from_nullable_text)
+SETTER(256, set_Element_aria_expanded, margen_element_set_aria_expanded, QUICK, margen_str, take_optional_text, )
+GETTER(257, get_Element_aria_has_popup, margen_element_aria_has_popup, QUICK, margen_string, from_nullable_text)
+SETTER(258, set_Element_aria_has_popup, margen_element_set_aria_has_popup, QUICK, margen_str, take_optional_text, )
+GETTER(259, get_Element_aria_hidden, margen_element_aria_hidden, QUICK, margen_string, from_nullable_text)
+SETTER(260, set_Element_aria_hidden, margen_element_set_aria_hidden, QUICK, margen_str, take_optional_text, )
+GETTER(261, get_Element_aria_invalid, margen_element_aria_invalid, QUICK, margen_string, from_nullable_text)
+SETTER(262, set_Element_aria_invalid, margen_element_set_aria_invalid, QUICK, margen_str, take_optional_text, )
+GETTER(263, get_Element_aria_key_shortcuts, margen_element_aria_key_shortcuts, QUICK, margen_string, from_nullable_text)
+SETTER(264, set_Element_aria_key_shortcuts, margen_element_set_aria_key_shortcuts, QUICK, margen_str, take_optional_text, )
+GETTER(265, get_Element_aria_label, margen_element_aria_label, QUICK, margen_string, from_nullable_text)
+SETTER(266, set_Element_aria_label, margen_element_set_aria_label, QUICK, margen_str, take_optional_text, )
+GETTER(267, get_Element_aria_level, margen_element_aria_level, QUICK, margen_string, from_nullable_text)
+SETTER(268, set_Element_aria_level, margen_element_set_aria_level, QUICK, margen_str, take_optional_text, )
+GETTER(269, get_Element_aria_live, margen_element_aria_live, QUICK, margen_string, from_nullable_text)
+SETTER(270, set_Element_aria_live, margen_element_set_aria_live, QUICK, margen_str, take_optional_text, )
+GETTER(271, get_Element_aria_modal, margen_element_aria_modal, QUICK, margen_string, from_nullable_text)
+SETTER(272, set_Element_aria_modal, margen_element_set_aria_modal, QUICK, margen_str, take_optional_text, )
+GETTER(273, get_Element_aria_multi_line, margen_element_aria_multi_line, QUICK, margen_string, from_nullable_text)
+SETTER(274, set_Element_aria_multi_line, margen_element_set_aria_multi_line, QUICK, margen_str, take_optional_text, )
+GETTER(275, get_Element_aria_multi_selectable, margen_element_aria_multi_selectable, QUICK, margen_string, from_nullable_text)
+SETTER(276, set_Element_aria_multi_selectable, margen_element_set_aria_multi_selectable, QUICK, margen_str, take_optional_text, )
+GETTER(277, get_Element_aria_orientation, margen_element_aria_orientation, QUICK, margen_string, from_nullable_text)
+SETTER(278, set_Element_aria_orientation, margen_element_set_aria_orientation, QUICK, margen_str, take_optional_text, )
+GETTER(279, get_Element_aria_placeholder, margen_element_aria_placeholder, QUICK, margen_string, from_nullable_text)
+SETTER(280, set_Element_aria_placeholder, margen_element_set_aria_placeholder, QUICK, margen_str, take_optional_text, )
+GETTER(281, get_Element_aria_pos_in_set, margen_element_aria_pos_in_set, QUICK, margen_string, from_nullable_text)
+SETTER(282, set_Element_aria_pos_in_set, margen_element_set_aria_pos_in_set, QUICK, margen_str, take_optional_text, )
+GETTER(283, get_Element_aria_pressed, margen_element_aria_pressed, QUICK, margen_string, from_nullable_text)
+SETTER(284, set_Element_aria_pressed, margen_element_set_aria_pressed, QUICK, margen_str, take_optional_text, )
+GETTER(285, get_Element_aria_read_only, margen_element_aria_read_only, QUICK, margen_string, from_nullable_text)
+SETTER(286, set_Element_aria_read_only, margen_element_set_aria_read_only, QUICK, margen_str, take_optional_text, )
+GETTER(287, get_Element_aria_relevant, margen_element_aria_relevant, QUICK, margen_string, from_nullable_text)
+SETTER(288, set_Element_aria_relevant, margen_element_set_aria_relevant, QUICK, margen_str, take_optional_text, )
+GETTER(289, get_Element_aria_required, margen_element_aria_required, QUICK, margen_string, from_nullable_text)
+SETTER(290, set_Element_aria_required, margen_element_set_aria_required, QUICK, margen_str, take_optional_text, )
+GETTER(291, get_Element_aria_role_description, margen_element_aria_role_description, QUICK, margen_string, from_nullable_text)
+SETTER(292, set_Element_aria_role_description, margen_element_set_aria_role_description, QUICK, margen_str, take_optional_text, )
+GETTER(293, get_Element_aria_row_count, margen_element_aria_row_count, QUICK, margen_string, from_nullable_text)
+SETTER(294, set_Element_aria_row_count, margen_element_set_aria_row_count, QUICK, margen_str, take_optional_text, )
+GETTER(295, get_Element_aria_row_index, margen_element_aria_row_index, QUICK, margen_string, from_nullable_text)
+SETTER(296, set_Element_aria_row_index, margen_element_set_aria_row_index, QUICK, margen_str, take_optional_text, )
+GETTER(297, get_Element_aria_row_index_text, margen_element_aria_row_index_text, QUICK, margen_string, from_nullable_text)
+SETTER(298, set_Element_aria_row_index_text, margen_element_set_aria_row_index_text, QUICK, margen_str, take_optional_text, )
+GETTER(299, get_Element_aria_row_span, margen_element_aria_row_span, QUICK, margen_string, from_nullable_text)
+SETTER(300, set_Element_aria_row_span, margen_element_set_aria_row_span, QUICK, margen_str, take_optional_text, )
+GETTER(301, get_Element_aria_selected, margen_element_aria_selected, QUICK, margen_string, from_nullable_text)
+SETTER(302, set_Element_aria_selected, margen_element_set_aria_selected, QUICK, margen_str, take_optional_text, )
+GETTER(303, get_Element_aria_set_size, margen_element_aria_set_size, QUICK, margen_string, from_nullable_text)
+SETTER(304, set_Element_aria_set_size, margen_element_set_aria_set_size, QUICK, margen_str, take_optional_text, )
+GETTER(305, get_Element_aria_sort, margen_element_aria_sort, QUICK, margen_string, from_nullable_text)
+SETTER(306, set_Element_aria_sort, margen_element_set_aria_sort, QUICK, margen_str, take_optional_text, )
+GETTER(307, get_Element_aria_value_max, margen_element_aria_value_max, QUICK, margen_string, from_nullable_text)
+SETTER(308, set_Element_aria_value_max, margen_element_set_aria_value_max, QUICK, margen_str, take_optional_text, )
+GETTER(309, get_Element_aria_value_min, margen_element_aria_value_min, QUICK, margen_string, from_nullable_text)
+SETTER(310, set_Element_aria_value_min, margen_element_set_aria_value_min, QUICK, margen_str, take_optional_text, )
+GETTER(311, get_Element_aria_value_now, margen_element_aria_value_now, QUICK, margen_string, from_nullable_text)
+SETTER(312, set_Element_aria_value_now, margen_element_set_aria_value_now, QUICK, margen_str, take_optional_text, )
+GETTER(313, get_Element_aria_value_text, margen_element_aria_value_text, QUICK, margen_string, from_nullable_text)
+SETTER(314, set_Element_aria_value_text, margen_element_set_aria_value_text, QUICK, margen_str, take_optional_text, )
 
 static PyObject *call_Element_remove(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[314]))
-        return call_in_python(&members[314], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[315]))
+        return call_in_python(&members[315], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(314, margen_element_remove)(address(self));
+    margen_status status = FUNCTION(315, margen_element_remove)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(315, get_Element_previous_element_sibling, margen_element_previous_element_sibling, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(315, set_Element_previous_element_sibling)
-OBJECT_GETTER(316, get_Element_next_element_sibling, margen_element_next_element_sibling, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(316, set_Element_next_element_sibling)
-OBJECT_GETTER(317, get_Element_children, margen_element_children, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(317, set_Element_children)
-OBJECT_GETTER(318, get_Element_first_element_child, margen_element_first_element_child, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(318, set_Element_first_element_child)
-OBJECT_GETTER(319, get_Element_last_element_child, margen_element_last_element_child, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(319, set_Element_last_element_child)
-GETTER(320, get_Element_child_element_count, margen_element_child_element_count, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(320, set_Element_child_element_count)
+OBJECT_GETTER(316, get_Element_previous_element_sibling, margen_element_previous_element_sibling, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(316, set_Element_previous_element_sibling)
+OBJECT_GETTER(317, get_Element_next_element_sibling, margen_element_next_element_sibling, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(317, set_Element_next_element_sibling)
+OBJECT_GETTER(318, get_Element_children, margen_element_children, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(318, set_Element_children)
+OBJECT_GETTER(319, get_Element_first_element_child, margen_element_first_element_child, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(319, set_Element_first_element_child)
+OBJECT_GETTER(320, get_Element_last_element_child, margen_element_last_element_child, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(320, set_Element_last_element_child)
+GETTER(321, get_Element_child_element_count, margen_element_child_element_count, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(321, set_Element_child_element_count)
 
 static PyObject *call_Element_move_before(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
     void * a1;
-    if (names || count != 2 || !ready(&members[321]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_optional_object(arguments[1], CLASS_Node, &a1))
-        return call_in_python(&members[321], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[322]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_optional_object(arguments[1], CLASS_Node, &a1))
+        return call_in_python(&members[322], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(321, margen_element_move_before)(address(self), a0, a1);
+    margen_status status = FUNCTION(322, margen_element_move_before)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3316,14 +3354,14 @@ static void run_Element_query_selector(Call *call)
 {
     Element_query_selector_call *made = (Element_query_selector_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(322, margen_element_query_selector)(made->self, made->a0, &result);
+    call->status = FUNCTION(323, margen_element_query_selector)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_query_selector(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[322]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[322], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[323]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[323], self, arguments, count, names);
     Element_query_selector_call call = { { .run = run_Element_query_selector }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Element]);
 }
@@ -3333,70 +3371,70 @@ static void run_Element_query_selector_all(Call *call)
 {
     Element_query_selector_all_call *made = (Element_query_selector_all_call *)call;
     margen_node_list* result = NULL;
-    call->status = FUNCTION(323, margen_element_query_selector_all)(made->self, made->a0, &result);
+    call->status = FUNCTION(324, margen_element_query_selector_all)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Element_query_selector_all(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[323]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[323], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[324]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[324], self, arguments, count, names);
     Element_query_selector_all_call call = { { .run = run_Element_query_selector_all }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_NodeList]);
 }
-GETTER(324, get_Element_outer_html, margen_element_outer_html, LONG, margen_string, from_text)
-SETTER(325, set_Element_outer_html, margen_element_set_outer_html, LONG, margen_str, take_text_or_empty, )
+GETTER(325, get_Element_outer_html, margen_element_outer_html, LONG, margen_string, from_text)
+SETTER(326, set_Element_outer_html, margen_element_set_outer_html, LONG, margen_str, take_text_or_empty, )
 
 static PyObject *call_Element_insert_adjacent_html(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[326]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[326], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[327]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[327], self, arguments, count, names);
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(326, margen_element_insert_adjacent_html)(address(self), a0, a1);
+    margen_status status = FUNCTION(327, margen_element_insert_adjacent_html)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(327, get_Element_assigned_slot, margen_element_assigned_slot, QUICK, CLASS_HTMLSlotElement, read_object)
-SETTER_IN_PYTHON(327, set_Element_assigned_slot)
+OBJECT_GETTER(328, get_Element_assigned_slot, margen_element_assigned_slot, QUICK, CLASS_HTMLSlotElement, read_object)
+SETTER_IN_PYTHON(328, set_Element_assigned_slot)
 
 static PyObject *call_Element_set_html_unsafe(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[328]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[328], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[329]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[329], self, arguments, count, names);
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(328, margen_element_set_html_unsafe)(address(self), a0);
+    margen_status status = FUNCTION(329, margen_element_set_html_unsafe)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_Element_get_html(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[329]))
-        return call_in_python(&members[329], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[330]))
+        return call_in_python(&members[330], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(329, margen_element_get_html)(address(self), NULL, &result);
+    margen_status status = FUNCTION(330, margen_element_get_html)(address(self), NULL, &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
-GETTER(330, get_Element_inner_html, margen_element_inner_html, LONG, margen_string, from_text)
-SETTER(331, set_Element_inner_html, margen_element_set_inner_html, LONG, margen_str, take_text_or_empty, )
+GETTER(331, get_Element_inner_html, margen_element_inner_html, LONG, margen_string, from_text)
+SETTER(332, set_Element_inner_html, margen_element_set_inner_html, LONG, margen_str, take_text_or_empty, )
 
 typedef struct { Call call; void *self; } Element_get_client_rects_call;
 static void run_Element_get_client_rects(Call *call)
 {
     Element_get_client_rects_call *made = (Element_get_client_rects_call *)call;
     margen_dom_rect_list* result = NULL;
-    call->status = FUNCTION(332, margen_element_get_client_rects)(made->self, &result);
+    call->status = FUNCTION(333, margen_element_get_client_rects)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_Element_get_client_rects(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[332]))
-        return call_in_python(&members[332], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[333]))
+        return call_in_python(&members[333], self, arguments, count, names);
     Element_get_client_rects_call call = { { .run = run_Element_get_client_rects }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMRectList]);
 }
@@ -3406,84 +3444,84 @@ static void run_Element_get_bounding_client_rect(Call *call)
 {
     Element_get_bounding_client_rect_call *made = (Element_get_bounding_client_rect_call *)call;
     margen_dom_rect* result = NULL;
-    call->status = FUNCTION(333, margen_element_get_bounding_client_rect)(made->self, &result);
+    call->status = FUNCTION(334, margen_element_get_bounding_client_rect)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_Element_get_bounding_client_rect(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[333]))
-        return call_in_python(&members[333], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[334]))
+        return call_in_python(&members[334], self, arguments, count, names);
     Element_get_bounding_client_rect_call call = { { .run = run_Element_get_bounding_client_rect }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMRect]);
 }
 
 static PyObject *call_Element_check_visibility(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[334]))
-        return call_in_python(&members[334], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[335]))
+        return call_in_python(&members[335], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(334, margen_element_check_visibility)(address(self), NULL, &result);
+    margen_status status = FUNCTION(335, margen_element_check_visibility)(address(self), NULL, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_Element_scroll_into_view(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count > 1 || !ready(&members[335]) || !left_out(count > 0 ? arguments[0] : NULL))
-        return call_in_python(&members[335], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[336]) || !left_out(count > 0 ? arguments[0] : NULL))
+        return call_in_python(&members[336], self, arguments, count, names);
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(335, margen_element_scroll_into_view)(address(self), NULL);
+    margen_status status = FUNCTION(336, margen_element_scroll_into_view)(address(self), NULL);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER_OR_ERROR(336, get_Element_scroll_top, margen_element_scroll_top, LONG, int32_t, from_integer)
-SETTER(337, set_Element_scroll_top, margen_element_set_scroll_top, LONG, int64_t, take_integer, (int32_t))
-GETTER_OR_ERROR(338, get_Element_scroll_left, margen_element_scroll_left, LONG, int32_t, from_integer)
-SETTER(339, set_Element_scroll_left, margen_element_set_scroll_left, LONG, int64_t, take_integer, (int32_t))
-GETTER_OR_ERROR(340, get_Element_scroll_width, margen_element_scroll_width, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(340, set_Element_scroll_width)
-GETTER_OR_ERROR(341, get_Element_scroll_height, margen_element_scroll_height, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(341, set_Element_scroll_height)
-GETTER_OR_ERROR(342, get_Element_client_top, margen_element_client_top, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(342, set_Element_client_top)
-GETTER_OR_ERROR(343, get_Element_client_left, margen_element_client_left, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(343, set_Element_client_left)
-GETTER_OR_ERROR(344, get_Element_client_width, margen_element_client_width, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(344, set_Element_client_width)
-GETTER_OR_ERROR(345, get_Element_client_height, margen_element_client_height, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(345, set_Element_client_height)
-GETTER_OR_ERROR(346, get_Element_current_css_zoom, margen_element_current_css_zoom, LONG, double, from_number)
-SETTER_IN_PYTHON(346, set_Element_current_css_zoom)
+GETTER_OR_ERROR(337, get_Element_scroll_top, margen_element_scroll_top, LONG, int32_t, from_integer)
+SETTER(338, set_Element_scroll_top, margen_element_set_scroll_top, LONG, int64_t, take_integer, (int32_t))
+GETTER_OR_ERROR(339, get_Element_scroll_left, margen_element_scroll_left, LONG, int32_t, from_integer)
+SETTER(340, set_Element_scroll_left, margen_element_set_scroll_left, LONG, int64_t, take_integer, (int32_t))
+GETTER_OR_ERROR(341, get_Element_scroll_width, margen_element_scroll_width, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(341, set_Element_scroll_width)
+GETTER_OR_ERROR(342, get_Element_scroll_height, margen_element_scroll_height, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(342, set_Element_scroll_height)
+GETTER_OR_ERROR(343, get_Element_client_top, margen_element_client_top, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(343, set_Element_client_top)
+GETTER_OR_ERROR(344, get_Element_client_left, margen_element_client_left, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(344, set_Element_client_left)
+GETTER_OR_ERROR(345, get_Element_client_width, margen_element_client_width, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(345, set_Element_client_width)
+GETTER_OR_ERROR(346, get_Element_client_height, margen_element_client_height, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(346, set_Element_client_height)
+GETTER_OR_ERROR(347, get_Element_current_css_zoom, margen_element_current_css_zoom, LONG, double, from_number)
+SETTER_IN_PYTHON(347, set_Element_current_css_zoom)
 
 static PyObject *call_Element_scroll_into_view_if_needed(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     bool a0 = true;
-    if (names || count > 1 || !ready(&members[347]) || !(count <= 0 || take_flag(arguments[0], &a0)))
-        return call_in_python(&members[347], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[348]) || !(count <= 0 || take_flag(arguments[0], &a0)))
+        return call_in_python(&members[348], self, arguments, count, names);
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(347, margen_element_scroll_into_view_if_needed)(address(self), a0);
+    margen_status status = FUNCTION(348, margen_element_scroll_into_view_if_needed)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // HTMLCollection
-GETTER(348, get_HTMLCollection_length, margen_html_collection_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(348, set_HTMLCollection_length)
+GETTER(349, get_HTMLCollection_length, margen_html_collection_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(349, set_HTMLCollection_length)
 
 typedef struct { Call call; void *self; int64_t a0; } HTMLCollection_item_call;
 static void run_HTMLCollection_item(Call *call)
 {
     HTMLCollection_item_call *made = (HTMLCollection_item_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(349, margen_html_collection_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(350, margen_html_collection_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLCollection_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[349]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[349], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[350]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[350], self, arguments, count, names);
     HTMLCollection_item_call call = { { .run = run_HTMLCollection_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Element]);
 }
@@ -3493,14 +3531,14 @@ static void run_HTMLCollection_named_item(Call *call)
 {
     HTMLCollection_named_item_call *made = (HTMLCollection_named_item_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(350, margen_html_collection_named_item)(made->self, made->a0, &result);
+    call->status = FUNCTION(351, margen_html_collection_named_item)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLCollection_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[350]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[350], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[351]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[351], self, arguments, count, names);
     HTMLCollection_named_item_call call = { { .run = run_HTMLCollection_named_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Element]);
 }
@@ -3510,61 +3548,61 @@ static PyObject *call_HTMLCollection_named_item(PyObject *self, PyObject *const 
 static PyObject *call_MutationObserver_observe(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[351]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[351], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[352]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[352], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(351, margen_mutation_observer_observe)(address(self), a0, NULL);
+    margen_status status = FUNCTION(352, margen_mutation_observer_observe)(address(self), a0, NULL);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_MutationObserver_disconnect(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[352]))
-        return call_in_python(&members[352], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[353]))
+        return call_in_python(&members[353], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(352, margen_mutation_observer_disconnect)(address(self));
+    margen_status status = FUNCTION(353, margen_mutation_observer_disconnect)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // MutationRecord
-GETTER(353, get_MutationRecord_type, margen_mutation_record_type, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(353, set_MutationRecord_type)
-OBJECT_GETTER(354, get_MutationRecord_target, margen_mutation_record_target, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(354, set_MutationRecord_target)
-OBJECT_GETTER(355, get_MutationRecord_added_nodes, margen_mutation_record_added_nodes, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(355, set_MutationRecord_added_nodes)
-OBJECT_GETTER(356, get_MutationRecord_removed_nodes, margen_mutation_record_removed_nodes, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(356, set_MutationRecord_removed_nodes)
-OBJECT_GETTER(357, get_MutationRecord_previous_sibling, margen_mutation_record_previous_sibling, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(357, set_MutationRecord_previous_sibling)
-OBJECT_GETTER(358, get_MutationRecord_next_sibling, margen_mutation_record_next_sibling, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(358, set_MutationRecord_next_sibling)
-GETTER(359, get_MutationRecord_attribute_name, margen_mutation_record_attribute_name, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(359, set_MutationRecord_attribute_name)
-GETTER(360, get_MutationRecord_attribute_namespace, margen_mutation_record_attribute_namespace, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(360, set_MutationRecord_attribute_namespace)
-GETTER(361, get_MutationRecord_old_value, margen_mutation_record_old_value, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(361, set_MutationRecord_old_value)
+GETTER(354, get_MutationRecord_type, margen_mutation_record_type, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(354, set_MutationRecord_type)
+OBJECT_GETTER(355, get_MutationRecord_target, margen_mutation_record_target, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(355, set_MutationRecord_target)
+OBJECT_GETTER(356, get_MutationRecord_added_nodes, margen_mutation_record_added_nodes, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(356, set_MutationRecord_added_nodes)
+OBJECT_GETTER(357, get_MutationRecord_removed_nodes, margen_mutation_record_removed_nodes, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(357, set_MutationRecord_removed_nodes)
+OBJECT_GETTER(358, get_MutationRecord_previous_sibling, margen_mutation_record_previous_sibling, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(358, set_MutationRecord_previous_sibling)
+OBJECT_GETTER(359, get_MutationRecord_next_sibling, margen_mutation_record_next_sibling, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(359, set_MutationRecord_next_sibling)
+GETTER(360, get_MutationRecord_attribute_name, margen_mutation_record_attribute_name, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(360, set_MutationRecord_attribute_name)
+GETTER(361, get_MutationRecord_attribute_namespace, margen_mutation_record_attribute_namespace, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(361, set_MutationRecord_attribute_namespace)
+GETTER(362, get_MutationRecord_old_value, margen_mutation_record_old_value, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(362, set_MutationRecord_old_value)
 
 // NamedNodeMap
-GETTER(362, get_NamedNodeMap_length, margen_named_node_map_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(362, set_NamedNodeMap_length)
+GETTER(363, get_NamedNodeMap_length, margen_named_node_map_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(363, set_NamedNodeMap_length)
 
 typedef struct { Call call; void *self; int64_t a0; } NamedNodeMap_item_call;
 static void run_NamedNodeMap_item(Call *call)
 {
     NamedNodeMap_item_call *made = (NamedNodeMap_item_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(363, margen_named_node_map_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(364, margen_named_node_map_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_NamedNodeMap_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[363]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[363], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[364]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[364], self, arguments, count, names);
     NamedNodeMap_item_call call = { { .run = run_NamedNodeMap_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Attr]);
 }
@@ -3574,14 +3612,14 @@ static void run_NamedNodeMap_get_named_item(Call *call)
 {
     NamedNodeMap_get_named_item_call *made = (NamedNodeMap_get_named_item_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(364, margen_named_node_map_get_named_item)(made->self, made->a0, &result);
+    call->status = FUNCTION(365, margen_named_node_map_get_named_item)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_NamedNodeMap_get_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[364]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[364], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[365]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[365], self, arguments, count, names);
     NamedNodeMap_get_named_item_call call = { { .run = run_NamedNodeMap_get_named_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Attr]);
 }
@@ -3591,15 +3629,15 @@ static void run_NamedNodeMap_get_named_item_ns(Call *call)
 {
     NamedNodeMap_get_named_item_ns_call *made = (NamedNodeMap_get_named_item_ns_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(365, margen_named_node_map_get_named_item_ns)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(366, margen_named_node_map_get_named_item_ns)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_NamedNodeMap_get_named_item_ns(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[365]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[365], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[366]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[366], self, arguments, count, names);
     NamedNodeMap_get_named_item_ns_call call = { { .run = run_NamedNodeMap_get_named_item_ns }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
@@ -3609,14 +3647,14 @@ static void run_NamedNodeMap_set_named_item(Call *call)
 {
     NamedNodeMap_set_named_item_call *made = (NamedNodeMap_set_named_item_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(366, margen_named_node_map_set_named_item)(made->self, made->a0, &result);
+    call->status = FUNCTION(367, margen_named_node_map_set_named_item)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_NamedNodeMap_set_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[366]) || !take_object(arguments[0], CLASS_Attr, &a0))
-        return call_in_python(&members[366], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[367]) || !take_object(arguments[0], CLASS_Attr, &a0))
+        return call_in_python(&members[367], self, arguments, count, names);
     NamedNodeMap_set_named_item_call call = { { .run = run_NamedNodeMap_set_named_item }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
@@ -3626,14 +3664,14 @@ static void run_NamedNodeMap_set_named_item_ns(Call *call)
 {
     NamedNodeMap_set_named_item_ns_call *made = (NamedNodeMap_set_named_item_ns_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(367, margen_named_node_map_set_named_item_ns)(made->self, made->a0, &result);
+    call->status = FUNCTION(368, margen_named_node_map_set_named_item_ns)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_NamedNodeMap_set_named_item_ns(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[367]) || !take_object(arguments[0], CLASS_Attr, &a0))
-        return call_in_python(&members[367], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[368]) || !take_object(arguments[0], CLASS_Attr, &a0))
+        return call_in_python(&members[368], self, arguments, count, names);
     NamedNodeMap_set_named_item_ns_call call = { { .run = run_NamedNodeMap_set_named_item_ns }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
@@ -3643,14 +3681,14 @@ static void run_NamedNodeMap_remove_named_item(Call *call)
 {
     NamedNodeMap_remove_named_item_call *made = (NamedNodeMap_remove_named_item_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(368, margen_named_node_map_remove_named_item)(made->self, made->a0, &result);
+    call->status = FUNCTION(369, margen_named_node_map_remove_named_item)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_NamedNodeMap_remove_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[368]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[368], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[369]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[369], self, arguments, count, names);
     NamedNodeMap_remove_named_item_call call = { { .run = run_NamedNodeMap_remove_named_item }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
@@ -3660,41 +3698,41 @@ static void run_NamedNodeMap_remove_named_item_ns(Call *call)
 {
     NamedNodeMap_remove_named_item_ns_call *made = (NamedNodeMap_remove_named_item_ns_call *)call;
     margen_attr* result = NULL;
-    call->status = FUNCTION(369, margen_named_node_map_remove_named_item_ns)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(370, margen_named_node_map_remove_named_item_ns)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_NamedNodeMap_remove_named_item_ns(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[369]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[369], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[370]) || !take_optional_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[370], self, arguments, count, names);
     NamedNodeMap_remove_named_item_ns_call call = { { .run = run_NamedNodeMap_remove_named_item_ns }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Attr]);
 }
 
 // NodeIterator
-OBJECT_GETTER(370, get_NodeIterator_root, margen_node_iterator_root, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(370, set_NodeIterator_root)
-OBJECT_GETTER(371, get_NodeIterator_reference_node, margen_node_iterator_reference_node, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(371, set_NodeIterator_reference_node)
-GETTER(372, get_NodeIterator_pointer_before_reference_node, margen_node_iterator_pointer_before_reference_node, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(372, set_NodeIterator_pointer_before_reference_node)
-GETTER(373, get_NodeIterator_what_to_show, margen_node_iterator_what_to_show, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(373, set_NodeIterator_what_to_show)
+OBJECT_GETTER(371, get_NodeIterator_root, margen_node_iterator_root, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(371, set_NodeIterator_root)
+OBJECT_GETTER(372, get_NodeIterator_reference_node, margen_node_iterator_reference_node, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(372, set_NodeIterator_reference_node)
+GETTER(373, get_NodeIterator_pointer_before_reference_node, margen_node_iterator_pointer_before_reference_node, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(373, set_NodeIterator_pointer_before_reference_node)
+GETTER(374, get_NodeIterator_what_to_show, margen_node_iterator_what_to_show, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(374, set_NodeIterator_what_to_show)
 
 typedef struct { Call call; void *self; } NodeIterator_next_node_call;
 static void run_NodeIterator_next_node(Call *call)
 {
     NodeIterator_next_node_call *made = (NodeIterator_next_node_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(374, margen_node_iterator_next_node)(made->self, &result);
+    call->status = FUNCTION(375, margen_node_iterator_next_node)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_NodeIterator_next_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[374]))
-        return call_in_python(&members[374], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[375]))
+        return call_in_python(&members[375], self, arguments, count, names);
     NodeIterator_next_node_call call = { { .run = run_NodeIterator_next_node }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -3704,23 +3742,23 @@ static void run_NodeIterator_previous_node(Call *call)
 {
     NodeIterator_previous_node_call *made = (NodeIterator_previous_node_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(375, margen_node_iterator_previous_node)(made->self, &result);
+    call->status = FUNCTION(376, margen_node_iterator_previous_node)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_NodeIterator_previous_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[375]))
-        return call_in_python(&members[375], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[376]))
+        return call_in_python(&members[376], self, arguments, count, names);
     NodeIterator_previous_node_call call = { { .run = run_NodeIterator_previous_node }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
 
 static PyObject *call_NodeIterator_detach(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[376]))
-        return call_in_python(&members[376], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[377]))
+        return call_in_python(&members[377], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(376, margen_node_iterator_detach)(address(self));
+    margen_status status = FUNCTION(377, margen_node_iterator_detach)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3732,38 +3770,38 @@ static void run_NodeList_item(Call *call)
 {
     NodeList_item_call *made = (NodeList_item_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(377, margen_node_list_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(378, margen_node_list_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_NodeList_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[377]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[377], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[378]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[378], self, arguments, count, names);
     NodeList_item_call call = { { .run = run_NodeList_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Node]);
 }
-GETTER(378, get_NodeList_length, margen_node_list_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(378, set_NodeList_length)
+GETTER(379, get_NodeList_length, margen_node_list_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(379, set_NodeList_length)
 
 // ProcessingInstruction
-GETTER(379, get_ProcessingInstruction_target, margen_processing_instruction_target, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(379, set_ProcessingInstruction_target)
-OBJECT_GETTER(380, get_ProcessingInstruction_sheet, margen_processing_instruction_sheet, QUICK, CLASS_StyleSheet, read_object)
-SETTER_IN_PYTHON(380, set_ProcessingInstruction_sheet)
+GETTER(380, get_ProcessingInstruction_target, margen_processing_instruction_target, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(380, set_ProcessingInstruction_target)
+OBJECT_GETTER(381, get_ProcessingInstruction_sheet, margen_processing_instruction_sheet, QUICK, CLASS_StyleSheet, read_object)
+SETTER_IN_PYTHON(381, set_ProcessingInstruction_sheet)
 
 // Range
-OBJECT_GETTER(381, get_Range_common_ancestor_container, margen_range_common_ancestor_container, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(381, set_Range_common_ancestor_container)
+OBJECT_GETTER(382, get_Range_common_ancestor_container, margen_range_common_ancestor_container, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(382, set_Range_common_ancestor_container)
 
 static PyObject *call_Range_set_start(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
     int64_t a1;
-    if (names || count != 2 || !ready(&members[382]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
-        return call_in_python(&members[382], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[383]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
+        return call_in_python(&members[383], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(382, margen_range_set_start)(address(self), a0, (uint32_t)a1);
+    margen_status status = FUNCTION(383, margen_range_set_start)(address(self), a0, (uint32_t)a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3772,10 +3810,10 @@ static PyObject *call_Range_set_end(PyObject *self, PyObject *const *arguments, 
 {
     void * a0;
     int64_t a1;
-    if (names || count != 2 || !ready(&members[383]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
-        return call_in_python(&members[383], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[384]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
+        return call_in_python(&members[384], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(383, margen_range_set_end)(address(self), a0, (uint32_t)a1);
+    margen_status status = FUNCTION(384, margen_range_set_end)(address(self), a0, (uint32_t)a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3783,10 +3821,10 @@ static PyObject *call_Range_set_end(PyObject *self, PyObject *const *arguments, 
 static PyObject *call_Range_set_start_before(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[384]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[384], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[385]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[385], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(384, margen_range_set_start_before)(address(self), a0);
+    margen_status status = FUNCTION(385, margen_range_set_start_before)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3794,10 +3832,10 @@ static PyObject *call_Range_set_start_before(PyObject *self, PyObject *const *ar
 static PyObject *call_Range_set_start_after(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[385]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[385], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[386]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[386], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(385, margen_range_set_start_after)(address(self), a0);
+    margen_status status = FUNCTION(386, margen_range_set_start_after)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3805,10 +3843,10 @@ static PyObject *call_Range_set_start_after(PyObject *self, PyObject *const *arg
 static PyObject *call_Range_set_end_before(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[386]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[386], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[387]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[387], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(386, margen_range_set_end_before)(address(self), a0);
+    margen_status status = FUNCTION(387, margen_range_set_end_before)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3816,10 +3854,10 @@ static PyObject *call_Range_set_end_before(PyObject *self, PyObject *const *argu
 static PyObject *call_Range_set_end_after(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[387]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[387], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[388]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[388], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(387, margen_range_set_end_after)(address(self), a0);
+    margen_status status = FUNCTION(388, margen_range_set_end_after)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3827,10 +3865,10 @@ static PyObject *call_Range_set_end_after(PyObject *self, PyObject *const *argum
 static PyObject *call_Range_collapse(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     bool a0 = false;
-    if (names || count > 1 || !ready(&members[388]) || !(count <= 0 || take_flag(arguments[0], &a0)))
-        return call_in_python(&members[388], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[389]) || !(count <= 0 || take_flag(arguments[0], &a0)))
+        return call_in_python(&members[389], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(388, margen_range_collapse)(address(self), a0);
+    margen_status status = FUNCTION(389, margen_range_collapse)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3838,10 +3876,10 @@ static PyObject *call_Range_collapse(PyObject *self, PyObject *const *arguments,
 static PyObject *call_Range_select_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[389]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[389], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[390]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[390], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(389, margen_range_select_node)(address(self), a0);
+    margen_status status = FUNCTION(390, margen_range_select_node)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3849,10 +3887,10 @@ static PyObject *call_Range_select_node(PyObject *self, PyObject *const *argumen
 static PyObject *call_Range_select_node_contents(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[390]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[390], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[391]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[391], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(390, margen_range_select_node_contents)(address(self), a0);
+    margen_status status = FUNCTION(391, margen_range_select_node_contents)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3861,21 +3899,21 @@ static PyObject *call_Range_compare_boundary_points(PyObject *self, PyObject *co
 {
     int64_t a0;
     void * a1;
-    if (names || count != 2 || !ready(&members[391]) || !take_integer(arguments[0], &a0) || !take_object(arguments[1], CLASS_Range, &a1))
-        return call_in_python(&members[391], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[392]) || !take_integer(arguments[0], &a0) || !take_object(arguments[1], CLASS_Range, &a1))
+        return call_in_python(&members[392], self, arguments, count, names);
     int16_t result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(391, margen_range_compare_boundary_points)(address(self), (uint16_t)a0, a1, &result);
+    margen_status status = FUNCTION(392, margen_range_compare_boundary_points)(address(self), (uint16_t)a0, a1, &result);
     enter_python(state);
     return settle(status) ? from_integer(result) : NULL;
 }
 
 static PyObject *call_Range_delete_contents(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[392]))
-        return call_in_python(&members[392], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[393]))
+        return call_in_python(&members[393], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(392, margen_range_delete_contents)(address(self));
+    margen_status status = FUNCTION(393, margen_range_delete_contents)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3885,13 +3923,13 @@ static void run_Range_extract_contents(Call *call)
 {
     Range_extract_contents_call *made = (Range_extract_contents_call *)call;
     margen_document_fragment* result = NULL;
-    call->status = FUNCTION(393, margen_range_extract_contents)(made->self, &result);
+    call->status = FUNCTION(394, margen_range_extract_contents)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_Range_extract_contents(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[393]))
-        return call_in_python(&members[393], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[394]))
+        return call_in_python(&members[394], self, arguments, count, names);
     Range_extract_contents_call call = { { .run = run_Range_extract_contents }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_DocumentFragment]);
 }
@@ -3901,13 +3939,13 @@ static void run_Range_clone_contents(Call *call)
 {
     Range_clone_contents_call *made = (Range_clone_contents_call *)call;
     margen_document_fragment* result = NULL;
-    call->status = FUNCTION(394, margen_range_clone_contents)(made->self, &result);
+    call->status = FUNCTION(395, margen_range_clone_contents)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_Range_clone_contents(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[394]))
-        return call_in_python(&members[394], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[395]))
+        return call_in_python(&members[395], self, arguments, count, names);
     Range_clone_contents_call call = { { .run = run_Range_clone_contents }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_DocumentFragment]);
 }
@@ -3915,10 +3953,10 @@ static PyObject *call_Range_clone_contents(PyObject *self, PyObject *const *argu
 static PyObject *call_Range_insert_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[395]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[395], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[396]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[396], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(395, margen_range_insert_node)(address(self), a0);
+    margen_status status = FUNCTION(396, margen_range_insert_node)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3926,10 +3964,10 @@ static PyObject *call_Range_insert_node(PyObject *self, PyObject *const *argumen
 static PyObject *call_Range_surround_contents(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[396]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[396], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[397]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[397], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(396, margen_range_surround_contents)(address(self), a0);
+    margen_status status = FUNCTION(397, margen_range_surround_contents)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3939,23 +3977,23 @@ static void run_Range_clone_range(Call *call)
 {
     Range_clone_range_call *made = (Range_clone_range_call *)call;
     margen_range* result = NULL;
-    call->status = FUNCTION(397, margen_range_clone_range)(made->self, &result);
+    call->status = FUNCTION(398, margen_range_clone_range)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_Range_clone_range(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[397]))
-        return call_in_python(&members[397], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[398]))
+        return call_in_python(&members[398], self, arguments, count, names);
     Range_clone_range_call call = { { .run = run_Range_clone_range }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Range]);
 }
 
 static PyObject *call_Range_detach(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[398]))
-        return call_in_python(&members[398], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[399]))
+        return call_in_python(&members[399], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(398, margen_range_detach)(address(self));
+    margen_status status = FUNCTION(399, margen_range_detach)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -3964,11 +4002,11 @@ static PyObject *call_Range_is_point_in_range(PyObject *self, PyObject *const *a
 {
     void * a0;
     int64_t a1;
-    if (names || count != 2 || !ready(&members[399]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
-        return call_in_python(&members[399], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[400]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
+        return call_in_python(&members[400], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(399, margen_range_is_point_in_range)(address(self), a0, (uint32_t)a1, &result);
+    margen_status status = FUNCTION(400, margen_range_is_point_in_range)(address(self), a0, (uint32_t)a1, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -3977,11 +4015,11 @@ static PyObject *call_Range_compare_point(PyObject *self, PyObject *const *argum
 {
     void * a0;
     int64_t a1;
-    if (names || count != 2 || !ready(&members[400]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
-        return call_in_python(&members[400], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[401]) || !take_object(arguments[0], CLASS_Node, &a0) || !take_integer(arguments[1], &a1))
+        return call_in_python(&members[401], self, arguments, count, names);
     int16_t result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(400, margen_range_compare_point)(address(self), a0, (uint32_t)a1, &result);
+    margen_status status = FUNCTION(401, margen_range_compare_point)(address(self), a0, (uint32_t)a1, &result);
     enter_python(state);
     return settle(status) ? from_integer(result) : NULL;
 }
@@ -3989,22 +4027,22 @@ static PyObject *call_Range_compare_point(PyObject *self, PyObject *const *argum
 static PyObject *call_Range_intersects_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[401]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[401], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[402]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[402], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(401, margen_range_intersects_node)(address(self), a0, &result);
+    margen_status status = FUNCTION(402, margen_range_intersects_node)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_Range___str__(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[402]))
-        return call_in_python(&members[402], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[403]))
+        return call_in_python(&members[403], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(402, margen_range_to_string)(address(self), &result);
+    margen_status status = FUNCTION(403, margen_range_to_string)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
@@ -4012,10 +4050,10 @@ static PyObject *call_Range___str__(PyObject *self, PyObject *const *arguments, 
 static PyObject *call_Range_expand(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count > 1 || !ready(&members[403]) || !take_optional_text(count > 0 ? arguments[0] : NULL, &a0))
-        return call_in_python(&members[403], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[404]) || !take_optional_text(count > 0 ? arguments[0] : NULL, &a0))
+        return call_in_python(&members[404], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(403, margen_range_expand)(address(self), a0);
+    margen_status status = FUNCTION(404, margen_range_expand)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -4023,11 +4061,11 @@ static PyObject *call_Range_expand(PyObject *self, PyObject *const *arguments, P
 static PyObject *call_Range_compare_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count != 1 || !ready(&members[404]) || !take_object(arguments[0], CLASS_Node, &a0))
-        return call_in_python(&members[404], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[405]) || !take_object(arguments[0], CLASS_Node, &a0))
+        return call_in_python(&members[405], self, arguments, count, names);
     int16_t result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(404, margen_range_compare_node)(address(self), a0, &result);
+    margen_status status = FUNCTION(405, margen_range_compare_node)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_integer(result) : NULL;
 }
@@ -4037,14 +4075,14 @@ static void run_Range_create_contextual_fragment(Call *call)
 {
     Range_create_contextual_fragment_call *made = (Range_create_contextual_fragment_call *)call;
     margen_document_fragment* result = NULL;
-    call->status = FUNCTION(405, margen_range_create_contextual_fragment)(made->self, made->a0, &result);
+    call->status = FUNCTION(406, margen_range_create_contextual_fragment)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_Range_create_contextual_fragment(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[405]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[405], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[406]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[406], self, arguments, count, names);
     Range_create_contextual_fragment_call call = { { .run = run_Range_create_contextual_fragment }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_DocumentFragment]);
 }
@@ -4054,13 +4092,13 @@ static void run_Range_get_client_rects(Call *call)
 {
     Range_get_client_rects_call *made = (Range_get_client_rects_call *)call;
     margen_dom_rect_list* result = NULL;
-    call->status = FUNCTION(406, margen_range_get_client_rects)(made->self, &result);
+    call->status = FUNCTION(407, margen_range_get_client_rects)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_Range_get_client_rects(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[406]))
-        return call_in_python(&members[406], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[407]))
+        return call_in_python(&members[407], self, arguments, count, names);
     Range_get_client_rects_call call = { { .run = run_Range_get_client_rects }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMRectList]);
 }
@@ -4070,45 +4108,45 @@ static void run_Range_get_bounding_client_rect(Call *call)
 {
     Range_get_bounding_client_rect_call *made = (Range_get_bounding_client_rect_call *)call;
     margen_dom_rect* result = NULL;
-    call->status = FUNCTION(407, margen_range_get_bounding_client_rect)(made->self, &result);
+    call->status = FUNCTION(408, margen_range_get_bounding_client_rect)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_Range_get_bounding_client_rect(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[407]))
-        return call_in_python(&members[407], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[408]))
+        return call_in_python(&members[408], self, arguments, count, names);
     Range_get_bounding_client_rect_call call = { { .run = run_Range_get_bounding_client_rect }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMRect]);
 }
 
 // ShadowRoot
-GETTER(408, get_ShadowRoot_delegates_focus, margen_shadow_root_delegates_focus, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(408, set_ShadowRoot_delegates_focus)
-GETTER(409, get_ShadowRoot_clonable, margen_shadow_root_clonable, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(409, set_ShadowRoot_clonable)
-GETTER(410, get_ShadowRoot_serializable, margen_shadow_root_serializable, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(410, set_ShadowRoot_serializable)
-OBJECT_GETTER(411, get_ShadowRoot_host, margen_shadow_root_host, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(411, set_ShadowRoot_host)
-GETTER_OR_ERROR(412, get_ShadowRoot_reference_target, margen_shadow_root_reference_target, QUICK, margen_string, from_text)
-SETTER(413, set_ShadowRoot_reference_target, margen_shadow_root_set_reference_target, QUICK, margen_str, take_text, )
-OBJECT_GETTER(414, get_ShadowRoot_active_element, margen_shadow_root_active_element, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(414, set_ShadowRoot_active_element)
+GETTER(409, get_ShadowRoot_delegates_focus, margen_shadow_root_delegates_focus, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(409, set_ShadowRoot_delegates_focus)
+GETTER(410, get_ShadowRoot_clonable, margen_shadow_root_clonable, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(410, set_ShadowRoot_clonable)
+GETTER(411, get_ShadowRoot_serializable, margen_shadow_root_serializable, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(411, set_ShadowRoot_serializable)
+OBJECT_GETTER(412, get_ShadowRoot_host, margen_shadow_root_host, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(412, set_ShadowRoot_host)
+GETTER_OR_ERROR(413, get_ShadowRoot_reference_target, margen_shadow_root_reference_target, QUICK, margen_string, from_text)
+SETTER(414, set_ShadowRoot_reference_target, margen_shadow_root_set_reference_target, QUICK, margen_str, take_text, )
+OBJECT_GETTER(415, get_ShadowRoot_active_element, margen_shadow_root_active_element, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(415, set_ShadowRoot_active_element)
 
 typedef struct { Call call; void *self; double a0; double a1; } ShadowRoot_element_from_point_call;
 static void run_ShadowRoot_element_from_point(Call *call)
 {
     ShadowRoot_element_from_point_call *made = (ShadowRoot_element_from_point_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(415, margen_shadow_root_element_from_point)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(416, margen_shadow_root_element_from_point)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_ShadowRoot_element_from_point(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0;
     double a1;
-    if (names || count != 2 || !ready(&members[415]) || !take_number(arguments[0], &a0) || !take_number(arguments[1], &a1))
-        return call_in_python(&members[415], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[416]) || !take_number(arguments[0], &a0) || !take_number(arguments[1], &a1))
+        return call_in_python(&members[416], self, arguments, count, names);
     ShadowRoot_element_from_point_call call = { { .run = run_ShadowRoot_element_from_point }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Element]);
 }
@@ -4116,51 +4154,51 @@ static PyObject *call_ShadowRoot_element_from_point(PyObject *self, PyObject *co
 static PyObject *call_ShadowRoot_set_html_unsafe(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[416]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[416], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[417]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[417], self, arguments, count, names);
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(416, margen_shadow_root_set_html_unsafe)(address(self), a0);
+    margen_status status = FUNCTION(417, margen_shadow_root_set_html_unsafe)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_ShadowRoot_get_html(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[417]))
-        return call_in_python(&members[417], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[418]))
+        return call_in_python(&members[418], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(417, margen_shadow_root_get_html)(address(self), NULL, &result);
+    margen_status status = FUNCTION(418, margen_shadow_root_get_html)(address(self), NULL, &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
-GETTER(418, get_ShadowRoot_inner_html, margen_shadow_root_inner_html, LONG, margen_string, from_text)
-SETTER(419, set_ShadowRoot_inner_html, margen_shadow_root_set_inner_html, LONG, margen_str, take_text_or_empty, )
-OBJECT_GETTER(420, get_ShadowRoot_style_sheets, margen_shadow_root_style_sheets, QUICK, CLASS_StyleSheetList, read_object)
-SETTER_IN_PYTHON(420, set_ShadowRoot_style_sheets)
+GETTER(419, get_ShadowRoot_inner_html, margen_shadow_root_inner_html, LONG, margen_string, from_text)
+SETTER(420, set_ShadowRoot_inner_html, margen_shadow_root_set_inner_html, LONG, margen_str, take_text_or_empty, )
+OBJECT_GETTER(421, get_ShadowRoot_style_sheets, margen_shadow_root_style_sheets, QUICK, CLASS_StyleSheetList, read_object)
+SETTER_IN_PYTHON(421, set_ShadowRoot_style_sheets)
 
 // StaticRange
 
 // TreeWalker
-OBJECT_GETTER(421, get_TreeWalker_root, margen_tree_walker_root, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(421, set_TreeWalker_root)
-GETTER(422, get_TreeWalker_what_to_show, margen_tree_walker_what_to_show, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(422, set_TreeWalker_what_to_show)
-OBJECT_GETTER(423, get_TreeWalker_current_node, margen_tree_walker_current_node, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(423, set_TreeWalker_current_node)
+OBJECT_GETTER(422, get_TreeWalker_root, margen_tree_walker_root, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(422, set_TreeWalker_root)
+GETTER(423, get_TreeWalker_what_to_show, margen_tree_walker_what_to_show, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(423, set_TreeWalker_what_to_show)
+OBJECT_GETTER(424, get_TreeWalker_current_node, margen_tree_walker_current_node, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(424, set_TreeWalker_current_node)
 
 typedef struct { Call call; void *self; } TreeWalker_parent_node_call;
 static void run_TreeWalker_parent_node(Call *call)
 {
     TreeWalker_parent_node_call *made = (TreeWalker_parent_node_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(424, margen_tree_walker_parent_node)(made->self, &result);
+    call->status = FUNCTION(425, margen_tree_walker_parent_node)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_TreeWalker_parent_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[424]))
-        return call_in_python(&members[424], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[425]))
+        return call_in_python(&members[425], self, arguments, count, names);
     TreeWalker_parent_node_call call = { { .run = run_TreeWalker_parent_node }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -4170,13 +4208,13 @@ static void run_TreeWalker_first_child(Call *call)
 {
     TreeWalker_first_child_call *made = (TreeWalker_first_child_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(425, margen_tree_walker_first_child)(made->self, &result);
+    call->status = FUNCTION(426, margen_tree_walker_first_child)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_TreeWalker_first_child(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[425]))
-        return call_in_python(&members[425], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[426]))
+        return call_in_python(&members[426], self, arguments, count, names);
     TreeWalker_first_child_call call = { { .run = run_TreeWalker_first_child }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -4186,13 +4224,13 @@ static void run_TreeWalker_last_child(Call *call)
 {
     TreeWalker_last_child_call *made = (TreeWalker_last_child_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(426, margen_tree_walker_last_child)(made->self, &result);
+    call->status = FUNCTION(427, margen_tree_walker_last_child)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_TreeWalker_last_child(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[426]))
-        return call_in_python(&members[426], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[427]))
+        return call_in_python(&members[427], self, arguments, count, names);
     TreeWalker_last_child_call call = { { .run = run_TreeWalker_last_child }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -4202,13 +4240,13 @@ static void run_TreeWalker_previous_sibling(Call *call)
 {
     TreeWalker_previous_sibling_call *made = (TreeWalker_previous_sibling_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(427, margen_tree_walker_previous_sibling)(made->self, &result);
+    call->status = FUNCTION(428, margen_tree_walker_previous_sibling)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_TreeWalker_previous_sibling(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[427]))
-        return call_in_python(&members[427], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[428]))
+        return call_in_python(&members[428], self, arguments, count, names);
     TreeWalker_previous_sibling_call call = { { .run = run_TreeWalker_previous_sibling }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -4218,13 +4256,13 @@ static void run_TreeWalker_next_sibling(Call *call)
 {
     TreeWalker_next_sibling_call *made = (TreeWalker_next_sibling_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(428, margen_tree_walker_next_sibling)(made->self, &result);
+    call->status = FUNCTION(429, margen_tree_walker_next_sibling)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_TreeWalker_next_sibling(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[428]))
-        return call_in_python(&members[428], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[429]))
+        return call_in_python(&members[429], self, arguments, count, names);
     TreeWalker_next_sibling_call call = { { .run = run_TreeWalker_next_sibling }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -4234,13 +4272,13 @@ static void run_TreeWalker_previous_node(Call *call)
 {
     TreeWalker_previous_node_call *made = (TreeWalker_previous_node_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(429, margen_tree_walker_previous_node)(made->self, &result);
+    call->status = FUNCTION(430, margen_tree_walker_previous_node)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_TreeWalker_previous_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[429]))
-        return call_in_python(&members[429], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[430]))
+        return call_in_python(&members[430], self, arguments, count, names);
     TreeWalker_previous_node_call call = { { .run = run_TreeWalker_previous_node }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -4250,13 +4288,13 @@ static void run_TreeWalker_next_node(Call *call)
 {
     TreeWalker_next_node_call *made = (TreeWalker_next_node_call *)call;
     margen_node* result = NULL;
-    call->status = FUNCTION(430, margen_tree_walker_next_node)(made->self, &result);
+    call->status = FUNCTION(431, margen_tree_walker_next_node)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_TreeWalker_next_node(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[430]))
-        return call_in_python(&members[430], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[431]))
+        return call_in_python(&members[431], self, arguments, count, names);
     TreeWalker_next_node_call call = { { .run = run_TreeWalker_next_node }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_Node]);
 }
@@ -4270,11 +4308,11 @@ static PyObject *call_TreeWalker_next_node(PyObject *self, PyObject *const *argu
 static PyObject *call_DOMStringMap_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[431]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[431], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[432]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[432], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(431, margen_dom_string_map_named_item)(address(self), a0, &result);
+    margen_status status = FUNCTION(432, margen_dom_string_map_named_item)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
@@ -4283,10 +4321,10 @@ static PyObject *call_DOMStringMap_set_named_item(PyObject *self, PyObject *cons
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[432]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[432], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[433]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[433], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(432, margen_dom_string_map_set_named_item)(address(self), a0, a1);
+    margen_status status = FUNCTION(433, margen_dom_string_map_set_named_item)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -4294,10 +4332,10 @@ static PyObject *call_DOMStringMap_set_named_item(PyObject *self, PyObject *cons
 static PyObject *call_DOMStringMap_delete_named_property(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[433]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[433], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[434]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[434], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(433, margen_dom_string_map_delete_named_property)(address(self), a0);
+    margen_status status = FUNCTION(434, margen_dom_string_map_delete_named_property)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -4308,10 +4346,10 @@ static PyObject *call_FormData_append(PyObject *self, PyObject *const *arguments
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[434]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[434], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[435]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[435], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(434, margen_form_data_append)(address(self), a0, a1);
+    margen_status status = FUNCTION(435, margen_form_data_append)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -4319,10 +4357,10 @@ static PyObject *call_FormData_append(PyObject *self, PyObject *const *arguments
 static PyObject *call_FormData_delete(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[435]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[435], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[436]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[436], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(435, margen_form_data_delete)(address(self), a0);
+    margen_status status = FUNCTION(436, margen_form_data_delete)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -4330,11 +4368,11 @@ static PyObject *call_FormData_delete(PyObject *self, PyObject *const *arguments
 static PyObject *call_FormData_has(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[436]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[436], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[437]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[437], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(436, margen_form_data_has)(address(self), a0, &result);
+    margen_status status = FUNCTION(437, margen_form_data_has)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -4343,321 +4381,321 @@ static PyObject *call_FormData_set(PyObject *self, PyObject *const *arguments, P
 {
     margen_str a0;
     margen_str a1;
-    if (names || count != 2 || !ready(&members[437]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
-        return call_in_python(&members[437], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[438]) || !take_text(arguments[0], &a0) || !take_text(arguments[1], &a1))
+        return call_in_python(&members[438], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(437, margen_form_data_set)(address(self), a0, a1);
+    margen_status status = FUNCTION(438, margen_form_data_set)(address(self), a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // FormDataEvent
-OBJECT_GETTER(438, get_FormDataEvent_form_data, margen_form_data_event_form_data, QUICK, CLASS_FormData, read_object)
-SETTER_IN_PYTHON(438, set_FormDataEvent_form_data)
+OBJECT_GETTER(439, get_FormDataEvent_form_data, margen_form_data_event_form_data, QUICK, CLASS_FormData, read_object)
+SETTER_IN_PYTHON(439, set_FormDataEvent_form_data)
 
 // HTMLElement
-GETTER(439, get_HTMLElement_title, margen_html_element_title, QUICK, margen_string, from_text)
-SETTER(440, set_HTMLElement_title, margen_html_element_set_title, QUICK, margen_str, take_text, )
-GETTER(441, get_HTMLElement_lang, margen_html_element_lang, QUICK, margen_string, from_text)
-SETTER(442, set_HTMLElement_lang, margen_html_element_set_lang, QUICK, margen_str, take_text, )
-GETTER(443, get_HTMLElement_translate, margen_html_element_translate, QUICK, bool, from_flag)
-SETTER(444, set_HTMLElement_translate, margen_html_element_set_translate, QUICK, bool, take_flag, )
-GETTER(445, get_HTMLElement_dir, margen_html_element_dir, QUICK, margen_string, from_text)
-SETTER(446, set_HTMLElement_dir, margen_html_element_set_dir, QUICK, margen_str, take_text, )
-GETTER(447, get_HTMLElement_cue, margen_html_element_cue, QUICK, bool, from_flag)
-SETTER(448, set_HTMLElement_cue, margen_html_element_set_cue, QUICK, bool, take_flag, )
-GETTER(449, get_HTMLElement_cuebackground, margen_html_element_cuebackground, QUICK, bool, from_flag)
-SETTER(450, set_HTMLElement_cuebackground, margen_html_element_set_cuebackground, QUICK, bool, take_flag, )
+GETTER(440, get_HTMLElement_title, margen_html_element_title, QUICK, margen_string, from_text)
+SETTER(441, set_HTMLElement_title, margen_html_element_set_title, QUICK, margen_str, take_text, )
+GETTER(442, get_HTMLElement_lang, margen_html_element_lang, QUICK, margen_string, from_text)
+SETTER(443, set_HTMLElement_lang, margen_html_element_set_lang, QUICK, margen_str, take_text, )
+GETTER(444, get_HTMLElement_translate, margen_html_element_translate, QUICK, bool, from_flag)
+SETTER(445, set_HTMLElement_translate, margen_html_element_set_translate, QUICK, bool, take_flag, )
+GETTER(446, get_HTMLElement_dir, margen_html_element_dir, QUICK, margen_string, from_text)
+SETTER(447, set_HTMLElement_dir, margen_html_element_set_dir, QUICK, margen_str, take_text, )
+GETTER(448, get_HTMLElement_cue, margen_html_element_cue, QUICK, bool, from_flag)
+SETTER(449, set_HTMLElement_cue, margen_html_element_set_cue, QUICK, bool, take_flag, )
+GETTER(450, get_HTMLElement_cuebackground, margen_html_element_cuebackground, QUICK, bool, from_flag)
+SETTER(451, set_HTMLElement_cuebackground, margen_html_element_set_cuebackground, QUICK, bool, take_flag, )
 
 static PyObject *call_HTMLElement_click(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[451]))
-        return call_in_python(&members[451], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[452]))
+        return call_in_python(&members[452], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(451, margen_html_element_click)(address(self));
+    margen_status status = FUNCTION(452, margen_html_element_click)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(452, get_HTMLElement_access_key, margen_html_element_access_key, QUICK, margen_string, from_text)
-SETTER(453, set_HTMLElement_access_key, margen_html_element_set_access_key, QUICK, margen_str, take_text, )
-GETTER(454, get_HTMLElement_access_key_label, margen_html_element_access_key_label, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(454, set_HTMLElement_access_key_label)
-GETTER(455, get_HTMLElement_draggable, margen_html_element_draggable, QUICK, bool, from_flag)
-SETTER(456, set_HTMLElement_draggable, margen_html_element_set_draggable, QUICK, bool, take_flag, )
-GETTER(457, get_HTMLElement_spellcheck, margen_html_element_spellcheck, QUICK, bool, from_flag)
-SETTER(458, set_HTMLElement_spellcheck, margen_html_element_set_spellcheck, QUICK, bool, take_flag, )
-GETTER(459, get_HTMLElement_autocapitalize, margen_html_element_autocapitalize, QUICK, margen_string, from_text)
-SETTER(460, set_HTMLElement_autocapitalize, margen_html_element_set_autocapitalize, QUICK, margen_str, take_text, )
-GETTER(461, get_HTMLElement_inner_text, margen_html_element_inner_text, LONG, margen_string, from_text)
-SETTER(462, set_HTMLElement_inner_text, margen_html_element_set_inner_text, LONG, margen_str, take_text_or_empty, )
-GETTER(463, get_HTMLElement_inert, margen_html_element_inert, QUICK, bool, from_flag)
-SETTER(464, set_HTMLElement_inert, margen_html_element_set_inert, QUICK, bool, take_flag, )
-GETTER_OR_ERROR(465, get_HTMLElement_heading_offset, margen_html_element_heading_offset, QUICK, uint32_t, from_integer)
-SETTER(466, set_HTMLElement_heading_offset, margen_html_element_set_heading_offset, QUICK, int64_t, take_integer, (uint32_t))
-GETTER_OR_ERROR(467, get_HTMLElement_heading_reset, margen_html_element_heading_reset, QUICK, bool, from_flag)
-SETTER(468, set_HTMLElement_heading_reset, margen_html_element_set_heading_reset, QUICK, bool, take_flag, )
+GETTER(453, get_HTMLElement_access_key, margen_html_element_access_key, QUICK, margen_string, from_text)
+SETTER(454, set_HTMLElement_access_key, margen_html_element_set_access_key, QUICK, margen_str, take_text, )
+GETTER(455, get_HTMLElement_access_key_label, margen_html_element_access_key_label, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(455, set_HTMLElement_access_key_label)
+GETTER(456, get_HTMLElement_draggable, margen_html_element_draggable, QUICK, bool, from_flag)
+SETTER(457, set_HTMLElement_draggable, margen_html_element_set_draggable, QUICK, bool, take_flag, )
+GETTER(458, get_HTMLElement_spellcheck, margen_html_element_spellcheck, QUICK, bool, from_flag)
+SETTER(459, set_HTMLElement_spellcheck, margen_html_element_set_spellcheck, QUICK, bool, take_flag, )
+GETTER(460, get_HTMLElement_autocapitalize, margen_html_element_autocapitalize, QUICK, margen_string, from_text)
+SETTER(461, set_HTMLElement_autocapitalize, margen_html_element_set_autocapitalize, QUICK, margen_str, take_text, )
+GETTER(462, get_HTMLElement_inner_text, margen_html_element_inner_text, LONG, margen_string, from_text)
+SETTER(463, set_HTMLElement_inner_text, margen_html_element_set_inner_text, LONG, margen_str, take_text_or_empty, )
+GETTER(464, get_HTMLElement_inert, margen_html_element_inert, QUICK, bool, from_flag)
+SETTER(465, set_HTMLElement_inert, margen_html_element_set_inert, QUICK, bool, take_flag, )
+GETTER_OR_ERROR(466, get_HTMLElement_heading_offset, margen_html_element_heading_offset, QUICK, uint32_t, from_integer)
+SETTER(467, set_HTMLElement_heading_offset, margen_html_element_set_heading_offset, QUICK, int64_t, take_integer, (uint32_t))
+GETTER_OR_ERROR(468, get_HTMLElement_heading_reset, margen_html_element_heading_reset, QUICK, bool, from_flag)
+SETTER(469, set_HTMLElement_heading_reset, margen_html_element_set_heading_reset, QUICK, bool, take_flag, )
 
 static PyObject *call_HTMLElement_show_popover(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[469]))
-        return call_in_python(&members[469], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[470]))
+        return call_in_python(&members[470], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(469, margen_html_element_show_popover)(address(self), NULL);
+    margen_status status = FUNCTION(470, margen_html_element_show_popover)(address(self), NULL);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_HTMLElement_hide_popover(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[470]))
-        return call_in_python(&members[470], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[471]))
+        return call_in_python(&members[471], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(470, margen_html_element_hide_popover)(address(self));
+    margen_status status = FUNCTION(471, margen_html_element_hide_popover)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_HTMLElement_toggle_popover(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count > 1 || !ready(&members[471]) || !left_out(count > 0 ? arguments[0] : NULL))
-        return call_in_python(&members[471], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[472]) || !left_out(count > 0 ? arguments[0] : NULL))
+        return call_in_python(&members[472], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(471, margen_html_element_toggle_popover)(address(self), NULL, &result);
+    margen_status status = FUNCTION(472, margen_html_element_toggle_popover)(address(self), NULL, &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
-GETTER_OR_ERROR(472, get_HTMLElement_popover, margen_html_element_popover, QUICK, margen_string, from_nullable_text)
-SETTER(473, set_HTMLElement_popover, margen_html_element_set_popover, QUICK, margen_str, take_optional_text, )
-GETTER(474, get_HTMLElement_outer_text, margen_html_element_outer_text, LONG, margen_string, from_text)
-SETTER(475, set_HTMLElement_outer_text, margen_html_element_set_outer_text, LONG, margen_str, take_text_or_empty, )
-GETTER(476, get_HTMLElement_webkitdropzone, margen_html_element_webkitdropzone, QUICK, margen_string, from_text)
-SETTER(477, set_HTMLElement_webkitdropzone, margen_html_element_set_webkitdropzone, QUICK, margen_str, take_text, )
-GETTER(478, get_HTMLElement_content_editable, margen_html_element_content_editable, QUICK, margen_string, from_text)
-SETTER(479, set_HTMLElement_content_editable, margen_html_element_set_content_editable, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(480, get_HTMLElement_enter_key_hint, margen_html_element_enter_key_hint, QUICK, margen_string, from_text)
-SETTER(481, set_HTMLElement_enter_key_hint, margen_html_element_set_enter_key_hint, QUICK, margen_str, take_text, )
-GETTER(482, get_HTMLElement_is_content_editable, margen_html_element_is_content_editable, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(482, set_HTMLElement_is_content_editable)
-GETTER(483, get_HTMLElement_input_mode, margen_html_element_input_mode, QUICK, margen_string, from_text)
-SETTER(484, set_HTMLElement_input_mode, margen_html_element_set_input_mode, QUICK, margen_str, take_text, )
-OBJECT_GETTER(485, get_HTMLElement_dataset, margen_html_element_dataset, QUICK, CLASS_DOMStringMap, read_object)
-SETTER_IN_PYTHON(485, set_HTMLElement_dataset)
-GETTER(486, get_HTMLElement_nonce, margen_html_element_nonce, QUICK, margen_string, from_text)
-SETTER(487, set_HTMLElement_nonce, margen_html_element_set_nonce, QUICK, margen_str, take_text, )
-GETTER(488, get_HTMLElement_autofocus, margen_html_element_autofocus, QUICK, bool, from_flag)
-SETTER(489, set_HTMLElement_autofocus, margen_html_element_set_autofocus, QUICK, bool, take_flag, )
-GETTER(490, get_HTMLElement_tab_index, margen_html_element_tab_index, QUICK, int32_t, from_integer)
-SETTER(491, set_HTMLElement_tab_index, margen_html_element_set_tab_index, QUICK, int64_t, take_integer, (int32_t))
+GETTER_OR_ERROR(473, get_HTMLElement_popover, margen_html_element_popover, QUICK, margen_string, from_nullable_text)
+SETTER(474, set_HTMLElement_popover, margen_html_element_set_popover, QUICK, margen_str, take_optional_text, )
+GETTER(475, get_HTMLElement_outer_text, margen_html_element_outer_text, LONG, margen_string, from_text)
+SETTER(476, set_HTMLElement_outer_text, margen_html_element_set_outer_text, LONG, margen_str, take_text_or_empty, )
+GETTER(477, get_HTMLElement_webkitdropzone, margen_html_element_webkitdropzone, QUICK, margen_string, from_text)
+SETTER(478, set_HTMLElement_webkitdropzone, margen_html_element_set_webkitdropzone, QUICK, margen_str, take_text, )
+GETTER(479, get_HTMLElement_content_editable, margen_html_element_content_editable, QUICK, margen_string, from_text)
+SETTER(480, set_HTMLElement_content_editable, margen_html_element_set_content_editable, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(481, get_HTMLElement_enter_key_hint, margen_html_element_enter_key_hint, QUICK, margen_string, from_text)
+SETTER(482, set_HTMLElement_enter_key_hint, margen_html_element_set_enter_key_hint, QUICK, margen_str, take_text, )
+GETTER(483, get_HTMLElement_is_content_editable, margen_html_element_is_content_editable, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(483, set_HTMLElement_is_content_editable)
+GETTER(484, get_HTMLElement_input_mode, margen_html_element_input_mode, QUICK, margen_string, from_text)
+SETTER(485, set_HTMLElement_input_mode, margen_html_element_set_input_mode, QUICK, margen_str, take_text, )
+OBJECT_GETTER(486, get_HTMLElement_dataset, margen_html_element_dataset, QUICK, CLASS_DOMStringMap, read_object)
+SETTER_IN_PYTHON(486, set_HTMLElement_dataset)
+GETTER(487, get_HTMLElement_nonce, margen_html_element_nonce, QUICK, margen_string, from_text)
+SETTER(488, set_HTMLElement_nonce, margen_html_element_set_nonce, QUICK, margen_str, take_text, )
+GETTER(489, get_HTMLElement_autofocus, margen_html_element_autofocus, QUICK, bool, from_flag)
+SETTER(490, set_HTMLElement_autofocus, margen_html_element_set_autofocus, QUICK, bool, take_flag, )
+GETTER(491, get_HTMLElement_tab_index, margen_html_element_tab_index, QUICK, int32_t, from_integer)
+SETTER(492, set_HTMLElement_tab_index, margen_html_element_set_tab_index, QUICK, int64_t, take_integer, (int32_t))
 
 static PyObject *call_HTMLElement_focus(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[492]))
-        return call_in_python(&members[492], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[493]))
+        return call_in_python(&members[493], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(492, margen_html_element_focus)(address(self), NULL);
+    margen_status status = FUNCTION(493, margen_html_element_focus)(address(self), NULL);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_HTMLElement_blur(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[493]))
-        return call_in_python(&members[493], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[494]))
+        return call_in_python(&members[494], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(493, margen_html_element_blur)(address(self));
+    margen_status status = FUNCTION(494, margen_html_element_blur)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(494, get_HTMLElement_style, margen_html_element_style, QUICK, CLASS_CSSStyleProperties, read_object)
-SETTER_IN_PYTHON(494, set_HTMLElement_style)
-OBJECT_GETTER(495, get_HTMLElement_offset_parent, margen_html_element_offset_parent, LONG, CLASS_Element, read_object_or_fail)
-SETTER_IN_PYTHON(495, set_HTMLElement_offset_parent)
-GETTER_OR_ERROR(496, get_HTMLElement_offset_top, margen_html_element_offset_top, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(496, set_HTMLElement_offset_top)
-GETTER_OR_ERROR(497, get_HTMLElement_offset_left, margen_html_element_offset_left, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(497, set_HTMLElement_offset_left)
-GETTER_OR_ERROR(498, get_HTMLElement_offset_width, margen_html_element_offset_width, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(498, set_HTMLElement_offset_width)
-GETTER_OR_ERROR(499, get_HTMLElement_offset_height, margen_html_element_offset_height, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(499, set_HTMLElement_offset_height)
+OBJECT_GETTER(495, get_HTMLElement_style, margen_html_element_style, QUICK, CLASS_CSSStyleProperties, read_object)
+SETTER_IN_PYTHON(495, set_HTMLElement_style)
+OBJECT_GETTER(496, get_HTMLElement_offset_parent, margen_html_element_offset_parent, LONG, CLASS_Element, read_object_or_fail)
+SETTER_IN_PYTHON(496, set_HTMLElement_offset_parent)
+GETTER_OR_ERROR(497, get_HTMLElement_offset_top, margen_html_element_offset_top, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(497, set_HTMLElement_offset_top)
+GETTER_OR_ERROR(498, get_HTMLElement_offset_left, margen_html_element_offset_left, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(498, set_HTMLElement_offset_left)
+GETTER_OR_ERROR(499, get_HTMLElement_offset_width, margen_html_element_offset_width, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(499, set_HTMLElement_offset_width)
+GETTER_OR_ERROR(500, get_HTMLElement_offset_height, margen_html_element_offset_height, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(500, set_HTMLElement_offset_height)
 
 // HTMLAnchorElement
-GETTER_OR_ERROR(500, get_HTMLAnchorElement_attribution_source_id, margen_html_anchor_element_attribution_source_id, QUICK, uint32_t, from_integer)
-SETTER(501, set_HTMLAnchorElement_attribution_source_id, margen_html_anchor_element_set_attribution_source_id, QUICK, int64_t, take_integer, (uint32_t))
-GETTER_OR_ERROR(502, get_HTMLAnchorElement_attribution_destination, margen_html_anchor_element_attribution_destination, QUICK, margen_string, from_text)
-SETTER(503, set_HTMLAnchorElement_attribution_destination, margen_html_anchor_element_set_attribution_destination, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(504, get_HTMLAnchorElement_attribution_source_nonce, margen_html_anchor_element_attribution_source_nonce, QUICK, margen_string, from_text)
-SETTER(505, set_HTMLAnchorElement_attribution_source_nonce, margen_html_anchor_element_set_attribution_source_nonce, QUICK, margen_str, take_text, )
-GETTER(506, get_HTMLAnchorElement_charset, margen_html_anchor_element_charset, QUICK, margen_string, from_text)
-SETTER(507, set_HTMLAnchorElement_charset, margen_html_anchor_element_set_charset, QUICK, margen_str, take_text, )
-GETTER(508, get_HTMLAnchorElement_coords, margen_html_anchor_element_coords, QUICK, margen_string, from_text)
-SETTER(509, set_HTMLAnchorElement_coords, margen_html_anchor_element_set_coords, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(510, get_HTMLAnchorElement_download, margen_html_anchor_element_download, QUICK, margen_string, from_text)
-SETTER(511, set_HTMLAnchorElement_download, margen_html_anchor_element_set_download, QUICK, margen_str, take_text, )
-GETTER(512, get_HTMLAnchorElement_hreflang, margen_html_anchor_element_hreflang, QUICK, margen_string, from_text)
-SETTER(513, set_HTMLAnchorElement_hreflang, margen_html_anchor_element_set_hreflang, QUICK, margen_str, take_text, )
-GETTER(514, get_HTMLAnchorElement_name, margen_html_anchor_element_name, QUICK, margen_string, from_text)
-SETTER(515, set_HTMLAnchorElement_name, margen_html_anchor_element_set_name, QUICK, margen_str, take_text, )
-GETTER(516, get_HTMLAnchorElement_ping, margen_html_anchor_element_ping, QUICK, margen_string, from_text)
-SETTER(517, set_HTMLAnchorElement_ping, margen_html_anchor_element_set_ping, QUICK, margen_str, take_text, )
-GETTER(518, get_HTMLAnchorElement_rel, margen_html_anchor_element_rel, QUICK, margen_string, from_text)
-SETTER(519, set_HTMLAnchorElement_rel, margen_html_anchor_element_set_rel, QUICK, margen_str, take_text, )
-GETTER(520, get_HTMLAnchorElement_rev, margen_html_anchor_element_rev, QUICK, margen_string, from_text)
-SETTER(521, set_HTMLAnchorElement_rev, margen_html_anchor_element_set_rev, QUICK, margen_str, take_text, )
-GETTER(522, get_HTMLAnchorElement_shape, margen_html_anchor_element_shape, QUICK, margen_string, from_text)
-SETTER(523, set_HTMLAnchorElement_shape, margen_html_anchor_element_set_shape, QUICK, margen_str, take_text, )
-GETTER(524, get_HTMLAnchorElement_type, margen_html_anchor_element_type, QUICK, margen_string, from_text)
-SETTER(525, set_HTMLAnchorElement_type, margen_html_anchor_element_set_type, QUICK, margen_str, take_text, )
-GETTER(526, get_HTMLAnchorElement_text, margen_html_anchor_element_text, LONG, margen_string, from_text)
-SETTER(527, set_HTMLAnchorElement_text, margen_html_anchor_element_set_text, LONG, margen_str, take_text, )
-OBJECT_GETTER(528, get_HTMLAnchorElement_rel_list, margen_html_anchor_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(528, set_HTMLAnchorElement_rel_list)
-GETTER(529, get_HTMLAnchorElement_referrer_policy, margen_html_anchor_element_referrer_policy, QUICK, margen_string, from_text)
-SETTER(530, set_HTMLAnchorElement_referrer_policy, margen_html_anchor_element_set_referrer_policy, QUICK, margen_str, take_text, )
-GETTER(531, get_HTMLAnchorElement_origin, margen_html_anchor_element_origin, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(531, set_HTMLAnchorElement_origin)
-GETTER(532, get_HTMLAnchorElement_protocol, margen_html_anchor_element_protocol, QUICK, margen_string, from_text)
-SETTER(533, set_HTMLAnchorElement_protocol, margen_html_anchor_element_set_protocol, QUICK, margen_str, take_text, )
-GETTER(534, get_HTMLAnchorElement_username, margen_html_anchor_element_username, QUICK, margen_string, from_text)
-SETTER(535, set_HTMLAnchorElement_username, margen_html_anchor_element_set_username, QUICK, margen_str, take_text, )
-GETTER(536, get_HTMLAnchorElement_password, margen_html_anchor_element_password, QUICK, margen_string, from_text)
-SETTER(537, set_HTMLAnchorElement_password, margen_html_anchor_element_set_password, QUICK, margen_str, take_text, )
-GETTER(538, get_HTMLAnchorElement_host, margen_html_anchor_element_host, QUICK, margen_string, from_text)
-SETTER(539, set_HTMLAnchorElement_host, margen_html_anchor_element_set_host, QUICK, margen_str, take_text, )
-GETTER(540, get_HTMLAnchorElement_hostname, margen_html_anchor_element_hostname, QUICK, margen_string, from_text)
-SETTER(541, set_HTMLAnchorElement_hostname, margen_html_anchor_element_set_hostname, QUICK, margen_str, take_text, )
-GETTER(542, get_HTMLAnchorElement_port, margen_html_anchor_element_port, QUICK, margen_string, from_text)
-SETTER(543, set_HTMLAnchorElement_port, margen_html_anchor_element_set_port, QUICK, margen_str, take_text, )
-GETTER(544, get_HTMLAnchorElement_pathname, margen_html_anchor_element_pathname, QUICK, margen_string, from_text)
-SETTER(545, set_HTMLAnchorElement_pathname, margen_html_anchor_element_set_pathname, QUICK, margen_str, take_text, )
-GETTER(546, get_HTMLAnchorElement_search, margen_html_anchor_element_search, QUICK, margen_string, from_text)
-SETTER(547, set_HTMLAnchorElement_search, margen_html_anchor_element_set_search, QUICK, margen_str, take_text, )
-GETTER(548, get_HTMLAnchorElement_hash, margen_html_anchor_element_hash, QUICK, margen_string, from_text)
-SETTER(549, set_HTMLAnchorElement_hash, margen_html_anchor_element_set_hash, QUICK, margen_str, take_text, )
-GETTER(550, get_HTMLAnchorElement_href, margen_html_anchor_element_href, QUICK, margen_string, from_text)
-SETTER(551, set_HTMLAnchorElement_href, margen_html_anchor_element_set_href, QUICK, margen_str, take_text, )
-GETTER(552, get_HTMLAnchorElement_target, margen_html_anchor_element_target, QUICK, margen_string, from_text)
-SETTER(553, set_HTMLAnchorElement_target, margen_html_anchor_element_set_target, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(501, get_HTMLAnchorElement_attribution_source_id, margen_html_anchor_element_attribution_source_id, QUICK, uint32_t, from_integer)
+SETTER(502, set_HTMLAnchorElement_attribution_source_id, margen_html_anchor_element_set_attribution_source_id, QUICK, int64_t, take_integer, (uint32_t))
+GETTER_OR_ERROR(503, get_HTMLAnchorElement_attribution_destination, margen_html_anchor_element_attribution_destination, QUICK, margen_string, from_text)
+SETTER(504, set_HTMLAnchorElement_attribution_destination, margen_html_anchor_element_set_attribution_destination, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(505, get_HTMLAnchorElement_attribution_source_nonce, margen_html_anchor_element_attribution_source_nonce, QUICK, margen_string, from_text)
+SETTER(506, set_HTMLAnchorElement_attribution_source_nonce, margen_html_anchor_element_set_attribution_source_nonce, QUICK, margen_str, take_text, )
+GETTER(507, get_HTMLAnchorElement_charset, margen_html_anchor_element_charset, QUICK, margen_string, from_text)
+SETTER(508, set_HTMLAnchorElement_charset, margen_html_anchor_element_set_charset, QUICK, margen_str, take_text, )
+GETTER(509, get_HTMLAnchorElement_coords, margen_html_anchor_element_coords, QUICK, margen_string, from_text)
+SETTER(510, set_HTMLAnchorElement_coords, margen_html_anchor_element_set_coords, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(511, get_HTMLAnchorElement_download, margen_html_anchor_element_download, QUICK, margen_string, from_text)
+SETTER(512, set_HTMLAnchorElement_download, margen_html_anchor_element_set_download, QUICK, margen_str, take_text, )
+GETTER(513, get_HTMLAnchorElement_hreflang, margen_html_anchor_element_hreflang, QUICK, margen_string, from_text)
+SETTER(514, set_HTMLAnchorElement_hreflang, margen_html_anchor_element_set_hreflang, QUICK, margen_str, take_text, )
+GETTER(515, get_HTMLAnchorElement_name, margen_html_anchor_element_name, QUICK, margen_string, from_text)
+SETTER(516, set_HTMLAnchorElement_name, margen_html_anchor_element_set_name, QUICK, margen_str, take_text, )
+GETTER(517, get_HTMLAnchorElement_ping, margen_html_anchor_element_ping, QUICK, margen_string, from_text)
+SETTER(518, set_HTMLAnchorElement_ping, margen_html_anchor_element_set_ping, QUICK, margen_str, take_text, )
+GETTER(519, get_HTMLAnchorElement_rel, margen_html_anchor_element_rel, QUICK, margen_string, from_text)
+SETTER(520, set_HTMLAnchorElement_rel, margen_html_anchor_element_set_rel, QUICK, margen_str, take_text, )
+GETTER(521, get_HTMLAnchorElement_rev, margen_html_anchor_element_rev, QUICK, margen_string, from_text)
+SETTER(522, set_HTMLAnchorElement_rev, margen_html_anchor_element_set_rev, QUICK, margen_str, take_text, )
+GETTER(523, get_HTMLAnchorElement_shape, margen_html_anchor_element_shape, QUICK, margen_string, from_text)
+SETTER(524, set_HTMLAnchorElement_shape, margen_html_anchor_element_set_shape, QUICK, margen_str, take_text, )
+GETTER(525, get_HTMLAnchorElement_type, margen_html_anchor_element_type, QUICK, margen_string, from_text)
+SETTER(526, set_HTMLAnchorElement_type, margen_html_anchor_element_set_type, QUICK, margen_str, take_text, )
+GETTER(527, get_HTMLAnchorElement_text, margen_html_anchor_element_text, LONG, margen_string, from_text)
+SETTER(528, set_HTMLAnchorElement_text, margen_html_anchor_element_set_text, LONG, margen_str, take_text, )
+OBJECT_GETTER(529, get_HTMLAnchorElement_rel_list, margen_html_anchor_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(529, set_HTMLAnchorElement_rel_list)
+GETTER(530, get_HTMLAnchorElement_referrer_policy, margen_html_anchor_element_referrer_policy, QUICK, margen_string, from_text)
+SETTER(531, set_HTMLAnchorElement_referrer_policy, margen_html_anchor_element_set_referrer_policy, QUICK, margen_str, take_text, )
+GETTER(532, get_HTMLAnchorElement_origin, margen_html_anchor_element_origin, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(532, set_HTMLAnchorElement_origin)
+GETTER(533, get_HTMLAnchorElement_protocol, margen_html_anchor_element_protocol, QUICK, margen_string, from_text)
+SETTER(534, set_HTMLAnchorElement_protocol, margen_html_anchor_element_set_protocol, QUICK, margen_str, take_text, )
+GETTER(535, get_HTMLAnchorElement_username, margen_html_anchor_element_username, QUICK, margen_string, from_text)
+SETTER(536, set_HTMLAnchorElement_username, margen_html_anchor_element_set_username, QUICK, margen_str, take_text, )
+GETTER(537, get_HTMLAnchorElement_password, margen_html_anchor_element_password, QUICK, margen_string, from_text)
+SETTER(538, set_HTMLAnchorElement_password, margen_html_anchor_element_set_password, QUICK, margen_str, take_text, )
+GETTER(539, get_HTMLAnchorElement_host, margen_html_anchor_element_host, QUICK, margen_string, from_text)
+SETTER(540, set_HTMLAnchorElement_host, margen_html_anchor_element_set_host, QUICK, margen_str, take_text, )
+GETTER(541, get_HTMLAnchorElement_hostname, margen_html_anchor_element_hostname, QUICK, margen_string, from_text)
+SETTER(542, set_HTMLAnchorElement_hostname, margen_html_anchor_element_set_hostname, QUICK, margen_str, take_text, )
+GETTER(543, get_HTMLAnchorElement_port, margen_html_anchor_element_port, QUICK, margen_string, from_text)
+SETTER(544, set_HTMLAnchorElement_port, margen_html_anchor_element_set_port, QUICK, margen_str, take_text, )
+GETTER(545, get_HTMLAnchorElement_pathname, margen_html_anchor_element_pathname, QUICK, margen_string, from_text)
+SETTER(546, set_HTMLAnchorElement_pathname, margen_html_anchor_element_set_pathname, QUICK, margen_str, take_text, )
+GETTER(547, get_HTMLAnchorElement_search, margen_html_anchor_element_search, QUICK, margen_string, from_text)
+SETTER(548, set_HTMLAnchorElement_search, margen_html_anchor_element_set_search, QUICK, margen_str, take_text, )
+GETTER(549, get_HTMLAnchorElement_hash, margen_html_anchor_element_hash, QUICK, margen_string, from_text)
+SETTER(550, set_HTMLAnchorElement_hash, margen_html_anchor_element_set_hash, QUICK, margen_str, take_text, )
+GETTER(551, get_HTMLAnchorElement_href, margen_html_anchor_element_href, QUICK, margen_string, from_text)
+SETTER(552, set_HTMLAnchorElement_href, margen_html_anchor_element_set_href, QUICK, margen_str, take_text, )
+GETTER(553, get_HTMLAnchorElement_target, margen_html_anchor_element_target, QUICK, margen_string, from_text)
+SETTER(554, set_HTMLAnchorElement_target, margen_html_anchor_element_set_target, QUICK, margen_str, take_text, )
 
 // HTMLAreaElement
-GETTER(554, get_HTMLAreaElement_alt, margen_html_area_element_alt, QUICK, margen_string, from_text)
-SETTER(555, set_HTMLAreaElement_alt, margen_html_area_element_set_alt, QUICK, margen_str, take_text, )
-GETTER(556, get_HTMLAreaElement_coords, margen_html_area_element_coords, QUICK, margen_string, from_text)
-SETTER(557, set_HTMLAreaElement_coords, margen_html_area_element_set_coords, QUICK, margen_str, take_text, )
-GETTER(558, get_HTMLAreaElement_no_href, margen_html_area_element_no_href, QUICK, bool, from_flag)
-SETTER(559, set_HTMLAreaElement_no_href, margen_html_area_element_set_no_href, QUICK, bool, take_flag, )
-GETTER(560, get_HTMLAreaElement_ping, margen_html_area_element_ping, QUICK, margen_string, from_text)
-SETTER(561, set_HTMLAreaElement_ping, margen_html_area_element_set_ping, QUICK, margen_str, take_text, )
-GETTER(562, get_HTMLAreaElement_rel, margen_html_area_element_rel, QUICK, margen_string, from_text)
-SETTER(563, set_HTMLAreaElement_rel, margen_html_area_element_set_rel, QUICK, margen_str, take_text, )
-GETTER(564, get_HTMLAreaElement_shape, margen_html_area_element_shape, QUICK, margen_string, from_text)
-SETTER(565, set_HTMLAreaElement_shape, margen_html_area_element_set_shape, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(566, get_HTMLAreaElement_download, margen_html_area_element_download, QUICK, margen_string, from_text)
-SETTER(567, set_HTMLAreaElement_download, margen_html_area_element_set_download, QUICK, margen_str, take_text, )
-GETTER(568, get_HTMLAreaElement_referrer_policy, margen_html_area_element_referrer_policy, QUICK, margen_string, from_text)
-SETTER(569, set_HTMLAreaElement_referrer_policy, margen_html_area_element_set_referrer_policy, QUICK, margen_str, take_text, )
-OBJECT_GETTER(570, get_HTMLAreaElement_rel_list, margen_html_area_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(570, set_HTMLAreaElement_rel_list)
-GETTER(571, get_HTMLAreaElement_origin, margen_html_area_element_origin, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(571, set_HTMLAreaElement_origin)
-GETTER(572, get_HTMLAreaElement_protocol, margen_html_area_element_protocol, QUICK, margen_string, from_text)
-SETTER(573, set_HTMLAreaElement_protocol, margen_html_area_element_set_protocol, QUICK, margen_str, take_text, )
-GETTER(574, get_HTMLAreaElement_username, margen_html_area_element_username, QUICK, margen_string, from_text)
-SETTER(575, set_HTMLAreaElement_username, margen_html_area_element_set_username, QUICK, margen_str, take_text, )
-GETTER(576, get_HTMLAreaElement_password, margen_html_area_element_password, QUICK, margen_string, from_text)
-SETTER(577, set_HTMLAreaElement_password, margen_html_area_element_set_password, QUICK, margen_str, take_text, )
-GETTER(578, get_HTMLAreaElement_host, margen_html_area_element_host, QUICK, margen_string, from_text)
-SETTER(579, set_HTMLAreaElement_host, margen_html_area_element_set_host, QUICK, margen_str, take_text, )
-GETTER(580, get_HTMLAreaElement_hostname, margen_html_area_element_hostname, QUICK, margen_string, from_text)
-SETTER(581, set_HTMLAreaElement_hostname, margen_html_area_element_set_hostname, QUICK, margen_str, take_text, )
-GETTER(582, get_HTMLAreaElement_port, margen_html_area_element_port, QUICK, margen_string, from_text)
-SETTER(583, set_HTMLAreaElement_port, margen_html_area_element_set_port, QUICK, margen_str, take_text, )
-GETTER(584, get_HTMLAreaElement_pathname, margen_html_area_element_pathname, QUICK, margen_string, from_text)
-SETTER(585, set_HTMLAreaElement_pathname, margen_html_area_element_set_pathname, QUICK, margen_str, take_text, )
-GETTER(586, get_HTMLAreaElement_search, margen_html_area_element_search, QUICK, margen_string, from_text)
-SETTER(587, set_HTMLAreaElement_search, margen_html_area_element_set_search, QUICK, margen_str, take_text, )
-GETTER(588, get_HTMLAreaElement_hash, margen_html_area_element_hash, QUICK, margen_string, from_text)
-SETTER(589, set_HTMLAreaElement_hash, margen_html_area_element_set_hash, QUICK, margen_str, take_text, )
-GETTER(590, get_HTMLAreaElement_href, margen_html_area_element_href, QUICK, margen_string, from_text)
-SETTER(591, set_HTMLAreaElement_href, margen_html_area_element_set_href, QUICK, margen_str, take_text, )
-GETTER(592, get_HTMLAreaElement_target, margen_html_area_element_target, QUICK, margen_string, from_text)
-SETTER(593, set_HTMLAreaElement_target, margen_html_area_element_set_target, QUICK, margen_str, take_text, )
+GETTER(555, get_HTMLAreaElement_alt, margen_html_area_element_alt, QUICK, margen_string, from_text)
+SETTER(556, set_HTMLAreaElement_alt, margen_html_area_element_set_alt, QUICK, margen_str, take_text, )
+GETTER(557, get_HTMLAreaElement_coords, margen_html_area_element_coords, QUICK, margen_string, from_text)
+SETTER(558, set_HTMLAreaElement_coords, margen_html_area_element_set_coords, QUICK, margen_str, take_text, )
+GETTER(559, get_HTMLAreaElement_no_href, margen_html_area_element_no_href, QUICK, bool, from_flag)
+SETTER(560, set_HTMLAreaElement_no_href, margen_html_area_element_set_no_href, QUICK, bool, take_flag, )
+GETTER(561, get_HTMLAreaElement_ping, margen_html_area_element_ping, QUICK, margen_string, from_text)
+SETTER(562, set_HTMLAreaElement_ping, margen_html_area_element_set_ping, QUICK, margen_str, take_text, )
+GETTER(563, get_HTMLAreaElement_rel, margen_html_area_element_rel, QUICK, margen_string, from_text)
+SETTER(564, set_HTMLAreaElement_rel, margen_html_area_element_set_rel, QUICK, margen_str, take_text, )
+GETTER(565, get_HTMLAreaElement_shape, margen_html_area_element_shape, QUICK, margen_string, from_text)
+SETTER(566, set_HTMLAreaElement_shape, margen_html_area_element_set_shape, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(567, get_HTMLAreaElement_download, margen_html_area_element_download, QUICK, margen_string, from_text)
+SETTER(568, set_HTMLAreaElement_download, margen_html_area_element_set_download, QUICK, margen_str, take_text, )
+GETTER(569, get_HTMLAreaElement_referrer_policy, margen_html_area_element_referrer_policy, QUICK, margen_string, from_text)
+SETTER(570, set_HTMLAreaElement_referrer_policy, margen_html_area_element_set_referrer_policy, QUICK, margen_str, take_text, )
+OBJECT_GETTER(571, get_HTMLAreaElement_rel_list, margen_html_area_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(571, set_HTMLAreaElement_rel_list)
+GETTER(572, get_HTMLAreaElement_origin, margen_html_area_element_origin, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(572, set_HTMLAreaElement_origin)
+GETTER(573, get_HTMLAreaElement_protocol, margen_html_area_element_protocol, QUICK, margen_string, from_text)
+SETTER(574, set_HTMLAreaElement_protocol, margen_html_area_element_set_protocol, QUICK, margen_str, take_text, )
+GETTER(575, get_HTMLAreaElement_username, margen_html_area_element_username, QUICK, margen_string, from_text)
+SETTER(576, set_HTMLAreaElement_username, margen_html_area_element_set_username, QUICK, margen_str, take_text, )
+GETTER(577, get_HTMLAreaElement_password, margen_html_area_element_password, QUICK, margen_string, from_text)
+SETTER(578, set_HTMLAreaElement_password, margen_html_area_element_set_password, QUICK, margen_str, take_text, )
+GETTER(579, get_HTMLAreaElement_host, margen_html_area_element_host, QUICK, margen_string, from_text)
+SETTER(580, set_HTMLAreaElement_host, margen_html_area_element_set_host, QUICK, margen_str, take_text, )
+GETTER(581, get_HTMLAreaElement_hostname, margen_html_area_element_hostname, QUICK, margen_string, from_text)
+SETTER(582, set_HTMLAreaElement_hostname, margen_html_area_element_set_hostname, QUICK, margen_str, take_text, )
+GETTER(583, get_HTMLAreaElement_port, margen_html_area_element_port, QUICK, margen_string, from_text)
+SETTER(584, set_HTMLAreaElement_port, margen_html_area_element_set_port, QUICK, margen_str, take_text, )
+GETTER(585, get_HTMLAreaElement_pathname, margen_html_area_element_pathname, QUICK, margen_string, from_text)
+SETTER(586, set_HTMLAreaElement_pathname, margen_html_area_element_set_pathname, QUICK, margen_str, take_text, )
+GETTER(587, get_HTMLAreaElement_search, margen_html_area_element_search, QUICK, margen_string, from_text)
+SETTER(588, set_HTMLAreaElement_search, margen_html_area_element_set_search, QUICK, margen_str, take_text, )
+GETTER(589, get_HTMLAreaElement_hash, margen_html_area_element_hash, QUICK, margen_string, from_text)
+SETTER(590, set_HTMLAreaElement_hash, margen_html_area_element_set_hash, QUICK, margen_str, take_text, )
+GETTER(591, get_HTMLAreaElement_href, margen_html_area_element_href, QUICK, margen_string, from_text)
+SETTER(592, set_HTMLAreaElement_href, margen_html_area_element_set_href, QUICK, margen_str, take_text, )
+GETTER(593, get_HTMLAreaElement_target, margen_html_area_element_target, QUICK, margen_string, from_text)
+SETTER(594, set_HTMLAreaElement_target, margen_html_area_element_set_target, QUICK, margen_str, take_text, )
 
 // HTMLBRElement
-GETTER(594, get_HTMLBRElement_clear, margen_htmlbr_element_get_clear, QUICK, margen_string, from_text)
-SETTER(595, set_HTMLBRElement_clear, margen_htmlbr_element_set_clear, QUICK, margen_str, take_text, )
+GETTER(595, get_HTMLBRElement_clear, margen_htmlbr_element_get_clear, QUICK, margen_string, from_text)
+SETTER(596, set_HTMLBRElement_clear, margen_htmlbr_element_set_clear, QUICK, margen_str, take_text, )
 
 // HTMLBaseElement
-GETTER(596, get_HTMLBaseElement_href, margen_html_base_element_href, QUICK, margen_string, from_text)
-SETTER(597, set_HTMLBaseElement_href, margen_html_base_element_set_href, QUICK, margen_str, take_text, )
-GETTER(598, get_HTMLBaseElement_target, margen_html_base_element_target, QUICK, margen_string, from_text)
-SETTER(599, set_HTMLBaseElement_target, margen_html_base_element_set_target, QUICK, margen_str, take_text, )
+GETTER(597, get_HTMLBaseElement_href, margen_html_base_element_href, QUICK, margen_string, from_text)
+SETTER(598, set_HTMLBaseElement_href, margen_html_base_element_set_href, QUICK, margen_str, take_text, )
+GETTER(599, get_HTMLBaseElement_target, margen_html_base_element_target, QUICK, margen_string, from_text)
+SETTER(600, set_HTMLBaseElement_target, margen_html_base_element_set_target, QUICK, margen_str, take_text, )
 
 // HTMLBodyElement
-GETTER(600, get_HTMLBodyElement_a_link, margen_html_body_element_a_link, QUICK, margen_string, from_text)
-SETTER(601, set_HTMLBodyElement_a_link, margen_html_body_element_set_a_link, QUICK, margen_str, take_text_or_empty, )
-GETTER(602, get_HTMLBodyElement_background, margen_html_body_element_background, QUICK, margen_string, from_text)
-SETTER(603, set_HTMLBodyElement_background, margen_html_body_element_set_background, QUICK, margen_str, take_text, )
-GETTER(604, get_HTMLBodyElement_bg_color, margen_html_body_element_bg_color, QUICK, margen_string, from_text)
-SETTER(605, set_HTMLBodyElement_bg_color, margen_html_body_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
-GETTER(606, get_HTMLBodyElement_link, margen_html_body_element_link, QUICK, margen_string, from_text)
-SETTER(607, set_HTMLBodyElement_link, margen_html_body_element_set_link, QUICK, margen_str, take_text_or_empty, )
-GETTER(608, get_HTMLBodyElement_text, margen_html_body_element_text, LONG, margen_string, from_text)
-SETTER(609, set_HTMLBodyElement_text, margen_html_body_element_set_text, LONG, margen_str, take_text_or_empty, )
-GETTER(610, get_HTMLBodyElement_v_link, margen_html_body_element_v_link, QUICK, margen_string, from_text)
-SETTER(611, set_HTMLBodyElement_v_link, margen_html_body_element_set_v_link, QUICK, margen_str, take_text_or_empty, )
+GETTER(601, get_HTMLBodyElement_a_link, margen_html_body_element_a_link, QUICK, margen_string, from_text)
+SETTER(602, set_HTMLBodyElement_a_link, margen_html_body_element_set_a_link, QUICK, margen_str, take_text_or_empty, )
+GETTER(603, get_HTMLBodyElement_background, margen_html_body_element_background, QUICK, margen_string, from_text)
+SETTER(604, set_HTMLBodyElement_background, margen_html_body_element_set_background, QUICK, margen_str, take_text, )
+GETTER(605, get_HTMLBodyElement_bg_color, margen_html_body_element_bg_color, QUICK, margen_string, from_text)
+SETTER(606, set_HTMLBodyElement_bg_color, margen_html_body_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
+GETTER(607, get_HTMLBodyElement_link, margen_html_body_element_link, QUICK, margen_string, from_text)
+SETTER(608, set_HTMLBodyElement_link, margen_html_body_element_set_link, QUICK, margen_str, take_text_or_empty, )
+GETTER(609, get_HTMLBodyElement_text, margen_html_body_element_text, LONG, margen_string, from_text)
+SETTER(610, set_HTMLBodyElement_text, margen_html_body_element_set_text, LONG, margen_str, take_text_or_empty, )
+GETTER(611, get_HTMLBodyElement_v_link, margen_html_body_element_v_link, QUICK, margen_string, from_text)
+SETTER(612, set_HTMLBodyElement_v_link, margen_html_body_element_set_v_link, QUICK, margen_str, take_text_or_empty, )
 
 // HTMLButtonElement
-GETTER(612, get_HTMLButtonElement_disabled, margen_html_button_element_disabled, QUICK, bool, from_flag)
-SETTER(613, set_HTMLButtonElement_disabled, margen_html_button_element_set_disabled, QUICK, bool, take_flag, )
-OBJECT_GETTER(614, get_HTMLButtonElement_form, margen_html_button_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(614, set_HTMLButtonElement_form)
-GETTER(615, get_HTMLButtonElement_form_action, margen_html_button_element_form_action, QUICK, margen_string, from_text)
-SETTER(616, set_HTMLButtonElement_form_action, margen_html_button_element_set_form_action, QUICK, margen_str, take_text, )
-GETTER(617, get_HTMLButtonElement_form_enctype, margen_html_button_element_form_enctype, QUICK, margen_string, from_text)
-SETTER(618, set_HTMLButtonElement_form_enctype, margen_html_button_element_set_form_enctype, QUICK, margen_str, take_text, )
-GETTER(619, get_HTMLButtonElement_form_method, margen_html_button_element_form_method, QUICK, margen_string, from_text)
-SETTER(620, set_HTMLButtonElement_form_method, margen_html_button_element_set_form_method, QUICK, margen_str, take_text, )
-GETTER(621, get_HTMLButtonElement_type, margen_html_button_element_type, QUICK, margen_string, from_text)
-SETTER(622, set_HTMLButtonElement_type, margen_html_button_element_set_type, QUICK, margen_str, take_text, )
-GETTER(623, get_HTMLButtonElement_form_no_validate, margen_html_button_element_form_no_validate, QUICK, bool, from_flag)
-SETTER(624, set_HTMLButtonElement_form_no_validate, margen_html_button_element_set_form_no_validate, QUICK, bool, take_flag, )
-GETTER(625, get_HTMLButtonElement_form_target, margen_html_button_element_form_target, QUICK, margen_string, from_text)
-SETTER(626, set_HTMLButtonElement_form_target, margen_html_button_element_set_form_target, QUICK, margen_str, take_text, )
-GETTER(627, get_HTMLButtonElement_name, margen_html_button_element_name, QUICK, margen_string, from_text)
-SETTER(628, set_HTMLButtonElement_name, margen_html_button_element_set_name, QUICK, margen_str, take_text, )
-GETTER(629, get_HTMLButtonElement_value, margen_html_button_element_value, QUICK, margen_string, from_text)
-SETTER(630, set_HTMLButtonElement_value, margen_html_button_element_set_value, QUICK, margen_str, take_text, )
-OBJECT_GETTER(631, get_HTMLButtonElement_command_for_element, margen_html_button_element_command_for_element, QUICK, CLASS_Element, read_object_or_fail)
-SETTER_IN_PYTHON(631, set_HTMLButtonElement_command_for_element)
-GETTER_OR_ERROR(632, get_HTMLButtonElement_command, margen_html_button_element_command, QUICK, margen_string, from_text)
-SETTER(633, set_HTMLButtonElement_command, margen_html_button_element_set_command, QUICK, margen_str, take_text, )
-GETTER(634, get_HTMLButtonElement_will_validate, margen_html_button_element_will_validate, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(634, set_HTMLButtonElement_will_validate)
-OBJECT_GETTER(635, get_HTMLButtonElement_validity, margen_html_button_element_validity, QUICK, CLASS_ValidityState, read_object)
-SETTER_IN_PYTHON(635, set_HTMLButtonElement_validity)
-GETTER(636, get_HTMLButtonElement_validation_message, margen_html_button_element_validation_message, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(636, set_HTMLButtonElement_validation_message)
+GETTER(613, get_HTMLButtonElement_disabled, margen_html_button_element_disabled, QUICK, bool, from_flag)
+SETTER(614, set_HTMLButtonElement_disabled, margen_html_button_element_set_disabled, QUICK, bool, take_flag, )
+OBJECT_GETTER(615, get_HTMLButtonElement_form, margen_html_button_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(615, set_HTMLButtonElement_form)
+GETTER(616, get_HTMLButtonElement_form_action, margen_html_button_element_form_action, QUICK, margen_string, from_text)
+SETTER(617, set_HTMLButtonElement_form_action, margen_html_button_element_set_form_action, QUICK, margen_str, take_text, )
+GETTER(618, get_HTMLButtonElement_form_enctype, margen_html_button_element_form_enctype, QUICK, margen_string, from_text)
+SETTER(619, set_HTMLButtonElement_form_enctype, margen_html_button_element_set_form_enctype, QUICK, margen_str, take_text, )
+GETTER(620, get_HTMLButtonElement_form_method, margen_html_button_element_form_method, QUICK, margen_string, from_text)
+SETTER(621, set_HTMLButtonElement_form_method, margen_html_button_element_set_form_method, QUICK, margen_str, take_text, )
+GETTER(622, get_HTMLButtonElement_type, margen_html_button_element_type, QUICK, margen_string, from_text)
+SETTER(623, set_HTMLButtonElement_type, margen_html_button_element_set_type, QUICK, margen_str, take_text, )
+GETTER(624, get_HTMLButtonElement_form_no_validate, margen_html_button_element_form_no_validate, QUICK, bool, from_flag)
+SETTER(625, set_HTMLButtonElement_form_no_validate, margen_html_button_element_set_form_no_validate, QUICK, bool, take_flag, )
+GETTER(626, get_HTMLButtonElement_form_target, margen_html_button_element_form_target, QUICK, margen_string, from_text)
+SETTER(627, set_HTMLButtonElement_form_target, margen_html_button_element_set_form_target, QUICK, margen_str, take_text, )
+GETTER(628, get_HTMLButtonElement_name, margen_html_button_element_name, QUICK, margen_string, from_text)
+SETTER(629, set_HTMLButtonElement_name, margen_html_button_element_set_name, QUICK, margen_str, take_text, )
+GETTER(630, get_HTMLButtonElement_value, margen_html_button_element_value, QUICK, margen_string, from_text)
+SETTER(631, set_HTMLButtonElement_value, margen_html_button_element_set_value, QUICK, margen_str, take_text, )
+OBJECT_GETTER(632, get_HTMLButtonElement_command_for_element, margen_html_button_element_command_for_element, QUICK, CLASS_Element, read_object_or_fail)
+SETTER_IN_PYTHON(632, set_HTMLButtonElement_command_for_element)
+GETTER_OR_ERROR(633, get_HTMLButtonElement_command, margen_html_button_element_command, QUICK, margen_string, from_text)
+SETTER(634, set_HTMLButtonElement_command, margen_html_button_element_set_command, QUICK, margen_str, take_text, )
+GETTER(635, get_HTMLButtonElement_will_validate, margen_html_button_element_will_validate, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(635, set_HTMLButtonElement_will_validate)
+OBJECT_GETTER(636, get_HTMLButtonElement_validity, margen_html_button_element_validity, QUICK, CLASS_ValidityState, read_object)
+SETTER_IN_PYTHON(636, set_HTMLButtonElement_validity)
+GETTER(637, get_HTMLButtonElement_validation_message, margen_html_button_element_validation_message, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(637, set_HTMLButtonElement_validation_message)
 
 static PyObject *call_HTMLButtonElement_check_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[637]))
-        return call_in_python(&members[637], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[638]))
+        return call_in_python(&members[638], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(637, margen_html_button_element_check_validity)(address(self), &result);
+    margen_status status = FUNCTION(638, margen_html_button_element_check_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_HTMLButtonElement_report_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[638]))
-        return call_in_python(&members[638], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[639]))
+        return call_in_python(&members[639], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(638, margen_html_button_element_report_validity)(address(self), &result);
+    margen_status status = FUNCTION(639, margen_html_button_element_report_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -4665,84 +4703,84 @@ static PyObject *call_HTMLButtonElement_report_validity(PyObject *self, PyObject
 static PyObject *call_HTMLButtonElement_set_custom_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[639]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[639], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[640]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[640], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(639, margen_html_button_element_set_custom_validity)(address(self), a0);
+    margen_status status = FUNCTION(640, margen_html_button_element_set_custom_validity)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(640, get_HTMLButtonElement_labels, margen_html_button_element_labels, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(640, set_HTMLButtonElement_labels)
-OBJECT_GETTER(641, get_HTMLButtonElement_popover_target_element, margen_html_button_element_popover_target_element, QUICK, CLASS_Element, read_object_or_fail)
-SETTER_IN_PYTHON(641, set_HTMLButtonElement_popover_target_element)
-GETTER_OR_ERROR(642, get_HTMLButtonElement_popover_target_action, margen_html_button_element_popover_target_action, QUICK, margen_string, from_text)
-SETTER(643, set_HTMLButtonElement_popover_target_action, margen_html_button_element_set_popover_target_action, QUICK, margen_str, take_text, )
+OBJECT_GETTER(641, get_HTMLButtonElement_labels, margen_html_button_element_labels, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(641, set_HTMLButtonElement_labels)
+OBJECT_GETTER(642, get_HTMLButtonElement_popover_target_element, margen_html_button_element_popover_target_element, QUICK, CLASS_Element, read_object_or_fail)
+SETTER_IN_PYTHON(642, set_HTMLButtonElement_popover_target_element)
+GETTER_OR_ERROR(643, get_HTMLButtonElement_popover_target_action, margen_html_button_element_popover_target_action, QUICK, margen_string, from_text)
+SETTER(644, set_HTMLButtonElement_popover_target_action, margen_html_button_element_set_popover_target_action, QUICK, margen_str, take_text, )
 
 // HTMLDListElement
-GETTER(644, get_HTMLDListElement_compact, margen_htmld_list_element_compact, QUICK, bool, from_flag)
-SETTER(645, set_HTMLDListElement_compact, margen_htmld_list_element_set_compact, QUICK, bool, take_flag, )
+GETTER(645, get_HTMLDListElement_compact, margen_htmld_list_element_compact, QUICK, bool, from_flag)
+SETTER(646, set_HTMLDListElement_compact, margen_htmld_list_element_set_compact, QUICK, bool, take_flag, )
 
 // HTMLDataElement
-GETTER(646, get_HTMLDataElement_value, margen_html_data_element_value, QUICK, margen_string, from_text)
-SETTER(647, set_HTMLDataElement_value, margen_html_data_element_set_value, QUICK, margen_str, take_text, )
+GETTER(647, get_HTMLDataElement_value, margen_html_data_element_value, QUICK, margen_string, from_text)
+SETTER(648, set_HTMLDataElement_value, margen_html_data_element_set_value, QUICK, margen_str, take_text, )
 
 // HTMLDataListElement
-OBJECT_GETTER(648, get_HTMLDataListElement_options, margen_html_data_list_element_options, QUICK, CLASS_HTMLCollection, read_object_or_fail)
-SETTER_IN_PYTHON(648, set_HTMLDataListElement_options)
+OBJECT_GETTER(649, get_HTMLDataListElement_options, margen_html_data_list_element_options, QUICK, CLASS_HTMLCollection, read_object_or_fail)
+SETTER_IN_PYTHON(649, set_HTMLDataListElement_options)
 
 // HTMLDetailsElement
-GETTER(649, get_HTMLDetailsElement_name, margen_html_details_element_name, QUICK, margen_string, from_text)
-SETTER(650, set_HTMLDetailsElement_name, margen_html_details_element_set_name, QUICK, margen_str, take_text, )
-GETTER(651, get_HTMLDetailsElement_open, margen_html_details_element_open, QUICK, bool, from_flag)
-SETTER(652, set_HTMLDetailsElement_open, margen_html_details_element_set_open, QUICK, bool, take_flag, )
+GETTER(650, get_HTMLDetailsElement_name, margen_html_details_element_name, QUICK, margen_string, from_text)
+SETTER(651, set_HTMLDetailsElement_name, margen_html_details_element_set_name, QUICK, margen_str, take_text, )
+GETTER(652, get_HTMLDetailsElement_open, margen_html_details_element_open, QUICK, bool, from_flag)
+SETTER(653, set_HTMLDetailsElement_open, margen_html_details_element_set_open, QUICK, bool, take_flag, )
 
 // HTMLDirectoryElement
-GETTER(653, get_HTMLDirectoryElement_compact, margen_html_directory_element_compact, QUICK, bool, from_flag)
-SETTER(654, set_HTMLDirectoryElement_compact, margen_html_directory_element_set_compact, QUICK, bool, take_flag, )
+GETTER(654, get_HTMLDirectoryElement_compact, margen_html_directory_element_compact, QUICK, bool, from_flag)
+SETTER(655, set_HTMLDirectoryElement_compact, margen_html_directory_element_set_compact, QUICK, bool, take_flag, )
 
 // HTMLDivElement
-GETTER(655, get_HTMLDivElement_align, margen_html_div_element_align, QUICK, margen_string, from_text)
-SETTER(656, set_HTMLDivElement_align, margen_html_div_element_set_align, QUICK, margen_str, take_text, )
+GETTER(656, get_HTMLDivElement_align, margen_html_div_element_align, QUICK, margen_string, from_text)
+SETTER(657, set_HTMLDivElement_align, margen_html_div_element_set_align, QUICK, margen_str, take_text, )
 
 // HTMLDocument
 
 // HTMLFieldSetElement
-GETTER(657, get_HTMLFieldSetElement_disabled, margen_html_field_set_element_disabled, QUICK, bool, from_flag)
-SETTER(658, set_HTMLFieldSetElement_disabled, margen_html_field_set_element_set_disabled, QUICK, bool, take_flag, )
-OBJECT_GETTER(659, get_HTMLFieldSetElement_form, margen_html_field_set_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(659, set_HTMLFieldSetElement_form)
-GETTER(660, get_HTMLFieldSetElement_name, margen_html_field_set_element_name, QUICK, margen_string, from_text)
-SETTER(661, set_HTMLFieldSetElement_name, margen_html_field_set_element_set_name, QUICK, margen_str, take_text, )
-GETTER(662, get_HTMLFieldSetElement_type, margen_html_field_set_element_type, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(662, set_HTMLFieldSetElement_type)
-OBJECT_GETTER(663, get_HTMLFieldSetElement_elements, margen_html_field_set_element_elements, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(663, set_HTMLFieldSetElement_elements)
-GETTER(664, get_HTMLFieldSetElement_will_validate, margen_html_field_set_element_will_validate, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(664, set_HTMLFieldSetElement_will_validate)
-OBJECT_GETTER(665, get_HTMLFieldSetElement_validity, margen_html_field_set_element_validity, QUICK, CLASS_ValidityState, read_object)
-SETTER_IN_PYTHON(665, set_HTMLFieldSetElement_validity)
-GETTER(666, get_HTMLFieldSetElement_validation_message, margen_html_field_set_element_validation_message, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(666, set_HTMLFieldSetElement_validation_message)
+GETTER(658, get_HTMLFieldSetElement_disabled, margen_html_field_set_element_disabled, QUICK, bool, from_flag)
+SETTER(659, set_HTMLFieldSetElement_disabled, margen_html_field_set_element_set_disabled, QUICK, bool, take_flag, )
+OBJECT_GETTER(660, get_HTMLFieldSetElement_form, margen_html_field_set_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(660, set_HTMLFieldSetElement_form)
+GETTER(661, get_HTMLFieldSetElement_name, margen_html_field_set_element_name, QUICK, margen_string, from_text)
+SETTER(662, set_HTMLFieldSetElement_name, margen_html_field_set_element_set_name, QUICK, margen_str, take_text, )
+GETTER(663, get_HTMLFieldSetElement_type, margen_html_field_set_element_type, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(663, set_HTMLFieldSetElement_type)
+OBJECT_GETTER(664, get_HTMLFieldSetElement_elements, margen_html_field_set_element_elements, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(664, set_HTMLFieldSetElement_elements)
+GETTER(665, get_HTMLFieldSetElement_will_validate, margen_html_field_set_element_will_validate, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(665, set_HTMLFieldSetElement_will_validate)
+OBJECT_GETTER(666, get_HTMLFieldSetElement_validity, margen_html_field_set_element_validity, QUICK, CLASS_ValidityState, read_object)
+SETTER_IN_PYTHON(666, set_HTMLFieldSetElement_validity)
+GETTER(667, get_HTMLFieldSetElement_validation_message, margen_html_field_set_element_validation_message, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(667, set_HTMLFieldSetElement_validation_message)
 
 static PyObject *call_HTMLFieldSetElement_check_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[667]))
-        return call_in_python(&members[667], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[668]))
+        return call_in_python(&members[668], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(667, margen_html_field_set_element_check_validity)(address(self), &result);
+    margen_status status = FUNCTION(668, margen_html_field_set_element_check_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_HTMLFieldSetElement_report_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[668]))
-        return call_in_python(&members[668], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[669]))
+        return call_in_python(&members[669], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(668, margen_html_field_set_element_report_validity)(address(self), &result);
+    margen_status status = FUNCTION(669, margen_html_field_set_element_report_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -4750,21 +4788,21 @@ static PyObject *call_HTMLFieldSetElement_report_validity(PyObject *self, PyObje
 static PyObject *call_HTMLFieldSetElement_set_custom_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[669]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[669], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[670]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[670], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(669, margen_html_field_set_element_set_custom_validity)(address(self), a0);
+    margen_status status = FUNCTION(670, margen_html_field_set_element_set_custom_validity)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // HTMLFontElement
-GETTER(670, get_HTMLFontElement_color, margen_html_font_element_color, QUICK, margen_string, from_text)
-SETTER(671, set_HTMLFontElement_color, margen_html_font_element_set_color, QUICK, margen_str, take_text_or_empty, )
-GETTER(672, get_HTMLFontElement_face, margen_html_font_element_face, QUICK, margen_string, from_text)
-SETTER(673, set_HTMLFontElement_face, margen_html_font_element_set_face, QUICK, margen_str, take_text, )
-GETTER(674, get_HTMLFontElement_size, margen_html_font_element_size, QUICK, margen_string, from_text)
-SETTER(675, set_HTMLFontElement_size, margen_html_font_element_set_size, QUICK, margen_str, take_text, )
+GETTER(671, get_HTMLFontElement_color, margen_html_font_element_color, QUICK, margen_string, from_text)
+SETTER(672, set_HTMLFontElement_color, margen_html_font_element_set_color, QUICK, margen_str, take_text_or_empty, )
+GETTER(673, get_HTMLFontElement_face, margen_html_font_element_face, QUICK, margen_string, from_text)
+SETTER(674, set_HTMLFontElement_face, margen_html_font_element_set_face, QUICK, margen_str, take_text, )
+GETTER(675, get_HTMLFontElement_size, margen_html_font_element_size, QUICK, margen_string, from_text)
+SETTER(676, set_HTMLFontElement_size, margen_html_font_element_set_size, QUICK, margen_str, take_text, )
 
 // HTMLFormControlsCollection
 
@@ -4773,69 +4811,69 @@ static void run_HTMLFormControlsCollection_item(Call *call)
 {
     HTMLFormControlsCollection_item_call *made = (HTMLFormControlsCollection_item_call *)call;
     margen_html_element* result = NULL;
-    call->status = FUNCTION(676, margen_html_form_controls_collection_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(677, margen_html_form_controls_collection_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLFormControlsCollection_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[676]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[676], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[677]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[677], self, arguments, count, names);
     HTMLFormControlsCollection_item_call call = { { .run = run_HTMLFormControlsCollection_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLElement]);
 }
 
 // HTMLFormElement
-GETTER(677, get_HTMLFormElement_accept_charset, margen_html_form_element_accept_charset, QUICK, margen_string, from_text)
-SETTER(678, set_HTMLFormElement_accept_charset, margen_html_form_element_set_accept_charset, QUICK, margen_str, take_text, )
-GETTER(679, get_HTMLFormElement_action, margen_html_form_element_action, QUICK, margen_string, from_text)
-SETTER(680, set_HTMLFormElement_action, margen_html_form_element_set_action, QUICK, margen_str, take_text, )
-GETTER(681, get_HTMLFormElement_autocomplete, margen_html_form_element_autocomplete, QUICK, margen_string, from_text)
-SETTER(682, set_HTMLFormElement_autocomplete, margen_html_form_element_set_autocomplete, QUICK, margen_str, take_text, )
-GETTER(683, get_HTMLFormElement_enctype, margen_html_form_element_enctype, QUICK, margen_string, from_text)
-SETTER(684, set_HTMLFormElement_enctype, margen_html_form_element_set_enctype, QUICK, margen_str, take_text, )
-GETTER(685, get_HTMLFormElement_encoding, margen_html_form_element_encoding, QUICK, margen_string, from_text)
-SETTER(686, set_HTMLFormElement_encoding, margen_html_form_element_set_encoding, QUICK, margen_str, take_text, )
-GETTER(687, get_HTMLFormElement_method, margen_html_form_element_method, QUICK, margen_string, from_text)
-SETTER(688, set_HTMLFormElement_method, margen_html_form_element_set_method, QUICK, margen_str, take_text, )
-GETTER(689, get_HTMLFormElement_name, margen_html_form_element_name, QUICK, margen_string, from_text)
-SETTER(690, set_HTMLFormElement_name, margen_html_form_element_set_name, QUICK, margen_str, take_text, )
-GETTER(691, get_HTMLFormElement_no_validate, margen_html_form_element_no_validate, QUICK, bool, from_flag)
-SETTER(692, set_HTMLFormElement_no_validate, margen_html_form_element_set_no_validate, QUICK, bool, take_flag, )
-GETTER(693, get_HTMLFormElement_target, margen_html_form_element_target, QUICK, margen_string, from_text)
-SETTER(694, set_HTMLFormElement_target, margen_html_form_element_set_target, QUICK, margen_str, take_text, )
-GETTER(695, get_HTMLFormElement_rel, margen_html_form_element_rel, QUICK, margen_string, from_text)
-SETTER(696, set_HTMLFormElement_rel, margen_html_form_element_set_rel, QUICK, margen_str, take_text, )
-OBJECT_GETTER(697, get_HTMLFormElement_rel_list, margen_html_form_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(697, set_HTMLFormElement_rel_list)
-OBJECT_GETTER(698, get_HTMLFormElement_elements, margen_html_form_element_elements, QUICK, CLASS_HTMLFormControlsCollection, read_object)
-SETTER_IN_PYTHON(698, set_HTMLFormElement_elements)
-GETTER(699, get_HTMLFormElement_length, margen_html_form_element_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(699, set_HTMLFormElement_length)
+GETTER(678, get_HTMLFormElement_accept_charset, margen_html_form_element_accept_charset, QUICK, margen_string, from_text)
+SETTER(679, set_HTMLFormElement_accept_charset, margen_html_form_element_set_accept_charset, QUICK, margen_str, take_text, )
+GETTER(680, get_HTMLFormElement_action, margen_html_form_element_action, QUICK, margen_string, from_text)
+SETTER(681, set_HTMLFormElement_action, margen_html_form_element_set_action, QUICK, margen_str, take_text, )
+GETTER(682, get_HTMLFormElement_autocomplete, margen_html_form_element_autocomplete, QUICK, margen_string, from_text)
+SETTER(683, set_HTMLFormElement_autocomplete, margen_html_form_element_set_autocomplete, QUICK, margen_str, take_text, )
+GETTER(684, get_HTMLFormElement_enctype, margen_html_form_element_enctype, QUICK, margen_string, from_text)
+SETTER(685, set_HTMLFormElement_enctype, margen_html_form_element_set_enctype, QUICK, margen_str, take_text, )
+GETTER(686, get_HTMLFormElement_encoding, margen_html_form_element_encoding, QUICK, margen_string, from_text)
+SETTER(687, set_HTMLFormElement_encoding, margen_html_form_element_set_encoding, QUICK, margen_str, take_text, )
+GETTER(688, get_HTMLFormElement_method, margen_html_form_element_method, QUICK, margen_string, from_text)
+SETTER(689, set_HTMLFormElement_method, margen_html_form_element_set_method, QUICK, margen_str, take_text, )
+GETTER(690, get_HTMLFormElement_name, margen_html_form_element_name, QUICK, margen_string, from_text)
+SETTER(691, set_HTMLFormElement_name, margen_html_form_element_set_name, QUICK, margen_str, take_text, )
+GETTER(692, get_HTMLFormElement_no_validate, margen_html_form_element_no_validate, QUICK, bool, from_flag)
+SETTER(693, set_HTMLFormElement_no_validate, margen_html_form_element_set_no_validate, QUICK, bool, take_flag, )
+GETTER(694, get_HTMLFormElement_target, margen_html_form_element_target, QUICK, margen_string, from_text)
+SETTER(695, set_HTMLFormElement_target, margen_html_form_element_set_target, QUICK, margen_str, take_text, )
+GETTER(696, get_HTMLFormElement_rel, margen_html_form_element_rel, QUICK, margen_string, from_text)
+SETTER(697, set_HTMLFormElement_rel, margen_html_form_element_set_rel, QUICK, margen_str, take_text, )
+OBJECT_GETTER(698, get_HTMLFormElement_rel_list, margen_html_form_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(698, set_HTMLFormElement_rel_list)
+OBJECT_GETTER(699, get_HTMLFormElement_elements, margen_html_form_element_elements, QUICK, CLASS_HTMLFormControlsCollection, read_object)
+SETTER_IN_PYTHON(699, set_HTMLFormElement_elements)
+GETTER(700, get_HTMLFormElement_length, margen_html_form_element_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(700, set_HTMLFormElement_length)
 
 typedef struct { Call call; void *self; int64_t a0; } HTMLFormElement_item_call;
 static void run_HTMLFormElement_item(Call *call)
 {
     HTMLFormElement_item_call *made = (HTMLFormElement_item_call *)call;
     margen_element* result = NULL;
-    call->status = FUNCTION(700, margen_html_form_element_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(701, margen_html_form_element_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLFormElement_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[700]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[700], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[701]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[701], self, arguments, count, names);
     HTMLFormElement_item_call call = { { .run = run_HTMLFormElement_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_Element]);
 }
 
 static PyObject *call_HTMLFormElement_submit(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[701]))
-        return call_in_python(&members[701], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[702]))
+        return call_in_python(&members[702], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(701, margen_html_form_element_submit)(address(self));
+    margen_status status = FUNCTION(702, margen_html_form_element_submit)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -4843,205 +4881,205 @@ static PyObject *call_HTMLFormElement_submit(PyObject *self, PyObject *const *ar
 static PyObject *call_HTMLFormElement_request_submit(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     void * a0;
-    if (names || count > 1 || !ready(&members[702]) || !take_optional_object(count > 0 ? arguments[0] : NULL, CLASS_HTMLElement, &a0))
-        return call_in_python(&members[702], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[703]) || !take_optional_object(count > 0 ? arguments[0] : NULL, CLASS_HTMLElement, &a0))
+        return call_in_python(&members[703], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(702, margen_html_form_element_request_submit)(address(self), a0);
+    margen_status status = FUNCTION(703, margen_html_form_element_request_submit)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_HTMLFormElement_reset(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[703]))
-        return call_in_python(&members[703], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[704]))
+        return call_in_python(&members[704], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(703, margen_html_form_element_reset)(address(self));
+    margen_status status = FUNCTION(704, margen_html_form_element_reset)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_HTMLFormElement_check_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[704]))
-        return call_in_python(&members[704], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[705]))
+        return call_in_python(&members[705], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(704, margen_html_form_element_check_validity)(address(self), &result);
+    margen_status status = FUNCTION(705, margen_html_form_element_check_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_HTMLFormElement_report_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[705]))
-        return call_in_python(&members[705], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[706]))
+        return call_in_python(&members[706], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(705, margen_html_form_element_report_validity)(address(self), &result);
+    margen_status status = FUNCTION(706, margen_html_form_element_report_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 // HTMLHRElement
-GETTER(706, get_HTMLHRElement_align, margen_htmlhr_element_align, QUICK, margen_string, from_text)
-SETTER(707, set_HTMLHRElement_align, margen_htmlhr_element_set_align, QUICK, margen_str, take_text, )
-GETTER(708, get_HTMLHRElement_color, margen_htmlhr_element_color, QUICK, margen_string, from_text)
-SETTER(709, set_HTMLHRElement_color, margen_htmlhr_element_set_color, QUICK, margen_str, take_text, )
-GETTER(710, get_HTMLHRElement_no_shade, margen_htmlhr_element_no_shade, QUICK, bool, from_flag)
-SETTER(711, set_HTMLHRElement_no_shade, margen_htmlhr_element_set_no_shade, QUICK, bool, take_flag, )
-GETTER(712, get_HTMLHRElement_size, margen_htmlhr_element_size, QUICK, margen_string, from_text)
-SETTER(713, set_HTMLHRElement_size, margen_htmlhr_element_set_size, QUICK, margen_str, take_text, )
-GETTER(714, get_HTMLHRElement_width, margen_htmlhr_element_width, QUICK, margen_string, from_text)
-SETTER(715, set_HTMLHRElement_width, margen_htmlhr_element_set_width, QUICK, margen_str, take_text, )
+GETTER(707, get_HTMLHRElement_align, margen_htmlhr_element_align, QUICK, margen_string, from_text)
+SETTER(708, set_HTMLHRElement_align, margen_htmlhr_element_set_align, QUICK, margen_str, take_text, )
+GETTER(709, get_HTMLHRElement_color, margen_htmlhr_element_color, QUICK, margen_string, from_text)
+SETTER(710, set_HTMLHRElement_color, margen_htmlhr_element_set_color, QUICK, margen_str, take_text, )
+GETTER(711, get_HTMLHRElement_no_shade, margen_htmlhr_element_no_shade, QUICK, bool, from_flag)
+SETTER(712, set_HTMLHRElement_no_shade, margen_htmlhr_element_set_no_shade, QUICK, bool, take_flag, )
+GETTER(713, get_HTMLHRElement_size, margen_htmlhr_element_size, QUICK, margen_string, from_text)
+SETTER(714, set_HTMLHRElement_size, margen_htmlhr_element_set_size, QUICK, margen_str, take_text, )
+GETTER(715, get_HTMLHRElement_width, margen_htmlhr_element_width, QUICK, margen_string, from_text)
+SETTER(716, set_HTMLHRElement_width, margen_htmlhr_element_set_width, QUICK, margen_str, take_text, )
 
 // HTMLHeadElement
 
 // HTMLHeadingElement
-GETTER(716, get_HTMLHeadingElement_align, margen_html_heading_element_align, QUICK, margen_string, from_text)
-SETTER(717, set_HTMLHeadingElement_align, margen_html_heading_element_set_align, QUICK, margen_str, take_text, )
+GETTER(717, get_HTMLHeadingElement_align, margen_html_heading_element_align, QUICK, margen_string, from_text)
+SETTER(718, set_HTMLHeadingElement_align, margen_html_heading_element_set_align, QUICK, margen_str, take_text, )
 
 // HTMLHtmlElement
-GETTER(718, get_HTMLHtmlElement_version, margen_html_html_element_version, QUICK, margen_string, from_text)
-SETTER(719, set_HTMLHtmlElement_version, margen_html_html_element_set_version, QUICK, margen_str, take_text, )
+GETTER(719, get_HTMLHtmlElement_version, margen_html_html_element_version, QUICK, margen_string, from_text)
+SETTER(720, set_HTMLHtmlElement_version, margen_html_html_element_set_version, QUICK, margen_str, take_text, )
 
 // HTMLImageElement
-GETTER(720, get_HTMLImageElement_alt, margen_html_image_element_alt, QUICK, margen_string, from_text)
-SETTER(721, set_HTMLImageElement_alt, margen_html_image_element_set_alt, QUICK, margen_str, take_text, )
-GETTER(722, get_HTMLImageElement_src, margen_html_image_element_src, QUICK, margen_string, from_text)
-SETTER(723, set_HTMLImageElement_src, margen_html_image_element_set_src, QUICK, margen_str, take_text, )
-GETTER(724, get_HTMLImageElement_srcset, margen_html_image_element_srcset, QUICK, margen_string, from_text)
-SETTER(725, set_HTMLImageElement_srcset, margen_html_image_element_set_srcset, QUICK, margen_str, take_text, )
-GETTER(726, get_HTMLImageElement_sizes, margen_html_image_element_sizes, QUICK, margen_string, from_text)
-SETTER(727, set_HTMLImageElement_sizes, margen_html_image_element_set_sizes, QUICK, margen_str, take_text, )
-GETTER(728, get_HTMLImageElement_cross_origin, margen_html_image_element_cross_origin, QUICK, margen_string, from_nullable_text)
-SETTER(729, set_HTMLImageElement_cross_origin, margen_html_image_element_set_cross_origin, QUICK, margen_str, take_optional_text, )
-GETTER(730, get_HTMLImageElement_use_map, margen_html_image_element_use_map, QUICK, margen_string, from_text)
-SETTER(731, set_HTMLImageElement_use_map, margen_html_image_element_set_use_map, QUICK, margen_str, take_text, )
-GETTER(732, get_HTMLImageElement_is_map, margen_html_image_element_is_map, QUICK, bool, from_flag)
-SETTER(733, set_HTMLImageElement_is_map, margen_html_image_element_set_is_map, QUICK, bool, take_flag, )
-GETTER(734, get_HTMLImageElement_width, margen_html_image_element_width, QUICK, uint32_t, from_integer)
-SETTER(735, set_HTMLImageElement_width, margen_html_image_element_set_width, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(736, get_HTMLImageElement_height, margen_html_image_element_height, QUICK, uint32_t, from_integer)
-SETTER(737, set_HTMLImageElement_height, margen_html_image_element_set_height, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(738, get_HTMLImageElement_natural_height, margen_html_image_element_natural_height, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(738, set_HTMLImageElement_natural_height)
-GETTER(739, get_HTMLImageElement_natural_width, margen_html_image_element_natural_width, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(739, set_HTMLImageElement_natural_width)
-GETTER(740, get_HTMLImageElement_complete, margen_html_image_element_complete, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(740, set_HTMLImageElement_complete)
-GETTER(741, get_HTMLImageElement_current_src, margen_html_image_element_current_src, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(741, set_HTMLImageElement_current_src)
-GETTER(742, get_HTMLImageElement_referrer_policy, margen_html_image_element_referrer_policy, QUICK, margen_string, from_text)
-SETTER(743, set_HTMLImageElement_referrer_policy, margen_html_image_element_set_referrer_policy, QUICK, margen_str, take_text, )
-GETTER(744, get_HTMLImageElement_decoding, margen_html_image_element_decoding, QUICK, margen_string, from_text)
-SETTER(745, set_HTMLImageElement_decoding, margen_html_image_element_set_decoding, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(746, get_HTMLImageElement_loading, margen_html_image_element_loading, QUICK, margen_string, from_text)
-SETTER(747, set_HTMLImageElement_loading, margen_html_image_element_set_loading, QUICK, margen_str, take_text, )
-GETTER(748, get_HTMLImageElement_name, margen_html_image_element_name, QUICK, margen_string, from_text)
-SETTER(749, set_HTMLImageElement_name, margen_html_image_element_set_name, QUICK, margen_str, take_text, )
-GETTER(750, get_HTMLImageElement_lowsrc, margen_html_image_element_lowsrc, QUICK, margen_string, from_text)
-SETTER(751, set_HTMLImageElement_lowsrc, margen_html_image_element_set_lowsrc, QUICK, margen_str, take_text, )
-GETTER(752, get_HTMLImageElement_align, margen_html_image_element_align, QUICK, margen_string, from_text)
-SETTER(753, set_HTMLImageElement_align, margen_html_image_element_set_align, QUICK, margen_str, take_text, )
-GETTER(754, get_HTMLImageElement_hspace, margen_html_image_element_hspace, QUICK, uint32_t, from_integer)
-SETTER(755, set_HTMLImageElement_hspace, margen_html_image_element_set_hspace, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(756, get_HTMLImageElement_vspace, margen_html_image_element_vspace, QUICK, uint32_t, from_integer)
-SETTER(757, set_HTMLImageElement_vspace, margen_html_image_element_set_vspace, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(758, get_HTMLImageElement_long_desc, margen_html_image_element_long_desc, QUICK, margen_string, from_text)
-SETTER(759, set_HTMLImageElement_long_desc, margen_html_image_element_set_long_desc, QUICK, margen_str, take_text, )
-GETTER(760, get_HTMLImageElement_border, margen_html_image_element_border, QUICK, margen_string, from_text)
-SETTER(761, set_HTMLImageElement_border, margen_html_image_element_set_border, QUICK, margen_str, take_text_or_empty, )
-GETTER(762, get_HTMLImageElement_fetch_priority, margen_html_image_element_fetch_priority, QUICK, margen_string, from_text)
-SETTER(763, set_HTMLImageElement_fetch_priority, margen_html_image_element_set_fetch_priority, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(764, get_HTMLImageElement_x, margen_html_image_element_x, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(764, set_HTMLImageElement_x)
-GETTER_OR_ERROR(765, get_HTMLImageElement_y, margen_html_image_element_y, LONG, int32_t, from_integer)
-SETTER_IN_PYTHON(765, set_HTMLImageElement_y)
+GETTER(721, get_HTMLImageElement_alt, margen_html_image_element_alt, QUICK, margen_string, from_text)
+SETTER(722, set_HTMLImageElement_alt, margen_html_image_element_set_alt, QUICK, margen_str, take_text, )
+GETTER(723, get_HTMLImageElement_src, margen_html_image_element_src, QUICK, margen_string, from_text)
+SETTER(724, set_HTMLImageElement_src, margen_html_image_element_set_src, QUICK, margen_str, take_text, )
+GETTER(725, get_HTMLImageElement_srcset, margen_html_image_element_srcset, QUICK, margen_string, from_text)
+SETTER(726, set_HTMLImageElement_srcset, margen_html_image_element_set_srcset, QUICK, margen_str, take_text, )
+GETTER(727, get_HTMLImageElement_sizes, margen_html_image_element_sizes, QUICK, margen_string, from_text)
+SETTER(728, set_HTMLImageElement_sizes, margen_html_image_element_set_sizes, QUICK, margen_str, take_text, )
+GETTER(729, get_HTMLImageElement_cross_origin, margen_html_image_element_cross_origin, QUICK, margen_string, from_nullable_text)
+SETTER(730, set_HTMLImageElement_cross_origin, margen_html_image_element_set_cross_origin, QUICK, margen_str, take_optional_text, )
+GETTER(731, get_HTMLImageElement_use_map, margen_html_image_element_use_map, QUICK, margen_string, from_text)
+SETTER(732, set_HTMLImageElement_use_map, margen_html_image_element_set_use_map, QUICK, margen_str, take_text, )
+GETTER(733, get_HTMLImageElement_is_map, margen_html_image_element_is_map, QUICK, bool, from_flag)
+SETTER(734, set_HTMLImageElement_is_map, margen_html_image_element_set_is_map, QUICK, bool, take_flag, )
+GETTER(735, get_HTMLImageElement_width, margen_html_image_element_width, QUICK, uint32_t, from_integer)
+SETTER(736, set_HTMLImageElement_width, margen_html_image_element_set_width, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(737, get_HTMLImageElement_height, margen_html_image_element_height, QUICK, uint32_t, from_integer)
+SETTER(738, set_HTMLImageElement_height, margen_html_image_element_set_height, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(739, get_HTMLImageElement_natural_height, margen_html_image_element_natural_height, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(739, set_HTMLImageElement_natural_height)
+GETTER(740, get_HTMLImageElement_natural_width, margen_html_image_element_natural_width, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(740, set_HTMLImageElement_natural_width)
+GETTER(741, get_HTMLImageElement_complete, margen_html_image_element_complete, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(741, set_HTMLImageElement_complete)
+GETTER(742, get_HTMLImageElement_current_src, margen_html_image_element_current_src, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(742, set_HTMLImageElement_current_src)
+GETTER(743, get_HTMLImageElement_referrer_policy, margen_html_image_element_referrer_policy, QUICK, margen_string, from_text)
+SETTER(744, set_HTMLImageElement_referrer_policy, margen_html_image_element_set_referrer_policy, QUICK, margen_str, take_text, )
+GETTER(745, get_HTMLImageElement_decoding, margen_html_image_element_decoding, QUICK, margen_string, from_text)
+SETTER(746, set_HTMLImageElement_decoding, margen_html_image_element_set_decoding, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(747, get_HTMLImageElement_loading, margen_html_image_element_loading, QUICK, margen_string, from_text)
+SETTER(748, set_HTMLImageElement_loading, margen_html_image_element_set_loading, QUICK, margen_str, take_text, )
+GETTER(749, get_HTMLImageElement_name, margen_html_image_element_name, QUICK, margen_string, from_text)
+SETTER(750, set_HTMLImageElement_name, margen_html_image_element_set_name, QUICK, margen_str, take_text, )
+GETTER(751, get_HTMLImageElement_lowsrc, margen_html_image_element_lowsrc, QUICK, margen_string, from_text)
+SETTER(752, set_HTMLImageElement_lowsrc, margen_html_image_element_set_lowsrc, QUICK, margen_str, take_text, )
+GETTER(753, get_HTMLImageElement_align, margen_html_image_element_align, QUICK, margen_string, from_text)
+SETTER(754, set_HTMLImageElement_align, margen_html_image_element_set_align, QUICK, margen_str, take_text, )
+GETTER(755, get_HTMLImageElement_hspace, margen_html_image_element_hspace, QUICK, uint32_t, from_integer)
+SETTER(756, set_HTMLImageElement_hspace, margen_html_image_element_set_hspace, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(757, get_HTMLImageElement_vspace, margen_html_image_element_vspace, QUICK, uint32_t, from_integer)
+SETTER(758, set_HTMLImageElement_vspace, margen_html_image_element_set_vspace, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(759, get_HTMLImageElement_long_desc, margen_html_image_element_long_desc, QUICK, margen_string, from_text)
+SETTER(760, set_HTMLImageElement_long_desc, margen_html_image_element_set_long_desc, QUICK, margen_str, take_text, )
+GETTER(761, get_HTMLImageElement_border, margen_html_image_element_border, QUICK, margen_string, from_text)
+SETTER(762, set_HTMLImageElement_border, margen_html_image_element_set_border, QUICK, margen_str, take_text_or_empty, )
+GETTER(763, get_HTMLImageElement_fetch_priority, margen_html_image_element_fetch_priority, QUICK, margen_string, from_text)
+SETTER(764, set_HTMLImageElement_fetch_priority, margen_html_image_element_set_fetch_priority, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(765, get_HTMLImageElement_x, margen_html_image_element_x, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(765, set_HTMLImageElement_x)
+GETTER_OR_ERROR(766, get_HTMLImageElement_y, margen_html_image_element_y, LONG, int32_t, from_integer)
+SETTER_IN_PYTHON(766, set_HTMLImageElement_y)
 
 // HTMLInputElement
-GETTER(766, get_HTMLInputElement_accept, margen_html_input_element_accept, QUICK, margen_string, from_text)
-SETTER(767, set_HTMLInputElement_accept, margen_html_input_element_set_accept, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(768, get_HTMLInputElement_alpha, margen_html_input_element_alpha, QUICK, bool, from_flag)
-SETTER(769, set_HTMLInputElement_alpha, margen_html_input_element_set_alpha, QUICK, bool, take_flag, )
-GETTER(770, get_HTMLInputElement_alt, margen_html_input_element_alt, QUICK, margen_string, from_text)
-SETTER(771, set_HTMLInputElement_alt, margen_html_input_element_set_alt, QUICK, margen_str, take_text, )
-GETTER(772, get_HTMLInputElement_autocomplete, margen_html_input_element_autocomplete, QUICK, margen_string, from_text)
-SETTER(773, set_HTMLInputElement_autocomplete, margen_html_input_element_set_autocomplete, QUICK, margen_str, take_text, )
-GETTER(774, get_HTMLInputElement_default_checked, margen_html_input_element_default_checked, QUICK, bool, from_flag)
-SETTER(775, set_HTMLInputElement_default_checked, margen_html_input_element_set_default_checked, QUICK, bool, take_flag, )
-GETTER(776, get_HTMLInputElement_checked, margen_html_input_element_checked, QUICK, bool, from_flag)
-SETTER(777, set_HTMLInputElement_checked, margen_html_input_element_set_checked, QUICK, bool, take_flag, )
-GETTER_OR_ERROR(778, get_HTMLInputElement_color_space, margen_html_input_element_color_space, QUICK, margen_string, from_text)
-SETTER(779, set_HTMLInputElement_color_space, margen_html_input_element_set_color_space, QUICK, margen_str, take_text, )
-GETTER(780, get_HTMLInputElement_dir_name, margen_html_input_element_dir_name, QUICK, margen_string, from_text)
-SETTER(781, set_HTMLInputElement_dir_name, margen_html_input_element_set_dir_name, QUICK, margen_str, take_text, )
-GETTER(782, get_HTMLInputElement_disabled, margen_html_input_element_disabled, QUICK, bool, from_flag)
-SETTER(783, set_HTMLInputElement_disabled, margen_html_input_element_set_disabled, QUICK, bool, take_flag, )
-OBJECT_GETTER(784, get_HTMLInputElement_form, margen_html_input_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(784, set_HTMLInputElement_form)
-GETTER(785, get_HTMLInputElement_form_action, margen_html_input_element_form_action, QUICK, margen_string, from_text)
-SETTER(786, set_HTMLInputElement_form_action, margen_html_input_element_set_form_action, QUICK, margen_str, take_text, )
-GETTER(787, get_HTMLInputElement_form_enctype, margen_html_input_element_form_enctype, QUICK, margen_string, from_text)
-SETTER(788, set_HTMLInputElement_form_enctype, margen_html_input_element_set_form_enctype, QUICK, margen_str, take_text, )
-GETTER(789, get_HTMLInputElement_form_method, margen_html_input_element_form_method, QUICK, margen_string, from_text)
-SETTER(790, set_HTMLInputElement_form_method, margen_html_input_element_set_form_method, QUICK, margen_str, take_text, )
-GETTER(791, get_HTMLInputElement_form_no_validate, margen_html_input_element_form_no_validate, QUICK, bool, from_flag)
-SETTER(792, set_HTMLInputElement_form_no_validate, margen_html_input_element_set_form_no_validate, QUICK, bool, take_flag, )
-GETTER(793, get_HTMLInputElement_form_target, margen_html_input_element_form_target, QUICK, margen_string, from_text)
-SETTER(794, set_HTMLInputElement_form_target, margen_html_input_element_set_form_target, QUICK, margen_str, take_text, )
-GETTER(795, get_HTMLInputElement_height, margen_html_input_element_height, QUICK, uint32_t, from_integer)
-SETTER(796, set_HTMLInputElement_height, margen_html_input_element_set_height, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(797, get_HTMLInputElement_indeterminate, margen_html_input_element_indeterminate, QUICK, bool, from_flag)
-SETTER(798, set_HTMLInputElement_indeterminate, margen_html_input_element_set_indeterminate, QUICK, bool, take_flag, )
-OBJECT_GETTER(799, get_HTMLInputElement_list, margen_html_input_element_list, QUICK, CLASS_HTMLElement, read_object)
-SETTER_IN_PYTHON(799, set_HTMLInputElement_list)
-GETTER(800, get_HTMLInputElement_max, margen_html_input_element_max, QUICK, margen_string, from_text)
-SETTER(801, set_HTMLInputElement_max, margen_html_input_element_set_max, QUICK, margen_str, take_text, )
-GETTER(802, get_HTMLInputElement_min_length, margen_html_input_element_min_length, QUICK, int32_t, from_integer)
-SETTER(803, set_HTMLInputElement_min_length, margen_html_input_element_set_min_length, QUICK, int64_t, take_integer, (int32_t))
-GETTER(804, get_HTMLInputElement_max_length, margen_html_input_element_max_length, QUICK, int32_t, from_integer)
-SETTER(805, set_HTMLInputElement_max_length, margen_html_input_element_set_max_length, QUICK, int64_t, take_integer, (int32_t))
-GETTER(806, get_HTMLInputElement_min, margen_html_input_element_min, QUICK, margen_string, from_text)
-SETTER(807, set_HTMLInputElement_min, margen_html_input_element_set_min, QUICK, margen_str, take_text, )
-GETTER(808, get_HTMLInputElement_multiple, margen_html_input_element_multiple, QUICK, bool, from_flag)
-SETTER(809, set_HTMLInputElement_multiple, margen_html_input_element_set_multiple, QUICK, bool, take_flag, )
-GETTER(810, get_HTMLInputElement_name, margen_html_input_element_name, QUICK, margen_string, from_text)
-SETTER(811, set_HTMLInputElement_name, margen_html_input_element_set_name, QUICK, margen_str, take_text, )
-GETTER(812, get_HTMLInputElement_pattern, margen_html_input_element_pattern, QUICK, margen_string, from_text)
-SETTER(813, set_HTMLInputElement_pattern, margen_html_input_element_set_pattern, QUICK, margen_str, take_text, )
-GETTER(814, get_HTMLInputElement_placeholder, margen_html_input_element_placeholder, QUICK, margen_string, from_text)
-SETTER(815, set_HTMLInputElement_placeholder, margen_html_input_element_set_placeholder, QUICK, margen_str, take_text, )
-GETTER(816, get_HTMLInputElement_read_only, margen_html_input_element_read_only, QUICK, bool, from_flag)
-SETTER(817, set_HTMLInputElement_read_only, margen_html_input_element_set_read_only, QUICK, bool, take_flag, )
-GETTER(818, get_HTMLInputElement_required, margen_html_input_element_required, QUICK, bool, from_flag)
-SETTER(819, set_HTMLInputElement_required, margen_html_input_element_set_required, QUICK, bool, take_flag, )
-GETTER(820, get_HTMLInputElement_size, margen_html_input_element_size, QUICK, uint32_t, from_integer)
-SETTER(821, set_HTMLInputElement_size, margen_html_input_element_set_size, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(822, get_HTMLInputElement_src, margen_html_input_element_src, QUICK, margen_string, from_text)
-SETTER(823, set_HTMLInputElement_src, margen_html_input_element_set_src, QUICK, margen_str, take_text, )
-GETTER(824, get_HTMLInputElement_step, margen_html_input_element_step, QUICK, margen_string, from_text)
-SETTER(825, set_HTMLInputElement_step, margen_html_input_element_set_step, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(826, get_HTMLInputElement_switch, margen_html_input_element_switch, QUICK, bool, from_flag)
-SETTER(827, set_HTMLInputElement_switch, margen_html_input_element_set_switch, QUICK, bool, take_flag, )
-GETTER(828, get_HTMLInputElement_type, margen_html_input_element_type, QUICK, margen_string, from_text)
-SETTER(829, set_HTMLInputElement_type, margen_html_input_element_set_type, QUICK, margen_str, take_text, )
-GETTER(830, get_HTMLInputElement_default_value, margen_html_input_element_default_value, QUICK, margen_string, from_text)
-SETTER(831, set_HTMLInputElement_default_value, margen_html_input_element_set_default_value, QUICK, margen_str, take_text, )
-GETTER(832, get_HTMLInputElement_value, margen_html_input_element_value, QUICK, margen_string, from_text)
-SETTER(833, set_HTMLInputElement_value, margen_html_input_element_set_value, QUICK, margen_str, take_text_or_empty, )
-GETTER(834, get_HTMLInputElement_value_as_number, margen_html_input_element_value_as_number, QUICK, double, from_number)
-SETTER(835, set_HTMLInputElement_value_as_number, margen_html_input_element_set_value_as_number, QUICK, double, take_number, )
-GETTER(836, get_HTMLInputElement_width, margen_html_input_element_width, QUICK, uint32_t, from_integer)
-SETTER(837, set_HTMLInputElement_width, margen_html_input_element_set_width, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(767, get_HTMLInputElement_accept, margen_html_input_element_accept, QUICK, margen_string, from_text)
+SETTER(768, set_HTMLInputElement_accept, margen_html_input_element_set_accept, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(769, get_HTMLInputElement_alpha, margen_html_input_element_alpha, QUICK, bool, from_flag)
+SETTER(770, set_HTMLInputElement_alpha, margen_html_input_element_set_alpha, QUICK, bool, take_flag, )
+GETTER(771, get_HTMLInputElement_alt, margen_html_input_element_alt, QUICK, margen_string, from_text)
+SETTER(772, set_HTMLInputElement_alt, margen_html_input_element_set_alt, QUICK, margen_str, take_text, )
+GETTER(773, get_HTMLInputElement_autocomplete, margen_html_input_element_autocomplete, QUICK, margen_string, from_text)
+SETTER(774, set_HTMLInputElement_autocomplete, margen_html_input_element_set_autocomplete, QUICK, margen_str, take_text, )
+GETTER(775, get_HTMLInputElement_default_checked, margen_html_input_element_default_checked, QUICK, bool, from_flag)
+SETTER(776, set_HTMLInputElement_default_checked, margen_html_input_element_set_default_checked, QUICK, bool, take_flag, )
+GETTER(777, get_HTMLInputElement_checked, margen_html_input_element_checked, QUICK, bool, from_flag)
+SETTER(778, set_HTMLInputElement_checked, margen_html_input_element_set_checked, QUICK, bool, take_flag, )
+GETTER_OR_ERROR(779, get_HTMLInputElement_color_space, margen_html_input_element_color_space, QUICK, margen_string, from_text)
+SETTER(780, set_HTMLInputElement_color_space, margen_html_input_element_set_color_space, QUICK, margen_str, take_text, )
+GETTER(781, get_HTMLInputElement_dir_name, margen_html_input_element_dir_name, QUICK, margen_string, from_text)
+SETTER(782, set_HTMLInputElement_dir_name, margen_html_input_element_set_dir_name, QUICK, margen_str, take_text, )
+GETTER(783, get_HTMLInputElement_disabled, margen_html_input_element_disabled, QUICK, bool, from_flag)
+SETTER(784, set_HTMLInputElement_disabled, margen_html_input_element_set_disabled, QUICK, bool, take_flag, )
+OBJECT_GETTER(785, get_HTMLInputElement_form, margen_html_input_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(785, set_HTMLInputElement_form)
+GETTER(786, get_HTMLInputElement_form_action, margen_html_input_element_form_action, QUICK, margen_string, from_text)
+SETTER(787, set_HTMLInputElement_form_action, margen_html_input_element_set_form_action, QUICK, margen_str, take_text, )
+GETTER(788, get_HTMLInputElement_form_enctype, margen_html_input_element_form_enctype, QUICK, margen_string, from_text)
+SETTER(789, set_HTMLInputElement_form_enctype, margen_html_input_element_set_form_enctype, QUICK, margen_str, take_text, )
+GETTER(790, get_HTMLInputElement_form_method, margen_html_input_element_form_method, QUICK, margen_string, from_text)
+SETTER(791, set_HTMLInputElement_form_method, margen_html_input_element_set_form_method, QUICK, margen_str, take_text, )
+GETTER(792, get_HTMLInputElement_form_no_validate, margen_html_input_element_form_no_validate, QUICK, bool, from_flag)
+SETTER(793, set_HTMLInputElement_form_no_validate, margen_html_input_element_set_form_no_validate, QUICK, bool, take_flag, )
+GETTER(794, get_HTMLInputElement_form_target, margen_html_input_element_form_target, QUICK, margen_string, from_text)
+SETTER(795, set_HTMLInputElement_form_target, margen_html_input_element_set_form_target, QUICK, margen_str, take_text, )
+GETTER(796, get_HTMLInputElement_height, margen_html_input_element_height, QUICK, uint32_t, from_integer)
+SETTER(797, set_HTMLInputElement_height, margen_html_input_element_set_height, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(798, get_HTMLInputElement_indeterminate, margen_html_input_element_indeterminate, QUICK, bool, from_flag)
+SETTER(799, set_HTMLInputElement_indeterminate, margen_html_input_element_set_indeterminate, QUICK, bool, take_flag, )
+OBJECT_GETTER(800, get_HTMLInputElement_list, margen_html_input_element_list, QUICK, CLASS_HTMLElement, read_object)
+SETTER_IN_PYTHON(800, set_HTMLInputElement_list)
+GETTER(801, get_HTMLInputElement_max, margen_html_input_element_max, QUICK, margen_string, from_text)
+SETTER(802, set_HTMLInputElement_max, margen_html_input_element_set_max, QUICK, margen_str, take_text, )
+GETTER(803, get_HTMLInputElement_min_length, margen_html_input_element_min_length, QUICK, int32_t, from_integer)
+SETTER(804, set_HTMLInputElement_min_length, margen_html_input_element_set_min_length, QUICK, int64_t, take_integer, (int32_t))
+GETTER(805, get_HTMLInputElement_max_length, margen_html_input_element_max_length, QUICK, int32_t, from_integer)
+SETTER(806, set_HTMLInputElement_max_length, margen_html_input_element_set_max_length, QUICK, int64_t, take_integer, (int32_t))
+GETTER(807, get_HTMLInputElement_min, margen_html_input_element_min, QUICK, margen_string, from_text)
+SETTER(808, set_HTMLInputElement_min, margen_html_input_element_set_min, QUICK, margen_str, take_text, )
+GETTER(809, get_HTMLInputElement_multiple, margen_html_input_element_multiple, QUICK, bool, from_flag)
+SETTER(810, set_HTMLInputElement_multiple, margen_html_input_element_set_multiple, QUICK, bool, take_flag, )
+GETTER(811, get_HTMLInputElement_name, margen_html_input_element_name, QUICK, margen_string, from_text)
+SETTER(812, set_HTMLInputElement_name, margen_html_input_element_set_name, QUICK, margen_str, take_text, )
+GETTER(813, get_HTMLInputElement_pattern, margen_html_input_element_pattern, QUICK, margen_string, from_text)
+SETTER(814, set_HTMLInputElement_pattern, margen_html_input_element_set_pattern, QUICK, margen_str, take_text, )
+GETTER(815, get_HTMLInputElement_placeholder, margen_html_input_element_placeholder, QUICK, margen_string, from_text)
+SETTER(816, set_HTMLInputElement_placeholder, margen_html_input_element_set_placeholder, QUICK, margen_str, take_text, )
+GETTER(817, get_HTMLInputElement_read_only, margen_html_input_element_read_only, QUICK, bool, from_flag)
+SETTER(818, set_HTMLInputElement_read_only, margen_html_input_element_set_read_only, QUICK, bool, take_flag, )
+GETTER(819, get_HTMLInputElement_required, margen_html_input_element_required, QUICK, bool, from_flag)
+SETTER(820, set_HTMLInputElement_required, margen_html_input_element_set_required, QUICK, bool, take_flag, )
+GETTER(821, get_HTMLInputElement_size, margen_html_input_element_size, QUICK, uint32_t, from_integer)
+SETTER(822, set_HTMLInputElement_size, margen_html_input_element_set_size, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(823, get_HTMLInputElement_src, margen_html_input_element_src, QUICK, margen_string, from_text)
+SETTER(824, set_HTMLInputElement_src, margen_html_input_element_set_src, QUICK, margen_str, take_text, )
+GETTER(825, get_HTMLInputElement_step, margen_html_input_element_step, QUICK, margen_string, from_text)
+SETTER(826, set_HTMLInputElement_step, margen_html_input_element_set_step, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(827, get_HTMLInputElement_switch, margen_html_input_element_switch, QUICK, bool, from_flag)
+SETTER(828, set_HTMLInputElement_switch, margen_html_input_element_set_switch, QUICK, bool, take_flag, )
+GETTER(829, get_HTMLInputElement_type, margen_html_input_element_type, QUICK, margen_string, from_text)
+SETTER(830, set_HTMLInputElement_type, margen_html_input_element_set_type, QUICK, margen_str, take_text, )
+GETTER(831, get_HTMLInputElement_default_value, margen_html_input_element_default_value, QUICK, margen_string, from_text)
+SETTER(832, set_HTMLInputElement_default_value, margen_html_input_element_set_default_value, QUICK, margen_str, take_text, )
+GETTER(833, get_HTMLInputElement_value, margen_html_input_element_value, QUICK, margen_string, from_text)
+SETTER(834, set_HTMLInputElement_value, margen_html_input_element_set_value, QUICK, margen_str, take_text_or_empty, )
+GETTER(835, get_HTMLInputElement_value_as_number, margen_html_input_element_value_as_number, QUICK, double, from_number)
+SETTER(836, set_HTMLInputElement_value_as_number, margen_html_input_element_set_value_as_number, QUICK, double, take_number, )
+GETTER(837, get_HTMLInputElement_width, margen_html_input_element_width, QUICK, uint32_t, from_integer)
+SETTER(838, set_HTMLInputElement_width, margen_html_input_element_set_width, QUICK, int64_t, take_integer, (uint32_t))
 
 static PyObject *call_HTMLInputElement_step_up(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0 = 1;
-    if (names || count > 1 || !ready(&members[838]) || !(count <= 0 || take_integer(arguments[0], &a0)))
-        return call_in_python(&members[838], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[839]) || !(count <= 0 || take_integer(arguments[0], &a0)))
+        return call_in_python(&members[839], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(838, margen_html_input_element_step_up)(address(self), (int32_t)a0);
+    margen_status status = FUNCTION(839, margen_html_input_element_step_up)(address(self), (int32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -5049,38 +5087,38 @@ static PyObject *call_HTMLInputElement_step_up(PyObject *self, PyObject *const *
 static PyObject *call_HTMLInputElement_step_down(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0 = 1;
-    if (names || count > 1 || !ready(&members[839]) || !(count <= 0 || take_integer(arguments[0], &a0)))
-        return call_in_python(&members[839], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[840]) || !(count <= 0 || take_integer(arguments[0], &a0)))
+        return call_in_python(&members[840], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(839, margen_html_input_element_step_down)(address(self), (int32_t)a0);
+    margen_status status = FUNCTION(840, margen_html_input_element_step_down)(address(self), (int32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(840, get_HTMLInputElement_will_validate, margen_html_input_element_will_validate, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(840, set_HTMLInputElement_will_validate)
-OBJECT_GETTER(841, get_HTMLInputElement_validity, margen_html_input_element_validity, QUICK, CLASS_ValidityState, read_object)
-SETTER_IN_PYTHON(841, set_HTMLInputElement_validity)
-GETTER(842, get_HTMLInputElement_validation_message, margen_html_input_element_validation_message, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(842, set_HTMLInputElement_validation_message)
+GETTER(841, get_HTMLInputElement_will_validate, margen_html_input_element_will_validate, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(841, set_HTMLInputElement_will_validate)
+OBJECT_GETTER(842, get_HTMLInputElement_validity, margen_html_input_element_validity, QUICK, CLASS_ValidityState, read_object)
+SETTER_IN_PYTHON(842, set_HTMLInputElement_validity)
+GETTER(843, get_HTMLInputElement_validation_message, margen_html_input_element_validation_message, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(843, set_HTMLInputElement_validation_message)
 
 static PyObject *call_HTMLInputElement_check_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[843]))
-        return call_in_python(&members[843], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[844]))
+        return call_in_python(&members[844], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(843, margen_html_input_element_check_validity)(address(self), &result);
+    margen_status status = FUNCTION(844, margen_html_input_element_check_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_HTMLInputElement_report_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[844]))
-        return call_in_python(&members[844], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[845]))
+        return call_in_python(&members[845], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(844, margen_html_input_element_report_validity)(address(self), &result);
+    margen_status status = FUNCTION(845, margen_html_input_element_report_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -5088,223 +5126,223 @@ static PyObject *call_HTMLInputElement_report_validity(PyObject *self, PyObject 
 static PyObject *call_HTMLInputElement_set_custom_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[845]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[845], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[846]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[846], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(845, margen_html_input_element_set_custom_validity)(address(self), a0);
+    margen_status status = FUNCTION(846, margen_html_input_element_set_custom_validity)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(846, get_HTMLInputElement_labels, margen_html_input_element_labels, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(846, set_HTMLInputElement_labels)
+OBJECT_GETTER(847, get_HTMLInputElement_labels, margen_html_input_element_labels, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(847, set_HTMLInputElement_labels)
 
 static PyObject *call_HTMLInputElement_select(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[847]))
-        return call_in_python(&members[847], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[848]))
+        return call_in_python(&members[848], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(847, margen_html_input_element_select)(address(self));
+    margen_status status = FUNCTION(848, margen_html_input_element_select)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(848, get_HTMLInputElement_selection_direction, margen_html_input_element_selection_direction, QUICK, margen_string, from_nullable_text)
-SETTER(849, set_HTMLInputElement_selection_direction, margen_html_input_element_set_selection_direction, QUICK, margen_str, take_optional_text, )
+GETTER(849, get_HTMLInputElement_selection_direction, margen_html_input_element_selection_direction, QUICK, margen_string, from_nullable_text)
+SETTER(850, set_HTMLInputElement_selection_direction, margen_html_input_element_set_selection_direction, QUICK, margen_str, take_optional_text, )
 
 static PyObject *call_HTMLInputElement_set_selection_range(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
     int64_t a1;
     margen_str a2;
-    if (names || count < 2 || count > 3 || !ready(&members[850]) || !take_integer(arguments[0], &a0) || !take_integer(arguments[1], &a1) || !take_optional_text(count > 2 ? arguments[2] : NULL, &a2))
-        return call_in_python(&members[850], self, arguments, count, names);
+    if (names || count < 2 || count > 3 || !ready(&members[851]) || !take_integer(arguments[0], &a0) || !take_integer(arguments[1], &a1) || !take_optional_text(count > 2 ? arguments[2] : NULL, &a2))
+        return call_in_python(&members[851], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(850, margen_html_input_element_set_selection_range)(address(self), (uint32_t)a0, (uint32_t)a1, a2);
+    margen_status status = FUNCTION(851, margen_html_input_element_set_selection_range)(address(self), (uint32_t)a0, (uint32_t)a1, a2);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_HTMLInputElement_show_picker(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[851]))
-        return call_in_python(&members[851], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[852]))
+        return call_in_python(&members[852], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(851, margen_html_input_element_show_picker)(address(self));
+    margen_status status = FUNCTION(852, margen_html_input_element_show_picker)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(852, get_HTMLInputElement_align, margen_html_input_element_align, QUICK, margen_string, from_text)
-SETTER(853, set_HTMLInputElement_align, margen_html_input_element_set_align, QUICK, margen_str, take_text, )
-GETTER(854, get_HTMLInputElement_use_map, margen_html_input_element_use_map, QUICK, margen_string, from_text)
-SETTER(855, set_HTMLInputElement_use_map, margen_html_input_element_set_use_map, QUICK, margen_str, take_text, )
-GETTER(856, get_HTMLInputElement_autofill_available, margen_html_input_element_autofill_available, QUICK, bool, from_flag)
-SETTER(857, set_HTMLInputElement_autofill_available, margen_html_input_element_set_autofill_available, QUICK, bool, take_flag, )
-GETTER(858, get_HTMLInputElement_autofilled, margen_html_input_element_autofilled, QUICK, bool, from_flag)
-SETTER(859, set_HTMLInputElement_autofilled, margen_html_input_element_set_autofilled, QUICK, bool, take_flag, )
-GETTER(860, get_HTMLInputElement_last_change_was_user_edit, margen_html_input_element_last_change_was_user_edit, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(860, set_HTMLInputElement_last_change_was_user_edit)
-GETTER(861, get_HTMLInputElement_autofill_spellcheck, margen_html_input_element_autofill_spellcheck, QUICK, bool, from_flag)
-SETTER(862, set_HTMLInputElement_autofill_spellcheck, margen_html_input_element_set_autofill_spellcheck, QUICK, bool, take_flag, )
-GETTER(863, get_HTMLInputElement_autofilled_and_obscured, margen_html_input_element_autofilled_and_obscured, QUICK, bool, from_flag)
-SETTER(864, set_HTMLInputElement_autofilled_and_obscured, margen_html_input_element_set_autofilled_and_obscured, QUICK, bool, take_flag, )
-GETTER(865, get_HTMLInputElement_autofilled_and_viewable, margen_html_input_element_autofilled_and_viewable, QUICK, bool, from_flag)
-SETTER(866, set_HTMLInputElement_autofilled_and_viewable, margen_html_input_element_set_autofilled_and_viewable, QUICK, bool, take_flag, )
-OBJECT_GETTER(867, get_HTMLInputElement_popover_target_element, margen_html_input_element_popover_target_element, QUICK, CLASS_Element, read_object_or_fail)
-SETTER_IN_PYTHON(867, set_HTMLInputElement_popover_target_element)
-GETTER_OR_ERROR(868, get_HTMLInputElement_popover_target_action, margen_html_input_element_popover_target_action, QUICK, margen_string, from_text)
-SETTER(869, set_HTMLInputElement_popover_target_action, margen_html_input_element_set_popover_target_action, QUICK, margen_str, take_text, )
+GETTER(853, get_HTMLInputElement_align, margen_html_input_element_align, QUICK, margen_string, from_text)
+SETTER(854, set_HTMLInputElement_align, margen_html_input_element_set_align, QUICK, margen_str, take_text, )
+GETTER(855, get_HTMLInputElement_use_map, margen_html_input_element_use_map, QUICK, margen_string, from_text)
+SETTER(856, set_HTMLInputElement_use_map, margen_html_input_element_set_use_map, QUICK, margen_str, take_text, )
+GETTER(857, get_HTMLInputElement_autofill_available, margen_html_input_element_autofill_available, QUICK, bool, from_flag)
+SETTER(858, set_HTMLInputElement_autofill_available, margen_html_input_element_set_autofill_available, QUICK, bool, take_flag, )
+GETTER(859, get_HTMLInputElement_autofilled, margen_html_input_element_autofilled, QUICK, bool, from_flag)
+SETTER(860, set_HTMLInputElement_autofilled, margen_html_input_element_set_autofilled, QUICK, bool, take_flag, )
+GETTER(861, get_HTMLInputElement_last_change_was_user_edit, margen_html_input_element_last_change_was_user_edit, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(861, set_HTMLInputElement_last_change_was_user_edit)
+GETTER(862, get_HTMLInputElement_autofill_spellcheck, margen_html_input_element_autofill_spellcheck, QUICK, bool, from_flag)
+SETTER(863, set_HTMLInputElement_autofill_spellcheck, margen_html_input_element_set_autofill_spellcheck, QUICK, bool, take_flag, )
+GETTER(864, get_HTMLInputElement_autofilled_and_obscured, margen_html_input_element_autofilled_and_obscured, QUICK, bool, from_flag)
+SETTER(865, set_HTMLInputElement_autofilled_and_obscured, margen_html_input_element_set_autofilled_and_obscured, QUICK, bool, take_flag, )
+GETTER(866, get_HTMLInputElement_autofilled_and_viewable, margen_html_input_element_autofilled_and_viewable, QUICK, bool, from_flag)
+SETTER(867, set_HTMLInputElement_autofilled_and_viewable, margen_html_input_element_set_autofilled_and_viewable, QUICK, bool, take_flag, )
+OBJECT_GETTER(868, get_HTMLInputElement_popover_target_element, margen_html_input_element_popover_target_element, QUICK, CLASS_Element, read_object_or_fail)
+SETTER_IN_PYTHON(868, set_HTMLInputElement_popover_target_element)
+GETTER_OR_ERROR(869, get_HTMLInputElement_popover_target_action, margen_html_input_element_popover_target_action, QUICK, margen_string, from_text)
+SETTER(870, set_HTMLInputElement_popover_target_action, margen_html_input_element_set_popover_target_action, QUICK, margen_str, take_text, )
 
 // HTMLLIElement
-GETTER(870, get_HTMLLIElement_type, margen_htmlli_element_type, QUICK, margen_string, from_text)
-SETTER(871, set_HTMLLIElement_type, margen_htmlli_element_set_type, QUICK, margen_str, take_text, )
-GETTER(872, get_HTMLLIElement_value, margen_htmlli_element_value, QUICK, int32_t, from_integer)
-SETTER(873, set_HTMLLIElement_value, margen_htmlli_element_set_value, QUICK, int64_t, take_integer, (int32_t))
+GETTER(871, get_HTMLLIElement_type, margen_htmlli_element_type, QUICK, margen_string, from_text)
+SETTER(872, set_HTMLLIElement_type, margen_htmlli_element_set_type, QUICK, margen_str, take_text, )
+GETTER(873, get_HTMLLIElement_value, margen_htmlli_element_value, QUICK, int32_t, from_integer)
+SETTER(874, set_HTMLLIElement_value, margen_htmlli_element_set_value, QUICK, int64_t, take_integer, (int32_t))
 
 // HTMLLabelElement
-OBJECT_GETTER(874, get_HTMLLabelElement_form, margen_html_label_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(874, set_HTMLLabelElement_form)
-GETTER(875, get_HTMLLabelElement_html_for, margen_html_label_element_html_for, QUICK, margen_string, from_text)
-SETTER(876, set_HTMLLabelElement_html_for, margen_html_label_element_set_html_for, QUICK, margen_str, take_text, )
-OBJECT_GETTER(877, get_HTMLLabelElement_control, margen_html_label_element_control, QUICK, CLASS_HTMLElement, read_object)
-SETTER_IN_PYTHON(877, set_HTMLLabelElement_control)
+OBJECT_GETTER(875, get_HTMLLabelElement_form, margen_html_label_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(875, set_HTMLLabelElement_form)
+GETTER(876, get_HTMLLabelElement_html_for, margen_html_label_element_html_for, QUICK, margen_string, from_text)
+SETTER(877, set_HTMLLabelElement_html_for, margen_html_label_element_set_html_for, QUICK, margen_str, take_text, )
+OBJECT_GETTER(878, get_HTMLLabelElement_control, margen_html_label_element_control, QUICK, CLASS_HTMLElement, read_object)
+SETTER_IN_PYTHON(878, set_HTMLLabelElement_control)
 
 // HTMLLegendElement
-OBJECT_GETTER(878, get_HTMLLegendElement_form, margen_html_legend_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(878, set_HTMLLegendElement_form)
-GETTER(879, get_HTMLLegendElement_align, margen_html_legend_element_align, QUICK, margen_string, from_text)
-SETTER(880, set_HTMLLegendElement_align, margen_html_legend_element_set_align, QUICK, margen_str, take_text, )
+OBJECT_GETTER(879, get_HTMLLegendElement_form, margen_html_legend_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(879, set_HTMLLegendElement_form)
+GETTER(880, get_HTMLLegendElement_align, margen_html_legend_element_align, QUICK, margen_string, from_text)
+SETTER(881, set_HTMLLegendElement_align, margen_html_legend_element_set_align, QUICK, margen_str, take_text, )
 
 // HTMLLinkElement
-GETTER(881, get_HTMLLinkElement_href, margen_html_link_element_href, QUICK, margen_string, from_text)
-SETTER(882, set_HTMLLinkElement_href, margen_html_link_element_set_href, QUICK, margen_str, take_text, )
-GETTER(883, get_HTMLLinkElement_cross_origin, margen_html_link_element_cross_origin, QUICK, margen_string, from_nullable_text)
-SETTER(884, set_HTMLLinkElement_cross_origin, margen_html_link_element_set_cross_origin, QUICK, margen_str, take_optional_text, )
-GETTER(885, get_HTMLLinkElement_rel, margen_html_link_element_rel, QUICK, margen_string, from_text)
-SETTER(886, set_HTMLLinkElement_rel, margen_html_link_element_set_rel, QUICK, margen_str, take_text, )
-GETTER(887, get_HTMLLinkElement_as_, margen_html_link_element_as, QUICK, margen_string, from_text)
-SETTER(888, set_HTMLLinkElement_as_, margen_html_link_element_set_as, QUICK, margen_str, take_text, )
-OBJECT_GETTER(889, get_HTMLLinkElement_rel_list, margen_html_link_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(889, set_HTMLLinkElement_rel_list)
-GETTER(890, get_HTMLLinkElement_media, margen_html_link_element_media, QUICK, margen_string, from_text)
-SETTER(891, set_HTMLLinkElement_media, margen_html_link_element_set_media, QUICK, margen_str, take_text, )
-GETTER(892, get_HTMLLinkElement_integrity, margen_html_link_element_integrity, QUICK, margen_string, from_text)
-SETTER(893, set_HTMLLinkElement_integrity, margen_html_link_element_set_integrity, QUICK, margen_str, take_text, )
-GETTER(894, get_HTMLLinkElement_hreflang, margen_html_link_element_hreflang, QUICK, margen_string, from_text)
-SETTER(895, set_HTMLLinkElement_hreflang, margen_html_link_element_set_hreflang, QUICK, margen_str, take_text, )
-GETTER(896, get_HTMLLinkElement_type, margen_html_link_element_type, QUICK, margen_string, from_text)
-SETTER(897, set_HTMLLinkElement_type, margen_html_link_element_set_type, QUICK, margen_str, take_text, )
-OBJECT_GETTER(898, get_HTMLLinkElement_sizes, margen_html_link_element_sizes, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(898, set_HTMLLinkElement_sizes)
-GETTER(899, get_HTMLLinkElement_image_srcset, margen_html_link_element_image_srcset, QUICK, margen_string, from_text)
-SETTER(900, set_HTMLLinkElement_image_srcset, margen_html_link_element_set_image_srcset, QUICK, margen_str, take_text, )
-GETTER(901, get_HTMLLinkElement_image_sizes, margen_html_link_element_image_sizes, QUICK, margen_string, from_text)
-SETTER(902, set_HTMLLinkElement_image_sizes, margen_html_link_element_set_image_sizes, QUICK, margen_str, take_text, )
-GETTER(903, get_HTMLLinkElement_referrer_policy, margen_html_link_element_referrer_policy, QUICK, margen_string, from_text)
-SETTER(904, set_HTMLLinkElement_referrer_policy, margen_html_link_element_set_referrer_policy, QUICK, margen_str, take_text, )
-OBJECT_GETTER(905, get_HTMLLinkElement_blocking, margen_html_link_element_blocking, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(905, set_HTMLLinkElement_blocking)
-GETTER(906, get_HTMLLinkElement_disabled, margen_html_link_element_disabled, QUICK, bool, from_flag)
-SETTER(907, set_HTMLLinkElement_disabled, margen_html_link_element_set_disabled, QUICK, bool, take_flag, )
-GETTER(908, get_HTMLLinkElement_fetch_priority, margen_html_link_element_fetch_priority, QUICK, margen_string, from_text)
-SETTER(909, set_HTMLLinkElement_fetch_priority, margen_html_link_element_set_fetch_priority, QUICK, margen_str, take_text, )
-GETTER(910, get_HTMLLinkElement_charset, margen_html_link_element_charset, QUICK, margen_string, from_text)
-SETTER(911, set_HTMLLinkElement_charset, margen_html_link_element_set_charset, QUICK, margen_str, take_text, )
-GETTER(912, get_HTMLLinkElement_rev, margen_html_link_element_rev, QUICK, margen_string, from_text)
-SETTER(913, set_HTMLLinkElement_rev, margen_html_link_element_set_rev, QUICK, margen_str, take_text, )
-GETTER(914, get_HTMLLinkElement_target, margen_html_link_element_target, QUICK, margen_string, from_text)
-SETTER(915, set_HTMLLinkElement_target, margen_html_link_element_set_target, QUICK, margen_str, take_text, )
-OBJECT_GETTER(916, get_HTMLLinkElement_sheet, margen_html_link_element_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
-SETTER_IN_PYTHON(916, set_HTMLLinkElement_sheet)
+GETTER(882, get_HTMLLinkElement_href, margen_html_link_element_href, QUICK, margen_string, from_text)
+SETTER(883, set_HTMLLinkElement_href, margen_html_link_element_set_href, QUICK, margen_str, take_text, )
+GETTER(884, get_HTMLLinkElement_cross_origin, margen_html_link_element_cross_origin, QUICK, margen_string, from_nullable_text)
+SETTER(885, set_HTMLLinkElement_cross_origin, margen_html_link_element_set_cross_origin, QUICK, margen_str, take_optional_text, )
+GETTER(886, get_HTMLLinkElement_rel, margen_html_link_element_rel, QUICK, margen_string, from_text)
+SETTER(887, set_HTMLLinkElement_rel, margen_html_link_element_set_rel, QUICK, margen_str, take_text, )
+GETTER(888, get_HTMLLinkElement_as_, margen_html_link_element_as, QUICK, margen_string, from_text)
+SETTER(889, set_HTMLLinkElement_as_, margen_html_link_element_set_as, QUICK, margen_str, take_text, )
+OBJECT_GETTER(890, get_HTMLLinkElement_rel_list, margen_html_link_element_rel_list, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(890, set_HTMLLinkElement_rel_list)
+GETTER(891, get_HTMLLinkElement_media, margen_html_link_element_media, QUICK, margen_string, from_text)
+SETTER(892, set_HTMLLinkElement_media, margen_html_link_element_set_media, QUICK, margen_str, take_text, )
+GETTER(893, get_HTMLLinkElement_integrity, margen_html_link_element_integrity, QUICK, margen_string, from_text)
+SETTER(894, set_HTMLLinkElement_integrity, margen_html_link_element_set_integrity, QUICK, margen_str, take_text, )
+GETTER(895, get_HTMLLinkElement_hreflang, margen_html_link_element_hreflang, QUICK, margen_string, from_text)
+SETTER(896, set_HTMLLinkElement_hreflang, margen_html_link_element_set_hreflang, QUICK, margen_str, take_text, )
+GETTER(897, get_HTMLLinkElement_type, margen_html_link_element_type, QUICK, margen_string, from_text)
+SETTER(898, set_HTMLLinkElement_type, margen_html_link_element_set_type, QUICK, margen_str, take_text, )
+OBJECT_GETTER(899, get_HTMLLinkElement_sizes, margen_html_link_element_sizes, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(899, set_HTMLLinkElement_sizes)
+GETTER(900, get_HTMLLinkElement_image_srcset, margen_html_link_element_image_srcset, QUICK, margen_string, from_text)
+SETTER(901, set_HTMLLinkElement_image_srcset, margen_html_link_element_set_image_srcset, QUICK, margen_str, take_text, )
+GETTER(902, get_HTMLLinkElement_image_sizes, margen_html_link_element_image_sizes, QUICK, margen_string, from_text)
+SETTER(903, set_HTMLLinkElement_image_sizes, margen_html_link_element_set_image_sizes, QUICK, margen_str, take_text, )
+GETTER(904, get_HTMLLinkElement_referrer_policy, margen_html_link_element_referrer_policy, QUICK, margen_string, from_text)
+SETTER(905, set_HTMLLinkElement_referrer_policy, margen_html_link_element_set_referrer_policy, QUICK, margen_str, take_text, )
+OBJECT_GETTER(906, get_HTMLLinkElement_blocking, margen_html_link_element_blocking, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(906, set_HTMLLinkElement_blocking)
+GETTER(907, get_HTMLLinkElement_disabled, margen_html_link_element_disabled, QUICK, bool, from_flag)
+SETTER(908, set_HTMLLinkElement_disabled, margen_html_link_element_set_disabled, QUICK, bool, take_flag, )
+GETTER(909, get_HTMLLinkElement_fetch_priority, margen_html_link_element_fetch_priority, QUICK, margen_string, from_text)
+SETTER(910, set_HTMLLinkElement_fetch_priority, margen_html_link_element_set_fetch_priority, QUICK, margen_str, take_text, )
+GETTER(911, get_HTMLLinkElement_charset, margen_html_link_element_charset, QUICK, margen_string, from_text)
+SETTER(912, set_HTMLLinkElement_charset, margen_html_link_element_set_charset, QUICK, margen_str, take_text, )
+GETTER(913, get_HTMLLinkElement_rev, margen_html_link_element_rev, QUICK, margen_string, from_text)
+SETTER(914, set_HTMLLinkElement_rev, margen_html_link_element_set_rev, QUICK, margen_str, take_text, )
+GETTER(915, get_HTMLLinkElement_target, margen_html_link_element_target, QUICK, margen_string, from_text)
+SETTER(916, set_HTMLLinkElement_target, margen_html_link_element_set_target, QUICK, margen_str, take_text, )
+OBJECT_GETTER(917, get_HTMLLinkElement_sheet, margen_html_link_element_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
+SETTER_IN_PYTHON(917, set_HTMLLinkElement_sheet)
 
 // HTMLMapElement
-OBJECT_GETTER(917, get_HTMLMapElement_areas, margen_html_map_element_areas, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(917, set_HTMLMapElement_areas)
-GETTER(918, get_HTMLMapElement_name, margen_html_map_element_name, QUICK, margen_string, from_text)
-SETTER(919, set_HTMLMapElement_name, margen_html_map_element_set_name, QUICK, margen_str, take_text, )
+OBJECT_GETTER(918, get_HTMLMapElement_areas, margen_html_map_element_areas, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(918, set_HTMLMapElement_areas)
+GETTER(919, get_HTMLMapElement_name, margen_html_map_element_name, QUICK, margen_string, from_text)
+SETTER(920, set_HTMLMapElement_name, margen_html_map_element_set_name, QUICK, margen_str, take_text, )
 
 // HTMLMenuElement
-GETTER(920, get_HTMLMenuElement_compact, margen_html_menu_element_compact, QUICK, bool, from_flag)
-SETTER(921, set_HTMLMenuElement_compact, margen_html_menu_element_set_compact, QUICK, bool, take_flag, )
+GETTER(921, get_HTMLMenuElement_compact, margen_html_menu_element_compact, QUICK, bool, from_flag)
+SETTER(922, set_HTMLMenuElement_compact, margen_html_menu_element_set_compact, QUICK, bool, take_flag, )
 
 // HTMLMetaElement
-GETTER(922, get_HTMLMetaElement_content, margen_html_meta_element_content, QUICK, margen_string, from_text)
-SETTER(923, set_HTMLMetaElement_content, margen_html_meta_element_set_content, QUICK, margen_str, take_text, )
-GETTER(924, get_HTMLMetaElement_http_equiv, margen_html_meta_element_http_equiv, QUICK, margen_string, from_text)
-SETTER(925, set_HTMLMetaElement_http_equiv, margen_html_meta_element_set_http_equiv, QUICK, margen_str, take_text, )
-GETTER(926, get_HTMLMetaElement_media, margen_html_meta_element_media, QUICK, margen_string, from_text)
-SETTER(927, set_HTMLMetaElement_media, margen_html_meta_element_set_media, QUICK, margen_str, take_text, )
-GETTER(928, get_HTMLMetaElement_name, margen_html_meta_element_name, QUICK, margen_string, from_text)
-SETTER(929, set_HTMLMetaElement_name, margen_html_meta_element_set_name, QUICK, margen_str, take_text, )
-GETTER(930, get_HTMLMetaElement_scheme, margen_html_meta_element_scheme, QUICK, margen_string, from_text)
-SETTER(931, set_HTMLMetaElement_scheme, margen_html_meta_element_set_scheme, QUICK, margen_str, take_text, )
+GETTER(923, get_HTMLMetaElement_content, margen_html_meta_element_content, QUICK, margen_string, from_text)
+SETTER(924, set_HTMLMetaElement_content, margen_html_meta_element_set_content, QUICK, margen_str, take_text, )
+GETTER(925, get_HTMLMetaElement_http_equiv, margen_html_meta_element_http_equiv, QUICK, margen_string, from_text)
+SETTER(926, set_HTMLMetaElement_http_equiv, margen_html_meta_element_set_http_equiv, QUICK, margen_str, take_text, )
+GETTER(927, get_HTMLMetaElement_media, margen_html_meta_element_media, QUICK, margen_string, from_text)
+SETTER(928, set_HTMLMetaElement_media, margen_html_meta_element_set_media, QUICK, margen_str, take_text, )
+GETTER(929, get_HTMLMetaElement_name, margen_html_meta_element_name, QUICK, margen_string, from_text)
+SETTER(930, set_HTMLMetaElement_name, margen_html_meta_element_set_name, QUICK, margen_str, take_text, )
+GETTER(931, get_HTMLMetaElement_scheme, margen_html_meta_element_scheme, QUICK, margen_string, from_text)
+SETTER(932, set_HTMLMetaElement_scheme, margen_html_meta_element_set_scheme, QUICK, margen_str, take_text, )
 
 // HTMLMeterElement
-GETTER(932, get_HTMLMeterElement_value, margen_html_meter_element_value, QUICK, double, from_number)
-SETTER(933, set_HTMLMeterElement_value, margen_html_meter_element_set_value, QUICK, double, take_number, )
-GETTER(934, get_HTMLMeterElement_min, margen_html_meter_element_min, QUICK, double, from_number)
-SETTER(935, set_HTMLMeterElement_min, margen_html_meter_element_set_min, QUICK, double, take_number, )
-GETTER(936, get_HTMLMeterElement_max, margen_html_meter_element_max, QUICK, double, from_number)
-SETTER(937, set_HTMLMeterElement_max, margen_html_meter_element_set_max, QUICK, double, take_number, )
-GETTER(938, get_HTMLMeterElement_low, margen_html_meter_element_low, QUICK, double, from_number)
-SETTER(939, set_HTMLMeterElement_low, margen_html_meter_element_set_low, QUICK, double, take_number, )
-GETTER(940, get_HTMLMeterElement_high, margen_html_meter_element_high, QUICK, double, from_number)
-SETTER(941, set_HTMLMeterElement_high, margen_html_meter_element_set_high, QUICK, double, take_number, )
-GETTER(942, get_HTMLMeterElement_optimum, margen_html_meter_element_optimum, QUICK, double, from_number)
-SETTER(943, set_HTMLMeterElement_optimum, margen_html_meter_element_set_optimum, QUICK, double, take_number, )
-OBJECT_GETTER(944, get_HTMLMeterElement_labels, margen_html_meter_element_labels, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(944, set_HTMLMeterElement_labels)
+GETTER(933, get_HTMLMeterElement_value, margen_html_meter_element_value, QUICK, double, from_number)
+SETTER(934, set_HTMLMeterElement_value, margen_html_meter_element_set_value, QUICK, double, take_number, )
+GETTER(935, get_HTMLMeterElement_min, margen_html_meter_element_min, QUICK, double, from_number)
+SETTER(936, set_HTMLMeterElement_min, margen_html_meter_element_set_min, QUICK, double, take_number, )
+GETTER(937, get_HTMLMeterElement_max, margen_html_meter_element_max, QUICK, double, from_number)
+SETTER(938, set_HTMLMeterElement_max, margen_html_meter_element_set_max, QUICK, double, take_number, )
+GETTER(939, get_HTMLMeterElement_low, margen_html_meter_element_low, QUICK, double, from_number)
+SETTER(940, set_HTMLMeterElement_low, margen_html_meter_element_set_low, QUICK, double, take_number, )
+GETTER(941, get_HTMLMeterElement_high, margen_html_meter_element_high, QUICK, double, from_number)
+SETTER(942, set_HTMLMeterElement_high, margen_html_meter_element_set_high, QUICK, double, take_number, )
+GETTER(943, get_HTMLMeterElement_optimum, margen_html_meter_element_optimum, QUICK, double, from_number)
+SETTER(944, set_HTMLMeterElement_optimum, margen_html_meter_element_set_optimum, QUICK, double, take_number, )
+OBJECT_GETTER(945, get_HTMLMeterElement_labels, margen_html_meter_element_labels, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(945, set_HTMLMeterElement_labels)
 
 // HTMLModElement
-GETTER(945, get_HTMLModElement_cite, margen_html_mod_element_cite, QUICK, margen_string, from_text)
-SETTER(946, set_HTMLModElement_cite, margen_html_mod_element_set_cite, QUICK, margen_str, take_text, )
-GETTER(947, get_HTMLModElement_date_time, margen_html_mod_element_date_time, QUICK, margen_string, from_text)
-SETTER(948, set_HTMLModElement_date_time, margen_html_mod_element_set_date_time, QUICK, margen_str, take_text, )
+GETTER(946, get_HTMLModElement_cite, margen_html_mod_element_cite, QUICK, margen_string, from_text)
+SETTER(947, set_HTMLModElement_cite, margen_html_mod_element_set_cite, QUICK, margen_str, take_text, )
+GETTER(948, get_HTMLModElement_date_time, margen_html_mod_element_date_time, QUICK, margen_string, from_text)
+SETTER(949, set_HTMLModElement_date_time, margen_html_mod_element_set_date_time, QUICK, margen_str, take_text, )
 
 // HTMLOListElement
-GETTER(949, get_HTMLOListElement_compact, margen_htmlo_list_element_compact, QUICK, bool, from_flag)
-SETTER(950, set_HTMLOListElement_compact, margen_htmlo_list_element_set_compact, QUICK, bool, take_flag, )
-GETTER(951, get_HTMLOListElement_start, margen_htmlo_list_element_start, QUICK, int32_t, from_integer)
-SETTER(952, set_HTMLOListElement_start, margen_htmlo_list_element_set_start, QUICK, int64_t, take_integer, (int32_t))
-GETTER(953, get_HTMLOListElement_reversed, margen_htmlo_list_element_reversed, QUICK, bool, from_flag)
-SETTER(954, set_HTMLOListElement_reversed, margen_htmlo_list_element_set_reversed, QUICK, bool, take_flag, )
-GETTER(955, get_HTMLOListElement_type, margen_htmlo_list_element_type, QUICK, margen_string, from_text)
-SETTER(956, set_HTMLOListElement_type, margen_htmlo_list_element_set_type, QUICK, margen_str, take_text, )
+GETTER(950, get_HTMLOListElement_compact, margen_htmlo_list_element_compact, QUICK, bool, from_flag)
+SETTER(951, set_HTMLOListElement_compact, margen_htmlo_list_element_set_compact, QUICK, bool, take_flag, )
+GETTER(952, get_HTMLOListElement_start, margen_htmlo_list_element_start, QUICK, int32_t, from_integer)
+SETTER(953, set_HTMLOListElement_start, margen_htmlo_list_element_set_start, QUICK, int64_t, take_integer, (int32_t))
+GETTER(954, get_HTMLOListElement_reversed, margen_htmlo_list_element_reversed, QUICK, bool, from_flag)
+SETTER(955, set_HTMLOListElement_reversed, margen_htmlo_list_element_set_reversed, QUICK, bool, take_flag, )
+GETTER(956, get_HTMLOListElement_type, margen_htmlo_list_element_type, QUICK, margen_string, from_text)
+SETTER(957, set_HTMLOListElement_type, margen_htmlo_list_element_set_type, QUICK, margen_str, take_text, )
 
 // HTMLOptGroupElement
-GETTER(957, get_HTMLOptGroupElement_disabled, margen_html_opt_group_element_disabled, QUICK, bool, from_flag)
-SETTER(958, set_HTMLOptGroupElement_disabled, margen_html_opt_group_element_set_disabled, QUICK, bool, take_flag, )
-GETTER(959, get_HTMLOptGroupElement_label, margen_html_opt_group_element_label, QUICK, margen_string, from_text)
-SETTER(960, set_HTMLOptGroupElement_label, margen_html_opt_group_element_set_label, QUICK, margen_str, take_text, )
+GETTER(958, get_HTMLOptGroupElement_disabled, margen_html_opt_group_element_disabled, QUICK, bool, from_flag)
+SETTER(959, set_HTMLOptGroupElement_disabled, margen_html_opt_group_element_set_disabled, QUICK, bool, take_flag, )
+GETTER(960, get_HTMLOptGroupElement_label, margen_html_opt_group_element_label, QUICK, margen_string, from_text)
+SETTER(961, set_HTMLOptGroupElement_label, margen_html_opt_group_element_set_label, QUICK, margen_str, take_text, )
 
 // HTMLOptionElement
-GETTER(961, get_HTMLOptionElement_disabled, margen_html_option_element_disabled, QUICK, bool, from_flag)
-SETTER(962, set_HTMLOptionElement_disabled, margen_html_option_element_set_disabled, QUICK, bool, take_flag, )
-OBJECT_GETTER(963, get_HTMLOptionElement_form, margen_html_option_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(963, set_HTMLOptionElement_form)
-GETTER(964, get_HTMLOptionElement_label, margen_html_option_element_label, QUICK, margen_string, from_text)
-SETTER(965, set_HTMLOptionElement_label, margen_html_option_element_set_label, QUICK, margen_str, take_text, )
-GETTER(966, get_HTMLOptionElement_default_selected, margen_html_option_element_default_selected, QUICK, bool, from_flag)
-SETTER(967, set_HTMLOptionElement_default_selected, margen_html_option_element_set_default_selected, QUICK, bool, take_flag, )
-GETTER(968, get_HTMLOptionElement_selected, margen_html_option_element_selected, QUICK, bool, from_flag)
-SETTER(969, set_HTMLOptionElement_selected, margen_html_option_element_set_selected, QUICK, bool, take_flag, )
-GETTER(970, get_HTMLOptionElement_value, margen_html_option_element_value, QUICK, margen_string, from_text)
-SETTER(971, set_HTMLOptionElement_value, margen_html_option_element_set_value, QUICK, margen_str, take_text, )
-GETTER(972, get_HTMLOptionElement_text, margen_html_option_element_text, LONG, margen_string, from_text)
-SETTER(973, set_HTMLOptionElement_text, margen_html_option_element_set_text, LONG, margen_str, take_text, )
-GETTER(974, get_HTMLOptionElement_index, margen_html_option_element_index, QUICK, int32_t, from_integer)
-SETTER_IN_PYTHON(974, set_HTMLOptionElement_index)
+GETTER(962, get_HTMLOptionElement_disabled, margen_html_option_element_disabled, QUICK, bool, from_flag)
+SETTER(963, set_HTMLOptionElement_disabled, margen_html_option_element_set_disabled, QUICK, bool, take_flag, )
+OBJECT_GETTER(964, get_HTMLOptionElement_form, margen_html_option_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(964, set_HTMLOptionElement_form)
+GETTER(965, get_HTMLOptionElement_label, margen_html_option_element_label, QUICK, margen_string, from_text)
+SETTER(966, set_HTMLOptionElement_label, margen_html_option_element_set_label, QUICK, margen_str, take_text, )
+GETTER(967, get_HTMLOptionElement_default_selected, margen_html_option_element_default_selected, QUICK, bool, from_flag)
+SETTER(968, set_HTMLOptionElement_default_selected, margen_html_option_element_set_default_selected, QUICK, bool, take_flag, )
+GETTER(969, get_HTMLOptionElement_selected, margen_html_option_element_selected, QUICK, bool, from_flag)
+SETTER(970, set_HTMLOptionElement_selected, margen_html_option_element_set_selected, QUICK, bool, take_flag, )
+GETTER(971, get_HTMLOptionElement_value, margen_html_option_element_value, QUICK, margen_string, from_text)
+SETTER(972, set_HTMLOptionElement_value, margen_html_option_element_set_value, QUICK, margen_str, take_text, )
+GETTER(973, get_HTMLOptionElement_text, margen_html_option_element_text, LONG, margen_string, from_text)
+SETTER(974, set_HTMLOptionElement_text, margen_html_option_element_set_text, LONG, margen_str, take_text, )
+GETTER(975, get_HTMLOptionElement_index, margen_html_option_element_index, QUICK, int32_t, from_integer)
+SETTER_IN_PYTHON(975, set_HTMLOptionElement_index)
 
 // HTMLOptionsCollection
-GETTER(975, get_HTMLOptionsCollection_length, margen_html_options_collection_length, QUICK, uint32_t, from_integer)
-SETTER(976, set_HTMLOptionsCollection_length, margen_html_options_collection_set_length, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(976, get_HTMLOptionsCollection_length, margen_html_options_collection_length, QUICK, uint32_t, from_integer)
+SETTER(977, set_HTMLOptionsCollection_length, margen_html_options_collection_set_length, QUICK, int64_t, take_integer, (uint32_t))
 
 static PyObject *call_HTMLOptionsCollection_set_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
     void * a1;
-    if (names || count != 2 || !ready(&members[977]) || !take_integer(arguments[0], &a0) || !take_optional_object(arguments[1], CLASS_HTMLOptionElement, &a1))
-        return call_in_python(&members[977], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[978]) || !take_integer(arguments[0], &a0) || !take_optional_object(arguments[1], CLASS_HTMLOptionElement, &a1))
+        return call_in_python(&members[978], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(977, margen_html_options_collection_set_item)(address(self), (uint32_t)a0, a1);
+    margen_status status = FUNCTION(978, margen_html_options_collection_set_item)(address(self), (uint32_t)a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -5312,29 +5350,29 @@ static PyObject *call_HTMLOptionsCollection_set_item(PyObject *self, PyObject *c
 static PyObject *call_HTMLOptionsCollection_remove(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[978]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[978], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[979]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[979], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(978, margen_html_options_collection_remove)(address(self), (int32_t)a0);
+    margen_status status = FUNCTION(979, margen_html_options_collection_remove)(address(self), (int32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(979, get_HTMLOptionsCollection_selected_index, margen_html_options_collection_selected_index, QUICK, int32_t, from_integer)
-SETTER(980, set_HTMLOptionsCollection_selected_index, margen_html_options_collection_set_selected_index, QUICK, int64_t, take_integer, (int32_t))
+GETTER(980, get_HTMLOptionsCollection_selected_index, margen_html_options_collection_selected_index, QUICK, int32_t, from_integer)
+SETTER(981, set_HTMLOptionsCollection_selected_index, margen_html_options_collection_set_selected_index, QUICK, int64_t, take_integer, (int32_t))
 
 typedef struct { Call call; void *self; int64_t a0; } HTMLOptionsCollection_item_call;
 static void run_HTMLOptionsCollection_item(Call *call)
 {
     HTMLOptionsCollection_item_call *made = (HTMLOptionsCollection_item_call *)call;
     margen_html_option_element* result = NULL;
-    call->status = FUNCTION(981, margen_html_options_collection_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(982, margen_html_options_collection_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLOptionsCollection_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[981]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[981], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[982]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[982], self, arguments, count, names);
     HTMLOptionsCollection_item_call call = { { .run = run_HTMLOptionsCollection_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLOptionElement]);
 }
@@ -5344,56 +5382,56 @@ static void run_HTMLOptionsCollection_named_item(Call *call)
 {
     HTMLOptionsCollection_named_item_call *made = (HTMLOptionsCollection_named_item_call *)call;
     margen_html_option_element* result = NULL;
-    call->status = FUNCTION(982, margen_html_options_collection_named_item)(made->self, made->a0, &result);
+    call->status = FUNCTION(983, margen_html_options_collection_named_item)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLOptionsCollection_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[982]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[982], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[983]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[983], self, arguments, count, names);
     HTMLOptionsCollection_named_item_call call = { { .run = run_HTMLOptionsCollection_named_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLOptionElement]);
 }
 
 // HTMLOutputElement
-OBJECT_GETTER(983, get_HTMLOutputElement_html_for, margen_html_output_element_html_for, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(983, set_HTMLOutputElement_html_for)
-OBJECT_GETTER(984, get_HTMLOutputElement_form, margen_html_output_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(984, set_HTMLOutputElement_form)
-GETTER(985, get_HTMLOutputElement_name, margen_html_output_element_name, QUICK, margen_string, from_text)
-SETTER(986, set_HTMLOutputElement_name, margen_html_output_element_set_name, QUICK, margen_str, take_text, )
-GETTER(987, get_HTMLOutputElement_type, margen_html_output_element_type, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(987, set_HTMLOutputElement_type)
-GETTER(988, get_HTMLOutputElement_default_value, margen_html_output_element_default_value, QUICK, margen_string, from_text)
-SETTER(989, set_HTMLOutputElement_default_value, margen_html_output_element_set_default_value, QUICK, margen_str, take_text, )
-GETTER(990, get_HTMLOutputElement_value, margen_html_output_element_value, QUICK, margen_string, from_text)
-SETTER(991, set_HTMLOutputElement_value, margen_html_output_element_set_value, QUICK, margen_str, take_text, )
-GETTER(992, get_HTMLOutputElement_will_validate, margen_html_output_element_will_validate, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(992, set_HTMLOutputElement_will_validate)
-OBJECT_GETTER(993, get_HTMLOutputElement_validity, margen_html_output_element_validity, QUICK, CLASS_ValidityState, read_object)
-SETTER_IN_PYTHON(993, set_HTMLOutputElement_validity)
-GETTER(994, get_HTMLOutputElement_validation_message, margen_html_output_element_validation_message, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(994, set_HTMLOutputElement_validation_message)
+OBJECT_GETTER(984, get_HTMLOutputElement_html_for, margen_html_output_element_html_for, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(984, set_HTMLOutputElement_html_for)
+OBJECT_GETTER(985, get_HTMLOutputElement_form, margen_html_output_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(985, set_HTMLOutputElement_form)
+GETTER(986, get_HTMLOutputElement_name, margen_html_output_element_name, QUICK, margen_string, from_text)
+SETTER(987, set_HTMLOutputElement_name, margen_html_output_element_set_name, QUICK, margen_str, take_text, )
+GETTER(988, get_HTMLOutputElement_type, margen_html_output_element_type, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(988, set_HTMLOutputElement_type)
+GETTER(989, get_HTMLOutputElement_default_value, margen_html_output_element_default_value, QUICK, margen_string, from_text)
+SETTER(990, set_HTMLOutputElement_default_value, margen_html_output_element_set_default_value, QUICK, margen_str, take_text, )
+GETTER(991, get_HTMLOutputElement_value, margen_html_output_element_value, QUICK, margen_string, from_text)
+SETTER(992, set_HTMLOutputElement_value, margen_html_output_element_set_value, QUICK, margen_str, take_text, )
+GETTER(993, get_HTMLOutputElement_will_validate, margen_html_output_element_will_validate, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(993, set_HTMLOutputElement_will_validate)
+OBJECT_GETTER(994, get_HTMLOutputElement_validity, margen_html_output_element_validity, QUICK, CLASS_ValidityState, read_object)
+SETTER_IN_PYTHON(994, set_HTMLOutputElement_validity)
+GETTER(995, get_HTMLOutputElement_validation_message, margen_html_output_element_validation_message, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(995, set_HTMLOutputElement_validation_message)
 
 static PyObject *call_HTMLOutputElement_check_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[995]))
-        return call_in_python(&members[995], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[996]))
+        return call_in_python(&members[996], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(995, margen_html_output_element_check_validity)(address(self), &result);
+    margen_status status = FUNCTION(996, margen_html_output_element_check_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_HTMLOutputElement_report_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[996]))
-        return call_in_python(&members[996], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[997]))
+        return call_in_python(&members[997], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(996, margen_html_output_element_report_validity)(address(self), &result);
+    margen_status status = FUNCTION(997, margen_html_output_element_report_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -5401,97 +5439,97 @@ static PyObject *call_HTMLOutputElement_report_validity(PyObject *self, PyObject
 static PyObject *call_HTMLOutputElement_set_custom_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[997]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[997], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[998]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[998], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(997, margen_html_output_element_set_custom_validity)(address(self), a0);
+    margen_status status = FUNCTION(998, margen_html_output_element_set_custom_validity)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(998, get_HTMLOutputElement_labels, margen_html_output_element_labels, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(998, set_HTMLOutputElement_labels)
+OBJECT_GETTER(999, get_HTMLOutputElement_labels, margen_html_output_element_labels, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(999, set_HTMLOutputElement_labels)
 
 // HTMLParagraphElement
-GETTER(999, get_HTMLParagraphElement_align, margen_html_paragraph_element_align, QUICK, margen_string, from_text)
-SETTER(1000, set_HTMLParagraphElement_align, margen_html_paragraph_element_set_align, QUICK, margen_str, take_text, )
+GETTER(1000, get_HTMLParagraphElement_align, margen_html_paragraph_element_align, QUICK, margen_string, from_text)
+SETTER(1001, set_HTMLParagraphElement_align, margen_html_paragraph_element_set_align, QUICK, margen_str, take_text, )
 
 // HTMLPictureElement
 
 // HTMLPreElement
-GETTER(1001, get_HTMLPreElement_width, margen_html_pre_element_width, QUICK, int32_t, from_integer)
-SETTER(1002, set_HTMLPreElement_width, margen_html_pre_element_set_width, QUICK, int64_t, take_integer, (int32_t))
+GETTER(1002, get_HTMLPreElement_width, margen_html_pre_element_width, QUICK, int32_t, from_integer)
+SETTER(1003, set_HTMLPreElement_width, margen_html_pre_element_set_width, QUICK, int64_t, take_integer, (int32_t))
 
 // HTMLProgressElement
-GETTER(1003, get_HTMLProgressElement_value, margen_html_progress_element_value, QUICK, double, from_number)
-SETTER(1004, set_HTMLProgressElement_value, margen_html_progress_element_set_value, QUICK, double, take_number, )
-GETTER(1005, get_HTMLProgressElement_max, margen_html_progress_element_max, QUICK, double, from_number)
-SETTER(1006, set_HTMLProgressElement_max, margen_html_progress_element_set_max, QUICK, double, take_number, )
-GETTER(1007, get_HTMLProgressElement_position, margen_html_progress_element_position, QUICK, double, from_number)
-SETTER_IN_PYTHON(1007, set_HTMLProgressElement_position)
-OBJECT_GETTER(1008, get_HTMLProgressElement_labels, margen_html_progress_element_labels, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(1008, set_HTMLProgressElement_labels)
+GETTER(1004, get_HTMLProgressElement_value, margen_html_progress_element_value, QUICK, double, from_number)
+SETTER(1005, set_HTMLProgressElement_value, margen_html_progress_element_set_value, QUICK, double, take_number, )
+GETTER(1006, get_HTMLProgressElement_max, margen_html_progress_element_max, QUICK, double, from_number)
+SETTER(1007, set_HTMLProgressElement_max, margen_html_progress_element_set_max, QUICK, double, take_number, )
+GETTER(1008, get_HTMLProgressElement_position, margen_html_progress_element_position, QUICK, double, from_number)
+SETTER_IN_PYTHON(1008, set_HTMLProgressElement_position)
+OBJECT_GETTER(1009, get_HTMLProgressElement_labels, margen_html_progress_element_labels, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(1009, set_HTMLProgressElement_labels)
 
 // HTMLQuoteElement
-GETTER(1009, get_HTMLQuoteElement_cite, margen_html_quote_element_cite, QUICK, margen_string, from_text)
-SETTER(1010, set_HTMLQuoteElement_cite, margen_html_quote_element_set_cite, QUICK, margen_str, take_text, )
+GETTER(1010, get_HTMLQuoteElement_cite, margen_html_quote_element_cite, QUICK, margen_string, from_text)
+SETTER(1011, set_HTMLQuoteElement_cite, margen_html_quote_element_set_cite, QUICK, margen_str, take_text, )
 
 // HTMLScriptElement
-GETTER(1011, get_HTMLScriptElement_text, margen_html_script_element_text, LONG, margen_string, from_text)
-SETTER(1012, set_HTMLScriptElement_text, margen_html_script_element_set_text, LONG, margen_str, take_text, )
-GETTER(1013, get_HTMLScriptElement_inner_text, margen_html_script_element_inner_text, LONG, margen_string, from_text)
-SETTER(1014, set_HTMLScriptElement_inner_text, margen_html_script_element_set_inner_text, LONG, margen_str, take_text_or_empty, )
-GETTER(1015, get_HTMLScriptElement_text_content, margen_html_script_element_text_content, LONG, margen_string, from_nullable_text)
-SETTER(1016, set_HTMLScriptElement_text_content, margen_html_script_element_set_text_content, LONG, margen_str, take_optional_text, )
-GETTER(1017, get_HTMLScriptElement_html_for, margen_html_script_element_html_for, QUICK, margen_string, from_text)
-SETTER(1018, set_HTMLScriptElement_html_for, margen_html_script_element_set_html_for, QUICK, margen_str, take_text, )
-GETTER(1019, get_HTMLScriptElement_event, margen_html_script_element_event, QUICK, margen_string, from_text)
-SETTER(1020, set_HTMLScriptElement_event, margen_html_script_element_set_event, QUICK, margen_str, take_text, )
-GETTER(1021, get_HTMLScriptElement_charset, margen_html_script_element_charset, QUICK, margen_string, from_text)
-SETTER(1022, set_HTMLScriptElement_charset, margen_html_script_element_set_charset, QUICK, margen_str, take_text, )
-GETTER(1023, get_HTMLScriptElement_defer, margen_html_script_element_defer, QUICK, bool, from_flag)
-SETTER(1024, set_HTMLScriptElement_defer, margen_html_script_element_set_defer, QUICK, bool, take_flag, )
-GETTER(1025, get_HTMLScriptElement_type, margen_html_script_element_type, QUICK, margen_string, from_text)
-SETTER(1026, set_HTMLScriptElement_type, margen_html_script_element_set_type, QUICK, margen_str, take_text, )
-GETTER(1027, get_HTMLScriptElement_no_module, margen_html_script_element_no_module, QUICK, bool, from_flag)
-SETTER(1028, set_HTMLScriptElement_no_module, margen_html_script_element_set_no_module, QUICK, bool, take_flag, )
-GETTER(1029, get_HTMLScriptElement_integrity, margen_html_script_element_integrity, QUICK, margen_string, from_text)
-SETTER(1030, set_HTMLScriptElement_integrity, margen_html_script_element_set_integrity, QUICK, margen_str, take_text, )
+GETTER(1012, get_HTMLScriptElement_text, margen_html_script_element_text, LONG, margen_string, from_text)
+SETTER(1013, set_HTMLScriptElement_text, margen_html_script_element_set_text, LONG, margen_str, take_text, )
+GETTER(1014, get_HTMLScriptElement_inner_text, margen_html_script_element_inner_text, LONG, margen_string, from_text)
+SETTER(1015, set_HTMLScriptElement_inner_text, margen_html_script_element_set_inner_text, LONG, margen_str, take_text_or_empty, )
+GETTER(1016, get_HTMLScriptElement_text_content, margen_html_script_element_text_content, LONG, margen_string, from_nullable_text)
+SETTER(1017, set_HTMLScriptElement_text_content, margen_html_script_element_set_text_content, LONG, margen_str, take_optional_text, )
+GETTER(1018, get_HTMLScriptElement_html_for, margen_html_script_element_html_for, QUICK, margen_string, from_text)
+SETTER(1019, set_HTMLScriptElement_html_for, margen_html_script_element_set_html_for, QUICK, margen_str, take_text, )
+GETTER(1020, get_HTMLScriptElement_event, margen_html_script_element_event, QUICK, margen_string, from_text)
+SETTER(1021, set_HTMLScriptElement_event, margen_html_script_element_set_event, QUICK, margen_str, take_text, )
+GETTER(1022, get_HTMLScriptElement_charset, margen_html_script_element_charset, QUICK, margen_string, from_text)
+SETTER(1023, set_HTMLScriptElement_charset, margen_html_script_element_set_charset, QUICK, margen_str, take_text, )
+GETTER(1024, get_HTMLScriptElement_defer, margen_html_script_element_defer, QUICK, bool, from_flag)
+SETTER(1025, set_HTMLScriptElement_defer, margen_html_script_element_set_defer, QUICK, bool, take_flag, )
+GETTER(1026, get_HTMLScriptElement_type, margen_html_script_element_type, QUICK, margen_string, from_text)
+SETTER(1027, set_HTMLScriptElement_type, margen_html_script_element_set_type, QUICK, margen_str, take_text, )
+GETTER(1028, get_HTMLScriptElement_no_module, margen_html_script_element_no_module, QUICK, bool, from_flag)
+SETTER(1029, set_HTMLScriptElement_no_module, margen_html_script_element_set_no_module, QUICK, bool, take_flag, )
+GETTER(1030, get_HTMLScriptElement_integrity, margen_html_script_element_integrity, QUICK, margen_string, from_text)
+SETTER(1031, set_HTMLScriptElement_integrity, margen_html_script_element_set_integrity, QUICK, margen_str, take_text, )
 
 // HTMLSelectElement
-GETTER(1031, get_HTMLSelectElement_autocomplete, margen_html_select_element_autocomplete, QUICK, margen_string, from_text)
-SETTER(1032, set_HTMLSelectElement_autocomplete, margen_html_select_element_set_autocomplete, QUICK, margen_str, take_text, )
-GETTER(1033, get_HTMLSelectElement_disabled, margen_html_select_element_disabled, QUICK, bool, from_flag)
-SETTER(1034, set_HTMLSelectElement_disabled, margen_html_select_element_set_disabled, QUICK, bool, take_flag, )
-OBJECT_GETTER(1035, get_HTMLSelectElement_form, margen_html_select_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(1035, set_HTMLSelectElement_form)
-GETTER(1036, get_HTMLSelectElement_multiple, margen_html_select_element_multiple, QUICK, bool, from_flag)
-SETTER(1037, set_HTMLSelectElement_multiple, margen_html_select_element_set_multiple, QUICK, bool, take_flag, )
-GETTER(1038, get_HTMLSelectElement_name, margen_html_select_element_name, QUICK, margen_string, from_text)
-SETTER(1039, set_HTMLSelectElement_name, margen_html_select_element_set_name, QUICK, margen_str, take_text, )
-GETTER(1040, get_HTMLSelectElement_required, margen_html_select_element_required, QUICK, bool, from_flag)
-SETTER(1041, set_HTMLSelectElement_required, margen_html_select_element_set_required, QUICK, bool, take_flag, )
-GETTER(1042, get_HTMLSelectElement_size, margen_html_select_element_size, QUICK, uint32_t, from_integer)
-SETTER(1043, set_HTMLSelectElement_size, margen_html_select_element_set_size, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1044, get_HTMLSelectElement_type, margen_html_select_element_type, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1044, set_HTMLSelectElement_type)
-OBJECT_GETTER(1045, get_HTMLSelectElement_options, margen_html_select_element_options, QUICK, CLASS_HTMLOptionsCollection, read_object)
-SETTER_IN_PYTHON(1045, set_HTMLSelectElement_options)
-GETTER(1046, get_HTMLSelectElement_length, margen_html_select_element_length, QUICK, uint32_t, from_integer)
-SETTER(1047, set_HTMLSelectElement_length, margen_html_select_element_set_length, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1032, get_HTMLSelectElement_autocomplete, margen_html_select_element_autocomplete, QUICK, margen_string, from_text)
+SETTER(1033, set_HTMLSelectElement_autocomplete, margen_html_select_element_set_autocomplete, QUICK, margen_str, take_text, )
+GETTER(1034, get_HTMLSelectElement_disabled, margen_html_select_element_disabled, QUICK, bool, from_flag)
+SETTER(1035, set_HTMLSelectElement_disabled, margen_html_select_element_set_disabled, QUICK, bool, take_flag, )
+OBJECT_GETTER(1036, get_HTMLSelectElement_form, margen_html_select_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(1036, set_HTMLSelectElement_form)
+GETTER(1037, get_HTMLSelectElement_multiple, margen_html_select_element_multiple, QUICK, bool, from_flag)
+SETTER(1038, set_HTMLSelectElement_multiple, margen_html_select_element_set_multiple, QUICK, bool, take_flag, )
+GETTER(1039, get_HTMLSelectElement_name, margen_html_select_element_name, QUICK, margen_string, from_text)
+SETTER(1040, set_HTMLSelectElement_name, margen_html_select_element_set_name, QUICK, margen_str, take_text, )
+GETTER(1041, get_HTMLSelectElement_required, margen_html_select_element_required, QUICK, bool, from_flag)
+SETTER(1042, set_HTMLSelectElement_required, margen_html_select_element_set_required, QUICK, bool, take_flag, )
+GETTER(1043, get_HTMLSelectElement_size, margen_html_select_element_size, QUICK, uint32_t, from_integer)
+SETTER(1044, set_HTMLSelectElement_size, margen_html_select_element_set_size, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1045, get_HTMLSelectElement_type, margen_html_select_element_type, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1045, set_HTMLSelectElement_type)
+OBJECT_GETTER(1046, get_HTMLSelectElement_options, margen_html_select_element_options, QUICK, CLASS_HTMLOptionsCollection, read_object)
+SETTER_IN_PYTHON(1046, set_HTMLSelectElement_options)
+GETTER(1047, get_HTMLSelectElement_length, margen_html_select_element_length, QUICK, uint32_t, from_integer)
+SETTER(1048, set_HTMLSelectElement_length, margen_html_select_element_set_length, QUICK, int64_t, take_integer, (uint32_t))
 
 typedef struct { Call call; void *self; int64_t a0; } HTMLSelectElement_item_call;
 static void run_HTMLSelectElement_item(Call *call)
 {
     HTMLSelectElement_item_call *made = (HTMLSelectElement_item_call *)call;
     margen_html_option_element* result = NULL;
-    call->status = FUNCTION(1048, margen_html_select_element_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(1049, margen_html_select_element_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLSelectElement_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1048]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1048], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1049]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1049], self, arguments, count, names);
     HTMLSelectElement_item_call call = { { .run = run_HTMLSelectElement_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLOptionElement]);
 }
@@ -5501,14 +5539,14 @@ static void run_HTMLSelectElement_named_item(Call *call)
 {
     HTMLSelectElement_named_item_call *made = (HTMLSelectElement_named_item_call *)call;
     margen_html_option_element* result = NULL;
-    call->status = FUNCTION(1049, margen_html_select_element_named_item)(made->self, made->a0, &result);
+    call->status = FUNCTION(1050, margen_html_select_element_named_item)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLSelectElement_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1049]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1049], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1050]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1050], self, arguments, count, names);
     HTMLSelectElement_named_item_call call = { { .run = run_HTMLSelectElement_named_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_HTMLOptionElement]);
 }
@@ -5517,44 +5555,44 @@ static PyObject *call_HTMLSelectElement_set_item(PyObject *self, PyObject *const
 {
     int64_t a0;
     void * a1;
-    if (names || count != 2 || !ready(&members[1050]) || !take_integer(arguments[0], &a0) || !take_optional_object(arguments[1], CLASS_HTMLOptionElement, &a1))
-        return call_in_python(&members[1050], self, arguments, count, names);
+    if (names || count != 2 || !ready(&members[1051]) || !take_integer(arguments[0], &a0) || !take_optional_object(arguments[1], CLASS_HTMLOptionElement, &a1))
+        return call_in_python(&members[1051], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1050, margen_html_select_element_set_item)(address(self), (uint32_t)a0, a1);
+    margen_status status = FUNCTION(1051, margen_html_select_element_set_item)(address(self), (uint32_t)a0, a1);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(1051, get_HTMLSelectElement_selected_options, margen_html_select_element_selected_options, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(1051, set_HTMLSelectElement_selected_options)
-GETTER(1052, get_HTMLSelectElement_selected_index, margen_html_select_element_selected_index, QUICK, int32_t, from_integer)
-SETTER(1053, set_HTMLSelectElement_selected_index, margen_html_select_element_set_selected_index, QUICK, int64_t, take_integer, (int32_t))
-GETTER(1054, get_HTMLSelectElement_value, margen_html_select_element_value, QUICK, margen_string, from_text)
-SETTER(1055, set_HTMLSelectElement_value, margen_html_select_element_set_value, QUICK, margen_str, take_text, )
-GETTER(1056, get_HTMLSelectElement_will_validate, margen_html_select_element_will_validate, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1056, set_HTMLSelectElement_will_validate)
-OBJECT_GETTER(1057, get_HTMLSelectElement_validity, margen_html_select_element_validity, QUICK, CLASS_ValidityState, read_object)
-SETTER_IN_PYTHON(1057, set_HTMLSelectElement_validity)
-GETTER(1058, get_HTMLSelectElement_validation_message, margen_html_select_element_validation_message, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1058, set_HTMLSelectElement_validation_message)
+OBJECT_GETTER(1052, get_HTMLSelectElement_selected_options, margen_html_select_element_selected_options, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(1052, set_HTMLSelectElement_selected_options)
+GETTER(1053, get_HTMLSelectElement_selected_index, margen_html_select_element_selected_index, QUICK, int32_t, from_integer)
+SETTER(1054, set_HTMLSelectElement_selected_index, margen_html_select_element_set_selected_index, QUICK, int64_t, take_integer, (int32_t))
+GETTER(1055, get_HTMLSelectElement_value, margen_html_select_element_value, QUICK, margen_string, from_text)
+SETTER(1056, set_HTMLSelectElement_value, margen_html_select_element_set_value, QUICK, margen_str, take_text, )
+GETTER(1057, get_HTMLSelectElement_will_validate, margen_html_select_element_will_validate, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1057, set_HTMLSelectElement_will_validate)
+OBJECT_GETTER(1058, get_HTMLSelectElement_validity, margen_html_select_element_validity, QUICK, CLASS_ValidityState, read_object)
+SETTER_IN_PYTHON(1058, set_HTMLSelectElement_validity)
+GETTER(1059, get_HTMLSelectElement_validation_message, margen_html_select_element_validation_message, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1059, set_HTMLSelectElement_validation_message)
 
 static PyObject *call_HTMLSelectElement_check_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1059]))
-        return call_in_python(&members[1059], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1060]))
+        return call_in_python(&members[1060], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1059, margen_html_select_element_check_validity)(address(self), &result);
+    margen_status status = FUNCTION(1060, margen_html_select_element_check_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_HTMLSelectElement_report_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1060]))
-        return call_in_python(&members[1060], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1061]))
+        return call_in_python(&members[1061], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1060, margen_html_select_element_report_validity)(address(self), &result);
+    margen_status status = FUNCTION(1061, margen_html_select_element_report_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -5562,231 +5600,231 @@ static PyObject *call_HTMLSelectElement_report_validity(PyObject *self, PyObject
 static PyObject *call_HTMLSelectElement_set_custom_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1061]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1061], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1062]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1062], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1061, margen_html_select_element_set_custom_validity)(address(self), a0);
+    margen_status status = FUNCTION(1062, margen_html_select_element_set_custom_validity)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 static PyObject *call_HTMLSelectElement_show_picker(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1062]))
-        return call_in_python(&members[1062], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1063]))
+        return call_in_python(&members[1063], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1062, margen_html_select_element_show_picker)(address(self));
+    margen_status status = FUNCTION(1063, margen_html_select_element_show_picker)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(1063, get_HTMLSelectElement_labels, margen_html_select_element_labels, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(1063, set_HTMLSelectElement_labels)
+OBJECT_GETTER(1064, get_HTMLSelectElement_labels, margen_html_select_element_labels, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(1064, set_HTMLSelectElement_labels)
 
 // HTMLSelectedContentElement
 
 // HTMLSlotElement
-GETTER(1064, get_HTMLSlotElement_name, margen_html_slot_element_name, QUICK, margen_string, from_text)
-SETTER(1065, set_HTMLSlotElement_name, margen_html_slot_element_set_name, QUICK, margen_str, take_text, )
+GETTER(1065, get_HTMLSlotElement_name, margen_html_slot_element_name, QUICK, margen_string, from_text)
+SETTER(1066, set_HTMLSlotElement_name, margen_html_slot_element_set_name, QUICK, margen_str, take_text, )
 
 // HTMLSourceElement
-GETTER(1066, get_HTMLSourceElement_src, margen_html_source_element_src, QUICK, margen_string, from_text)
-SETTER(1067, set_HTMLSourceElement_src, margen_html_source_element_set_src, QUICK, margen_str, take_text, )
-GETTER(1068, get_HTMLSourceElement_type, margen_html_source_element_type, QUICK, margen_string, from_text)
-SETTER(1069, set_HTMLSourceElement_type, margen_html_source_element_set_type, QUICK, margen_str, take_text, )
-GETTER(1070, get_HTMLSourceElement_srcset, margen_html_source_element_srcset, QUICK, margen_string, from_text)
-SETTER(1071, set_HTMLSourceElement_srcset, margen_html_source_element_set_srcset, QUICK, margen_str, take_text, )
-GETTER(1072, get_HTMLSourceElement_sizes, margen_html_source_element_sizes, QUICK, margen_string, from_text)
-SETTER(1073, set_HTMLSourceElement_sizes, margen_html_source_element_set_sizes, QUICK, margen_str, take_text, )
-GETTER(1074, get_HTMLSourceElement_media, margen_html_source_element_media, QUICK, margen_string, from_text)
-SETTER(1075, set_HTMLSourceElement_media, margen_html_source_element_set_media, QUICK, margen_str, take_text, )
-GETTER(1076, get_HTMLSourceElement_width, margen_html_source_element_width, QUICK, uint32_t, from_integer)
-SETTER(1077, set_HTMLSourceElement_width, margen_html_source_element_set_width, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1078, get_HTMLSourceElement_height, margen_html_source_element_height, QUICK, uint32_t, from_integer)
-SETTER(1079, set_HTMLSourceElement_height, margen_html_source_element_set_height, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1067, get_HTMLSourceElement_src, margen_html_source_element_src, QUICK, margen_string, from_text)
+SETTER(1068, set_HTMLSourceElement_src, margen_html_source_element_set_src, QUICK, margen_str, take_text, )
+GETTER(1069, get_HTMLSourceElement_type, margen_html_source_element_type, QUICK, margen_string, from_text)
+SETTER(1070, set_HTMLSourceElement_type, margen_html_source_element_set_type, QUICK, margen_str, take_text, )
+GETTER(1071, get_HTMLSourceElement_srcset, margen_html_source_element_srcset, QUICK, margen_string, from_text)
+SETTER(1072, set_HTMLSourceElement_srcset, margen_html_source_element_set_srcset, QUICK, margen_str, take_text, )
+GETTER(1073, get_HTMLSourceElement_sizes, margen_html_source_element_sizes, QUICK, margen_string, from_text)
+SETTER(1074, set_HTMLSourceElement_sizes, margen_html_source_element_set_sizes, QUICK, margen_str, take_text, )
+GETTER(1075, get_HTMLSourceElement_media, margen_html_source_element_media, QUICK, margen_string, from_text)
+SETTER(1076, set_HTMLSourceElement_media, margen_html_source_element_set_media, QUICK, margen_str, take_text, )
+GETTER(1077, get_HTMLSourceElement_width, margen_html_source_element_width, QUICK, uint32_t, from_integer)
+SETTER(1078, set_HTMLSourceElement_width, margen_html_source_element_set_width, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1079, get_HTMLSourceElement_height, margen_html_source_element_height, QUICK, uint32_t, from_integer)
+SETTER(1080, set_HTMLSourceElement_height, margen_html_source_element_set_height, QUICK, int64_t, take_integer, (uint32_t))
 
 // HTMLSpanElement
 
 // HTMLStyleElement
-GETTER(1080, get_HTMLStyleElement_disabled, margen_html_style_element_disabled, QUICK, bool, from_flag)
-SETTER(1081, set_HTMLStyleElement_disabled, margen_html_style_element_set_disabled, QUICK, bool, take_flag, )
-GETTER(1082, get_HTMLStyleElement_media, margen_html_style_element_media, QUICK, margen_string, from_text)
-SETTER(1083, set_HTMLStyleElement_media, margen_html_style_element_set_media, QUICK, margen_str, take_text, )
-GETTER(1084, get_HTMLStyleElement_type, margen_html_style_element_type, QUICK, margen_string, from_text)
-SETTER(1085, set_HTMLStyleElement_type, margen_html_style_element_set_type, QUICK, margen_str, take_text, )
-OBJECT_GETTER(1086, get_HTMLStyleElement_blocking, margen_html_style_element_blocking, QUICK, CLASS_DOMTokenList, read_object)
-SETTER_IN_PYTHON(1086, set_HTMLStyleElement_blocking)
-OBJECT_GETTER(1087, get_HTMLStyleElement_sheet, margen_html_style_element_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
-SETTER_IN_PYTHON(1087, set_HTMLStyleElement_sheet)
+GETTER(1081, get_HTMLStyleElement_disabled, margen_html_style_element_disabled, QUICK, bool, from_flag)
+SETTER(1082, set_HTMLStyleElement_disabled, margen_html_style_element_set_disabled, QUICK, bool, take_flag, )
+GETTER(1083, get_HTMLStyleElement_media, margen_html_style_element_media, QUICK, margen_string, from_text)
+SETTER(1084, set_HTMLStyleElement_media, margen_html_style_element_set_media, QUICK, margen_str, take_text, )
+GETTER(1085, get_HTMLStyleElement_type, margen_html_style_element_type, QUICK, margen_string, from_text)
+SETTER(1086, set_HTMLStyleElement_type, margen_html_style_element_set_type, QUICK, margen_str, take_text, )
+OBJECT_GETTER(1087, get_HTMLStyleElement_blocking, margen_html_style_element_blocking, QUICK, CLASS_DOMTokenList, read_object)
+SETTER_IN_PYTHON(1087, set_HTMLStyleElement_blocking)
+OBJECT_GETTER(1088, get_HTMLStyleElement_sheet, margen_html_style_element_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
+SETTER_IN_PYTHON(1088, set_HTMLStyleElement_sheet)
 
 // HTMLTableCaptionElement
-GETTER(1088, get_HTMLTableCaptionElement_align, margen_html_table_caption_element_align, QUICK, margen_string, from_text)
-SETTER(1089, set_HTMLTableCaptionElement_align, margen_html_table_caption_element_set_align, QUICK, margen_str, take_text, )
+GETTER(1089, get_HTMLTableCaptionElement_align, margen_html_table_caption_element_align, QUICK, margen_string, from_text)
+SETTER(1090, set_HTMLTableCaptionElement_align, margen_html_table_caption_element_set_align, QUICK, margen_str, take_text, )
 
 // HTMLTableCellElement
-GETTER(1090, get_HTMLTableCellElement_cell_index, margen_html_table_cell_element_cell_index, QUICK, int32_t, from_integer)
-SETTER_IN_PYTHON(1090, set_HTMLTableCellElement_cell_index)
-GETTER(1091, get_HTMLTableCellElement_align, margen_html_table_cell_element_align, QUICK, margen_string, from_text)
-SETTER(1092, set_HTMLTableCellElement_align, margen_html_table_cell_element_set_align, QUICK, margen_str, take_text, )
-GETTER(1093, get_HTMLTableCellElement_axis, margen_html_table_cell_element_axis, QUICK, margen_string, from_text)
-SETTER(1094, set_HTMLTableCellElement_axis, margen_html_table_cell_element_set_axis, QUICK, margen_str, take_text, )
-GETTER(1095, get_HTMLTableCellElement_bg_color, margen_html_table_cell_element_bg_color, QUICK, margen_string, from_text)
-SETTER(1096, set_HTMLTableCellElement_bg_color, margen_html_table_cell_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
-GETTER(1097, get_HTMLTableCellElement_ch, margen_html_table_cell_element_ch, QUICK, margen_string, from_text)
-SETTER(1098, set_HTMLTableCellElement_ch, margen_html_table_cell_element_set_ch, QUICK, margen_str, take_text, )
-GETTER(1099, get_HTMLTableCellElement_ch_off, margen_html_table_cell_element_ch_off, QUICK, margen_string, from_text)
-SETTER(1100, set_HTMLTableCellElement_ch_off, margen_html_table_cell_element_set_ch_off, QUICK, margen_str, take_text, )
-GETTER(1101, get_HTMLTableCellElement_col_span, margen_html_table_cell_element_col_span, QUICK, uint32_t, from_integer)
-SETTER(1102, set_HTMLTableCellElement_col_span, margen_html_table_cell_element_set_col_span, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1103, get_HTMLTableCellElement_row_span, margen_html_table_cell_element_row_span, QUICK, uint32_t, from_integer)
-SETTER(1104, set_HTMLTableCellElement_row_span, margen_html_table_cell_element_set_row_span, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1105, get_HTMLTableCellElement_headers, margen_html_table_cell_element_headers, QUICK, margen_string, from_text)
-SETTER(1106, set_HTMLTableCellElement_headers, margen_html_table_cell_element_set_headers, QUICK, margen_str, take_text, )
-GETTER(1107, get_HTMLTableCellElement_height, margen_html_table_cell_element_height, QUICK, margen_string, from_text)
-SETTER(1108, set_HTMLTableCellElement_height, margen_html_table_cell_element_set_height, QUICK, margen_str, take_text, )
-GETTER(1109, get_HTMLTableCellElement_no_wrap, margen_html_table_cell_element_no_wrap, QUICK, bool, from_flag)
-SETTER(1110, set_HTMLTableCellElement_no_wrap, margen_html_table_cell_element_set_no_wrap, QUICK, bool, take_flag, )
-GETTER(1111, get_HTMLTableCellElement_v_align, margen_html_table_cell_element_v_align, QUICK, margen_string, from_text)
-SETTER(1112, set_HTMLTableCellElement_v_align, margen_html_table_cell_element_set_v_align, QUICK, margen_str, take_text, )
-GETTER(1113, get_HTMLTableCellElement_width, margen_html_table_cell_element_width, QUICK, margen_string, from_text)
-SETTER(1114, set_HTMLTableCellElement_width, margen_html_table_cell_element_set_width, QUICK, margen_str, take_text, )
-GETTER(1115, get_HTMLTableCellElement_abbr, margen_html_table_cell_element_abbr, QUICK, margen_string, from_text)
-SETTER(1116, set_HTMLTableCellElement_abbr, margen_html_table_cell_element_set_abbr, QUICK, margen_str, take_text, )
-GETTER(1117, get_HTMLTableCellElement_scope, margen_html_table_cell_element_scope, QUICK, margen_string, from_text)
-SETTER(1118, set_HTMLTableCellElement_scope, margen_html_table_cell_element_set_scope, QUICK, margen_str, take_text, )
+GETTER(1091, get_HTMLTableCellElement_cell_index, margen_html_table_cell_element_cell_index, QUICK, int32_t, from_integer)
+SETTER_IN_PYTHON(1091, set_HTMLTableCellElement_cell_index)
+GETTER(1092, get_HTMLTableCellElement_align, margen_html_table_cell_element_align, QUICK, margen_string, from_text)
+SETTER(1093, set_HTMLTableCellElement_align, margen_html_table_cell_element_set_align, QUICK, margen_str, take_text, )
+GETTER(1094, get_HTMLTableCellElement_axis, margen_html_table_cell_element_axis, QUICK, margen_string, from_text)
+SETTER(1095, set_HTMLTableCellElement_axis, margen_html_table_cell_element_set_axis, QUICK, margen_str, take_text, )
+GETTER(1096, get_HTMLTableCellElement_bg_color, margen_html_table_cell_element_bg_color, QUICK, margen_string, from_text)
+SETTER(1097, set_HTMLTableCellElement_bg_color, margen_html_table_cell_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
+GETTER(1098, get_HTMLTableCellElement_ch, margen_html_table_cell_element_ch, QUICK, margen_string, from_text)
+SETTER(1099, set_HTMLTableCellElement_ch, margen_html_table_cell_element_set_ch, QUICK, margen_str, take_text, )
+GETTER(1100, get_HTMLTableCellElement_ch_off, margen_html_table_cell_element_ch_off, QUICK, margen_string, from_text)
+SETTER(1101, set_HTMLTableCellElement_ch_off, margen_html_table_cell_element_set_ch_off, QUICK, margen_str, take_text, )
+GETTER(1102, get_HTMLTableCellElement_col_span, margen_html_table_cell_element_col_span, QUICK, uint32_t, from_integer)
+SETTER(1103, set_HTMLTableCellElement_col_span, margen_html_table_cell_element_set_col_span, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1104, get_HTMLTableCellElement_row_span, margen_html_table_cell_element_row_span, QUICK, uint32_t, from_integer)
+SETTER(1105, set_HTMLTableCellElement_row_span, margen_html_table_cell_element_set_row_span, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1106, get_HTMLTableCellElement_headers, margen_html_table_cell_element_headers, QUICK, margen_string, from_text)
+SETTER(1107, set_HTMLTableCellElement_headers, margen_html_table_cell_element_set_headers, QUICK, margen_str, take_text, )
+GETTER(1108, get_HTMLTableCellElement_height, margen_html_table_cell_element_height, QUICK, margen_string, from_text)
+SETTER(1109, set_HTMLTableCellElement_height, margen_html_table_cell_element_set_height, QUICK, margen_str, take_text, )
+GETTER(1110, get_HTMLTableCellElement_no_wrap, margen_html_table_cell_element_no_wrap, QUICK, bool, from_flag)
+SETTER(1111, set_HTMLTableCellElement_no_wrap, margen_html_table_cell_element_set_no_wrap, QUICK, bool, take_flag, )
+GETTER(1112, get_HTMLTableCellElement_v_align, margen_html_table_cell_element_v_align, QUICK, margen_string, from_text)
+SETTER(1113, set_HTMLTableCellElement_v_align, margen_html_table_cell_element_set_v_align, QUICK, margen_str, take_text, )
+GETTER(1114, get_HTMLTableCellElement_width, margen_html_table_cell_element_width, QUICK, margen_string, from_text)
+SETTER(1115, set_HTMLTableCellElement_width, margen_html_table_cell_element_set_width, QUICK, margen_str, take_text, )
+GETTER(1116, get_HTMLTableCellElement_abbr, margen_html_table_cell_element_abbr, QUICK, margen_string, from_text)
+SETTER(1117, set_HTMLTableCellElement_abbr, margen_html_table_cell_element_set_abbr, QUICK, margen_str, take_text, )
+GETTER(1118, get_HTMLTableCellElement_scope, margen_html_table_cell_element_scope, QUICK, margen_string, from_text)
+SETTER(1119, set_HTMLTableCellElement_scope, margen_html_table_cell_element_set_scope, QUICK, margen_str, take_text, )
 
 // HTMLTableColElement
-GETTER(1119, get_HTMLTableColElement_align, margen_html_table_col_element_align, QUICK, margen_string, from_text)
-SETTER(1120, set_HTMLTableColElement_align, margen_html_table_col_element_set_align, QUICK, margen_str, take_text, )
-GETTER(1121, get_HTMLTableColElement_ch, margen_html_table_col_element_ch, QUICK, margen_string, from_text)
-SETTER(1122, set_HTMLTableColElement_ch, margen_html_table_col_element_set_ch, QUICK, margen_str, take_text, )
-GETTER(1123, get_HTMLTableColElement_ch_off, margen_html_table_col_element_ch_off, QUICK, margen_string, from_text)
-SETTER(1124, set_HTMLTableColElement_ch_off, margen_html_table_col_element_set_ch_off, QUICK, margen_str, take_text, )
-GETTER(1125, get_HTMLTableColElement_span, margen_html_table_col_element_span, QUICK, uint32_t, from_integer)
-SETTER(1126, set_HTMLTableColElement_span, margen_html_table_col_element_set_span, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1127, get_HTMLTableColElement_v_align, margen_html_table_col_element_v_align, QUICK, margen_string, from_text)
-SETTER(1128, set_HTMLTableColElement_v_align, margen_html_table_col_element_set_v_align, QUICK, margen_str, take_text, )
-GETTER(1129, get_HTMLTableColElement_width, margen_html_table_col_element_width, QUICK, margen_string, from_text)
-SETTER(1130, set_HTMLTableColElement_width, margen_html_table_col_element_set_width, QUICK, margen_str, take_text, )
+GETTER(1120, get_HTMLTableColElement_align, margen_html_table_col_element_align, QUICK, margen_string, from_text)
+SETTER(1121, set_HTMLTableColElement_align, margen_html_table_col_element_set_align, QUICK, margen_str, take_text, )
+GETTER(1122, get_HTMLTableColElement_ch, margen_html_table_col_element_ch, QUICK, margen_string, from_text)
+SETTER(1123, set_HTMLTableColElement_ch, margen_html_table_col_element_set_ch, QUICK, margen_str, take_text, )
+GETTER(1124, get_HTMLTableColElement_ch_off, margen_html_table_col_element_ch_off, QUICK, margen_string, from_text)
+SETTER(1125, set_HTMLTableColElement_ch_off, margen_html_table_col_element_set_ch_off, QUICK, margen_str, take_text, )
+GETTER(1126, get_HTMLTableColElement_span, margen_html_table_col_element_span, QUICK, uint32_t, from_integer)
+SETTER(1127, set_HTMLTableColElement_span, margen_html_table_col_element_set_span, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1128, get_HTMLTableColElement_v_align, margen_html_table_col_element_v_align, QUICK, margen_string, from_text)
+SETTER(1129, set_HTMLTableColElement_v_align, margen_html_table_col_element_set_v_align, QUICK, margen_str, take_text, )
+GETTER(1130, get_HTMLTableColElement_width, margen_html_table_col_element_width, QUICK, margen_string, from_text)
+SETTER(1131, set_HTMLTableColElement_width, margen_html_table_col_element_set_width, QUICK, margen_str, take_text, )
 
 // HTMLTableElement
-OBJECT_GETTER(1131, get_HTMLTableElement_caption, margen_html_table_element_caption, QUICK, CLASS_HTMLTableCaptionElement, read_object)
-SETTER_IN_PYTHON(1131, set_HTMLTableElement_caption)
+OBJECT_GETTER(1132, get_HTMLTableElement_caption, margen_html_table_element_caption, QUICK, CLASS_HTMLTableCaptionElement, read_object)
+SETTER_IN_PYTHON(1132, set_HTMLTableElement_caption)
 
 typedef struct { Call call; void *self; } HTMLTableElement_create_caption_call;
 static void run_HTMLTableElement_create_caption(Call *call)
 {
     HTMLTableElement_create_caption_call *made = (HTMLTableElement_create_caption_call *)call;
     margen_html_table_caption_element* result = NULL;
-    call->status = FUNCTION(1132, margen_html_table_element_create_caption)(made->self, &result);
+    call->status = FUNCTION(1133, margen_html_table_element_create_caption)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_HTMLTableElement_create_caption(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1132]))
-        return call_in_python(&members[1132], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1133]))
+        return call_in_python(&members[1133], self, arguments, count, names);
     HTMLTableElement_create_caption_call call = { { .run = run_HTMLTableElement_create_caption }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_HTMLTableCaptionElement]);
 }
 
 static PyObject *call_HTMLTableElement_delete_caption(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1133]))
-        return call_in_python(&members[1133], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1134]))
+        return call_in_python(&members[1134], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1133, margen_html_table_element_delete_caption)(address(self));
+    margen_status status = FUNCTION(1134, margen_html_table_element_delete_caption)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(1134, get_HTMLTableElement_t_head, margen_html_table_element_t_head, QUICK, CLASS_HTMLTableSectionElement, read_object)
-SETTER_IN_PYTHON(1134, set_HTMLTableElement_t_head)
+OBJECT_GETTER(1135, get_HTMLTableElement_t_head, margen_html_table_element_t_head, QUICK, CLASS_HTMLTableSectionElement, read_object)
+SETTER_IN_PYTHON(1135, set_HTMLTableElement_t_head)
 
 typedef struct { Call call; void *self; } HTMLTableElement_create_t_head_call;
 static void run_HTMLTableElement_create_t_head(Call *call)
 {
     HTMLTableElement_create_t_head_call *made = (HTMLTableElement_create_t_head_call *)call;
     margen_html_table_section_element* result = NULL;
-    call->status = FUNCTION(1135, margen_html_table_element_create_t_head)(made->self, &result);
+    call->status = FUNCTION(1136, margen_html_table_element_create_t_head)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_HTMLTableElement_create_t_head(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1135]))
-        return call_in_python(&members[1135], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1136]))
+        return call_in_python(&members[1136], self, arguments, count, names);
     HTMLTableElement_create_t_head_call call = { { .run = run_HTMLTableElement_create_t_head }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_HTMLTableSectionElement]);
 }
 
 static PyObject *call_HTMLTableElement_delete_t_head(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1136]))
-        return call_in_python(&members[1136], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1137]))
+        return call_in_python(&members[1137], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1136, margen_html_table_element_delete_t_head)(address(self));
+    margen_status status = FUNCTION(1137, margen_html_table_element_delete_t_head)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(1137, get_HTMLTableElement_t_foot, margen_html_table_element_t_foot, QUICK, CLASS_HTMLTableSectionElement, read_object)
-SETTER_IN_PYTHON(1137, set_HTMLTableElement_t_foot)
+OBJECT_GETTER(1138, get_HTMLTableElement_t_foot, margen_html_table_element_t_foot, QUICK, CLASS_HTMLTableSectionElement, read_object)
+SETTER_IN_PYTHON(1138, set_HTMLTableElement_t_foot)
 
 typedef struct { Call call; void *self; } HTMLTableElement_create_t_foot_call;
 static void run_HTMLTableElement_create_t_foot(Call *call)
 {
     HTMLTableElement_create_t_foot_call *made = (HTMLTableElement_create_t_foot_call *)call;
     margen_html_table_section_element* result = NULL;
-    call->status = FUNCTION(1138, margen_html_table_element_create_t_foot)(made->self, &result);
+    call->status = FUNCTION(1139, margen_html_table_element_create_t_foot)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_HTMLTableElement_create_t_foot(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1138]))
-        return call_in_python(&members[1138], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1139]))
+        return call_in_python(&members[1139], self, arguments, count, names);
     HTMLTableElement_create_t_foot_call call = { { .run = run_HTMLTableElement_create_t_foot }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_HTMLTableSectionElement]);
 }
 
 static PyObject *call_HTMLTableElement_delete_t_foot(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1139]))
-        return call_in_python(&members[1139], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1140]))
+        return call_in_python(&members[1140], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1139, margen_html_table_element_delete_t_foot)(address(self));
+    margen_status status = FUNCTION(1140, margen_html_table_element_delete_t_foot)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(1140, get_HTMLTableElement_t_bodies, margen_html_table_element_t_bodies, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(1140, set_HTMLTableElement_t_bodies)
+OBJECT_GETTER(1141, get_HTMLTableElement_t_bodies, margen_html_table_element_t_bodies, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(1141, set_HTMLTableElement_t_bodies)
 
 typedef struct { Call call; void *self; } HTMLTableElement_create_t_body_call;
 static void run_HTMLTableElement_create_t_body(Call *call)
 {
     HTMLTableElement_create_t_body_call *made = (HTMLTableElement_create_t_body_call *)call;
     margen_html_table_section_element* result = NULL;
-    call->status = FUNCTION(1141, margen_html_table_element_create_t_body)(made->self, &result);
+    call->status = FUNCTION(1142, margen_html_table_element_create_t_body)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_HTMLTableElement_create_t_body(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1141]))
-        return call_in_python(&members[1141], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1142]))
+        return call_in_python(&members[1142], self, arguments, count, names);
     HTMLTableElement_create_t_body_call call = { { .run = run_HTMLTableElement_create_t_body }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_HTMLTableSectionElement]);
 }
-OBJECT_GETTER(1142, get_HTMLTableElement_rows, margen_html_table_element_rows, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(1142, set_HTMLTableElement_rows)
+OBJECT_GETTER(1143, get_HTMLTableElement_rows, margen_html_table_element_rows, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(1143, set_HTMLTableElement_rows)
 
 typedef struct { Call call; void *self; int64_t a0; } HTMLTableElement_insert_row_call;
 static void run_HTMLTableElement_insert_row(Call *call)
 {
     HTMLTableElement_insert_row_call *made = (HTMLTableElement_insert_row_call *)call;
     margen_html_table_row_element* result = NULL;
-    call->status = FUNCTION(1143, margen_html_table_element_insert_row)(made->self, (int32_t)made->a0, &result);
+    call->status = FUNCTION(1144, margen_html_table_element_insert_row)(made->self, (int32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLTableElement_insert_row(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0 = -1;
-    if (names || count > 1 || !ready(&members[1143]) || !(count <= 0 || take_integer(arguments[0], &a0)))
-        return call_in_python(&members[1143], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1144]) || !(count <= 0 || take_integer(arguments[0], &a0)))
+        return call_in_python(&members[1144], self, arguments, count, names);
     HTMLTableElement_insert_row_call call = { { .run = run_HTMLTableElement_insert_row }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_HTMLTableRowElement]);
 }
@@ -5794,63 +5832,63 @@ static PyObject *call_HTMLTableElement_insert_row(PyObject *self, PyObject *cons
 static PyObject *call_HTMLTableElement_delete_row(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1144]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1144], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1145]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1145], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1144, margen_html_table_element_delete_row)(address(self), (int32_t)a0);
+    margen_status status = FUNCTION(1145, margen_html_table_element_delete_row)(address(self), (int32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(1145, get_HTMLTableElement_align, margen_html_table_element_align, QUICK, margen_string, from_text)
-SETTER(1146, set_HTMLTableElement_align, margen_html_table_element_set_align, QUICK, margen_str, take_text, )
-GETTER(1147, get_HTMLTableElement_border, margen_html_table_element_border, QUICK, margen_string, from_text)
-SETTER(1148, set_HTMLTableElement_border, margen_html_table_element_set_border, QUICK, margen_str, take_text, )
-GETTER(1149, get_HTMLTableElement_frame, margen_html_table_element_frame, QUICK, margen_string, from_text)
-SETTER(1150, set_HTMLTableElement_frame, margen_html_table_element_set_frame, QUICK, margen_str, take_text, )
-GETTER(1151, get_HTMLTableElement_rules, margen_html_table_element_rules, QUICK, margen_string, from_text)
-SETTER(1152, set_HTMLTableElement_rules, margen_html_table_element_set_rules, QUICK, margen_str, take_text, )
-GETTER(1153, get_HTMLTableElement_summary, margen_html_table_element_summary, QUICK, margen_string, from_text)
-SETTER(1154, set_HTMLTableElement_summary, margen_html_table_element_set_summary, QUICK, margen_str, take_text, )
-GETTER(1155, get_HTMLTableElement_width, margen_html_table_element_width, QUICK, margen_string, from_text)
-SETTER(1156, set_HTMLTableElement_width, margen_html_table_element_set_width, QUICK, margen_str, take_text, )
-GETTER(1157, get_HTMLTableElement_bg_color, margen_html_table_element_bg_color, QUICK, margen_string, from_text)
-SETTER(1158, set_HTMLTableElement_bg_color, margen_html_table_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
-GETTER(1159, get_HTMLTableElement_cell_padding, margen_html_table_element_cell_padding, QUICK, margen_string, from_text)
-SETTER(1160, set_HTMLTableElement_cell_padding, margen_html_table_element_set_cell_padding, QUICK, margen_str, take_text_or_empty, )
-GETTER(1161, get_HTMLTableElement_cell_spacing, margen_html_table_element_cell_spacing, QUICK, margen_string, from_text)
-SETTER(1162, set_HTMLTableElement_cell_spacing, margen_html_table_element_set_cell_spacing, QUICK, margen_str, take_text_or_empty, )
+GETTER(1146, get_HTMLTableElement_align, margen_html_table_element_align, QUICK, margen_string, from_text)
+SETTER(1147, set_HTMLTableElement_align, margen_html_table_element_set_align, QUICK, margen_str, take_text, )
+GETTER(1148, get_HTMLTableElement_border, margen_html_table_element_border, QUICK, margen_string, from_text)
+SETTER(1149, set_HTMLTableElement_border, margen_html_table_element_set_border, QUICK, margen_str, take_text, )
+GETTER(1150, get_HTMLTableElement_frame, margen_html_table_element_frame, QUICK, margen_string, from_text)
+SETTER(1151, set_HTMLTableElement_frame, margen_html_table_element_set_frame, QUICK, margen_str, take_text, )
+GETTER(1152, get_HTMLTableElement_rules, margen_html_table_element_rules, QUICK, margen_string, from_text)
+SETTER(1153, set_HTMLTableElement_rules, margen_html_table_element_set_rules, QUICK, margen_str, take_text, )
+GETTER(1154, get_HTMLTableElement_summary, margen_html_table_element_summary, QUICK, margen_string, from_text)
+SETTER(1155, set_HTMLTableElement_summary, margen_html_table_element_set_summary, QUICK, margen_str, take_text, )
+GETTER(1156, get_HTMLTableElement_width, margen_html_table_element_width, QUICK, margen_string, from_text)
+SETTER(1157, set_HTMLTableElement_width, margen_html_table_element_set_width, QUICK, margen_str, take_text, )
+GETTER(1158, get_HTMLTableElement_bg_color, margen_html_table_element_bg_color, QUICK, margen_string, from_text)
+SETTER(1159, set_HTMLTableElement_bg_color, margen_html_table_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
+GETTER(1160, get_HTMLTableElement_cell_padding, margen_html_table_element_cell_padding, QUICK, margen_string, from_text)
+SETTER(1161, set_HTMLTableElement_cell_padding, margen_html_table_element_set_cell_padding, QUICK, margen_str, take_text_or_empty, )
+GETTER(1162, get_HTMLTableElement_cell_spacing, margen_html_table_element_cell_spacing, QUICK, margen_string, from_text)
+SETTER(1163, set_HTMLTableElement_cell_spacing, margen_html_table_element_set_cell_spacing, QUICK, margen_str, take_text_or_empty, )
 
 // HTMLTableRowElement
-GETTER(1163, get_HTMLTableRowElement_row_index, margen_html_table_row_element_row_index, QUICK, int32_t, from_integer)
-SETTER_IN_PYTHON(1163, set_HTMLTableRowElement_row_index)
-GETTER(1164, get_HTMLTableRowElement_section_row_index, margen_html_table_row_element_section_row_index, QUICK, int32_t, from_integer)
-SETTER_IN_PYTHON(1164, set_HTMLTableRowElement_section_row_index)
-OBJECT_GETTER(1165, get_HTMLTableRowElement_cells, margen_html_table_row_element_cells, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(1165, set_HTMLTableRowElement_cells)
-GETTER(1166, get_HTMLTableRowElement_align, margen_html_table_row_element_align, QUICK, margen_string, from_text)
-SETTER(1167, set_HTMLTableRowElement_align, margen_html_table_row_element_set_align, QUICK, margen_str, take_text, )
-GETTER(1168, get_HTMLTableRowElement_bg_color, margen_html_table_row_element_bg_color, QUICK, margen_string, from_text)
-SETTER(1169, set_HTMLTableRowElement_bg_color, margen_html_table_row_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
-GETTER(1170, get_HTMLTableRowElement_ch, margen_html_table_row_element_ch, QUICK, margen_string, from_text)
-SETTER(1171, set_HTMLTableRowElement_ch, margen_html_table_row_element_set_ch, QUICK, margen_str, take_text, )
-GETTER(1172, get_HTMLTableRowElement_ch_off, margen_html_table_row_element_ch_off, QUICK, margen_string, from_text)
-SETTER(1173, set_HTMLTableRowElement_ch_off, margen_html_table_row_element_set_ch_off, QUICK, margen_str, take_text, )
-GETTER(1174, get_HTMLTableRowElement_v_align, margen_html_table_row_element_v_align, QUICK, margen_string, from_text)
-SETTER(1175, set_HTMLTableRowElement_v_align, margen_html_table_row_element_set_v_align, QUICK, margen_str, take_text, )
+GETTER(1164, get_HTMLTableRowElement_row_index, margen_html_table_row_element_row_index, QUICK, int32_t, from_integer)
+SETTER_IN_PYTHON(1164, set_HTMLTableRowElement_row_index)
+GETTER(1165, get_HTMLTableRowElement_section_row_index, margen_html_table_row_element_section_row_index, QUICK, int32_t, from_integer)
+SETTER_IN_PYTHON(1165, set_HTMLTableRowElement_section_row_index)
+OBJECT_GETTER(1166, get_HTMLTableRowElement_cells, margen_html_table_row_element_cells, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(1166, set_HTMLTableRowElement_cells)
+GETTER(1167, get_HTMLTableRowElement_align, margen_html_table_row_element_align, QUICK, margen_string, from_text)
+SETTER(1168, set_HTMLTableRowElement_align, margen_html_table_row_element_set_align, QUICK, margen_str, take_text, )
+GETTER(1169, get_HTMLTableRowElement_bg_color, margen_html_table_row_element_bg_color, QUICK, margen_string, from_text)
+SETTER(1170, set_HTMLTableRowElement_bg_color, margen_html_table_row_element_set_bg_color, QUICK, margen_str, take_text_or_empty, )
+GETTER(1171, get_HTMLTableRowElement_ch, margen_html_table_row_element_ch, QUICK, margen_string, from_text)
+SETTER(1172, set_HTMLTableRowElement_ch, margen_html_table_row_element_set_ch, QUICK, margen_str, take_text, )
+GETTER(1173, get_HTMLTableRowElement_ch_off, margen_html_table_row_element_ch_off, QUICK, margen_string, from_text)
+SETTER(1174, set_HTMLTableRowElement_ch_off, margen_html_table_row_element_set_ch_off, QUICK, margen_str, take_text, )
+GETTER(1175, get_HTMLTableRowElement_v_align, margen_html_table_row_element_v_align, QUICK, margen_string, from_text)
+SETTER(1176, set_HTMLTableRowElement_v_align, margen_html_table_row_element_set_v_align, QUICK, margen_str, take_text, )
 
 typedef struct { Call call; void *self; int64_t a0; } HTMLTableRowElement_insert_cell_call;
 static void run_HTMLTableRowElement_insert_cell(Call *call)
 {
     HTMLTableRowElement_insert_cell_call *made = (HTMLTableRowElement_insert_cell_call *)call;
     margen_html_element* result = NULL;
-    call->status = FUNCTION(1176, margen_html_table_row_element_insert_cell)(made->self, (int32_t)made->a0, &result);
+    call->status = FUNCTION(1177, margen_html_table_row_element_insert_cell)(made->self, (int32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLTableRowElement_insert_cell(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0 = -1;
-    if (names || count > 1 || !ready(&members[1176]) || !(count <= 0 || take_integer(arguments[0], &a0)))
-        return call_in_python(&members[1176], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1177]) || !(count <= 0 || take_integer(arguments[0], &a0)))
+        return call_in_python(&members[1177], self, arguments, count, names);
     HTMLTableRowElement_insert_cell_call call = { { .run = run_HTMLTableRowElement_insert_cell }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_HTMLElement]);
 }
@@ -5858,31 +5896,31 @@ static PyObject *call_HTMLTableRowElement_insert_cell(PyObject *self, PyObject *
 static PyObject *call_HTMLTableRowElement_delete_cell(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1177]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1177], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1178]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1178], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1177, margen_html_table_row_element_delete_cell)(address(self), (int32_t)a0);
+    margen_status status = FUNCTION(1178, margen_html_table_row_element_delete_cell)(address(self), (int32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // HTMLTableSectionElement
-OBJECT_GETTER(1178, get_HTMLTableSectionElement_rows, margen_html_table_section_element_rows, QUICK, CLASS_HTMLCollection, read_object)
-SETTER_IN_PYTHON(1178, set_HTMLTableSectionElement_rows)
+OBJECT_GETTER(1179, get_HTMLTableSectionElement_rows, margen_html_table_section_element_rows, QUICK, CLASS_HTMLCollection, read_object)
+SETTER_IN_PYTHON(1179, set_HTMLTableSectionElement_rows)
 
 typedef struct { Call call; void *self; int64_t a0; } HTMLTableSectionElement_insert_row_call;
 static void run_HTMLTableSectionElement_insert_row(Call *call)
 {
     HTMLTableSectionElement_insert_row_call *made = (HTMLTableSectionElement_insert_row_call *)call;
     margen_html_table_row_element* result = NULL;
-    call->status = FUNCTION(1179, margen_html_table_section_element_insert_row)(made->self, (int32_t)made->a0, &result);
+    call->status = FUNCTION(1180, margen_html_table_section_element_insert_row)(made->self, (int32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_HTMLTableSectionElement_insert_row(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0 = -1;
-    if (names || count > 1 || !ready(&members[1179]) || !(count <= 0 || take_integer(arguments[0], &a0)))
-        return call_in_python(&members[1179], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1180]) || !(count <= 0 || take_integer(arguments[0], &a0)))
+        return call_in_python(&members[1180], self, arguments, count, names);
     HTMLTableSectionElement_insert_row_call call = { { .run = run_HTMLTableSectionElement_insert_row }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_HTMLTableRowElement]);
 }
@@ -5890,98 +5928,98 @@ static PyObject *call_HTMLTableSectionElement_insert_row(PyObject *self, PyObjec
 static PyObject *call_HTMLTableSectionElement_delete_row(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1180]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1180], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1181]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1181], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1180, margen_html_table_section_element_delete_row)(address(self), (int32_t)a0);
+    margen_status status = FUNCTION(1181, margen_html_table_section_element_delete_row)(address(self), (int32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(1181, get_HTMLTableSectionElement_align, margen_html_table_section_element_align, QUICK, margen_string, from_text)
-SETTER(1182, set_HTMLTableSectionElement_align, margen_html_table_section_element_set_align, QUICK, margen_str, take_text, )
-GETTER(1183, get_HTMLTableSectionElement_ch, margen_html_table_section_element_ch, QUICK, margen_string, from_text)
-SETTER(1184, set_HTMLTableSectionElement_ch, margen_html_table_section_element_set_ch, QUICK, margen_str, take_text, )
-GETTER(1185, get_HTMLTableSectionElement_ch_off, margen_html_table_section_element_ch_off, QUICK, margen_string, from_text)
-SETTER(1186, set_HTMLTableSectionElement_ch_off, margen_html_table_section_element_set_ch_off, QUICK, margen_str, take_text, )
-GETTER(1187, get_HTMLTableSectionElement_v_align, margen_html_table_section_element_v_align, QUICK, margen_string, from_text)
-SETTER(1188, set_HTMLTableSectionElement_v_align, margen_html_table_section_element_set_v_align, QUICK, margen_str, take_text, )
+GETTER(1182, get_HTMLTableSectionElement_align, margen_html_table_section_element_align, QUICK, margen_string, from_text)
+SETTER(1183, set_HTMLTableSectionElement_align, margen_html_table_section_element_set_align, QUICK, margen_str, take_text, )
+GETTER(1184, get_HTMLTableSectionElement_ch, margen_html_table_section_element_ch, QUICK, margen_string, from_text)
+SETTER(1185, set_HTMLTableSectionElement_ch, margen_html_table_section_element_set_ch, QUICK, margen_str, take_text, )
+GETTER(1186, get_HTMLTableSectionElement_ch_off, margen_html_table_section_element_ch_off, QUICK, margen_string, from_text)
+SETTER(1187, set_HTMLTableSectionElement_ch_off, margen_html_table_section_element_set_ch_off, QUICK, margen_str, take_text, )
+GETTER(1188, get_HTMLTableSectionElement_v_align, margen_html_table_section_element_v_align, QUICK, margen_string, from_text)
+SETTER(1189, set_HTMLTableSectionElement_v_align, margen_html_table_section_element_set_v_align, QUICK, margen_str, take_text, )
 
 // HTMLTemplateElement
-OBJECT_GETTER(1189, get_HTMLTemplateElement_content, margen_html_template_element_content, QUICK, CLASS_DocumentFragment, read_object)
-SETTER_IN_PYTHON(1189, set_HTMLTemplateElement_content)
-GETTER(1190, get_HTMLTemplateElement_shadow_root_mode, margen_html_template_element_shadow_root_mode, QUICK, margen_string, from_text)
-SETTER(1191, set_HTMLTemplateElement_shadow_root_mode, margen_html_template_element_set_shadow_root_mode, QUICK, margen_str, take_text, )
-GETTER(1192, get_HTMLTemplateElement_shadow_root_delegates_focus, margen_html_template_element_shadow_root_delegates_focus, QUICK, bool, from_flag)
-SETTER(1193, set_HTMLTemplateElement_shadow_root_delegates_focus, margen_html_template_element_set_shadow_root_delegates_focus, QUICK, bool, take_flag, )
-GETTER(1194, get_HTMLTemplateElement_shadow_root_slot_assignment, margen_html_template_element_shadow_root_slot_assignment, QUICK, margen_string, from_text)
-SETTER(1195, set_HTMLTemplateElement_shadow_root_slot_assignment, margen_html_template_element_set_shadow_root_slot_assignment, QUICK, margen_str, take_text, )
-GETTER(1196, get_HTMLTemplateElement_shadow_root_clonable, margen_html_template_element_shadow_root_clonable, QUICK, bool, from_flag)
-SETTER(1197, set_HTMLTemplateElement_shadow_root_clonable, margen_html_template_element_set_shadow_root_clonable, QUICK, bool, take_flag, )
-GETTER(1198, get_HTMLTemplateElement_shadow_root_serializable, margen_html_template_element_shadow_root_serializable, QUICK, bool, from_flag)
-SETTER(1199, set_HTMLTemplateElement_shadow_root_serializable, margen_html_template_element_set_shadow_root_serializable, QUICK, bool, take_flag, )
-GETTER_OR_ERROR(1200, get_HTMLTemplateElement_shadow_root_custom_element_registry, margen_html_template_element_shadow_root_custom_element_registry, QUICK, margen_string, from_text)
-SETTER(1201, set_HTMLTemplateElement_shadow_root_custom_element_registry, margen_html_template_element_set_shadow_root_custom_element_registry, QUICK, margen_str, take_text, )
-GETTER_OR_ERROR(1202, get_HTMLTemplateElement_shadow_root_reference_target, margen_html_template_element_shadow_root_reference_target, QUICK, margen_string, from_text)
-SETTER(1203, set_HTMLTemplateElement_shadow_root_reference_target, margen_html_template_element_set_shadow_root_reference_target, QUICK, margen_str, take_text, )
+OBJECT_GETTER(1190, get_HTMLTemplateElement_content, margen_html_template_element_content, QUICK, CLASS_DocumentFragment, read_object)
+SETTER_IN_PYTHON(1190, set_HTMLTemplateElement_content)
+GETTER(1191, get_HTMLTemplateElement_shadow_root_mode, margen_html_template_element_shadow_root_mode, QUICK, margen_string, from_text)
+SETTER(1192, set_HTMLTemplateElement_shadow_root_mode, margen_html_template_element_set_shadow_root_mode, QUICK, margen_str, take_text, )
+GETTER(1193, get_HTMLTemplateElement_shadow_root_delegates_focus, margen_html_template_element_shadow_root_delegates_focus, QUICK, bool, from_flag)
+SETTER(1194, set_HTMLTemplateElement_shadow_root_delegates_focus, margen_html_template_element_set_shadow_root_delegates_focus, QUICK, bool, take_flag, )
+GETTER(1195, get_HTMLTemplateElement_shadow_root_slot_assignment, margen_html_template_element_shadow_root_slot_assignment, QUICK, margen_string, from_text)
+SETTER(1196, set_HTMLTemplateElement_shadow_root_slot_assignment, margen_html_template_element_set_shadow_root_slot_assignment, QUICK, margen_str, take_text, )
+GETTER(1197, get_HTMLTemplateElement_shadow_root_clonable, margen_html_template_element_shadow_root_clonable, QUICK, bool, from_flag)
+SETTER(1198, set_HTMLTemplateElement_shadow_root_clonable, margen_html_template_element_set_shadow_root_clonable, QUICK, bool, take_flag, )
+GETTER(1199, get_HTMLTemplateElement_shadow_root_serializable, margen_html_template_element_shadow_root_serializable, QUICK, bool, from_flag)
+SETTER(1200, set_HTMLTemplateElement_shadow_root_serializable, margen_html_template_element_set_shadow_root_serializable, QUICK, bool, take_flag, )
+GETTER_OR_ERROR(1201, get_HTMLTemplateElement_shadow_root_custom_element_registry, margen_html_template_element_shadow_root_custom_element_registry, QUICK, margen_string, from_text)
+SETTER(1202, set_HTMLTemplateElement_shadow_root_custom_element_registry, margen_html_template_element_set_shadow_root_custom_element_registry, QUICK, margen_str, take_text, )
+GETTER_OR_ERROR(1203, get_HTMLTemplateElement_shadow_root_reference_target, margen_html_template_element_shadow_root_reference_target, QUICK, margen_string, from_text)
+SETTER(1204, set_HTMLTemplateElement_shadow_root_reference_target, margen_html_template_element_set_shadow_root_reference_target, QUICK, margen_str, take_text, )
 
 // HTMLTextAreaElement
-GETTER(1204, get_HTMLTextAreaElement_dir_name, margen_html_text_area_element_dir_name, QUICK, margen_string, from_text)
-SETTER(1205, set_HTMLTextAreaElement_dir_name, margen_html_text_area_element_set_dir_name, QUICK, margen_str, take_text, )
-GETTER(1206, get_HTMLTextAreaElement_disabled, margen_html_text_area_element_disabled, QUICK, bool, from_flag)
-SETTER(1207, set_HTMLTextAreaElement_disabled, margen_html_text_area_element_set_disabled, QUICK, bool, take_flag, )
-OBJECT_GETTER(1208, get_HTMLTextAreaElement_form, margen_html_text_area_element_form, QUICK, CLASS_HTMLFormElement, read_object)
-SETTER_IN_PYTHON(1208, set_HTMLTextAreaElement_form)
-GETTER(1209, get_HTMLTextAreaElement_min_length, margen_html_text_area_element_min_length, QUICK, int32_t, from_integer)
-SETTER(1210, set_HTMLTextAreaElement_min_length, margen_html_text_area_element_set_min_length, QUICK, int64_t, take_integer, (int32_t))
-GETTER(1211, get_HTMLTextAreaElement_max_length, margen_html_text_area_element_max_length, QUICK, int32_t, from_integer)
-SETTER(1212, set_HTMLTextAreaElement_max_length, margen_html_text_area_element_set_max_length, QUICK, int64_t, take_integer, (int32_t))
-GETTER(1213, get_HTMLTextAreaElement_name, margen_html_text_area_element_name, QUICK, margen_string, from_text)
-SETTER(1214, set_HTMLTextAreaElement_name, margen_html_text_area_element_set_name, QUICK, margen_str, take_text, )
-GETTER(1215, get_HTMLTextAreaElement_placeholder, margen_html_text_area_element_placeholder, QUICK, margen_string, from_text)
-SETTER(1216, set_HTMLTextAreaElement_placeholder, margen_html_text_area_element_set_placeholder, QUICK, margen_str, take_text, )
-GETTER(1217, get_HTMLTextAreaElement_read_only, margen_html_text_area_element_read_only, QUICK, bool, from_flag)
-SETTER(1218, set_HTMLTextAreaElement_read_only, margen_html_text_area_element_set_read_only, QUICK, bool, take_flag, )
-GETTER(1219, get_HTMLTextAreaElement_required, margen_html_text_area_element_required, QUICK, bool, from_flag)
-SETTER(1220, set_HTMLTextAreaElement_required, margen_html_text_area_element_set_required, QUICK, bool, take_flag, )
-GETTER(1221, get_HTMLTextAreaElement_rows, margen_html_text_area_element_rows, QUICK, uint32_t, from_integer)
-SETTER(1222, set_HTMLTextAreaElement_rows, margen_html_text_area_element_set_rows, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1223, get_HTMLTextAreaElement_cols, margen_html_text_area_element_cols, QUICK, uint32_t, from_integer)
-SETTER(1224, set_HTMLTextAreaElement_cols, margen_html_text_area_element_set_cols, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1225, get_HTMLTextAreaElement_wrap, margen_html_text_area_element_wrap, QUICK, margen_string, from_text)
-SETTER(1226, set_HTMLTextAreaElement_wrap, margen_html_text_area_element_set_wrap, QUICK, margen_str, take_text, )
-GETTER(1227, get_HTMLTextAreaElement_type, margen_html_text_area_element_type, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1227, set_HTMLTextAreaElement_type)
-GETTER(1228, get_HTMLTextAreaElement_default_value, margen_html_text_area_element_default_value, QUICK, margen_string, from_text)
-SETTER(1229, set_HTMLTextAreaElement_default_value, margen_html_text_area_element_set_default_value, QUICK, margen_str, take_text, )
-GETTER(1230, get_HTMLTextAreaElement_value, margen_html_text_area_element_value, QUICK, margen_string, from_text)
-SETTER(1231, set_HTMLTextAreaElement_value, margen_html_text_area_element_set_value, QUICK, margen_str, take_text_or_empty, )
-GETTER(1232, get_HTMLTextAreaElement_text_length, margen_html_text_area_element_text_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(1232, set_HTMLTextAreaElement_text_length)
-GETTER(1233, get_HTMLTextAreaElement_will_validate, margen_html_text_area_element_will_validate, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1233, set_HTMLTextAreaElement_will_validate)
-OBJECT_GETTER(1234, get_HTMLTextAreaElement_validity, margen_html_text_area_element_validity, QUICK, CLASS_ValidityState, read_object)
-SETTER_IN_PYTHON(1234, set_HTMLTextAreaElement_validity)
-GETTER(1235, get_HTMLTextAreaElement_validation_message, margen_html_text_area_element_validation_message, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1235, set_HTMLTextAreaElement_validation_message)
+GETTER(1205, get_HTMLTextAreaElement_dir_name, margen_html_text_area_element_dir_name, QUICK, margen_string, from_text)
+SETTER(1206, set_HTMLTextAreaElement_dir_name, margen_html_text_area_element_set_dir_name, QUICK, margen_str, take_text, )
+GETTER(1207, get_HTMLTextAreaElement_disabled, margen_html_text_area_element_disabled, QUICK, bool, from_flag)
+SETTER(1208, set_HTMLTextAreaElement_disabled, margen_html_text_area_element_set_disabled, QUICK, bool, take_flag, )
+OBJECT_GETTER(1209, get_HTMLTextAreaElement_form, margen_html_text_area_element_form, QUICK, CLASS_HTMLFormElement, read_object)
+SETTER_IN_PYTHON(1209, set_HTMLTextAreaElement_form)
+GETTER(1210, get_HTMLTextAreaElement_min_length, margen_html_text_area_element_min_length, QUICK, int32_t, from_integer)
+SETTER(1211, set_HTMLTextAreaElement_min_length, margen_html_text_area_element_set_min_length, QUICK, int64_t, take_integer, (int32_t))
+GETTER(1212, get_HTMLTextAreaElement_max_length, margen_html_text_area_element_max_length, QUICK, int32_t, from_integer)
+SETTER(1213, set_HTMLTextAreaElement_max_length, margen_html_text_area_element_set_max_length, QUICK, int64_t, take_integer, (int32_t))
+GETTER(1214, get_HTMLTextAreaElement_name, margen_html_text_area_element_name, QUICK, margen_string, from_text)
+SETTER(1215, set_HTMLTextAreaElement_name, margen_html_text_area_element_set_name, QUICK, margen_str, take_text, )
+GETTER(1216, get_HTMLTextAreaElement_placeholder, margen_html_text_area_element_placeholder, QUICK, margen_string, from_text)
+SETTER(1217, set_HTMLTextAreaElement_placeholder, margen_html_text_area_element_set_placeholder, QUICK, margen_str, take_text, )
+GETTER(1218, get_HTMLTextAreaElement_read_only, margen_html_text_area_element_read_only, QUICK, bool, from_flag)
+SETTER(1219, set_HTMLTextAreaElement_read_only, margen_html_text_area_element_set_read_only, QUICK, bool, take_flag, )
+GETTER(1220, get_HTMLTextAreaElement_required, margen_html_text_area_element_required, QUICK, bool, from_flag)
+SETTER(1221, set_HTMLTextAreaElement_required, margen_html_text_area_element_set_required, QUICK, bool, take_flag, )
+GETTER(1222, get_HTMLTextAreaElement_rows, margen_html_text_area_element_rows, QUICK, uint32_t, from_integer)
+SETTER(1223, set_HTMLTextAreaElement_rows, margen_html_text_area_element_set_rows, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1224, get_HTMLTextAreaElement_cols, margen_html_text_area_element_cols, QUICK, uint32_t, from_integer)
+SETTER(1225, set_HTMLTextAreaElement_cols, margen_html_text_area_element_set_cols, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1226, get_HTMLTextAreaElement_wrap, margen_html_text_area_element_wrap, QUICK, margen_string, from_text)
+SETTER(1227, set_HTMLTextAreaElement_wrap, margen_html_text_area_element_set_wrap, QUICK, margen_str, take_text, )
+GETTER(1228, get_HTMLTextAreaElement_type, margen_html_text_area_element_type, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1228, set_HTMLTextAreaElement_type)
+GETTER(1229, get_HTMLTextAreaElement_default_value, margen_html_text_area_element_default_value, QUICK, margen_string, from_text)
+SETTER(1230, set_HTMLTextAreaElement_default_value, margen_html_text_area_element_set_default_value, QUICK, margen_str, take_text, )
+GETTER(1231, get_HTMLTextAreaElement_value, margen_html_text_area_element_value, QUICK, margen_string, from_text)
+SETTER(1232, set_HTMLTextAreaElement_value, margen_html_text_area_element_set_value, QUICK, margen_str, take_text_or_empty, )
+GETTER(1233, get_HTMLTextAreaElement_text_length, margen_html_text_area_element_text_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(1233, set_HTMLTextAreaElement_text_length)
+GETTER(1234, get_HTMLTextAreaElement_will_validate, margen_html_text_area_element_will_validate, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1234, set_HTMLTextAreaElement_will_validate)
+OBJECT_GETTER(1235, get_HTMLTextAreaElement_validity, margen_html_text_area_element_validity, QUICK, CLASS_ValidityState, read_object)
+SETTER_IN_PYTHON(1235, set_HTMLTextAreaElement_validity)
+GETTER(1236, get_HTMLTextAreaElement_validation_message, margen_html_text_area_element_validation_message, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1236, set_HTMLTextAreaElement_validation_message)
 
 static PyObject *call_HTMLTextAreaElement_check_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1236]))
-        return call_in_python(&members[1236], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1237]))
+        return call_in_python(&members[1237], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1236, margen_html_text_area_element_check_validity)(address(self), &result);
+    margen_status status = FUNCTION(1237, margen_html_text_area_element_check_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
 
 static PyObject *call_HTMLTextAreaElement_report_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1237]))
-        return call_in_python(&members[1237], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1238]))
+        return call_in_python(&members[1238], self, arguments, count, names);
     bool result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1237, margen_html_text_area_element_report_validity)(address(self), &result);
+    margen_status status = FUNCTION(1238, margen_html_text_area_element_report_validity)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_flag(result) : NULL;
 }
@@ -5989,128 +6027,128 @@ static PyObject *call_HTMLTextAreaElement_report_validity(PyObject *self, PyObje
 static PyObject *call_HTMLTextAreaElement_set_custom_validity(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1238]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1238], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1239]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1239], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1238, margen_html_text_area_element_set_custom_validity)(address(self), a0);
+    margen_status status = FUNCTION(1239, margen_html_text_area_element_set_custom_validity)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(1239, get_HTMLTextAreaElement_labels, margen_html_text_area_element_labels, QUICK, CLASS_NodeList, read_object)
-SETTER_IN_PYTHON(1239, set_HTMLTextAreaElement_labels)
+OBJECT_GETTER(1240, get_HTMLTextAreaElement_labels, margen_html_text_area_element_labels, QUICK, CLASS_NodeList, read_object)
+SETTER_IN_PYTHON(1240, set_HTMLTextAreaElement_labels)
 
 static PyObject *call_HTMLTextAreaElement_select(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1240]))
-        return call_in_python(&members[1240], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1241]))
+        return call_in_python(&members[1241], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1240, margen_html_text_area_element_select)(address(self));
+    margen_status status = FUNCTION(1241, margen_html_text_area_element_select)(address(self));
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(1241, get_HTMLTextAreaElement_selection_start, margen_html_text_area_element_selection_start, QUICK, uint32_t, from_integer)
-SETTER(1242, set_HTMLTextAreaElement_selection_start, margen_html_text_area_element_set_selection_start, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1243, get_HTMLTextAreaElement_selection_end, margen_html_text_area_element_selection_end, QUICK, uint32_t, from_integer)
-SETTER(1244, set_HTMLTextAreaElement_selection_end, margen_html_text_area_element_set_selection_end, QUICK, int64_t, take_integer, (uint32_t))
-GETTER(1245, get_HTMLTextAreaElement_selection_direction, margen_html_text_area_element_selection_direction, QUICK, margen_string, from_text)
-SETTER(1246, set_HTMLTextAreaElement_selection_direction, margen_html_text_area_element_set_selection_direction, QUICK, margen_str, take_text, )
+GETTER(1242, get_HTMLTextAreaElement_selection_start, margen_html_text_area_element_selection_start, QUICK, uint32_t, from_integer)
+SETTER(1243, set_HTMLTextAreaElement_selection_start, margen_html_text_area_element_set_selection_start, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1244, get_HTMLTextAreaElement_selection_end, margen_html_text_area_element_selection_end, QUICK, uint32_t, from_integer)
+SETTER(1245, set_HTMLTextAreaElement_selection_end, margen_html_text_area_element_set_selection_end, QUICK, int64_t, take_integer, (uint32_t))
+GETTER(1246, get_HTMLTextAreaElement_selection_direction, margen_html_text_area_element_selection_direction, QUICK, margen_string, from_text)
+SETTER(1247, set_HTMLTextAreaElement_selection_direction, margen_html_text_area_element_set_selection_direction, QUICK, margen_str, take_text, )
 
 static PyObject *call_HTMLTextAreaElement_set_selection_range(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
     int64_t a1;
     margen_str a2;
-    if (names || count < 2 || count > 3 || !ready(&members[1247]) || !take_integer(arguments[0], &a0) || !take_integer(arguments[1], &a1) || !take_optional_text(count > 2 ? arguments[2] : NULL, &a2))
-        return call_in_python(&members[1247], self, arguments, count, names);
+    if (names || count < 2 || count > 3 || !ready(&members[1248]) || !take_integer(arguments[0], &a0) || !take_integer(arguments[1], &a1) || !take_optional_text(count > 2 ? arguments[2] : NULL, &a2))
+        return call_in_python(&members[1248], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1247, margen_html_text_area_element_set_selection_range)(address(self), (uint32_t)a0, (uint32_t)a1, a2);
+    margen_status status = FUNCTION(1248, margen_html_text_area_element_set_selection_range)(address(self), (uint32_t)a0, (uint32_t)a1, a2);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-GETTER(1248, get_HTMLTextAreaElement_autocomplete, margen_html_text_area_element_autocomplete, QUICK, margen_string, from_text)
-SETTER(1249, set_HTMLTextAreaElement_autocomplete, margen_html_text_area_element_set_autocomplete, QUICK, margen_str, take_text, )
-GETTER(1250, get_HTMLTextAreaElement_last_change_was_user_edit, margen_html_text_area_element_last_change_was_user_edit, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1250, set_HTMLTextAreaElement_last_change_was_user_edit)
+GETTER(1249, get_HTMLTextAreaElement_autocomplete, margen_html_text_area_element_autocomplete, QUICK, margen_string, from_text)
+SETTER(1250, set_HTMLTextAreaElement_autocomplete, margen_html_text_area_element_set_autocomplete, QUICK, margen_str, take_text, )
+GETTER(1251, get_HTMLTextAreaElement_last_change_was_user_edit, margen_html_text_area_element_last_change_was_user_edit, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1251, set_HTMLTextAreaElement_last_change_was_user_edit)
 
 // HTMLTimeElement
-GETTER(1251, get_HTMLTimeElement_date_time, margen_html_time_element_date_time, QUICK, margen_string, from_text)
-SETTER(1252, set_HTMLTimeElement_date_time, margen_html_time_element_set_date_time, QUICK, margen_str, take_text, )
+GETTER(1252, get_HTMLTimeElement_date_time, margen_html_time_element_date_time, QUICK, margen_string, from_text)
+SETTER(1253, set_HTMLTimeElement_date_time, margen_html_time_element_set_date_time, QUICK, margen_str, take_text, )
 
 // HTMLTitleElement
-GETTER(1253, get_HTMLTitleElement_text, margen_html_title_element_text, LONG, margen_string, from_text)
-SETTER(1254, set_HTMLTitleElement_text, margen_html_title_element_set_text, LONG, margen_str, take_text, )
+GETTER(1254, get_HTMLTitleElement_text, margen_html_title_element_text, LONG, margen_string, from_text)
+SETTER(1255, set_HTMLTitleElement_text, margen_html_title_element_set_text, LONG, margen_str, take_text, )
 
 // HTMLUListElement
-GETTER(1255, get_HTMLUListElement_compact, margen_htmlu_list_element_compact, QUICK, bool, from_flag)
-SETTER(1256, set_HTMLUListElement_compact, margen_htmlu_list_element_set_compact, QUICK, bool, take_flag, )
-GETTER(1257, get_HTMLUListElement_type, margen_htmlu_list_element_type, QUICK, margen_string, from_text)
-SETTER(1258, set_HTMLUListElement_type, margen_htmlu_list_element_set_type, QUICK, margen_str, take_text, )
+GETTER(1256, get_HTMLUListElement_compact, margen_htmlu_list_element_compact, QUICK, bool, from_flag)
+SETTER(1257, set_HTMLUListElement_compact, margen_htmlu_list_element_set_compact, QUICK, bool, take_flag, )
+GETTER(1258, get_HTMLUListElement_type, margen_htmlu_list_element_type, QUICK, margen_string, from_text)
+SETTER(1259, set_HTMLUListElement_type, margen_htmlu_list_element_set_type, QUICK, margen_str, take_text, )
 
 // HTMLUnknownElement
 
 // RadioNodeList
-GETTER(1259, get_RadioNodeList_value, margen_radio_node_list_value, QUICK, margen_string, from_text)
-SETTER(1260, set_RadioNodeList_value, margen_radio_node_list_set_value, QUICK, margen_str, take_text, )
+GETTER(1260, get_RadioNodeList_value, margen_radio_node_list_value, QUICK, margen_string, from_text)
+SETTER(1261, set_RadioNodeList_value, margen_radio_node_list_set_value, QUICK, margen_str, take_text, )
 
 // SubmitEvent
-OBJECT_GETTER(1261, get_SubmitEvent_submitter, margen_submit_event_submitter, QUICK, CLASS_HTMLElement, read_object)
-SETTER_IN_PYTHON(1261, set_SubmitEvent_submitter)
+OBJECT_GETTER(1262, get_SubmitEvent_submitter, margen_submit_event_submitter, QUICK, CLASS_HTMLElement, read_object)
+SETTER_IN_PYTHON(1262, set_SubmitEvent_submitter)
 
 // ToggleEvent
-GETTER(1262, get_ToggleEvent_old_state, margen_toggle_event_old_state, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1262, set_ToggleEvent_old_state)
-GETTER(1263, get_ToggleEvent_new_state, margen_toggle_event_new_state, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1263, set_ToggleEvent_new_state)
-OBJECT_GETTER(1264, get_ToggleEvent_source, margen_toggle_event_source, QUICK, CLASS_Element, read_object)
-SETTER_IN_PYTHON(1264, set_ToggleEvent_source)
+GETTER(1263, get_ToggleEvent_old_state, margen_toggle_event_old_state, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1263, set_ToggleEvent_old_state)
+GETTER(1264, get_ToggleEvent_new_state, margen_toggle_event_new_state, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1264, set_ToggleEvent_new_state)
+OBJECT_GETTER(1265, get_ToggleEvent_source, margen_toggle_event_source, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(1265, set_ToggleEvent_source)
 
 // ValidityState
-GETTER(1265, get_ValidityState_value_missing, margen_validity_state_value_missing, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1265, set_ValidityState_value_missing)
-GETTER(1266, get_ValidityState_type_mismatch, margen_validity_state_type_mismatch, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1266, set_ValidityState_type_mismatch)
-GETTER(1267, get_ValidityState_pattern_mismatch, margen_validity_state_pattern_mismatch, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1267, set_ValidityState_pattern_mismatch)
-GETTER(1268, get_ValidityState_too_short, margen_validity_state_too_short, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1268, set_ValidityState_too_short)
-GETTER(1269, get_ValidityState_too_long, margen_validity_state_too_long, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1269, set_ValidityState_too_long)
-GETTER(1270, get_ValidityState_range_underflow, margen_validity_state_range_underflow, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1270, set_ValidityState_range_underflow)
-GETTER(1271, get_ValidityState_range_overflow, margen_validity_state_range_overflow, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1271, set_ValidityState_range_overflow)
-GETTER(1272, get_ValidityState_step_mismatch, margen_validity_state_step_mismatch, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1272, set_ValidityState_step_mismatch)
-GETTER(1273, get_ValidityState_bad_input, margen_validity_state_bad_input, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1273, set_ValidityState_bad_input)
-GETTER(1274, get_ValidityState_custom_error, margen_validity_state_custom_error, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1274, set_ValidityState_custom_error)
-GETTER(1275, get_ValidityState_valid, margen_validity_state_valid, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1275, set_ValidityState_valid)
+GETTER(1266, get_ValidityState_value_missing, margen_validity_state_value_missing, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1266, set_ValidityState_value_missing)
+GETTER(1267, get_ValidityState_type_mismatch, margen_validity_state_type_mismatch, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1267, set_ValidityState_type_mismatch)
+GETTER(1268, get_ValidityState_pattern_mismatch, margen_validity_state_pattern_mismatch, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1268, set_ValidityState_pattern_mismatch)
+GETTER(1269, get_ValidityState_too_short, margen_validity_state_too_short, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1269, set_ValidityState_too_short)
+GETTER(1270, get_ValidityState_too_long, margen_validity_state_too_long, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1270, set_ValidityState_too_long)
+GETTER(1271, get_ValidityState_range_underflow, margen_validity_state_range_underflow, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1271, set_ValidityState_range_underflow)
+GETTER(1272, get_ValidityState_range_overflow, margen_validity_state_range_overflow, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1272, set_ValidityState_range_overflow)
+GETTER(1273, get_ValidityState_step_mismatch, margen_validity_state_step_mismatch, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1273, set_ValidityState_step_mismatch)
+GETTER(1274, get_ValidityState_bad_input, margen_validity_state_bad_input, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1274, set_ValidityState_bad_input)
+GETTER(1275, get_ValidityState_custom_error, margen_validity_state_custom_error, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1275, set_ValidityState_custom_error)
+GETTER(1276, get_ValidityState_valid, margen_validity_state_valid, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1276, set_ValidityState_valid)
 
 // CSSRule
-GETTER(1276, get_CSSRule_css_text, margen_css_rule_css_text, LONG, margen_string, from_text)
-SETTER(1277, set_CSSRule_css_text, margen_css_rule_set_css_text, LONG, margen_str, take_text, )
-OBJECT_GETTER(1278, get_CSSRule_parent_rule, margen_css_rule_parent_rule, QUICK, CLASS_CSSRule, read_object)
-SETTER_IN_PYTHON(1278, set_CSSRule_parent_rule)
-OBJECT_GETTER(1279, get_CSSRule_parent_style_sheet, margen_css_rule_parent_style_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
-SETTER_IN_PYTHON(1279, set_CSSRule_parent_style_sheet)
-GETTER(1280, get_CSSRule_type, margen_css_rule_type, QUICK, uint16_t, from_integer)
-SETTER_IN_PYTHON(1280, set_CSSRule_type)
+GETTER(1277, get_CSSRule_css_text, margen_css_rule_css_text, LONG, margen_string, from_text)
+SETTER(1278, set_CSSRule_css_text, margen_css_rule_set_css_text, LONG, margen_str, take_text, )
+OBJECT_GETTER(1279, get_CSSRule_parent_rule, margen_css_rule_parent_rule, QUICK, CLASS_CSSRule, read_object)
+SETTER_IN_PYTHON(1279, set_CSSRule_parent_rule)
+OBJECT_GETTER(1280, get_CSSRule_parent_style_sheet, margen_css_rule_parent_style_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
+SETTER_IN_PYTHON(1280, set_CSSRule_parent_style_sheet)
+GETTER(1281, get_CSSRule_type, margen_css_rule_type, QUICK, uint16_t, from_integer)
+SETTER_IN_PYTHON(1281, set_CSSRule_type)
 
 // CSSGroupingRule
-OBJECT_GETTER(1281, get_CSSGroupingRule_css_rules, margen_css_grouping_rule_css_rules, QUICK, CLASS_CSSRuleList, read_object)
-SETTER_IN_PYTHON(1281, set_CSSGroupingRule_css_rules)
+OBJECT_GETTER(1282, get_CSSGroupingRule_css_rules, margen_css_grouping_rule_css_rules, QUICK, CLASS_CSSRuleList, read_object)
+SETTER_IN_PYTHON(1282, set_CSSGroupingRule_css_rules)
 
 static PyObject *call_CSSGroupingRule_insert_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     int64_t a1 = 0;
-    if (names || count < 1 || count > 2 || !ready(&members[1282]) || !take_text(arguments[0], &a0) || !(count <= 1 || take_integer(arguments[1], &a1)))
-        return call_in_python(&members[1282], self, arguments, count, names);
+    if (names || count < 1 || count > 2 || !ready(&members[1283]) || !take_text(arguments[0], &a0) || !(count <= 1 || take_integer(arguments[1], &a1)))
+        return call_in_python(&members[1283], self, arguments, count, names);
     uint32_t result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(1282, margen_css_grouping_rule_insert_rule)(address(self), a0, (uint32_t)a1, &result);
+    margen_status status = FUNCTION(1283, margen_css_grouping_rule_insert_rule)(address(self), a0, (uint32_t)a1, &result);
     enter_python(state);
     return settle(status) ? from_integer(result) : NULL;
 }
@@ -6118,64 +6156,64 @@ static PyObject *call_CSSGroupingRule_insert_rule(PyObject *self, PyObject *cons
 static PyObject *call_CSSGroupingRule_delete_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1283]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1283], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1284]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1284], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1283, margen_css_grouping_rule_delete_rule)(address(self), (uint32_t)a0);
+    margen_status status = FUNCTION(1284, margen_css_grouping_rule_delete_rule)(address(self), (uint32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // CSSConditionRule
-GETTER(1284, get_CSSConditionRule_condition_text, margen_css_condition_rule_condition_text, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1284, set_CSSConditionRule_condition_text)
+GETTER(1285, get_CSSConditionRule_condition_text, margen_css_condition_rule_condition_text, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1285, set_CSSConditionRule_condition_text)
 
 // CSSContainerRule
-GETTER(1285, get_CSSContainerRule_container_name, margen_css_container_rule_container_name, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1285, set_CSSContainerRule_container_name)
-GETTER(1286, get_CSSContainerRule_container_query, margen_css_container_rule_container_query, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1286, set_CSSContainerRule_container_query)
+GETTER(1286, get_CSSContainerRule_container_name, margen_css_container_rule_container_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1286, set_CSSContainerRule_container_name)
+GETTER(1287, get_CSSContainerRule_container_query, margen_css_container_rule_container_query, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1287, set_CSSContainerRule_container_query)
 
 // CSSCounterStyleRule
-GETTER(1287, get_CSSCounterStyleRule_name, margen_css_counter_style_rule_name, QUICK, margen_string, from_text)
-SETTER(1288, set_CSSCounterStyleRule_name, margen_css_counter_style_rule_set_name, QUICK, margen_str, take_text, )
-GETTER(1289, get_CSSCounterStyleRule_system, margen_css_counter_style_rule_system, QUICK, margen_string, from_text)
-SETTER(1290, set_CSSCounterStyleRule_system, margen_css_counter_style_rule_set_system, QUICK, margen_str, take_text, )
-GETTER(1291, get_CSSCounterStyleRule_symbols, margen_css_counter_style_rule_symbols, QUICK, margen_string, from_text)
-SETTER(1292, set_CSSCounterStyleRule_symbols, margen_css_counter_style_rule_set_symbols, QUICK, margen_str, take_text, )
-GETTER(1293, get_CSSCounterStyleRule_additive_symbols, margen_css_counter_style_rule_additive_symbols, QUICK, margen_string, from_text)
-SETTER(1294, set_CSSCounterStyleRule_additive_symbols, margen_css_counter_style_rule_set_additive_symbols, QUICK, margen_str, take_text, )
-GETTER(1295, get_CSSCounterStyleRule_negative, margen_css_counter_style_rule_negative, QUICK, margen_string, from_text)
-SETTER(1296, set_CSSCounterStyleRule_negative, margen_css_counter_style_rule_set_negative, QUICK, margen_str, take_text, )
-GETTER(1297, get_CSSCounterStyleRule_prefix, margen_css_counter_style_rule_prefix, QUICK, margen_string, from_text)
-SETTER(1298, set_CSSCounterStyleRule_prefix, margen_css_counter_style_rule_set_prefix, QUICK, margen_str, take_text, )
-GETTER(1299, get_CSSCounterStyleRule_suffix, margen_css_counter_style_rule_suffix, QUICK, margen_string, from_text)
-SETTER(1300, set_CSSCounterStyleRule_suffix, margen_css_counter_style_rule_set_suffix, QUICK, margen_str, take_text, )
-GETTER(1301, get_CSSCounterStyleRule_range, margen_css_counter_style_rule_range, QUICK, margen_string, from_text)
-SETTER(1302, set_CSSCounterStyleRule_range, margen_css_counter_style_rule_set_range, QUICK, margen_str, take_text, )
-GETTER(1303, get_CSSCounterStyleRule_pad, margen_css_counter_style_rule_pad, QUICK, margen_string, from_text)
-SETTER(1304, set_CSSCounterStyleRule_pad, margen_css_counter_style_rule_set_pad, QUICK, margen_str, take_text, )
-GETTER(1305, get_CSSCounterStyleRule_speak_as, margen_css_counter_style_rule_speak_as, QUICK, margen_string, from_text)
-SETTER(1306, set_CSSCounterStyleRule_speak_as, margen_css_counter_style_rule_set_speak_as, QUICK, margen_str, take_text, )
-GETTER(1307, get_CSSCounterStyleRule_fallback, margen_css_counter_style_rule_fallback, QUICK, margen_string, from_text)
-SETTER(1308, set_CSSCounterStyleRule_fallback, margen_css_counter_style_rule_set_fallback, QUICK, margen_str, take_text, )
+GETTER(1288, get_CSSCounterStyleRule_name, margen_css_counter_style_rule_name, QUICK, margen_string, from_text)
+SETTER(1289, set_CSSCounterStyleRule_name, margen_css_counter_style_rule_set_name, QUICK, margen_str, take_text, )
+GETTER(1290, get_CSSCounterStyleRule_system, margen_css_counter_style_rule_system, QUICK, margen_string, from_text)
+SETTER(1291, set_CSSCounterStyleRule_system, margen_css_counter_style_rule_set_system, QUICK, margen_str, take_text, )
+GETTER(1292, get_CSSCounterStyleRule_symbols, margen_css_counter_style_rule_symbols, QUICK, margen_string, from_text)
+SETTER(1293, set_CSSCounterStyleRule_symbols, margen_css_counter_style_rule_set_symbols, QUICK, margen_str, take_text, )
+GETTER(1294, get_CSSCounterStyleRule_additive_symbols, margen_css_counter_style_rule_additive_symbols, QUICK, margen_string, from_text)
+SETTER(1295, set_CSSCounterStyleRule_additive_symbols, margen_css_counter_style_rule_set_additive_symbols, QUICK, margen_str, take_text, )
+GETTER(1296, get_CSSCounterStyleRule_negative, margen_css_counter_style_rule_negative, QUICK, margen_string, from_text)
+SETTER(1297, set_CSSCounterStyleRule_negative, margen_css_counter_style_rule_set_negative, QUICK, margen_str, take_text, )
+GETTER(1298, get_CSSCounterStyleRule_prefix, margen_css_counter_style_rule_prefix, QUICK, margen_string, from_text)
+SETTER(1299, set_CSSCounterStyleRule_prefix, margen_css_counter_style_rule_set_prefix, QUICK, margen_str, take_text, )
+GETTER(1300, get_CSSCounterStyleRule_suffix, margen_css_counter_style_rule_suffix, QUICK, margen_string, from_text)
+SETTER(1301, set_CSSCounterStyleRule_suffix, margen_css_counter_style_rule_set_suffix, QUICK, margen_str, take_text, )
+GETTER(1302, get_CSSCounterStyleRule_range, margen_css_counter_style_rule_range, QUICK, margen_string, from_text)
+SETTER(1303, set_CSSCounterStyleRule_range, margen_css_counter_style_rule_set_range, QUICK, margen_str, take_text, )
+GETTER(1304, get_CSSCounterStyleRule_pad, margen_css_counter_style_rule_pad, QUICK, margen_string, from_text)
+SETTER(1305, set_CSSCounterStyleRule_pad, margen_css_counter_style_rule_set_pad, QUICK, margen_str, take_text, )
+GETTER(1306, get_CSSCounterStyleRule_speak_as, margen_css_counter_style_rule_speak_as, QUICK, margen_string, from_text)
+SETTER(1307, set_CSSCounterStyleRule_speak_as, margen_css_counter_style_rule_set_speak_as, QUICK, margen_str, take_text, )
+GETTER(1308, get_CSSCounterStyleRule_fallback, margen_css_counter_style_rule_fallback, QUICK, margen_string, from_text)
+SETTER(1309, set_CSSCounterStyleRule_fallback, margen_css_counter_style_rule_set_fallback, QUICK, margen_str, take_text, )
 
 // CSSStyleDeclaration
-GETTER(1309, get_CSSStyleDeclaration_css_text, margen_css_style_declaration_css_text, LONG, margen_string, from_text)
-SETTER(1310, set_CSSStyleDeclaration_css_text, margen_css_style_declaration_set_css_text, LONG, margen_str, take_text, )
-OBJECT_GETTER(1311, get_CSSStyleDeclaration_css_rules, margen_css_style_declaration_css_rules, QUICK, CLASS_CSSRuleList, read_object)
-SETTER_IN_PYTHON(1311, set_CSSStyleDeclaration_css_rules)
-GETTER(1312, get_CSSStyleDeclaration_length, margen_css_style_declaration_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(1312, set_CSSStyleDeclaration_length)
+GETTER(1310, get_CSSStyleDeclaration_css_text, margen_css_style_declaration_css_text, LONG, margen_string, from_text)
+SETTER(1311, set_CSSStyleDeclaration_css_text, margen_css_style_declaration_set_css_text, LONG, margen_str, take_text, )
+OBJECT_GETTER(1312, get_CSSStyleDeclaration_css_rules, margen_css_style_declaration_css_rules, QUICK, CLASS_CSSRuleList, read_object)
+SETTER_IN_PYTHON(1312, set_CSSStyleDeclaration_css_rules)
+GETTER(1313, get_CSSStyleDeclaration_length, margen_css_style_declaration_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(1313, set_CSSStyleDeclaration_length)
 
 static PyObject *call_CSSStyleDeclaration_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1313]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1313], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1314]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1314], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1313, margen_css_style_declaration_item)(address(self), (uint32_t)a0, &result);
+    margen_status status = FUNCTION(1314, margen_css_style_declaration_item)(address(self), (uint32_t)a0, &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
@@ -6183,11 +6221,11 @@ static PyObject *call_CSSStyleDeclaration_item(PyObject *self, PyObject *const *
 static PyObject *call_CSSStyleDeclaration_get_property_value(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1314]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1314], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1315]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1315], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(1314, margen_css_style_declaration_get_property_value)(address(self), a0, &result);
+    margen_status status = FUNCTION(1315, margen_css_style_declaration_get_property_value)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
@@ -6195,11 +6233,11 @@ static PyObject *call_CSSStyleDeclaration_get_property_value(PyObject *self, PyO
 static PyObject *call_CSSStyleDeclaration_get_property_priority(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1315]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1315], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1316]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1316], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1315, margen_css_style_declaration_get_property_priority)(address(self), a0, &result);
+    margen_status status = FUNCTION(1316, margen_css_style_declaration_get_property_priority)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
@@ -6209,10 +6247,10 @@ static PyObject *call_CSSStyleDeclaration_set_property(PyObject *self, PyObject 
     margen_str a0;
     margen_str a1;
     margen_str a2;
-    if (names || count < 2 || count > 3 || !ready(&members[1316]) || !take_text(arguments[0], &a0) || !take_text_or_empty(arguments[1], &a1) || !take_optional_text(count > 2 ? arguments[2] : NULL, &a2))
-        return call_in_python(&members[1316], self, arguments, count, names);
+    if (names || count < 2 || count > 3 || !ready(&members[1317]) || !take_text(arguments[0], &a0) || !take_text_or_empty(arguments[1], &a1) || !take_optional_text(count > 2 ? arguments[2] : NULL, &a2))
+        return call_in_python(&members[1317], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1316, margen_css_style_declaration_set_property)(address(self), a0, a1, a2);
+    margen_status status = FUNCTION(1317, margen_css_style_declaration_set_property)(address(self), a0, a1, a2);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -6220,36 +6258,36 @@ static PyObject *call_CSSStyleDeclaration_set_property(PyObject *self, PyObject 
 static PyObject *call_CSSStyleDeclaration_remove_property(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1317]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1317], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1318]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1318], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1317, margen_css_style_declaration_remove_property)(address(self), a0, &result);
+    margen_status status = FUNCTION(1318, margen_css_style_declaration_remove_property)(address(self), a0, &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
-OBJECT_GETTER(1318, get_CSSStyleDeclaration_parent_rule, margen_css_style_declaration_parent_rule, QUICK, CLASS_CSSRule, read_object)
-SETTER_IN_PYTHON(1318, set_CSSStyleDeclaration_parent_rule)
+OBJECT_GETTER(1319, get_CSSStyleDeclaration_parent_rule, margen_css_style_declaration_parent_rule, QUICK, CLASS_CSSRule, read_object)
+SETTER_IN_PYTHON(1319, set_CSSStyleDeclaration_parent_rule)
 
 // CSSFontFaceDescriptors
 
 // CSSFontFaceRule
-OBJECT_GETTER(1319, get_CSSFontFaceRule_style, margen_css_font_face_rule_style, QUICK, CLASS_CSSFontFaceDescriptors, read_object)
-SETTER_IN_PYTHON(1319, set_CSSFontFaceRule_style)
+OBJECT_GETTER(1320, get_CSSFontFaceRule_style, margen_css_font_face_rule_style, QUICK, CLASS_CSSFontFaceDescriptors, read_object)
+SETTER_IN_PYTHON(1320, set_CSSFontFaceRule_style)
 
 // CSSFontFeatureValuesRule
-GETTER(1320, get_CSSFontFeatureValuesRule_font_family, margen_css_font_feature_values_rule_font_family, QUICK, margen_string, from_text)
-SETTER(1321, set_CSSFontFeatureValuesRule_font_family, margen_css_font_feature_values_rule_set_font_family, QUICK, margen_str, take_text, )
+GETTER(1321, get_CSSFontFeatureValuesRule_font_family, margen_css_font_feature_values_rule_font_family, QUICK, margen_string, from_text)
+SETTER(1322, set_CSSFontFeatureValuesRule_font_family, margen_css_font_feature_values_rule_set_font_family, QUICK, margen_str, take_text, )
 
 // CSSFontPaletteValuesRule
-GETTER(1322, get_CSSFontPaletteValuesRule_name, margen_css_font_palette_values_rule_name, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1322, set_CSSFontPaletteValuesRule_name)
-GETTER(1323, get_CSSFontPaletteValuesRule_font_family, margen_css_font_palette_values_rule_font_family, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1323, set_CSSFontPaletteValuesRule_font_family)
-GETTER(1324, get_CSSFontPaletteValuesRule_base_palette, margen_css_font_palette_values_rule_base_palette, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1324, set_CSSFontPaletteValuesRule_base_palette)
-GETTER(1325, get_CSSFontPaletteValuesRule_override_colors, margen_css_font_palette_values_rule_override_colors, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1325, set_CSSFontPaletteValuesRule_override_colors)
+GETTER(1323, get_CSSFontPaletteValuesRule_name, margen_css_font_palette_values_rule_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1323, set_CSSFontPaletteValuesRule_name)
+GETTER(1324, get_CSSFontPaletteValuesRule_font_family, margen_css_font_palette_values_rule_font_family, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1324, set_CSSFontPaletteValuesRule_font_family)
+GETTER(1325, get_CSSFontPaletteValuesRule_base_palette, margen_css_font_palette_values_rule_base_palette, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1325, set_CSSFontPaletteValuesRule_base_palette)
+GETTER(1326, get_CSSFontPaletteValuesRule_override_colors, margen_css_font_palette_values_rule_override_colors, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1326, set_CSSFontPaletteValuesRule_override_colors)
 
 // CSSFunctionDeclarations
 
@@ -6258,44 +6296,44 @@ SETTER_IN_PYTHON(1325, set_CSSFontPaletteValuesRule_override_colors)
 // CSSFunctionRule
 
 // CSSImportRule
-GETTER(1326, get_CSSImportRule_href, margen_css_import_rule_href, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1326, set_CSSImportRule_href)
-OBJECT_GETTER(1327, get_CSSImportRule_media, margen_css_import_rule_media, QUICK, CLASS_MediaList, read_object)
-SETTER_IN_PYTHON(1327, set_CSSImportRule_media)
-OBJECT_GETTER(1328, get_CSSImportRule_style_sheet, margen_css_import_rule_style_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
-SETTER_IN_PYTHON(1328, set_CSSImportRule_style_sheet)
-GETTER(1329, get_CSSImportRule_layer_name, margen_css_import_rule_layer_name, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1329, set_CSSImportRule_layer_name)
-GETTER(1330, get_CSSImportRule_supports_text, margen_css_import_rule_supports_text, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1330, set_CSSImportRule_supports_text)
+GETTER(1327, get_CSSImportRule_href, margen_css_import_rule_href, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1327, set_CSSImportRule_href)
+OBJECT_GETTER(1328, get_CSSImportRule_media, margen_css_import_rule_media, QUICK, CLASS_MediaList, read_object)
+SETTER_IN_PYTHON(1328, set_CSSImportRule_media)
+OBJECT_GETTER(1329, get_CSSImportRule_style_sheet, margen_css_import_rule_style_sheet, QUICK, CLASS_CSSStyleSheet, read_object)
+SETTER_IN_PYTHON(1329, set_CSSImportRule_style_sheet)
+GETTER(1330, get_CSSImportRule_layer_name, margen_css_import_rule_layer_name, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1330, set_CSSImportRule_layer_name)
+GETTER(1331, get_CSSImportRule_supports_text, margen_css_import_rule_supports_text, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1331, set_CSSImportRule_supports_text)
 
 // CSSKeyframeRule
-GETTER(1331, get_CSSKeyframeRule_key_text, margen_css_keyframe_rule_key_text, QUICK, margen_string, from_text)
-SETTER(1332, set_CSSKeyframeRule_key_text, margen_css_keyframe_rule_set_key_text, QUICK, margen_str, take_text, )
-OBJECT_GETTER(1333, get_CSSKeyframeRule_style, margen_css_keyframe_rule_style, QUICK, CLASS_CSSStyleProperties, read_object)
-SETTER_IN_PYTHON(1333, set_CSSKeyframeRule_style)
+GETTER(1332, get_CSSKeyframeRule_key_text, margen_css_keyframe_rule_key_text, QUICK, margen_string, from_text)
+SETTER(1333, set_CSSKeyframeRule_key_text, margen_css_keyframe_rule_set_key_text, QUICK, margen_str, take_text, )
+OBJECT_GETTER(1334, get_CSSKeyframeRule_style, margen_css_keyframe_rule_style, QUICK, CLASS_CSSStyleProperties, read_object)
+SETTER_IN_PYTHON(1334, set_CSSKeyframeRule_style)
 
 // CSSKeyframesRule
-GETTER(1334, get_CSSKeyframesRule_name, margen_css_keyframes_rule_name, QUICK, margen_string, from_text)
-SETTER(1335, set_CSSKeyframesRule_name, margen_css_keyframes_rule_set_name, QUICK, margen_str, take_text, )
-OBJECT_GETTER(1336, get_CSSKeyframesRule_css_rules, margen_css_keyframes_rule_css_rules, QUICK, CLASS_CSSRuleList, read_object)
-SETTER_IN_PYTHON(1336, set_CSSKeyframesRule_css_rules)
-GETTER(1337, get_CSSKeyframesRule_length, margen_css_keyframes_rule_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(1337, set_CSSKeyframesRule_length)
+GETTER(1335, get_CSSKeyframesRule_name, margen_css_keyframes_rule_name, QUICK, margen_string, from_text)
+SETTER(1336, set_CSSKeyframesRule_name, margen_css_keyframes_rule_set_name, QUICK, margen_str, take_text, )
+OBJECT_GETTER(1337, get_CSSKeyframesRule_css_rules, margen_css_keyframes_rule_css_rules, QUICK, CLASS_CSSRuleList, read_object)
+SETTER_IN_PYTHON(1337, set_CSSKeyframesRule_css_rules)
+GETTER(1338, get_CSSKeyframesRule_length, margen_css_keyframes_rule_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(1338, set_CSSKeyframesRule_length)
 
 typedef struct { Call call; void *self; int64_t a0; } CSSKeyframesRule_item_call;
 static void run_CSSKeyframesRule_item(Call *call)
 {
     CSSKeyframesRule_item_call *made = (CSSKeyframesRule_item_call *)call;
     margen_css_keyframe_rule* result = NULL;
-    call->status = FUNCTION(1338, margen_css_keyframes_rule_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(1339, margen_css_keyframes_rule_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_CSSKeyframesRule_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1338]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1338], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1339]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1339], self, arguments, count, names);
     CSSKeyframesRule_item_call call = { { .run = run_CSSKeyframesRule_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_CSSKeyframeRule]);
 }
@@ -6303,10 +6341,10 @@ static PyObject *call_CSSKeyframesRule_item(PyObject *self, PyObject *const *arg
 static PyObject *call_CSSKeyframesRule_append_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1339]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1339], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1340]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1340], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1339, margen_css_keyframes_rule_append_rule)(address(self), a0);
+    margen_status status = FUNCTION(1340, margen_css_keyframes_rule_append_rule)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -6314,10 +6352,10 @@ static PyObject *call_CSSKeyframesRule_append_rule(PyObject *self, PyObject *con
 static PyObject *call_CSSKeyframesRule_delete_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1340]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1340], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1341]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1341], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1340, margen_css_keyframes_rule_delete_rule)(address(self), a0);
+    margen_status status = FUNCTION(1341, margen_css_keyframes_rule_delete_rule)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -6327,59 +6365,59 @@ static void run_CSSKeyframesRule_find_rule(Call *call)
 {
     CSSKeyframesRule_find_rule_call *made = (CSSKeyframesRule_find_rule_call *)call;
     margen_css_keyframe_rule* result = NULL;
-    call->status = FUNCTION(1341, margen_css_keyframes_rule_find_rule)(made->self, made->a0, &result);
+    call->status = FUNCTION(1342, margen_css_keyframes_rule_find_rule)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_CSSKeyframesRule_find_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1341]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1341], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1342]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1342], self, arguments, count, names);
     CSSKeyframesRule_find_rule_call call = { { .run = run_CSSKeyframesRule_find_rule }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, QUICK, &classes[CLASS_CSSKeyframeRule]);
 }
 
 // CSSLayerBlockRule
-GETTER(1342, get_CSSLayerBlockRule_name, margen_css_layer_block_rule_name, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1342, set_CSSLayerBlockRule_name)
+GETTER(1343, get_CSSLayerBlockRule_name, margen_css_layer_block_rule_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1343, set_CSSLayerBlockRule_name)
 
 // CSSLayerStatementRule
 
 // CSSMediaRule
-OBJECT_GETTER(1343, get_CSSMediaRule_media, margen_css_media_rule_media, QUICK, CLASS_MediaList, read_object)
-SETTER_IN_PYTHON(1343, set_CSSMediaRule_media)
+OBJECT_GETTER(1344, get_CSSMediaRule_media, margen_css_media_rule_media, QUICK, CLASS_MediaList, read_object)
+SETTER_IN_PYTHON(1344, set_CSSMediaRule_media)
 
 // CSSNamespaceRule
-GETTER(1344, get_CSSNamespaceRule_namespace_uri, margen_css_namespace_rule_namespace_uri, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1344, set_CSSNamespaceRule_namespace_uri)
-GETTER(1345, get_CSSNamespaceRule_prefix, margen_css_namespace_rule_prefix, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1345, set_CSSNamespaceRule_prefix)
+GETTER(1345, get_CSSNamespaceRule_namespace_uri, margen_css_namespace_rule_namespace_uri, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1345, set_CSSNamespaceRule_namespace_uri)
+GETTER(1346, get_CSSNamespaceRule_prefix, margen_css_namespace_rule_prefix, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1346, set_CSSNamespaceRule_prefix)
 
 // CSSNestedDeclarations
-OBJECT_GETTER(1346, get_CSSNestedDeclarations_style, margen_css_nested_declarations_style, QUICK, CLASS_CSSStyleProperties, read_object)
-SETTER_IN_PYTHON(1346, set_CSSNestedDeclarations_style)
+OBJECT_GETTER(1347, get_CSSNestedDeclarations_style, margen_css_nested_declarations_style, QUICK, CLASS_CSSStyleProperties, read_object)
+SETTER_IN_PYTHON(1347, set_CSSNestedDeclarations_style)
 
 // CSSPageDescriptors
 
 // CSSPageRule
-GETTER(1347, get_CSSPageRule_selector_text, margen_css_page_rule_selector_text, QUICK, margen_string, from_text)
-SETTER(1348, set_CSSPageRule_selector_text, margen_css_page_rule_set_selector_text, QUICK, margen_str, take_text, )
-OBJECT_GETTER(1349, get_CSSPageRule_style, margen_css_page_rule_style, QUICK, CLASS_CSSPageDescriptors, read_object)
-SETTER_IN_PYTHON(1349, set_CSSPageRule_style)
+GETTER(1348, get_CSSPageRule_selector_text, margen_css_page_rule_selector_text, QUICK, margen_string, from_text)
+SETTER(1349, set_CSSPageRule_selector_text, margen_css_page_rule_set_selector_text, QUICK, margen_str, take_text, )
+OBJECT_GETTER(1350, get_CSSPageRule_style, margen_css_page_rule_style, QUICK, CLASS_CSSPageDescriptors, read_object)
+SETTER_IN_PYTHON(1350, set_CSSPageRule_style)
 
 // CSSPositionTryDescriptors
 
 // CSSPositionTryRule
 
 // CSSPropertyRule
-GETTER(1350, get_CSSPropertyRule_name, margen_css_property_rule_name, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1350, set_CSSPropertyRule_name)
-GETTER(1351, get_CSSPropertyRule_syntax, margen_css_property_rule_syntax, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1351, set_CSSPropertyRule_syntax)
-GETTER(1352, get_CSSPropertyRule_inherits, margen_css_property_rule_inherits, QUICK, bool, from_flag)
-SETTER_IN_PYTHON(1352, set_CSSPropertyRule_inherits)
-GETTER(1353, get_CSSPropertyRule_initial_value, margen_css_property_rule_initial_value, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1353, set_CSSPropertyRule_initial_value)
+GETTER(1351, get_CSSPropertyRule_name, margen_css_property_rule_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1351, set_CSSPropertyRule_name)
+GETTER(1352, get_CSSPropertyRule_syntax, margen_css_property_rule_syntax, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1352, set_CSSPropertyRule_syntax)
+GETTER(1353, get_CSSPropertyRule_inherits, margen_css_property_rule_inherits, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1353, set_CSSPropertyRule_inherits)
+GETTER(1354, get_CSSPropertyRule_initial_value, margen_css_property_rule_initial_value, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1354, set_CSSPropertyRule_initial_value)
 
 // CSSRuleList
 
@@ -6388,47 +6426,47 @@ static void run_CSSRuleList_item(Call *call)
 {
     CSSRuleList_item_call *made = (CSSRuleList_item_call *)call;
     margen_css_rule* result = NULL;
-    call->status = FUNCTION(1354, margen_css_rule_list_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(1355, margen_css_rule_list_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_CSSRuleList_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1354]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1354], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1355]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1355], self, arguments, count, names);
     CSSRuleList_item_call call = { { .run = run_CSSRuleList_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_CSSRule]);
 }
-GETTER(1355, get_CSSRuleList_length, margen_css_rule_list_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(1355, set_CSSRuleList_length)
+GETTER(1356, get_CSSRuleList_length, margen_css_rule_list_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(1356, set_CSSRuleList_length)
 
 // CSSScopeRule
-GETTER(1356, get_CSSScopeRule_start, margen_css_scope_rule_start, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1356, set_CSSScopeRule_start)
-GETTER(1357, get_CSSScopeRule_end, margen_css_scope_rule_end, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1357, set_CSSScopeRule_end)
+GETTER(1357, get_CSSScopeRule_start, margen_css_scope_rule_start, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1357, set_CSSScopeRule_start)
+GETTER(1358, get_CSSScopeRule_end, margen_css_scope_rule_end, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1358, set_CSSScopeRule_end)
 
 // CSSStartingStyleRule
 
 // CSSStyleProperties
 
 // CSSStyleRule
-GETTER(1358, get_CSSStyleRule_selector_text, margen_css_style_rule_selector_text, QUICK, margen_string, from_text)
-SETTER(1359, set_CSSStyleRule_selector_text, margen_css_style_rule_set_selector_text, QUICK, margen_str, take_text, )
-OBJECT_GETTER(1360, get_CSSStyleRule_style, margen_css_style_rule_style, QUICK, CLASS_CSSStyleProperties, read_object)
-SETTER_IN_PYTHON(1360, set_CSSStyleRule_style)
-OBJECT_GETTER(1361, get_CSSStyleRule_css_rules, margen_css_style_rule_css_rules, QUICK, CLASS_CSSRuleList, read_object)
-SETTER_IN_PYTHON(1361, set_CSSStyleRule_css_rules)
+GETTER(1359, get_CSSStyleRule_selector_text, margen_css_style_rule_selector_text, QUICK, margen_string, from_text)
+SETTER(1360, set_CSSStyleRule_selector_text, margen_css_style_rule_set_selector_text, QUICK, margen_str, take_text, )
+OBJECT_GETTER(1361, get_CSSStyleRule_style, margen_css_style_rule_style, QUICK, CLASS_CSSStyleProperties, read_object)
+SETTER_IN_PYTHON(1361, set_CSSStyleRule_style)
+OBJECT_GETTER(1362, get_CSSStyleRule_css_rules, margen_css_style_rule_css_rules, QUICK, CLASS_CSSRuleList, read_object)
+SETTER_IN_PYTHON(1362, set_CSSStyleRule_css_rules)
 
 static PyObject *call_CSSStyleRule_insert_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     int64_t a1 = 0;
-    if (names || count < 1 || count > 2 || !ready(&members[1362]) || !take_text(arguments[0], &a0) || !(count <= 1 || take_integer(arguments[1], &a1)))
-        return call_in_python(&members[1362], self, arguments, count, names);
+    if (names || count < 1 || count > 2 || !ready(&members[1363]) || !take_text(arguments[0], &a0) || !(count <= 1 || take_integer(arguments[1], &a1)))
+        return call_in_python(&members[1363], self, arguments, count, names);
     uint32_t result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(1362, margen_css_style_rule_insert_rule)(address(self), a0, (uint32_t)a1, &result);
+    margen_status status = FUNCTION(1363, margen_css_style_rule_insert_rule)(address(self), a0, (uint32_t)a1, &result);
     enter_python(state);
     return settle(status) ? from_integer(result) : NULL;
 }
@@ -6436,45 +6474,45 @@ static PyObject *call_CSSStyleRule_insert_rule(PyObject *self, PyObject *const *
 static PyObject *call_CSSStyleRule_delete_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1363]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1363], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1364]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1364], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1363, margen_css_style_rule_delete_rule)(address(self), (uint32_t)a0);
+    margen_status status = FUNCTION(1364, margen_css_style_rule_delete_rule)(address(self), (uint32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
 
 // StyleSheet
-GETTER(1364, get_StyleSheet_type, margen_style_sheet_type, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1364, set_StyleSheet_type)
-GETTER(1365, get_StyleSheet_href, margen_style_sheet_href, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1365, set_StyleSheet_href)
-OBJECT_GETTER(1366, get_StyleSheet_owner_node, margen_style_sheet_owner_node, QUICK, CLASS_Node, read_object)
-SETTER_IN_PYTHON(1366, set_StyleSheet_owner_node)
-OBJECT_GETTER(1367, get_StyleSheet_parent_style_sheet, margen_style_sheet_parent_style_sheet, QUICK, CLASS_StyleSheet, read_object)
-SETTER_IN_PYTHON(1367, set_StyleSheet_parent_style_sheet)
-GETTER(1368, get_StyleSheet_title, margen_style_sheet_title, QUICK, margen_string, from_nullable_text)
-SETTER_IN_PYTHON(1368, set_StyleSheet_title)
-OBJECT_GETTER(1369, get_StyleSheet_media, margen_style_sheet_media, QUICK, CLASS_MediaList, read_object)
-SETTER_IN_PYTHON(1369, set_StyleSheet_media)
-GETTER(1370, get_StyleSheet_disabled, margen_style_sheet_disabled, QUICK, bool, from_flag)
-SETTER(1371, set_StyleSheet_disabled, margen_style_sheet_set_disabled, QUICK, bool, take_flag, )
+GETTER(1365, get_StyleSheet_type, margen_style_sheet_type, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1365, set_StyleSheet_type)
+GETTER(1366, get_StyleSheet_href, margen_style_sheet_href, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1366, set_StyleSheet_href)
+OBJECT_GETTER(1367, get_StyleSheet_owner_node, margen_style_sheet_owner_node, QUICK, CLASS_Node, read_object)
+SETTER_IN_PYTHON(1367, set_StyleSheet_owner_node)
+OBJECT_GETTER(1368, get_StyleSheet_parent_style_sheet, margen_style_sheet_parent_style_sheet, QUICK, CLASS_StyleSheet, read_object)
+SETTER_IN_PYTHON(1368, set_StyleSheet_parent_style_sheet)
+GETTER(1369, get_StyleSheet_title, margen_style_sheet_title, QUICK, margen_string, from_nullable_text)
+SETTER_IN_PYTHON(1369, set_StyleSheet_title)
+OBJECT_GETTER(1370, get_StyleSheet_media, margen_style_sheet_media, QUICK, CLASS_MediaList, read_object)
+SETTER_IN_PYTHON(1370, set_StyleSheet_media)
+GETTER(1371, get_StyleSheet_disabled, margen_style_sheet_disabled, QUICK, bool, from_flag)
+SETTER(1372, set_StyleSheet_disabled, margen_style_sheet_set_disabled, QUICK, bool, take_flag, )
 
 // CSSStyleSheet
-OBJECT_GETTER(1372, get_CSSStyleSheet_owner_rule, margen_css_style_sheet_owner_rule, QUICK, CLASS_CSSRule, read_object)
-SETTER_IN_PYTHON(1372, set_CSSStyleSheet_owner_rule)
-OBJECT_GETTER(1373, get_CSSStyleSheet_css_rules, margen_css_style_sheet_css_rules, QUICK, CLASS_CSSRuleList, read_object)
-SETTER_IN_PYTHON(1373, set_CSSStyleSheet_css_rules)
+OBJECT_GETTER(1373, get_CSSStyleSheet_owner_rule, margen_css_style_sheet_owner_rule, QUICK, CLASS_CSSRule, read_object)
+SETTER_IN_PYTHON(1373, set_CSSStyleSheet_owner_rule)
+OBJECT_GETTER(1374, get_CSSStyleSheet_css_rules, margen_css_style_sheet_css_rules, QUICK, CLASS_CSSRuleList, read_object)
+SETTER_IN_PYTHON(1374, set_CSSStyleSheet_css_rules)
 
 static PyObject *call_CSSStyleSheet_insert_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
     int64_t a1 = 0;
-    if (names || count < 1 || count > 2 || !ready(&members[1374]) || !take_text(arguments[0], &a0) || !(count <= 1 || take_integer(arguments[1], &a1)))
-        return call_in_python(&members[1374], self, arguments, count, names);
+    if (names || count < 1 || count > 2 || !ready(&members[1375]) || !take_text(arguments[0], &a0) || !(count <= 1 || take_integer(arguments[1], &a1)))
+        return call_in_python(&members[1375], self, arguments, count, names);
     uint32_t result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(1374, margen_css_style_sheet_insert_rule)(address(self), a0, (uint32_t)a1, &result);
+    margen_status status = FUNCTION(1375, margen_css_style_sheet_insert_rule)(address(self), a0, (uint32_t)a1, &result);
     enter_python(state);
     return settle(status) ? from_integer(result) : NULL;
 }
@@ -6482,10 +6520,10 @@ static PyObject *call_CSSStyleSheet_insert_rule(PyObject *self, PyObject *const 
 static PyObject *call_CSSStyleSheet_delete_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1375]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1375], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1376]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1376], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1375, margen_css_style_sheet_delete_rule)(address(self), (uint32_t)a0);
+    margen_status status = FUNCTION(1376, margen_css_style_sheet_delete_rule)(address(self), (uint32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -6493,23 +6531,23 @@ static PyObject *call_CSSStyleSheet_delete_rule(PyObject *self, PyObject *const 
 static PyObject *call_CSSStyleSheet_replace_sync(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1376]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1376], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1377]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1377], self, arguments, count, names);
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(1376, margen_css_style_sheet_replace_sync)(address(self), a0);
+    margen_status status = FUNCTION(1377, margen_css_style_sheet_replace_sync)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
-OBJECT_GETTER(1377, get_CSSStyleSheet_rules, margen_css_style_sheet_rules, QUICK, CLASS_CSSRuleList, read_object)
-SETTER_IN_PYTHON(1377, set_CSSStyleSheet_rules)
+OBJECT_GETTER(1378, get_CSSStyleSheet_rules, margen_css_style_sheet_rules, QUICK, CLASS_CSSRuleList, read_object)
+SETTER_IN_PYTHON(1378, set_CSSStyleSheet_rules)
 
 static PyObject *call_CSSStyleSheet_remove_rule(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0 = 0;
-    if (names || count > 1 || !ready(&members[1378]) || !(count <= 0 || take_integer(arguments[0], &a0)))
-        return call_in_python(&members[1378], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1379]) || !(count <= 0 || take_integer(arguments[0], &a0)))
+        return call_in_python(&members[1379], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1378, margen_css_style_sheet_remove_rule)(address(self), (uint32_t)a0);
+    margen_status status = FUNCTION(1379, margen_css_style_sheet_remove_rule)(address(self), (uint32_t)a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -6517,23 +6555,23 @@ static PyObject *call_CSSStyleSheet_remove_rule(PyObject *self, PyObject *const 
 // CSSSupportsRule
 
 // CSSViewTransitionRule
-GETTER(1379, get_CSSViewTransitionRule_navigation, margen_css_view_transition_rule_navigation, QUICK, margen_string, from_text)
-SETTER_IN_PYTHON(1379, set_CSSViewTransitionRule_navigation)
+GETTER(1380, get_CSSViewTransitionRule_navigation, margen_css_view_transition_rule_navigation, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1380, set_CSSViewTransitionRule_navigation)
 
 // MediaList
-GETTER(1380, get_MediaList_media_text, margen_media_list_media_text, QUICK, margen_string, from_text)
-SETTER(1381, set_MediaList_media_text, margen_media_list_set_media_text, QUICK, margen_str, take_text_or_empty, )
-GETTER(1382, get_MediaList_length, margen_media_list_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(1382, set_MediaList_length)
+GETTER(1381, get_MediaList_media_text, margen_media_list_media_text, QUICK, margen_string, from_text)
+SETTER(1382, set_MediaList_media_text, margen_media_list_set_media_text, QUICK, margen_str, take_text_or_empty, )
+GETTER(1383, get_MediaList_length, margen_media_list_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(1383, set_MediaList_length)
 
 static PyObject *call_MediaList_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1383]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1383], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1384]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1384], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1383, margen_media_list_item)(address(self), (uint32_t)a0, &result);
+    margen_status status = FUNCTION(1384, margen_media_list_item)(address(self), (uint32_t)a0, &result);
     enter_python(state);
     return settle(status) ? from_nullable_text(result) : NULL;
 }
@@ -6541,10 +6579,10 @@ static PyObject *call_MediaList_item(PyObject *self, PyObject *const *arguments,
 static PyObject *call_MediaList_delete_medium(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1384]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1384], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1385]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1385], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1384, margen_media_list_delete_medium)(address(self), a0);
+    margen_status status = FUNCTION(1385, margen_media_list_delete_medium)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -6552,10 +6590,10 @@ static PyObject *call_MediaList_delete_medium(PyObject *self, PyObject *const *a
 static PyObject *call_MediaList_append_medium(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1385]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1385], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1386]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1386], self, arguments, count, names);
     PyThreadState *state = leave_python(QUICK);
-    margen_status status = FUNCTION(1385, margen_media_list_append_medium)(address(self), a0);
+    margen_status status = FUNCTION(1386, margen_media_list_append_medium)(address(self), a0);
     enter_python(state);
     return settle(status) ? Py_NewRef(Py_None) : NULL;
 }
@@ -6567,95 +6605,252 @@ static void run_StyleSheetList_item(Call *call)
 {
     StyleSheetList_item_call *made = (StyleSheetList_item_call *)call;
     margen_style_sheet* result = NULL;
-    call->status = FUNCTION(1386, margen_style_sheet_list_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(1387, margen_style_sheet_list_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_StyleSheetList_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1386]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1386], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1387]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1387], self, arguments, count, names);
     StyleSheetList_item_call call = { { .run = run_StyleSheetList_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_StyleSheet]);
 }
-GETTER(1387, get_StyleSheetList_length, margen_style_sheet_list_length, QUICK, uint32_t, from_integer)
-SETTER_IN_PYTHON(1387, set_StyleSheetList_length)
+GETTER(1388, get_StyleSheetList_length, margen_style_sheet_list_length, QUICK, uint32_t, from_integer)
+SETTER_IN_PYTHON(1388, set_StyleSheetList_length)
 
 typedef struct { Call call; void *self; margen_str a0; } StyleSheetList_named_item_call;
 static void run_StyleSheetList_named_item(Call *call)
 {
     StyleSheetList_named_item_call *made = (StyleSheetList_named_item_call *)call;
     margen_css_style_sheet* result = NULL;
-    call->status = FUNCTION(1388, margen_style_sheet_list_named_item)(made->self, made->a0, &result);
+    call->status = FUNCTION(1389, margen_style_sheet_list_named_item)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_StyleSheetList_named_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     margen_str a0;
-    if (names || count != 1 || !ready(&members[1388]) || !take_text(arguments[0], &a0))
-        return call_in_python(&members[1388], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1389]) || !take_text(arguments[0], &a0))
+        return call_in_python(&members[1389], self, arguments, count, names);
     StyleSheetList_named_item_call call = { { .run = run_StyleSheetList_named_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, QUICK, &classes[CLASS_CSSStyleSheet]);
 }
 
+// Animation
+GETTER(1390, get_Animation_id, margen_animation_id, QUICK, margen_string, from_text)
+SETTER(1391, set_Animation_id, margen_animation_set_id, QUICK, margen_str, take_text, )
+OBJECT_GETTER(1392, get_Animation_effect, margen_animation_get_effect, QUICK, CLASS_AnimationEffect, read_object)
+SETTER_IN_PYTHON(1392, set_Animation_effect)
+OBJECT_GETTER(1393, get_Animation_timeline, margen_animation_get_timeline, QUICK, CLASS_AnimationTimeline, read_object)
+SETTER_IN_PYTHON(1393, set_Animation_timeline)
+GETTER(1394, get_Animation_playback_rate, margen_animation_playback_rate, QUICK, double, from_number)
+SETTER(1395, set_Animation_playback_rate, margen_animation_set_playback_rate, QUICK, double, take_number, )
+GETTER(1396, get_Animation_pending, margen_animation_pending, QUICK, bool, from_flag)
+SETTER_IN_PYTHON(1396, set_Animation_pending)
+
+static PyObject *call_Animation_cancel(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1397]))
+        return call_in_python(&members[1397], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1397, margen_animation_cancel)(address(self));
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+static PyObject *call_Animation_finish(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1398]))
+        return call_in_python(&members[1398], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1398, margen_animation_finish)(address(self));
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+static PyObject *call_Animation_play(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1399]))
+        return call_in_python(&members[1399], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1399, margen_animation_play)(address(self));
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+static PyObject *call_Animation_pause(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1400]))
+        return call_in_python(&members[1400], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1400, margen_animation_pause)(address(self));
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+static PyObject *call_Animation_update_playback_rate(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    double a0;
+    if (names || count != 1 || !ready(&members[1401]) || !take_number(arguments[0], &a0))
+        return call_in_python(&members[1401], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1401, margen_animation_update_playback_rate)(address(self), a0);
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+static PyObject *call_Animation_reverse(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1402]))
+        return call_in_python(&members[1402], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1402, margen_animation_reverse)(address(self));
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+static PyObject *call_Animation_persist(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1403]))
+        return call_in_python(&members[1403], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1403, margen_animation_persist)(address(self));
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+static PyObject *call_Animation_commit_styles(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1404]))
+        return call_in_python(&members[1404], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1404, margen_animation_commit_styles)(address(self));
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+GETTER(1405, get_Animation_range_start, margen_animation_range_start, QUICK, margen_string, from_text)
+SETTER(1406, set_Animation_range_start, margen_animation_set_range_start, QUICK, margen_str, take_text, )
+GETTER(1407, get_Animation_range_end, margen_animation_range_end, QUICK, margen_string, from_text)
+SETTER(1408, set_Animation_range_end, margen_animation_set_range_end, QUICK, margen_str, take_text, )
+
+// AnimationEffect
+
+static PyObject *call_AnimationEffect_update_timing(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
+{
+    if (names || count != 0 || !ready(&members[1409]))
+        return call_in_python(&members[1409], self, arguments, count, names);
+    PyThreadState *state = leave_python(QUICK);
+    margen_status status = FUNCTION(1409, margen_animation_effect_update_timing)(address(self), NULL);
+    enter_python(state);
+    return settle(status) ? Py_NewRef(Py_None) : NULL;
+}
+
+// AnimationEvent
+OBJECT_GETTER(1410, get_AnimationEvent_animation, margen_animation_event_animation, QUICK, CLASS_CSSAnimation, read_object)
+SETTER_IN_PYTHON(1410, set_AnimationEvent_animation)
+GETTER(1411, get_AnimationEvent_animation_name, margen_animation_event_animation_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1411, set_AnimationEvent_animation_name)
+GETTER(1412, get_AnimationEvent_elapsed_time, margen_animation_event_elapsed_time, QUICK, double, from_number)
+SETTER_IN_PYTHON(1412, set_AnimationEvent_elapsed_time)
+GETTER(1413, get_AnimationEvent_pseudo_element, margen_animation_event_pseudo_element, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1413, set_AnimationEvent_pseudo_element)
+
+// AnimationPlaybackEvent
+
+// AnimationTimeline
+
+// CSSAnimation
+GETTER(1414, get_CSSAnimation_animation_name, margen_css_animation_animation_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1414, set_CSSAnimation_animation_name)
+
+// CSSTransition
+GETTER(1415, get_CSSTransition_transition_property, margen_css_transition_transition_property, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1415, set_CSSTransition_transition_property)
+
+// DocumentTimeline
+
+// KeyframeEffect
+OBJECT_GETTER(1416, get_KeyframeEffect_target, margen_keyframe_effect_target, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(1416, set_KeyframeEffect_target)
+GETTER(1417, get_KeyframeEffect_pseudo_element, margen_keyframe_effect_pseudo_element, QUICK, margen_string, from_nullable_text)
+SETTER(1418, set_KeyframeEffect_pseudo_element, margen_keyframe_effect_set_pseudo_element, QUICK, margen_str, take_optional_text, )
+
+// ScrollTimeline
+OBJECT_GETTER(1419, get_ScrollTimeline_source, margen_scroll_timeline_source, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(1419, set_ScrollTimeline_source)
+
+// TransitionEvent
+OBJECT_GETTER(1420, get_TransitionEvent_animation, margen_transition_event_animation, QUICK, CLASS_CSSTransition, read_object)
+SETTER_IN_PYTHON(1420, set_TransitionEvent_animation)
+GETTER(1421, get_TransitionEvent_property_name, margen_transition_event_property_name, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1421, set_TransitionEvent_property_name)
+GETTER(1422, get_TransitionEvent_elapsed_time, margen_transition_event_elapsed_time, QUICK, double, from_number)
+SETTER_IN_PYTHON(1422, set_TransitionEvent_elapsed_time)
+GETTER(1423, get_TransitionEvent_pseudo_element, margen_transition_event_pseudo_element, QUICK, margen_string, from_text)
+SETTER_IN_PYTHON(1423, set_TransitionEvent_pseudo_element)
+
+// ViewTimeline
+OBJECT_GETTER(1424, get_ViewTimeline_subject, margen_view_timeline_subject, QUICK, CLASS_Element, read_object)
+SETTER_IN_PYTHON(1424, set_ViewTimeline_subject)
+
 // CaretPosition
 
 // DOMMatrixReadOnly
-GETTER(1389, get_DOMMatrixReadOnly_a, margen_dom_matrix_read_only_a, LONG, double, from_number)
-SETTER_IN_PYTHON(1389, set_DOMMatrixReadOnly_a)
-GETTER(1390, get_DOMMatrixReadOnly_b, margen_dom_matrix_read_only_b, LONG, double, from_number)
-SETTER_IN_PYTHON(1390, set_DOMMatrixReadOnly_b)
-GETTER(1391, get_DOMMatrixReadOnly_c, margen_dom_matrix_read_only_c, LONG, double, from_number)
-SETTER_IN_PYTHON(1391, set_DOMMatrixReadOnly_c)
-GETTER(1392, get_DOMMatrixReadOnly_d, margen_dom_matrix_read_only_d, LONG, double, from_number)
-SETTER_IN_PYTHON(1392, set_DOMMatrixReadOnly_d)
-GETTER(1393, get_DOMMatrixReadOnly_e, margen_dom_matrix_read_only_e, LONG, double, from_number)
-SETTER_IN_PYTHON(1393, set_DOMMatrixReadOnly_e)
-GETTER(1394, get_DOMMatrixReadOnly_f, margen_dom_matrix_read_only_f, LONG, double, from_number)
-SETTER_IN_PYTHON(1394, set_DOMMatrixReadOnly_f)
-GETTER(1395, get_DOMMatrixReadOnly_m11, margen_dom_matrix_read_only_m11, LONG, double, from_number)
-SETTER_IN_PYTHON(1395, set_DOMMatrixReadOnly_m11)
-GETTER(1396, get_DOMMatrixReadOnly_m12, margen_dom_matrix_read_only_m12, LONG, double, from_number)
-SETTER_IN_PYTHON(1396, set_DOMMatrixReadOnly_m12)
-GETTER(1397, get_DOMMatrixReadOnly_m13, margen_dom_matrix_read_only_m13, LONG, double, from_number)
-SETTER_IN_PYTHON(1397, set_DOMMatrixReadOnly_m13)
-GETTER(1398, get_DOMMatrixReadOnly_m14, margen_dom_matrix_read_only_m14, LONG, double, from_number)
-SETTER_IN_PYTHON(1398, set_DOMMatrixReadOnly_m14)
-GETTER(1399, get_DOMMatrixReadOnly_m21, margen_dom_matrix_read_only_m21, LONG, double, from_number)
-SETTER_IN_PYTHON(1399, set_DOMMatrixReadOnly_m21)
-GETTER(1400, get_DOMMatrixReadOnly_m22, margen_dom_matrix_read_only_m22, LONG, double, from_number)
-SETTER_IN_PYTHON(1400, set_DOMMatrixReadOnly_m22)
-GETTER(1401, get_DOMMatrixReadOnly_m23, margen_dom_matrix_read_only_m23, LONG, double, from_number)
-SETTER_IN_PYTHON(1401, set_DOMMatrixReadOnly_m23)
-GETTER(1402, get_DOMMatrixReadOnly_m24, margen_dom_matrix_read_only_m24, LONG, double, from_number)
-SETTER_IN_PYTHON(1402, set_DOMMatrixReadOnly_m24)
-GETTER(1403, get_DOMMatrixReadOnly_m31, margen_dom_matrix_read_only_m31, LONG, double, from_number)
-SETTER_IN_PYTHON(1403, set_DOMMatrixReadOnly_m31)
-GETTER(1404, get_DOMMatrixReadOnly_m32, margen_dom_matrix_read_only_m32, LONG, double, from_number)
-SETTER_IN_PYTHON(1404, set_DOMMatrixReadOnly_m32)
-GETTER(1405, get_DOMMatrixReadOnly_m33, margen_dom_matrix_read_only_m33, LONG, double, from_number)
-SETTER_IN_PYTHON(1405, set_DOMMatrixReadOnly_m33)
-GETTER(1406, get_DOMMatrixReadOnly_m34, margen_dom_matrix_read_only_m34, LONG, double, from_number)
-SETTER_IN_PYTHON(1406, set_DOMMatrixReadOnly_m34)
-GETTER(1407, get_DOMMatrixReadOnly_m41, margen_dom_matrix_read_only_m41, LONG, double, from_number)
-SETTER_IN_PYTHON(1407, set_DOMMatrixReadOnly_m41)
-GETTER(1408, get_DOMMatrixReadOnly_m42, margen_dom_matrix_read_only_m42, LONG, double, from_number)
-SETTER_IN_PYTHON(1408, set_DOMMatrixReadOnly_m42)
-GETTER(1409, get_DOMMatrixReadOnly_m43, margen_dom_matrix_read_only_m43, LONG, double, from_number)
-SETTER_IN_PYTHON(1409, set_DOMMatrixReadOnly_m43)
-GETTER(1410, get_DOMMatrixReadOnly_m44, margen_dom_matrix_read_only_m44, LONG, double, from_number)
-SETTER_IN_PYTHON(1410, set_DOMMatrixReadOnly_m44)
-GETTER(1411, get_DOMMatrixReadOnly_is_2d, margen_dom_matrix_read_only_is_2d, LONG, bool, from_flag)
-SETTER_IN_PYTHON(1411, set_DOMMatrixReadOnly_is_2d)
-GETTER(1412, get_DOMMatrixReadOnly_is_identity, margen_dom_matrix_read_only_is_identity, LONG, bool, from_flag)
-SETTER_IN_PYTHON(1412, set_DOMMatrixReadOnly_is_identity)
+GETTER(1425, get_DOMMatrixReadOnly_a, margen_dom_matrix_read_only_a, LONG, double, from_number)
+SETTER_IN_PYTHON(1425, set_DOMMatrixReadOnly_a)
+GETTER(1426, get_DOMMatrixReadOnly_b, margen_dom_matrix_read_only_b, LONG, double, from_number)
+SETTER_IN_PYTHON(1426, set_DOMMatrixReadOnly_b)
+GETTER(1427, get_DOMMatrixReadOnly_c, margen_dom_matrix_read_only_c, LONG, double, from_number)
+SETTER_IN_PYTHON(1427, set_DOMMatrixReadOnly_c)
+GETTER(1428, get_DOMMatrixReadOnly_d, margen_dom_matrix_read_only_d, LONG, double, from_number)
+SETTER_IN_PYTHON(1428, set_DOMMatrixReadOnly_d)
+GETTER(1429, get_DOMMatrixReadOnly_e, margen_dom_matrix_read_only_e, LONG, double, from_number)
+SETTER_IN_PYTHON(1429, set_DOMMatrixReadOnly_e)
+GETTER(1430, get_DOMMatrixReadOnly_f, margen_dom_matrix_read_only_f, LONG, double, from_number)
+SETTER_IN_PYTHON(1430, set_DOMMatrixReadOnly_f)
+GETTER(1431, get_DOMMatrixReadOnly_m11, margen_dom_matrix_read_only_m11, LONG, double, from_number)
+SETTER_IN_PYTHON(1431, set_DOMMatrixReadOnly_m11)
+GETTER(1432, get_DOMMatrixReadOnly_m12, margen_dom_matrix_read_only_m12, LONG, double, from_number)
+SETTER_IN_PYTHON(1432, set_DOMMatrixReadOnly_m12)
+GETTER(1433, get_DOMMatrixReadOnly_m13, margen_dom_matrix_read_only_m13, LONG, double, from_number)
+SETTER_IN_PYTHON(1433, set_DOMMatrixReadOnly_m13)
+GETTER(1434, get_DOMMatrixReadOnly_m14, margen_dom_matrix_read_only_m14, LONG, double, from_number)
+SETTER_IN_PYTHON(1434, set_DOMMatrixReadOnly_m14)
+GETTER(1435, get_DOMMatrixReadOnly_m21, margen_dom_matrix_read_only_m21, LONG, double, from_number)
+SETTER_IN_PYTHON(1435, set_DOMMatrixReadOnly_m21)
+GETTER(1436, get_DOMMatrixReadOnly_m22, margen_dom_matrix_read_only_m22, LONG, double, from_number)
+SETTER_IN_PYTHON(1436, set_DOMMatrixReadOnly_m22)
+GETTER(1437, get_DOMMatrixReadOnly_m23, margen_dom_matrix_read_only_m23, LONG, double, from_number)
+SETTER_IN_PYTHON(1437, set_DOMMatrixReadOnly_m23)
+GETTER(1438, get_DOMMatrixReadOnly_m24, margen_dom_matrix_read_only_m24, LONG, double, from_number)
+SETTER_IN_PYTHON(1438, set_DOMMatrixReadOnly_m24)
+GETTER(1439, get_DOMMatrixReadOnly_m31, margen_dom_matrix_read_only_m31, LONG, double, from_number)
+SETTER_IN_PYTHON(1439, set_DOMMatrixReadOnly_m31)
+GETTER(1440, get_DOMMatrixReadOnly_m32, margen_dom_matrix_read_only_m32, LONG, double, from_number)
+SETTER_IN_PYTHON(1440, set_DOMMatrixReadOnly_m32)
+GETTER(1441, get_DOMMatrixReadOnly_m33, margen_dom_matrix_read_only_m33, LONG, double, from_number)
+SETTER_IN_PYTHON(1441, set_DOMMatrixReadOnly_m33)
+GETTER(1442, get_DOMMatrixReadOnly_m34, margen_dom_matrix_read_only_m34, LONG, double, from_number)
+SETTER_IN_PYTHON(1442, set_DOMMatrixReadOnly_m34)
+GETTER(1443, get_DOMMatrixReadOnly_m41, margen_dom_matrix_read_only_m41, LONG, double, from_number)
+SETTER_IN_PYTHON(1443, set_DOMMatrixReadOnly_m41)
+GETTER(1444, get_DOMMatrixReadOnly_m42, margen_dom_matrix_read_only_m42, LONG, double, from_number)
+SETTER_IN_PYTHON(1444, set_DOMMatrixReadOnly_m42)
+GETTER(1445, get_DOMMatrixReadOnly_m43, margen_dom_matrix_read_only_m43, LONG, double, from_number)
+SETTER_IN_PYTHON(1445, set_DOMMatrixReadOnly_m43)
+GETTER(1446, get_DOMMatrixReadOnly_m44, margen_dom_matrix_read_only_m44, LONG, double, from_number)
+SETTER_IN_PYTHON(1446, set_DOMMatrixReadOnly_m44)
+GETTER(1447, get_DOMMatrixReadOnly_is_2d, margen_dom_matrix_read_only_is_2d, LONG, bool, from_flag)
+SETTER_IN_PYTHON(1447, set_DOMMatrixReadOnly_is_2d)
+GETTER(1448, get_DOMMatrixReadOnly_is_identity, margen_dom_matrix_read_only_is_identity, LONG, bool, from_flag)
+SETTER_IN_PYTHON(1448, set_DOMMatrixReadOnly_is_identity)
 
 typedef struct { Call call; void *self; double a0; double a1; double a2; } DOMMatrixReadOnly_translate_call;
 static void run_DOMMatrixReadOnly_translate(Call *call)
 {
     DOMMatrixReadOnly_translate_call *made = (DOMMatrixReadOnly_translate_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1413, margen_dom_matrix_read_only_translate)(made->self, made->a0, made->a1, made->a2, &result);
+    call->status = FUNCTION(1449, margen_dom_matrix_read_only_translate)(made->self, made->a0, made->a1, made->a2, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_translate(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
@@ -6663,8 +6858,8 @@ static PyObject *call_DOMMatrixReadOnly_translate(PyObject *self, PyObject *cons
     double a0 = 0;
     double a1 = 0;
     double a2 = 0;
-    if (names || count > 3 || !ready(&members[1413]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)))
-        return call_in_python(&members[1413], self, arguments, count, names);
+    if (names || count > 3 || !ready(&members[1449]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)))
+        return call_in_python(&members[1449], self, arguments, count, names);
     DOMMatrixReadOnly_translate_call call = { { .run = run_DOMMatrixReadOnly_translate }, address(self), a0, a1, a2 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6674,7 +6869,7 @@ static void run_DOMMatrixReadOnly_scale3d(Call *call)
 {
     DOMMatrixReadOnly_scale3d_call *made = (DOMMatrixReadOnly_scale3d_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1414, margen_dom_matrix_read_only_scale3d)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
+    call->status = FUNCTION(1450, margen_dom_matrix_read_only_scale3d)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_scale3d(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
@@ -6683,8 +6878,8 @@ static PyObject *call_DOMMatrixReadOnly_scale3d(PyObject *self, PyObject *const 
     double a1 = 0;
     double a2 = 0;
     double a3 = 0;
-    if (names || count > 4 || !ready(&members[1414]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
-        return call_in_python(&members[1414], self, arguments, count, names);
+    if (names || count > 4 || !ready(&members[1450]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
+        return call_in_python(&members[1450], self, arguments, count, names);
     DOMMatrixReadOnly_scale3d_call call = { { .run = run_DOMMatrixReadOnly_scale3d }, address(self), a0, a1, a2, a3 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6694,15 +6889,15 @@ static void run_DOMMatrixReadOnly_scale_non_uniform(Call *call)
 {
     DOMMatrixReadOnly_scale_non_uniform_call *made = (DOMMatrixReadOnly_scale_non_uniform_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1415, margen_dom_matrix_read_only_scale_non_uniform)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(1451, margen_dom_matrix_read_only_scale_non_uniform)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_scale_non_uniform(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0 = 1;
     double a1 = 1;
-    if (names || count > 2 || !ready(&members[1415]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)))
-        return call_in_python(&members[1415], self, arguments, count, names);
+    if (names || count > 2 || !ready(&members[1451]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)))
+        return call_in_python(&members[1451], self, arguments, count, names);
     DOMMatrixReadOnly_scale_non_uniform_call call = { { .run = run_DOMMatrixReadOnly_scale_non_uniform }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6712,15 +6907,15 @@ static void run_DOMMatrixReadOnly_rotate_from_vector(Call *call)
 {
     DOMMatrixReadOnly_rotate_from_vector_call *made = (DOMMatrixReadOnly_rotate_from_vector_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1416, margen_dom_matrix_read_only_rotate_from_vector)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(1452, margen_dom_matrix_read_only_rotate_from_vector)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_rotate_from_vector(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0 = 0;
     double a1 = 0;
-    if (names || count > 2 || !ready(&members[1416]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)))
-        return call_in_python(&members[1416], self, arguments, count, names);
+    if (names || count > 2 || !ready(&members[1452]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)))
+        return call_in_python(&members[1452], self, arguments, count, names);
     DOMMatrixReadOnly_rotate_from_vector_call call = { { .run = run_DOMMatrixReadOnly_rotate_from_vector }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6730,7 +6925,7 @@ static void run_DOMMatrixReadOnly_rotate_axis_angle(Call *call)
 {
     DOMMatrixReadOnly_rotate_axis_angle_call *made = (DOMMatrixReadOnly_rotate_axis_angle_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1417, margen_dom_matrix_read_only_rotate_axis_angle)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
+    call->status = FUNCTION(1453, margen_dom_matrix_read_only_rotate_axis_angle)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_rotate_axis_angle(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
@@ -6739,8 +6934,8 @@ static PyObject *call_DOMMatrixReadOnly_rotate_axis_angle(PyObject *self, PyObje
     double a1 = 0;
     double a2 = 0;
     double a3 = 0;
-    if (names || count > 4 || !ready(&members[1417]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
-        return call_in_python(&members[1417], self, arguments, count, names);
+    if (names || count > 4 || !ready(&members[1453]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
+        return call_in_python(&members[1453], self, arguments, count, names);
     DOMMatrixReadOnly_rotate_axis_angle_call call = { { .run = run_DOMMatrixReadOnly_rotate_axis_angle }, address(self), a0, a1, a2, a3 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6750,14 +6945,14 @@ static void run_DOMMatrixReadOnly_skew_x(Call *call)
 {
     DOMMatrixReadOnly_skew_x_call *made = (DOMMatrixReadOnly_skew_x_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1418, margen_dom_matrix_read_only_skew_x)(made->self, made->a0, &result);
+    call->status = FUNCTION(1454, margen_dom_matrix_read_only_skew_x)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_skew_x(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0 = 0;
-    if (names || count > 1 || !ready(&members[1418]) || !(count <= 0 || take_number(arguments[0], &a0)))
-        return call_in_python(&members[1418], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1454]) || !(count <= 0 || take_number(arguments[0], &a0)))
+        return call_in_python(&members[1454], self, arguments, count, names);
     DOMMatrixReadOnly_skew_x_call call = { { .run = run_DOMMatrixReadOnly_skew_x }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6767,14 +6962,14 @@ static void run_DOMMatrixReadOnly_skew_y(Call *call)
 {
     DOMMatrixReadOnly_skew_y_call *made = (DOMMatrixReadOnly_skew_y_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1419, margen_dom_matrix_read_only_skew_y)(made->self, made->a0, &result);
+    call->status = FUNCTION(1455, margen_dom_matrix_read_only_skew_y)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_skew_y(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0 = 0;
-    if (names || count > 1 || !ready(&members[1419]) || !(count <= 0 || take_number(arguments[0], &a0)))
-        return call_in_python(&members[1419], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1455]) || !(count <= 0 || take_number(arguments[0], &a0)))
+        return call_in_python(&members[1455], self, arguments, count, names);
     DOMMatrixReadOnly_skew_y_call call = { { .run = run_DOMMatrixReadOnly_skew_y }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6784,13 +6979,13 @@ static void run_DOMMatrixReadOnly_multiply(Call *call)
 {
     DOMMatrixReadOnly_multiply_call *made = (DOMMatrixReadOnly_multiply_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1420, margen_dom_matrix_read_only_multiply)(made->self, NULL, &result);
+    call->status = FUNCTION(1456, margen_dom_matrix_read_only_multiply)(made->self, NULL, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_multiply(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1420]))
-        return call_in_python(&members[1420], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1456]))
+        return call_in_python(&members[1456], self, arguments, count, names);
     DOMMatrixReadOnly_multiply_call call = { { .run = run_DOMMatrixReadOnly_multiply }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6800,13 +6995,13 @@ static void run_DOMMatrixReadOnly_flip_x(Call *call)
 {
     DOMMatrixReadOnly_flip_x_call *made = (DOMMatrixReadOnly_flip_x_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1421, margen_dom_matrix_read_only_flip_x)(made->self, &result);
+    call->status = FUNCTION(1457, margen_dom_matrix_read_only_flip_x)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_flip_x(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1421]))
-        return call_in_python(&members[1421], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1457]))
+        return call_in_python(&members[1457], self, arguments, count, names);
     DOMMatrixReadOnly_flip_x_call call = { { .run = run_DOMMatrixReadOnly_flip_x }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6816,13 +7011,13 @@ static void run_DOMMatrixReadOnly_flip_y(Call *call)
 {
     DOMMatrixReadOnly_flip_y_call *made = (DOMMatrixReadOnly_flip_y_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1422, margen_dom_matrix_read_only_flip_y)(made->self, &result);
+    call->status = FUNCTION(1458, margen_dom_matrix_read_only_flip_y)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_flip_y(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1422]))
-        return call_in_python(&members[1422], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1458]))
+        return call_in_python(&members[1458], self, arguments, count, names);
     DOMMatrixReadOnly_flip_y_call call = { { .run = run_DOMMatrixReadOnly_flip_y }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6832,13 +7027,13 @@ static void run_DOMMatrixReadOnly_inverse(Call *call)
 {
     DOMMatrixReadOnly_inverse_call *made = (DOMMatrixReadOnly_inverse_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1423, margen_dom_matrix_read_only_inverse)(made->self, &result);
+    call->status = FUNCTION(1459, margen_dom_matrix_read_only_inverse)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_inverse(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1423]))
-        return call_in_python(&members[1423], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1459]))
+        return call_in_python(&members[1459], self, arguments, count, names);
     DOMMatrixReadOnly_inverse_call call = { { .run = run_DOMMatrixReadOnly_inverse }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6848,86 +7043,86 @@ static void run_DOMMatrixReadOnly_transform_point(Call *call)
 {
     DOMMatrixReadOnly_transform_point_call *made = (DOMMatrixReadOnly_transform_point_call *)call;
     margen_dom_point* result = NULL;
-    call->status = FUNCTION(1424, margen_dom_matrix_read_only_transform_point)(made->self, NULL, &result);
+    call->status = FUNCTION(1460, margen_dom_matrix_read_only_transform_point)(made->self, NULL, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrixReadOnly_transform_point(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1424]))
-        return call_in_python(&members[1424], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1460]))
+        return call_in_python(&members[1460], self, arguments, count, names);
     DOMMatrixReadOnly_transform_point_call call = { { .run = run_DOMMatrixReadOnly_transform_point }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMPoint]);
 }
 
 static PyObject *call_DOMMatrixReadOnly___str__(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1425]))
-        return call_in_python(&members[1425], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1461]))
+        return call_in_python(&members[1461], self, arguments, count, names);
     margen_string result = { 0 };
     PyThreadState *state = leave_python(LONG);
-    margen_status status = FUNCTION(1425, margen_dom_matrix_read_only_to_string)(address(self), &result);
+    margen_status status = FUNCTION(1461, margen_dom_matrix_read_only_to_string)(address(self), &result);
     enter_python(state);
     return settle(status) ? from_text(result) : NULL;
 }
 
 // DOMMatrix
-GETTER(1426, get_DOMMatrix_a, margen_dom_matrix_a, LONG, double, from_number)
-SETTER(1427, set_DOMMatrix_a, margen_dom_matrix_set_a, LONG, double, take_number, )
-GETTER(1428, get_DOMMatrix_b, margen_dom_matrix_b, LONG, double, from_number)
-SETTER(1429, set_DOMMatrix_b, margen_dom_matrix_set_b, LONG, double, take_number, )
-GETTER(1430, get_DOMMatrix_c, margen_dom_matrix_c, LONG, double, from_number)
-SETTER(1431, set_DOMMatrix_c, margen_dom_matrix_set_c, LONG, double, take_number, )
-GETTER(1432, get_DOMMatrix_d, margen_dom_matrix_d, LONG, double, from_number)
-SETTER(1433, set_DOMMatrix_d, margen_dom_matrix_set_d, LONG, double, take_number, )
-GETTER(1434, get_DOMMatrix_e, margen_dom_matrix_e, LONG, double, from_number)
-SETTER(1435, set_DOMMatrix_e, margen_dom_matrix_set_e, LONG, double, take_number, )
-GETTER(1436, get_DOMMatrix_f, margen_dom_matrix_f, LONG, double, from_number)
-SETTER(1437, set_DOMMatrix_f, margen_dom_matrix_set_f, LONG, double, take_number, )
-GETTER(1438, get_DOMMatrix_m11, margen_dom_matrix_m11, LONG, double, from_number)
-SETTER(1439, set_DOMMatrix_m11, margen_dom_matrix_set_m11, LONG, double, take_number, )
-GETTER(1440, get_DOMMatrix_m12, margen_dom_matrix_m12, LONG, double, from_number)
-SETTER(1441, set_DOMMatrix_m12, margen_dom_matrix_set_m12, LONG, double, take_number, )
-GETTER(1442, get_DOMMatrix_m13, margen_dom_matrix_m13, LONG, double, from_number)
-SETTER(1443, set_DOMMatrix_m13, margen_dom_matrix_set_m13, LONG, double, take_number, )
-GETTER(1444, get_DOMMatrix_m14, margen_dom_matrix_m14, LONG, double, from_number)
-SETTER(1445, set_DOMMatrix_m14, margen_dom_matrix_set_m14, LONG, double, take_number, )
-GETTER(1446, get_DOMMatrix_m21, margen_dom_matrix_m21, LONG, double, from_number)
-SETTER(1447, set_DOMMatrix_m21, margen_dom_matrix_set_m21, LONG, double, take_number, )
-GETTER(1448, get_DOMMatrix_m22, margen_dom_matrix_m22, LONG, double, from_number)
-SETTER(1449, set_DOMMatrix_m22, margen_dom_matrix_set_m22, LONG, double, take_number, )
-GETTER(1450, get_DOMMatrix_m23, margen_dom_matrix_m23, LONG, double, from_number)
-SETTER(1451, set_DOMMatrix_m23, margen_dom_matrix_set_m23, LONG, double, take_number, )
-GETTER(1452, get_DOMMatrix_m24, margen_dom_matrix_m24, LONG, double, from_number)
-SETTER(1453, set_DOMMatrix_m24, margen_dom_matrix_set_m24, LONG, double, take_number, )
-GETTER(1454, get_DOMMatrix_m31, margen_dom_matrix_m31, LONG, double, from_number)
-SETTER(1455, set_DOMMatrix_m31, margen_dom_matrix_set_m31, LONG, double, take_number, )
-GETTER(1456, get_DOMMatrix_m32, margen_dom_matrix_m32, LONG, double, from_number)
-SETTER(1457, set_DOMMatrix_m32, margen_dom_matrix_set_m32, LONG, double, take_number, )
-GETTER(1458, get_DOMMatrix_m33, margen_dom_matrix_m33, LONG, double, from_number)
-SETTER(1459, set_DOMMatrix_m33, margen_dom_matrix_set_m33, LONG, double, take_number, )
-GETTER(1460, get_DOMMatrix_m34, margen_dom_matrix_m34, LONG, double, from_number)
-SETTER(1461, set_DOMMatrix_m34, margen_dom_matrix_set_m34, LONG, double, take_number, )
-GETTER(1462, get_DOMMatrix_m41, margen_dom_matrix_m41, LONG, double, from_number)
-SETTER(1463, set_DOMMatrix_m41, margen_dom_matrix_set_m41, LONG, double, take_number, )
-GETTER(1464, get_DOMMatrix_m42, margen_dom_matrix_m42, LONG, double, from_number)
-SETTER(1465, set_DOMMatrix_m42, margen_dom_matrix_set_m42, LONG, double, take_number, )
-GETTER(1466, get_DOMMatrix_m43, margen_dom_matrix_m43, LONG, double, from_number)
-SETTER(1467, set_DOMMatrix_m43, margen_dom_matrix_set_m43, LONG, double, take_number, )
-GETTER(1468, get_DOMMatrix_m44, margen_dom_matrix_m44, LONG, double, from_number)
-SETTER(1469, set_DOMMatrix_m44, margen_dom_matrix_set_m44, LONG, double, take_number, )
+GETTER(1462, get_DOMMatrix_a, margen_dom_matrix_a, LONG, double, from_number)
+SETTER(1463, set_DOMMatrix_a, margen_dom_matrix_set_a, LONG, double, take_number, )
+GETTER(1464, get_DOMMatrix_b, margen_dom_matrix_b, LONG, double, from_number)
+SETTER(1465, set_DOMMatrix_b, margen_dom_matrix_set_b, LONG, double, take_number, )
+GETTER(1466, get_DOMMatrix_c, margen_dom_matrix_c, LONG, double, from_number)
+SETTER(1467, set_DOMMatrix_c, margen_dom_matrix_set_c, LONG, double, take_number, )
+GETTER(1468, get_DOMMatrix_d, margen_dom_matrix_d, LONG, double, from_number)
+SETTER(1469, set_DOMMatrix_d, margen_dom_matrix_set_d, LONG, double, take_number, )
+GETTER(1470, get_DOMMatrix_e, margen_dom_matrix_e, LONG, double, from_number)
+SETTER(1471, set_DOMMatrix_e, margen_dom_matrix_set_e, LONG, double, take_number, )
+GETTER(1472, get_DOMMatrix_f, margen_dom_matrix_f, LONG, double, from_number)
+SETTER(1473, set_DOMMatrix_f, margen_dom_matrix_set_f, LONG, double, take_number, )
+GETTER(1474, get_DOMMatrix_m11, margen_dom_matrix_m11, LONG, double, from_number)
+SETTER(1475, set_DOMMatrix_m11, margen_dom_matrix_set_m11, LONG, double, take_number, )
+GETTER(1476, get_DOMMatrix_m12, margen_dom_matrix_m12, LONG, double, from_number)
+SETTER(1477, set_DOMMatrix_m12, margen_dom_matrix_set_m12, LONG, double, take_number, )
+GETTER(1478, get_DOMMatrix_m13, margen_dom_matrix_m13, LONG, double, from_number)
+SETTER(1479, set_DOMMatrix_m13, margen_dom_matrix_set_m13, LONG, double, take_number, )
+GETTER(1480, get_DOMMatrix_m14, margen_dom_matrix_m14, LONG, double, from_number)
+SETTER(1481, set_DOMMatrix_m14, margen_dom_matrix_set_m14, LONG, double, take_number, )
+GETTER(1482, get_DOMMatrix_m21, margen_dom_matrix_m21, LONG, double, from_number)
+SETTER(1483, set_DOMMatrix_m21, margen_dom_matrix_set_m21, LONG, double, take_number, )
+GETTER(1484, get_DOMMatrix_m22, margen_dom_matrix_m22, LONG, double, from_number)
+SETTER(1485, set_DOMMatrix_m22, margen_dom_matrix_set_m22, LONG, double, take_number, )
+GETTER(1486, get_DOMMatrix_m23, margen_dom_matrix_m23, LONG, double, from_number)
+SETTER(1487, set_DOMMatrix_m23, margen_dom_matrix_set_m23, LONG, double, take_number, )
+GETTER(1488, get_DOMMatrix_m24, margen_dom_matrix_m24, LONG, double, from_number)
+SETTER(1489, set_DOMMatrix_m24, margen_dom_matrix_set_m24, LONG, double, take_number, )
+GETTER(1490, get_DOMMatrix_m31, margen_dom_matrix_m31, LONG, double, from_number)
+SETTER(1491, set_DOMMatrix_m31, margen_dom_matrix_set_m31, LONG, double, take_number, )
+GETTER(1492, get_DOMMatrix_m32, margen_dom_matrix_m32, LONG, double, from_number)
+SETTER(1493, set_DOMMatrix_m32, margen_dom_matrix_set_m32, LONG, double, take_number, )
+GETTER(1494, get_DOMMatrix_m33, margen_dom_matrix_m33, LONG, double, from_number)
+SETTER(1495, set_DOMMatrix_m33, margen_dom_matrix_set_m33, LONG, double, take_number, )
+GETTER(1496, get_DOMMatrix_m34, margen_dom_matrix_m34, LONG, double, from_number)
+SETTER(1497, set_DOMMatrix_m34, margen_dom_matrix_set_m34, LONG, double, take_number, )
+GETTER(1498, get_DOMMatrix_m41, margen_dom_matrix_m41, LONG, double, from_number)
+SETTER(1499, set_DOMMatrix_m41, margen_dom_matrix_set_m41, LONG, double, take_number, )
+GETTER(1500, get_DOMMatrix_m42, margen_dom_matrix_m42, LONG, double, from_number)
+SETTER(1501, set_DOMMatrix_m42, margen_dom_matrix_set_m42, LONG, double, take_number, )
+GETTER(1502, get_DOMMatrix_m43, margen_dom_matrix_m43, LONG, double, from_number)
+SETTER(1503, set_DOMMatrix_m43, margen_dom_matrix_set_m43, LONG, double, take_number, )
+GETTER(1504, get_DOMMatrix_m44, margen_dom_matrix_m44, LONG, double, from_number)
+SETTER(1505, set_DOMMatrix_m44, margen_dom_matrix_set_m44, LONG, double, take_number, )
 
 typedef struct { Call call; void *self; } DOMMatrix_multiply_self_call;
 static void run_DOMMatrix_multiply_self(Call *call)
 {
     DOMMatrix_multiply_self_call *made = (DOMMatrix_multiply_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1470, margen_dom_matrix_multiply_self)(made->self, NULL, &result);
+    call->status = FUNCTION(1506, margen_dom_matrix_multiply_self)(made->self, NULL, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_multiply_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1470]))
-        return call_in_python(&members[1470], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1506]))
+        return call_in_python(&members[1506], self, arguments, count, names);
     DOMMatrix_multiply_self_call call = { { .run = run_DOMMatrix_multiply_self }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6937,13 +7132,13 @@ static void run_DOMMatrix_pre_multiply_self(Call *call)
 {
     DOMMatrix_pre_multiply_self_call *made = (DOMMatrix_pre_multiply_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1471, margen_dom_matrix_pre_multiply_self)(made->self, NULL, &result);
+    call->status = FUNCTION(1507, margen_dom_matrix_pre_multiply_self)(made->self, NULL, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_pre_multiply_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1471]))
-        return call_in_python(&members[1471], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1507]))
+        return call_in_python(&members[1507], self, arguments, count, names);
     DOMMatrix_pre_multiply_self_call call = { { .run = run_DOMMatrix_pre_multiply_self }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6953,7 +7148,7 @@ static void run_DOMMatrix_translate_self(Call *call)
 {
     DOMMatrix_translate_self_call *made = (DOMMatrix_translate_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1472, margen_dom_matrix_translate_self)(made->self, made->a0, made->a1, made->a2, &result);
+    call->status = FUNCTION(1508, margen_dom_matrix_translate_self)(made->self, made->a0, made->a1, made->a2, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_translate_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
@@ -6961,8 +7156,8 @@ static PyObject *call_DOMMatrix_translate_self(PyObject *self, PyObject *const *
     double a0 = 0;
     double a1 = 0;
     double a2 = 0;
-    if (names || count > 3 || !ready(&members[1472]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)))
-        return call_in_python(&members[1472], self, arguments, count, names);
+    if (names || count > 3 || !ready(&members[1508]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)))
+        return call_in_python(&members[1508], self, arguments, count, names);
     DOMMatrix_translate_self_call call = { { .run = run_DOMMatrix_translate_self }, address(self), a0, a1, a2 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6972,7 +7167,7 @@ static void run_DOMMatrix_scale3d_self(Call *call)
 {
     DOMMatrix_scale3d_self_call *made = (DOMMatrix_scale3d_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1473, margen_dom_matrix_scale3d_self)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
+    call->status = FUNCTION(1509, margen_dom_matrix_scale3d_self)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_scale3d_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
@@ -6981,8 +7176,8 @@ static PyObject *call_DOMMatrix_scale3d_self(PyObject *self, PyObject *const *ar
     double a1 = 0;
     double a2 = 0;
     double a3 = 0;
-    if (names || count > 4 || !ready(&members[1473]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
-        return call_in_python(&members[1473], self, arguments, count, names);
+    if (names || count > 4 || !ready(&members[1509]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
+        return call_in_python(&members[1509], self, arguments, count, names);
     DOMMatrix_scale3d_self_call call = { { .run = run_DOMMatrix_scale3d_self }, address(self), a0, a1, a2, a3 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -6992,15 +7187,15 @@ static void run_DOMMatrix_rotate_from_vector_self(Call *call)
 {
     DOMMatrix_rotate_from_vector_self_call *made = (DOMMatrix_rotate_from_vector_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1474, margen_dom_matrix_rotate_from_vector_self)(made->self, made->a0, made->a1, &result);
+    call->status = FUNCTION(1510, margen_dom_matrix_rotate_from_vector_self)(made->self, made->a0, made->a1, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_rotate_from_vector_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0 = 0;
     double a1 = 0;
-    if (names || count > 2 || !ready(&members[1474]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)))
-        return call_in_python(&members[1474], self, arguments, count, names);
+    if (names || count > 2 || !ready(&members[1510]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)))
+        return call_in_python(&members[1510], self, arguments, count, names);
     DOMMatrix_rotate_from_vector_self_call call = { { .run = run_DOMMatrix_rotate_from_vector_self }, address(self), a0, a1 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -7010,7 +7205,7 @@ static void run_DOMMatrix_rotate_axis_angle_self(Call *call)
 {
     DOMMatrix_rotate_axis_angle_self_call *made = (DOMMatrix_rotate_axis_angle_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1475, margen_dom_matrix_rotate_axis_angle_self)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
+    call->status = FUNCTION(1511, margen_dom_matrix_rotate_axis_angle_self)(made->self, made->a0, made->a1, made->a2, made->a3, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_rotate_axis_angle_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
@@ -7019,8 +7214,8 @@ static PyObject *call_DOMMatrix_rotate_axis_angle_self(PyObject *self, PyObject 
     double a1 = 0;
     double a2 = 0;
     double a3 = 0;
-    if (names || count > 4 || !ready(&members[1475]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
-        return call_in_python(&members[1475], self, arguments, count, names);
+    if (names || count > 4 || !ready(&members[1511]) || !(count <= 0 || take_number(arguments[0], &a0)) || !(count <= 1 || take_number(arguments[1], &a1)) || !(count <= 2 || take_number(arguments[2], &a2)) || !(count <= 3 || take_number(arguments[3], &a3)))
+        return call_in_python(&members[1511], self, arguments, count, names);
     DOMMatrix_rotate_axis_angle_self_call call = { { .run = run_DOMMatrix_rotate_axis_angle_self }, address(self), a0, a1, a2, a3 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -7030,14 +7225,14 @@ static void run_DOMMatrix_skew_x_self(Call *call)
 {
     DOMMatrix_skew_x_self_call *made = (DOMMatrix_skew_x_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1476, margen_dom_matrix_skew_x_self)(made->self, made->a0, &result);
+    call->status = FUNCTION(1512, margen_dom_matrix_skew_x_self)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_skew_x_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0 = 0;
-    if (names || count > 1 || !ready(&members[1476]) || !(count <= 0 || take_number(arguments[0], &a0)))
-        return call_in_python(&members[1476], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1512]) || !(count <= 0 || take_number(arguments[0], &a0)))
+        return call_in_python(&members[1512], self, arguments, count, names);
     DOMMatrix_skew_x_self_call call = { { .run = run_DOMMatrix_skew_x_self }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -7047,14 +7242,14 @@ static void run_DOMMatrix_skew_y_self(Call *call)
 {
     DOMMatrix_skew_y_self_call *made = (DOMMatrix_skew_y_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1477, margen_dom_matrix_skew_y_self)(made->self, made->a0, &result);
+    call->status = FUNCTION(1513, margen_dom_matrix_skew_y_self)(made->self, made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_skew_y_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     double a0 = 0;
-    if (names || count > 1 || !ready(&members[1477]) || !(count <= 0 || take_number(arguments[0], &a0)))
-        return call_in_python(&members[1477], self, arguments, count, names);
+    if (names || count > 1 || !ready(&members[1513]) || !(count <= 0 || take_number(arguments[0], &a0)))
+        return call_in_python(&members[1513], self, arguments, count, names);
     DOMMatrix_skew_y_self_call call = { { .run = run_DOMMatrix_skew_y_self }, address(self), a0 };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
@@ -7064,124 +7259,124 @@ static void run_DOMMatrix_invert_self(Call *call)
 {
     DOMMatrix_invert_self_call *made = (DOMMatrix_invert_self_call *)call;
     margen_dom_matrix* result = NULL;
-    call->status = FUNCTION(1478, margen_dom_matrix_invert_self)(made->self, &result);
+    call->status = FUNCTION(1514, margen_dom_matrix_invert_self)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_DOMMatrix_invert_self(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1478]))
-        return call_in_python(&members[1478], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1514]))
+        return call_in_python(&members[1514], self, arguments, count, names);
     DOMMatrix_invert_self_call call = { { .run = run_DOMMatrix_invert_self }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMMatrix]);
 }
 
 // DOMPointReadOnly
-GETTER(1479, get_DOMPointReadOnly_x, margen_dom_point_read_only_x, LONG, double, from_number)
-SETTER_IN_PYTHON(1479, set_DOMPointReadOnly_x)
-GETTER(1480, get_DOMPointReadOnly_y, margen_dom_point_read_only_y, LONG, double, from_number)
-SETTER_IN_PYTHON(1480, set_DOMPointReadOnly_y)
-GETTER(1481, get_DOMPointReadOnly_z, margen_dom_point_read_only_z, LONG, double, from_number)
-SETTER_IN_PYTHON(1481, set_DOMPointReadOnly_z)
-GETTER(1482, get_DOMPointReadOnly_w, margen_dom_point_read_only_w, LONG, double, from_number)
-SETTER_IN_PYTHON(1482, set_DOMPointReadOnly_w)
+GETTER(1515, get_DOMPointReadOnly_x, margen_dom_point_read_only_x, LONG, double, from_number)
+SETTER_IN_PYTHON(1515, set_DOMPointReadOnly_x)
+GETTER(1516, get_DOMPointReadOnly_y, margen_dom_point_read_only_y, LONG, double, from_number)
+SETTER_IN_PYTHON(1516, set_DOMPointReadOnly_y)
+GETTER(1517, get_DOMPointReadOnly_z, margen_dom_point_read_only_z, LONG, double, from_number)
+SETTER_IN_PYTHON(1517, set_DOMPointReadOnly_z)
+GETTER(1518, get_DOMPointReadOnly_w, margen_dom_point_read_only_w, LONG, double, from_number)
+SETTER_IN_PYTHON(1518, set_DOMPointReadOnly_w)
 
 typedef struct { Call call; void *self; } DOMPointReadOnly_matrix_transform_call;
 static void run_DOMPointReadOnly_matrix_transform(Call *call)
 {
     DOMPointReadOnly_matrix_transform_call *made = (DOMPointReadOnly_matrix_transform_call *)call;
     margen_dom_point* result = NULL;
-    call->status = FUNCTION(1483, margen_dom_point_read_only_matrix_transform)(made->self, NULL, &result);
+    call->status = FUNCTION(1519, margen_dom_point_read_only_matrix_transform)(made->self, NULL, &result);
     call->result = result;
 }
 static PyObject *call_DOMPointReadOnly_matrix_transform(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1483]))
-        return call_in_python(&members[1483], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1519]))
+        return call_in_python(&members[1519], self, arguments, count, names);
     DOMPointReadOnly_matrix_transform_call call = { { .run = run_DOMPointReadOnly_matrix_transform }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMPoint]);
 }
 
 // DOMPoint
-GETTER(1484, get_DOMPoint_x, margen_dom_point_x, LONG, double, from_number)
-SETTER(1485, set_DOMPoint_x, margen_dom_point_set_x, LONG, double, take_number, )
-GETTER(1486, get_DOMPoint_y, margen_dom_point_y, LONG, double, from_number)
-SETTER(1487, set_DOMPoint_y, margen_dom_point_set_y, LONG, double, take_number, )
-GETTER(1488, get_DOMPoint_z, margen_dom_point_z, LONG, double, from_number)
-SETTER(1489, set_DOMPoint_z, margen_dom_point_set_z, LONG, double, take_number, )
-GETTER(1490, get_DOMPoint_w, margen_dom_point_w, LONG, double, from_number)
-SETTER(1491, set_DOMPoint_w, margen_dom_point_set_w, LONG, double, take_number, )
+GETTER(1520, get_DOMPoint_x, margen_dom_point_x, LONG, double, from_number)
+SETTER(1521, set_DOMPoint_x, margen_dom_point_set_x, LONG, double, take_number, )
+GETTER(1522, get_DOMPoint_y, margen_dom_point_y, LONG, double, from_number)
+SETTER(1523, set_DOMPoint_y, margen_dom_point_set_y, LONG, double, take_number, )
+GETTER(1524, get_DOMPoint_z, margen_dom_point_z, LONG, double, from_number)
+SETTER(1525, set_DOMPoint_z, margen_dom_point_set_z, LONG, double, take_number, )
+GETTER(1526, get_DOMPoint_w, margen_dom_point_w, LONG, double, from_number)
+SETTER(1527, set_DOMPoint_w, margen_dom_point_set_w, LONG, double, take_number, )
 
 // DOMQuad
-OBJECT_GETTER(1492, get_DOMQuad_p1, margen_dom_quad_p1, LONG, CLASS_DOMPoint, read_object)
-SETTER_IN_PYTHON(1492, set_DOMQuad_p1)
-OBJECT_GETTER(1493, get_DOMQuad_p2, margen_dom_quad_p2, LONG, CLASS_DOMPoint, read_object)
-SETTER_IN_PYTHON(1493, set_DOMQuad_p2)
-OBJECT_GETTER(1494, get_DOMQuad_p3, margen_dom_quad_p3, LONG, CLASS_DOMPoint, read_object)
-SETTER_IN_PYTHON(1494, set_DOMQuad_p3)
-OBJECT_GETTER(1495, get_DOMQuad_p4, margen_dom_quad_p4, LONG, CLASS_DOMPoint, read_object)
-SETTER_IN_PYTHON(1495, set_DOMQuad_p4)
+OBJECT_GETTER(1528, get_DOMQuad_p1, margen_dom_quad_p1, LONG, CLASS_DOMPoint, read_object)
+SETTER_IN_PYTHON(1528, set_DOMQuad_p1)
+OBJECT_GETTER(1529, get_DOMQuad_p2, margen_dom_quad_p2, LONG, CLASS_DOMPoint, read_object)
+SETTER_IN_PYTHON(1529, set_DOMQuad_p2)
+OBJECT_GETTER(1530, get_DOMQuad_p3, margen_dom_quad_p3, LONG, CLASS_DOMPoint, read_object)
+SETTER_IN_PYTHON(1530, set_DOMQuad_p3)
+OBJECT_GETTER(1531, get_DOMQuad_p4, margen_dom_quad_p4, LONG, CLASS_DOMPoint, read_object)
+SETTER_IN_PYTHON(1531, set_DOMQuad_p4)
 
 typedef struct { Call call; void *self; } DOMQuad_get_bounds_call;
 static void run_DOMQuad_get_bounds(Call *call)
 {
     DOMQuad_get_bounds_call *made = (DOMQuad_get_bounds_call *)call;
     margen_dom_rect* result = NULL;
-    call->status = FUNCTION(1496, margen_dom_quad_get_bounds)(made->self, &result);
+    call->status = FUNCTION(1532, margen_dom_quad_get_bounds)(made->self, &result);
     call->result = result;
 }
 static PyObject *call_DOMQuad_get_bounds(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
-    if (names || count != 0 || !ready(&members[1496]))
-        return call_in_python(&members[1496], self, arguments, count, names);
+    if (names || count != 0 || !ready(&members[1532]))
+        return call_in_python(&members[1532], self, arguments, count, names);
     DOMQuad_get_bounds_call call = { { .run = run_DOMQuad_get_bounds }, address(self) };
     return call_for_object(&call.call, WITH_CALLBACKS, LONG, &classes[CLASS_DOMRect]);
 }
 
 // DOMRectReadOnly
-GETTER(1497, get_DOMRectReadOnly_x, margen_dom_rect_read_only_x, LONG, double, from_number)
-SETTER_IN_PYTHON(1497, set_DOMRectReadOnly_x)
-GETTER(1498, get_DOMRectReadOnly_y, margen_dom_rect_read_only_y, LONG, double, from_number)
-SETTER_IN_PYTHON(1498, set_DOMRectReadOnly_y)
-GETTER(1499, get_DOMRectReadOnly_width, margen_dom_rect_read_only_width, LONG, double, from_number)
-SETTER_IN_PYTHON(1499, set_DOMRectReadOnly_width)
-GETTER(1500, get_DOMRectReadOnly_height, margen_dom_rect_read_only_height, LONG, double, from_number)
-SETTER_IN_PYTHON(1500, set_DOMRectReadOnly_height)
-GETTER(1501, get_DOMRectReadOnly_top, margen_dom_rect_read_only_top, LONG, double, from_number)
-SETTER_IN_PYTHON(1501, set_DOMRectReadOnly_top)
-GETTER(1502, get_DOMRectReadOnly_right, margen_dom_rect_read_only_right, LONG, double, from_number)
-SETTER_IN_PYTHON(1502, set_DOMRectReadOnly_right)
-GETTER(1503, get_DOMRectReadOnly_bottom, margen_dom_rect_read_only_bottom, LONG, double, from_number)
-SETTER_IN_PYTHON(1503, set_DOMRectReadOnly_bottom)
-GETTER(1504, get_DOMRectReadOnly_left, margen_dom_rect_read_only_left, LONG, double, from_number)
-SETTER_IN_PYTHON(1504, set_DOMRectReadOnly_left)
+GETTER(1533, get_DOMRectReadOnly_x, margen_dom_rect_read_only_x, LONG, double, from_number)
+SETTER_IN_PYTHON(1533, set_DOMRectReadOnly_x)
+GETTER(1534, get_DOMRectReadOnly_y, margen_dom_rect_read_only_y, LONG, double, from_number)
+SETTER_IN_PYTHON(1534, set_DOMRectReadOnly_y)
+GETTER(1535, get_DOMRectReadOnly_width, margen_dom_rect_read_only_width, LONG, double, from_number)
+SETTER_IN_PYTHON(1535, set_DOMRectReadOnly_width)
+GETTER(1536, get_DOMRectReadOnly_height, margen_dom_rect_read_only_height, LONG, double, from_number)
+SETTER_IN_PYTHON(1536, set_DOMRectReadOnly_height)
+GETTER(1537, get_DOMRectReadOnly_top, margen_dom_rect_read_only_top, LONG, double, from_number)
+SETTER_IN_PYTHON(1537, set_DOMRectReadOnly_top)
+GETTER(1538, get_DOMRectReadOnly_right, margen_dom_rect_read_only_right, LONG, double, from_number)
+SETTER_IN_PYTHON(1538, set_DOMRectReadOnly_right)
+GETTER(1539, get_DOMRectReadOnly_bottom, margen_dom_rect_read_only_bottom, LONG, double, from_number)
+SETTER_IN_PYTHON(1539, set_DOMRectReadOnly_bottom)
+GETTER(1540, get_DOMRectReadOnly_left, margen_dom_rect_read_only_left, LONG, double, from_number)
+SETTER_IN_PYTHON(1540, set_DOMRectReadOnly_left)
 
 // DOMRect
-GETTER(1505, get_DOMRect_x, margen_dom_rect_x, LONG, double, from_number)
-SETTER(1506, set_DOMRect_x, margen_dom_rect_set_x, LONG, double, take_number, )
-GETTER(1507, get_DOMRect_y, margen_dom_rect_y, LONG, double, from_number)
-SETTER(1508, set_DOMRect_y, margen_dom_rect_set_y, LONG, double, take_number, )
-GETTER(1509, get_DOMRect_width, margen_dom_rect_width, LONG, double, from_number)
-SETTER(1510, set_DOMRect_width, margen_dom_rect_set_width, LONG, double, take_number, )
-GETTER(1511, get_DOMRect_height, margen_dom_rect_height, LONG, double, from_number)
-SETTER(1512, set_DOMRect_height, margen_dom_rect_set_height, LONG, double, take_number, )
+GETTER(1541, get_DOMRect_x, margen_dom_rect_x, LONG, double, from_number)
+SETTER(1542, set_DOMRect_x, margen_dom_rect_set_x, LONG, double, take_number, )
+GETTER(1543, get_DOMRect_y, margen_dom_rect_y, LONG, double, from_number)
+SETTER(1544, set_DOMRect_y, margen_dom_rect_set_y, LONG, double, take_number, )
+GETTER(1545, get_DOMRect_width, margen_dom_rect_width, LONG, double, from_number)
+SETTER(1546, set_DOMRect_width, margen_dom_rect_set_width, LONG, double, take_number, )
+GETTER(1547, get_DOMRect_height, margen_dom_rect_height, LONG, double, from_number)
+SETTER(1548, set_DOMRect_height, margen_dom_rect_set_height, LONG, double, take_number, )
 
 // DOMRectList
-GETTER(1513, get_DOMRectList_length, margen_dom_rect_list_length, LONG, uint32_t, from_integer)
-SETTER_IN_PYTHON(1513, set_DOMRectList_length)
+GETTER(1549, get_DOMRectList_length, margen_dom_rect_list_length, LONG, uint32_t, from_integer)
+SETTER_IN_PYTHON(1549, set_DOMRectList_length)
 
 typedef struct { Call call; void *self; int64_t a0; } DOMRectList_item_call;
 static void run_DOMRectList_item(Call *call)
 {
     DOMRectList_item_call *made = (DOMRectList_item_call *)call;
     margen_dom_rect* result = NULL;
-    call->status = FUNCTION(1514, margen_dom_rect_list_item)(made->self, (uint32_t)made->a0, &result);
+    call->status = FUNCTION(1550, margen_dom_rect_list_item)(made->self, (uint32_t)made->a0, &result);
     call->result = result;
 }
 static PyObject *call_DOMRectList_item(PyObject *self, PyObject *const *arguments, Py_ssize_t count, PyObject *names)
 {
     int64_t a0;
-    if (names || count != 1 || !ready(&members[1514]) || !take_integer(arguments[0], &a0))
-        return call_in_python(&members[1514], self, arguments, count, names);
+    if (names || count != 1 || !ready(&members[1550]) || !take_integer(arguments[0], &a0))
+        return call_in_python(&members[1550], self, arguments, count, names);
     DOMRectList_item_call call = { { .run = run_DOMRectList_item }, address(self), a0 };
     return call_for_object(&call.call, SILENT, LONG, &classes[CLASS_DOMRect]);
 }
@@ -7274,704 +7469,726 @@ static Attribute attributes[] = {
     { CLASS_Document, "anchors", get_Document_anchors, set_Document_anchors, "`attribute HTMLCollection anchors; (getter)`", 167, 167 },
     { CLASS_Document, "applets", get_Document_applets, set_Document_applets, "`attribute HTMLCollection applets; (getter)`", 168, 168 },
     { CLASS_Document, "style_sheets", get_Document_style_sheets, set_Document_style_sheets, "`attribute StyleSheetList styleSheets; (getter)`", 172, 172 },
-    { CLASS_Document, "scrolling_element", get_Document_scrolling_element, set_Document_scrolling_element, "`attribute Element? scrollingElement; (getter)`", 173, 173 },
-    { CLASS_DocumentFragment, "children", get_DocumentFragment_children, set_DocumentFragment_children, "`attribute HTMLCollection children; (getter)`", 175, 175 },
-    { CLASS_DocumentFragment, "first_element_child", get_DocumentFragment_first_element_child, set_DocumentFragment_first_element_child, "`attribute Element? firstElementChild; (getter)`", 176, 176 },
-    { CLASS_DocumentFragment, "last_element_child", get_DocumentFragment_last_element_child, set_DocumentFragment_last_element_child, "`attribute Element? lastElementChild; (getter)`", 177, 177 },
-    { CLASS_DocumentFragment, "child_element_count", get_DocumentFragment_child_element_count, set_DocumentFragment_child_element_count, "`attribute unsigned long childElementCount; (getter)`", 178, 178 },
-    { CLASS_DocumentType, "name", get_DocumentType_name, set_DocumentType_name, "`attribute DOMString name; (getter)`", 183, 183 },
-    { CLASS_DocumentType, "public_id", get_DocumentType_public_id, set_DocumentType_public_id, "`attribute DOMString publicId; (getter)`", 184, 184 },
-    { CLASS_DocumentType, "system_id", get_DocumentType_system_id, set_DocumentType_system_id, "`attribute DOMString systemId; (getter)`", 185, 185 },
-    { CLASS_Element, "namespace_uri", get_Element_namespace_uri, set_Element_namespace_uri, "`attribute DOMString? namespaceURI; (getter)`", 187, 187 },
-    { CLASS_Element, "prefix", get_Element_prefix, set_Element_prefix, "`attribute DOMString? prefix; (getter)`", 188, 188 },
-    { CLASS_Element, "local_name", get_Element_local_name, set_Element_local_name, "`attribute DOMString localName; (getter)`", 189, 189 },
-    { CLASS_Element, "tag_name", get_Element_tag_name, set_Element_tag_name, "`attribute DOMString tagName; (getter)`", 190, 190 },
-    { CLASS_Element, "id", get_Element_id, set_Element_id, "`attribute DOMString id; (getter)`", 191, 192 },
-    { CLASS_Element, "class_name", get_Element_class_name, set_Element_class_name, "`attribute DOMString className; (getter)`", 193, 194 },
-    { CLASS_Element, "class_list", get_Element_class_list, set_Element_class_list, "`attribute DOMTokenList classList; (getter)`", 195, 195 },
-    { CLASS_Element, "slot", get_Element_slot, set_Element_slot, "`attribute DOMString slot; (getter)`", 196, 197 },
-    { CLASS_Element, "part", get_Element_part, set_Element_part, "`attribute DOMTokenList part; (getter)`", 198, 198 },
-    { CLASS_Element, "attributes", get_Element_attributes, set_Element_attributes, "`attribute NamedNodeMap attributes; (getter)`", 200, 200 },
-    { CLASS_Element, "shadow_root", get_Element_shadow_root, set_Element_shadow_root, "`attribute ShadowRoot? shadowRoot; (getter)`", 215, 215 },
-    { CLASS_Element, "open_or_closed_shadow_root", get_Element_open_or_closed_shadow_root, set_Element_open_or_closed_shadow_root, "`attribute ShadowRoot? openOrClosedShadowRoot; (getter)`", 216, 216 },
-    { CLASS_Element, "role", get_Element_role, set_Element_role, "`attribute DOMString? role; (getter)`", 225, 226 },
-    { CLASS_Element, "aria_active_descendant_element", get_Element_aria_active_descendant_element, set_Element_aria_active_descendant_element, "`attribute Element? ariaActiveDescendantElement; (getter)`", 227, 227 },
-    { CLASS_Element, "aria_atomic", get_Element_aria_atomic, set_Element_aria_atomic, "`attribute DOMString? ariaAtomic; (getter)`", 228, 229 },
-    { CLASS_Element, "aria_auto_complete", get_Element_aria_auto_complete, set_Element_aria_auto_complete, "`attribute DOMString? ariaAutoComplete; (getter)`", 230, 231 },
-    { CLASS_Element, "aria_braille_label", get_Element_aria_braille_label, set_Element_aria_braille_label, "`attribute DOMString? ariaBrailleLabel; (getter)`", 232, 233 },
-    { CLASS_Element, "aria_braille_role_description", get_Element_aria_braille_role_description, set_Element_aria_braille_role_description, "`attribute DOMString? ariaBrailleRoleDescription; (getter)`", 234, 235 },
-    { CLASS_Element, "aria_busy", get_Element_aria_busy, set_Element_aria_busy, "`attribute DOMString? ariaBusy; (getter)`", 236, 237 },
-    { CLASS_Element, "aria_checked", get_Element_aria_checked, set_Element_aria_checked, "`attribute DOMString? ariaChecked; (getter)`", 238, 239 },
-    { CLASS_Element, "aria_col_count", get_Element_aria_col_count, set_Element_aria_col_count, "`attribute DOMString? ariaColCount; (getter)`", 240, 241 },
-    { CLASS_Element, "aria_col_index", get_Element_aria_col_index, set_Element_aria_col_index, "`attribute DOMString? ariaColIndex; (getter)`", 242, 243 },
-    { CLASS_Element, "aria_col_index_text", get_Element_aria_col_index_text, set_Element_aria_col_index_text, "`attribute DOMString? ariaColIndexText; (getter)`", 244, 245 },
-    { CLASS_Element, "aria_col_span", get_Element_aria_col_span, set_Element_aria_col_span, "`attribute DOMString? ariaColSpan; (getter)`", 246, 247 },
-    { CLASS_Element, "aria_current", get_Element_aria_current, set_Element_aria_current, "`attribute DOMString? ariaCurrent; (getter)`", 248, 249 },
-    { CLASS_Element, "aria_description", get_Element_aria_description, set_Element_aria_description, "`attribute DOMString? ariaDescription; (getter)`", 250, 251 },
-    { CLASS_Element, "aria_disabled", get_Element_aria_disabled, set_Element_aria_disabled, "`attribute DOMString? ariaDisabled; (getter)`", 252, 253 },
-    { CLASS_Element, "aria_expanded", get_Element_aria_expanded, set_Element_aria_expanded, "`attribute DOMString? ariaExpanded; (getter)`", 254, 255 },
-    { CLASS_Element, "aria_has_popup", get_Element_aria_has_popup, set_Element_aria_has_popup, "`attribute DOMString? ariaHasPopup; (getter)`", 256, 257 },
-    { CLASS_Element, "aria_hidden", get_Element_aria_hidden, set_Element_aria_hidden, "`attribute DOMString? ariaHidden; (getter)`", 258, 259 },
-    { CLASS_Element, "aria_invalid", get_Element_aria_invalid, set_Element_aria_invalid, "`attribute DOMString? ariaInvalid; (getter)`", 260, 261 },
-    { CLASS_Element, "aria_key_shortcuts", get_Element_aria_key_shortcuts, set_Element_aria_key_shortcuts, "`attribute DOMString? ariaKeyShortcuts; (getter)`", 262, 263 },
-    { CLASS_Element, "aria_label", get_Element_aria_label, set_Element_aria_label, "`attribute DOMString? ariaLabel; (getter)`", 264, 265 },
-    { CLASS_Element, "aria_level", get_Element_aria_level, set_Element_aria_level, "`attribute DOMString? ariaLevel; (getter)`", 266, 267 },
-    { CLASS_Element, "aria_live", get_Element_aria_live, set_Element_aria_live, "`attribute DOMString? ariaLive; (getter)`", 268, 269 },
-    { CLASS_Element, "aria_modal", get_Element_aria_modal, set_Element_aria_modal, "`attribute DOMString? ariaModal; (getter)`", 270, 271 },
-    { CLASS_Element, "aria_multi_line", get_Element_aria_multi_line, set_Element_aria_multi_line, "`attribute DOMString? ariaMultiLine; (getter)`", 272, 273 },
-    { CLASS_Element, "aria_multi_selectable", get_Element_aria_multi_selectable, set_Element_aria_multi_selectable, "`attribute DOMString? ariaMultiSelectable; (getter)`", 274, 275 },
-    { CLASS_Element, "aria_orientation", get_Element_aria_orientation, set_Element_aria_orientation, "`attribute DOMString? ariaOrientation; (getter)`", 276, 277 },
-    { CLASS_Element, "aria_placeholder", get_Element_aria_placeholder, set_Element_aria_placeholder, "`attribute DOMString? ariaPlaceholder; (getter)`", 278, 279 },
-    { CLASS_Element, "aria_pos_in_set", get_Element_aria_pos_in_set, set_Element_aria_pos_in_set, "`attribute DOMString? ariaPosInSet; (getter)`", 280, 281 },
-    { CLASS_Element, "aria_pressed", get_Element_aria_pressed, set_Element_aria_pressed, "`attribute DOMString? ariaPressed; (getter)`", 282, 283 },
-    { CLASS_Element, "aria_read_only", get_Element_aria_read_only, set_Element_aria_read_only, "`attribute DOMString? ariaReadOnly; (getter)`", 284, 285 },
-    { CLASS_Element, "aria_relevant", get_Element_aria_relevant, set_Element_aria_relevant, "`attribute DOMString? ariaRelevant; (getter)`", 286, 287 },
-    { CLASS_Element, "aria_required", get_Element_aria_required, set_Element_aria_required, "`attribute DOMString? ariaRequired; (getter)`", 288, 289 },
-    { CLASS_Element, "aria_role_description", get_Element_aria_role_description, set_Element_aria_role_description, "`attribute DOMString? ariaRoleDescription; (getter)`", 290, 291 },
-    { CLASS_Element, "aria_row_count", get_Element_aria_row_count, set_Element_aria_row_count, "`attribute DOMString? ariaRowCount; (getter)`", 292, 293 },
-    { CLASS_Element, "aria_row_index", get_Element_aria_row_index, set_Element_aria_row_index, "`attribute DOMString? ariaRowIndex; (getter)`", 294, 295 },
-    { CLASS_Element, "aria_row_index_text", get_Element_aria_row_index_text, set_Element_aria_row_index_text, "`attribute DOMString? ariaRowIndexText; (getter)`", 296, 297 },
-    { CLASS_Element, "aria_row_span", get_Element_aria_row_span, set_Element_aria_row_span, "`attribute DOMString? ariaRowSpan; (getter)`", 298, 299 },
-    { CLASS_Element, "aria_selected", get_Element_aria_selected, set_Element_aria_selected, "`attribute DOMString? ariaSelected; (getter)`", 300, 301 },
-    { CLASS_Element, "aria_set_size", get_Element_aria_set_size, set_Element_aria_set_size, "`attribute DOMString? ariaSetSize; (getter)`", 302, 303 },
-    { CLASS_Element, "aria_sort", get_Element_aria_sort, set_Element_aria_sort, "`attribute DOMString? ariaSort; (getter)`", 304, 305 },
-    { CLASS_Element, "aria_value_max", get_Element_aria_value_max, set_Element_aria_value_max, "`attribute DOMString? ariaValueMax; (getter)`", 306, 307 },
-    { CLASS_Element, "aria_value_min", get_Element_aria_value_min, set_Element_aria_value_min, "`attribute DOMString? ariaValueMin; (getter)`", 308, 309 },
-    { CLASS_Element, "aria_value_now", get_Element_aria_value_now, set_Element_aria_value_now, "`attribute DOMString? ariaValueNow; (getter)`", 310, 311 },
-    { CLASS_Element, "aria_value_text", get_Element_aria_value_text, set_Element_aria_value_text, "`attribute DOMString? ariaValueText; (getter)`", 312, 313 },
-    { CLASS_Element, "previous_element_sibling", get_Element_previous_element_sibling, set_Element_previous_element_sibling, "`attribute Element? previousElementSibling; (getter)`", 315, 315 },
-    { CLASS_Element, "next_element_sibling", get_Element_next_element_sibling, set_Element_next_element_sibling, "`attribute Element? nextElementSibling; (getter)`", 316, 316 },
-    { CLASS_Element, "children", get_Element_children, set_Element_children, "`attribute HTMLCollection children; (getter)`", 317, 317 },
-    { CLASS_Element, "first_element_child", get_Element_first_element_child, set_Element_first_element_child, "`attribute Element? firstElementChild; (getter)`", 318, 318 },
-    { CLASS_Element, "last_element_child", get_Element_last_element_child, set_Element_last_element_child, "`attribute Element? lastElementChild; (getter)`", 319, 319 },
-    { CLASS_Element, "child_element_count", get_Element_child_element_count, set_Element_child_element_count, "`attribute unsigned long childElementCount; (getter)`", 320, 320 },
-    { CLASS_Element, "outer_html", get_Element_outer_html, set_Element_outer_html, "`attribute (TrustedHTML or DOMString) outerHTML; (getter)`", 324, 325 },
-    { CLASS_Element, "assigned_slot", get_Element_assigned_slot, set_Element_assigned_slot, "`attribute HTMLSlotElement? assignedSlot; (getter)`", 327, 327 },
-    { CLASS_Element, "inner_html", get_Element_inner_html, set_Element_inner_html, "`attribute (TrustedHTML or DOMString) innerHTML; (getter)`", 330, 331 },
-    { CLASS_Element, "scroll_top", get_Element_scroll_top, set_Element_scroll_top, "`attribute long scrollTop; (getter)`", 336, 337 },
-    { CLASS_Element, "scroll_left", get_Element_scroll_left, set_Element_scroll_left, "`attribute long scrollLeft; (getter)`", 338, 339 },
-    { CLASS_Element, "scroll_width", get_Element_scroll_width, set_Element_scroll_width, "`attribute long scrollWidth; (getter)`", 340, 340 },
-    { CLASS_Element, "scroll_height", get_Element_scroll_height, set_Element_scroll_height, "`attribute long scrollHeight; (getter)`", 341, 341 },
-    { CLASS_Element, "client_top", get_Element_client_top, set_Element_client_top, "`attribute long clientTop; (getter)`", 342, 342 },
-    { CLASS_Element, "client_left", get_Element_client_left, set_Element_client_left, "`attribute long clientLeft; (getter)`", 343, 343 },
-    { CLASS_Element, "client_width", get_Element_client_width, set_Element_client_width, "`attribute long clientWidth; (getter)`", 344, 344 },
-    { CLASS_Element, "client_height", get_Element_client_height, set_Element_client_height, "`attribute long clientHeight; (getter)`", 345, 345 },
-    { CLASS_Element, "current_css_zoom", get_Element_current_css_zoom, set_Element_current_css_zoom, "`attribute double currentCSSZoom; (getter)`", 346, 346 },
-    { CLASS_HTMLCollection, "length", get_HTMLCollection_length, set_HTMLCollection_length, "`attribute unsigned long length; (getter)`", 348, 348 },
-    { CLASS_MutationRecord, "type", get_MutationRecord_type, set_MutationRecord_type, "`attribute DOMString type; (getter)`", 353, 353 },
-    { CLASS_MutationRecord, "target", get_MutationRecord_target, set_MutationRecord_target, "`attribute Node target; (getter)`", 354, 354 },
-    { CLASS_MutationRecord, "added_nodes", get_MutationRecord_added_nodes, set_MutationRecord_added_nodes, "`attribute NodeList addedNodes; (getter)`", 355, 355 },
-    { CLASS_MutationRecord, "removed_nodes", get_MutationRecord_removed_nodes, set_MutationRecord_removed_nodes, "`attribute NodeList removedNodes; (getter)`", 356, 356 },
-    { CLASS_MutationRecord, "previous_sibling", get_MutationRecord_previous_sibling, set_MutationRecord_previous_sibling, "`attribute Node? previousSibling; (getter)`", 357, 357 },
-    { CLASS_MutationRecord, "next_sibling", get_MutationRecord_next_sibling, set_MutationRecord_next_sibling, "`attribute Node? nextSibling; (getter)`", 358, 358 },
-    { CLASS_MutationRecord, "attribute_name", get_MutationRecord_attribute_name, set_MutationRecord_attribute_name, "`attribute DOMString? attributeName; (getter)`", 359, 359 },
-    { CLASS_MutationRecord, "attribute_namespace", get_MutationRecord_attribute_namespace, set_MutationRecord_attribute_namespace, "`attribute DOMString? attributeNamespace; (getter)`", 360, 360 },
-    { CLASS_MutationRecord, "old_value", get_MutationRecord_old_value, set_MutationRecord_old_value, "`attribute DOMString? oldValue; (getter)`", 361, 361 },
-    { CLASS_NamedNodeMap, "length", get_NamedNodeMap_length, set_NamedNodeMap_length, "`attribute unsigned long length; (getter)`", 362, 362 },
-    { CLASS_NodeIterator, "root", get_NodeIterator_root, set_NodeIterator_root, "`attribute Node root; (getter)`", 370, 370 },
-    { CLASS_NodeIterator, "reference_node", get_NodeIterator_reference_node, set_NodeIterator_reference_node, "`attribute Node? referenceNode; (getter)`", 371, 371 },
-    { CLASS_NodeIterator, "pointer_before_reference_node", get_NodeIterator_pointer_before_reference_node, set_NodeIterator_pointer_before_reference_node, "`attribute boolean pointerBeforeReferenceNode; (getter)`", 372, 372 },
-    { CLASS_NodeIterator, "what_to_show", get_NodeIterator_what_to_show, set_NodeIterator_what_to_show, "`attribute unsigned long whatToShow; (getter)`", 373, 373 },
-    { CLASS_NodeList, "length", get_NodeList_length, set_NodeList_length, "`attribute unsigned long length; (getter)`", 378, 378 },
-    { CLASS_ProcessingInstruction, "target", get_ProcessingInstruction_target, set_ProcessingInstruction_target, "`attribute DOMString target; (getter)`", 379, 379 },
-    { CLASS_ProcessingInstruction, "sheet", get_ProcessingInstruction_sheet, set_ProcessingInstruction_sheet, "`attribute StyleSheet? sheet; (getter)`", 380, 380 },
-    { CLASS_Range, "common_ancestor_container", get_Range_common_ancestor_container, set_Range_common_ancestor_container, "`attribute Node? commonAncestorContainer; (getter)`", 381, 381 },
-    { CLASS_ShadowRoot, "delegates_focus", get_ShadowRoot_delegates_focus, set_ShadowRoot_delegates_focus, "`attribute boolean delegatesFocus; (getter)`", 408, 408 },
-    { CLASS_ShadowRoot, "clonable", get_ShadowRoot_clonable, set_ShadowRoot_clonable, "`attribute boolean clonable; (getter)`", 409, 409 },
-    { CLASS_ShadowRoot, "serializable", get_ShadowRoot_serializable, set_ShadowRoot_serializable, "`attribute boolean serializable; (getter)`", 410, 410 },
-    { CLASS_ShadowRoot, "host", get_ShadowRoot_host, set_ShadowRoot_host, "`attribute Element? host; (getter)`", 411, 411 },
-    { CLASS_ShadowRoot, "reference_target", get_ShadowRoot_reference_target, set_ShadowRoot_reference_target, "`attribute DOMString referenceTarget; (getter)`", 412, 413 },
-    { CLASS_ShadowRoot, "active_element", get_ShadowRoot_active_element, set_ShadowRoot_active_element, "`attribute Element? activeElement; (getter)`", 414, 414 },
-    { CLASS_ShadowRoot, "inner_html", get_ShadowRoot_inner_html, set_ShadowRoot_inner_html, "`attribute (TrustedHTML or DOMString) innerHTML; (getter)`", 418, 419 },
-    { CLASS_ShadowRoot, "style_sheets", get_ShadowRoot_style_sheets, set_ShadowRoot_style_sheets, "`attribute StyleSheetList styleSheets; (getter)`", 420, 420 },
-    { CLASS_TreeWalker, "root", get_TreeWalker_root, set_TreeWalker_root, "`attribute Node root; (getter)`", 421, 421 },
-    { CLASS_TreeWalker, "what_to_show", get_TreeWalker_what_to_show, set_TreeWalker_what_to_show, "`attribute unsigned long whatToShow; (getter)`", 422, 422 },
-    { CLASS_TreeWalker, "current_node", get_TreeWalker_current_node, set_TreeWalker_current_node, "`attribute Node currentNode; (getter)`", 423, 423 },
-    { CLASS_FormDataEvent, "form_data", get_FormDataEvent_form_data, set_FormDataEvent_form_data, "`attribute DOMFormData formData; (getter)`", 438, 438 },
-    { CLASS_HTMLElement, "title", get_HTMLElement_title, set_HTMLElement_title, "`attribute DOMString title; (getter)`", 439, 440 },
-    { CLASS_HTMLElement, "lang", get_HTMLElement_lang, set_HTMLElement_lang, "`attribute DOMString lang; (getter)`", 441, 442 },
-    { CLASS_HTMLElement, "translate", get_HTMLElement_translate, set_HTMLElement_translate, "`attribute boolean translate; (getter)`", 443, 444 },
-    { CLASS_HTMLElement, "dir", get_HTMLElement_dir, set_HTMLElement_dir, "`attribute DOMString dir; (getter)`", 445, 446 },
-    { CLASS_HTMLElement, "cue", get_HTMLElement_cue, set_HTMLElement_cue, "`attribute boolean cue; (getter)`", 447, 448 },
-    { CLASS_HTMLElement, "cuebackground", get_HTMLElement_cuebackground, set_HTMLElement_cuebackground, "`attribute boolean cuebackground; (getter)`", 449, 450 },
-    { CLASS_HTMLElement, "access_key", get_HTMLElement_access_key, set_HTMLElement_access_key, "`attribute DOMString accessKey; (getter)`", 452, 453 },
-    { CLASS_HTMLElement, "access_key_label", get_HTMLElement_access_key_label, set_HTMLElement_access_key_label, "`attribute DOMString accessKeyLabel; (getter)`", 454, 454 },
-    { CLASS_HTMLElement, "draggable", get_HTMLElement_draggable, set_HTMLElement_draggable, "`attribute boolean draggable; (getter)`", 455, 456 },
-    { CLASS_HTMLElement, "spellcheck", get_HTMLElement_spellcheck, set_HTMLElement_spellcheck, "`attribute boolean spellcheck; (getter)`", 457, 458 },
-    { CLASS_HTMLElement, "autocapitalize", get_HTMLElement_autocapitalize, set_HTMLElement_autocapitalize, "`attribute DOMString autocapitalize; (getter)`", 459, 460 },
-    { CLASS_HTMLElement, "inner_text", get_HTMLElement_inner_text, set_HTMLElement_inner_text, "`attribute DOMString innerText; (getter)`", 461, 462 },
-    { CLASS_HTMLElement, "inert", get_HTMLElement_inert, set_HTMLElement_inert, "`attribute boolean inert; (getter)`", 463, 464 },
-    { CLASS_HTMLElement, "heading_offset", get_HTMLElement_heading_offset, set_HTMLElement_heading_offset, "`attribute unsigned long headingOffset; (getter)`", 465, 466 },
-    { CLASS_HTMLElement, "heading_reset", get_HTMLElement_heading_reset, set_HTMLElement_heading_reset, "`attribute boolean headingReset; (getter)`", 467, 468 },
-    { CLASS_HTMLElement, "popover", get_HTMLElement_popover, set_HTMLElement_popover, "`attribute DOMString? popover; (getter)`", 472, 473 },
-    { CLASS_HTMLElement, "outer_text", get_HTMLElement_outer_text, set_HTMLElement_outer_text, "`attribute DOMString outerText; (getter)`", 474, 475 },
-    { CLASS_HTMLElement, "webkitdropzone", get_HTMLElement_webkitdropzone, set_HTMLElement_webkitdropzone, "`attribute DOMString webkitdropzone; (getter)`", 476, 477 },
-    { CLASS_HTMLElement, "content_editable", get_HTMLElement_content_editable, set_HTMLElement_content_editable, "`attribute DOMString contentEditable; (getter)`", 478, 479 },
-    { CLASS_HTMLElement, "enter_key_hint", get_HTMLElement_enter_key_hint, set_HTMLElement_enter_key_hint, "`attribute DOMString enterKeyHint; (getter)`", 480, 481 },
-    { CLASS_HTMLElement, "is_content_editable", get_HTMLElement_is_content_editable, set_HTMLElement_is_content_editable, "`attribute boolean isContentEditable; (getter)`", 482, 482 },
-    { CLASS_HTMLElement, "input_mode", get_HTMLElement_input_mode, set_HTMLElement_input_mode, "`attribute DOMString inputMode; (getter)`", 483, 484 },
-    { CLASS_HTMLElement, "dataset", get_HTMLElement_dataset, set_HTMLElement_dataset, "`attribute DOMStringMap dataset; (getter)`", 485, 485 },
-    { CLASS_HTMLElement, "nonce", get_HTMLElement_nonce, set_HTMLElement_nonce, "`attribute DOMString nonce; (getter)`", 486, 487 },
-    { CLASS_HTMLElement, "autofocus", get_HTMLElement_autofocus, set_HTMLElement_autofocus, "`attribute boolean autofocus; (getter)`", 488, 489 },
-    { CLASS_HTMLElement, "tab_index", get_HTMLElement_tab_index, set_HTMLElement_tab_index, "`attribute long tabIndex; (getter)`", 490, 491 },
-    { CLASS_HTMLElement, "style", get_HTMLElement_style, set_HTMLElement_style, "`attribute CSSStyleProperties style; (getter)`", 494, 494 },
-    { CLASS_HTMLElement, "offset_parent", get_HTMLElement_offset_parent, set_HTMLElement_offset_parent, "`attribute Element? offsetParent; (getter)`", 495, 495 },
-    { CLASS_HTMLElement, "offset_top", get_HTMLElement_offset_top, set_HTMLElement_offset_top, "`attribute long offsetTop; (getter)`", 496, 496 },
-    { CLASS_HTMLElement, "offset_left", get_HTMLElement_offset_left, set_HTMLElement_offset_left, "`attribute long offsetLeft; (getter)`", 497, 497 },
-    { CLASS_HTMLElement, "offset_width", get_HTMLElement_offset_width, set_HTMLElement_offset_width, "`attribute long offsetWidth; (getter)`", 498, 498 },
-    { CLASS_HTMLElement, "offset_height", get_HTMLElement_offset_height, set_HTMLElement_offset_height, "`attribute long offsetHeight; (getter)`", 499, 499 },
-    { CLASS_HTMLAnchorElement, "attribution_source_id", get_HTMLAnchorElement_attribution_source_id, set_HTMLAnchorElement_attribution_source_id, "`attribute unsigned long attributionSourceId; (getter)`", 500, 501 },
-    { CLASS_HTMLAnchorElement, "attribution_destination", get_HTMLAnchorElement_attribution_destination, set_HTMLAnchorElement_attribution_destination, "`attribute DOMString attributionDestination; (getter)`", 502, 503 },
-    { CLASS_HTMLAnchorElement, "attribution_source_nonce", get_HTMLAnchorElement_attribution_source_nonce, set_HTMLAnchorElement_attribution_source_nonce, "`attribute DOMString attributionSourceNonce; (getter)`", 504, 505 },
-    { CLASS_HTMLAnchorElement, "charset", get_HTMLAnchorElement_charset, set_HTMLAnchorElement_charset, "`attribute DOMString charset; (getter)`", 506, 507 },
-    { CLASS_HTMLAnchorElement, "coords", get_HTMLAnchorElement_coords, set_HTMLAnchorElement_coords, "`attribute DOMString coords; (getter)`", 508, 509 },
-    { CLASS_HTMLAnchorElement, "download", get_HTMLAnchorElement_download, set_HTMLAnchorElement_download, "`attribute DOMString download; (getter)`", 510, 511 },
-    { CLASS_HTMLAnchorElement, "hreflang", get_HTMLAnchorElement_hreflang, set_HTMLAnchorElement_hreflang, "`attribute DOMString hreflang; (getter)`", 512, 513 },
-    { CLASS_HTMLAnchorElement, "name", get_HTMLAnchorElement_name, set_HTMLAnchorElement_name, "`attribute DOMString name; (getter)`", 514, 515 },
-    { CLASS_HTMLAnchorElement, "ping", get_HTMLAnchorElement_ping, set_HTMLAnchorElement_ping, "`attribute USVString ping; (getter)`", 516, 517 },
-    { CLASS_HTMLAnchorElement, "rel", get_HTMLAnchorElement_rel, set_HTMLAnchorElement_rel, "`attribute DOMString rel; (getter)`", 518, 519 },
-    { CLASS_HTMLAnchorElement, "rev", get_HTMLAnchorElement_rev, set_HTMLAnchorElement_rev, "`attribute DOMString rev; (getter)`", 520, 521 },
-    { CLASS_HTMLAnchorElement, "shape", get_HTMLAnchorElement_shape, set_HTMLAnchorElement_shape, "`attribute DOMString shape; (getter)`", 522, 523 },
-    { CLASS_HTMLAnchorElement, "type", get_HTMLAnchorElement_type, set_HTMLAnchorElement_type, "`attribute DOMString type; (getter)`", 524, 525 },
-    { CLASS_HTMLAnchorElement, "text", get_HTMLAnchorElement_text, set_HTMLAnchorElement_text, "`attribute DOMString text; (getter)`", 526, 527 },
-    { CLASS_HTMLAnchorElement, "rel_list", get_HTMLAnchorElement_rel_list, set_HTMLAnchorElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 528, 528 },
-    { CLASS_HTMLAnchorElement, "referrer_policy", get_HTMLAnchorElement_referrer_policy, set_HTMLAnchorElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 529, 530 },
-    { CLASS_HTMLAnchorElement, "origin", get_HTMLAnchorElement_origin, set_HTMLAnchorElement_origin, "`attribute USVString origin; (getter)`", 531, 531 },
-    { CLASS_HTMLAnchorElement, "protocol", get_HTMLAnchorElement_protocol, set_HTMLAnchorElement_protocol, "`attribute USVString protocol; (getter)`", 532, 533 },
-    { CLASS_HTMLAnchorElement, "username", get_HTMLAnchorElement_username, set_HTMLAnchorElement_username, "`attribute USVString username; (getter)`", 534, 535 },
-    { CLASS_HTMLAnchorElement, "password", get_HTMLAnchorElement_password, set_HTMLAnchorElement_password, "`attribute USVString password; (getter)`", 536, 537 },
-    { CLASS_HTMLAnchorElement, "host", get_HTMLAnchorElement_host, set_HTMLAnchorElement_host, "`attribute USVString host; (getter)`", 538, 539 },
-    { CLASS_HTMLAnchorElement, "hostname", get_HTMLAnchorElement_hostname, set_HTMLAnchorElement_hostname, "`attribute USVString hostname; (getter)`", 540, 541 },
-    { CLASS_HTMLAnchorElement, "port", get_HTMLAnchorElement_port, set_HTMLAnchorElement_port, "`attribute USVString port; (getter)`", 542, 543 },
-    { CLASS_HTMLAnchorElement, "pathname", get_HTMLAnchorElement_pathname, set_HTMLAnchorElement_pathname, "`attribute USVString pathname; (getter)`", 544, 545 },
-    { CLASS_HTMLAnchorElement, "search", get_HTMLAnchorElement_search, set_HTMLAnchorElement_search, "`attribute USVString search; (getter)`", 546, 547 },
-    { CLASS_HTMLAnchorElement, "hash", get_HTMLAnchorElement_hash, set_HTMLAnchorElement_hash, "`attribute USVString hash; (getter)`", 548, 549 },
-    { CLASS_HTMLAnchorElement, "href", get_HTMLAnchorElement_href, set_HTMLAnchorElement_href, "`attribute USVString href; (getter)`", 550, 551 },
-    { CLASS_HTMLAnchorElement, "target", get_HTMLAnchorElement_target, set_HTMLAnchorElement_target, "`attribute DOMString target; (getter)`", 552, 553 },
-    { CLASS_HTMLAreaElement, "alt", get_HTMLAreaElement_alt, set_HTMLAreaElement_alt, "`attribute DOMString alt; (getter)`", 554, 555 },
-    { CLASS_HTMLAreaElement, "coords", get_HTMLAreaElement_coords, set_HTMLAreaElement_coords, "`attribute DOMString coords; (getter)`", 556, 557 },
-    { CLASS_HTMLAreaElement, "no_href", get_HTMLAreaElement_no_href, set_HTMLAreaElement_no_href, "`attribute boolean noHref; (getter)`", 558, 559 },
-    { CLASS_HTMLAreaElement, "ping", get_HTMLAreaElement_ping, set_HTMLAreaElement_ping, "`attribute USVString ping; (getter)`", 560, 561 },
-    { CLASS_HTMLAreaElement, "rel", get_HTMLAreaElement_rel, set_HTMLAreaElement_rel, "`attribute DOMString rel; (getter)`", 562, 563 },
-    { CLASS_HTMLAreaElement, "shape", get_HTMLAreaElement_shape, set_HTMLAreaElement_shape, "`attribute DOMString shape; (getter)`", 564, 565 },
-    { CLASS_HTMLAreaElement, "download", get_HTMLAreaElement_download, set_HTMLAreaElement_download, "`attribute DOMString download; (getter)`", 566, 567 },
-    { CLASS_HTMLAreaElement, "referrer_policy", get_HTMLAreaElement_referrer_policy, set_HTMLAreaElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 568, 569 },
-    { CLASS_HTMLAreaElement, "rel_list", get_HTMLAreaElement_rel_list, set_HTMLAreaElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 570, 570 },
-    { CLASS_HTMLAreaElement, "origin", get_HTMLAreaElement_origin, set_HTMLAreaElement_origin, "`attribute USVString origin; (getter)`", 571, 571 },
-    { CLASS_HTMLAreaElement, "protocol", get_HTMLAreaElement_protocol, set_HTMLAreaElement_protocol, "`attribute USVString protocol; (getter)`", 572, 573 },
-    { CLASS_HTMLAreaElement, "username", get_HTMLAreaElement_username, set_HTMLAreaElement_username, "`attribute USVString username; (getter)`", 574, 575 },
-    { CLASS_HTMLAreaElement, "password", get_HTMLAreaElement_password, set_HTMLAreaElement_password, "`attribute USVString password; (getter)`", 576, 577 },
-    { CLASS_HTMLAreaElement, "host", get_HTMLAreaElement_host, set_HTMLAreaElement_host, "`attribute USVString host; (getter)`", 578, 579 },
-    { CLASS_HTMLAreaElement, "hostname", get_HTMLAreaElement_hostname, set_HTMLAreaElement_hostname, "`attribute USVString hostname; (getter)`", 580, 581 },
-    { CLASS_HTMLAreaElement, "port", get_HTMLAreaElement_port, set_HTMLAreaElement_port, "`attribute USVString port; (getter)`", 582, 583 },
-    { CLASS_HTMLAreaElement, "pathname", get_HTMLAreaElement_pathname, set_HTMLAreaElement_pathname, "`attribute USVString pathname; (getter)`", 584, 585 },
-    { CLASS_HTMLAreaElement, "search", get_HTMLAreaElement_search, set_HTMLAreaElement_search, "`attribute USVString search; (getter)`", 586, 587 },
-    { CLASS_HTMLAreaElement, "hash", get_HTMLAreaElement_hash, set_HTMLAreaElement_hash, "`attribute USVString hash; (getter)`", 588, 589 },
-    { CLASS_HTMLAreaElement, "href", get_HTMLAreaElement_href, set_HTMLAreaElement_href, "`attribute USVString href; (getter)`", 590, 591 },
-    { CLASS_HTMLAreaElement, "target", get_HTMLAreaElement_target, set_HTMLAreaElement_target, "`attribute DOMString target; (getter)`", 592, 593 },
-    { CLASS_HTMLBRElement, "clear", get_HTMLBRElement_clear, set_HTMLBRElement_clear, "`attribute DOMString clear; (getter)`", 594, 595 },
-    { CLASS_HTMLBaseElement, "href", get_HTMLBaseElement_href, set_HTMLBaseElement_href, "`attribute USVString href; (getter)`", 596, 597 },
-    { CLASS_HTMLBaseElement, "target", get_HTMLBaseElement_target, set_HTMLBaseElement_target, "`attribute DOMString target; (getter)`", 598, 599 },
-    { CLASS_HTMLBodyElement, "a_link", get_HTMLBodyElement_a_link, set_HTMLBodyElement_a_link, "`attribute DOMString aLink; (getter)`", 600, 601 },
-    { CLASS_HTMLBodyElement, "background", get_HTMLBodyElement_background, set_HTMLBodyElement_background, "`attribute DOMString background; (getter)`", 602, 603 },
-    { CLASS_HTMLBodyElement, "bg_color", get_HTMLBodyElement_bg_color, set_HTMLBodyElement_bg_color, "`attribute DOMString bgColor; (getter)`", 604, 605 },
-    { CLASS_HTMLBodyElement, "link", get_HTMLBodyElement_link, set_HTMLBodyElement_link, "`attribute DOMString link; (getter)`", 606, 607 },
-    { CLASS_HTMLBodyElement, "text", get_HTMLBodyElement_text, set_HTMLBodyElement_text, "`attribute DOMString text; (getter)`", 608, 609 },
-    { CLASS_HTMLBodyElement, "v_link", get_HTMLBodyElement_v_link, set_HTMLBodyElement_v_link, "`attribute DOMString vLink; (getter)`", 610, 611 },
-    { CLASS_HTMLButtonElement, "disabled", get_HTMLButtonElement_disabled, set_HTMLButtonElement_disabled, "`attribute boolean disabled; (getter)`", 612, 613 },
-    { CLASS_HTMLButtonElement, "form", get_HTMLButtonElement_form, set_HTMLButtonElement_form, "`attribute HTMLFormElement? form; (getter)`", 614, 614 },
-    { CLASS_HTMLButtonElement, "form_action", get_HTMLButtonElement_form_action, set_HTMLButtonElement_form_action, "`attribute USVString formAction; (getter)`", 615, 616 },
-    { CLASS_HTMLButtonElement, "form_enctype", get_HTMLButtonElement_form_enctype, set_HTMLButtonElement_form_enctype, "`attribute DOMString formEnctype; (getter)`", 617, 618 },
-    { CLASS_HTMLButtonElement, "form_method", get_HTMLButtonElement_form_method, set_HTMLButtonElement_form_method, "`attribute DOMString formMethod; (getter)`", 619, 620 },
-    { CLASS_HTMLButtonElement, "type", get_HTMLButtonElement_type, set_HTMLButtonElement_type, "`attribute DOMString type; (getter)`", 621, 622 },
-    { CLASS_HTMLButtonElement, "form_no_validate", get_HTMLButtonElement_form_no_validate, set_HTMLButtonElement_form_no_validate, "`attribute boolean formNoValidate; (getter)`", 623, 624 },
-    { CLASS_HTMLButtonElement, "form_target", get_HTMLButtonElement_form_target, set_HTMLButtonElement_form_target, "`attribute DOMString formTarget; (getter)`", 625, 626 },
-    { CLASS_HTMLButtonElement, "name", get_HTMLButtonElement_name, set_HTMLButtonElement_name, "`attribute DOMString name; (getter)`", 627, 628 },
-    { CLASS_HTMLButtonElement, "value", get_HTMLButtonElement_value, set_HTMLButtonElement_value, "`attribute DOMString value; (getter)`", 629, 630 },
-    { CLASS_HTMLButtonElement, "command_for_element", get_HTMLButtonElement_command_for_element, set_HTMLButtonElement_command_for_element, "`attribute Element? commandForElement; (getter)`", 631, 631 },
-    { CLASS_HTMLButtonElement, "command", get_HTMLButtonElement_command, set_HTMLButtonElement_command, "`attribute DOMString command; (getter)`", 632, 633 },
-    { CLASS_HTMLButtonElement, "will_validate", get_HTMLButtonElement_will_validate, set_HTMLButtonElement_will_validate, "`attribute boolean willValidate; (getter)`", 634, 634 },
-    { CLASS_HTMLButtonElement, "validity", get_HTMLButtonElement_validity, set_HTMLButtonElement_validity, "`attribute ValidityState validity; (getter)`", 635, 635 },
-    { CLASS_HTMLButtonElement, "validation_message", get_HTMLButtonElement_validation_message, set_HTMLButtonElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 636, 636 },
-    { CLASS_HTMLButtonElement, "labels", get_HTMLButtonElement_labels, set_HTMLButtonElement_labels, "`attribute NodeList? labels; (getter)`", 640, 640 },
-    { CLASS_HTMLButtonElement, "popover_target_element", get_HTMLButtonElement_popover_target_element, set_HTMLButtonElement_popover_target_element, "`attribute Element? popoverTargetElement; (getter)`", 641, 641 },
-    { CLASS_HTMLButtonElement, "popover_target_action", get_HTMLButtonElement_popover_target_action, set_HTMLButtonElement_popover_target_action, "`attribute DOMString popoverTargetAction; (getter)`", 642, 643 },
-    { CLASS_HTMLDListElement, "compact", get_HTMLDListElement_compact, set_HTMLDListElement_compact, "`attribute boolean compact; (getter)`", 644, 645 },
-    { CLASS_HTMLDataElement, "value", get_HTMLDataElement_value, set_HTMLDataElement_value, "`attribute DOMString value; (getter)`", 646, 647 },
-    { CLASS_HTMLDataListElement, "options", get_HTMLDataListElement_options, set_HTMLDataListElement_options, "`attribute HTMLCollection options; (getter)`", 648, 648 },
-    { CLASS_HTMLDetailsElement, "name", get_HTMLDetailsElement_name, set_HTMLDetailsElement_name, "`attribute DOMString name; (getter)`", 649, 650 },
-    { CLASS_HTMLDetailsElement, "open", get_HTMLDetailsElement_open, set_HTMLDetailsElement_open, "`attribute boolean open; (getter)`", 651, 652 },
-    { CLASS_HTMLDirectoryElement, "compact", get_HTMLDirectoryElement_compact, set_HTMLDirectoryElement_compact, "`attribute boolean compact; (getter)`", 653, 654 },
-    { CLASS_HTMLDivElement, "align", get_HTMLDivElement_align, set_HTMLDivElement_align, "`attribute DOMString align; (getter)`", 655, 656 },
-    { CLASS_HTMLFieldSetElement, "disabled", get_HTMLFieldSetElement_disabled, set_HTMLFieldSetElement_disabled, "`attribute boolean disabled; (getter)`", 657, 658 },
-    { CLASS_HTMLFieldSetElement, "form", get_HTMLFieldSetElement_form, set_HTMLFieldSetElement_form, "`attribute HTMLFormElement? form; (getter)`", 659, 659 },
-    { CLASS_HTMLFieldSetElement, "name", get_HTMLFieldSetElement_name, set_HTMLFieldSetElement_name, "`attribute DOMString name; (getter)`", 660, 661 },
-    { CLASS_HTMLFieldSetElement, "type", get_HTMLFieldSetElement_type, set_HTMLFieldSetElement_type, "`attribute DOMString type; (getter)`", 662, 662 },
-    { CLASS_HTMLFieldSetElement, "elements", get_HTMLFieldSetElement_elements, set_HTMLFieldSetElement_elements, "`attribute HTMLCollection elements; (getter)`", 663, 663 },
-    { CLASS_HTMLFieldSetElement, "will_validate", get_HTMLFieldSetElement_will_validate, set_HTMLFieldSetElement_will_validate, "`attribute boolean willValidate; (getter)`", 664, 664 },
-    { CLASS_HTMLFieldSetElement, "validity", get_HTMLFieldSetElement_validity, set_HTMLFieldSetElement_validity, "`attribute ValidityState validity; (getter)`", 665, 665 },
-    { CLASS_HTMLFieldSetElement, "validation_message", get_HTMLFieldSetElement_validation_message, set_HTMLFieldSetElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 666, 666 },
-    { CLASS_HTMLFontElement, "color", get_HTMLFontElement_color, set_HTMLFontElement_color, "`attribute DOMString color; (getter)`", 670, 671 },
-    { CLASS_HTMLFontElement, "face", get_HTMLFontElement_face, set_HTMLFontElement_face, "`attribute DOMString face; (getter)`", 672, 673 },
-    { CLASS_HTMLFontElement, "size", get_HTMLFontElement_size, set_HTMLFontElement_size, "`attribute DOMString size; (getter)`", 674, 675 },
-    { CLASS_HTMLFormElement, "accept_charset", get_HTMLFormElement_accept_charset, set_HTMLFormElement_accept_charset, "`attribute DOMString acceptCharset; (getter)`", 677, 678 },
-    { CLASS_HTMLFormElement, "action", get_HTMLFormElement_action, set_HTMLFormElement_action, "`attribute USVString action; (getter)`", 679, 680 },
-    { CLASS_HTMLFormElement, "autocomplete", get_HTMLFormElement_autocomplete, set_HTMLFormElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 681, 682 },
-    { CLASS_HTMLFormElement, "enctype", get_HTMLFormElement_enctype, set_HTMLFormElement_enctype, "`attribute DOMString enctype; (getter)`", 683, 684 },
-    { CLASS_HTMLFormElement, "encoding", get_HTMLFormElement_encoding, set_HTMLFormElement_encoding, "`attribute DOMString encoding; (getter)`", 685, 686 },
-    { CLASS_HTMLFormElement, "method", get_HTMLFormElement_method, set_HTMLFormElement_method, "`attribute DOMString method; (getter)`", 687, 688 },
-    { CLASS_HTMLFormElement, "name", get_HTMLFormElement_name, set_HTMLFormElement_name, "`attribute DOMString name; (getter)`", 689, 690 },
-    { CLASS_HTMLFormElement, "no_validate", get_HTMLFormElement_no_validate, set_HTMLFormElement_no_validate, "`attribute boolean noValidate; (getter)`", 691, 692 },
-    { CLASS_HTMLFormElement, "target", get_HTMLFormElement_target, set_HTMLFormElement_target, "`attribute DOMString target; (getter)`", 693, 694 },
-    { CLASS_HTMLFormElement, "rel", get_HTMLFormElement_rel, set_HTMLFormElement_rel, "`attribute DOMString rel; (getter)`", 695, 696 },
-    { CLASS_HTMLFormElement, "rel_list", get_HTMLFormElement_rel_list, set_HTMLFormElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 697, 697 },
-    { CLASS_HTMLFormElement, "elements", get_HTMLFormElement_elements, set_HTMLFormElement_elements, "`attribute HTMLFormControlsCollection elements; (getter)`", 698, 698 },
-    { CLASS_HTMLFormElement, "length", get_HTMLFormElement_length, set_HTMLFormElement_length, "`attribute unsigned long length; (getter)`", 699, 699 },
-    { CLASS_HTMLHRElement, "align", get_HTMLHRElement_align, set_HTMLHRElement_align, "`attribute DOMString align; (getter)`", 706, 707 },
-    { CLASS_HTMLHRElement, "color", get_HTMLHRElement_color, set_HTMLHRElement_color, "`attribute DOMString color; (getter)`", 708, 709 },
-    { CLASS_HTMLHRElement, "no_shade", get_HTMLHRElement_no_shade, set_HTMLHRElement_no_shade, "`attribute boolean noShade; (getter)`", 710, 711 },
-    { CLASS_HTMLHRElement, "size", get_HTMLHRElement_size, set_HTMLHRElement_size, "`attribute DOMString size; (getter)`", 712, 713 },
-    { CLASS_HTMLHRElement, "width", get_HTMLHRElement_width, set_HTMLHRElement_width, "`attribute DOMString width; (getter)`", 714, 715 },
-    { CLASS_HTMLHeadingElement, "align", get_HTMLHeadingElement_align, set_HTMLHeadingElement_align, "`attribute DOMString align; (getter)`", 716, 717 },
-    { CLASS_HTMLHtmlElement, "version", get_HTMLHtmlElement_version, set_HTMLHtmlElement_version, "`attribute DOMString version; (getter)`", 718, 719 },
-    { CLASS_HTMLImageElement, "alt", get_HTMLImageElement_alt, set_HTMLImageElement_alt, "`attribute DOMString alt; (getter)`", 720, 721 },
-    { CLASS_HTMLImageElement, "src", get_HTMLImageElement_src, set_HTMLImageElement_src, "`attribute USVString src; (getter)`", 722, 723 },
-    { CLASS_HTMLImageElement, "srcset", get_HTMLImageElement_srcset, set_HTMLImageElement_srcset, "`attribute USVString srcset; (getter)`", 724, 725 },
-    { CLASS_HTMLImageElement, "sizes", get_HTMLImageElement_sizes, set_HTMLImageElement_sizes, "`attribute DOMString sizes; (getter)`", 726, 727 },
-    { CLASS_HTMLImageElement, "cross_origin", get_HTMLImageElement_cross_origin, set_HTMLImageElement_cross_origin, "`attribute DOMString? crossOrigin; (getter)`", 728, 729 },
-    { CLASS_HTMLImageElement, "use_map", get_HTMLImageElement_use_map, set_HTMLImageElement_use_map, "`attribute DOMString useMap; (getter)`", 730, 731 },
-    { CLASS_HTMLImageElement, "is_map", get_HTMLImageElement_is_map, set_HTMLImageElement_is_map, "`attribute boolean isMap; (getter)`", 732, 733 },
-    { CLASS_HTMLImageElement, "width", get_HTMLImageElement_width, set_HTMLImageElement_width, "`attribute unsigned long width; (getter)`", 734, 735 },
-    { CLASS_HTMLImageElement, "height", get_HTMLImageElement_height, set_HTMLImageElement_height, "`attribute unsigned long height; (getter)`", 736, 737 },
-    { CLASS_HTMLImageElement, "natural_height", get_HTMLImageElement_natural_height, set_HTMLImageElement_natural_height, "`attribute unsigned long naturalHeight; (getter)`", 738, 738 },
-    { CLASS_HTMLImageElement, "natural_width", get_HTMLImageElement_natural_width, set_HTMLImageElement_natural_width, "`attribute unsigned long naturalWidth; (getter)`", 739, 739 },
-    { CLASS_HTMLImageElement, "complete", get_HTMLImageElement_complete, set_HTMLImageElement_complete, "`attribute boolean complete; (getter)`", 740, 740 },
-    { CLASS_HTMLImageElement, "current_src", get_HTMLImageElement_current_src, set_HTMLImageElement_current_src, "`attribute USVString currentSrc; (getter)`", 741, 741 },
-    { CLASS_HTMLImageElement, "referrer_policy", get_HTMLImageElement_referrer_policy, set_HTMLImageElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 742, 743 },
-    { CLASS_HTMLImageElement, "decoding", get_HTMLImageElement_decoding, set_HTMLImageElement_decoding, "`attribute DOMString decoding; (getter)`", 744, 745 },
-    { CLASS_HTMLImageElement, "loading", get_HTMLImageElement_loading, set_HTMLImageElement_loading, "`attribute DOMString loading; (getter)`", 746, 747 },
-    { CLASS_HTMLImageElement, "name", get_HTMLImageElement_name, set_HTMLImageElement_name, "`attribute DOMString name; (getter)`", 748, 749 },
-    { CLASS_HTMLImageElement, "lowsrc", get_HTMLImageElement_lowsrc, set_HTMLImageElement_lowsrc, "`attribute USVString lowsrc; (getter)`", 750, 751 },
-    { CLASS_HTMLImageElement, "align", get_HTMLImageElement_align, set_HTMLImageElement_align, "`attribute DOMString align; (getter)`", 752, 753 },
-    { CLASS_HTMLImageElement, "hspace", get_HTMLImageElement_hspace, set_HTMLImageElement_hspace, "`attribute unsigned long hspace; (getter)`", 754, 755 },
-    { CLASS_HTMLImageElement, "vspace", get_HTMLImageElement_vspace, set_HTMLImageElement_vspace, "`attribute unsigned long vspace; (getter)`", 756, 757 },
-    { CLASS_HTMLImageElement, "long_desc", get_HTMLImageElement_long_desc, set_HTMLImageElement_long_desc, "`attribute USVString longDesc; (getter)`", 758, 759 },
-    { CLASS_HTMLImageElement, "border", get_HTMLImageElement_border, set_HTMLImageElement_border, "`attribute DOMString border; (getter)`", 760, 761 },
-    { CLASS_HTMLImageElement, "fetch_priority", get_HTMLImageElement_fetch_priority, set_HTMLImageElement_fetch_priority, "`attribute DOMString fetchPriority; (getter)`", 762, 763 },
-    { CLASS_HTMLImageElement, "x", get_HTMLImageElement_x, set_HTMLImageElement_x, "`attribute long x; (getter)`", 764, 764 },
-    { CLASS_HTMLImageElement, "y", get_HTMLImageElement_y, set_HTMLImageElement_y, "`attribute long y; (getter)`", 765, 765 },
-    { CLASS_HTMLInputElement, "accept", get_HTMLInputElement_accept, set_HTMLInputElement_accept, "`attribute DOMString accept; (getter)`", 766, 767 },
-    { CLASS_HTMLInputElement, "alpha", get_HTMLInputElement_alpha, set_HTMLInputElement_alpha, "`attribute boolean alpha; (getter)`", 768, 769 },
-    { CLASS_HTMLInputElement, "alt", get_HTMLInputElement_alt, set_HTMLInputElement_alt, "`attribute DOMString alt; (getter)`", 770, 771 },
-    { CLASS_HTMLInputElement, "autocomplete", get_HTMLInputElement_autocomplete, set_HTMLInputElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 772, 773 },
-    { CLASS_HTMLInputElement, "default_checked", get_HTMLInputElement_default_checked, set_HTMLInputElement_default_checked, "`attribute boolean defaultChecked; (getter)`", 774, 775 },
-    { CLASS_HTMLInputElement, "checked", get_HTMLInputElement_checked, set_HTMLInputElement_checked, "`attribute boolean checked; (getter)`", 776, 777 },
-    { CLASS_HTMLInputElement, "color_space", get_HTMLInputElement_color_space, set_HTMLInputElement_color_space, "`attribute DOMString colorSpace; (getter)`", 778, 779 },
-    { CLASS_HTMLInputElement, "dir_name", get_HTMLInputElement_dir_name, set_HTMLInputElement_dir_name, "`attribute DOMString dirName; (getter)`", 780, 781 },
-    { CLASS_HTMLInputElement, "disabled", get_HTMLInputElement_disabled, set_HTMLInputElement_disabled, "`attribute boolean disabled; (getter)`", 782, 783 },
-    { CLASS_HTMLInputElement, "form", get_HTMLInputElement_form, set_HTMLInputElement_form, "`attribute HTMLFormElement? form; (getter)`", 784, 784 },
-    { CLASS_HTMLInputElement, "form_action", get_HTMLInputElement_form_action, set_HTMLInputElement_form_action, "`attribute USVString formAction; (getter)`", 785, 786 },
-    { CLASS_HTMLInputElement, "form_enctype", get_HTMLInputElement_form_enctype, set_HTMLInputElement_form_enctype, "`attribute DOMString formEnctype; (getter)`", 787, 788 },
-    { CLASS_HTMLInputElement, "form_method", get_HTMLInputElement_form_method, set_HTMLInputElement_form_method, "`attribute DOMString formMethod; (getter)`", 789, 790 },
-    { CLASS_HTMLInputElement, "form_no_validate", get_HTMLInputElement_form_no_validate, set_HTMLInputElement_form_no_validate, "`attribute boolean formNoValidate; (getter)`", 791, 792 },
-    { CLASS_HTMLInputElement, "form_target", get_HTMLInputElement_form_target, set_HTMLInputElement_form_target, "`attribute DOMString formTarget; (getter)`", 793, 794 },
-    { CLASS_HTMLInputElement, "height", get_HTMLInputElement_height, set_HTMLInputElement_height, "`attribute unsigned long height; (getter)`", 795, 796 },
-    { CLASS_HTMLInputElement, "indeterminate", get_HTMLInputElement_indeterminate, set_HTMLInputElement_indeterminate, "`attribute boolean indeterminate; (getter)`", 797, 798 },
-    { CLASS_HTMLInputElement, "list", get_HTMLInputElement_list, set_HTMLInputElement_list, "`attribute HTMLElement? list; (getter)`", 799, 799 },
-    { CLASS_HTMLInputElement, "max", get_HTMLInputElement_max, set_HTMLInputElement_max, "`attribute DOMString max; (getter)`", 800, 801 },
-    { CLASS_HTMLInputElement, "min_length", get_HTMLInputElement_min_length, set_HTMLInputElement_min_length, "`attribute long minLength; (getter)`", 802, 803 },
-    { CLASS_HTMLInputElement, "max_length", get_HTMLInputElement_max_length, set_HTMLInputElement_max_length, "`attribute long maxLength; (getter)`", 804, 805 },
-    { CLASS_HTMLInputElement, "min", get_HTMLInputElement_min, set_HTMLInputElement_min, "`attribute DOMString min; (getter)`", 806, 807 },
-    { CLASS_HTMLInputElement, "multiple", get_HTMLInputElement_multiple, set_HTMLInputElement_multiple, "`attribute boolean multiple; (getter)`", 808, 809 },
-    { CLASS_HTMLInputElement, "name", get_HTMLInputElement_name, set_HTMLInputElement_name, "`attribute DOMString name; (getter)`", 810, 811 },
-    { CLASS_HTMLInputElement, "pattern", get_HTMLInputElement_pattern, set_HTMLInputElement_pattern, "`attribute DOMString pattern; (getter)`", 812, 813 },
-    { CLASS_HTMLInputElement, "placeholder", get_HTMLInputElement_placeholder, set_HTMLInputElement_placeholder, "`attribute DOMString placeholder; (getter)`", 814, 815 },
-    { CLASS_HTMLInputElement, "read_only", get_HTMLInputElement_read_only, set_HTMLInputElement_read_only, "`attribute boolean readOnly; (getter)`", 816, 817 },
-    { CLASS_HTMLInputElement, "required", get_HTMLInputElement_required, set_HTMLInputElement_required, "`attribute boolean required; (getter)`", 818, 819 },
-    { CLASS_HTMLInputElement, "size", get_HTMLInputElement_size, set_HTMLInputElement_size, "`attribute unsigned long size; (getter)`", 820, 821 },
-    { CLASS_HTMLInputElement, "src", get_HTMLInputElement_src, set_HTMLInputElement_src, "`attribute USVString src; (getter)`", 822, 823 },
-    { CLASS_HTMLInputElement, "step", get_HTMLInputElement_step, set_HTMLInputElement_step, "`attribute DOMString step; (getter)`", 824, 825 },
-    { CLASS_HTMLInputElement, "switch", get_HTMLInputElement_switch, set_HTMLInputElement_switch, "`attribute boolean switch; (getter)`", 826, 827 },
-    { CLASS_HTMLInputElement, "type", get_HTMLInputElement_type, set_HTMLInputElement_type, "`attribute DOMString type; (getter)`", 828, 829 },
-    { CLASS_HTMLInputElement, "default_value", get_HTMLInputElement_default_value, set_HTMLInputElement_default_value, "`attribute DOMString defaultValue; (getter)`", 830, 831 },
-    { CLASS_HTMLInputElement, "value", get_HTMLInputElement_value, set_HTMLInputElement_value, "`attribute DOMString value; (getter)`", 832, 833 },
-    { CLASS_HTMLInputElement, "value_as_number", get_HTMLInputElement_value_as_number, set_HTMLInputElement_value_as_number, "`attribute unrestricted double valueAsNumber; (getter)`", 834, 835 },
-    { CLASS_HTMLInputElement, "width", get_HTMLInputElement_width, set_HTMLInputElement_width, "`attribute unsigned long width; (getter)`", 836, 837 },
-    { CLASS_HTMLInputElement, "will_validate", get_HTMLInputElement_will_validate, set_HTMLInputElement_will_validate, "`attribute boolean willValidate; (getter)`", 840, 840 },
-    { CLASS_HTMLInputElement, "validity", get_HTMLInputElement_validity, set_HTMLInputElement_validity, "`attribute ValidityState validity; (getter)`", 841, 841 },
-    { CLASS_HTMLInputElement, "validation_message", get_HTMLInputElement_validation_message, set_HTMLInputElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 842, 842 },
-    { CLASS_HTMLInputElement, "labels", get_HTMLInputElement_labels, set_HTMLInputElement_labels, "`attribute NodeList? labels; (getter)`", 846, 846 },
-    { CLASS_HTMLInputElement, "selection_direction", get_HTMLInputElement_selection_direction, set_HTMLInputElement_selection_direction, "`attribute DOMString? selectionDirection; (getter)`", 848, 849 },
-    { CLASS_HTMLInputElement, "align", get_HTMLInputElement_align, set_HTMLInputElement_align, "`attribute DOMString align; (getter)`", 852, 853 },
-    { CLASS_HTMLInputElement, "use_map", get_HTMLInputElement_use_map, set_HTMLInputElement_use_map, "`attribute DOMString useMap; (getter)`", 854, 855 },
-    { CLASS_HTMLInputElement, "autofill_available", get_HTMLInputElement_autofill_available, set_HTMLInputElement_autofill_available, "`attribute boolean autofillAvailable; (getter)`", 856, 857 },
-    { CLASS_HTMLInputElement, "autofilled", get_HTMLInputElement_autofilled, set_HTMLInputElement_autofilled, "`attribute boolean autofilled; (getter)`", 858, 859 },
-    { CLASS_HTMLInputElement, "last_change_was_user_edit", get_HTMLInputElement_last_change_was_user_edit, set_HTMLInputElement_last_change_was_user_edit, "`attribute boolean lastChangeWasUserEdit; (getter)`", 860, 860 },
-    { CLASS_HTMLInputElement, "autofill_spellcheck", get_HTMLInputElement_autofill_spellcheck, set_HTMLInputElement_autofill_spellcheck, "`attribute boolean autofillSpellcheck; (getter)`", 861, 862 },
-    { CLASS_HTMLInputElement, "autofilled_and_obscured", get_HTMLInputElement_autofilled_and_obscured, set_HTMLInputElement_autofilled_and_obscured, "`attribute boolean autofilledAndObscured; (getter)`", 863, 864 },
-    { CLASS_HTMLInputElement, "autofilled_and_viewable", get_HTMLInputElement_autofilled_and_viewable, set_HTMLInputElement_autofilled_and_viewable, "`attribute boolean autofilledAndViewable; (getter)`", 865, 866 },
-    { CLASS_HTMLInputElement, "popover_target_element", get_HTMLInputElement_popover_target_element, set_HTMLInputElement_popover_target_element, "`attribute Element? popoverTargetElement; (getter)`", 867, 867 },
-    { CLASS_HTMLInputElement, "popover_target_action", get_HTMLInputElement_popover_target_action, set_HTMLInputElement_popover_target_action, "`attribute DOMString popoverTargetAction; (getter)`", 868, 869 },
-    { CLASS_HTMLLIElement, "type", get_HTMLLIElement_type, set_HTMLLIElement_type, "`attribute DOMString type; (getter)`", 870, 871 },
-    { CLASS_HTMLLIElement, "value", get_HTMLLIElement_value, set_HTMLLIElement_value, "`attribute long value; (getter)`", 872, 873 },
-    { CLASS_HTMLLabelElement, "form", get_HTMLLabelElement_form, set_HTMLLabelElement_form, "`attribute HTMLFormElement? form; (getter)`", 874, 874 },
-    { CLASS_HTMLLabelElement, "html_for", get_HTMLLabelElement_html_for, set_HTMLLabelElement_html_for, "`attribute DOMString htmlFor; (getter)`", 875, 876 },
-    { CLASS_HTMLLabelElement, "control", get_HTMLLabelElement_control, set_HTMLLabelElement_control, "`attribute HTMLElement? control; (getter)`", 877, 877 },
-    { CLASS_HTMLLegendElement, "form", get_HTMLLegendElement_form, set_HTMLLegendElement_form, "`attribute HTMLFormElement? form; (getter)`", 878, 878 },
-    { CLASS_HTMLLegendElement, "align", get_HTMLLegendElement_align, set_HTMLLegendElement_align, "`attribute DOMString align; (getter)`", 879, 880 },
-    { CLASS_HTMLLinkElement, "href", get_HTMLLinkElement_href, set_HTMLLinkElement_href, "`attribute USVString href; (getter)`", 881, 882 },
-    { CLASS_HTMLLinkElement, "cross_origin", get_HTMLLinkElement_cross_origin, set_HTMLLinkElement_cross_origin, "`attribute DOMString? crossOrigin; (getter)`", 883, 884 },
-    { CLASS_HTMLLinkElement, "rel", get_HTMLLinkElement_rel, set_HTMLLinkElement_rel, "`attribute DOMString rel; (getter)`", 885, 886 },
-    { CLASS_HTMLLinkElement, "as_", get_HTMLLinkElement_as_, set_HTMLLinkElement_as_, "`attribute DOMString as; (getter)`", 887, 888 },
-    { CLASS_HTMLLinkElement, "rel_list", get_HTMLLinkElement_rel_list, set_HTMLLinkElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 889, 889 },
-    { CLASS_HTMLLinkElement, "media", get_HTMLLinkElement_media, set_HTMLLinkElement_media, "`attribute DOMString media; (getter)`", 890, 891 },
-    { CLASS_HTMLLinkElement, "integrity", get_HTMLLinkElement_integrity, set_HTMLLinkElement_integrity, "`attribute DOMString integrity; (getter)`", 892, 893 },
-    { CLASS_HTMLLinkElement, "hreflang", get_HTMLLinkElement_hreflang, set_HTMLLinkElement_hreflang, "`attribute DOMString hreflang; (getter)`", 894, 895 },
-    { CLASS_HTMLLinkElement, "type", get_HTMLLinkElement_type, set_HTMLLinkElement_type, "`attribute DOMString type; (getter)`", 896, 897 },
-    { CLASS_HTMLLinkElement, "sizes", get_HTMLLinkElement_sizes, set_HTMLLinkElement_sizes, "`attribute DOMTokenList sizes; (getter)`", 898, 898 },
-    { CLASS_HTMLLinkElement, "image_srcset", get_HTMLLinkElement_image_srcset, set_HTMLLinkElement_image_srcset, "`attribute DOMString imageSrcset; (getter)`", 899, 900 },
-    { CLASS_HTMLLinkElement, "image_sizes", get_HTMLLinkElement_image_sizes, set_HTMLLinkElement_image_sizes, "`attribute DOMString imageSizes; (getter)`", 901, 902 },
-    { CLASS_HTMLLinkElement, "referrer_policy", get_HTMLLinkElement_referrer_policy, set_HTMLLinkElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 903, 904 },
-    { CLASS_HTMLLinkElement, "blocking", get_HTMLLinkElement_blocking, set_HTMLLinkElement_blocking, "`attribute DOMTokenList blocking; (getter)`", 905, 905 },
-    { CLASS_HTMLLinkElement, "disabled", get_HTMLLinkElement_disabled, set_HTMLLinkElement_disabled, "`attribute boolean disabled; (getter)`", 906, 907 },
-    { CLASS_HTMLLinkElement, "fetch_priority", get_HTMLLinkElement_fetch_priority, set_HTMLLinkElement_fetch_priority, "`attribute DOMString fetchPriority; (getter)`", 908, 909 },
-    { CLASS_HTMLLinkElement, "charset", get_HTMLLinkElement_charset, set_HTMLLinkElement_charset, "`attribute DOMString charset; (getter)`", 910, 911 },
-    { CLASS_HTMLLinkElement, "rev", get_HTMLLinkElement_rev, set_HTMLLinkElement_rev, "`attribute DOMString rev; (getter)`", 912, 913 },
-    { CLASS_HTMLLinkElement, "target", get_HTMLLinkElement_target, set_HTMLLinkElement_target, "`attribute DOMString target; (getter)`", 914, 915 },
-    { CLASS_HTMLLinkElement, "sheet", get_HTMLLinkElement_sheet, set_HTMLLinkElement_sheet, "`attribute CSSStyleSheet? sheet; (getter)`", 916, 916 },
-    { CLASS_HTMLMapElement, "areas", get_HTMLMapElement_areas, set_HTMLMapElement_areas, "`attribute HTMLCollection areas; (getter)`", 917, 917 },
-    { CLASS_HTMLMapElement, "name", get_HTMLMapElement_name, set_HTMLMapElement_name, "`attribute DOMString name; (getter)`", 918, 919 },
-    { CLASS_HTMLMenuElement, "compact", get_HTMLMenuElement_compact, set_HTMLMenuElement_compact, "`attribute boolean compact; (getter)`", 920, 921 },
-    { CLASS_HTMLMetaElement, "content", get_HTMLMetaElement_content, set_HTMLMetaElement_content, "`attribute DOMString content; (getter)`", 922, 923 },
-    { CLASS_HTMLMetaElement, "http_equiv", get_HTMLMetaElement_http_equiv, set_HTMLMetaElement_http_equiv, "`attribute DOMString httpEquiv; (getter)`", 924, 925 },
-    { CLASS_HTMLMetaElement, "media", get_HTMLMetaElement_media, set_HTMLMetaElement_media, "`attribute DOMString media; (getter)`", 926, 927 },
-    { CLASS_HTMLMetaElement, "name", get_HTMLMetaElement_name, set_HTMLMetaElement_name, "`attribute DOMString name; (getter)`", 928, 929 },
-    { CLASS_HTMLMetaElement, "scheme", get_HTMLMetaElement_scheme, set_HTMLMetaElement_scheme, "`attribute DOMString scheme; (getter)`", 930, 931 },
-    { CLASS_HTMLMeterElement, "value", get_HTMLMeterElement_value, set_HTMLMeterElement_value, "`attribute double value; (getter)`", 932, 933 },
-    { CLASS_HTMLMeterElement, "min", get_HTMLMeterElement_min, set_HTMLMeterElement_min, "`attribute double min; (getter)`", 934, 935 },
-    { CLASS_HTMLMeterElement, "max", get_HTMLMeterElement_max, set_HTMLMeterElement_max, "`attribute double max; (getter)`", 936, 937 },
-    { CLASS_HTMLMeterElement, "low", get_HTMLMeterElement_low, set_HTMLMeterElement_low, "`attribute double low; (getter)`", 938, 939 },
-    { CLASS_HTMLMeterElement, "high", get_HTMLMeterElement_high, set_HTMLMeterElement_high, "`attribute double high; (getter)`", 940, 941 },
-    { CLASS_HTMLMeterElement, "optimum", get_HTMLMeterElement_optimum, set_HTMLMeterElement_optimum, "`attribute double optimum; (getter)`", 942, 943 },
-    { CLASS_HTMLMeterElement, "labels", get_HTMLMeterElement_labels, set_HTMLMeterElement_labels, "`attribute NodeList? labels; (getter)`", 944, 944 },
-    { CLASS_HTMLModElement, "cite", get_HTMLModElement_cite, set_HTMLModElement_cite, "`attribute USVString cite; (getter)`", 945, 946 },
-    { CLASS_HTMLModElement, "date_time", get_HTMLModElement_date_time, set_HTMLModElement_date_time, "`attribute DOMString dateTime; (getter)`", 947, 948 },
-    { CLASS_HTMLOListElement, "compact", get_HTMLOListElement_compact, set_HTMLOListElement_compact, "`attribute boolean compact; (getter)`", 949, 950 },
-    { CLASS_HTMLOListElement, "start", get_HTMLOListElement_start, set_HTMLOListElement_start, "`attribute long start; (getter)`", 951, 952 },
-    { CLASS_HTMLOListElement, "reversed", get_HTMLOListElement_reversed, set_HTMLOListElement_reversed, "`attribute boolean reversed; (getter)`", 953, 954 },
-    { CLASS_HTMLOListElement, "type", get_HTMLOListElement_type, set_HTMLOListElement_type, "`attribute DOMString type; (getter)`", 955, 956 },
-    { CLASS_HTMLOptGroupElement, "disabled", get_HTMLOptGroupElement_disabled, set_HTMLOptGroupElement_disabled, "`attribute boolean disabled; (getter)`", 957, 958 },
-    { CLASS_HTMLOptGroupElement, "label", get_HTMLOptGroupElement_label, set_HTMLOptGroupElement_label, "`attribute DOMString label; (getter)`", 959, 960 },
-    { CLASS_HTMLOptionElement, "disabled", get_HTMLOptionElement_disabled, set_HTMLOptionElement_disabled, "`attribute boolean disabled; (getter)`", 961, 962 },
-    { CLASS_HTMLOptionElement, "form", get_HTMLOptionElement_form, set_HTMLOptionElement_form, "`attribute HTMLFormElement? form; (getter)`", 963, 963 },
-    { CLASS_HTMLOptionElement, "label", get_HTMLOptionElement_label, set_HTMLOptionElement_label, "`attribute DOMString label; (getter)`", 964, 965 },
-    { CLASS_HTMLOptionElement, "default_selected", get_HTMLOptionElement_default_selected, set_HTMLOptionElement_default_selected, "`attribute boolean defaultSelected; (getter)`", 966, 967 },
-    { CLASS_HTMLOptionElement, "selected", get_HTMLOptionElement_selected, set_HTMLOptionElement_selected, "`attribute boolean selected; (getter)`", 968, 969 },
-    { CLASS_HTMLOptionElement, "value", get_HTMLOptionElement_value, set_HTMLOptionElement_value, "`attribute DOMString value; (getter)`", 970, 971 },
-    { CLASS_HTMLOptionElement, "text", get_HTMLOptionElement_text, set_HTMLOptionElement_text, "`attribute DOMString text; (getter)`", 972, 973 },
-    { CLASS_HTMLOptionElement, "index", get_HTMLOptionElement_index, set_HTMLOptionElement_index, "`attribute long index; (getter)`", 974, 974 },
-    { CLASS_HTMLOptionsCollection, "length", get_HTMLOptionsCollection_length, set_HTMLOptionsCollection_length, "`attribute unsigned long length; (getter)`", 975, 976 },
-    { CLASS_HTMLOptionsCollection, "selected_index", get_HTMLOptionsCollection_selected_index, set_HTMLOptionsCollection_selected_index, "`attribute long selectedIndex; (getter)`", 979, 980 },
-    { CLASS_HTMLOutputElement, "html_for", get_HTMLOutputElement_html_for, set_HTMLOutputElement_html_for, "`attribute DOMTokenList htmlFor; (getter)`", 983, 983 },
-    { CLASS_HTMLOutputElement, "form", get_HTMLOutputElement_form, set_HTMLOutputElement_form, "`attribute HTMLFormElement? form; (getter)`", 984, 984 },
-    { CLASS_HTMLOutputElement, "name", get_HTMLOutputElement_name, set_HTMLOutputElement_name, "`attribute DOMString name; (getter)`", 985, 986 },
-    { CLASS_HTMLOutputElement, "type", get_HTMLOutputElement_type, set_HTMLOutputElement_type, "`attribute DOMString type; (getter)`", 987, 987 },
-    { CLASS_HTMLOutputElement, "default_value", get_HTMLOutputElement_default_value, set_HTMLOutputElement_default_value, "`attribute DOMString defaultValue; (getter)`", 988, 989 },
-    { CLASS_HTMLOutputElement, "value", get_HTMLOutputElement_value, set_HTMLOutputElement_value, "`attribute DOMString value; (getter)`", 990, 991 },
-    { CLASS_HTMLOutputElement, "will_validate", get_HTMLOutputElement_will_validate, set_HTMLOutputElement_will_validate, "`attribute boolean willValidate; (getter)`", 992, 992 },
-    { CLASS_HTMLOutputElement, "validity", get_HTMLOutputElement_validity, set_HTMLOutputElement_validity, "`attribute ValidityState validity; (getter)`", 993, 993 },
-    { CLASS_HTMLOutputElement, "validation_message", get_HTMLOutputElement_validation_message, set_HTMLOutputElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 994, 994 },
-    { CLASS_HTMLOutputElement, "labels", get_HTMLOutputElement_labels, set_HTMLOutputElement_labels, "`attribute NodeList? labels; (getter)`", 998, 998 },
-    { CLASS_HTMLParagraphElement, "align", get_HTMLParagraphElement_align, set_HTMLParagraphElement_align, "`attribute DOMString align; (getter)`", 999, 1000 },
-    { CLASS_HTMLPreElement, "width", get_HTMLPreElement_width, set_HTMLPreElement_width, "`attribute long width; (getter)`", 1001, 1002 },
-    { CLASS_HTMLProgressElement, "value", get_HTMLProgressElement_value, set_HTMLProgressElement_value, "`attribute double value; (getter)`", 1003, 1004 },
-    { CLASS_HTMLProgressElement, "max", get_HTMLProgressElement_max, set_HTMLProgressElement_max, "`attribute double max; (getter)`", 1005, 1006 },
-    { CLASS_HTMLProgressElement, "position", get_HTMLProgressElement_position, set_HTMLProgressElement_position, "`attribute double position; (getter)`", 1007, 1007 },
-    { CLASS_HTMLProgressElement, "labels", get_HTMLProgressElement_labels, set_HTMLProgressElement_labels, "`attribute NodeList? labels; (getter)`", 1008, 1008 },
-    { CLASS_HTMLQuoteElement, "cite", get_HTMLQuoteElement_cite, set_HTMLQuoteElement_cite, "`attribute USVString cite; (getter)`", 1009, 1010 },
-    { CLASS_HTMLScriptElement, "text", get_HTMLScriptElement_text, set_HTMLScriptElement_text, "`attribute (TrustedScript or DOMString) text; (getter)`", 1011, 1012 },
-    { CLASS_HTMLScriptElement, "inner_text", get_HTMLScriptElement_inner_text, set_HTMLScriptElement_inner_text, "`attribute (TrustedScript or DOMString) innerText; (getter)`", 1013, 1014 },
-    { CLASS_HTMLScriptElement, "text_content", get_HTMLScriptElement_text_content, set_HTMLScriptElement_text_content, "`attribute (TrustedScript or DOMString)? textContent; (getter)`", 1015, 1016 },
-    { CLASS_HTMLScriptElement, "html_for", get_HTMLScriptElement_html_for, set_HTMLScriptElement_html_for, "`attribute DOMString htmlFor; (getter)`", 1017, 1018 },
-    { CLASS_HTMLScriptElement, "event", get_HTMLScriptElement_event, set_HTMLScriptElement_event, "`attribute DOMString event; (getter)`", 1019, 1020 },
-    { CLASS_HTMLScriptElement, "charset", get_HTMLScriptElement_charset, set_HTMLScriptElement_charset, "`attribute DOMString charset; (getter)`", 1021, 1022 },
-    { CLASS_HTMLScriptElement, "defer", get_HTMLScriptElement_defer, set_HTMLScriptElement_defer, "`attribute boolean defer; (getter)`", 1023, 1024 },
-    { CLASS_HTMLScriptElement, "type", get_HTMLScriptElement_type, set_HTMLScriptElement_type, "`attribute DOMString type; (getter)`", 1025, 1026 },
-    { CLASS_HTMLScriptElement, "no_module", get_HTMLScriptElement_no_module, set_HTMLScriptElement_no_module, "`attribute boolean noModule; (getter)`", 1027, 1028 },
-    { CLASS_HTMLScriptElement, "integrity", get_HTMLScriptElement_integrity, set_HTMLScriptElement_integrity, "`attribute DOMString integrity; (getter)`", 1029, 1030 },
-    { CLASS_HTMLSelectElement, "autocomplete", get_HTMLSelectElement_autocomplete, set_HTMLSelectElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 1031, 1032 },
-    { CLASS_HTMLSelectElement, "disabled", get_HTMLSelectElement_disabled, set_HTMLSelectElement_disabled, "`attribute boolean disabled; (getter)`", 1033, 1034 },
-    { CLASS_HTMLSelectElement, "form", get_HTMLSelectElement_form, set_HTMLSelectElement_form, "`attribute HTMLFormElement? form; (getter)`", 1035, 1035 },
-    { CLASS_HTMLSelectElement, "multiple", get_HTMLSelectElement_multiple, set_HTMLSelectElement_multiple, "`attribute boolean multiple; (getter)`", 1036, 1037 },
-    { CLASS_HTMLSelectElement, "name", get_HTMLSelectElement_name, set_HTMLSelectElement_name, "`attribute DOMString name; (getter)`", 1038, 1039 },
-    { CLASS_HTMLSelectElement, "required", get_HTMLSelectElement_required, set_HTMLSelectElement_required, "`attribute boolean required; (getter)`", 1040, 1041 },
-    { CLASS_HTMLSelectElement, "size", get_HTMLSelectElement_size, set_HTMLSelectElement_size, "`attribute unsigned long size; (getter)`", 1042, 1043 },
-    { CLASS_HTMLSelectElement, "type", get_HTMLSelectElement_type, set_HTMLSelectElement_type, "`attribute DOMString type; (getter)`", 1044, 1044 },
-    { CLASS_HTMLSelectElement, "options", get_HTMLSelectElement_options, set_HTMLSelectElement_options, "`attribute HTMLOptionsCollection options; (getter)`", 1045, 1045 },
-    { CLASS_HTMLSelectElement, "length", get_HTMLSelectElement_length, set_HTMLSelectElement_length, "`attribute unsigned long length; (getter)`", 1046, 1047 },
-    { CLASS_HTMLSelectElement, "selected_options", get_HTMLSelectElement_selected_options, set_HTMLSelectElement_selected_options, "`attribute HTMLCollection selectedOptions; (getter)`", 1051, 1051 },
-    { CLASS_HTMLSelectElement, "selected_index", get_HTMLSelectElement_selected_index, set_HTMLSelectElement_selected_index, "`attribute long selectedIndex; (getter)`", 1052, 1053 },
-    { CLASS_HTMLSelectElement, "value", get_HTMLSelectElement_value, set_HTMLSelectElement_value, "`attribute DOMString value; (getter)`", 1054, 1055 },
-    { CLASS_HTMLSelectElement, "will_validate", get_HTMLSelectElement_will_validate, set_HTMLSelectElement_will_validate, "`attribute boolean willValidate; (getter)`", 1056, 1056 },
-    { CLASS_HTMLSelectElement, "validity", get_HTMLSelectElement_validity, set_HTMLSelectElement_validity, "`attribute ValidityState validity; (getter)`", 1057, 1057 },
-    { CLASS_HTMLSelectElement, "validation_message", get_HTMLSelectElement_validation_message, set_HTMLSelectElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 1058, 1058 },
-    { CLASS_HTMLSelectElement, "labels", get_HTMLSelectElement_labels, set_HTMLSelectElement_labels, "`attribute NodeList? labels; (getter)`", 1063, 1063 },
-    { CLASS_HTMLSlotElement, "name", get_HTMLSlotElement_name, set_HTMLSlotElement_name, "`attribute DOMString name; (getter)`", 1064, 1065 },
-    { CLASS_HTMLSourceElement, "src", get_HTMLSourceElement_src, set_HTMLSourceElement_src, "`attribute USVString src; (getter)`", 1066, 1067 },
-    { CLASS_HTMLSourceElement, "type", get_HTMLSourceElement_type, set_HTMLSourceElement_type, "`attribute DOMString type; (getter)`", 1068, 1069 },
-    { CLASS_HTMLSourceElement, "srcset", get_HTMLSourceElement_srcset, set_HTMLSourceElement_srcset, "`attribute USVString srcset; (getter)`", 1070, 1071 },
-    { CLASS_HTMLSourceElement, "sizes", get_HTMLSourceElement_sizes, set_HTMLSourceElement_sizes, "`attribute DOMString sizes; (getter)`", 1072, 1073 },
-    { CLASS_HTMLSourceElement, "media", get_HTMLSourceElement_media, set_HTMLSourceElement_media, "`attribute DOMString media; (getter)`", 1074, 1075 },
-    { CLASS_HTMLSourceElement, "width", get_HTMLSourceElement_width, set_HTMLSourceElement_width, "`attribute unsigned long width; (getter)`", 1076, 1077 },
-    { CLASS_HTMLSourceElement, "height", get_HTMLSourceElement_height, set_HTMLSourceElement_height, "`attribute unsigned long height; (getter)`", 1078, 1079 },
-    { CLASS_HTMLStyleElement, "disabled", get_HTMLStyleElement_disabled, set_HTMLStyleElement_disabled, "`attribute boolean disabled; (getter)`", 1080, 1081 },
-    { CLASS_HTMLStyleElement, "media", get_HTMLStyleElement_media, set_HTMLStyleElement_media, "`attribute DOMString media; (getter)`", 1082, 1083 },
-    { CLASS_HTMLStyleElement, "type", get_HTMLStyleElement_type, set_HTMLStyleElement_type, "`attribute DOMString type; (getter)`", 1084, 1085 },
-    { CLASS_HTMLStyleElement, "blocking", get_HTMLStyleElement_blocking, set_HTMLStyleElement_blocking, "`attribute DOMTokenList blocking; (getter)`", 1086, 1086 },
-    { CLASS_HTMLStyleElement, "sheet", get_HTMLStyleElement_sheet, set_HTMLStyleElement_sheet, "`attribute CSSStyleSheet? sheet; (getter)`", 1087, 1087 },
-    { CLASS_HTMLTableCaptionElement, "align", get_HTMLTableCaptionElement_align, set_HTMLTableCaptionElement_align, "`attribute DOMString align; (getter)`", 1088, 1089 },
-    { CLASS_HTMLTableCellElement, "cell_index", get_HTMLTableCellElement_cell_index, set_HTMLTableCellElement_cell_index, "`attribute long cellIndex; (getter)`", 1090, 1090 },
-    { CLASS_HTMLTableCellElement, "align", get_HTMLTableCellElement_align, set_HTMLTableCellElement_align, "`attribute DOMString align; (getter)`", 1091, 1092 },
-    { CLASS_HTMLTableCellElement, "axis", get_HTMLTableCellElement_axis, set_HTMLTableCellElement_axis, "`attribute DOMString axis; (getter)`", 1093, 1094 },
-    { CLASS_HTMLTableCellElement, "bg_color", get_HTMLTableCellElement_bg_color, set_HTMLTableCellElement_bg_color, "`attribute DOMString bgColor; (getter)`", 1095, 1096 },
-    { CLASS_HTMLTableCellElement, "ch", get_HTMLTableCellElement_ch, set_HTMLTableCellElement_ch, "`attribute DOMString ch; (getter)`", 1097, 1098 },
-    { CLASS_HTMLTableCellElement, "ch_off", get_HTMLTableCellElement_ch_off, set_HTMLTableCellElement_ch_off, "`attribute DOMString chOff; (getter)`", 1099, 1100 },
-    { CLASS_HTMLTableCellElement, "col_span", get_HTMLTableCellElement_col_span, set_HTMLTableCellElement_col_span, "`attribute unsigned long colSpan; (getter)`", 1101, 1102 },
-    { CLASS_HTMLTableCellElement, "row_span", get_HTMLTableCellElement_row_span, set_HTMLTableCellElement_row_span, "`attribute unsigned long rowSpan; (getter)`", 1103, 1104 },
-    { CLASS_HTMLTableCellElement, "headers", get_HTMLTableCellElement_headers, set_HTMLTableCellElement_headers, "`attribute DOMString headers; (getter)`", 1105, 1106 },
-    { CLASS_HTMLTableCellElement, "height", get_HTMLTableCellElement_height, set_HTMLTableCellElement_height, "`attribute DOMString height; (getter)`", 1107, 1108 },
-    { CLASS_HTMLTableCellElement, "no_wrap", get_HTMLTableCellElement_no_wrap, set_HTMLTableCellElement_no_wrap, "`attribute boolean noWrap; (getter)`", 1109, 1110 },
-    { CLASS_HTMLTableCellElement, "v_align", get_HTMLTableCellElement_v_align, set_HTMLTableCellElement_v_align, "`attribute DOMString vAlign; (getter)`", 1111, 1112 },
-    { CLASS_HTMLTableCellElement, "width", get_HTMLTableCellElement_width, set_HTMLTableCellElement_width, "`attribute DOMString width; (getter)`", 1113, 1114 },
-    { CLASS_HTMLTableCellElement, "abbr", get_HTMLTableCellElement_abbr, set_HTMLTableCellElement_abbr, "`attribute DOMString abbr; (getter)`", 1115, 1116 },
-    { CLASS_HTMLTableCellElement, "scope", get_HTMLTableCellElement_scope, set_HTMLTableCellElement_scope, "`attribute DOMString scope; (getter)`", 1117, 1118 },
-    { CLASS_HTMLTableColElement, "align", get_HTMLTableColElement_align, set_HTMLTableColElement_align, "`attribute DOMString align; (getter)`", 1119, 1120 },
-    { CLASS_HTMLTableColElement, "ch", get_HTMLTableColElement_ch, set_HTMLTableColElement_ch, "`attribute DOMString ch; (getter)`", 1121, 1122 },
-    { CLASS_HTMLTableColElement, "ch_off", get_HTMLTableColElement_ch_off, set_HTMLTableColElement_ch_off, "`attribute DOMString chOff; (getter)`", 1123, 1124 },
-    { CLASS_HTMLTableColElement, "span", get_HTMLTableColElement_span, set_HTMLTableColElement_span, "`attribute unsigned long span; (getter)`", 1125, 1126 },
-    { CLASS_HTMLTableColElement, "v_align", get_HTMLTableColElement_v_align, set_HTMLTableColElement_v_align, "`attribute DOMString vAlign; (getter)`", 1127, 1128 },
-    { CLASS_HTMLTableColElement, "width", get_HTMLTableColElement_width, set_HTMLTableColElement_width, "`attribute DOMString width; (getter)`", 1129, 1130 },
-    { CLASS_HTMLTableElement, "caption", get_HTMLTableElement_caption, set_HTMLTableElement_caption, "`attribute HTMLTableCaptionElement? caption; (getter)`", 1131, 1131 },
-    { CLASS_HTMLTableElement, "t_head", get_HTMLTableElement_t_head, set_HTMLTableElement_t_head, "`attribute HTMLTableSectionElement? tHead; (getter)`", 1134, 1134 },
-    { CLASS_HTMLTableElement, "t_foot", get_HTMLTableElement_t_foot, set_HTMLTableElement_t_foot, "`attribute HTMLTableSectionElement? tFoot; (getter)`", 1137, 1137 },
-    { CLASS_HTMLTableElement, "t_bodies", get_HTMLTableElement_t_bodies, set_HTMLTableElement_t_bodies, "`attribute HTMLCollection tBodies; (getter)`", 1140, 1140 },
-    { CLASS_HTMLTableElement, "rows", get_HTMLTableElement_rows, set_HTMLTableElement_rows, "`attribute HTMLCollection rows; (getter)`", 1142, 1142 },
-    { CLASS_HTMLTableElement, "align", get_HTMLTableElement_align, set_HTMLTableElement_align, "`attribute DOMString align; (getter)`", 1145, 1146 },
-    { CLASS_HTMLTableElement, "border", get_HTMLTableElement_border, set_HTMLTableElement_border, "`attribute DOMString border; (getter)`", 1147, 1148 },
-    { CLASS_HTMLTableElement, "frame", get_HTMLTableElement_frame, set_HTMLTableElement_frame, "`attribute DOMString frame; (getter)`", 1149, 1150 },
-    { CLASS_HTMLTableElement, "rules", get_HTMLTableElement_rules, set_HTMLTableElement_rules, "`attribute DOMString rules; (getter)`", 1151, 1152 },
-    { CLASS_HTMLTableElement, "summary", get_HTMLTableElement_summary, set_HTMLTableElement_summary, "`attribute DOMString summary; (getter)`", 1153, 1154 },
-    { CLASS_HTMLTableElement, "width", get_HTMLTableElement_width, set_HTMLTableElement_width, "`attribute DOMString width; (getter)`", 1155, 1156 },
-    { CLASS_HTMLTableElement, "bg_color", get_HTMLTableElement_bg_color, set_HTMLTableElement_bg_color, "`attribute DOMString bgColor; (getter)`", 1157, 1158 },
-    { CLASS_HTMLTableElement, "cell_padding", get_HTMLTableElement_cell_padding, set_HTMLTableElement_cell_padding, "`attribute DOMString cellPadding; (getter)`", 1159, 1160 },
-    { CLASS_HTMLTableElement, "cell_spacing", get_HTMLTableElement_cell_spacing, set_HTMLTableElement_cell_spacing, "`attribute DOMString cellSpacing; (getter)`", 1161, 1162 },
-    { CLASS_HTMLTableRowElement, "row_index", get_HTMLTableRowElement_row_index, set_HTMLTableRowElement_row_index, "`attribute long rowIndex; (getter)`", 1163, 1163 },
-    { CLASS_HTMLTableRowElement, "section_row_index", get_HTMLTableRowElement_section_row_index, set_HTMLTableRowElement_section_row_index, "`attribute long sectionRowIndex; (getter)`", 1164, 1164 },
-    { CLASS_HTMLTableRowElement, "cells", get_HTMLTableRowElement_cells, set_HTMLTableRowElement_cells, "`attribute HTMLCollection cells; (getter)`", 1165, 1165 },
-    { CLASS_HTMLTableRowElement, "align", get_HTMLTableRowElement_align, set_HTMLTableRowElement_align, "`attribute DOMString align; (getter)`", 1166, 1167 },
-    { CLASS_HTMLTableRowElement, "bg_color", get_HTMLTableRowElement_bg_color, set_HTMLTableRowElement_bg_color, "`attribute DOMString bgColor; (getter)`", 1168, 1169 },
-    { CLASS_HTMLTableRowElement, "ch", get_HTMLTableRowElement_ch, set_HTMLTableRowElement_ch, "`attribute DOMString ch; (getter)`", 1170, 1171 },
-    { CLASS_HTMLTableRowElement, "ch_off", get_HTMLTableRowElement_ch_off, set_HTMLTableRowElement_ch_off, "`attribute DOMString chOff; (getter)`", 1172, 1173 },
-    { CLASS_HTMLTableRowElement, "v_align", get_HTMLTableRowElement_v_align, set_HTMLTableRowElement_v_align, "`attribute DOMString vAlign; (getter)`", 1174, 1175 },
-    { CLASS_HTMLTableSectionElement, "rows", get_HTMLTableSectionElement_rows, set_HTMLTableSectionElement_rows, "`attribute HTMLCollection rows; (getter)`", 1178, 1178 },
-    { CLASS_HTMLTableSectionElement, "align", get_HTMLTableSectionElement_align, set_HTMLTableSectionElement_align, "`attribute DOMString align; (getter)`", 1181, 1182 },
-    { CLASS_HTMLTableSectionElement, "ch", get_HTMLTableSectionElement_ch, set_HTMLTableSectionElement_ch, "`attribute DOMString ch; (getter)`", 1183, 1184 },
-    { CLASS_HTMLTableSectionElement, "ch_off", get_HTMLTableSectionElement_ch_off, set_HTMLTableSectionElement_ch_off, "`attribute DOMString chOff; (getter)`", 1185, 1186 },
-    { CLASS_HTMLTableSectionElement, "v_align", get_HTMLTableSectionElement_v_align, set_HTMLTableSectionElement_v_align, "`attribute DOMString vAlign; (getter)`", 1187, 1188 },
-    { CLASS_HTMLTemplateElement, "content", get_HTMLTemplateElement_content, set_HTMLTemplateElement_content, "`attribute DocumentFragment content; (getter)`", 1189, 1189 },
-    { CLASS_HTMLTemplateElement, "shadow_root_mode", get_HTMLTemplateElement_shadow_root_mode, set_HTMLTemplateElement_shadow_root_mode, "`attribute DOMString shadowRootMode; (getter)`", 1190, 1191 },
-    { CLASS_HTMLTemplateElement, "shadow_root_delegates_focus", get_HTMLTemplateElement_shadow_root_delegates_focus, set_HTMLTemplateElement_shadow_root_delegates_focus, "`attribute boolean shadowRootDelegatesFocus; (getter)`", 1192, 1193 },
-    { CLASS_HTMLTemplateElement, "shadow_root_slot_assignment", get_HTMLTemplateElement_shadow_root_slot_assignment, set_HTMLTemplateElement_shadow_root_slot_assignment, "`attribute DOMString shadowRootSlotAssignment; (getter)`", 1194, 1195 },
-    { CLASS_HTMLTemplateElement, "shadow_root_clonable", get_HTMLTemplateElement_shadow_root_clonable, set_HTMLTemplateElement_shadow_root_clonable, "`attribute boolean shadowRootClonable; (getter)`", 1196, 1197 },
-    { CLASS_HTMLTemplateElement, "shadow_root_serializable", get_HTMLTemplateElement_shadow_root_serializable, set_HTMLTemplateElement_shadow_root_serializable, "`attribute boolean shadowRootSerializable; (getter)`", 1198, 1199 },
-    { CLASS_HTMLTemplateElement, "shadow_root_custom_element_registry", get_HTMLTemplateElement_shadow_root_custom_element_registry, set_HTMLTemplateElement_shadow_root_custom_element_registry, "`attribute DOMString shadowRootCustomElementRegistry; (getter)`", 1200, 1201 },
-    { CLASS_HTMLTemplateElement, "shadow_root_reference_target", get_HTMLTemplateElement_shadow_root_reference_target, set_HTMLTemplateElement_shadow_root_reference_target, "`attribute DOMString shadowRootReferenceTarget; (getter)`", 1202, 1203 },
-    { CLASS_HTMLTextAreaElement, "dir_name", get_HTMLTextAreaElement_dir_name, set_HTMLTextAreaElement_dir_name, "`attribute DOMString dirName; (getter)`", 1204, 1205 },
-    { CLASS_HTMLTextAreaElement, "disabled", get_HTMLTextAreaElement_disabled, set_HTMLTextAreaElement_disabled, "`attribute boolean disabled; (getter)`", 1206, 1207 },
-    { CLASS_HTMLTextAreaElement, "form", get_HTMLTextAreaElement_form, set_HTMLTextAreaElement_form, "`attribute HTMLFormElement? form; (getter)`", 1208, 1208 },
-    { CLASS_HTMLTextAreaElement, "min_length", get_HTMLTextAreaElement_min_length, set_HTMLTextAreaElement_min_length, "`attribute long minLength; (getter)`", 1209, 1210 },
-    { CLASS_HTMLTextAreaElement, "max_length", get_HTMLTextAreaElement_max_length, set_HTMLTextAreaElement_max_length, "`attribute long maxLength; (getter)`", 1211, 1212 },
-    { CLASS_HTMLTextAreaElement, "name", get_HTMLTextAreaElement_name, set_HTMLTextAreaElement_name, "`attribute DOMString name; (getter)`", 1213, 1214 },
-    { CLASS_HTMLTextAreaElement, "placeholder", get_HTMLTextAreaElement_placeholder, set_HTMLTextAreaElement_placeholder, "`attribute DOMString placeholder; (getter)`", 1215, 1216 },
-    { CLASS_HTMLTextAreaElement, "read_only", get_HTMLTextAreaElement_read_only, set_HTMLTextAreaElement_read_only, "`attribute boolean readOnly; (getter)`", 1217, 1218 },
-    { CLASS_HTMLTextAreaElement, "required", get_HTMLTextAreaElement_required, set_HTMLTextAreaElement_required, "`attribute boolean required; (getter)`", 1219, 1220 },
-    { CLASS_HTMLTextAreaElement, "rows", get_HTMLTextAreaElement_rows, set_HTMLTextAreaElement_rows, "`attribute unsigned long rows; (getter)`", 1221, 1222 },
-    { CLASS_HTMLTextAreaElement, "cols", get_HTMLTextAreaElement_cols, set_HTMLTextAreaElement_cols, "`attribute unsigned long cols; (getter)`", 1223, 1224 },
-    { CLASS_HTMLTextAreaElement, "wrap", get_HTMLTextAreaElement_wrap, set_HTMLTextAreaElement_wrap, "`attribute DOMString wrap; (getter)`", 1225, 1226 },
-    { CLASS_HTMLTextAreaElement, "type", get_HTMLTextAreaElement_type, set_HTMLTextAreaElement_type, "`attribute DOMString type; (getter)`", 1227, 1227 },
-    { CLASS_HTMLTextAreaElement, "default_value", get_HTMLTextAreaElement_default_value, set_HTMLTextAreaElement_default_value, "`attribute DOMString defaultValue; (getter)`", 1228, 1229 },
-    { CLASS_HTMLTextAreaElement, "value", get_HTMLTextAreaElement_value, set_HTMLTextAreaElement_value, "`attribute DOMString value; (getter)`", 1230, 1231 },
-    { CLASS_HTMLTextAreaElement, "text_length", get_HTMLTextAreaElement_text_length, set_HTMLTextAreaElement_text_length, "`attribute unsigned long textLength; (getter)`", 1232, 1232 },
-    { CLASS_HTMLTextAreaElement, "will_validate", get_HTMLTextAreaElement_will_validate, set_HTMLTextAreaElement_will_validate, "`attribute boolean willValidate; (getter)`", 1233, 1233 },
-    { CLASS_HTMLTextAreaElement, "validity", get_HTMLTextAreaElement_validity, set_HTMLTextAreaElement_validity, "`attribute ValidityState validity; (getter)`", 1234, 1234 },
-    { CLASS_HTMLTextAreaElement, "validation_message", get_HTMLTextAreaElement_validation_message, set_HTMLTextAreaElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 1235, 1235 },
-    { CLASS_HTMLTextAreaElement, "labels", get_HTMLTextAreaElement_labels, set_HTMLTextAreaElement_labels, "`attribute NodeList? labels; (getter)`", 1239, 1239 },
-    { CLASS_HTMLTextAreaElement, "selection_start", get_HTMLTextAreaElement_selection_start, set_HTMLTextAreaElement_selection_start, "`attribute unsigned long selectionStart; (getter)`", 1241, 1242 },
-    { CLASS_HTMLTextAreaElement, "selection_end", get_HTMLTextAreaElement_selection_end, set_HTMLTextAreaElement_selection_end, "`attribute unsigned long selectionEnd; (getter)`", 1243, 1244 },
-    { CLASS_HTMLTextAreaElement, "selection_direction", get_HTMLTextAreaElement_selection_direction, set_HTMLTextAreaElement_selection_direction, "`attribute DOMString selectionDirection; (getter)`", 1245, 1246 },
-    { CLASS_HTMLTextAreaElement, "autocomplete", get_HTMLTextAreaElement_autocomplete, set_HTMLTextAreaElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 1248, 1249 },
-    { CLASS_HTMLTextAreaElement, "last_change_was_user_edit", get_HTMLTextAreaElement_last_change_was_user_edit, set_HTMLTextAreaElement_last_change_was_user_edit, "`attribute boolean lastChangeWasUserEdit; (getter)`", 1250, 1250 },
-    { CLASS_HTMLTimeElement, "date_time", get_HTMLTimeElement_date_time, set_HTMLTimeElement_date_time, "`attribute DOMString dateTime; (getter)`", 1251, 1252 },
-    { CLASS_HTMLTitleElement, "text", get_HTMLTitleElement_text, set_HTMLTitleElement_text, "`attribute DOMString text; (getter)`", 1253, 1254 },
-    { CLASS_HTMLUListElement, "compact", get_HTMLUListElement_compact, set_HTMLUListElement_compact, "`attribute boolean compact; (getter)`", 1255, 1256 },
-    { CLASS_HTMLUListElement, "type", get_HTMLUListElement_type, set_HTMLUListElement_type, "`attribute DOMString type; (getter)`", 1257, 1258 },
-    { CLASS_RadioNodeList, "value", get_RadioNodeList_value, set_RadioNodeList_value, "`attribute DOMString value; (getter)`", 1259, 1260 },
-    { CLASS_SubmitEvent, "submitter", get_SubmitEvent_submitter, set_SubmitEvent_submitter, "`attribute HTMLElement? submitter; (getter)`", 1261, 1261 },
-    { CLASS_ToggleEvent, "old_state", get_ToggleEvent_old_state, set_ToggleEvent_old_state, "`attribute DOMString oldState; (getter)`", 1262, 1262 },
-    { CLASS_ToggleEvent, "new_state", get_ToggleEvent_new_state, set_ToggleEvent_new_state, "`attribute DOMString newState; (getter)`", 1263, 1263 },
-    { CLASS_ToggleEvent, "source", get_ToggleEvent_source, set_ToggleEvent_source, "`attribute Element? source; (getter)`", 1264, 1264 },
-    { CLASS_ValidityState, "value_missing", get_ValidityState_value_missing, set_ValidityState_value_missing, "`attribute boolean valueMissing; (getter)`", 1265, 1265 },
-    { CLASS_ValidityState, "type_mismatch", get_ValidityState_type_mismatch, set_ValidityState_type_mismatch, "`attribute boolean typeMismatch; (getter)`", 1266, 1266 },
-    { CLASS_ValidityState, "pattern_mismatch", get_ValidityState_pattern_mismatch, set_ValidityState_pattern_mismatch, "`attribute boolean patternMismatch; (getter)`", 1267, 1267 },
-    { CLASS_ValidityState, "too_short", get_ValidityState_too_short, set_ValidityState_too_short, "`attribute boolean tooShort; (getter)`", 1268, 1268 },
-    { CLASS_ValidityState, "too_long", get_ValidityState_too_long, set_ValidityState_too_long, "`attribute boolean tooLong; (getter)`", 1269, 1269 },
-    { CLASS_ValidityState, "range_underflow", get_ValidityState_range_underflow, set_ValidityState_range_underflow, "`attribute boolean rangeUnderflow; (getter)`", 1270, 1270 },
-    { CLASS_ValidityState, "range_overflow", get_ValidityState_range_overflow, set_ValidityState_range_overflow, "`attribute boolean rangeOverflow; (getter)`", 1271, 1271 },
-    { CLASS_ValidityState, "step_mismatch", get_ValidityState_step_mismatch, set_ValidityState_step_mismatch, "`attribute boolean stepMismatch; (getter)`", 1272, 1272 },
-    { CLASS_ValidityState, "bad_input", get_ValidityState_bad_input, set_ValidityState_bad_input, "`attribute boolean badInput; (getter)`", 1273, 1273 },
-    { CLASS_ValidityState, "custom_error", get_ValidityState_custom_error, set_ValidityState_custom_error, "`attribute boolean customError; (getter)`", 1274, 1274 },
-    { CLASS_ValidityState, "valid", get_ValidityState_valid, set_ValidityState_valid, "`attribute boolean valid; (getter)`", 1275, 1275 },
-    { CLASS_CSSRule, "css_text", get_CSSRule_css_text, set_CSSRule_css_text, "`attribute DOMString cssText; (getter)`", 1276, 1277 },
-    { CLASS_CSSRule, "parent_rule", get_CSSRule_parent_rule, set_CSSRule_parent_rule, "`attribute CSSRule? parentRule; (getter)`", 1278, 1278 },
-    { CLASS_CSSRule, "parent_style_sheet", get_CSSRule_parent_style_sheet, set_CSSRule_parent_style_sheet, "`attribute CSSStyleSheet? parentStyleSheet; (getter)`", 1279, 1279 },
-    { CLASS_CSSRule, "type", get_CSSRule_type, set_CSSRule_type, "`attribute unsigned short type; (getter)`", 1280, 1280 },
-    { CLASS_CSSGroupingRule, "css_rules", get_CSSGroupingRule_css_rules, set_CSSGroupingRule_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1281, 1281 },
-    { CLASS_CSSConditionRule, "condition_text", get_CSSConditionRule_condition_text, set_CSSConditionRule_condition_text, "`attribute CSSOMString conditionText; (getter)`", 1284, 1284 },
-    { CLASS_CSSContainerRule, "container_name", get_CSSContainerRule_container_name, set_CSSContainerRule_container_name, "`attribute CSSOMString containerName; (getter)`", 1285, 1285 },
-    { CLASS_CSSContainerRule, "container_query", get_CSSContainerRule_container_query, set_CSSContainerRule_container_query, "`attribute CSSOMString containerQuery; (getter)`", 1286, 1286 },
-    { CLASS_CSSCounterStyleRule, "name", get_CSSCounterStyleRule_name, set_CSSCounterStyleRule_name, "`attribute DOMString name; (getter)`", 1287, 1288 },
-    { CLASS_CSSCounterStyleRule, "system", get_CSSCounterStyleRule_system, set_CSSCounterStyleRule_system, "`attribute DOMString system; (getter)`", 1289, 1290 },
-    { CLASS_CSSCounterStyleRule, "symbols", get_CSSCounterStyleRule_symbols, set_CSSCounterStyleRule_symbols, "`attribute DOMString symbols; (getter)`", 1291, 1292 },
-    { CLASS_CSSCounterStyleRule, "additive_symbols", get_CSSCounterStyleRule_additive_symbols, set_CSSCounterStyleRule_additive_symbols, "`attribute DOMString additiveSymbols; (getter)`", 1293, 1294 },
-    { CLASS_CSSCounterStyleRule, "negative", get_CSSCounterStyleRule_negative, set_CSSCounterStyleRule_negative, "`attribute DOMString negative; (getter)`", 1295, 1296 },
-    { CLASS_CSSCounterStyleRule, "prefix", get_CSSCounterStyleRule_prefix, set_CSSCounterStyleRule_prefix, "`attribute DOMString prefix; (getter)`", 1297, 1298 },
-    { CLASS_CSSCounterStyleRule, "suffix", get_CSSCounterStyleRule_suffix, set_CSSCounterStyleRule_suffix, "`attribute DOMString suffix; (getter)`", 1299, 1300 },
-    { CLASS_CSSCounterStyleRule, "range", get_CSSCounterStyleRule_range, set_CSSCounterStyleRule_range, "`attribute DOMString range; (getter)`", 1301, 1302 },
-    { CLASS_CSSCounterStyleRule, "pad", get_CSSCounterStyleRule_pad, set_CSSCounterStyleRule_pad, "`attribute DOMString pad; (getter)`", 1303, 1304 },
-    { CLASS_CSSCounterStyleRule, "speak_as", get_CSSCounterStyleRule_speak_as, set_CSSCounterStyleRule_speak_as, "`attribute DOMString speakAs; (getter)`", 1305, 1306 },
-    { CLASS_CSSCounterStyleRule, "fallback", get_CSSCounterStyleRule_fallback, set_CSSCounterStyleRule_fallback, "`attribute DOMString fallback; (getter)`", 1307, 1308 },
-    { CLASS_CSSStyleDeclaration, "css_text", get_CSSStyleDeclaration_css_text, set_CSSStyleDeclaration_css_text, "`attribute CSSOMString cssText; (getter)`", 1309, 1310 },
-    { CLASS_CSSStyleDeclaration, "css_rules", get_CSSStyleDeclaration_css_rules, set_CSSStyleDeclaration_css_rules, "`attribute CSSRuleList? cssRules; (getter)`", 1311, 1311 },
-    { CLASS_CSSStyleDeclaration, "length", get_CSSStyleDeclaration_length, set_CSSStyleDeclaration_length, "`attribute unsigned long length; (getter)`", 1312, 1312 },
-    { CLASS_CSSStyleDeclaration, "parent_rule", get_CSSStyleDeclaration_parent_rule, set_CSSStyleDeclaration_parent_rule, "`attribute CSSRule? parentRule; (getter)`", 1318, 1318 },
-    { CLASS_CSSFontFaceRule, "style", get_CSSFontFaceRule_style, set_CSSFontFaceRule_style, "`attribute CSSFontFaceDescriptors style; (getter)`", 1319, 1319 },
-    { CLASS_CSSFontFeatureValuesRule, "font_family", get_CSSFontFeatureValuesRule_font_family, set_CSSFontFeatureValuesRule_font_family, "`attribute CSSOMString fontFamily; (getter)`", 1320, 1321 },
-    { CLASS_CSSFontPaletteValuesRule, "name", get_CSSFontPaletteValuesRule_name, set_CSSFontPaletteValuesRule_name, "`attribute CSSOMString name; (getter)`", 1322, 1322 },
-    { CLASS_CSSFontPaletteValuesRule, "font_family", get_CSSFontPaletteValuesRule_font_family, set_CSSFontPaletteValuesRule_font_family, "`attribute CSSOMString fontFamily; (getter)`", 1323, 1323 },
-    { CLASS_CSSFontPaletteValuesRule, "base_palette", get_CSSFontPaletteValuesRule_base_palette, set_CSSFontPaletteValuesRule_base_palette, "`attribute CSSOMString basePalette; (getter)`", 1324, 1324 },
-    { CLASS_CSSFontPaletteValuesRule, "override_colors", get_CSSFontPaletteValuesRule_override_colors, set_CSSFontPaletteValuesRule_override_colors, "`attribute CSSOMString overrideColors; (getter)`", 1325, 1325 },
-    { CLASS_CSSImportRule, "href", get_CSSImportRule_href, set_CSSImportRule_href, "`attribute USVString href; (getter)`", 1326, 1326 },
-    { CLASS_CSSImportRule, "media", get_CSSImportRule_media, set_CSSImportRule_media, "`attribute MediaList media; (getter)`", 1327, 1327 },
-    { CLASS_CSSImportRule, "style_sheet", get_CSSImportRule_style_sheet, set_CSSImportRule_style_sheet, "`attribute CSSStyleSheet? styleSheet; (getter)`", 1328, 1328 },
-    { CLASS_CSSImportRule, "layer_name", get_CSSImportRule_layer_name, set_CSSImportRule_layer_name, "`attribute CSSOMString? layerName; (getter)`", 1329, 1329 },
-    { CLASS_CSSImportRule, "supports_text", get_CSSImportRule_supports_text, set_CSSImportRule_supports_text, "`attribute CSSOMString? supportsText; (getter)`", 1330, 1330 },
-    { CLASS_CSSKeyframeRule, "key_text", get_CSSKeyframeRule_key_text, set_CSSKeyframeRule_key_text, "`attribute CSSOMString keyText; (getter)`", 1331, 1332 },
-    { CLASS_CSSKeyframeRule, "style", get_CSSKeyframeRule_style, set_CSSKeyframeRule_style, "`attribute CSSStyleProperties style; (getter)`", 1333, 1333 },
-    { CLASS_CSSKeyframesRule, "name", get_CSSKeyframesRule_name, set_CSSKeyframesRule_name, "`attribute CSSOMString name; (getter)`", 1334, 1335 },
-    { CLASS_CSSKeyframesRule, "css_rules", get_CSSKeyframesRule_css_rules, set_CSSKeyframesRule_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1336, 1336 },
-    { CLASS_CSSKeyframesRule, "length", get_CSSKeyframesRule_length, set_CSSKeyframesRule_length, "`attribute unsigned long length; (getter)`", 1337, 1337 },
-    { CLASS_CSSLayerBlockRule, "name", get_CSSLayerBlockRule_name, set_CSSLayerBlockRule_name, "`attribute CSSOMString name; (getter)`", 1342, 1342 },
-    { CLASS_CSSMediaRule, "media", get_CSSMediaRule_media, set_CSSMediaRule_media, "`attribute MediaList media; (getter)`", 1343, 1343 },
-    { CLASS_CSSNamespaceRule, "namespace_uri", get_CSSNamespaceRule_namespace_uri, set_CSSNamespaceRule_namespace_uri, "`attribute CSSOMString namespaceURI; (getter)`", 1344, 1344 },
-    { CLASS_CSSNamespaceRule, "prefix", get_CSSNamespaceRule_prefix, set_CSSNamespaceRule_prefix, "`attribute CSSOMString prefix; (getter)`", 1345, 1345 },
-    { CLASS_CSSNestedDeclarations, "style", get_CSSNestedDeclarations_style, set_CSSNestedDeclarations_style, "`attribute CSSStyleProperties style; (getter)`", 1346, 1346 },
-    { CLASS_CSSPageRule, "selector_text", get_CSSPageRule_selector_text, set_CSSPageRule_selector_text, "`attribute CSSOMString selectorText; (getter)`", 1347, 1348 },
-    { CLASS_CSSPageRule, "style", get_CSSPageRule_style, set_CSSPageRule_style, "`attribute CSSPageDescriptors style; (getter)`", 1349, 1349 },
-    { CLASS_CSSPropertyRule, "name", get_CSSPropertyRule_name, set_CSSPropertyRule_name, "`attribute CSSOMString name; (getter)`", 1350, 1350 },
-    { CLASS_CSSPropertyRule, "syntax", get_CSSPropertyRule_syntax, set_CSSPropertyRule_syntax, "`attribute CSSOMString syntax; (getter)`", 1351, 1351 },
-    { CLASS_CSSPropertyRule, "inherits", get_CSSPropertyRule_inherits, set_CSSPropertyRule_inherits, "`attribute boolean inherits; (getter)`", 1352, 1352 },
-    { CLASS_CSSPropertyRule, "initial_value", get_CSSPropertyRule_initial_value, set_CSSPropertyRule_initial_value, "`attribute CSSOMString? initialValue; (getter)`", 1353, 1353 },
-    { CLASS_CSSRuleList, "length", get_CSSRuleList_length, set_CSSRuleList_length, "`attribute unsigned long length; (getter)`", 1355, 1355 },
-    { CLASS_CSSScopeRule, "start", get_CSSScopeRule_start, set_CSSScopeRule_start, "`attribute CSSOMString? start; (getter)`", 1356, 1356 },
-    { CLASS_CSSScopeRule, "end", get_CSSScopeRule_end, set_CSSScopeRule_end, "`attribute CSSOMString? end; (getter)`", 1357, 1357 },
-    { CLASS_CSSStyleRule, "selector_text", get_CSSStyleRule_selector_text, set_CSSStyleRule_selector_text, "`attribute DOMString selectorText; (getter)`", 1358, 1359 },
-    { CLASS_CSSStyleRule, "style", get_CSSStyleRule_style, set_CSSStyleRule_style, "`attribute CSSStyleProperties style; (getter)`", 1360, 1360 },
-    { CLASS_CSSStyleRule, "css_rules", get_CSSStyleRule_css_rules, set_CSSStyleRule_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1361, 1361 },
-    { CLASS_StyleSheet, "type", get_StyleSheet_type, set_StyleSheet_type, "`attribute DOMString? type; (getter)`", 1364, 1364 },
-    { CLASS_StyleSheet, "href", get_StyleSheet_href, set_StyleSheet_href, "`attribute USVString? href; (getter)`", 1365, 1365 },
-    { CLASS_StyleSheet, "owner_node", get_StyleSheet_owner_node, set_StyleSheet_owner_node, "`attribute Node? ownerNode; (getter)`", 1366, 1366 },
-    { CLASS_StyleSheet, "parent_style_sheet", get_StyleSheet_parent_style_sheet, set_StyleSheet_parent_style_sheet, "`attribute StyleSheet? parentStyleSheet; (getter)`", 1367, 1367 },
-    { CLASS_StyleSheet, "title", get_StyleSheet_title, set_StyleSheet_title, "`attribute DOMString? title; (getter)`", 1368, 1368 },
-    { CLASS_StyleSheet, "media", get_StyleSheet_media, set_StyleSheet_media, "`attribute MediaList? media; (getter)`", 1369, 1369 },
-    { CLASS_StyleSheet, "disabled", get_StyleSheet_disabled, set_StyleSheet_disabled, "`attribute boolean disabled; (getter)`", 1370, 1371 },
-    { CLASS_CSSStyleSheet, "owner_rule", get_CSSStyleSheet_owner_rule, set_CSSStyleSheet_owner_rule, "`attribute CSSRule? ownerRule; (getter)`", 1372, 1372 },
-    { CLASS_CSSStyleSheet, "css_rules", get_CSSStyleSheet_css_rules, set_CSSStyleSheet_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1373, 1373 },
-    { CLASS_CSSStyleSheet, "rules", get_CSSStyleSheet_rules, set_CSSStyleSheet_rules, "`attribute CSSRuleList rules; (getter)`", 1377, 1377 },
-    { CLASS_CSSViewTransitionRule, "navigation", get_CSSViewTransitionRule_navigation, set_CSSViewTransitionRule_navigation, "`attribute CSSOMString navigation; (getter)`", 1379, 1379 },
-    { CLASS_MediaList, "media_text", get_MediaList_media_text, set_MediaList_media_text, "`attribute DOMString mediaText; (getter)`", 1380, 1381 },
-    { CLASS_MediaList, "length", get_MediaList_length, set_MediaList_length, "`attribute unsigned long length; (getter)`", 1382, 1382 },
-    { CLASS_StyleSheetList, "length", get_StyleSheetList_length, set_StyleSheetList_length, "`attribute unsigned long length; (getter)`", 1387, 1387 },
-    { CLASS_DOMMatrixReadOnly, "a", get_DOMMatrixReadOnly_a, set_DOMMatrixReadOnly_a, "`attribute unrestricted double a; (getter)`", 1389, 1389 },
-    { CLASS_DOMMatrixReadOnly, "b", get_DOMMatrixReadOnly_b, set_DOMMatrixReadOnly_b, "`attribute unrestricted double b; (getter)`", 1390, 1390 },
-    { CLASS_DOMMatrixReadOnly, "c", get_DOMMatrixReadOnly_c, set_DOMMatrixReadOnly_c, "`attribute unrestricted double c; (getter)`", 1391, 1391 },
-    { CLASS_DOMMatrixReadOnly, "d", get_DOMMatrixReadOnly_d, set_DOMMatrixReadOnly_d, "`attribute unrestricted double d; (getter)`", 1392, 1392 },
-    { CLASS_DOMMatrixReadOnly, "e", get_DOMMatrixReadOnly_e, set_DOMMatrixReadOnly_e, "`attribute unrestricted double e; (getter)`", 1393, 1393 },
-    { CLASS_DOMMatrixReadOnly, "f", get_DOMMatrixReadOnly_f, set_DOMMatrixReadOnly_f, "`attribute unrestricted double f; (getter)`", 1394, 1394 },
-    { CLASS_DOMMatrixReadOnly, "m11", get_DOMMatrixReadOnly_m11, set_DOMMatrixReadOnly_m11, "`attribute unrestricted double m11; (getter)`", 1395, 1395 },
-    { CLASS_DOMMatrixReadOnly, "m12", get_DOMMatrixReadOnly_m12, set_DOMMatrixReadOnly_m12, "`attribute unrestricted double m12; (getter)`", 1396, 1396 },
-    { CLASS_DOMMatrixReadOnly, "m13", get_DOMMatrixReadOnly_m13, set_DOMMatrixReadOnly_m13, "`attribute unrestricted double m13; (getter)`", 1397, 1397 },
-    { CLASS_DOMMatrixReadOnly, "m14", get_DOMMatrixReadOnly_m14, set_DOMMatrixReadOnly_m14, "`attribute unrestricted double m14; (getter)`", 1398, 1398 },
-    { CLASS_DOMMatrixReadOnly, "m21", get_DOMMatrixReadOnly_m21, set_DOMMatrixReadOnly_m21, "`attribute unrestricted double m21; (getter)`", 1399, 1399 },
-    { CLASS_DOMMatrixReadOnly, "m22", get_DOMMatrixReadOnly_m22, set_DOMMatrixReadOnly_m22, "`attribute unrestricted double m22; (getter)`", 1400, 1400 },
-    { CLASS_DOMMatrixReadOnly, "m23", get_DOMMatrixReadOnly_m23, set_DOMMatrixReadOnly_m23, "`attribute unrestricted double m23; (getter)`", 1401, 1401 },
-    { CLASS_DOMMatrixReadOnly, "m24", get_DOMMatrixReadOnly_m24, set_DOMMatrixReadOnly_m24, "`attribute unrestricted double m24; (getter)`", 1402, 1402 },
-    { CLASS_DOMMatrixReadOnly, "m31", get_DOMMatrixReadOnly_m31, set_DOMMatrixReadOnly_m31, "`attribute unrestricted double m31; (getter)`", 1403, 1403 },
-    { CLASS_DOMMatrixReadOnly, "m32", get_DOMMatrixReadOnly_m32, set_DOMMatrixReadOnly_m32, "`attribute unrestricted double m32; (getter)`", 1404, 1404 },
-    { CLASS_DOMMatrixReadOnly, "m33", get_DOMMatrixReadOnly_m33, set_DOMMatrixReadOnly_m33, "`attribute unrestricted double m33; (getter)`", 1405, 1405 },
-    { CLASS_DOMMatrixReadOnly, "m34", get_DOMMatrixReadOnly_m34, set_DOMMatrixReadOnly_m34, "`attribute unrestricted double m34; (getter)`", 1406, 1406 },
-    { CLASS_DOMMatrixReadOnly, "m41", get_DOMMatrixReadOnly_m41, set_DOMMatrixReadOnly_m41, "`attribute unrestricted double m41; (getter)`", 1407, 1407 },
-    { CLASS_DOMMatrixReadOnly, "m42", get_DOMMatrixReadOnly_m42, set_DOMMatrixReadOnly_m42, "`attribute unrestricted double m42; (getter)`", 1408, 1408 },
-    { CLASS_DOMMatrixReadOnly, "m43", get_DOMMatrixReadOnly_m43, set_DOMMatrixReadOnly_m43, "`attribute unrestricted double m43; (getter)`", 1409, 1409 },
-    { CLASS_DOMMatrixReadOnly, "m44", get_DOMMatrixReadOnly_m44, set_DOMMatrixReadOnly_m44, "`attribute unrestricted double m44; (getter)`", 1410, 1410 },
-    { CLASS_DOMMatrixReadOnly, "is_2d", get_DOMMatrixReadOnly_is_2d, set_DOMMatrixReadOnly_is_2d, "`attribute boolean is2D; (getter)`", 1411, 1411 },
-    { CLASS_DOMMatrixReadOnly, "is_identity", get_DOMMatrixReadOnly_is_identity, set_DOMMatrixReadOnly_is_identity, "`attribute boolean isIdentity; (getter)`", 1412, 1412 },
-    { CLASS_DOMMatrix, "a", get_DOMMatrix_a, set_DOMMatrix_a, "`attribute unrestricted double a; (getter)`", 1426, 1427 },
-    { CLASS_DOMMatrix, "b", get_DOMMatrix_b, set_DOMMatrix_b, "`attribute unrestricted double b; (getter)`", 1428, 1429 },
-    { CLASS_DOMMatrix, "c", get_DOMMatrix_c, set_DOMMatrix_c, "`attribute unrestricted double c; (getter)`", 1430, 1431 },
-    { CLASS_DOMMatrix, "d", get_DOMMatrix_d, set_DOMMatrix_d, "`attribute unrestricted double d; (getter)`", 1432, 1433 },
-    { CLASS_DOMMatrix, "e", get_DOMMatrix_e, set_DOMMatrix_e, "`attribute unrestricted double e; (getter)`", 1434, 1435 },
-    { CLASS_DOMMatrix, "f", get_DOMMatrix_f, set_DOMMatrix_f, "`attribute unrestricted double f; (getter)`", 1436, 1437 },
-    { CLASS_DOMMatrix, "m11", get_DOMMatrix_m11, set_DOMMatrix_m11, "`attribute unrestricted double m11; (getter)`", 1438, 1439 },
-    { CLASS_DOMMatrix, "m12", get_DOMMatrix_m12, set_DOMMatrix_m12, "`attribute unrestricted double m12; (getter)`", 1440, 1441 },
-    { CLASS_DOMMatrix, "m13", get_DOMMatrix_m13, set_DOMMatrix_m13, "`attribute unrestricted double m13; (getter)`", 1442, 1443 },
-    { CLASS_DOMMatrix, "m14", get_DOMMatrix_m14, set_DOMMatrix_m14, "`attribute unrestricted double m14; (getter)`", 1444, 1445 },
-    { CLASS_DOMMatrix, "m21", get_DOMMatrix_m21, set_DOMMatrix_m21, "`attribute unrestricted double m21; (getter)`", 1446, 1447 },
-    { CLASS_DOMMatrix, "m22", get_DOMMatrix_m22, set_DOMMatrix_m22, "`attribute unrestricted double m22; (getter)`", 1448, 1449 },
-    { CLASS_DOMMatrix, "m23", get_DOMMatrix_m23, set_DOMMatrix_m23, "`attribute unrestricted double m23; (getter)`", 1450, 1451 },
-    { CLASS_DOMMatrix, "m24", get_DOMMatrix_m24, set_DOMMatrix_m24, "`attribute unrestricted double m24; (getter)`", 1452, 1453 },
-    { CLASS_DOMMatrix, "m31", get_DOMMatrix_m31, set_DOMMatrix_m31, "`attribute unrestricted double m31; (getter)`", 1454, 1455 },
-    { CLASS_DOMMatrix, "m32", get_DOMMatrix_m32, set_DOMMatrix_m32, "`attribute unrestricted double m32; (getter)`", 1456, 1457 },
-    { CLASS_DOMMatrix, "m33", get_DOMMatrix_m33, set_DOMMatrix_m33, "`attribute unrestricted double m33; (getter)`", 1458, 1459 },
-    { CLASS_DOMMatrix, "m34", get_DOMMatrix_m34, set_DOMMatrix_m34, "`attribute unrestricted double m34; (getter)`", 1460, 1461 },
-    { CLASS_DOMMatrix, "m41", get_DOMMatrix_m41, set_DOMMatrix_m41, "`attribute unrestricted double m41; (getter)`", 1462, 1463 },
-    { CLASS_DOMMatrix, "m42", get_DOMMatrix_m42, set_DOMMatrix_m42, "`attribute unrestricted double m42; (getter)`", 1464, 1465 },
-    { CLASS_DOMMatrix, "m43", get_DOMMatrix_m43, set_DOMMatrix_m43, "`attribute unrestricted double m43; (getter)`", 1466, 1467 },
-    { CLASS_DOMMatrix, "m44", get_DOMMatrix_m44, set_DOMMatrix_m44, "`attribute unrestricted double m44; (getter)`", 1468, 1469 },
-    { CLASS_DOMPointReadOnly, "x", get_DOMPointReadOnly_x, set_DOMPointReadOnly_x, "`attribute unrestricted double x; (getter)`", 1479, 1479 },
-    { CLASS_DOMPointReadOnly, "y", get_DOMPointReadOnly_y, set_DOMPointReadOnly_y, "`attribute unrestricted double y; (getter)`", 1480, 1480 },
-    { CLASS_DOMPointReadOnly, "z", get_DOMPointReadOnly_z, set_DOMPointReadOnly_z, "`attribute unrestricted double z; (getter)`", 1481, 1481 },
-    { CLASS_DOMPointReadOnly, "w", get_DOMPointReadOnly_w, set_DOMPointReadOnly_w, "`attribute unrestricted double w; (getter)`", 1482, 1482 },
-    { CLASS_DOMPoint, "x", get_DOMPoint_x, set_DOMPoint_x, "`attribute unrestricted double x; (getter)`", 1484, 1485 },
-    { CLASS_DOMPoint, "y", get_DOMPoint_y, set_DOMPoint_y, "`attribute unrestricted double y; (getter)`", 1486, 1487 },
-    { CLASS_DOMPoint, "z", get_DOMPoint_z, set_DOMPoint_z, "`attribute unrestricted double z; (getter)`", 1488, 1489 },
-    { CLASS_DOMPoint, "w", get_DOMPoint_w, set_DOMPoint_w, "`attribute unrestricted double w; (getter)`", 1490, 1491 },
-    { CLASS_DOMQuad, "p1", get_DOMQuad_p1, set_DOMQuad_p1, "`attribute DOMPoint p1; (getter)`", 1492, 1492 },
-    { CLASS_DOMQuad, "p2", get_DOMQuad_p2, set_DOMQuad_p2, "`attribute DOMPoint p2; (getter)`", 1493, 1493 },
-    { CLASS_DOMQuad, "p3", get_DOMQuad_p3, set_DOMQuad_p3, "`attribute DOMPoint p3; (getter)`", 1494, 1494 },
-    { CLASS_DOMQuad, "p4", get_DOMQuad_p4, set_DOMQuad_p4, "`attribute DOMPoint p4; (getter)`", 1495, 1495 },
-    { CLASS_DOMRectReadOnly, "x", get_DOMRectReadOnly_x, set_DOMRectReadOnly_x, "`attribute unrestricted double x; (getter)`", 1497, 1497 },
-    { CLASS_DOMRectReadOnly, "y", get_DOMRectReadOnly_y, set_DOMRectReadOnly_y, "`attribute unrestricted double y; (getter)`", 1498, 1498 },
-    { CLASS_DOMRectReadOnly, "width", get_DOMRectReadOnly_width, set_DOMRectReadOnly_width, "`attribute unrestricted double width; (getter)`", 1499, 1499 },
-    { CLASS_DOMRectReadOnly, "height", get_DOMRectReadOnly_height, set_DOMRectReadOnly_height, "`attribute unrestricted double height; (getter)`", 1500, 1500 },
-    { CLASS_DOMRectReadOnly, "top", get_DOMRectReadOnly_top, set_DOMRectReadOnly_top, "`attribute unrestricted double top; (getter)`", 1501, 1501 },
-    { CLASS_DOMRectReadOnly, "right", get_DOMRectReadOnly_right, set_DOMRectReadOnly_right, "`attribute unrestricted double right; (getter)`", 1502, 1502 },
-    { CLASS_DOMRectReadOnly, "bottom", get_DOMRectReadOnly_bottom, set_DOMRectReadOnly_bottom, "`attribute unrestricted double bottom; (getter)`", 1503, 1503 },
-    { CLASS_DOMRectReadOnly, "left", get_DOMRectReadOnly_left, set_DOMRectReadOnly_left, "`attribute unrestricted double left; (getter)`", 1504, 1504 },
-    { CLASS_DOMRect, "x", get_DOMRect_x, set_DOMRect_x, "`attribute unrestricted double x; (getter)`", 1505, 1506 },
-    { CLASS_DOMRect, "y", get_DOMRect_y, set_DOMRect_y, "`attribute unrestricted double y; (getter)`", 1507, 1508 },
-    { CLASS_DOMRect, "width", get_DOMRect_width, set_DOMRect_width, "`attribute unrestricted double width; (getter)`", 1509, 1510 },
-    { CLASS_DOMRect, "height", get_DOMRect_height, set_DOMRect_height, "`attribute unrestricted double height; (getter)`", 1511, 1512 },
-    { CLASS_DOMRectList, "length", get_DOMRectList_length, set_DOMRectList_length, "`attribute unsigned long length; (getter)`", 1513, 1513 },
+    { CLASS_Document, "timeline", get_Document_timeline, set_Document_timeline, "`attribute DocumentTimeline timeline; (getter)`", 173, 173 },
+    { CLASS_Document, "scrolling_element", get_Document_scrolling_element, set_Document_scrolling_element, "`attribute Element? scrollingElement; (getter)`", 174, 174 },
+    { CLASS_DocumentFragment, "children", get_DocumentFragment_children, set_DocumentFragment_children, "`attribute HTMLCollection children; (getter)`", 176, 176 },
+    { CLASS_DocumentFragment, "first_element_child", get_DocumentFragment_first_element_child, set_DocumentFragment_first_element_child, "`attribute Element? firstElementChild; (getter)`", 177, 177 },
+    { CLASS_DocumentFragment, "last_element_child", get_DocumentFragment_last_element_child, set_DocumentFragment_last_element_child, "`attribute Element? lastElementChild; (getter)`", 178, 178 },
+    { CLASS_DocumentFragment, "child_element_count", get_DocumentFragment_child_element_count, set_DocumentFragment_child_element_count, "`attribute unsigned long childElementCount; (getter)`", 179, 179 },
+    { CLASS_DocumentType, "name", get_DocumentType_name, set_DocumentType_name, "`attribute DOMString name; (getter)`", 184, 184 },
+    { CLASS_DocumentType, "public_id", get_DocumentType_public_id, set_DocumentType_public_id, "`attribute DOMString publicId; (getter)`", 185, 185 },
+    { CLASS_DocumentType, "system_id", get_DocumentType_system_id, set_DocumentType_system_id, "`attribute DOMString systemId; (getter)`", 186, 186 },
+    { CLASS_Element, "namespace_uri", get_Element_namespace_uri, set_Element_namespace_uri, "`attribute DOMString? namespaceURI; (getter)`", 188, 188 },
+    { CLASS_Element, "prefix", get_Element_prefix, set_Element_prefix, "`attribute DOMString? prefix; (getter)`", 189, 189 },
+    { CLASS_Element, "local_name", get_Element_local_name, set_Element_local_name, "`attribute DOMString localName; (getter)`", 190, 190 },
+    { CLASS_Element, "tag_name", get_Element_tag_name, set_Element_tag_name, "`attribute DOMString tagName; (getter)`", 191, 191 },
+    { CLASS_Element, "id", get_Element_id, set_Element_id, "`attribute DOMString id; (getter)`", 192, 193 },
+    { CLASS_Element, "class_name", get_Element_class_name, set_Element_class_name, "`attribute DOMString className; (getter)`", 194, 195 },
+    { CLASS_Element, "class_list", get_Element_class_list, set_Element_class_list, "`attribute DOMTokenList classList; (getter)`", 196, 196 },
+    { CLASS_Element, "slot", get_Element_slot, set_Element_slot, "`attribute DOMString slot; (getter)`", 197, 198 },
+    { CLASS_Element, "part", get_Element_part, set_Element_part, "`attribute DOMTokenList part; (getter)`", 199, 199 },
+    { CLASS_Element, "attributes", get_Element_attributes, set_Element_attributes, "`attribute NamedNodeMap attributes; (getter)`", 201, 201 },
+    { CLASS_Element, "shadow_root", get_Element_shadow_root, set_Element_shadow_root, "`attribute ShadowRoot? shadowRoot; (getter)`", 216, 216 },
+    { CLASS_Element, "open_or_closed_shadow_root", get_Element_open_or_closed_shadow_root, set_Element_open_or_closed_shadow_root, "`attribute ShadowRoot? openOrClosedShadowRoot; (getter)`", 217, 217 },
+    { CLASS_Element, "role", get_Element_role, set_Element_role, "`attribute DOMString? role; (getter)`", 226, 227 },
+    { CLASS_Element, "aria_active_descendant_element", get_Element_aria_active_descendant_element, set_Element_aria_active_descendant_element, "`attribute Element? ariaActiveDescendantElement; (getter)`", 228, 228 },
+    { CLASS_Element, "aria_atomic", get_Element_aria_atomic, set_Element_aria_atomic, "`attribute DOMString? ariaAtomic; (getter)`", 229, 230 },
+    { CLASS_Element, "aria_auto_complete", get_Element_aria_auto_complete, set_Element_aria_auto_complete, "`attribute DOMString? ariaAutoComplete; (getter)`", 231, 232 },
+    { CLASS_Element, "aria_braille_label", get_Element_aria_braille_label, set_Element_aria_braille_label, "`attribute DOMString? ariaBrailleLabel; (getter)`", 233, 234 },
+    { CLASS_Element, "aria_braille_role_description", get_Element_aria_braille_role_description, set_Element_aria_braille_role_description, "`attribute DOMString? ariaBrailleRoleDescription; (getter)`", 235, 236 },
+    { CLASS_Element, "aria_busy", get_Element_aria_busy, set_Element_aria_busy, "`attribute DOMString? ariaBusy; (getter)`", 237, 238 },
+    { CLASS_Element, "aria_checked", get_Element_aria_checked, set_Element_aria_checked, "`attribute DOMString? ariaChecked; (getter)`", 239, 240 },
+    { CLASS_Element, "aria_col_count", get_Element_aria_col_count, set_Element_aria_col_count, "`attribute DOMString? ariaColCount; (getter)`", 241, 242 },
+    { CLASS_Element, "aria_col_index", get_Element_aria_col_index, set_Element_aria_col_index, "`attribute DOMString? ariaColIndex; (getter)`", 243, 244 },
+    { CLASS_Element, "aria_col_index_text", get_Element_aria_col_index_text, set_Element_aria_col_index_text, "`attribute DOMString? ariaColIndexText; (getter)`", 245, 246 },
+    { CLASS_Element, "aria_col_span", get_Element_aria_col_span, set_Element_aria_col_span, "`attribute DOMString? ariaColSpan; (getter)`", 247, 248 },
+    { CLASS_Element, "aria_current", get_Element_aria_current, set_Element_aria_current, "`attribute DOMString? ariaCurrent; (getter)`", 249, 250 },
+    { CLASS_Element, "aria_description", get_Element_aria_description, set_Element_aria_description, "`attribute DOMString? ariaDescription; (getter)`", 251, 252 },
+    { CLASS_Element, "aria_disabled", get_Element_aria_disabled, set_Element_aria_disabled, "`attribute DOMString? ariaDisabled; (getter)`", 253, 254 },
+    { CLASS_Element, "aria_expanded", get_Element_aria_expanded, set_Element_aria_expanded, "`attribute DOMString? ariaExpanded; (getter)`", 255, 256 },
+    { CLASS_Element, "aria_has_popup", get_Element_aria_has_popup, set_Element_aria_has_popup, "`attribute DOMString? ariaHasPopup; (getter)`", 257, 258 },
+    { CLASS_Element, "aria_hidden", get_Element_aria_hidden, set_Element_aria_hidden, "`attribute DOMString? ariaHidden; (getter)`", 259, 260 },
+    { CLASS_Element, "aria_invalid", get_Element_aria_invalid, set_Element_aria_invalid, "`attribute DOMString? ariaInvalid; (getter)`", 261, 262 },
+    { CLASS_Element, "aria_key_shortcuts", get_Element_aria_key_shortcuts, set_Element_aria_key_shortcuts, "`attribute DOMString? ariaKeyShortcuts; (getter)`", 263, 264 },
+    { CLASS_Element, "aria_label", get_Element_aria_label, set_Element_aria_label, "`attribute DOMString? ariaLabel; (getter)`", 265, 266 },
+    { CLASS_Element, "aria_level", get_Element_aria_level, set_Element_aria_level, "`attribute DOMString? ariaLevel; (getter)`", 267, 268 },
+    { CLASS_Element, "aria_live", get_Element_aria_live, set_Element_aria_live, "`attribute DOMString? ariaLive; (getter)`", 269, 270 },
+    { CLASS_Element, "aria_modal", get_Element_aria_modal, set_Element_aria_modal, "`attribute DOMString? ariaModal; (getter)`", 271, 272 },
+    { CLASS_Element, "aria_multi_line", get_Element_aria_multi_line, set_Element_aria_multi_line, "`attribute DOMString? ariaMultiLine; (getter)`", 273, 274 },
+    { CLASS_Element, "aria_multi_selectable", get_Element_aria_multi_selectable, set_Element_aria_multi_selectable, "`attribute DOMString? ariaMultiSelectable; (getter)`", 275, 276 },
+    { CLASS_Element, "aria_orientation", get_Element_aria_orientation, set_Element_aria_orientation, "`attribute DOMString? ariaOrientation; (getter)`", 277, 278 },
+    { CLASS_Element, "aria_placeholder", get_Element_aria_placeholder, set_Element_aria_placeholder, "`attribute DOMString? ariaPlaceholder; (getter)`", 279, 280 },
+    { CLASS_Element, "aria_pos_in_set", get_Element_aria_pos_in_set, set_Element_aria_pos_in_set, "`attribute DOMString? ariaPosInSet; (getter)`", 281, 282 },
+    { CLASS_Element, "aria_pressed", get_Element_aria_pressed, set_Element_aria_pressed, "`attribute DOMString? ariaPressed; (getter)`", 283, 284 },
+    { CLASS_Element, "aria_read_only", get_Element_aria_read_only, set_Element_aria_read_only, "`attribute DOMString? ariaReadOnly; (getter)`", 285, 286 },
+    { CLASS_Element, "aria_relevant", get_Element_aria_relevant, set_Element_aria_relevant, "`attribute DOMString? ariaRelevant; (getter)`", 287, 288 },
+    { CLASS_Element, "aria_required", get_Element_aria_required, set_Element_aria_required, "`attribute DOMString? ariaRequired; (getter)`", 289, 290 },
+    { CLASS_Element, "aria_role_description", get_Element_aria_role_description, set_Element_aria_role_description, "`attribute DOMString? ariaRoleDescription; (getter)`", 291, 292 },
+    { CLASS_Element, "aria_row_count", get_Element_aria_row_count, set_Element_aria_row_count, "`attribute DOMString? ariaRowCount; (getter)`", 293, 294 },
+    { CLASS_Element, "aria_row_index", get_Element_aria_row_index, set_Element_aria_row_index, "`attribute DOMString? ariaRowIndex; (getter)`", 295, 296 },
+    { CLASS_Element, "aria_row_index_text", get_Element_aria_row_index_text, set_Element_aria_row_index_text, "`attribute DOMString? ariaRowIndexText; (getter)`", 297, 298 },
+    { CLASS_Element, "aria_row_span", get_Element_aria_row_span, set_Element_aria_row_span, "`attribute DOMString? ariaRowSpan; (getter)`", 299, 300 },
+    { CLASS_Element, "aria_selected", get_Element_aria_selected, set_Element_aria_selected, "`attribute DOMString? ariaSelected; (getter)`", 301, 302 },
+    { CLASS_Element, "aria_set_size", get_Element_aria_set_size, set_Element_aria_set_size, "`attribute DOMString? ariaSetSize; (getter)`", 303, 304 },
+    { CLASS_Element, "aria_sort", get_Element_aria_sort, set_Element_aria_sort, "`attribute DOMString? ariaSort; (getter)`", 305, 306 },
+    { CLASS_Element, "aria_value_max", get_Element_aria_value_max, set_Element_aria_value_max, "`attribute DOMString? ariaValueMax; (getter)`", 307, 308 },
+    { CLASS_Element, "aria_value_min", get_Element_aria_value_min, set_Element_aria_value_min, "`attribute DOMString? ariaValueMin; (getter)`", 309, 310 },
+    { CLASS_Element, "aria_value_now", get_Element_aria_value_now, set_Element_aria_value_now, "`attribute DOMString? ariaValueNow; (getter)`", 311, 312 },
+    { CLASS_Element, "aria_value_text", get_Element_aria_value_text, set_Element_aria_value_text, "`attribute DOMString? ariaValueText; (getter)`", 313, 314 },
+    { CLASS_Element, "previous_element_sibling", get_Element_previous_element_sibling, set_Element_previous_element_sibling, "`attribute Element? previousElementSibling; (getter)`", 316, 316 },
+    { CLASS_Element, "next_element_sibling", get_Element_next_element_sibling, set_Element_next_element_sibling, "`attribute Element? nextElementSibling; (getter)`", 317, 317 },
+    { CLASS_Element, "children", get_Element_children, set_Element_children, "`attribute HTMLCollection children; (getter)`", 318, 318 },
+    { CLASS_Element, "first_element_child", get_Element_first_element_child, set_Element_first_element_child, "`attribute Element? firstElementChild; (getter)`", 319, 319 },
+    { CLASS_Element, "last_element_child", get_Element_last_element_child, set_Element_last_element_child, "`attribute Element? lastElementChild; (getter)`", 320, 320 },
+    { CLASS_Element, "child_element_count", get_Element_child_element_count, set_Element_child_element_count, "`attribute unsigned long childElementCount; (getter)`", 321, 321 },
+    { CLASS_Element, "outer_html", get_Element_outer_html, set_Element_outer_html, "`attribute (TrustedHTML or DOMString) outerHTML; (getter)`", 325, 326 },
+    { CLASS_Element, "assigned_slot", get_Element_assigned_slot, set_Element_assigned_slot, "`attribute HTMLSlotElement? assignedSlot; (getter)`", 328, 328 },
+    { CLASS_Element, "inner_html", get_Element_inner_html, set_Element_inner_html, "`attribute (TrustedHTML or DOMString) innerHTML; (getter)`", 331, 332 },
+    { CLASS_Element, "scroll_top", get_Element_scroll_top, set_Element_scroll_top, "`attribute long scrollTop; (getter)`", 337, 338 },
+    { CLASS_Element, "scroll_left", get_Element_scroll_left, set_Element_scroll_left, "`attribute long scrollLeft; (getter)`", 339, 340 },
+    { CLASS_Element, "scroll_width", get_Element_scroll_width, set_Element_scroll_width, "`attribute long scrollWidth; (getter)`", 341, 341 },
+    { CLASS_Element, "scroll_height", get_Element_scroll_height, set_Element_scroll_height, "`attribute long scrollHeight; (getter)`", 342, 342 },
+    { CLASS_Element, "client_top", get_Element_client_top, set_Element_client_top, "`attribute long clientTop; (getter)`", 343, 343 },
+    { CLASS_Element, "client_left", get_Element_client_left, set_Element_client_left, "`attribute long clientLeft; (getter)`", 344, 344 },
+    { CLASS_Element, "client_width", get_Element_client_width, set_Element_client_width, "`attribute long clientWidth; (getter)`", 345, 345 },
+    { CLASS_Element, "client_height", get_Element_client_height, set_Element_client_height, "`attribute long clientHeight; (getter)`", 346, 346 },
+    { CLASS_Element, "current_css_zoom", get_Element_current_css_zoom, set_Element_current_css_zoom, "`attribute double currentCSSZoom; (getter)`", 347, 347 },
+    { CLASS_HTMLCollection, "length", get_HTMLCollection_length, set_HTMLCollection_length, "`attribute unsigned long length; (getter)`", 349, 349 },
+    { CLASS_MutationRecord, "type", get_MutationRecord_type, set_MutationRecord_type, "`attribute DOMString type; (getter)`", 354, 354 },
+    { CLASS_MutationRecord, "target", get_MutationRecord_target, set_MutationRecord_target, "`attribute Node target; (getter)`", 355, 355 },
+    { CLASS_MutationRecord, "added_nodes", get_MutationRecord_added_nodes, set_MutationRecord_added_nodes, "`attribute NodeList addedNodes; (getter)`", 356, 356 },
+    { CLASS_MutationRecord, "removed_nodes", get_MutationRecord_removed_nodes, set_MutationRecord_removed_nodes, "`attribute NodeList removedNodes; (getter)`", 357, 357 },
+    { CLASS_MutationRecord, "previous_sibling", get_MutationRecord_previous_sibling, set_MutationRecord_previous_sibling, "`attribute Node? previousSibling; (getter)`", 358, 358 },
+    { CLASS_MutationRecord, "next_sibling", get_MutationRecord_next_sibling, set_MutationRecord_next_sibling, "`attribute Node? nextSibling; (getter)`", 359, 359 },
+    { CLASS_MutationRecord, "attribute_name", get_MutationRecord_attribute_name, set_MutationRecord_attribute_name, "`attribute DOMString? attributeName; (getter)`", 360, 360 },
+    { CLASS_MutationRecord, "attribute_namespace", get_MutationRecord_attribute_namespace, set_MutationRecord_attribute_namespace, "`attribute DOMString? attributeNamespace; (getter)`", 361, 361 },
+    { CLASS_MutationRecord, "old_value", get_MutationRecord_old_value, set_MutationRecord_old_value, "`attribute DOMString? oldValue; (getter)`", 362, 362 },
+    { CLASS_NamedNodeMap, "length", get_NamedNodeMap_length, set_NamedNodeMap_length, "`attribute unsigned long length; (getter)`", 363, 363 },
+    { CLASS_NodeIterator, "root", get_NodeIterator_root, set_NodeIterator_root, "`attribute Node root; (getter)`", 371, 371 },
+    { CLASS_NodeIterator, "reference_node", get_NodeIterator_reference_node, set_NodeIterator_reference_node, "`attribute Node? referenceNode; (getter)`", 372, 372 },
+    { CLASS_NodeIterator, "pointer_before_reference_node", get_NodeIterator_pointer_before_reference_node, set_NodeIterator_pointer_before_reference_node, "`attribute boolean pointerBeforeReferenceNode; (getter)`", 373, 373 },
+    { CLASS_NodeIterator, "what_to_show", get_NodeIterator_what_to_show, set_NodeIterator_what_to_show, "`attribute unsigned long whatToShow; (getter)`", 374, 374 },
+    { CLASS_NodeList, "length", get_NodeList_length, set_NodeList_length, "`attribute unsigned long length; (getter)`", 379, 379 },
+    { CLASS_ProcessingInstruction, "target", get_ProcessingInstruction_target, set_ProcessingInstruction_target, "`attribute DOMString target; (getter)`", 380, 380 },
+    { CLASS_ProcessingInstruction, "sheet", get_ProcessingInstruction_sheet, set_ProcessingInstruction_sheet, "`attribute StyleSheet? sheet; (getter)`", 381, 381 },
+    { CLASS_Range, "common_ancestor_container", get_Range_common_ancestor_container, set_Range_common_ancestor_container, "`attribute Node? commonAncestorContainer; (getter)`", 382, 382 },
+    { CLASS_ShadowRoot, "delegates_focus", get_ShadowRoot_delegates_focus, set_ShadowRoot_delegates_focus, "`attribute boolean delegatesFocus; (getter)`", 409, 409 },
+    { CLASS_ShadowRoot, "clonable", get_ShadowRoot_clonable, set_ShadowRoot_clonable, "`attribute boolean clonable; (getter)`", 410, 410 },
+    { CLASS_ShadowRoot, "serializable", get_ShadowRoot_serializable, set_ShadowRoot_serializable, "`attribute boolean serializable; (getter)`", 411, 411 },
+    { CLASS_ShadowRoot, "host", get_ShadowRoot_host, set_ShadowRoot_host, "`attribute Element? host; (getter)`", 412, 412 },
+    { CLASS_ShadowRoot, "reference_target", get_ShadowRoot_reference_target, set_ShadowRoot_reference_target, "`attribute DOMString referenceTarget; (getter)`", 413, 414 },
+    { CLASS_ShadowRoot, "active_element", get_ShadowRoot_active_element, set_ShadowRoot_active_element, "`attribute Element? activeElement; (getter)`", 415, 415 },
+    { CLASS_ShadowRoot, "inner_html", get_ShadowRoot_inner_html, set_ShadowRoot_inner_html, "`attribute (TrustedHTML or DOMString) innerHTML; (getter)`", 419, 420 },
+    { CLASS_ShadowRoot, "style_sheets", get_ShadowRoot_style_sheets, set_ShadowRoot_style_sheets, "`attribute StyleSheetList styleSheets; (getter)`", 421, 421 },
+    { CLASS_TreeWalker, "root", get_TreeWalker_root, set_TreeWalker_root, "`attribute Node root; (getter)`", 422, 422 },
+    { CLASS_TreeWalker, "what_to_show", get_TreeWalker_what_to_show, set_TreeWalker_what_to_show, "`attribute unsigned long whatToShow; (getter)`", 423, 423 },
+    { CLASS_TreeWalker, "current_node", get_TreeWalker_current_node, set_TreeWalker_current_node, "`attribute Node currentNode; (getter)`", 424, 424 },
+    { CLASS_FormDataEvent, "form_data", get_FormDataEvent_form_data, set_FormDataEvent_form_data, "`attribute DOMFormData formData; (getter)`", 439, 439 },
+    { CLASS_HTMLElement, "title", get_HTMLElement_title, set_HTMLElement_title, "`attribute DOMString title; (getter)`", 440, 441 },
+    { CLASS_HTMLElement, "lang", get_HTMLElement_lang, set_HTMLElement_lang, "`attribute DOMString lang; (getter)`", 442, 443 },
+    { CLASS_HTMLElement, "translate", get_HTMLElement_translate, set_HTMLElement_translate, "`attribute boolean translate; (getter)`", 444, 445 },
+    { CLASS_HTMLElement, "dir", get_HTMLElement_dir, set_HTMLElement_dir, "`attribute DOMString dir; (getter)`", 446, 447 },
+    { CLASS_HTMLElement, "cue", get_HTMLElement_cue, set_HTMLElement_cue, "`attribute boolean cue; (getter)`", 448, 449 },
+    { CLASS_HTMLElement, "cuebackground", get_HTMLElement_cuebackground, set_HTMLElement_cuebackground, "`attribute boolean cuebackground; (getter)`", 450, 451 },
+    { CLASS_HTMLElement, "access_key", get_HTMLElement_access_key, set_HTMLElement_access_key, "`attribute DOMString accessKey; (getter)`", 453, 454 },
+    { CLASS_HTMLElement, "access_key_label", get_HTMLElement_access_key_label, set_HTMLElement_access_key_label, "`attribute DOMString accessKeyLabel; (getter)`", 455, 455 },
+    { CLASS_HTMLElement, "draggable", get_HTMLElement_draggable, set_HTMLElement_draggable, "`attribute boolean draggable; (getter)`", 456, 457 },
+    { CLASS_HTMLElement, "spellcheck", get_HTMLElement_spellcheck, set_HTMLElement_spellcheck, "`attribute boolean spellcheck; (getter)`", 458, 459 },
+    { CLASS_HTMLElement, "autocapitalize", get_HTMLElement_autocapitalize, set_HTMLElement_autocapitalize, "`attribute DOMString autocapitalize; (getter)`", 460, 461 },
+    { CLASS_HTMLElement, "inner_text", get_HTMLElement_inner_text, set_HTMLElement_inner_text, "`attribute DOMString innerText; (getter)`", 462, 463 },
+    { CLASS_HTMLElement, "inert", get_HTMLElement_inert, set_HTMLElement_inert, "`attribute boolean inert; (getter)`", 464, 465 },
+    { CLASS_HTMLElement, "heading_offset", get_HTMLElement_heading_offset, set_HTMLElement_heading_offset, "`attribute unsigned long headingOffset; (getter)`", 466, 467 },
+    { CLASS_HTMLElement, "heading_reset", get_HTMLElement_heading_reset, set_HTMLElement_heading_reset, "`attribute boolean headingReset; (getter)`", 468, 469 },
+    { CLASS_HTMLElement, "popover", get_HTMLElement_popover, set_HTMLElement_popover, "`attribute DOMString? popover; (getter)`", 473, 474 },
+    { CLASS_HTMLElement, "outer_text", get_HTMLElement_outer_text, set_HTMLElement_outer_text, "`attribute DOMString outerText; (getter)`", 475, 476 },
+    { CLASS_HTMLElement, "webkitdropzone", get_HTMLElement_webkitdropzone, set_HTMLElement_webkitdropzone, "`attribute DOMString webkitdropzone; (getter)`", 477, 478 },
+    { CLASS_HTMLElement, "content_editable", get_HTMLElement_content_editable, set_HTMLElement_content_editable, "`attribute DOMString contentEditable; (getter)`", 479, 480 },
+    { CLASS_HTMLElement, "enter_key_hint", get_HTMLElement_enter_key_hint, set_HTMLElement_enter_key_hint, "`attribute DOMString enterKeyHint; (getter)`", 481, 482 },
+    { CLASS_HTMLElement, "is_content_editable", get_HTMLElement_is_content_editable, set_HTMLElement_is_content_editable, "`attribute boolean isContentEditable; (getter)`", 483, 483 },
+    { CLASS_HTMLElement, "input_mode", get_HTMLElement_input_mode, set_HTMLElement_input_mode, "`attribute DOMString inputMode; (getter)`", 484, 485 },
+    { CLASS_HTMLElement, "dataset", get_HTMLElement_dataset, set_HTMLElement_dataset, "`attribute DOMStringMap dataset; (getter)`", 486, 486 },
+    { CLASS_HTMLElement, "nonce", get_HTMLElement_nonce, set_HTMLElement_nonce, "`attribute DOMString nonce; (getter)`", 487, 488 },
+    { CLASS_HTMLElement, "autofocus", get_HTMLElement_autofocus, set_HTMLElement_autofocus, "`attribute boolean autofocus; (getter)`", 489, 490 },
+    { CLASS_HTMLElement, "tab_index", get_HTMLElement_tab_index, set_HTMLElement_tab_index, "`attribute long tabIndex; (getter)`", 491, 492 },
+    { CLASS_HTMLElement, "style", get_HTMLElement_style, set_HTMLElement_style, "`attribute CSSStyleProperties style; (getter)`", 495, 495 },
+    { CLASS_HTMLElement, "offset_parent", get_HTMLElement_offset_parent, set_HTMLElement_offset_parent, "`attribute Element? offsetParent; (getter)`", 496, 496 },
+    { CLASS_HTMLElement, "offset_top", get_HTMLElement_offset_top, set_HTMLElement_offset_top, "`attribute long offsetTop; (getter)`", 497, 497 },
+    { CLASS_HTMLElement, "offset_left", get_HTMLElement_offset_left, set_HTMLElement_offset_left, "`attribute long offsetLeft; (getter)`", 498, 498 },
+    { CLASS_HTMLElement, "offset_width", get_HTMLElement_offset_width, set_HTMLElement_offset_width, "`attribute long offsetWidth; (getter)`", 499, 499 },
+    { CLASS_HTMLElement, "offset_height", get_HTMLElement_offset_height, set_HTMLElement_offset_height, "`attribute long offsetHeight; (getter)`", 500, 500 },
+    { CLASS_HTMLAnchorElement, "attribution_source_id", get_HTMLAnchorElement_attribution_source_id, set_HTMLAnchorElement_attribution_source_id, "`attribute unsigned long attributionSourceId; (getter)`", 501, 502 },
+    { CLASS_HTMLAnchorElement, "attribution_destination", get_HTMLAnchorElement_attribution_destination, set_HTMLAnchorElement_attribution_destination, "`attribute DOMString attributionDestination; (getter)`", 503, 504 },
+    { CLASS_HTMLAnchorElement, "attribution_source_nonce", get_HTMLAnchorElement_attribution_source_nonce, set_HTMLAnchorElement_attribution_source_nonce, "`attribute DOMString attributionSourceNonce; (getter)`", 505, 506 },
+    { CLASS_HTMLAnchorElement, "charset", get_HTMLAnchorElement_charset, set_HTMLAnchorElement_charset, "`attribute DOMString charset; (getter)`", 507, 508 },
+    { CLASS_HTMLAnchorElement, "coords", get_HTMLAnchorElement_coords, set_HTMLAnchorElement_coords, "`attribute DOMString coords; (getter)`", 509, 510 },
+    { CLASS_HTMLAnchorElement, "download", get_HTMLAnchorElement_download, set_HTMLAnchorElement_download, "`attribute DOMString download; (getter)`", 511, 512 },
+    { CLASS_HTMLAnchorElement, "hreflang", get_HTMLAnchorElement_hreflang, set_HTMLAnchorElement_hreflang, "`attribute DOMString hreflang; (getter)`", 513, 514 },
+    { CLASS_HTMLAnchorElement, "name", get_HTMLAnchorElement_name, set_HTMLAnchorElement_name, "`attribute DOMString name; (getter)`", 515, 516 },
+    { CLASS_HTMLAnchorElement, "ping", get_HTMLAnchorElement_ping, set_HTMLAnchorElement_ping, "`attribute USVString ping; (getter)`", 517, 518 },
+    { CLASS_HTMLAnchorElement, "rel", get_HTMLAnchorElement_rel, set_HTMLAnchorElement_rel, "`attribute DOMString rel; (getter)`", 519, 520 },
+    { CLASS_HTMLAnchorElement, "rev", get_HTMLAnchorElement_rev, set_HTMLAnchorElement_rev, "`attribute DOMString rev; (getter)`", 521, 522 },
+    { CLASS_HTMLAnchorElement, "shape", get_HTMLAnchorElement_shape, set_HTMLAnchorElement_shape, "`attribute DOMString shape; (getter)`", 523, 524 },
+    { CLASS_HTMLAnchorElement, "type", get_HTMLAnchorElement_type, set_HTMLAnchorElement_type, "`attribute DOMString type; (getter)`", 525, 526 },
+    { CLASS_HTMLAnchorElement, "text", get_HTMLAnchorElement_text, set_HTMLAnchorElement_text, "`attribute DOMString text; (getter)`", 527, 528 },
+    { CLASS_HTMLAnchorElement, "rel_list", get_HTMLAnchorElement_rel_list, set_HTMLAnchorElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 529, 529 },
+    { CLASS_HTMLAnchorElement, "referrer_policy", get_HTMLAnchorElement_referrer_policy, set_HTMLAnchorElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 530, 531 },
+    { CLASS_HTMLAnchorElement, "origin", get_HTMLAnchorElement_origin, set_HTMLAnchorElement_origin, "`attribute USVString origin; (getter)`", 532, 532 },
+    { CLASS_HTMLAnchorElement, "protocol", get_HTMLAnchorElement_protocol, set_HTMLAnchorElement_protocol, "`attribute USVString protocol; (getter)`", 533, 534 },
+    { CLASS_HTMLAnchorElement, "username", get_HTMLAnchorElement_username, set_HTMLAnchorElement_username, "`attribute USVString username; (getter)`", 535, 536 },
+    { CLASS_HTMLAnchorElement, "password", get_HTMLAnchorElement_password, set_HTMLAnchorElement_password, "`attribute USVString password; (getter)`", 537, 538 },
+    { CLASS_HTMLAnchorElement, "host", get_HTMLAnchorElement_host, set_HTMLAnchorElement_host, "`attribute USVString host; (getter)`", 539, 540 },
+    { CLASS_HTMLAnchorElement, "hostname", get_HTMLAnchorElement_hostname, set_HTMLAnchorElement_hostname, "`attribute USVString hostname; (getter)`", 541, 542 },
+    { CLASS_HTMLAnchorElement, "port", get_HTMLAnchorElement_port, set_HTMLAnchorElement_port, "`attribute USVString port; (getter)`", 543, 544 },
+    { CLASS_HTMLAnchorElement, "pathname", get_HTMLAnchorElement_pathname, set_HTMLAnchorElement_pathname, "`attribute USVString pathname; (getter)`", 545, 546 },
+    { CLASS_HTMLAnchorElement, "search", get_HTMLAnchorElement_search, set_HTMLAnchorElement_search, "`attribute USVString search; (getter)`", 547, 548 },
+    { CLASS_HTMLAnchorElement, "hash", get_HTMLAnchorElement_hash, set_HTMLAnchorElement_hash, "`attribute USVString hash; (getter)`", 549, 550 },
+    { CLASS_HTMLAnchorElement, "href", get_HTMLAnchorElement_href, set_HTMLAnchorElement_href, "`attribute USVString href; (getter)`", 551, 552 },
+    { CLASS_HTMLAnchorElement, "target", get_HTMLAnchorElement_target, set_HTMLAnchorElement_target, "`attribute DOMString target; (getter)`", 553, 554 },
+    { CLASS_HTMLAreaElement, "alt", get_HTMLAreaElement_alt, set_HTMLAreaElement_alt, "`attribute DOMString alt; (getter)`", 555, 556 },
+    { CLASS_HTMLAreaElement, "coords", get_HTMLAreaElement_coords, set_HTMLAreaElement_coords, "`attribute DOMString coords; (getter)`", 557, 558 },
+    { CLASS_HTMLAreaElement, "no_href", get_HTMLAreaElement_no_href, set_HTMLAreaElement_no_href, "`attribute boolean noHref; (getter)`", 559, 560 },
+    { CLASS_HTMLAreaElement, "ping", get_HTMLAreaElement_ping, set_HTMLAreaElement_ping, "`attribute USVString ping; (getter)`", 561, 562 },
+    { CLASS_HTMLAreaElement, "rel", get_HTMLAreaElement_rel, set_HTMLAreaElement_rel, "`attribute DOMString rel; (getter)`", 563, 564 },
+    { CLASS_HTMLAreaElement, "shape", get_HTMLAreaElement_shape, set_HTMLAreaElement_shape, "`attribute DOMString shape; (getter)`", 565, 566 },
+    { CLASS_HTMLAreaElement, "download", get_HTMLAreaElement_download, set_HTMLAreaElement_download, "`attribute DOMString download; (getter)`", 567, 568 },
+    { CLASS_HTMLAreaElement, "referrer_policy", get_HTMLAreaElement_referrer_policy, set_HTMLAreaElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 569, 570 },
+    { CLASS_HTMLAreaElement, "rel_list", get_HTMLAreaElement_rel_list, set_HTMLAreaElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 571, 571 },
+    { CLASS_HTMLAreaElement, "origin", get_HTMLAreaElement_origin, set_HTMLAreaElement_origin, "`attribute USVString origin; (getter)`", 572, 572 },
+    { CLASS_HTMLAreaElement, "protocol", get_HTMLAreaElement_protocol, set_HTMLAreaElement_protocol, "`attribute USVString protocol; (getter)`", 573, 574 },
+    { CLASS_HTMLAreaElement, "username", get_HTMLAreaElement_username, set_HTMLAreaElement_username, "`attribute USVString username; (getter)`", 575, 576 },
+    { CLASS_HTMLAreaElement, "password", get_HTMLAreaElement_password, set_HTMLAreaElement_password, "`attribute USVString password; (getter)`", 577, 578 },
+    { CLASS_HTMLAreaElement, "host", get_HTMLAreaElement_host, set_HTMLAreaElement_host, "`attribute USVString host; (getter)`", 579, 580 },
+    { CLASS_HTMLAreaElement, "hostname", get_HTMLAreaElement_hostname, set_HTMLAreaElement_hostname, "`attribute USVString hostname; (getter)`", 581, 582 },
+    { CLASS_HTMLAreaElement, "port", get_HTMLAreaElement_port, set_HTMLAreaElement_port, "`attribute USVString port; (getter)`", 583, 584 },
+    { CLASS_HTMLAreaElement, "pathname", get_HTMLAreaElement_pathname, set_HTMLAreaElement_pathname, "`attribute USVString pathname; (getter)`", 585, 586 },
+    { CLASS_HTMLAreaElement, "search", get_HTMLAreaElement_search, set_HTMLAreaElement_search, "`attribute USVString search; (getter)`", 587, 588 },
+    { CLASS_HTMLAreaElement, "hash", get_HTMLAreaElement_hash, set_HTMLAreaElement_hash, "`attribute USVString hash; (getter)`", 589, 590 },
+    { CLASS_HTMLAreaElement, "href", get_HTMLAreaElement_href, set_HTMLAreaElement_href, "`attribute USVString href; (getter)`", 591, 592 },
+    { CLASS_HTMLAreaElement, "target", get_HTMLAreaElement_target, set_HTMLAreaElement_target, "`attribute DOMString target; (getter)`", 593, 594 },
+    { CLASS_HTMLBRElement, "clear", get_HTMLBRElement_clear, set_HTMLBRElement_clear, "`attribute DOMString clear; (getter)`", 595, 596 },
+    { CLASS_HTMLBaseElement, "href", get_HTMLBaseElement_href, set_HTMLBaseElement_href, "`attribute USVString href; (getter)`", 597, 598 },
+    { CLASS_HTMLBaseElement, "target", get_HTMLBaseElement_target, set_HTMLBaseElement_target, "`attribute DOMString target; (getter)`", 599, 600 },
+    { CLASS_HTMLBodyElement, "a_link", get_HTMLBodyElement_a_link, set_HTMLBodyElement_a_link, "`attribute DOMString aLink; (getter)`", 601, 602 },
+    { CLASS_HTMLBodyElement, "background", get_HTMLBodyElement_background, set_HTMLBodyElement_background, "`attribute DOMString background; (getter)`", 603, 604 },
+    { CLASS_HTMLBodyElement, "bg_color", get_HTMLBodyElement_bg_color, set_HTMLBodyElement_bg_color, "`attribute DOMString bgColor; (getter)`", 605, 606 },
+    { CLASS_HTMLBodyElement, "link", get_HTMLBodyElement_link, set_HTMLBodyElement_link, "`attribute DOMString link; (getter)`", 607, 608 },
+    { CLASS_HTMLBodyElement, "text", get_HTMLBodyElement_text, set_HTMLBodyElement_text, "`attribute DOMString text; (getter)`", 609, 610 },
+    { CLASS_HTMLBodyElement, "v_link", get_HTMLBodyElement_v_link, set_HTMLBodyElement_v_link, "`attribute DOMString vLink; (getter)`", 611, 612 },
+    { CLASS_HTMLButtonElement, "disabled", get_HTMLButtonElement_disabled, set_HTMLButtonElement_disabled, "`attribute boolean disabled; (getter)`", 613, 614 },
+    { CLASS_HTMLButtonElement, "form", get_HTMLButtonElement_form, set_HTMLButtonElement_form, "`attribute HTMLFormElement? form; (getter)`", 615, 615 },
+    { CLASS_HTMLButtonElement, "form_action", get_HTMLButtonElement_form_action, set_HTMLButtonElement_form_action, "`attribute USVString formAction; (getter)`", 616, 617 },
+    { CLASS_HTMLButtonElement, "form_enctype", get_HTMLButtonElement_form_enctype, set_HTMLButtonElement_form_enctype, "`attribute DOMString formEnctype; (getter)`", 618, 619 },
+    { CLASS_HTMLButtonElement, "form_method", get_HTMLButtonElement_form_method, set_HTMLButtonElement_form_method, "`attribute DOMString formMethod; (getter)`", 620, 621 },
+    { CLASS_HTMLButtonElement, "type", get_HTMLButtonElement_type, set_HTMLButtonElement_type, "`attribute DOMString type; (getter)`", 622, 623 },
+    { CLASS_HTMLButtonElement, "form_no_validate", get_HTMLButtonElement_form_no_validate, set_HTMLButtonElement_form_no_validate, "`attribute boolean formNoValidate; (getter)`", 624, 625 },
+    { CLASS_HTMLButtonElement, "form_target", get_HTMLButtonElement_form_target, set_HTMLButtonElement_form_target, "`attribute DOMString formTarget; (getter)`", 626, 627 },
+    { CLASS_HTMLButtonElement, "name", get_HTMLButtonElement_name, set_HTMLButtonElement_name, "`attribute DOMString name; (getter)`", 628, 629 },
+    { CLASS_HTMLButtonElement, "value", get_HTMLButtonElement_value, set_HTMLButtonElement_value, "`attribute DOMString value; (getter)`", 630, 631 },
+    { CLASS_HTMLButtonElement, "command_for_element", get_HTMLButtonElement_command_for_element, set_HTMLButtonElement_command_for_element, "`attribute Element? commandForElement; (getter)`", 632, 632 },
+    { CLASS_HTMLButtonElement, "command", get_HTMLButtonElement_command, set_HTMLButtonElement_command, "`attribute DOMString command; (getter)`", 633, 634 },
+    { CLASS_HTMLButtonElement, "will_validate", get_HTMLButtonElement_will_validate, set_HTMLButtonElement_will_validate, "`attribute boolean willValidate; (getter)`", 635, 635 },
+    { CLASS_HTMLButtonElement, "validity", get_HTMLButtonElement_validity, set_HTMLButtonElement_validity, "`attribute ValidityState validity; (getter)`", 636, 636 },
+    { CLASS_HTMLButtonElement, "validation_message", get_HTMLButtonElement_validation_message, set_HTMLButtonElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 637, 637 },
+    { CLASS_HTMLButtonElement, "labels", get_HTMLButtonElement_labels, set_HTMLButtonElement_labels, "`attribute NodeList? labels; (getter)`", 641, 641 },
+    { CLASS_HTMLButtonElement, "popover_target_element", get_HTMLButtonElement_popover_target_element, set_HTMLButtonElement_popover_target_element, "`attribute Element? popoverTargetElement; (getter)`", 642, 642 },
+    { CLASS_HTMLButtonElement, "popover_target_action", get_HTMLButtonElement_popover_target_action, set_HTMLButtonElement_popover_target_action, "`attribute DOMString popoverTargetAction; (getter)`", 643, 644 },
+    { CLASS_HTMLDListElement, "compact", get_HTMLDListElement_compact, set_HTMLDListElement_compact, "`attribute boolean compact; (getter)`", 645, 646 },
+    { CLASS_HTMLDataElement, "value", get_HTMLDataElement_value, set_HTMLDataElement_value, "`attribute DOMString value; (getter)`", 647, 648 },
+    { CLASS_HTMLDataListElement, "options", get_HTMLDataListElement_options, set_HTMLDataListElement_options, "`attribute HTMLCollection options; (getter)`", 649, 649 },
+    { CLASS_HTMLDetailsElement, "name", get_HTMLDetailsElement_name, set_HTMLDetailsElement_name, "`attribute DOMString name; (getter)`", 650, 651 },
+    { CLASS_HTMLDetailsElement, "open", get_HTMLDetailsElement_open, set_HTMLDetailsElement_open, "`attribute boolean open; (getter)`", 652, 653 },
+    { CLASS_HTMLDirectoryElement, "compact", get_HTMLDirectoryElement_compact, set_HTMLDirectoryElement_compact, "`attribute boolean compact; (getter)`", 654, 655 },
+    { CLASS_HTMLDivElement, "align", get_HTMLDivElement_align, set_HTMLDivElement_align, "`attribute DOMString align; (getter)`", 656, 657 },
+    { CLASS_HTMLFieldSetElement, "disabled", get_HTMLFieldSetElement_disabled, set_HTMLFieldSetElement_disabled, "`attribute boolean disabled; (getter)`", 658, 659 },
+    { CLASS_HTMLFieldSetElement, "form", get_HTMLFieldSetElement_form, set_HTMLFieldSetElement_form, "`attribute HTMLFormElement? form; (getter)`", 660, 660 },
+    { CLASS_HTMLFieldSetElement, "name", get_HTMLFieldSetElement_name, set_HTMLFieldSetElement_name, "`attribute DOMString name; (getter)`", 661, 662 },
+    { CLASS_HTMLFieldSetElement, "type", get_HTMLFieldSetElement_type, set_HTMLFieldSetElement_type, "`attribute DOMString type; (getter)`", 663, 663 },
+    { CLASS_HTMLFieldSetElement, "elements", get_HTMLFieldSetElement_elements, set_HTMLFieldSetElement_elements, "`attribute HTMLCollection elements; (getter)`", 664, 664 },
+    { CLASS_HTMLFieldSetElement, "will_validate", get_HTMLFieldSetElement_will_validate, set_HTMLFieldSetElement_will_validate, "`attribute boolean willValidate; (getter)`", 665, 665 },
+    { CLASS_HTMLFieldSetElement, "validity", get_HTMLFieldSetElement_validity, set_HTMLFieldSetElement_validity, "`attribute ValidityState validity; (getter)`", 666, 666 },
+    { CLASS_HTMLFieldSetElement, "validation_message", get_HTMLFieldSetElement_validation_message, set_HTMLFieldSetElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 667, 667 },
+    { CLASS_HTMLFontElement, "color", get_HTMLFontElement_color, set_HTMLFontElement_color, "`attribute DOMString color; (getter)`", 671, 672 },
+    { CLASS_HTMLFontElement, "face", get_HTMLFontElement_face, set_HTMLFontElement_face, "`attribute DOMString face; (getter)`", 673, 674 },
+    { CLASS_HTMLFontElement, "size", get_HTMLFontElement_size, set_HTMLFontElement_size, "`attribute DOMString size; (getter)`", 675, 676 },
+    { CLASS_HTMLFormElement, "accept_charset", get_HTMLFormElement_accept_charset, set_HTMLFormElement_accept_charset, "`attribute DOMString acceptCharset; (getter)`", 678, 679 },
+    { CLASS_HTMLFormElement, "action", get_HTMLFormElement_action, set_HTMLFormElement_action, "`attribute USVString action; (getter)`", 680, 681 },
+    { CLASS_HTMLFormElement, "autocomplete", get_HTMLFormElement_autocomplete, set_HTMLFormElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 682, 683 },
+    { CLASS_HTMLFormElement, "enctype", get_HTMLFormElement_enctype, set_HTMLFormElement_enctype, "`attribute DOMString enctype; (getter)`", 684, 685 },
+    { CLASS_HTMLFormElement, "encoding", get_HTMLFormElement_encoding, set_HTMLFormElement_encoding, "`attribute DOMString encoding; (getter)`", 686, 687 },
+    { CLASS_HTMLFormElement, "method", get_HTMLFormElement_method, set_HTMLFormElement_method, "`attribute DOMString method; (getter)`", 688, 689 },
+    { CLASS_HTMLFormElement, "name", get_HTMLFormElement_name, set_HTMLFormElement_name, "`attribute DOMString name; (getter)`", 690, 691 },
+    { CLASS_HTMLFormElement, "no_validate", get_HTMLFormElement_no_validate, set_HTMLFormElement_no_validate, "`attribute boolean noValidate; (getter)`", 692, 693 },
+    { CLASS_HTMLFormElement, "target", get_HTMLFormElement_target, set_HTMLFormElement_target, "`attribute DOMString target; (getter)`", 694, 695 },
+    { CLASS_HTMLFormElement, "rel", get_HTMLFormElement_rel, set_HTMLFormElement_rel, "`attribute DOMString rel; (getter)`", 696, 697 },
+    { CLASS_HTMLFormElement, "rel_list", get_HTMLFormElement_rel_list, set_HTMLFormElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 698, 698 },
+    { CLASS_HTMLFormElement, "elements", get_HTMLFormElement_elements, set_HTMLFormElement_elements, "`attribute HTMLFormControlsCollection elements; (getter)`", 699, 699 },
+    { CLASS_HTMLFormElement, "length", get_HTMLFormElement_length, set_HTMLFormElement_length, "`attribute unsigned long length; (getter)`", 700, 700 },
+    { CLASS_HTMLHRElement, "align", get_HTMLHRElement_align, set_HTMLHRElement_align, "`attribute DOMString align; (getter)`", 707, 708 },
+    { CLASS_HTMLHRElement, "color", get_HTMLHRElement_color, set_HTMLHRElement_color, "`attribute DOMString color; (getter)`", 709, 710 },
+    { CLASS_HTMLHRElement, "no_shade", get_HTMLHRElement_no_shade, set_HTMLHRElement_no_shade, "`attribute boolean noShade; (getter)`", 711, 712 },
+    { CLASS_HTMLHRElement, "size", get_HTMLHRElement_size, set_HTMLHRElement_size, "`attribute DOMString size; (getter)`", 713, 714 },
+    { CLASS_HTMLHRElement, "width", get_HTMLHRElement_width, set_HTMLHRElement_width, "`attribute DOMString width; (getter)`", 715, 716 },
+    { CLASS_HTMLHeadingElement, "align", get_HTMLHeadingElement_align, set_HTMLHeadingElement_align, "`attribute DOMString align; (getter)`", 717, 718 },
+    { CLASS_HTMLHtmlElement, "version", get_HTMLHtmlElement_version, set_HTMLHtmlElement_version, "`attribute DOMString version; (getter)`", 719, 720 },
+    { CLASS_HTMLImageElement, "alt", get_HTMLImageElement_alt, set_HTMLImageElement_alt, "`attribute DOMString alt; (getter)`", 721, 722 },
+    { CLASS_HTMLImageElement, "src", get_HTMLImageElement_src, set_HTMLImageElement_src, "`attribute USVString src; (getter)`", 723, 724 },
+    { CLASS_HTMLImageElement, "srcset", get_HTMLImageElement_srcset, set_HTMLImageElement_srcset, "`attribute USVString srcset; (getter)`", 725, 726 },
+    { CLASS_HTMLImageElement, "sizes", get_HTMLImageElement_sizes, set_HTMLImageElement_sizes, "`attribute DOMString sizes; (getter)`", 727, 728 },
+    { CLASS_HTMLImageElement, "cross_origin", get_HTMLImageElement_cross_origin, set_HTMLImageElement_cross_origin, "`attribute DOMString? crossOrigin; (getter)`", 729, 730 },
+    { CLASS_HTMLImageElement, "use_map", get_HTMLImageElement_use_map, set_HTMLImageElement_use_map, "`attribute DOMString useMap; (getter)`", 731, 732 },
+    { CLASS_HTMLImageElement, "is_map", get_HTMLImageElement_is_map, set_HTMLImageElement_is_map, "`attribute boolean isMap; (getter)`", 733, 734 },
+    { CLASS_HTMLImageElement, "width", get_HTMLImageElement_width, set_HTMLImageElement_width, "`attribute unsigned long width; (getter)`", 735, 736 },
+    { CLASS_HTMLImageElement, "height", get_HTMLImageElement_height, set_HTMLImageElement_height, "`attribute unsigned long height; (getter)`", 737, 738 },
+    { CLASS_HTMLImageElement, "natural_height", get_HTMLImageElement_natural_height, set_HTMLImageElement_natural_height, "`attribute unsigned long naturalHeight; (getter)`", 739, 739 },
+    { CLASS_HTMLImageElement, "natural_width", get_HTMLImageElement_natural_width, set_HTMLImageElement_natural_width, "`attribute unsigned long naturalWidth; (getter)`", 740, 740 },
+    { CLASS_HTMLImageElement, "complete", get_HTMLImageElement_complete, set_HTMLImageElement_complete, "`attribute boolean complete; (getter)`", 741, 741 },
+    { CLASS_HTMLImageElement, "current_src", get_HTMLImageElement_current_src, set_HTMLImageElement_current_src, "`attribute USVString currentSrc; (getter)`", 742, 742 },
+    { CLASS_HTMLImageElement, "referrer_policy", get_HTMLImageElement_referrer_policy, set_HTMLImageElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 743, 744 },
+    { CLASS_HTMLImageElement, "decoding", get_HTMLImageElement_decoding, set_HTMLImageElement_decoding, "`attribute DOMString decoding; (getter)`", 745, 746 },
+    { CLASS_HTMLImageElement, "loading", get_HTMLImageElement_loading, set_HTMLImageElement_loading, "`attribute DOMString loading; (getter)`", 747, 748 },
+    { CLASS_HTMLImageElement, "name", get_HTMLImageElement_name, set_HTMLImageElement_name, "`attribute DOMString name; (getter)`", 749, 750 },
+    { CLASS_HTMLImageElement, "lowsrc", get_HTMLImageElement_lowsrc, set_HTMLImageElement_lowsrc, "`attribute USVString lowsrc; (getter)`", 751, 752 },
+    { CLASS_HTMLImageElement, "align", get_HTMLImageElement_align, set_HTMLImageElement_align, "`attribute DOMString align; (getter)`", 753, 754 },
+    { CLASS_HTMLImageElement, "hspace", get_HTMLImageElement_hspace, set_HTMLImageElement_hspace, "`attribute unsigned long hspace; (getter)`", 755, 756 },
+    { CLASS_HTMLImageElement, "vspace", get_HTMLImageElement_vspace, set_HTMLImageElement_vspace, "`attribute unsigned long vspace; (getter)`", 757, 758 },
+    { CLASS_HTMLImageElement, "long_desc", get_HTMLImageElement_long_desc, set_HTMLImageElement_long_desc, "`attribute USVString longDesc; (getter)`", 759, 760 },
+    { CLASS_HTMLImageElement, "border", get_HTMLImageElement_border, set_HTMLImageElement_border, "`attribute DOMString border; (getter)`", 761, 762 },
+    { CLASS_HTMLImageElement, "fetch_priority", get_HTMLImageElement_fetch_priority, set_HTMLImageElement_fetch_priority, "`attribute DOMString fetchPriority; (getter)`", 763, 764 },
+    { CLASS_HTMLImageElement, "x", get_HTMLImageElement_x, set_HTMLImageElement_x, "`attribute long x; (getter)`", 765, 765 },
+    { CLASS_HTMLImageElement, "y", get_HTMLImageElement_y, set_HTMLImageElement_y, "`attribute long y; (getter)`", 766, 766 },
+    { CLASS_HTMLInputElement, "accept", get_HTMLInputElement_accept, set_HTMLInputElement_accept, "`attribute DOMString accept; (getter)`", 767, 768 },
+    { CLASS_HTMLInputElement, "alpha", get_HTMLInputElement_alpha, set_HTMLInputElement_alpha, "`attribute boolean alpha; (getter)`", 769, 770 },
+    { CLASS_HTMLInputElement, "alt", get_HTMLInputElement_alt, set_HTMLInputElement_alt, "`attribute DOMString alt; (getter)`", 771, 772 },
+    { CLASS_HTMLInputElement, "autocomplete", get_HTMLInputElement_autocomplete, set_HTMLInputElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 773, 774 },
+    { CLASS_HTMLInputElement, "default_checked", get_HTMLInputElement_default_checked, set_HTMLInputElement_default_checked, "`attribute boolean defaultChecked; (getter)`", 775, 776 },
+    { CLASS_HTMLInputElement, "checked", get_HTMLInputElement_checked, set_HTMLInputElement_checked, "`attribute boolean checked; (getter)`", 777, 778 },
+    { CLASS_HTMLInputElement, "color_space", get_HTMLInputElement_color_space, set_HTMLInputElement_color_space, "`attribute DOMString colorSpace; (getter)`", 779, 780 },
+    { CLASS_HTMLInputElement, "dir_name", get_HTMLInputElement_dir_name, set_HTMLInputElement_dir_name, "`attribute DOMString dirName; (getter)`", 781, 782 },
+    { CLASS_HTMLInputElement, "disabled", get_HTMLInputElement_disabled, set_HTMLInputElement_disabled, "`attribute boolean disabled; (getter)`", 783, 784 },
+    { CLASS_HTMLInputElement, "form", get_HTMLInputElement_form, set_HTMLInputElement_form, "`attribute HTMLFormElement? form; (getter)`", 785, 785 },
+    { CLASS_HTMLInputElement, "form_action", get_HTMLInputElement_form_action, set_HTMLInputElement_form_action, "`attribute USVString formAction; (getter)`", 786, 787 },
+    { CLASS_HTMLInputElement, "form_enctype", get_HTMLInputElement_form_enctype, set_HTMLInputElement_form_enctype, "`attribute DOMString formEnctype; (getter)`", 788, 789 },
+    { CLASS_HTMLInputElement, "form_method", get_HTMLInputElement_form_method, set_HTMLInputElement_form_method, "`attribute DOMString formMethod; (getter)`", 790, 791 },
+    { CLASS_HTMLInputElement, "form_no_validate", get_HTMLInputElement_form_no_validate, set_HTMLInputElement_form_no_validate, "`attribute boolean formNoValidate; (getter)`", 792, 793 },
+    { CLASS_HTMLInputElement, "form_target", get_HTMLInputElement_form_target, set_HTMLInputElement_form_target, "`attribute DOMString formTarget; (getter)`", 794, 795 },
+    { CLASS_HTMLInputElement, "height", get_HTMLInputElement_height, set_HTMLInputElement_height, "`attribute unsigned long height; (getter)`", 796, 797 },
+    { CLASS_HTMLInputElement, "indeterminate", get_HTMLInputElement_indeterminate, set_HTMLInputElement_indeterminate, "`attribute boolean indeterminate; (getter)`", 798, 799 },
+    { CLASS_HTMLInputElement, "list", get_HTMLInputElement_list, set_HTMLInputElement_list, "`attribute HTMLElement? list; (getter)`", 800, 800 },
+    { CLASS_HTMLInputElement, "max", get_HTMLInputElement_max, set_HTMLInputElement_max, "`attribute DOMString max; (getter)`", 801, 802 },
+    { CLASS_HTMLInputElement, "min_length", get_HTMLInputElement_min_length, set_HTMLInputElement_min_length, "`attribute long minLength; (getter)`", 803, 804 },
+    { CLASS_HTMLInputElement, "max_length", get_HTMLInputElement_max_length, set_HTMLInputElement_max_length, "`attribute long maxLength; (getter)`", 805, 806 },
+    { CLASS_HTMLInputElement, "min", get_HTMLInputElement_min, set_HTMLInputElement_min, "`attribute DOMString min; (getter)`", 807, 808 },
+    { CLASS_HTMLInputElement, "multiple", get_HTMLInputElement_multiple, set_HTMLInputElement_multiple, "`attribute boolean multiple; (getter)`", 809, 810 },
+    { CLASS_HTMLInputElement, "name", get_HTMLInputElement_name, set_HTMLInputElement_name, "`attribute DOMString name; (getter)`", 811, 812 },
+    { CLASS_HTMLInputElement, "pattern", get_HTMLInputElement_pattern, set_HTMLInputElement_pattern, "`attribute DOMString pattern; (getter)`", 813, 814 },
+    { CLASS_HTMLInputElement, "placeholder", get_HTMLInputElement_placeholder, set_HTMLInputElement_placeholder, "`attribute DOMString placeholder; (getter)`", 815, 816 },
+    { CLASS_HTMLInputElement, "read_only", get_HTMLInputElement_read_only, set_HTMLInputElement_read_only, "`attribute boolean readOnly; (getter)`", 817, 818 },
+    { CLASS_HTMLInputElement, "required", get_HTMLInputElement_required, set_HTMLInputElement_required, "`attribute boolean required; (getter)`", 819, 820 },
+    { CLASS_HTMLInputElement, "size", get_HTMLInputElement_size, set_HTMLInputElement_size, "`attribute unsigned long size; (getter)`", 821, 822 },
+    { CLASS_HTMLInputElement, "src", get_HTMLInputElement_src, set_HTMLInputElement_src, "`attribute USVString src; (getter)`", 823, 824 },
+    { CLASS_HTMLInputElement, "step", get_HTMLInputElement_step, set_HTMLInputElement_step, "`attribute DOMString step; (getter)`", 825, 826 },
+    { CLASS_HTMLInputElement, "switch", get_HTMLInputElement_switch, set_HTMLInputElement_switch, "`attribute boolean switch; (getter)`", 827, 828 },
+    { CLASS_HTMLInputElement, "type", get_HTMLInputElement_type, set_HTMLInputElement_type, "`attribute DOMString type; (getter)`", 829, 830 },
+    { CLASS_HTMLInputElement, "default_value", get_HTMLInputElement_default_value, set_HTMLInputElement_default_value, "`attribute DOMString defaultValue; (getter)`", 831, 832 },
+    { CLASS_HTMLInputElement, "value", get_HTMLInputElement_value, set_HTMLInputElement_value, "`attribute DOMString value; (getter)`", 833, 834 },
+    { CLASS_HTMLInputElement, "value_as_number", get_HTMLInputElement_value_as_number, set_HTMLInputElement_value_as_number, "`attribute unrestricted double valueAsNumber; (getter)`", 835, 836 },
+    { CLASS_HTMLInputElement, "width", get_HTMLInputElement_width, set_HTMLInputElement_width, "`attribute unsigned long width; (getter)`", 837, 838 },
+    { CLASS_HTMLInputElement, "will_validate", get_HTMLInputElement_will_validate, set_HTMLInputElement_will_validate, "`attribute boolean willValidate; (getter)`", 841, 841 },
+    { CLASS_HTMLInputElement, "validity", get_HTMLInputElement_validity, set_HTMLInputElement_validity, "`attribute ValidityState validity; (getter)`", 842, 842 },
+    { CLASS_HTMLInputElement, "validation_message", get_HTMLInputElement_validation_message, set_HTMLInputElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 843, 843 },
+    { CLASS_HTMLInputElement, "labels", get_HTMLInputElement_labels, set_HTMLInputElement_labels, "`attribute NodeList? labels; (getter)`", 847, 847 },
+    { CLASS_HTMLInputElement, "selection_direction", get_HTMLInputElement_selection_direction, set_HTMLInputElement_selection_direction, "`attribute DOMString? selectionDirection; (getter)`", 849, 850 },
+    { CLASS_HTMLInputElement, "align", get_HTMLInputElement_align, set_HTMLInputElement_align, "`attribute DOMString align; (getter)`", 853, 854 },
+    { CLASS_HTMLInputElement, "use_map", get_HTMLInputElement_use_map, set_HTMLInputElement_use_map, "`attribute DOMString useMap; (getter)`", 855, 856 },
+    { CLASS_HTMLInputElement, "autofill_available", get_HTMLInputElement_autofill_available, set_HTMLInputElement_autofill_available, "`attribute boolean autofillAvailable; (getter)`", 857, 858 },
+    { CLASS_HTMLInputElement, "autofilled", get_HTMLInputElement_autofilled, set_HTMLInputElement_autofilled, "`attribute boolean autofilled; (getter)`", 859, 860 },
+    { CLASS_HTMLInputElement, "last_change_was_user_edit", get_HTMLInputElement_last_change_was_user_edit, set_HTMLInputElement_last_change_was_user_edit, "`attribute boolean lastChangeWasUserEdit; (getter)`", 861, 861 },
+    { CLASS_HTMLInputElement, "autofill_spellcheck", get_HTMLInputElement_autofill_spellcheck, set_HTMLInputElement_autofill_spellcheck, "`attribute boolean autofillSpellcheck; (getter)`", 862, 863 },
+    { CLASS_HTMLInputElement, "autofilled_and_obscured", get_HTMLInputElement_autofilled_and_obscured, set_HTMLInputElement_autofilled_and_obscured, "`attribute boolean autofilledAndObscured; (getter)`", 864, 865 },
+    { CLASS_HTMLInputElement, "autofilled_and_viewable", get_HTMLInputElement_autofilled_and_viewable, set_HTMLInputElement_autofilled_and_viewable, "`attribute boolean autofilledAndViewable; (getter)`", 866, 867 },
+    { CLASS_HTMLInputElement, "popover_target_element", get_HTMLInputElement_popover_target_element, set_HTMLInputElement_popover_target_element, "`attribute Element? popoverTargetElement; (getter)`", 868, 868 },
+    { CLASS_HTMLInputElement, "popover_target_action", get_HTMLInputElement_popover_target_action, set_HTMLInputElement_popover_target_action, "`attribute DOMString popoverTargetAction; (getter)`", 869, 870 },
+    { CLASS_HTMLLIElement, "type", get_HTMLLIElement_type, set_HTMLLIElement_type, "`attribute DOMString type; (getter)`", 871, 872 },
+    { CLASS_HTMLLIElement, "value", get_HTMLLIElement_value, set_HTMLLIElement_value, "`attribute long value; (getter)`", 873, 874 },
+    { CLASS_HTMLLabelElement, "form", get_HTMLLabelElement_form, set_HTMLLabelElement_form, "`attribute HTMLFormElement? form; (getter)`", 875, 875 },
+    { CLASS_HTMLLabelElement, "html_for", get_HTMLLabelElement_html_for, set_HTMLLabelElement_html_for, "`attribute DOMString htmlFor; (getter)`", 876, 877 },
+    { CLASS_HTMLLabelElement, "control", get_HTMLLabelElement_control, set_HTMLLabelElement_control, "`attribute HTMLElement? control; (getter)`", 878, 878 },
+    { CLASS_HTMLLegendElement, "form", get_HTMLLegendElement_form, set_HTMLLegendElement_form, "`attribute HTMLFormElement? form; (getter)`", 879, 879 },
+    { CLASS_HTMLLegendElement, "align", get_HTMLLegendElement_align, set_HTMLLegendElement_align, "`attribute DOMString align; (getter)`", 880, 881 },
+    { CLASS_HTMLLinkElement, "href", get_HTMLLinkElement_href, set_HTMLLinkElement_href, "`attribute USVString href; (getter)`", 882, 883 },
+    { CLASS_HTMLLinkElement, "cross_origin", get_HTMLLinkElement_cross_origin, set_HTMLLinkElement_cross_origin, "`attribute DOMString? crossOrigin; (getter)`", 884, 885 },
+    { CLASS_HTMLLinkElement, "rel", get_HTMLLinkElement_rel, set_HTMLLinkElement_rel, "`attribute DOMString rel; (getter)`", 886, 887 },
+    { CLASS_HTMLLinkElement, "as_", get_HTMLLinkElement_as_, set_HTMLLinkElement_as_, "`attribute DOMString as; (getter)`", 888, 889 },
+    { CLASS_HTMLLinkElement, "rel_list", get_HTMLLinkElement_rel_list, set_HTMLLinkElement_rel_list, "`attribute DOMTokenList relList; (getter)`", 890, 890 },
+    { CLASS_HTMLLinkElement, "media", get_HTMLLinkElement_media, set_HTMLLinkElement_media, "`attribute DOMString media; (getter)`", 891, 892 },
+    { CLASS_HTMLLinkElement, "integrity", get_HTMLLinkElement_integrity, set_HTMLLinkElement_integrity, "`attribute DOMString integrity; (getter)`", 893, 894 },
+    { CLASS_HTMLLinkElement, "hreflang", get_HTMLLinkElement_hreflang, set_HTMLLinkElement_hreflang, "`attribute DOMString hreflang; (getter)`", 895, 896 },
+    { CLASS_HTMLLinkElement, "type", get_HTMLLinkElement_type, set_HTMLLinkElement_type, "`attribute DOMString type; (getter)`", 897, 898 },
+    { CLASS_HTMLLinkElement, "sizes", get_HTMLLinkElement_sizes, set_HTMLLinkElement_sizes, "`attribute DOMTokenList sizes; (getter)`", 899, 899 },
+    { CLASS_HTMLLinkElement, "image_srcset", get_HTMLLinkElement_image_srcset, set_HTMLLinkElement_image_srcset, "`attribute DOMString imageSrcset; (getter)`", 900, 901 },
+    { CLASS_HTMLLinkElement, "image_sizes", get_HTMLLinkElement_image_sizes, set_HTMLLinkElement_image_sizes, "`attribute DOMString imageSizes; (getter)`", 902, 903 },
+    { CLASS_HTMLLinkElement, "referrer_policy", get_HTMLLinkElement_referrer_policy, set_HTMLLinkElement_referrer_policy, "`attribute DOMString referrerPolicy; (getter)`", 904, 905 },
+    { CLASS_HTMLLinkElement, "blocking", get_HTMLLinkElement_blocking, set_HTMLLinkElement_blocking, "`attribute DOMTokenList blocking; (getter)`", 906, 906 },
+    { CLASS_HTMLLinkElement, "disabled", get_HTMLLinkElement_disabled, set_HTMLLinkElement_disabled, "`attribute boolean disabled; (getter)`", 907, 908 },
+    { CLASS_HTMLLinkElement, "fetch_priority", get_HTMLLinkElement_fetch_priority, set_HTMLLinkElement_fetch_priority, "`attribute DOMString fetchPriority; (getter)`", 909, 910 },
+    { CLASS_HTMLLinkElement, "charset", get_HTMLLinkElement_charset, set_HTMLLinkElement_charset, "`attribute DOMString charset; (getter)`", 911, 912 },
+    { CLASS_HTMLLinkElement, "rev", get_HTMLLinkElement_rev, set_HTMLLinkElement_rev, "`attribute DOMString rev; (getter)`", 913, 914 },
+    { CLASS_HTMLLinkElement, "target", get_HTMLLinkElement_target, set_HTMLLinkElement_target, "`attribute DOMString target; (getter)`", 915, 916 },
+    { CLASS_HTMLLinkElement, "sheet", get_HTMLLinkElement_sheet, set_HTMLLinkElement_sheet, "`attribute CSSStyleSheet? sheet; (getter)`", 917, 917 },
+    { CLASS_HTMLMapElement, "areas", get_HTMLMapElement_areas, set_HTMLMapElement_areas, "`attribute HTMLCollection areas; (getter)`", 918, 918 },
+    { CLASS_HTMLMapElement, "name", get_HTMLMapElement_name, set_HTMLMapElement_name, "`attribute DOMString name; (getter)`", 919, 920 },
+    { CLASS_HTMLMenuElement, "compact", get_HTMLMenuElement_compact, set_HTMLMenuElement_compact, "`attribute boolean compact; (getter)`", 921, 922 },
+    { CLASS_HTMLMetaElement, "content", get_HTMLMetaElement_content, set_HTMLMetaElement_content, "`attribute DOMString content; (getter)`", 923, 924 },
+    { CLASS_HTMLMetaElement, "http_equiv", get_HTMLMetaElement_http_equiv, set_HTMLMetaElement_http_equiv, "`attribute DOMString httpEquiv; (getter)`", 925, 926 },
+    { CLASS_HTMLMetaElement, "media", get_HTMLMetaElement_media, set_HTMLMetaElement_media, "`attribute DOMString media; (getter)`", 927, 928 },
+    { CLASS_HTMLMetaElement, "name", get_HTMLMetaElement_name, set_HTMLMetaElement_name, "`attribute DOMString name; (getter)`", 929, 930 },
+    { CLASS_HTMLMetaElement, "scheme", get_HTMLMetaElement_scheme, set_HTMLMetaElement_scheme, "`attribute DOMString scheme; (getter)`", 931, 932 },
+    { CLASS_HTMLMeterElement, "value", get_HTMLMeterElement_value, set_HTMLMeterElement_value, "`attribute double value; (getter)`", 933, 934 },
+    { CLASS_HTMLMeterElement, "min", get_HTMLMeterElement_min, set_HTMLMeterElement_min, "`attribute double min; (getter)`", 935, 936 },
+    { CLASS_HTMLMeterElement, "max", get_HTMLMeterElement_max, set_HTMLMeterElement_max, "`attribute double max; (getter)`", 937, 938 },
+    { CLASS_HTMLMeterElement, "low", get_HTMLMeterElement_low, set_HTMLMeterElement_low, "`attribute double low; (getter)`", 939, 940 },
+    { CLASS_HTMLMeterElement, "high", get_HTMLMeterElement_high, set_HTMLMeterElement_high, "`attribute double high; (getter)`", 941, 942 },
+    { CLASS_HTMLMeterElement, "optimum", get_HTMLMeterElement_optimum, set_HTMLMeterElement_optimum, "`attribute double optimum; (getter)`", 943, 944 },
+    { CLASS_HTMLMeterElement, "labels", get_HTMLMeterElement_labels, set_HTMLMeterElement_labels, "`attribute NodeList? labels; (getter)`", 945, 945 },
+    { CLASS_HTMLModElement, "cite", get_HTMLModElement_cite, set_HTMLModElement_cite, "`attribute USVString cite; (getter)`", 946, 947 },
+    { CLASS_HTMLModElement, "date_time", get_HTMLModElement_date_time, set_HTMLModElement_date_time, "`attribute DOMString dateTime; (getter)`", 948, 949 },
+    { CLASS_HTMLOListElement, "compact", get_HTMLOListElement_compact, set_HTMLOListElement_compact, "`attribute boolean compact; (getter)`", 950, 951 },
+    { CLASS_HTMLOListElement, "start", get_HTMLOListElement_start, set_HTMLOListElement_start, "`attribute long start; (getter)`", 952, 953 },
+    { CLASS_HTMLOListElement, "reversed", get_HTMLOListElement_reversed, set_HTMLOListElement_reversed, "`attribute boolean reversed; (getter)`", 954, 955 },
+    { CLASS_HTMLOListElement, "type", get_HTMLOListElement_type, set_HTMLOListElement_type, "`attribute DOMString type; (getter)`", 956, 957 },
+    { CLASS_HTMLOptGroupElement, "disabled", get_HTMLOptGroupElement_disabled, set_HTMLOptGroupElement_disabled, "`attribute boolean disabled; (getter)`", 958, 959 },
+    { CLASS_HTMLOptGroupElement, "label", get_HTMLOptGroupElement_label, set_HTMLOptGroupElement_label, "`attribute DOMString label; (getter)`", 960, 961 },
+    { CLASS_HTMLOptionElement, "disabled", get_HTMLOptionElement_disabled, set_HTMLOptionElement_disabled, "`attribute boolean disabled; (getter)`", 962, 963 },
+    { CLASS_HTMLOptionElement, "form", get_HTMLOptionElement_form, set_HTMLOptionElement_form, "`attribute HTMLFormElement? form; (getter)`", 964, 964 },
+    { CLASS_HTMLOptionElement, "label", get_HTMLOptionElement_label, set_HTMLOptionElement_label, "`attribute DOMString label; (getter)`", 965, 966 },
+    { CLASS_HTMLOptionElement, "default_selected", get_HTMLOptionElement_default_selected, set_HTMLOptionElement_default_selected, "`attribute boolean defaultSelected; (getter)`", 967, 968 },
+    { CLASS_HTMLOptionElement, "selected", get_HTMLOptionElement_selected, set_HTMLOptionElement_selected, "`attribute boolean selected; (getter)`", 969, 970 },
+    { CLASS_HTMLOptionElement, "value", get_HTMLOptionElement_value, set_HTMLOptionElement_value, "`attribute DOMString value; (getter)`", 971, 972 },
+    { CLASS_HTMLOptionElement, "text", get_HTMLOptionElement_text, set_HTMLOptionElement_text, "`attribute DOMString text; (getter)`", 973, 974 },
+    { CLASS_HTMLOptionElement, "index", get_HTMLOptionElement_index, set_HTMLOptionElement_index, "`attribute long index; (getter)`", 975, 975 },
+    { CLASS_HTMLOptionsCollection, "length", get_HTMLOptionsCollection_length, set_HTMLOptionsCollection_length, "`attribute unsigned long length; (getter)`", 976, 977 },
+    { CLASS_HTMLOptionsCollection, "selected_index", get_HTMLOptionsCollection_selected_index, set_HTMLOptionsCollection_selected_index, "`attribute long selectedIndex; (getter)`", 980, 981 },
+    { CLASS_HTMLOutputElement, "html_for", get_HTMLOutputElement_html_for, set_HTMLOutputElement_html_for, "`attribute DOMTokenList htmlFor; (getter)`", 984, 984 },
+    { CLASS_HTMLOutputElement, "form", get_HTMLOutputElement_form, set_HTMLOutputElement_form, "`attribute HTMLFormElement? form; (getter)`", 985, 985 },
+    { CLASS_HTMLOutputElement, "name", get_HTMLOutputElement_name, set_HTMLOutputElement_name, "`attribute DOMString name; (getter)`", 986, 987 },
+    { CLASS_HTMLOutputElement, "type", get_HTMLOutputElement_type, set_HTMLOutputElement_type, "`attribute DOMString type; (getter)`", 988, 988 },
+    { CLASS_HTMLOutputElement, "default_value", get_HTMLOutputElement_default_value, set_HTMLOutputElement_default_value, "`attribute DOMString defaultValue; (getter)`", 989, 990 },
+    { CLASS_HTMLOutputElement, "value", get_HTMLOutputElement_value, set_HTMLOutputElement_value, "`attribute DOMString value; (getter)`", 991, 992 },
+    { CLASS_HTMLOutputElement, "will_validate", get_HTMLOutputElement_will_validate, set_HTMLOutputElement_will_validate, "`attribute boolean willValidate; (getter)`", 993, 993 },
+    { CLASS_HTMLOutputElement, "validity", get_HTMLOutputElement_validity, set_HTMLOutputElement_validity, "`attribute ValidityState validity; (getter)`", 994, 994 },
+    { CLASS_HTMLOutputElement, "validation_message", get_HTMLOutputElement_validation_message, set_HTMLOutputElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 995, 995 },
+    { CLASS_HTMLOutputElement, "labels", get_HTMLOutputElement_labels, set_HTMLOutputElement_labels, "`attribute NodeList? labels; (getter)`", 999, 999 },
+    { CLASS_HTMLParagraphElement, "align", get_HTMLParagraphElement_align, set_HTMLParagraphElement_align, "`attribute DOMString align; (getter)`", 1000, 1001 },
+    { CLASS_HTMLPreElement, "width", get_HTMLPreElement_width, set_HTMLPreElement_width, "`attribute long width; (getter)`", 1002, 1003 },
+    { CLASS_HTMLProgressElement, "value", get_HTMLProgressElement_value, set_HTMLProgressElement_value, "`attribute double value; (getter)`", 1004, 1005 },
+    { CLASS_HTMLProgressElement, "max", get_HTMLProgressElement_max, set_HTMLProgressElement_max, "`attribute double max; (getter)`", 1006, 1007 },
+    { CLASS_HTMLProgressElement, "position", get_HTMLProgressElement_position, set_HTMLProgressElement_position, "`attribute double position; (getter)`", 1008, 1008 },
+    { CLASS_HTMLProgressElement, "labels", get_HTMLProgressElement_labels, set_HTMLProgressElement_labels, "`attribute NodeList? labels; (getter)`", 1009, 1009 },
+    { CLASS_HTMLQuoteElement, "cite", get_HTMLQuoteElement_cite, set_HTMLQuoteElement_cite, "`attribute USVString cite; (getter)`", 1010, 1011 },
+    { CLASS_HTMLScriptElement, "text", get_HTMLScriptElement_text, set_HTMLScriptElement_text, "`attribute (TrustedScript or DOMString) text; (getter)`", 1012, 1013 },
+    { CLASS_HTMLScriptElement, "inner_text", get_HTMLScriptElement_inner_text, set_HTMLScriptElement_inner_text, "`attribute (TrustedScript or DOMString) innerText; (getter)`", 1014, 1015 },
+    { CLASS_HTMLScriptElement, "text_content", get_HTMLScriptElement_text_content, set_HTMLScriptElement_text_content, "`attribute (TrustedScript or DOMString)? textContent; (getter)`", 1016, 1017 },
+    { CLASS_HTMLScriptElement, "html_for", get_HTMLScriptElement_html_for, set_HTMLScriptElement_html_for, "`attribute DOMString htmlFor; (getter)`", 1018, 1019 },
+    { CLASS_HTMLScriptElement, "event", get_HTMLScriptElement_event, set_HTMLScriptElement_event, "`attribute DOMString event; (getter)`", 1020, 1021 },
+    { CLASS_HTMLScriptElement, "charset", get_HTMLScriptElement_charset, set_HTMLScriptElement_charset, "`attribute DOMString charset; (getter)`", 1022, 1023 },
+    { CLASS_HTMLScriptElement, "defer", get_HTMLScriptElement_defer, set_HTMLScriptElement_defer, "`attribute boolean defer; (getter)`", 1024, 1025 },
+    { CLASS_HTMLScriptElement, "type", get_HTMLScriptElement_type, set_HTMLScriptElement_type, "`attribute DOMString type; (getter)`", 1026, 1027 },
+    { CLASS_HTMLScriptElement, "no_module", get_HTMLScriptElement_no_module, set_HTMLScriptElement_no_module, "`attribute boolean noModule; (getter)`", 1028, 1029 },
+    { CLASS_HTMLScriptElement, "integrity", get_HTMLScriptElement_integrity, set_HTMLScriptElement_integrity, "`attribute DOMString integrity; (getter)`", 1030, 1031 },
+    { CLASS_HTMLSelectElement, "autocomplete", get_HTMLSelectElement_autocomplete, set_HTMLSelectElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 1032, 1033 },
+    { CLASS_HTMLSelectElement, "disabled", get_HTMLSelectElement_disabled, set_HTMLSelectElement_disabled, "`attribute boolean disabled; (getter)`", 1034, 1035 },
+    { CLASS_HTMLSelectElement, "form", get_HTMLSelectElement_form, set_HTMLSelectElement_form, "`attribute HTMLFormElement? form; (getter)`", 1036, 1036 },
+    { CLASS_HTMLSelectElement, "multiple", get_HTMLSelectElement_multiple, set_HTMLSelectElement_multiple, "`attribute boolean multiple; (getter)`", 1037, 1038 },
+    { CLASS_HTMLSelectElement, "name", get_HTMLSelectElement_name, set_HTMLSelectElement_name, "`attribute DOMString name; (getter)`", 1039, 1040 },
+    { CLASS_HTMLSelectElement, "required", get_HTMLSelectElement_required, set_HTMLSelectElement_required, "`attribute boolean required; (getter)`", 1041, 1042 },
+    { CLASS_HTMLSelectElement, "size", get_HTMLSelectElement_size, set_HTMLSelectElement_size, "`attribute unsigned long size; (getter)`", 1043, 1044 },
+    { CLASS_HTMLSelectElement, "type", get_HTMLSelectElement_type, set_HTMLSelectElement_type, "`attribute DOMString type; (getter)`", 1045, 1045 },
+    { CLASS_HTMLSelectElement, "options", get_HTMLSelectElement_options, set_HTMLSelectElement_options, "`attribute HTMLOptionsCollection options; (getter)`", 1046, 1046 },
+    { CLASS_HTMLSelectElement, "length", get_HTMLSelectElement_length, set_HTMLSelectElement_length, "`attribute unsigned long length; (getter)`", 1047, 1048 },
+    { CLASS_HTMLSelectElement, "selected_options", get_HTMLSelectElement_selected_options, set_HTMLSelectElement_selected_options, "`attribute HTMLCollection selectedOptions; (getter)`", 1052, 1052 },
+    { CLASS_HTMLSelectElement, "selected_index", get_HTMLSelectElement_selected_index, set_HTMLSelectElement_selected_index, "`attribute long selectedIndex; (getter)`", 1053, 1054 },
+    { CLASS_HTMLSelectElement, "value", get_HTMLSelectElement_value, set_HTMLSelectElement_value, "`attribute DOMString value; (getter)`", 1055, 1056 },
+    { CLASS_HTMLSelectElement, "will_validate", get_HTMLSelectElement_will_validate, set_HTMLSelectElement_will_validate, "`attribute boolean willValidate; (getter)`", 1057, 1057 },
+    { CLASS_HTMLSelectElement, "validity", get_HTMLSelectElement_validity, set_HTMLSelectElement_validity, "`attribute ValidityState validity; (getter)`", 1058, 1058 },
+    { CLASS_HTMLSelectElement, "validation_message", get_HTMLSelectElement_validation_message, set_HTMLSelectElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 1059, 1059 },
+    { CLASS_HTMLSelectElement, "labels", get_HTMLSelectElement_labels, set_HTMLSelectElement_labels, "`attribute NodeList? labels; (getter)`", 1064, 1064 },
+    { CLASS_HTMLSlotElement, "name", get_HTMLSlotElement_name, set_HTMLSlotElement_name, "`attribute DOMString name; (getter)`", 1065, 1066 },
+    { CLASS_HTMLSourceElement, "src", get_HTMLSourceElement_src, set_HTMLSourceElement_src, "`attribute USVString src; (getter)`", 1067, 1068 },
+    { CLASS_HTMLSourceElement, "type", get_HTMLSourceElement_type, set_HTMLSourceElement_type, "`attribute DOMString type; (getter)`", 1069, 1070 },
+    { CLASS_HTMLSourceElement, "srcset", get_HTMLSourceElement_srcset, set_HTMLSourceElement_srcset, "`attribute USVString srcset; (getter)`", 1071, 1072 },
+    { CLASS_HTMLSourceElement, "sizes", get_HTMLSourceElement_sizes, set_HTMLSourceElement_sizes, "`attribute DOMString sizes; (getter)`", 1073, 1074 },
+    { CLASS_HTMLSourceElement, "media", get_HTMLSourceElement_media, set_HTMLSourceElement_media, "`attribute DOMString media; (getter)`", 1075, 1076 },
+    { CLASS_HTMLSourceElement, "width", get_HTMLSourceElement_width, set_HTMLSourceElement_width, "`attribute unsigned long width; (getter)`", 1077, 1078 },
+    { CLASS_HTMLSourceElement, "height", get_HTMLSourceElement_height, set_HTMLSourceElement_height, "`attribute unsigned long height; (getter)`", 1079, 1080 },
+    { CLASS_HTMLStyleElement, "disabled", get_HTMLStyleElement_disabled, set_HTMLStyleElement_disabled, "`attribute boolean disabled; (getter)`", 1081, 1082 },
+    { CLASS_HTMLStyleElement, "media", get_HTMLStyleElement_media, set_HTMLStyleElement_media, "`attribute DOMString media; (getter)`", 1083, 1084 },
+    { CLASS_HTMLStyleElement, "type", get_HTMLStyleElement_type, set_HTMLStyleElement_type, "`attribute DOMString type; (getter)`", 1085, 1086 },
+    { CLASS_HTMLStyleElement, "blocking", get_HTMLStyleElement_blocking, set_HTMLStyleElement_blocking, "`attribute DOMTokenList blocking; (getter)`", 1087, 1087 },
+    { CLASS_HTMLStyleElement, "sheet", get_HTMLStyleElement_sheet, set_HTMLStyleElement_sheet, "`attribute CSSStyleSheet? sheet; (getter)`", 1088, 1088 },
+    { CLASS_HTMLTableCaptionElement, "align", get_HTMLTableCaptionElement_align, set_HTMLTableCaptionElement_align, "`attribute DOMString align; (getter)`", 1089, 1090 },
+    { CLASS_HTMLTableCellElement, "cell_index", get_HTMLTableCellElement_cell_index, set_HTMLTableCellElement_cell_index, "`attribute long cellIndex; (getter)`", 1091, 1091 },
+    { CLASS_HTMLTableCellElement, "align", get_HTMLTableCellElement_align, set_HTMLTableCellElement_align, "`attribute DOMString align; (getter)`", 1092, 1093 },
+    { CLASS_HTMLTableCellElement, "axis", get_HTMLTableCellElement_axis, set_HTMLTableCellElement_axis, "`attribute DOMString axis; (getter)`", 1094, 1095 },
+    { CLASS_HTMLTableCellElement, "bg_color", get_HTMLTableCellElement_bg_color, set_HTMLTableCellElement_bg_color, "`attribute DOMString bgColor; (getter)`", 1096, 1097 },
+    { CLASS_HTMLTableCellElement, "ch", get_HTMLTableCellElement_ch, set_HTMLTableCellElement_ch, "`attribute DOMString ch; (getter)`", 1098, 1099 },
+    { CLASS_HTMLTableCellElement, "ch_off", get_HTMLTableCellElement_ch_off, set_HTMLTableCellElement_ch_off, "`attribute DOMString chOff; (getter)`", 1100, 1101 },
+    { CLASS_HTMLTableCellElement, "col_span", get_HTMLTableCellElement_col_span, set_HTMLTableCellElement_col_span, "`attribute unsigned long colSpan; (getter)`", 1102, 1103 },
+    { CLASS_HTMLTableCellElement, "row_span", get_HTMLTableCellElement_row_span, set_HTMLTableCellElement_row_span, "`attribute unsigned long rowSpan; (getter)`", 1104, 1105 },
+    { CLASS_HTMLTableCellElement, "headers", get_HTMLTableCellElement_headers, set_HTMLTableCellElement_headers, "`attribute DOMString headers; (getter)`", 1106, 1107 },
+    { CLASS_HTMLTableCellElement, "height", get_HTMLTableCellElement_height, set_HTMLTableCellElement_height, "`attribute DOMString height; (getter)`", 1108, 1109 },
+    { CLASS_HTMLTableCellElement, "no_wrap", get_HTMLTableCellElement_no_wrap, set_HTMLTableCellElement_no_wrap, "`attribute boolean noWrap; (getter)`", 1110, 1111 },
+    { CLASS_HTMLTableCellElement, "v_align", get_HTMLTableCellElement_v_align, set_HTMLTableCellElement_v_align, "`attribute DOMString vAlign; (getter)`", 1112, 1113 },
+    { CLASS_HTMLTableCellElement, "width", get_HTMLTableCellElement_width, set_HTMLTableCellElement_width, "`attribute DOMString width; (getter)`", 1114, 1115 },
+    { CLASS_HTMLTableCellElement, "abbr", get_HTMLTableCellElement_abbr, set_HTMLTableCellElement_abbr, "`attribute DOMString abbr; (getter)`", 1116, 1117 },
+    { CLASS_HTMLTableCellElement, "scope", get_HTMLTableCellElement_scope, set_HTMLTableCellElement_scope, "`attribute DOMString scope; (getter)`", 1118, 1119 },
+    { CLASS_HTMLTableColElement, "align", get_HTMLTableColElement_align, set_HTMLTableColElement_align, "`attribute DOMString align; (getter)`", 1120, 1121 },
+    { CLASS_HTMLTableColElement, "ch", get_HTMLTableColElement_ch, set_HTMLTableColElement_ch, "`attribute DOMString ch; (getter)`", 1122, 1123 },
+    { CLASS_HTMLTableColElement, "ch_off", get_HTMLTableColElement_ch_off, set_HTMLTableColElement_ch_off, "`attribute DOMString chOff; (getter)`", 1124, 1125 },
+    { CLASS_HTMLTableColElement, "span", get_HTMLTableColElement_span, set_HTMLTableColElement_span, "`attribute unsigned long span; (getter)`", 1126, 1127 },
+    { CLASS_HTMLTableColElement, "v_align", get_HTMLTableColElement_v_align, set_HTMLTableColElement_v_align, "`attribute DOMString vAlign; (getter)`", 1128, 1129 },
+    { CLASS_HTMLTableColElement, "width", get_HTMLTableColElement_width, set_HTMLTableColElement_width, "`attribute DOMString width; (getter)`", 1130, 1131 },
+    { CLASS_HTMLTableElement, "caption", get_HTMLTableElement_caption, set_HTMLTableElement_caption, "`attribute HTMLTableCaptionElement? caption; (getter)`", 1132, 1132 },
+    { CLASS_HTMLTableElement, "t_head", get_HTMLTableElement_t_head, set_HTMLTableElement_t_head, "`attribute HTMLTableSectionElement? tHead; (getter)`", 1135, 1135 },
+    { CLASS_HTMLTableElement, "t_foot", get_HTMLTableElement_t_foot, set_HTMLTableElement_t_foot, "`attribute HTMLTableSectionElement? tFoot; (getter)`", 1138, 1138 },
+    { CLASS_HTMLTableElement, "t_bodies", get_HTMLTableElement_t_bodies, set_HTMLTableElement_t_bodies, "`attribute HTMLCollection tBodies; (getter)`", 1141, 1141 },
+    { CLASS_HTMLTableElement, "rows", get_HTMLTableElement_rows, set_HTMLTableElement_rows, "`attribute HTMLCollection rows; (getter)`", 1143, 1143 },
+    { CLASS_HTMLTableElement, "align", get_HTMLTableElement_align, set_HTMLTableElement_align, "`attribute DOMString align; (getter)`", 1146, 1147 },
+    { CLASS_HTMLTableElement, "border", get_HTMLTableElement_border, set_HTMLTableElement_border, "`attribute DOMString border; (getter)`", 1148, 1149 },
+    { CLASS_HTMLTableElement, "frame", get_HTMLTableElement_frame, set_HTMLTableElement_frame, "`attribute DOMString frame; (getter)`", 1150, 1151 },
+    { CLASS_HTMLTableElement, "rules", get_HTMLTableElement_rules, set_HTMLTableElement_rules, "`attribute DOMString rules; (getter)`", 1152, 1153 },
+    { CLASS_HTMLTableElement, "summary", get_HTMLTableElement_summary, set_HTMLTableElement_summary, "`attribute DOMString summary; (getter)`", 1154, 1155 },
+    { CLASS_HTMLTableElement, "width", get_HTMLTableElement_width, set_HTMLTableElement_width, "`attribute DOMString width; (getter)`", 1156, 1157 },
+    { CLASS_HTMLTableElement, "bg_color", get_HTMLTableElement_bg_color, set_HTMLTableElement_bg_color, "`attribute DOMString bgColor; (getter)`", 1158, 1159 },
+    { CLASS_HTMLTableElement, "cell_padding", get_HTMLTableElement_cell_padding, set_HTMLTableElement_cell_padding, "`attribute DOMString cellPadding; (getter)`", 1160, 1161 },
+    { CLASS_HTMLTableElement, "cell_spacing", get_HTMLTableElement_cell_spacing, set_HTMLTableElement_cell_spacing, "`attribute DOMString cellSpacing; (getter)`", 1162, 1163 },
+    { CLASS_HTMLTableRowElement, "row_index", get_HTMLTableRowElement_row_index, set_HTMLTableRowElement_row_index, "`attribute long rowIndex; (getter)`", 1164, 1164 },
+    { CLASS_HTMLTableRowElement, "section_row_index", get_HTMLTableRowElement_section_row_index, set_HTMLTableRowElement_section_row_index, "`attribute long sectionRowIndex; (getter)`", 1165, 1165 },
+    { CLASS_HTMLTableRowElement, "cells", get_HTMLTableRowElement_cells, set_HTMLTableRowElement_cells, "`attribute HTMLCollection cells; (getter)`", 1166, 1166 },
+    { CLASS_HTMLTableRowElement, "align", get_HTMLTableRowElement_align, set_HTMLTableRowElement_align, "`attribute DOMString align; (getter)`", 1167, 1168 },
+    { CLASS_HTMLTableRowElement, "bg_color", get_HTMLTableRowElement_bg_color, set_HTMLTableRowElement_bg_color, "`attribute DOMString bgColor; (getter)`", 1169, 1170 },
+    { CLASS_HTMLTableRowElement, "ch", get_HTMLTableRowElement_ch, set_HTMLTableRowElement_ch, "`attribute DOMString ch; (getter)`", 1171, 1172 },
+    { CLASS_HTMLTableRowElement, "ch_off", get_HTMLTableRowElement_ch_off, set_HTMLTableRowElement_ch_off, "`attribute DOMString chOff; (getter)`", 1173, 1174 },
+    { CLASS_HTMLTableRowElement, "v_align", get_HTMLTableRowElement_v_align, set_HTMLTableRowElement_v_align, "`attribute DOMString vAlign; (getter)`", 1175, 1176 },
+    { CLASS_HTMLTableSectionElement, "rows", get_HTMLTableSectionElement_rows, set_HTMLTableSectionElement_rows, "`attribute HTMLCollection rows; (getter)`", 1179, 1179 },
+    { CLASS_HTMLTableSectionElement, "align", get_HTMLTableSectionElement_align, set_HTMLTableSectionElement_align, "`attribute DOMString align; (getter)`", 1182, 1183 },
+    { CLASS_HTMLTableSectionElement, "ch", get_HTMLTableSectionElement_ch, set_HTMLTableSectionElement_ch, "`attribute DOMString ch; (getter)`", 1184, 1185 },
+    { CLASS_HTMLTableSectionElement, "ch_off", get_HTMLTableSectionElement_ch_off, set_HTMLTableSectionElement_ch_off, "`attribute DOMString chOff; (getter)`", 1186, 1187 },
+    { CLASS_HTMLTableSectionElement, "v_align", get_HTMLTableSectionElement_v_align, set_HTMLTableSectionElement_v_align, "`attribute DOMString vAlign; (getter)`", 1188, 1189 },
+    { CLASS_HTMLTemplateElement, "content", get_HTMLTemplateElement_content, set_HTMLTemplateElement_content, "`attribute DocumentFragment content; (getter)`", 1190, 1190 },
+    { CLASS_HTMLTemplateElement, "shadow_root_mode", get_HTMLTemplateElement_shadow_root_mode, set_HTMLTemplateElement_shadow_root_mode, "`attribute DOMString shadowRootMode; (getter)`", 1191, 1192 },
+    { CLASS_HTMLTemplateElement, "shadow_root_delegates_focus", get_HTMLTemplateElement_shadow_root_delegates_focus, set_HTMLTemplateElement_shadow_root_delegates_focus, "`attribute boolean shadowRootDelegatesFocus; (getter)`", 1193, 1194 },
+    { CLASS_HTMLTemplateElement, "shadow_root_slot_assignment", get_HTMLTemplateElement_shadow_root_slot_assignment, set_HTMLTemplateElement_shadow_root_slot_assignment, "`attribute DOMString shadowRootSlotAssignment; (getter)`", 1195, 1196 },
+    { CLASS_HTMLTemplateElement, "shadow_root_clonable", get_HTMLTemplateElement_shadow_root_clonable, set_HTMLTemplateElement_shadow_root_clonable, "`attribute boolean shadowRootClonable; (getter)`", 1197, 1198 },
+    { CLASS_HTMLTemplateElement, "shadow_root_serializable", get_HTMLTemplateElement_shadow_root_serializable, set_HTMLTemplateElement_shadow_root_serializable, "`attribute boolean shadowRootSerializable; (getter)`", 1199, 1200 },
+    { CLASS_HTMLTemplateElement, "shadow_root_custom_element_registry", get_HTMLTemplateElement_shadow_root_custom_element_registry, set_HTMLTemplateElement_shadow_root_custom_element_registry, "`attribute DOMString shadowRootCustomElementRegistry; (getter)`", 1201, 1202 },
+    { CLASS_HTMLTemplateElement, "shadow_root_reference_target", get_HTMLTemplateElement_shadow_root_reference_target, set_HTMLTemplateElement_shadow_root_reference_target, "`attribute DOMString shadowRootReferenceTarget; (getter)`", 1203, 1204 },
+    { CLASS_HTMLTextAreaElement, "dir_name", get_HTMLTextAreaElement_dir_name, set_HTMLTextAreaElement_dir_name, "`attribute DOMString dirName; (getter)`", 1205, 1206 },
+    { CLASS_HTMLTextAreaElement, "disabled", get_HTMLTextAreaElement_disabled, set_HTMLTextAreaElement_disabled, "`attribute boolean disabled; (getter)`", 1207, 1208 },
+    { CLASS_HTMLTextAreaElement, "form", get_HTMLTextAreaElement_form, set_HTMLTextAreaElement_form, "`attribute HTMLFormElement? form; (getter)`", 1209, 1209 },
+    { CLASS_HTMLTextAreaElement, "min_length", get_HTMLTextAreaElement_min_length, set_HTMLTextAreaElement_min_length, "`attribute long minLength; (getter)`", 1210, 1211 },
+    { CLASS_HTMLTextAreaElement, "max_length", get_HTMLTextAreaElement_max_length, set_HTMLTextAreaElement_max_length, "`attribute long maxLength; (getter)`", 1212, 1213 },
+    { CLASS_HTMLTextAreaElement, "name", get_HTMLTextAreaElement_name, set_HTMLTextAreaElement_name, "`attribute DOMString name; (getter)`", 1214, 1215 },
+    { CLASS_HTMLTextAreaElement, "placeholder", get_HTMLTextAreaElement_placeholder, set_HTMLTextAreaElement_placeholder, "`attribute DOMString placeholder; (getter)`", 1216, 1217 },
+    { CLASS_HTMLTextAreaElement, "read_only", get_HTMLTextAreaElement_read_only, set_HTMLTextAreaElement_read_only, "`attribute boolean readOnly; (getter)`", 1218, 1219 },
+    { CLASS_HTMLTextAreaElement, "required", get_HTMLTextAreaElement_required, set_HTMLTextAreaElement_required, "`attribute boolean required; (getter)`", 1220, 1221 },
+    { CLASS_HTMLTextAreaElement, "rows", get_HTMLTextAreaElement_rows, set_HTMLTextAreaElement_rows, "`attribute unsigned long rows; (getter)`", 1222, 1223 },
+    { CLASS_HTMLTextAreaElement, "cols", get_HTMLTextAreaElement_cols, set_HTMLTextAreaElement_cols, "`attribute unsigned long cols; (getter)`", 1224, 1225 },
+    { CLASS_HTMLTextAreaElement, "wrap", get_HTMLTextAreaElement_wrap, set_HTMLTextAreaElement_wrap, "`attribute DOMString wrap; (getter)`", 1226, 1227 },
+    { CLASS_HTMLTextAreaElement, "type", get_HTMLTextAreaElement_type, set_HTMLTextAreaElement_type, "`attribute DOMString type; (getter)`", 1228, 1228 },
+    { CLASS_HTMLTextAreaElement, "default_value", get_HTMLTextAreaElement_default_value, set_HTMLTextAreaElement_default_value, "`attribute DOMString defaultValue; (getter)`", 1229, 1230 },
+    { CLASS_HTMLTextAreaElement, "value", get_HTMLTextAreaElement_value, set_HTMLTextAreaElement_value, "`attribute DOMString value; (getter)`", 1231, 1232 },
+    { CLASS_HTMLTextAreaElement, "text_length", get_HTMLTextAreaElement_text_length, set_HTMLTextAreaElement_text_length, "`attribute unsigned long textLength; (getter)`", 1233, 1233 },
+    { CLASS_HTMLTextAreaElement, "will_validate", get_HTMLTextAreaElement_will_validate, set_HTMLTextAreaElement_will_validate, "`attribute boolean willValidate; (getter)`", 1234, 1234 },
+    { CLASS_HTMLTextAreaElement, "validity", get_HTMLTextAreaElement_validity, set_HTMLTextAreaElement_validity, "`attribute ValidityState validity; (getter)`", 1235, 1235 },
+    { CLASS_HTMLTextAreaElement, "validation_message", get_HTMLTextAreaElement_validation_message, set_HTMLTextAreaElement_validation_message, "`attribute DOMString validationMessage; (getter)`", 1236, 1236 },
+    { CLASS_HTMLTextAreaElement, "labels", get_HTMLTextAreaElement_labels, set_HTMLTextAreaElement_labels, "`attribute NodeList? labels; (getter)`", 1240, 1240 },
+    { CLASS_HTMLTextAreaElement, "selection_start", get_HTMLTextAreaElement_selection_start, set_HTMLTextAreaElement_selection_start, "`attribute unsigned long selectionStart; (getter)`", 1242, 1243 },
+    { CLASS_HTMLTextAreaElement, "selection_end", get_HTMLTextAreaElement_selection_end, set_HTMLTextAreaElement_selection_end, "`attribute unsigned long selectionEnd; (getter)`", 1244, 1245 },
+    { CLASS_HTMLTextAreaElement, "selection_direction", get_HTMLTextAreaElement_selection_direction, set_HTMLTextAreaElement_selection_direction, "`attribute DOMString selectionDirection; (getter)`", 1246, 1247 },
+    { CLASS_HTMLTextAreaElement, "autocomplete", get_HTMLTextAreaElement_autocomplete, set_HTMLTextAreaElement_autocomplete, "`attribute DOMString autocomplete; (getter)`", 1249, 1250 },
+    { CLASS_HTMLTextAreaElement, "last_change_was_user_edit", get_HTMLTextAreaElement_last_change_was_user_edit, set_HTMLTextAreaElement_last_change_was_user_edit, "`attribute boolean lastChangeWasUserEdit; (getter)`", 1251, 1251 },
+    { CLASS_HTMLTimeElement, "date_time", get_HTMLTimeElement_date_time, set_HTMLTimeElement_date_time, "`attribute DOMString dateTime; (getter)`", 1252, 1253 },
+    { CLASS_HTMLTitleElement, "text", get_HTMLTitleElement_text, set_HTMLTitleElement_text, "`attribute DOMString text; (getter)`", 1254, 1255 },
+    { CLASS_HTMLUListElement, "compact", get_HTMLUListElement_compact, set_HTMLUListElement_compact, "`attribute boolean compact; (getter)`", 1256, 1257 },
+    { CLASS_HTMLUListElement, "type", get_HTMLUListElement_type, set_HTMLUListElement_type, "`attribute DOMString type; (getter)`", 1258, 1259 },
+    { CLASS_RadioNodeList, "value", get_RadioNodeList_value, set_RadioNodeList_value, "`attribute DOMString value; (getter)`", 1260, 1261 },
+    { CLASS_SubmitEvent, "submitter", get_SubmitEvent_submitter, set_SubmitEvent_submitter, "`attribute HTMLElement? submitter; (getter)`", 1262, 1262 },
+    { CLASS_ToggleEvent, "old_state", get_ToggleEvent_old_state, set_ToggleEvent_old_state, "`attribute DOMString oldState; (getter)`", 1263, 1263 },
+    { CLASS_ToggleEvent, "new_state", get_ToggleEvent_new_state, set_ToggleEvent_new_state, "`attribute DOMString newState; (getter)`", 1264, 1264 },
+    { CLASS_ToggleEvent, "source", get_ToggleEvent_source, set_ToggleEvent_source, "`attribute Element? source; (getter)`", 1265, 1265 },
+    { CLASS_ValidityState, "value_missing", get_ValidityState_value_missing, set_ValidityState_value_missing, "`attribute boolean valueMissing; (getter)`", 1266, 1266 },
+    { CLASS_ValidityState, "type_mismatch", get_ValidityState_type_mismatch, set_ValidityState_type_mismatch, "`attribute boolean typeMismatch; (getter)`", 1267, 1267 },
+    { CLASS_ValidityState, "pattern_mismatch", get_ValidityState_pattern_mismatch, set_ValidityState_pattern_mismatch, "`attribute boolean patternMismatch; (getter)`", 1268, 1268 },
+    { CLASS_ValidityState, "too_short", get_ValidityState_too_short, set_ValidityState_too_short, "`attribute boolean tooShort; (getter)`", 1269, 1269 },
+    { CLASS_ValidityState, "too_long", get_ValidityState_too_long, set_ValidityState_too_long, "`attribute boolean tooLong; (getter)`", 1270, 1270 },
+    { CLASS_ValidityState, "range_underflow", get_ValidityState_range_underflow, set_ValidityState_range_underflow, "`attribute boolean rangeUnderflow; (getter)`", 1271, 1271 },
+    { CLASS_ValidityState, "range_overflow", get_ValidityState_range_overflow, set_ValidityState_range_overflow, "`attribute boolean rangeOverflow; (getter)`", 1272, 1272 },
+    { CLASS_ValidityState, "step_mismatch", get_ValidityState_step_mismatch, set_ValidityState_step_mismatch, "`attribute boolean stepMismatch; (getter)`", 1273, 1273 },
+    { CLASS_ValidityState, "bad_input", get_ValidityState_bad_input, set_ValidityState_bad_input, "`attribute boolean badInput; (getter)`", 1274, 1274 },
+    { CLASS_ValidityState, "custom_error", get_ValidityState_custom_error, set_ValidityState_custom_error, "`attribute boolean customError; (getter)`", 1275, 1275 },
+    { CLASS_ValidityState, "valid", get_ValidityState_valid, set_ValidityState_valid, "`attribute boolean valid; (getter)`", 1276, 1276 },
+    { CLASS_CSSRule, "css_text", get_CSSRule_css_text, set_CSSRule_css_text, "`attribute DOMString cssText; (getter)`", 1277, 1278 },
+    { CLASS_CSSRule, "parent_rule", get_CSSRule_parent_rule, set_CSSRule_parent_rule, "`attribute CSSRule? parentRule; (getter)`", 1279, 1279 },
+    { CLASS_CSSRule, "parent_style_sheet", get_CSSRule_parent_style_sheet, set_CSSRule_parent_style_sheet, "`attribute CSSStyleSheet? parentStyleSheet; (getter)`", 1280, 1280 },
+    { CLASS_CSSRule, "type", get_CSSRule_type, set_CSSRule_type, "`attribute unsigned short type; (getter)`", 1281, 1281 },
+    { CLASS_CSSGroupingRule, "css_rules", get_CSSGroupingRule_css_rules, set_CSSGroupingRule_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1282, 1282 },
+    { CLASS_CSSConditionRule, "condition_text", get_CSSConditionRule_condition_text, set_CSSConditionRule_condition_text, "`attribute CSSOMString conditionText; (getter)`", 1285, 1285 },
+    { CLASS_CSSContainerRule, "container_name", get_CSSContainerRule_container_name, set_CSSContainerRule_container_name, "`attribute CSSOMString containerName; (getter)`", 1286, 1286 },
+    { CLASS_CSSContainerRule, "container_query", get_CSSContainerRule_container_query, set_CSSContainerRule_container_query, "`attribute CSSOMString containerQuery; (getter)`", 1287, 1287 },
+    { CLASS_CSSCounterStyleRule, "name", get_CSSCounterStyleRule_name, set_CSSCounterStyleRule_name, "`attribute DOMString name; (getter)`", 1288, 1289 },
+    { CLASS_CSSCounterStyleRule, "system", get_CSSCounterStyleRule_system, set_CSSCounterStyleRule_system, "`attribute DOMString system; (getter)`", 1290, 1291 },
+    { CLASS_CSSCounterStyleRule, "symbols", get_CSSCounterStyleRule_symbols, set_CSSCounterStyleRule_symbols, "`attribute DOMString symbols; (getter)`", 1292, 1293 },
+    { CLASS_CSSCounterStyleRule, "additive_symbols", get_CSSCounterStyleRule_additive_symbols, set_CSSCounterStyleRule_additive_symbols, "`attribute DOMString additiveSymbols; (getter)`", 1294, 1295 },
+    { CLASS_CSSCounterStyleRule, "negative", get_CSSCounterStyleRule_negative, set_CSSCounterStyleRule_negative, "`attribute DOMString negative; (getter)`", 1296, 1297 },
+    { CLASS_CSSCounterStyleRule, "prefix", get_CSSCounterStyleRule_prefix, set_CSSCounterStyleRule_prefix, "`attribute DOMString prefix; (getter)`", 1298, 1299 },
+    { CLASS_CSSCounterStyleRule, "suffix", get_CSSCounterStyleRule_suffix, set_CSSCounterStyleRule_suffix, "`attribute DOMString suffix; (getter)`", 1300, 1301 },
+    { CLASS_CSSCounterStyleRule, "range", get_CSSCounterStyleRule_range, set_CSSCounterStyleRule_range, "`attribute DOMString range; (getter)`", 1302, 1303 },
+    { CLASS_CSSCounterStyleRule, "pad", get_CSSCounterStyleRule_pad, set_CSSCounterStyleRule_pad, "`attribute DOMString pad; (getter)`", 1304, 1305 },
+    { CLASS_CSSCounterStyleRule, "speak_as", get_CSSCounterStyleRule_speak_as, set_CSSCounterStyleRule_speak_as, "`attribute DOMString speakAs; (getter)`", 1306, 1307 },
+    { CLASS_CSSCounterStyleRule, "fallback", get_CSSCounterStyleRule_fallback, set_CSSCounterStyleRule_fallback, "`attribute DOMString fallback; (getter)`", 1308, 1309 },
+    { CLASS_CSSStyleDeclaration, "css_text", get_CSSStyleDeclaration_css_text, set_CSSStyleDeclaration_css_text, "`attribute CSSOMString cssText; (getter)`", 1310, 1311 },
+    { CLASS_CSSStyleDeclaration, "css_rules", get_CSSStyleDeclaration_css_rules, set_CSSStyleDeclaration_css_rules, "`attribute CSSRuleList? cssRules; (getter)`", 1312, 1312 },
+    { CLASS_CSSStyleDeclaration, "length", get_CSSStyleDeclaration_length, set_CSSStyleDeclaration_length, "`attribute unsigned long length; (getter)`", 1313, 1313 },
+    { CLASS_CSSStyleDeclaration, "parent_rule", get_CSSStyleDeclaration_parent_rule, set_CSSStyleDeclaration_parent_rule, "`attribute CSSRule? parentRule; (getter)`", 1319, 1319 },
+    { CLASS_CSSFontFaceRule, "style", get_CSSFontFaceRule_style, set_CSSFontFaceRule_style, "`attribute CSSFontFaceDescriptors style; (getter)`", 1320, 1320 },
+    { CLASS_CSSFontFeatureValuesRule, "font_family", get_CSSFontFeatureValuesRule_font_family, set_CSSFontFeatureValuesRule_font_family, "`attribute CSSOMString fontFamily; (getter)`", 1321, 1322 },
+    { CLASS_CSSFontPaletteValuesRule, "name", get_CSSFontPaletteValuesRule_name, set_CSSFontPaletteValuesRule_name, "`attribute CSSOMString name; (getter)`", 1323, 1323 },
+    { CLASS_CSSFontPaletteValuesRule, "font_family", get_CSSFontPaletteValuesRule_font_family, set_CSSFontPaletteValuesRule_font_family, "`attribute CSSOMString fontFamily; (getter)`", 1324, 1324 },
+    { CLASS_CSSFontPaletteValuesRule, "base_palette", get_CSSFontPaletteValuesRule_base_palette, set_CSSFontPaletteValuesRule_base_palette, "`attribute CSSOMString basePalette; (getter)`", 1325, 1325 },
+    { CLASS_CSSFontPaletteValuesRule, "override_colors", get_CSSFontPaletteValuesRule_override_colors, set_CSSFontPaletteValuesRule_override_colors, "`attribute CSSOMString overrideColors; (getter)`", 1326, 1326 },
+    { CLASS_CSSImportRule, "href", get_CSSImportRule_href, set_CSSImportRule_href, "`attribute USVString href; (getter)`", 1327, 1327 },
+    { CLASS_CSSImportRule, "media", get_CSSImportRule_media, set_CSSImportRule_media, "`attribute MediaList media; (getter)`", 1328, 1328 },
+    { CLASS_CSSImportRule, "style_sheet", get_CSSImportRule_style_sheet, set_CSSImportRule_style_sheet, "`attribute CSSStyleSheet? styleSheet; (getter)`", 1329, 1329 },
+    { CLASS_CSSImportRule, "layer_name", get_CSSImportRule_layer_name, set_CSSImportRule_layer_name, "`attribute CSSOMString? layerName; (getter)`", 1330, 1330 },
+    { CLASS_CSSImportRule, "supports_text", get_CSSImportRule_supports_text, set_CSSImportRule_supports_text, "`attribute CSSOMString? supportsText; (getter)`", 1331, 1331 },
+    { CLASS_CSSKeyframeRule, "key_text", get_CSSKeyframeRule_key_text, set_CSSKeyframeRule_key_text, "`attribute CSSOMString keyText; (getter)`", 1332, 1333 },
+    { CLASS_CSSKeyframeRule, "style", get_CSSKeyframeRule_style, set_CSSKeyframeRule_style, "`attribute CSSStyleProperties style; (getter)`", 1334, 1334 },
+    { CLASS_CSSKeyframesRule, "name", get_CSSKeyframesRule_name, set_CSSKeyframesRule_name, "`attribute CSSOMString name; (getter)`", 1335, 1336 },
+    { CLASS_CSSKeyframesRule, "css_rules", get_CSSKeyframesRule_css_rules, set_CSSKeyframesRule_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1337, 1337 },
+    { CLASS_CSSKeyframesRule, "length", get_CSSKeyframesRule_length, set_CSSKeyframesRule_length, "`attribute unsigned long length; (getter)`", 1338, 1338 },
+    { CLASS_CSSLayerBlockRule, "name", get_CSSLayerBlockRule_name, set_CSSLayerBlockRule_name, "`attribute CSSOMString name; (getter)`", 1343, 1343 },
+    { CLASS_CSSMediaRule, "media", get_CSSMediaRule_media, set_CSSMediaRule_media, "`attribute MediaList media; (getter)`", 1344, 1344 },
+    { CLASS_CSSNamespaceRule, "namespace_uri", get_CSSNamespaceRule_namespace_uri, set_CSSNamespaceRule_namespace_uri, "`attribute CSSOMString namespaceURI; (getter)`", 1345, 1345 },
+    { CLASS_CSSNamespaceRule, "prefix", get_CSSNamespaceRule_prefix, set_CSSNamespaceRule_prefix, "`attribute CSSOMString prefix; (getter)`", 1346, 1346 },
+    { CLASS_CSSNestedDeclarations, "style", get_CSSNestedDeclarations_style, set_CSSNestedDeclarations_style, "`attribute CSSStyleProperties style; (getter)`", 1347, 1347 },
+    { CLASS_CSSPageRule, "selector_text", get_CSSPageRule_selector_text, set_CSSPageRule_selector_text, "`attribute CSSOMString selectorText; (getter)`", 1348, 1349 },
+    { CLASS_CSSPageRule, "style", get_CSSPageRule_style, set_CSSPageRule_style, "`attribute CSSPageDescriptors style; (getter)`", 1350, 1350 },
+    { CLASS_CSSPropertyRule, "name", get_CSSPropertyRule_name, set_CSSPropertyRule_name, "`attribute CSSOMString name; (getter)`", 1351, 1351 },
+    { CLASS_CSSPropertyRule, "syntax", get_CSSPropertyRule_syntax, set_CSSPropertyRule_syntax, "`attribute CSSOMString syntax; (getter)`", 1352, 1352 },
+    { CLASS_CSSPropertyRule, "inherits", get_CSSPropertyRule_inherits, set_CSSPropertyRule_inherits, "`attribute boolean inherits; (getter)`", 1353, 1353 },
+    { CLASS_CSSPropertyRule, "initial_value", get_CSSPropertyRule_initial_value, set_CSSPropertyRule_initial_value, "`attribute CSSOMString? initialValue; (getter)`", 1354, 1354 },
+    { CLASS_CSSRuleList, "length", get_CSSRuleList_length, set_CSSRuleList_length, "`attribute unsigned long length; (getter)`", 1356, 1356 },
+    { CLASS_CSSScopeRule, "start", get_CSSScopeRule_start, set_CSSScopeRule_start, "`attribute CSSOMString? start; (getter)`", 1357, 1357 },
+    { CLASS_CSSScopeRule, "end", get_CSSScopeRule_end, set_CSSScopeRule_end, "`attribute CSSOMString? end; (getter)`", 1358, 1358 },
+    { CLASS_CSSStyleRule, "selector_text", get_CSSStyleRule_selector_text, set_CSSStyleRule_selector_text, "`attribute DOMString selectorText; (getter)`", 1359, 1360 },
+    { CLASS_CSSStyleRule, "style", get_CSSStyleRule_style, set_CSSStyleRule_style, "`attribute CSSStyleProperties style; (getter)`", 1361, 1361 },
+    { CLASS_CSSStyleRule, "css_rules", get_CSSStyleRule_css_rules, set_CSSStyleRule_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1362, 1362 },
+    { CLASS_StyleSheet, "type", get_StyleSheet_type, set_StyleSheet_type, "`attribute DOMString? type; (getter)`", 1365, 1365 },
+    { CLASS_StyleSheet, "href", get_StyleSheet_href, set_StyleSheet_href, "`attribute USVString? href; (getter)`", 1366, 1366 },
+    { CLASS_StyleSheet, "owner_node", get_StyleSheet_owner_node, set_StyleSheet_owner_node, "`attribute Node? ownerNode; (getter)`", 1367, 1367 },
+    { CLASS_StyleSheet, "parent_style_sheet", get_StyleSheet_parent_style_sheet, set_StyleSheet_parent_style_sheet, "`attribute StyleSheet? parentStyleSheet; (getter)`", 1368, 1368 },
+    { CLASS_StyleSheet, "title", get_StyleSheet_title, set_StyleSheet_title, "`attribute DOMString? title; (getter)`", 1369, 1369 },
+    { CLASS_StyleSheet, "media", get_StyleSheet_media, set_StyleSheet_media, "`attribute MediaList? media; (getter)`", 1370, 1370 },
+    { CLASS_StyleSheet, "disabled", get_StyleSheet_disabled, set_StyleSheet_disabled, "`attribute boolean disabled; (getter)`", 1371, 1372 },
+    { CLASS_CSSStyleSheet, "owner_rule", get_CSSStyleSheet_owner_rule, set_CSSStyleSheet_owner_rule, "`attribute CSSRule? ownerRule; (getter)`", 1373, 1373 },
+    { CLASS_CSSStyleSheet, "css_rules", get_CSSStyleSheet_css_rules, set_CSSStyleSheet_css_rules, "`attribute CSSRuleList cssRules; (getter)`", 1374, 1374 },
+    { CLASS_CSSStyleSheet, "rules", get_CSSStyleSheet_rules, set_CSSStyleSheet_rules, "`attribute CSSRuleList rules; (getter)`", 1378, 1378 },
+    { CLASS_CSSViewTransitionRule, "navigation", get_CSSViewTransitionRule_navigation, set_CSSViewTransitionRule_navigation, "`attribute CSSOMString navigation; (getter)`", 1380, 1380 },
+    { CLASS_MediaList, "media_text", get_MediaList_media_text, set_MediaList_media_text, "`attribute DOMString mediaText; (getter)`", 1381, 1382 },
+    { CLASS_MediaList, "length", get_MediaList_length, set_MediaList_length, "`attribute unsigned long length; (getter)`", 1383, 1383 },
+    { CLASS_StyleSheetList, "length", get_StyleSheetList_length, set_StyleSheetList_length, "`attribute unsigned long length; (getter)`", 1388, 1388 },
+    { CLASS_Animation, "id", get_Animation_id, set_Animation_id, "`attribute DOMString id; (getter)`", 1390, 1391 },
+    { CLASS_Animation, "effect", get_Animation_effect, set_Animation_effect, "`attribute AnimationEffect? effect; (getter)`", 1392, 1392 },
+    { CLASS_Animation, "timeline", get_Animation_timeline, set_Animation_timeline, "`attribute AnimationTimeline? timeline; (getter)`", 1393, 1393 },
+    { CLASS_Animation, "playback_rate", get_Animation_playback_rate, set_Animation_playback_rate, "`attribute double playbackRate; (getter)`", 1394, 1395 },
+    { CLASS_Animation, "pending", get_Animation_pending, set_Animation_pending, "`attribute boolean pending; (getter)`", 1396, 1396 },
+    { CLASS_Animation, "range_start", get_Animation_range_start, set_Animation_range_start, "`attribute DOMString rangeStart; (getter)`", 1405, 1406 },
+    { CLASS_Animation, "range_end", get_Animation_range_end, set_Animation_range_end, "`attribute DOMString rangeEnd; (getter)`", 1407, 1408 },
+    { CLASS_AnimationEvent, "animation", get_AnimationEvent_animation, set_AnimationEvent_animation, "`attribute CSSAnimation? animation; (getter)`", 1410, 1410 },
+    { CLASS_AnimationEvent, "animation_name", get_AnimationEvent_animation_name, set_AnimationEvent_animation_name, "`attribute DOMString animationName; (getter)`", 1411, 1411 },
+    { CLASS_AnimationEvent, "elapsed_time", get_AnimationEvent_elapsed_time, set_AnimationEvent_elapsed_time, "`attribute double elapsedTime; (getter)`", 1412, 1412 },
+    { CLASS_AnimationEvent, "pseudo_element", get_AnimationEvent_pseudo_element, set_AnimationEvent_pseudo_element, "`attribute DOMString pseudoElement; (getter)`", 1413, 1413 },
+    { CLASS_CSSAnimation, "animation_name", get_CSSAnimation_animation_name, set_CSSAnimation_animation_name, "`attribute CSSOMString animationName; (getter)`", 1414, 1414 },
+    { CLASS_CSSTransition, "transition_property", get_CSSTransition_transition_property, set_CSSTransition_transition_property, "`attribute CSSOMString transitionProperty; (getter)`", 1415, 1415 },
+    { CLASS_KeyframeEffect, "target", get_KeyframeEffect_target, set_KeyframeEffect_target, "`attribute Element? target; (getter)`", 1416, 1416 },
+    { CLASS_KeyframeEffect, "pseudo_element", get_KeyframeEffect_pseudo_element, set_KeyframeEffect_pseudo_element, "`attribute CSSOMString? pseudoElement; (getter)`", 1417, 1418 },
+    { CLASS_ScrollTimeline, "source", get_ScrollTimeline_source, set_ScrollTimeline_source, "`attribute Element? source; (getter)`", 1419, 1419 },
+    { CLASS_TransitionEvent, "animation", get_TransitionEvent_animation, set_TransitionEvent_animation, "`attribute CSSTransition? animation; (getter)`", 1420, 1420 },
+    { CLASS_TransitionEvent, "property_name", get_TransitionEvent_property_name, set_TransitionEvent_property_name, "`attribute DOMString propertyName; (getter)`", 1421, 1421 },
+    { CLASS_TransitionEvent, "elapsed_time", get_TransitionEvent_elapsed_time, set_TransitionEvent_elapsed_time, "`attribute double elapsedTime; (getter)`", 1422, 1422 },
+    { CLASS_TransitionEvent, "pseudo_element", get_TransitionEvent_pseudo_element, set_TransitionEvent_pseudo_element, "`attribute DOMString pseudoElement; (getter)`", 1423, 1423 },
+    { CLASS_ViewTimeline, "subject", get_ViewTimeline_subject, set_ViewTimeline_subject, "`attribute Element? subject; (getter)`", 1424, 1424 },
+    { CLASS_DOMMatrixReadOnly, "a", get_DOMMatrixReadOnly_a, set_DOMMatrixReadOnly_a, "`attribute unrestricted double a; (getter)`", 1425, 1425 },
+    { CLASS_DOMMatrixReadOnly, "b", get_DOMMatrixReadOnly_b, set_DOMMatrixReadOnly_b, "`attribute unrestricted double b; (getter)`", 1426, 1426 },
+    { CLASS_DOMMatrixReadOnly, "c", get_DOMMatrixReadOnly_c, set_DOMMatrixReadOnly_c, "`attribute unrestricted double c; (getter)`", 1427, 1427 },
+    { CLASS_DOMMatrixReadOnly, "d", get_DOMMatrixReadOnly_d, set_DOMMatrixReadOnly_d, "`attribute unrestricted double d; (getter)`", 1428, 1428 },
+    { CLASS_DOMMatrixReadOnly, "e", get_DOMMatrixReadOnly_e, set_DOMMatrixReadOnly_e, "`attribute unrestricted double e; (getter)`", 1429, 1429 },
+    { CLASS_DOMMatrixReadOnly, "f", get_DOMMatrixReadOnly_f, set_DOMMatrixReadOnly_f, "`attribute unrestricted double f; (getter)`", 1430, 1430 },
+    { CLASS_DOMMatrixReadOnly, "m11", get_DOMMatrixReadOnly_m11, set_DOMMatrixReadOnly_m11, "`attribute unrestricted double m11; (getter)`", 1431, 1431 },
+    { CLASS_DOMMatrixReadOnly, "m12", get_DOMMatrixReadOnly_m12, set_DOMMatrixReadOnly_m12, "`attribute unrestricted double m12; (getter)`", 1432, 1432 },
+    { CLASS_DOMMatrixReadOnly, "m13", get_DOMMatrixReadOnly_m13, set_DOMMatrixReadOnly_m13, "`attribute unrestricted double m13; (getter)`", 1433, 1433 },
+    { CLASS_DOMMatrixReadOnly, "m14", get_DOMMatrixReadOnly_m14, set_DOMMatrixReadOnly_m14, "`attribute unrestricted double m14; (getter)`", 1434, 1434 },
+    { CLASS_DOMMatrixReadOnly, "m21", get_DOMMatrixReadOnly_m21, set_DOMMatrixReadOnly_m21, "`attribute unrestricted double m21; (getter)`", 1435, 1435 },
+    { CLASS_DOMMatrixReadOnly, "m22", get_DOMMatrixReadOnly_m22, set_DOMMatrixReadOnly_m22, "`attribute unrestricted double m22; (getter)`", 1436, 1436 },
+    { CLASS_DOMMatrixReadOnly, "m23", get_DOMMatrixReadOnly_m23, set_DOMMatrixReadOnly_m23, "`attribute unrestricted double m23; (getter)`", 1437, 1437 },
+    { CLASS_DOMMatrixReadOnly, "m24", get_DOMMatrixReadOnly_m24, set_DOMMatrixReadOnly_m24, "`attribute unrestricted double m24; (getter)`", 1438, 1438 },
+    { CLASS_DOMMatrixReadOnly, "m31", get_DOMMatrixReadOnly_m31, set_DOMMatrixReadOnly_m31, "`attribute unrestricted double m31; (getter)`", 1439, 1439 },
+    { CLASS_DOMMatrixReadOnly, "m32", get_DOMMatrixReadOnly_m32, set_DOMMatrixReadOnly_m32, "`attribute unrestricted double m32; (getter)`", 1440, 1440 },
+    { CLASS_DOMMatrixReadOnly, "m33", get_DOMMatrixReadOnly_m33, set_DOMMatrixReadOnly_m33, "`attribute unrestricted double m33; (getter)`", 1441, 1441 },
+    { CLASS_DOMMatrixReadOnly, "m34", get_DOMMatrixReadOnly_m34, set_DOMMatrixReadOnly_m34, "`attribute unrestricted double m34; (getter)`", 1442, 1442 },
+    { CLASS_DOMMatrixReadOnly, "m41", get_DOMMatrixReadOnly_m41, set_DOMMatrixReadOnly_m41, "`attribute unrestricted double m41; (getter)`", 1443, 1443 },
+    { CLASS_DOMMatrixReadOnly, "m42", get_DOMMatrixReadOnly_m42, set_DOMMatrixReadOnly_m42, "`attribute unrestricted double m42; (getter)`", 1444, 1444 },
+    { CLASS_DOMMatrixReadOnly, "m43", get_DOMMatrixReadOnly_m43, set_DOMMatrixReadOnly_m43, "`attribute unrestricted double m43; (getter)`", 1445, 1445 },
+    { CLASS_DOMMatrixReadOnly, "m44", get_DOMMatrixReadOnly_m44, set_DOMMatrixReadOnly_m44, "`attribute unrestricted double m44; (getter)`", 1446, 1446 },
+    { CLASS_DOMMatrixReadOnly, "is_2d", get_DOMMatrixReadOnly_is_2d, set_DOMMatrixReadOnly_is_2d, "`attribute boolean is2D; (getter)`", 1447, 1447 },
+    { CLASS_DOMMatrixReadOnly, "is_identity", get_DOMMatrixReadOnly_is_identity, set_DOMMatrixReadOnly_is_identity, "`attribute boolean isIdentity; (getter)`", 1448, 1448 },
+    { CLASS_DOMMatrix, "a", get_DOMMatrix_a, set_DOMMatrix_a, "`attribute unrestricted double a; (getter)`", 1462, 1463 },
+    { CLASS_DOMMatrix, "b", get_DOMMatrix_b, set_DOMMatrix_b, "`attribute unrestricted double b; (getter)`", 1464, 1465 },
+    { CLASS_DOMMatrix, "c", get_DOMMatrix_c, set_DOMMatrix_c, "`attribute unrestricted double c; (getter)`", 1466, 1467 },
+    { CLASS_DOMMatrix, "d", get_DOMMatrix_d, set_DOMMatrix_d, "`attribute unrestricted double d; (getter)`", 1468, 1469 },
+    { CLASS_DOMMatrix, "e", get_DOMMatrix_e, set_DOMMatrix_e, "`attribute unrestricted double e; (getter)`", 1470, 1471 },
+    { CLASS_DOMMatrix, "f", get_DOMMatrix_f, set_DOMMatrix_f, "`attribute unrestricted double f; (getter)`", 1472, 1473 },
+    { CLASS_DOMMatrix, "m11", get_DOMMatrix_m11, set_DOMMatrix_m11, "`attribute unrestricted double m11; (getter)`", 1474, 1475 },
+    { CLASS_DOMMatrix, "m12", get_DOMMatrix_m12, set_DOMMatrix_m12, "`attribute unrestricted double m12; (getter)`", 1476, 1477 },
+    { CLASS_DOMMatrix, "m13", get_DOMMatrix_m13, set_DOMMatrix_m13, "`attribute unrestricted double m13; (getter)`", 1478, 1479 },
+    { CLASS_DOMMatrix, "m14", get_DOMMatrix_m14, set_DOMMatrix_m14, "`attribute unrestricted double m14; (getter)`", 1480, 1481 },
+    { CLASS_DOMMatrix, "m21", get_DOMMatrix_m21, set_DOMMatrix_m21, "`attribute unrestricted double m21; (getter)`", 1482, 1483 },
+    { CLASS_DOMMatrix, "m22", get_DOMMatrix_m22, set_DOMMatrix_m22, "`attribute unrestricted double m22; (getter)`", 1484, 1485 },
+    { CLASS_DOMMatrix, "m23", get_DOMMatrix_m23, set_DOMMatrix_m23, "`attribute unrestricted double m23; (getter)`", 1486, 1487 },
+    { CLASS_DOMMatrix, "m24", get_DOMMatrix_m24, set_DOMMatrix_m24, "`attribute unrestricted double m24; (getter)`", 1488, 1489 },
+    { CLASS_DOMMatrix, "m31", get_DOMMatrix_m31, set_DOMMatrix_m31, "`attribute unrestricted double m31; (getter)`", 1490, 1491 },
+    { CLASS_DOMMatrix, "m32", get_DOMMatrix_m32, set_DOMMatrix_m32, "`attribute unrestricted double m32; (getter)`", 1492, 1493 },
+    { CLASS_DOMMatrix, "m33", get_DOMMatrix_m33, set_DOMMatrix_m33, "`attribute unrestricted double m33; (getter)`", 1494, 1495 },
+    { CLASS_DOMMatrix, "m34", get_DOMMatrix_m34, set_DOMMatrix_m34, "`attribute unrestricted double m34; (getter)`", 1496, 1497 },
+    { CLASS_DOMMatrix, "m41", get_DOMMatrix_m41, set_DOMMatrix_m41, "`attribute unrestricted double m41; (getter)`", 1498, 1499 },
+    { CLASS_DOMMatrix, "m42", get_DOMMatrix_m42, set_DOMMatrix_m42, "`attribute unrestricted double m42; (getter)`", 1500, 1501 },
+    { CLASS_DOMMatrix, "m43", get_DOMMatrix_m43, set_DOMMatrix_m43, "`attribute unrestricted double m43; (getter)`", 1502, 1503 },
+    { CLASS_DOMMatrix, "m44", get_DOMMatrix_m44, set_DOMMatrix_m44, "`attribute unrestricted double m44; (getter)`", 1504, 1505 },
+    { CLASS_DOMPointReadOnly, "x", get_DOMPointReadOnly_x, set_DOMPointReadOnly_x, "`attribute unrestricted double x; (getter)`", 1515, 1515 },
+    { CLASS_DOMPointReadOnly, "y", get_DOMPointReadOnly_y, set_DOMPointReadOnly_y, "`attribute unrestricted double y; (getter)`", 1516, 1516 },
+    { CLASS_DOMPointReadOnly, "z", get_DOMPointReadOnly_z, set_DOMPointReadOnly_z, "`attribute unrestricted double z; (getter)`", 1517, 1517 },
+    { CLASS_DOMPointReadOnly, "w", get_DOMPointReadOnly_w, set_DOMPointReadOnly_w, "`attribute unrestricted double w; (getter)`", 1518, 1518 },
+    { CLASS_DOMPoint, "x", get_DOMPoint_x, set_DOMPoint_x, "`attribute unrestricted double x; (getter)`", 1520, 1521 },
+    { CLASS_DOMPoint, "y", get_DOMPoint_y, set_DOMPoint_y, "`attribute unrestricted double y; (getter)`", 1522, 1523 },
+    { CLASS_DOMPoint, "z", get_DOMPoint_z, set_DOMPoint_z, "`attribute unrestricted double z; (getter)`", 1524, 1525 },
+    { CLASS_DOMPoint, "w", get_DOMPoint_w, set_DOMPoint_w, "`attribute unrestricted double w; (getter)`", 1526, 1527 },
+    { CLASS_DOMQuad, "p1", get_DOMQuad_p1, set_DOMQuad_p1, "`attribute DOMPoint p1; (getter)`", 1528, 1528 },
+    { CLASS_DOMQuad, "p2", get_DOMQuad_p2, set_DOMQuad_p2, "`attribute DOMPoint p2; (getter)`", 1529, 1529 },
+    { CLASS_DOMQuad, "p3", get_DOMQuad_p3, set_DOMQuad_p3, "`attribute DOMPoint p3; (getter)`", 1530, 1530 },
+    { CLASS_DOMQuad, "p4", get_DOMQuad_p4, set_DOMQuad_p4, "`attribute DOMPoint p4; (getter)`", 1531, 1531 },
+    { CLASS_DOMRectReadOnly, "x", get_DOMRectReadOnly_x, set_DOMRectReadOnly_x, "`attribute unrestricted double x; (getter)`", 1533, 1533 },
+    { CLASS_DOMRectReadOnly, "y", get_DOMRectReadOnly_y, set_DOMRectReadOnly_y, "`attribute unrestricted double y; (getter)`", 1534, 1534 },
+    { CLASS_DOMRectReadOnly, "width", get_DOMRectReadOnly_width, set_DOMRectReadOnly_width, "`attribute unrestricted double width; (getter)`", 1535, 1535 },
+    { CLASS_DOMRectReadOnly, "height", get_DOMRectReadOnly_height, set_DOMRectReadOnly_height, "`attribute unrestricted double height; (getter)`", 1536, 1536 },
+    { CLASS_DOMRectReadOnly, "top", get_DOMRectReadOnly_top, set_DOMRectReadOnly_top, "`attribute unrestricted double top; (getter)`", 1537, 1537 },
+    { CLASS_DOMRectReadOnly, "right", get_DOMRectReadOnly_right, set_DOMRectReadOnly_right, "`attribute unrestricted double right; (getter)`", 1538, 1538 },
+    { CLASS_DOMRectReadOnly, "bottom", get_DOMRectReadOnly_bottom, set_DOMRectReadOnly_bottom, "`attribute unrestricted double bottom; (getter)`", 1539, 1539 },
+    { CLASS_DOMRectReadOnly, "left", get_DOMRectReadOnly_left, set_DOMRectReadOnly_left, "`attribute unrestricted double left; (getter)`", 1540, 1540 },
+    { CLASS_DOMRect, "x", get_DOMRect_x, set_DOMRect_x, "`attribute unrestricted double x; (getter)`", 1541, 1542 },
+    { CLASS_DOMRect, "y", get_DOMRect_y, set_DOMRect_y, "`attribute unrestricted double y; (getter)`", 1543, 1544 },
+    { CLASS_DOMRect, "width", get_DOMRect_width, set_DOMRect_width, "`attribute unrestricted double width; (getter)`", 1545, 1546 },
+    { CLASS_DOMRect, "height", get_DOMRect_height, set_DOMRect_height, "`attribute unrestricted double height; (getter)`", 1547, 1548 },
+    { CLASS_DOMRectList, "length", get_DOMRectList_length, set_DOMRectList_length, "`attribute unsigned long length; (getter)`", 1549, 1549 },
     { 0, NULL, NULL, NULL, NULL, 0, 0 },
 };
 
@@ -8045,211 +8262,220 @@ static Method methods[] = {
     { CLASS_Document, 169, { "clear", (PyCFunction)(void (*)(void))call_Document_clear, METH_FASTCALL | METH_KEYWORDS, "clear($self)\n--\n\n`undefined clear()`" } },
     { CLASS_Document, 170, { "capture_events", (PyCFunction)(void (*)(void))call_Document_capture_events, METH_FASTCALL | METH_KEYWORDS, "capture_events($self)\n--\n\n`undefined captureEvents()`" } },
     { CLASS_Document, 171, { "release_events", (PyCFunction)(void (*)(void))call_Document_release_events, METH_FASTCALL | METH_KEYWORDS, "release_events($self)\n--\n\n`undefined releaseEvents()`" } },
-    { CLASS_Document, 174, { "caret_position_from_point", (PyCFunction)(void (*)(void))call_Document_caret_position_from_point, METH_FASTCALL | METH_KEYWORDS, "caret_position_from_point($self, x, y, **options)\n--\n\n`CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})`" } },
-    { CLASS_DocumentFragment, 179, { "move_before", (PyCFunction)(void (*)(void))call_DocumentFragment_move_before, METH_FASTCALL | METH_KEYWORDS, "move_before($self, node, child)\n--\n\n`undefined moveBefore(Node node, Node? child)`" } },
-    { CLASS_DocumentFragment, 180, { "query_selector", (PyCFunction)(void (*)(void))call_DocumentFragment_query_selector, METH_FASTCALL | METH_KEYWORDS, "query_selector($self, selectors)\n--\n\n`Element? querySelector(DOMString selectors)`" } },
-    { CLASS_DocumentFragment, 181, { "query_selector_all", (PyCFunction)(void (*)(void))call_DocumentFragment_query_selector_all, METH_FASTCALL | METH_KEYWORDS, "query_selector_all($self, selectors)\n--\n\n`NodeList querySelectorAll(DOMString selectors)`" } },
-    { CLASS_DocumentFragment, 182, { "get_element_by_id", (PyCFunction)(void (*)(void))call_DocumentFragment_get_element_by_id, METH_FASTCALL | METH_KEYWORDS, "get_element_by_id($self, element_id)\n--\n\n`Element? getElementById(DOMString elementId)`" } },
-    { CLASS_DocumentType, 186, { "remove", (PyCFunction)(void (*)(void))call_DocumentType_remove, METH_FASTCALL | METH_KEYWORDS, "remove($self)\n--\n\n`undefined remove()`" } },
-    { CLASS_Element, 199, { "has_attributes", (PyCFunction)(void (*)(void))call_Element_has_attributes, METH_FASTCALL | METH_KEYWORDS, "has_attributes($self)\n--\n\n`boolean hasAttributes()`" } },
-    { CLASS_Element, 201, { "get_attribute", (PyCFunction)(void (*)(void))call_Element_get_attribute, METH_FASTCALL | METH_KEYWORDS, "get_attribute($self, qualified_name)\n--\n\n`DOMString? getAttribute(DOMString qualifiedName)`" } },
-    { CLASS_Element, 202, { "get_attribute_ns", (PyCFunction)(void (*)(void))call_Element_get_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "get_attribute_ns($self, namespace_uri, local_name)\n--\n\n`DOMString? getAttributeNS(DOMString? namespaceURI, DOMString localName)`" } },
-    { CLASS_Element, 203, { "set_attribute", (PyCFunction)(void (*)(void))call_Element_set_attribute, METH_FASTCALL | METH_KEYWORDS, "set_attribute($self, qualified_name, value)\n--\n\n`undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)`" } },
-    { CLASS_Element, 204, { "set_attribute_ns", (PyCFunction)(void (*)(void))call_Element_set_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "set_attribute_ns($self, namespace_uri, qualified_name, value)\n--\n\n`undefined setAttributeNS(DOMString? namespaceURI, DOMString qualifiedName, (TrustedType or DOMString) value)`" } },
-    { CLASS_Element, 205, { "remove_attribute", (PyCFunction)(void (*)(void))call_Element_remove_attribute, METH_FASTCALL | METH_KEYWORDS, "remove_attribute($self, qualified_name)\n--\n\n`undefined removeAttribute(DOMString qualifiedName)`" } },
-    { CLASS_Element, 206, { "remove_attribute_ns", (PyCFunction)(void (*)(void))call_Element_remove_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "remove_attribute_ns($self, namespace_uri, local_name)\n--\n\n`undefined removeAttributeNS(DOMString? namespaceURI, DOMString localName)`" } },
-    { CLASS_Element, 207, { "toggle_attribute", (PyCFunction)(void (*)(void))call_Element_toggle_attribute, METH_FASTCALL | METH_KEYWORDS, "toggle_attribute($self, qualified_name, force=None)\n--\n\n`boolean toggleAttribute(DOMString qualifiedName, optional boolean force)`" } },
-    { CLASS_Element, 208, { "has_attribute", (PyCFunction)(void (*)(void))call_Element_has_attribute, METH_FASTCALL | METH_KEYWORDS, "has_attribute($self, qualified_name)\n--\n\n`boolean hasAttribute(DOMString qualifiedName)`" } },
-    { CLASS_Element, 209, { "has_attribute_ns", (PyCFunction)(void (*)(void))call_Element_has_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "has_attribute_ns($self, namespace_uri, local_name)\n--\n\n`boolean hasAttributeNS(DOMString? namespaceURI, DOMString localName)`" } },
-    { CLASS_Element, 210, { "get_attribute_node", (PyCFunction)(void (*)(void))call_Element_get_attribute_node, METH_FASTCALL | METH_KEYWORDS, "get_attribute_node($self, qualified_name)\n--\n\n`Attr? getAttributeNode(DOMString qualifiedName)`" } },
-    { CLASS_Element, 211, { "get_attribute_node_ns", (PyCFunction)(void (*)(void))call_Element_get_attribute_node_ns, METH_FASTCALL | METH_KEYWORDS, "get_attribute_node_ns($self, namespace_uri, local_name)\n--\n\n`Attr? getAttributeNodeNS(DOMString? namespaceURI, DOMString localName)`" } },
-    { CLASS_Element, 212, { "set_attribute_node", (PyCFunction)(void (*)(void))call_Element_set_attribute_node, METH_FASTCALL | METH_KEYWORDS, "set_attribute_node($self, attr)\n--\n\n`Attr? setAttributeNode(Attr attr)`" } },
-    { CLASS_Element, 213, { "set_attribute_node_ns", (PyCFunction)(void (*)(void))call_Element_set_attribute_node_ns, METH_FASTCALL | METH_KEYWORDS, "set_attribute_node_ns($self, attr)\n--\n\n`Attr? setAttributeNodeNS(Attr attr)`" } },
-    { CLASS_Element, 214, { "remove_attribute_node", (PyCFunction)(void (*)(void))call_Element_remove_attribute_node, METH_FASTCALL | METH_KEYWORDS, "remove_attribute_node($self, attr)\n--\n\n`Attr removeAttributeNode(Attr attr)`" } },
-    { CLASS_Element, 217, { "closest", (PyCFunction)(void (*)(void))call_Element_closest, METH_FASTCALL | METH_KEYWORDS, "closest($self, selectors)\n--\n\n`Element? closest(DOMString selectors)`" } },
-    { CLASS_Element, 218, { "matches", (PyCFunction)(void (*)(void))call_Element_matches, METH_FASTCALL | METH_KEYWORDS, "matches($self, selectors)\n--\n\n`boolean matches(DOMString selectors)`" } },
-    { CLASS_Element, 219, { "webkit_matches_selector", (PyCFunction)(void (*)(void))call_Element_webkit_matches_selector, METH_FASTCALL | METH_KEYWORDS, "webkit_matches_selector($self, selectors)\n--\n\n`boolean webkitMatchesSelector(DOMString selectors)`" } },
-    { CLASS_Element, 220, { "get_elements_by_tag_name", (PyCFunction)(void (*)(void))call_Element_get_elements_by_tag_name, METH_FASTCALL | METH_KEYWORDS, "get_elements_by_tag_name($self, qualified_name)\n--\n\n`HTMLCollection getElementsByTagName(DOMString qualifiedName)`" } },
-    { CLASS_Element, 221, { "get_elements_by_tag_name_ns", (PyCFunction)(void (*)(void))call_Element_get_elements_by_tag_name_ns, METH_FASTCALL | METH_KEYWORDS, "get_elements_by_tag_name_ns($self, namespace_uri, local_name)\n--\n\n`HTMLCollection getElementsByTagNameNS(DOMString? namespaceURI, DOMString localName)`" } },
-    { CLASS_Element, 222, { "get_elements_by_class_name", (PyCFunction)(void (*)(void))call_Element_get_elements_by_class_name, METH_FASTCALL | METH_KEYWORDS, "get_elements_by_class_name($self, name)\n--\n\n`HTMLCollection getElementsByClassName(DOMString name)`" } },
-    { CLASS_Element, 223, { "insert_adjacent_element", (PyCFunction)(void (*)(void))call_Element_insert_adjacent_element, METH_FASTCALL | METH_KEYWORDS, "insert_adjacent_element($self, where, element)\n--\n\n`Element? insertAdjacentElement(DOMString where, Element element)`" } },
-    { CLASS_Element, 224, { "insert_adjacent_text", (PyCFunction)(void (*)(void))call_Element_insert_adjacent_text, METH_FASTCALL | METH_KEYWORDS, "insert_adjacent_text($self, where, data)\n--\n\n`undefined insertAdjacentText(DOMString where, DOMString data)`" } },
-    { CLASS_Element, 314, { "remove", (PyCFunction)(void (*)(void))call_Element_remove, METH_FASTCALL | METH_KEYWORDS, "remove($self)\n--\n\n`undefined remove()`" } },
-    { CLASS_Element, 321, { "move_before", (PyCFunction)(void (*)(void))call_Element_move_before, METH_FASTCALL | METH_KEYWORDS, "move_before($self, node, child)\n--\n\n`undefined moveBefore(Node node, Node? child)`" } },
-    { CLASS_Element, 322, { "query_selector", (PyCFunction)(void (*)(void))call_Element_query_selector, METH_FASTCALL | METH_KEYWORDS, "query_selector($self, selectors)\n--\n\n`Element? querySelector(DOMString selectors)`" } },
-    { CLASS_Element, 323, { "query_selector_all", (PyCFunction)(void (*)(void))call_Element_query_selector_all, METH_FASTCALL | METH_KEYWORDS, "query_selector_all($self, selectors)\n--\n\n`NodeList querySelectorAll(DOMString selectors)`" } },
-    { CLASS_Element, 326, { "insert_adjacent_html", (PyCFunction)(void (*)(void))call_Element_insert_adjacent_html, METH_FASTCALL | METH_KEYWORDS, "insert_adjacent_html($self, position, text)\n--\n\n`undefined insertAdjacentHTML(DOMString position, (TrustedHTML or DOMString) text)`" } },
-    { CLASS_Element, 328, { "set_html_unsafe", (PyCFunction)(void (*)(void))call_Element_set_html_unsafe, METH_FASTCALL | METH_KEYWORDS, "set_html_unsafe($self, html)\n--\n\n`undefined setHTMLUnsafe((TrustedHTML or DOMString) html)`" } },
-    { CLASS_Element, 329, { "get_html", (PyCFunction)(void (*)(void))call_Element_get_html, METH_FASTCALL | METH_KEYWORDS, "get_html($self, **options)\n--\n\n`DOMString getHTML(optional GetHTMLOptions options = {})`" } },
-    { CLASS_Element, 332, { "get_client_rects", (PyCFunction)(void (*)(void))call_Element_get_client_rects, METH_FASTCALL | METH_KEYWORDS, "get_client_rects($self)\n--\n\n`DOMRectList getClientRects()`" } },
-    { CLASS_Element, 333, { "get_bounding_client_rect", (PyCFunction)(void (*)(void))call_Element_get_bounding_client_rect, METH_FASTCALL | METH_KEYWORDS, "get_bounding_client_rect($self)\n--\n\n`DOMRect getBoundingClientRect()`" } },
-    { CLASS_Element, 334, { "check_visibility", (PyCFunction)(void (*)(void))call_Element_check_visibility, METH_FASTCALL | METH_KEYWORDS, "check_visibility($self, **options)\n--\n\n`boolean checkVisibility(optional CheckVisibilityOptions options = {})`" } },
-    { CLASS_Element, 335, { "scroll_into_view", (PyCFunction)(void (*)(void))call_Element_scroll_into_view, METH_FASTCALL | METH_KEYWORDS, "scroll_into_view($self, arg=None)\n--\n\n`undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {})`" } },
-    { CLASS_Element, 347, { "scroll_into_view_if_needed", (PyCFunction)(void (*)(void))call_Element_scroll_into_view_if_needed, METH_FASTCALL | METH_KEYWORDS, "scroll_into_view_if_needed($self, center_if_needed=True)\n--\n\n`undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true)`" } },
-    { CLASS_HTMLCollection, 349, { "item", (PyCFunction)(void (*)(void))call_HTMLCollection_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Element? item(unsigned long index)`" } },
-    { CLASS_HTMLCollection, 350, { "named_item", (PyCFunction)(void (*)(void))call_HTMLCollection_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`Element? namedItem(DOMString name)`" } },
-    { CLASS_MutationObserver, 351, { "observe", (PyCFunction)(void (*)(void))call_MutationObserver_observe, METH_FASTCALL | METH_KEYWORDS, "observe($self, target, **options)\n--\n\n`undefined observe(Node target, optional MutationObserverInit options = {})`" } },
-    { CLASS_MutationObserver, 352, { "disconnect", (PyCFunction)(void (*)(void))call_MutationObserver_disconnect, METH_FASTCALL | METH_KEYWORDS, "disconnect($self)\n--\n\n`undefined disconnect()`" } },
-    { CLASS_NamedNodeMap, 363, { "item", (PyCFunction)(void (*)(void))call_NamedNodeMap_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Attr? item(unsigned long index)`" } },
-    { CLASS_NamedNodeMap, 364, { "get_named_item", (PyCFunction)(void (*)(void))call_NamedNodeMap_get_named_item, METH_FASTCALL | METH_KEYWORDS, "get_named_item($self, qualified_name)\n--\n\n`Attr? getNamedItem(DOMString qualifiedName)`" } },
-    { CLASS_NamedNodeMap, 365, { "get_named_item_ns", (PyCFunction)(void (*)(void))call_NamedNodeMap_get_named_item_ns, METH_FASTCALL | METH_KEYWORDS, "get_named_item_ns($self, namespace_uri, local_name)\n--\n\n`Attr? getNamedItemNS(DOMString? namespaceURI, DOMString localName)`" } },
-    { CLASS_NamedNodeMap, 366, { "set_named_item", (PyCFunction)(void (*)(void))call_NamedNodeMap_set_named_item, METH_FASTCALL | METH_KEYWORDS, "set_named_item($self, attr)\n--\n\n`Attr? setNamedItem(Attr attr)`" } },
-    { CLASS_NamedNodeMap, 367, { "set_named_item_ns", (PyCFunction)(void (*)(void))call_NamedNodeMap_set_named_item_ns, METH_FASTCALL | METH_KEYWORDS, "set_named_item_ns($self, attr)\n--\n\n`Attr? setNamedItemNS(Attr attr)`" } },
-    { CLASS_NamedNodeMap, 368, { "remove_named_item", (PyCFunction)(void (*)(void))call_NamedNodeMap_remove_named_item, METH_FASTCALL | METH_KEYWORDS, "remove_named_item($self, qualified_name)\n--\n\n`Attr removeNamedItem(DOMString qualifiedName)`" } },
-    { CLASS_NamedNodeMap, 369, { "remove_named_item_ns", (PyCFunction)(void (*)(void))call_NamedNodeMap_remove_named_item_ns, METH_FASTCALL | METH_KEYWORDS, "remove_named_item_ns($self, namespace_uri, local_name)\n--\n\n`Attr removeNamedItemNS(DOMString? namespaceURI, DOMString localName)`" } },
-    { CLASS_NodeIterator, 374, { "next_node", (PyCFunction)(void (*)(void))call_NodeIterator_next_node, METH_FASTCALL | METH_KEYWORDS, "next_node($self)\n--\n\n`Node? nextNode()`" } },
-    { CLASS_NodeIterator, 375, { "previous_node", (PyCFunction)(void (*)(void))call_NodeIterator_previous_node, METH_FASTCALL | METH_KEYWORDS, "previous_node($self)\n--\n\n`Node? previousNode()`" } },
-    { CLASS_NodeIterator, 376, { "detach", (PyCFunction)(void (*)(void))call_NodeIterator_detach, METH_FASTCALL | METH_KEYWORDS, "detach($self)\n--\n\n`undefined detach()`" } },
-    { CLASS_NodeList, 377, { "item", (PyCFunction)(void (*)(void))call_NodeList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Node? item(unsigned long index)`" } },
-    { CLASS_Range, 382, { "set_start", (PyCFunction)(void (*)(void))call_Range_set_start, METH_FASTCALL | METH_KEYWORDS, "set_start($self, node, offset)\n--\n\n`undefined setStart(Node node, unsigned long offset)`" } },
-    { CLASS_Range, 383, { "set_end", (PyCFunction)(void (*)(void))call_Range_set_end, METH_FASTCALL | METH_KEYWORDS, "set_end($self, node, offset)\n--\n\n`undefined setEnd(Node node, unsigned long offset)`" } },
-    { CLASS_Range, 384, { "set_start_before", (PyCFunction)(void (*)(void))call_Range_set_start_before, METH_FASTCALL | METH_KEYWORDS, "set_start_before($self, node)\n--\n\n`undefined setStartBefore(Node node)`" } },
-    { CLASS_Range, 385, { "set_start_after", (PyCFunction)(void (*)(void))call_Range_set_start_after, METH_FASTCALL | METH_KEYWORDS, "set_start_after($self, node)\n--\n\n`undefined setStartAfter(Node node)`" } },
-    { CLASS_Range, 386, { "set_end_before", (PyCFunction)(void (*)(void))call_Range_set_end_before, METH_FASTCALL | METH_KEYWORDS, "set_end_before($self, node)\n--\n\n`undefined setEndBefore(Node node)`" } },
-    { CLASS_Range, 387, { "set_end_after", (PyCFunction)(void (*)(void))call_Range_set_end_after, METH_FASTCALL | METH_KEYWORDS, "set_end_after($self, node)\n--\n\n`undefined setEndAfter(Node node)`" } },
-    { CLASS_Range, 388, { "collapse", (PyCFunction)(void (*)(void))call_Range_collapse, METH_FASTCALL | METH_KEYWORDS, "collapse($self, to_start=False)\n--\n\n`undefined collapse(optional boolean toStart = false)`" } },
-    { CLASS_Range, 389, { "select_node", (PyCFunction)(void (*)(void))call_Range_select_node, METH_FASTCALL | METH_KEYWORDS, "select_node($self, node)\n--\n\n`undefined selectNode(Node node)`" } },
-    { CLASS_Range, 390, { "select_node_contents", (PyCFunction)(void (*)(void))call_Range_select_node_contents, METH_FASTCALL | METH_KEYWORDS, "select_node_contents($self, node)\n--\n\n`undefined selectNodeContents(Node node)`" } },
-    { CLASS_Range, 391, { "compare_boundary_points", (PyCFunction)(void (*)(void))call_Range_compare_boundary_points, METH_FASTCALL | METH_KEYWORDS, "compare_boundary_points($self, how, source_range)\n--\n\n`short compareBoundaryPoints(unsigned short how, Range sourceRange)`" } },
-    { CLASS_Range, 392, { "delete_contents", (PyCFunction)(void (*)(void))call_Range_delete_contents, METH_FASTCALL | METH_KEYWORDS, "delete_contents($self)\n--\n\n`undefined deleteContents()`" } },
-    { CLASS_Range, 393, { "extract_contents", (PyCFunction)(void (*)(void))call_Range_extract_contents, METH_FASTCALL | METH_KEYWORDS, "extract_contents($self)\n--\n\n`DocumentFragment extractContents()`" } },
-    { CLASS_Range, 394, { "clone_contents", (PyCFunction)(void (*)(void))call_Range_clone_contents, METH_FASTCALL | METH_KEYWORDS, "clone_contents($self)\n--\n\n`DocumentFragment cloneContents()`" } },
-    { CLASS_Range, 395, { "insert_node", (PyCFunction)(void (*)(void))call_Range_insert_node, METH_FASTCALL | METH_KEYWORDS, "insert_node($self, node)\n--\n\n`undefined insertNode(Node node)`" } },
-    { CLASS_Range, 396, { "surround_contents", (PyCFunction)(void (*)(void))call_Range_surround_contents, METH_FASTCALL | METH_KEYWORDS, "surround_contents($self, new_parent)\n--\n\n`undefined surroundContents(Node newParent)`" } },
-    { CLASS_Range, 397, { "clone_range", (PyCFunction)(void (*)(void))call_Range_clone_range, METH_FASTCALL | METH_KEYWORDS, "clone_range($self)\n--\n\n`Range cloneRange()`" } },
-    { CLASS_Range, 398, { "detach", (PyCFunction)(void (*)(void))call_Range_detach, METH_FASTCALL | METH_KEYWORDS, "detach($self)\n--\n\n`undefined detach()`" } },
-    { CLASS_Range, 399, { "is_point_in_range", (PyCFunction)(void (*)(void))call_Range_is_point_in_range, METH_FASTCALL | METH_KEYWORDS, "is_point_in_range($self, node, offset)\n--\n\n`boolean isPointInRange(Node node, unsigned long offset)`" } },
-    { CLASS_Range, 400, { "compare_point", (PyCFunction)(void (*)(void))call_Range_compare_point, METH_FASTCALL | METH_KEYWORDS, "compare_point($self, node, offset)\n--\n\n`short comparePoint(Node node, unsigned long offset)`" } },
-    { CLASS_Range, 401, { "intersects_node", (PyCFunction)(void (*)(void))call_Range_intersects_node, METH_FASTCALL | METH_KEYWORDS, "intersects_node($self, node)\n--\n\n`boolean intersectsNode(Node node)`" } },
-    { CLASS_Range, 402, { "__str__", (PyCFunction)(void (*)(void))call_Range___str__, METH_FASTCALL | METH_KEYWORDS, "__str__($self)\n--\n\n`DOMString toString()`" } },
-    { CLASS_Range, 403, { "expand", (PyCFunction)(void (*)(void))call_Range_expand, METH_FASTCALL | METH_KEYWORDS, "expand($self, unit=None)\n--\n\n`undefined expand(optional DOMString unit)`" } },
-    { CLASS_Range, 404, { "compare_node", (PyCFunction)(void (*)(void))call_Range_compare_node, METH_FASTCALL | METH_KEYWORDS, "compare_node($self, node)\n--\n\n`short compareNode(Node node)`" } },
-    { CLASS_Range, 405, { "create_contextual_fragment", (PyCFunction)(void (*)(void))call_Range_create_contextual_fragment, METH_FASTCALL | METH_KEYWORDS, "create_contextual_fragment($self, fragment)\n--\n\n`DocumentFragment createContextualFragment((TrustedHTML or DOMString) fragment)`" } },
-    { CLASS_Range, 406, { "get_client_rects", (PyCFunction)(void (*)(void))call_Range_get_client_rects, METH_FASTCALL | METH_KEYWORDS, "get_client_rects($self)\n--\n\n`DOMRectList getClientRects()`" } },
-    { CLASS_Range, 407, { "get_bounding_client_rect", (PyCFunction)(void (*)(void))call_Range_get_bounding_client_rect, METH_FASTCALL | METH_KEYWORDS, "get_bounding_client_rect($self)\n--\n\n`DOMRect getBoundingClientRect()`" } },
-    { CLASS_ShadowRoot, 415, { "element_from_point", (PyCFunction)(void (*)(void))call_ShadowRoot_element_from_point, METH_FASTCALL | METH_KEYWORDS, "element_from_point($self, x, y)\n--\n\n`Element? elementFromPoint(double x, double y)`" } },
-    { CLASS_ShadowRoot, 416, { "set_html_unsafe", (PyCFunction)(void (*)(void))call_ShadowRoot_set_html_unsafe, METH_FASTCALL | METH_KEYWORDS, "set_html_unsafe($self, html)\n--\n\n`undefined setHTMLUnsafe((TrustedHTML or DOMString) html)`" } },
-    { CLASS_ShadowRoot, 417, { "get_html", (PyCFunction)(void (*)(void))call_ShadowRoot_get_html, METH_FASTCALL | METH_KEYWORDS, "get_html($self, **options)\n--\n\n`DOMString getHTML(optional GetHTMLOptions options = {})`" } },
-    { CLASS_TreeWalker, 424, { "parent_node", (PyCFunction)(void (*)(void))call_TreeWalker_parent_node, METH_FASTCALL | METH_KEYWORDS, "parent_node($self)\n--\n\n`Node? parentNode()`" } },
-    { CLASS_TreeWalker, 425, { "first_child", (PyCFunction)(void (*)(void))call_TreeWalker_first_child, METH_FASTCALL | METH_KEYWORDS, "first_child($self)\n--\n\n`Node? firstChild()`" } },
-    { CLASS_TreeWalker, 426, { "last_child", (PyCFunction)(void (*)(void))call_TreeWalker_last_child, METH_FASTCALL | METH_KEYWORDS, "last_child($self)\n--\n\n`Node? lastChild()`" } },
-    { CLASS_TreeWalker, 427, { "previous_sibling", (PyCFunction)(void (*)(void))call_TreeWalker_previous_sibling, METH_FASTCALL | METH_KEYWORDS, "previous_sibling($self)\n--\n\n`Node? previousSibling()`" } },
-    { CLASS_TreeWalker, 428, { "next_sibling", (PyCFunction)(void (*)(void))call_TreeWalker_next_sibling, METH_FASTCALL | METH_KEYWORDS, "next_sibling($self)\n--\n\n`Node? nextSibling()`" } },
-    { CLASS_TreeWalker, 429, { "previous_node", (PyCFunction)(void (*)(void))call_TreeWalker_previous_node, METH_FASTCALL | METH_KEYWORDS, "previous_node($self)\n--\n\n`Node? previousNode()`" } },
-    { CLASS_TreeWalker, 430, { "next_node", (PyCFunction)(void (*)(void))call_TreeWalker_next_node, METH_FASTCALL | METH_KEYWORDS, "next_node($self)\n--\n\n`Node? nextNode()`" } },
-    { CLASS_DOMStringMap, 431, { "named_item", (PyCFunction)(void (*)(void))call_DOMStringMap_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`DOMString namedItem(DOMString name)`" } },
-    { CLASS_DOMStringMap, 432, { "set_named_item", (PyCFunction)(void (*)(void))call_DOMStringMap_set_named_item, METH_FASTCALL | METH_KEYWORDS, "set_named_item($self, name, value)\n--\n\n`undefined setNamedItem(DOMString name, DOMString value)`" } },
-    { CLASS_DOMStringMap, 433, { "delete_named_property", (PyCFunction)(void (*)(void))call_DOMStringMap_delete_named_property, METH_FASTCALL | METH_KEYWORDS, "delete_named_property($self, name)\n--\n\n`undefined deleteNamedProperty(DOMString name)`" } },
-    { CLASS_FormData, 434, { "append", (PyCFunction)(void (*)(void))call_FormData_append, METH_FASTCALL | METH_KEYWORDS, "append($self, name, value)\n--\n\n`undefined append(USVString name, USVString value)`" } },
-    { CLASS_FormData, 435, { "delete", (PyCFunction)(void (*)(void))call_FormData_delete, METH_FASTCALL | METH_KEYWORDS, "delete($self, name)\n--\n\n`undefined delete(USVString name)`" } },
-    { CLASS_FormData, 436, { "has", (PyCFunction)(void (*)(void))call_FormData_has, METH_FASTCALL | METH_KEYWORDS, "has($self, name)\n--\n\n`boolean has(USVString name)`" } },
-    { CLASS_FormData, 437, { "set", (PyCFunction)(void (*)(void))call_FormData_set, METH_FASTCALL | METH_KEYWORDS, "set($self, name, value)\n--\n\n`undefined set(USVString name, USVString value)`" } },
-    { CLASS_HTMLElement, 451, { "click", (PyCFunction)(void (*)(void))call_HTMLElement_click, METH_FASTCALL | METH_KEYWORDS, "click($self)\n--\n\n`undefined click()`" } },
-    { CLASS_HTMLElement, 469, { "show_popover", (PyCFunction)(void (*)(void))call_HTMLElement_show_popover, METH_FASTCALL | METH_KEYWORDS, "show_popover($self, **options)\n--\n\n`undefined showPopover(optional ShowPopoverOptions options = {})`" } },
-    { CLASS_HTMLElement, 470, { "hide_popover", (PyCFunction)(void (*)(void))call_HTMLElement_hide_popover, METH_FASTCALL | METH_KEYWORDS, "hide_popover($self)\n--\n\n`undefined hidePopover()`" } },
-    { CLASS_HTMLElement, 471, { "toggle_popover", (PyCFunction)(void (*)(void))call_HTMLElement_toggle_popover, METH_FASTCALL | METH_KEYWORDS, "toggle_popover($self, options=None)\n--\n\n`boolean togglePopover(optional (TogglePopoverOptions or boolean) options = {})`" } },
-    { CLASS_HTMLElement, 492, { "focus", (PyCFunction)(void (*)(void))call_HTMLElement_focus, METH_FASTCALL | METH_KEYWORDS, "focus($self, **options)\n--\n\n`undefined focus(optional FocusOptions options = {})`" } },
-    { CLASS_HTMLElement, 493, { "blur", (PyCFunction)(void (*)(void))call_HTMLElement_blur, METH_FASTCALL | METH_KEYWORDS, "blur($self)\n--\n\n`undefined blur()`" } },
-    { CLASS_HTMLButtonElement, 637, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLButtonElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
-    { CLASS_HTMLButtonElement, 638, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLButtonElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
-    { CLASS_HTMLButtonElement, 639, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLButtonElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
-    { CLASS_HTMLFieldSetElement, 667, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLFieldSetElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
-    { CLASS_HTMLFieldSetElement, 668, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLFieldSetElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
-    { CLASS_HTMLFieldSetElement, 669, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLFieldSetElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
-    { CLASS_HTMLFormControlsCollection, 676, { "item", (PyCFunction)(void (*)(void))call_HTMLFormControlsCollection_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`HTMLElement? item(unsigned long index)`" } },
-    { CLASS_HTMLFormElement, 700, { "item", (PyCFunction)(void (*)(void))call_HTMLFormElement_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Element? item(unsigned long index)`" } },
-    { CLASS_HTMLFormElement, 701, { "submit", (PyCFunction)(void (*)(void))call_HTMLFormElement_submit, METH_FASTCALL | METH_KEYWORDS, "submit($self)\n--\n\n`undefined submit()`" } },
-    { CLASS_HTMLFormElement, 702, { "request_submit", (PyCFunction)(void (*)(void))call_HTMLFormElement_request_submit, METH_FASTCALL | METH_KEYWORDS, "request_submit($self, submitter=None)\n--\n\n`undefined requestSubmit(optional HTMLElement? submitter)`" } },
-    { CLASS_HTMLFormElement, 703, { "reset", (PyCFunction)(void (*)(void))call_HTMLFormElement_reset, METH_FASTCALL | METH_KEYWORDS, "reset($self)\n--\n\n`undefined reset()`" } },
-    { CLASS_HTMLFormElement, 704, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLFormElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
-    { CLASS_HTMLFormElement, 705, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLFormElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
-    { CLASS_HTMLInputElement, 838, { "step_up", (PyCFunction)(void (*)(void))call_HTMLInputElement_step_up, METH_FASTCALL | METH_KEYWORDS, "step_up($self, n=1)\n--\n\n`undefined stepUp(optional long n = 1)`" } },
-    { CLASS_HTMLInputElement, 839, { "step_down", (PyCFunction)(void (*)(void))call_HTMLInputElement_step_down, METH_FASTCALL | METH_KEYWORDS, "step_down($self, n=1)\n--\n\n`undefined stepDown(optional long n = 1)`" } },
-    { CLASS_HTMLInputElement, 843, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLInputElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
-    { CLASS_HTMLInputElement, 844, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLInputElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
-    { CLASS_HTMLInputElement, 845, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLInputElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
-    { CLASS_HTMLInputElement, 847, { "select", (PyCFunction)(void (*)(void))call_HTMLInputElement_select, METH_FASTCALL | METH_KEYWORDS, "select($self)\n--\n\n`undefined select()`" } },
-    { CLASS_HTMLInputElement, 850, { "set_selection_range", (PyCFunction)(void (*)(void))call_HTMLInputElement_set_selection_range, METH_FASTCALL | METH_KEYWORDS, "set_selection_range($self, start, end, direction=None)\n--\n\n`undefined setSelectionRange(unsigned long start, unsigned long end, optional DOMString direction)`" } },
-    { CLASS_HTMLInputElement, 851, { "show_picker", (PyCFunction)(void (*)(void))call_HTMLInputElement_show_picker, METH_FASTCALL | METH_KEYWORDS, "show_picker($self)\n--\n\n`undefined showPicker()`" } },
-    { CLASS_HTMLOptionsCollection, 977, { "set_item", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_set_item, METH_FASTCALL | METH_KEYWORDS, "set_item($self, index, option)\n--\n\n`undefined setItem(unsigned long index, HTMLOptionElement? option)`" } },
-    { CLASS_HTMLOptionsCollection, 978, { "remove", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_remove, METH_FASTCALL | METH_KEYWORDS, "remove($self, index)\n--\n\n`undefined remove(long index)`" } },
-    { CLASS_HTMLOptionsCollection, 981, { "item", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`HTMLOptionElement? item(unsigned long index)`" } },
-    { CLASS_HTMLOptionsCollection, 982, { "named_item", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`HTMLOptionElement? namedItem(DOMString name)`" } },
-    { CLASS_HTMLOutputElement, 995, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLOutputElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
-    { CLASS_HTMLOutputElement, 996, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLOutputElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
-    { CLASS_HTMLOutputElement, 997, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLOutputElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
-    { CLASS_HTMLSelectElement, 1048, { "item", (PyCFunction)(void (*)(void))call_HTMLSelectElement_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`HTMLOptionElement? item(unsigned long index)`" } },
-    { CLASS_HTMLSelectElement, 1049, { "named_item", (PyCFunction)(void (*)(void))call_HTMLSelectElement_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`HTMLOptionElement? namedItem(DOMString name)`" } },
-    { CLASS_HTMLSelectElement, 1050, { "set_item", (PyCFunction)(void (*)(void))call_HTMLSelectElement_set_item, METH_FASTCALL | METH_KEYWORDS, "set_item($self, index, option)\n--\n\n`undefined setItem(unsigned long index, HTMLOptionElement? option)`" } },
-    { CLASS_HTMLSelectElement, 1059, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLSelectElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
-    { CLASS_HTMLSelectElement, 1060, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLSelectElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
-    { CLASS_HTMLSelectElement, 1061, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLSelectElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
-    { CLASS_HTMLSelectElement, 1062, { "show_picker", (PyCFunction)(void (*)(void))call_HTMLSelectElement_show_picker, METH_FASTCALL | METH_KEYWORDS, "show_picker($self)\n--\n\n`undefined showPicker()`" } },
-    { CLASS_HTMLTableElement, 1132, { "create_caption", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_caption, METH_FASTCALL | METH_KEYWORDS, "create_caption($self)\n--\n\n`HTMLTableCaptionElement createCaption()`" } },
-    { CLASS_HTMLTableElement, 1133, { "delete_caption", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_caption, METH_FASTCALL | METH_KEYWORDS, "delete_caption($self)\n--\n\n`undefined deleteCaption()`" } },
-    { CLASS_HTMLTableElement, 1135, { "create_t_head", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_t_head, METH_FASTCALL | METH_KEYWORDS, "create_t_head($self)\n--\n\n`HTMLTableSectionElement createTHead()`" } },
-    { CLASS_HTMLTableElement, 1136, { "delete_t_head", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_t_head, METH_FASTCALL | METH_KEYWORDS, "delete_t_head($self)\n--\n\n`undefined deleteTHead()`" } },
-    { CLASS_HTMLTableElement, 1138, { "create_t_foot", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_t_foot, METH_FASTCALL | METH_KEYWORDS, "create_t_foot($self)\n--\n\n`HTMLTableSectionElement createTFoot()`" } },
-    { CLASS_HTMLTableElement, 1139, { "delete_t_foot", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_t_foot, METH_FASTCALL | METH_KEYWORDS, "delete_t_foot($self)\n--\n\n`undefined deleteTFoot()`" } },
-    { CLASS_HTMLTableElement, 1141, { "create_t_body", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_t_body, METH_FASTCALL | METH_KEYWORDS, "create_t_body($self)\n--\n\n`HTMLTableSectionElement createTBody()`" } },
-    { CLASS_HTMLTableElement, 1143, { "insert_row", (PyCFunction)(void (*)(void))call_HTMLTableElement_insert_row, METH_FASTCALL | METH_KEYWORDS, "insert_row($self, index=-1)\n--\n\n`HTMLTableRowElement insertRow(optional long index = -1)`" } },
-    { CLASS_HTMLTableElement, 1144, { "delete_row", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_row, METH_FASTCALL | METH_KEYWORDS, "delete_row($self, index)\n--\n\n`undefined deleteRow(long index)`" } },
-    { CLASS_HTMLTableRowElement, 1176, { "insert_cell", (PyCFunction)(void (*)(void))call_HTMLTableRowElement_insert_cell, METH_FASTCALL | METH_KEYWORDS, "insert_cell($self, index=-1)\n--\n\n`HTMLElement insertCell(optional long index = -1)`" } },
-    { CLASS_HTMLTableRowElement, 1177, { "delete_cell", (PyCFunction)(void (*)(void))call_HTMLTableRowElement_delete_cell, METH_FASTCALL | METH_KEYWORDS, "delete_cell($self, index)\n--\n\n`undefined deleteCell(long index)`" } },
-    { CLASS_HTMLTableSectionElement, 1179, { "insert_row", (PyCFunction)(void (*)(void))call_HTMLTableSectionElement_insert_row, METH_FASTCALL | METH_KEYWORDS, "insert_row($self, index=-1)\n--\n\n`HTMLTableRowElement insertRow(optional long index = -1)`" } },
-    { CLASS_HTMLTableSectionElement, 1180, { "delete_row", (PyCFunction)(void (*)(void))call_HTMLTableSectionElement_delete_row, METH_FASTCALL | METH_KEYWORDS, "delete_row($self, index)\n--\n\n`undefined deleteRow(long index)`" } },
-    { CLASS_HTMLTextAreaElement, 1236, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
-    { CLASS_HTMLTextAreaElement, 1237, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
-    { CLASS_HTMLTextAreaElement, 1238, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
-    { CLASS_HTMLTextAreaElement, 1240, { "select", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_select, METH_FASTCALL | METH_KEYWORDS, "select($self)\n--\n\n`undefined select()`" } },
-    { CLASS_HTMLTextAreaElement, 1247, { "set_selection_range", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_set_selection_range, METH_FASTCALL | METH_KEYWORDS, "set_selection_range($self, start, end, direction=None)\n--\n\n`undefined setSelectionRange(unsigned long start, unsigned long end, optional DOMString direction)`" } },
-    { CLASS_CSSGroupingRule, 1282, { "insert_rule", (PyCFunction)(void (*)(void))call_CSSGroupingRule_insert_rule, METH_FASTCALL | METH_KEYWORDS, "insert_rule($self, rule, index=0)\n--\n\n`unsigned long insertRule(CSSOMString rule, optional unsigned long index = 0)`" } },
-    { CLASS_CSSGroupingRule, 1283, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSGroupingRule_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, index)\n--\n\n`undefined deleteRule(unsigned long index)`" } },
-    { CLASS_CSSStyleDeclaration, 1313, { "item", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`CSSOMString item(unsigned long index)`" } },
-    { CLASS_CSSStyleDeclaration, 1314, { "get_property_value", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_get_property_value, METH_FASTCALL | METH_KEYWORDS, "get_property_value($self, property)\n--\n\n`CSSOMString getPropertyValue(CSSOMString property)`" } },
-    { CLASS_CSSStyleDeclaration, 1315, { "get_property_priority", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_get_property_priority, METH_FASTCALL | METH_KEYWORDS, "get_property_priority($self, property)\n--\n\n`CSSOMString getPropertyPriority(CSSOMString property)`" } },
-    { CLASS_CSSStyleDeclaration, 1316, { "set_property", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_set_property, METH_FASTCALL | METH_KEYWORDS, "set_property($self, property, value, priority=None)\n--\n\n`undefined setProperty(CSSOMString property, CSSOMString value, optional CSSOMString priority = \"\")`" } },
-    { CLASS_CSSStyleDeclaration, 1317, { "remove_property", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_remove_property, METH_FASTCALL | METH_KEYWORDS, "remove_property($self, property)\n--\n\n`CSSOMString removeProperty(CSSOMString property)`" } },
-    { CLASS_CSSKeyframesRule, 1338, { "item", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`CSSKeyframeRule item(unsigned long index)`" } },
-    { CLASS_CSSKeyframesRule, 1339, { "append_rule", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_append_rule, METH_FASTCALL | METH_KEYWORDS, "append_rule($self, rule)\n--\n\n`undefined appendRule(CSSOMString rule)`" } },
-    { CLASS_CSSKeyframesRule, 1340, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, key)\n--\n\n`undefined deleteRule(CSSOMString key)`" } },
-    { CLASS_CSSKeyframesRule, 1341, { "find_rule", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_find_rule, METH_FASTCALL | METH_KEYWORDS, "find_rule($self, key)\n--\n\n`CSSKeyframeRule? findRule(CSSOMString key)`" } },
-    { CLASS_CSSRuleList, 1354, { "item", (PyCFunction)(void (*)(void))call_CSSRuleList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`CSSRule? item(unsigned long index)`" } },
-    { CLASS_CSSStyleRule, 1362, { "insert_rule", (PyCFunction)(void (*)(void))call_CSSStyleRule_insert_rule, METH_FASTCALL | METH_KEYWORDS, "insert_rule($self, rule, index=0)\n--\n\n`unsigned long insertRule(CSSOMString rule, optional unsigned long index = 0)`" } },
-    { CLASS_CSSStyleRule, 1363, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSStyleRule_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, index)\n--\n\n`undefined deleteRule(unsigned long index)`" } },
-    { CLASS_CSSStyleSheet, 1374, { "insert_rule", (PyCFunction)(void (*)(void))call_CSSStyleSheet_insert_rule, METH_FASTCALL | METH_KEYWORDS, "insert_rule($self, rule, index=0)\n--\n\n`unsigned long insertRule(DOMString rule, optional unsigned long index = 0)`" } },
-    { CLASS_CSSStyleSheet, 1375, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSStyleSheet_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, index)\n--\n\n`undefined deleteRule(unsigned long index)`" } },
-    { CLASS_CSSStyleSheet, 1376, { "replace_sync", (PyCFunction)(void (*)(void))call_CSSStyleSheet_replace_sync, METH_FASTCALL | METH_KEYWORDS, "replace_sync($self, text)\n--\n\n`undefined replaceSync(USVString text)`" } },
-    { CLASS_CSSStyleSheet, 1378, { "remove_rule", (PyCFunction)(void (*)(void))call_CSSStyleSheet_remove_rule, METH_FASTCALL | METH_KEYWORDS, "remove_rule($self, index=0)\n--\n\n`undefined removeRule(optional unsigned long index = 0)`" } },
-    { CLASS_MediaList, 1383, { "item", (PyCFunction)(void (*)(void))call_MediaList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`DOMString? item(unsigned long index)`" } },
-    { CLASS_MediaList, 1384, { "delete_medium", (PyCFunction)(void (*)(void))call_MediaList_delete_medium, METH_FASTCALL | METH_KEYWORDS, "delete_medium($self, old_medium)\n--\n\n`undefined deleteMedium(DOMString oldMedium)`" } },
-    { CLASS_MediaList, 1385, { "append_medium", (PyCFunction)(void (*)(void))call_MediaList_append_medium, METH_FASTCALL | METH_KEYWORDS, "append_medium($self, new_medium)\n--\n\n`undefined appendMedium(DOMString newMedium)`" } },
-    { CLASS_StyleSheetList, 1386, { "item", (PyCFunction)(void (*)(void))call_StyleSheetList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`StyleSheet? item(unsigned long index)`" } },
-    { CLASS_StyleSheetList, 1388, { "named_item", (PyCFunction)(void (*)(void))call_StyleSheetList_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`CSSStyleSheet namedItem(DOMString name)`" } },
-    { CLASS_DOMMatrixReadOnly, 1413, { "translate", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_translate, METH_FASTCALL | METH_KEYWORDS, "translate($self, tx=0, ty=0, tz=0)\n--\n\n`DOMMatrix translate(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`" } },
-    { CLASS_DOMMatrixReadOnly, 1414, { "scale3d", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_scale3d, METH_FASTCALL | METH_KEYWORDS, "scale3d($self, scale=1, origin_x=0, origin_y=0, origin_z=0)\n--\n\n`DOMMatrix scale3d(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`" } },
-    { CLASS_DOMMatrixReadOnly, 1415, { "scale_non_uniform", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_scale_non_uniform, METH_FASTCALL | METH_KEYWORDS, "scale_non_uniform($self, scale_x=1, scale_y=1)\n--\n\n`DOMMatrix scaleNonUniform(optional unrestricted double scaleX = 1, optional unrestricted double scaleY = 1)`" } },
-    { CLASS_DOMMatrixReadOnly, 1416, { "rotate_from_vector", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_rotate_from_vector, METH_FASTCALL | METH_KEYWORDS, "rotate_from_vector($self, x=0, y=0)\n--\n\n`DOMMatrix rotateFromVector(optional unrestricted double x = 0, optional unrestricted double y = 0)`" } },
-    { CLASS_DOMMatrixReadOnly, 1417, { "rotate_axis_angle", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_rotate_axis_angle, METH_FASTCALL | METH_KEYWORDS, "rotate_axis_angle($self, x=0, y=0, z=0, angle=0)\n--\n\n`DOMMatrix rotateAxisAngle(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`" } },
-    { CLASS_DOMMatrixReadOnly, 1418, { "skew_x", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_skew_x, METH_FASTCALL | METH_KEYWORDS, "skew_x($self, sx=0)\n--\n\n`DOMMatrix skewX(optional unrestricted double sx = 0)`" } },
-    { CLASS_DOMMatrixReadOnly, 1419, { "skew_y", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_skew_y, METH_FASTCALL | METH_KEYWORDS, "skew_y($self, sy=0)\n--\n\n`DOMMatrix skewY(optional unrestricted double sy = 0)`" } },
-    { CLASS_DOMMatrixReadOnly, 1420, { "multiply", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_multiply, METH_FASTCALL | METH_KEYWORDS, "multiply($self, **options)\n--\n\n`DOMMatrix multiply(optional DOMMatrixInit other = {})`" } },
-    { CLASS_DOMMatrixReadOnly, 1421, { "flip_x", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_flip_x, METH_FASTCALL | METH_KEYWORDS, "flip_x($self)\n--\n\n`DOMMatrix flipX()`" } },
-    { CLASS_DOMMatrixReadOnly, 1422, { "flip_y", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_flip_y, METH_FASTCALL | METH_KEYWORDS, "flip_y($self)\n--\n\n`DOMMatrix flipY()`" } },
-    { CLASS_DOMMatrixReadOnly, 1423, { "inverse", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_inverse, METH_FASTCALL | METH_KEYWORDS, "inverse($self)\n--\n\n`DOMMatrix inverse()`" } },
-    { CLASS_DOMMatrixReadOnly, 1424, { "transform_point", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_transform_point, METH_FASTCALL | METH_KEYWORDS, "transform_point($self, **options)\n--\n\n`DOMPoint transformPoint(optional DOMPointInit point = {})`" } },
-    { CLASS_DOMMatrixReadOnly, 1425, { "__str__", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly___str__, METH_FASTCALL | METH_KEYWORDS, "__str__($self)\n--\n\n`DOMString toString()`" } },
-    { CLASS_DOMMatrix, 1470, { "multiply_self", (PyCFunction)(void (*)(void))call_DOMMatrix_multiply_self, METH_FASTCALL | METH_KEYWORDS, "multiply_self($self, **options)\n--\n\n`DOMMatrix multiplySelf(optional DOMMatrixInit other = {})`" } },
-    { CLASS_DOMMatrix, 1471, { "pre_multiply_self", (PyCFunction)(void (*)(void))call_DOMMatrix_pre_multiply_self, METH_FASTCALL | METH_KEYWORDS, "pre_multiply_self($self, **options)\n--\n\n`DOMMatrix preMultiplySelf(optional DOMMatrixInit other = {})`" } },
-    { CLASS_DOMMatrix, 1472, { "translate_self", (PyCFunction)(void (*)(void))call_DOMMatrix_translate_self, METH_FASTCALL | METH_KEYWORDS, "translate_self($self, tx=0, ty=0, tz=0)\n--\n\n`DOMMatrix translateSelf(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`" } },
-    { CLASS_DOMMatrix, 1473, { "scale3d_self", (PyCFunction)(void (*)(void))call_DOMMatrix_scale3d_self, METH_FASTCALL | METH_KEYWORDS, "scale3d_self($self, scale=1, origin_x=0, origin_y=0, origin_z=0)\n--\n\n`DOMMatrix scale3dSelf(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`" } },
-    { CLASS_DOMMatrix, 1474, { "rotate_from_vector_self", (PyCFunction)(void (*)(void))call_DOMMatrix_rotate_from_vector_self, METH_FASTCALL | METH_KEYWORDS, "rotate_from_vector_self($self, x=0, y=0)\n--\n\n`DOMMatrix rotateFromVectorSelf(optional unrestricted double x = 0, optional unrestricted double y = 0)`" } },
-    { CLASS_DOMMatrix, 1475, { "rotate_axis_angle_self", (PyCFunction)(void (*)(void))call_DOMMatrix_rotate_axis_angle_self, METH_FASTCALL | METH_KEYWORDS, "rotate_axis_angle_self($self, x=0, y=0, z=0, angle=0)\n--\n\n`DOMMatrix rotateAxisAngleSelf(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`" } },
-    { CLASS_DOMMatrix, 1476, { "skew_x_self", (PyCFunction)(void (*)(void))call_DOMMatrix_skew_x_self, METH_FASTCALL | METH_KEYWORDS, "skew_x_self($self, sx=0)\n--\n\n`DOMMatrix skewXSelf(optional unrestricted double sx = 0)`" } },
-    { CLASS_DOMMatrix, 1477, { "skew_y_self", (PyCFunction)(void (*)(void))call_DOMMatrix_skew_y_self, METH_FASTCALL | METH_KEYWORDS, "skew_y_self($self, sy=0)\n--\n\n`DOMMatrix skewYSelf(optional unrestricted double sy = 0)`" } },
-    { CLASS_DOMMatrix, 1478, { "invert_self", (PyCFunction)(void (*)(void))call_DOMMatrix_invert_self, METH_FASTCALL | METH_KEYWORDS, "invert_self($self)\n--\n\n`DOMMatrix invertSelf()`" } },
-    { CLASS_DOMPointReadOnly, 1483, { "matrix_transform", (PyCFunction)(void (*)(void))call_DOMPointReadOnly_matrix_transform, METH_FASTCALL | METH_KEYWORDS, "matrix_transform($self, **options)\n--\n\n`DOMPoint matrixTransform(optional DOMMatrixInit matrix = {})`" } },
-    { CLASS_DOMQuad, 1496, { "get_bounds", (PyCFunction)(void (*)(void))call_DOMQuad_get_bounds, METH_FASTCALL | METH_KEYWORDS, "get_bounds($self)\n--\n\n`DOMRect getBounds()`" } },
-    { CLASS_DOMRectList, 1514, { "item", (PyCFunction)(void (*)(void))call_DOMRectList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`DOMRect? item(unsigned long index)`" } },
+    { CLASS_Document, 175, { "caret_position_from_point", (PyCFunction)(void (*)(void))call_Document_caret_position_from_point, METH_FASTCALL | METH_KEYWORDS, "caret_position_from_point($self, x, y, **options)\n--\n\n`CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})`" } },
+    { CLASS_DocumentFragment, 180, { "move_before", (PyCFunction)(void (*)(void))call_DocumentFragment_move_before, METH_FASTCALL | METH_KEYWORDS, "move_before($self, node, child)\n--\n\n`undefined moveBefore(Node node, Node? child)`" } },
+    { CLASS_DocumentFragment, 181, { "query_selector", (PyCFunction)(void (*)(void))call_DocumentFragment_query_selector, METH_FASTCALL | METH_KEYWORDS, "query_selector($self, selectors)\n--\n\n`Element? querySelector(DOMString selectors)`" } },
+    { CLASS_DocumentFragment, 182, { "query_selector_all", (PyCFunction)(void (*)(void))call_DocumentFragment_query_selector_all, METH_FASTCALL | METH_KEYWORDS, "query_selector_all($self, selectors)\n--\n\n`NodeList querySelectorAll(DOMString selectors)`" } },
+    { CLASS_DocumentFragment, 183, { "get_element_by_id", (PyCFunction)(void (*)(void))call_DocumentFragment_get_element_by_id, METH_FASTCALL | METH_KEYWORDS, "get_element_by_id($self, element_id)\n--\n\n`Element? getElementById(DOMString elementId)`" } },
+    { CLASS_DocumentType, 187, { "remove", (PyCFunction)(void (*)(void))call_DocumentType_remove, METH_FASTCALL | METH_KEYWORDS, "remove($self)\n--\n\n`undefined remove()`" } },
+    { CLASS_Element, 200, { "has_attributes", (PyCFunction)(void (*)(void))call_Element_has_attributes, METH_FASTCALL | METH_KEYWORDS, "has_attributes($self)\n--\n\n`boolean hasAttributes()`" } },
+    { CLASS_Element, 202, { "get_attribute", (PyCFunction)(void (*)(void))call_Element_get_attribute, METH_FASTCALL | METH_KEYWORDS, "get_attribute($self, qualified_name)\n--\n\n`DOMString? getAttribute(DOMString qualifiedName)`" } },
+    { CLASS_Element, 203, { "get_attribute_ns", (PyCFunction)(void (*)(void))call_Element_get_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "get_attribute_ns($self, namespace_uri, local_name)\n--\n\n`DOMString? getAttributeNS(DOMString? namespaceURI, DOMString localName)`" } },
+    { CLASS_Element, 204, { "set_attribute", (PyCFunction)(void (*)(void))call_Element_set_attribute, METH_FASTCALL | METH_KEYWORDS, "set_attribute($self, qualified_name, value)\n--\n\n`undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)`" } },
+    { CLASS_Element, 205, { "set_attribute_ns", (PyCFunction)(void (*)(void))call_Element_set_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "set_attribute_ns($self, namespace_uri, qualified_name, value)\n--\n\n`undefined setAttributeNS(DOMString? namespaceURI, DOMString qualifiedName, (TrustedType or DOMString) value)`" } },
+    { CLASS_Element, 206, { "remove_attribute", (PyCFunction)(void (*)(void))call_Element_remove_attribute, METH_FASTCALL | METH_KEYWORDS, "remove_attribute($self, qualified_name)\n--\n\n`undefined removeAttribute(DOMString qualifiedName)`" } },
+    { CLASS_Element, 207, { "remove_attribute_ns", (PyCFunction)(void (*)(void))call_Element_remove_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "remove_attribute_ns($self, namespace_uri, local_name)\n--\n\n`undefined removeAttributeNS(DOMString? namespaceURI, DOMString localName)`" } },
+    { CLASS_Element, 208, { "toggle_attribute", (PyCFunction)(void (*)(void))call_Element_toggle_attribute, METH_FASTCALL | METH_KEYWORDS, "toggle_attribute($self, qualified_name, force=None)\n--\n\n`boolean toggleAttribute(DOMString qualifiedName, optional boolean force)`" } },
+    { CLASS_Element, 209, { "has_attribute", (PyCFunction)(void (*)(void))call_Element_has_attribute, METH_FASTCALL | METH_KEYWORDS, "has_attribute($self, qualified_name)\n--\n\n`boolean hasAttribute(DOMString qualifiedName)`" } },
+    { CLASS_Element, 210, { "has_attribute_ns", (PyCFunction)(void (*)(void))call_Element_has_attribute_ns, METH_FASTCALL | METH_KEYWORDS, "has_attribute_ns($self, namespace_uri, local_name)\n--\n\n`boolean hasAttributeNS(DOMString? namespaceURI, DOMString localName)`" } },
+    { CLASS_Element, 211, { "get_attribute_node", (PyCFunction)(void (*)(void))call_Element_get_attribute_node, METH_FASTCALL | METH_KEYWORDS, "get_attribute_node($self, qualified_name)\n--\n\n`Attr? getAttributeNode(DOMString qualifiedName)`" } },
+    { CLASS_Element, 212, { "get_attribute_node_ns", (PyCFunction)(void (*)(void))call_Element_get_attribute_node_ns, METH_FASTCALL | METH_KEYWORDS, "get_attribute_node_ns($self, namespace_uri, local_name)\n--\n\n`Attr? getAttributeNodeNS(DOMString? namespaceURI, DOMString localName)`" } },
+    { CLASS_Element, 213, { "set_attribute_node", (PyCFunction)(void (*)(void))call_Element_set_attribute_node, METH_FASTCALL | METH_KEYWORDS, "set_attribute_node($self, attr)\n--\n\n`Attr? setAttributeNode(Attr attr)`" } },
+    { CLASS_Element, 214, { "set_attribute_node_ns", (PyCFunction)(void (*)(void))call_Element_set_attribute_node_ns, METH_FASTCALL | METH_KEYWORDS, "set_attribute_node_ns($self, attr)\n--\n\n`Attr? setAttributeNodeNS(Attr attr)`" } },
+    { CLASS_Element, 215, { "remove_attribute_node", (PyCFunction)(void (*)(void))call_Element_remove_attribute_node, METH_FASTCALL | METH_KEYWORDS, "remove_attribute_node($self, attr)\n--\n\n`Attr removeAttributeNode(Attr attr)`" } },
+    { CLASS_Element, 218, { "closest", (PyCFunction)(void (*)(void))call_Element_closest, METH_FASTCALL | METH_KEYWORDS, "closest($self, selectors)\n--\n\n`Element? closest(DOMString selectors)`" } },
+    { CLASS_Element, 219, { "matches", (PyCFunction)(void (*)(void))call_Element_matches, METH_FASTCALL | METH_KEYWORDS, "matches($self, selectors)\n--\n\n`boolean matches(DOMString selectors)`" } },
+    { CLASS_Element, 220, { "webkit_matches_selector", (PyCFunction)(void (*)(void))call_Element_webkit_matches_selector, METH_FASTCALL | METH_KEYWORDS, "webkit_matches_selector($self, selectors)\n--\n\n`boolean webkitMatchesSelector(DOMString selectors)`" } },
+    { CLASS_Element, 221, { "get_elements_by_tag_name", (PyCFunction)(void (*)(void))call_Element_get_elements_by_tag_name, METH_FASTCALL | METH_KEYWORDS, "get_elements_by_tag_name($self, qualified_name)\n--\n\n`HTMLCollection getElementsByTagName(DOMString qualifiedName)`" } },
+    { CLASS_Element, 222, { "get_elements_by_tag_name_ns", (PyCFunction)(void (*)(void))call_Element_get_elements_by_tag_name_ns, METH_FASTCALL | METH_KEYWORDS, "get_elements_by_tag_name_ns($self, namespace_uri, local_name)\n--\n\n`HTMLCollection getElementsByTagNameNS(DOMString? namespaceURI, DOMString localName)`" } },
+    { CLASS_Element, 223, { "get_elements_by_class_name", (PyCFunction)(void (*)(void))call_Element_get_elements_by_class_name, METH_FASTCALL | METH_KEYWORDS, "get_elements_by_class_name($self, name)\n--\n\n`HTMLCollection getElementsByClassName(DOMString name)`" } },
+    { CLASS_Element, 224, { "insert_adjacent_element", (PyCFunction)(void (*)(void))call_Element_insert_adjacent_element, METH_FASTCALL | METH_KEYWORDS, "insert_adjacent_element($self, where, element)\n--\n\n`Element? insertAdjacentElement(DOMString where, Element element)`" } },
+    { CLASS_Element, 225, { "insert_adjacent_text", (PyCFunction)(void (*)(void))call_Element_insert_adjacent_text, METH_FASTCALL | METH_KEYWORDS, "insert_adjacent_text($self, where, data)\n--\n\n`undefined insertAdjacentText(DOMString where, DOMString data)`" } },
+    { CLASS_Element, 315, { "remove", (PyCFunction)(void (*)(void))call_Element_remove, METH_FASTCALL | METH_KEYWORDS, "remove($self)\n--\n\n`undefined remove()`" } },
+    { CLASS_Element, 322, { "move_before", (PyCFunction)(void (*)(void))call_Element_move_before, METH_FASTCALL | METH_KEYWORDS, "move_before($self, node, child)\n--\n\n`undefined moveBefore(Node node, Node? child)`" } },
+    { CLASS_Element, 323, { "query_selector", (PyCFunction)(void (*)(void))call_Element_query_selector, METH_FASTCALL | METH_KEYWORDS, "query_selector($self, selectors)\n--\n\n`Element? querySelector(DOMString selectors)`" } },
+    { CLASS_Element, 324, { "query_selector_all", (PyCFunction)(void (*)(void))call_Element_query_selector_all, METH_FASTCALL | METH_KEYWORDS, "query_selector_all($self, selectors)\n--\n\n`NodeList querySelectorAll(DOMString selectors)`" } },
+    { CLASS_Element, 327, { "insert_adjacent_html", (PyCFunction)(void (*)(void))call_Element_insert_adjacent_html, METH_FASTCALL | METH_KEYWORDS, "insert_adjacent_html($self, position, text)\n--\n\n`undefined insertAdjacentHTML(DOMString position, (TrustedHTML or DOMString) text)`" } },
+    { CLASS_Element, 329, { "set_html_unsafe", (PyCFunction)(void (*)(void))call_Element_set_html_unsafe, METH_FASTCALL | METH_KEYWORDS, "set_html_unsafe($self, html)\n--\n\n`undefined setHTMLUnsafe((TrustedHTML or DOMString) html)`" } },
+    { CLASS_Element, 330, { "get_html", (PyCFunction)(void (*)(void))call_Element_get_html, METH_FASTCALL | METH_KEYWORDS, "get_html($self, **options)\n--\n\n`DOMString getHTML(optional GetHTMLOptions options = {})`" } },
+    { CLASS_Element, 333, { "get_client_rects", (PyCFunction)(void (*)(void))call_Element_get_client_rects, METH_FASTCALL | METH_KEYWORDS, "get_client_rects($self)\n--\n\n`DOMRectList getClientRects()`" } },
+    { CLASS_Element, 334, { "get_bounding_client_rect", (PyCFunction)(void (*)(void))call_Element_get_bounding_client_rect, METH_FASTCALL | METH_KEYWORDS, "get_bounding_client_rect($self)\n--\n\n`DOMRect getBoundingClientRect()`" } },
+    { CLASS_Element, 335, { "check_visibility", (PyCFunction)(void (*)(void))call_Element_check_visibility, METH_FASTCALL | METH_KEYWORDS, "check_visibility($self, **options)\n--\n\n`boolean checkVisibility(optional CheckVisibilityOptions options = {})`" } },
+    { CLASS_Element, 336, { "scroll_into_view", (PyCFunction)(void (*)(void))call_Element_scroll_into_view, METH_FASTCALL | METH_KEYWORDS, "scroll_into_view($self, arg=None)\n--\n\n`undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {})`" } },
+    { CLASS_Element, 348, { "scroll_into_view_if_needed", (PyCFunction)(void (*)(void))call_Element_scroll_into_view_if_needed, METH_FASTCALL | METH_KEYWORDS, "scroll_into_view_if_needed($self, center_if_needed=True)\n--\n\n`undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true)`" } },
+    { CLASS_HTMLCollection, 350, { "item", (PyCFunction)(void (*)(void))call_HTMLCollection_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Element? item(unsigned long index)`" } },
+    { CLASS_HTMLCollection, 351, { "named_item", (PyCFunction)(void (*)(void))call_HTMLCollection_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`Element? namedItem(DOMString name)`" } },
+    { CLASS_MutationObserver, 352, { "observe", (PyCFunction)(void (*)(void))call_MutationObserver_observe, METH_FASTCALL | METH_KEYWORDS, "observe($self, target, **options)\n--\n\n`undefined observe(Node target, optional MutationObserverInit options = {})`" } },
+    { CLASS_MutationObserver, 353, { "disconnect", (PyCFunction)(void (*)(void))call_MutationObserver_disconnect, METH_FASTCALL | METH_KEYWORDS, "disconnect($self)\n--\n\n`undefined disconnect()`" } },
+    { CLASS_NamedNodeMap, 364, { "item", (PyCFunction)(void (*)(void))call_NamedNodeMap_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Attr? item(unsigned long index)`" } },
+    { CLASS_NamedNodeMap, 365, { "get_named_item", (PyCFunction)(void (*)(void))call_NamedNodeMap_get_named_item, METH_FASTCALL | METH_KEYWORDS, "get_named_item($self, qualified_name)\n--\n\n`Attr? getNamedItem(DOMString qualifiedName)`" } },
+    { CLASS_NamedNodeMap, 366, { "get_named_item_ns", (PyCFunction)(void (*)(void))call_NamedNodeMap_get_named_item_ns, METH_FASTCALL | METH_KEYWORDS, "get_named_item_ns($self, namespace_uri, local_name)\n--\n\n`Attr? getNamedItemNS(DOMString? namespaceURI, DOMString localName)`" } },
+    { CLASS_NamedNodeMap, 367, { "set_named_item", (PyCFunction)(void (*)(void))call_NamedNodeMap_set_named_item, METH_FASTCALL | METH_KEYWORDS, "set_named_item($self, attr)\n--\n\n`Attr? setNamedItem(Attr attr)`" } },
+    { CLASS_NamedNodeMap, 368, { "set_named_item_ns", (PyCFunction)(void (*)(void))call_NamedNodeMap_set_named_item_ns, METH_FASTCALL | METH_KEYWORDS, "set_named_item_ns($self, attr)\n--\n\n`Attr? setNamedItemNS(Attr attr)`" } },
+    { CLASS_NamedNodeMap, 369, { "remove_named_item", (PyCFunction)(void (*)(void))call_NamedNodeMap_remove_named_item, METH_FASTCALL | METH_KEYWORDS, "remove_named_item($self, qualified_name)\n--\n\n`Attr removeNamedItem(DOMString qualifiedName)`" } },
+    { CLASS_NamedNodeMap, 370, { "remove_named_item_ns", (PyCFunction)(void (*)(void))call_NamedNodeMap_remove_named_item_ns, METH_FASTCALL | METH_KEYWORDS, "remove_named_item_ns($self, namespace_uri, local_name)\n--\n\n`Attr removeNamedItemNS(DOMString? namespaceURI, DOMString localName)`" } },
+    { CLASS_NodeIterator, 375, { "next_node", (PyCFunction)(void (*)(void))call_NodeIterator_next_node, METH_FASTCALL | METH_KEYWORDS, "next_node($self)\n--\n\n`Node? nextNode()`" } },
+    { CLASS_NodeIterator, 376, { "previous_node", (PyCFunction)(void (*)(void))call_NodeIterator_previous_node, METH_FASTCALL | METH_KEYWORDS, "previous_node($self)\n--\n\n`Node? previousNode()`" } },
+    { CLASS_NodeIterator, 377, { "detach", (PyCFunction)(void (*)(void))call_NodeIterator_detach, METH_FASTCALL | METH_KEYWORDS, "detach($self)\n--\n\n`undefined detach()`" } },
+    { CLASS_NodeList, 378, { "item", (PyCFunction)(void (*)(void))call_NodeList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Node? item(unsigned long index)`" } },
+    { CLASS_Range, 383, { "set_start", (PyCFunction)(void (*)(void))call_Range_set_start, METH_FASTCALL | METH_KEYWORDS, "set_start($self, node, offset)\n--\n\n`undefined setStart(Node node, unsigned long offset)`" } },
+    { CLASS_Range, 384, { "set_end", (PyCFunction)(void (*)(void))call_Range_set_end, METH_FASTCALL | METH_KEYWORDS, "set_end($self, node, offset)\n--\n\n`undefined setEnd(Node node, unsigned long offset)`" } },
+    { CLASS_Range, 385, { "set_start_before", (PyCFunction)(void (*)(void))call_Range_set_start_before, METH_FASTCALL | METH_KEYWORDS, "set_start_before($self, node)\n--\n\n`undefined setStartBefore(Node node)`" } },
+    { CLASS_Range, 386, { "set_start_after", (PyCFunction)(void (*)(void))call_Range_set_start_after, METH_FASTCALL | METH_KEYWORDS, "set_start_after($self, node)\n--\n\n`undefined setStartAfter(Node node)`" } },
+    { CLASS_Range, 387, { "set_end_before", (PyCFunction)(void (*)(void))call_Range_set_end_before, METH_FASTCALL | METH_KEYWORDS, "set_end_before($self, node)\n--\n\n`undefined setEndBefore(Node node)`" } },
+    { CLASS_Range, 388, { "set_end_after", (PyCFunction)(void (*)(void))call_Range_set_end_after, METH_FASTCALL | METH_KEYWORDS, "set_end_after($self, node)\n--\n\n`undefined setEndAfter(Node node)`" } },
+    { CLASS_Range, 389, { "collapse", (PyCFunction)(void (*)(void))call_Range_collapse, METH_FASTCALL | METH_KEYWORDS, "collapse($self, to_start=False)\n--\n\n`undefined collapse(optional boolean toStart = false)`" } },
+    { CLASS_Range, 390, { "select_node", (PyCFunction)(void (*)(void))call_Range_select_node, METH_FASTCALL | METH_KEYWORDS, "select_node($self, node)\n--\n\n`undefined selectNode(Node node)`" } },
+    { CLASS_Range, 391, { "select_node_contents", (PyCFunction)(void (*)(void))call_Range_select_node_contents, METH_FASTCALL | METH_KEYWORDS, "select_node_contents($self, node)\n--\n\n`undefined selectNodeContents(Node node)`" } },
+    { CLASS_Range, 392, { "compare_boundary_points", (PyCFunction)(void (*)(void))call_Range_compare_boundary_points, METH_FASTCALL | METH_KEYWORDS, "compare_boundary_points($self, how, source_range)\n--\n\n`short compareBoundaryPoints(unsigned short how, Range sourceRange)`" } },
+    { CLASS_Range, 393, { "delete_contents", (PyCFunction)(void (*)(void))call_Range_delete_contents, METH_FASTCALL | METH_KEYWORDS, "delete_contents($self)\n--\n\n`undefined deleteContents()`" } },
+    { CLASS_Range, 394, { "extract_contents", (PyCFunction)(void (*)(void))call_Range_extract_contents, METH_FASTCALL | METH_KEYWORDS, "extract_contents($self)\n--\n\n`DocumentFragment extractContents()`" } },
+    { CLASS_Range, 395, { "clone_contents", (PyCFunction)(void (*)(void))call_Range_clone_contents, METH_FASTCALL | METH_KEYWORDS, "clone_contents($self)\n--\n\n`DocumentFragment cloneContents()`" } },
+    { CLASS_Range, 396, { "insert_node", (PyCFunction)(void (*)(void))call_Range_insert_node, METH_FASTCALL | METH_KEYWORDS, "insert_node($self, node)\n--\n\n`undefined insertNode(Node node)`" } },
+    { CLASS_Range, 397, { "surround_contents", (PyCFunction)(void (*)(void))call_Range_surround_contents, METH_FASTCALL | METH_KEYWORDS, "surround_contents($self, new_parent)\n--\n\n`undefined surroundContents(Node newParent)`" } },
+    { CLASS_Range, 398, { "clone_range", (PyCFunction)(void (*)(void))call_Range_clone_range, METH_FASTCALL | METH_KEYWORDS, "clone_range($self)\n--\n\n`Range cloneRange()`" } },
+    { CLASS_Range, 399, { "detach", (PyCFunction)(void (*)(void))call_Range_detach, METH_FASTCALL | METH_KEYWORDS, "detach($self)\n--\n\n`undefined detach()`" } },
+    { CLASS_Range, 400, { "is_point_in_range", (PyCFunction)(void (*)(void))call_Range_is_point_in_range, METH_FASTCALL | METH_KEYWORDS, "is_point_in_range($self, node, offset)\n--\n\n`boolean isPointInRange(Node node, unsigned long offset)`" } },
+    { CLASS_Range, 401, { "compare_point", (PyCFunction)(void (*)(void))call_Range_compare_point, METH_FASTCALL | METH_KEYWORDS, "compare_point($self, node, offset)\n--\n\n`short comparePoint(Node node, unsigned long offset)`" } },
+    { CLASS_Range, 402, { "intersects_node", (PyCFunction)(void (*)(void))call_Range_intersects_node, METH_FASTCALL | METH_KEYWORDS, "intersects_node($self, node)\n--\n\n`boolean intersectsNode(Node node)`" } },
+    { CLASS_Range, 403, { "__str__", (PyCFunction)(void (*)(void))call_Range___str__, METH_FASTCALL | METH_KEYWORDS, "__str__($self)\n--\n\n`DOMString toString()`" } },
+    { CLASS_Range, 404, { "expand", (PyCFunction)(void (*)(void))call_Range_expand, METH_FASTCALL | METH_KEYWORDS, "expand($self, unit=None)\n--\n\n`undefined expand(optional DOMString unit)`" } },
+    { CLASS_Range, 405, { "compare_node", (PyCFunction)(void (*)(void))call_Range_compare_node, METH_FASTCALL | METH_KEYWORDS, "compare_node($self, node)\n--\n\n`short compareNode(Node node)`" } },
+    { CLASS_Range, 406, { "create_contextual_fragment", (PyCFunction)(void (*)(void))call_Range_create_contextual_fragment, METH_FASTCALL | METH_KEYWORDS, "create_contextual_fragment($self, fragment)\n--\n\n`DocumentFragment createContextualFragment((TrustedHTML or DOMString) fragment)`" } },
+    { CLASS_Range, 407, { "get_client_rects", (PyCFunction)(void (*)(void))call_Range_get_client_rects, METH_FASTCALL | METH_KEYWORDS, "get_client_rects($self)\n--\n\n`DOMRectList getClientRects()`" } },
+    { CLASS_Range, 408, { "get_bounding_client_rect", (PyCFunction)(void (*)(void))call_Range_get_bounding_client_rect, METH_FASTCALL | METH_KEYWORDS, "get_bounding_client_rect($self)\n--\n\n`DOMRect getBoundingClientRect()`" } },
+    { CLASS_ShadowRoot, 416, { "element_from_point", (PyCFunction)(void (*)(void))call_ShadowRoot_element_from_point, METH_FASTCALL | METH_KEYWORDS, "element_from_point($self, x, y)\n--\n\n`Element? elementFromPoint(double x, double y)`" } },
+    { CLASS_ShadowRoot, 417, { "set_html_unsafe", (PyCFunction)(void (*)(void))call_ShadowRoot_set_html_unsafe, METH_FASTCALL | METH_KEYWORDS, "set_html_unsafe($self, html)\n--\n\n`undefined setHTMLUnsafe((TrustedHTML or DOMString) html)`" } },
+    { CLASS_ShadowRoot, 418, { "get_html", (PyCFunction)(void (*)(void))call_ShadowRoot_get_html, METH_FASTCALL | METH_KEYWORDS, "get_html($self, **options)\n--\n\n`DOMString getHTML(optional GetHTMLOptions options = {})`" } },
+    { CLASS_TreeWalker, 425, { "parent_node", (PyCFunction)(void (*)(void))call_TreeWalker_parent_node, METH_FASTCALL | METH_KEYWORDS, "parent_node($self)\n--\n\n`Node? parentNode()`" } },
+    { CLASS_TreeWalker, 426, { "first_child", (PyCFunction)(void (*)(void))call_TreeWalker_first_child, METH_FASTCALL | METH_KEYWORDS, "first_child($self)\n--\n\n`Node? firstChild()`" } },
+    { CLASS_TreeWalker, 427, { "last_child", (PyCFunction)(void (*)(void))call_TreeWalker_last_child, METH_FASTCALL | METH_KEYWORDS, "last_child($self)\n--\n\n`Node? lastChild()`" } },
+    { CLASS_TreeWalker, 428, { "previous_sibling", (PyCFunction)(void (*)(void))call_TreeWalker_previous_sibling, METH_FASTCALL | METH_KEYWORDS, "previous_sibling($self)\n--\n\n`Node? previousSibling()`" } },
+    { CLASS_TreeWalker, 429, { "next_sibling", (PyCFunction)(void (*)(void))call_TreeWalker_next_sibling, METH_FASTCALL | METH_KEYWORDS, "next_sibling($self)\n--\n\n`Node? nextSibling()`" } },
+    { CLASS_TreeWalker, 430, { "previous_node", (PyCFunction)(void (*)(void))call_TreeWalker_previous_node, METH_FASTCALL | METH_KEYWORDS, "previous_node($self)\n--\n\n`Node? previousNode()`" } },
+    { CLASS_TreeWalker, 431, { "next_node", (PyCFunction)(void (*)(void))call_TreeWalker_next_node, METH_FASTCALL | METH_KEYWORDS, "next_node($self)\n--\n\n`Node? nextNode()`" } },
+    { CLASS_DOMStringMap, 432, { "named_item", (PyCFunction)(void (*)(void))call_DOMStringMap_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`DOMString namedItem(DOMString name)`" } },
+    { CLASS_DOMStringMap, 433, { "set_named_item", (PyCFunction)(void (*)(void))call_DOMStringMap_set_named_item, METH_FASTCALL | METH_KEYWORDS, "set_named_item($self, name, value)\n--\n\n`undefined setNamedItem(DOMString name, DOMString value)`" } },
+    { CLASS_DOMStringMap, 434, { "delete_named_property", (PyCFunction)(void (*)(void))call_DOMStringMap_delete_named_property, METH_FASTCALL | METH_KEYWORDS, "delete_named_property($self, name)\n--\n\n`undefined deleteNamedProperty(DOMString name)`" } },
+    { CLASS_FormData, 435, { "append", (PyCFunction)(void (*)(void))call_FormData_append, METH_FASTCALL | METH_KEYWORDS, "append($self, name, value)\n--\n\n`undefined append(USVString name, USVString value)`" } },
+    { CLASS_FormData, 436, { "delete", (PyCFunction)(void (*)(void))call_FormData_delete, METH_FASTCALL | METH_KEYWORDS, "delete($self, name)\n--\n\n`undefined delete(USVString name)`" } },
+    { CLASS_FormData, 437, { "has", (PyCFunction)(void (*)(void))call_FormData_has, METH_FASTCALL | METH_KEYWORDS, "has($self, name)\n--\n\n`boolean has(USVString name)`" } },
+    { CLASS_FormData, 438, { "set", (PyCFunction)(void (*)(void))call_FormData_set, METH_FASTCALL | METH_KEYWORDS, "set($self, name, value)\n--\n\n`undefined set(USVString name, USVString value)`" } },
+    { CLASS_HTMLElement, 452, { "click", (PyCFunction)(void (*)(void))call_HTMLElement_click, METH_FASTCALL | METH_KEYWORDS, "click($self)\n--\n\n`undefined click()`" } },
+    { CLASS_HTMLElement, 470, { "show_popover", (PyCFunction)(void (*)(void))call_HTMLElement_show_popover, METH_FASTCALL | METH_KEYWORDS, "show_popover($self, **options)\n--\n\n`undefined showPopover(optional ShowPopoverOptions options = {})`" } },
+    { CLASS_HTMLElement, 471, { "hide_popover", (PyCFunction)(void (*)(void))call_HTMLElement_hide_popover, METH_FASTCALL | METH_KEYWORDS, "hide_popover($self)\n--\n\n`undefined hidePopover()`" } },
+    { CLASS_HTMLElement, 472, { "toggle_popover", (PyCFunction)(void (*)(void))call_HTMLElement_toggle_popover, METH_FASTCALL | METH_KEYWORDS, "toggle_popover($self, options=None)\n--\n\n`boolean togglePopover(optional (TogglePopoverOptions or boolean) options = {})`" } },
+    { CLASS_HTMLElement, 493, { "focus", (PyCFunction)(void (*)(void))call_HTMLElement_focus, METH_FASTCALL | METH_KEYWORDS, "focus($self, **options)\n--\n\n`undefined focus(optional FocusOptions options = {})`" } },
+    { CLASS_HTMLElement, 494, { "blur", (PyCFunction)(void (*)(void))call_HTMLElement_blur, METH_FASTCALL | METH_KEYWORDS, "blur($self)\n--\n\n`undefined blur()`" } },
+    { CLASS_HTMLButtonElement, 638, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLButtonElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
+    { CLASS_HTMLButtonElement, 639, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLButtonElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
+    { CLASS_HTMLButtonElement, 640, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLButtonElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
+    { CLASS_HTMLFieldSetElement, 668, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLFieldSetElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
+    { CLASS_HTMLFieldSetElement, 669, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLFieldSetElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
+    { CLASS_HTMLFieldSetElement, 670, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLFieldSetElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
+    { CLASS_HTMLFormControlsCollection, 677, { "item", (PyCFunction)(void (*)(void))call_HTMLFormControlsCollection_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`HTMLElement? item(unsigned long index)`" } },
+    { CLASS_HTMLFormElement, 701, { "item", (PyCFunction)(void (*)(void))call_HTMLFormElement_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`Element? item(unsigned long index)`" } },
+    { CLASS_HTMLFormElement, 702, { "submit", (PyCFunction)(void (*)(void))call_HTMLFormElement_submit, METH_FASTCALL | METH_KEYWORDS, "submit($self)\n--\n\n`undefined submit()`" } },
+    { CLASS_HTMLFormElement, 703, { "request_submit", (PyCFunction)(void (*)(void))call_HTMLFormElement_request_submit, METH_FASTCALL | METH_KEYWORDS, "request_submit($self, submitter=None)\n--\n\n`undefined requestSubmit(optional HTMLElement? submitter)`" } },
+    { CLASS_HTMLFormElement, 704, { "reset", (PyCFunction)(void (*)(void))call_HTMLFormElement_reset, METH_FASTCALL | METH_KEYWORDS, "reset($self)\n--\n\n`undefined reset()`" } },
+    { CLASS_HTMLFormElement, 705, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLFormElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
+    { CLASS_HTMLFormElement, 706, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLFormElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
+    { CLASS_HTMLInputElement, 839, { "step_up", (PyCFunction)(void (*)(void))call_HTMLInputElement_step_up, METH_FASTCALL | METH_KEYWORDS, "step_up($self, n=1)\n--\n\n`undefined stepUp(optional long n = 1)`" } },
+    { CLASS_HTMLInputElement, 840, { "step_down", (PyCFunction)(void (*)(void))call_HTMLInputElement_step_down, METH_FASTCALL | METH_KEYWORDS, "step_down($self, n=1)\n--\n\n`undefined stepDown(optional long n = 1)`" } },
+    { CLASS_HTMLInputElement, 844, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLInputElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
+    { CLASS_HTMLInputElement, 845, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLInputElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
+    { CLASS_HTMLInputElement, 846, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLInputElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
+    { CLASS_HTMLInputElement, 848, { "select", (PyCFunction)(void (*)(void))call_HTMLInputElement_select, METH_FASTCALL | METH_KEYWORDS, "select($self)\n--\n\n`undefined select()`" } },
+    { CLASS_HTMLInputElement, 851, { "set_selection_range", (PyCFunction)(void (*)(void))call_HTMLInputElement_set_selection_range, METH_FASTCALL | METH_KEYWORDS, "set_selection_range($self, start, end, direction=None)\n--\n\n`undefined setSelectionRange(unsigned long start, unsigned long end, optional DOMString direction)`" } },
+    { CLASS_HTMLInputElement, 852, { "show_picker", (PyCFunction)(void (*)(void))call_HTMLInputElement_show_picker, METH_FASTCALL | METH_KEYWORDS, "show_picker($self)\n--\n\n`undefined showPicker()`" } },
+    { CLASS_HTMLOptionsCollection, 978, { "set_item", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_set_item, METH_FASTCALL | METH_KEYWORDS, "set_item($self, index, option)\n--\n\n`undefined setItem(unsigned long index, HTMLOptionElement? option)`" } },
+    { CLASS_HTMLOptionsCollection, 979, { "remove", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_remove, METH_FASTCALL | METH_KEYWORDS, "remove($self, index)\n--\n\n`undefined remove(long index)`" } },
+    { CLASS_HTMLOptionsCollection, 982, { "item", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`HTMLOptionElement? item(unsigned long index)`" } },
+    { CLASS_HTMLOptionsCollection, 983, { "named_item", (PyCFunction)(void (*)(void))call_HTMLOptionsCollection_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`HTMLOptionElement? namedItem(DOMString name)`" } },
+    { CLASS_HTMLOutputElement, 996, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLOutputElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
+    { CLASS_HTMLOutputElement, 997, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLOutputElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
+    { CLASS_HTMLOutputElement, 998, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLOutputElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
+    { CLASS_HTMLSelectElement, 1049, { "item", (PyCFunction)(void (*)(void))call_HTMLSelectElement_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`HTMLOptionElement? item(unsigned long index)`" } },
+    { CLASS_HTMLSelectElement, 1050, { "named_item", (PyCFunction)(void (*)(void))call_HTMLSelectElement_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`HTMLOptionElement? namedItem(DOMString name)`" } },
+    { CLASS_HTMLSelectElement, 1051, { "set_item", (PyCFunction)(void (*)(void))call_HTMLSelectElement_set_item, METH_FASTCALL | METH_KEYWORDS, "set_item($self, index, option)\n--\n\n`undefined setItem(unsigned long index, HTMLOptionElement? option)`" } },
+    { CLASS_HTMLSelectElement, 1060, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLSelectElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
+    { CLASS_HTMLSelectElement, 1061, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLSelectElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
+    { CLASS_HTMLSelectElement, 1062, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLSelectElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
+    { CLASS_HTMLSelectElement, 1063, { "show_picker", (PyCFunction)(void (*)(void))call_HTMLSelectElement_show_picker, METH_FASTCALL | METH_KEYWORDS, "show_picker($self)\n--\n\n`undefined showPicker()`" } },
+    { CLASS_HTMLTableElement, 1133, { "create_caption", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_caption, METH_FASTCALL | METH_KEYWORDS, "create_caption($self)\n--\n\n`HTMLTableCaptionElement createCaption()`" } },
+    { CLASS_HTMLTableElement, 1134, { "delete_caption", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_caption, METH_FASTCALL | METH_KEYWORDS, "delete_caption($self)\n--\n\n`undefined deleteCaption()`" } },
+    { CLASS_HTMLTableElement, 1136, { "create_t_head", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_t_head, METH_FASTCALL | METH_KEYWORDS, "create_t_head($self)\n--\n\n`HTMLTableSectionElement createTHead()`" } },
+    { CLASS_HTMLTableElement, 1137, { "delete_t_head", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_t_head, METH_FASTCALL | METH_KEYWORDS, "delete_t_head($self)\n--\n\n`undefined deleteTHead()`" } },
+    { CLASS_HTMLTableElement, 1139, { "create_t_foot", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_t_foot, METH_FASTCALL | METH_KEYWORDS, "create_t_foot($self)\n--\n\n`HTMLTableSectionElement createTFoot()`" } },
+    { CLASS_HTMLTableElement, 1140, { "delete_t_foot", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_t_foot, METH_FASTCALL | METH_KEYWORDS, "delete_t_foot($self)\n--\n\n`undefined deleteTFoot()`" } },
+    { CLASS_HTMLTableElement, 1142, { "create_t_body", (PyCFunction)(void (*)(void))call_HTMLTableElement_create_t_body, METH_FASTCALL | METH_KEYWORDS, "create_t_body($self)\n--\n\n`HTMLTableSectionElement createTBody()`" } },
+    { CLASS_HTMLTableElement, 1144, { "insert_row", (PyCFunction)(void (*)(void))call_HTMLTableElement_insert_row, METH_FASTCALL | METH_KEYWORDS, "insert_row($self, index=-1)\n--\n\n`HTMLTableRowElement insertRow(optional long index = -1)`" } },
+    { CLASS_HTMLTableElement, 1145, { "delete_row", (PyCFunction)(void (*)(void))call_HTMLTableElement_delete_row, METH_FASTCALL | METH_KEYWORDS, "delete_row($self, index)\n--\n\n`undefined deleteRow(long index)`" } },
+    { CLASS_HTMLTableRowElement, 1177, { "insert_cell", (PyCFunction)(void (*)(void))call_HTMLTableRowElement_insert_cell, METH_FASTCALL | METH_KEYWORDS, "insert_cell($self, index=-1)\n--\n\n`HTMLElement insertCell(optional long index = -1)`" } },
+    { CLASS_HTMLTableRowElement, 1178, { "delete_cell", (PyCFunction)(void (*)(void))call_HTMLTableRowElement_delete_cell, METH_FASTCALL | METH_KEYWORDS, "delete_cell($self, index)\n--\n\n`undefined deleteCell(long index)`" } },
+    { CLASS_HTMLTableSectionElement, 1180, { "insert_row", (PyCFunction)(void (*)(void))call_HTMLTableSectionElement_insert_row, METH_FASTCALL | METH_KEYWORDS, "insert_row($self, index=-1)\n--\n\n`HTMLTableRowElement insertRow(optional long index = -1)`" } },
+    { CLASS_HTMLTableSectionElement, 1181, { "delete_row", (PyCFunction)(void (*)(void))call_HTMLTableSectionElement_delete_row, METH_FASTCALL | METH_KEYWORDS, "delete_row($self, index)\n--\n\n`undefined deleteRow(long index)`" } },
+    { CLASS_HTMLTextAreaElement, 1237, { "check_validity", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_check_validity, METH_FASTCALL | METH_KEYWORDS, "check_validity($self)\n--\n\n`boolean checkValidity()`" } },
+    { CLASS_HTMLTextAreaElement, 1238, { "report_validity", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_report_validity, METH_FASTCALL | METH_KEYWORDS, "report_validity($self)\n--\n\n`boolean reportValidity()`" } },
+    { CLASS_HTMLTextAreaElement, 1239, { "set_custom_validity", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_set_custom_validity, METH_FASTCALL | METH_KEYWORDS, "set_custom_validity($self, error)\n--\n\n`undefined setCustomValidity(DOMString error)`" } },
+    { CLASS_HTMLTextAreaElement, 1241, { "select", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_select, METH_FASTCALL | METH_KEYWORDS, "select($self)\n--\n\n`undefined select()`" } },
+    { CLASS_HTMLTextAreaElement, 1248, { "set_selection_range", (PyCFunction)(void (*)(void))call_HTMLTextAreaElement_set_selection_range, METH_FASTCALL | METH_KEYWORDS, "set_selection_range($self, start, end, direction=None)\n--\n\n`undefined setSelectionRange(unsigned long start, unsigned long end, optional DOMString direction)`" } },
+    { CLASS_CSSGroupingRule, 1283, { "insert_rule", (PyCFunction)(void (*)(void))call_CSSGroupingRule_insert_rule, METH_FASTCALL | METH_KEYWORDS, "insert_rule($self, rule, index=0)\n--\n\n`unsigned long insertRule(CSSOMString rule, optional unsigned long index = 0)`" } },
+    { CLASS_CSSGroupingRule, 1284, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSGroupingRule_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, index)\n--\n\n`undefined deleteRule(unsigned long index)`" } },
+    { CLASS_CSSStyleDeclaration, 1314, { "item", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`CSSOMString item(unsigned long index)`" } },
+    { CLASS_CSSStyleDeclaration, 1315, { "get_property_value", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_get_property_value, METH_FASTCALL | METH_KEYWORDS, "get_property_value($self, property)\n--\n\n`CSSOMString getPropertyValue(CSSOMString property)`" } },
+    { CLASS_CSSStyleDeclaration, 1316, { "get_property_priority", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_get_property_priority, METH_FASTCALL | METH_KEYWORDS, "get_property_priority($self, property)\n--\n\n`CSSOMString getPropertyPriority(CSSOMString property)`" } },
+    { CLASS_CSSStyleDeclaration, 1317, { "set_property", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_set_property, METH_FASTCALL | METH_KEYWORDS, "set_property($self, property, value, priority=None)\n--\n\n`undefined setProperty(CSSOMString property, CSSOMString value, optional CSSOMString priority = \"\")`" } },
+    { CLASS_CSSStyleDeclaration, 1318, { "remove_property", (PyCFunction)(void (*)(void))call_CSSStyleDeclaration_remove_property, METH_FASTCALL | METH_KEYWORDS, "remove_property($self, property)\n--\n\n`CSSOMString removeProperty(CSSOMString property)`" } },
+    { CLASS_CSSKeyframesRule, 1339, { "item", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`CSSKeyframeRule item(unsigned long index)`" } },
+    { CLASS_CSSKeyframesRule, 1340, { "append_rule", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_append_rule, METH_FASTCALL | METH_KEYWORDS, "append_rule($self, rule)\n--\n\n`undefined appendRule(CSSOMString rule)`" } },
+    { CLASS_CSSKeyframesRule, 1341, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, key)\n--\n\n`undefined deleteRule(CSSOMString key)`" } },
+    { CLASS_CSSKeyframesRule, 1342, { "find_rule", (PyCFunction)(void (*)(void))call_CSSKeyframesRule_find_rule, METH_FASTCALL | METH_KEYWORDS, "find_rule($self, key)\n--\n\n`CSSKeyframeRule? findRule(CSSOMString key)`" } },
+    { CLASS_CSSRuleList, 1355, { "item", (PyCFunction)(void (*)(void))call_CSSRuleList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`CSSRule? item(unsigned long index)`" } },
+    { CLASS_CSSStyleRule, 1363, { "insert_rule", (PyCFunction)(void (*)(void))call_CSSStyleRule_insert_rule, METH_FASTCALL | METH_KEYWORDS, "insert_rule($self, rule, index=0)\n--\n\n`unsigned long insertRule(CSSOMString rule, optional unsigned long index = 0)`" } },
+    { CLASS_CSSStyleRule, 1364, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSStyleRule_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, index)\n--\n\n`undefined deleteRule(unsigned long index)`" } },
+    { CLASS_CSSStyleSheet, 1375, { "insert_rule", (PyCFunction)(void (*)(void))call_CSSStyleSheet_insert_rule, METH_FASTCALL | METH_KEYWORDS, "insert_rule($self, rule, index=0)\n--\n\n`unsigned long insertRule(DOMString rule, optional unsigned long index = 0)`" } },
+    { CLASS_CSSStyleSheet, 1376, { "delete_rule", (PyCFunction)(void (*)(void))call_CSSStyleSheet_delete_rule, METH_FASTCALL | METH_KEYWORDS, "delete_rule($self, index)\n--\n\n`undefined deleteRule(unsigned long index)`" } },
+    { CLASS_CSSStyleSheet, 1377, { "replace_sync", (PyCFunction)(void (*)(void))call_CSSStyleSheet_replace_sync, METH_FASTCALL | METH_KEYWORDS, "replace_sync($self, text)\n--\n\n`undefined replaceSync(USVString text)`" } },
+    { CLASS_CSSStyleSheet, 1379, { "remove_rule", (PyCFunction)(void (*)(void))call_CSSStyleSheet_remove_rule, METH_FASTCALL | METH_KEYWORDS, "remove_rule($self, index=0)\n--\n\n`undefined removeRule(optional unsigned long index = 0)`" } },
+    { CLASS_MediaList, 1384, { "item", (PyCFunction)(void (*)(void))call_MediaList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`DOMString? item(unsigned long index)`" } },
+    { CLASS_MediaList, 1385, { "delete_medium", (PyCFunction)(void (*)(void))call_MediaList_delete_medium, METH_FASTCALL | METH_KEYWORDS, "delete_medium($self, old_medium)\n--\n\n`undefined deleteMedium(DOMString oldMedium)`" } },
+    { CLASS_MediaList, 1386, { "append_medium", (PyCFunction)(void (*)(void))call_MediaList_append_medium, METH_FASTCALL | METH_KEYWORDS, "append_medium($self, new_medium)\n--\n\n`undefined appendMedium(DOMString newMedium)`" } },
+    { CLASS_StyleSheetList, 1387, { "item", (PyCFunction)(void (*)(void))call_StyleSheetList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`StyleSheet? item(unsigned long index)`" } },
+    { CLASS_StyleSheetList, 1389, { "named_item", (PyCFunction)(void (*)(void))call_StyleSheetList_named_item, METH_FASTCALL | METH_KEYWORDS, "named_item($self, name)\n--\n\n`CSSStyleSheet namedItem(DOMString name)`" } },
+    { CLASS_Animation, 1397, { "cancel", (PyCFunction)(void (*)(void))call_Animation_cancel, METH_FASTCALL | METH_KEYWORDS, "cancel($self)\n--\n\n`undefined cancel()`" } },
+    { CLASS_Animation, 1398, { "finish", (PyCFunction)(void (*)(void))call_Animation_finish, METH_FASTCALL | METH_KEYWORDS, "finish($self)\n--\n\n`undefined finish()`" } },
+    { CLASS_Animation, 1399, { "play", (PyCFunction)(void (*)(void))call_Animation_play, METH_FASTCALL | METH_KEYWORDS, "play($self)\n--\n\n`undefined play()`" } },
+    { CLASS_Animation, 1400, { "pause", (PyCFunction)(void (*)(void))call_Animation_pause, METH_FASTCALL | METH_KEYWORDS, "pause($self)\n--\n\n`undefined pause()`" } },
+    { CLASS_Animation, 1401, { "update_playback_rate", (PyCFunction)(void (*)(void))call_Animation_update_playback_rate, METH_FASTCALL | METH_KEYWORDS, "update_playback_rate($self, playback_rate)\n--\n\n`undefined updatePlaybackRate(double playbackRate)`" } },
+    { CLASS_Animation, 1402, { "reverse", (PyCFunction)(void (*)(void))call_Animation_reverse, METH_FASTCALL | METH_KEYWORDS, "reverse($self)\n--\n\n`undefined reverse()`" } },
+    { CLASS_Animation, 1403, { "persist", (PyCFunction)(void (*)(void))call_Animation_persist, METH_FASTCALL | METH_KEYWORDS, "persist($self)\n--\n\n`undefined persist()`" } },
+    { CLASS_Animation, 1404, { "commit_styles", (PyCFunction)(void (*)(void))call_Animation_commit_styles, METH_FASTCALL | METH_KEYWORDS, "commit_styles($self)\n--\n\n`undefined commitStyles()`" } },
+    { CLASS_AnimationEffect, 1409, { "update_timing", (PyCFunction)(void (*)(void))call_AnimationEffect_update_timing, METH_FASTCALL | METH_KEYWORDS, "update_timing($self, **options)\n--\n\n`undefined updateTiming(optional OptionalEffectTiming timing = {})`" } },
+    { CLASS_DOMMatrixReadOnly, 1449, { "translate", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_translate, METH_FASTCALL | METH_KEYWORDS, "translate($self, tx=0, ty=0, tz=0)\n--\n\n`DOMMatrix translate(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`" } },
+    { CLASS_DOMMatrixReadOnly, 1450, { "scale3d", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_scale3d, METH_FASTCALL | METH_KEYWORDS, "scale3d($self, scale=1, origin_x=0, origin_y=0, origin_z=0)\n--\n\n`DOMMatrix scale3d(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`" } },
+    { CLASS_DOMMatrixReadOnly, 1451, { "scale_non_uniform", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_scale_non_uniform, METH_FASTCALL | METH_KEYWORDS, "scale_non_uniform($self, scale_x=1, scale_y=1)\n--\n\n`DOMMatrix scaleNonUniform(optional unrestricted double scaleX = 1, optional unrestricted double scaleY = 1)`" } },
+    { CLASS_DOMMatrixReadOnly, 1452, { "rotate_from_vector", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_rotate_from_vector, METH_FASTCALL | METH_KEYWORDS, "rotate_from_vector($self, x=0, y=0)\n--\n\n`DOMMatrix rotateFromVector(optional unrestricted double x = 0, optional unrestricted double y = 0)`" } },
+    { CLASS_DOMMatrixReadOnly, 1453, { "rotate_axis_angle", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_rotate_axis_angle, METH_FASTCALL | METH_KEYWORDS, "rotate_axis_angle($self, x=0, y=0, z=0, angle=0)\n--\n\n`DOMMatrix rotateAxisAngle(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`" } },
+    { CLASS_DOMMatrixReadOnly, 1454, { "skew_x", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_skew_x, METH_FASTCALL | METH_KEYWORDS, "skew_x($self, sx=0)\n--\n\n`DOMMatrix skewX(optional unrestricted double sx = 0)`" } },
+    { CLASS_DOMMatrixReadOnly, 1455, { "skew_y", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_skew_y, METH_FASTCALL | METH_KEYWORDS, "skew_y($self, sy=0)\n--\n\n`DOMMatrix skewY(optional unrestricted double sy = 0)`" } },
+    { CLASS_DOMMatrixReadOnly, 1456, { "multiply", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_multiply, METH_FASTCALL | METH_KEYWORDS, "multiply($self, **options)\n--\n\n`DOMMatrix multiply(optional DOMMatrixInit other = {})`" } },
+    { CLASS_DOMMatrixReadOnly, 1457, { "flip_x", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_flip_x, METH_FASTCALL | METH_KEYWORDS, "flip_x($self)\n--\n\n`DOMMatrix flipX()`" } },
+    { CLASS_DOMMatrixReadOnly, 1458, { "flip_y", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_flip_y, METH_FASTCALL | METH_KEYWORDS, "flip_y($self)\n--\n\n`DOMMatrix flipY()`" } },
+    { CLASS_DOMMatrixReadOnly, 1459, { "inverse", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_inverse, METH_FASTCALL | METH_KEYWORDS, "inverse($self)\n--\n\n`DOMMatrix inverse()`" } },
+    { CLASS_DOMMatrixReadOnly, 1460, { "transform_point", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly_transform_point, METH_FASTCALL | METH_KEYWORDS, "transform_point($self, **options)\n--\n\n`DOMPoint transformPoint(optional DOMPointInit point = {})`" } },
+    { CLASS_DOMMatrixReadOnly, 1461, { "__str__", (PyCFunction)(void (*)(void))call_DOMMatrixReadOnly___str__, METH_FASTCALL | METH_KEYWORDS, "__str__($self)\n--\n\n`DOMString toString()`" } },
+    { CLASS_DOMMatrix, 1506, { "multiply_self", (PyCFunction)(void (*)(void))call_DOMMatrix_multiply_self, METH_FASTCALL | METH_KEYWORDS, "multiply_self($self, **options)\n--\n\n`DOMMatrix multiplySelf(optional DOMMatrixInit other = {})`" } },
+    { CLASS_DOMMatrix, 1507, { "pre_multiply_self", (PyCFunction)(void (*)(void))call_DOMMatrix_pre_multiply_self, METH_FASTCALL | METH_KEYWORDS, "pre_multiply_self($self, **options)\n--\n\n`DOMMatrix preMultiplySelf(optional DOMMatrixInit other = {})`" } },
+    { CLASS_DOMMatrix, 1508, { "translate_self", (PyCFunction)(void (*)(void))call_DOMMatrix_translate_self, METH_FASTCALL | METH_KEYWORDS, "translate_self($self, tx=0, ty=0, tz=0)\n--\n\n`DOMMatrix translateSelf(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`" } },
+    { CLASS_DOMMatrix, 1509, { "scale3d_self", (PyCFunction)(void (*)(void))call_DOMMatrix_scale3d_self, METH_FASTCALL | METH_KEYWORDS, "scale3d_self($self, scale=1, origin_x=0, origin_y=0, origin_z=0)\n--\n\n`DOMMatrix scale3dSelf(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`" } },
+    { CLASS_DOMMatrix, 1510, { "rotate_from_vector_self", (PyCFunction)(void (*)(void))call_DOMMatrix_rotate_from_vector_self, METH_FASTCALL | METH_KEYWORDS, "rotate_from_vector_self($self, x=0, y=0)\n--\n\n`DOMMatrix rotateFromVectorSelf(optional unrestricted double x = 0, optional unrestricted double y = 0)`" } },
+    { CLASS_DOMMatrix, 1511, { "rotate_axis_angle_self", (PyCFunction)(void (*)(void))call_DOMMatrix_rotate_axis_angle_self, METH_FASTCALL | METH_KEYWORDS, "rotate_axis_angle_self($self, x=0, y=0, z=0, angle=0)\n--\n\n`DOMMatrix rotateAxisAngleSelf(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`" } },
+    { CLASS_DOMMatrix, 1512, { "skew_x_self", (PyCFunction)(void (*)(void))call_DOMMatrix_skew_x_self, METH_FASTCALL | METH_KEYWORDS, "skew_x_self($self, sx=0)\n--\n\n`DOMMatrix skewXSelf(optional unrestricted double sx = 0)`" } },
+    { CLASS_DOMMatrix, 1513, { "skew_y_self", (PyCFunction)(void (*)(void))call_DOMMatrix_skew_y_self, METH_FASTCALL | METH_KEYWORDS, "skew_y_self($self, sy=0)\n--\n\n`DOMMatrix skewYSelf(optional unrestricted double sy = 0)`" } },
+    { CLASS_DOMMatrix, 1514, { "invert_self", (PyCFunction)(void (*)(void))call_DOMMatrix_invert_self, METH_FASTCALL | METH_KEYWORDS, "invert_self($self)\n--\n\n`DOMMatrix invertSelf()`" } },
+    { CLASS_DOMPointReadOnly, 1519, { "matrix_transform", (PyCFunction)(void (*)(void))call_DOMPointReadOnly_matrix_transform, METH_FASTCALL | METH_KEYWORDS, "matrix_transform($self, **options)\n--\n\n`DOMPoint matrixTransform(optional DOMMatrixInit matrix = {})`" } },
+    { CLASS_DOMQuad, 1532, { "get_bounds", (PyCFunction)(void (*)(void))call_DOMQuad_get_bounds, METH_FASTCALL | METH_KEYWORDS, "get_bounds($self)\n--\n\n`DOMRect getBounds()`" } },
+    { CLASS_DOMRectList, 1550, { "item", (PyCFunction)(void (*)(void))call_DOMRectList_item, METH_FASTCALL | METH_KEYWORDS, "item($self, index)\n--\n\n`DOMRect? item(unsigned long index)`" } },
     { 0, 0, { NULL, NULL, 0, NULL } },
 };

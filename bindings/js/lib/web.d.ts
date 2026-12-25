@@ -6,6 +6,9 @@
  */
 
 import type { CSSPropertyAttributes } from './css_properties';
+import type { ComputedKeyframe, Keyframe, PropertyIndexedKeyframes } from './keyframes';
+
+export type { ComputedKeyframe, Keyframe, PropertyIndexedKeyframes };
 
 export type AriaNotificationInterrupt = "none" | "all" | "pending";
 export type AriaNotificationPriority = "normal" | "high";
@@ -14,6 +17,14 @@ export type ShadowRootMode = "user-agent" | "closed" | "open";
 export type SlotAssignmentMode = "manual" | "named";
 export type AutofillButtonType = "none" | "credentials" | "contacts" | "strong-password" | "credit-card" | "loading";
 export type AutofillVisibility = "normal" | "visible" | "hidden";
+export type AnimationPlayState = "idle" | "running" | "paused" | "finished";
+export type AnimationReplaceState = "active" | "removed" | "persisted";
+export type CompositeOperation = "replace" | "add" | "accumulate";
+export type CompositeOperationOrAuto = "replace" | "add" | "accumulate" | "auto";
+export type FillMode = "none" | "forwards" | "backwards" | "both" | "auto";
+export type IterationCompositeOperation = "replace" | "accumulate";
+export type PlaybackDirection = "normal" | "reverse" | "alternate" | "alternate-reverse";
+export type ScrollAxis = "block" | "inline" | "x" | "y";
 export type ScrollBehavior = "auto" | "instant" | "smooth";
 export type ScrollLogicalPosition = "start" | "center" | "end" | "nearest";
 export type EventListener = ((event: Event) => void) | { handleEvent(event: Event): void };
@@ -27,6 +38,28 @@ export interface AddEventListenerOptions {
   once?: boolean;
   signal?: AbortSignal;
   webkitTrustedOnly?: boolean;
+}
+
+/** `dictionary AnimationEventInit`: a member left out takes its default. */
+export interface AnimationEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  animation?: CSSAnimation | null;
+  animationName?: string;
+  elapsedTime?: number;
+  pseudoElement?: string;
+}
+
+/** `dictionary AnimationPlaybackEventInit`: a member left out takes its default. */
+export interface AnimationPlaybackEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  currentTime?: number | null;
+  timelineTime?: number | null;
 }
 
 /** `dictionary AriaNotifyOptions`: a member left out takes its default. */
@@ -59,6 +92,23 @@ export interface CheckVisibilityOptions {
   contentVisibilityAuto?: boolean;
   checkOpacity?: boolean;
   checkVisibilityCSS?: boolean;
+}
+
+/** `dictionary ComputedEffectTiming`: a member left out takes its default. */
+export interface ComputedEffectTiming {
+  delay?: number;
+  endDelay?: number;
+  fill?: FillMode;
+  iterationStart?: number;
+  iterations?: number;
+  duration?: number | string;
+  direction?: PlaybackDirection;
+  easing?: string;
+  endTime?: number;
+  activeDuration?: number;
+  localTime?: number | null;
+  progress?: number | null;
+  currentIteration?: number | null;
 }
 
 /** `dictionary DOMCSSCustomPropertyDescriptor`: a member left out takes its default. */
@@ -120,6 +170,23 @@ export interface DOMRectInit {
   height?: number;
 }
 
+/** `dictionary DocumentTimelineOptions`: a member left out takes its default. */
+export interface DocumentTimelineOptions {
+  originTime?: number;
+}
+
+/** `dictionary EffectTiming`: a member left out takes its default. */
+export interface EffectTiming {
+  delay?: number;
+  endDelay?: number;
+  fill?: FillMode;
+  iterationStart?: number;
+  iterations?: number;
+  duration?: number | string;
+  direction?: PlaybackDirection;
+  easing?: string;
+}
+
 /** `dictionary ElementCreationOptions`: a member left out takes its default. */
 export interface ElementCreationOptions {
 }
@@ -152,6 +219,11 @@ export interface FormDataEventInit {
   formData: FormData;
 }
 
+/** `dictionary GetAnimationsOptions`: a member left out takes its default. */
+export interface GetAnimationsOptions {
+  subtree?: boolean;
+}
+
 /** `dictionary GetHTMLOptions`: a member left out takes its default. */
 export interface GetHTMLOptions {
   serializableShadowRoots?: boolean;
@@ -168,6 +240,40 @@ export interface ImportNodeOptions {
   selfOnly?: boolean;
 }
 
+/** `dictionary KeyframeAnimationOptions`: a member left out takes its default. */
+export interface KeyframeAnimationOptions {
+  delay?: number;
+  endDelay?: number;
+  fill?: FillMode;
+  iterationStart?: number;
+  iterations?: number;
+  duration?: number | string;
+  direction?: PlaybackDirection;
+  easing?: string;
+  iterationComposite?: IterationCompositeOperation;
+  composite?: CompositeOperation;
+  pseudoElement?: string | null;
+  id?: string;
+  timeline?: AnimationTimeline | null;
+  rangeStart?: TimelineRangeOffset | string;
+  rangeEnd?: TimelineRangeOffset | string;
+}
+
+/** `dictionary KeyframeEffectOptions`: a member left out takes its default. */
+export interface KeyframeEffectOptions {
+  delay?: number;
+  endDelay?: number;
+  fill?: FillMode;
+  iterationStart?: number;
+  iterations?: number;
+  duration?: number | string;
+  direction?: PlaybackDirection;
+  easing?: string;
+  iterationComposite?: IterationCompositeOperation;
+  composite?: CompositeOperation;
+  pseudoElement?: string | null;
+}
+
 /** `dictionary MutationObserverInit`: a member left out takes its default. */
 export interface MutationObserverInit {
   childList?: boolean;
@@ -179,11 +285,29 @@ export interface MutationObserverInit {
   attributeFilter?: Iterable<string>;
 }
 
+/** `dictionary OptionalEffectTiming`: a member left out takes its default. */
+export interface OptionalEffectTiming {
+  delay?: number;
+  endDelay?: number;
+  fill?: FillMode;
+  iterationStart?: number;
+  iterations?: number;
+  duration?: number | string;
+  direction?: PlaybackDirection;
+  easing?: string;
+}
+
 /** `dictionary ScrollIntoViewOptions`: a member left out takes its default. */
 export interface ScrollIntoViewOptions {
   behavior?: ScrollBehavior;
   block?: ScrollLogicalPosition;
   inline?: ScrollLogicalPosition;
+}
+
+/** `dictionary ScrollTimelineOptions`: a member left out takes its default. */
+export interface ScrollTimelineOptions {
+  source?: Element | null;
+  axis?: ScrollAxis;
 }
 
 /** `dictionary ScrollToOptions`: a member left out takes its default. */
@@ -225,6 +349,11 @@ export interface SubmitEventInit {
   submitter?: HTMLElement | null;
 }
 
+/** `dictionary TimelineRangeOffset`: a member left out takes its default. */
+export interface TimelineRangeOffset {
+  rangeName?: string;
+}
+
 /** `dictionary ToggleEventInit`: a member left out takes its default. */
 export interface ToggleEventInit {
   bubbles?: boolean;
@@ -240,6 +369,25 @@ export interface ToggleEventInit {
 export interface TogglePopoverOptions {
   source?: HTMLElement;
   force?: boolean;
+}
+
+/** `dictionary TransitionEventInit`: a member left out takes its default. */
+export interface TransitionEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  animation?: CSSTransition | null;
+  propertyName?: string;
+  elapsedTime?: number;
+  pseudoElement?: string;
+}
+
+/** `dictionary ViewTimelineOptions`: a member left out takes its default. */
+export interface ViewTimelineOptions {
+  subject?: Element;
+  axis?: ScrollAxis;
+  inset?: string | Iterable<string>;
 }
 
 /** `AbortController`. */
@@ -827,6 +975,11 @@ export class Document extends Node {
   releaseEventsAsync(): Promise<void>;
   /** `attribute StyleSheetList styleSheets; (getter)` */
   readonly styleSheets: StyleSheetList;
+  /** `attribute DocumentTimeline timeline; (getter)` */
+  readonly timeline: DocumentTimeline;
+  /** `sequence<WebAnimation> getAnimations()` */
+  getAnimations(): Animation[];
+  getAnimationsAsync(): Promise<Animation[]>;
   /** `attribute Element? scrollingElement; (getter)` */
   readonly scrollingElement: Element | null;
   /** `CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})` */
@@ -1157,6 +1310,12 @@ export class Element extends Node {
   /** `attribute (TrustedHTML or DOMString) innerHTML; (getter)` */
   get innerHTML(): string;
   set innerHTML(value: string | null);
+  /** `sequence<WebAnimation> getAnimations(optional GetAnimationsOptions options = {})` */
+  getAnimations(options?: GetAnimationsOptions): Animation[];
+  getAnimationsAsync(options?: GetAnimationsOptions): Promise<Animation[]>;
+  /** `WebAnimation animate(sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {})` */
+  animate(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Animation;
+  animateAsync(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Promise<Animation>;
   /** `DOMRectList getClientRects()` */
   getClientRects(): DOMRectList;
   getClientRectsAsync(): Promise<DOMRectList>;
@@ -1517,6 +1676,9 @@ export class ShadowRoot extends DocumentFragment {
   set innerHTML(value: string | null);
   /** `attribute StyleSheetList styleSheets; (getter)` */
   readonly styleSheets: StyleSheetList;
+  /** `sequence<WebAnimation> getAnimations()` */
+  getAnimations(): Animation[];
+  getAnimationsAsync(): Promise<Animation[]>;
 }
 
 /** `StaticRange`. */
@@ -3752,6 +3914,211 @@ export class StyleSheetList {
   [Symbol.iterator](): IterableIterator<StyleSheet>;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
+}
+
+/** `Animation`. */
+export class Animation extends EventTarget {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): Animation | null;
+  /** Settles when the animation has started or paused. Rejects with an `AbortError` when it is canceled. */
+  readonly ready: Promise<Animation>;
+  /** Settles when the animation has reached its end. Rejects with an `AbortError` when it is canceled. */
+  readonly finished: Promise<Animation>;
+  /** `attribute DOMString id; (getter)` */
+  id: string;
+  /** `attribute AnimationEffect? effect; (getter)` */
+  effect: AnimationEffect | null;
+  /** `attribute AnimationTimeline? timeline; (getter)` */
+  timeline: AnimationTimeline | null;
+  /** `attribute CSSNumberish? startTime; (getter)` */
+  startTime: number | null;
+  /** `attribute CSSNumberish? currentTime; (getter)` */
+  currentTime: number | null;
+  /** `attribute double playbackRate; (getter)` */
+  playbackRate: number;
+  /** `attribute double? overallProgress; (getter)` */
+  readonly overallProgress: number | null;
+  /** `attribute AnimationPlayState playState; (getter)` */
+  readonly playState: AnimationPlayState;
+  /** `attribute AnimationReplaceState replaceState; (getter)` */
+  readonly replaceState: AnimationReplaceState;
+  /** `attribute boolean pending; (getter)` */
+  readonly pending: boolean;
+  /** `undefined cancel()` */
+  cancel(): void;
+  cancelAsync(): Promise<void>;
+  /** `undefined finish()` */
+  finish(): void;
+  finishAsync(): Promise<void>;
+  /** `undefined play()` */
+  play(): void;
+  playAsync(): Promise<void>;
+  /** `undefined pause()` */
+  pause(): void;
+  pauseAsync(): Promise<void>;
+  /** `undefined updatePlaybackRate(double playbackRate)` */
+  updatePlaybackRate(playbackRate: number): void;
+  updatePlaybackRateAsync(playbackRate: number): Promise<void>;
+  /** `undefined reverse()` */
+  reverse(): void;
+  reverseAsync(): Promise<void>;
+  /** `undefined persist()` */
+  persist(): void;
+  persistAsync(): Promise<void>;
+  /** `undefined commitStyles()` */
+  commitStyles(): void;
+  commitStylesAsync(): Promise<void>;
+  /** `constructor(optional AnimationEffect? effect = null)` */
+  constructor(document: Document, effect?: AnimationEffect | null);
+  /** `constructor(AnimationEffect? effect, AnimationTimeline? timeline)` */
+  constructor(document: Document, effect: AnimationEffect | null, timeline: AnimationTimeline | null);
+  /** `attribute DOMString rangeStart; (getter)` */
+  rangeStart: string;
+  /** `attribute DOMString rangeEnd; (getter)` */
+  rangeEnd: string;
+}
+
+/** `AnimationEffect`. */
+export class AnimationEffect {
+  protected constructor(...args: never[]);
+  /** `EffectTiming getTiming()` */
+  getTiming(): EffectTiming;
+  getTimingAsync(): Promise<EffectTiming>;
+  /** `ComputedEffectTiming getComputedTiming()` */
+  getComputedTiming(): ComputedEffectTiming;
+  getComputedTimingAsync(): Promise<ComputedEffectTiming>;
+  /** `undefined updateTiming(optional OptionalEffectTiming timing = {})` */
+  updateTiming(timing?: OptionalEffectTiming): void;
+  updateTimingAsync(timing?: OptionalEffectTiming): Promise<void>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `AnimationEvent`. */
+export class AnimationEvent extends Event {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): AnimationEvent | null;
+  /** `constructor(DOMString type, optional AnimationEventInit animationEventInitDict = {})` */
+  constructor(type: string, animationEventInitDict?: AnimationEventInit);
+  /** `attribute CSSAnimation? animation; (getter)` */
+  readonly animation: CSSAnimation | null;
+  /** `attribute DOMString animationName; (getter)` */
+  readonly animationName: string;
+  /** `attribute double elapsedTime; (getter)` */
+  readonly elapsedTime: number;
+  /** `attribute DOMString pseudoElement; (getter)` */
+  readonly pseudoElement: string;
+}
+
+/** `AnimationPlaybackEvent`. */
+export class AnimationPlaybackEvent extends Event {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): AnimationPlaybackEvent | null;
+  /** `constructor(DOMString type, optional AnimationPlaybackEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: AnimationPlaybackEventInit);
+  /** `attribute CSSNumberish? currentTime; (getter)` */
+  readonly currentTime: number | null;
+  /** `attribute CSSNumberish? timelineTime; (getter)` */
+  readonly timelineTime: number | null;
+}
+
+/** `AnimationTimeline`. */
+export class AnimationTimeline {
+  protected constructor(...args: never[]);
+  /** `attribute CSSNumberish? currentTime; (getter)` */
+  readonly currentTime: number | null;
+  /** `attribute CSSNumberish? duration; (getter)` */
+  readonly duration: number | null;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `CSSAnimation`. */
+export class CSSAnimation extends Animation {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): CSSAnimation | null;
+  /** `attribute CSSOMString animationName; (getter)` */
+  readonly animationName: string;
+}
+
+/** `CSSTransition`. */
+export class CSSTransition extends Animation {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): CSSTransition | null;
+  /** `attribute CSSOMString transitionProperty; (getter)` */
+  readonly transitionProperty: string;
+}
+
+/** `DocumentTimeline`. */
+export class DocumentTimeline extends AnimationTimeline {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: AnimationTimeline): DocumentTimeline | null;
+  /** `constructor(optional DocumentTimelineOptions options = {})` */
+  constructor(document: Document, options?: DocumentTimelineOptions);
+}
+
+/** `KeyframeEffect`. */
+export class KeyframeEffect extends AnimationEffect {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: AnimationEffect): KeyframeEffect | null;
+  /** `attribute Element? target; (getter)` */
+  target: Element | null;
+  /** `attribute CSSOMString? pseudoElement; (getter)` */
+  pseudoElement: string | null;
+  /** `attribute IterationCompositeOperation iterationComposite; (getter)` */
+  iterationComposite: IterationCompositeOperation;
+  /** `attribute CompositeOperation composite; (getter)` */
+  composite: CompositeOperation;
+  /** `constructor(KeyframeEffect source)` */
+  constructor(source: KeyframeEffect);
+  /** `constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {})` */
+  constructor(document: Document, target: Element | null, keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeEffectOptions);
+  /** `sequence<ComputedKeyframe> getKeyframes()` */
+  getKeyframes(): ComputedKeyframe[];
+  getKeyframesAsync(): Promise<ComputedKeyframe[]>;
+  /** `undefined setKeyframes(sequence<Keyframe> keyframes)` */
+  setKeyframes(keyframes: Keyframe[] | PropertyIndexedKeyframes | null): void;
+  setKeyframesAsync(keyframes: Keyframe[] | PropertyIndexedKeyframes | null): Promise<void>;
+}
+
+/** `ScrollTimeline`. */
+export class ScrollTimeline extends AnimationTimeline {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: AnimationTimeline): ScrollTimeline | null;
+  /** `constructor(optional ScrollTimelineOptions options = {})` */
+  constructor(document: Document, options?: ScrollTimelineOptions);
+  /** `attribute Element? source; (getter)` */
+  readonly source: Element | null;
+  /** `attribute ScrollAxis axis; (getter)` */
+  readonly axis: ScrollAxis;
+}
+
+/** `TransitionEvent`. */
+export class TransitionEvent extends Event {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): TransitionEvent | null;
+  /** `constructor(DOMString type, optional TransitionEventInit transitionEventInitDict = {})` */
+  constructor(type: string, transitionEventInitDict?: TransitionEventInit);
+  /** `attribute CSSTransition? animation; (getter)` */
+  readonly animation: CSSTransition | null;
+  /** `attribute DOMString propertyName; (getter)` */
+  readonly propertyName: string;
+  /** `attribute double elapsedTime; (getter)` */
+  readonly elapsedTime: number;
+  /** `attribute DOMString pseudoElement; (getter)` */
+  readonly pseudoElement: string;
+}
+
+/** `ViewTimeline`. */
+export class ViewTimeline extends ScrollTimeline {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: AnimationTimeline): ViewTimeline | null;
+  /** `constructor(optional ViewTimelineOptions options = {})` */
+  constructor(document: Document, options?: ViewTimelineOptions);
+  /** `attribute Element? subject; (getter)` */
+  readonly subject: Element | null;
 }
 
 /** `CaretPosition`. */

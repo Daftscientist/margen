@@ -59,6 +59,30 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
     p.set_attribute("style", "margin-left: 1em").unwrap();
     assert_eq!(style.get_property_value("margin-left").unwrap(), "16px", "the declaration is live");
 
+    // A window reads the CSS that an engine page reads, with the features Margen turned on (docs/STUBS.md, "CSS feature
+    // flags"). One property of each switch.
+    p.set_attribute(
+        "style",
+        "block-step-size: 10px; overflow-clip-margin: 5px; max-lines: 3; font-synthesis-style: oblique-only; \
+         text-spacing-trim: trim-all; text-group-align: center; scrollbar-color: red blue; text-justify: inter-word; display: ruby; \
+         corner-top-left-shape: scoop",
+    )
+    .unwrap();
+    for (name, value) in [
+        ("block-step-size", "10px"),
+        ("overflow-clip-margin", "5px"),
+        ("max-lines", "3"),
+        ("font-synthesis-style", "oblique-only"),
+        ("text-spacing-trim", "trim-all"),
+        ("text-group-align", "center"),
+        ("scrollbar-color", "rgb(255, 0, 0) rgb(0, 0, 255)"),
+        ("text-justify", "inter-word"),
+        ("display", "ruby"),
+        ("corner-top-left-shape", "superellipse(-1)"),
+    ] {
+        assert_eq!(style.get_property_value(name).unwrap(), value, "{name}");
+    }
+
     // Layout runs on Style, in any order (tests/geometry.rs tests what it answers); without Style the error says what to
     // add.
     assert!(!styled.has_engine(Engine::Layout));

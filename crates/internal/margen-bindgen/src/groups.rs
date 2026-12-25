@@ -260,6 +260,7 @@ pub const GROUPS: &[GroupInfo] = &[
             "platform/animation/CompositeOperation.idl",
             "platform/animation/IterationCompositeOperation.idl",
             "platform/animation/ScrollAxis.idl",
+            "margen/WebAnimations.idl",
         ],
     },
     GroupInfo {
@@ -360,8 +361,13 @@ pub const RUNTIME: Group = Group(0);
 /// generated files of its groups in its own `webapi/` directory, so that the C++ it compiles is its own file (one owner
 /// per file, docs/ARCHITECTURE.md). A group whose crate is not listed (it does not exist yet, or does not compile the
 /// glue yet) is written to [`UNWIRED_DIR`]; moving a group into its crate is adding the crate here and regenerating.
-pub const WIRED_CRATES: &[(&str, &str)] =
-    &[("domtree", "crates/domtree"), ("markdom", "crates/markdom"), ("cssstyle", "crates/cssstyle"), ("boxlayout", "crates/boxlayout")];
+pub const WIRED_CRATES: &[(&str, &str)] = &[
+    ("domtree", "crates/domtree"),
+    ("markdom", "crates/markdom"),
+    ("cssstyle", "crates/cssstyle"),
+    ("animtimeline", "crates/animtimeline"),
+    ("boxlayout", "crates/boxlayout"),
+];
 
 /// Where the files of groups whose crate does not compile them yet are written, below the repository root.
 pub const UNWIRED_DIR: &str = "crates/internal/margen-bindgen/generated";

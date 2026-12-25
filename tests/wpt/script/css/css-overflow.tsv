@@ -1,18 +1,11 @@
 # Expected results of the script tests in css/css-overflow/ (scripts/verify/wpt_script_baseline.py has the format).
-abspos-relayout-with-scrollable-descendant-vertical-lr.html	0/2	CKtPE_m3
-abspos-relayout-with-scrollable-descendant.html	0/2	CKtPaQ6c
 auto-scrollbar-inline-children.html	1/1	ske7
 column-creates-computed-style.html	0/1	36zw
 column-updates-computed-style.html	0/1	-NQ0
+hit-test-border-radius-and-perspective-projection.html	0/2	DbVpvRfT
 hit-test-border-radius-and-perspective.html	0/1	0lhH
 hit-test-stacking-context-parent-border-radius.html	0/13	-d_U1kxrB5MKCtBkI7_uKM2EUh2DYM0rcaJAffJbo0cfrTRgvrDv
-inheritance.html	12/18	-sRT0QiTEWuqFelXKj_KQnJtSYXJU31_UwGZfaAaizikuuZ4
-	F	Property block-ellipsis inherits
-	F	Property block-ellipsis … no-ellipsis~qCu7
-	F	Property continue does not inherit
-	F	Property continue has initial value normal
-	F	Property max-lines does not inherit
-	F	Property max-lines has initial value auto
+inheritance.html	18/18	-sRT0QiT8XHxESGwEWuqFelXKj_KQnJtSYXJU31_UwGZXtutfaAaizikkw9zqCu7rU0ouuZ4
 keyboard-scroll.html	0/4	47DEY4wkgc9-vdJ_
 line-clamp/line-clamp-preserves-dom-content.html	2/2	1Iqv1TLw
 line-clamp/line-clamp-preserves-tabbing.html	0/1	Aw-9
@@ -21,94 +14,75 @@ logical-overflow-001.html	2/2	-fOoUzum
 orthogonal-flow-with-inline-end-margin.html	0/1	2dYa
 outline-with-opacity-crash.html	1/1	XXWX
 overflow-abpos-transform.html	0/1	IS5R
-overflow-auto-scrolling-with-margin-and-transform.html	0/1	LHQr
 overflow-clip-clamps-and-ignores-scroll-offsets-vertical-rl.html	0/1	ufh2
 overflow-clip-hit-testing.html	0/1	3rof
 overflow-clip-margin-hit-testing.html	0/1	vdPZ
-overflow-clip-no-off-axis-scrollbar.html	0/1	9XEw
+overflow-clip-no-off-axis-scrollbar.html	1/1	9XEw
 overflow-clip-preserves-dom-content.html	2/2	OtONpafs
-overflow-clip-scroll-size.html	0/2	1gJ7Bj4v
+overflow-clip-scroll-size.html	1/2	Bj4v
+	F	scroll size should take …-clip-margin~1gJ7
 overflow-codependent-scrollbars.html	1/1	8tV7
 overflow-empty-child-box.html	0/4	JSfQLNprYpZFvc1c
 overflow-inline-transform-relative.html	0/1	IS5R
-overflow-no-interpolation.html	52/126	20y34qGI4qwL5ZXS7ICm7RD18oCP9DooAoOAAtqNB9sODNLFDXaaEEeSEZL-Gd6mGkpJJweTPreLRF9ATD6qTRRXUXDIWXwSZkHMa4N0aDP5chGBdYfQe5EIeCNveNYRfAzMhDFshPTahXMBi0k3jODil-6yn7qFos7hp3IjpKpVpQWfqIFMtBhbvPtFwTvIweTpxn-0z0wTzubj
-	F	CSS Animations: property… be [hidden]~EZIs
-	F	CSS Animations: property… be [hidden]~TVxg
-	F	CSS Animations: property… be [hidden]~VJNG
-	F	CSS Animations: property… be [hidden]~e4-p
-	F	CSS Animations: property… be [hidden]~gCn4
-	F	CSS Animations: property… be [hidden]~lyNu
-	F	CSS Animations: property…be [initial]~Nhe2
-	F	CSS Animations: property…be [initial]~QSEq
-	F	CSS Animations: property…be [initial]~xCTh
-	F	CSS Animations: property…d be [123px]~LK0u
-	F	CSS Animations: property…d be [123px]~_0tP
-	F	CSS Animations: property…d be [123px]~jdDP
-	F	CSS Animations: property…d be [123px]~xmrG
-	F	CSS Transitions with tra… be [hidden]~2N4d
-	F	CSS Transitions with tra… be [hidden]~5Y0m
-	F	CSS Transitions with tra… be [hidden]~67xJ
-	F	CSS Transitions with tra… be [hidden]~QvQ2
-	F	CSS Transitions with tra… be [hidden]~VRUf
-	F	CSS Transitions with tra… be [hidden]~XD_w
-	F	CSS Transitions with tra… be [hidden]~XubG
-	F	CSS Transitions with tra… be [hidden]~_o-j
-	F	CSS Transitions with tra… be [hidden]~c-I_
-	F	CSS Transitions with tra… be [hidden]~fR-P
-	F	CSS Transitions with tra… be [hidden]~j9ED
-	F	CSS Transitions with tra… be [hidden]~uVaf
-	F	CSS Transitions with tra…be [initial]~AeiA
-	F	CSS Transitions with tra…be [initial]~BCYu
-	F	CSS Transitions with tra…be [initial]~S5Pl
-	F	CSS Transitions with tra…be [initial]~UvR4
-	F	CSS Transitions with tra…be [initial]~lJFu
-	F	CSS Transitions with tra…be [initial]~wWUK
-	F	CSS Transitions with tra…d be [123px]~-5Qw
-	F	CSS Transitions with tra…d be [123px]~682r
-	F	CSS Transitions with tra…d be [123px]~8dgP
-	F	CSS Transitions with tra…d be [123px]~9Tf7
-	F	CSS Transitions with tra…d be [123px]~Cav3
-	F	CSS Transitions with tra…d be [123px]~CgZa
-	F	CSS Transitions with tra…d be [123px]~G8m8
-	F	CSS Transitions with tra…d be [123px]~GeQh
-	F	CSS Transitions with tra…d be [123px]~Jp22
-	F	CSS Transitions with tra…d be [123px]~RndE
-	F	CSS Transitions with tra…d be [123px]~SjSf
-	F	CSS Transitions with tra…d be [123px]~fx4o
-	F	CSS Transitions with tra…d be [123px]~hUgW
-	F	CSS Transitions with tra…d be [123px]~iI0E
-	F	CSS Transitions with tra…d be [123px]~zgMH
-	F	CSS Transitions: propert…d be [123px]~I43H
-	F	CSS Transitions: propert…d be [123px]~INwG
-	F	CSS Transitions: propert…d be [123px]~J4HI
-	F	CSS Transitions: propert…d be [123px]~P4PA
-	F	CSS Transitions: propert…d be [123px]~V2XE
-	F	CSS Transitions: propert…d be [123px]~VRnx
-	F	CSS Transitions: propert…d be [123px]~pDHM
-	F	Web Animations: property… be [hidden]~HnW1
-	F	Web Animations: property… be [hidden]~bz85
-	F	Web Animations: property… be [hidden]~pnSe
-	F	Web Animations: property… be [hidden]~yzbk
-	F	Web Animations: property… be [hidden]~z8SF
-	F	Web Animations: property… be [hidden]~zkHT
-	F	Web Animations: property…be [initial]~FagD
-	F	Web Animations: property…be [initial]~ZMVb
-	F	Web Animations: property…be [initial]~c-FA
-	F	Web Animations: property…be [visible]~69gO
-	F	Web Animations: property…be [visible]~6YX1
-	F	Web Animations: property…be [visible]~BshR
-	F	Web Animations: property…be [visible]~I1PX
-	F	Web Animations: property…be [visible]~OA83
-	F	Web Animations: property…be [visible]~ReUN
-	F	Web Animations: property…be [visible]~f6qg
-	F	Web Animations: property…be [visible]~fA-m
-	F	Web Animations: property…d be [123px]~Pagz
-	F	Web Animations: property…d be [123px]~QPac
-	F	Web Animations: property…d be [123px]~WFMI
-	F	Web Animations: property…d be [123px]~s_pM
-overflow-outside-padding.html	0/1	M_Vx
+overflow-no-interpolation.html	126/126	
+	+	-5Qw
+	+	20y3N4d
+	+	4qGIqwL
+	+	5Y0mZXS
+	+	67xJ82r9gOYX1
+	+	7ICmRD1
+	+	8dgPoCP
+	+	9DooTf7
+	+	AeiAoOAtqN
+	+	B9sOCYushR
+	+	Cav3gZa
+	+	DNLFXaa
+	+	EEeSZIsZL-
+	+	FagD
+	+	G8m8d6meQhkpJ
+	+	HnW1
+	+	I1PX43HNwG
+	+	J4HIp22weT
+	+	LK0u
+	+	Nhe2
+	+	OA83
+	+	P4PAagzreL
+	+	QPacSEqvQ2
+	+	RF9AeUNndE
+	+	S5PljSf
+	+	TD6qRRXVxg
+	+	UXDIvR4
+	+	V2XEJNGRUfRnx
+	+	WFMIXwS
+	+	XD_wubG
+	+	ZMVbkHM
+	+	_0tPo-j
+	+	a4N0DP5
+	+	bz85
+	+	c-FA-I_hGB
+	+	dYfQ
+	+	e4-p5EICNvNYR
+	+	f6qgA-mAzMR-Px4o
+	+	gCn4
+	+	hDFsPTaUgWXMB
+	+	i0k3I0E
+	+	j9EDODidDP
+	+	l-6yJFuyNu
+	+	n7qF
+	+	os7h
+	+	p3IjDHMKpVQWfnSe
+	+	qIFM
+	+	s_pM
+	+	tBhb
+	+	uVaf
+	+	vPtF
+	+	wTvIWUKeTp
+	+	xCThmrGn-0
+	+	yzbk
+	+	z0wT8SFgMHkHTubj
+overflow-outside-padding.html	1/1	M_Vx
 overflow-padding.html	0/1	udZU
-overflow-replaced-element-001.html	0/1	YROB
+overflow-replaced-element-001.html	1/1	YROB
 overflow-rtl-scroll-left.html	0/1	i5Aw
 overflow-shorthand-001.html	16/16	3oS44COV6oZmAnocMMtZN0ugN63iTlRtTrxgWYwelogDmA72ndjgsWJCuE4uzTyb
 overflow-shorthand-002.html	2/2	WleJyj8J
@@ -119,31 +93,20 @@ parsing/getComputedStyle-scroll-button.html	1/5	U1dR
 	F	inline-start and left ma…rizontal LTR~tTcB
 parsing/scroll-buttons-invalid.html	8/8	AG7lHrf9L6ujTkU8syedtmFotq0Ex9TH
 parsing/scroll-buttons-valid.html	0/37	-N4H-aGE25Xm2hO236QV3ti35WQ89iciAu6DB2RQCFZtCgwQE8zROqLbOruWP1rNR-UhS7UHSUzPT73uT7DlT7d6YVIJZOBZbb9ucccUegcgi64Bkr2tmKZnpcz0qTBDsFjmuNGQy3OVya6Jz484
-parsing/webkit-box-computed.html	14/16	1fOj5YPB5bnhBhe2N-ZmObyYUE78ZwxR_y8HpIYQqrNpriJzrxVky6nW
+parsing/webkit-box-computed.html	22/30	1fOj5YPB5bnhBhe2FaWTIsPXKZc1N-ZmNEVOObyYQ4a_QK0PSUM9UE78ZwxR_y8Hi_Y9pIYQqrNpriJzrxVky6nW
+	F	display: -webkit-box; -w…clamp: auto;~QJmR
+	F	display: -webkit-box; -w…ne-clamp: 2;~9znF
 	F	display: -webkit-box; -w…ne-clamp: 3;~jwC6
+	F	display: -webkit-box; -w…ue: discard;~Z9Du
+	F	display: -webkit-inline-…clamp: auto;~OQbX
+	F	display: -webkit-inline-…ne-clamp: 2;~vo6E
 	F	display: -webkit-inline-…ne-clamp: 3;~P7n2
+	F	display: -webkit-inline-…ue: discard;~Wa6I
 resizer-no-size-change.tentative.html	0/1	v09p
 resizer-transform.tentative.html	0/1	mcHe
 scroll-axis-lock-dynamic-change.html	0/2	-NV8JC9L
 scroll-axis-lock-inheritance.html	2/2	OkA2frxO
-scroll-axis-lock-interpolation.html	25/42	0-eH1m0u24Tc7-qd9L6l9VPxClWnEN3sFVM3HoSWLKWqMKqhMtBvQ1RNRk4HVinKXobSZxD0doH_fdY5k4GAnK33oo56w7g6zcGw
-	F	CSS Animations: property…ld be [none]~1T-C
-	F	CSS Animations: property…ld be [none]~N95Y
-	F	CSS Animations: property…ld be [none]~cS6q
-	F	CSS Animations: property…ld be [none]~tLoc
-	F	CSS Transitions with tra…ld be [auto]~7Atc
-	F	CSS Transitions with tra…ld be [auto]~EPV0
-	F	CSS Transitions with tra…ld be [auto]~YJcd
-	F	CSS Transitions with tra…ld be [auto]~ZFoR
-	F	CSS Transitions with tra…ld be [auto]~ltd-
-	F	CSS Transitions with tra…ld be [auto]~pvap
-	F	Web Animations: property…ld be [auto]~8Z3z
-	F	Web Animations: property…ld be [auto]~ONw8
-	F	Web Animations: property…ld be [auto]~hnuq
-	F	Web Animations: property…ld be [none]~JqBB
-	F	Web Animations: property…ld be [none]~XnzB
-	F	Web Animations: property…ld be [none]~uuOV
-	F	Web Animations: property…ld be [none]~yyb3
+scroll-axis-lock-interpolation.html	42/42	0-eH1T-C1m0u24Tc7-qd7Atc8Z3z9L6l9VPxClWnEN3sEPV0FVM3HoSWJqBBLKWqMKqhMtBvN95YONw8Q1RNRk4HVinKXnzBXobSYJcdZFoRZxD0cS6qdoH_fdY5hnuqk4GAltd-nK33oo56pvaptLocuuOVw7g6yyb3zcGw
 scroll-axis-lock-none-touch-viewport.html	0/2	CDpTaCOz
 scroll-axis-lock-none-touch.html	0/2	2_RqvE5U
 scroll-axis-lock-none-wheel-viewport.html	0/2	bZiqz5m2
@@ -156,6 +119,7 @@ scroll-marker-group-hover.html	0/1	FxpO
 scroll-markers/column-scroll-marker-010.html	0/9	-_Sl5RVK5pW6MqD2Nuy8bplydpAjljmSq-4-
 scroll-markers/html-scroll-marker-target-before-after.html	0/6	7fzpHwccVjxki68KtNZKzEpX
 scroll-markers/root-scroll-button-activation.html	0/1	5OV6
+scroll-markers/scroll-button-and-scroll-marker-not-in-event-path.html	0/2	ahg6b8XR
 scroll-markers/scroll-button-argument-case-insensitive.html	0/3	2Djw5gaENJs3
 scroll-markers/scroll-button-display-none.html	0/2	-QSnhQqY
 scroll-markers/scroll-button-disposed-event-target.html	0/1	NDAJ
@@ -173,7 +137,6 @@ scroll-markers/scroll-marker-controls-scroll-tracking-003.html	0/2	5UoYQAbQ
 scroll-markers/scroll-marker-disposed-event-target.html	0/1	CmpZ
 scroll-markers/scroll-marker-elementFromPoint.html	0/1	s-Xt
 scroll-markers/scroll-marker-event-target.html	0/1	0xME
-scroll-markers/scroll-marker-group-003.html	0/5	EFm3bsy5js9Hnbter_YT
 scroll-markers/scroll-marker-group-012.html	0/1	Kzb7
 scroll-markers/scroll-marker-group-014.html	0/1	Kzb7
 scroll-markers/scroll-marker-group-size-container-query-root.html	0/1	4kat
@@ -183,33 +146,29 @@ scroll-markers/scroll-marker-hover-logical.html	0/1	Nmvb
 scroll-markers/scroll-marker-multiple-activation.html	0/1	XQru
 scroll-markers/scroll-marker-navigation-cycles.html	0/4	8aVOVPZtgNSxjxWR
 scroll-markers/scroll-marker-scroll-container.html	0/1	3VCJ
-scroll-markers/scroll-marker-selection-in-padded-scroller.html	0/3	47DEKkcSjVVz
-scroll-markers/scroll-marker-selection-picks-closest.html	0/7	09rT0z_a6-jMFVtyI6QtN4dPcyLN
+scroll-markers/scroll-marker-selection-in-padded-scroller.html	0/2	KkcSjVVz
 scroll-markers/scroll-marker-target-before-after.html	0/6	7fzpHwccVjxki68KtNZKzEpX
 scroll-markers/scroll-markers-focus-on-scrolling.html	0/3	9JdwcvLwkRz-
+scroll-markers/scroll-markers-nested-scrollers.html	0/1	NFkE
 scroll-markers/scroll-markers-updated-by-programmatic-scroll.html	0/1	gInU
 scroll-markers/scroll-pseudo-elements-gcs-cq.html	0/4	NQDdgKwau7kAxoZH
 scroll-markers/scroll-target-group-013.html	0/1	kFd8
 scroll-markers/scroll-target-group-014.html	0/1	Jr0Z
-scroll-markers/targeted-scroll-marker-selection-with-transition.tentative.html	0/2	4iPLY8ss
-scroll-markers/targeted-scroll-marker-selection.tentative.html	0/4	4iPL8xxvG3g0Y8ss
-scroll-overflow-padding-block-001.html	6/6	80RDB3EmH7zdKSthQtWlggwe
-scrollable-overflow-abspos-in-inline-containing-block.html	0/8	-CuiPmtKRAipSOXDW0fCb6Jgg9zhySV0
+scroll-overflow-padding-block-001.html	4/6	80RDB3EmQtWlggwe
+	F	vertical-lr block-start
+	F	vertical-rl block-start
+scrollable-overflow-abspos-in-inline-containing-block.html	8/8	-CuiPmtKRAipSOXDW0fCb6Jgg9zhySV0
+scrollable-overflow-fixed-positioned-initial-containing-block.html	0/1	Cpvq
 scrollable-overflow-float.html	0/1	hmlg
-scrollable-overflow-from-grid-container-contents.html	1/6	hcvT
-	F	A descendant of a grid i…ble overflow~LfNy
-	F	A grid item taller than …ble overflow~Q6nT
-	F	A grid item wider than i…ble overflow~Xc1y
-	F	A relatively positioned …set position~0tId
-	F	An absolutely positioned…ble overflow~zZr3
+scrollable-overflow-from-grid-container-contents.html	0/6	0tIdLfNyQ6nTXc1yhcvTzZr3
 scrollable-overflow-height-with-flex-item-margin-inline-end-rtl.html	0/8	Bi6sBwjKQU2AYl8EbKMyfHoqqwjLsexq
 scrollable-overflow-height-with-flex-item-margin-inline-end.html	0/8	Bi6sBwjKQU2AYl8EbKMyfHoqqwjLsexq
 scrollable-overflow-padding-inline.html	0/6	98v6M-d9RizuUgXCWitZtI4C
 scrollable-overflow-padding-input.html	0/5	2__M7OU0LcLNhrcEw8MQ
 scrollable-overflow-padding.html	0/30	5tKU6TZa70Qq86iIB7KqDHkIFBBWHhqHLRtEOG0iR0PUWn3acRJhhf-SiIxVikkoj-2ejoxjk6qpmsqgoV-GozJEqmtErW7GratftQcktSl4vEWZwAlHzww1
-scrollable-overflow-relative-positioned-block-in-inline-002.html	1/1	C_yz
-scrollable-overflow-relative-positioned-block-in-inline.html	1/1	tUbp
-scrollable-overflow-self-collapsing.html	0/3	-FuYWjXfjw5c
+scrollable-overflow-relative-positioned-block-in-inline-002.html	0/1	C_yz
+scrollable-overflow-relative-positioned-block-in-inline.html	0/1	tUbp
+scrollable-overflow-self-collapsing.html	3/3	-FuYWjXfjw5c
 scrollable-overflow-textarea.html	0/1	Hafw
 scrollable-overflow-transform-001.html	0/3	LNprYpZFvc1c
 scrollable-overflow-transform-002.html	0/3	LNprYpZFvc1c
@@ -219,7 +178,7 @@ scrollable-overflow-transform-005.tentative.html	0/6	JSfQKGoQLNprYpZFa9nbvc1c
 scrollable-overflow-transform-006.html	0/2	LNprYpZF
 scrollable-overflow-transform-007.html	0/2	LNprYpZF
 scrollable-overflow-transform-008.html	0/2	LNprYpZF
-scrollable-overflow-transform-009.html	0/6	JSfQKGoQLNprYpZFa9nbvc1c
+scrollable-overflow-transform-009.html	6/6	JSfQKGoQLNprYpZFa9nbvc1c
 scrollable-overflow-transform-010.tentative.html	0/2	LNprYpZF
 scrollable-overflow-transform-dynamic-001.html	0/3	5KYaS_-CoV5d
 scrollable-overflow-transform-dynamic-002.html	0/3	5KYaS_-CoV5d
@@ -280,23 +239,17 @@ scrollable-overflow-transform-unreachable-region.html	0/120
 	+	xXEfv_m
 	+	yRCpUCGXC6aGCxqJ
 	+	z4jtToM
-scrollable-overflow-vertical-rl-dynamic.html	0/1	oOYz
+scrollable-overflow-vertical-rl-dynamic.html	1/1	oOYz
 scrollable-overflow-with-flex-item-margin-inline-end.html	0/8	B8rHL_eNNQNkNX5SUVLbfGeexCx5zx4v
 scrollable-overflow-with-grid-item-margin-inline-end.html	0/8	B8rHL_eNNQNkNX5SUVLbfGeexCx5zx4v
-scrollable-overflow-with-nested-elements-001.html	0/1	YpZF
-scrollable-overflow-with-nested-elements-002.html	0/2	LNprYpZF
-scrollable-overflow-with-nested-elements-003.html	0/1	6Stm
+scrollable-overflow-with-nested-elements-001.html	1/1	YpZF
+scrollable-overflow-with-nested-elements-002.html	1/2	LNpr
+	F	.container 1
+scrollable-overflow-with-nested-elements-003.html	1/1	6Stm
 scrollable-overflow-with-nested-elements-004.html	0/1	6Stm
 scrollable-overflow-with-nested-elements-005.html	0/1	P5UE
 scrollable-overflow-zero-one-axis.html	0/6	32ZpFt8zMp6GhOYrvV98wNPD
-scrollbar-gutter-001.html	8/15	5I-OKmh6LIkNLZa9SRe7e6pRs0aHwf7S
-	F	overflow auto, scrollbar-gutter stable
-	F	overflow auto, scrollbar…e both-edges~qgMx
-	F	overflow hidden, scrollbar-gutter stable
-	F	overflow hidden, scrollb…e both-edges~aayB
-	F	overflow scroll, scrollbar-gutter auto
-	F	overflow scroll, scrollbar-gutter stable
-	F	overflow scroll, scrollb…e both-edges~Wd-5
+scrollbar-gutter-001.html	0/15	5I-OKmh6LIkNLZa9Ryf3SRe7V49aWd-5_rXUaayBe6pRek1CqgMxs0aHwf7S
 scrollbar-gutter-propagation-001.html	0/1	a9Ta
 scrollbar-gutter-propagation-002.html	0/1	a9Ta
 scrollbar-gutter-propagation-003.html	0/1	a9Ta
@@ -304,30 +257,9 @@ scrollbar-gutter-propagation-004.html	1/1	IqsB
 scrollbar-gutter-propagation-005.html	1/1	IqsB
 scrollbar-gutter-propagation-006.html	1/1	_R6J
 scrollbar-gutter-propagation-007.html	0/1	-JMu
-scrollbar-gutter-rtl-001.html	8/15	5I-OKmh6LIkNLZa9SRe7e6pRs0aHwf7S
-	F	overflow auto, scrollbar-gutter stable
-	F	overflow auto, scrollbar…e both-edges~qgMx
-	F	overflow hidden, scrollbar-gutter stable
-	F	overflow hidden, scrollb…e both-edges~aayB
-	F	overflow scroll, scrollbar-gutter auto
-	F	overflow scroll, scrollbar-gutter stable
-	F	overflow scroll, scrollb…e both-edges~Wd-5
-scrollbar-gutter-vertical-lr-001.html	8/15	5I-OKmh6LIkNLZa9SRe7e6pRs0aHwf7S
-	F	overflow auto, scrollbar-gutter stable
-	F	overflow auto, scrollbar…e both-edges~qgMx
-	F	overflow hidden, scrollbar-gutter stable
-	F	overflow hidden, scrollb…e both-edges~aayB
-	F	overflow scroll, scrollbar-gutter auto
-	F	overflow scroll, scrollbar-gutter stable
-	F	overflow scroll, scrollb…e both-edges~Wd-5
-scrollbar-gutter-vertical-rl-001.html	8/15	5I-OKmh6LIkNLZa9SRe7e6pRs0aHwf7S
-	F	overflow auto, scrollbar-gutter stable
-	F	overflow auto, scrollbar…e both-edges~qgMx
-	F	overflow hidden, scrollbar-gutter stable
-	F	overflow hidden, scrollb…e both-edges~aayB
-	F	overflow scroll, scrollbar-gutter auto
-	F	overflow scroll, scrollbar-gutter stable
-	F	overflow scroll, scrollb…e both-edges~Wd-5
+scrollbar-gutter-rtl-001.html	0/15	5I-OKmh6LIkNLZa9Ryf3SRe7V49aWd-5_rXUaayBe6pRek1CqgMxs0aHwf7S
+scrollbar-gutter-vertical-lr-001.html	0/15	5I-OKmh6LIkNLZa9Ryf3SRe7V49aWd-5_rXUaayBe6pRek1CqgMxs0aHwf7S
+scrollbar-gutter-vertical-rl-001.html	0/15	5I-OKmh6LIkNLZa9Ryf3SRe7V49aWd-5_rXUaayBe6pRek1CqgMxs0aHwf7S
 shrink-to-fit-auto-overflow-relayout-crash.html	1/1	XXWX
 shrink-to-fit-overflow-auto-scrollbar-width.html	3/3	Lvl5WbYroOXl
 single-axis-scroll-apis-dynamic.html	0/1	bIr_
@@ -338,8 +270,4 @@ text-overflow-017.html	0/1	3UNm
 text-overflow-023.html	0/1	V1Kc
 text-overflow-ellipsis-self-painting.html	1/1	kCY1
 text-overflow-ellipsis-width-001.html	1/1	Lny1
-unicode-bidi-plaintext-scroll-direction.html	4/8	Z3gTa6b_oMp-ofD-
-	F	dir=auto makes rtl-domin…#auto-input)~v7hx
-	F	dir=auto makes rtl-domin…to-div-span)~gjq4
-	F	dir=auto makes rtl-domin…to-div-text)~bpZp
-	F	dir=auto makes rtl-domin…to-textarea)~i0Se
+unicode-bidi-plaintext-scroll-direction.html	0/8	Z3gTa6b_bpZpgjq4i0SeoMp-ofD-v7hx

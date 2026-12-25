@@ -1,52 +1,84 @@
 # Expected results of the script tests in web-animations/ (scripts/verify/wpt_script_baseline.py has the format).
 animation-model/animation-types/clamping-001.tentative.html	0/2	KhDMPeRu
-animation-model/animation-types/discrete.html	0/5	EaKrTSbjrY7ss0BluP5c
-animation-model/animation-types/display.tentative.html	0/1	7YIu
-animation-model/animation-types/scrollbar-interpolation.html	0/1	3_SL
-animation-model/animation-types/visibility.html	0/2	4qbz6vP0
+animation-model/animation-types/discrete.html	5/5	EaKrTSbjrY7ss0BluP5c
+animation-model/animation-types/display.tentative.html	1/1	7YIu
+animation-model/animation-types/scrollbar-interpolation.html	1/1	3_SL
+animation-model/animation-types/visibility.html	2/2	4qbz6vP0
 animation-model/combining-effects/applying-interpolated-transform.html	0/1	tuxf
-animation-model/combining-effects/applying-the-composited-result.html	0/1	ku8M
-animation-model/combining-effects/clamping-001.tentative.html	0/12	0Icp1_zC7gEeATpVIhlkULx3WNK1YJdVbScSmf7bsai-yUsA
-animation-model/keyframe-effects/background-shorthand.html	0/1	xI8G
-animation-model/keyframe-effects/computed-keyframes-shorthands.html	0/1	IQzy
-animation-model/keyframe-effects/effect-value-iteration-composite-operation.html	0/38	-3DD3Jld6KQkCrLxIiDOLDgaLZOoQNxIQYOJS3CDUhI4WYOmWbqWWivcXyeZYTyo_6Qha-LCfJW_forMggzLhmcPigVRjSMulIDZmPiBmbXPnKq-pX_PqQM6s5MCt1TwtBdputUmwH1ax0usxznUztAk
-animation-model/keyframe-effects/effect-value-overlapping-keyframes.html	0/2	X3qUdfqr
-animation-model/keyframe-effects/effect-value-replaced-animations.html	0/5	3FaNaPyrcWkwih6VtxvU
-animation-model/keyframe-effects/effect-value-transformed-distance.html	0/28	0Hcp3TX44Quy600975HF7Kyu8MDOFN-2GcshI4ChKTG1KrX4MVNWMdwjNc1jPJX7SGZsSiMdaNNSo2WzpLhCs-SIwl5mxBH5y9boySziylSmzgzW
+animation-model/combining-effects/applying-the-composited-result.html	1/1	ku8M
+animation-model/combining-effects/clamping-001.tentative.html	4/12	7gEeATpVWNK1bScS
+	F	1. opacity keyframes sho… + add 1 = 0~Ihlk
+	F	10. opacity keyframes sh…dd -200% = 0~yUsA
+	F	2. opacity keyframes sho…+ add -1 = 0~mf7b
+	F	3. opacity keyframes sho… + add 2 = 0~ULx3
+	F	4. opacity keyframes sho…+ add -2 = 0~YJdV
+	F	7. opacity keyframes sho…add 100% = 0~0Icp
+	F	8. opacity keyframes sho…dd -100% = 0~sai-
+	F	9. opacity keyframes sho…add 200% = 0~1_zC
+animation-model/keyframe-effects/background-shorthand.html	1/1	xI8G
+animation-model/keyframe-effects/computed-keyframes-shorthands.html	1/1	IQzy
+animation-model/keyframe-effects/effect-value-iteration-composite-operation.html	26/38	-3DD3JldCrLxLDgaQNxIS3CDWYOmWbqWXyeZYTyofJW_forMggzLlIDZmbXPnKq-pX_PqQM6s5MCt1TwtBdputUmwH1ax0usxznUztAk
+	F	iteration composition of… ] animation~UhI4
+	F	iteration composition of… ] animation~mPiB
+	F	iteration composition of…'tbe reduced~igVR
+	F	iteration composition of…2) animation~_6Qh
+	F	iteration composition of…e) animation~IiDO
+	F	iteration composition of…e3d function~Wivc
+	F	iteration composition of…owed at 50%)~6KQk
+	F	iteration composition of…owed at 50%)~hmcP
+	F	iteration composition of…pe animation~a-LC
+	F	iteration composition of…perand order~QYOJ
+	F	iteration composition of…st animation~jSMu
+	F	iteration composition of…to translate~LZOo
+animation-model/keyframe-effects/effect-value-overlapping-keyframes.html	2/2	X3qUdfqr
+animation-model/keyframe-effects/effect-value-replaced-animations.html	5/5	3FaNaPyrcWkwih6VtxvU
+animation-model/keyframe-effects/effect-value-transformed-distance.html	28/28	0Hcp3TX44Quy600975HF7Kyu8MDOFN-2GcshI4ChKTG1KrX4MVNWMdwjNc1jPJX7SGZsSiMdaNNSo2WzpLhCs-SIwl5mxBH5y9boySziylSmzgzW
 animation-model/keyframe-effects/keyframe-exceptions.html	3/3	62wh8AtNcMLA
 animation-trigger/event-trigger-before-handlers.tentative.html	0/1	bhky
 animation-trigger/event-trigger-once.tentative.html	0/1	7nO6
 animation-trigger/event-trigger-repeat.tentative.html	0/1	zvaq
 interfaces/Animatable/getAnimations-pseudoElement-option-on-view-transition.html	0/1	auQ3
-interfaces/Animatable/getAnimations.html	0/34	0qUP1Ai91l8Q4X8X4r1L5ENz6rdq74bC7lN39ByJ9L4t9pjfDXL0Da0BDes0EL8vGRsFGZp_N2TdRtQgSCMuSQ6nU9SlVLBT_GDy_yJw_ycOalWZeG37eUTdfvMTly71rJdZsiRq
-interfaces/Animation/animation-range-invalid.html	4/11	AfYV_prunWaIpN7r
-	F	Range with font-relative… range names~0Zr8
-	F	Range with font-relative… range names~2XQ0
-	F	Range with font-relative… range names~5vbS
-	F	Range with font-relative… range names~Cwyu
-	F	Range with font-relative… range names~IheE
-	F	Range with font-relative… range names~SsGA
-	F	Range with invalid range name with offset
-interfaces/Animation/cancel-event-on-element-removal.html	0/1	Uqyt
-interfaces/Animation/commitStyles.html	0/36	2VGY3UR561_h7eT_AkkhFTjXIFH-IZ78KAe5KjC_PvduPwJHS2BUSWV5TdxFUQqiUirE_Jwx_zYvbzusgCYulKPglYgymISWoMFaoot4p8Nmq6giqIXUrnHUtLnnu8g5vcVzx-7myzg4zGjn
-interfaces/Animation/constructor.html	0/10	-glr140V47DE4F5YCPr1IIFXZZuJmTxws5d1wtmQ
-interfaces/Animation/effect.html	0/2	ds6rtvjV
-interfaces/Animation/finished.html	0/22	-0qI2Z3qBL_EIWnEKOFKRNaaS1ojStn5T1S7ZLt2Zr0Lb3GodBwnfdnbg7T6lATHliu4p-MBqEpSqtk4uk_FxSpQ
-interfaces/Animation/id.html	0/2	-s623QJv
-interfaces/Animation/oncancel.html	0/1	1wWi
-interfaces/Animation/onfinish.html	0/7	ABiXR8-8Vnj9WQeofOyzjcs4nUPK
-interfaces/Animation/onremove.html	0/2	SmKNmhEs
-interfaces/Animation/pending.html	0/4	4g82e4jbijxsnFH9
-interfaces/Animation/persist.html	0/2	INnHrNtE
-interfaces/Animation/play.html	0/1	XmMl
-interfaces/Animation/ready.html	0/4	8BJI9IVhNC-MtBM6
-interfaces/Animation/scroll-timeline-overallProgress.tentative.html	0/4	DuAVJQFca0I6e6zj
-interfaces/Animation/startTime.html	0/6	ANGCFSbDLGYcUFDbV-aAkqL7
+interfaces/Animatable/getAnimations.html	29/34	0qUP1l8Q4X8X4r1L5ENz6rdq74bC7lN39ByJ9L4t9pjfDXL0Da0BDes0EL8vGRsFRtQgSCMuSQ6nU9SlVLBT_GDy_yJwalWZeG37eUTdfvMTly71siRq
+	F	Returns animations on fu…is specified~1Ai9
+	F	Returns animations on ps…is specified~N2Td
+	F	The legacy Selectors Lev… can be used~_ycO
+	F	Throws SyntaxError for an empty selector
+	F	Throws SyntaxError for a…ent selector~GZp_
+interfaces/Animation/animation-range-invalid.html	0/11	0Zr82XQ05vbSAfYVCwyuIheESsGA_prubKWSnWaIpN7r
+interfaces/Animation/cancel-event-on-element-removal.html	1/1	Uqyt
+interfaces/Animation/commitStyles.html	33/36	2VGY3UR561_h7eT_AkkhIFH-KAe5KjC_PvduPwJHS2BUSWV5TdxFUQqiUirE_Jwx_zYvbzusgCYulKPglYgymISWoMFaoot4p8Nmq6giqIXUrnHUtLnnu8g5x-7myzg4zGjn
+	F	Commits matrix-interpola…e transforms~vcVz
+	F	Commits relative line-height
+	F	Commits transforms
+interfaces/Animation/constructor.html	8/10	140V4F5YCPr1IIFXZZuJmTxws5d1wtmQ
+	T	
+	T	Animation constructed wi…is in iframe~-glr
+interfaces/Animation/effect.html	2/2	ds6rtvjV
+interfaces/Animation/finished.html	22/22	-0qI2Z3qBL_EIWnEKOFKRNaaS1ojStn5T1S7ZLt2Zr0Lb3GodBwnfdnbg7T6lATHliu4p-MBqEpSqtk4uk_FxSpQ
+interfaces/Animation/id.html	2/2	-s623QJv
+interfaces/Animation/oncancel.html	1/1	1wWi
+interfaces/Animation/onfinish.html	7/7	ABiXR8-8Vnj9WQeofOyzjcs4nUPK
+interfaces/Animation/onremove.html	2/2	SmKNmhEs
+interfaces/Animation/overallProgress.html	6/6	MBWSVCkalzT5pr8tsT0ayirJ
+interfaces/Animation/pending.html	4/4	4g82e4jbijxsnFH9
+interfaces/Animation/persist.html	2/2	INnHrNtE
+interfaces/Animation/play.html	1/1	XmMl
+interfaces/Animation/ready.html	4/4	8BJI9IVhNC-MtBM6
+interfaces/Animation/startTime.html	5/6	ANGCLGYcUFDbV-aAkqL7
+	F	startTime is resolved when running
+interfaces/Animation/style-change-events.html	27/27	0AfP42zh54Kl56KO9NTtAGFHAuF2Csc1KFJAKZnFMP1lMXc3MYkTNU6mRIPmTPrlW7IPXWIfXcNVcCLpiRyTild6jYiOoexNqy5osMnzvp-b
+interfaces/AnimationPlaybackEvent/constructor.html	2/2	w9d9yweM
 interfaces/Document/timeline.html	0/1	fdOz
-interfaces/DocumentOrShadowRoot/getAnimations.html	0/12	-Ann1P9047DEFZx_Ixh0Mu_RSx3BbKBtbvHmmlFGyEf_zv_6
-interfaces/DocumentTimeline/style-change-events.html	0/2	PUkRwpp8
-interfaces/KeyframeEffect/composite.html	0/4	2HVm5v3_tKeHtY4a
-interfaces/KeyframeEffect/constructor.html	0/175	
+interfaces/DocumentOrShadowRoot/getAnimations.html	8/12	-Ann1P90FZx_Sx3BbKBtbvHmyEf_zv_6
+	T	
+	N	Document.getAnimations()…change event~Mu_R
+	T	Document.getAnimations()…igin iframes~mlFG
+	N	iframe.contentDocument.g…gin Document~Ixh0
+interfaces/DocumentTimeline/constructor.html	4/4	-eakcnpCix3vyP9b
+interfaces/DocumentTimeline/duration.tentative.html	1/1	iw8l
+interfaces/DocumentTimeline/style-change-events.html	2/2	PUkRwpp8
+interfaces/KeyframeEffect/composite.html	4/4	2HVm5v3_tKeHtY4a
+interfaces/KeyframeEffect/constructor.html	173/175	
 	+	-4NpKOWsNE
 	+	0L1VLE-MGa
 	+	101v2gnF3bsxk
@@ -67,7 +99,7 @@ interfaces/KeyframeEffect/constructor.html	0/175
 	+	If4hjf1
 	+	Jf0L
 	+	KAHTW0F
-	+	L9q7GMtPm1yS1
+	+	L9q7Pm1yS1
 	+	MKmMNT5
 	+	N1eX
 	+	OxWu
@@ -85,7 +117,7 @@ interfaces/KeyframeEffect/constructor.html	0/175
 	+	_SfHTp3
 	+	a64hbj1o6pofI
 	+	b6Eg6TOJK5LWpXisb3zbhzq16
-	+	c88zqYO
+	+	cqYO
 	+	d1mX7q1Fv4FvZHu4SYJwZ2
 	+	ePMqay_bqp
 	+	f20XyAnyEU
@@ -109,15 +141,55 @@ interfaces/KeyframeEffect/constructor.html	0/175
 	+	x4CdD5tzcj
 	+	yEBGic_
 	+	zRdGaIesmC
-interfaces/KeyframeEffect/copy-constructor-revert-layer.html	0/2	4kTdbUt3
-interfaces/KeyframeEffect/copy-constructor.html	1/5	IDgt
-	F	Copied KeyframeEffect has the same target
-	F	Copied KeyframeEffect ha…ffectOptions~jr48
-	F	Copied KeyframeEffect ha…me keyframes~GpP-
-	F	Copied KeyframeEffect ha…ming content~iv-y
-interfaces/KeyframeEffect/getKeyframes.html	0/1	qWXw
-interfaces/KeyframeEffect/iterationComposite.html	0/1	3nSR
-interfaces/KeyframeEffect/setKeyframes.html	0/80	
+	F	A KeyframeEffect can be …alc() offset~LGMt
+	F	A KeyframeEffect constru…t roundtrips~c88z
+interfaces/KeyframeEffect/copy-constructor-revert-layer.html	1/2	4kTd
+	F	revert-layer in a keyfra… constructor~bUt3
+interfaces/KeyframeEffect/copy-constructor.html	5/5	3CWsGpP-IDgtiv-yjr48
+interfaces/KeyframeEffect/getKeyframes.html	1/1	qWXw
+interfaces/KeyframeEffect/iterationComposite.html	1/1	3nSR
+interfaces/KeyframeEffect/processing-a-keyframes-argument-001.html	73/73	
+	+	0WB1cyXh5H
+	+	2MxtTN6q81
+	+	3NOImknr7msEM
+	+	5GNhamN
+	+	6HGi
+	+	935bPsf
+	+	AX8vj8k
+	+	BUu9
+	+	C7tKio8
+	+	FYRw
+	+	KiUT
+	+	MGcHkRv
+	+	NMlCbmz
+	+	OdhzjFfwpX
+	+	QE7e
+	+	RX_e
+	+	SmqfygN
+	+	UCyHH-MVbMgkg
+	+	V5wM
+	+	XUCB
+	+	YYbO
+	+	ZGXqSW5
+	+	c5IKHdOaSydWh
+	+	d3umVgRhfTsQr
+	+	f_5h
+	+	gpp9
+	+	h6BQDp-iQn
+	+	jjnJ
+	+	kNlbVEg
+	+	lBQS
+	+	nXVM
+	+	onrK
+	+	pecn
+	+	sV1Bb1p
+	+	usjE
+	+	vIvmkQG
+	+	w1WALYP
+	+	yAmtdvIr1i
+	+	zQDR
+interfaces/KeyframeEffect/processing-a-keyframes-argument-002.html	7/7	5apRBQO1oqy6qYoCrOCaurjBvn1f
+interfaces/KeyframeEffect/setKeyframes.html	79/80	
 	+	-FrjNEq
 	+	0EPS
 	+	1Db9PuMSuF
@@ -147,7 +219,7 @@ interfaces/KeyframeEffect/setKeyframes.html	0/80
 	+	YEJCNqgV7T
 	+	ZKkrkZbvIw
 	+	a9E7gokskQ
-	+	b8Gnh-Tpdk
+	+	b8Gnpdk
 	+	cfi8
 	+	dwBXxVm
 	+	f20XgnN
@@ -164,60 +236,84 @@ interfaces/KeyframeEffect/setKeyframes.html	0/80
 	+	wh1cprW
 	+	y186
 	+	zRdG
-interfaces/KeyframeEffect/target.html	0/28	-GPe0sfE4kVv5yjZ8x3LA1nMAiqCEGD7GA2PHTv1L8k0N-cjNTpyTWECVPMYYOog_6My_8TldzDmfy4_g8AnmCK1ncBur6QHsuGIucNZukyOvJhr
-responsive/animation-on-pseudo-to-display-none.html	0/1	So1X
-responsive/assorted-lengths.html	0/10	3owkCX8nEEiiHyV4I7vDLo2zWcJKkcjUmU3mrSyy
-responsive/background-position-responsive.html	0/2	8CWXkcEF
-responsive/backgroundPosition.html	0/1	rZqq
-responsive/backgroundSize.html	0/1	Qlng
+	F	Keyframes can be replace…alc() offset~bh-T
+interfaces/KeyframeEffect/style-change-events.html	12/12	6ZBL7APm7NTV84vxG9dTJZV2MYkTOiRWOq5wSStTdTqvhI6e
+interfaces/KeyframeEffect/target.html	23/28	0sfE5yjZ8x3LA1nMAiqCGA2PL8k0N-cjNTpyTWECVPMYYOog_6MydzDmfy4_g8AnmCK1ncBur6QHsuGIucNZukyOvJhr
+	F	Changing pseudoElement t…HOLDER works~HTv1
+	F	Changing pseudoElement t…d(camelCase)~-GPe
+	F	Changing pseudoElement t…d(camelCase)~EGD7
+	F	Changing pseudoElement t…t(camelCase)~4kVv
+	F	Changing pseudoElement t…t(camelCase)~_8Tl
+interfaces/TimelineTrigger/constructor.html	0/9	4JHc4v2UGXSSH5jZRLfW_b65gDxriZrfnFHY
+responsive/animation-on-pseudo-to-display-none.html	1/1	So1X
+responsive/assorted-lengths.html	9/10	3owkCX8nEEiiHyV4I7vDLo2zWcJKmU3mrSyy
+	F	marginRight allows percentages
+responsive/background-position-responsive.html	2/2	8CWXkcEF
+responsive/backgroundPosition.html	1/1	rZqq
+responsive/backgroundSize.html	1/1	Qlng
 responsive/baselineShift.html	0/2	JX_Lw5QS
-responsive/borderImageWidth.html	0/1	Qlng
-responsive/borderRadius.html	0/2	4wP_CjmB
-responsive/borderWidth.html	0/2	6jlzArmT
-responsive/box-shadow-responsive.html	0/2	ZHsInnFg
-responsive/boxShadow.html	0/1	5bl0
-responsive/clip.html	0/2	B8Zulpmm
-responsive/columnCount.html	0/1	gvKG
-responsive/columnGap.html	0/3	8hYcL39KyECs
+responsive/borderImageWidth.html	1/1	Qlng
+responsive/borderRadius.html	2/2	4wP_CjmB
+responsive/borderWidth.html	2/2	6jlzArmT
+responsive/box-shadow-responsive.html	2/2	ZHsInnFg
+responsive/boxShadow.html	1/1	5bl0
+responsive/clip.html	2/2	B8Zulpmm
+responsive/columnCount.html	1/1	gvKG
+responsive/columnGap.html	3/3	8hYcL39KyECs
 responsive/d.html	0/1	mfpK
-responsive/font-size-adjust.html	0/1	5N19
-responsive/fontSize.html	0/4	7Stu9KrKB3kuKFTC
-responsive/fontWeight.html	0/2	HV-nNeKM
-responsive/lineHeight.html	0/5	-8_8BvpPJyckLyn4zH-2
-responsive/minHeight.html	0/2	_LrGsaqy
-responsive/offset-path.html	0/1	nkXQ
-responsive/offsetDistance.html	0/3	OsqIQhxQyegt
-responsive/offsetRotate.html	0/1	ZvR7
-responsive/opacity.html	0/6	8wqZNgNDO2iOWbIwztGWzwZe
-responsive/perspective.html	0/3	HyV4UAsTfLLD
-responsive/rotate.html	0/1	D9QS
-responsive/rowGap.html	0/3	-FPsPivvx2qF
-responsive/shapeMargin.html	0/1	Z-y6
-responsive/shapeOutside.html	0/3	BCv8VbqetWh1
-responsive/strokeDasharray.html	0/1	9DFq
+responsive/font-size-adjust.html	1/1	5N19
+responsive/fontSize.html	4/4	7Stu9KrKB3kuKFTC
+responsive/fontWeight.html	2/2	HV-nNeKM
+responsive/lineHeight.html	5/5	-8_8BvpPJyckLyn4zH-2
+responsive/minHeight.html	2/2	_LrGsaqy
+responsive/offset-path.html	1/1	nkXQ
+responsive/offsetDistance.html	3/3	OsqIQhxQyegt
+responsive/offsetRotate.html	1/1	ZvR7
+responsive/opacity.html	6/6	8wqZNgNDO2iOWbIwztGWzwZe
+responsive/perspective.html	3/3	HyV4UAsTfLLD
+responsive/rotate.html	1/1	D9QS
+responsive/rowGap.html	3/3	-FPsPivvx2qF
+responsive/shapeMargin.html	1/1	Z-y6
+responsive/shapeOutside.html	2/3	BCv8tWh1
+	F	Neutral path() keyframes…box> changes~Vbqe
+responsive/strokeDasharray.html	1/1	9DFq
 responsive/text-size-adjust.html	0/1	mDxL
-responsive/textIndent.html	0/2	YQcTx6oK
-responsive/to-color-change.html	0/13	O9_oP84bcSiGitcQjvOrkdi1njtur2s_tr_qwZqUxF--xXTxyvvB
-responsive/to-inherited-change.html	0/3	FNEOZgc7qTgR
-responsive/to-style-change.html	0/3	YBrUeBBUkudg
+responsive/textIndent.html	2/2	YQcTx6oK
+responsive/to-color-change.html	11/13	O9_oP84bcSiGkdi1njtur2s_tr_qwZqUxF--xXTxyvvB
+	F	Fill color responsive to…olor changes~itcQ
+	F	Stroke color responsive …olor changes~jvOr
+responsive/to-inherited-change.html	3/3	FNEOZgc7qTgR
+responsive/to-style-change.html	1/3	YBrU
+	F	Numbers responsive to style changes
+	F	Percentages responsive t…tyle changes~kudg
 responsive/transform.html	0/1	i7fM
-responsive/translate.html	0/1	6Nl9
-responsive/verticalAlign.html	0/1	6-Nb
-responsive/width.html	0/4	-9tZKRqroBdcuJXU
-timing-model/animation-effects/current-iteration.html	0/51	2_Fj45QY46Qy5dHm9h8TA2LOAPLmAxK9DhbnEXCQF5r6GmV0IFOpI_a6JFadJzebP6hbPI3JQmSMQrUGQxQVRKeAR_dHSBWFSUloTyG6UORZXsW9_IZx_LnA_bOna53jaEPBa_g4auCIbJNkbJR-czaJfODNiGS3iJBwjl0QkYVSm0FUmObwoF5lqGO_qIHwr0vZsVVLxJMP
-timing-model/animation-effects/phases-and-states.html	0/11	-YDy6nvfGJd5IHcFQK2TVNlJeIY6mQG9nklJp1EmpneR
-timing-model/animation-effects/simple-iteration-progress.html	0/49	2_Fj45QY46Qy9h8TA2LOAPLmAxK9DhbnEXCQF5r6GmV0IFOpI_a6JFadJzebP6hbPI3JQmSMQrUGQxQVRKeAR_dHSBWFSUloTyG6UORZXsW9_IZx_LnA_bOna53jaEPBa_g4auCIbJNkbJR-czaJfODNiJBwjl0QkYVSm0FUmObwoF5lqGO_qIHwr0vZsVVLxJMP
-timing-model/animations/canceling-an-animation.html	0/8	4UhB9qy4ZGLT_MUpfcCvlDCFmiLUsxgi
-timing-model/animations/finish-promise-after-reverse-delay.html	0/1	u85K
-timing-model/animations/pausing-an-animation.html	0/6	8YBEE2OiRoWB_tCsp5Z-yAAl
-timing-model/animations/seamlessly-updating-the-playback-rate-of-an-animation.html	0/10	8cHPSN6-WWo1_Pw3bhiRcpoIg3Aml-tKqK8SzQ9Q
-timing-model/animations/setting-the-current-time-of-an-animation.html	0/10	2VgJ5EkrJPlVJSSPPXj3WXQAXTWNXq8djA9noGFb
-timing-model/animations/setting-the-start-time-of-an-animation.html	0/13	3BCJ675f9eYOG-ZHJXohLiclNevAVQAeWvcKXRfAdbaIqiiqsy6I
-timing-model/animations/setting-the-target-effect-of-an-animation.html	0/7	505jIVxzPNT-X6Py_7t4qrgowzct
-timing-model/animations/setting-the-timeline-of-an-animation.html	0/16	-J_j1Mr79HIHCb5vDdq_Ej4aJhlSOYJqPA9uPeI_XpNtZ5GNZkVHkYCAn69UzqIu
-timing-model/animations/start-time-compat.html	0/1	4XbP
-timing-model/animations/the-current-time-of-an-animation.html	0/5	JmlcPCitWLAtem37oCvN
+responsive/translate.html	1/1	6Nl9
+responsive/verticalAlign.html	1/1	6-Nb
+responsive/width.html	3/4	-9tZKRqroBdc
+	F	width responsive to inhe…from keyword~uJXU
+timing-model/animation-effects/current-iteration.html	51/51	2_Fj45QY46Qy5dHm9h8TA2LOAPLmAxK9DhbnEXCQF5r6GmV0IFOpI_a6JFadJzebP6hbPI3JQmSMQrUGQxQVRKeAR_dHSBWFSUloTyG6UORZXsW9_IZx_LnA_bOna53jaEPBa_g4auCIbJNkbJR-czaJfODNiGS3iJBwjl0QkYVSm0FUmObwoF5lqGO_qIHwr0vZsVVLxJMP
+timing-model/animation-effects/phases-and-states.html	11/11	-YDy6nvfGJd5IHcFQK2TVNlJeIY6mQG9nklJp1EmpneR
+timing-model/animation-effects/simple-iteration-progress.html	49/49	2_Fj45QY46Qy9h8TA2LOAPLmAxK9DhbnEXCQF5r6GmV0IFOpI_a6JFadJzebP6hbPI3JQmSMQrUGQxQVRKeAR_dHSBWFSUloTyG6UORZXsW9_IZx_LnA_bOna53jaEPBa_g4auCIbJNkbJR-czaJfODNiJBwjl0QkYVSm0FUmObwoF5lqGO_qIHwr0vZsVVLxJMP
+timing-model/animations/canceling-an-animation.html	8/8	4UhB9qy4ZGLT_MUpfcCvlDCFmiLUsxgi
+timing-model/animations/finish-promise-after-reverse-delay.html	1/1	u85K
+timing-model/animations/invalidating-animation-before-start-time-synced.html	1/1	1Mlf
+timing-model/animations/pausing-an-animation.html	6/6	8YBEE2OiRoWB_tCsp5Z-yAAl
+timing-model/animations/seamlessly-updating-the-playback-rate-of-an-animation.html	10/10	8cHPSN6-WWo1_Pw3bhiRcpoIg3Aml-tKqK8SzQ9Q
+timing-model/animations/setting-the-current-time-of-an-animation.html	9/10	2VgJ5EkrJPlVJSSPPXj3WXQAXTWNXq8djA9n
+	F	Validate different value…current time~oGFb
+timing-model/animations/setting-the-start-time-of-an-animation.html	12/13	675f9eYOG-ZHJXohLiclNevAVQAeWvcKXRfAdbaIqiiqsy6I
+	F	Validate different value…t start time~3BCJ
+timing-model/animations/setting-the-target-effect-of-an-animation.html	7/7	505jIVxzPNT-X6Py_7t4qrgowzct
+timing-model/animations/setting-the-timeline-of-an-animation.html	16/16	-J_j1Mr79HIHCb5vDdq_Ej4aJhlSOYJqPA9uPeI_XpNtZ5GNZkVHkYCAn69UzqIu
+timing-model/animations/the-current-time-of-an-animation.html	5/5	JmlcPCitWLAtem37oCvN
 timing-model/timelines/document-timelines.html	0/4	47DE9b5mHd9Aq05l
-timing-model/timelines/timelines.html	0/6	-7B40SWn47DE5evDTz5gVLk_
-timing-model/timelines/update-and-send-events-replacement.html	0/43	03uT22zL23el2FbN3BOg47DE524sAGBnBBNuC1VdEzEpFrY_H9DqKID4KVoZKfK0LM3qMX3xOY-_PRvuPb1IQ_0IShMvW0x2W9weWwZMYS7GdrLafCxngZmziQhmjetckuvTm5jenTFnnq5zo9WeooRSpqhHqS0ys25sxWl2xpnL
-timing-model/timelines/update-and-send-events.html	0/9	-Z73DY-3Kn78VXJSXJNjiVusj9-wnai-xPvF
+timing-model/timelines/timelines.html	4/6	-7B40SWn5evDVLk_
+	T	
+	T	Timeline time increases …in an iframe~Tz5g
+timing-model/timelines/update-and-send-events-replacement.html	41/43	03uT22zL23el2FbN3BOg524sAGBnBBNuC1VdEzEpFrY_H9DqKID4KVoZKfK0LM3qMX3xOY-_PRvuPb1IQ_0IShMvW0x2W9weWwZMYS7GdrLafCxngZmziQhmjetckuvTm5jenTFnnq5zo9WepqhHqS0ys25sxWl2xpnL
+	T	
+	T	Performs removal in deeply nested iframes
+timing-model/timelines/update-and-send-events.html	6/9	-Z73DY-3Kn78j9-wnai-xPvF
+	F	Fires finish event befor…imationFrame~iVus
+	F	Queues a cancel event in…ent callback~XJNj
+	F	Sorts cancel events by composite order

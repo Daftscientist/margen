@@ -287,6 +287,7 @@ fn rust_elem_out(e: &Ty) -> String {
         }
         Ty::Interface(n) => rty(n),
         Ty::Str { .. } => "String".into(),
+        Ty::Dictionary(d) => rty(d),
         p if p.is_plain() => rust_scalar(p),
         other => format!("/* {other} */"),
     }

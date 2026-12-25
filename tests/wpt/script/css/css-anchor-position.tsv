@@ -1,16 +1,30 @@
 # Expected results of the script tests in css/css-anchor-position/ (scripts/verify/wpt_script_baseline.py has the format).
 anchor-animation-dynamic-default.html	0/1	N058
 anchor-animation-dynamic-name.html	0/1	EnfY
-anchor-animation-iacvt.html	0/1	rs4S
+anchor-animation-iacvt.html	1/1	rs4S
 anchor-animation.html	0/1	EG0k
 anchor-center-001.html	4/4	NH-lkEHTn4D7uhvB
 anchor-center-003.html	0/1	jw5c
 anchor-center-004.html	0/2	-FuYjw5c
 anchor-center-fallback-transition-behavior.html	0/1	YDzw
-anchor-center-htb-htb.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+anchor-center-htb-htb.html	3/10	WLR1edOvunjr
+	F	.target 1
+	F	.target 2
+	F	.target 3
+	F	.target 4
+	F	.target 5
+	F	.target 6
+	F	.target 7
 anchor-center-htb-vrl.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
 anchor-center-offset-change.html	0/2	4INCwnyx
-anchor-center-vrl-htb.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+anchor-center-vrl-htb.html	3/10	WLR1edOvunjr
+	F	.target 1
+	F	.target 2
+	F	.target 3
+	F	.target 4
+	F	.target 5
+	F	.target 6
+	F	.target 7
 anchor-center-vrl-vrl.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
 anchor-fallback-invalidation.html	0/1	BgVC
 anchor-fallback-scroll-axis.html	0/1	GzW_
@@ -36,27 +50,52 @@ anchor-invalid-fallback.html	35/39	-ydt2WK03u6t4jxd5aTd5g2a5gUS6eKFCOfMD5FMDXVvG
 	F	Element can use <length>…h percentage~tTqa
 	F	Flip to invalid anchor()
 anchor-name-001.html	0/3	-FuYWjXfjw5c
-anchor-name-002.html	0/6	-FuY7oOaOi5PWjXfh6b8jw5c
-anchor-name-003.html	0/39	-FuY0Be14IW27oOa85EZ9CajDZBHEWWeK3shOi5PStFrTAcNTigJUk8DWLR1WjXfXWlhbSv9bnGWc9bNcxnrdAaeedOvgaCHh6b8jw5ckiX7lWsAmOhUm_g4o_RKpFaGryURtO99u2iAu8xKuaOzunjrvr4X
-anchor-name-004.html	0/3	-FuYWjXfjw5c
+anchor-name-002.html	2/6	-FuYjw5c
+	F	.target 3
+	F	.target 4
+	F	.target 5
+	F	.target 6
+anchor-name-003.html	4/39	85EZWjXfryURunjr
+	F	.target 1
+	F	.target 11
+	F	.target 12
+	F	.target 13
+	F	.target 14
+	F	.target 15
+	F	.target 16
+	F	.target 18
+	F	.target 19
+	F	.target 2
+	F	.target 20
+	F	.target 21
+	F	.target 22
+	F	.target 23
+	F	.target 24
+	F	.target 25
+	F	.target 26
+	F	.target 27
+	F	.target 28
+	F	.target 29
+	F	.target 30
+	F	.target 31
+	F	.target 33
+	F	.target 34
+	F	.target 35
+	F	.target 36
+	F	.target 37
+	F	.target 38
+	F	.target 39
+	F	.target 4
+	F	.target 5
+	F	.target 6
+	F	.target 7
+	F	.target 8
+	F	.target 9
+anchor-name-004.html	1/3	WjXf
+	F	.target 1
+	F	.target 2
 anchor-name-008.html	0/1	jw5c
-anchor-name-basics.html	38/54	-btw0etP1fy91hZN2AY42Vo64Gfb7kco9lWKBJpyHzvjJBvjNgc1OqH8RTvfTptqUk3zWhyuY1Y8a3TjeoP0hDb8hahKjUAhj_xCjvTckgynmQeOpBapsRKWsst3t3J9uho6uu64wbAvxccTxuHuyqSz
-	F	CSS Animations: property…d be [--foo]~-Nuf
-	F	CSS Animations: property…d be [--foo]~0JfQ
-	F	CSS Animations: property…d be [--foo]~0Umg
-	F	CSS Transitions with tra…d be [--foo]~3jFA
-	F	CSS Transitions with tra…d be [--foo]~OeT5
-	F	CSS Transitions with tra…d be [--foo]~aIC3
-	F	CSS Transitions with tra…d be [--foo]~cYSl
-	F	CSS Transitions with tra…d be [--foo]~m3WV
-	F	CSS Transitions with tra…d be [--foo]~mtHy
-	F	Web Animations: property…d be [--foo]~HHDg
-	F	Web Animations: property…d be [--foo]~I2ep
-	F	Web Animations: property…d be [--foo]~vzgS
-	F	Web Animations: property…ld be [none]~-X-1
-	F	Web Animations: property…ld be [none]~Dq8T
-	F	Web Animations: property…ld be [none]~YJef
-	F	Web Animations: property…ld be [none]~YV2I
+anchor-name-basics.html	54/54	-Nuf-X-1-btw0JfQ0Umg0etP1fy91hZN2AY42Vo63jFA4Gfb7kco9lWKBJpyDq8THHDgHzvjI2epJBvjNgc1OeT5OqH8RTvfTptqUk3zWhyuY1Y8YJefYV2Ia3TjaIC3cYSleoP0hDb8hahKjUAhj_xCjvTckgynm3WVmQeOmtHypBapsRKWsst3t3J9uho6uu64vzgSwbAvxccTxuHuyqSz
 anchor-name-cross-shadow.html	0/2	08GrsiDv
 anchor-name-in-shadow-002.html	0/1	NQ4f
 anchor-name-in-shadow.html	0/2	BUA_WphX
@@ -140,16 +179,24 @@ anchor-position-borders-001.html	0/12	-FuY7oOa9CajK3shOi5PWLR1WjXfedOvh6b8jw5cun
 anchor-position-borders-002.html	0/5	33MIAtWAFnxVOz-c_74z
 anchor-position-flip-sibling-index.html	0/1	cjq2
 anchor-position-in-offset-inline-containing-block.html	0/1	Ii-q
-anchor-position-inline-001.html	0/4	-FuY7oOaWjXfjw5c
-anchor-position-inline-002.html	0/4	-FuY7oOaWjXfjw5c
-anchor-position-inline-003.html	0/4	-FuY7oOaWjXfjw5c
+anchor-position-inline-001.html	1/4	7oOa
+	F	.target 1
+	F	.target 2
+	F	.target 3
+anchor-position-inline-002.html	2/4	7oOajw5c
+	F	.target 2
+	F	.target 3
+anchor-position-inline-003.html	1/4	7oOa
+	F	.target 1
+	F	.target 2
+	F	.target 3
 anchor-position-multicol-001.html	0/4	-FuY7oOaWjXfjw5c
 anchor-position-multicol-005.html	0/1	jw5c
 anchor-position-multicol-006.html	0/4	-FuY7oOaWjXfjw5c
 anchor-position-multicol-colspan-001.html	0/5	-FuY7oOaWjXfh6b8jw5c
 anchor-position-multicol-colspan-002.html	0/2	-FuYjw5c
 anchor-position-multicol-inline-containing-block.html	0/2	WV6r_0Ui
-anchor-position-principal-box.html	0/1	enGW
+anchor-position-principal-box.html	1/1	enGW
 anchor-position-sibling-index.html	0/1	IqVR
 anchor-position-writing-modes-001.html	0/1296	
 	+	-3ti7Hi7IlLXWPESPejSMpTJhUo6XcLZfUbYyggZlFQmDUpMcrYluFUwPDwy-xkFzP3
@@ -216,31 +263,7 @@ anchor-position-writing-modes-001.html	0/1296
 	+	x0V70oh4S89FDErBFK9K6OVkWW5BZQt_5nbBZcCoeF7emIfGZfrBgE2jKfuvfzFu
 	+	y9gLDMHEakJX1PjARePTycUk5Wi6a1LcBFf0Mg0EgI-jUujlMkZckp4n2VpRfx9V
 	+	z5XB6_P7FwEpuGghH-HJeqKirMGAN1LUJfYV7YYJYj-_BTc45cUThB2jrAlmonJYnzRqbOsMj
-anchor-position-writing-modes-002.html	24/48	-0tT16Rk3A8683mNCaG9DeESFaswJ6pmLAIsLJggMhyUOcuLX4NrXGGHXKljZ6enaCinlgPYmh5gtwgYubYtvjYTwdPox9sn
-	F	relpos htb-ltr/target ht…a1 self-end)~KwNY
-	F	relpos htb-ltr/target ht…a1 self-end)~Pxzf
-	F	relpos htb-ltr/target/le…or(--a1 end)~UqgG
-	F	relpos htb-ltr/target/to…or(--a1 end)~BW_0
-	F	relpos htb-rtl/target ht… self-start)~02iX
-	F	relpos htb-rtl/target ht…a1 self-end)~6TIE
-	F	relpos htb-rtl/target/le…(--a1 start)~SLB3
-	F	relpos htb-rtl/target/to…or(--a1 end)~oj5n
-	F	relpos vlr-ltr/target vl…a1 self-end)~0BSn
-	F	relpos vlr-ltr/target vl…a1 self-end)~m-uZ
-	F	relpos vlr-ltr/target/le…or(--a1 end)~4ndl
-	F	relpos vlr-ltr/target/to…or(--a1 end)~rfaQ
-	F	relpos vlr-rtl/target vl… self-start)~OrzG
-	F	relpos vlr-rtl/target vl…a1 self-end)~vaH8
-	F	relpos vlr-rtl/target/le…or(--a1 end)~xoFW
-	F	relpos vlr-rtl/target/to…(--a1 start)~lwkI
-	F	relpos vrl-ltr/target vr… self-start)~8Tmh
-	F	relpos vrl-ltr/target vr…a1 self-end)~vfp_
-	F	relpos vrl-ltr/target/le…(--a1 start)~3Ysa
-	F	relpos vrl-ltr/target/to…or(--a1 end)~18lC
-	F	relpos vrl-rtl/target vr… self-start)~3bDk
-	F	relpos vrl-rtl/target vr… self-start)~k68F
-	F	relpos vrl-rtl/target/le…(--a1 start)~KEwz
-	F	relpos vrl-rtl/target/to…(--a1 start)~k50f
+anchor-position-writing-modes-002.html	0/48	-0tT02iX0BSn16Rk18lC3A863Ysa3bDk4ndl6TIE83mN8TmhBW_0CaG9DeESFaswJ6pmKEwzKwNYLAIsLJggMhyUOcuLOrzGPxzfSLB3UqgGX4NrXGGHXKljZ6enaCink50fk68FlgPYlwkIm-uZmh5goj5nrfaQtwgYubYtvaH8vfp_vjYTwdPox9snxoFW
 anchor-positioned-containing-block-resize.html	0/2	JZhCOsll
 anchor-query-custom-property-registration.html	4/4	U039aI5NpbUuuz-K
 anchor-query-fallback.html	0/16	-FuY7oOa9CajK3shOi5PTigJWLR1WjXfc9bNcxnredOvh6b8jw5co_RKunjrvr4X
@@ -260,13 +283,12 @@ anchor-scroll-004.html	0/3	QAZHQrz4ilRT
 anchor-scroll-005.html	0/1	j3a_
 anchor-scroll-006.html	0/3	JIfoeumaqyVa
 anchor-scroll-007.html	0/1	JARf
-anchor-scroll-010.html	1/1	e96q
+anchor-scroll-010.html	0/1	e96q
 anchor-scroll-011.html	0/1	FKM1
 anchor-scroll-012.html	0/1	yFt4
 anchor-scroll-013.html	0/1	UUgb
 anchor-scroll-014.html	0/1	AU7V
 anchor-scroll-cleanup.html	0/3	-LC3K6VPpYs4
-anchor-scroll-js-expose.html	0/4	7JiFDByeOcbyeijw
 anchor-scroll-position-try-001.html	0/6	387VHCobKGt_OnUaj72vwM3y
 anchor-scroll-position-try-002.html	0/2	2idlxkfv
 anchor-scroll-position-try-003.html	0/2	2idl5ovL
@@ -277,14 +299,40 @@ anchor-scroll-position-try-007.html	0/5	-Wm84RPyJiMuaSooygI3
 anchor-scroll-position-try-008.html	0/4	1O2YdlvFixDboaO1
 anchor-scroll-position-try-009.html	0/4	1O2YQncxija9oIX7
 anchor-scroll-position-try-010.html	0/4	1O2YdlvFoIX7wC7A
-anchor-scroll-position-try-011.html	0/4	1BTv1O2Y9NTqSp_P
+anchor-scroll-position-try-011.html	0/2	1O2Y47DE
 anchor-scroll-position-try-013.html	0/3	6d6J9DWG_GWK
 anchor-scroll-position-try-014.html	0/3	cIwPdY89hQu5
 anchor-scroll-position-try-016.html	0/3	LuqneteLuX-C
 anchor-scroll-single-axis-default-anchor.html	0/3	U-GmjoZsouGG
 anchor-scroll-single-axis-mixed-anchor.html	0/3	-GSyP2gxq-_o
 anchor-scroll-single-axis.html	0/3	1x8neNiav3SG
-anchor-size-001.html	0/28	-FuY4IW27oOa9CajEWWeK3shOi5PStFrTAcNTigJWLR1WjXfXWlhbSv9c9bNcxnrdAaeedOvgaCHh6b8jw5co_RKpFaGryURtO99u2iAunjrvr4X
+anchor-size-001.html	2/28	XWlhc9bN
+	F	.target 1
+	F	.target 10
+	F	.target 11
+	F	.target 12
+	F	.target 13
+	F	.target 15
+	F	.target 16
+	F	.target 17
+	F	.target 18
+	F	.target 19
+	F	.target 2
+	F	.target 20
+	F	.target 21
+	F	.target 22
+	F	.target 23
+	F	.target 25
+	F	.target 26
+	F	.target 27
+	F	.target 28
+	F	.target 3
+	F	.target 4
+	F	.target 5
+	F	.target 6
+	F	.target 7
+	F	.target 8
+	F	.target 9
 anchor-size-animation.html	0/1	s68c
 anchor-size-function-chain.html	0/5	-FuY7oOaWjXfh6b8jw5c
 anchor-size-minmax-001.html	0/4	-FuY7oOaWjXfjw5c
@@ -363,10 +411,10 @@ anchor-transition-003.html	0/1	ejwX
 anchor-transition-004.html	0/1	usdJ
 anchor-transition-default.html	0/1	5xIn
 anchor-transition-eval.html	0/2	GoacSzVq
-anchor-transition-focus.html	0/1	PkZ2
+anchor-transition-focus.html	1/1	PkZ2
 anchor-transition-name.html	0/1	iz86
 anchor-typed-om.html	0/2	fsPujay9
-anchored-child-transition-with-selection.html	0/1	DCfJ
+anchored-child-transition-with-selection.html	1/1	DCfJ
 at-position-try-allowed-declarations.html	56/56	-k6g0Q1V1lrS4Pjj5CUf5V3j7gPg7oLl8pWt9L259Von9yE79ybYB3x9BygYEYOzEguAEmSpFXZcGKl6GtMAHmg2K1bzKlYCNGlbNIJENkQ9NqVONsuURMRZU4ZYUP9gU_9bXA2wZQKj_fZic5U0cSlod-Wke2x9e7TEhGXuhQI7hmQFiooomC6AmWX_peQ5pzl7sjgmsnGcssfzx2M6y0Fjy1F4zxp0
 at-position-try-cssom.html	0/265	
 	+	-91LE3IZn5_FPwhx
@@ -432,7 +480,9 @@ at-position-try-cssom.html	0/265
 	+	yD1wbDLiDOwj5
 	+	z4aPLA2ZV4
 at-position-try-invalidation-shadow-dom.html	0/4	5Q-o6YjTecmmqcoi
-at-position-try-invalidation.html	0/4	IJHULmXRSIvnxXP0
+at-position-try-invalidation.html	2/4	LmXRSIvn
+	F	Enable @position-try rule stylesheet
+	F	Insert overriding @position-try rule
 at-position-try-parse.html	12/12	0cA43zi2GRLmHwMlSWq9UQiRcvodeRZIiTWrnhgXqNjWuNzY
 auto-inset-margin-getComputedStyle.html	6/12	8XeGQ5J0TaEoZb5ZxfToySwQ
 	F	align-self: anchor-cente…gins to zero~ZKxc
@@ -479,13 +529,22 @@ container-queries/container-type-anchored-parsing.html	2/5	WmxixaCh
 	F	e.style['container-type'…operty value~L0G0
 	F	e.style['container-type'…operty value~WFaJ
 	F	e.style['container-type'…operty value~X5uS
-last-successful-animation.html	0/3	CoaZrXQ4tc-K
-last-successful-basic.html	0/3	CoaZrXQ4tc-K
+last-successful-animation.html	1/3	CoaZ
+	F	Base position without fa…w successful~rXQ4
+	F	No successful position, keep flip-block
+last-successful-basic.html	1/3	CoaZ
+	F	Base position without fa…w successful~rXQ4
+	F	No successful position, keep flip-block
 last-successful-change-fallbacks-position-area.html	0/3	USJNbRznits7
-last-successful-change-fallbacks.html	0/3	CoaZJ5yXtc-K
-last-successful-change-try-rule.html	0/3	IxhdtDpnumKY
+last-successful-change-fallbacks.html	1/3	CoaZ
+	F	No successful position, keep flip-block
+	F	No successful position, …backs change~J5yX
+last-successful-change-try-rule.html	1/3	umKY
+	F	No successful position, keep --try
+	F	No successful position, …n-try change~Ixhd
 last-successful-fallback-to-base-style.html	0/3	NaB9k5LcrXQ4
-last-successful-intermediate-ignored.html	0/2	0p6ZCoaZ
+last-successful-intermediate-ignored.html	1/2	CoaZ
+	F	No successful position (…p flip-block~0p6Z
 last-successful-pseudo-element-basic.html	0/3	CoaZrXQ4tc-K
 last-successful-pseudo-element-fallbacks.html	0/3	CoaZJ5yXtc-K
 mixed-dependency-chain.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
@@ -501,30 +560,10 @@ parsing/position-visibility-computed.html	17/19	1ymx4meF5vrN7avw7yMaGlqtHJP8JoCa
 	F	Property position-visibi…chor-visible~PpnK
 	F	Property position-visibi…ue 'initial'~ZYb2
 parsing/position-visibility-parsing.html	30/30	3xGY4jux5AOQ7GZr9bVbBQYxBjM5D7ezDW_QG-EAJXqQL-IJRUgISMZnT0tSUDbeUWAQWIDQX3kfZgRu_8_6ak9mcnSmdQiGg_SOiVvKoLBypnMcuvvwx8AX
-popover-anchor-backdrop-transition.html	0/1	KJCq
+popover-anchor-backdrop-transition.html	1/1	KJCq
 popover-implicit-anchor.html	0/1	fSF4
 position-anchor-003.html	0/1	hnWY
-position-anchor-basics.html	38/58	-Tlm1WDP438p7N288RCg8tCD9dmPCyuaEEboJBDeKvy1LeG_MiewT-2fU-93U4tjWnleXWI2Y0Kn_px6auNXcBqZfXR4hCiThGFdlt8QtMzyuBj3vCzwvWDAwCMewmwWwnkQwxHvxz5bycY6zAJpzme5
-	F	CSS Animations: property…d be [--foo]~YsPz
-	F	CSS Animations: property…d be [--foo]~_YyM
-	F	CSS Animations: property…d be [--foo]~xn0A
-	F	CSS Animations: property…ld be [auto]~BR0h
-	F	CSS Animations: property…ld be [auto]~EXW2
-	F	CSS Animations: property…ld be [auto]~p3wy
-	F	CSS Animations: property…ld be [auto]~sSLn
-	F	CSS Transitions with tra…d be [--foo]~HYeN
-	F	CSS Transitions with tra…d be [--foo]~VCIN
-	F	CSS Transitions with tra…d be [--foo]~WVoI
-	F	CSS Transitions with tra…d be [--foo]~YRRR
-	F	CSS Transitions with tra…d be [--foo]~edh8
-	F	CSS Transitions with tra…d be [--foo]~i1cm
-	F	Web Animations: property…d be [--foo]~Z6ma
-	F	Web Animations: property…d be [--foo]~pfJb
-	F	Web Animations: property…d be [--foo]~rupw
-	F	Web Animations: property…ld be [auto]~2wVV
-	F	Web Animations: property…ld be [auto]~6jU3
-	F	Web Animations: property…ld be [auto]~_QKi
-	F	Web Animations: property…ld be [auto]~gqjE
+position-anchor-basics.html	58/58	-Tlm1WDP2wVV438p6jU37N288RCg8tCD9dmPBR0hCyuaEEboEXW2HYeNJBDeKvy1LeG_MiewT-2fU-93U4tjVCINWVoIWnleXWI2Y0KnYRRRYsPzZ6ma_QKi_YyM_px6auNXcBqZedh8fXR4gqjEhCiThGFdi1cmlt8Qp3wypfJbrupwsSLntMzyuBj3vCzwvWDAwCMewmwWwnkQwxHvxn0Axz5bycY6zAJpzme5
 position-anchor-match-parent.html	0/2	-YFILLww
 position-area-align-justify-wm-dir.html	0/56	-RYO1HGN24CE4vlf8Df8ACCKAHfbAmKQB3BSCnD5DF_WDwZvGYYEGa3uHwvqK0y5Kb6BLezWP5H9QQolRC6tSYJiUKCuVHnDVgamWKNwWjy1XGLPYZe6cVXbcstqdPMrdqGNgc60hRjihlF0hwRbkIBwlGvXnW2Pohc5q-RYrQZXrSyNrgEarvfAs1fgtZJsta3YtgB-v58rvhX5xkjLxp30ydO5yiPt
 position-area-align-justify.html	0/14	3fAK5BlC61cLANLsUdQ1Z38FbaY3c6VbczDndXUUfAzcjvwepZktq4i0
@@ -532,7 +571,52 @@ position-area-ambiguous-self.html	0/1	DKYo
 position-area-anchor-getComputedStyle.html	0/4	5MRoBqE7h3OHz6oe
 position-area-anchor-outside.html	0/11	1Epu3Gnb4TaJ61cL88XkJNXbLrT6md3IqviIwMj4z1tB
 position-area-anchor-partially-outside.html	0/11	1Epu3Gnb4TaJ61cL88XkJNXbLrT6md3IqviIwMj4z1tB
-position-area-basic.html	0/47	-b4a0b0Y2m5n2spG3VqX3Wjw91GDAEwnB72aCPZzD_WPFo6yFxRpIHI9K8exKEgILtAMOHf0OST6QRbxSiiiW2tWWGV7X75EYbfL_4EscDAAcwPwfqVHhfBmhfaCiQL2jCB3lCX3lHEdlMR_m59cmiP7pZvRqcGAtG0IthpTuRFOuvf0vh1gxtcuy-4D
+position-area-basic.html	2/47	lMR_pZvR
+	F	Offsets for: bottom center
+	F	Offsets for: bottom left
+	F	Offsets for: bottom right
+	F	Offsets for: center center
+	F	Offsets for: center end
+	F	Offsets for: center left
+	F	Offsets for: center right
+	F	Offsets for: center self-end
+	F	Offsets for: center self-start
+	F	Offsets for: center self-x-end
+	F	Offsets for: center self-x-start
+	F	Offsets for: center start
+	F	Offsets for: center x-end
+	F	Offsets for: center x-start
+	F	Offsets for: end center
+	F	Offsets for: end end
+	F	Offsets for: end start
+	F	Offsets for: self-end center
+	F	Offsets for: self-end self-end
+	F	Offsets for: self-end self-start
+	F	Offsets for: self-start center
+	F	Offsets for: self-start self-end
+	F	Offsets for: self-start self-start
+	F	Offsets for: self-y-end center
+	F	Offsets for: self-y-end self-x-end
+	F	Offsets for: self-y-end self-x-start
+	F	Offsets for: self-y-start center
+	F	Offsets for: self-y-start self-x-end
+	F	Offsets for: self-y-start self-x-start
+	F	Offsets for: span-all
+	F	Offsets for: span-all span-all
+	F	Offsets for: span-bottom span-all
+	F	Offsets for: span-self-y…n-self-x-end~FxRp
+	F	Offsets for: start center
+	F	Offsets for: start end
+	F	Offsets for: start start
+	F	Offsets for: top center
+	F	Offsets for: top left
+	F	Offsets for: top right
+	F	Offsets for: y-end center
+	F	Offsets for: y-end x-end
+	F	Offsets for: y-end x-start
+	F	Offsets for: y-start center
+	F	Offsets for: y-start x-end
+	F	Offsets for: y-start x-start
 position-area-chain.html	0/5	-FuY7oOaWjXfh6b8jw5c
 position-area-computed-insets.html	0/1	i662
 position-area-computed.html	633/633	
@@ -600,27 +684,10 @@ position-area-computed.html	633/633
 	+	x9O_Ac_BO8LHsRDtfmgiubu1cv09
 	+	y4Wm9JZBC0LzAMLVeAahdIkQ2kRzvJU
 	+	zACvBbSCQuDWCHeUNdwPWFeqYrzXsZF
-position-area-fixed.html	0/7	5SMG9d9VF2H3Hua3WMBBY6bD_jI8
+position-area-fixed.html	7/7	5SMG9d9VF2H3Hua3WMBBY6bD_jI8
 position-area-in-grid.html	0/2	iEQTz6z2
-position-area-in-position-try.html	64/64	-0TP-3z-0jBV1XV_2G1U2qUB40aZ4CwS54S55cGm6Nko7Np8ANq5BGIkBXYwCAR-CRb5CgWdEmF6FAvtFd2JFnyJICI-JLMWLObALrdhLt8QMmLgMzBjNRtONaDmNwk8OABZOZowQzL3TnNTWt_XXI5cYab7ZGjY_7oAbgw9cRTYd7GEfgRegFAujIAKk8O6kf8NkiRBmdyBpfhwqWKBqzI6ralUs0M9t8FVtRIMuLf9wPAKwfHQye9_zTp9zbLu
-position-area-interpolation.html	25/42	3BFN9PzG9VTx9ylfAX_nDdNWFjThKUafKXqQOVPGSpuyWANKWXIdYVY6ZHx_cDfFjTpQkeqQn3CSocwcpjiStLBevTHiw0TXyp72
-	F	CSS Animations: property…an-all left]~77ou
-	F	CSS Animations: property…an-all left]~7Vrt
-	F	CSS Animations: property…an-all left]~fZ1r
-	F	CSS Animations: property…an-all left]~yWow
-	F	CSS Transitions with tra…ld be [none]~8jf1
-	F	CSS Transitions with tra…ld be [none]~A0IN
-	F	CSS Transitions with tra…ld be [none]~MTWy
-	F	CSS Transitions with tra…ld be [none]~VPAE
-	F	CSS Transitions with tra…ld be [none]~l6mo
-	F	CSS Transitions with tra…ld be [none]~uMJl
-	F	Web Animations: property…an-all left]~1gyu
-	F	Web Animations: property…an-all left]~TQDG
-	F	Web Animations: property…an-all left]~rGmY
-	F	Web Animations: property…an-all left]~sTeP
-	F	Web Animations: property…ld be [none]~GY9S
-	F	Web Animations: property…ld be [none]~W812
-	F	Web Animations: property…ld be [none]~pyls
+position-area-in-position-try.html	0/64	-0TP-3z-0jBV1XV_2G1U2qUB40aZ4CwS54S55cGm6Nko7Np8ANq5BGIkBXYwCAR-CRb5CgWdEmF6FAvtFd2JFnyJICI-JLMWLObALrdhLt8QMmLgMzBjNRtONaDmNwk8OABZOZowQzL3TnNTWt_XXI5cYab7ZGjY_7oAbgw9cRTYd7GEfgRegFAujIAKk8O6kf8NkiRBmdyBpfhwqWKBqzI6ralUs0M9t8FVtRIMuLf9wPAKwfHQye9_zTp9zbLu
+position-area-interpolation.html	42/42	1gyu3BFN77ou7Vrt8jf19PzG9VTx9ylfA0INAX_nDdNWFjThGY9SKUafKXqQMTWyOVPGSpuyTQDGVPAEW812WANKWXIdYVY6ZHx_cDfFfZ1rjTpQkeqQl6mon3CSocwcpjiSpylsrGmYsTePtLBeuMJlvTHiw0TXyWowyp72
 position-area-parsing.html	2125/2125	
 	+	-1w168N6Qa6bO7DS7pi94S9D-9wbCF6CkECrQEC9EYrExDF8BFOvH85IkkJDaM7RM9TMHIRKxRpLU-nVt-Y5Caanat3bpTbvDby0cEeeyQhcajPwk6VkaGriJuxOvwLw-5z81zXU
 	+	0-7808D0ro0rs3pi48Y5Lu6qa8SI8vYCIEDNqGThJFINQ1QuDSYJT7sTuNV7hWdkX2jZ2gczfeR8ie7j4wk17neVqQbsoIyOv
@@ -693,22 +760,27 @@ position-area-scrolling-006.html	0/5	5RVK5kbqbHjPkQV_xohL
 position-area-scrolling-007.html	0/4	JAsUM_MIUERnY0rd
 position-area-scrolling-008.html	0/4	2NJ64g74BfUvlov9
 position-area-value.html	7/7	-3z-JLMWLt8QWt_Xatb0rsJfz59u
-position-area-with-insets.html	0/5	0iKzHhkdhq8ajQzZrL6Y
+position-area-with-insets.html	2/5	0iKzHhkd
+	F	Offsets for position-are…ght":"15px"}~hq8a
+	F	Offsets for position-are…ght":"15px"}~rL6Y
+	F	Offsets for position-are…ight":"25%"}~jQzZ
 position-area-wm-dir.html	0/44	1HGN4vlf8Df8AHfbAXzXAmKQCnD5DF_WDuPpDwZvK0y5Kb6BLezWNaPeP5H9QQolRC6tSYJiVHnDVgamWKNwWjy1XGLPYZe6bHuzcVXbcstqdPMrdqGNgc60hlF0hwRbkIBwohc5q-RYrQZXrgEarvfAs1fgtZJsta3Yv58rvhX5xp30
 position-try-001.html	0/6	-FuY7oOaOi5PWjXfh6b8jw5c
 position-try-002.html	0/1	jw5c
 position-try-003.html	0/3	aAFRhVtAuPUw
-position-try-004.html	0/2	-FuYjw5c
+position-try-004.html	1/2	jw5c
+	F	.target 2
 position-try-backdrop.html	0/1	NWQh
 position-try-cascade-layer-reorder.html	0/2	-uMCu6Vi
 position-try-cascade.html	0/6	38vb3oPW62ILOcc2UUudtuba
 position-try-container-query.html	0/2	TyLIY0ZW
 position-try-custom-property.html	0/2	-FuYjw5c
-position-try-dynamic.html	0/2	SZrvuS4N
+position-try-dynamic.html	1/2	uS4N
+	F	Left position set to rig…position-try~SZrv
 position-try-fallbacks-003.html	0/8	3zluA5PwJAsULAWjVJZhYR7xmmlDnVAT
 position-try-fallbacks-limit.html	0/2	1J42kEWr
 position-try-fallbacks-no-fit-after-fit.html	0/1	6JgJ
-position-try-fallbacks-scrollbar.html	0/1	Ofzn
+position-try-fallbacks-scrollbar.html	1/1	Ofzn
 position-try-grid-001.html	0/1	jw5c
 position-try-ident-function.html	0/4	1YTS4KC4fWp_gg2Q
 position-try-initial-transition.html	0/1	HLkq
@@ -719,319 +791,75 @@ position-try-position-anchor.html	0/1	q3JG
 position-try-pseudo-element.html	0/2	8Jf6SJ-D
 position-try-rule-caching-001.html	0/1	sV_L
 position-try-rule-caching-002.html	0/1	sV_L
-position-try-transition-basic.html	0/3	47DECzIgpOMR
-position-try-transition-flip.html	0/3	47DEARkqtUgY
+position-try-transition-basic.html	0/2	CzIgpOMR
+position-try-transition-flip.html	0/2	ARkqtUgY
 position-try-tree-scoped.html	0/12	18-F78MkEEOOHYSiHzF8KDIDLRs5LjiqWe7LYPnro-l6qtVP
 position-try-typed-om.html	0/1	Z4va
-property-interpolations.html	301/546	
-	+	-OzpPlySdwavi
-	+	0CWTLxpXv3Y9f_kqvc7zsV
-	+	1Ms5ZF5iXRxg6
-	+	2R0ShO_l0bsZU
-	+	3SK3_DSaxvfppn6fsal
-	+	44pKNKrhRE
-	+	5KmziTVljBmhS
-	+	67HnOqjQIVhEu
-	+	7JgTR_xjB7
-	+	8QfWSvYT2gc8ed2wriy
-	+	94zK8rnJG9ap_
-	+	AMtLXBg
-	+	B9wTjX-
-	+	C1tQ25vQnkgLx
-	+	D2HD6MCIVCOcKS5RlvZ
-	+	E_lbefefoQwYD
-	+	FnJY
-	+	H-lsmKtptDt-V
-	+	IYFMmxhtHCvbc
-	+	J7jI8C7Nwfn4xpYt
-	+	KI-YIFOIYxVQJ_0idWSntw
-	+	L4T6EhOIbbUhCWSe
-	+	M-gBM56SGBkY0
-	+	NOKU
-	+	OQ7B
-	+	P5SFJ3uP8RYp5dYhj-VjS8ooyp2kqC1
-	+	Q8WG9CcCV3L_MOSwefhuyP
-	+	R74V96RD4cuCp
-	+	S647pmp
-	+	TI0TPLheY_lVuue2
-	+	U3EP7cfLpL_LTlG2
-	+	VI6jP7Towp
-	+	W9iIDGvFcOPbxlNjpxnqbE
-	+	X6ZsCriIF2rDyuN9
-	+	Y-DI4p6A3IL8JRcrXWrY10n9nvpK
-	+	Z81UX1kedDxnb
-	+	_8VLDhMDoJENFKU3WjZ_aVdshfjQrG1vMT
-	+	a0lWDoqLSdYh2d-MkJPnrCvq6
-	+	bgwMoydrZtwD_
-	+	c6aM8x7RJYZol
-	+	d4jIBcCEIrMatu0KxTZ
-	+	eY70lXvqPQ
-	+	f4dIWl2fsJtRMyKb
-	+	g3S756sE3KEtxP5lsee
-	+	hYVKfyWm_PzL8
-	+	i0nMCvVLvSwJT
-	+	j1L19zYJ7mbkJihv
-	+	kPmpRKwXz4
-	+	l6JXK7GQpPa9KerMt77
-	+	mJCUWTUXutb8WsoG
-	+	n-_5A2IDlUH_pS-F_ZPaE1hH8jfO
-	+	o2Ki8q299VAg5E2-gWA
-	+	p-YX79VMelYB3obF
-	+	q2C2KakNVOQLPShkWcI
-	+	rGV9K51fYain2qUdsFT
-	+	s7a6eQojh7
+property-interpolations.html	546/546	
+	+	-4e36z5OzpPlySdwXsKavieYpoEouSxynw
+	+	00mf2siCWTLxpRMNXv3Y9f_kqaIKiG3iaEoM5vc7zsV
+	+	1-uIMs5ZF5iXRrJmtKixg6
+	+	2DElR0STehhKthO_kJRl0bl6FsZU
+	+	3DonSK3XAq_DSaxvfppiVxn6fsal
+	+	44pKHuSJkvNKrQfD_B1cVehEkhREqq5
+	+	57YK8UrKmzg8PiTVljBmhS
+	+	67HnOqjQIVYyChEuqw1
+	+	7JgTQcHR_xa4nbO1jB7joWqkB
+	+	86abQfWSvYT2gc8ed2wr7-riy
+	+	934e4zK8R38p68rnJG9ap_
+	+	A5kGMtLXBg
+	+	B0TH9wTKCLZBlifvjX-vHn
+	+	C1tQ25vCqPQnkgLxm_e
+	+	D2HD6MCIVCNISOcKQZOS5R_F7lvZrQk
+	+	EBluRvH_lbakdefefoQhu5vU3wYD
+	+	F2D1Dx6aU5nJY
+	+	GaEaaP0gDJ
+	+	H-ls0Rq5e7IyjKM_TxFmKtptDt-Vx0g
+	+	IRD-YFMhXJkrEmxhtHCuMBvbcvxx
+	+	J7jI8C7LWCNwfZOCn4xpYt
+	+	K9OGDDGI-YIFOIYxJONMjvVQJW5Y_0i_4YdWSntw
+	+	L-3Y4T6EhOIbbUhCWSe
+	+	M-gB19i508M56SGBSwjkY0z_-
+	+	N1UGEOVFT5OKUitsskDvfLzzT
+	+	OBcPQ7BkDXp1v
+	+	P3JH5SFJ3uP8RYp5dYhgHOj-VjS8ooyp2kqC1rxD
+	+	Q8WG9CcCV3Gh4Io-L_MOSwPj0dS5efhfEyuyP
+	+	R-sn74V96R9TWA0SD4cIp-av5dMyhqmuCpxGA
+	+	S647OLDXmEa3VatXgs0nxIpmpxOT
+	+	TI0TPLhTsyeY_kVNlVunlmqYEue2
+	+	U1ua3EP7cfI0PLpL_LTftblG2
+	+	V0LN0cQ2agI6jKO0P7TeB2ml-owp
+	+	W9iIDGvFcOPbxYRjlNjncBpxnqbEv-F
+	+	X6ZsCPlCriIF2L6JrDysy3uN9
+	+	Y-DI4p6A3IL8JRcrXWrY10n9npLgvpKx7g
+	+	Z0oc81UHwUIyiUZjX1ka9BedDuj8xnb
+	+	_8VLBN8DhMDoJENFFX5KU3NGiWjZ_aVdshfjQrG1vMT
+	+	a0lWDoqFNILSdYh2d-MkJPn7inrCpZmtz1vq6
+	+	bCnLNQLQm4gwMoYMoydrZtv8KwD_
+	+	c6aM8x7CHuJynRJYXSiZolnQIv5S
+	+	d4jIBY0BcCEIrGFZMatXY-bAyoU4u0KxTZ
+	+	e9SEY70iE_lXvqPQ
+	+	f4dILEnOjCWl2fmHfsJtRMyKb
+	+	g3S756s74GE3KEtxHhzP5lcr_fAZjuvsee
+	+	hYVKdoReiKfyWkw2m_PzL8zQH
+	+	i0nM1iM6OyCvVLvSOXLPOqXEywJT
+	+	j1L11Nn9zYJ7mbGDbkJihvkR6ynH
+	+	k4aKNBuPmpRKwXz4
+	+	l6JXGniK7GQpPa9KerMt77wCFwpB
+	+	mJCURHVWTUXutZrJb8WsoG
+	+	n-_5A2ICoiDlUH_pS-FVV__ZPaE1hH8jfOuh_
+	+	o2Ki8q299VAg5E2-FPDKpwgWA
+	+	p-YX0E179VK0ZMelYB3mztobFoxH
+	+	q-dz2C2KakNVOQLPShkWcI
+	+	r8ip9QkEpxGV9K51PvOcTofYain2qUdsFT
+	+	s7a6eQojh7nTYzGh
 	+	t266Ee5LgF_fNpvvxUS
-	+	u3TD66W6FAFl4bEN
-	+	vlZVqOn
-	+	w6FnU_mWcaiSVuOI
-	+	xAiuRfLeB2iuimlP
-	+	yXMVfhr
-	+	z0be1SrArwGZAbingPQyJG
-	F	CSS Animations: property… be [center]~4_B1
-	F	CSS Animations: property… be [center]~Bifv
-	F	CSS Animations: property… be [center]~WncB
-	F	CSS Animations: property… be [center]~bCnL
-	F	CSS Animations: property…[flip-block]~-uSx
-	F	CSS Animations: property…[flip-block]~98R3
-	F	CSS Animations: property…[flip-block]~BZBl
-	F	CSS Animations: property…[flip-block]~NEOV
-	F	CSS Animations: property…[flip-block]~NskD
-	F	CSS Animations: property…[flip-block]~Op1v
-	F	CSS Animations: property…[flip-block]~Rav5
-	F	CSS Animations: property…[flip-block]~VeB2
-	F	CSS Animations: property…[flip-block]~ZUZj
-	F	CSS Animations: property…[flip-block]~fOjC
-	F	CSS Animations: property…[flip-block]~lGni
-	F	CSS Animations: property…[flip-block]~mRHV
-	F	CSS Animations: property…[most-width]~1tKi
-	F	CSS Animations: property…[most-width]~Ivxx
-	F	CSS Animations: property…[most-width]~TqYE
-	F	CSS Animations: property…[most-width]~V0LN
-	F	CSS Animations: property…[most-width]~V0cQ
-	F	CSS Animations: property…[most-width]~an7i
-	F	CSS Animations: property…[most-width]~bNQL
-	F	CSS Animations: property…d be [--bar]~-4e3
-	F	CSS Animations: property…d be [--bar]~02si
-	F	CSS Animations: property…d be [--bar]~934e
-	F	CSS Animations: property…d be [--bar]~B0TH
-	F	CSS Animations: property…d be [--bar]~FDx6
-	F	CSS Animations: property…d be [--bar]~IRD-
-	F	CSS Animations: property…d be [--bar]~PgHO
-	F	CSS Animations: property…d be [--bar]~U1ua
-	F	CSS Animations: property…d be [--bar]~dGFZ
-	F	CSS Animations: property…d be [--bar]~doU4
-	F	CSS Animations: property…d be [--bar]~g74G
-	F	CSS Animations: property…d be [--bar]~usnM
-	F	CSS Animations: property…d be [--foo]~0aIK
-	F	CSS Animations: property…d be [--foo]~0oM5
-	F	CSS Animations: property…d be [--foo]~6qw1
-	F	CSS Animations: property…d be [--foo]~KMjv
-	F	CSS Animations: property…d be [--foo]~MSwj
-	F	CSS Animations: property…d be [--foo]~N1UG
-	F	CSS Animations: property…d be [--foo]~NvfL
-	F	CSS Animations: property…d be [--foo]~RIp-
-	F	CSS Animations: property…d be [--foo]~SatX
-	F	CSS Animations: property…d be [--foo]~Sgs0
-	F	CSS Animations: property…d be [--foo]~SnxI
-	F	CSS Animations: property…d be [--foo]~Tnlm
-	F	CSS Animations: property…d be [--foo]~VKO0
-	F	CSS Animations: property…d be [--foo]~Zuj8
-	F	CSS Animations: property…d be [--foo]~cXSi
-	F	CSS Animations: property…d be [--foo]~eiE_
-	F	CSS Animations: property…d be [--foo]~iOXL
-	F	CSS Animations: property…d be [--foo]~nCoi
-	F	CSS Animations: property…d be [--foo]~r8ip
-	F	CSS Animations: property…d be [--foo]~rcTo
-	F	CSS Animations: property…d be [--foo]~szGh
-	F	CSS Animations: property…d be [--foo]~uVce
-	F	CSS Animations: property…d be [--foo]~vNrU
-	F	CSS Animations: property…d be [--foo]~xRM_
-	F	CSS Animations: property…d be [right]~5g8P
-	F	CSS Animations: property…d be [right]~HKM_
-	F	CSS Animations: property…d be [right]~IkrE
-	F	CSS Animations: property…d be [right]~Uftb
-	F	CSS Animations: property…flip-inline]~4Jkv
-	F	CSS Animations: property…flip-inline]~bQm4
-	F	CSS Animations: property…flip-inline]~jbGD
-	F	CSS Animations: property…ld be [auto]~CCqP
-	F	CSS Animations: property…ld be [auto]~boYM
-	F	CSS Animations: property…ld be [auto]~oKpw
-	F	CSS Animations: property…ld be [left]~Za9B
-	F	CSS Animations: property…ld be [left]~gHhz
-	F	CSS Animations: property…ld be [left]~pmzt
-	F	CSS Animations: property…most-height]~4qq5
-	F	CSS Animations: property…most-height]~A5kG
-	F	CSS Animations: property…most-height]~QdS5
-	F	CSS Animations: property…most-height]~z6ux
-	F	CSS Transitions with tra… be [normal]~-6z5
-	F	CSS Transitions with tra… be [normal]~4HuS
-	F	CSS Transitions with tra… be [normal]~Rhqm
-	F	CSS Transitions with tra… be [normal]~gcr_
-	F	CSS Transitions with tra… be [normal]~gfAZ
-	F	CSS Transitions with tra… be [normal]~xeqy
-	F	CSS Transitions with tra…[most-width]~K_4Y
-	F	CSS Transitions with tra…[most-width]~QfEy
-	F	CSS Transitions with tra…[most-width]~UI0P
-	F	CSS Transitions with tra…[most-width]~cv5S
-	F	CSS Transitions with tra…[most-width]~i6Oy
-	F	CSS Transitions with tra…[most-width]~p0E1
-	F	CSS Transitions with tra…d be [--foo]~-oEo
-	F	CSS Transitions with tra…d be [--foo]~3Don
-	F	CSS Transitions with tra…d be [--foo]~4cVe
-	F	CSS Transitions with tra…d be [--foo]~7joW
-	F	CSS Transitions with tra…d be [--foo]~8r7-
-	F	CSS Transitions with tra…d be [--foo]~Cm_e
-	F	CSS Transitions with tra…d be [--foo]~DQZO
-	F	CSS Transitions with tra…d be [--foo]~EvU3
-	F	CSS Transitions with tra…d be [--foo]~FaU5
-	F	CSS Transitions with tra…d be [--foo]~Nits
-	F	CSS Transitions with tra…d be [--foo]~OkDX
-	F	CSS Transitions with tra…d be [--foo]~QGh4
-	F	CSS Transitions with tra…d be [--foo]~SOLD
-	F	CSS Transitions with tra…d be [--foo]~Sa3V
-	F	CSS Transitions with tra…d be [--foo]~Wv-F
-	F	CSS Transitions with tra…d be [--foo]~XL6J
-	F	CSS Transitions with tra…d be [--foo]~e9SE
-	F	CSS Transitions with tra…d be [--foo]~hdoR
-	F	CSS Transitions with tra…d be [--foo]~iXEy
-	F	CSS Transitions with tra…d be [--foo]~lwpB
-	F	CSS Transitions with tra…d be [--foo]~nVV_
-	F	CSS Transitions with tra…d be [--foo]~vbdH
-	F	CSS Transitions with tra…d be [--foo]~wC8K
-	F	CSS Transitions with tra…d be [--foo]~zN2h
-	F	CSS Transitions with tra…flip-inline]~7bO1
-	F	CSS Transitions with tra…flip-inline]~F2D1
-	F	CSS Transitions with tra…flip-inline]~mZrJ
-	F	CSS Transitions with tra…flip-inline]~poxH
-	F	CSS Transitions with tra…flip-inline]~r9Qk
-	F	CSS Transitions with tra…flip-inline]~ys32
-	F	CSS Transitions with tra…ld be [auto]~JZOC
-	F	CSS Transitions with tra…ld be [auto]~QPj0
-	F	CSS Transitions with tra…ld be [auto]~R9TW
-	F	CSS Transitions with tra…ld be [auto]~ZIyi
-	F	CSS Transitions with tra…ld be [auto]~cnQI
-	F	CSS Transitions with tra…ld be [auto]~hkw2
-	F	CSS Transitions with tra…ld be [left]~-XsK
-	F	CSS Transitions with tra…ld be [left]~2DEl
-	F	CSS Transitions with tra…ld be [left]~98p6
-	F	CSS Transitions with tra…ld be [left]~DNIS
-	F	CSS Transitions with tra…ld be [left]~GgDJ
-	F	CSS Transitions with tra…ld be [left]~HIyj
-	F	CSS Transitions with tra…ld be [none]~-ynw
-	F	CSS Transitions with tra…ld be [none]~2hKt
-	F	CSS Transitions with tra…ld be [none]~2kJR
-	F	CSS Transitions with tra…ld be [none]~3XAq
-	F	CSS Transitions with tra…ld be [none]~3iVx
-	F	CSS Transitions with tra…ld be [none]~57YK
-	F	CSS Transitions with tra…ld be [none]~7qkB
-	F	CSS Transitions with tra…ld be [none]~GaEa
-	F	CSS Transitions with tra…ld be [none]~H0Rq
-	F	CSS Transitions with tra…ld be [none]~Hx0g
-	F	CSS Transitions with tra…ld be [none]~IuMB
-	F	CSS Transitions with tra…ld be [none]~JLWC
-	F	CSS Transitions with tra…ld be [none]~KDDG
-	F	CSS Transitions with tra…ld be [none]~M508
-	F	CSS Transitions with tra…ld be [none]~QIo-
-	F	CSS Transitions with tra…ld be [none]~TkVN
-	F	CSS Transitions with tra…ld be [none]~_FX5
-	F	CSS Transitions with tra…ld be [none]~atz1
-	F	CSS Transitions with tra…ld be [none]~i1iM
-	F	CSS Transitions with tra…ld be [none]~iPOq
-	F	CSS Transitions with tra…ld be [none]~jynH
-	F	CSS Transitions with tra…ld be [none]~q-dz
-	F	CSS Transitions with tra…ld be [none]~snTY
-	F	CSS Transitions with tra…ld be [none]~znET
-	F	Web Animations: property… be [center]~2l6F
-	F	Web Animations: property… be [center]~4hEk
-	F	Web Animations: property… be [center]~D_F7
-	F	Web Animations: property… be [center]~Vml-
-	F	Web Animations: property… be [normal]~BvHn
-	F	Web Animations: property… be [normal]~TTsy
-	F	Web Animations: property… be [normal]~zYtZ
-	F	Web Animations: property…[flip-block]~0iG3
-	F	Web Animations: property…[flip-block]~DrQk
-	F	Web Animations: property…[flip-block]~NFT5
-	F	Web Animations: property…[flip-block]~P3JH
-	F	Web Animations: property…[flip-block]~PrxD
-	F	Web Animations: property…[flip-block]~RdMy
-	F	Web Animations: property…[flip-block]~dXY-
-	F	Web Animations: property…[flip-block]~lwCF
-	F	Web Animations: property…[flip-block]~u364
-	F	Web Animations: property…[flip-block]~vX8H
-	F	Web Animations: property…[flip-block]~wEYT
-	F	Web Animations: property…[flip-block]~xKfU
-	F	Web Animations: property…[most-width]~58Ur
-	F	Web Animations: property…[most-width]~7a4n
-	F	Web Animations: property…[most-width]~EBlu
-	F	Web Animations: property…[most-width]~IhXJ
-	F	Web Animations: property…[most-width]~Mz_-
-	F	Web Animations: property…[most-width]~WYRj
-	F	Web Animations: property…[most-width]~vPib
-	F	Web Animations: property…d be [--bar]~1-uI
-	F	Web Animations: property…d be [--bar]~7QcH
-	F	Web Animations: property…d be [--bar]~SxOT
-	F	Web Animations: property…d be [--bar]~Z0oc
-	F	Web Animations: property…d be [--bar]~_NGi
-	F	Web Animations: property…d be [--bar]~aFNI
-	F	Web Animations: property…d be [--bar]~dBY0
-	F	Web Animations: property…d be [--bar]~fLEn
-	F	Web Animations: property…d be [--bar]~ffmH
-	F	Web Animations: property…d be [--bar]~k4aK
-	F	Web Animations: property…d be [--bar]~rPvO
-	F	Web Animations: property…d be [--bar]~zbpa
-	F	Web Animations: property…d be [--foo]~0RMN
-	F	Web Animations: property…d be [--foo]~2Teh
-	F	Web Animations: property…d be [--foo]~BKCL
-	F	Web Animations: property…d be [--foo]~GaP0
-	F	Web Animations: property…d be [--foo]~H5e7
-	F	Web Animations: property…d be [--foo]~HTxF
-	F	Web Animations: property…d be [--foo]~KW5Y
-	F	Web Animations: property…d be [--foo]~L-3Y
-	F	Web Animations: property…d be [--foo]~OBcP
-	F	Web Animations: property…d be [--foo]~XCPl
-	F	Web Animations: property…d be [--foo]~Xsy3
-	F	Web Animations: property…d be [--foo]~YpLg
-	F	Web Animations: property…d be [--foo]~Yx7g
-	F	Web Animations: property…d be [--foo]~ZHwU
-	F	Web Animations: property…d be [--foo]~_BN8
-	F	Web Animations: property…d be [--foo]~dbAy
-	F	Web Animations: property…d be [--foo]~gjuv
-	F	Web Animations: property…d be [--foo]~heiK
-	F	Web Animations: property…d be [--foo]~hzQH
-	F	Web Animations: property…d be [--foo]~nuh_
-	F	Web Animations: property…d be [--foo]~oFPD
-	F	Web Animations: property…d be [--foo]~vOzO
-	F	Web Animations: property…d be [--foo]~vz67
-	F	Web Animations: property…d be [--foo]~xtWE
-	F	Web Animations: property…d be [right]~1rJm
-	F	Web Animations: property…d be [right]~R-sn
-	F	Web Animations: property…d be [right]~RA0S
-	F	Web Animations: property…d be [right]~cCHu
-	F	Web Animations: property…flip-inline]~86ab
-	F	Web Animations: property…flip-inline]~M19i
-	F	Web Animations: property…flip-inline]~vLeO
-	F	Web Animations: property…ld be [auto]~-eYp
-	F	Web Animations: property…ld be [auto]~00mf
-	F	Web Animations: property…ld be [auto]~SXmE
-	F	Web Animations: property…ld be [left]~4QfD
-	F	Web Animations: property…ld be [left]~KJON
-	F	Web Animations: property…ld be [left]~NzzT
-	F	Web Animations: property…ld be [none]~0iaE
-	F	Web Animations: property…ld be [none]~6YyC
-	F	Web Animations: property…ld be [none]~ERvH
-	F	Web Animations: property…ld be [none]~Eakd
-	F	Web Animations: property…ld be [none]~Ehu5
-	F	Web Animations: property…ld be [none]~RxGA
-	F	Web Animations: property…ld be [none]~V2ag
-	F	Web Animations: property…ld be [none]~apZm
-	F	Web Animations: property…ld be [none]~bv8K
-	F	Web Animations: property…ld be [none]~cJyn
-	F	Web Animations: property…ld be [none]~jkR6
-	F	Web Animations: property…ld be [none]~rEpx
-	F	Web Animations: property…most-height]~K9OG
-	F	Web Animations: property…most-height]~j1Nn
-	F	Web Animations: property…most-height]~kNBu
-	F	Web Animations: property…most-height]~pK0Z
+	+	u3643TD66W6FAFl4VcebENsnM
+	+	vLeONrUOzOPibX8HbdHlZVqOnz67
+	+	w6FnC8KEYTU_mWcaiSVuOI
+	+	xAiuKfURM_RfLeB2eqyiuimlPtWE
+	+	yXMVfhrs32
+	+	z0be1Sr6uxArwGZAN2hYtZbinbpagPQnETyJG
 pseudo-element-anchor-dynamic.html	0/2	W8sCikrj
 pseudo-element-anchor-tree-order.html	0/5	GeataThXfnBuhpsAkTjJ
 pseudo-element-anchor.html	0/2	7vgNuNHO
@@ -1040,11 +868,9 @@ remove-anchor-dirty-layout.html	1/1	KJV4
 remove-position-try-rules-001.html	0/1	mmbh
 scrollable-containing-block-position-area.html	0/4	-FuY7oOaWjXfjw5c
 scrollable-containing-block-size.html	0/13	-FuY7oOa9CajK3shOi5PWLR1WjXfcxnredOvh6b8jw5cunjrvr4X
-scrollable-containing-block-validity.html	0/4	-FuY7oOaWjXfjw5c
+scrollable-containing-block-validity.html	3/4	7oOaWjXfjw5c
+	F	.target 2
 transform-014.html	0/1	27tb
-transform-019.html	0/1	Hmz6
-transform-021.html	0/1	Hmz6
-transform-023.html	0/1	fWQt
 try-tactic-alignment.html	60/60	0CTz0sLY1P3n2SDJ2qeS5_xH6Sy_9Wxr9ytvA3dxAPYiBgbfCNLNCclsCwPGDYxfF5KEF6IQFKOrGIxmGdcLGg3cIxLFJvcCK1QhKBPuMQomPJTvQfcZRw6GVIQrVtIiXE6uXX8lYIGWZqAk_Afi_KznaHu8b26qcI0TcZdac_mad4noerzZg2ozg5A7k4xpk6XOlneymsRzoUQTpgeGpm7luvBUvbZvw7_Vxuyfy9wCzsla
 try-tactic-anchor.html	39/46	48uG52IZ64EV7tmu93iXD6CPFuSCG_TxH3liH6k3HKZaJgsbJwP0O1AUPUygRV_lT9s1ZPnNavUcbiQncBdKertngMqShMMkh_V3i5CgkR7UmeibmrDTnTFYoukupDMktgUxuCxXunNCvQ0jw8V6z0xDzaFC
 	F	CSS Anchor Positioning: …ic, anchor()~wHvm

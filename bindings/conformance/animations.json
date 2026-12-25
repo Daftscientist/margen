@@ -1,0 +1,155 @@
+{
+  "about": "Animations on a window's clock (CSS Animations, CSS Transitions, Web Animations) in a window with the Animations engine. Every language's animations runner reads this file; bindings/conformance/README.md describes it.",
+  "cases": [
+    {
+      "id": "a-css-animation-runs-on-the-windows-clock",
+      "html": "<!doctype html><style>@keyframes fade { from { opacity: 0 } to { opacity: 1 } } p { animation: fade 1s linear }</style><p id=p>text</p>",
+      "steps": [
+        { "style": { "selector": "#p", "property": "opacity", "is": "0" } },
+        { "advance": 250 },
+        { "style": { "selector": "#p", "property": "opacity", "is": "0.25" } },
+        { "events": ["animationstart p"] },
+        { "advance": 0 },
+        { "style": { "selector": "#p", "property": "opacity", "is": "0.25" } },
+        { "advance": 1000 },
+        { "style": { "selector": "#p", "property": "opacity", "is": "1" } },
+        { "events": ["animationend p"] }
+      ]
+    },
+    {
+      "id": "a-transition-starts-with-a-change",
+      "html": "<!doctype html><style>p { margin-left: 0px; transition: margin-left 100ms linear } .moved { margin-left: 40px }</style><p id=p>text</p>",
+      "steps": [
+        { "advance": 1000 },
+        { "attribute": { "selector": "#p", "name": "class", "value": "moved" } },
+        { "advance": 25 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "10px" } },
+        { "advance": 75 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "40px" } },
+        { "events": ["transitionrun p", "transitionstart p", "transitionend p"] }
+      ]
+    },
+    {
+      "id": "element-animate-with-flow-relative-properties",
+      "html": "<!doctype html><p id=p style='margin: 0'>text</p>",
+      "steps": [
+        { "animate": { "selector": "#p", "keyframes": [{ "properties": { "marginInlineStart": "0px" } }, { "properties": { "marginInlineStart": "40px" } }], "duration": 100 } },
+        { "advance": 25 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "10px" } },
+        { "attribute": { "selector": "#p", "name": "style", "value": "margin: 0; direction: rtl" } },
+        { "advance": 25 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "0px" } },
+        { "style": { "selector": "#p", "property": "margin-right", "is": "20px" } }
+      ]
+    },
+    {
+      "id": "element-animate-with-a-duration",
+      "html": "<!doctype html><p id=p>text</p>",
+      "steps": [
+        { "advance": 10 },
+        { "animate": { "selector": "#p", "keyframes": [{ "properties": { "opacity": "0" } }, { "properties": { "opacity": "1" } }], "duration": 200 } },
+        { "animation": { "playState": "running", "pending": true, "startTime": null, "currentTime": 0 } },
+        { "advance": 50 },
+        { "animation": { "playState": "running", "pending": false, "startTime": 10, "currentTime": 50 } },
+        { "style": { "selector": "#p", "property": "opacity", "is": "0.25" } },
+        { "count": 1 },
+        { "advance": 150 },
+        { "animation": { "playState": "finished", "pending": false, "startTime": 10, "currentTime": 200 } },
+        { "count": 0 }
+      ]
+    },
+    {
+      "id": "element-animate-with-options",
+      "html": "<!doctype html><p id=p>text</p>",
+      "steps": [
+        {
+          "animate": {
+            "selector": "#p",
+            "keyframes": [
+              { "properties": { "margin-left": "0px", "--mark": "a" } },
+              { "offset": 0.25, "easing": "steps(2)", "properties": { "margin-left": "100px" } },
+              { "properties": { "margin-left": "200px" } }
+            ],
+            "options": { "id": "slide", "duration": 100, "delay": 20, "iterations": 2, "direction": "alternate", "fill": "both", "easing": "linear" }
+          }
+        },
+        { "keyframes": [[null, 0, "linear", 2], [0.25, 0.25, "steps(2)", 1], [null, 1, "linear", 1]] },
+        { "timing": { "delay": 20, "iterations": 2, "duration": 100, "direction": "alternate", "fill": "both", "easing": "linear", "endTime": 220, "activeDuration": 200 } },
+        { "advance": 10 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "0px" } },
+        { "advance": 70 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "100px" } },
+        { "advance": 100 },
+        { "timing": { "localTime": 180, "progress": 0.4, "currentIteration": 1 } },
+        { "advance": 100 },
+        { "style": { "selector": "#p", "property": "margin-left", "is": "0px" } }
+      ]
+    },
+    {
+      "id": "properties-of-a-build-switch-animate",
+      "html": "<!doctype html><p id=p>text</p>",
+      "steps": [
+        {
+          "animate": {
+            "selector": "#p",
+            "keyframes": [
+              { "properties": { "line-height": "20px", "font-variation-settings": "\"wght\" 200" } },
+              { "properties": { "line-height": "40px", "font-variation-settings": "\"wght\" 600" } }
+            ],
+            "duration": 100
+          }
+        },
+        { "advance": 25 },
+        { "style": { "selector": "#p", "property": "line-height", "is": "25px" } },
+        { "style": { "selector": "#p", "property": "font-variation-settings", "is": "\"wght\" 300" } }
+      ]
+    },
+    {
+      "id": "an-animation-is-controlled",
+      "html": "<!doctype html><p id=p>text</p>",
+      "steps": [
+        { "animate": { "selector": "#p", "keyframes": [{ "properties": { "opacity": "0" } }, { "properties": { "opacity": "1" } }], "duration": 100 } },
+        { "advance": 20 },
+        { "call": "pause" },
+        { "advance": 20 },
+        { "advance": 20 },
+        { "animation": { "playState": "paused", "pending": false, "startTime": null, "currentTime": 20 } },
+        { "currentTime": 60 },
+        { "style": { "selector": "#p", "property": "opacity", "is": "0.6" } },
+        { "call": "reverse" },
+        { "advance": 10 },
+        { "style": { "selector": "#p", "property": "opacity", "is": "0.5" } },
+        { "call": "cancel" },
+        { "animation": { "playState": "idle", "pending": false, "startTime": null, "currentTime": null } },
+        { "style": { "selector": "#p", "property": "opacity", "is": "1" } }
+      ]
+    },
+    {
+      "id": "an-animated-size-changes-the-geometry",
+      "html": "<!doctype html><style>body { margin: 0 } div { height: 10px }</style><div id=a></div>",
+      "engines": ["Style", "Layout", "Animations"],
+      "steps": [
+        { "animate": { "selector": "#a", "keyframes": [{ "properties": { "width": "100px" } }, { "properties": { "width": "200px" } }], "duration": 100 } },
+        { "advance": 50 },
+        { "width": { "selector": "#a", "is": 150 } }
+      ]
+    },
+    {
+      "id": "without-the-animations-engine-the-error-says-what-to-add",
+      "html": "<!doctype html><p id=p>text</p>",
+      "engines": ["Style"],
+      "steps": [
+        { "fails": { "what": "animate", "selector": "#p", "name": "NotSupportedError", "says": ["the Animations engine", "MARGEN_ENGINE_ANIMATIONS"] } },
+        { "fails": { "what": "getAnimations", "selector": "#p", "name": "NotSupportedError", "says": ["the Animations engine", "MARGEN_ENGINE_ANIMATIONS"] } },
+        { "fails": { "what": "advance", "name": "NotSupportedError", "says": ["the Animations engine", "MARGEN_ENGINE_ANIMATIONS"] } }
+      ]
+    },
+    {
+      "id": "a-keyframe-out-of-order-is-a-type-error",
+      "html": "<!doctype html><p id=p>text</p>",
+      "steps": [
+        { "fails": { "what": "animate", "selector": "#p", "keyframes": [{ "offset": 0.5, "properties": {} }, { "offset": 0.2, "properties": {} }], "name": "TypeError", "says": [] } }
+      ]
+    }
+  ]
+}

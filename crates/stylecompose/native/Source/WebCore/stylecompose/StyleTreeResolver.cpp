@@ -97,7 +97,7 @@ TreeResolver::TreeResolver(Document& document, std::unique_ptr<Update> update)
     : m_document(document)
     , m_session(document, m_treeResolutionState.anchorPositionedStates)
     , m_update(WTF::move(update))
-    , m_runsAnimations(&DOMLayerRegistry::animation() == &DocumentAnimationLayer::singleton())
+    , m_runsAnimations(&DOMLayerRegistry::animation() == &DocumentAnimationLayer::singleton() && DocumentAnimationExtension::runsAnimations(document))
 {
 }
 

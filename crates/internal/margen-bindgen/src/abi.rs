@@ -155,7 +155,7 @@ pub fn supported(t: &Ty, out: bool) -> Result<(), Skip> {
             Ty::Sequence(_) => no(format!("nested sequence {t}")),
             Ty::Nullable(x) if x.is_plain() => no(format!("sequence of nullable numbers {t}")),
             Ty::Nullable(x) if !matches!(**x, Ty::Interface(_)) => no(format!("sequence of nullable values {t}")),
-            Ty::Dictionary(_) | Ty::Union(_) if out => no(format!("returned sequence of {e}")),
+            Ty::Union(_) if out => no(format!("returned sequence of {e}")),
             Ty::Callback(_) | Ty::CallbackInterface(_) => no(format!("sequence of callbacks {t}")),
             x => supported(x, out),
         },

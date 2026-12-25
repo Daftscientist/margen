@@ -21,7 +21,7 @@ Change the page and ask again. Margen lays it out anew only when something chang
 
 {{program measure-error}}
 
-A page with flex or grid throws a `NotSupportedError` that names the element. So does one with form controls, or a picture without a size. Blocks, text, floats, positioned boxes and tables work.
+A page with flex or grid throws a `NotSupportedError` that names the element. So does one with form controls, or a picture without a size. Blocks, text, floats, positioned boxes and tables work, but [a few pages stop the program](https://github.com/Daftscientist/margen/blob/main/docs/KNOWN-ISSUES.md) (KI-72).
 
 ## What is not there yet
 

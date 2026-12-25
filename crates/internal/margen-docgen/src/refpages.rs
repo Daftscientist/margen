@@ -119,6 +119,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
             // Python takes a set of settings as arguments of the call: each is a field of the dictionary.
             let field = || member?.functions.iter().flat_map(|f| &f.params).find_map(|q| match q.ty.inner() {
                 Ty::Dictionary(d) => docs.words.field(d, &key),
+                Ty::Union(u) => u.members.iter().find_map(|t| if let Ty::Dictionary(d) = t.inner() { docs.words.field(d, &key) } else { None }),
                 _ => None,
             });
             let words = docs.words.param_in(lang, interface, web, &key).or_else(field).unwrap_or_default().to_string();
@@ -160,6 +161,7 @@ fn member_doc(docs: &Docs, lang: Lang, interface: &str, web: &str, declarations:
             (_, Some(Failure::Broken)) => Some(BROKEN),
             (Engine::Style, None) => Some("Needs the style engine"),
             (Engine::Layout, None) => Some("Needs the layout engine"),
+            (Engine::Animations, None) => Some("Needs the animations engine"),
             (Engine::None, None) => None,
         },
         import: Some(first.home.replace("margen::", "")).filter(|h| !h.is_empty()).map(|h| format!("use margen::{h};")),

@@ -1,23 +1,6 @@
 # Expected results of the script tests in css/compositing/ (scripts/verify/wpt_script_baseline.py has the format).
 inheritance.html	6/6	1ewD8OeCB-cqFQfyV6iitBl1
-isolation/animation/isolation-no-interpolation.html	25/42	-N7t69zT7z-m8g0i8jB09Ebl9KupB-_kCCg1FqtaNTMTOfYFOxBxTVRfWarVX5yFXRWMdSM1hepqj50jlc1plp5JqWSAqd1NwW-j
-	F	CSS Animations: property…be [isolate]~g4Ar
-	F	CSS Animations: property…be [isolate]~jSUV
-	F	CSS Animations: property…be [isolate]~rV80
-	F	CSS Animations: property…be [isolate]~skFc
-	F	CSS Transitions with tra…be [initial]~22Rf
-	F	CSS Transitions with tra…be [initial]~4ESr
-	F	CSS Transitions with tra…be [initial]~L_LN
-	F	CSS Transitions with tra…be [initial]~RS0c
-	F	CSS Transitions with tra…be [initial]~Xn2v
-	F	CSS Transitions with tra…be [initial]~kh7Z
-	F	Web Animations: property…be [initial]~DjUd
-	F	Web Animations: property…be [initial]~bawx
-	F	Web Animations: property…be [initial]~gxWy
-	F	Web Animations: property…be [isolate]~25YC
-	F	Web Animations: property…be [isolate]~QZc3
-	F	Web Animations: property…be [isolate]~VcE9
-	F	Web Animations: property…be [isolate]~Xoas
+isolation/animation/isolation-no-interpolation.html	42/42	-N7t22Rf25YC4ESr69zT7z-m8g0i8jB09Ebl9KupB-_kCCg1DjUdFqtaL_LNNTMTOfYFOxBxQZc3RS0cTVRfVcE9WarVX5yFXRWMXn2vXoasbawxdSM1g4ArgxWyhepqj50jjSUVkh7Zlc1plp5JqWSAqd1NrV80skFcwW-j
 mix-blend-mode/mix-blend-mode-creates-stacking-context.html	0/1	4jVm
 mix-blend-mode/mix-blend-mode-parsing.html	17/17	-RXw-o6_3Pem6bDF6tOF85fpBraJU_ohVatwWVN3Xpx9a_0sbs1jhZPitPFnueLOyBIV
 parsing/background-blend-mode-computed-multiple.html	7/7	68CMKpwRXwPCZVyJhRPCimjQk52b

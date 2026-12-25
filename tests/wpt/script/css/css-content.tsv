@@ -1,24 +1,7 @@
 # Expected results of the script tests in css/css-content/ (scripts/verify/wpt_script_baseline.py has the format).
 computed-value.html	1/1	Do8N
-content-animation.html	0/1	ya0e
-content-no-interpolation.html	25/42	63QeB0tPBeB8CU8nJzkpQyVqRv2VSI7cS_X0SqMrVOpwYNA6YU3FaiqEajzuhYLihgJck4RFkjw5lsVHnfqinhdfoumrqJ3kue2e
-	F	CSS Animations: property…uld be ["b"]~-pRU
-	F	CSS Animations: property…uld be ["b"]~OkRp
-	F	CSS Animations: property…uld be ["b"]~Qq7G
-	F	CSS Animations: property…uld be ["b"]~mbnV
-	F	CSS Transitions with tra…be [initial]~DDOv
-	F	CSS Transitions with tra…be [initial]~Nkaz
-	F	CSS Transitions with tra…be [initial]~S2JJ
-	F	CSS Transitions with tra…be [initial]~dMWN
-	F	CSS Transitions with tra…be [initial]~qPXw
-	F	CSS Transitions with tra…be [initial]~uuCm
-	F	Web Animations: property…be [initial]~HDwW
-	F	Web Animations: property…be [initial]~Kr6j
-	F	Web Animations: property…be [initial]~UAeU
-	F	Web Animations: property…uld be ["b"]~03q4
-	F	Web Animations: property…uld be ["b"]~6VMM
-	F	Web Animations: property…uld be ["b"]~APAd
-	F	Web Animations: property…uld be ["b"]~QDxh
+content-animation.html	1/1	ya0e
+content-no-interpolation.html	42/42	-pRU03q463Qe6VMMAPAdB0tPBeB8CU8nDDOvHDwWJzkpKr6jNkazOkRpQDxhQq7GQyVqRv2VS2JJSI7cS_X0SqMrUAeUVOpwYNA6YU3FaiqEajzudMWNhYLihgJck4RFkjw5lsVHmbnVnfqinhdfoumrqJ3kqPXwue2euuCm
 element-replacement-dynamic-002.html	1/1	hpFV
 inheritance.html	2/6	U5wif0WG
 	F	Property bookmark-level does not inherit

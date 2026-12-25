@@ -2551,3 +2551,32 @@ Considered for Bun:
 - Following the draft for `-webkit-line-clamp` too. Rejected for now: it takes four passing LayoutTests away, and changes what pages see in every WebKit browser.
 
 **Result.** 32,419 of 35,268 web-platform-tests pass, 32,165 before. The groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+
+## 2026-12-24, the Window runs Animations: a clock the program moves (window-animations)
+
+**Status.** Accepted. A `Window` with `engines=[Style(), Animations()]` runs CSS animations, CSS transitions and the Web Animations API, in Rust, C, C++, Python and Bun.
+
+**Context.** `animtimeline` ran animations on documents of the crates since 2026-12-18, for Rust programs only. The `Window` left the engine out, so 46,241 script tests of the web-platform-tests failed, and no other language had `element.animate()`.
+
+**Decision.**
+
+- **`Animations` is an engine in the window's list, and it needs `Style`.** Without it nothing changes for a program: styles show their end at once, and the members that would need it fail with `NotSupportedError`, which says what to add.
+- **Only `Window.advance(ms)` moves the clock.** There is no timer, no thread and no wall clock, so the same calls give the same values on every machine. The clock starts at 0 and does not go back. One call is one frame, however long it is, as when a browser misses frames.
+- **`advance` makes two frames when it moves the time: one at the current time, then one at the new time.** What the program did since the last call belongs to the time it did it. With one frame only, a transition would start at the end of the step, and `advance(500)` would show its start. `advance(0)` makes the first frame alone.
+- **A listener that `advance` calls may not call `advance`.** The step is not finished then. It gets `InvalidStateError`.
+- **The web's own API is compiled, not a second one.** The `web_animations` group of the C interface is generated from WebKit's IDL files and compiled by `animtimeline`. Some members are written there for a script engine: keyframes as any object, times as CSS Typed OM values. For those `margen-bindgen` reads an IDL file of Margen's own, with a form every language can pass, and `AnimationsForHosts.cpp` does what WebKit's script bindings do with the argument. In C, C++ and Rust keyframes are a list; Python and Bun take the web's two forms and make the list.
+- **`ready` and `finished` are made by the packages of Python and Bun.** Both follow from the animation's state, which changes only while a call runs, so the packages settle them after each such call and the engine needs no promises. Rust, C and C++ ask for `pending` and `playState`, or listen for the events.
+- **With `Layout` in the window too, an animated value counts as a change of the document's styles.** So geometry follows an animated size. A window without `Layout` restyles only the target of the animation.
+- **A frame resolves the styles of the whole document.** Without a render tree nothing else asks for all of them, and a transition starts only when the style of its element is worked out. Between frames only the styles that are asked for are resolved.
+- **Hiding an element ends the animations inside it.** In a browser the render tree's teardown does that. Here the walk over the styles does it where it stops, at `display: none`.
+- **A `Window` turns on the same CSS features as the whole engine.** It had WebKit's defaults, which leave out finished properties such as `corner-shape`, so a style sheet meant something else in a window.
+- **The script tests run in a window with all three engines**, and a frame of the test layer moves the clock and then calls the functions given to `requestAnimationFrame`, in a browser's order.
+
+**Alternatives.**
+
+- A clock that runs by itself, with a thread. Rejected: results would depend on the machine, and the crates have no threads or timers of their own.
+- One frame per call. Rejected for the reason above.
+- An API of our own for the bindings (`animate(keyframes, timing)` on the window). Rejected: programs would have to learn it, and the web's tests could not check it.
+- Promises in the C interface now. Not done: it needs completions that a program can wait for ([BINDINGS.md](BINDINGS.md#14-promise-returning-members)), and an animation does not need them.
+
+**Limits** are in [STUBS.md](STUBS.md#the-animations-engine-on-the-window-2026-12-24).
