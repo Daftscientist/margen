@@ -185,7 +185,9 @@ void BoxTreeUpdater::adjustStyleIfNeeded(const RenderElement& renderer, Style::C
         }
 
         if (is<RenderBlock>(renderer)) {
-            if (styleToAdjust.display() == Style::DisplayType::InlineFlow)
+            // Form controls and fieldsets are blocks with any display type. With an inline one they are one opaque box on the line.
+            auto display = styleToAdjust.display();
+            if (display == Style::DisplayType::InlineFlow || display == Style::DisplayType::InlineRuby || display == Style::DisplayType::RubyBase)
                 styleToAdjust.setDisplay(Style::DisplayType::InlineFlowRoot);
 
             if (renderer.isAnonymousBlock()) {
@@ -203,7 +205,7 @@ void BoxTreeUpdater::adjustStyleIfNeeded(const RenderElement& renderer, Style::C
             auto isSupportedInlineDisplay = [&] {
                 auto display = styleToAdjust.display();
                 if (display == Style::DisplayType::RubyBase || display == Style::DisplayType::RubyText)
-                    return renderInline->parent()->style().display() == Style::DisplayType::InlineRuby;
+                    return is<RenderInline>(*renderInline->parent()) && renderInline->parent()->style().display() == Style::DisplayType::InlineRuby;
                 if (is<RenderSVGInline>(*renderInline))
                     return display == Style::DisplayType::InlineFlow;
                 return display.isInlineType();

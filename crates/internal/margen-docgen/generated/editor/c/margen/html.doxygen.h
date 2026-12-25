@@ -4769,7 +4769,9 @@ margen_status margen_html_element_set_autocapitalize(margen_html_element* self, 
  * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
  * elements.
  *
- * Not finished: it answers without the layout, also in a window with the Layout engine.
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
  *
  * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
  *
@@ -4810,7 +4812,9 @@ margen_string margen_html_element_inner_text(margen_html_element* self);
  * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
  * elements.
  *
- * Not finished: it answers without the layout, also in a window with the Layout engine.
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
  *
  * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
  *
@@ -5229,7 +5233,9 @@ margen_status margen_html_element_set_popover(margen_html_element* self, margen_
  * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
  * text.
  *
- * Not finished: it answers without the layout, also in a window with the Layout engine.
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5266,7 +5272,9 @@ margen_string margen_html_element_outer_text(margen_html_element* self);
  * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
  * text.
  *
- * Not finished: it answers without the layout, also in a window with the Layout engine.
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *

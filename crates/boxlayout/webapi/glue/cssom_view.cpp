@@ -1576,7 +1576,8 @@ MARGEN_API margen_status margen_document_caret_position_from_point(margen_docume
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
     WebCore::CaretPositionFromPointOptions v_3;
     if (auto s = dictFromC(options, v_3)) return s;
-    if (auto s = needsHitTest(impl, "Document.caretPositionFromPoint"_s, x, y))
+    LayoutForCall layout(impl, "Document.caretPositionFromPoint"_s, x, y);
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -1616,7 +1617,8 @@ MARGEN_API margen_status margen_element_check_visibility(margen_element* self, c
     auto& impl = fromHandle<margen_element>(self);
     WebCore::CheckVisibilityOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
-    if (auto s = needsRenderTree(impl.document(), "Element.checkVisibility"_s, "the Layout engine does not answer visibility checks"_s))
+    LayoutForCall layout { impl.document(), "Element.checkVisibility"_s, LayoutForCall::Source::RenderTree };
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -1930,7 +1932,8 @@ MARGEN_API margen_status margen_html_image_element_x(margen_html_image_element* 
     MARGEN_ON_DOCUMENT_THREAD(margen_html_image_element_x, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_image_element>(self);
-    if (auto s = needsRenderTree(impl.document(), "HTMLImageElement.x"_s, "the Layout engine does not answer the position of an image; use getBoundingClientRect()"_s))
+    LayoutForCall layout { impl.document(), "HTMLImageElement.x"_s, LayoutForCall::Source::RenderTree };
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -1942,7 +1945,8 @@ MARGEN_API margen_status margen_html_image_element_y(margen_html_image_element* 
     MARGEN_ON_DOCUMENT_THREAD(margen_html_image_element_y, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_image_element>(self);
-    if (auto s = needsRenderTree(impl.document(), "HTMLImageElement.y"_s, "the Layout engine does not answer the position of an image; use getBoundingClientRect()"_s))
+    LayoutForCall layout { impl.document(), "HTMLImageElement.y"_s, LayoutForCall::Source::RenderTree };
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -1954,7 +1958,8 @@ MARGEN_API margen_status margen_range_get_client_rects(margen_range* self, marge
     MARGEN_ON_DOCUMENT_THREAD(margen_range_get_client_rects, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_range>(self);
-    if (auto s = needsRenderTree(impl.startContainer().document(), "Range.getClientRects"_s, "the Layout engine does not answer the rectangles of a range"_s))
+    LayoutForCall layout { impl.startContainer().document(), "Range.getClientRects"_s, LayoutForCall::Source::RenderTree };
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -1966,7 +1971,8 @@ MARGEN_API margen_status margen_range_get_bounding_client_rect(margen_range* sel
     MARGEN_ON_DOCUMENT_THREAD(margen_range_get_bounding_client_rect, self, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_range>(self);
-    if (auto s = needsRenderTree(impl.startContainer().document(), "Range.getBoundingClientRect"_s, "the Layout engine does not answer the rectangles of a range"_s))
+    LayoutForCall layout { impl.startContainer().document(), "Range.getBoundingClientRect"_s, LayoutForCall::Source::RenderTree };
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
