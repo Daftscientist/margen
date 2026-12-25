@@ -179,6 +179,8 @@ template<> struct HSLModel<float> {
     } };
     static constexpr bool isInvertible = false;
     static constexpr auto coordinateSystem = ColorSpaceCoordinateSystem::CylindricalPolar;
+    // The hue is powerless in a color that is this close to gray: https://drafts.csswg.org/css-color-4/#powerless
+    static constexpr bool isAchromatic(const ColorComponents<float, 4>& color) { return color[1] <= 0.001f; }
 };
 
 template<typename ColorType> struct ExposedColorType<ColorType, HSLModel<typename ColorType::ComponentType>> : ColorType {
@@ -205,6 +207,8 @@ template<> struct HWBModel<float> {
     } };
     static constexpr bool isInvertible = false;
     static constexpr auto coordinateSystem = ColorSpaceCoordinateSystem::CylindricalPolar;
+    // The hue is powerless in a color that is this close to gray: https://drafts.csswg.org/css-color-4/#powerless
+    static constexpr bool isAchromatic(const ColorComponents<float, 4>& color) { return color[1] + color[2] >= 99.999f; }
 };
 
 template<typename ColorType> struct ExposedColorType<ColorType, HWBModel<typename ColorType::ComponentType>> : ColorType {
@@ -231,8 +235,6 @@ template<> struct LabModel<float> {
     } };
     static constexpr bool isInvertible = false;
     static constexpr auto coordinateSystem = ColorSpaceCoordinateSystem::RectangularOrthogonal;
-    // `achromaticEpsilon` is based on the value from color-js and derived from "reference extent" / 100000.
-    static constexpr auto achromaticEpsilon = 250.0 / 100000.0;
 };
 
 template<typename ColorType> struct ExposedColorType<ColorType, LabModel<typename ColorType::ComponentType>> : ColorType {
@@ -259,6 +261,8 @@ template<> struct LCHModel<float> {
     } };
     static constexpr bool isInvertible = false;
     static constexpr auto coordinateSystem = ColorSpaceCoordinateSystem::CylindricalPolar;
+    // The hue is powerless in a color that is this close to gray: https://drafts.csswg.org/css-color-4/#powerless
+    static constexpr bool isAchromatic(const ColorComponents<float, 4>& color) { return color[1] <= 0.0015f; }
 };
 
 template<typename ColorType> struct ExposedColorType<ColorType, LCHModel<typename ColorType::ComponentType>> : ColorType {
@@ -285,8 +289,6 @@ template<> struct OKLabModel<float> {
     } };
     static constexpr bool isInvertible = false;
     static constexpr auto coordinateSystem = ColorSpaceCoordinateSystem::RectangularOrthogonal;
-    // `achromaticEpsilon` is based on the value from color-js and derived from "reference extent" / 100000.
-    static constexpr auto achromaticEpsilon = 0.8 / 100000.0;
 };
 
 template<typename ColorType> struct ExposedColorType<ColorType, OKLabModel<typename ColorType::ComponentType>> : ColorType {
@@ -313,6 +315,8 @@ template<> struct OKLCHModel<float> {
     } };
     static constexpr bool isInvertible = false;
     static constexpr auto coordinateSystem = ColorSpaceCoordinateSystem::CylindricalPolar;
+    // The hue is powerless in a color that is this close to gray: https://drafts.csswg.org/css-color-4/#powerless
+    static constexpr bool isAchromatic(const ColorComponents<float, 4>& color) { return color[1] <= 0.000004f; }
 };
 
 template<typename ColorType> struct ExposedColorType<ColorType, OKLCHModel<typename ColorType::ComponentType>> : ColorType {

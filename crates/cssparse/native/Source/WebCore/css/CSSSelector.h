@@ -155,6 +155,10 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
     const AtomString& value() const LIFETIME_BOUND;
     const AtomString& serializingValue() const LIFETIME_BOUND;
     const QualifiedName& attribute() const LIFETIME_BOUND;
+    // Whether the name in `::view-transition-group(\*)` and its relatives was written with the backslash: the element whose
+    // name is "*". Without the backslash it is the universal selector. stringList() has "*" for both.
+    bool nameIsEscapedStar() const { return argument() == starAtom(); }
+
     const AtomString& argument() const LIFETIME_BOUND { return m_hasRareData ? m_data.rareData->argument : nullAtom(); }
     AttributeMatchType attributeMatchType() const;
     const FixedVector<int>* integerList() const LIFETIME_BOUND { return m_hasRareData ? std::get_if<FixedVector<int>>(&m_data.rareData->argumentList) : nullptr; }
@@ -258,7 +262,7 @@ private:
         int a { 0 }; // Used for :nth-*
         int b { 0 }; // Used for :nth-*
         QualifiedName attribute; // used for attribute selector
-        AtomString argument; // Used for :contains and :nth-*
+        AtomString argument; // Used for :contains and :nth-*, and to mark an escaped star (see nameIsEscapedStar())
         Variant<std::monostate, FixedVector<int>, FixedVector<AtomString>, FixedVector<PossiblyQuotedIdentifier>> argumentList; // Used for :heading (int), :active-view-transition-type/::highlight/::view-transition-*/::part (AtomString), :lang (PossiblyQuotedIdentifier)
         std::unique_ptr<CSSSelectorList> selectorList; // Used for :is(), :matches(), and :not().
 

@@ -31,6 +31,7 @@
 #include "CSSPropertyParserConsumer+Animations.h"
 #include "CSSSerializationContext.h"
 #include "CSSStyleProperties.h"
+#include "CSSStyleSheet.h"
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
 #include "StylePropertiesInlines.h"
@@ -67,6 +68,15 @@ CSSStyleProperties& CSSKeyframeRule::style()
     if (!m_propertiesCSSOMWrapper)
         m_propertiesCSSOMWrapper = StyleRuleCSSStyleProperties::create(protect(m_keyframe->mutableProperties()), *this);
     return *m_propertiesCSSOMWrapper;
+}
+
+// https://drafts.csswg.org/css-animations/#dom-csskeyframerule-keytext
+ExceptionOr<void> CSSKeyframeRule::setKeyText(const String& text)
+{
+    CSSStyleSheet::RuleMutationScope mutationScope(this);
+    if (!m_keyframe->setKeyText(text))
+        return Exception { ExceptionCode::SyntaxError, makeString('\'', text, "' is not a valid keyframe selector"_s) };
+    return { };
 }
 
 void CSSKeyframeRule::reattach(StyleRuleBase&)

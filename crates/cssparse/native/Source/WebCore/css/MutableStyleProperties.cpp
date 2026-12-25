@@ -261,11 +261,8 @@ bool MutableStyleProperties::addParsedProperties(const ParsedPropertyVector& pro
 
 bool MutableStyleProperties::addParsedProperty(const CSSProperty& property)
 {
-    if (property.id() == CSSPropertyCustom) {
-        if ((property.value() && !customPropertyIsImportant(downcast<CSSCustomPropertyValue>(*property.value()).name())) || property.isImportant())
-            return setProperty(property);
-        return false;
-    }
+    // An important declaration is replaced too: when a list is parsed, CSSParser has already kept only the one that wins.
+    // https://drafts.csswg.org/cssom/#set-a-css-declaration
     return setProperty(property);
 }
 

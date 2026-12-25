@@ -62,7 +62,12 @@ struct ConvertToColor<Descriptor, CSSColorFunctionForm::Absolute> {
             if constexpr (Descriptor::syntax == CSSColorFunctionSyntax::Modern) {
                 if (color.unresolved().anyComponentIsNone()) {
                     // If any component uses "none", we store the value as is to allow for storage of the special value as NaN.
-                    return { color, Descriptor::flagsForAbsolute };
+                    // The legacy syntax cannot say `none`, so `rgb()` is serialized as `color(srgb ...)`, as `hsl()` and `hwb()`
+                    // keep their own names: https://drafts.csswg.org/css-color-4/#serializing-sRGB-values
+                    if constexpr (std::is_same_v<GetColorType<Descriptor>, SRGBA<float>>)
+                        return { color, Descriptor::flagsForAbsolute | Color::Flags::UseColorFunctionSerialization };
+                    else
+                        return { color, Descriptor::flagsForAbsolute };
                 }
             }
 

@@ -167,11 +167,12 @@ CSSPrimitiveValue::~CSSPrimitiveValue()
 
 static CSSPrimitiveValue* valueFromPool(std::span<AlignedStorage<CSSPrimitiveValue>> pool, double value)
 {
-    // Casting to a signed integer first since casting a negative floating point value to an unsigned
-    // integer is undefined behavior.
-    unsigned poolIndex = static_cast<unsigned>(static_cast<int>(value));
+    // Casting a floating point value that the integer type cannot hold is undefined behavior.
+    if (!(value >= 0 && value < pool.size()))
+        return nullptr;
+    unsigned poolIndex = static_cast<unsigned>(value);
     double roundTripValue = poolIndex;
-    if (equalSpans(asByteSpan(value), asByteSpan(roundTripValue)) && poolIndex < pool.size())
+    if (equalSpans(asByteSpan(value), asByteSpan(roundTripValue))) // Not for -0, or for a fraction.
         return pool[poolIndex].get();
     return nullptr;
 }

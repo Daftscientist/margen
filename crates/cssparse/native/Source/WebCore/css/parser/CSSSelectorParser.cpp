@@ -245,8 +245,10 @@ MutableCSSSelectorList CSSSelectorParser::consumeForgivingSelectorList(CSSParser
         // Range is not over and next token is not a comma (means there is more to this selector) so this selector is unknown.
         // Consume until next comma and add the full range as an unknown selector to the selector list.
         if ((!range.atEnd() && range.peek().type() != CommaToken) || !selector) {
+            // The selector may have ended inside a block, whose commas are not those of the list: ":is(:unknown(a, b))".
+            range = initialRange;
             while (!range.atEnd() && range.peek().type() != CommaToken)
-                range.consume();
+                range.consumeComponentValue();
             if (!m_disableForgivingParsing)
                 selectorList.append(unknownSelector());
             else if (!initialRange.rangeUntil(range).atEnd()) {
@@ -607,6 +609,7 @@ static bool isTreeAbidingPseudoElement(const MutableCSSSelector& simpleSelector)
     case CSSSelector::PseudoElement::After:
     case CSSSelector::PseudoElement::Marker:
     case CSSSelector::PseudoElement::Backdrop:
+    case CSSSelector::PseudoElement::Checkmark:
     case CSSSelector::PseudoElement::Picker:
     case CSSSelector::PseudoElement::PickerIcon:
         return true;
@@ -623,7 +626,7 @@ static bool isSimpleSelectorValidAfterPseudoElement(const MutableCSSSelector& si
 {
     if (compoundPseudoElement.pseudoElement() == CSSSelector::PseudoElement::Picker
         || (compoundPseudoElement.pseudoElement() == CSSSelector::PseudoElement::UserAgentPart && compoundPseudoElement.value() == UserAgentParts::detailsContent())) {
-        if (simpleSelector.match() == CSSSelector::Match::PseudoElement)
+        if (simpleSelector.match() == CSSSelector::Match::PseudoElement && simpleSelector.pseudoElement() != CSSSelector::PseudoElement::Part)
             return true;
     }
     if (compoundPseudoElement.pseudoElement() == CSSSelector::PseudoElement::Part) {
@@ -636,6 +639,10 @@ static bool isSimpleSelectorValidAfterPseudoElement(const MutableCSSSelector& si
     }
     if (simpleSelector.match() != CSSSelector::Match::PseudoClass)
         return false;
+    // ::details-content is an element-backed pseudo-element, which has a language of its own.
+    if (compoundPseudoElement.pseudoElement() == CSSSelector::PseudoElement::UserAgentPart && compoundPseudoElement.value() == UserAgentParts::detailsContent()
+        && simpleSelector.pseudoClass() == CSSSelector::PseudoClass::Lang)
+        return true;
 
     return isPseudoClassValidAfterPseudoElement(simpleSelector.pseudoClass(), compoundPseudoElement.pseudoElement());
 }
@@ -801,8 +808,6 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumeClass(CSSParserTok
         return nullptr;
 
     auto selector = makeUnique<MutableCSSSelector>();
-    selector->setMatch(CSSSelector::Match::Class);
-
     auto token = range.consume();
 
     // https://drafts.csswg.org/selectors-5/#class-prefix: an identifier that ends with a hyphen and is immediately
@@ -811,8 +816,12 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumeClass(CSSParserTok
     if (token.value().endsWith('-') && range.peek().type() == DelimiterToken && range.peek().delimiter() == '*') {
         range.consume();
         selector->setMatch(CSSSelector::Match::ClassPrefix);
+        // Quirks mode does not change the case of a prefix.
+        selector->setValue(token.value().toAtomString());
+        return selector;
     }
 
+    selector->setMatch(CSSSelector::Match::Class);
     selector->setValue(token.value().toAtomString(), m_context.mode == HTMLQuirksMode);
 
     return selector;
@@ -1121,9 +1130,11 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumePseudo(CSSParserTo
             // Parse name or explicit universal selector.
             if (nameAndClasses.isEmpty()) {
                 const auto& ident = block.consume();
-                if (ident.type() == IdentToken && isValidCustomIdentifier(ident.id()))
+                if (ident.type() == IdentToken && isValidCustomIdentifier(ident.id())) {
                     nameAndClasses.append(ident.value().toAtomString());
-                else if (ident.type() == DelimiterToken && ident.delimiter() == '*')
+                    if (nameAndClasses.first() == starAtom())
+                        selector->setArgument(starAtom()); // See CSSSelector::nameIsEscapedStar().
+                } else if (ident.type() == DelimiterToken && ident.delimiter() == '*')
                     nameAndClasses.append(starAtom());
                 else
                     return nullptr;

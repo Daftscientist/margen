@@ -605,10 +605,33 @@ bool consumeKeyframeDescriptor(CSSParserTokenRange& range, const CSSParserContex
     }
 }
 
+// Whether a property has a meaning in the page context: https://drafts.csswg.org/css-page-3/#page-property-list
+// The list there names what applies. This one names the properties about how a box takes part in the layout of a document,
+// which a page box does not. So newer properties of the listed kinds (backgrounds, borders, fonts, text) are not refused.
+static bool appliesToPageBox(CSSPropertyID property)
+{
+    switch (property) {
+    case CSSPropertyPage:
+    case CSSPropertyClear:
+    case CSSPropertyDisplay:
+    case CSSPropertyFloat:
+    case CSSPropertyPosition:
+    case CSSPropertyTransform:
+    case CSSPropertyTransformBox:
+    case CSSPropertyTransformOrigin:
+    case CSSPropertyTransformStyle:
+    case CSSPropertyTranslate:
+    case CSSPropertyRotate:
+    case CSSPropertyScale:
+        return false;
+    default:
+        return true;
+    }
+}
+
 bool consumePageDescriptor(CSSParserTokenRange& range, const CSSParserContext& context, CSSPropertyID property, IsImportant important, CSS::PropertyParserResult& result)
 {
-    // Does not apply in @page per-spec.
-    if (property == CSSPropertyPage)
+    if (!appliesToPageBox(property))
         return false;
 
     // In a style rule `size` is a shorthand of width and height; here it is the descriptor for the page box.

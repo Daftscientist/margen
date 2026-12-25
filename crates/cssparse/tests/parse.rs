@@ -753,3 +753,96 @@ fn component_values() {
     assert_eq!(show(&colour), "rgba<1,_2,_3,_0.5>");
     assert_eq!(parse_value_components("color", "12px"), None);
 }
+
+#[test]
+fn a_view_transition_name_can_be_an_escaped_star() {
+    assert_eq!(parse_selector_list("::view-transition-group(*)").as_deref(), Some("::view-transition-group(*)"));
+    assert_eq!(parse_selector_list(r"::view-transition-group(\*)").as_deref(), Some(r"::view-transition-group(\*)"));
+    assert_eq!(parse_selector_list(r"::view-transition-group(*.\*)").as_deref(), Some(r"::view-transition-group(*.\*)"));
+}
+
+/// What a forgiving list does not know is kept up to the next comma of the list, not up to a comma inside a function.
+#[test]
+fn forgiving_selector_lists_keep_unknown_functions_whole() {
+    assert_eq!(parse_selector_list(":is(:unknown(a, b), .c)").as_deref(), Some(":is(:unknown(a, b), .c)"));
+}
+
+#[test]
+fn background_leaves_out_initial_components() {
+    assert_serializes(
+        "background",
+        &[
+            ("none", "none"),
+            ("0% 0% / auto repeat scroll", "none"),
+            ("repeat red", "red"),
+            ("linear-gradient(red, blue), none", "linear-gradient(red, blue), none"),
+            ("0% 0% / contain", "0% 0% / contain"),
+            // An offset from an edge on one axis only: the other one is written with its edge too.
+            ("right 10px top 0%", "right 10px top 0%"),
+            ("left 0% bottom 20px", "left 0% bottom 20px"),
+            ("left 10px center", "left 10px center"),
+        ],
+    );
+}
+
+#[test]
+fn rotate_around_a_negative_axis_is_the_opposite_turn() {
+    assert_serializes(
+        "rotate",
+        &[
+            ("1 0 0 400grad", "x 400grad"),
+            ("-1 0 0 400grad", "x -400grad"),
+            ("0 -0.5 0 400grad", "y -400grad"),
+            ("0 0 -1 400grad", "-400grad"),
+            ("-1 0 1 45deg", "-1 0 1 45deg"),
+        ],
+    );
+}
+
+#[test]
+fn ellipse_takes_one_radius_for_both_directions() {
+    assert_serializes("clip-path", &[("ellipse(closest-side)", "ellipse()"), ("ellipse(10px 20px)", "ellipse(10px 20px)")]);
+    assert_rejects("clip-path", &["ellipse(1px 2px 3px)"]);
+}
+
+#[test]
+fn color_mix_percentages_above_100_leave_nothing_for_the_other_color() {
+    assert_serializes("color", &[("color-mix(in srgb, red 100%, blue)", "color-mix(in srgb, red 100%, blue)")]);
+}
+
+/// A shorthand is not used in a declaration list where a logical property stands between its longhands: which one wins
+/// depends on their order.
+#[test]
+fn a_shorthand_does_not_move_a_longhand_over_a_logical_property() {
+    let kept = "margin-left: 1px; margin-inline-start: 5px; margin-top: 1px; margin-right: 1px; margin-bottom: 1px;";
+    assert_eq!(parse_declarations(kept).as_deref(), Some(kept));
+    assert_eq!(
+        parse_declarations("margin-left: 1px; margin-top: 1px; margin-right: 1px; margin-bottom: 1px; margin-inline-start: 5px")
+            .as_deref(),
+        Some("margin: 1px; margin-inline-start: 5px;"),
+    );
+}
+
+#[test]
+fn the_font_shorthand_is_used_in_a_declaration_list() {
+    assert_eq!(parse_declarations("font: 16px serif").as_deref(), Some("font: 16px serif;"));
+}
+
+#[test]
+fn what_can_follow_a_pseudo_element() {
+    for valid in ["::details-content:lang(en)", "::details-content::before", "::slotted(*)::checkmark"] {
+        assert_eq!(parse_selector_list(valid).as_deref(), Some(valid), "{valid}");
+    }
+    assert_eq!(parse_selector_list("::details-content::part(a)"), None);
+}
+
+/// `grid-template` gives every row of areas a size, so a value with fewer sizes than rows has no shorthand.
+#[test]
+fn grid_template_needs_a_size_for_every_row_of_areas() {
+    let longhands = "grid-template-rows: auto; grid-template-columns: auto; grid-template-areas: \"a a\" \"b b\";";
+    assert_eq!(parse_declarations(longhands).as_deref(), Some(longhands));
+    assert_eq!(
+        parse_declarations("grid-template-rows: auto 1fr; grid-template-columns: auto; grid-template-areas: \"a\" \"b\"").as_deref(),
+        Some("grid-template: \"a\" \"b\" 1fr / auto;"),
+    );
+}

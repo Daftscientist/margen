@@ -772,13 +772,16 @@ static bool NODELETE canMatchHoverOrActiveInQuirksMode(const SelectorChecker::Lo
 
 // ".foo-*": whether one of the element's class names starts with the prefix. In quirks mode both sides are already
 // lowercase (the element's class names are case-folded and so is the selector's matching value).
+// ".foo-*" matches the class name "foo-bar": the separator is the whole run of hyphens, so neither "foo-" nor "foo--bar".
+// https://drafts.csswg.org/selectors-5/#class-prefix
 static inline bool hasClassNameWithPrefix(const Element& element, const AtomString& prefix)
 {
     if (!element.hasClass())
         return false;
     StringView prefixView { prefix };
     for (auto& className : element.classNames()) {
-        if (StringView { className }.startsWith(prefixView))
+        StringView nameView { className };
+        if (nameView.length() > prefixView.length() && nameView.startsWith(prefixView) && nameView[prefixView.length()] != '-')
             return true;
     }
     return false;
@@ -847,8 +850,12 @@ static bool canMatchFeaturelessHost(const CSSSelector& simpleSelector)
     case CSSSelector::PseudoClass::HasSlotted:
         // Only a slot matches, and a slot cannot be a shadow host.
         return false;
+    case CSSSelector::PseudoClass::NthChild:
+    case CSSSelector::PseudoClass::NthLastChild:
+        // Not among the pseudo-classes that can match a featureless element, with a selector list or without.
+        return false;
     default:
-        // :has() and :nth-child(... of S) are checked by what they do with the host.
+        // :has() is checked by what it does with the host.
         return true;
     }
 }
@@ -1526,7 +1533,8 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
 
             auto& list = *selector.stringList();
             auto& name = list.first();
-            if (name != starAtom() && name != requestedPseudoElement->nameOrPart)
+            bool isUniversal = name == starAtom() && !selector.nameIsEscapedStar();
+            if (!isUniversal && name != requestedPseudoElement->nameOrPart)
                 return false;
 
             if (list.size() == 1)

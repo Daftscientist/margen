@@ -327,6 +327,23 @@ RefPtr<CSSValue> consumeRotate(CSSParserTokenRange& range, CSS::PropertyParserSt
         auto yIsZero = downcast<CSSPrimitiveValue>(list[1].get()).isZero();
         auto zIsZero = downcast<CSSPrimitiveValue>(list[2].get()).isZero();
 
+        // A turn around the negative half of an axis is the opposite turn around the axis. For an angle in calc(), whose
+        // sign cannot be changed here, the value keeps its three numbers.
+        // https://drafts.csswg.org/css-transforms-2/#individual-transform-serialization
+        auto isNegative = [&](size_t index) {
+            auto raw = downcast<CSSPrimitiveValue>(list[index].get()).raw();
+            return raw && raw->value < 0;
+        };
+        bool vectorIsOneAxis = knownToBeZero(xIsZero) + knownToBeZero(yIsZero) + knownToBeZero(zIsZero) == 2;
+        if (vectorIsOneAxis && (isNegative(0) || isNegative(1) || isNegative(2))) {
+            auto raw = angle->raw();
+            if (!raw) {
+                list.append(angle.releaseNonNull());
+                return CSSValueList::createSpaceSeparated(WTF::move(list));
+            }
+            angle = CSSPrimitiveValue::create(-raw->value, raw->unit);
+        }
+
         if (knownToBeNotZero(xIsZero) && knownToBeZero(yIsZero) && knownToBeZero(zIsZero))
             return CSSValueList::createSpaceSeparated(CSSKeywordValue::create(CSSValueX), angle.releaseNonNull());
         if (knownToBeZero(xIsZero) && knownToBeNotZero(yIsZero) && knownToBeZero(zIsZero))

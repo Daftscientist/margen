@@ -201,6 +201,16 @@ ALWAYS_INLINE bool containslanguageSubtagMatchingRange(StringView language, Stri
     return false;
 }
 
+inline bool hasOverlongLanguageSubtag(StringView language)
+{
+    constexpr unsigned maximumSubtagLength = 8;
+    for (auto subtag : language.splitAllowingEmptyEntries('-')) {
+        if (subtag.length() > maximumSubtagLength)
+            return true;
+    }
+    return false;
+}
+
 ALWAYS_INLINE bool matchesLangPseudoClass(const Element& element, const FixedVector<PossiblyQuotedIdentifier>& langList)
 {
     AtomString language;
@@ -211,7 +221,9 @@ ALWAYS_INLINE bool matchesLangPseudoClass(const Element& element, const FixedVec
 #endif
         language = element.effectiveLang();
 
-    if (language.isEmpty())
+    // A subtag has at most 8 characters, so with a longer one this is not a language tag, and no range matches it.
+    // https://www.rfc-editor.org/rfc/rfc5646#section-2.1
+    if (language.isEmpty() || hasOverlongLanguageSubtag(language))
         return false;
 
     // Implement basic and extended filterings of given language tags as specified in www.ietf.org/rfc/rfc4647.txt.

@@ -281,16 +281,17 @@ static std::optional<CSS::Ellipse> consumeBasicShapeEllipseFunctionParameters(CS
     // https://drafts.csswg.org/css-shapes/#funcdef-basic-shape-ellipse
 
     // FIXME: The above text is what the spec says, but the current implementation uses the following grammar:
-    // <ellipse()>      = ellipse( [<shape-radius>{2}]? [at <position>]? )
+    // <ellipse()>      = ellipse( [<shape-radius>{1,2}]? [at <position>]? )
     // <radial-size>    = <radial-extent> | <length-percentage [0,∞]>
     // <radial-extent>  = closest-corner | closest-side | farthest-corner | farthest-side
     // Default to `closest-side closest-side` if no radial-size is provided.
 
     auto consumeRadialSizePair = [&] -> std::optional<SpaceSeparatedPair<CSS::Ellipse::RadialSize>> {
         if (auto radiusX = consumeEllipseRadialSize(args, state)) {
+            // One radius is for both directions.
             auto radiusY = consumeEllipseRadialSize(args, state);
             if (!radiusY)
-                return std::nullopt;
+                radiusY = radiusX;
             return SpaceSeparatedPair<CSS::Ellipse::RadialSize> { WTF::move(*radiusX), WTF::move(*radiusY) };
         }
 

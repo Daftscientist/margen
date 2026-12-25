@@ -88,20 +88,20 @@ fn selectors() {
     assert_eq!(root.query_selector("p[").unwrap_err().0, 12);
 }
 
-/// `.foo-*` matches an element with a class name that starts with `foo-`, among several class names too; a class name
-/// that only contains `foo-` or is `foo` itself does not match.
+/// `.foo-*` matches an element with a class name such as `foo-bar`, among several class names too. The separator is the
+/// whole run of hyphens and something has to follow it: `foo`, `foo-`, `foo--` and `foo--bar` do not match.
 #[test]
 fn class_prefix_selector_matches_the_start_of_a_class_name() {
     let (doc, root) = page();
-    for class in ["foo-bar", "baz foo-", "foo", "xfoo-y", "FOO-upper", "foo--"] {
+    for class in ["foo-bar", "baz foo-b", "foo", "xfoo-y", "FOO-upper", "foo--", "foo-", "foo--bar"] {
         let e = doc.create_element("p").unwrap();
         e.set_attribute("class", class).unwrap();
         root.append_child(&e).unwrap();
     }
-    // foo-bar, "baz foo-" and foo--; the class names are case-sensitive in a document in standards mode
-    assert_eq!(root.query_selector_all_count(".foo-*").unwrap(), 3);
+    // foo-bar and "baz foo-b"; the class names are case-sensitive in a document in standards mode
+    assert_eq!(root.query_selector_all_count(".foo-*").unwrap(), 2);
     assert_eq!(root.query_selector_all_count(".foo--*").unwrap(), 1);
-    assert_eq!(root.query_selector_all_count("p:not(.foo-*)").unwrap(), 3);
+    assert_eq!(root.query_selector_all_count("p:not(.foo-*)").unwrap(), 6);
     assert_eq!(root.query_selector_all_count(":is(.baz-*, .xfoo-*)").unwrap(), 1);
     assert!(root.matches("#root:has(> .foo--*)").unwrap());
     assert!(!root.matches("#root:has(> .zzz-*)").unwrap());
@@ -232,4 +232,16 @@ fn has_slotted_matches_a_slot_with_assigned_nodes() {
     assert!(slot.matches(":has-slotted").unwrap());
     assert!(slot.matches(":has-slotted(i)").unwrap());
     assert!(!slot.matches(":has-slotted(b)").unwrap());
+}
+
+/// A language tag has subtags of at most eight characters: `:lang()` does not match what is not a language tag.
+#[test]
+fn lang_does_not_match_an_overlong_subtag() {
+    let (doc, root) = page();
+    for lang in ["en", "en-overlongsubtag"] {
+        let e = doc.create_element("p").unwrap();
+        e.set_attribute("lang", lang).unwrap();
+        root.append_child(&e).unwrap();
+    }
+    assert_eq!(root.query_selector_all_count(":lang(en)").unwrap(), 1);
 }
