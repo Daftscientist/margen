@@ -426,13 +426,15 @@ void appendRule(std::vector<MargenCssRule>& out, const StyleRuleBase& rule, uint
     entry.type = static_cast<uint32_t>(rule.type());
     entry.depth = depth;
     if (RefPtr styleRule = dynamicDowncast<StyleRule>(rule)) {
-        // Declarations between nested rules (NestedDeclarations) have the selector of the rule they are in, and none of
-        // their own.
-        if (!is<StyleRuleNestedDeclarations>(rule))
-            entry.selector = toStd(styleRule->selectorList().selectorsText());
         entry.declarations = declarationsText(styleRule->properties());
-        if (RefPtr nesting = dynamicDowncast<StyleRuleWithNesting>(rule))
+        // A rule with nesting keeps the selector as it was written in a list of its own: selectorList() stays empty until
+        // a style engine resolves `&`. Declarations between nested rules (NestedDeclarations) have the selector of the rule
+        // they are in, and none of their own.
+        if (RefPtr nesting = dynamicDowncast<StyleRuleWithNesting>(rule)) {
+            entry.selector = toStd(nesting->originalSelectorList().selectorsText());
             appendRules(out, nesting->nestedRules(), depth + 1);
+        } else if (!is<StyleRuleNestedDeclarations>(rule))
+            entry.selector = toStd(styleRule->selectorList().selectorsText());
     } else if (RefPtr importRule = dynamicDowncast<StyleRuleImport>(rule)) {
         entry.href = toStd(importRule->href());
         StringBuilder conditions;
