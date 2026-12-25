@@ -69,11 +69,11 @@ assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 
 If you know the web, you already know the API: it is generated from the same definitions browsers use, and each language spells it its own way (`query_selector` in Python and Rust, `querySelector` in Bun).
 
-**Try it in your language:** [the examples](examples/README.md) show the same small jobs in Rust, C, C++, Python and Bun. All five have the same API, and a check compares them member by member.
+**Try it in your language:** [the examples](examples/README.md) show the same small jobs in Rust, C, C++, Python and Bun. All five have the same API, and a check compares them member by member (Python and Bun write the parts of a keyframe their own way).
 
 ## It moves
 
-A `Window` runs CSS animations, transitions and `element.animate()`. Your program owns the clock: nothing moves until you call `advance`. This Rust test changes a class and looks a quarter of a second later:
+A `Window` runs CSS animations, transitions and `element.animate()`. Your program owns the clock: nothing moves until you call `advance`. This Rust example changes a class and looks a quarter of a second later:
 
 ```rust
 use margen::{Engine, Window, WindowInit};
