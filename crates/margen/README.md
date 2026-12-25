@@ -12,7 +12,7 @@ The functions themselves are generated from WebKit's WebIDL by [`margen-bindgen`
 
 ## Example
 
-Rust. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p margen` runs it.
+Rust. These are the documentation examples of [src/lib.rs](src/lib.rs), so `cargo test -p margen` runs them.
 
 ```rust
 use margen::{Engine, Window, WindowInit};
@@ -36,8 +36,8 @@ assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 With `Layout` in the engines, elements have geometry in the window's viewport:
 
 ```rust
-use margen::cssom_view::ElementCssomView;
-use margen::{Engine, Window, WindowInit};
+use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
+use margen::{html::HtmlElement, Engine, Window, WindowInit};
 
 let window = Window::new(WindowInit {
     html: Some("<!doctype html><style>body { margin: 10px } div { width: 50%; height: 40px }</style><div></div>".into()),
@@ -48,7 +48,9 @@ let window = Window::new(WindowInit {
 .unwrap();
 let div = window.document().query_selector("div").unwrap().unwrap();
 let rect = div.get_bounding_client_rect().unwrap();
-assert_eq!((rect.x(), rect.width()), (10.0, 390.0));
+assert_eq!((rect.x(), rect.y(), rect.width(), rect.height()), (10.0, 10.0, 390.0, 40.0));
+div.set_attribute("style", "margin-top: 25px").unwrap();
+assert_eq!(HtmlElement::downcast(&div).unwrap().offset_top().unwrap(), 25);
 ```
 
 With `Animations` in the engines, the window has a clock that your program moves. Nothing else moves it:
@@ -57,15 +59,15 @@ With `Animations` in the engines, the window has a clock that your program moves
 use margen::{Engine, Window, WindowInit};
 
 let window = Window::new(WindowInit {
-    html: Some("<style>@keyframes fade { to { opacity: 0 } } p { animation: fade 1s linear }</style><p>Bye</p>".into()),
+    html: Some("<style>div { opacity: 1; transition: opacity 1s linear } .out { opacity: 0 }</style><div>Hello</div>".into()),
     engines: vec![Engine::Style, Engine::Animations],
     ..Default::default()
 })
 .unwrap();
+let div = window.document().query_selector("div").unwrap().unwrap();
+div.set_class_name("out").unwrap(); // the transition starts
 window.advance(250.0).unwrap(); // a quarter of a second later
-let p = window.document().query_selector("p").unwrap().unwrap();
-let style = window.get_computed_style(&p, None).unwrap();
-assert_eq!(style.get_property_value("opacity").unwrap(), "0.75");
+assert_eq!(window.get_computed_style(&div, None).unwrap().get_property_value("opacity").unwrap(), "0.75");
 ```
 
 C++, with the header-only layer over the C API ([include/margen/margen.hpp](include/margen/margen.hpp)). A failing call throws `margen::DomException`; handles release themselves.
@@ -119,7 +121,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 **Works today:**
 
 - The `Window` with its content, settings and engines, in Rust, C, C++, Python and Bun: `Style` for `getComputedStyle()`, `Layout` for the geometry of elements, and `Animations` for what moves.
-- Geometry, answered by [`boxlayout`](../boxlayout/README.md) when you list `Style` and `Layout`: `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*`. The document is laid out when you ask, in the window's viewport, and again after a change. Text is measured with the fonts Margen bundles, so the numbers are the same on every machine. An engine that is missing from the list, a document with something `boxlayout` cannot lay out yet (a flex container, for example) and a member it does not answer (scrolling, `elementFromPoint`) are errors that say so; the limits are in [docs/STUBS.md](../../docs/STUBS.md), "The Layout engine on the Window".
+- Geometry, answered by [`boxlayout`](../boxlayout/README.md) when you list `Style` and `Layout`: `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*`. The document is laid out when you ask, in the window's viewport, and again after a change. Text is measured with the fonts Margen bundles, so the numbers are the same on every machine. An engine that is missing from the list, a document with something `boxlayout` cannot lay out yet (a flex, grid or column container, for example) and a member it does not answer (scrolling, `elementFromPoint`) are errors that say so. A few pages still stop the program instead ([KI-72](../../docs/KNOWN-ISSUES.md)); the limits are in [docs/STUBS.md](../../docs/STUBS.md), "The Layout engine on the Window".
 - CSS animations, CSS transitions and the Web Animations API, run by [`animtimeline`](../animtimeline/README.md) when you list `Style` and `Animations`: `element.animate()`, `getAnimations()`, `Animation`, `KeyframeEffect`, the timelines and the events. `window.advance(ms)` is one frame, `ms` milliseconds later. No timer and no thread moves the time, so the same steps always give the same result. With `Layout` too, an animated `width` moves what is around it. The limits are in [docs/STUBS.md](../../docs/STUBS.md), "The Animations engine on the Window".
 - The DOM, events and mutation observers, the HTML elements and the CSS object model, as far as the generator covers them.
 - Focus, popovers, form validation and submission (the events fire and nothing is sent), and date, time, colour, month and week inputs, as in a browser. `<template shadowrootmode>` in the HTML makes a shadow tree. Not there: `<dialog>`, moving the focus with the Tab key, and what waits for the engine's own task loop (`toggle` and `slotchange` events, mutation records delivered on their own; `takeRecords()` works). The list is in [docs/STUBS.md](../../docs/STUBS.md#the-dom-and-html-through-the-window-2026-12-23).
@@ -132,7 +134,6 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 - The output functions `boxes`, `record` and `rasterize`, when the painting crates join the window.
 - A choice of `fonts` (today the bundled ones, and those a page loads with `@font-face` through the `Load` engine).
 - One package per crate, as the design asks; today `margen` holds everything.
-- Python as a generated CPython extension, for speed.
 - Windows and macOS builds of the library.
 
 ## What is in the crate
