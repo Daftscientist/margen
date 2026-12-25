@@ -142,9 +142,10 @@ pub enum Engine {
     /// Computed styles (`getComputedStyle`), from the `cssstyle` crate.
     Style,
     /// Geometry (`getBoundingClientRect`, `offsetTop`, `clientWidth` and the like: [`cssom_view`]), from the `boxlayout`
-    /// crate; needs [`Engine::Style`]. The document is laid out when geometry is asked for, and again after it changed.
-    /// When it holds something the engine cannot lay out yet (a flex container, for example), those members fail with a
-    /// `NotSupportedError` that names it.
+    /// crate; needs [`Engine::Style`]. The document is laid out when geometry is asked for; after a change, only what
+    /// changed is styled and laid out again. `getComputedStyle` then gives the size a box has (`width` in pixels). When the
+    /// document holds something the engine cannot lay out (`content-visibility: auto`, for example), the geometry members
+    /// fail with a `NotSupportedError` that names the element.
     Layout,
 }
 

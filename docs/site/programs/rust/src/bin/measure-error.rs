@@ -6,7 +6,7 @@ use margen::{DomException, Engine, Window, WindowInit};
 
 fn main() -> Result<(), DomException> {
     let window = Window::new(WindowInit {
-        html: Some("<!doctype html><div style='display: flex'>Lemon</div>".into()),
+        html: Some("<!doctype html><div style='content-visibility: auto'>Lemon</div>".into()),
         engines: vec![Engine::Style, Engine::Layout],
         ..Default::default()
     })?;

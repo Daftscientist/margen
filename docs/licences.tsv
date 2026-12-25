@@ -7780,6 +7780,7 @@ crates/loader/shim/HostResourceRequester.h	LGPL-2.0-or-later AND BSD-2-Clause	co
 crates/margen/include/margen/margen.h	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/include/margen/margen.hpp	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/include/margen/window.h	LGPL-2.1-or-later	copyleft	tag	own	margen
+crates/margen/include/margen/window_layout.h	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/shim/window.cpp	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/webapi/margen/web.hpp	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/webapi/margen/web_runtime.hpp	LGPL-2.1-or-later	copyleft	tag	own	margen

@@ -73,23 +73,27 @@ inline margen_status settingOff(const char* member)
 class LayoutForCall {
     WTF_MAKE_NONCOPYABLE(LayoutForCall);
 public:
-    LayoutForCall(WebCore::Document&, WTF::ASCIILiteral member);
+    // Whose answer the member reads: that of the layout engine the program registered, which may keep its boxes as it likes, or
+    // that of the document's render tree, which the engine then has to use (boxlayout does).
+    enum class Source : bool { Engine, RenderTree };
+    LayoutForCall(WebCore::Document&, WTF::ASCIILiteral member, Source = Source::Engine);
+    // For a member that asks the render tree what is at a point of the viewport. Outside the viewport the web's answer is nothing
+    // (CSSOM View), whatever the page looks like, so the document is not laid out and the status is MARGEN_OK.
+    LayoutForCall(WebCore::Document&, WTF::ASCIILiteral member, double x, double y);
     ~LayoutForCall();
     margen_status status() const { return m_status; }
 
 private:
+    void update(WebCore::Document&, WTF::ASCIILiteral member, Source);
+
     struct Use;
     std::unique_ptr<Use> m_use;
     margen_status m_status { MARGEN_OK };
 };
 
-// For a member that only a render tree can answer (scrolling, for example): not MARGEN_OK for a document of a window, with
+// For a member that the Layout engine does not answer yet (scrolling, for example): not MARGEN_OK for a document of a window, with
 // `reason` in the last error. Defined next to LayoutForCall.
 margen_status needsRenderTree(const WebCore::Document&, WTF::ASCIILiteral member, WTF::ASCIILiteral reason);
-
-// For a member that asks what is at a point of the viewport: like needsRenderTree, but MARGEN_OK for a point outside the
-// viewport. Nothing is found there on the web either (CSSOM View), and the member says so without a render tree.
-margen_status needsHitTest(const WebCore::Document&, WTF::ASCIILiteral member, double x, double y);
 
 // The engine returned a value whose type the C API leaves out (a union member outside the bound API set, such as a CSS
 // Typed OM object for a CSSNumberish). The result is the zero value and this is the last error.

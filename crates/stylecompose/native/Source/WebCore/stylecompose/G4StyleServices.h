@@ -36,12 +36,18 @@ WEBCORE_EXPORT void registerComputedStyleServices();
 
 // For a program that composes some documents and not others, each without a page (this crate's Rust API). The update driver
 // is registered once with registerUpdateDriverForComposedDocuments(): a document gets this composer's driver from
-// startComposingDocument() to stopComposingDocument(), and the style layer's renderer-free driver otherwise. In a program
-// that called registerUpdateDriver(), every document has this composer's driver already and that stays so.
-//  - startComposingDocument(): builds the document's render tree. The document must have a frame view and no render tree.
+// startComposingDocument() to stopComposingDocument(), and the style layer's renderer-free driver otherwise. In the same way
+// getComputedStyle() reads used values from the renderers of a composed document that a layout engine lays out, and gives
+// computed values, as before, for a document that is not composed. In a program that called registerUpdateDriver(), every
+// document has this composer's driver already and that stays so.
+// CSS transitions and animations run in composed documents when the animation layer is registered. It need not be.
+//  - startComposingDocument(): gives the document a render tree. The document must have a frame view and no render tree.
 //  - stopComposingDocument(): destroys the tree. The frame view must still be there.
 WEBCORE_EXPORT void registerUpdateDriverForComposedDocuments();
-WEBCORE_EXPORT void startComposingDocument(Document&);
+// The first style update resolves every style and makes every renderer: at once, or when something first asks for a style or
+// a layout.
+enum class FirstStyleUpdate : bool { WhenNeeded, Now };
+WEBCORE_EXPORT void startComposingDocument(Document&, FirstStyleUpdate);
 WEBCORE_EXPORT void stopComposingDocument(Document&);
 
 } // namespace WebCore::StyleCompose
