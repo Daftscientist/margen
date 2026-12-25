@@ -329,6 +329,8 @@ margen_status margen_window_advance(margen_window* self, double milliseconds)
         return margen::glue::typeError("advance: milliseconds is not a finite number");
     if (milliseconds < 0)
         return setLastError(MARGEN_RANGE_ERROR, "advance: the window's clock does not go back"_s);
+    if (!std::isfinite(self->time + milliseconds))
+        return setLastError(MARGEN_RANGE_ERROR, "advance: the window's clock cannot count that far"_s);
     if (self->isAdvancing)
         return setLastError(MARGEN_INVALID_STATE_ERR, "advance was called by a listener of an event that advance dispatches"_s);
 

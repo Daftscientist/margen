@@ -133,7 +133,8 @@ public:
         void addColumn(const ElementBox&);
         void addAnonymousColumn();
 
-        LayoutUnit logicalWidth() const { return m_columnList.last().usedLogicalRight() - m_columnList.first().usedLogicalLeft(); }
+        // A table without cells and columns, such as an empty <tbody> outside a table, has an empty list.
+        LayoutUnit logicalWidth() const { return m_columnList.isEmpty() ? LayoutUnit { } : m_columnList.last().usedLogicalRight() - m_columnList.first().usedLogicalLeft(); }
 
     private:
         ColumnList m_columnList;

@@ -1163,9 +1163,12 @@ ExceptionOr<void> HTMLElement::showPopoverInternal(HTMLElement* source)
     if (auto* popoverData = this->popoverData())
         popoverData->setPreviouslyFocusedElement(nullptr);
 
-    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PopoverOpen, true);
-    if (auto* popoverData = this->popoverData())
-        popoverData->setVisibilityState(PopoverVisibilityState::Showing);
+    {
+        // Ends before the focusing steps: they ask whether an element is displayed, which the new state decides.
+        PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PopoverOpen, true);
+        if (auto* popoverData = this->popoverData())
+            popoverData->setVisibilityState(PopoverVisibilityState::Showing);
+    }
 
     runPopoverFocusingSteps(*this);
 

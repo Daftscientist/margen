@@ -455,3 +455,101 @@ static void dom_rect_read_only_from_rect(margen::Window&)
     // [example end]
     show_finished();
 }
+
+static margen::CSSAnimation make_css_animation(margen::Window& window)
+{
+    auto card = window.document().query_selector(".card").value();
+    return margen::CSSAnimation::downcast(card.get_animations().at(0)).value();
+}
+
+static margen::CSSTransition make_css_transition(margen::Window& window)
+{
+    auto price = window.document().query_selector(".price").value();
+    window.advance(0);
+    price.set_attribute("class", "price sold");
+    window.advance(0);
+    return margen::CSSTransition::downcast(price.get_animations().at(0)).value();
+}
+
+static void element_animate(margen::Window& window)
+{
+    auto box = window.document().query_selector("#box").value();
+    // [example Element.animate]
+    margen::Keyframe from { .properties = std::vector<margen::KeyframeProperty> { { .name = "width", .value = "100px" } } };
+    margen::Keyframe to { .properties = std::vector<margen::KeyframeProperty> { { .name = "width", .value = "200px" } } };
+    auto animation = box.animate(std::vector { from, to }, 1000.0);
+    window.advance(500);
+    auto width = window.get_computed_style(box).get_property_value("width");
+    show_text("width", width);
+    // [example end]
+    show_finished();
+}
+
+static void keyframe_effect_constructor(margen::Window& window)
+{
+    auto document = window.document();
+    auto box = document.query_selector("#box").value();
+    // [example KeyframeEffect.constructor]
+    margen::Keyframe from { .properties = std::vector<margen::KeyframeProperty> { { .name = "width", .value = "100px" } } };
+    margen::Keyframe to { .properties = std::vector<margen::KeyframeProperty> { { .name = "width", .value = "200px" } } };
+    margen::KeyframeEffectOptions options;
+    options.duration = 1000.0;
+    options.iterations = 2;
+    auto effect = margen::KeyframeEffect::create(document, &box, std::vector { from, to }, options);
+    auto animation = margen::Animation::create(document, &effect);
+    animation.play();
+    window.advance(1500);
+    auto width = window.get_computed_style(box).get_property_value("width");
+    show_text("width", width);
+    // [example end]
+    show_finished();
+}
+
+static void keyframe_effect_set_keyframes(margen::Window& window)
+{
+    auto box = window.document().query_selector("#box").value();
+    auto effect = margen::KeyframeEffect::downcast(make_animation(window).get_effect().value()).value();
+    // [example KeyframeEffect.setKeyframes]
+    margen::Keyframe from { .properties = std::vector<margen::KeyframeProperty> { { .name = "width", .value = "0px" } } };
+    margen::Keyframe to { .properties = std::vector<margen::KeyframeProperty> { { .name = "width", .value = "40px" } } };
+    effect.set_keyframes(std::vector { from, to });
+    auto width = window.get_computed_style(box).get_property_value("width");
+    show_text("width", width);
+    // [example end]
+    show_finished();
+}
+
+static void animation_effect_get_timing(margen::Window& window)
+{
+    auto effect = make_animation(window).get_effect().value();
+    // [example AnimationEffect.getTiming]
+    auto timing = effect.get_timing();
+    double iterations = timing.iterations;
+    show_number("iterations", iterations);
+    // [example end]
+    show_finished();
+}
+
+static void animation_effect_get_computed_timing(margen::Window& window)
+{
+    auto effect = make_animation(window).get_effect().value();
+    // [example AnimationEffect.getComputedTiming]
+    auto timing = effect.get_computed_timing();
+    auto progress = timing.progress;
+    show_maybe_number("progress", progress);
+    // [example end]
+    show_finished();
+}
+
+static void animation_effect_update_timing(margen::Window& window)
+{
+    auto effect = make_animation(window).get_effect().value();
+    // [example AnimationEffect.updateTiming]
+    margen::OptionalEffectTiming timing;
+    timing.duration = 500.0;
+    effect.update_timing(timing);
+    auto progress = effect.get_computed_timing().progress;
+    show_maybe_number("progress", progress);
+    // [example end]
+    show_finished();
+}

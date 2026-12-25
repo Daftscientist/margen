@@ -96,6 +96,9 @@ void TableFormattingContext::setUsedGeometryForCells(LayoutUnit availableHorizon
     auto& columnList = grid.columns().list();
     auto& rowList = grid.rows().list();
     auto& formattingGeometry = this->formattingGeometry();
+    // A table of columns alone (a <col> outside a table makes one) has no rows and no cells.
+    if (rowList.isEmpty())
+        return;
     // Final table cell layout. At this point all percentage values can be resolved.
     auto sectionOffset = LayoutUnit { };
     CheckedPtr currentSection = &rowList.first().box().parent();
@@ -293,7 +296,9 @@ void TableFormattingContext::setUsedGeometryForSections(const ConstraintsForInFl
             sectionContentHeight += geometryForBox(rowBox).borderBoxHeight();
             ++rowCount;
         }
-        sectionContentHeight += verticalSpacing * (rowCount - 1);
+        // The spacing is between rows, so a section without rows has none.
+        if (rowCount)
+            sectionContentHeight += verticalSpacing * (rowCount - 1);
         sectionBoxGeometry.setContentBoxHeight(sectionContentHeight);
         sectionBoxGeometry.setLeft(constraints.horizontal().logicalLeft);
         sectionBoxGeometry.setTop(logicalTop);

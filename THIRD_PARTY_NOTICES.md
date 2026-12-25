@@ -10,7 +10,7 @@ Each crate's `native/` folder holds the C++ it compiles, most of it WebKit's Web
 
 | Crate | Version | Licence of the crate | Files of WebKit or third-party origin, by licence |
 |---|---|---|---|
-| `animtimeline` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 120; LGPL-2.1-or-later: 5; LGPL-2.0-or-later: 2 |
+| `animtimeline` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 120; LGPL-2.1-or-later: 7; LGPL-2.0-or-later: 2 |
 | `boxlayout` | 0.0.1 | LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0) | BSD-2-Clause: 222; LGPL-2.0-or-later: 81; LGPL-2.1-or-later: 14; BSD-3-Clause: 5; LGPL-2.0-only: 5; LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only: 2; BSD-2-Clause AND FSFAP: 1; CC0-1.0: 1 |
 | `cssparse` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 960; LGPL-2.0-or-later: 95; BSD-3-Clause: 58; LGPL-2.1-or-later: 6 |
 | `cssstyle` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 334; LGPL-2.0-or-later: 68; LGPL-2.1-or-later: 29; BSD-3-Clause: 16 |

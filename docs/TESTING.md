@@ -281,13 +281,13 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,663 | 9,663 | 9,858,482 | 4,141 | 1,183,662 | 0 | 1,758 | 0 |
-| Rust | 9,663 | 9,663 | 9,858,482 | 4,141 | 1,183,662 | 0 | 1,610 | 0 |
-| C | 9,663 | 9,663 | 9,858,482 | 4,141 | 1,183,662 | 0 | 1,438 | 0 |
-| C++ | 9,663 | 9,663 | 9,858,482 | 4,141 | 1,183,662 | 0 | 1,689 | 0 |
+| Python | 9,676 | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 1,598 | 0 |
+| Rust | 9,676 | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 1,292 | 0 |
+| C | 9,676 | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 1,465 | 0 |
+| C++ | 9,676 | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 1,722 | 0 |
 
-Replayed on 2026-12-24 at commit [`27edc868`](https://github.com/Daftscientist/margen/commit/27edc868768e52886623542b36d7d3cfa4868f01) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,758 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
-Not in the callbacks column: up to 149 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
+Replayed on 2026-12-25 at commit [`4e30989f`](https://github.com/Daftscientist/margen/commit/4e30989f110570ea72ccdafada25108dd3cd39d7) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,722 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Not in the callbacks column: up to 150 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:
