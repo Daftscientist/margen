@@ -37,7 +37,7 @@ build_replayers() {
 python3 "$here/replaygen.py" "$build"
 
 includes="-I$root/crates/margen/include -I$root/crates/margen/webapi -I$root/crates/domtree/webapi \
-  -I$root/crates/markdom/webapi -I$root/crates/cssstyle/webapi -I$root/crates/boxlayout/webapi -I$root/crates/internal/margen-abi/include \
+  -I$root/crates/markdom/webapi -I$root/crates/cssstyle/webapi -I$root/crates/boxlayout/webapi -I$root/crates/animtimeline/webapi -I$root/crates/internal/margen-abi/include \
   -I$root/bindings/c/test -I$build"
 cc=${CC:-cc}
 cxx=${CXX:-c++}
@@ -65,7 +65,8 @@ path = "$root/bindings/rust/tests/replay/main.rs"
 
 [dependencies]
 margen = { path = "$root/crates/margen" }
-serde_json = "1"
+# The exact number, not one next to it: the clock adds up the steps it was moved by.
+serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [workspace]
 END
@@ -79,6 +80,8 @@ touch "$build/complete"
 if [ -n "$only_build" ]; then rm -f "$build/complete"; build_replayers; exit 0; fi
 [ -n "${REPLAYERS:-}" ] && [ -f "$build/complete" ] || build_replayers
 
+# Python's calls go through the package's compiled module where Python's headers are installed, and through ctypes elsewhere.
+sh "$root/bindings/python/native/build.sh" || echo "replay: Python goes through ctypes"
 set -- --traces "$traces" --out "$out" \
   --replayer "python=env PYTHONPATH=$root/bindings/python/src MARGEN_LIBRARY=$library python3 $root/bindings/python/tests/replay/replay.py" \
   --replayer "rust=$build/replay-rust" \

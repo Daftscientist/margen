@@ -51,6 +51,23 @@ let rect = div.get_bounding_client_rect().unwrap();
 assert_eq!((rect.x(), rect.width()), (10.0, 390.0));
 ```
 
+With `Animations` in the engines, the window has a clock that your program moves. Nothing else moves it:
+
+```rust
+use margen::{Engine, Window, WindowInit};
+
+let window = Window::new(WindowInit {
+    html: Some("<style>@keyframes fade { to { opacity: 0 } } p { animation: fade 1s linear }</style><p>Bye</p>".into()),
+    engines: vec![Engine::Style, Engine::Animations],
+    ..Default::default()
+})
+.unwrap();
+window.advance(250.0).unwrap(); // a quarter of a second later
+let p = window.document().query_selector("p").unwrap().unwrap();
+let style = window.get_computed_style(&p, None).unwrap();
+assert_eq!(style.get_property_value("opacity").unwrap(), "0.75");
+```
+
 C++, with the header-only layer over the C API ([include/margen/margen.hpp](include/margen/margen.hpp)). A failing call throws `margen::DomException`; handles release themselves.
 
 ```cpp
@@ -71,8 +88,9 @@ C: `margen_window_new` with a `margen_window_init`, then the web API as `margen_
 |---|---|
 | The content: `html` (parsed as a browser parses a page; leave it out for an empty document to build with the DOM), `content_type` (`text/html`, `application/xhtml+xml` or `application/xml`) and `base_url` | `window.document`, a document made from it; relative URLs resolve against the base URL |
 | The settings of a browser window: `width` and `height` (the viewport in CSS pixels), `device_pixel_ratio`, `media_type` (`screen` or `print`), `color_scheme` (`light` or `dark`) | `inner_width`, `inner_height`, `device_pixel_ratio`; media queries, viewport units and `light-dark()` follow them |
-| The engines to run: `Style`, `Layout` (which needs `Style`) | `Style`: `get_computed_style(element)`, live: it follows changes to the document and its style sheets. `Layout`: where elements are (`get_bounding_client_rect`, `offset_top`), also live |
-| Calls of the web API | The DOM, the HTML elements, the CSS object model and the geometry of elements, as generated from WebIDL (some 1,600 functions); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
+| The engines to run: `Style`, `Layout` and `Animations` (which both need `Style`) | `Style`: `get_computed_style(element)`, live: it follows changes to the document and its style sheets. `Layout`: where elements are (`get_bounding_client_rect`, `offset_top`), also live. `Animations`: CSS animations, transitions and `animate`, at the time of the window |
+| Time, when you call `advance(ms)` | The animated values at that time, and the events of animations and transitions |
+| Calls of the web API | The DOM, the HTML elements, the CSS object model, the geometry of elements and the Web Animations API, as generated from WebIDL (some 1,700 functions); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
 
 A setting the window refuses fails with the web's error for it: `TypeError` for an unknown colour scheme, `NotSupportedError` for `Layout` without `Style`. A member whose engine is not in the list fails with `NotSupportedError`, naming the engine to add.
 
@@ -84,7 +102,7 @@ The supported languages run the same two [conformance suites](../../bindings/con
 
 | Language | How it reaches the engine | Runner |
 |---|---|---|
-| Rust | this crate: `margen::Window`, `margen::dom`, `margen::html`, `margen::cssom`, `margen::cssom_view` | [tests/conformance.rs](tests/conformance.rs) |
+| Rust | this crate: `margen::Window`, `margen::dom`, `margen::html`, `margen::cssom`, `margen::cssom_view`, `margen::web_animations` | [tests/conformance.rs](tests/conformance.rs) |
 | C | `libmargen.so` and `#include <margen/margen.h>` | [bindings/c](../../bindings/c/test/conformance.c) |
 | C++ | the same library and `#include <margen/margen.hpp>`, header-only C++20 | [bindings/cpp](../../bindings/cpp/test/conformance.cpp) |
 | Python | [bindings/python](../../bindings/python/README.md) loads `libmargen.so` | [test_conformance.py](../../bindings/python/tests/test_conformance.py) |
@@ -100,8 +118,9 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 
 **Works today:**
 
-- The `Window` with its content, settings and engines, in Rust, C, C++, Python and Bun: `Style` for `getComputedStyle()`, and `Layout` for the geometry of elements.
+- The `Window` with its content, settings and engines, in Rust, C, C++, Python and Bun: `Style` for `getComputedStyle()`, `Layout` for the geometry of elements, and `Animations` for what moves.
 - Geometry, answered by [`boxlayout`](../boxlayout/README.md) when you list `Style` and `Layout`: `getBoundingClientRect()`, `getClientRects()`, `offsetParent`, `offset*`, `client*` and `scroll*`. The document is laid out when you ask, in the window's viewport, and again after a change. Text is measured with the fonts Margen bundles, so the numbers are the same on every machine. An engine that is missing from the list, a document with something `boxlayout` cannot lay out yet (a flex container, for example) and a member it does not answer (scrolling, `elementFromPoint`) are errors that say so; the limits are in [docs/STUBS.md](../../docs/STUBS.md), "The Layout engine on the Window".
+- CSS animations, CSS transitions and the Web Animations API, run by [`animtimeline`](../animtimeline/README.md) when you list `Style` and `Animations`: `element.animate()`, `getAnimations()`, `Animation`, `KeyframeEffect`, the timelines and the events. `window.advance(ms)` is one frame, `ms` milliseconds later. No timer and no thread moves the time, so the same steps always give the same result. With `Layout` too, an animated `width` moves what is around it. The limits are in [docs/STUBS.md](../../docs/STUBS.md), "The Animations engine on the Window".
 - The DOM, events and mutation observers, the HTML elements and the CSS object model, as far as the generator covers them.
 - Focus, popovers, form validation and submission (the events fire and nothing is sent), and date, time, colour, month and week inputs, as in a browser. `<template shadowrootmode>` in the HTML makes a shadow tree. Not there: `<dialog>`, moving the focus with the Tab key, and what waits for the engine's own task loop (`toggle` and `slotchange` events, mutation records delivered on their own; `takeRecords()` works). The list is in [docs/STUBS.md](../../docs/STUBS.md#the-dom-and-html-through-the-window-2026-12-23).
 - `libmargen.so` exports the C API and nothing else: the names the headers declare, checked by [tests/exports.rs](tests/exports.rs). WebKit's and Rust's own symbols stay inside it.
@@ -111,7 +130,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 **Planned** (each listed with its owner in [docs/STUBS.md](../../docs/STUBS.md), "Bindings on the real engine"):
 
 - The output functions `boxes`, `record` and `rasterize`, when the painting crates join the window.
-- The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), a choice of `fonts` (today the bundled ones), and a clock on the window.
+- The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), and a choice of `fonts` (today the bundled ones).
 - One package per crate, as the design asks; today `margen` holds everything.
 - Python as a generated CPython extension, for speed.
 - Windows and macOS builds of the library.
@@ -120,9 +139,11 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 
 | Path | What |
 |---|---|
-| [src/lib.rs](src/lib.rs) | The Rust API: `Window`, `WindowInit`, `Engine`, `init`, and the generated `dom`, `html`, `cssom`, `cssom_view` modules |
+| [src/lib.rs](src/lib.rs) | The Rust API: `Window`, `WindowInit`, `Engine`, `init`, and the generated `dom`, `html`, `cssom`, `cssom_view`, `web_animations` modules |
 | [src/layout.rs](src/layout.rs) | The `Layout` engine: connects `boxlayout` to the DOM's questions about geometry |
 | [tests/geometry.rs](tests/geometry.rs) | The `Layout` engine: the shared geometry cases, changes, a document that outlives its window, and what is refused |
+| [tests/animations.rs](tests/animations.rs) | The `Animations` engine: the clock, transitions, events and their order, geometry of an animated element, and what is refused |
+| [tests/web_animations.rs](tests/web_animations.rs) | The Web Animations API: the shared animation cases, and every group of members |
 | [tests/semantics.rs](tests/semantics.rs) | Rust's own rules applied to the library's types: ownership and drop order, `Send` and `Sync`, closures, errors |
 | [tests/threads.rs](tests/threads.rs) | Threads: eight threads on one document, a window made, used and dropped on three, listeners on the dispatching thread, batches, concurrent re-entrant listeners, and what a call costs on and off the document thread |
 | [tests/own_thread.rs](tests/own_thread.rs) | A program that gives the engine a thread of its own: direct calls there, an error elsewhere |

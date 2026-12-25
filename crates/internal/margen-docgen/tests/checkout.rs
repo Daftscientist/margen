@@ -43,7 +43,7 @@ fn the_sources_are_consistent() {
     assert!(margen_docgen::check(docs).is_empty());
     for iface in [
         "Window", "Document", "Node", "Element", "HTMLElement", "CSSStyleDeclaration", "DOMTokenList", "Event", "EventTarget", "DOMRect", "DOMRectReadOnly", "NodeList",
-        "HTMLCollection", "Style", "Layout", "Load", "boxlayout", "paintlist", "pixpaint", "fonts",
+        "HTMLCollection", "Style", "Layout", "Animations", "Load", "boxlayout", "paintlist", "pixpaint", "fonts",
     ] {
         // Every member Margen exposes or designs; the ones the engine does not have are listed as not available.
         let i = &docs.api.interfaces[iface];

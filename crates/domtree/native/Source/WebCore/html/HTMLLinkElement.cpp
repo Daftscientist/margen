@@ -644,7 +644,9 @@ bool HTMLLinkElement::mediaAttributeMatches() const
     auto mediaQueryList = MQ::MediaQueryParser::parse(m_media, document->cssParserContext());
     LOG(MediaQueries, "HTMLLinkElement::mediaAttributeMatches");
 
-    return DOMLayerRegistry::style().evaluateMediaQueryList(document, document->boundHost()->styleEnvironment().mediaType(), mediaQueryList);
+    // A document without a host has an environment only if it was given a viewport.
+    auto* environment = document->styleEnvironment();
+    return environment && DOMLayerRegistry::style().evaluateMediaQueryList(document, environment->mediaType(), mediaQueryList);
 }
 
 void HTMLLinkElement::linkLoaded()

@@ -52,45 +52,8 @@ accessibility/display-contents-role-and-label.html	0/112
 	+	xENwKieZyg
 	+	y0x9
 	+	zGme
-animations/display-interpolation-none.html	8/25	35dV4cSa7LVEFVj9PKr9cT32hbFDvqOB
-	F	CSS Animations: property…ld be [flex]~HLdE
-	F	CSS Animations: property…ld be [flex]~Uu8i
-	F	CSS Animations: property…ld be [flex]~cTOl
-	F	CSS Animations: property…ld be [flex]~rHVH
-	F	CSS Animations: property…ld be [none]~sNBS
-	F	CSS Animations: property…ld be [none]~z-fV
-	F	CSS Transitions: propert…ld be [flex]~2obG
-	F	CSS Transitions: propert…ld be [flex]~OTt3
-	F	CSS Transitions: propert…ld be [flex]~Ork-
-	F	CSS Transitions: propert…ld be [flex]~cjFB
-	F	CSS Transitions: propert…ld be [flex]~k4Jq
-	F	Web Animations: property…ld be [flex]~2PNz
-	F	Web Animations: property…ld be [flex]~FVQA
-	F	Web Animations: property…ld be [flex]~SGi8
-	F	Web Animations: property…ld be [flex]~_ZUz
-	F	Web Animations: property…ld be [none]~huTu
-	F	Web Animations: property…ld be [none]~jxQG
-animations/display-interpolation.html	22/42	-bWg4hHi8vVi9RvQ9jHmDwM4HCGPIRR7IuECNrTCTC8_UPer_XlQhfY0ieVgj5csk6e2l66SroEXu-3NzQjAzgvm
-	F	CSS Animations: property…ld be [flex]~6ner
-	F	CSS Animations: property…ld be [flex]~mQkr
-	F	CSS Animations: property…ld be [flex]~qWOw
-	F	CSS Animations: property…ld be [flex]~rOAL
-	F	CSS Animations: property…ld be [grid]~33OG
-	F	CSS Animations: property…ld be [grid]~FYKj
-	F	CSS Animations: property…ld be [grid]~h6NZ
-	F	CSS Transitions with tra…ld be [grid]~-vN0
-	F	CSS Transitions with tra…ld be [grid]~ViOk
-	F	CSS Transitions with tra…ld be [grid]~coLb
-	F	CSS Transitions with tra…ld be [grid]~rpCh
-	F	CSS Transitions with tra…ld be [grid]~sjrc
-	F	CSS Transitions with tra…ld be [grid]~xB9F
-	F	Web Animations: property…ld be [flex]~KjQK
-	F	Web Animations: property…ld be [flex]~dhJT
-	F	Web Animations: property…ld be [flex]~diFm
-	F	Web Animations: property…ld be [flex]~gSTa
-	F	Web Animations: property…ld be [grid]~EQ0b
-	F	Web Animations: property…ld be [grid]~Zu4Z
-	F	Web Animations: property…ld be [grid]~qPMP
+animations/display-interpolation-none.html	25/25	2PNz2obG35dV4cSa7LVEFVQAFVj9HLdEOTt3Ork-PKr9SGi8Uu8i_ZUzcT32cTOlcjFBhbFDhuTujxQGk4JqrHVHsNBSvqOBz-fV
+animations/display-interpolation.html	42/42	-bWg-vN033OG4hHi6ner8vVi9RvQ9jHmDwM4EQ0bFYKjHCGPIRR7IuECKjQKNrTCTC8_UPerViOkZu4Z_XlQcoLbdhJTdiFmgSTah6NZhfY0ieVgj5csk6e2l66SmQkrqPMPqWOwrOALroEXrpChsjrcu-3NxB9FzQjAzgvm
 display-contents-blockify-dynamic.html	0/3	ActrPi0lcu-0
 display-contents-computed-style.html	5/5	4Usz4nCbBGB5Pl2CpjIf
 display-contents-focusable-001.html	0/1	RQB3

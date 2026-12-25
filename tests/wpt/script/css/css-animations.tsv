@@ -1,340 +1,245 @@
 # Expected results of the script tests in css/css-animations/ (scripts/verify/wpt_script_baseline.py has the format).
-AnimationEffect-getComputedTiming.tentative.html	0/43	1iPd2UPo2wzT6TG16qVl7wZe9TJeCqp8HDLCJtVFKbvnMGZ_NCXJPTbiRLYBRxwXTC-rTSXtYir-YxdaZ4IcaKDsbTugbY85dGBFdV7peXOggyOOhZm4htH3j26Ck7cJlIO6oGsepNmLpYzdqf63r5_YrdQKsku9te-UwlTExFrL
-AnimationEffect-updateTiming.tentative.html	0/5	JcUKTNE2hRtkzXS5zncD
-CSSAnimation-animationName.tentative.html	0/3	6bZiK213Ypl6
-CSSAnimation-canceling.tentative.html	0/9	7OteFRH1HST7Vho7XB7o_qmilEo0qLCmt5zG
-CSSAnimation-compositeOrder.tentative.html	0/2	VE9KzIO0
-CSSAnimation-effect.tentative.html	0/8	1SjF3xtX7GpC8t3XGAJNP4osZdfDh5B8
-CSSAnimation-finished.tentative.html	0/3	0cTE6UWnTjBk
-CSSAnimation-getCurrentTime.tentative.html	0/2	1MfelQGx
-CSSAnimation-id.tentative.html	0/1	3aTT
-CSSAnimation-pausing.tentative.html	0/9	44E8lPBEmIiVnUXioZ1FrtS6ruc3ubhnxeFk
-CSSAnimation-playState.tentative.html	0/5	8Kbw9UQDqOUis4VLwjtu
-CSSAnimation-ready.tentative.html	0/5	-h_n8V_NSf4YUzvoVQue
-CSSAnimation-startTime.tentative.html	0/3	A8nNh6B6sDph
-Document-getAnimations.tentative.html	0/18	-Sci6aRr9Os6EFF8FRAOKU_ZLHokNolZOucrP6OxWfvGXK1legtEfSMthfUtv_tcyIKPzxCv
-Element-getAnimations-dynamic-changes.tentative.html	0/5	H_qDMVQKRwwjSTXMkPPw
-Element-getAnimations.tentative.html	0/23	47DE70pI9Os6H_HUJj8XJqRiJqYzMFkQNgM5O1zPQsdjWBeHYSGk_T8fb1uvebTwmPf2nUe6ol05q73ds4DPwpvmyIKP
-KeyframeEffect-getKeyframes-cross-document.html	0/7	47DE8jspDs5mEWU1Ou7jkqLovrrv
-KeyframeEffect-getKeyframes-non-css-animation.html	0/5	21fUJhboe18VhwJFjI9H
-KeyframeEffect-getKeyframes.tentative.html	0/32	-erR5T9586pl9wTfBl7xC25JDcETE4ZVE4yoFq5AHZmaIvqqJ5utKg1zLAheOlFpOq4UUfov_3cBbcDDcBn9cgMkcre8d0rZeBv5hZoYhmfDjCT1lnrSugShuiXdx-Ko
-KeyframeEffect-setKeyframes.tentative.html	0/3	Az2nEbjocP1b
-KeyframeEffect-target.tentative.html	0/3	CY6VbG99h-P_
-animate-with-background-color-oklch-002.html	0/2	ZXcxj-xy
-animate-with-color-mix.html	0/6	2femGGb0_NSeiyRalzQwpQ30
-animate-with-relative-color.html	0/2	Nlhvl2Gn
-animation-base-response-001.html	0/3	2tz-80z4Q7wq
-animation-base-response-002.html	0/1	joE5
-animation-base-response-003.html	0/1	yWXN
-animation-base-response-004.html	0/1	nshw
-animation-change-underlying-value-changed-in-flight.html	0/2	cAjen0NJ
-animation-composition-keyframes.html	0/6	6iKqSskgWZanjUVEpJBltcvs
-animation-composition.html	0/6	6iKqSskgWZanjUVEpJBltcvs
-animation-css-variable-dependent-property.html	0/1	jK5g
-animation-css-variable-in-keyframe-adjusted.html	0/2	MPNAevq0
-animation-important-001.html	1/7	6FwZ
-	F	Custom property animatio…declarations~1VEb
-	F	Important rules do not o…seen from JS~5shY
-	F	Important rules override…s (::before)~noNX
-	F	Interpolated value is observable
-	F	Non-overriden interpolat…e observable~jZ9-
-	F	Standard property animat…declarations~qGDw
-animation-important-with-transition.html	1/5	4fWn
-	F	!important does not over…S transition~WTbz
-	F	!important overrides ani…ntly running~vVH1
-	F	!important overrides ani…same element~czB0
-	F	!important overrides mul…t transition~fge0
-animation-iteration-count-009.html	0/4	gWWBoXV4uLUpxpwp
-animation-iteration-count-010.html	2/6	70OrW5Y5
-	F	animation-iteration-count: 2.1;
-	F	animation-iteration-count: 3;
-	F	animation-iteration-count: 4;
-	F	animation-iteration-count: infinite;
+AnimationEffect-getComputedTiming.tentative.html	43/43	1iPd2UPo2wzT6TG16qVl7wZe9TJeCqp8HDLCJtVFKbvnMGZ_NCXJPTbiRLYBRxwXTC-rTSXtYir-YxdaZ4IcaKDsbTugbY85dGBFdV7peXOggyOOhZm4htH3j26Ck7cJlIO6oGsepNmLpYzdqf63r5_YrdQKsku9te-UwlTExFrL
+AnimationEffect-updateTiming.tentative.html	5/5	JcUKTNE2hRtkzXS5zncD
+CSSAnimation-animationName.tentative.html	3/3	6bZiK213Ypl6
+CSSAnimation-canceling.tentative.html	9/9	7OteFRH1HST7Vho7XB7o_qmilEo0qLCmt5zG
+CSSAnimation-compositeOrder.tentative.html	2/2	VE9KzIO0
+CSSAnimation-effect.tentative.html	8/8	1SjF3xtX7GpC8t3XGAJNP4osZdfDh5B8
+CSSAnimation-finished.tentative.html	3/3	0cTE6UWnTjBk
+CSSAnimation-getCurrentTime.tentative.html	2/2	1MfelQGx
+CSSAnimation-id.tentative.html	1/1	3aTT
+CSSAnimation-pausing.tentative.html	9/9	44E8lPBEmIiVnUXioZ1FrtS6ruc3ubhnxeFk
+CSSAnimation-playState.tentative.html	5/5	8Kbw9UQDqOUis4VLwjtu
+CSSAnimation-ready.tentative.html	5/5	-h_n8V_NSf4YUzvoVQue
+CSSAnimation-startTime.tentative.html	3/3	A8nNh6B6sDph
+Document-getAnimations.tentative.html	18/18	-Sci6aRr9Os6EFF8FRAOKU_ZLHokNolZOucrP6OxWfvGXK1legtEfSMthfUtv_tcyIKPzxCv
+Element-getAnimations-dynamic-changes.tentative.html	5/5	H_qDMVQKRwwjSTXMkPPw
+Element-getAnimations.tentative.html	22/22	70pI9Os6H_HUJj8XJqRiJqYzMFkQNgM5O1zPQsdjWBeHYSGk_T8fb1uvebTwmPf2nUe6ol05q73ds4DPwpvmyIKP
+KeyframeEffect-getKeyframes-non-css-animation.html	1/5	Jhbo
+	F	KeyframeEffect.getKeyfra…CSSAnimation~21fU
+	F	KeyframeEffect.getKeyfra…CSSAnimation~jI9H
+	F	KeyframeEffect.getKeyfra…an Animation~hwJF
+	F	KeyframeEffect.getKeyfra…mputed style~e18V
+KeyframeEffect-getKeyframes.tentative.html	32/32	-erR5T9586pl9wTfBl7xC25JDcETE4ZVE4yoFq5AHZmaIvqqJ5utKg1zLAheOlFpOq4UUfov_3cBbcDDcBn9cgMkcre8d0rZeBv5hZoYhmfDjCT1lnrSugShuiXdx-Ko
+KeyframeEffect-setKeyframes.tentative.html	3/3	Az2nEbjocP1b
+KeyframeEffect-target.tentative.html	3/3	CY6VbG99h-P_
+animate-with-background-color-oklch-002.html	2/2	ZXcxj-xy
+animate-with-color-mix-2.html	1/1	-0cw
+animate-with-color-mix.html	6/6	2femGGb0_NSeiyRalzQwpQ30
+animate-with-relative-color.html	2/2	Nlhvl2Gn
+animation-base-response-001.html	3/3	2tz-80z4Q7wq
+animation-base-response-002.html	1/1	joE5
+animation-base-response-003.html	1/1	yWXN
+animation-base-response-004.html	1/1	nshw
+animation-before-initial-box-construction-001.html	1/1	qTMo
+animation-change-underlying-value-changed-in-flight.html	2/2	cAjen0NJ
+animation-composition-keyframes.html	6/6	6iKqSskgWZanjUVEpJBltcvs
+animation-composition.html	6/6	6iKqSskgWZanjUVEpJBltcvs
+animation-css-variable-dependent-property.html	1/1	jK5g
+animation-css-variable-in-keyframe-adjusted.html	2/2	MPNAevq0
+animation-important-001.html	7/7	1VEb5shY6FwZGuI1jZ9-noNXqGDw
+animation-important-with-transition.html	5/5	4fWnWTbzczB0fge0vVH1
+animation-iteration-count-009.html	4/4	gWWBoXV4uLUpxpwp
+animation-iteration-count-010.html	6/6	70OrBfSsVvyzW5Y5l-Xaxiv6
 animation-iteration-count-calc.html	1/1	y3M3
-animation-multiple-from-to-keyframes-with-only-timing-function.html	0/1	AyRZ
+animation-iteration-event-001.html	1/1	ZFjN
+animation-iteration-event-002.html	1/1	EUgU
+animation-multiple-from-to-keyframes-with-only-timing-function.html	1/1	AyRZ
 animation-name-case-sensitive.html	1/1	7hGg
-animation-name-inline-style.html	0/1	OH-V
-animation-restarted-after-changing-iteration-count-after-completion.html	0/1	hoyc
-animation-style-element-replaced-with-keyframes-rule-of-same-name.html	0/1	B7RH
-animationevent-interface.html	0/42	-bk_2h7M3MTo5_Ne5oAW6Yq27LTO7izs88N18g5z9ynnBS60CdMBDm-PJInGN83oNcPkPttpQDbfRp8aS1bbTL71UPk8V-IVY3pz_nAyaYh6bZLCdRKjfBQUg_IbhuCYiI6MiswikD1blMbgqf8QuoaovMzfwLB3yFzZz7Rx
+animation-name-inline-style.html	1/1	OH-V
+animation-play-state-005.tentative.html	1/1	cthF
+animation-restarted-after-changing-iteration-count-after-completion.html	1/1	hoyc
+animation-style-element-replaced-with-keyframes-rule-of-same-name.html	1/1	B7RH
+animationevent-interface.html	42/42	-bk_2h7M3MTo5_Ne5oAW6Yq27LTO7izs88N18g5z9ynnBS60CdMBDm-PJInGN83oNcPkPttpQDbfRp8aS1bbTL71UPk8V-IVY3pz_nAyaYh6bZLCdRKjfBQUg_IbhuCYiI6MiswikD1blMbgqf8QuoaovMzfwLB3yFzZz7Rx
+animationevent-marker-pseudoelement.html	1/1	EZVP
+animationevent-pseudoelement.html	1/1	EZVP
+animationevent-types.html	3/3	4USdiksdntbE
+cancel-events-on-remove.html	5/5	EVFvGIlEKpt5LfgCdFFz
 computed-style-animation-parsing.html	7/7	7NdAB5IpKVelffnWnP55oV0CuFZz
 dialog-animation.html	0/1	hNsp
 dialog-backdrop-animation.html	0/1	NlPp
-display-contents-animates.html	0/1	-SJr
-display-interpolation.html	80/138	
+display-contents-animates.html	1/1	-SJr
+display-interpolation.html	138/138	
+	+	-0Ll1IM
+	+	0Fha
 	+	1GdwpvO
-	+	3Fu7dkF
-	+	4-CpWi9
-	+	5VZD
-	+	6H4tIf_
+	+	3Fu7U7xdkF
+	+	4-CpWd3Wi9
+	+	5VZDgmt
+	+	6H4tIf_Y5C
 	+	73nfKT6
-	+	91SC
+	+	91SCPgDjOj
 	+	Awcc
-	+	Be8rfv_
+	+	B3GLe8rfv_
 	+	CPqpWB1
-	+	DG5KRa5
-	+	EZ7KeXnjN1
+	+	DG5KJQtRa5
+	+	EZ7KeXnjN1s5d
 	+	Frnz
-	+	GQW8RjG
-	+	HBYlZDD
-	+	Io1Kz6e
-	+	K2OKw80
+	+	GCc5QW8RjG
+	+	HBYlYCaZDDd68
+	+	I4D7jTuo1Kz6e
+	+	JyJF
+	+	K2OKVMWw80
 	+	LUUw
+	+	MnzV
 	+	NbAG
-	+	O-HkXreZxDwpD
+	+	O-HkXreZxDmjxwpD
 	+	PWxU
 	+	Q7ZgFYtUuy
-	+	Rvtd
-	+	Sd0WyFt
+	+	Rk78vtd
+	+	SEryVSvd0WilMyFt
+	+	TwTB
 	+	Uunt
-	+	VKJUivu
-	+	WsTw
-	+	aq7s
+	+	VKJUSYPivulwto6O
+	+	WbjrsTw
+	+	XJCc
+	+	YEuzUut
+	+	a1P6PKwq7s
 	+	bcGD
 	+	c0SZ
-	+	d0RG
-	+	ewi0
-	+	g-Et
-	+	j5zc8qN
-	+	kI8y
-	+	l2HpzPq
+	+	d0RGeUv
+	+	eI6ywi0
+	+	fBY4
+	+	g-EtU2g
+	+	iEP6
+	+	j5zc8qNDze_uB
+	+	kI8yxkW
+	+	l2Hp2QH_t9zPq
 	+	mWqz
-	+	n4p0Fj9PGi
+	+	n4p0Fj9PGiqL6
 	+	oWBhX_x
-	+	p-ozCrnEP_
-	+	q5AFv-q
-	+	rCNP
+	+	p-ozAj7CrnEP_gZt
+	+	q5AFA6av-qvwo
+	+	r1Z-CNPQnl
 	+	sU3A
-	+	t8OZKtl
+	+	t8OZKtlMEZWip
 	+	uu-m
-	+	voEstqV
-	+	x8glNCO
-	+	yT6R
-	F	CSS Animations: property… be [inline]~9jOj
-	F	CSS Animations: property… be [inline]~gU2g
-	F	CSS Animations: property… be [inline]~iEP6
-	F	CSS Animations: property…ld be [none]~0Fha
-	F	CSS Animations: property…ld be [none]~4Wd3
-	F	CSS Animations: property…ld be [none]~DJQt
-	F	CSS Animations: property…ld be [none]~Hd68
-	F	CSS Animations: property…ld be [none]~YEuz
-	F	CSS Animations: property…ld be [none]~eI6y
-	F	CSS Animations: property…ld be [none]~jDze
-	F	CSS Animations: property…ld be [none]~pgZt
-	F	CSS Animations: property…ld be [none]~qA6a
-	F	CSS Animations: property…ld be [none]~x0yN
-	F	CSS Transitions with tra… be [inline]~-1IM
-	F	CSS Transitions with tra… be [inline]~6Y5C
-	F	CSS Transitions with tra… be [inline]~MnzV
-	F	CSS Transitions with tra… be [inline]~SVSv
-	F	CSS Transitions with tra… be [inline]~Vlwt
-	F	CSS Transitions with tra… be [inline]~aPKw
-	F	CSS Transitions with tra…d be [block]~KVMW
-	F	CSS Transitions with tra…d be [block]~SEry
-	F	CSS Transitions with tra…d be [block]~a1P6
-	F	CSS Transitions with tra…d be [block]~deUv
-	F	CSS Transitions: propert…d be [block]~HYCa
-	F	CSS Transitions: propert…d be [block]~I4D7
-	F	CSS Transitions: propert…d be [block]~IjTu
-	F	CSS Transitions: propert…d be [block]~YUut
-	F	Web Animations: property… be [inline]~-0Ll
-	F	Web Animations: property… be [inline]~j_uB
-	F	Web Animations: property… be [inline]~kxkW
-	F	Web Animations: property…d be [block]~B3GL
-	F	Web Animations: property…d be [block]~Es5d
-	F	Web Animations: property…d be [block]~GCc5
-	F	Web Animations: property…d be [block]~JyJF
-	F	Web Animations: property…d be [block]~Omjx
-	F	Web Animations: property…d be [block]~SilM
-	F	Web Animations: property…d be [block]~TwTB
-	F	Web Animations: property…d be [block]~Wbjr
-	F	Web Animations: property…d be [block]~fBY4
-	F	Web Animations: property…d be [block]~l2QH
-	F	Web Animations: property…d be [block]~l_t9
-	F	Web Animations: property…d be [block]~qvwo
-	F	Web Animations: property…d be [block]~r1Z-
-	F	Web Animations: property…d be [block]~rQnl
-	F	Web Animations: property…d be [block]~tMEZ
-	F	Web Animations: property…d be [block]~vWNr
-	F	Web Animations: property…d be [block]~xSlC
-	F	Web Animations: property…d be [block]~y_Ez
-	F	Web Animations: property…ld be [none]~3U7x
-	F	Web Animations: property…ld be [none]~5gmt
-	F	Web Animations: property…ld be [none]~9PgD
-	F	Web Animations: property…ld be [none]~Rk78
-	F	Web Animations: property…ld be [none]~VSYP
-	F	Web Animations: property…ld be [none]~Vo6O
-	F	Web Animations: property…ld be [none]~XJCc
-	F	Web Animations: property…ld be [none]~nqL6
-	F	Web Animations: property…ld be [none]~pAj7
-	F	Web Animations: property…ld be [none]~tWip
+	+	vWNroEstqV
+	+	x0yN8glNCOSlC
+	+	yT6R_Ez
 display-none-animation-finished.html	0/2	k0pAlZ9T
-display-none-dont-cancel-pseudo.tentative.html	0/1	V0rQ
-display-none-dont-cancel.tentative.html	0/5	8VEeAkXoYStAiF6AnM9r
-display-none-prevents-starting-in-subtree.html	0/1	rfhp
-display-none-to-display-block-dont-cancel.tentative.html	0/1	cxJ-
+display-none-dont-cancel-pseudo.tentative.html	1/1	V0rQ
+display-none-dont-cancel.tentative.html	5/5	8VEeAkXoYStAiF6AnM9r
+display-none-prevents-starting-in-subtree.html	1/1	rfhp
+display-none-to-display-block-dont-cancel.tentative.html	1/1	cxJ-
 display-none-to-display-block-while-running.tentative.html	0/1	7XQm
-empty-pseudo-class-with-animation.html	0/1	G12R
-event-dispatch.tentative.html	0/32	0GEx3kHA4CbZ57ib5T5685yIAG2yBY-1DhnKDw68J4ldQioRSaB0TVrBTnaWUn7OWORWWdtZYj6zZ2er_nnUbYJTfDf1hw9riDWEidQomRrWnGMfr4jdt70UuB1LxQRI
-event-order.tentative.html	0/6	22hwV1dQ_k2hazsVrEqWrlew
+empty-pseudo-class-with-animation.html	1/1	G12R
+event-dispatch.tentative.html	30/32	0GEx3kHA4CbZ57ib5T5685yIAG2yBY-1Dw68J4ldQioRSaB0TVrBUn7OWORWWdtZYj6zZ2er_nnUbYJTfDf1hw9riDWEidQomRrWnGMfr4jdt70UuB1LxQRI
+	F	The cancel event with an…ired earlier~DhnK
+	F	The order of the cancel …re cancelled~TnaW
+event-order.tentative.html	6/6	22hwV1dQ_k2hazsVrEqWrlew
 inheritance.html	16/16	0Ijg3_gCIu9JKZW0LqNWMlS7Qm2DWGdJWwHeZQf4ZfvnZleHazXyfaMAj-BZq2_8
 keyframes-rule-caching.html	0/1	hXfX
-keyframes-unrelated-custom-property.html	0/1	F8U7
-missing-values-middle-keyframe.html	0/1	6kle
+keyframes-unrelated-custom-property.html	1/1	F8U7
+missing-values-first-keyframe.html	0/1	0xQp
+missing-values-last-keyframe.html	0/1	oMWq
+missing-values-middle-keyframe.html	1/1	6kle
 parsing/animation-shorthand.html	36/36	-REp-r_P0pLm4PIP6Vte8EJG8ytrAB2pCIUyE2QiGjFpHNMPH_SgJDueJPLRKADXMVYyPnHGR2QPSJM0SeckSez6Y-ScayPwbki8dImvdj5ahN7GkW0pl-1alBxxmmUrrT3JriPOsvp2tJKr
 parsing/keyframe-selectors.html	13/14	6ZFY7iat8YqyAYV0HhIzMwhmSwmWWn0ScXGacXI-fuNomfAtzipf
 	F	'calc(10% * sibling-inde…ame selector~-JpH
 parsing/keyframes-allowed-properties.html	1/1	UieG
 parsing/keyframes-name-invalid.html	20/20	1Upn2OnK3zdG45EGUqSvYSjta1FscJp9cb6FcgXydoOWebMihG2Mhl1sl5QhmZiaout5tW8CvKbXxWJQ
 parsing/keyframes-name-valid.html	39/39	-wJM0MvK1-B727-L3jd64pOm5Jzc745G9Q9CBZJoE33aEEeNEkyGFAl4IOIKL-jFLWNpODEqOSvrQd5gRcqdRdh1SjPbV8A-YxdCcwmne7aKfIQbfM4Xg5Uug6HIip_okLqfo5xype60rnqosBZIsnDIyjnM
-pending-style-changes-001.html	0/2	T7o5hj_N
-responsive/column-rule-color-001.html	0/2	encvjwc0
-responsive/column-width-001.html	0/3	SlxuYQk4odtT
-responsive/line-height.html	0/1	CHtv
-revert-rule-keyframes-dynamic.html	0/2	7J9wjVJ-
-revert-rule-keyframes.html	0/2	FzBeraT1
-sample-on-last-keyframe.html	0/1	CkoI
-stability/animation-event-destroy-renderer.html	0/1	t7RV
+pending-style-changes-001.html	2/2	T7o5hj_N
+responsive/column-rule-color-001.html	2/2	encvjwc0
+responsive/column-width-001.html	3/3	SlxuYQk4odtT
+responsive/line-height.html	1/1	CHtv
+revert-rule-keyframes-dynamic.html	2/2	7J9wjVJ-
+revert-rule-keyframes.html	2/2	FzBeraT1
+sample-on-last-keyframe.html	1/1	CkoI
 style-animation-parsing.html	5/5	7NdAB5IpKVelffnWoV0C
-svg-color-visited-currentcolor.html	0/3	A6_9QVOEZLCp
-text-decoration-inset-auto.html	22/90	-uja2k6e76EJ890a9JM1BXnKBrMzCZztD1wWHLweI4ZSJkxvL_gxX0XHYkbzZAzmlxWHmIMEoQ6MprHzu-2Juahw
+svg-color-visited-currentcolor.html	3/3	A6_9QVOEZLCp
+text-decoration-inset-auto.html	53/90	-AWk-uja3rVa76EJ9JM19_45B4HGBXnKBrMzC064CZztD1wWFFWIFQILFZSxG6vjGkunHLweI4ZSJkxvMfWIN_YeQMdUR5nvSAv3TcECTcNqVEjWW-qwWPH7X0XHYkbz_CnadOINdqAgdsjBiirTlIRalxWHm3CxmIMEmSr6mvkXoQ6MoUQJoUfyprHzqPfirrWztdmNuahwumykw2U_
 	F	A keyframed animation re…uto endpoint~oJUW
 	F	A retargeted transition …contribution~GsxW
 	F	A transition re-resolves the auto endpoint
 	F	Additive composition of …ces a length~8p14
-	F	Additive composition of …remains auto~umyk
 	F	CSS Animations: property…0% + NaNpx)]~MXUw
-	F	CSS Animations: property…25px -2.5px]~dOIN
 	F	CSS Animations: property…5% + NaNpx)]~N33f
-	F	CSS Animations: property…5px -17.5px]~TcNq
-	F	CSS Animations: property…[-10px 20px]~FFWI
-	F	CSS Animations: property…[10px -20px]~Gkun
-	F	CSS Animations: property…[10px -20px]~rrWz
-	F	CSS Animations: property…[15px -30px]~FZSx
-	F	CSS Animations: property…ld be [auto]~9_45
-	F	CSS Animations: property…ld be [auto]~C064
-	F	CSS Animations: property…ld be [auto]~N_Ye
-	F	CSS Animations: property…ld be [auto]~iirT
-	F	CSS Animations: property…ld be [auto]~m3Cx
-	F	CSS Animations: property…ld be [auto]~w2U_
+	F	CSS Animations: property…NaNpx NaNpx]~2k6e
+	F	CSS Animations: property…NaNpx NaNpx]~890a
+	F	CSS Animations: property…NaNpx NaNpx]~L_gx
+	F	CSS Animations: property…NaNpx NaNpx]~ZAzm
+	F	CSS Animations: property…d be [NaNpx]~u-2J
 	F	CSS Animations: property…uld be [10%]~6Okm
 	F	CSS Transitions with tra…0% + NaNpx)]~TMFg
-	F	CSS Transitions with tra…25px -2.5px]~FQIL
 	F	CSS Transitions with tra…5% + NaNpx)]~uTK6
-	F	CSS Transitions with tra…5px -17.5px]~dqAg
 	F	CSS Transitions with tra…NaNpx NaNpx]~5Bzz
 	F	CSS Transitions with tra…NaNpx NaNpx]~UaGv
 	F	CSS Transitions with tra…NaNpx NaNpx]~me41
 	F	CSS Transitions with tra…NaNpx NaNpx]~sKxJ
-	F	CSS Transitions with tra…[-10px 20px]~TcEC
-	F	CSS Transitions with tra…[15px -30px]~-AWk
 	F	CSS Transitions with tra…d be [NaNpx]~6Qh6
-	F	CSS Transitions with tra…uld be [0px]~3rVa
 	F	CSS Transitions with tra…uld be [10%]~Rbsy
 	F	CSS Transitions: propert…0% + NaNpx)]~hIim
-	F	CSS Transitions: propert…25px -2.5px]~QMdU
 	F	CSS Transitions: propert…5% + NaNpx)]~Q6Ir
-	F	CSS Transitions: propert…5px -17.5px]~_Cna
 	F	CSS Transitions: propert…NaNpx NaNpx]~94xT
 	F	CSS Transitions: propert…NaNpx NaNpx]~A3Xj
 	F	CSS Transitions: propert…NaNpx NaNpx]~O9DN
 	F	CSS Transitions: propert…NaNpx NaNpx]~rnYP
-	F	CSS Transitions: propert…[-10px 20px]~dsjB
-	F	CSS Transitions: propert…[15px -30px]~oUQJ
 	F	CSS Transitions: propert…d be [NaNpx]~q0TU
-	F	CSS Transitions: propert…uld be [0px]~VEjW
 	F	CSS Transitions: propert…uld be [10%]~XJ-u
 	F	Web Animations: property…0% + NaNpx)]~guxi
-	F	Web Animations: property…25px -2.5px]~G6vj
 	F	Web Animations: property…5% + NaNpx)]~6_tp
-	F	Web Animations: property…5px -17.5px]~MfWI
 	F	Web Animations: property…NaNpx NaNpx]~EdVs
 	F	Web Animations: property…NaNpx NaNpx]~S7pr
 	F	Web Animations: property…NaNpx NaNpx]~aqbn
 	F	Web Animations: property…NaNpx NaNpx]~zj7e
-	F	Web Animations: property…[-10px 20px]~mvkX
-	F	Web Animations: property…[10px -20px]~B4HG
-	F	Web Animations: property…[10px -20px]~SAv3
-	F	Web Animations: property…[15px -30px]~mSr6
 	F	Web Animations: property…d be [NaNpx]~DH0y
-	F	Web Animations: property…ld be [auto]~R5nv
-	F	Web Animations: property…ld be [auto]~W-qw
-	F	Web Animations: property…ld be [auto]~WPH7
-	F	Web Animations: property…ld be [auto]~lIRa
-	F	Web Animations: property…ld be [auto]~qPfi
-	F	Web Animations: property…ld be [auto]~tdmN
-	F	Web Animations: property…uld be [0px]~oUfy
 	F	Web Animations: property…uld be [10%]~agrb
 	F	`auto` computes to a len…ength values~6KEC
-transition-properties-not-animatable.html	105/126	
-	+	0Biugmy
+transition-properties-not-animatable.html	126/126	
+	+	-cNC
+	+	0Biucetgmy
 	+	199kbOM
 	+	2Sb4gyT
 	+	3zUg
 	+	4YKEZ9xcB_
 	+	53WlOCe
+	+	6klY
 	+	7ONaRd-mSC
-	+	8TD2
+	+	8TD2xL7
 	+	915b
 	+	AYOi
-	+	C7Fm9JlTw3X3sx5P
+	+	C7Fm9JlTw3X3scn6x5P
 	+	D2fv
 	+	F9dfDaEGakaDl
 	+	GDBGHqjQiq
-	+	I3XqAGu
+	+	I3XqAGuL8y
 	+	JKEPQE7W-7cux
 	+	Kb05
-	+	LbIF
+	+	LbIFp7t
 	+	NWI3_XU
 	+	OciPylU
-	+	P6Dr
+	+	P6DrA8g
 	+	Qc6f
 	+	R0F7l5c
-	+	SOtQUwKtVB
+	+	SOtQPZZUwKtVB
 	+	U1nfCS_UZp
-	+	VFJc
+	+	VFJcvhd
 	+	WDdIw40
 	+	XQYjpRiv75
 	+	YFEUqu4
+	+	_x2-
+	+	aebprnmsMQ
 	+	bm3S
-	+	dF_E
+	+	d-csF_E
+	+	eHid
 	+	f4soSQN
 	+	h49Q5FsFwCItElu1
 	+	jd6O
 	+	kC8kM1ZriR
-	+	lVHU
+	+	l7LKVHU
 	+	mp6V
-	+	nwnd
-	+	oWCPbv_nLB
+	+	nS2vwnd
+	+	oGkYWCPbv_nLB
 	+	pjdE
 	+	qL2b
 	+	rQUUdCAiz8
 	+	szY6
 	+	tD_pEJuJ8XfG1y6g
-	+	u2HR2Hq_BK
+	+	u2HR2Hq2y__BK
 	+	vvVp
 	+	w6IT7GTMl7iyKlAFnkF
-	+	xavlr6W
+	+	xavliQ_r6W
 	+	zAsUtR1
-	F	Web Animations: property…ould be [0s]~0cet
-	F	Web Animations: property…ould be [0s]~6klY
-	F	Web Animations: property…ould be [0s]~8xL7
-	F	Web Animations: property…ould be [0s]~Ccn6
-	F	Web Animations: property…ould be [0s]~IL8y
-	F	Web Animations: property…ould be [0s]~Lp7t
-	F	Web Animations: property…ould be [0s]~PA8g
-	F	Web Animations: property…ould be [0s]~SPZZ
-	F	Web Animations: property…ould be [0s]~Vvhd
-	F	Web Animations: property…ould be [0s]~aebp
-	F	Web Animations: property…ould be [0s]~arnm
-	F	Web Animations: property…ould be [0s]~asMQ
-	F	Web Animations: property…ould be [0s]~d-cs
-	F	Web Animations: property…ould be [0s]~xiQ_
-	F	Web Animations: property…uld be [all]~-cNC
-	F	Web Animations: property…uld be [all]~_x2-
-	F	Web Animations: property…uld be [all]~eHid
-	F	Web Animations: property…uld be [all]~l7LK
-	F	Web Animations: property…uld be [all]~nS2v
-	F	Web Animations: property…uld be [all]~oGkY
-	F	Web Animations: property…uld be [all]~u2y_
-transition-ready-time-offscreen.html	0/1	WN2p
+transition-ready-time-offscreen.html	1/1	WN2p

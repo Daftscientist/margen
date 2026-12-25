@@ -3,18 +3,8 @@ coordinate-systems/SVGTransformList.consolidate-01.html	0/3	7CGX9scksPky
 coordinate-systems/SVGTransformList.list-01.html	0/14	7lkl8FQW8P3_BR9mEUpkEVIPFMR_RJacbGUWgAgZgRUVkP6dpQ4zqh7K
 coordinate-systems/SVGTransformList.list-02.html	0/4	37oGWS0hdZm4lnXG
 coordinate-systems/outer-svg-intrinsic-size-001.html	0/15	0I8q4z426Qe-7QHZN5_1OyEuZClLZonlb_-3cksxnXXqp6kXuYvgwhSbznz1
-coordinate-systems/outer-svg-transform-attribute-computed-style.html	2/13	DQWhhzvs
+coordinate-systems/outer-svg-transform-attribute-computed-style.html	12/13	1BtbDQWhVlmNbt23chdVcl5de0H7eHzshzvsjal0vUKixfqv
 	F	The transform property o… svg element~_gTd
-	F	transform="matrix(1, 2, … 3, 4, 5, 6)~e0H7
-	F	transform="rotate(45)" o…otate(45deg)~cl5d
-	F	transform="rotate(45, 10…10px, -20px)~vUKi
-	F	transform="scale(2)" on … 0, 2, 0, 0)~eHzs
-	F	transform="scale(2, 3)" … 0, 3, 0, 0)~1Btb
-	F	transform="skewX(30)" on…skewX(30deg)~chdV
-	F	transform="skewY(30)" on…skewY(30deg)~xfqv
-	F	transform="translate(10)…0, 1, 10, 0)~bt23
-	F	transform="translate(10,…, 1, 10, 20)~VlmN
-	F	transform="translate(10,…otate(90deg)~jal0
 coordinate-systems/outer-svg-transform-attribute-scrollable-overflow.html	0/1	rXVL
 coordinate-systems/svgtransformlist-replaceitem.html	0/1	vgfo
 coordinate-systems/transform-translate-single-parameter.html	0/1	kzgo
@@ -29,13 +19,13 @@ extensibility/interfaces/foreignObject-graphics.svg	0/1	SKCH
 fonts/zero-font-size-adjust-no-glyphs-font.html	0/1	ZvQ5
 fonts/zero-font-size-adjust-no-glyphs-zero-height-font.html	0/1	mOea
 fonts/zero-font-size-adjust.html	0/1	vUps
-geometry/animations/cx-composition.html	0/30	33d93Fcj5Xbr7PkQ7sn3BMxOCZKqDv7sEhd8G008K21bKMfgL-n1Qg8YSO4cS_z7TqiFUGhlZQxxZlbSbGTndR1JdYfzhNZfkvEJnHgUqIEUqKa1rArurr7a
-geometry/animations/cy-composition.html	0/30	-UE51LY41lHU28PP2SFb4Koe4xPo6E697MMEDKLwDvLaFEUZGMNZIxmrOWt_PPRCSD2F_8oEa_xecEfMcsW5euuefS03mKxin0wonBdzofGzsS5vtPoBtt4g
-geometry/animations/r-composition.html	0/30	-RS81Vqe1za48FNP98Y3ATznCfWzEjg8H-MgO3zUPzJxQittXuD1ZY75_2nw_42m_yYYaqMqbJJRiw70j1xcjhTbmpManEmSqGuSqmi8sEDLtUliw-Cnwh3i
-geometry/animations/rx-composition.html	0/30	-ULB2bJJ2b_k4oL87UXm8lKd9JdCAj-CCpK4GtluIZ_wJYwdJlZHJxoNOBJQPukhS_fkZKQMfDOmhQc1kIzDpBclqyoYrYcnswpQvBobwYz8xKLizv-fzvmr
-geometry/animations/ry-composition.html	0/30	-2YS-CsT0mPA2CYz2Yxy8xYYBNHCBNlnBXN3EYcwGW7VHSOLQgf4ROEARaaDShMbV_Wba_Rxb9Dye-Qze0g-nRUyocn2pkJ1pnGLqbkvth0Mv-rVwfmKxuF4
-geometry/animations/x-composition.html	0/30	19g47R8G84449Tz2C6YAF1TxHfD5M4lkMck8NF0ANcdxP7IzPje0S5EYUbhJZaeXaVxMb7zkbC9ldKh3fV1iiOtDm1kjmRXspSq5rSFetcnuuDiLwaaSwj8b
-geometry/animations/y-composition.html	0/30	53Ii7Nvm84_qCaV4CqUEFm6oNH6iNZ-eQT5yQkOrROhxRg2nTAbWV2J6XZuaYGBdZ-ad_LJia2CkajTSbAU3cFJ9cKOdf_U3hXfOigkRkRQpo3eSyhCxzS2z
+geometry/animations/cx-composition.html	30/30	33d93Fcj5Xbr7PkQ7sn3BMxOCZKqDv7sEhd8G008K21bKMfgL-n1Qg8YSO4cS_z7TqiFUGhlZQxxZlbSbGTndR1JdYfzhNZfkvEJnHgUqIEUqKa1rArurr7a
+geometry/animations/cy-composition.html	30/30	-UE51LY41lHU28PP2SFb4Koe4xPo6E697MMEDKLwDvLaFEUZGMNZIxmrOWt_PPRCSD2F_8oEa_xecEfMcsW5euuefS03mKxin0wonBdzofGzsS5vtPoBtt4g
+geometry/animations/r-composition.html	30/30	-RS81Vqe1za48FNP98Y3ATznCfWzEjg8H-MgO3zUPzJxQittXuD1ZY75_2nw_42m_yYYaqMqbJJRiw70j1xcjhTbmpManEmSqGuSqmi8sEDLtUliw-Cnwh3i
+geometry/animations/rx-composition.html	30/30	-ULB2bJJ2b_k4oL87UXm8lKd9JdCAj-CCpK4GtluIZ_wJYwdJlZHJxoNOBJQPukhS_fkZKQMfDOmhQc1kIzDpBclqyoYrYcnswpQvBobwYz8xKLizv-fzvmr
+geometry/animations/ry-composition.html	30/30	-2YS-CsT0mPA2CYz2Yxy8xYYBNHCBNlnBXN3EYcwGW7VHSOLQgf4ROEARaaDShMbV_Wba_Rxb9Dye-Qze0g-nRUyocn2pkJ1pnGLqbkvth0Mv-rVwfmKxuF4
+geometry/animations/x-composition.html	30/30	19g47R8G84449Tz2C6YAF1TxHfD5M4lkMck8NF0ANcdxP7IzPje0S5EYUbhJZaeXaVxMb7zkbC9ldKh3fV1iiOtDm1kjmRXspSq5rSFetcnuuDiLwaaSwj8b
+geometry/animations/y-composition.html	30/30	53Ii7Nvm84_qCaV4CqUEFm6oNH6iNZ-eQT5yQkOrROhxRg2nTAbWV2J6XZuaYGBdZ-ad_LJia2CkajTSbAU3cFJ9cKOdf_U3hXfOigkRkRQpo3eSyhCxzS2z
 geometry/inheritance.svg	0/14	5PGJBtGdGPd6I2n_KNBVMMJ5P0vZQFrWRpT0Sw3Hab1Acw5dpOcUzkDQ
 geometry/parsing/cx-attribute-invalid.svg	0/4	3CWXgp6HiiFWypdK
 geometry/parsing/cx-attribute-valid.svg	0/6	EEvdIBUwSbA1TKmzVSUgbqBl
@@ -212,79 +202,17 @@ linking/scripted/href-script-element-markup.html	0/1	NApo
 linking/scripted/href-script-element.html	0/3	5LHBErNVMfm0
 linking/scripted/rellist-feature-detection.svg	0/1	xrO-
 linking/scripted/xlink-href-compat.html	0/12	49xHBG1iIimjR4-1ScFKV9X9VDtMX9mbY04iZUc0h0sUyDki
-painting/animations/stroke-dashoffset-composition.html	0/30	086s34ON5TqX6WDn7Y928_8h8_tqB5PID_CoJO6qL48RLGyfLSnYPRUcQ3BBRoPcUUGfUVloXvJTbltWcuvue8WQeFmpfTFJget1ikNKm62FmMWpqeS8tbk-
-painting/animations/stroke-width-composition.html	0/30	3h-P3teT6El36RaK6hDOAmIeB7aCBY4xCiVYGmulIRoxIc4HKnPTOH5BOV-JUDRIURgdV6hvXictYS0nZCPv_m7Z_u1ra9YWdrWchFPdhQYDpPBOx0wlxipX
-painting/color-interpolation-animation.html	25/42	-0vE-lhX4XmM7x5oA82ZByMOCU1GD1dAHXowMBBtQDNeSioBVG98WoDrbuB9dvBgffMQgs-_h_jNhoAfi9mClObBl_d7pV_vqZTJ
-	F	CSS Animations: property…ld be [auto]~EkLR
-	F	CSS Animations: property…ld be [auto]~Fj6V
-	F	CSS Animations: property…ld be [auto]~UGoE
-	F	CSS Animations: property…ld be [auto]~swo7
-	F	CSS Transitions with tra…be [initial]~AkHp
-	F	CSS Transitions with tra…be [initial]~Gpxt
-	F	CSS Transitions with tra…be [initial]~R5oF
-	F	CSS Transitions with tra…be [initial]~Zoqh
-	F	CSS Transitions with tra…be [initial]~q9Ue
-	F	CSS Transitions with tra…be [initial]~w2Au
-	F	Web Animations: property…be [initial]~LDPi
-	F	Web Animations: property…be [initial]~MOlv
-	F	Web Animations: property…be [initial]~XyzD
-	F	Web Animations: property…ld be [auto]~AyOh
-	F	Web Animations: property…ld be [auto]~W42e
-	F	Web Animations: property…ld be [auto]~ZB1T
-	F	Web Animations: property…ld be [auto]~_q-L
-painting/fill-rule-no-interpolation.html	25/42	-0pk3n1l7PsMA4TwC0JNF3IwGosRKfqeOIbISlQLU7lVWzSYWzwGYq-eZPBRcUy9fnmThUOwkZTDmA6Lr7j9rqkUvcKZx_OLyi55
-	F	CSS Animations: property…be [evenodd]~J88p
-	F	CSS Animations: property…be [evenodd]~X1ly
-	F	CSS Animations: property…be [evenodd]~rmsd
-	F	CSS Animations: property…be [evenodd]~xXIx
-	F	CSS Transitions with tra…be [initial]~2fMs
-	F	CSS Transitions with tra…be [initial]~CZ_j
-	F	CSS Transitions with tra…be [initial]~DtvX
-	F	CSS Transitions with tra…be [initial]~OFX7
-	F	CSS Transitions with tra…be [initial]~duFQ
-	F	CSS Transitions with tra…be [initial]~pTH0
-	F	Web Animations: property…be [evenodd]~IItw
-	F	Web Animations: property…be [evenodd]~XQls
-	F	Web Animations: property…be [evenodd]~Yy88
-	F	Web Animations: property…be [evenodd]~xdLR
-	F	Web Animations: property…be [initial]~6Ztv
-	F	Web Animations: property…be [initial]~Reeo
-	F	Web Animations: property…be [initial]~yF6m
+painting/animations/stroke-dashoffset-composition.html	30/30	086s34ON5TqX6WDn7Y928_8h8_tqB5PID_CoJO6qL48RLGyfLSnYPRUcQ3BBRoPcUUGfUVloXvJTbltWcuvue8WQeFmpfTFJget1ikNKm62FmMWpqeS8tbk-
+painting/animations/stroke-width-composition.html	30/30	3h-P3teT6El36RaK6hDOAmIeB7aCBY4xCiVYGmulIRoxIc4HKnPTOH5BOV-JUDRIURgdV6hvXictYS0nZCPv_m7Z_u1ra9YWdrWchFPdhQYDpPBOx0wlxipX
+painting/color-interpolation-animation.html	42/42	-0vE-lhX4XmM7x5oA82ZAkHpAyOhByMOCU1GD1dAEkLRFj6VGpxtHXowLDPiMBBtMOlvQDNeR5oFSioBUGoEVG98W42eWoDrXyzDZB1TZoqh_q-LbuB9dvBgffMQgs-_h_jNhoAfi9mClObBl_d7pV_vq9UeqZTJswo7w2Au
+painting/fill-rule-no-interpolation.html	42/42	-0pk2fMs3n1l6Ztv7PsMA4TwC0JNCZ_jDtvXF3IwGosRIItwJ88pKfqeOFX7OIbIReeoSlQLU7lVWzSYWzwGX1lyXQlsYq-eYy88ZPBRcUy9duFQfnmThUOwkZTDmA6LpTH0r7j9rmsdrqkUvcKZxXIxx_OLxdLRyF6myi55
 painting/inheritance.svg	0/38	08rL2zqX6Cm96Yej6hbD7RSd812n9zGzBMoaCnG3DcwdLFVzLShAMGhJMo4ANAkdQMNbQcmnUnPKZv_Ac4b6fWGWh1g-i1PDiOWdiZrjjhF-mFGWnAYgpbkkr9a9t5optl3Utn-otuUPvklTwDyHyAan
 painting/paint-stroke.html	0/9	3X6047DE56JBAsfxEzRjFunOY6U5cChHw9jC
 painting/parsing/marker-shorthand.svg	0/8	31KVCribKUOTTWo4XLcDi1hOsl22zpBw
 painting/reftests/paint-context-005.svg	1/1	7vge
 painting/scripted/SVGMarkerElement-orientType-synchronization.html	0/3	Gi0zmMZ5q5n2
 painting/scripted/paint-order-computed-value-01.svg	44/44	1DHV1sBX2_rr3swX4GBt6wjfA48BH9ojHULmIqRFJkjFKD16Kd8yKddTMBCWOMqgORxbQVbXS4VDT6SwUBvTVGxmXrh2Y5Y3_3ISbbTpdW8KeHgPgU0KhxpPiuMVj7lamxJIn_J1oK6upwoYqGEfqQthrGbkrysosz3-xHLsyjDhzhhz
-path/animations/path-length-interpolation.tentative.html	4/32	0yzUHeIKPE3GVtAA
-	F	CSS Animations: property…d be [100px]~sQ6Z
-	F	CSS Animations: property…d be [150px]~cH-d
-	F	CSS Animations: property…ld be [10px]~-mso
-	F	CSS Animations: property…ld be [21px]~XY7A
-	F	CSS Animations: property…ld be [32px]~EsP6
-	F	CSS Animations: property…ld be [50px]~wc-g
-	F	CSS Animations: property…uld be [0px]~Lk70
-	F	CSS Animations: property…uld be [0px]~Wa6z
-	F	CSS Transitions with tra…d be [150px]~7LBk
-	F	CSS Transitions with tra…ld be [10px]~0iR7
-	F	CSS Transitions with tra…ld be [21px]~uF9-
-	F	CSS Transitions with tra…ld be [50px]~Q-tT
-	F	CSS Transitions with tra…uld be [0px]~6wdg
-	F	CSS Transitions with tra…uld be [0px]~Ndyf
-	F	CSS Transitions: propert…d be [150px]~cj4D
-	F	CSS Transitions: propert…ld be [10px]~3dg6
-	F	CSS Transitions: propert…ld be [21px]~U994
-	F	CSS Transitions: propert…ld be [50px]~3V3h
-	F	CSS Transitions: propert…uld be [0px]~XJeR
-	F	CSS Transitions: propert…uld be [0px]~Z5D5
-	F	Web Animations: property…d be [100px]~qY6h
-	F	Web Animations: property…d be [150px]~6O0S
-	F	Web Animations: property…ld be [10px]~ohB0
-	F	Web Animations: property…ld be [21px]~f1bx
-	F	Web Animations: property…ld be [32px]~-WIm
-	F	Web Animations: property…ld be [50px]~xkhd
-	F	Web Animations: property…uld be [0px]~XmcC
-	F	Web Animations: property…uld be [0px]~wIw_
+path/animations/path-length-interpolation.tentative.html	32/32	-WIm-mso0iR70yzU3V3h3dg66O0S6wdg7LBkEsP6HeIKLk70NdyfPE3GQ-tTU994VtAAWa6zXJeRXY7AXmcCZ5D5cH-dcj4Df1bxohB0qY6hsQ6ZuF9-wIw_wc-gxkhd
 path/error-handling/bounding.svg	0/1	4zE3
 path/error-handling/path-data-error-geometry.html	1/6	xoQj
 	F	A path data command with…ined segment~vU0V
@@ -392,7 +320,7 @@ path/property/inheritance.tentative.svg	0/2	703yvJMz
 path/property/serialization.svg	0/10	3_wE4diHBFpFCAZQD-75JrIWllc3o49ApI30ytBb
 path/property/test_style_flush_on_dom_api_with_d_property.html	0/4	TILfWkQOk3OloZum
 pservers/inheritance.svg	0/4	PcUvTXs-eH16kC-D
-pservers/pattern-with-invalid-base-cloned-thcrash.html	1/1	P3Ui
+pservers/pattern-with-invalid-base-cloned-thcrash.html	0/1	P3Ui
 pservers/radial-gradient-undefined-fx-fy.html	0/7	2sc74JIC5GbtEBtLNy0qOLPsTO_K
 pservers/reftests/percent-encoded-fragment-refs.html	3/3	Kur8QziumCWO
 pservers/scripted/stop-color-inheritance-currentcolor.svg	1/1	RdLS
@@ -422,12 +350,11 @@ struct/SVGSVGElement-currentTranslate-SameObject.html	1/4	_jI9
 	F	currentTranslate is read…ge the value~pMfw
 	F	mutations through curren…e on re-read~QbvH
 struct/SVGSVGElement-deselectAll.html	0/7	APHzI96KXmnFh0OUqo4orvZmzIMv
-struct/scripted/SVGSVGElement-currentTranslate.html	2/7	cNcIkteE
+struct/scripted/SVGSVGElement-currentTranslate.html	3/7	MmQCcNcIkteE
 	F	currentTranslate attribu…replaceable)~g-W2
 	F	currentTranslate initial…utermost svg~H3jz
 	F	currentTranslate is (0, …termost) svg~5Gys
 	F	currentTranslate point i…utermost svg~C8nr
-	F	currentTranslate point i…utermost svg~MmQC
 struct/scripted/currentScale-outermost.html	2/3	DI1isBIQ
 	F	currentScale is inert on… svg element~5BOV
 struct/scripted/element-defs.html	0/2	E0OFc9GJ

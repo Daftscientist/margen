@@ -62,12 +62,41 @@ public:
     static AnimationTimelinesController* timelinesController(Document&);
     static StyleOriginatedTimelinesController* styleOriginatedTimelinesController(Document&);
 
+    // Whether style resolved without a render tree runs the document's animations. It does unless the program that made the
+    // document turned it off (a window whose engines do not include Animations): then CSS animations and transitions are
+    // computed values only, as they are without an animation layer.
+    static bool runsAnimations(Document&);
+    static void setRunsAnimations(Document&, bool);
+
+    // Whether a layout is made from the document's styles and kept while they do not change. No by default: an animation
+    // then only discards the styles that it changes, of its target and what is in it, and nothing hears of that.
+    static bool keepsLayout(Document&);
+    static void setKeepsLayout(Document&, bool);
+
+    // A style change event for the whole of a document without a render tree: the computed style of every element that is
+    // not in a display: none subtree, and of its ::before, ::after and ::marker, resolved where it is missing or out of
+    // date. Style is otherwise resolved only when it is read; resolving it is what starts and stops CSS animations and
+    // transitions (the style tree resolver does it for a rendered document in each rendering update).
+    static void resolveStyleWithoutRenderTree(Document&);
+
+    // The style change event a member of an animation makes before it answers, so that the answer is that of the style as it
+    // is now: the document's style update and, for a document without a render tree whose time a host moves, the above,
+    // unless no style can have changed since the last one.
+    static void updateStyle(Document&);
+    // An animation changed the style of its target, and with it what the next style change event finds.
+    static void animatedStyleDidChange(Document&);
+
 private:
     static DocumentAnimationExtension& ensure(Document&);
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
     RefPtr<DocumentTimeline> m_timeline;
     const std::unique_ptr<AnimationTimelinesController> m_timelinesController;
     const std::unique_ptr<StyleOriginatedTimelinesController> m_styleOriginatedTimelinesController;
+    bool m_runsAnimations { true };
+    bool m_keepsLayout { false };
+    bool m_isResolvingStyle { false };
+    // How often the document's computed styles had been discarded at the last style change event without a render tree.
+    std::optional<uint64_t> m_resolvedStyleGeneration;
 };
 
 // G3 D12: the animation data of an element, hung off ElementRareData's extension slot
@@ -93,6 +122,9 @@ public:
     // Kept apart from the animation data so that an element without animations does not look as if it may have some.
     std::unique_ptr<const Style::ComputedStyle> takeRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>&);
     void setRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>&, std::unique_ptr<const Style::ComputedStyle>&&);
+    // The element is not displayed any more: like one whose renderers are gone, it and its pseudo-elements have no
+    // before-change style when they are displayed again.
+    void clearRendererFreeStyles() { m_rendererFreeStyles.clear(); }
 
 private:
     HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;

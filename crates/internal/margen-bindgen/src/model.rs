@@ -105,6 +105,19 @@ pub struct Model {
     pub aliases: BTreeMap<String, String>,
 }
 
+/// WebIDL that Margen adds to WebKit's: declarations of its own, and members that WebKit writes in terms of JavaScript
+/// values or in hand-written bindings. A member of a partial interface or mixin in one of these files replaces the members of
+/// the same name. The paths start with [`OVERLAY_DIR`], which no WebKit file does; `groups.rs` lists them like the others.
+pub const OVERLAYS: &[(&str, &str)] = &[("margen/WebAnimations.idl", include_str!("../idl/WebAnimations.idl"))];
+pub const OVERLAY_DIR: &str = "margen/";
+
+/// Takes out of `members` those that the file at `path`, if it is an overlay, declares again in `new`.
+fn drop_replaced(members: &mut Vec<IMember>, new: &[IMember], path: &str) {
+    if path.starts_with(OVERLAY_DIR) {
+        members.retain(|old| !new.iter().any(|n| member_name(&n.member.kind) == member_name(&old.member.kind)));
+    }
+}
+
 impl Model {
     /// Builds the model from parsed files. `files` may come in any order; they are sorted by path so the result is deterministic.
     pub fn build(mut files: Vec<SourceFile>, features: Features) -> Model {
@@ -242,7 +255,10 @@ impl Model {
                         .collect();
                     if *mixin {
                         match m.mixins.get_mut(&d.name) {
-                            Some(mx) => mx.members.extend(ims),
+                            Some(mx) => {
+                                drop_replaced(&mut mx.members, &ims, &f.path);
+                                mx.members.extend(ims);
+                            }
                             None => m.warnings.push(format!("partial mixin {} has no mixin ({})", d.name, f.path)),
                         }
                     } else {
@@ -255,6 +271,7 @@ impl Model {
                             members: Vec::new(),
                             includes: Vec::new(),
                         });
+                        drop_replaced(&mut iface.members, &ims, &f.path);
                         iface.members.extend(ims);
                     }
                 }
@@ -527,6 +544,9 @@ pub fn load_trees(roots: &[std::path::PathBuf], features: &Features) -> Result<V
         let defs = idl::parse(&text, &rel, features)?;
         out.push(SourceFile { path: rel, defs });
     }
+    for (path, text) in OVERLAYS {
+        out.push(SourceFile { path: path.to_string(), defs: idl::parse(text, path, features)? });
+    }
     Ok(out)
 }
 
@@ -659,7 +679,8 @@ impl Model {
             }
             work.extend(more);
         }
-        files.retain(|f| self.files.iter().any(|s| s.path == *f));
+        // The overlays are part of the generator, not files that it reads.
+        files.retain(|f| !f.starts_with(OVERLAY_DIR) && self.files.iter().any(|s| s.path == *f));
         files
     }
 }

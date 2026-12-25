@@ -6,3 +6,4 @@ bin/
 obj/
 .build/
 *.egg-info/
+*.abi3.so

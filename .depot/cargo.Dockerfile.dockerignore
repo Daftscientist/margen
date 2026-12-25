@@ -7,4 +7,5 @@
 # The shared conformance suite of the language bindings, which the margen crate's Rust runner reads.
 !bindings/conformance/cases.json
 !bindings/conformance/geometry.json
+!bindings/conformance/animations.json
 crates/*/target

@@ -80,6 +80,21 @@ impl<'a> Scope<'a> {
         cur
     }
 
+    /// The dictionaries that a program passes.
+    pub fn dicts_in(&self) -> Vec<&str> {
+        self.dicts.iter().filter(|(_, (input, _))| *input).map(|(d, _)| d.as_str()).collect()
+    }
+
+    /// The dictionaries that a member returns.
+    pub fn dicts_out(&self) -> Vec<&str> {
+        self.dicts.iter().filter(|(_, (_, out))| *out).map(|(d, _)| d.as_str()).collect()
+    }
+
+    /// The dictionaries with a generated type in JavaScript and Python (see [`KEYFRAMES`]).
+    pub fn dict_types(&self) -> Vec<&str> {
+        self.dicts.keys().map(String::as_str).filter(|d| !KEYFRAMES.contains(d)).collect()
+    }
+
     pub fn dict_fields(&self, d: &str) -> Vec<types::Field> {
         types::dictionary_fields(self.m, d).0
     }
@@ -203,6 +218,22 @@ pub struct Member<'a> {
     pub operations: Vec<&'a Function>,
 }
 
+/// The keyframes of the Web Animations API. In JavaScript and Python they have the shapes that the web gives them, with a
+/// property of the element as a key (`{ offset: 0, marginLeft: "4px" }`), which WebIDL cannot say; the C structs have a list
+/// of names and values. Hand-written code converts between the two (`bun/keyframes.js`, `_keyframes.py`) and has the types.
+pub const KEYFRAMES: [&str; 3] = ["Keyframe", "KeyframeProperty", "ComputedKeyframe"];
+
+/// Is this the list of keyframes that a member takes or returns?
+pub fn is_keyframes(t: &Ty) -> bool {
+    matches!(t.inner(), Ty::Sequence(e) if matches!(&**e, Ty::Dictionary(d) if d == "Keyframe" || d == "ComputedKeyframe"))
+}
+
+/// The promises of an animation, with what each says when it settles. The engine has none (docs/BINDINGS.md, section 14):
+/// the hand-written `bun/animations.js` and `_animations.py` make them from the animation's state, and only their types are
+/// generated.
+pub const PROMISES_OF_ANIMATION: [(&str, &str); 2] =
+    [("ready", "Settles when the animation has started or paused."), ("finished", "Settles when the animation has reached its end.")];
+
 /// Is a call of the overload `shorter` a call of `longest` with arguments left out at the end?
 pub fn is_beginning_of(shorter: &Function, longest: &Function) -> bool {
     shorter.params.len() < longest.params.len() && shorter.params.iter().zip(&longest.params).all(|(a, b)| a.ty == b.ty)
@@ -217,4 +248,18 @@ pub fn differs_in_count(shorter: &Function, longest: &Function) -> bool {
 /// An event has no document of its own, but reads its time from one: the runtime finds it, so `timeStamp` stays a property.
 pub fn needs_document_of_event(f: &Function) -> bool {
     f.explicit_document && !f.is_static && f.kind == FnKind::Getter
+}
+
+/// Operations that return an object and never run a callback of the program (a listener, a node filter).
+const SILENT: &[&str] = &[
+    "cloneNode", "closest", "createAttribute", "createComment", "createDocumentFragment", "createElement", "createElementNS", "createTextNode",
+    "getAttributeNode", "getElementById", "getElementsByClassName", "getElementsByName", "getElementsByTagName", "getElementsByTagNameNS", "getNamedItem",
+    "getRootNode", "item", "namedItem", "querySelector", "querySelectorAll",
+];
+
+/// Whether `f` never runs a callback of the program. A callback runs on the thread that made the call, except in a job on the
+/// engine's thread (docs/BINDINGS.md, section 18), so only such a function may be called inside a job that the bindings
+/// make: they do, to learn the class of the object it returns in the same hand-over. Reading an attribute runs none.
+pub fn runs_no_callback(f: &Function) -> bool {
+    f.kind == FnKind::Getter || SILENT.contains(&f.idl_name.as_str())
 }

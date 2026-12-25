@@ -368,7 +368,7 @@ def dom_point_read_only_matrix_transform(window):
 
 def dom_quad_constructor(window):
     # [example DOMQuad.constructor]
-    quad = DOMQuad({"x": 50}, {"x": 100, "y": 50}, {"x": 50, "y": 100}, x=0, y=50)
+    quad = DOMQuad({"x": 50}, {"x": 100, "y": 50}, {"x": 50, "y": 100}, {"y": 50})
     width = quad.get_bounds().width
     show_number("width", width)
     # [example end]
@@ -407,5 +407,81 @@ def dom_rect_read_only_from_rect(window):
     rect = DOMRectReadOnly.from_rect(x=10, width=100, height=50)
     right = rect.right
     show_number("right", right)
+    # [example end]
+    show_finished()
+
+def make_css_animation(window):
+    return window.document.query_selector(".card").get_animations()[0]
+
+
+def make_css_transition(window):
+    price = window.document.query_selector(".price")
+    window.advance(0)
+    price.class_list.add("sold")
+    window.advance(0)
+    return price.get_animations()[0]
+
+
+def element_animate(window):
+    box = window.document.query_selector("#box")
+    # [example Element.animate]
+    animation = box.animate([{"width": "100px"}, {"width": "200px"}], 1000)
+    window.advance(500)
+    width = window.get_computed_style(box).get_property_value("width")
+    show_text("width", width)
+    # [example end]
+    show_finished()
+
+
+def keyframe_effect_constructor(window):
+    box = window.document.query_selector("#box")
+    # [example KeyframeEffect.constructor]
+    effect = KeyframeEffect(window.document, box, [{"width": "100px"}, {"width": "200px"}], duration=1000, iterations=2)
+    animation = Animation(window.document, effect)
+    animation.play()
+    window.advance(1500)
+    width = window.get_computed_style(box).get_property_value("width")
+    show_text("width", width)
+    # [example end]
+    show_finished()
+
+
+def keyframe_effect_set_keyframes(window):
+    box = window.document.query_selector("#box")
+    effect = make_animation(window).effect
+    # [example KeyframeEffect.setKeyframes]
+    effect.set_keyframes([{"width": "0px"}, {"width": "40px"}])
+    width = window.get_computed_style(box).get_property_value("width")
+    show_text("width", width)
+    # [example end]
+    show_finished()
+
+
+def animation_effect_get_timing(window):
+    effect = make_animation(window).effect
+    # [example AnimationEffect.getTiming]
+    timing = effect.get_timing()
+    duration = timing["duration"]
+    show_number("duration", duration)
+    # [example end]
+    show_finished()
+
+
+def animation_effect_get_computed_timing(window):
+    effect = make_animation(window).effect
+    # [example AnimationEffect.getComputedTiming]
+    timing = effect.get_computed_timing()
+    progress = timing["progress"]
+    show_number("progress", progress)
+    # [example end]
+    show_finished()
+
+
+def animation_effect_update_timing(window):
+    effect = make_animation(window).effect
+    # [example AnimationEffect.updateTiming]
+    effect.update_timing(duration=500)
+    progress = effect.get_computed_timing()["progress"]
+    show_number("progress", progress)
     # [example end]
     show_finished()

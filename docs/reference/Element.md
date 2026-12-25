@@ -1301,14 +1301,27 @@ Returns: true if it holds the capture of `pointerId`.
 captured = element.hasPointerCapture(1)
 ```
 
+## animate
+
+Starts an animation of the element from keyframes and gives it back. A keyframe says which CSS properties have which
+value at a point of the animation; the first one is the start and the last one the end, unless they say so themselves.
+The second argument is how long it takes in milliseconds, or a set of settings such as the delay and the repeats.
+
+It starts at the next `advance` of the window. When it has ended, the element looks as before, unless `fill` says that it
+keeps the end.
+
+Returns: the `Animation`.
+
+Errors: `TypeError` for keyframes in the wrong order, an easing that is no easing, or a time below zero.
+
+Note: a name in a keyframe that is no CSS property is ignored, as in a browser.
+
 ## getAnimations
 
 The element's running CSS animations, CSS transitions and script animations; with `subtree` in the options, those of
 its descendants too.
 
 Returns: a list of `Animation` objects.
-
-Engine: Style
 
 ```example
 animations = element.getAnimations()

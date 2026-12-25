@@ -10,13 +10,14 @@ import dataclasses
 import dis
 import gc
 import inspect
+import os
 import subprocess
 import sys
 import types
 import unittest
 from pathlib import Path
 
-from test_dom import Common, live_objects, margen
+from test_dom import ROOT, Common, live_objects, margen
 from margen import _web_abi, web
 from margen.cssstyle import Style
 
@@ -25,6 +26,10 @@ PAGE = """<!doctype html>
 <style>.card { width: 50%; color: red } @media (min-width: 1px) { p { color: blue } }</style>
 <article class="card big" id="ada" data-status="offline"><h2>Ada</h2><a href="/users/ada">Profile</a></article>
 <form><input name="q" value="one"><select><option>a<option selected>b</select></form><p>text</p>"""
+
+
+# What a member of a class can be: written in Python, or compiled (margen._native).
+MEMBER_TYPES = (property, staticmethod, types.FunctionType, types.GetSetDescriptorType, types.MethodDescriptorType)
 
 
 class TheModule(unittest.TestCase):
@@ -37,7 +42,7 @@ class TheModule(unittest.TestCase):
         classes = {n: c for n, c in vars(web).items() if inspect.isclass(c) and c.__module__ == web.__name__ and not issubclass(c, dict)}
         self.assertGreater(len(classes), 130)
         for name, cls in classes.items():
-            members = {m for m, v in vars(cls).items() if isinstance(v, (property, staticmethod)) or inspect.isfunction(v)}
+            members = {m for m, v in vars(cls).items() if isinstance(v, MEMBER_TYPES)}
             members -= {"__new__", "__bool__"}
             declared = stubs[name] - {"__init__", "downcast"}
             if name == "DOMStringMap":
@@ -47,7 +52,9 @@ class TheModule(unittest.TestCase):
     def test_every_c_function_has_a_member_that_calls_it(self):
         source = Path(web.__file__).read_text(encoding="utf-8")
         for function in _web_abi.SIGNATURES:
-            if not function.endswith(("_retain", "_release", "_downcast", "_default", "_new")):
+            if function.endswith("_result_clear"):
+                self.assertIn(f'ResultDictionary(_c, "{function}"', source)  # called by the dictionary it belongs to
+            elif not function.endswith(("_retain", "_release", "_downcast", "_default", "_new")):
                 self.assertIn(f"_c.{function}", source)
 
     def test_every_name_the_module_uses_exists(self):
@@ -241,6 +248,33 @@ class Engine(Common):
         self.assertIs(walker.current_node, self.card, "the walker did not move")
         self.assertEqual(self.card.node_name, "ARTICLE", "the error is raised once")
 
+    def test_objects_alive_when_the_program_ends_say_nothing(self):
+        """What a program still holds in its modules dies while Python takes itself apart, and prints nothing then."""
+        page = """
+import margen
+window = margen.Window(html="<title>T</title><p>text")
+document = window.document
+observer = margen.MutationObserver(document, lambda records, observer: None)
+observer.observe(document, child_list=True, subtree=True)
+"""
+        loop = """
+class Holder: pass
+holder = Holder()
+holder.itself, holder.document = holder, document
+"""
+        programs = {
+            "an observer": page,
+            "a change it recorded": page + "document.body.append_child(document.create_element('i'))",
+            "a loop that only the collector finds": page + loop,
+            "an observer in a loop": page + loop + "holder.observer = margen.MutationObserver(document, lambda records, observer: holder)",
+            "a listener": page + "document.body.add_event_listener('click', lambda event: None)",
+        }
+        for name, program in programs.items():
+            with self.subTest(name):
+                done = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True,
+                                      env={**os.environ, "PYTHONPATH": str(ROOT / "python" / "src")})
+                self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "", ""))
+
     def test_mutation_records(self):
         observer = margen.MutationObserver(self.document, lambda records, observer: None)
         observer.observe(self.card, child_list=True, attributes=True, attribute_old_value=True)
@@ -344,6 +378,15 @@ class Engine(Common):
             visit(self.document.document_element)
         gc.collect()
         self.assertLess(live_objects(), 20)
+
+    def test_a_quad_takes_four_corners(self):
+        """The last one is a corner like the others, not the call's options."""
+        corners = [{"x": 1, "y": 2}, {"x": 11, "y": 3}, {"x": 12, "y": 23}, {"x": 4, "y": 25}]
+        for quad in (web.DOMQuad(*corners), web.DOMQuad(p4=corners[3], p1=corners[0], p2=corners[1], p3=corners[2])):
+            self.assertEqual([{"x": p.x, "y": p.y} for p in (quad.p1, quad.p2, quad.p3, quad.p4)], corners)
+        self.assertEqual(web.DOMQuad().p4.x, 0)
+        with self.assertRaises(TypeError):
+            web.DOMQuad(corners[0], x=1)
 
     # What the engine does not free yet, in any language. Each runs in a process of its own, because what it leaves behind
     # would fail the tests after it. When the engine is fixed the test succeeds unexpectedly: then remove its mark.

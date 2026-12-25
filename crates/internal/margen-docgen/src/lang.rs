@@ -287,6 +287,7 @@ fn rust_elem_out(e: &Ty) -> String {
         }
         Ty::Interface(n) => rty(n),
         Ty::Str { .. } => "String".into(),
+        Ty::Dictionary(d) => rty(d),
         p if p.is_plain() => rust_scalar(p),
         other => format!("/* {other} */"),
     }
@@ -638,9 +639,14 @@ pub fn py_signature(api: &Api, iface: &Interface, f: &Function) -> String {
     }
     // An options dictionary becomes keyword arguments: the only argument of a constructor (`Window(html=...)`), or a
     // trailing optional one (`rasterize(display_list, scale=2)`, `node.get_root_node(composed=True)`).
-    let kwargs = match f.params.last() {
-        Some(p) if matches!(p.ty, Ty::Dictionary(_)) && ((f.kind == FnKind::Constructor && f.params.len() == 1) || p.optional) => true,
-        _ => false,
+    // The last of several like dictionaries is one of them, not the options: `DOMQuad(p1, p2, p3, p4)`.
+    let kwargs = match f.params.split_last() {
+        Some((p, rest)) => {
+            matches!(p.ty, Ty::Dictionary(_))
+                && ((f.kind == FnKind::Constructor && rest.is_empty()) || p.optional)
+                && rest.iter().all(|earlier| earlier.ty != p.ty)
+        }
+        None => false,
     };
     if kwargs {
         let (last, rest) = f.params.split_last().expect("checked above");

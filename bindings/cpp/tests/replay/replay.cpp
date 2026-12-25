@@ -38,6 +38,9 @@ struct Kept {
 };
 std::vector<Kept> objects;
 std::unordered_map<const void*, size_t> numbers;
+// Objects that no checked cast leads back to, also as the type the layer returned them as: a DOMRect is a DOMRectReadOnly
+// for the layer, and a program has it as the type it got.
+std::unordered_map<size_t, std::shared_ptr<void>> derived;
 
 // The object numbered in `v`, as the root interface `Root` it is kept as.
 template <class Root>
@@ -50,6 +53,17 @@ Root rp_obj(const json* v)
     if (id >= objects.size())
         throw std::runtime_error("unknown object");
     return *static_cast<const Root*>(objects[id].object.get());
+}
+
+// The object numbered in `v`, as the type the layer returned it as (rp_keep_derived()).
+template <class T>
+T rp_derived(const json* v)
+{
+    const json* o = v && v->kind != JSON_NULL ? json_get(v, "o") : nullptr;
+    auto found = derived.find(o ? static_cast<size_t>(o->number) : SIZE_MAX);
+    if (found == derived.end())
+        throw std::runtime_error("an object of another type than the call takes");
+    return *static_cast<const T*>(found->second.get());
 }
 
 // The result of a checked cast that must succeed: Bun passed the object as this type.
@@ -135,6 +149,14 @@ void rp_put_obj(const T& object)
         numbers.emplace(address, id);
     }
     out->append("{\"o\":" + std::to_string(id) + "}");
+}
+
+// Keeps `object`, whose number was just written, as a `T` too.
+template <class T>
+void rp_keep_derived(const T& object)
+{
+    if (auto found = numbers.find(object.as_raw()); object.as_raw() && found != numbers.end())
+        derived.emplace(found->second, std::make_shared<T>(object));
 }
 
 struct rp_untranslatable {
@@ -242,12 +264,19 @@ void run(const json* step)
         init.width = static_cast<uint32_t>(rp_int(json_get(step, "width")));
         init.height = static_cast<uint32_t>(rp_int(json_get(step, "height")));
         if (rp_bool(json_get(step, "style")))
-            init.engines = { Engine::Style };
+            init.engines.push_back(Engine::Style);
+        if (rp_bool(json_get(step, "layout")))
+            init.engines.push_back(Engine::Layout);
+        if (rp_bool(json_get(step, "animations")))
+            init.engines.push_back(Engine::Animations);
         window.emplace(init);
         rp_put_obj<EventTarget>(window->document());
     } else if (op == "computed_style") {
         std::optional<std::string> pseudo = rp_opt_string(&args->items[1]);
         rp_put_obj<CSSStyleDeclaration>(window->get_computed_style(rp_cast(Element::downcast(rp_obj<EventTarget>(&args->items[0]))), rp_view(pseudo)));
+    } else if (op == "advance") {
+        window->advance(rp_num(json_get(step, "ms")));
+        rp_put_raw("null");
     } else if (op == "listener") {
         int64_t id = rp_int(json_get(step, "cb"));
         rp_put_obj<EventListener>(EventListener::create([id](const Event& event) {
@@ -341,6 +370,7 @@ int main()
     serve(0);
     // The page's objects go before its window, as a page's do when it is closed.
     numbers.clear();
+    derived.clear();
     objects.clear();
     window.reset();
     return 0;

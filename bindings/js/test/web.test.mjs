@@ -5,12 +5,16 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const margen = require('../lib');
 const web = require('../lib/bun/web');
 const { SIGNATURES } = require('../lib/bun/abi');
+const library = require('../lib/bun/library');
 const { Window, Style } = margen;
 const { dlopen } = require('bun:ffi');
 
@@ -20,6 +24,7 @@ const { symbols: counters } = dlopen(process.env.MARGEN_LIBRARY, {
   margen_testing_live_objects: { args: [], returns: 'i32' },
   margen_testing_live_strings: { args: [], returns: 'i32' },
   margen_testing_wrong_thread_calls: { args: [], returns: 'i32' },
+  margen_testing_handed_over_calls: { args: [], returns: 'i32' },
 });
 counters.margen_testing_enable();
 
@@ -60,7 +65,9 @@ const webError = (name) => (error) => error instanceof margen.DOMException && er
 await check('every C function has a member that calls it', () => {
   const source = fs.readFileSync(fileURLToPath(new URL('../lib/bun/web.js', import.meta.url)), 'utf8');
   for (const name of Object.keys(SIGNATURES)) {
-    if (!/_(retain|release|release_later|downcast|default|new)$/.test(name)) assert.ok(source.includes(`_c.${name}`), name);
+    // The function that gives back a returned dictionary is called by the class for it, which knows the dictionary's name.
+    if (name.endsWith('_result_clear')) assert.match(source, new RegExp(`new ResultDictionary\\(.*"${name.slice(0, -'_clear'.length)}"`), name);
+    else if (!/_(retain|release|release_later|downcast|default|new)$/.test(name)) assert.ok(source.includes(`_c.${name}`), name);
   }
 });
 
@@ -69,6 +76,19 @@ await check('every class is in the types', () => {
   const classes = Object.entries(web).filter(([, value]) => typeof value === 'function');
   assert.ok(classes.length > 130);
   for (const [name] of classes) assert.match(types, new RegExp(`(class|const) ${name}\\b`));
+});
+
+await check('a string that is passed again and again keeps the same memory', () => {
+  const text = library.encodeText('a repeated name');
+  const address = library.addressOfPair(text);   // how Windows passes it
+  const { keep, words } = text;
+  assert.deepEqual([...words], [BigInt(text.address), BigInt(text.length)]);
+  for (let i = 0; i < 100; i += 1) {
+    assert.equal(library.encodeText('a repeated name'), text);
+    assert.equal(library.addressOfPair(text), address);
+  }
+  assert.equal(text.words, words, 'the two words are made once');
+  assert.equal(text.keep, keep, 'and nothing else is added to what the string holds');
 });
 
 // ---- With the engine ----
@@ -116,6 +136,49 @@ await engineCheck('objects are of their most specific class', () => {
   assert.equal(document.createDocumentFragment().constructor, margen.DocumentFragment);
   assert.equal(card.getAttributeNode('id').constructor, margen.Attr);
   assert.ok(card.style instanceof margen.CSSStyleProperties);
+});
+
+await engineCheck('a call that returns a node waits for the engine once', () => {
+  const { document, card } = page();
+  document.createElement('div');   // the first of a class asks which class it is
+  const kept = [];
+  const handOvers = (call) => {
+    const before = counters.margen_testing_handed_over_calls();
+    kept.push(call());
+    return counters.margen_testing_handed_over_calls() - before;
+  };
+  assert.equal(handOvers(() => card.tagName), 1);
+  assert.equal(handOvers(() => document.createElement('div')), 1);
+  assert.equal(handOvers(() => document.createTextNode('x')), 1);
+  assert.equal(handOvers(() => document.querySelector('.card')), 1);
+  assert.equal(handOvers(() => card.querySelector('nothing')), 1);
+});
+
+await engineCheck('arguments, null and errors of the calls that return a node', () => {
+  const { document, card } = page();
+  assert.equal(card.cloneNode(true).childNodes.length, 2);
+  assert.equal(card.cloneNode(false).childNodes.length, 0);
+  assert.equal(card.cloneNode().childNodes.length, 0);
+  assert.equal(card.childNodes.item(1).nodeName, 'A');
+  assert.equal(card.childNodes.item(-1), null);
+  assert.equal(card.childNodes.item(2 ** 32), card.firstChild, 'an unsigned long wraps around');
+  assert.equal(document.querySelector('nothing'), null);
+  assert.throws(() => document.querySelector('!'), (error) => webError('SyntaxError')(error) && error.message.length > 0);
+  assert.throws(() => document.createElement('a b'), webError('InvalidCharacterError'));
+  assert.equal(document.createElement('x-'.repeat(60) + 'x').localName.length, 121, 'a name longer than the buffer');
+  assert.equal(document.createElement('x-'.repeat(60) + 'x').constructor, margen.HTMLElement);
+  assert.equal(counters.margen_testing_live_strings(), 0);
+});
+
+await engineCheck('strings of every length and script', () => {
+  const { card } = page();
+  for (const text of ['', 'a', 'é', '\u{1F600}', '\0', 'a\0b', 'x'.repeat(4096), 'x'.repeat(4097), 'é'.repeat(2048), 'é'.repeat(2049), 'x'.repeat(100000)]) {
+    card.id = text;
+    assert.equal(card.id, text);
+    assert.equal(card.getAttribute('id'), text);
+  }
+  assert.equal(card.getAttribute('missing'), null);
+  assert.equal(counters.margen_testing_live_strings(), 0);
 });
 
 await engineCheck('one node is one object', () => {
@@ -392,6 +455,67 @@ await engineCheck('nothing is left after much use', async () => {
   assert.ok(counters.margen_testing_live_objects() < 40, `${counters.margen_testing_live_objects()} objects left`);
   assert.equal(counters.margen_testing_live_strings(), 0, 'strings leaked');
   assert.equal(counters.margen_testing_wrong_thread_calls(), 0, 'calls were made from the wrong thread');
+});
+
+// Last: a worker that ends leaves its document behind, which the count above would see.
+await engineCheck('workers drop nodes with listeners at the same time, and each frees its own', async () => {
+  // The engine frees a listener with its node, on the JavaScript thread whose call released the node. It must be the thread
+  // that made the listener: bun:ffi cannot take a call from another one, and the process crashes.
+  const NODES = 300;
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'margen-workers-'));
+  const workers = [];
+  try {
+    const script = path.join(directory, 'worker.cjs');
+    fs.writeFileSync(script, `
+      const margen = require(${JSON.stringify(path.join(here, '..', 'lib'))});
+      let freed = 0;
+      const listeners = new FinalizationRegistry(() => { freed += 1; });
+      const listen = (node) => {
+        const listener = () => {};
+        listeners.register(listener);
+        node.addEventListener('ping', listener);
+      };
+      const use = (document) => {
+        for (let n = 0; n < 10; n += 1) {
+          const parent = document.createElement('p');
+          parent.append(document.createElement('b'));
+          listen(parent.firstChild);
+          for (let i = 0; i < 70; i += 1) parent.firstChild;   // enough references for the wrapper to give some back
+        }
+      };
+      self.onmessage = async ({ data: nodes }) => {
+        const { document } = new margen.Window({ html: '<p>' });
+        freed = 0;
+        for (let made = 0; made < nodes; made += 10) {
+          use(document);
+          Bun.gc(true);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        for (let i = 0; i < 200 && freed < nodes; i += 1) {
+          Bun.gc(true);
+          await new Promise((resolve) => setTimeout(resolve, 1));
+        }
+        postMessage(freed);
+      };
+    `);
+    const ask = (worker, nodes) => new Promise((resolve, reject) => {
+      worker.onmessage = (message) => resolve(message.data);
+      worker.onerror = (error) => reject(new Error(error.message));
+      worker.postMessage(nodes);
+    });
+    // One after the other first, so that each has made the functions it calls: Bun may crash when several threads make
+    // functions of bun:ffi at the same time (docs/KNOWN-ISSUES.md, KI-50).
+    for (let index = 0; index < 6; index += 1) {
+      workers.push(new Worker(script));
+      await ask(workers[index], 20);
+    }
+    const freed = await Promise.all(workers.map((worker) => ask(worker, NODES)));
+    // The collector may still find a few addresses on the stack.
+    for (const count of freed) assert.ok(count > NODES * 0.9, `${count} of ${NODES} listeners were freed`);
+  } finally {
+    for (const worker of workers) worker.terminate();
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 console.log(`bun web API: ${passed} checks passed${engine ? '' : ' (the engine is not in this library: its checks were skipped)'}`);

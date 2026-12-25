@@ -7,6 +7,7 @@ native/Source/WebCore/animation/AnimationPlaybackEvent.cpp
 native/Source/WebCore/animation/AnimationRenderServices.cpp
 native/Source/WebCore/animation/AnimationTimeline.cpp
 native/Source/WebCore/animation/AnimationTimelinesController.cpp
+native/Source/WebCore/animation/AnimationsForHosts.cpp
 native/Source/WebCore/animation/BlendingKeyframes.cpp
 native/Source/WebCore/animation/CSSAnimation.cpp
 native/Source/WebCore/animation/CSSAnimationEvent.cpp

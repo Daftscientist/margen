@@ -260,6 +260,7 @@ pub const GROUPS: &[GroupInfo] = &[
             "platform/animation/CompositeOperation.idl",
             "platform/animation/IterationCompositeOperation.idl",
             "platform/animation/ScrollAxis.idl",
+            "margen/WebAnimations.idl",
         ],
     },
     GroupInfo {
@@ -360,8 +361,13 @@ pub const RUNTIME: Group = Group(0);
 /// generated files of its groups in its own `webapi/` directory, so that the C++ it compiles is its own file (one owner
 /// per file, docs/ARCHITECTURE.md). A group whose crate is not listed (it does not exist yet, or does not compile the
 /// glue yet) is written to [`UNWIRED_DIR`]; moving a group into its crate is adding the crate here and regenerating.
-pub const WIRED_CRATES: &[(&str, &str)] =
-    &[("domtree", "crates/domtree"), ("markdom", "crates/markdom"), ("cssstyle", "crates/cssstyle"), ("boxlayout", "crates/boxlayout")];
+pub const WIRED_CRATES: &[(&str, &str)] = &[
+    ("domtree", "crates/domtree"),
+    ("markdom", "crates/markdom"),
+    ("cssstyle", "crates/cssstyle"),
+    ("animtimeline", "crates/animtimeline"),
+    ("boxlayout", "crates/boxlayout"),
+];
 
 /// Where the files of groups whose crate does not compile them yet are written, below the repository root.
 pub const UNWIRED_DIR: &str = "crates/internal/margen-bindgen/generated";
@@ -374,6 +380,8 @@ pub const CPP_DIR: &str = "crates/margen/webapi";
 /// directories hold hand-written files too (the runtime layers).
 pub const PYTHON_DIR: &str = "bindings/python/src/margen";
 pub const JS_DIR: &str = "bindings/js/lib";
+/// Where the generated parts of the Python package's compiled module are written, beside the C file that includes them.
+pub const PYTHON_NATIVE_DIR: &str = "bindings/python/native";
 
 /// The directory, below the repository root, that holds the generated files of `g`: `<crate>/webapi` for a wired crate,
 /// [`UNWIRED_DIR`] otherwise.
@@ -416,6 +424,7 @@ pub fn output_path(name: &str) -> String {
         "api" => return format!("{CPP_DIR}/{rest}"),
         "python" => return format!("{PYTHON_DIR}/{rest}"),
         "js" => return format!("{JS_DIR}/{rest}"),
+        "python-native" => return format!("{PYTHON_NATIVE_DIR}/{rest}"),
         _ => {}
     }
     let file = rest.strip_prefix("glue/").unwrap_or(rest);

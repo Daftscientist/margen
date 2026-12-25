@@ -120,6 +120,10 @@ static Vector<LayoutUnit> distributeAvailableSpace(const TableGrid& grid, Layout
 {
     auto& columns = grid.columns();
     auto& rows = grid.rows();
+    // A table of columns alone (a <col> outside a table makes one) has no cell that asks for space.
+    if (!rows.size())
+        return Vector<LayoutUnit>(SpanType::size(grid));
+
     Vector<std::optional<GridSpace>> resolvedItems(SpanType::size(grid));
     auto collectNonSpanningCells = [&] {
         // 1. Collect the non-spanning spaces first. They are used for the final distribution as well as for distributing the spanning space.

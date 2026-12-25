@@ -9,6 +9,8 @@
  *   margen/dom.h       the DOM core: nodes, documents, elements, events, mutation observers, ranges
  *   margen/html.h      the HTML elements, forms and inputs
  *   margen/cssom.h     the CSS object model: style declarations, style sheets, rules
+ *   margen/web_animations.h
+ *                      animations: element.animate(), CSS animations and transitions, their timelines and events
  *
  * Start with margen_window_new; the rest of the API is the web's, named margen_<interface>_<member>. The rules every
  * function follows (who owns what, how errors are reported, which thread to call on) are in docs/BINDINGS.md.
@@ -22,6 +24,7 @@
 #include <margen/html.h>
 #include <margen/cssom.h>
 #include <margen/cssom_view.h>
+#include <margen/web_animations.h>
 #include <margen/window.h>
 
 #ifdef __cplusplus

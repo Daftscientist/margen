@@ -9,20 +9,15 @@ font-face-006.html	0/1	5Szd
 font-face-007.html	0/1	FOjv
 font-face-008.html	0/1	VTKA
 font-face-009.html	0/1	3THY
-has-slotted-changing-001.html	1/5	ZU6H
-	F	calling append invalidat…ecomes green~aQeg
-	F	calling replaceChildren …becomes blue~6Dhf
-	F	calling replaceChildren(…ecomes green~097N
-	F	setting innerHTML to whi…becomes blue~tUyd
+has-slotted-changing-001.html	5/5	097N6DhfZU6HaQegtUyd
 has-slotted-functional-changing-001.tentative.html	0/1	ZQxY
 has-slotted-functional-changing-002.tentative.html	0/1	K94E
 has-slotted-functional-changing-003.tentative.html	0/1	3udG
 has-slotted-functional-changing-004.tentative.html	0/1	K94E
-has-slotted-query-selector.html	4/8	1aiYXrXSk0-mq9Mg
+has-slotted-query-selector.html	5/8	1aiY1bn-XrXSk0-mq9Mg
 	F	:has-slotted does not ma… (flattened)~kkxc
 	F	:has-slotted does not ma…signed nodes~3KNH
 	F	:has-slotted does not wh… (flattened)~OWEL
-	F	:has-slotted does not wh…are replaced~1bn-
 host-context-parsing.html	5/7	9wORGkuqU9zCs_F5xWjW
 	F	":host-context(.a)" shou…lid selector~u9mD
 	F	":host-context(div.a)" s…lid selector~1Tm_
@@ -34,15 +29,15 @@ host-in-host-selector.html	1/1	NXLr
 host-is-featureless.html	1/1	jvcn
 host-parsing.html	7/7	04hGUADPaXUbcLc6q8jwqsAIyCO4
 hover-invalidates-slotted-descendant.html	0/1	HwbV
-keyframes-001.html	0/1	PZ_L
-keyframes-002.html	0/1	NfEB
-keyframes-003.html	0/1	DWzE
-keyframes-004.html	0/1	rGzb
-keyframes-005.html	0/1	U8f2
-keyframes-006.html	0/1	DWzE
+keyframes-001.html	1/1	PZ_L
+keyframes-002.html	1/1	NfEB
+keyframes-003.html	1/1	DWzE
+keyframes-004.html	1/1	rGzb
+keyframes-005.html	1/1	U8f2
+keyframes-006.html	1/1	DWzE
 part/both-part-and-exportparts.html	1/1	kXnr
-part/exportparts-multiple.html	0/1	TJTR
-part/host-part-001.html	0/1	1eJz
+part/exportparts-multiple.html	1/1	TJTR
+part/host-part-001.html	1/1	1eJz
 part/host-part-002.html	1/1	iLBJ
 part/host-part-003.html	1/1	8lRG
 part/host-part-nesting.html	1/1	OTyE

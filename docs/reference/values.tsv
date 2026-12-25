@@ -212,3 +212,7 @@ DOMMatrix.m41	3
 DOMMatrix.m42	3
 DOMMatrix.m43	3
 DOMMatrix.m44	3
+Animation.id	grow
+Animation.currentTime	500
+Animation.startTime	100
+Animation.playbackRate	2

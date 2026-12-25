@@ -13,7 +13,7 @@
 use margen_bindgen::emit_cpp::Engine;
 use margen_bindgen::idl::Features;
 use margen_bindgen::{generate_from, model, Bindings, Output};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
@@ -39,11 +39,43 @@ fn file<'a>(out: &'a Output, name: &str) -> &'a str {
     &out.files.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("{name} not generated")).1
 }
 
-fn scratch(name: &str) -> PathBuf {
+/// A temporary folder of one test, removed when the test ends, also when it fails (a panic drops what it holds).
+struct Scratch(PathBuf);
+
+impl std::ops::Deref for Scratch {
+    type Target = Path;
+
+    fn deref(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn scratch(name: &str) -> Scratch {
     let dir = std::env::temp_dir().join(format!("margen-bindgen-test-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    dir
+    Scratch(dir)
+}
+
+#[test]
+fn a_failing_test_removes_its_temporary_folder() {
+    let folder = std::sync::Mutex::new(PathBuf::new());
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let dir = scratch("fails");
+        std::fs::write(dir.join("file"), "text").unwrap();
+        *folder.lock().unwrap() = dir.to_path_buf();
+        std::panic::resume_unwind(Box::new("as a failed assertion does, without its message"));
+    }));
+    assert!(failed.is_err());
+    let folder = folder.into_inner().unwrap();
+    assert!(folder.ends_with(format!("margen-bindgen-test-{}-fails", std::process::id())));
+    assert!(!folder.exists(), "{} is still there", folder.display());
 }
 
 #[test]
@@ -51,7 +83,7 @@ fn interface_snapshots() {
     let b = Bindings::build(sources(), features());
     let bless = std::env::var_os("MARGEN_BINDGEN_BLESS").is_some();
     let mut failed = Vec::new();
-    for name in ["Node", "Element", "CSSStyleDeclaration", "MutationObserver", "HTMLInputElement", "Event"] {
+    for name in ["Node", "Element", "CSSStyleDeclaration", "MutationObserver", "HTMLInputElement", "Event", "KeyframeEffect"] {
         let got = b.interface_snapshot(name);
         let path = crate_dir().join(format!("tests/snapshots/{name}.txt"));
         if bless {
@@ -119,13 +151,14 @@ fn each_group_is_written_to_the_crate_that_compiles_it() {
     assert_eq!(output_path("glue/glue/html.h"), "crates/markdom/webapi/glue/html.h");
     assert_eq!(output_path("rust/cssom.rs"), "crates/cssstyle/webapi/rust/cssom.rs");
     assert_eq!(output_path("rust/cssom_view.rs"), "crates/boxlayout/webapi/rust/cssom_view.rs");
+    assert_eq!(output_path("glue/web_animations.cpp"), "crates/animtimeline/webapi/glue/web_animations.cpp");
     // The shared runtime is the runtime group's, exported by domtree.
     assert_eq!(output_path("margen/common.h"), "crates/domtree/webapi/margen/common.h");
     assert_eq!(output_path("glue/MargenGlue.h"), "crates/domtree/webapi/glue/MargenGlue.h");
     assert_eq!(output_path("glue/runtime.cpp"), "crates/domtree/webapi/glue/runtime.cpp");
     assert_eq!(output_path("rust/runtime.rs"), "crates/domtree/webapi/rust/runtime.rs");
     // A group whose crate does not compile its glue yet stays with the generator.
-    assert_eq!(output_path("glue/web_animations.cpp"), "crates/internal/margen-bindgen/generated/glue/web_animations.cpp");
+    assert_eq!(output_path("glue/pointer_events.cpp"), "crates/internal/margen-bindgen/generated/glue/pointer_events.cpp");
     assert_eq!(output_path("glue/glue/selection.h"), "crates/internal/margen-bindgen/generated/glue/selection.h");
     assert_eq!(output_path("rust/mod.rs"), "crates/internal/margen-bindgen/generated/rust/mod.rs");
     // The C++ layer wraps every wired group, so it goes to the crate that links them all.
@@ -179,7 +212,7 @@ fn c_headers_compile() {
         let r = Command::new(&cc)
             .args(["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only", "-x", "c"])
             .arg("-I")
-            .arg(&dir)
+            .arg(&*dir)
             .arg("-I")
             .arg(&abi)
             .arg(dir.join(name))
@@ -187,7 +220,6 @@ fn c_headers_compile() {
             .unwrap_or_else(|e| panic!("cannot run {cc}: {e}"));
         assert!(r.status.success(), "{name} does not compile:\n{}", String::from_utf8_lossy(&r.stderr));
     }
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
@@ -206,14 +238,13 @@ fn cpp_layer_compiles() {
     let r = Command::new(&cxx)
         .args(["-std=c++20", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only"])
         .arg("-I")
-        .arg(&dir)
+        .arg(&*dir)
         .arg("-I")
         .arg(sibling("margen-abi/include"))
         .arg(dir.join("uses.cpp"))
         .output()
         .unwrap_or_else(|e| panic!("cannot run {cxx}: {e}"));
     assert!(r.status.success(), "the C++ layer does not compile:\n{}", String::from_utf8_lossy(&r.stderr));
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Uses of the C++ layer, one for each kind of argument and result, so that the overloads, conversions and implicit
@@ -288,13 +319,12 @@ fn rust_wrappers_compile() {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let r = Command::new(&cargo)
         .args(["check", "--offline", "--quiet"])
-        .current_dir(&dir)
+        .current_dir(&*dir)
         .env("CARGO_TARGET_DIR", dir.join("target"))
         .env_remove("RUSTFLAGS")
         .output()
         .unwrap_or_else(|e| panic!("cannot run {cargo}: {e}"));
     assert!(r.status.success(), "the generated Rust wrappers do not compile:\n{}", String::from_utf8_lossy(&r.stderr));
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 const EXAMPLES: &str = r#"
@@ -360,7 +390,8 @@ fn walk(document: &Document, root: &Node) -> Result<(), DomException> {
 fn every_bound_file_is_in_the_fixture() {
     // tests/webidl must hold at least the bound files themselves, or the tests above would test less than the tool does.
     for g in margen_bindgen::groups::GROUPS {
-        for f in g.files {
+        // Margen's own IDL files are part of the generator.
+        for f in g.files.iter().filter(|f| !f.starts_with(model::OVERLAY_DIR)) {
             assert!(crate_dir().join("tests/webidl").join(f).is_file(), "tests/webidl/{f} is missing; run scripts/margen-bindgen --sync-test-idl");
         }
     }
@@ -383,23 +414,24 @@ fn sibling(path: &str) -> std::path::PathBuf {
 }
 
 /// Copies `tests/webidl` into two directories, the way the IDL files are split between `webkit/` and the crates that
-/// own some of them, and returns both.
-fn split_idl_tree(name: &str) -> (PathBuf, PathBuf) {
+/// own some of them, and returns both, with the temporary folder they are in.
+fn split_idl_tree(name: &str) -> (Scratch, PathBuf, PathBuf) {
     let scratch = scratch(name);
     let (webkit, crate_owned) = (scratch.join("webkit"), scratch.join("crate"));
-    for source in model::load_tree(&crate_dir().join("tests/webidl"), &features()).unwrap() {
+    let sources = model::load_tree(&crate_dir().join("tests/webidl"), &features()).unwrap();
+    for source in sources.iter().filter(|s| !s.path.starts_with(model::OVERLAY_DIR)) {
         // Everything under animation/ is "owned by a crate", the rest stays in webkit/.
         let root = if source.path.starts_with("animation/") { &crate_owned } else { &webkit };
         let to = root.join(&source.path);
         std::fs::create_dir_all(to.parent().unwrap()).unwrap();
         std::fs::copy(crate_dir().join("tests/webidl").join(&source.path), to).unwrap();
     }
-    (webkit, crate_owned)
+    (scratch, webkit, crate_owned)
 }
 
 #[test]
 fn idl_files_in_several_directories_are_one_tree() {
-    let (webkit, crate_owned) = split_idl_tree("split");
+    let (_scratch, webkit, crate_owned) = split_idl_tree("split");
     assert!(crate_owned.join("animation").is_dir(), "the fixture has animation IDL files");
     let whole = model::load_tree(&crate_dir().join("tests/webidl"), &features()).unwrap();
     let split = model::load_trees(&[webkit.clone(), crate_owned.clone()], &features()).unwrap();
@@ -410,8 +442,31 @@ fn idl_files_in_several_directories_are_one_tree() {
 }
 
 #[test]
+fn margen_idl_replaces_the_members_webkit_writes_for_javascript() {
+    let header = file(output(), "margen/web_animations.h");
+    for wanted in [
+        // `object? keyframes` is a list of structs, and one struct holds the properties as names and values.
+        "margen_status margen_element_animate(margen_element* self, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_animation_options* options",
+        "margen_keyframe_property_slice properties;",
+        "margen_status margen_keyframe_effect_get_keyframes(margen_keyframe_effect* self, margen_computed_keyframe_array* result);",
+        // `timeline: null` is no timeline, and leaving it out is the document's.
+        "bool has_timeline;",
+        // A time is a number of milliseconds or none, written through a pointer.
+        "margen_status margen_animation_current_time(margen_animation* self, margen_optional_f64* result);",
+        "margen_status margen_animation_overall_progress(margen_animation* self, margen_optional_f64* result);",
+    ] {
+        assert!(header.contains(wanted), "{wanted}\n{header}");
+    }
+    let glue = file(output(), "glue/web_animations.cpp");
+    assert_eq!(glue.matches("needsAnimations(").count(), 11, "the members that need the Animations engine");
+    // Returned lists of dictionaries are copied item by item, and freed as a whole.
+    let rust = file(output(), "rust/web_animations.rs");
+    assert!(rust.contains("ComputedKeyframe::copy_result(") && rust.contains("margen_computed_keyframe_array_free("), "{rust}");
+}
+
+#[test]
 fn an_idl_file_in_two_directories_is_an_error() {
-    let (webkit, crate_owned) = split_idl_tree("duplicate");
+    let (_scratch, webkit, crate_owned) = split_idl_tree("duplicate");
     std::fs::create_dir_all(webkit.join("animation")).unwrap();
     std::fs::copy(crate_owned.join("animation/ComputedEffectTiming.idl"), webkit.join("animation/ComputedEffectTiming.idl")).unwrap();
     let error = model::load_trees(&[webkit, crate_owned], &features()).err().expect("a duplicate is refused").to_string();
@@ -420,7 +475,7 @@ fn an_idl_file_in_two_directories_is_an_error() {
 
 #[test]
 fn copy_inputs_finds_each_file_in_whichever_directory_holds_it() {
-    let (webkit, crate_owned) = split_idl_tree("copy");
+    let (_scratch, webkit, crate_owned) = split_idl_tree("copy");
     let opts = margen_bindgen::Options {
         webcore: vec![webkit, crate_owned],
         features: sibling("margen-wtf/native/config/cmakeconfig.h"),
@@ -431,5 +486,28 @@ fn copy_inputs_finds_each_file_in_whichever_directory_holds_it() {
     assert_eq!(margen_bindgen::copy_inputs(&opts, &dest).unwrap(), wanted.len());
     for name in &wanted {
         assert!(dest.join(name).is_file(), "{name} was not copied");
+    }
+}
+
+/// Python's compiled members (bindings/python/native) and Bun's calls that also describe their result are made inside a job
+/// on the engine's thread, where a callback of the program would run on the wrong thread.
+#[test]
+fn a_call_that_can_run_a_listener_is_never_made_inside_a_job() {
+    let out = output();
+    let name_of = |end: &str| &out.files.iter().find(|(n, _)| n.ends_with(end)).unwrap_or_else(|| panic!("no {end}")).1;
+    let members = name_of("members.h");
+    let functions = name_of("bun/abi.js").split("const NODE_FUNCTIONS").nth(1).expect("the list of functions that return a node");
+    // How Python makes the call: the text of `static PyObject *call_<member>`, up to the next function.
+    let python = |member: &str| {
+        let rest = members.split(&format!("static PyObject *call_{member}(")).nth(1).unwrap_or_else(|| panic!("{member} is not compiled"));
+        rest.split("\n}\n").next().unwrap()
+    };
+    for (function, member) in [("margen_document_create_element", "Document_create_element"), ("margen_node_clone_node", "Node_clone_node")] {
+        assert!(functions.contains(&format!("\"{function}\"")), "{function} is not described in its call");
+        assert!(python(member).contains(", SILENT,"), "{member}");
+    }
+    for (function, member) in [("margen_node_append_child", "Node_append_child"), ("margen_node_remove_child", "Node_remove_child")] {
+        assert!(!functions.contains(&format!("\"{function}\"")), "{function} fires events");
+        assert!(python(member).contains(", WITH_CALLBACKS,"), "{member} fires events");
     }
 }

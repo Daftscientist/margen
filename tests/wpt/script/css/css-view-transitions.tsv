@@ -305,7 +305,7 @@ pseudo-element-animations.html	0/4	O_KoR_6Hu1SXzPcj
 scoped/auto-name-on-descendant.html	0/1	IvRZ
 scoped/auto-name.html	0/1	IvRZ
 scoped/callback-order.tentative.html	0/1	7YXV
-scoped/capture.html	0/3	47DECRuxqqMJ
+scoped/capture.html	0/2	CRuxqqMJ
 scoped/collision.html	0/1	lVDn
 scoped/display-inline-block.html	0/1	OpQT
 scoped/display-none-during-transition.html	0/1	c2jf
@@ -323,10 +323,8 @@ scoped/negative-playback-rate.html	0/1	CUKB
 scoped/remove-child-in-callback.html	0/2	VlMCk2X5
 scoped/run_in_parallel.html	0/3	ZCiQZQ6BwXGM
 scoped/scope-becomes-document-element.html	0/2	C0pGtWNM
-scoped/scope-containment-during-capture.html	0/1	EbTm
 scoped/scope-containment-keeps-author-remembered-size.html	0/1	3xx7
 scoped/scope-containment-remembered-size.html	0/3	GT5xeJvKvoth
-scoped/scope-containment-sibling-offset.html	0/1	Si-8
 scoped/scope-display-none.html	0/4	1ItLKTPKieAhvITz
 scoped/scope-during-transition-1.html	0/3	XEXMgnhnmVe7
 scoped/shadow-roots-auto-and-match-element.tentative.html	0/4	E_ZXZuvXgI0xrgLN

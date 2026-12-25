@@ -5,7 +5,7 @@
 mod common;
 
 use boxlayout::LayoutError;
-use common::{border_box, document, geometry, laid_out, text_fragments};
+use common::{border_box, document, geometry, laid_out, laid_out_without_render_tree, text_fragments};
 
 #[test]
 fn cells_rows_and_row_groups_form_a_grid() {
@@ -128,6 +128,26 @@ fn a_column_width_sizes_its_column() {
     );
     assert_eq!(border_box(&doc, &layout, "#a").2, 60.0);
     assert_eq!(border_box(&doc, &layout, "#b"), (60.0, 0.0, 10.0, 10.0));
+}
+
+#[test]
+fn tables_and_sections_without_rows_are_laid_out() {
+    // Not compared with the render tree, where a section without rows has a box one spacing tall: `layout()` gives an empty
+    // table body no box. What counts here is that nothing is read from a list of rows or columns that is empty.
+    for table in [
+        "<table><tbody></tbody></table>",
+        "<table><thead></thead><tbody><tr><td>x</td></tr></tbody></table>",
+        "<table><colgroup><col></colgroup></table>",
+        // A part of a table outside a table gets an anonymous table.
+        "<div style='display: table-row-group'></div>",
+        "<div style='display: table-header-group'></div>",
+        "<div style='display: table-footer-group'></div>",
+        "<div style='display: table-column-group'></div>",
+        "<div style='display: table-column'></div>",
+    ] {
+        let (doc, layout) = laid_out_without_render_tree(&format!("<div>{table}</div><div id=after style='height: 10px'></div>"));
+        assert_eq!(border_box(&doc, &layout, "#after").3, 10.0, "{table}");
+    }
 }
 
 #[test]

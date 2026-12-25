@@ -7,7 +7,7 @@
 //! attribute and a call without arguments, here. [`program`] puts all examples of a language into one program, which
 //! `docs/site/programs/run.sh` runs on the real engine: every example gets a fresh copy of `pages/reference.html`, the
 //! objects it needs (`objects.tsv`), and prints its results. One that needs layout gets `pages/boxes.html`, in a window with
-//! the layout engine too. [`crate::results`] reads the program and what it printed,
+//! the layout engine too, and one that needs animations gets `pages/animated.html` with that engine. [`crate::results`] reads the program and what it printed,
 //! and a page shows an example only if it ran to its end.
 
 use crate::api::{Api, Member};
@@ -195,8 +195,8 @@ fn by_hand(lang: Lang) -> impl Iterator<Item = &'static str> {
 struct Trial {
     interface: String,
     member: String,
-    /// Whether it needs the page that can be laid out, and the engine that does it.
-    layout: bool,
+    /// The engine it needs, which also chooses its page.
+    engine: Engine,
     example: Resolved,
 }
 
@@ -216,17 +216,30 @@ fn trials(docs: &Docs, lang: Lang) -> (Vec<Trial>, Vec<String>) {
                 // Every object the example starts with can be made.
                 Makers { docs, lang, functions: Vec::new() }.arguments(&e).map(|_| e)
             });
-            let layout = docs.api.interfaces.get(interface).zip(member).is_some_and(|(i, m)| {
-                let page = docs.reference.pages.get(interface);
-                pages::member_engine(i, m, page, page.and_then(|p| p.member(name))) == Engine::Layout
-            });
             match example {
-                Ok(example) => out.push(Trial { interface: interface.to_string(), member: name.clone(), layout, example }),
+                Ok(example) => out.push(Trial { interface: interface.to_string(), member: name.clone(), engine: engine_of(docs, interface, name), example }),
                 Err(why) => without.push(format!("{interface}.{name}: {why}")),
             }
         }
     }
     (out, without)
+}
+
+/// The engine that a member needs.
+fn engine_of(docs: &Docs, interface: &str, name: &str) -> Engine {
+    let Some(i) = docs.api.interfaces.get(interface) else { return Engine::None };
+    let Some(m) = i.members.iter().find(|m| m.name == name) else { return Engine::None };
+    let page = docs.reference.pages.get(interface);
+    pages::member_engine(i, m, page, page.and_then(|p| p.member(name)))
+}
+
+/// What the names of `run` and `begin` in `trials/start.*` end in, for an example that needs this engine.
+fn window_of(engine: Engine) -> &'static str {
+    match engine {
+        Engine::Layout => "_boxes",
+        Engine::Animations => "_animated",
+        Engine::None | Engine::Style | Engine::LayoutLater => "",
+    }
 }
 
 fn resolve(docs: &Docs, lang: Lang, interface: &str, text: &str) -> Result<Resolved, String> {
@@ -407,7 +420,7 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
         let arguments = makers.arguments(&t.example).map_err(|e| format!("{name}: {e}"))?;
         let shown = t.example.with_shows();
         let function = format!("{}_{}", naming::snake(&t.interface), naming::snake(&t.member));
-        let page = if t.layout { "_boxes" } else { "" };
+        let page = window_of(t.engine);
         match lang {
             Lang::C => {
                 let list = c_arguments(&t.example, &arguments);
@@ -439,7 +452,7 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
                     writeln!(functions, "  const {n} = {value};").unwrap();
                 }
                 write!(functions, "  // [example {name}]\n{}  // [example end]\n}}\n\n", javascript(&shown.render(api, lang))).unwrap();
-                writeln!(calls, "{}(\"{name}\", {function});", if t.layout { "runBoxes" } else { "run" }).unwrap();
+                writeln!(calls, "{}(\"{name}\", {function});", local(lang, &format!("run{page}"))).unwrap();
             }
             Lang::Cpp => {
                 writeln!(functions, "static void {function}([[maybe_unused]] margen::Window& window)\n{{").unwrap();
@@ -456,11 +469,12 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
     for name in by_hand(lang) {
         let (interface, member) = name.split_once('.').ok_or_else(|| format!("trials/more.*: {name} is not Interface.member"))?;
         let function = format!("{}_{}", naming::snake(interface), naming::snake(member));
+        let page = window_of(engine_of(docs, interface, member));
         match lang {
-            Lang::C => writeln!(calls, "    begin(\"{name}\", &window);\n    end({function}(window));").unwrap(),
-            Lang::Python => writeln!(calls, "run(\"{name}\", {function})").unwrap(),
-            Lang::Bun => writeln!(calls, "run(\"{name}\", {});", local(lang, &function)).unwrap(),
-            _ => writeln!(calls, "    run(\"{name}\", {function});").unwrap(),
+            Lang::C => writeln!(calls, "    begin{page}(\"{name}\", &window);\n    end({function}(window));").unwrap(),
+            Lang::Python => writeln!(calls, "run{page}(\"{name}\", {function})").unwrap(),
+            Lang::Bun => writeln!(calls, "{}(\"{name}\", {});", local(lang, &format!("run{page}")), local(lang, &function)).unwrap(),
+            _ => writeln!(calls, "    run{page}(\"{name}\", {function});").unwrap(),
         }
     }
     let makers: String = makers.functions.iter().map(|(_, text)| format!("{text}\n")).collect();

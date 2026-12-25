@@ -255,6 +255,11 @@ margen_string margen_last_error_name(void)
 
 margen_string margen_last_error_message(void) { return make_cstring(t_error_message); }
 
+margen_status margen_set_last_error(margen_status status, margen_str message)
+{
+    return fail(status, "%.*s", (int)message.len, message.data ? message.data : "");
+}
+
 /* ------------------------------------------------------------------------------------------------------------------
  * Objects
  * ---------------------------------------------------------------------------------------------------------------- */
@@ -909,6 +914,8 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
             style = true;
         else if (values.engines[i] == MARGEN_ENGINE_LAYOUT)
             return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no layout engine: leave Layout out.");
+        else if (values.engines[i] == MARGEN_ENGINE_ANIMATIONS)
+            return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no animations: leave Animations out.");
         else
             return fail(MARGEN_TYPE_ERROR, "engines holds a value that is not a margen_engine.");
     }

@@ -48,7 +48,7 @@ run() {
 }
 
 includes="-I$root/crates/margen/include -I$root/crates/margen/webapi -I$root/crates/domtree/webapi -I$root/crates/markdom/webapi
-  -I$root/crates/cssstyle/webapi -I$root/crates/boxlayout/webapi -I$root/crates/internal/margen-abi/include"
+  -I$root/crates/cssstyle/webapi -I$root/crates/boxlayout/webapi -I$root/crates/animtimeline/webapi -I$root/crates/internal/margen-abi/include"
 
 for language in "$@"; do
     [ "$language" = pictures ] || mkdir -p "$out/output/$language"

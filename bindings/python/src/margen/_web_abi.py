@@ -86,6 +86,24 @@ class F64OrF64SequenceC(ctypes.Structure):
     _fields_ = [("tag", c_int32), ("value", Value)]
 
 
+class F64OrKeyframeAnimationOptionsC(ctypes.Structure):
+    """`margen_f64_or_keyframe_animation_options`: a tag and the value it names."""
+
+    class Value(ctypes.Union):
+        _fields_ = [("f64_value", c_double), ("keyframe_animation_options", c_void_p)]
+
+    _fields_ = [("tag", c_int32), ("value", Value)]
+
+
+class F64OrKeyframeEffectOptionsC(ctypes.Structure):
+    """`margen_f64_or_keyframe_effect_options`: a tag and the value it names."""
+
+    class Value(ctypes.Union):
+        _fields_ = [("f64_value", c_double), ("keyframe_effect_options", c_void_p)]
+
+    _fields_ = [("tag", c_int32), ("value", Value)]
+
+
 class F64OrStringC(ctypes.Structure):
     """`margen_f64_or_string`: a tag and the value it names."""
 
@@ -170,6 +188,15 @@ class StringOrStringSequenceC(ctypes.Structure):
     _fields_ = [("tag", c_int32), ("value", Value)]
 
 
+class TimelineRangeOffsetOrStringC(ctypes.Structure):
+    """`margen_timeline_range_offset_or_string`: a tag and the value it names."""
+
+    class Value(ctypes.Union):
+        _fields_ = [("timeline_range_offset", c_void_p), ("string", Str)]
+
+    _fields_ = [("tag", c_int32), ("value", Value)]
+
+
 class TogglePopoverOptionsOrBoolC(ctypes.Structure):
     """`margen_toggle_popover_options_or_bool`: a tag and the value it names."""
 
@@ -177,6 +204,62 @@ class TogglePopoverOptionsOrBoolC(ctypes.Structure):
         _fields_ = [("toggle_popover_options", c_void_p), ("bool_value", c_bool)]
 
     _fields_ = [("tag", c_int32), ("value", Value)]
+
+
+class ComputedEffectTimingResultC(ctypes.Structure):
+    """`margen_computed_effect_timing_result`."""
+
+    _fields_ = [
+        ("delay", c_double),
+        ("end_delay", c_double),
+        ("fill", c_int32),
+        ("iteration_start", c_double),
+        ("iterations", c_double),
+        ("duration", F64OrStringResultC),
+        ("direction", c_int32),
+        ("easing", OwnedString),
+        ("end_time", OptionalF64),
+        ("active_duration", OptionalF64),
+        ("local_time", OptionalF64),
+        ("progress", OptionalF64),
+        ("current_iteration", OptionalF64),
+    ]
+
+
+class ComputedKeyframeResultC(ctypes.Structure):
+    """`margen_computed_keyframe_result`."""
+
+    _fields_ = [
+        ("offset", OptionalF64),
+        ("easing", OwnedString),
+        ("composite", c_int32),
+        ("properties", Array),
+        ("computed_offset", c_double),
+    ]
+
+
+class EffectTimingResultC(ctypes.Structure):
+    """`margen_effect_timing_result`."""
+
+    _fields_ = [
+        ("delay", c_double),
+        ("end_delay", c_double),
+        ("fill", c_int32),
+        ("iteration_start", c_double),
+        ("iterations", c_double),
+        ("duration", F64OrStringResultC),
+        ("direction", c_int32),
+        ("easing", OwnedString),
+    ]
+
+
+class KeyframePropertyResultC(ctypes.Structure):
+    """`margen_keyframe_property_result`."""
+
+    _fields_ = [
+        ("name", OwnedString),
+        ("value", OwnedString),
+    ]
 
 
 class AddEventListenerOptionsC(ctypes.Structure):
@@ -190,6 +273,36 @@ class AddEventListenerOptionsC(ctypes.Structure):
         ("once", c_bool),
         ("signal", c_void_p),
         ("webkit_trusted_only", c_bool),
+    ]
+
+
+class AnimationEventInitC(ctypes.Structure):
+    """`margen_animation_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("animation", c_void_p),
+        ("animation_name", Str),
+        ("elapsed_time", c_double),
+        ("pseudo_element", Str),
+    ]
+
+
+class AnimationPlaybackEventInitC(ctypes.Structure):
+    """`margen_animation_playback_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("current_time", OptionalF64),
+        ("timeline_time", OptionalF64),
     ]
 
 
@@ -339,6 +452,15 @@ class DomRectInitC(ctypes.Structure):
     ]
 
 
+class DocumentTimelineOptionsC(ctypes.Structure):
+    """`margen_document_timeline_options`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("origin_time", c_double),
+    ]
+
+
 class ElementCreationOptionsC(ctypes.Structure):
     """`margen_element_creation_options`."""
 
@@ -392,6 +514,15 @@ class FormDataEventInitC(ctypes.Structure):
     ]
 
 
+class GetAnimationsOptionsC(ctypes.Structure):
+    """`margen_get_animations_options`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("subtree", c_bool),
+    ]
+
+
 class GetHtmlOptionsC(ctypes.Structure):
     """`margen_get_html_options`."""
 
@@ -420,6 +551,71 @@ class ImportNodeOptionsC(ctypes.Structure):
     ]
 
 
+class KeyframeC(ctypes.Structure):
+    """`margen_keyframe`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("offset", OptionalF64),
+        ("easing", Str),
+        ("composite", c_int32),
+        ("properties", Slice),
+    ]
+
+
+class KeyframeAnimationOptionsC(ctypes.Structure):
+    """`margen_keyframe_animation_options`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("delay", c_double),
+        ("end_delay", c_double),
+        ("fill", c_int32),
+        ("iteration_start", c_double),
+        ("iterations", c_double),
+        ("duration", F64OrStringC),
+        ("direction", c_int32),
+        ("easing", Str),
+        ("iteration_composite", c_int32),
+        ("composite", c_int32),
+        ("pseudo_element", Str),
+        ("id", Str),
+        ("has_timeline", c_bool),
+        ("timeline", c_void_p),
+        ("range_start", TimelineRangeOffsetOrStringC),
+        ("range_end", TimelineRangeOffsetOrStringC),
+    ]
+
+
+class KeyframeEffectOptionsC(ctypes.Structure):
+    """`margen_keyframe_effect_options`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("delay", c_double),
+        ("end_delay", c_double),
+        ("fill", c_int32),
+        ("iteration_start", c_double),
+        ("iterations", c_double),
+        ("duration", F64OrStringC),
+        ("direction", c_int32),
+        ("easing", Str),
+        ("iteration_composite", c_int32),
+        ("composite", c_int32),
+        ("pseudo_element", Str),
+    ]
+
+
+class KeyframePropertyC(ctypes.Structure):
+    """`margen_keyframe_property`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("name", Str),
+        ("value", Str),
+    ]
+
+
 class MutationObserverInitC(ctypes.Structure):
     """`margen_mutation_observer_init`."""
 
@@ -439,6 +635,28 @@ class MutationObserverInitC(ctypes.Structure):
     ]
 
 
+class OptionalEffectTimingC(ctypes.Structure):
+    """`margen_optional_effect_timing`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("has_delay", c_bool),
+        ("delay", c_double),
+        ("has_end_delay", c_bool),
+        ("end_delay", c_double),
+        ("has_fill", c_bool),
+        ("fill", c_int32),
+        ("has_iteration_start", c_bool),
+        ("iteration_start", c_double),
+        ("has_iterations", c_bool),
+        ("iterations", c_double),
+        ("duration", c_void_p),
+        ("has_direction", c_bool),
+        ("direction", c_int32),
+        ("easing", Str),
+    ]
+
+
 class ScrollIntoViewOptionsC(ctypes.Structure):
     """`margen_scroll_into_view_options`."""
 
@@ -449,6 +667,17 @@ class ScrollIntoViewOptionsC(ctypes.Structure):
         ("block", c_int32),
         ("has_inline_", c_bool),
         ("inline_", c_int32),
+    ]
+
+
+class ScrollTimelineOptionsC(ctypes.Structure):
+    """`margen_scroll_timeline_options`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("has_source", c_bool),
+        ("source", c_void_p),
+        ("axis", c_int32),
     ]
 
 
@@ -513,6 +742,15 @@ class SubmitEventInitC(ctypes.Structure):
     ]
 
 
+class TimelineRangeOffsetC(ctypes.Structure):
+    """`margen_timeline_range_offset`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("range_name", Str),
+    ]
+
+
 class ToggleEventInitC(ctypes.Structure):
     """`margen_toggle_event_init`."""
 
@@ -539,6 +777,33 @@ class TogglePopoverOptionsC(ctypes.Structure):
     ]
 
 
+class TransitionEventInitC(ctypes.Structure):
+    """`margen_transition_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("animation", c_void_p),
+        ("property_name", Str),
+        ("elapsed_time", c_double),
+        ("pseudo_element", Str),
+    ]
+
+
+class ViewTimelineOptionsC(ctypes.Structure):
+    """`margen_view_timeline_options`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("subject", c_void_p),
+        ("axis", c_int32),
+        ("inset", StringOrStringSequenceC),
+    ]
+
+
 class MutationCallbackC(ctypes.Structure):
     """`margen_mutation_callback`."""
 
@@ -550,6 +815,8 @@ class MutationCallbackC(ctypes.Structure):
 STRUCTS = {
     "margen_add_event_listener_options": AddEventListenerOptionsC,
     "margen_add_event_listener_options_or_bool": AddEventListenerOptionsOrBoolC,
+    "margen_animation_event_init": AnimationEventInitC,
+    "margen_animation_playback_event_init": AnimationPlaybackEventInitC,
     "margen_aria_notify_options": AriaNotifyOptionsC,
     "margen_assigned_nodes_options": AssignedNodesOptionsC,
     "margen_bool_or_f64_or_string": BoolOrF64OrStringC,
@@ -558,12 +825,16 @@ STRUCTS = {
     "margen_bool_or_scroll_into_view_options": BoolOrScrollIntoViewOptionsC,
     "margen_caret_position_from_point_options": CaretPositionFromPointOptionsC,
     "margen_check_visibility_options": CheckVisibilityOptionsC,
+    "margen_computed_effect_timing_result": ComputedEffectTimingResultC,
+    "margen_computed_keyframe_result": ComputedKeyframeResultC,
     "margen_css_style_sheet_init": CssStyleSheetInitC,
+    "margen_document_timeline_options": DocumentTimelineOptionsC,
     "margen_dom_matrix_init": DomMatrixInitC,
     "margen_dom_point_init": DomPointInitC,
     "margen_dom_quad_init": DomQuadInitC,
     "margen_dom_rect_init": DomRectInitC,
     "margen_domcss_custom_property_descriptor": DomcssCustomPropertyDescriptorC,
+    "margen_effect_timing_result": EffectTimingResultC,
     "margen_element_creation_options": ElementCreationOptionsC,
     "margen_element_or_document": ElementOrDocumentC,
     "margen_element_or_text": ElementOrTextC,
@@ -571,21 +842,31 @@ STRUCTS = {
     "margen_event_listener_options": EventListenerOptionsC,
     "margen_event_listener_options_or_bool": EventListenerOptionsOrBoolC,
     "margen_f64_or_f64_sequence": F64OrF64SequenceC,
+    "margen_f64_or_keyframe_animation_options": F64OrKeyframeAnimationOptionsC,
+    "margen_f64_or_keyframe_effect_options": F64OrKeyframeEffectOptionsC,
     "margen_f64_or_string": F64OrStringC,
     "margen_f64_or_string_result": F64OrStringResultC,
     "margen_focus_options": FocusOptionsC,
     "margen_form_data_event_init": FormDataEventInitC,
+    "margen_get_animations_options": GetAnimationsOptionsC,
     "margen_get_html_options": GetHtmlOptionsC,
     "margen_get_root_node_options": GetRootNodeOptionsC,
     "margen_html_element_or_i32": HtmlElementOrI32C,
     "margen_html_option_element_or_html_opt_group_element": HtmlOptionElementOrHtmlOptGroupElementC,
     "margen_import_node_options": ImportNodeOptionsC,
+    "margen_keyframe": KeyframeC,
+    "margen_keyframe_animation_options": KeyframeAnimationOptionsC,
+    "margen_keyframe_effect_options": KeyframeEffectOptionsC,
+    "margen_keyframe_property": KeyframePropertyC,
+    "margen_keyframe_property_result": KeyframePropertyResultC,
     "margen_media_list_or_string": MediaListOrStringC,
     "margen_mutation_callback": MutationCallbackC,
     "margen_mutation_observer_init": MutationObserverInitC,
     "margen_node_or_string": NodeOrStringC,
+    "margen_optional_effect_timing": OptionalEffectTimingC,
     "margen_radio_node_list_or_element_result": RadioNodeListOrElementResultC,
     "margen_scroll_into_view_options": ScrollIntoViewOptionsC,
+    "margen_scroll_timeline_options": ScrollTimelineOptionsC,
     "margen_scroll_to_options": ScrollToOptionsC,
     "margen_shadow_root_init": ShadowRootInitC,
     "margen_show_popover_options": ShowPopoverOptionsC,
@@ -594,9 +875,13 @@ STRUCTS = {
     "margen_string_or_f64_sequence": StringOrF64SequenceC,
     "margen_string_or_string_sequence": StringOrStringSequenceC,
     "margen_submit_event_init": SubmitEventInitC,
+    "margen_timeline_range_offset": TimelineRangeOffsetC,
+    "margen_timeline_range_offset_or_string": TimelineRangeOffsetOrStringC,
     "margen_toggle_event_init": ToggleEventInitC,
     "margen_toggle_popover_options": TogglePopoverOptionsC,
     "margen_toggle_popover_options_or_bool": TogglePopoverOptionsOrBoolC,
+    "margen_transition_event_init": TransitionEventInitC,
+    "margen_view_timeline_options": ViewTimelineOptionsC,
 }
 
 #: `function: (result type, argument types)`.
@@ -996,6 +1281,40 @@ SIGNATURES = {
     "margen_media_list_release": (None, [c_void_p]),
     "margen_style_sheet_list_retain": (c_void_p, [c_void_p]),
     "margen_style_sheet_list_release": (None, [c_void_p]),
+    "margen_animation_retain": (c_void_p, [c_void_p]),
+    "margen_animation_release": (None, [c_void_p]),
+    "margen_animation_downcast": (c_void_p, [c_void_p]),
+    "margen_animation_effect_retain": (c_void_p, [c_void_p]),
+    "margen_animation_effect_release": (None, [c_void_p]),
+    "margen_animation_event_retain": (c_void_p, [c_void_p]),
+    "margen_animation_event_release": (None, [c_void_p]),
+    "margen_animation_event_downcast": (c_void_p, [c_void_p]),
+    "margen_animation_playback_event_retain": (c_void_p, [c_void_p]),
+    "margen_animation_playback_event_release": (None, [c_void_p]),
+    "margen_animation_playback_event_downcast": (c_void_p, [c_void_p]),
+    "margen_animation_timeline_retain": (c_void_p, [c_void_p]),
+    "margen_animation_timeline_release": (None, [c_void_p]),
+    "margen_css_animation_retain": (c_void_p, [c_void_p]),
+    "margen_css_animation_release": (None, [c_void_p]),
+    "margen_css_animation_downcast": (c_void_p, [c_void_p]),
+    "margen_css_transition_retain": (c_void_p, [c_void_p]),
+    "margen_css_transition_release": (None, [c_void_p]),
+    "margen_css_transition_downcast": (c_void_p, [c_void_p]),
+    "margen_document_timeline_retain": (c_void_p, [c_void_p]),
+    "margen_document_timeline_release": (None, [c_void_p]),
+    "margen_document_timeline_downcast": (c_void_p, [c_void_p]),
+    "margen_keyframe_effect_retain": (c_void_p, [c_void_p]),
+    "margen_keyframe_effect_release": (None, [c_void_p]),
+    "margen_keyframe_effect_downcast": (c_void_p, [c_void_p]),
+    "margen_scroll_timeline_retain": (c_void_p, [c_void_p]),
+    "margen_scroll_timeline_release": (None, [c_void_p]),
+    "margen_scroll_timeline_downcast": (c_void_p, [c_void_p]),
+    "margen_transition_event_retain": (c_void_p, [c_void_p]),
+    "margen_transition_event_release": (None, [c_void_p]),
+    "margen_transition_event_downcast": (c_void_p, [c_void_p]),
+    "margen_view_timeline_retain": (c_void_p, [c_void_p]),
+    "margen_view_timeline_release": (None, [c_void_p]),
+    "margen_view_timeline_downcast": (c_void_p, [c_void_p]),
     "margen_caret_position_retain": (c_void_p, [c_void_p]),
     "margen_caret_position_release": (None, [c_void_p]),
     "margen_dom_matrix_read_only_retain": (c_void_p, [c_void_p]),
@@ -1015,6 +1334,8 @@ SIGNATURES = {
     "margen_dom_rect_list_retain": (c_void_p, [c_void_p]),
     "margen_dom_rect_list_release": (None, [c_void_p]),
     "margen_add_event_listener_options_default": (None, [c_void_p]),
+    "margen_animation_event_init_default": (None, [c_void_p]),
+    "margen_animation_playback_event_init_default": (None, [c_void_p]),
     "margen_aria_notify_options_default": (None, [c_void_p]),
     "margen_assigned_nodes_options_default": (None, [c_void_p]),
     "margen_css_style_sheet_init_default": (None, [c_void_p]),
@@ -1025,23 +1346,38 @@ SIGNATURES = {
     "margen_dom_point_init_default": (None, [c_void_p]),
     "margen_dom_quad_init_default": (None, [c_void_p]),
     "margen_dom_rect_init_default": (None, [c_void_p]),
+    "margen_document_timeline_options_default": (None, [c_void_p]),
     "margen_element_creation_options_default": (None, [c_void_p]),
     "margen_event_init_default": (None, [c_void_p]),
     "margen_event_listener_options_default": (None, [c_void_p]),
     "margen_focus_options_default": (None, [c_void_p]),
     "margen_form_data_event_init_default": (None, [c_void_p]),
+    "margen_get_animations_options_default": (None, [c_void_p]),
     "margen_get_html_options_default": (None, [c_void_p]),
     "margen_get_root_node_options_default": (None, [c_void_p]),
     "margen_import_node_options_default": (None, [c_void_p]),
+    "margen_keyframe_default": (None, [c_void_p]),
+    "margen_keyframe_animation_options_default": (None, [c_void_p]),
+    "margen_keyframe_effect_options_default": (None, [c_void_p]),
+    "margen_keyframe_property_default": (None, [c_void_p]),
     "margen_mutation_observer_init_default": (None, [c_void_p]),
+    "margen_optional_effect_timing_default": (None, [c_void_p]),
     "margen_scroll_into_view_options_default": (None, [c_void_p]),
+    "margen_scroll_timeline_options_default": (None, [c_void_p]),
     "margen_scroll_to_options_default": (None, [c_void_p]),
     "margen_shadow_root_init_default": (None, [c_void_p]),
     "margen_show_popover_options_default": (None, [c_void_p]),
     "margen_static_range_init_default": (None, [c_void_p]),
     "margen_submit_event_init_default": (None, [c_void_p]),
+    "margen_timeline_range_offset_default": (None, [c_void_p]),
     "margen_toggle_event_init_default": (None, [c_void_p]),
     "margen_toggle_popover_options_default": (None, [c_void_p]),
+    "margen_transition_event_init_default": (None, [c_void_p]),
+    "margen_view_timeline_options_default": (None, [c_void_p]),
+    "margen_computed_effect_timing_result_clear": (None, [c_void_p]),
+    "margen_computed_keyframe_result_clear": (None, [c_void_p]),
+    "margen_effect_timing_result_clear": (None, [c_void_p]),
+    "margen_keyframe_property_result_clear": (None, [c_void_p]),
     "margen_abort_controller_new": (c_int32, [c_void_p, c_void_p]),
     "margen_abort_controller_signal": (c_void_p, [c_void_p]),
     "margen_abort_signal_any": (c_int32, [c_void_p, Slice, c_void_p]),
@@ -2495,6 +2831,81 @@ SIGNATURES = {
     "margen_style_sheet_list_item": (c_int32, [c_void_p, c_uint32, c_void_p]),
     "margen_style_sheet_list_length": (c_uint32, [c_void_p]),
     "margen_style_sheet_list_named_item": (c_int32, [c_void_p, Str, c_void_p]),
+    "margen_animation_id": (OwnedString, [c_void_p]),
+    "margen_animation_set_id": (c_int32, [c_void_p, Str]),
+    "margen_animation_get_effect": (c_void_p, [c_void_p]),
+    "margen_animation_set_effect": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_get_timeline": (c_void_p, [c_void_p]),
+    "margen_animation_set_timeline": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_start_time": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_set_start_time": (c_int32, [c_void_p, OptionalF64]),
+    "margen_animation_current_time": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_set_current_time": (c_int32, [c_void_p, OptionalF64]),
+    "margen_animation_playback_rate": (c_double, [c_void_p]),
+    "margen_animation_set_playback_rate": (c_int32, [c_void_p, c_double]),
+    "margen_animation_overall_progress": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_get_play_state": (c_int32, [c_void_p]),
+    "margen_animation_get_replace_state": (c_int32, [c_void_p]),
+    "margen_animation_pending": (c_bool, [c_void_p]),
+    "margen_animation_cancel": (c_int32, [c_void_p]),
+    "margen_animation_finish": (c_int32, [c_void_p]),
+    "margen_animation_play": (c_int32, [c_void_p]),
+    "margen_animation_pause": (c_int32, [c_void_p]),
+    "margen_animation_update_playback_rate": (c_int32, [c_void_p, c_double]),
+    "margen_animation_reverse": (c_int32, [c_void_p]),
+    "margen_animation_persist": (c_int32, [c_void_p]),
+    "margen_animation_commit_styles": (c_int32, [c_void_p]),
+    "margen_animation_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
+    "margen_animation_new_effect_timeline": (c_int32, [c_void_p, c_void_p, c_void_p, c_void_p]),
+    "margen_animation_range_start": (OwnedString, [c_void_p]),
+    "margen_animation_set_range_start": (c_int32, [c_void_p, Str]),
+    "margen_animation_range_end": (OwnedString, [c_void_p]),
+    "margen_animation_set_range_end": (c_int32, [c_void_p, Str]),
+    "margen_animation_effect_get_timing": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_effect_get_computed_timing": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_effect_update_timing": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_animation_event_animation": (c_void_p, [c_void_p]),
+    "margen_animation_event_animation_name": (OwnedString, [c_void_p]),
+    "margen_animation_event_elapsed_time": (c_double, [c_void_p]),
+    "margen_animation_event_pseudo_element": (OwnedString, [c_void_p]),
+    "margen_animation_playback_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_animation_playback_event_current_time": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_playback_event_timeline_time": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_timeline_current_time": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_timeline_duration": (c_int32, [c_void_p, c_void_p]),
+    "margen_css_animation_animation_name": (OwnedString, [c_void_p]),
+    "margen_css_transition_transition_property": (OwnedString, [c_void_p]),
+    "margen_document_get_timeline": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_array_free": (None, [Array]),
+    "margen_document_get_animations": (c_int32, [c_void_p, c_void_p]),
+    "margen_document_timeline_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
+    "margen_element_get_animations": (c_int32, [c_void_p, c_void_p, c_void_p]),
+    "margen_element_animate": (c_int32, [c_void_p, Slice, c_void_p, c_void_p]),
+    "margen_keyframe_effect_target": (c_void_p, [c_void_p]),
+    "margen_keyframe_effect_set_target": (c_int32, [c_void_p, c_void_p]),
+    "margen_keyframe_effect_pseudo_element": (OwnedString, [c_void_p]),
+    "margen_keyframe_effect_set_pseudo_element": (c_int32, [c_void_p, Str]),
+    "margen_keyframe_effect_iteration_composite": (c_int32, [c_void_p]),
+    "margen_keyframe_effect_set_iteration_composite": (c_int32, [c_void_p, c_int32]),
+    "margen_keyframe_effect_composite": (c_int32, [c_void_p]),
+    "margen_keyframe_effect_set_composite": (c_int32, [c_void_p, c_int32]),
+    "margen_keyframe_effect_new": (c_int32, [c_void_p, c_void_p, Slice, c_void_p, c_void_p]),
+    "margen_keyframe_effect_new_source": (c_int32, [c_void_p, c_void_p]),
+    "margen_computed_keyframe_array_free": (None, [Array]),
+    "margen_keyframe_effect_get_keyframes": (c_int32, [c_void_p, c_void_p]),
+    "margen_keyframe_effect_set_keyframes": (c_int32, [c_void_p, Slice]),
+    "margen_scroll_timeline_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
+    "margen_scroll_timeline_source": (c_void_p, [c_void_p]),
+    "margen_scroll_timeline_axis": (c_int32, [c_void_p]),
+    "margen_shadow_root_get_animations": (c_int32, [c_void_p, c_void_p]),
+    "margen_transition_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_transition_event_animation": (c_void_p, [c_void_p]),
+    "margen_transition_event_property_name": (OwnedString, [c_void_p]),
+    "margen_transition_event_elapsed_time": (c_double, [c_void_p]),
+    "margen_transition_event_pseudo_element": (OwnedString, [c_void_p]),
+    "margen_view_timeline_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
+    "margen_view_timeline_subject": (c_void_p, [c_void_p]),
     "margen_dom_matrix_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
     "margen_dom_matrix_from_matrix": (c_int32, [c_void_p, c_void_p]),
     "margen_dom_matrix_a": (c_double, [c_void_p]),

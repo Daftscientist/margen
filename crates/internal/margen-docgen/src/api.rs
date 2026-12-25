@@ -225,6 +225,8 @@ impl Api {
         m.dictionary_members(name)
             .into_iter()
             .filter_map(|(dm, _)| types::resolve(m, &dm.ty, &dm.ext, true).ok().map(|t| (dm.name.clone(), t, dm.default.clone(), dm.required)))
+            // `(FramesPerSecond or AnimationFrameRatePreset) frameRate = "auto"` has no form in C, so the bindings leave it out.
+            .filter(|(_, t, default, _)| !(matches!(t, Ty::Int(_) | Ty::Float { .. }) && matches!(default, Some(Value::Str(_)))))
             .collect()
     }
 

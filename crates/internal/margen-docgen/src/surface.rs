@@ -48,7 +48,7 @@ impl Surface {
     pub fn read(root: &Path) -> Result<Surface, String> {
         let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|e| format!("cannot read {path}: {e}"));
         let mut s = Surface::default();
-        for (crate_name, module) in [("domtree", "dom"), ("markdom", "html"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view")] {
+        for (crate_name, module) in [("domtree", "dom"), ("markdom", "html"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")] {
             s.rust(&read(&format!("crates/{crate_name}/webapi/rust/{module}.rs"))?, module);
             s.c(&read(&format!("crates/{crate_name}/webapi/margen/{module}.h"))?);
         }
@@ -75,9 +75,11 @@ impl Surface {
         }
         s.type_declarations(Lang::Rust, &read("crates/domtree/webapi/rust/dom.rs")?);
         s.type_declarations(Lang::Rust, &read("crates/boxlayout/webapi/rust/cssom_view.rs")?);
+        s.type_declarations(Lang::Rust, &read("crates/animtimeline/webapi/rust/web_animations.rs")?);
         s.type_declarations(Lang::Cpp, &read("crates/margen/webapi/margen/web.hpp")?);
         s.type_declarations(Lang::C, &read("crates/domtree/webapi/margen/dom.h")?);
         s.type_declarations(Lang::C, &read("crates/boxlayout/webapi/margen/cssom_view.h")?);
+        s.type_declarations(Lang::C, &read("crates/animtimeline/webapi/margen/web_animations.h")?);
         s.type_declarations(Lang::C, &read("crates/internal/margen-abi/include/margen/abi.h")?);
         s.type_declarations(Lang::Python, &read("bindings/python/src/margen/web.pyi")?);
         s.type_declarations(Lang::Bun, &read("bindings/js/lib/web.d.ts")?);
@@ -366,6 +368,7 @@ impl Surface {
             ("closed", "closed"),
             ("getComputedStyle", "get_computed_style"),
             ("batch", "batch"),
+            ("advance", "advance"),
             ("pointer", "pointer"),
         ];
         let constructor = match lang {
