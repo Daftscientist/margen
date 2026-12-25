@@ -198,8 +198,8 @@ Replayed on 2026-12-25 at commit [`4e30989f`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,151 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C151-536F0A?labelColor=181B17">
-  <img alt="1,299,923 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C299%2C923-536F0A?labelColor=181B17">
+  <img alt="1,154 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C154-536F0A?labelColor=181B17">
+  <img alt="1,301,390 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C301%2C390-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-25" src="https://img.shields.io/badge/counted-2026--12--25-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
@@ -230,7 +230,7 @@ Video, audio, WebGL, WebRTC, service workers and storage are not part of it.
 
 ## Build it
 
-You need Linux, clang 20 and a few system libraries. Each crate builds and tests on its own:
+You need clang 20 and a few system libraries. The core crates build and pass their tests on [Linux, macOS and Windows](docs/PLATFORMS.md), each on its own:
 
 ```bash
 cargo test -p cssparse     # a small one to start with

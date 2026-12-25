@@ -29,7 +29,9 @@
 #include <wtf/Platform.h>
 #include <wtf/StdLibExtras.h>
 
+#if HAVE(MACHINE_CONTEXT)
 #include <sys/ucontext.h>
+#endif
 
 namespace WTF {
 
