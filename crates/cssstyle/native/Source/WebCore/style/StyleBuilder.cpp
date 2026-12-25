@@ -80,6 +80,7 @@ inline bool NODELETE isValidVisitedLinkProperty(CSSPropertyID id)
     case CSSPropertyColor:
     case CSSPropertyOutlineColor:
     case CSSPropertyColumnRuleColor:
+    case CSSPropertyRowRuleColor:
     case CSSPropertyTextDecorationColor:
     case CSSPropertyTextEmphasisColor:
     case CSSPropertyWebkitTextFillColor:

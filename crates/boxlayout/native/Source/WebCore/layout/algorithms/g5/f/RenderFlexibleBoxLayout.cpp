@@ -56,6 +56,7 @@
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementStyleInlines.h"
+#include <WebCore/RenderGapRules.h>
 #include "FlexFormattingContext.h"
 #include "RenderLayer.h"
 #include "RenderLayoutState.h"
@@ -190,6 +191,130 @@ RenderFlexibleBox::ScopedCrossAxisOverrideForFlexItem::~ScopedCrossAxisOverrideF
 #endif
 }
 
+// Moves an item along the block axis of the container after the layout, which can put its content into another column.
+static void moveFlexItemInBlockAxis(const RenderFlexibleBox& flexBox, RenderBox& item, LayoutUnit distance)
+{
+    if (!distance)
+        return;
+    if (flexBox.isHorizontalWritingMode())
+        item.setY(item.y() + distance);
+    else
+        item.setX(item.x() + distance);
+    item.markForPaginationRelayoutIfNeeded();
+    item.layoutIfNeeded();
+}
+
+// The gaps along the block axis end where the columns that enclose the container are broken: the next line or item starts at
+// the top of its column.
+static void closeGapsAtBreaks(RenderFlexibleBox& flexBox, Vector<FlexFormattingContext::UsedFlexLine>& lines)
+{
+    EnclosingBreaks breaks { flexBox };
+    if (!breaks || lines.isEmpty())
+        return;
+
+    LayoutUnit distanceOfEnd;
+    LayoutUnit end;
+    if (FlexFormattingUtils::isColumnFlow(flexBox)) {
+        auto gap = FlexFormattingUtils::computeGap(flexBox, FlexFormattingUtils::GapType::BetweenItems);
+        auto writingMode = flexBox.writingMode();
+        auto logicalTop = [&](const RenderBox& item) { return (flexBox.isHorizontalWritingMode() ? item.y() : item.x()) - item.marginBefore(writingMode); };
+        auto logicalBottom = [&](const RenderBox& item) { return (flexBox.isHorizontalWritingMode() ? item.y() + item.borderBoxHeight() : item.x() + item.borderBoxWidth()) + item.marginAfter(writingMode); };
+
+        auto oldEnd = LayoutUnit::min();
+        auto newEnd = LayoutUnit::min();
+        for (auto& line : lines) {
+            // From the top to the bottom, also if the items were placed the other way around.
+            Vector<CheckedRef<RenderBox>> items = line.items;
+            if (FlexFormattingUtils { flexBox }.isColumnOrRowReverse())
+                items.reverse();
+            LayoutUnit distance;
+            for (size_t i = 0; i < items.size(); ++i) {
+                CheckedRef item = items[i];
+                if (i) {
+                    auto start = logicalTop(item) + distance;
+                    distance += breaks.startAfterGap(logicalBottom(items[i - 1]), start, gap) - start;
+                }
+                oldEnd = std::max(oldEnd, logicalBottom(item));
+                moveFlexItemInBlockAxis(flexBox, item, distance);
+                newEnd = std::max(newEnd, logicalBottom(item));
+            }
+        }
+        distanceOfEnd = newEnd - oldEnd;
+        end = newEnd;
+    } else {
+        auto gap = FlexFormattingUtils::computeGap(flexBox, FlexFormattingUtils::GapType::BetweenLines);
+        bool isReversed = lines.size() > 1 && lines[1].crossStart < lines[0].crossStart;
+        for (size_t i = 0; i < lines.size(); ++i) {
+            auto lineAt = [&](size_t position) -> auto& { return lines[isReversed ? lines.size() - 1 - position : position]; };
+            auto& line = lineAt(i);
+            line.crossStart += distanceOfEnd;
+            if (i) {
+                auto start = breaks.startAfterGap(lineAt(i - 1).crossStart + lineAt(i - 1).crossSize, line.crossStart, gap);
+                distanceOfEnd += start - line.crossStart;
+                line.crossStart = start;
+            }
+            for (auto& item : line.items)
+                moveFlexItemInBlockAxis(flexBox, item, distanceOfEnd);
+            end = line.crossStart + line.crossSize;
+        }
+    }
+
+    if (distanceOfEnd) {
+        // A height that does not depend on the content stays what it is, and so does one that is too small for it.
+        flexBox.setLogicalHeight(std::max(flexBox.logicalHeight() + distanceOfEnd, end + flexBox.borderAndPaddingAfter()));
+        flexBox.updateLogicalHeight();
+    }
+}
+
+// Works out the rules in the gaps between the items of a line and between the lines.
+// https://drafts.csswg.org/css-gaps-1/
+static void updateGapRules(RenderFlexibleBox& flexBox, const Vector<FlexFormattingContext::UsedFlexLine>& usedLines)
+{
+    if (usedLines.isEmpty() || !GapRules::areNeeded(flexBox))
+        return GapRules::clear(flexBox);
+
+    using Margen::GapRules::GapAxis;
+    using Margen::GapRules::Range;
+
+    bool isColumnFlow = FlexFormattingUtils::isColumnFlow(flexBox);
+    bool isReversed = FlexFormattingUtils { flexBox }.isColumnOrRowReverse();
+    auto marginBoxInMainAxis = [&](const RenderBox& item) -> Range {
+        auto box = GapRules::flowRelativeRect(flexBox, item.borderBoxRectInContainer());
+        auto writingMode = flexBox.writingMode();
+        if (isColumnFlow)
+            return { (box.y() - item.marginBefore(writingMode)).toDouble(), (box.maxY() + item.marginAfter(writingMode)).toDouble() };
+        return { (box.x() - item.marginStart(writingMode)).toDouble(), (box.maxX() + item.marginEnd(writingMode)).toDouble() };
+    };
+
+    Margen::GapRules::FlexLines lines;
+    lines.itemGapAxis = isColumnFlow ? GapAxis::Row : GapAxis::Column;
+    if (isColumnFlow) {
+        auto start = flexBox.borderAndPaddingBefore();
+        lines.mainExtent = { start.toDouble(), (start + flexBox.contentBoxLogicalHeight()).toDouble() };
+    } else {
+        auto start = flexBox.borderAndPaddingStart();
+        lines.mainExtent = { start.toDouble(), (start + flexBox.contentBoxLogicalWidth()).toDouble() };
+    }
+    for (auto& usedLine : usedLines) {
+        Margen::GapRules::FlexLine line { { usedLine.crossStart.toDouble(), (usedLine.crossStart + usedLine.crossSize).toDouble() }, { } };
+        for (size_t i = 1; i < usedLine.items.size(); ++i) {
+            auto first = marginBoxInMainAxis(usedLine.items[i - 1]);
+            auto second = marginBoxInMainAxis(usedLine.items[i]);
+            // In a reversed container the items follow each other from the end to the start.
+            if (isReversed)
+                std::swap(first, second);
+            line.gaps.push_back({ first.end, second.start });
+        }
+        lines.lines.push_back(WTF::move(line));
+    }
+
+    lines.breaks = EnclosingBreaks { flexBox }.all();
+
+    std::vector<Margen::GapRules::RulePiece> pieces;
+    Margen::GapRules::appendPieces(lines, GapRuleStyle { flexBox.style(), GapRuleStyle::Container::Other }, pieces);
+    GapRules::set(flexBox, WTF::move(pieces));
+}
+
 void RenderFlexibleBox::layoutBlockImplementation(RelayoutChildren relayoutChildren, LayoutUnit)
 {
     ASSERT(needsLayout());
@@ -242,12 +367,15 @@ void RenderFlexibleBox::layoutBlockImplementation(RelayoutChildren relayoutChild
         FlexItemBorderBoxRects oldFlexItemRects;
         appendFlexItemBorderBoxRects(oldFlexItemRects);
 
-        flexLayoutFor(*this).layout(relayoutChildren);
+        auto usedFlexLines = flexLayoutFor(*this).layout(relayoutChildren);
+        closeGapsAtBreaks(*this, usedFlexLines);
 
         {
             auto scrollbarLayout = SetForScope(m_inPostFlexUpdateScrollbarLayout, true);
             endAndCommitUpdateScrollInfoAfterLayoutTransaction();
         }
+
+        updateGapRules(*this, usedFlexLines);
 
         repaintFlexItemsDuringLayoutIfMoved(oldFlexItemRects);
         // FIXME: css3/flexbox/repaint-rtl-column.html seems to repaint more overflow than it needs to.

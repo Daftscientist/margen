@@ -24,6 +24,7 @@ WebCore/CSSCustomIdent.h	Source/WebCore/css/values/primitives/CSSCustomIdent.h
 WebCore/CSSCustomPropertyValue.h	Source/WebCore/css/CSSCustomPropertyValue.h
 WebCore/CSSEllipseFunction.h	Source/WebCore/css/values/shapes/CSSEllipseFunction.h
 WebCore/CSSFillRule.h	Source/WebCore/css/values/shapes/CSSFillRule.h
+WebCore/CSSGapRuleShorthand.h	Source/WebCore/css/CSSGapRuleShorthand.h
 WebCore/CSSGradient.h	Source/WebCore/css/values/images/CSSGradient.h
 WebCore/CSSGridAutoFlow.h	Source/WebCore/css/values/grid/CSSGridAutoFlow.h
 WebCore/CSSGridLineNames.h	Source/WebCore/css/values/grid/CSSGridLineNames.h
@@ -70,6 +71,7 @@ WebCore/CSSPropertyInitialValues.h	Source/WebCore/css/CSSPropertyInitialValues.h
 WebCore/CSSPropertyNames.h	generated/WebCore/DerivedSources/CSSPropertyNames.h
 WebCore/CSSPropertyParser.h	Source/WebCore/css/parser/CSSPropertyParser.h
 WebCore/CSSPropertyParserConsumer+Color.h	Source/WebCore/css/parser/CSSPropertyParserConsumer+Color.h
+WebCore/CSSPropertyParserConsumer+GapRules.h	Source/WebCore/css/parser/CSSPropertyParserConsumer+GapRules.h
 WebCore/CSSRatio.h	Source/WebCore/css/values/primitives/CSSRatio.h
 WebCore/CSSRayFunction.h	Source/WebCore/css/values/motion/CSSRayFunction.h
 WebCore/CSSRectFunction.h	Source/WebCore/css/values/shapes/CSSRectFunction.h
@@ -197,6 +199,8 @@ WebCore/StyleFontSizeAdjust.h	Source/WebCore/style/values/fonts/StyleFontSizeAdj
 WebCore/StyleFontStyle.h	Source/WebCore/style/values/fonts/StyleFontStyle.h
 WebCore/StyleFontVariantAlternates.h	Source/WebCore/style/values/fonts/StyleFontVariantAlternates.h
 WebCore/StyleFontVariationSettings.h	Source/WebCore/style/values/fonts/StyleFontVariationSettings.h
+WebCore/StyleGapRuleData.h	Source/WebCore/style/computed/data/StyleGapRuleData.h
+WebCore/StyleGapRules.h	Source/WebCore/style/values/gaps/StyleGapRules.h
 WebCore/StyleGrayscaleFunction.h	Source/WebCore/style/values/filter-effects/StyleGrayscaleFunction.h
 WebCore/StyleGridLineNames.h	Source/WebCore/style/values/grid/StyleGridLineNames.h
 WebCore/StyleGridNamedLinesMap.h	Source/WebCore/style/values/grid/StyleGridNamedLinesMap.h

@@ -607,13 +607,6 @@ WebCore::Color ComputedStyle::usedAccentColor(OptionSet<StyleColorOptions> style
     );
 }
 
-Style::LineWidth ComputedStyle::usedColumnRuleWidth() const
-{
-    if (!isVisibleBorderStyle(columnRuleStyle()))
-        return 0_css_px;
-    return columnRuleWidth();
-}
-
 Style::Length<CSS::AllUnzoomed> ComputedStyle::usedOutlineOffset() const
 {
     auto& outline = this->outline();

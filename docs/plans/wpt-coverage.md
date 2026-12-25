@@ -51,29 +51,19 @@ Three things to know before you start one:
 | # | Group | Tests | Effort (days) | Tests per day | Stage | Crates | Cause is |
 |---|---|---|---|---|---|---|---|
 | 170 | [Emphasis marks: size, last mark, and the room they take in a line](gaps/css-text-emphasis.md) **(partly done: 117 pass, 1 moved to group 192)** | 119 | 2 | 59.5 | paint | paintlist, fontcore, boxlayout | checked |
-| 171 | [CSS Gap Decorations: rules in the gaps of grid, flex and grid lanes](gaps/css-gap-decorations.md) | 493 | 12 | 41.1 | style | cssparse, cssstyle, boxlayout, paintcompose | checked |
+| 171 | [CSS Gap Decorations: rules in the gaps of grid, flex and grid lanes](gaps/css-gap-decorations.md) **(partly done: 477 pass, 6 moved to group 183)** | 493 | 12 | 41.1 | style | cssparse, cssstyle, boxlayout, paintcompose | checked |
 | 172 | [line-clamp: auto, the ellipsis string, and boxes after the clamp point](gaps/css-line-clamp-layout.md) **(partly done: 95 pass)** | 209 | 6 | 34.8 | layout | boxlayout, rendertree | checked |
 | 173 | [PNG: images that stop in the middle](gaps/png-progressive.md) **(done: 31 pass)** | 31 | 1 | 31.0 | paint | imgcodec | checked |
-| 174 | [Line feeds between Chinese and Japanese characters](gaps/css-text-segment-breaks.md) | 22 | 1 | 22.0 | layout | boxlayout | checked |
-| 175 | [Ideographic and other wide spaces at the end of a line](gaps/css-text-trailing-spaces.md) | 62 | 3 | 20.7 | layout | boxlayout | probable |
-| 176 | [The engine test program reads every page as UTF-8](gaps/wpt-runner-page-encoding.md) **(done: 10 pass)** | 10 | 0.5 | 20.0 | harness issue | - | checked |
-| 177 | [Counter styles: Chinese, Japanese and Korean numbers above 9,999](gaps/css-counter-style-ranges.md) **(partly done: 19 pass, 4 moved to group 44)** | 29 | 1.5 | 19.3 | style | cssstyle | checked |
-| 178 | [Ruby: what an annotation may hang over](gaps/css-ruby-overhang.md) | 35 | 2 | 17.5 | layout | boxlayout | probable |
-| 179 | [text-overflow: strings, clip and two values](gaps/css-text-overflow-layout.md) | 35 | 2 | 17.5 | layout | boxlayout, cssstyle | checked |
-| 180 | [word-space-transform, full-width and full-size-kana in layout](gaps/css-text-transforms.md) | 35 | 2 | 17.5 | layout | boxlayout, cssstyle, svgdom | checked |
-| 181 | [Generic families the test fonts do not have, and fonts by language](gaps/css-fonts-generic-and-language.md) **(partly done: 11 pass, 2 moved to group 270)** | 17 | 1 | 17.0 | harness issue | fontcore | checked |
-| 182 | [Line breaks beside inline boxes, keep-all, break-all and auto-phrase](gaps/css-text-line-break-opportunities.md) | 57 | 4 | 14.2 | layout | boxlayout, cssstyle | probable |
-
 | 174 | [Line feeds between Chinese and Japanese characters](gaps/css-text-segment-breaks.md) **(partly done: 21 pass)** | 22 | 1 | 22.0 | layout | boxlayout | checked |
 | 175 | [Ideographic and other wide spaces at the end of a line](gaps/css-text-trailing-spaces.md) **(partly done: 45 pass)** | 62 | 3 | 20.7 | layout | boxlayout | checked |
-| 176 | [The engine test program reads every page as UTF-8](gaps/wpt-runner-page-encoding.md) | 10 | 0.5 | 20.0 | harness issue | - | checked |
-| 177 | [Counter styles: Chinese, Japanese and Korean numbers above 9,999](gaps/css-counter-style-ranges.md) | 29 | 1.5 | 19.3 | style | cssstyle | checked |
+| 176 | [The engine test program reads every page as UTF-8](gaps/wpt-runner-page-encoding.md) **(done: 10 pass)** | 10 | 0.5 | 20.0 | harness issue | - | checked |
+| 177 | [Counter styles: Chinese, Japanese and Korean numbers above 9,999](gaps/css-counter-style-ranges.md) **(partly done: 19 pass, 4 moved to group 44)** | 29 | 1.5 | 19.3 | style | cssstyle | checked |
 | 178 | [Ruby: what an annotation may hang over](gaps/css-ruby-overhang.md) **(partly done: 29 pass)** | 35 | 2 | 17.5 | layout | boxlayout | checked |
 | 179 | [text-overflow: strings, clip and two values](gaps/css-text-overflow-layout.md) **(partly done: 27 pass)** | 35 | 2 | 17.5 | layout | boxlayout, cssstyle | checked |
 | 180 | [word-space-transform, full-width and full-size-kana in layout](gaps/css-text-transforms.md) **(partly done: 13 pass)** | 35 | 2 | 17.5 | layout | boxlayout, cssstyle, svgdom | checked |
-| 181 | [Generic families the test fonts do not have, and fonts by language](gaps/css-fonts-generic-and-language.md) | 17 | 1 | 17.0 | harness issue | fontcore | probable |
+| 181 | [Generic families the test fonts do not have, and fonts by language](gaps/css-fonts-generic-and-language.md) **(partly done: 11 pass, 2 moved to group 270)** | 17 | 1 | 17.0 | harness issue | fontcore | checked |
 | 182 | [Line breaks beside inline boxes, keep-all, break-all and auto-phrase](gaps/css-text-line-break-opportunities.md) **(partly done: 36 pass)** | 57 | 4 | 14.2 | layout | boxlayout, cssstyle | checked |
-| 183 | [Columns: flex containers that break between columns](gaps/css-break-flex.md) | 140 | 10 | 14.0 | layout | rendertree, boxlayout | probable |
+| 183 | [Columns: flex containers that break between columns](gaps/css-break-flex.md) **(partly done: 15 pass, 6 joined from group 171)** | 140 | 10 | 14.0 | layout | rendertree, boxlayout | probable |
 | 184 | [CSS 2: anonymous table boxes, fixed tables, quotes and backgrounds](gaps/css2-tables-and-generated-content.md) | 70 | 5 | 14.0 | layout | rendertree, boxpaint, stylecompose | unconfirmed |
 | 185 | [font-palette: palettes for light and dark, and overrides](gaps/css-font-palette.md) **(done: 13 pass)** | 13 | 1 | 13.0 | style | fontcore, cssstyle | checked |
 | 186 | [fit-content() and stretch() in every kind of layout](gaps/css-size-functions.md) | 52 | 4 | 13.0 | layout | boxlayout, svgdom, rendertree | probable |
@@ -88,7 +78,7 @@ Three things to know before you start one:
 | 195 | [CSS 2: first-letter with quotes, table captions with overflow, and small differences](gaps/css2-other.md) | 40 | 4 | 10.0 | layout | rendertree, boxlayout, stylecompose | unconfirmed |
 | 196 | [Columns: borders, backgrounds and clone on a box that is split](gaps/css-break-decoration-clone.md) | 47 | 5 | 9.4 | layout | rendertree, boxpaint | probable |
 | 197 | [Outlines: large negative offsets, SVG elements, and inline boxes](gaps/css-outlines.md) **(partly done: 12 pass)** | 14 | 1.5 | 9.3 | paint | boxpaint, paintcompose | checked |
-| 198 | [Columns: grid lanes that break between columns](gaps/css-break-grid-lanes.md) | 55 | 6 | 9.2 | layout | rendertree, boxlayout | probable |
+| 198 | [Columns: grid lanes that break between columns](gaps/css-break-grid-lanes.md) **(partly done: 13 pass)** | 53 | 6 | 8.8 | layout | rendertree, boxlayout | probable |
 | 199 | [Vertical writing modes: central baselines, orthogonal boxes, table order](gaps/css-writing-modes-layout.md) | 64 | 7 | 9.1 | layout | boxlayout, rendertree | unconfirmed |
 | 200 | [text-box-trim: columns, floats and positioned boxes](gaps/css-text-box-trim.md) | 18 | 2 | 9.0 | layout | boxlayout, rendertree | probable |
 | 201 | [Columns: which break to take, floats, and content that does not fit](gaps/css-break-blocks.md) | 78 | 9 | 8.7 | layout | rendertree, boxlayout | unconfirmed |
@@ -107,7 +97,7 @@ Three things to know before you start one:
 | 214 | [offset-path: url() to a shape, and ray()](gaps/css-motion-path.md) **(partly done: 10 pass)** | 12 | 2 | 6.0 | style | cssstyle, svgdom | checked |
 | 215 | [Intrinsic sizes: aspect ratios, min-content heights, and the ch and ic units](gaps/css-sizing-other.md) | 24 | 4 | 6.0 | layout | boxlayout, rendertree, cssstyle | unconfirmed |
 | 216 | [Anchor positioning: transforms, columns, and interestfor](gaps/css-anchor-position-other.md) | 22 | 4 | 5.5 | layout | rendertree, cssstyle | unconfirmed |
-| 217 | [Columns: grid containers that break between columns](gaps/css-break-grid.md) | 39 | 7 | 5.6 | layout | rendertree, boxlayout | probable |
+| 217 | [Columns: grid containers that break between columns](gaps/css-break-grid.md) **(partly done: 6 pass)** | 39 | 7 | 5.6 | layout | rendertree, boxlayout | probable |
 | 218 | [baseline-shift and alignment-baseline outside SVG](gaps/css-baseline-shift.md) | 10 | 2 | 5.0 | layout | boxlayout, cssstyle | checked |
 | 219 | [calc-size()](gaps/css-calc-size.md) | 20 | 4 | 5.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 220 | [Eighteen tests with causes of their own](gaps/css-singletons.md) | 18 | 4 | 4.5 | style | cssstyle, domtree, boxlayout | unconfirmed |
@@ -127,3 +117,5 @@ Three things to know before you start one:
 `gap-css-f` (2026-12-24) worked through groups 176, 177, 181, 185, 204, 205, 214 and 221. Four of their 131 tests passed before. Now 98 of the other 127 pass, and 99 more web-platform-tests in all: 32,165 to 32,264 of 35,268. No test that passed before fails. What is left of each group has a checked cause in its brief; 9 tests moved to the groups that own their cause (44, 270 and 271).
 
 `gap-text-layout` (2026-12-24) worked through groups 172, 174, 175, 178, 179, 180, 182 and 188: 277 of their 479 tests pass. In the whole subset that is 32,165 to 32,419 of 35,268. Three tests no longer pass (KI-80 in [KNOWN-ISSUES.md](../KNOWN-ISSUES.md)). The brief of each group names what is left and its cause. Most of what is left is in group 172: `line-clamp: auto` and the boxes after the clamp point need block layout, in `LineClampUpdater` and the code that calls it. The package's patch has a first version of `auto`.
+
+`gap-decorations` (2026-12-24) built CSS Gap Decorations (group 171). 514 more web-platform-tests pass and none fewer: 32,518 to 33,032 of 35,268. 477 are of the group, 34 of groups 183, 198 and 217, because gaps now end where a column does, 2 of group 106 and 1 of group 114 of the [conformance gap list](conformance-gaps.md). The 16 of the group that still fail have a checked cause in its brief. Of the script tests 4,049 more pass and none fewer, and every enrolled case of `css/css-gaps/` does.

@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 39 (39 WPT reftests); the list is [tests/css-break-grid.txt](tests/css-break-grid.txt) |
+| Tests in this group | 39 (39 WPT reftests) when it was opened; 33 left in [tests/css-break-grid.txt](tests/css-break-grid.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 7 days |
@@ -37,3 +37,7 @@ Examples: `css/css-break/grid/grid-container-fragmentation-010.html`, `css/css-b
 
 - `webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`
 - tests next to the code you change, and this brief if the cause turns out to be different
+
+### Result so far (`gap-decorations`, 2026-12-24)
+
+6 of 39 pass. A gap between rows now ends where the column does, the next row starts at the top of the next column, and forced breaks before and after items move the rows ([DECISIONS.md](../../DECISIONS.md)). Rows do not grow by the space a break leaves yet, and `break-inside` of items is not read.

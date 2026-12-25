@@ -512,6 +512,10 @@ native/Source/WebCore/rendering/editing/VisibleSelectionLayout.cpp	webkit/Source
 native/Source/WebCore/rendering/editing/VisibleSelectionLayout.h	webkit/Source/WebCore/rendering/editing/VisibleSelectionLayout.h	added	-	5eee5476f G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
 native/Source/WebCore/rendering/editing/VisibleUnits.cpp	webkit/Source/WebCore/rendering/editing/VisibleUnits.cpp	moved-modified	webkit/Source/WebCore/editing/VisibleUnits.cpp	5eee5476f G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h; d769da518 G3 Z: the layout-dependent editing declarations leave the domtree headers (Z36 part 1); 185e9bd9d G3 ED: split the editing model into a DOM half and a line-box half (decision O3 (b))
 native/Source/WebCore/rendering/editing/VisibleUnits.h	webkit/Source/WebCore/rendering/editing/VisibleUnits.h	moved-modified	webkit/Source/WebCore/editing/VisibleUnits.h	5eee5476f G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h; cd0ce6f83 G3 Z2: tooling for the declaration split and the svgdom measurement
+native/Source/WebCore/rendering/gaps/GapRuleGeometry.cpp	-	added	-	-
+native/Source/WebCore/rendering/gaps/GapRuleGeometry.h	-	added	-	-
+native/Source/WebCore/rendering/gaps/RenderGapRules.cpp	-	added	-	-
+native/Source/WebCore/rendering/gaps/RenderGapRules.h	-	added	-	-
 native/Source/WebCore/rendering/grid/G4GridPositionsResolver.cpp	webkit/Source/WebCore/rendering/grid/G4GridPositionsResolver.cpp	added	-	7caa047a P0b: P10 upper grid and renderer overload wiring
 native/Source/WebCore/rendering/grid/G4GridPositionsResolver.h	webkit/Source/WebCore/rendering/grid/G4GridPositionsResolver.h	added	-	7caa047a P0b: P10 upper grid and renderer overload wiring
 native/Source/WebCore/rendering/shapes/BoxLayoutShape.cpp	webkit/Source/WebCore/rendering/shapes/BoxLayoutShape.cpp	identical	-	-

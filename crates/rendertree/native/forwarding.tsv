@@ -19,6 +19,7 @@ WebCore/FrameViewStageState.h	Source/WebCore/rendering/stage/v/FrameViewStageSta
 WebCore/G4AnchorGeometry.h	Source/WebCore/rendering/anchors/G4AnchorGeometry.h
 WebCore/G4GridPositionsResolver.h	Source/WebCore/rendering/grid/G4GridPositionsResolver.h
 WebCore/G4StyleImageClient.h	Source/WebCore/rendering/style-images/G4StyleImageClient.h
+WebCore/GapRuleGeometry.h	Source/WebCore/rendering/gaps/GapRuleGeometry.h
 WebCore/Grid.h	Source/WebCore/rendering/Grid.h
 WebCore/GridLayoutFunctions.h	Source/WebCore/rendering/GridLayoutFunctions.h
 WebCore/HitTestLocation.h	Source/WebCore/rendering/HitTestLocation.h
@@ -124,6 +125,7 @@ WebCore/RenderFragmentContainerSet.h	Source/WebCore/rendering/RenderFragmentCont
 WebCore/RenderFragmentStageClients.h	Source/WebCore/rendering/stage/m/RenderFragmentStageClients.h
 WebCore/RenderFragmentStageState.h	Source/WebCore/rendering/stage/m/RenderFragmentStageState.h
 WebCore/RenderFragmentedFlow.h	Source/WebCore/rendering/RenderFragmentedFlow.h
+WebCore/RenderGapRules.h	Source/WebCore/rendering/gaps/RenderGapRules.h
 WebCore/RenderGeometryMap.h	Source/WebCore/rendering/RenderGeometryMap.h
 WebCore/RenderGrid.h	Source/WebCore/rendering/RenderGrid.h
 WebCore/RenderGridStageClients.h	Source/WebCore/rendering/stage/g/RenderGridStageClients.h

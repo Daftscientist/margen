@@ -93,6 +93,9 @@ public:
     // multi-column container of the column that lays it out.
     LayoutPoint logicalPositionInMultiColumnBlock(LayoutPoint) const;
 
+    // Works out the rules in the gaps of the multi-column container, once its column sets and spanners are in place.
+    void updateGapRules();
+
     // This method is the inverse of the previous methods and goes from fragment to flow.
     LayoutSize physicalTranslationFromFragmentToFlow(const RenderMultiColumnSet*, const LayoutPoint&) const;
     

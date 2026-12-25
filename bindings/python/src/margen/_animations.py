@@ -149,8 +149,9 @@ def _install() -> None:
         setattr(cls, name, function)
         setattr(cls, f"{name}_async", _async_variant(function))
     for name in ("effect", "timeline", "start_time", "current_time", "playback_rate"):
+        # A property, or with the compiled module a descriptor written in C: both have these two calls.
         member = Animation.__dict__[name]
-        setattr(Animation, name, member.setter(_followed(member.fset, _update)))
+        setattr(Animation, name, property(member.__get__, _followed(member.__set__, _update), doc=member.__doc__))
 
 
 _install()

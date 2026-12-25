@@ -326,29 +326,54 @@ inline Style::ColumnHeight ComputedStyleProperties::columnHeight() const
     return m_nonInheritedData->miscData->multiCol->columnHeight;
 }
 
-inline const Style::Color& ComputedStyleProperties::columnRuleColor() const
+inline RuleBreak ComputedStyleProperties::columnRuleBreak() const
 {
-    return m_nonInheritedData->miscData->multiCol->columnRule.color;
+    return static_cast<RuleBreak>(m_nonInheritedData->miscData->multiCol->gapRules->column.breakBehavior);
 }
 
-inline const Style::Color& ComputedStyleProperties::visitedLinkColumnRuleColor() const
+inline const Style::GapRuleColors& ComputedStyleProperties::columnRuleColor() const
 {
-    return m_nonInheritedData->miscData->multiCol->visitedLinkColumnRuleColor;
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.color;
 }
 
-inline decltype(auto) ComputedStyleProperties::columnRuleColorResolver() const
+inline const Style::GapRuleColors& ComputedStyleProperties::visitedLinkColumnRuleColor() const
 {
-    return ColorPropertyResolver<ColorPropertyTraits<PropertyNameConstant<CSSPropertyColumnRuleColor>>> { *this };
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.visitedLinkColor;
 }
 
-inline BorderStyle ComputedStyleProperties::columnRuleStyle() const
+inline const Style::GapRuleInset& ComputedStyleProperties::columnRuleInsetCapEnd() const
 {
-    return static_cast<BorderStyle>(m_nonInheritedData->miscData->multiCol->columnRule.style);
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.insetCapEnd;
 }
 
-inline const Style::LineWidth& ComputedStyleProperties::columnRuleWidth() const
+inline const Style::GapRuleInset& ComputedStyleProperties::columnRuleInsetCapStart() const
 {
-    return m_nonInheritedData->miscData->multiCol->columnRule.width;
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.insetCapStart;
+}
+
+inline const Style::GapRuleInset& ComputedStyleProperties::columnRuleInsetJunctionEnd() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.insetJunctionEnd;
+}
+
+inline const Style::GapRuleInset& ComputedStyleProperties::columnRuleInsetJunctionStart() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.insetJunctionStart;
+}
+
+inline const Style::GapRuleStyles& ComputedStyleProperties::columnRuleStyle() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.style;
+}
+
+inline RuleVisibilityItems ComputedStyleProperties::columnRuleVisibilityItems() const
+{
+    return static_cast<RuleVisibilityItems>(m_nonInheritedData->miscData->multiCol->gapRules->column.visibilityItems);
+}
+
+inline const Style::GapRuleWidths& ComputedStyleProperties::columnRuleWidth() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->column.width;
 }
 
 inline ColumnSpan ComputedStyleProperties::columnSpan() const
@@ -976,6 +1001,56 @@ inline const Style::GapGutter& ComputedStyleProperties::rowGap() const
     return m_nonInheritedData->rareData->rowGap;
 }
 
+inline RuleBreak ComputedStyleProperties::rowRuleBreak() const
+{
+    return static_cast<RuleBreak>(m_nonInheritedData->miscData->multiCol->gapRules->row.breakBehavior);
+}
+
+inline const Style::GapRuleColors& ComputedStyleProperties::rowRuleColor() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.color;
+}
+
+inline const Style::GapRuleColors& ComputedStyleProperties::visitedLinkRowRuleColor() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.visitedLinkColor;
+}
+
+inline const Style::GapRuleInset& ComputedStyleProperties::rowRuleInsetCapEnd() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.insetCapEnd;
+}
+
+inline const Style::GapRuleInset& ComputedStyleProperties::rowRuleInsetCapStart() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.insetCapStart;
+}
+
+inline const Style::GapRuleInset& ComputedStyleProperties::rowRuleInsetJunctionEnd() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.insetJunctionEnd;
+}
+
+inline const Style::GapRuleInset& ComputedStyleProperties::rowRuleInsetJunctionStart() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.insetJunctionStart;
+}
+
+inline const Style::GapRuleStyles& ComputedStyleProperties::rowRuleStyle() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.style;
+}
+
+inline RuleVisibilityItems ComputedStyleProperties::rowRuleVisibilityItems() const
+{
+    return static_cast<RuleVisibilityItems>(m_nonInheritedData->miscData->multiCol->gapRules->row.visibilityItems);
+}
+
+inline const Style::GapRuleWidths& ComputedStyleProperties::rowRuleWidth() const
+{
+    return m_nonInheritedData->miscData->multiCol->gapRules->row.width;
+}
+
 inline RubyAlign ComputedStyleProperties::rubyAlign() const
 {
     return static_cast<RubyAlign>(m_inheritedRareData->rubyAlign);
@@ -984,6 +1059,11 @@ inline RubyAlign ComputedStyleProperties::rubyAlign() const
 inline RubyOverhang ComputedStyleProperties::rubyOverhang() const
 {
     return static_cast<RubyOverhang>(m_inheritedRareData->rubyOverhang);
+}
+
+inline RuleOverlap ComputedStyleProperties::ruleOverlap() const
+{
+    return static_cast<RuleOverlap>(m_nonInheritedData->miscData->multiCol->gapRules->overlap);
 }
 
 inline const Style::SVGRadiusComponent& ComputedStyleProperties::rx() const
@@ -2886,16 +2966,6 @@ inline const Color& ColorPropertyTraits<PropertyNameConstant<CSSPropertyBackgrou
 inline const Color& ColorPropertyTraits<PropertyNameConstant<CSSPropertyBackgroundColor>>::visitedLinkColor(const ComputedStyleProperties& style)
 {
     return style.visitedLinkBackgroundColor();
-}
-
-inline const Color& ColorPropertyTraits<PropertyNameConstant<CSSPropertyColumnRuleColor>>::color(const ComputedStyleProperties& style)
-{
-    return style.columnRuleColor();
-}
-
-inline const Color& ColorPropertyTraits<PropertyNameConstant<CSSPropertyColumnRuleColor>>::visitedLinkColor(const ComputedStyleProperties& style)
-{
-    return style.visitedLinkColumnRuleColor();
 }
 
 inline const Color& ColorPropertyTraits<PropertyNameConstant<CSSPropertyFloodColor>>::color(const ComputedStyleProperties& style)

@@ -1279,6 +1279,18 @@ public:
     {
         builderState.style().setColumnHeight(toStyleFromCSSValue<Style::ColumnHeight>(builderState, value));
     }
+    static void applyInitialColumnRuleBreak(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleBreak(Style::ComputedStyle::initialColumnRuleBreak());
+    }
+    static void applyInheritColumnRuleBreak(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleBreak(forwardInheritedValue(builderState.parentStyle().columnRuleBreak()));
+    }
+    static void applyValueColumnRuleBreak(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnRuleBreak(toStyleFromCSSValue<RuleBreak>(builderState, value));
+    }
     static void applyInitialColumnRuleColor(BuilderState& builderState)
     {
         if (builderState.applyPropertyToRegularStyle())
@@ -1296,9 +1308,57 @@ public:
     static void applyValueColumnRuleColor(BuilderState& builderState, CSSValue& value)
     {
         if (builderState.applyPropertyToRegularStyle())
-            builderState.style().setColumnRuleColor(toStyleFromCSSValue<Style::Color>(builderState, value, ForVisitedLink::No));
+            builderState.style().setColumnRuleColor(toStyleFromCSSValue<Style::GapRuleColors>(builderState, value, ForVisitedLink::No));
         if (builderState.applyPropertyToVisitedLinkStyle())
-            builderState.style().setVisitedLinkColumnRuleColor(toStyleFromCSSValue<Style::Color>(builderState, value, ForVisitedLink::Yes));
+            builderState.style().setVisitedLinkColumnRuleColor(toStyleFromCSSValue<Style::GapRuleColors>(builderState, value, ForVisitedLink::Yes));
+    }
+    static void applyInitialColumnRuleInsetCapEnd(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetCapEnd(Style::ComputedStyle::initialColumnRuleInsetCapEnd());
+    }
+    static void applyInheritColumnRuleInsetCapEnd(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetCapEnd(forwardInheritedValue(builderState.parentStyle().columnRuleInsetCapEnd()));
+    }
+    static void applyValueColumnRuleInsetCapEnd(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnRuleInsetCapEnd(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
+    }
+    static void applyInitialColumnRuleInsetCapStart(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetCapStart(Style::ComputedStyle::initialColumnRuleInsetCapStart());
+    }
+    static void applyInheritColumnRuleInsetCapStart(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetCapStart(forwardInheritedValue(builderState.parentStyle().columnRuleInsetCapStart()));
+    }
+    static void applyValueColumnRuleInsetCapStart(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnRuleInsetCapStart(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
+    }
+    static void applyInitialColumnRuleInsetJunctionEnd(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetJunctionEnd(Style::ComputedStyle::initialColumnRuleInsetJunctionEnd());
+    }
+    static void applyInheritColumnRuleInsetJunctionEnd(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetJunctionEnd(forwardInheritedValue(builderState.parentStyle().columnRuleInsetJunctionEnd()));
+    }
+    static void applyValueColumnRuleInsetJunctionEnd(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnRuleInsetJunctionEnd(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
+    }
+    static void applyInitialColumnRuleInsetJunctionStart(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetJunctionStart(Style::ComputedStyle::initialColumnRuleInsetJunctionStart());
+    }
+    static void applyInheritColumnRuleInsetJunctionStart(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleInsetJunctionStart(forwardInheritedValue(builderState.parentStyle().columnRuleInsetJunctionStart()));
+    }
+    static void applyValueColumnRuleInsetJunctionStart(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnRuleInsetJunctionStart(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
     }
     static void applyInitialColumnRuleStyle(BuilderState& builderState)
     {
@@ -1310,7 +1370,19 @@ public:
     }
     static void applyValueColumnRuleStyle(BuilderState& builderState, CSSValue& value)
     {
-        builderState.style().setColumnRuleStyle(toStyleFromCSSValue<BorderStyle>(builderState, value));
+        builderState.style().setColumnRuleStyle(toStyleFromCSSValue<Style::GapRuleStyles>(builderState, value));
+    }
+    static void applyInitialColumnRuleVisibilityItems(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleVisibilityItems(Style::ComputedStyle::initialColumnRuleVisibilityItems());
+    }
+    static void applyInheritColumnRuleVisibilityItems(BuilderState& builderState)
+    {
+        builderState.style().setColumnRuleVisibilityItems(forwardInheritedValue(builderState.parentStyle().columnRuleVisibilityItems()));
+    }
+    static void applyValueColumnRuleVisibilityItems(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setColumnRuleVisibilityItems(toStyleFromCSSValue<RuleVisibilityItems>(builderState, value));
     }
     static void applyInheritColumnRuleWidth(BuilderState& builderState)
     {
@@ -1318,7 +1390,7 @@ public:
     }
     static void applyValueColumnRuleWidth(BuilderState& builderState, CSSValue& value)
     {
-        builderState.style().setColumnRuleWidth(toStyleFromCSSValue<Style::LineWidth>(builderState, value));
+        builderState.style().setColumnRuleWidth(toStyleFromCSSValue<Style::GapRuleWidths>(builderState, value));
     }
     static void applyInitialColumnSpan(BuilderState& builderState)
     {
@@ -2815,6 +2887,119 @@ public:
     {
         builderState.style().setRowGap(toStyleFromCSSValue<Style::GapGutter>(builderState, value));
     }
+    static void applyInitialRowRuleBreak(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleBreak(Style::ComputedStyle::initialRowRuleBreak());
+    }
+    static void applyInheritRowRuleBreak(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleBreak(forwardInheritedValue(builderState.parentStyle().rowRuleBreak()));
+    }
+    static void applyValueRowRuleBreak(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleBreak(toStyleFromCSSValue<RuleBreak>(builderState, value));
+    }
+    static void applyInitialRowRuleColor(BuilderState& builderState)
+    {
+        if (builderState.applyPropertyToRegularStyle())
+            builderState.style().setRowRuleColor(Style::ComputedStyle::initialRowRuleColor());
+        if (builderState.applyPropertyToVisitedLinkStyle())
+            builderState.style().setVisitedLinkRowRuleColor(Style::ComputedStyle::initialRowRuleColor());
+    }
+    static void applyInheritRowRuleColor(BuilderState& builderState)
+    {
+        if (builderState.applyPropertyToRegularStyle())
+            builderState.style().setRowRuleColor(forwardInheritedValue(builderState.parentStyle().rowRuleColor()));
+        if (builderState.applyPropertyToVisitedLinkStyle())
+            builderState.style().setVisitedLinkRowRuleColor(forwardInheritedValue(builderState.parentStyle().rowRuleColor()));
+    }
+    static void applyValueRowRuleColor(BuilderState& builderState, CSSValue& value)
+    {
+        if (builderState.applyPropertyToRegularStyle())
+            builderState.style().setRowRuleColor(toStyleFromCSSValue<Style::GapRuleColors>(builderState, value, ForVisitedLink::No));
+        if (builderState.applyPropertyToVisitedLinkStyle())
+            builderState.style().setVisitedLinkRowRuleColor(toStyleFromCSSValue<Style::GapRuleColors>(builderState, value, ForVisitedLink::Yes));
+    }
+    static void applyInitialRowRuleInsetCapEnd(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetCapEnd(Style::ComputedStyle::initialRowRuleInsetCapEnd());
+    }
+    static void applyInheritRowRuleInsetCapEnd(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetCapEnd(forwardInheritedValue(builderState.parentStyle().rowRuleInsetCapEnd()));
+    }
+    static void applyValueRowRuleInsetCapEnd(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleInsetCapEnd(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
+    }
+    static void applyInitialRowRuleInsetCapStart(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetCapStart(Style::ComputedStyle::initialRowRuleInsetCapStart());
+    }
+    static void applyInheritRowRuleInsetCapStart(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetCapStart(forwardInheritedValue(builderState.parentStyle().rowRuleInsetCapStart()));
+    }
+    static void applyValueRowRuleInsetCapStart(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleInsetCapStart(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
+    }
+    static void applyInitialRowRuleInsetJunctionEnd(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetJunctionEnd(Style::ComputedStyle::initialRowRuleInsetJunctionEnd());
+    }
+    static void applyInheritRowRuleInsetJunctionEnd(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetJunctionEnd(forwardInheritedValue(builderState.parentStyle().rowRuleInsetJunctionEnd()));
+    }
+    static void applyValueRowRuleInsetJunctionEnd(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleInsetJunctionEnd(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
+    }
+    static void applyInitialRowRuleInsetJunctionStart(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetJunctionStart(Style::ComputedStyle::initialRowRuleInsetJunctionStart());
+    }
+    static void applyInheritRowRuleInsetJunctionStart(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleInsetJunctionStart(forwardInheritedValue(builderState.parentStyle().rowRuleInsetJunctionStart()));
+    }
+    static void applyValueRowRuleInsetJunctionStart(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleInsetJunctionStart(toStyleFromCSSValue<Style::GapRuleInset>(builderState, value));
+    }
+    static void applyInitialRowRuleStyle(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleStyle(Style::ComputedStyle::initialRowRuleStyle());
+    }
+    static void applyInheritRowRuleStyle(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleStyle(forwardInheritedValue(builderState.parentStyle().rowRuleStyle()));
+    }
+    static void applyValueRowRuleStyle(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleStyle(toStyleFromCSSValue<Style::GapRuleStyles>(builderState, value));
+    }
+    static void applyInitialRowRuleVisibilityItems(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleVisibilityItems(Style::ComputedStyle::initialRowRuleVisibilityItems());
+    }
+    static void applyInheritRowRuleVisibilityItems(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleVisibilityItems(forwardInheritedValue(builderState.parentStyle().rowRuleVisibilityItems()));
+    }
+    static void applyValueRowRuleVisibilityItems(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleVisibilityItems(toStyleFromCSSValue<RuleVisibilityItems>(builderState, value));
+    }
+    static void applyInheritRowRuleWidth(BuilderState& builderState)
+    {
+        builderState.style().setRowRuleWidth(forwardInheritedValue(builderState.parentStyle().rowRuleWidth()));
+    }
+    static void applyValueRowRuleWidth(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRowRuleWidth(toStyleFromCSSValue<Style::GapRuleWidths>(builderState, value));
+    }
     static void applyInitialRubyAlign(BuilderState& builderState)
     {
         builderState.style().setRubyAlign(Style::ComputedStyle::initialRubyAlign());
@@ -2838,6 +3023,18 @@ public:
     static void applyValueRubyOverhang(BuilderState& builderState, CSSValue& value)
     {
         builderState.style().setRubyOverhang(toStyleFromCSSValue<RubyOverhang>(builderState, value));
+    }
+    static void applyInitialRuleOverlap(BuilderState& builderState)
+    {
+        builderState.style().setRuleOverlap(Style::ComputedStyle::initialRuleOverlap());
+    }
+    static void applyInheritRuleOverlap(BuilderState& builderState)
+    {
+        builderState.style().setRuleOverlap(forwardInheritedValue(builderState.parentStyle().ruleOverlap()));
+    }
+    static void applyValueRuleOverlap(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.style().setRuleOverlap(toStyleFromCSSValue<RuleOverlap>(builderState, value));
     }
     static void applyInitialRx(BuilderState& builderState)
     {
@@ -6604,6 +6801,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnRuleBreak(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnRuleBreak(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnRuleBreak(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyColumnRuleColor:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -6617,6 +6827,58 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnRuleInsetCapEnd(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnRuleInsetCapEnd(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnRuleInsetCapEnd(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnRuleInsetCapStart(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnRuleInsetCapStart(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnRuleInsetCapStart(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnRuleInsetJunctionEnd(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnRuleInsetJunctionEnd(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnRuleInsetJunctionEnd(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnRuleInsetJunctionStart(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnRuleInsetJunctionStart(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnRuleInsetJunctionStart(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -6627,6 +6889,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueColumnRuleStyle(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialColumnRuleVisibilityItems(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritColumnRuleVisibilityItems(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueColumnRuleVisibilityItems(builderState, value);
             break;
         }
         break;
@@ -8311,6 +8586,123 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         }
         break;
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleBreak(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleBreak(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleBreak(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleColor:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleColor(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleColor(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleColor(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleInsetCapEnd(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleInsetCapEnd(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleInsetCapEnd(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleInsetCapStart(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleInsetCapStart(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleInsetCapStart(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleInsetJunctionEnd(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleInsetJunctionEnd(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleInsetJunctionEnd(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleInsetJunctionStart(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleInsetJunctionStart(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleInsetJunctionStart(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleStyle:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleStyle(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleStyle(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleStyle(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRowRuleVisibilityItems(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleVisibilityItems(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleVisibilityItems(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleWidth:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderCustom::applyInitialRowRuleWidth(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRowRuleWidth(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRowRuleWidth(builderState, value);
+            break;
+        }
+        break;
     case CSSPropertyID::CSSPropertyRubyAlign:
         switch (valueType) {
         case ApplyValueType::Initial:
@@ -8334,6 +8726,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueRubyOverhang(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyRuleOverlap:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialRuleOverlap(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritRuleOverlap(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueRuleOverlap(builderState, value);
             break;
         }
         break;
@@ -11069,6 +11474,26 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         ASSERT(isShorthand(id));
         ASSERT_NOT_REACHED();
         break;
+    case CSSPropertyID::CSSPropertyColumnRuleInset:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCap:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetStart:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
     case CSSPropertyID::CSSPropertyColumns:
         ASSERT(isShorthand(id));
         ASSERT_NOT_REACHED();
@@ -11274,6 +11699,74 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         ASSERT_NOT_REACHED();
         break;
     case CSSPropertyID::CSSPropertyPositionTry:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRowRule:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInset:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetCap:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRowRuleInsetStart:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyGapRule:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleBreak:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleColor:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleInset:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleInsetCap:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleInsetStart:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleStyle:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleVisibilityItems:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyRuleWidth:
         ASSERT(isShorthand(id));
         ASSERT_NOT_REACHED();
         break;
