@@ -58,6 +58,7 @@ A run fails if a test in `pass.txt` is not exact, if a test in `same-tree.txt` l
 | Page | What it checks |
 |---|---|
 | `clearance-with-negative-margin.html` | Clearance of a block whose margins are negative or collapse with those of its children |
+| `line-after-a-line-with-only-the-block-ellipsis.html` | Where the next line starts when the block ellipsis has a line for itself |
 | `float-wider-than-its-block-beside-other-float.html` | A float that sticks out of its narrow block, beside a float of the block around it |
 | `formatting-context-beside-wide-float.html` | A box that makes its own formatting context, beside a float that is as wide as the container or wider |
 | `grid-lanes-long-spans-and-empty-tracks.html` | Grid lanes with spans longer than the grid, unused repeated tracks, no tracks, and negative margins |
