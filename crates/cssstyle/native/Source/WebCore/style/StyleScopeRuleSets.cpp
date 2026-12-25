@@ -250,7 +250,11 @@ void ScopeRuleSets::collectFeatures() const
     RELEASE_ASSERT(isMainThread());
     RELEASE_ASSERT(!m_isInvalidatingStyleWithRuleSets);
 
+    // The attributes that attr() reads are learned when styles are resolved, not from the rules: the elements that keep their
+    // styles when a sheet is added still depend on them.
+    auto substitutionAttributeNames = std::exchange(m_features.substitutionAttributeNamesInRules, { });
     m_features.clear();
+    m_features.substitutionAttributeNamesInRules = WTF::move(substitutionAttributeNames);
     if (UserAgentStyle::defaultStyle)
         m_features.add(UserAgentStyle::defaultStyle->features());
     m_defaultStyleVersionOnFeatureCollection = UserAgentStyle::defaultStyleVersion;

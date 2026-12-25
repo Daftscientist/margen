@@ -2461,6 +2461,52 @@ Considered for Bun:
 - Registering the engine's process-wide installer in the crates. Rejected for the reason above, and because it installs painting and compositing too.
 - Replacing the document-only layout now. Not done: `boxpaint`'s example and the `Window` use it. It can go when both read a `TreeLayout`.
 
+## 2026-12-24: the Window lays out a render tree that stays up to date (window-treelayout)
+
+**Problem.** A `Window` laid out with `boxlayout::layout()`, so a page with a flex container, a grid, columns or a form control had no geometry, and every change laid the whole document out again. `TreeLayout` had the layout code but resolved every style again on each update, could not do container queries or anchor positioning, and took the geometry of a program's windows away once it was used.
+
+**Decisions.**
+
+- **`boxlayout` depends on `stylecompose`.** The composer keeps the styles and the render tree of a `TreeLayout`, and there is no other way to make one. The direction in [ARCHITECTURE.md](ARCHITECTURE.md) gains one arrow and no cycle: `stylecompose` never names `boxlayout`. Only the Rust side of `boxlayout` calls the composer. Its C++ asks the document to bring its layout up to date, and the DOM's update driver is the composer's; the composer in turn finds the layout through the services of the render tree. So the loop of style and layout (container queries, anchor positioning, `position-try`) is the code the whole engine runs, unchanged.
+- **The window owns the layout, in Rust** (`crates/margen/src/layout.rs`), from the moment it opens until it closes. Members besides geometry depend on what is displayed (`innerText`, used values in `getComputedStyle()`, `width` of an image), so a tree made at the first question about geometry would change their answers from then on. Opening makes only the root of the tree: the styles are resolved and the boxes made when something first asks for one of these (`Composer::attach_for_layout`), so opening a window costs what it did, and a page that a program changes before it asks is not styled twice. The document is laid out when geometry is asked for, and before each answer the tree and the layout are brought up to date, which costs next to nothing when nothing changed. The DOM's own cache (`MARGEN_DOM_LAYOUT_KEPT`) is not used for windows any more: it compares versions of the tree and the styles, and cannot see every change of a document with a render tree (a check box that is checked from script changes neither).
+- **A window with `Style` only builds no render tree,** and nothing in it changed. Its styles are resolved one element at a time when they are read, which is cheaper than a tree when a program reads a few.
+- **Documents with and without a render tree live in one process.** The render layer registers once for the process and used to answer for every document. It now passes a document with no view and no render tree on to the layer that was registered before it. The computed-style services do the same: used values for a document that is laid out, the style layer's computed values for the others.
+- **Transitions and animations need the animation layer, and `TreeLayout` does not bring it.** A transition that nobody moves holds a style at its old value for ever, which is worse than none. A program that registers `animtimeline::ANIMATION_LAYER` gets them.
+- **A box whose anchor goes away is placed again.** WebKit looks for moved anchors among the ones that have a box, so an element stayed where its anchor had been when the anchor was removed or hidden. The composer now reports an anchor that lost its box as a change of the elements placed at it (`StyleScopeInvalidationAdapter.cpp`). The whole engine has the same fix.
+- **Hit testing, scrollbar styles and scroll snapshots do not need a page.** The render tree asked a document's host for the first and clients of the whole engine for the others. It now uses the document's view, style environment and style resolver, which every laid out document has.
+- **The text a page shows is chosen by document too.** `innerText`, carets and selections come from an editing service that only the whole engine installed. `rendertree` now installs it for the crates, for documents that are laid out; the others keep the DOM's answers. Without it, `innerText` of a window with `Layout` had hidden text in it.
+- **More members read the render tree** (2026-12-25): the rectangles of a `Range`, `x` and `y` of an image, `checkVisibility()`, and what is at a point (`elementFromPoint()` and its relatives). They used to fail in every window. The code was there with the render tree; what was missing is the step before it, which brings the layout up to date or says why there is none. A layout engine that keeps no render tree cannot answer them, and they still fail there. Scrolling stays an error: a window keeps no scroll positions.
+- **What cannot be laid out is found after layout, not before,** because styles are resolved while layout runs. The tree is kept, so the window answers again when the content is gone.
+- **What a kept tree got wrong is fixed where it is wrong.** The script tests of the web-platform-tests change their pages all the time, and found places where a window answered with what was true before a change. Most of the causes are WebKit's own, but hardly show in a browser, which styles a page in many passes and repaints it all the time. A program often styles the whole page in its first question. `stylecompose` now keeps what it learned about `:has()` when it styles the whole document, and drops a computed style that something asked for in the middle of a style pass. `boxlayout` finds the new containing block of a fixed box when a `transform` goes. `rendertree` does not lay a clipped box out alone when something inside belongs to a containing block around it.
+- **The tests compare with a new document and with a browser.** Updates are compared with a new window of the changed page, element by element. The conformance cases for flexbox, grid, columns, controls and updates hold the values Chrome gives for the same pages, with sizes set where browsers' own defaults differ.
+
+**What it costs.** Measured on GitHub's runners with [window_cost](../crates/margen/examples/window_cost.rs)'s page, main before this change and the branch, calls made inside `Window::batch`, medians of three runs. The branch ran on two machines, one slower than the one main ran on (opening a window takes 5.7 to 6.2 ms on main's), so the first number is the one to compare.
+
+| | main | the branch |
+| --- | --- | --- |
+| `Style` and `Layout`: change a class, read a position | 39 ms | 2.0 to 2.5 ms |
+| `Style` and `Layout`: change a class, read a color | 0.50 ms | 0.002 ms |
+| `Style` and `Layout`: every row's rectangle, nothing changed | 2.0 ms | 1.2 to 1.8 ms |
+| `Style` and `Layout`: open a window, read one position | 43 ms | 111 to 148 ms |
+| `Style` and `Layout`: open a window, read one color | 6 ms | 48 to 62 ms |
+| `Style` and `Layout`: memory | 63 MiB | 66 MiB |
+| `Style` only: open a window, read one color | 6.0 ms | 6.6 to 8.9 ms |
+| `Style` only: open a window, read every paragraph's color | 16 ms | 19 to 23 ms |
+| `Style` only: change a class, read a color | 0.50 ms | 0.23 to 0.27 ms |
+| `Style` only: memory | 36 MiB | 38 MiB |
+| `libmargen.so` | 31.5 MB | 38.8 MB |
+
+- The first answer of a window with `Layout` is slower, because it styles every element, makes a renderer for each and then lays them out; the old layout made only layout boxes. Every answer after it is cheaper, by about twenty times after a change.
+- A window with `Style` runs the code it ran before. Reading every color takes 2.7 to 3.1 times what opening the window takes, as on main (2.8), so the higher times come from the machines.
+- All windows use about 2 MiB more, and the library is 7.4 MB larger, because the renderers and the composer are now in it. A program that never asks for `Layout` carries them too: every language loads one library.
+- The limits of `boxlayout` and `rendertree` in [size-budget.tsv](../scripts/size-budget.tsv) were set before the renderers and their layout moved into those crates, so main was already over them (8.10 and 15.99 MB against 2.96 and 1.38). They are now 5% above the archives measured on the branch, 8,098,268 and 16,007,308 bytes.
+
+**Alternatives.**
+
+- Keeping `RenderTree::update` under `TreeLayout`. Rejected: it resolves every style to find what changed, and cannot resolve styles in the middle of a layout.
+- `boxlayout` below `stylecompose`, with the composer calling the layout. Rejected: a program could then not lay out without the composer's API, and the whole engine already joins the two through the render tree's services.
+- A render tree for every window. Rejected: a window with `Style` only would pay for boxes it never asks about.
+
 ## 2026-12-24: Every generic font family has a font, long counter numbers, and what else the groups on fonts, counters and containment settled (gap-css-f)
 
 **Problem.** Eight groups of web-platform-tests failed for many small causes: fonts, counter styles, `contain: style`, `content-visibility`, `offset-path`, and two faults of the test programs. Most needed a repair, some a choice. These are the choices.

@@ -249,9 +249,19 @@ void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& documen
     extension.documentDidResolveStyle();
 }
 
+void DocumentAnimationExtension::resolveStyle(Document& document)
+{
+    if (document.hasLivingRenderTree())
+        document.updateStyleIfNeeded();
+    else
+        resolveStyleWithoutRenderTree(document);
+}
+
 void DocumentAnimationExtension::updateStyle(Document& document)
 {
     document.updateStyleIfNeeded();
+    if (document.hasLivingRenderTree())
+        return;
     // Without a render tree there is no style update. A document whose time a host moves gets the event all the same; one that
     // nothing drives (DOMImplementation.createHTMLDocument()) is not displayed and has no animations of its style.
     auto* extension = resolve(document);

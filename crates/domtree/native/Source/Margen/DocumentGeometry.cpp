@@ -217,9 +217,9 @@ Vector<FloatRect> DocumentGeometry::clientRectsOf(Element& element)
     return WTF::move(list.rects);
 }
 
-// Element's geometry members for the documents that are laid out here. Everything else a render tree would answer (hit
-// tests, scrolling, the rectangles of ranges, ...) keeps the null answer; the web API refuses those members for a document
-// of a window (margen::glue::needsRenderTree) instead of passing the null answer on.
+// Element's geometry members for the documents that a layout engine without a render tree lays out. Everything else a render
+// tree would answer (hit tests, scrolling, the rectangles of ranges, ...) keeps the null answer; the web API refuses those
+// members for a document of a window (margen::glue::LayoutForCall, needsRenderTree) instead of passing the null answer on.
 class LaidOutDocumentQueries final : public NullDocumentLayoutQueries {
 public:
     int offsetLeft(Element& element) final { return ask(element, &margen_dom_element_geometry::offset_left); }
@@ -294,7 +294,22 @@ struct LayoutForCall::Use : DocumentGeometry::Use {
     using DocumentGeometry::Use::Use;
 };
 
-LayoutForCall::LayoutForCall(Document& document, ASCIILiteral member)
+LayoutForCall::LayoutForCall(Document& document, ASCIILiteral member, Source source)
+{
+    update(document, member, source);
+}
+
+LayoutForCall::LayoutForCall(Document& document, ASCIILiteral member, double x, double y)
+{
+    if (auto* environment = document.styleEnvironment()) {
+        auto viewport = environment->layoutViewportRect().size();
+        if (x < 0 || y < 0 || x > viewport.width() || y > viewport.height())
+            return;
+    }
+    update(document, member, Source::RenderTree);
+}
+
+void LayoutForCall::update(Document& document, ASCIILiteral member, Source source)
 {
     auto* geometry = DocumentGeometry::of(document);
     if (!geometry)
@@ -306,6 +321,8 @@ LayoutForCall::LayoutForCall(Document& document, ASCIILiteral member)
     m_use = makeUnique<Use>(*geometry);
     if (!geometry->update(document))
         m_status = setLastError(MARGEN_NOT_SUPPORTED_ERR, makeString(member, ": the Layout engine cannot lay this document out: "_s, geometry->failure()));
+    else if (source == Source::RenderTree && !document.hasLivingRenderTree())
+        m_status = needsRenderTree(document, member, "the layout engine of this program keeps no render tree"_s);
 }
 
 LayoutForCall::~LayoutForCall() = default;
@@ -315,16 +332,6 @@ margen_status needsRenderTree(const Document& document, ASCIILiteral member, ASC
     if (!DocumentGeometry::of(document))
         return MARGEN_OK;
     return setLastError(MARGEN_NOT_SUPPORTED_ERR, makeString(member, " is not supported yet: "_s, reason));
-}
-
-margen_status needsHitTest(const Document& document, ASCIILiteral member, double x, double y)
-{
-    if (auto* environment = document.styleEnvironment()) {
-        auto viewport = environment->layoutViewportRect().size();
-        if (x < 0 || y < 0 || x > viewport.width() || y > viewport.height())
-            return MARGEN_OK;
-    }
-    return needsRenderTree(document, member, "the Layout engine does not find what is at a point"_s);
 }
 
 } // namespace margen::glue

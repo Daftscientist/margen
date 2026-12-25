@@ -576,8 +576,9 @@ void RenderLayer::setBackingNeedsRepaintInRect(const LayoutRect& rect, GraphicsL
 
 bool RenderLayer::canRender3DTransforms() const
 {
+    // Without painters too, the place of a box is where the painters would draw it, and they draw in three dimensions.
     if (paintServiceNeverInstalled(renderer()))
-        return false;
+        return true;
     return renderLayerCompositingClient(*this).canRender3DTransforms(*this);
 }
 

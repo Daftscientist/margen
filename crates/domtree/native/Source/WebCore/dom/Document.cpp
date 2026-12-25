@@ -3479,6 +3479,8 @@ void Document::processColorScheme(const String& colorSchemeString)
 
     if (RefPtr host = this->pageHost())
         host->updateStyleAfterChangeInEnvironment();
+    else if (hasLivingRenderTree())
+        DOMLayerRegistry::style().documentStyleSheetSet(*this).didChangeStyleSheetEnvironment();
 }
 
 void Document::metaElementColorSchemeChanged()
