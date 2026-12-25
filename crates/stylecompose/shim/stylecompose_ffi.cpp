@@ -78,7 +78,7 @@ void margen_style_composer_register(void)
     StyleCompose::registerUpdateDriverForComposedDocuments();
 }
 
-margen_style_composer* margen_style_composer_attach(margen_dom_node* documentNode, margen_style_composer_work* work, int* status)
+margen_style_composer* margen_style_composer_attach(margen_dom_node* documentNode, bool updateNow, margen_style_composer_work* work, int* status)
 {
     // The frame view is refused for the same reasons as a composer: not a document, no viewport, a render tree already.
     auto* frameView = margen_render_frame_view_attach(documentNode, status);
@@ -87,7 +87,7 @@ margen_style_composer* margen_style_composer_attach(margen_dom_node* documentNod
     Ref document = downcast<Document>(*engineNode(documentNode));
     auto* composed = new ComposedDocument { document, frameView, viewportOf(document) };
     *work = workOf([&] {
-        StyleCompose::startComposingDocument(document);
+        StyleCompose::startComposingDocument(document, updateNow ? StyleCompose::FirstStyleUpdate::Now : StyleCompose::FirstStyleUpdate::WhenNeeded);
     });
     return composed;
 }

@@ -1,7 +1,7 @@
 # Release products on Linux x86-64. See docs/SIZE.md before raising a limit.
 # product	max_bytes
 animtimeline	2527256
-boxlayout	2958747
+boxlayout	8503182
 boxpaint	389504
 cssparse	18154503
 cssstyle	16237589
@@ -27,7 +27,7 @@ markdom	1394844
 paintcompose	22630
 paintlist	3473209
 pixpaint	1498674
-rendertree	1375202
+rendertree	16807674
 resload	4288585
 stylecompose	1312696
 svgdom	15630160

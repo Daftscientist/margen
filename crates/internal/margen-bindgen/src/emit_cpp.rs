@@ -486,11 +486,16 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
                 let _ = writeln!(o, "    LayoutForCall layout {{ {doc}, \"{}\"_s }};", member_name(f));
                 let _ = writeln!(o, "    if (auto s = layout.status())\n        return s;");
             }
-            Geometry::RenderTree(reason) => {
+            Geometry::RenderTree => {
+                let _ = writeln!(o, "    LayoutForCall layout {{ {doc}, \"{}\"_s, LayoutForCall::Source::RenderTree }};", member_name(f));
+                let _ = writeln!(o, "    if (auto s = layout.status())\n        return s;");
+            }
+            Geometry::NotYet(reason) => {
                 let _ = writeln!(o, "    if (auto s = needsRenderTree({doc}, \"{}\"_s, \"{reason}\"_s))\n        return s;", member_name(f));
             }
             Geometry::HitTest => {
-                let _ = writeln!(o, "    if (auto s = needsHitTest({doc}, \"{}\"_s, x, y))\n        return s;", member_name(f));
+                let _ = writeln!(o, "    LayoutForCall layout({doc}, \"{}\"_s, x, y);", member_name(f));
+                let _ = writeln!(o, "    if (auto s = layout.status())\n        return s;");
             }
         }
     }
