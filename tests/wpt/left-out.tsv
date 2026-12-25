@@ -235,7 +235,7 @@ domparsing	server	1
 domxpath	no-result	12
 domxpath	script	2
 gif	script	1
-html/dom	no-result	23
+html/dom	no-result	22
 html/dom	script	64
 html/dom	server	6
 html/infrastructure	no-result	1
@@ -298,7 +298,7 @@ svg/animations	no-result	40
 svg/animations	script	26
 uievents	no-result	41
 uievents	script	1
-web-animations	no-result	9
+web-animations	no-result	7
 web-animations	script	64
 xml	no-result	8
 xml	script	1

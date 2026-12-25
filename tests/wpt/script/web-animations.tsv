@@ -296,6 +296,7 @@ timing-model/animation-effects/phases-and-states.html	11/11	-YDy6nvfGJd5IHcFQK2T
 timing-model/animation-effects/simple-iteration-progress.html	49/49	2_Fj45QY46Qy9h8TA2LOAPLmAxK9DhbnEXCQF5r6GmV0IFOpI_a6JFadJzebP6hbPI3JQmSMQrUGQxQVRKeAR_dHSBWFSUloTyG6UORZXsW9_IZx_LnA_bOna53jaEPBa_g4auCIbJNkbJR-czaJfODNiJBwjl0QkYVSm0FUmObwoF5lqGO_qIHwr0vZsVVLxJMP
 timing-model/animations/canceling-an-animation.html	8/8	4UhB9qy4ZGLT_MUpfcCvlDCFmiLUsxgi
 timing-model/animations/finish-promise-after-reverse-delay.html	1/1	u85K
+timing-model/animations/invalidating-animation-before-start-time-synced.html	1/1	1Mlf
 timing-model/animations/pausing-an-animation.html	6/6	8YBEE2OiRoWB_tCsp5Z-yAAl
 timing-model/animations/seamlessly-updating-the-playback-rate-of-an-animation.html	10/10	8cHPSN6-WWo1_Pw3bhiRcpoIg3Aml-tKqK8SzQ9Q
 timing-model/animations/setting-the-current-time-of-an-animation.html	9/10	2VgJ5EkrJPlVJSSPPXj3WXQAXTWNXq8djA9n
@@ -306,6 +307,9 @@ timing-model/animations/setting-the-target-effect-of-an-animation.html	7/7	505jI
 timing-model/animations/setting-the-timeline-of-an-animation.html	16/16	-J_j1Mr79HIHCb5vDdq_Ej4aJhlSOYJqPA9uPeI_XpNtZ5GNZkVHkYCAn69UzqIu
 timing-model/animations/the-current-time-of-an-animation.html	5/5	JmlcPCitWLAtem37oCvN
 timing-model/timelines/document-timelines.html	0/4	47DE9b5mHd9Aq05l
+timing-model/timelines/timelines.html	4/6	-7B40SWn5evDVLk_
+	T	
+	T	Timeline time increases …in an iframe~Tz5g
 timing-model/timelines/update-and-send-events-replacement.html	41/43	03uT22zL23el2FbN3BOg524sAGBnBBNuC1VdEzEpFrY_H9DqKID4KVoZKfK0LM3qMX3xOY-_PRvuPb1IQ_0IShMvW0x2W9weWwZMYS7GdrLafCxngZmziQhmjetckuvTm5jenTFnnq5zo9WepqhHqS0ys25sxWl2xpnL
 	T	
 	T	Performs removal in deeply nested iframes
