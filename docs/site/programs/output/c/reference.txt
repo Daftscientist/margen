@@ -3475,6 +3475,7 @@ progress = 0.25
 done
 == AnimationEffect.updateTiming
 progress = 0.5
+done
 == Load.constructor
 color = "rgb(0, 128, 0)"
 done

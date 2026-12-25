@@ -3481,6 +3481,7 @@ progress = 0.25
 done
 == AnimationEffect.updateTiming
 progress = 0.5
+done
 == Window.loaded
 complete = true
 done
