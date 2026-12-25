@@ -16,7 +16,7 @@ A page is not styled once. A class is added, an attribute changes, text is typed
 
 The next read of geometry, such as `getBoundingClientRect()`, then lays out what became dirty and nothing else. This is what makes a `Window` live.
 
-> **Works on its own since 2026-12-22, for style and boxes.** `cargo build -p stylecompose` compiles all of its C++, and [`Composer`](#rust-api) keeps the styles and the render tree of a document up to date from Rust. It does not lay out: the renderers have styles, not sizes. The `Window` of the [`margen`](../margen/README.md) crate does not use it yet. In the whole engine it runs with layout.
+> **Works on its own since 2026-12-22, for style and boxes.** `cargo build -p stylecompose` compiles all of its C++, and [`Composer`](#rust-api) keeps the styles and the render tree of a document up to date from Rust. It does not lay out: the renderers have styles, not sizes. With [`boxlayout`](../boxlayout/README.md) they get them: its `TreeLayout` keeps a `Composer`, and a [`Window`](../margen/README.md) with the `Layout` engine keeps a `TreeLayout`. The whole engine runs it with layout too.
 
 ## What it takes and gives
 
@@ -62,11 +62,10 @@ The random edits compare what shows ([tests/shown/mod.rs](tests/shown/mod.rs)). 
 - collapsible white space at the start or end of a line. White space between two texts, inline boxes, images, controls or inline blocks is compared, and so is white space that `white-space` preserves;
 - whether a text is a text fragment. What the text says is compared.
 
-**Not in this crate alone**, because each needs layout: size container queries (`@container (width > 1px)` never matches) and anchor positioning. `getComputedStyle()` gives computed values from `cssstyle`, not used values such as the pixel width of a `width: 50%` box.
+**Not in this crate alone**, because each needs layout: size container queries (`@container (width > 1px)` never matches) and anchor positioning. `getComputedStyle()` gives computed values from `cssstyle`, not used values such as the pixel width of a `width: 50%` box. All three work once the document has a layout engine: [`boxlayout`](../boxlayout/README.md)'s tests check them.
 
 **Planned:**
 
-- **Reached through the `Window`.** The composer is not an engine of its own in a window's `engines` list. A window that runs `Layout` needs a render tree kept in step with its document, so the [`margen`](../margen/README.md) crate, which is above every layer, will depend on this one and attach the composer to that document; a window with `Style` only keeps `cssstyle`'s renderer-free driver. A change made through the web's API is then recorded, and the next `get_bounding_client_rect()` restyles, rebuilds and lays out only what it touched. This needs `Layout` on the `Window` too, which comes with `boxlayout` laying out renderers ([docs/plans/boxlayout.md](../../docs/plans/boxlayout.md), part 2).
 - **Splitting the update driver.** `DocumentUpdateDriver.cpp` still holds view work next to the composing (hit testing, the caret from a point, event regions, scroll animations, page boxes). That half belongs to the planned `pagerun`.
 - **Script tests of restyling.** The web-platform-tests and WebKit's own tests of restyling after a change are written in JavaScript, which Margen does not run; until a script engine can be plugged in, `margen_stylecompose_plumbing` and this crate's Rust tests cover that ground.
 
@@ -98,6 +97,7 @@ assert!(composer.outline().contains("p::before"));
 | Call | What it does |
 |---|---|
 | `Composer::attach(&document)` | Resolves every style and builds the tree. The document needs a viewport (`cssstyle::set_viewport`) and must not have a render tree. Dropping the composer destroys the tree; the document stays |
+| `Composer::attach_for_layout(&document)` | The same for a layout engine: the first update builds the tree, and CSS transitions and animations do nothing (a property changes at once), since nothing moves their clock |
 | `update()` | Brings styles and tree up to date and returns the `Work` it took: passes, styles resolved, renderers made. All zero when nothing had changed |
 | `initial_work()` | The work of building the tree, to compare an update with |
 | `root()`, `renderer(&node)`, `outline()` | The tree, as [`rendertree`](../rendertree/README.md)'s `Renderer` handles or as text |

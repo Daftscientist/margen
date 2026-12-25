@@ -29,7 +29,8 @@ test does not load (an image, a frame, a plugin, an imported style sheet), the p
 four pages of `fast/css-grid-layout`:
 
 - `crash-large-positions.html`: the whole engine's `margen_treedump` gave no result for it;
-- `grid-repeat-calc.html` uses `container-type`, which `TreeLayout` reports as unsupported;
+- `grid-repeat-calc.html` uses `container-type`, which `TreeLayout` lays out since 2026-12-24 (`tests/composed_layout.rs` covers
+  it); the whole engine has not written an expected result for the page yet;
 - `grid-simplified-layout-positioned.html` has a focused field, and a document in the crates has no focus;
 - `grid-was-populated-assert.html` has a character that Ahem does not have, so its size depends on the fonts of the machine.
 

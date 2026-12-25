@@ -24984,7 +24984,7 @@ int main(void)
     end(document_capture_events(margen_window_document(window)));
     begin_boxes("Document.caretPositionFromPoint", &window);
     end(document_caret_position_from_point(margen_window_document(window)));
-    begin("Document.caretRangeFromPoint", &window);
+    begin_boxes("Document.caretRangeFromPoint", &window);
     end(document_caret_range_from_point(margen_window_document(window)));
     begin("Document.characterSet", &window);
     end(document_character_set(margen_window_document(window)));
@@ -25672,7 +25672,7 @@ int main(void)
     end(html_element_hide_popover(make_html_element(window)));
     begin("HTMLElement.inert", &window);
     end(html_element_inert(make_html_element(window)));
-    begin("HTMLElement.innerText", &window);
+    begin_boxes("HTMLElement.innerText", &window);
     end(html_element_inner_text(make_html_element(window)));
     begin("HTMLElement.inputMode", &window);
     end(html_element_input_mode(make_html_element(window)));
@@ -25692,7 +25692,7 @@ int main(void)
     end(html_element_offset_top(make_html_element(window)));
     begin_boxes("HTMLElement.offsetWidth", &window);
     end(html_element_offset_width(make_html_element(window)));
-    begin("HTMLElement.outerText", &window);
+    begin_boxes("HTMLElement.outerText", &window);
     end(html_element_outer_text(make_html_element(window)));
     begin("HTMLElement.popover", &window);
     end(html_element_popover(make_html_element(window)));
@@ -26618,7 +26618,7 @@ int main(void)
     end(range_delete_contents(make_range(window)));
     begin("Range.detach", &window);
     end(range_detach(make_range(window)));
-    begin("Range.expand", &window);
+    begin_boxes("Range.expand", &window);
     end(range_expand(make_range(window)));
     begin("Range.extractContents", &window);
     end(range_extract_contents(make_range(window)));

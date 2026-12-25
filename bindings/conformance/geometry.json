@@ -73,6 +73,262 @@
       ]
     },
     {
+      "id": "flexbox-shares-the-row",
+      "html": "<!doctype html><style>body { margin: 0 } #row { display: flex; gap: 10px; height: 40px } #a { flex: 1 } #b { flex: 3 } #c { width: 70px; height: 20px; align-self: center }</style><div id=row><div id=a></div><div id=b></div><div id=c></div></div>",
+      "width": 490,
+      "height": 300,
+      "elements": [
+        { "selector": "#row", "boundingClientRect": [0, 0, 490, 40], "clientRects": [[0, 0, 490, 40]], "offsetParent": "body", "offset": [0, 0, 490, 40], "client": [0, 0, 490, 40], "scroll": [0, 0, 490, 40] },
+        { "selector": "#a", "boundingClientRect": [0, 0, 100, 40], "clientRects": [[0, 0, 100, 40]], "offsetParent": "body", "offset": [0, 0, 100, 40], "client": [0, 0, 100, 40], "scroll": [0, 0, 100, 40] },
+        { "selector": "#b", "boundingClientRect": [110, 0, 300, 40], "clientRects": [[110, 0, 300, 40]], "offsetParent": "body", "offset": [110, 0, 300, 40], "client": [0, 0, 300, 40], "scroll": [0, 0, 300, 40] },
+        { "selector": "#c", "boundingClientRect": [420, 10, 70, 20], "clientRects": [[420, 10, 70, 20]], "offsetParent": "body", "offset": [420, 10, 70, 20], "client": [0, 0, 70, 20], "scroll": [0, 0, 70, 20] }
+      ],
+      "change": { "selector": "#a", "attribute": "style", "value": "flex: 3" },
+      "after": [
+        { "selector": "#a", "boundingClientRect": [0, 0, 200, 40], "clientRects": [[0, 0, 200, 40]], "offsetParent": "body", "offset": [0, 0, 200, 40], "client": [0, 0, 200, 40], "scroll": [0, 0, 200, 40] },
+        { "selector": "#b", "boundingClientRect": [210, 0, 200, 40], "clientRects": [[210, 0, 200, 40]], "offsetParent": "body", "offset": [210, 0, 200, 40], "client": [0, 0, 200, 40], "scroll": [0, 0, 200, 40] },
+        { "selector": "#c", "boundingClientRect": [420, 10, 70, 20], "clientRects": [[420, 10, 70, 20]], "offsetParent": "body", "offset": [420, 10, 70, 20], "client": [0, 0, 70, 20], "scroll": [0, 0, 70, 20] }
+      ]
+    },
+    {
+      "id": "flexbox-wraps-orders-and-aligns",
+      "html": "<!doctype html><style>body { margin: 0 } #box { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; width: 200px; padding: 5px; border: 2px solid; position: relative } #box > div { width: 90px } #a { height: 10px } #b { height: 30px } #c { height: 20px; order: -1 }</style><div id=box><div id=a></div><div id=b></div><div id=c></div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#box", "boundingClientRect": [0, 0, 214, 64], "clientRects": [[0, 0, 214, 64]], "offsetParent": "body", "offset": [0, 0, 214, 64], "client": [2, 2, 210, 60], "scroll": [0, 0, 210, 60] },
+        { "selector": "#a", "boundingClientRect": [117, 17, 90, 10], "clientRects": [[117, 17, 90, 10]], "offsetParent": "#box", "offset": [115, 15, 90, 10], "client": [0, 0, 90, 10], "scroll": [0, 0, 90, 10] },
+        { "selector": "#b", "boundingClientRect": [7, 27, 90, 30], "clientRects": [[7, 27, 90, 30]], "offsetParent": "#box", "offset": [5, 25, 90, 30], "client": [0, 0, 90, 30], "scroll": [0, 0, 90, 30] },
+        { "selector": "#c", "boundingClientRect": [7, 7, 90, 20], "clientRects": [[7, 7, 90, 20]], "offsetParent": "#box", "offset": [5, 5, 90, 20], "client": [0, 0, 90, 20], "scroll": [0, 0, 90, 20] }
+      ]
+    },
+    {
+      "id": "a-flex-column-with-auto-margins",
+      "html": "<!doctype html><style>body { margin: 0 } #box { display: flex; flex-direction: column; height: 200px; width: 100px } #a { height: 20px } #b { height: 30px; width: 40px; margin: auto } #c { height: 10px; flex-shrink: 0 }</style><div id=box><div id=a></div><div id=b></div><div id=c></div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#a", "boundingClientRect": [0, 0, 100, 20], "clientRects": [[0, 0, 100, 20]], "offsetParent": "body", "offset": [0, 0, 100, 20], "client": [0, 0, 100, 20], "scroll": [0, 0, 100, 20] },
+        { "selector": "#b", "boundingClientRect": [30, 90, 40, 30], "clientRects": [[30, 90, 40, 30]], "offsetParent": "body", "offset": [30, 90, 40, 30], "client": [0, 0, 40, 30], "scroll": [0, 0, 40, 30] },
+        { "selector": "#c", "boundingClientRect": [0, 190, 100, 10], "clientRects": [[0, 190, 100, 10]], "offsetParent": "body", "offset": [0, 190, 100, 10], "client": [0, 0, 100, 10], "scroll": [0, 0, 100, 10] }
+      ]
+    },
+    {
+      "id": "a-grid-with-fractions-and-gaps",
+      "html": "<!doctype html><style>body { margin: 0 } #grid { display: grid; grid-template-columns: 100px 1fr 2fr; gap: 10px 20px; grid-auto-rows: minmax(20px, auto) } #b { height: 35px } #d { grid-column: 2 / span 2 }</style><div id=grid><div id=a></div><div id=b></div><div id=c></div><div id=d></div><div id=e></div></div>",
+      "width": 440,
+      "height": 300,
+      "elements": [
+        { "selector": "#grid", "boundingClientRect": [0, 0, 440, 95], "clientRects": [[0, 0, 440, 95]], "offsetParent": "body", "offset": [0, 0, 440, 95], "client": [0, 0, 440, 95], "scroll": [0, 0, 440, 95] },
+        { "selector": "#a", "boundingClientRect": [0, 0, 100, 35], "clientRects": [[0, 0, 100, 35]], "offsetParent": "body", "offset": [0, 0, 100, 35], "client": [0, 0, 100, 35], "scroll": [0, 0, 100, 35] },
+        { "selector": "#b", "boundingClientRect": [120, 0, 100, 35], "clientRects": [[120, 0, 100, 35]], "offsetParent": "body", "offset": [120, 0, 100, 35], "client": [0, 0, 100, 35], "scroll": [0, 0, 100, 35] },
+        { "selector": "#c", "boundingClientRect": [240, 0, 200, 35], "clientRects": [[240, 0, 200, 35]], "offsetParent": "body", "offset": [240, 0, 200, 35], "client": [0, 0, 200, 35], "scroll": [0, 0, 200, 35] },
+        { "selector": "#d", "boundingClientRect": [120, 45, 320, 20], "clientRects": [[120, 45, 320, 20]], "offsetParent": "body", "offset": [120, 45, 320, 20], "client": [0, 0, 320, 20], "scroll": [0, 0, 320, 20] },
+        { "selector": "#e", "boundingClientRect": [0, 75, 100, 20], "clientRects": [[0, 75, 100, 20]], "offsetParent": "body", "offset": [0, 75, 100, 20], "client": [0, 0, 100, 20], "scroll": [0, 0, 100, 20] }
+      ],
+      "change": { "selector": "#grid", "attribute": "style", "value": "grid-template-columns: repeat(2, 1fr)" },
+      "after": [
+        { "selector": "#a", "boundingClientRect": [0, 0, 200, 35], "clientRects": [[0, 0, 200, 35]], "offsetParent": "body", "offset": [0, 0, 200, 35], "client": [0, 0, 200, 35], "scroll": [0, 0, 200, 35] },
+        { "selector": "#b", "boundingClientRect": [220, 0, 200, 35], "clientRects": [[220, 0, 200, 35]], "offsetParent": "body", "offset": [220, 0, 200, 35], "client": [0, 0, 200, 35], "scroll": [0, 0, 200, 35] },
+        { "selector": "#c", "boundingClientRect": [440, 0, 0, 35], "clientRects": [[440, 0, 0, 35]], "offsetParent": "body", "offset": [440, 0, 0, 35], "client": [0, 0, 0, 35], "scroll": [0, 0, 0, 35] },
+        { "selector": "#d", "boundingClientRect": [220, 45, 220, 20], "clientRects": [[220, 45, 220, 20]], "offsetParent": "body", "offset": [220, 45, 220, 20], "client": [0, 0, 220, 20], "scroll": [0, 0, 220, 20] },
+        { "selector": "#e", "boundingClientRect": [0, 75, 200, 20], "clientRects": [[0, 75, 200, 20]], "offsetParent": "body", "offset": [0, 75, 200, 20], "client": [0, 0, 200, 20], "scroll": [0, 0, 200, 20] }
+      ]
+    },
+    {
+      "id": "a-grid-with-named-areas-and-alignment",
+      "html": "<!doctype html><style>body { margin: 0 } #grid { display: grid; width: 300px; height: 200px; grid-template: 'head head' 40px 'side main' 1fr / 80px 1fr } #head { grid-area: head } #side { grid-area: side; align-self: end; height: 25px } #main { grid-area: main; place-self: center; width: 50px; height: 30px }</style><div id=grid><div id=main></div><div id=side></div><div id=head></div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#head", "boundingClientRect": [0, 0, 300, 40], "clientRects": [[0, 0, 300, 40]], "offsetParent": "body", "offset": [0, 0, 300, 40], "client": [0, 0, 300, 40], "scroll": [0, 0, 300, 40] },
+        { "selector": "#side", "boundingClientRect": [0, 175, 80, 25], "clientRects": [[0, 175, 80, 25]], "offsetParent": "body", "offset": [0, 175, 80, 25], "client": [0, 0, 80, 25], "scroll": [0, 0, 80, 25] },
+        { "selector": "#main", "boundingClientRect": [165, 105, 50, 30], "clientRects": [[165, 105, 50, 30]], "offsetParent": "body", "offset": [165, 105, 50, 30], "client": [0, 0, 50, 30], "scroll": [0, 0, 50, 30] }
+      ]
+    },
+    {
+      "id": "columns-share-their-content",
+      "html": "<!doctype html><style>body { margin: 0 } #text { columns: 3; column-gap: 10px; width: 320px; position: relative } #text div { height: 20px; break-inside: avoid }</style><div id=text><div id=a></div><div id=b></div><div id=c></div><div id=d></div><div id=e></div></div><div id=after style='height: 10px'></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#text", "boundingClientRect": [0, 0, 320, 40], "clientRects": [[0, 0, 320, 40]], "offsetParent": "body", "offset": [0, 0, 320, 40], "client": [0, 0, 320, 40], "scroll": [0, 0, 320, 40] },
+        { "selector": "#a", "boundingClientRect": [0, 0, 100, 20], "clientRects": [[0, 0, 100, 20]], "offsetParent": "#text", "offset": [0, 0, 100, 20], "client": [0, 0, 100, 20], "scroll": [0, 0, 100, 20] },
+        { "selector": "#c", "boundingClientRect": [110, 0, 100, 20], "clientRects": [[110, 0, 100, 20]], "offsetParent": "#text", "offset": [110, 0, 100, 20], "client": [0, 0, 100, 20], "scroll": [0, 0, 100, 20] },
+        { "selector": "#e", "boundingClientRect": [220, 0, 100, 20], "clientRects": [[220, 0, 100, 20]], "offsetParent": "#text", "offset": [220, 0, 100, 20], "client": [0, 0, 100, 20], "scroll": [0, 0, 100, 20] },
+        { "selector": "#after", "boundingClientRect": [0, 40, 800, 10], "clientRects": [[0, 40, 800, 10]], "offsetParent": "body", "offset": [0, 40, 800, 10], "client": [0, 0, 800, 10], "scroll": [0, 0, 800, 10] }
+      ],
+      "change": { "selector": "#text", "attribute": "style", "value": "columns: 1" },
+      "after": [
+        { "selector": "#text", "boundingClientRect": [0, 0, 320, 100], "clientRects": [[0, 0, 320, 100]], "offsetParent": "body", "offset": [0, 0, 320, 100], "client": [0, 0, 320, 100], "scroll": [0, 0, 320, 100] },
+        { "selector": "#c", "boundingClientRect": [0, 40, 320, 20], "clientRects": [[0, 40, 320, 20]], "offsetParent": "#text", "offset": [0, 40, 320, 20], "client": [0, 0, 320, 20], "scroll": [0, 0, 320, 20] },
+        { "selector": "#e", "boundingClientRect": [0, 80, 320, 20], "clientRects": [[0, 80, 320, 20]], "offsetParent": "#text", "offset": [0, 80, 320, 20], "client": [0, 0, 320, 20], "scroll": [0, 0, 320, 20] },
+        { "selector": "#after", "boundingClientRect": [0, 100, 800, 10], "clientRects": [[0, 100, 800, 10]], "offsetParent": "body", "offset": [0, 100, 800, 10], "client": [0, 0, 800, 10], "scroll": [0, 0, 800, 10] }
+      ]
+    },
+    {
+      "id": "a-table-with-a-caption",
+      "html": "<!doctype html><style>body { margin: 0 } table { border-spacing: 10px; position: relative } td { padding: 0 } td div { width: 50px; height: 20px } caption { height: 15px } #below { caption-side: bottom; height: 25px }</style><table><caption id=above></caption><caption id=below></caption><tr><td id=first><div></div></td><td id=second><div style='height: 60px'></div></td></tr></table>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "table", "boundingClientRect": [0, 0, 130, 120], "clientRects": [[0, 0, 130, 120]], "offsetParent": "body", "offset": [0, 0, 130, 120], "client": [0, 0, 130, 120], "scroll": [0, 0, 130, 120] },
+        { "selector": "#above", "boundingClientRect": [0, 0, 130, 15], "clientRects": [[0, 0, 130, 15]], "offsetParent": "table", "offset": [0, 0, 130, 15], "client": [0, 0, 130, 15], "scroll": [0, 0, 130, 15] },
+        { "selector": "#below", "boundingClientRect": [0, 95, 130, 25], "clientRects": [[0, 95, 130, 25]], "offsetParent": "table", "offset": [0, 95, 130, 25], "client": [0, 0, 130, 25], "scroll": [0, 0, 130, 25] },
+        { "selector": "#first", "boundingClientRect": [10, 25, 50, 60], "clientRects": [[10, 25, 50, 60]], "offsetParent": "table", "offset": [10, 25, 50, 60], "client": [0, 0, 50, 60], "scroll": [0, 0, 50, 60] },
+        { "selector": "#second", "boundingClientRect": [70, 25, 50, 60], "clientRects": [[70, 25, 50, 60]], "offsetParent": "table", "offset": [70, 25, 50, 60], "client": [0, 0, 50, 60], "scroll": [0, 0, 50, 60] }
+      ],
+      "change": { "selector": "table", "attribute": "style", "value": "border-spacing: 0" },
+      "after": [
+        { "selector": "table", "boundingClientRect": [0, 0, 100, 100], "clientRects": [[0, 0, 100, 100]], "offsetParent": "body", "offset": [0, 0, 100, 100], "client": [0, 0, 100, 100], "scroll": [0, 0, 100, 100] },
+        { "selector": "#below", "boundingClientRect": [0, 75, 100, 25], "clientRects": [[0, 75, 100, 25]], "offsetParent": "table", "offset": [0, 75, 100, 25], "client": [0, 0, 100, 25], "scroll": [0, 0, 100, 25] },
+        { "selector": "#second", "boundingClientRect": [50, 15, 50, 60], "clientRects": [[50, 15, 50, 60]], "offsetParent": "table", "offset": [50, 15, 50, 60], "client": [0, 0, 50, 60], "scroll": [0, 0, 50, 60] }
+      ]
+    },
+    {
+      "id": "an-inline-table-and-an-inline-flexbox-on-a-line",
+      "html": "<!doctype html><style>body { margin: 0 } #line { font-size: 0; line-height: 0 } #t { display: inline-table; border-spacing: 0; margin-left: 5px } #t div { display: table-cell; width: 30px; height: 20px } #f { display: inline-flex; gap: 4px; vertical-align: top } #f div { width: 10px; height: 50px }</style><div id=line><div id=f><div></div><div id=item></div></div><div id=t><div id=cell></div></div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#f", "boundingClientRect": [0, 0, 24, 50], "clientRects": [[0, 0, 24, 50]], "offsetParent": "body", "offset": [0, 0, 24, 50], "client": [0, 0, 24, 50], "scroll": [0, 0, 24, 50] },
+        { "selector": "#item", "boundingClientRect": [14, 0, 10, 50], "clientRects": [[14, 0, 10, 50]], "offsetParent": "body", "offset": [14, 0, 10, 50], "client": [0, 0, 10, 50], "scroll": [0, 0, 10, 50] },
+        { "selector": "#t", "boundingClientRect": [29, 0, 30, 20], "clientRects": [[29, 0, 30, 20]], "offsetParent": "body", "offset": [29, 0, 30, 20], "client": [0, 0, 30, 20], "scroll": [0, 0, 30, 20] },
+        { "selector": "#cell", "boundingClientRect": [29, 0, 30, 20], "clientRects": [[29, 0, 30, 20]], "offsetParent": "body", "offset": [29, 0, 30, 20], "client": [0, 0, 30, 20], "scroll": [0, 0, 30, 20] }
+      ]
+    },
+    {
+      "id": "form-controls-have-boxes",
+      "html": "<!doctype html><style>body { margin: 0 } form { display: flex; flex-direction: column; align-items: start; position: relative } input, textarea, select, button, progress, meter { box-sizing: border-box; margin: 0; font-size: 10px } select, progress, meter { appearance: none; border: 0; padding: 0 } #field { width: 120px; height: 24px; border: 2px solid; padding: 0 } #area { width: 90px; height: 50px; border: 1px solid; padding: 4px } #choice { width: 80px; height: 20px } #push { width: 60px; height: 30px } #check { width: 16px; height: 16px } #done { width: 70px; height: 8px } #level { width: 40px; height: 9px }</style><form><input id=field value=text><textarea id=area>some</textarea><select id=choice><option>one</select><button id=push>go</button><input type=checkbox id=check><progress id=done value=0.5></progress><meter id=level value=0.5></meter><fieldset id=set style='border: 3px solid; margin: 0; padding: 2px; min-width: 0; width: 50px; height: 18px'><div style='height: 18px'></div></fieldset></form>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#field", "boundingClientRect": [0, 0, 120, 24], "clientRects": [[0, 0, 120, 24]], "offsetParent": "form", "offset": [0, 0, 120, 24], "client": [2, 2, 116, 20], "scroll": [0, 0, 116, 20] },
+        { "selector": "#area", "boundingClientRect": [0, 24, 90, 50], "clientRects": [[0, 24, 90, 50]], "offsetParent": "form", "offset": [0, 24, 90, 50], "client": [1, 1, 88, 48], "scroll": [0, 0, 88, 48] },
+        { "selector": "#choice", "boundingClientRect": [0, 74, 80, 20], "clientRects": [[0, 74, 80, 20]], "offsetParent": "form", "offset": [0, 74, 80, 20], "client": [0, 0, 80, 20], "scroll": [0, 0, 80, 20] },
+        { "selector": "#push", "boundingClientRect": [0, 94, 60, 30], "clientRects": [[0, 94, 60, 30]], "offsetParent": "form", "offset": [0, 94, 60, 30], "client": [2, 2, 56, 26], "scroll": [0, 0, 56, 26] },
+        { "selector": "#check", "boundingClientRect": [0, 124, 16, 16], "clientRects": [[0, 124, 16, 16]], "offsetParent": "form", "offset": [0, 124, 16, 16], "client": [0, 0, 16, 16], "scroll": [0, 0, 16, 16] },
+        { "selector": "#done", "boundingClientRect": [0, 140, 70, 8], "clientRects": [[0, 140, 70, 8]], "offsetParent": "form", "offset": [0, 140, 70, 8], "client": [0, 0, 70, 8], "scroll": [0, 0, 70, 8] },
+        { "selector": "#level", "boundingClientRect": [0, 148, 40, 9], "clientRects": [[0, 148, 40, 9]], "offsetParent": "form", "offset": [0, 148, 40, 9], "client": [0, 0, 40, 9], "scroll": [0, 0, 40, 9] },
+        { "selector": "#set", "boundingClientRect": [0, 157, 60, 28], "clientRects": [[0, 157, 60, 28]], "offsetParent": "form", "offset": [0, 157, 60, 28], "client": [3, 3, 54, 22], "scroll": [0, 0, 54, 22] }
+      ],
+      "change": { "selector": "#area", "attribute": "style", "value": "height: 80px" },
+      "after": [
+        { "selector": "#area", "boundingClientRect": [0, 24, 90, 80], "clientRects": [[0, 24, 90, 80]], "offsetParent": "form", "offset": [0, 24, 90, 80], "client": [1, 1, 88, 78], "scroll": [0, 0, 88, 78] },
+        { "selector": "#choice", "boundingClientRect": [0, 104, 80, 20], "clientRects": [[0, 104, 80, 20]], "offsetParent": "form", "offset": [0, 104, 80, 20], "client": [0, 0, 80, 20], "scroll": [0, 0, 80, 20] },
+        { "selector": "#level", "boundingClientRect": [0, 178, 40, 9], "clientRects": [[0, 178, 40, 9]], "offsetParent": "form", "offset": [0, 178, 40, 9], "client": [0, 0, 40, 9], "scroll": [0, 0, 40, 9] }
+      ]
+    },
+    {
+      "id": "details-show-and-hide-their-content",
+      "html": "<!doctype html><style>body { margin: 0 } summary { height: 20px; display: block } details div { height: 50px }</style><details><summary></summary><div id=content></div></details><div id=after style='height: 5px'></div>",
+      "width": 300,
+      "height": 200,
+      "elements": [
+        { "selector": "details", "boundingClientRect": [0, 0, 300, 20], "clientRects": [[0, 0, 300, 20]], "offsetParent": "body", "offset": [0, 0, 300, 20], "client": [0, 0, 300, 20], "scroll": [0, 0, 300, 20] },
+        { "selector": "#after", "boundingClientRect": [0, 20, 300, 5], "clientRects": [[0, 20, 300, 5]], "offsetParent": "body", "offset": [0, 20, 300, 5], "client": [0, 0, 300, 5], "scroll": [0, 0, 300, 5] }
+      ],
+      "change": { "selector": "details", "attribute": "open", "value": "" },
+      "after": [
+        { "selector": "details", "boundingClientRect": [0, 0, 300, 70], "clientRects": [[0, 0, 300, 70]], "offsetParent": "body", "offset": [0, 0, 300, 70], "client": [0, 0, 300, 70], "scroll": [0, 0, 300, 70] },
+        { "selector": "#content", "boundingClientRect": [0, 20, 300, 50], "clientRects": [[0, 20, 300, 50]], "offsetParent": "body", "offset": [0, 20, 300, 50], "client": [0, 0, 300, 50], "scroll": [0, 0, 300, 50] },
+        { "selector": "#after", "boundingClientRect": [0, 70, 300, 5], "clientRects": [[0, 70, 300, 5]], "offsetParent": "body", "offset": [0, 70, 300, 5], "client": [0, 0, 300, 5], "scroll": [0, 0, 300, 5] }
+      ]
+    },
+    {
+      "id": "a-container-query-reads-the-width-of-its-container",
+      "html": "<!doctype html><style>body { margin: 0 } #box { container-type: inline-size; width: 400px } #card { height: 10px; width: 50cqw } @container (min-width: 300px) { #card { height: 30px } }</style><div id=box><div id=card></div></div><div id=after style='height: 5px'></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#box", "boundingClientRect": [0, 0, 400, 30], "clientRects": [[0, 0, 400, 30]], "offsetParent": "body", "offset": [0, 0, 400, 30], "client": [0, 0, 400, 30], "scroll": [0, 0, 400, 30] },
+        { "selector": "#card", "boundingClientRect": [0, 0, 200, 30], "clientRects": [[0, 0, 200, 30]], "offsetParent": "body", "offset": [0, 0, 200, 30], "client": [0, 0, 200, 30], "scroll": [0, 0, 200, 30] },
+        { "selector": "#after", "boundingClientRect": [0, 30, 800, 5], "clientRects": [[0, 30, 800, 5]], "offsetParent": "body", "offset": [0, 30, 800, 5], "client": [0, 0, 800, 5], "scroll": [0, 0, 800, 5] }
+      ],
+      "change": { "selector": "#box", "attribute": "style", "value": "width: 200px" },
+      "after": [
+        { "selector": "#card", "boundingClientRect": [0, 0, 100, 10], "clientRects": [[0, 0, 100, 10]], "offsetParent": "body", "offset": [0, 0, 100, 10], "client": [0, 0, 100, 10], "scroll": [0, 0, 100, 10] },
+        { "selector": "#after", "boundingClientRect": [0, 10, 800, 5], "clientRects": [[0, 10, 800, 5]], "offsetParent": "body", "offset": [0, 10, 800, 5], "client": [0, 0, 800, 5], "scroll": [0, 0, 800, 5] }
+      ]
+    },
+    {
+      "id": "a-box-is-placed-at-its-anchor",
+      "html": "<!doctype html><style>body { margin: 0 } #button { anchor-name: --button; margin-left: 50px; width: 40px; height: 20px } #menu { position: absolute; left: anchor(--button left); top: anchor(--button bottom); width: anchor-size(--button width); height: 5px }</style><div id=before></div><div id=button></div><div id=menu></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#menu", "boundingClientRect": [50, 20, 40, 5], "clientRects": [[50, 20, 40, 5]], "offsetParent": "body", "offset": [50, 20, 40, 5], "client": [0, 0, 40, 5], "scroll": [0, 0, 40, 5] }
+      ],
+      "change": { "selector": "#before", "attribute": "style", "value": "height: 33px" },
+      "after": [
+        { "selector": "#button", "boundingClientRect": [50, 33, 40, 20], "clientRects": [[50, 33, 40, 20]], "offsetParent": "body", "offset": [50, 33, 40, 20], "client": [0, 0, 40, 20], "scroll": [0, 0, 40, 20] },
+        { "selector": "#menu", "boundingClientRect": [50, 53, 40, 5], "clientRects": [[50, 53, 40, 5]], "offsetParent": "body", "offset": [50, 53, 40, 5], "client": [0, 0, 40, 5], "scroll": [0, 0, 40, 5] }
+      ]
+    },
+    {
+      "id": "transforms-move-the-rectangle-and-not-the-offset",
+      "html": "<!doctype html><style>body { margin: 0 } #t { width: 100px; height: 50px; transform-origin: 0 0; transform: translate(20px, 10px) scale(2) } #c { width: 10px; height: 5px }</style><div id=t><div id=c></div></div>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "#t", "boundingClientRect": [20, 10, 200, 100], "clientRects": [[20, 10, 200, 100]], "offsetParent": "body", "offset": [0, 0, 100, 50], "client": [0, 0, 100, 50], "scroll": [0, 0, 100, 50] },
+        { "selector": "#c", "boundingClientRect": [20, 10, 20, 10], "clientRects": [[20, 10, 20, 10]], "offsetParent": "#t", "offset": [0, 0, 10, 5], "client": [0, 0, 10, 5], "scroll": [0, 0, 10, 5] }
+      ],
+      "change": { "selector": "#t", "attribute": "style", "value": "transform: none" },
+      "after": [
+        { "selector": "#t", "boundingClientRect": [0, 0, 100, 50], "clientRects": [[0, 0, 100, 50]], "offsetParent": "body", "offset": [0, 0, 100, 50], "client": [0, 0, 100, 50], "scroll": [0, 0, 100, 50] },
+        { "selector": "#c", "boundingClientRect": [0, 0, 10, 5], "clientRects": [[0, 0, 10, 5]], "offsetParent": "body", "offset": [0, 0, 10, 5], "client": [0, 0, 10, 5], "scroll": [0, 0, 10, 5] }
+      ]
+    },
+    {
+      "id": "a-shadow-tree-and-its-slot",
+      "html": "<!doctype html><style>body { margin: 0 } p { height: 30px; margin: 0 }</style><div id=host><template shadowrootmode=open><style>:host { padding-left: 12px } section { height: 25px }</style><section></section><slot></slot></template><p id=slotted></p><p id=unslotted slot=none></p></div>",
+      "width": 400,
+      "height": 300,
+      "elements": [
+        { "selector": "#host", "boundingClientRect": [0, 0, 400, 55], "clientRects": [[0, 0, 400, 55]], "offsetParent": "body", "offset": [0, 0, 400, 55], "client": [0, 0, 400, 55], "scroll": [0, 0, 400, 55] },
+        { "selector": "#slotted", "boundingClientRect": [12, 25, 388, 30], "clientRects": [[12, 25, 388, 30]], "offsetParent": "body", "offset": [12, 25, 388, 30], "client": [0, 0, 388, 30], "scroll": [0, 0, 388, 30] },
+        { "selector": "#unslotted", "boundingClientRect": [0, 0, 0, 0], "clientRects": [], "offsetParent": null, "offset": [0, 0, 0, 0], "client": [0, 0, 0, 0], "scroll": [0, 0, 0, 0] }
+      ],
+      "change": { "selector": "#unslotted", "attribute": "slot", "value": "" },
+      "after": [
+        { "selector": "#host", "boundingClientRect": [0, 0, 400, 85], "clientRects": [[0, 0, 400, 85]], "offsetParent": "body", "offset": [0, 0, 400, 85], "client": [0, 0, 400, 85], "scroll": [0, 0, 400, 85] },
+        { "selector": "#unslotted", "boundingClientRect": [12, 55, 388, 30], "clientRects": [[12, 55, 388, 30]], "offsetParent": "body", "offset": [12, 55, 388, 30], "client": [0, 0, 388, 30], "scroll": [0, 0, 388, 30] }
+      ]
+    },
+    {
+      "id": "a-block-becomes-a-grid",
+      "html": "<!doctype html><style>body { margin: 0 } #box div { height: 20px }</style><div id=box><div id=a></div><div id=b></div></div><div id=after style='height: 5px'></div>",
+      "width": 600,
+      "height": 400,
+      "elements": [
+        { "selector": "#a", "boundingClientRect": [0, 0, 600, 20], "clientRects": [[0, 0, 600, 20]], "offsetParent": "body", "offset": [0, 0, 600, 20], "client": [0, 0, 600, 20], "scroll": [0, 0, 600, 20] },
+        { "selector": "#b", "boundingClientRect": [0, 20, 600, 20], "clientRects": [[0, 20, 600, 20]], "offsetParent": "body", "offset": [0, 20, 600, 20], "client": [0, 0, 600, 20], "scroll": [0, 0, 600, 20] },
+        { "selector": "#after", "boundingClientRect": [0, 40, 600, 5], "clientRects": [[0, 40, 600, 5]], "offsetParent": "body", "offset": [0, 40, 600, 5], "client": [0, 0, 600, 5], "scroll": [0, 0, 600, 5] }
+      ],
+      "change": { "selector": "#box", "attribute": "style", "value": "display: grid; grid-template-columns: 1fr 2fr" },
+      "after": [
+        { "selector": "#a", "boundingClientRect": [0, 0, 200, 20], "clientRects": [[0, 0, 200, 20]], "offsetParent": "body", "offset": [0, 0, 200, 20], "client": [0, 0, 200, 20], "scroll": [0, 0, 200, 20] },
+        { "selector": "#b", "boundingClientRect": [200, 0, 400, 20], "clientRects": [[200, 0, 400, 20]], "offsetParent": "body", "offset": [200, 0, 400, 20], "client": [0, 0, 400, 20], "scroll": [0, 0, 400, 20] },
+        { "selector": "#after", "boundingClientRect": [0, 20, 600, 5], "clientRects": [[0, 20, 600, 5]], "offsetParent": "body", "offset": [0, 20, 600, 5], "client": [0, 0, 600, 5], "scroll": [0, 0, 600, 5] }
+      ]
+    },
+    {
+      "id": "a-hidden-element-gets-a-box-when-it-is-shown",
+      "html": "<!doctype html><style>body { margin: 0 } #row { display: flex } #row div { flex: 1; height: 20px } .off { display: none }</style><div id=row><div id=a></div><div id=b class=off></div></div>",
+      "width": 600,
+      "height": 400,
+      "elements": [
+        { "selector": "#a", "boundingClientRect": [0, 0, 600, 20], "clientRects": [[0, 0, 600, 20]], "offsetParent": "body", "offset": [0, 0, 600, 20], "client": [0, 0, 600, 20], "scroll": [0, 0, 600, 20] },
+        { "selector": "#b", "boundingClientRect": [0, 0, 0, 0], "clientRects": [], "offsetParent": null, "offset": [0, 0, 0, 0], "client": [0, 0, 0, 0], "scroll": [0, 0, 0, 0] }
+      ],
+      "change": { "selector": "#b", "attribute": "class", "value": "" },
+      "after": [
+        { "selector": "#a", "boundingClientRect": [0, 0, 300, 20], "clientRects": [[0, 0, 300, 20]], "offsetParent": "body", "offset": [0, 0, 300, 20], "client": [0, 0, 300, 20], "scroll": [0, 0, 300, 20] },
+        { "selector": "#b", "boundingClientRect": [300, 0, 300, 20], "clientRects": [[300, 0, 300, 20]], "offsetParent": "body", "offset": [300, 0, 300, 20], "client": [0, 0, 300, 20], "scroll": [0, 0, 300, 20] }
+      ]
+    },
+    {
       "id": "without-the-layout-engine-the-error-says-what-to-add",
       "html": "<!doctype html><p>text</p>",
       "width": 800,
@@ -83,11 +339,11 @@
     },
     {
       "id": "a-document-the-engine-cannot-lay-out-is-an-error",
-      "html": "<!doctype html><div style='display: flex'><p>text</p></div>",
+      "html": "<!doctype html><section style='content-visibility: auto'><p>text</p></section>",
       "width": 800,
       "height": 600,
       "elements": [],
-      "error": { "selector": "p", "name": "NotSupportedError", "says": ["cannot lay this document out", "flex"] }
+      "error": { "selector": "p", "name": "NotSupportedError", "says": ["cannot lay this document out", "<section>", "content-visibility: auto"] }
     }
   ]
 }
