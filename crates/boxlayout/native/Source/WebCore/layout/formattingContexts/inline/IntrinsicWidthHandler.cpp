@@ -31,6 +31,7 @@
 #include "LayoutElementBox.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
+#include "OtherSpaceSeparators.h"
 #include "TextOnlySimpleLineBuilder.h"
 #include <wtf/unicode/CharacterNames.h>
 
@@ -53,7 +54,7 @@ static bool isContentEligibleForNonLineBuilderMaximumWidth(const ElementBox& roo
         return false;
 
     auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItemList[0]);
-    return inlineTextItem && !inlineTextItem->isWhitespace();
+    return inlineTextItem && !inlineTextItem->isWhitespace() && !OtherSpaceSeparators::isOtherSpaceSeparator(*inlineTextItem);
 }
 
 static bool NODELETE isSubtreeEligibleForNonLineBuilderMinimumWidth(const ElementBox& root)
@@ -120,7 +121,7 @@ IntrinsicWidthHandler::IntrinsicWidthHandler(InlineFormattingContext& inlineForm
         if (!m_mayUseSimplifiedTextOnlyInlineLayoutInRange)
             return;
 
-        m_mayUseSimplifiedTextOnlyInlineLayoutInRange = inlineItems.hasTextAndLineBreakOnlyContent() && !inlineItems.requiresVisualReordering();
+        m_mayUseSimplifiedTextOnlyInlineLayoutInRange = inlineItems.hasTextAndLineBreakOnlyContent() && !inlineItems.requiresVisualReordering() && !inlineItems.hasUnbreakableTextItemBoundaries();
         if (!m_mayUseSimplifiedTextOnlyInlineLayoutInRange)
             return;
         // Non-bidi text only content maybe nested inside inline boxes e.g. <div>simple text</div>, <div><span>simple text inside inline box</span></div> or
@@ -271,14 +272,17 @@ InlineLayoutUnit IntrinsicWidthHandler::simplifiedMinimumWidth(const ElementBox&
             auto& fontCascade = inlineTextBox->style().fontCascade();
             auto contentLength = inlineTextBox->content().length();
             size_t index = 0;
+            auto hangsOtherSpaceSeparators = OtherSpaceSeparators::hang(inlineTextBox->style());
             auto isTreatedAsSpaceCharacter = [&](auto character) {
                 return character == space || character == newlineCharacter || character == tabCharacter;
             };
             while (index < contentLength) {
                 auto characterLength = TextUtil::firstUserPerceivedCharacterLength(*inlineTextBox, index, contentLength - index);
                 ASSERT(characterLength);
-                auto isCollapsedWhitespace = characterLength == 1 && isTreatedAsSpaceCharacter(inlineTextBox->content()[index]);
-                if (!isCollapsedWhitespace)
+                auto character = inlineTextBox->content()[index];
+                auto isCollapsedWhitespace = characterLength == 1 && isTreatedAsSpaceCharacter(character);
+                auto isHangingSpaceSeparator = characterLength == 1 && hangsOtherSpaceSeparators && OtherSpaceSeparators::isOtherSpaceSeparator(character);
+                if (!isCollapsedWhitespace && !isHangingSpaceSeparator)
                     maximumWidth = std::max(maximumWidth, TextUtil::width(*inlineTextBox, fontCascade, index, index + characterLength, { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No));
                 index += characterLength;
             }

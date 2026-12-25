@@ -31,7 +31,7 @@ All 78 tests pass. The keyword and the grammar are in `CSSValueKeywords.in` and 
 2. `WebCore::FontPalette` (it is in `crates/internal/fontvalues` now, not in `textshape`) has a `Mix` type that points to a shared `FontPaletteMix`: the interpolation method and the palettes with their percentages.
 3. The computed value resolves every percentage, `calc()` included, and leaves them out when all are the default.
 
-`StyleExtractorCustom.h` needs no change. Fonts are not painted with the mixed colours: a font with such a palette uses its default palette. It has a row in [STUBS.md](../../STUBS.md).
+`StyleExtractorCustom.h` needs no change. Fonts were not painted with the mixed colours at first: a font with such a palette used its default palette. Since 2026-12-24 (`gap-css-f`) they are.
 
 ### Done when
 

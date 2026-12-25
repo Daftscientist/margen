@@ -24,6 +24,7 @@
 #include <WebCore/AXTreeDump.h>
 #include <WebCore/AccessibilityObject.h>
 #include <WebCore/Color.h>
+#include <WebCore/ContentVisibilityDocumentState.h>
 #include <WebCore/DestinationColorSpace.h>
 #include <WebCore/Document.h>
 #include <WebCore/DocumentLoader.h>
@@ -42,6 +43,7 @@
 #include <WebCore/DocumentInlines.h>
 #include <WebCore/ElementInlines.h>
 #include <WebCore/NodeInlines.h>
+#include <WebCore/NodeTraversal.h>
 #include <WebCore/VisitedLinkStore.h>
 #include <WebCore/WebAnimation.h>
 #include <WebCore/WebAnimationTime.h>
@@ -71,6 +73,7 @@
 #include <WebCore/SandboxFlags.h>
 #include <WebCore/Settings.h>
 #include <WebCore/SharedBuffer.h>
+#include <WebCore/TextResourceDecoder.h>
 #include <cstdlib>
 #include <functional>
 #include <map>
@@ -119,6 +122,8 @@ void enableCompleteCSSFeatures(Settings& settings)
     settings.setCSSCornerShapeEnabled(true);
     // A child of a preserve-3d element with backface-visibility: hidden has its own plane (CSS Transforms 2).
     settings.setCSS3DTransformBackfaceVisibilityInteroperabilityEnabled(true);
+    // ascent-override, descent-override and line-gap-override in @font-face rules (CSS Fonts 4).
+    settings.setCSSFontFaceMetricOverrideDescriptorsEnabled(true);
 }
 } // namespace
 
@@ -255,17 +260,45 @@ void Page::Impl::settleAndLayout()
     // fallback metrics. Whether a page hit that path depended on what the process had rendered before, because
     // the memory cache serves a font that an earlier document loaded (it honours max-age) synchronously, which
     // is the one-pass case. Rebuild the render tree from the loaded resources so both give the same result.
-    for (int pass = 0; pass < 3 && document && rebuildAfterLoads; ++pass) {
-        if (RefPtr root = document->documentElement())
-            root->invalidateStyleAndRenderersForSubtree();
+    auto settleNewLoads = [&] {
+        settleLoads();
+        for (int i = 0; i < 200; ++i)
+            RunLoop::cycle();
+    };
+    auto rebuildWhileLoading = [&] {
+        for (int pass = 0; pass < 3 && document && rebuildAfterLoads; ++pass) {
+            // The renderer of a content-visibility: auto element takes along that its contents were shown, but only after the
+            // new style was computed with them shown. Forget it first, or the style and the new renderer disagree and the
+            // contents get no layout when they are shown again.
+            for (RefPtr<Node> node = document.get(); node; node = NodeTraversal::next(*node)) {
+                if (RefPtr element = dynamicDowncast<Element>(*node); element && element->isRelevantToUser())
+                    element->setContentRelevancy({ });
+            }
+            if (RefPtr root = document->documentElement())
+                root->invalidateStyleAndRenderersForSubtree();
+            document->updateLayoutIgnorePendingStylesheets();
+            view->updateLayoutAndStyleIfNeededRecursive();
+            rebuildAfterLoads = document->cachedResourceLoader().requestCount() > 0 || hasPendingSubresourceLoads();
+            if (rebuildAfterLoads)
+                settleNewLoads();
+        }
+    };
+    rebuildWhileLoading();
+    // content-visibility: auto shows the contents of an element only near the viewport. WebCore looks for these elements in
+    // its rendering update, which Margen does not run. What is shown can hold more such elements, and can load resources.
+    for (int pass = 0; pass < 8 && document && document->contentVisibilityDocumentState().hasObservationTargets(); ++pass) {
+        if (document->contentVisibilityDocumentState().determineInitialVisibleContentVisibility() != HadInitialVisibleContentVisibilityDetermination::Yes) {
+            // Nothing new. Scrolling can have moved the elements that are known already.
+            document->updateIntersectionObservers();
+            if (document->updateRelevancyOfContentVisibilityElements(Document::UpdateLayoutIfContentVisibilityChanged::No) != DidUpdateAnyContentRelevancy::Yes)
+                break;
+        }
         document->updateLayoutIgnorePendingStylesheets();
         view->updateLayoutAndStyleIfNeededRecursive();
         rebuildAfterLoads = document->cachedResourceLoader().requestCount() > 0 || hasPendingSubresourceLoads();
-        if (rebuildAfterLoads) {
-            settleLoads();
-            for (int i = 0; i < 200; ++i)
-                RunLoop::cycle();
-        }
+        if (rebuildAfterLoads)
+            settleNewLoads();
+        rebuildWhileLoading(); // This hides the elements again, and the next pass finds them with their resources loaded.
     }
     // Decode the first frame of every loaded <img> now. RenderImage::foregroundIsKnownToBeOpaqueInRect() (which makes
     // an <img> skip its own background) asks the image for its alpha, and a frame that has not been decoded yet
@@ -307,37 +340,70 @@ Page::~Page()
 PageId Page::id() const { return m_impl->id; }
 const std::string& Page::name() const { return m_impl->name; }
 
-bool Page::loadHTML(const std::string& content, const std::string& baseURL, const std::string& mimeType)
+RefPtr<DocumentLoader> Page::Impl::beginDocument(const std::string& baseURL, const std::string& mimeType)
 {
     std::string error;
-    if (!m_impl->createWebCorePage(error))
-        return false;
+    if (!createWebCorePage(error))
+        return nullptr;
 
-    RefPtr frame = m_impl->frame();
-    RefPtr loader = frame->loader().activeDocumentLoader();
+    RefPtr mainFrame = frame();
+    RefPtr loader = mainFrame->loader().activeDocumentLoader();
     if (!loader)
-        return false;
+        return nullptr;
     auto& writer = loader->writer();
     writer.setMIMEType(String::fromUTF8(mimeType.c_str()));
     writer.begin(URL(String::fromUTF8(baseURL.c_str())));
-    if (m_impl->forceStandards) {
+    if (forceStandards) {
         // Quirks mode is not supported (docs/PROJECT.md 4.1): lock standards mode before the parser sees a
         // DOCTYPE, so that parsing and style both run in it.
-        if (RefPtr document = frame->document()) {
+        if (RefPtr document = mainFrame->document()) {
             document->setCompatibilityMode(DocumentCompatibilityMode::NoQuirksMode);
             document->lockCompatibilityMode();
         }
     }
+    return loader;
+}
+
+bool Page::loadHTML(const std::string& content, const std::string& baseURL, const std::string& mimeType)
+{
+    // The XML parser does not support insertDataSynchronously, and finds the encoding itself.
+    if (mimeType != "text/html")
+        return loadBytes(content, baseURL, mimeType);
+
+    RefPtr loader = m_impl->beginDocument(baseURL, mimeType);
+    if (!loader)
+        return false;
+    auto& writer = loader->writer();
+    auto bytes = std::span(reinterpret_cast<const uint8_t*>(content.data()), content.size());
+    // A byte order mark tells the encoding and is not part of the document. As text it would come before
+    // the DOCTYPE and open the body.
+    constexpr std::array<uint8_t, 3> byteOrderMark { 0xEF, 0xBB, 0xBF };
+    if (bytes.size() >= byteOrderMark.size() && std::ranges::equal(bytes.first(byteOrderMark.size()), byteOrderMark))
+        bytes = bytes.subspan(byteOrderMark.size());
+    writer.insertDataSynchronously(String::fromUTF8(bytes));
+    writer.end();
+
+    m_impl->settleAndLayout();
+    return true;
+}
+
+bool Page::loadBytes(const std::string& content, const std::string& baseURL, const std::string& mimeType)
+{
+    RefPtr loader = m_impl->beginDocument(baseURL, mimeType);
+    if (!loader)
+        return false;
+    auto& writer = loader->writer();
     auto bytes = std::span(reinterpret_cast<const uint8_t*>(content.data()), content.size());
     if (mimeType == "text/html") {
-        // A byte order mark tells the encoding and is not part of the document. As text it would come before
-        // the DOCTYPE and open the body.
-        constexpr std::array<uint8_t, 3> byteOrderMark { 0xEF, 0xBB, 0xBF };
-        if (bytes.size() >= byteOrderMark.size() && std::ranges::equal(bytes.first(byteOrderMark.size()), byteOrderMark))
-            bytes = bytes.subspan(byteOrderMark.size());
-        writer.insertDataSynchronously(String::fromUTF8(bytes));
+        // The document's own decoder reads the byte order mark and the <meta> tags. The text then goes to the parser in one
+        // piece, as in loadHTML: appended bytes would be parsed in slices on a timer.
+        auto& decoder = writer.decoder();
+        auto text = decoder.decodeAndFlush(bytes);
+        if (decoder.encoding().usesVisualOrdering())
+            protect(m_impl->frame()->document())->setVisuallyOrdered(); // As DocumentWriter::reportDataReceived does.
+        writer.insertDataSynchronously(text);
     } else {
-        // The XML parser does not support insertDataSynchronously; feed it bytes, as SVGImage does.
+        // Feed the XML parser bytes, as SVGImage does.
         writer.addData(SharedBuffer::create(bytes));
     }
     writer.end();

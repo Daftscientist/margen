@@ -783,7 +783,8 @@ std::optional<LayoutPoint> originOfInlineContainingBlock(const RenderInline& ren
 LayoutSize RenderInline::offsetForInFlowPositionedInline(const RenderBox* child) const
 {
     // FIXME: This function isn't right with mixed writing modes.
-    if (!isInFlowPositioned()) {
+    // An inline element is also a containing block without being positioned, with a filter for example.
+    if (!canContainAbsolutelyPositionedObjects()) {
         ASSERT_NOT_REACHED();
         return { };
     }

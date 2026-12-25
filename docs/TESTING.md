@@ -43,11 +43,11 @@ Measured by the engine job on 2026-12-24 (commit `edc1eecd`), except the script 
 | Build | The whole engine and its 24 programs build and link |
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 32,165 of 35,268 pass (91.2%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
+| Web-platform-tests, engine tests | 32,518 of 35,268 pass (92.2%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 212,968 of 323,438 pass (65.8%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,597 of 41,488 applicable test files are enrolled (78.6%): 22,934 by the engine tests, and 9,663 more by the script tests |
-| LayoutTests reftests | 1,906 of 2,133 tests pass (89.4%) |
-| LayoutTests render tree dumps | 1,987 of 2,070 tests are exact (96.0%). 67 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
+| LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
+| LayoutTests render tree dumps | 1,981 of 2,070 tests are exact (95.7%). 73 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
 ### Web-platform-tests subset, by area
 
@@ -65,7 +65,7 @@ The painting area (added 2026-12-22 with the `paintcompose` crate) holds the ref
 
 The SVG area (added 2026-12-22 with the `svg-render` package) holds the reftests of `svg/` and the parsing and computed-value tests of SVG's own properties (`svg/*/parsing/`), SVG files among them. What fails, by feature, is in [plans/svgdom.md](plans/svgdom.md#what-does-not-work); the largest groups are features WebKit does not have or has switched off (`link-parameters`, the CSS property `d`).
 
-Most failures are the engine's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision, and some features are missing. A few are not. The test program reads every page as UTF-8, which fails the ten pages in other encodings, the only HTML parsing tests that still fail ([group 176](plans/gaps/wpt-runner-page-encoding.md)). It stops when an address names a directory ([group 221](plans/gaps/wpt-runner-directory-address.md)). And the test fonts have no face of their own for some generic families and languages ([group 181](plans/gaps/css-fonts-generic-and-language.md)). The failures are grouped by cause, with a brief for each group, in two lists: [plans/conformance-gaps.md](plans/conformance-gaps.md), and [plans/wpt-coverage.md](plans/wpt-coverage.md) for the tests that joined on 2026-12-23 (from group 170 on).
+Most failures are the engine's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision, and some features are missing. A few are not: the test fonts have no face for some of the characters and generic families that a page shows (groups [181](plans/gaps/css-fonts-generic-and-language.md) and [205](plans/gaps/css-fonts-features.md)). The failures are grouped by cause, with a brief for each group, in two lists: [plans/conformance-gaps.md](plans/conformance-gaps.md), and [plans/wpt-coverage.md](plans/wpt-coverage.md) for the tests that joined on 2026-12-23 (from group 170 on).
 
 ### LayoutTests, by directory
 
@@ -131,7 +131,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the `Style` engine only, without layout, and has no running animations yet |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 32,165 of 35,268 (91.2%) | 212,968 of 323,438 (65.8%) |
+| Result | 32,518 of 35,268 (92.2%) | 212,968 of 323,438 (65.8%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 

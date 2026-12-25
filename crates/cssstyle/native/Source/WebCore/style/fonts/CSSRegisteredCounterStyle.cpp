@@ -31,12 +31,19 @@
 #include <cmath>
 #include <wtf/Assertions.h>
 #include <wtf/CheckedArithmetic.h>
+#include <wtf/MathExtras.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/TextBreakIterator.h>
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
+
+// The absolute value; unlike std::abs() it is defined for the smallest int.
+static constexpr unsigned magnitude(int value)
+{
+    return unsignedCast(value < 0 ? WTF::negate(value) : value);
+}
 
 // https://www.w3.org/TR/css-counter-styles-3/#cyclic-system
 String CSSRegisteredCounterStyle::counterForSystemCyclic(int value) const
@@ -153,10 +160,92 @@ String CSSRegisteredCounterStyle::counterForSystemAdditive(unsigned value) const
     return { };
 }
 
+// https://www.w3.org/TR/css-counter-styles-3/#hebrew
+// The number of thousands is written as a number of its own, followed by a geresh.
+String CSSRegisteredCounterStyle::counterForHebrewThousands(unsigned value) const
+{
+    constexpr char16_t geresh = 0x05F3;
+    if (value < 1000)
+        return counterForSystemAdditive(value);
+    auto thousands = counterForSystemAdditive(value / 1000);
+    if (auto rest = value % 1000)
+        return makeString(thousands, geresh, counterForSystemAdditive(rest));
+    return makeString(thousands, geresh);
+}
+
+// https://www.w3.org/TR/css-counter-styles-3/#extended-cjk-longhand
+// The additive symbols of the Japanese and Korean longhand styles name the numbers up to 9,999. A longer number is written in
+// groups of four digits, each followed by the marker of its power of 10,000.
+String CSSRegisteredCounterStyle::counterForGroupsOfFourDigits(unsigned value) const
+{
+    struct Markers {
+        char16_t tenThousands;
+        char16_t hundredMillions;
+        bool separateWithSpace;
+    };
+    auto markers = [&] -> Markers {
+        switch (m_groupMarkers) {
+        case GroupMarkers::JapaneseInformal:
+            return { 0x4E07, 0x5104, false }; // 万 億
+        case GroupMarkers::JapaneseFormal:
+            return { 0x842C, 0x5104, false }; // 萬 億
+        case GroupMarkers::KoreanHangul:
+            return { 0xB9CC, 0xC5B5, true }; // 만 억
+        case GroupMarkers::KoreanHanjaFormal:
+        case GroupMarkers::KoreanHanjaInformal:
+            return { 0x842C, 0x5104, true }; // 萬 億
+        case GroupMarkers::None:
+        case GroupMarkers::Hebrew:
+            break;
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    }();
+
+    constexpr unsigned groupSize = 10000;
+    if (value < groupSize)
+        return counterForSystemAdditive(value);
+
+    StringBuilder result;
+    auto appendGroup = [&](unsigned groupValue, std::optional<char16_t> marker) {
+        if (!groupValue)
+            return;
+        if (markers.separateWithSpace && !result.isEmpty())
+            result.append(' ');
+        // Informal Korean writes 10,000 as "ten-thousand", not "one ten-thousand".
+        bool dropsOne = m_groupMarkers == GroupMarkers::KoreanHanjaInformal && groupValue == 1 && marker == markers.tenThousands;
+        if (!dropsOne)
+            result.append(counterForSystemAdditive(groupValue));
+        if (marker)
+            result.append(*marker);
+    };
+    // A counter is a 32-bit integer, so there is no fourth group.
+    appendGroup(value / groupSize / groupSize, markers.hundredMillions);
+    appendGroup(value / groupSize % groupSize, markers.tenThousands);
+    appendGroup(value % groupSize, std::nullopt);
+    return result.toString();
+}
+
+CSSRegisteredCounterStyle::GroupMarkers CSSRegisteredCounterStyle::groupMarkersForPredefinedCounterStyle(const AtomString& name)
+{
+    if (name == "hebrew"_s)
+        return GroupMarkers::Hebrew;
+    if (name == "japanese-informal"_s)
+        return GroupMarkers::JapaneseInformal;
+    if (name == "japanese-formal"_s)
+        return GroupMarkers::JapaneseFormal;
+    if (name == "korean-hangul-formal"_s)
+        return GroupMarkers::KoreanHangul;
+    if (name == "korean-hanja-formal"_s)
+        return GroupMarkers::KoreanHanjaFormal;
+    if (name == "korean-hanja-informal"_s)
+        return GroupMarkers::KoreanHanjaInformal;
+    return GroupMarkers::None;
+}
+
 enum class Formality : bool { Informal, Formal };
 
 // This table format was derived from an old draft of the CSS specification: 3 group markers, 3 digit markers, 10 digits, negative sign.
-static String counterForSystemCJK(int number, const std::array<char16_t, 17>& table, Formality formality)
+static String counterForSystemCJK(int signedNumber, const std::array<char16_t, 17>& table, Formality formality)
 {
     enum AbstractCJKCharacter {
         NoChar,
@@ -167,13 +256,11 @@ static String counterForSystemCJK(int number, const std::array<char16_t, 17>& ta
         NegativeSign
     };
 
-    if (!number)
+    if (!signedNumber)
         return span(table[Digit0 - 1]);
 
-    ASSERT(number != std::numeric_limits<int>::min());
-    bool needsNegativeSign = number < 0;
-    if (needsNegativeSign)
-        number = -number;
+    bool needsNegativeSign = signedNumber < 0;
+    unsigned number = magnitude(signedNumber);
 
     constexpr unsigned groupLength = 8; // 4 digits, 3 digit markers, and a group marker
     constexpr unsigned bufferLength = 4 * groupLength;
@@ -181,7 +268,7 @@ static String counterForSystemCJK(int number, const std::array<char16_t, 17>& ta
     buffer.fill(NoChar);
 
     for (int i = 0; i < 4; ++i) {
-        int groupValue = number % 10000;
+        unsigned groupValue = number % 10000;
         number /= 10000;
 
         // Process least-significant group first, but put it in the buffer last.
@@ -193,19 +280,19 @@ static String counterForSystemCJK(int number, const std::array<char16_t, 17>& ta
         // Put in the four digits and digit markers for any non-zero digits.
         group[6] = static_cast<AbstractCJKCharacter>(Digit0 + (groupValue % 10));
         if (number || groupValue > 9) {
-            int digitValue = ((groupValue / 10) % 10);
+            unsigned digitValue = ((groupValue / 10) % 10);
             group[4] = static_cast<AbstractCJKCharacter>(Digit0 + digitValue);
             if (digitValue)
                 group[5] = SecondDigitMarker;
         }
         if (number || groupValue > 99) {
-            int digitValue = ((groupValue / 100) % 10);
+            unsigned digitValue = ((groupValue / 100) % 10);
             group[2] = static_cast<AbstractCJKCharacter>(Digit0 + digitValue);
             if (digitValue)
                 group[3] = ThirdDigitMarker;
         }
         if (number || groupValue > 999) {
-            int digitValue = groupValue / 1000;
+            unsigned digitValue = groupValue / 1000;
             group[0] = static_cast<AbstractCJKCharacter>(Digit0 + digitValue);
             if (digitValue)
                 group[1] = FourthDigitMarker;
@@ -215,6 +302,12 @@ static String counterForSystemCJK(int number, const std::array<char16_t, 17>& ta
             // Remove the tens digit, but leave the marker.
             ASSERT(group[4] == NoChar || group[4] == Digit0 || group[4] == Digit1);
             group[4] = NoChar;
+        }
+
+        // Drop the zeros at the end of a group that is not zero.
+        if (groupValue) {
+            for (unsigned position = 7; position-- && (group[position] == NoChar || group[position] == Digit0);)
+                group[position] = NoChar;
         }
 
         if (!number)
@@ -267,7 +360,7 @@ String CSSRegisteredCounterStyle::counterForSystemDisclosureOpen(WritingMode wri
 String CSSRegisteredCounterStyle::counterForSystemSimplifiedChineseInformal(int value)
 {
     static constexpr std::array<char16_t, 17> simplifiedChineseInformalTable {
-        0x842C, 0x5104, 0x5146, // These three group markers are probably wrong; OK because we don't use this on big enough numbers.
+        0x4E07, 0x4EBF, 0x5146, // The third is not used: it stands for 10^12, and a counter is a 32-bit integer.
         0x5341, 0x767E, 0x5343,
         0x96F6, 0x4E00, 0x4E8C, 0x4E09, 0x56DB,
         0x4E94, 0x516D, 0x4E03, 0x516B, 0x4E5D,
@@ -279,7 +372,7 @@ String CSSRegisteredCounterStyle::counterForSystemSimplifiedChineseInformal(int 
 String CSSRegisteredCounterStyle::counterForSystemSimplifiedChineseFormal(int value)
 {
     static constexpr std::array<char16_t, 17> simplifiedChineseFormalTable {
-        0x842C, 0x5104, 0x5146, // These three group markers are probably wrong; OK because we don't use this on big enough numbers.
+        0x4E07, 0x4EBF, 0x5146, // The third is not used: it stands for 10^12, and a counter is a 32-bit integer.
         0x62FE, 0x4F70, 0x4EDF,
         0x96F6, 0x58F9, 0x8D30, 0x53C1, 0x8086,
         0x4F0D, 0x9646, 0x67D2, 0x634C, 0x7396,
@@ -303,7 +396,7 @@ String CSSRegisteredCounterStyle::counterForSystemTraditionalChineseInformal(int
 String CSSRegisteredCounterStyle::counterForSystemTraditionalChineseFormal(int value)
 {
     static constexpr std::array<char16_t, 17> traditionalChineseFormalTable {
-        0x842C, 0x5104, 0x5146, // These three group markers are probably wrong; OK because we don't use this on big enough numbers.
+        0x842C, 0x5104, 0x5146,
         0x62FE, 0x4F70, 0x4EDF,
         0x96F6, 0x58F9, 0x8CB3, 0x53C3, 0x8086,
         0x4F0D, 0x9678, 0x67D2, 0x634C, 0x7396,
@@ -356,7 +449,7 @@ String CSSRegisteredCounterStyle::counterForSystemEthiopicNumeric(unsigned value
 
 String CSSRegisteredCounterStyle::initialRepresentation(int value, WritingMode writingMode) const
 {
-    unsigned absoluteValue = std::abs(value);
+    unsigned absoluteValue = magnitude(value);
     switch (system()) {
     case CSSCounterStyleDescriptors::System::Cyclic:
         return counterForSystemCyclic(value);
@@ -367,7 +460,14 @@ String CSSRegisteredCounterStyle::initialRepresentation(int value, WritingMode w
     case CSSCounterStyleDescriptors::System::Symbolic:
         return counterForSystemSymbolic(absoluteValue);
     case CSSCounterStyleDescriptors::System::Additive:
-        return counterForSystemAdditive(absoluteValue);
+        switch (m_groupMarkers) {
+        case GroupMarkers::None:
+            return counterForSystemAdditive(absoluteValue);
+        case GroupMarkers::Hebrew:
+            return counterForHebrewThousands(absoluteValue);
+        default:
+            return counterForGroupsOfFourDigits(absoluteValue);
+        }
     case CSSCounterStyleDescriptors::System::Fixed:
         return counterForSystemFixed(value);
     case CSSCounterStyleDescriptors::System::DisclosureClosed:
@@ -481,7 +581,7 @@ bool CSSRegisteredCounterStyle::isInRange(int value) const
         case CSSCounterStyleDescriptors::System::SimplifiedChineseFormal:
         case CSSCounterStyleDescriptors::System::TraditionalChineseInformal:
         case CSSCounterStyleDescriptors::System::TraditionalChineseFormal:
-            return value >= -9999 && value <= 9999;
+            return true;
         case CSSCounterStyleDescriptors::System::Extends:
             ASSERT_NOT_REACHED();
             return true;
@@ -498,6 +598,7 @@ bool CSSRegisteredCounterStyle::isInRange(int value) const
 CSSRegisteredCounterStyle::CSSRegisteredCounterStyle(const CSSCounterStyleDescriptors& descriptors, bool isPredefinedCounterStyle)
     : m_descriptors { descriptors }
     , m_predefinedCounterStyle { isPredefinedCounterStyle }
+    , m_groupMarkers { isPredefinedCounterStyle ? groupMarkersForPredefinedCounterStyle(descriptors.m_name) : GroupMarkers::None }
 {
 }
 
@@ -517,6 +618,7 @@ void CSSRegisteredCounterStyle::extendAndResolve(const CSSRegisteredCounterStyle
     m_descriptors.m_isExtendedResolved = true;
 
     setSystem(extendedCounterStyle.system());
+    m_groupMarkers = extendedCounterStyle.m_groupMarkers;
     setFirstSymbolValueForFixedSystem(extendedCounterStyle.firstSymbolValueForFixedSystem());
 
     if (!explicitlySetDescriptors().contains(CSSCounterStyleDescriptors::ExplicitlySetDescriptors::Negative))

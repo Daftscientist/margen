@@ -174,6 +174,16 @@ fn generated_content_text_transform_and_ruby_take_their_space() {
 }
 
 #[test]
+fn white_space_at_the_end_of_clamped_content_makes_no_room_for_an_ellipsis() {
+    // The second line is "b c" and a tab, 40px. The space behind the tab goes away at the end of the line.
+    let (doc, layout) = laid_out_render_tree(
+        "<div style='line-clamp: 2; width: 40px; tab-size: 4'>\
+         <span>aaaa b c<span id=t style='white-space: pre'>\t</span> </span></div>",
+    );
+    assert_eq!(border_box(&doc, &layout, "#t"), (30.0, 10.0, 10.0, 10.0));
+}
+
+#[test]
 fn a_sticky_box_stays_in_the_flow_and_moves_in_from_the_edge_of_the_viewport() {
     let (doc, layout) = laid_out_render_tree(
         "<div style='height: 100px'><div id=s style='position: sticky; top: 15px; height: 10px'></div><div id=after>a</div></div>",
@@ -200,4 +210,20 @@ fn client_rects_have_transforms_and_boxes_do_not() {
     assert_eq!(border_box(&doc, &layout, "#t"), (0.0, 0.0, 20.0, 10.0));
     assert_eq!(layout.client_rects(&t).into_iter().map(rect).collect::<Vec<_>>(), [(5.0, 7.0, 20.0, 10.0)]);
     assert_eq!(rect(layout.element_metrics(&t).unwrap().bounding_client_rect), (5.0, 7.0, 20.0, 10.0));
+}
+
+#[test]
+fn an_annotation_goes_over_spaces_in_right_to_left_lines_too() {
+    // The annotation is 20px wide in letters of 5px, its base 10px: it stands out by 5px on both sides. Over a space it may go by half a letter.
+    let gaps_beside_base = |space: &str| {
+        let (doc, layout) = laid_out_render_tree(&format!(
+            "<div style='direction: rtl; line-height: 30px'><span id=a>aa</span>{space}<ruby style='ruby-overhang: spaces'>\
+             <span id=b>b</span><rt style='font-size: 5px'>cccc</rt></ruby>{space}<span id=c>dd</span></div>",
+        ));
+        let (a, b, c) = (border_box(&doc, &layout, "#a"), border_box(&doc, &layout, "#b"), border_box(&doc, &layout, "#c"));
+        // Latin letters read from left to right in such a line too.
+        (b.0 - (a.0 + a.2), c.0 - (b.0 + b.2))
+    };
+    assert_eq!(gaps_beside_base(" "), (12.5, 12.5));
+    assert_eq!(gaps_beside_base(""), (5.0, 5.0));
 }

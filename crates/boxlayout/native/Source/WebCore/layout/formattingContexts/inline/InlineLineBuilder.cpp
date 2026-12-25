@@ -52,7 +52,7 @@ struct LineContent {
     InlineItemRange range;
     size_t partialTrailingContentLength { 0 };
     std::optional<InlineLayoutUnit> overflowLogicalWidth { };
-    HashMap<const Box*, InlineLayoutUnit> rubyBaseAlignmentOffsetList { };
+    HashMap<const Box*, RubyBasePlacement> rubyBasePlacementList { };
     InlineLayoutUnit rubyAnnotationOffset { 0.f };
     enum class LineBreakReason : uint8_t {
         ForcedLineBreakByBlockContent,
@@ -60,6 +60,12 @@ struct LineContent {
     };
     LineBreakReason lineBreakReason { LineBreakReason::Other };
 };
+
+static bool isCollapsibleWhitespace(const InlineItem& inlineItem)
+{
+    auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem);
+    return inlineTextItem && inlineTextItem->isWhitespace() && !TextUtil::shouldPreserveSpacesAndTabs(inlineTextItem->layoutBox());
+}
 
 static bool isContentfulOrHasDecoration(const InlineItem& inlineItem, const InlineFormattingContext& formattingContext)
 {
@@ -320,6 +326,8 @@ LineLayoutResult LineBuilder::layoutInlineContent(const LineInput& lineInput, co
     auto lineContent = placeInlineAndFloatContent(lineInput.needsLayoutRange);
     auto result = m_line.close();
     auto inlineContentEnding = result.isContentful ? InlineFormattingUtils::inlineContentEnding(result) : std::nullopt;
+    if (m_isContentDisplacedByBlockEllipsis)
+        inlineContentEnding = LineLayoutResult::InlineContentEnding::Generic;
 
     auto updateMarginStateIfNeeded = [&] {
         // When a line places contentful inline content, the block margin from previous content stays
@@ -349,6 +357,7 @@ LineLayoutResult LineBuilder::layoutInlineContent(const LineInput& lineInput, co
             , { }
             , { }
             , { }
+            , { }
         };
     }
 
@@ -357,10 +366,11 @@ LineLayoutResult LineBuilder::layoutInlineContent(const LineInput& lineInput, co
     // e.g. <div style="text-align-last: center">last line<br><div style="display: inline; position: absolute"></div></div>
     // Both the inline content ('last line') and the trailing out-of-flow box are supposed to be center aligned.
     auto shouldTreatAsLastLine = isLastInlineContent || lineContent->range.endIndex() == lineInput.needsLayoutRange.endIndex();
-    auto inlineBaseDirection = !result.runs.isEmpty() ? inlineBaseDirectionForLineContent(result.runs, rootStyle(), m_previousLine) : TextDirection::LTR;
+    auto rootDirection = rootStyle().writingMode().bidiDirection();
+    auto inlineBaseDirection = !result.runs.isEmpty() ? inlineBaseDirectionForLineContent(result.runs, rootStyle(), m_previousLine) : (m_isContentDisplacedByBlockEllipsis ? rootDirection : TextDirection::LTR);
     auto lineEndsWithForcedLineBreak = lineContent->lineBreakReason == LineContent::LineBreakReason::ForcedLineBreakByBlockContent || Line::hasTrailingForcedLineBreak(result.runs);
     auto isLastLineOrLineEndsWithForcedLineBreak = shouldTreatAsLastLine || lineEndsWithForcedLineBreak;
-    auto contentLogicalLeft = !result.runs.isEmpty() ? InlineFormattingUtils::horizontalAlignmentOffset(rootStyle(), result.contentLogicalRight, m_lineLogicalRect.width(), result.hangingTrailingContentWidth, isLastLineOrLineEndsWithForcedLineBreak, inlineBaseDirection) : 0.f;
+    auto contentLogicalLeft = !result.runs.isEmpty() || m_isContentDisplacedByBlockEllipsis ? InlineFormattingUtils::horizontalAlignmentOffset(rootStyle(), result.contentLogicalRight, m_lineLogicalRect.width() - m_blockEllipsisWidth, result.hangingTrailingContentWidth, isLastLineOrLineEndsWithForcedLineBreak, inlineBaseDirection) : 0.f;
     Vector<int32_t> visualOrderList;
     if (result.contentNeedsBidiReordering)
         computedVisualOrder(result.runs, visualOrderList);
@@ -373,12 +383,14 @@ LineLayoutResult LineBuilder::layoutInlineContent(const LineInput& lineInput, co
         , { !result.isHangingTrailingContentWhitespace, result.hangingTrailingContentWidth, result.hangablePunctuationStartWidth }
         , { WTF::move(visualOrderList), inlineBaseDirection }
         , { isFirstFormattedLineCandidate && inlineContentEnding.has_value() ? IsFirstFormattedLine::Yes : IsFirstFormattedLine::No, isLastInlineContent }
-        , { WTF::move(lineContent->rubyBaseAlignmentOffsetList), lineContent->rubyAnnotationOffset }
+        , { WTF::move(lineContent->rubyBasePlacementList), lineContent->rubyAnnotationOffset }
         , inlineContentEnding
         , result.nonSpanningInlineLevelBoxCount
         , { }
         , { }
-        , lineContent->range.isEmpty() ? std::make_optional(m_lineLogicalRect.top() + m_candidateContentMaximumHeight) : std::nullopt
+        , lineContent->range.isEmpty() && !m_isContentDisplacedByBlockEllipsis ? std::make_optional(m_lineLogicalRect.top() + m_candidateContentMaximumHeight) : std::nullopt
+        , m_blockEllipsisWidth
+        , m_isContentDisplacedByBlockEllipsis
     };
 }
 
@@ -443,6 +455,11 @@ void LineBuilder::initialize(const InlineRect& initialLineLogicalRect, const Inl
     m_partialLeadingTextItem = { };
     m_initialLetterClearGap = { };
     m_candidateContentMaximumHeight = { };
+    m_spaceBeforeRuby = { };
+    m_spaceBeforeRubyBases.clear();
+    m_rubyOverhangs.clear();
+    m_blockEllipsisWidth = { };
+    m_isContentDisplacedByBlockEllipsis = false;
     inlineContentBreaker().setHyphenationDisabled(layoutState().isHyphenationDisabled());
 
     createLineSpanningInlineBoxes(needsLayoutRange);
@@ -494,6 +511,128 @@ void LineBuilder::initialize(const InlineRect& initialLineLogicalRect, const Inl
         m_overflowingLogicalWidth = previousLine->trailingOverflowingContentWidth;
     };
     initializeLeadingContentFromOverflow();
+    m_blockEllipsisWidth = blockEllipsisWidthForLine(needsLayoutRange);
+}
+
+InlineLayoutUnit LineBuilder::blockEllipsisWidthForLine(const InlineItemRange& layoutRange) const
+{
+    auto lineClamp = blockLayoutState().lineClamp();
+    if (!lineClamp || isInIntrinsicWidthMode() || layoutState().lineCountWithInlineContentIncludingNestedBlocks() + 1 != lineClamp->maximumLines)
+        return { };
+
+    auto width = InlineFormattingUtils::blockEllipsisWidth(InlineFormattingUtils::blockEllipsisText(rootStyle(), rootStyle().writingMode().isHorizontal(), lineClamp->isLegacy), root().style()); // Not in the style of ::first-line.
+    if (!width)
+        return { };
+    if (lineClamp->isLegacy && rootStyle().textWrapStyle() != TextWrapStyle::Balance) {
+        // '-webkit-line-clamp' in a '-webkit-box' puts the ellipsis over the end of the finished line, in the middle of a word too. Pages and WebKit's
+        // own tests (fast/inline/line-clamp-with-text-align.html) rely on it.
+        return { };
+    }
+    // In case of legacy line clamp, block layout finds out about the content after this formatting context, by the number of lines.
+    auto mayHaveContentAfter = !lineClamp->isLegacy && lineClamp->mayHaveContentAfterFormattingContext;
+    return mayHaveContentAfter || isRemainingContentWiderThanLine(layoutRange) ? width : InlineLayoutUnit { };
+}
+
+static bool mayBreakWithinWords(const Style::ComputedStyle& style)
+{
+    return style.wordBreak() == WordBreak::BreakAll || style.wordBreak() == WordBreak::BreakWord || style.overflowWrap() != OverflowWrap::Normal || style.lineBreak() == LineBreak::Anywhere || style.hyphens() == Hyphens::Auto;
+}
+
+bool LineBuilder::hasContentAfterFirstWrapOpportunity(const InlineItemRange& layoutRange) const
+{
+    // A single word that is too wide for the line overflows it, there is no other line.
+    auto wrapOpportunity = formattingContext().formattingUtils().nextWrapOpportunity(layoutRange.startIndex(), layoutRange, m_inlineItemList);
+    for (auto index = wrapOpportunity; index < layoutRange.endIndex(); ++index) {
+        auto& inlineItem = m_inlineItemList[index];
+        if (inlineItem.isFloat() || inlineItem.isOutOfFlow() || inlineItem.isInlineBoxStartOrEnd() || isCollapsibleWhitespace(inlineItem))
+            continue;
+        return true;
+    }
+    return false;
+}
+
+bool LineBuilder::isRemainingContentWiderThanLine(const InlineItemRange& layoutRange) const
+{
+    // Looks at no more than what one line can hold.
+    auto& formattingContext = this->formattingContext();
+    auto& formattingUtils = formattingContext.formattingUtils();
+    auto availableWidth = m_lineLogicalRect.width() + LayoutUnit::epsilon();
+    auto contentWidth = InlineLayoutUnit { };
+    auto trailingWhitespaceWidth = InlineLayoutUnit { };
+    auto hasForcedLineBreak = false;
+    const InlineItem* previousItem = nullptr;
+    for (auto index = layoutRange.startIndex(); index < layoutRange.endIndex(); ++index) {
+        auto& inlineItem = m_inlineItemList[index];
+        if (inlineItem.isFloat() || inlineItem.isOutOfFlow())
+            continue;
+        if (hasForcedLineBreak) {
+            if (isContentfulOrHasDecoration(inlineItem, formattingContext))
+                return true;
+            continue;
+        }
+        if (inlineItem.isBlock())
+            return true;
+        if (inlineItem.isLineBreak()) {
+            hasForcedLineBreak = true;
+            continue;
+        }
+        if (isCollapsibleWhitespace(inlineItem) && (!previousItem || isCollapsibleWhitespace(*previousItem)))
+            continue;
+        if (inlineItem.isAtomicInlineBox())
+            formattingContext.integrationUtils().layoutWithFormattingContextForBox(downcast<ElementBox>(inlineItem.layoutBox()));
+
+        auto logicalLeft = m_lineContentEdgeOffset + contentWidth + trailingWhitespaceWidth;
+        auto itemWidth = index == layoutRange.startIndex() && m_partialLeadingTextItem
+            ? formattingUtils.inlineItemWidth(*m_partialLeadingTextItem, logicalLeft, isFirstFormattedLineCandidate())
+            : formattingUtils.inlineItemWidth(inlineItem, logicalLeft, isFirstFormattedLineCandidate());
+        if (!inlineItem.isInlineBoxStartOrEnd())
+            previousItem = &inlineItem;
+        if (isCollapsibleWhitespace(inlineItem)) {
+            trailingWhitespaceWidth += itemWidth;
+            continue;
+        }
+        // White space in front of the end of an inline box is trimmed too when nothing follows it on the line.
+        if (!inlineItem.isInlineBoxStartOrEnd())
+            contentWidth += std::exchange(trailingWhitespaceWidth, { });
+        contentWidth += itemWidth;
+        if (contentWidth > availableWidth)
+            return mayBreakWithinWords(inlineItem.style()) || hasContentAfterFirstWrapOpportunity(layoutRange);
+    }
+    return false;
+}
+
+std::optional<LineBuilder::Result> LineBuilder::displaceContentWithBlockEllipsisIfNeeded(const LineCandidate& lineCandidate, const InlineContentBreaker::Result& lineBreakingResult, bool candidateFits)
+{
+    // "The UA must insert the block overflow ellipsis after the last soft wrap opportunity that would still allow the entire block overflow ellipsis
+    // to fit on the line." When there is no such soft wrap opportunity then all of the line gives way.
+    // https://drafts.csswg.org/css-overflow-4/#block-ellipsis
+    if (!m_blockEllipsisWidth || candidateFits)
+        return { };
+
+    auto isLineWithoutContent = [&] {
+        switch (lineBreakingResult.action) {
+        case InlineContentBreaker::Result::Action::Keep:
+            // Trailing white space hangs or gets trimmed.
+            return !lineCandidate.inlineContent.continuousContent().isFullyTrimmable() && !lineCandidate.inlineContent.continuousContent().isHangingContent() && m_wrapOpportunityList.isEmpty();
+        case InlineContentBreaker::Result::Action::Wrap:
+            return !m_line.hasContent(Line::IncludeInsideListMarker::Yes);
+        case InlineContentBreaker::Result::Action::RevertToLastWrapOpportunity:
+        case InlineContentBreaker::Result::Action::RevertToLastNonOverflowingWrapOpportunity:
+            return m_wrapOpportunityList.isEmpty();
+        case InlineContentBreaker::Result::Action::WrapWithHyphen:
+        case InlineContentBreaker::Result::Action::Break:
+            return false;
+        }
+        ASSERT_NOT_REACHED();
+        return false;
+    };
+    if (!isLineWithoutContent())
+        return { };
+
+    m_line.initialize({ }, isFirstFormattedLineCandidate());
+    m_wrapOpportunityList.clear();
+    m_isContentDisplacedByBlockEllipsis = true;
+    return Result { InlineContentBreaker::IsEndOfLine::Yes };
 }
 
 UniqueRef<LineContent> LineBuilder::placeInlineAndFloatContent(const InlineItemRange& needsLayoutRange)
@@ -641,7 +780,7 @@ UniqueRef<LineContent> LineBuilder::placeInlineAndFloatContent(const InlineItemR
 
     auto handleLineEnding = [&] {
         auto isLastInlineContent = isLastLineWithInlineContent(lineContent, needsLayoutRange.endIndex(), m_line.runs());
-        auto horizontalAvailableSpace = m_lineLogicalRect.width();
+        auto horizontalAvailableSpace = m_lineLogicalRect.width() - m_blockEllipsisWidth;
         auto& rootStyle = this->rootStyle();
 
         auto handleTrailingContent = [&] {
@@ -679,6 +818,7 @@ UniqueRef<LineContent> LineBuilder::placeInlineAndFloatContent(const InlineItemR
             }
         };
         handleTrailingContent();
+        removeRubyOverhangAtLineEnd();
 
         // On each line, reset the embedding level of any sequence of whitespace characters at the end of the line
         // to the paragraph embedding level
@@ -699,7 +839,8 @@ UniqueRef<LineContent> LineBuilder::placeInlineAndFloatContent(const InlineItemR
                 // Text is justified according to the method specified by the text-justify property,
                 // in order to exactly fill the line box. Unless otherwise specified by text-align-last,
                 // the last line before a forced break or the end of the block is start-aligned.
-                auto hasTextAlignJustify = (isLastInlineContent || m_line.runs().last().isLineBreak()) ? Style::usedTextAlignLast(rootStyle.textAlignLast()) == Style::TextAlignLast::Justify : rootStyle.textAlign() == Style::TextAlign::Justify;
+                auto endsWithForcedLineBreak = m_line.runs().last().isLineBreak() || lineContent->lineBreakReason == LineContent::LineBreakReason::ForcedLineBreakByBlockContent;
+                auto hasTextAlignJustify = (isLastInlineContent || endsWithForcedLineBreak) ? Style::usedTextAlignLast(rootStyle.textAlignLast()) == Style::TextAlignLast::Justify : rootStyle.textAlign() == Style::TextAlign::Justify;
                 if (hasTextAlignJustify) {
                     // Detach trailing hanging whitespace into its own run so the text
                     // shaper applies expansion only to inter-word spaces in the content run.
@@ -708,7 +849,7 @@ UniqueRef<LineContent> LineBuilder::placeInlineAndFloatContent(const InlineItemR
                     m_line.inflateContentLogicalWidth(additionalSpaceForAlignedContent);
                 }
                 if (m_line.hasRubyContent())
-                    lineContent->rubyBaseAlignmentOffsetList = RubyFormattingContext::applyRubyAlign(m_line, formattingContext());
+                    lineContent->rubyBasePlacementList = RubyFormattingContext::applyRubyAlign(m_line, m_rubyOverhangs, formattingContext());
             };
             applyRunBasedAlignmentIfApplicable();
         }
@@ -1088,6 +1229,7 @@ void LineBuilder::candidateContentForLine(LineCandidate& lineCandidate, std::pai
                     logicalWidth -= trimmableSpacing->value;
             }
             lineCandidate.inlineContent.appendInlineItem(*inlineTextItem, style, logicalWidth);
+            trackSpaceBeforeRuby(inlineItem, index, logicalWidth);
             // Word spacing does not make the run longer, but it produces an offset instead. See Line::appendTextContent as well.
             currentLogicalRight += logicalWidth + (inlineTextItem->isWordSeparator() ? style.fontCascade().wordSpacing() : 0.f);
             trailingSoftHyphenInlineTextItemIndex = inlineTextItem->hasTrailingSoftHyphen() ? std::make_optional(index) : std::nullopt;
@@ -1099,13 +1241,28 @@ void LineBuilder::candidateContentForLine(LineCandidate& lineCandidate, std::pai
             if (layoutBox.isRubyBase()) {
                 if (inlineItem.isInlineBoxStart()) {
                     // There should only be one ruby base per/annotation candidate content as we allow line breaking between bases unless some special characters between ruby bases prevent us from doing so (see RubyFormattingContext::canBreakAtCharacter)
-                    if (auto marginBoxWidth = RubyFormattingContext::annotationBoxLogicalWidth(layoutBox, formattingContext()); marginBoxWidth > 0) {
+                    if (auto marginBoxWidth = RubyFormattingContext::annotationBoxLogicalWidth(layoutBox, formattingContext(), intrinsicWidthMode()); marginBoxWidth > 0) {
                         auto& inlineContent = lineCandidate.inlineContent;
                         inlineContent.setMinimumRequiredWidth(inlineContent.continuousContent().minimumRequiredWidth().value_or(InlineLayoutUnit { }) + marginBoxWidth);
                     }
-                } else
-                    logicalWidth += RubyFormattingContext::baseEndAdditionalLogicalWidth(layoutBox, m_line.runs(), lineCandidate.inlineContent.continuousContent().runs(), formattingContext());
+                    m_spaceBeforeRubyBases.set(&layoutBox, std::max(0.f, m_spaceBeforeRuby.whitespaceWidth));
+                    if (auto textItemIndex = m_spaceBeforeRuby.precedingTextItemIndex; textItemIndex && RubyFormattingContext::canOverhangSpacesOnly(layoutBox)) {
+                        auto& precedingTextItem = downcast<InlineTextItem>(m_inlineItemList[*textItemIndex]);
+                        auto overhangableWidth = RubyFormattingContext::overhangableWidth(precedingTextItem, RubyFormattingContext::AdjacentEdge::Trailing, isFirstFormattedLineCandidate);
+                        m_spaceBeforeRubyBases.set(&layoutBox, std::max(0.f, m_spaceBeforeRuby.whitespaceWidth + overhangableWidth));
+                    }
+                } else {
+                    auto excessWidth = RubyFormattingContext::baseEndAdditionalLogicalWidth(layoutBox, m_line.runs(), lineCandidate.inlineContent.continuousContent().runs(), formattingContext(), intrinsicWidthMode());
+                    auto overhang = rubyOverhang(index, layoutRange, excessWidth, currentLogicalRight);
+                    logicalWidth += excessWidth - (overhang.before + overhang.after);
+                    m_rubyOverhangs.set(&layoutBox, overhang);
+                    // The part of the annotation that is over the content next to the base needs no room of its own.
+                    auto& continuousContent = lineCandidate.inlineContent.continuousContent();
+                    if (auto minimumRequiredWidth = continuousContent.minimumRequiredWidth(); minimumRequiredWidth && overhang.before + overhang.after)
+                        lineCandidate.inlineContent.setMinimumRequiredWidth(std::max(0.f, *minimumRequiredWidth - (overhang.before + overhang.after)));
+                }
             }
+            trackSpaceBeforeRuby(inlineItem, index, logicalWidth);
 
             contentHasInlineItemsWithDecorationClone |= inlineItem.isInlineBoxStart() && style.boxDecorationBreak() == BoxDecorationBreak::Clone;
             lineCandidate.inlineContent.appendInlineItem(inlineItem, style, logicalWidth, textSpacingAdjustment);
@@ -1116,6 +1273,7 @@ void LineBuilder::candidateContentForLine(LineCandidate& lineCandidate, std::pai
             auto logicalWidth = formattingContext().formattingUtils().inlineItemWidth(inlineItem, currentLogicalRight, isFirstFormattedLineCandidate);
             // FIXME: While the line breaking related properties for atomic level boxes do not depend on the line index (first line style) it'd be great to figure out the correct style to pass in.
             lineCandidate.inlineContent.appendInlineItem(inlineItem, inlineItem.layoutBox().parent().style(), logicalWidth);
+            trackSpaceBeforeRuby(inlineItem, index, logicalWidth);
             currentLogicalRight += logicalWidth;
             continue;
         }
@@ -1321,12 +1479,6 @@ bool LineBuilder::shouldTryToPlaceFloatBox(const Box& floatBox, LayoutUnit float
         ASSERT_NOT_REACHED();
         return true;
     }
-}
-
-static bool isCollapsibleWhitespace(const InlineItem& inlineItem)
-{
-    auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem);
-    return inlineTextItem && inlineTextItem->isWhitespace() && !TextUtil::shouldPreserveSpacesAndTabs(inlineTextItem->layoutBox());
 }
 
 std::optional<size_t> LineBuilder::unbreakableContentIndexAfterFloat(size_t floatIndex, const InlineItemRange& layoutRange) const
@@ -1553,6 +1705,143 @@ void LineBuilder::handleBlockContent(const InlineItem& blockItem)
     m_line.appendBlock(blockItem, contentWidth);
 }
 
+static bool hasSpacesOnly(StringView text)
+{
+    for (auto index = text.length(); index--;) {
+        if (!isUnicodeWhitespace(text[index]))
+            return false;
+    }
+    return true;
+}
+
+void LineBuilder::trackSpaceBeforeRuby(const InlineItem& inlineItem, size_t inlineItemIndex, InlineLayoutUnit logicalWidth)
+{
+    if (auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem)) {
+        if (inlineTextItem->isWhitespace()) {
+            auto isCollapsible = !InlineTextItem::shouldPreserveSpacesAndTabs(*inlineTextItem);
+            // White space at the start of a line and after other collapsible white space does not take any space.
+            if (!isCollapsible || !m_spaceBeforeRuby.endsWithCollapsibleWhitespace)
+                m_spaceBeforeRuby.whitespaceWidth += logicalWidth;
+            m_spaceBeforeRuby.endsWithCollapsibleWhitespace = isCollapsible;
+            return;
+        }
+        auto text = StringView { inlineTextItem->inlineTextBox().content() }.substring(inlineTextItem->start(), inlineTextItem->length());
+        if (hasSpacesOnly(text)) {
+            m_spaceBeforeRuby.whitespaceWidth += logicalWidth;
+            m_spaceBeforeRuby.endsWithCollapsibleWhitespace = false;
+            return;
+        }
+        m_spaceBeforeRuby = { inlineItemIndex, { }, false };
+        return;
+    }
+
+    if (inlineItem.isInlineBoxEnd() && inlineItem.layoutBox().isRubyBase()) {
+        // An annotation does not go over the space that the annotation before it covers already.
+        m_spaceBeforeRuby = { { }, -m_rubyOverhangs.get(&inlineItem.layoutBox()).after, false };
+        return;
+    }
+
+    if (inlineItem.isInlineBoxStartOrEnd() && !logicalWidth) {
+        // Nothing between the space and what comes next.
+        return;
+    }
+    m_spaceBeforeRuby = { { }, { }, false };
+}
+
+RubyFormattingContext::Overhang LineBuilder::rubyOverhang(size_t rubyBaseEndIndex, const InlineItemRange& layoutRange, InlineLayoutUnit annotationExcessWidth, InlineLayoutUnit currentLogicalRight)
+{
+    // "ruby-overhang: spaces" lets an annotation that is wider than its base go over the spaces beside the base, which makes the line shorter.
+    CheckedRef rubyBaseLayoutBox = m_inlineItemList[rubyBaseEndIndex].layoutBox();
+    if (annotationExcessWidth <= 0 || !RubyFormattingContext::canOverhangSpacesOnly(rubyBaseLayoutBox))
+        return { };
+    // FIXME: The overhang does not make lines with a right-to-left base direction shorter. RubyFormattingContext::applyRubyOverhang moves their boxes when they are complete.
+    if (!rootStyle().writingMode().isBidiLTR())
+        return { };
+
+    auto rubyBaseStartIndex = std::optional<size_t> { };
+    for (auto index = rubyBaseEndIndex; index-- > layoutRange.startIndex();) {
+        auto& inlineItem = m_inlineItemList[index];
+        if (inlineItem.isInlineBoxStart() && &inlineItem.layoutBox() == rubyBaseLayoutBox.ptr()) {
+            rubyBaseStartIndex = index;
+            break;
+        }
+    }
+    if (!rubyBaseStartIndex) {
+        // The base started on a previous line.
+        return { };
+    }
+
+    auto excess = RubyFormattingContext::annotationExcess(rubyBaseLayoutBox, m_inlineItemList.subspan(*rubyBaseStartIndex + 1, rubyBaseEndIndex - *rubyBaseStartIndex - 1), annotationExcessWidth);
+
+    auto spaceAfterRubyBase = [&] {
+        auto spaceWidth = InlineLayoutUnit { };
+        auto endsWithCollapsibleWhitespace = false;
+        auto useFirstLineStyle = isFirstFormattedLineCandidate();
+        auto spaceLogicalLeft = m_lineContentEdgeOffset + currentLogicalRight;
+        for (auto index = rubyBaseEndIndex + 1; index < layoutRange.endIndex() && spaceWidth < excess.after; ++index) {
+            auto& inlineItem = m_inlineItemList[index];
+            if (auto* inlineTextItem = dynamicDowncast<InlineTextItem>(inlineItem)) {
+                if (inlineTextItem->isWhitespace()) {
+                    auto isCollapsible = !InlineTextItem::shouldPreserveSpacesAndTabs(*inlineTextItem);
+                    if (!isCollapsible || !endsWithCollapsibleWhitespace)
+                        spaceWidth += formattingContext().formattingUtils().inlineItemWidth(*inlineTextItem, spaceLogicalLeft + spaceWidth, useFirstLineStyle);
+                    endsWithCollapsibleWhitespace = isCollapsible;
+                    continue;
+                }
+                spaceWidth += RubyFormattingContext::overhangableWidth(*inlineTextItem, RubyFormattingContext::AdjacentEdge::Leading, useFirstLineStyle);
+                auto text = StringView { inlineTextItem->inlineTextBox().content() }.substring(inlineTextItem->start(), inlineTextItem->length());
+                if (!hasSpacesOnly(text))
+                    break;
+                endsWithCollapsibleWhitespace = false;
+                continue;
+            }
+            if (inlineItem.isOutOfFlow())
+                continue;
+            auto isBoundaryWithoutSpace = inlineItem.isInlineBoxStartOrEnd() && !(inlineItem.isInlineBoxStart() && inlineItem.layoutBox().isRubyBase()) && !formattingContext().formattingUtils().inlineItemWidth(inlineItem, { }, useFirstLineStyle);
+            if (!isBoundaryWithoutSpace)
+                break;
+        }
+        return spaceWidth;
+    };
+    return { std::min(excess.before, m_spaceBeforeRubyBases.get(rubyBaseLayoutBox.ptr())), std::min(excess.after, spaceAfterRubyBase()) };
+}
+
+InlineLayoutUnit LineBuilder::trailingRubyOverhang(const LineCandidate& lineCandidate) const
+{
+    if (m_rubyOverhangs.isEmpty())
+        return { };
+    for (auto& run : lineCandidate.inlineContent.continuousContent().runs() | std::views::reverse) {
+        auto& inlineItem = run.inlineItem;
+        if (inlineItem.isInlineBoxEnd() && inlineItem.layoutBox().isRubyBase())
+            return m_rubyOverhangs.get(&inlineItem.layoutBox()).after;
+        if (!inlineItem.isInlineBoxEnd() && !inlineItem.isOutOfFlow())
+            break;
+    }
+    return { };
+}
+
+void LineBuilder::removeRubyOverhangAtLineEnd()
+{
+    // The spaces after the last ruby base may have been trimmed or hang. The annotation stays inside the line then.
+    if (m_rubyOverhangs.isEmpty())
+        return;
+    auto& runs = m_line.runs();
+    for (auto index = runs.size(); index--;) {
+        auto& run = runs[index];
+        if (run.isInlineBoxEnd() && run.layoutBox().isRubyBase()) {
+            auto overhang = m_rubyOverhangs.find(&run.layoutBox());
+            if (overhang == m_rubyOverhangs.end() || !overhang->value.after)
+                return;
+            RubyFormattingContext::resetOverhangAfter(runs.mutableSpan().subspan(index), overhang->value.after);
+            m_line.inflateContentLogicalWidth(std::exchange(overhang->value.after, 0.f));
+            return;
+        }
+        auto isVisibleText = run.isText() && run.logicalWidth() && !(m_line.isHangingTrailingContentWhitespace() && run.isWhitespaceOnly());
+        if (isVisibleText || run.isAtomicInlineBox() || run.isBlock())
+            return;
+    }
+}
+
 LineBuilder::Result LineBuilder::handleInlineContent(const InlineItemRange& layoutRange, LineCandidate& lineCandidate, size_t candidateStartIndex)
 {
     auto result = LineBuilder::Result { };
@@ -1572,24 +1861,36 @@ LineBuilder::Result LineBuilder::handleInlineContent(const InlineItemRange& layo
         const auto& availableLineWidthOverride = layoutState().availableLineWidthOverride();
         auto widthOverride = availableLineWidthOverride.availableLineWidthOverrideForLine(lineIndex);
         auto availableTotalWidthForContent = widthOverride ? InlineLayoutUnit { widthOverride.value() } - m_lineMarginStart : constraints.logicalRect.width();
-        return availableWidth(m_line, availableTotalWidthForContent, intrinsicWidthMode());
+        // An annotation can only overhang what follows its base when that is on the same line.
+        return availableWidth(m_line, availableTotalWidthForContent, intrinsicWidthMode()) - trailingRubyOverhang(lineCandidate) - m_blockEllipsisWidth;
     }();
 
     auto lineHasContent = m_line.hasContent(Line::IncludeInsideListMarker::Yes);
     auto verticalPositionHasFloatOrInlineContent = lineHasContent || isLineConstrainedByFloat() || !constraints.constrainedSideSet.isEmpty();
     auto lineBreakingResult = InlineContentBreaker::Result { InlineContentBreaker::Result::Action::Keep, InlineContentBreaker::IsEndOfLine::No, { }, { } };
 
+    auto candidateFits = continuousInlineContent.logicalWidth() <= availableWidthForCandidateContent;
     if (auto minimumRequiredWidth = continuousInlineContent.minimumRequiredWidth(); minimumRequiredWidth && *minimumRequiredWidth > availableWidthForCandidateContent) {
+        candidateFits = false;
         if (verticalPositionHasFloatOrInlineContent)
             lineBreakingResult = InlineContentBreaker::Result { InlineContentBreaker::Result::Action::Wrap, InlineContentBreaker::IsEndOfLine::Yes, { }, { } };
     } else {
-        auto lineStatus = InlineContentBreaker::LineStatus { m_line.contentLogicalRight(), availableWidthForCandidateContent, m_line.trimmableTrailingWidth(), m_line.trailingSoftHyphenWidth(), m_line.isTrailingRunFullyTrimmable(), verticalPositionHasFloatOrInlineContent, !m_wrapOpportunityList.isEmpty() };
+        auto lineStatus = InlineContentBreaker::LineStatus { m_line.contentLogicalRight(), availableWidthForCandidateContent, m_line.trimmableTrailingWidth(), m_line.trailingSoftHyphenWidth(), m_line.isTrailingRunFullyTrimmable(), verticalPositionHasFloatOrInlineContent, !m_wrapOpportunityList.isEmpty(), !!m_line.hangingTrailingWhitespaceLength() };
+        if (m_blockEllipsisWidth) {
+            // The ellipsis can have the line for itself. There is no need for the breaks of "overflow-wrap" to keep content from overflowing.
+            lineStatus.hasContent = true;
+            lineStatus.hasWrapOpportunityAtPreviousPosition = true;
+        }
         auto needsClonedDecorationHandling = inlineContent.hasTrailingClonedDecoration() || !m_line.inlineBoxListWithClonedDecorationEnd().isEmpty();
         if (needsClonedDecorationHandling)
             lineBreakingResult = handleInlineContentWithClonedDecoration(lineCandidate, lineStatus);
         else if (continuousInlineContent.logicalWidth() > availableWidthForCandidateContent)
             lineBreakingResult = inlineContentBreaker().processInlineContent(continuousInlineContent, lineStatus);
         lineBreakingResult = adjustedLineBreakingResultAfterFloat(candidateStartIndex, layoutRange, lineBreakingResult);
+    }
+    if (auto displacedResult = displaceContentWithBlockEllipsisIfNeeded(lineCandidate, lineBreakingResult, candidateFits)) {
+        // The line stays where it is, "moving the line down to clear a float" is no way to make room for the ellipsis.
+        return *displacedResult;
     }
     result = processLineBreakingResult(lineCandidate, layoutRange, lineBreakingResult);
 
@@ -1966,6 +2267,9 @@ size_t LineBuilder::rebuildLineWithInlineContent(const InlineItemRange& layoutRa
 {
     ASSERT(!m_wrapOpportunityList.isEmpty());
     m_line.initialize(m_lineSpanningInlineBoxes, isFirstFormattedLineCandidate());
+    m_spaceBeforeRuby = { };
+    m_spaceBeforeRubyBases.clear();
+    m_rubyOverhangs.clear();
 
     if (m_partialLeadingTextItem && &*m_partialLeadingTextItem == &lastInlineItemToAdd) {
         LineCandidate lineCandidate;

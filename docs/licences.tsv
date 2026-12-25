@@ -439,6 +439,10 @@ crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/invalida
 crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/invalidation/InlineInvalidation.h	BSD-2-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/ruby/RubyFormattingContext.cpp	BSD-2-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/ruby/RubyFormattingContext.h	BSD-2-Clause	permissive	header	webkit	boxlayout
+crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/text/ForcedLineBreak.h	LGPL-2.1-or-later	copyleft	tag	webkit	boxlayout
+crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/text/LineBreakLocale.h	LGPL-2.1-or-later	copyleft	tag	webkit	boxlayout
+crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/text/OtherSpaceSeparators.h	LGPL-2.1-or-later	copyleft	tag	webkit	boxlayout
+crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/text/SegmentBreakTransformation.h	LGPL-2.1-or-later	copyleft	tag	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/text/TextBreakingPositionCache.cpp	BSD-2-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/text/TextBreakingPositionCache.h	BSD-2-Clause	permissive	header	webkit	boxlayout
 crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/text/TextBreakingPositionContext.h	BSD-2-Clause	permissive	header	webkit	boxlayout

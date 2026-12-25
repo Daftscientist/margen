@@ -665,16 +665,16 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 
 | What | Status |
 |---|---|
-| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | On, with the grammar of the current draft (2026-12-22, `gap-css-c`). Layout clamps after the number of lines in `max-lines`. `auto` (clamping where the content overflows the height of the box) does not clamp, and `continue: collapse` and `-webkit-legacy` are laid out like `discard`. Removed when `LineClampUpdater` handles them. |
+| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | On, with the grammar of the current draft (2026-12-22, `gap-css-c`). Layout clamps after the number of lines in `max-lines`, and makes room for the string of `block-ellipsis` at the end of the last line (2026-12-24, `gap-text-layout`). `auto` (clamping where the content overflows the height of the box) does not clamp, `continue: collapse` and `-webkit-legacy` are laid out like `discard`, a clamped box is not a formatting context of its own, and boxes after the clamp point are still laid out and painted. Removed when `LineClampUpdater` handles them ([group 172](plans/gaps/css-line-clamp-layout.md)). |
 | `block-step-size`, `block-step-insert`, `block-step-align`, `block-step-round` | Parsed, computed and animated. Block layout applies `block-step-size` only with the initial insert, align and round values (`BlockStepSizing::childHasSupportedStyle`); other combinations are laid out as if `block-step-size` were `none`, as in WebKit. Removed when block layout handles the other values. |
 | `overflow-clip-margin` | Parsed and computed, negative lengths included; no renderer reads it, so `overflow: clip` clips at the padding box whatever the margin. Removed when the clip rectangle uses it. |
 | `text-spacing-trim` | All its values are parsed, computed and animated. Text shaping acts on `trim-all` only: `normal`, `space-first`, `trim-start`, `trim-both` and `auto` are laid out like `space-all`, because collapsing the space between punctuation marks needs the neighbouring characters and trimming it at a line's edge needs inline layout. The initial value is `space-all`, not the draft's `normal`. Removed with [gap group css-text-spacing-initial-values](plans/gaps/css-text-spacing-initial-values.md). |
 | `text-autospace`: `punctuation`, `replace` and `auto` | Kept for the computed value. `punctuation` adds no space, `replace` adds space like `insert` without replacing the spaces that are there, and `auto` adds none. The initial value is `no-autospace`, not the draft's `normal` ([DECISIONS.md](DECISIONS.md), 2026-12-22, "text-autospace and text-spacing-trim keep WebKit's initial values"). |
 | `text-autospace` where text runs into an inline box | Space is added after the end of an inline box (`<span>国</span><span>A</span>`), but not between text and the start of the next one (`国<span>A</span>`): `InlineItemsBuilder::computeInlineBoxBoundaryTextSpacings` looks for boundaries only after a box ended, as in WebKit. The reftests of `css/css-text/text-autospace/` are not in the enrolled subset. |
 | `text-group-align` | Parsed and computed; no layout reads it. Removed when inline layout aligns line groups. |
-| `text-justify` | Parsed and computed; justification does not read it and always behaves as `auto`. Removed when inline layout reads it. |
+| `text-justify` | `none` turns justification off (2026-12-24, `gap-text-layout`). `inter-word`, `inter-character` and `distribute` behave like `auto`: space between all characters needs `FontCascade`, which has the switch for it off. Removed with [group 188](plans/gaps/css-text-justify-and-align.md). |
 | `scrollbar-color` | Parsed, computed and animated; WebKit's Adwaita scrollbar painter reads it, and no test here checks the painted colours. |
-| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. No stub. |
+| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. `ruby-overhang: spaces` works in left-to-right lines (2026-12-24, `gap-text-layout`); in right-to-left lines the annotation goes over spaces by at most half of its letter size, and the line does not get shorter ([group 178](plans/gaps/css-ruby-overhang.md)). |
 
 ## Selectors (2026-12-22)
 | Stub | Reason | Removed by / Phase 2 restores |
@@ -699,7 +699,7 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 | What | Status |
 |---|---|
 | `symbols()` takes strings only | `symbols(<symbols-type>? <string>+)` is read by `list-style-type` and the `list-style` shorthand. An `<image>` symbol (`symbols(cyclic url(...))`) makes the value invalid, because `CSSCounterStyleDescriptors::Symbol` holds text and the marker draws text. Removed when a symbol can be an image that the marker paints. |
-| `symbols()` is not accepted in `counter()`, `counters()` or `@counter-style` references | The typed `CSS::CounterStyle` (used by `content: counter(name, style)`) has a keyword or a custom identifier and no function, so `counter(x, symbols("a"))` is still invalid. `Style::CounterStyle` can hold a `symbols()` already (`list-style-type` uses it); removed when `CSS::CounterStyle` gets the alternative and `consumeUnresolvedCounterStyle` reads the function. |
+| ~~`symbols()` is not accepted in `counter()` and `counters()`~~ | ~~The typed `CSS::CounterStyle` had no function.~~ Superseded 2026-12-24 (`gap-css-f`): `counter(x, symbols("a"))` is read, serialized and drawn. `@counter-style` rules refer to styles by name only, as the specification has it. |
 
 ## Reversed counters count down (2026-12-22)
 
@@ -720,7 +720,7 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 | A tree with no stage installed tells no stage | The notifications of `RenderObject`, `RenderLayer`, `RenderElement` and `RenderSVGText` to layout, painting and compositing (schedule a layout, repaint, layer changes) do nothing when that stage was never installed in the tree (`layoutServiceNeverInstalled`, `paintServiceNeverInstalled`). A stage that was installed and then detached still aborts, and so does every operation that needs an answer | Not removed: it is the rule for a tree that is only built, read and edited |
 | Render tree dump tests: 393 are left out | WebKit's render tree dump tests run in the engine job since 2026-12-22 ([tests/layouttests/dumps](../tests/layouttests/dumps/README.md)): 1,060 of the 1,453 in the scanned directories. The others need a script (347), a frame, a plugin, a server or a setting of WebKit's test runner, or WebKitGTK skips them. The crate's own test on 93 pages stays: it runs without a checkout of the LayoutTests, and it also tests rebuilding the tree after an edit | A script engine for most of them |
 | No mock scrollbars | WebKit's test runner uses mock scrollbars, which the engine does not include. `margen_treedump` replaces them with a user style sheet, `::-webkit-scrollbar`, 15 pixels wide. It does not count in the automatic width of a `<textarea>`, so two dump tests differ | A test scrollbar theme |
-| Three LayoutTests dump pages are left out of the crate's own render tree test (the suite runs all three) | `fast/text/international/001.html` (EUC-JP) and `wrap-CJK-001.html` (Shift_JIS): `Margen::Page::loadHTML` takes UTF-8 text. `fast/block/positioning/fixed-position-stacking-context.html`: WebKitGTK fails it too (`platform/gtk/TestExpectations`, webkit.org/b/160119) | A loader that takes bytes and decodes them as a browser does; the GTK result for the third |
+| Three LayoutTests dump pages are left out of the crate's own render tree test (the suite runs all three) | `fast/text/international/001.html` (EUC-JP) and `wrap-CJK-001.html` (Shift_JIS): the crate's test program gives its pages to `Margen::Page::loadHTML`, which takes UTF-8 text. `Page::loadBytes` decodes them (`gap-css-f`, 2026-12-24), and the test program can use it. `fast/block/positioning/fixed-position-stacking-context.html`: WebKitGTK fails it too (`platform/gtk/TestExpectations`, webkit.org/b/160119) | A loader that takes bytes and decodes them as a browser does; the GTK result for the third |
 | `loadHTML` keeps a byte order mark as text | A page that starts with a UTF-8 byte order mark gets a text node for it, where a browser's decoder drops it. The engine test drops it before loading (`fast/text/bidi-embedding-pop-and-push-same-2.html` starts with one) | The same loader change |
 | Two display files of the render tree were in `boxlayout` | **Done** (rendertree v2) for the tree's part: `InlineDisplayBoxInlines.h` and the line queries of `InlineDisplayContent` are in `svgdom`, next to `InlineDisplayBox.h`, below both crates | |
 | Removed on purpose: the branches of other ports | The iOS, macOS, Cocoa and Windows branches in 30 moved files (among them `RenderBox.cpp`, `RenderLayer.cpp`, `RenderObject.cpp`, the form controls' renderers and native metrics, and `HitTestResult.cpp`'s video controls), and the redesigned text cursor of macOS in `CaretRectComputation.h` (the caret is 1 pixel wide, as it always was in this port) | Not restored: Margen is built in one configuration ([DECISIONS.md](DECISIONS.md), "OS-agnostic core, part 2") |
@@ -804,7 +804,7 @@ These values parse, compute and serialize as the specifications say, and the web
 | `display: run-in`, alone or with an inside keyword or `list-item` | Laid out as the block-level box of the same inside keyword: `run-in` as `block`, `run-in flex` as `flex`, `run-in list-item` as `list-item`. A run-in box never joins the block after it. WebKit removed run-in layout in 2014 (r163560). `Style::Display` keeps `DisplayFlag::RunIn` next to the type for the computed value. Removed only if run-in layout comes back to the specification and the engines. |
 | `display: inline list-item` and `inline flow-root list-item` | Laid out as `inline` and `inline-block`, without a marker: the list item code makes markers for block-level list items only. `DisplayFlag::InlineListItem` keeps the computed value; blockification makes them `list-item` and `flow-root list-item`. Three reftests whose test and reference both use inline list items pass, which says nothing about the marker. Removed when the marker generation in the render tree handles inline list items. |
 | `display: flow-root list-item` | Laid out as `list-item`: it has a marker but does not establish an independent formatting context (floats inside are not contained). `DisplayFlag::FlowRootListItem` keeps the computed value. Removed when a list item can also be a flow root in layout. |
-| `font-language-override` | Parsed (`normal` or a tag of one to four printable ASCII characters), inherited, computed and animated discretely; text shaping does not pass the tag to HarfBuzz, so it changes no glyph. Removed when `textshape` reads it from the font description. |
+| `font-language-override` | Parsed (`normal` or a tag of one to four printable ASCII characters), inherited, computed and animated discretely; text shaping does not pass the tag to HarfBuzz, so it changes no glyph. Removed when `textshape` reads it from the font description ([group 270](plans/gaps/css-font-language-override-shaping.md)). |
 | `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on, and laid out: a grid lanes container counts the repetitions from the sizes the items give the tracks. On any other element the track list computes to `none`, as the tests expect. |
 | `size` as a shorthand of `width` and `height` (CSS Sizing 4) | Not added: the name is the `@page` descriptor's property ID, which the page cascade applies ([group 95](plans/gaps/css-size-shorthand-name.md)). `min-size` and `max-size` are there. |
 
@@ -826,7 +826,7 @@ These values parse, compute and serialize as the specifications say, and the web
 |---|---|
 | `fit-content(<length-percentage>)` in the sizing properties and `flex-basis`, `stretch(<length-percentage>)` in `flex-basis` | Laid out as the keywords `fit-content` and `stretch`: the argument is kept for the computed value only. Removed by [gap group 100](plans/gaps/fit-content-function-layout.md). |
 | `hyphenate-limit-chars` | Hyphenation reads `-webkit-hyphenate-limit-before` and `-webkit-hyphenate-limit-after`, not this, so the value does not change where a word breaks, also in English text, which is [hyphenated](#hyphenation-2026-12-22). Removed when the line breaker reads it. |
-| `font-synthesis-position` | Superscript and subscript glyphs are not synthesized for a font that lacks them, whatever the value. Removed when `textshape` synthesizes them. |
+| `font-synthesis-position` | Superscript and subscript glyphs are not synthesized for a font that lacks them, whatever the value. Removed when `textshape` synthesizes them ([group 271](plans/gaps/css-font-variant-position-synthesis.md)). |
 | `scroll-marker-group`, `scroll-target-group`, `scroll-axis-lock` | No scroll markers, no `::scroll-marker` or `::scroll-marker-group` boxes, no target groups, and scrolling does not lock to an axis. Removed when the features are built. |
 | `text-fit` | Text keeps its font size; no line is grown or shrunk to its container. Removed when inline layout fits lines. |
 | `word-space-transform` | Spaces are neither inserted, removed nor replaced. Removed when text layout transforms them. |
@@ -905,7 +905,7 @@ Any thread can call any function of the C API, callbacks run on the thread whose
 
 | Stub | Reason | Removed by / Phase 2 restores |
 |---|---|---|
-| `font-palette: palette-mix(...)` does not change the painted colours | The value is read, computed and inherited (`FontPaletteMix` in `fontvalues`). `CSSFontSelector::lookupFontPaletteValues()` gives a font colours only for a named palette, so text in a colour font with a mixed palette is painted with the font's default palette | The font selector resolves each palette of the mix to the colours of the font file and blends them entry by entry in the interpolation method's colour space |
+| ~~`font-palette: palette-mix(...)` does not change the painted colours~~ | ~~The value is read, computed and inherited (`FontPaletteMix` in `fontvalues`). `CSSFontSelector::lookupFontPaletteValues()` gives a font colours only for a named palette, so text in a colour font with a mixed palette is painted with the font's default palette~~ | Done 2026-12-24 (`gap-css-f`): the font backend mixes the palettes of the font file ([DECISIONS.md](DECISIONS.md)) |
 
 ## Grid lanes and grid alignment (2026-12-22)
 
@@ -1036,6 +1036,29 @@ What a program meets when it uses the document of a `Window`, found with the scr
 | `<dialog>` | An unknown element (`HTMLUnknownElement`). The style sheet of the engine hides it, and shows it in place when it has the `open` attribute. It has no `open` property, no `show()`, `showModal()` or `close()`, and no `close` event; a form with `method=dialog` fires its events and does nothing else. Removed on purpose in M7 ([DECISIONS.md](DECISIONS.md)); the tests are in [group 336](plans/gaps/script-dom-html.md#336). A popover works. |
 | `composedPath()`, `document.someName`, reading a `FormData` | In the engine, not in the C interface yet. Removed when the C interface has them ([groups 321 to 324](plans/gaps/script-dom-html.md#321)). |
 | Attributes of processing instructions | Not in WebKit 2.54.3 ([group 346](plans/gaps/script-dom-html.md#346)). |
+
+## Fonts, counter styles, containment and paths (2026-12-24)
+
+What the package `gap-css-f` left out.
+
+| What | Status |
+|---|---|
+| `font-variation-settings` in an `@font-face` rule with `src: local()` | Read, and applied only to a font that the page loads. A font of the system keeps its own axes. Removed when `SkiaFontCache` passes the values on as `SkiaCustomFont` does. |
+| Viewport and container units in the descriptors of `@font-face`, `@counter-style` and `@font-palette-values` | Resolved to 0 inside `calc()`: a descriptor has no document at that point. The font units use the initial font size, 16 pixels. |
+| Counters above 2,147,483,647 | Cut to that number, as in WebKit. The Japanese and Korean tests that count to 10<sup>16</sup> fail for it ([group 177](plans/gaps/css-counter-style-ranges.md)). |
+| `offset-path: url()` to a shape in another file | No path, as before. Filters can load another file; paths cannot yet. |
+| `content-visibility: auto` | The engine's programs show the elements near the viewport when a page has settled. The crates cannot tell what is on the screen ([layout](#boxlayout-part-3-2026-12-24) reports it as unsupported). |
+
+## Text layout gaps (2026-12-24)
+
+What the package `gap-text-layout` left out. The tests that wait for each point are in the groups named here, in the [web-platform-tests plan](plans/wpt-coverage.md).
+
+| What | Status |
+|---|---|
+| An ellipsis in vertical text | Painted without the rotation of its line ([groups 172](plans/gaps/css-line-clamp-layout.md) and [179](plans/gaps/css-text-overflow-layout.md)). |
+| `text-wrap: balance` beside floats | The text is not balanced: the code knows one width for all lines ([group 175](plans/gaps/css-text-trailing-spaces.md)). |
+| `white-space-collapse: discard` | Not in the CSS crates yet, so layout has nothing to read ([group 175](plans/gaps/css-text-trailing-spaces.md)). |
+| `word-break: auto-phrase` | The setting for it is off, and the value is dropped ([group 182](plans/gaps/css-text-line-break-opportunities.md)). |
 
 ## Calls from Python and Bun (2026-12-24)
 

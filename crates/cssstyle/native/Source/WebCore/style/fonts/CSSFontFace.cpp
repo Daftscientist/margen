@@ -32,6 +32,7 @@
 #include "CSSFontFeatureValue.h"
 #include "CSSFontSelector.h"
 #include "CSSFontStyleRangeValue.h"
+#include "CSSFontVariationValue.h"
 #include "CSSMarkup.h"
 #include "CSSUnicodeRangeValue.h"
 #include "CSSValue.h"
@@ -375,6 +376,31 @@ void CSSFontFace::setFeatureSettings(CSSValue& featureSettings)
     });
 }
 
+void CSSFontFace::setVariationSettings(CSSValue& variationSettings)
+{
+    protect(mutableProperties())->setProperty(CSSPropertyFontVariationSettings, variationSettings);
+
+    FontVariationSettings settings;
+
+    // Anything but a list is the keyword normal.
+    if (auto* list = dynamicDowncast<CSSValueList>(variationSettings)) {
+        for (Ref item : *list) {
+            Ref variation = downcast<CSSFontVariationValue>(item);
+            if (auto value = Style::deprecatedToStyleFromCSSValue<Style::Number<CSS::All, float>>(variation->value()))
+                settings.insert({ variation->tag(), value->value });
+        }
+    }
+
+    if (m_variationSettings == settings)
+        return;
+
+    m_variationSettings = WTF::move(settings);
+
+    iterateClients(m_clients, [&](CSSFontFaceClient& client) {
+        client.fontPropertyChanged(*this);
+    });
+}
+
 void CSSFontFace::setSizeAdjust(CSSValue& value)
 {
     protect(mutableProperties())->setProperty(CSSPropertySizeAdjust, value);
@@ -408,9 +434,24 @@ void CSSFontFace::setDisplay(CSSValue& loadingBehaviorValue)
     });
 }
 
+// The value of ascent-override, descent-override or line-gap-override as a multiple of the font size. None for "normal".
+static std::optional<float> metricOverrideFromCSSValue(const CSSValue& value)
+{
+    RefPtr percentage = dynamicDowncast<CSSPrimitiveValue>(value);
+    if (!percentage)
+        return std::nullopt;
+    return Style::deprecatedToStyleFromCSSValue<Style::Percentage<CSS::Nonnegative, float>>(*percentage)->value / 100;
+}
+
 void CSSFontFace::setAscentOverride(CSSValue& value)
 {
     protect(mutableProperties())->setProperty(CSSPropertyAscentOverride, value);
+
+    auto metricOverride = metricOverrideFromCSSValue(value);
+    if (m_metricsOverride.ascent == metricOverride)
+        return;
+
+    m_metricsOverride.ascent = metricOverride;
 
     iterateClients(m_clients, [&](CSSFontFaceClient& client) {
         client.fontPropertyChanged(*this);
@@ -421,6 +462,12 @@ void CSSFontFace::setDescentOverride(CSSValue& value)
 {
     protect(mutableProperties())->setProperty(CSSPropertyDescentOverride, value);
 
+    auto metricOverride = metricOverrideFromCSSValue(value);
+    if (m_metricsOverride.descent == metricOverride)
+        return;
+
+    m_metricsOverride.descent = metricOverride;
+
     iterateClients(m_clients, [&](CSSFontFaceClient& client) {
         client.fontPropertyChanged(*this);
     });
@@ -429,6 +476,12 @@ void CSSFontFace::setDescentOverride(CSSValue& value)
 void CSSFontFace::setLineGapOverride(CSSValue& value)
 {
     protect(mutableProperties())->setProperty(CSSPropertyLineGapOverride, value);
+
+    auto metricOverride = metricOverrideFromCSSValue(value);
+    if (m_metricsOverride.lineGap == metricOverride)
+        return;
+
+    m_metricsOverride.lineGap = metricOverride;
 
     iterateClients(m_clients, [&](CSSFontFaceClient& client) {
         client.fontPropertyChanged(*this);
@@ -830,7 +883,7 @@ RefPtr<Font> CSSFontFace::font(const FontDescription& fontDescription, bool synt
             return Font::create(protect(FontCache::forCurrentThread())->lastResortFallbackFont(fontDescription)->platformData(), Font::Origin::Local, Font::IsInterstitial::Yes, visibility);
         }
         case CSSFontFaceSource::Status::Success: {
-            FontCreationContext fontCreationContext { m_featureSettings, m_fontSelectionCapabilities, fontPaletteValues, fontFeatureValues, m_sizeAdjust };
+            FontCreationContext fontCreationContext { m_featureSettings, m_fontSelectionCapabilities, fontPaletteValues, fontFeatureValues, m_sizeAdjust, m_metricsOverride, m_variationSettings };
             if (auto result = source->font(fontDescription, syntheticBold, syntheticItalic, fontCreationContext))
                 return result;
             break;

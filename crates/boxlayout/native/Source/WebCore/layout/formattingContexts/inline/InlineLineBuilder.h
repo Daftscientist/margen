@@ -27,6 +27,7 @@
 
 #include "AbstractLineBuilder.h"
 #include "FloatingContext.h"
+#include "RubyFormattingContext.h"
 
 namespace WebCore {
 namespace Layout {
@@ -79,6 +80,10 @@ private:
     void initialize(const InlineRect& initialLineLogicalRect, const InlineItemRange& needsLayoutRange, const std::optional<PreviousLine>&, bool isFirstFormattedLineCandidate);
     void createLineSpanningInlineBoxes(const InlineItemRange& needsLayoutRange);
     UniqueRef<LineContent> placeInlineAndFloatContent(const InlineItemRange&);
+    void trackSpaceBeforeRuby(const InlineItem&, size_t inlineItemIndex, InlineLayoutUnit logicalWidth);
+    RubyFormattingContext::Overhang rubyOverhang(size_t rubyBaseEndIndex, const InlineItemRange& layoutRange, InlineLayoutUnit annotationExcessWidth, InlineLayoutUnit currentLogicalRight);
+    InlineLayoutUnit trailingRubyOverhang(const LineCandidate&) const;
+    void removeRubyOverhangAtLineEnd();
     struct InitialLetterOffsets {
         LayoutUnit capHeightOffset;
         LayoutUnit sunkenBelowFirstLineOffset;
@@ -94,6 +99,11 @@ private:
     std::optional<size_t> unbreakableContentIndexAfterFloat(size_t floatIndex, const InlineItemRange& layoutRange) const;
     bool unbreakableContentAfterFloatOverflows(size_t floatIndex, const InlineItemRange& layoutRange) const;
     InlineContentBreaker::Result adjustedLineBreakingResultAfterFloat(size_t candidateStartIndex, const InlineItemRange& layoutRange, const InlineContentBreaker::Result&) const;
+
+    InlineLayoutUnit blockEllipsisWidthForLine(const InlineItemRange& layoutRange) const;
+    bool isRemainingContentWiderThanLine(const InlineItemRange& layoutRange) const;
+    bool hasContentAfterFirstWrapOpportunity(const InlineItemRange& layoutRange) const;
+    std::optional<Result> displaceContentWithBlockEllipsisIfNeeded(const LineCandidate&, const InlineContentBreaker::Result&, bool candidateFits);
 
     bool isLineConstrainedByFloat() const { return !m_lineIsConstrainedByFloat.isEmpty(); }
     const FloatingContext& floatingContext() const LIFETIME_BOUND { return m_floatingContext; }
@@ -112,6 +122,20 @@ private:
     OptionSet<UsedFloat> m_lineIsConstrainedByFloat { };
     std::optional<InlineLayoutUnit> m_initialLetterClearGap;
     TextSpacingContext m_textSpacingContext { };
+
+    // The space at the end of the content that was placed so far, which the annotation of a following ruby may overhang.
+    struct SpaceBeforeRuby {
+        std::optional<size_t> precedingTextItemIndex { }; // The text before the white space may end with a space or a punctuation with a blank side.
+        InlineLayoutUnit whitespaceWidth { 0.f };
+        bool endsWithCollapsibleWhitespace { true };
+    };
+    SpaceBeforeRuby m_spaceBeforeRuby;
+    HashMap<const Box*, InlineLayoutUnit> m_spaceBeforeRubyBases;
+    HashMap<const Box*, RubyFormattingContext::Overhang> m_rubyOverhangs;
+
+    // The room for the ellipsis at the end of the line that "line-clamp" makes the last one.
+    InlineLayoutUnit m_blockEllipsisWidth { 0.f };
+    bool m_isContentDisplacedByBlockEllipsis { false };
 };
 
 }

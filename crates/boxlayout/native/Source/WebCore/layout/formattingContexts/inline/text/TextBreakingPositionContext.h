@@ -34,6 +34,10 @@
 namespace WebCore {
 namespace Layout {
 
+namespace OtherSpaceSeparators {
+enum class ItemSplitting : uint8_t;
+}
+
 enum class WhiteSpaceCollapseBehavior : uint8_t {
     CollapseAll,
     CollapseWhitespaceSequence,
@@ -65,6 +69,7 @@ struct TextBreakingPositionContext {
     LineBreak lineBreak { LineBreak::Normal };
     WordBreak wordBreak { WordBreak::Normal };
     NBSPMode nbspMode { NBSPMode::Normal };
+    OtherSpaceSeparators::ItemSplitting otherSpaceSeparatorSplitting { };
     AtomString locale;
 
     bool isHashTableDeletedValue { false };
@@ -74,16 +79,6 @@ struct TextBreakingPositionContext {
 
     friend bool operator==(const TextBreakingPositionContext&, const TextBreakingPositionContext&) = default;
 };
-
-inline TextBreakingPositionContext::TextBreakingPositionContext(const Style::ComputedStyle& style)
-    : whitespaceCollapseBehavior(BehaviorForWhiteSpaceCollapse(style.whiteSpaceCollapse()))
-    , overflowWrap(style.overflowWrap())
-    , lineBreak(style.lineBreak())
-    , wordBreak(style.wordBreak())
-    , nbspMode(style.nbspMode())
-    , locale(Style::toPlatform(style.computedLocale()))
-{
-}
 
 void add(Hasher&, const TextBreakingPositionContext&);
 

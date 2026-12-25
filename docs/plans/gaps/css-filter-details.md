@@ -38,7 +38,7 @@ Examples: `css/filter-effects/blur-text.html`, `css/filter-effects/filter-region
 
 ### Result (`gap-paint-2`, 2026-12-24)
 
-37 of 44 pass with the package's changes outside its paths, 5 without them.
+37 of 44 pass.
 
 The four causes were right, and there were more. What was done:
 
@@ -57,7 +57,7 @@ What is left:
 | `filter-function/filter-function-006.html` | `border-image` asks a `filter()` image for its natural size, and the filter runs at that size, not at the size it is drawn in |
 | `filter-function/filter-function-008.html` | A small filtered image is enlarged smoothly. The reference has a hard edge |
 | `root-element-with-opacity-filter-001.html` | One pixel differs by 1 of 255 |
-| `filtered-inline-is-container-with-block-content.html` | The picture is filtered right. A positioned box in an inline element with a filter is placed from the block around the inline and not from the inline itself: moved to group 122 ([inline containing blocks](css-position-inline-containing-block.md)) |
+| `filtered-inline-is-container-with-block-content.html` | The picture is filtered right. A positioned box in an inline element with a filter is placed from the block around the inline and not from the inline itself: moved to group 122 ([inline containing blocks](css-position-inline-containing-block.md)), and passes since 2026-12-24 (`gap-css-f`) |
 | `filter-region-calc-001.html`, `svg-visibility-hidden-element-with-filter-002.html` | Moved to group 241 ([filters in SVG](svg-css-filters.md)) |
 | `filtered-inline-applies-to-float.html` | Moved to group 242 ([a filter on an inline element with a float](css-filter-inline-floats.md)) |
 | `svg/filters/feConvolveMatrix-zero-divisor.svg` (LayoutTest) | It contradicts the specification and a web-platform-test ([KI-32](../../KNOWN-ISSUES.md)) |

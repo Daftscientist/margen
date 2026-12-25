@@ -54,6 +54,7 @@ public:
     float scrollableOverflowBottom() const { return line().scrollableOverflow().maxY(); }
 
     bool hasEllipsis() const { return line().hasEllipsis(); }
+    bool hasBlockEllipsis() const { return hasEllipsis() && lineEllipsis().type == InlineDisplay::Line::Ellipsis::Type::Block; }
     FloatRect ellipsisVisualRectIgnoringBlockDirection() const { return lineEllipsis().visualRect; }
     TextRun ellipsisText() const
     {

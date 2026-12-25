@@ -428,6 +428,11 @@ void LineBoxBuilder::constructInlineLevelBoxes(LineBox& lineBox)
     auto& formattingContext = this->formattingContext();
     auto& rootInlineBox = lineBox.rootInlineBox();
     setVerticalPropertiesForInlineLevelBox(lineBox, rootInlineBox);
+    if (lineLayoutResult().isContentDisplacedByBlockEllipsis) {
+        // "If this results in the entire contents of the line box being displaced, the line box is considered to contain a strut."
+        // https://drafts.csswg.org/css-overflow-4/#block-ellipsis
+        rootInlineBox.setHasContent();
+    }
 
     auto styleToUse = [&] (const auto& layoutBox) -> const Style::ComputedStyle& {
         return isFirstFormattedLine() ? layoutBox.firstLineStyle() : layoutBox.style();
