@@ -51,6 +51,8 @@ public:
     bool actsAsReset() const { return hasResetType() || !m_parent; }
     bool hasResetType() const { return m_type.contains(Type::Reset); }
     bool hasSetType() const { return m_type.contains(Type::Set); }
+    // Whether counter-reset, counter-increment, counter-set or a list item made the node. If not, only a use of the counter did.
+    bool hasDirective() const { return m_hasDirective; }
     int value() const { return m_value; }
     int countInParent() const { return m_countInParent; }
 
@@ -106,6 +108,7 @@ private:
     // The counter this node starts (or, with no reset type, the counter it is the root of) counts down.
     bool m_isReversed { false };
     bool m_startIsCalculated { false };
+    bool m_hasDirective { false };
     int m_countInParent { 0 };
     SingleThreadWeakRef<RenderElement> m_owner;
     SingleThreadWeakPtr<RenderCounter> m_rootRenderer;
@@ -131,6 +134,7 @@ struct CounterPlan {
     std::optional<int> set;
     bool isReversed { false };
     bool startIsCalculated { false };
+    bool hasDirective { false };
 };
 
 } // namespace WebCore

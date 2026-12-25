@@ -21,7 +21,7 @@ The Noto faces are regular weight. WebCore can synthesise bold and oblique. CJK 
 
 ## Matching and fallback
 
-WebCore tries the CSS families first. The bundled generic families `sans-serif`, `serif` and `monospace` select Noto Sans, Noto Serif and Noto Sans Mono. Skia matches styles within a family. When a cluster needs fallback, the first face covering the cluster wins. If none covers it, the first face covering the base and the most marks wins. A list without a requested generic uses the first available family as a last resort. An empty list stays empty.
+WebCore tries the CSS families first. The bundled generic families `sans-serif`, `serif` and `monospace` select Noto Sans, Noto Serif and Noto Sans Mono. Skia matches the width and the slant within a family, and the weight is chosen in the order that CSS gives. When a cluster needs fallback, the first face covering the cluster wins. If none covers it, the first face covering the base and the most marks wins. A list without a requested generic uses the first available family as a last resort. An empty list stays empty.
 
 ## Rust
 

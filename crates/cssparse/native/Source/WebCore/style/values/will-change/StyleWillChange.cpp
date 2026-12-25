@@ -118,7 +118,11 @@ void WillChangeAnimatableFeatures::Data::initializeCachedChecks()
         if (auto* value = std::get_if<WillChangeAnimatableFeature::CustomIdentWithCachedPropertyID>(&feature.value)) {
             auto propertyID = value->propertyID;
 
-            m_canCreateStackingContext |= WillChangeAnimatableFeature::propertyCreatesStackingContext(propertyID);
+            // z-index creates a stacking context only on a box it applies to, which is for the caller to check.
+            if (propertyID == CSSPropertyZIndex)
+                m_containsZIndex = true;
+            else
+                m_canCreateStackingContext |= WillChangeAnimatableFeature::propertyCreatesStackingContext(propertyID);
             m_canTriggerCompositingOnInline |= WillChangeAnimatableFeature::propertyTriggersCompositing(propertyID);
             m_canTriggerCompositing |= m_canTriggerCompositingOnInline | WillChangeAnimatableFeature::propertyTriggersCompositingOnBoxesOnly(propertyID);
         }
@@ -176,6 +180,14 @@ bool WillChangeAnimatableFeatures::Data::createsContainingBlockForOutOfFlowPosit
         || (containsProperty(CSSPropertyBackdropFilter) && !isRootElement)
         || (containsProperty(CSSPropertyWebkitBackdropFilter) && !isRootElement)
         || (containsProperty(CSSPropertyFilter) && !isRootElement);
+}
+
+bool WillChangeAnimatableFeatures::Data::createsContainingBlockForOutOfFlowPositionedOnInline(bool isRootElement) const
+{
+    return !isRootElement
+        && (containsProperty(CSSPropertyFilter)
+            || containsProperty(CSSPropertyBackdropFilter)
+            || containsProperty(CSSPropertyWebkitBackdropFilter));
 }
 
 bool WillChangeAnimatableFeatures::Data::canBeBackdropRoot() const

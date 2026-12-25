@@ -290,7 +290,8 @@ float toRelatedAcuteAngle(float angle)
     angle = toPositiveAngle(angle);
     if (angle < 90)
         return angle;
-    // FIXME: webkit.org/b/298890 toRelatedAcuteAngle in GeometryUtilities.cpp doesn't handle an angle greater than 270 degrees
+    if (angle > 270)
+        return 360 - angle;
     return std::abs(180 - angle);
 }
 

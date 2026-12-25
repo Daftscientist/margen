@@ -44,38 +44,6 @@ namespace Style {
 
 // MARK: - Conversion
 
-auto ToCSS<CounterStyle>::operator()(const CounterStyle& value, const Style::ComputedStyle& style) -> CSS::CounterStyle
-{
-    // A symbols() function has no CSS::CounterStyle representation; createCSSValueForSymbolsFunction() makes its CSSValue.
-    ASSERT(!value.symbols);
-    return { toCSS(value.identifier, style) };
-}
-
-auto ToStyle<CSS::CounterStyle>::operator()(const CSS::CounterStyle& value, const BuilderState& state) -> CounterStyle
-{
-    return WTF::switchOn(value.identifier,
-        [&](const CSS::Keyword& predefinedKeyword) -> CounterStyle {
-            return { CustomIdent { nameStringForSerialization(predefinedKeyword.value) } };
-        },
-        [&](const CSS::CustomIdent& customIdent) -> CounterStyle {
-            return { toStyle(customIdent, state) };
-        }
-    );
-}
-
-auto CSSValueConversion<CounterStyle>::operator()(BuilderState& state, const CSSValue& value) -> CounterStyle
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        if (auto valueID = keywordValue->valueID(); CSSPropertyParserHelpers::isPredefinedCounterStyle(valueID))
-            return { CustomIdent { nameStringForSerialization(valueID) } };
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return { CustomIdent { nullAtom() } };
-    }
-
-    return { toStyleFromCSSValue<CustomIdent>(state, value) };
-}
-
 static std::optional<SymbolsFunction::Type> symbolsTypeFromKeyword(CSSValueID keyword)
 {
     switch (keyword) {
@@ -109,6 +77,53 @@ static CSSValueID keywordForSymbolsType(SymbolsFunction::Type type)
         return CSSValueFixed;
     }
     RELEASE_ASSERT_NOT_REACHED();
+}
+
+auto ToCSS<CounterStyle>::operator()(const CounterStyle& value, const Style::ComputedStyle& style) -> CSS::CounterStyle
+{
+    if (RefPtr symbols = value.symbols) {
+        // The type is left out when it is symbolic, the default.
+        return { CSS::SymbolsFunction {
+            .parameters = {
+                symbols->type != SymbolsFunction::Type::Symbolic ? std::make_optional(CSS::Keyword { keywordForSymbolsType(symbols->type) }) : std::nullopt,
+                SpaceSeparatedVector<CSS::String>::map(symbols->symbols, [](auto& symbol) { return CSS::String { symbol.string() }; })
+            }
+        } };
+    }
+    return { toCSS(value.identifier, style) };
+}
+
+auto ToStyle<CSS::CounterStyle>::operator()(const CSS::CounterStyle& value, const BuilderState& state) -> CounterStyle
+{
+    return WTF::switchOn(value.identifier,
+        [&](const CSS::Keyword& predefinedKeyword) -> CounterStyle {
+            return { CustomIdent { nameStringForSerialization(predefinedKeyword.value) } };
+        },
+        [&](const CSS::CustomIdent& customIdent) -> CounterStyle {
+            return { toStyle(customIdent, state) };
+        },
+        [&](const CSS::SymbolsFunction& function) -> CounterStyle {
+            auto& [typeKeyword, strings] = function.parameters.value;
+            auto type = SymbolsFunction::Type::Symbolic;
+            if (typeKeyword)
+                type = symbolsTypeFromKeyword(typeKeyword->value).value_or(type);
+            auto symbols = WTF::map(strings.value, [](auto& string) { return AtomString { string.value }; });
+            return { CustomIdent { emptyAtom() }, RefPtr<const SymbolsFunction> { SymbolsFunction::create(type, WTF::move(symbols)) } };
+        }
+    );
+}
+
+auto CSSValueConversion<CounterStyle>::operator()(BuilderState& state, const CSSValue& value) -> CounterStyle
+{
+    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
+        if (auto valueID = keywordValue->valueID(); CSSPropertyParserHelpers::isPredefinedCounterStyle(valueID))
+            return { CustomIdent { nameStringForSerialization(valueID) } };
+
+        state.setCurrentPropertyInvalidAtComputedValueTime();
+        return { CustomIdent { nullAtom() } };
+    }
+
+    return { toStyleFromCSSValue<CustomIdent>(state, value) };
 }
 
 Ref<const SymbolsFunction> toStyleSymbolsFunction(BuilderState& state, const CSSValue& value)

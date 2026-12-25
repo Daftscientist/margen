@@ -26,6 +26,7 @@
 #pragma once
 
 #include <WebCore/FontFeatureValues.h>
+#include <WebCore/FontMetrics.h>
 #include <WebCore/FontPaletteValues.h>
 #include <WebCore/FontSelectionAlgorithm.h>
 #include <WebCore/FontTaggedSettings.h>
@@ -35,9 +36,9 @@ namespace WebCore {
 
 class FontCreationContextRareData : public RefCounted<FontCreationContextRareData> {
 public:
-    static Ref<FontCreationContextRareData> create(const FontFeatureSettings& fontFaceFeatures, const FontPaletteValues& fontPaletteValues, RefPtr<FontFeatureValues> fontFeatureValues, float sizeAdjust)
+    static Ref<FontCreationContextRareData> create(const FontFeatureSettings& fontFaceFeatures, const FontPaletteValues& fontPaletteValues, RefPtr<FontFeatureValues> fontFeatureValues, float sizeAdjust, const FontMetricsOverride& metricsOverride, const FontVariationSettings& fontFaceVariations)
     {
-        return adoptRef(*new FontCreationContextRareData(fontFaceFeatures, fontPaletteValues, fontFeatureValues, sizeAdjust));
+        return adoptRef(*new FontCreationContextRareData(fontFaceFeatures, fontPaletteValues, fontFeatureValues, sizeAdjust, metricsOverride, fontFaceVariations));
     }
 
     const FontFeatureSettings& fontFaceFeatures() const
@@ -48,6 +49,16 @@ public:
     float sizeAdjust() const
     {
         return m_sizeAdjust;
+    }
+
+    const FontMetricsOverride& metricsOverride() const
+    {
+        return m_metricsOverride;
+    }
+
+    const FontVariationSettings& fontFaceVariations() const
+    {
+        return m_fontFaceVariations;
     }
 
     const FontPaletteValues& fontPaletteValues() const
@@ -65,15 +76,19 @@ public:
         return m_fontFaceFeatures == other.m_fontFaceFeatures
             && m_fontPaletteValues == other.m_fontPaletteValues
             && m_fontFeatureValues.get() == other.m_fontFeatureValues.get()
-            && m_sizeAdjust == other.m_sizeAdjust;
+            && m_sizeAdjust == other.m_sizeAdjust
+            && m_metricsOverride == other.m_metricsOverride
+            && m_fontFaceVariations == other.m_fontFaceVariations;
     }
 
 private:
-    FontCreationContextRareData(const FontFeatureSettings& fontFaceFeatures, const FontPaletteValues& fontPaletteValues, RefPtr<FontFeatureValues> fontFeatureValues, float sizeAdjust)
+    FontCreationContextRareData(const FontFeatureSettings& fontFaceFeatures, const FontPaletteValues& fontPaletteValues, RefPtr<FontFeatureValues> fontFeatureValues, float sizeAdjust, const FontMetricsOverride& metricsOverride, const FontVariationSettings& fontFaceVariations)
         : m_fontFaceFeatures(fontFaceFeatures)
         , m_fontPaletteValues(fontPaletteValues)
         , m_fontFeatureValues(fontFeatureValues)
         , m_sizeAdjust(sizeAdjust)
+        , m_metricsOverride(metricsOverride)
+        , m_fontFaceVariations(fontFaceVariations)
     {
     }
 
@@ -81,17 +96,19 @@ private:
     FontPaletteValues m_fontPaletteValues;
     RefPtr<FontFeatureValues> m_fontFeatureValues;
     float m_sizeAdjust;
+    FontMetricsOverride m_metricsOverride;
+    FontVariationSettings m_fontFaceVariations;
 };
 
 class FontCreationContext {
 public:
     FontCreationContext() = default;
 
-    FontCreationContext(const FontFeatureSettings& fontFaceFeatures, const FontSelectionSpecifiedCapabilities& fontFaceCapabilities, const FontPaletteValues& fontPaletteValues, RefPtr<FontFeatureValues> fontFeatureValues, float sizeAdjust)
+    FontCreationContext(const FontFeatureSettings& fontFaceFeatures, const FontSelectionSpecifiedCapabilities& fontFaceCapabilities, const FontPaletteValues& fontPaletteValues, RefPtr<FontFeatureValues> fontFeatureValues, float sizeAdjust, const FontMetricsOverride& metricsOverride = { }, const FontVariationSettings& fontFaceVariations = { })
         : m_fontFaceCapabilities(fontFaceCapabilities)
     {
-        if (!fontFaceFeatures.isEmpty() || fontPaletteValues || (fontFeatureValues && !fontFeatureValues->isEmpty()) || sizeAdjust != 1.0)
-            m_rareData = FontCreationContextRareData::create(fontFaceFeatures, fontPaletteValues, fontFeatureValues, sizeAdjust);
+        if (!fontFaceFeatures.isEmpty() || fontPaletteValues || (fontFeatureValues && !fontFeatureValues->isEmpty()) || sizeAdjust != 1.0 || !metricsOverride.isEmpty() || !fontFaceVariations.isEmpty())
+            m_rareData = FontCreationContextRareData::create(fontFaceFeatures, fontPaletteValues, fontFeatureValues, sizeAdjust, metricsOverride, fontFaceVariations);
     }
 
     const FontFeatureSettings* fontFaceFeatures() const
@@ -102,6 +119,17 @@ public:
     float sizeAdjust() const
     {
         return m_rareData ? m_rareData->sizeAdjust() : 1.0;
+    }
+
+    FontMetricsOverride metricsOverride() const
+    {
+        return m_rareData ? m_rareData->metricsOverride() : FontMetricsOverride { };
+    }
+
+    // The font-variation-settings descriptor of the @font-face rule.
+    const FontVariationSettings* fontFaceVariations() const
+    {
+        return m_rareData ? &m_rareData->fontFaceVariations() : nullptr;
     }
 
     const FontSelectionSpecifiedCapabilities& fontFaceCapabilities() const
@@ -141,6 +169,9 @@ inline void add(Hasher& hasher, const FontCreationContext& fontCreationContext)
         add(hasher, *fontCreationContext.fontFeatureValues());
     if (fontCreationContext.sizeAdjust())
         add(hasher, fontCreationContext.sizeAdjust());
+    add(hasher, fontCreationContext.metricsOverride());
+    if (auto* fontFaceVariations = fontCreationContext.fontFaceVariations())
+        add(hasher, *fontFaceVariations);
 }
 
 }

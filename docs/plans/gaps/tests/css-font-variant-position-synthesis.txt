@@ -1,0 +1,2 @@
+wpt-reftest	css/css-fonts/font-variant-position-04.html
+wpt-reftest	css/css-fonts/font-variant-position-05.html

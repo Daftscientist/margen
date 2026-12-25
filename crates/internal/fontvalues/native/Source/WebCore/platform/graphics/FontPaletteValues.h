@@ -84,6 +84,15 @@ class FontPaletteValues {
 public:
     using OverriddenColor = std::pair<unsigned, Color>;
 
+    // An @font-palette-values rule that a palette-mix() names.
+    struct MixedPalette {
+        AtomString name;
+        std::optional<FontPaletteIndex> basePalette;
+        Vector<OverriddenColor> overrideColors;
+
+        bool operator==(const MixedPalette&) const = default;
+    };
+
     FontPaletteValues() = default;
 
     FontPaletteValues(std::optional<FontPaletteIndex> basePalette, Vector<OverriddenColor>&& overrideColors)
@@ -102,26 +111,46 @@ public:
         return m_overrideColors;
     }
 
+    // Only for `font-palette: palette-mix()`: the rules of the palettes it names. A name that has no rule is not in the list.
+    const Vector<MixedPalette>& mixedPalettes() const
+    {
+        return m_mixedPalettes;
+    }
+
+    void addMixedPalette(const AtomString& name, const FontPaletteValues& values)
+    {
+        m_mixedPalettes.append({ name, values.m_basePalette, values.m_overrideColors });
+    }
+
     operator bool() const
     {
-        return m_basePalette || !m_overrideColors.isEmpty();
+        return m_basePalette || !m_overrideColors.isEmpty() || !m_mixedPalettes.isEmpty();
     }
 
     bool operator==(const FontPaletteValues& other) const
     {
-        return m_basePalette == other.m_basePalette && m_overrideColors == other.m_overrideColors;
+        return m_basePalette == other.m_basePalette && m_overrideColors == other.m_overrideColors && m_mixedPalettes == other.m_mixedPalettes;
     }
     static constexpr bool safeToCompareToHashTableEmptyOrDeletedValue = true;
 
 private:
     std::optional<FontPaletteIndex> m_basePalette;
     Vector<OverriddenColor> m_overrideColors;
+    Vector<MixedPalette> m_mixedPalettes;
 };
+
+inline void add(Hasher& hasher, const FontPaletteValues::MixedPalette& palette)
+{
+    add(hasher, palette.name);
+    add(hasher, palette.basePalette);
+    add(hasher, palette.overrideColors);
+}
 
 inline void add(Hasher& hasher, const FontPaletteValues& fontPaletteValues)
 {
     add(hasher, fontPaletteValues.basePalette());
     add(hasher, fontPaletteValues.overrideColors());
+    add(hasher, fontPaletteValues.mixedPalettes());
 }
 
 } // namespace WebCore
