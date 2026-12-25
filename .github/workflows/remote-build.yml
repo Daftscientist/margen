@@ -171,7 +171,8 @@ jobs:
     if: inputs.mode == 'crates' && inputs.system != 'linux'
     # The targets with no operating system are built on Linux. An unknown system gets Linux too, where system.sh refuses it.
     runs-on: ${{ inputs.system == 'macos' && 'macos-15' || inputs.system == 'windows' && 'windows-2022' || 'ubuntu-24.04' }}
-    timeout-minutes: 345
+    # From an empty compiler cache all core crates take 5 hours 20 minutes on Windows; GitHub's limit for a job is six.
+    timeout-minutes: 355
     defaults:
       run:
         shell: bash
