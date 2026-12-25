@@ -6,9 +6,11 @@
 use std::sync::{Arc, Weak};
 
 use margen::cssom::HtmlElementCssom;
-use margen::cssom_view::{DocumentCssomView, ElementCssomView, HtmlElementCssomView, RangeCssomView};
+use margen::cssom_view::{
+    CheckVisibilityOptions, DocumentCssomView, ElementCssomView, HtmlElementCssomView, HtmlImageElementCssomView, RangeCssomView,
+};
 use margen::dom::{Document, Element, EventListener, ShadowRootInit, ShadowRootMode};
-use margen::html::{DomImplementationHtml, HtmlElement, HtmlInputElement, ShadowRootHtml};
+use margen::html::{DomImplementationHtml, HtmlElement, HtmlImageElement, HtmlInputElement, ShadowRootHtml};
 use margen::{Engine, Window, WindowInit};
 use serde_json::Value as Json;
 
@@ -255,19 +257,199 @@ fn nothing_is_at_a_point_outside_the_viewport() {
 }
 
 #[test]
+fn a_range_has_the_rectangles_of_its_text_and_elements() {
+    let page = "<!doctype html><style>body { margin: 0; line-height: 20px } i { display: block; height: 7px; width: 30px }</style>\
+        <p style='margin: 0'>one <b>two</b><br>three</p><i></i>";
+    let window = window(page, LAYOUT);
+    let document = window.document();
+    let (b, i) = (element(&document, "b"), element(&document, "i"));
+    let range = document.create_range().unwrap();
+    let rects = |range: &margen::dom::Range| {
+        let list = range.get_client_rects().unwrap();
+        (0..list.length()).map(|index| list.item(index).unwrap().unwrap()).map(|r| (r.x(), r.y(), r.width(), r.height())).collect::<Vec<_>>()
+    };
+
+    // All the text of an element is where the element is.
+    let want = b.get_bounding_client_rect().unwrap();
+    assert!(want.x() > 0.0 && want.width() > 0.0);
+    range.select_node_contents(&b).unwrap();
+    assert_eq!(rects(&range), [(want.x(), want.y(), want.width(), want.height())]);
+    // One of its three letters is narrower.
+    let text = b.first_child().unwrap();
+    range.set_start(&text, 1).unwrap();
+    range.set_end(&text, 2).unwrap();
+    let letter = range.get_bounding_client_rect().unwrap();
+    assert!(letter.x() > want.x() && letter.width() > 0.0 && letter.x() + letter.width() < want.x() + want.width());
+
+    // An element that is all in the range gives its box, and the text after it a rectangle on the second line.
+    range.select_node_contents(&element(&document, "body")).unwrap();
+    let all = range.get_bounding_client_rect().unwrap();
+    // Text can be higher than its line, so the first line may start above the page.
+    assert_eq!((all.x(), all.y() + all.height()), (0.0, 47.0));
+    assert!(all.y() <= 0.0);
+    range.select_node(&i).unwrap();
+    assert_eq!(rects(&range), [(0.0, 40.0, 30.0, 7.0)]);
+
+    // It follows a change, and has nothing for what is not displayed.
+    i.set_attribute("style", "height: 9px").unwrap();
+    assert_eq!(rects(&range), [(0.0, 40.0, 30.0, 9.0)]);
+    i.set_attribute("style", "display: none").unwrap();
+    assert_eq!(rects(&range), []);
+
+    // A window without layout says what is missing, and a document that outlived its window still answers.
+    let styled = self::window(page, &[Engine::Style]);
+    let error = styled.document().create_range().unwrap().get_client_rects().err().unwrap();
+    assert!(error.name == "NotSupportedError" && error.message.contains("MARGEN_ENGINE_LAYOUT"), "{}", error.message);
+    drop(window);
+    range.select_node_contents(&b).unwrap();
+    assert_eq!(rects(&range), [(want.x(), want.y(), want.width(), want.height())]);
+}
+
+#[test]
+fn an_image_knows_where_it_is() {
+    let window = window(
+        "<!doctype html><style>body { margin: 0 } div { padding: 5px 0 0 12px }</style><div><img width=10 height=10></div><img id=off hidden>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let place = |selector: &str| {
+        let image = HtmlImageElement::downcast(&element(&document, selector)).unwrap();
+        (image.x().unwrap(), image.y().unwrap())
+    };
+    element(&document, "img").set_attribute("style", "display: block").unwrap();
+    assert_eq!((place("img"), place("#off")), ((12, 5), (0, 0)));
+    element(&document, "div").set_attribute("style", "padding-left: 40px").unwrap();
+    assert_eq!(place("img"), (40, 5));
+}
+
+#[test]
+fn an_element_says_whether_it_is_visible() {
+    let window = window(
+        "<!doctype html><p id=shown>a</p><p id=off hidden><b>b</b></p><p id=contents style='display: contents'><i>c</i></p>\
+         <p id=clear style='opacity: 0'>d</p><p id=invisible style='visibility: hidden'>e</p>\
+         <p id=skipped style='content-visibility: hidden'><u>f</u></p>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let visible = |selector: &str| element(&document, selector).check_visibility(None).unwrap();
+    for (selector, want) in [("#shown", true), ("#off", false), ("#off b", false), ("#contents", false), ("#contents i", true)] {
+        assert_eq!(visible(selector), want, "{selector}");
+    }
+    // The element is there, and what is inside it is not.
+    assert_eq!((visible("#skipped"), visible("#skipped u")), (true, false));
+    // These two count only when the caller says so.
+    let strict = CheckVisibilityOptions { opacity_property: true, visibility_property: true, ..Default::default() };
+    for selector in ["#clear", "#invisible"] {
+        assert_eq!((visible(selector), element(&document, selector).check_visibility(Some(&strict)).unwrap()), (true, false), "{selector}");
+    }
+    element(&document, "#off").remove_attribute("hidden").unwrap();
+    assert!(visible("#off b"));
+}
+
+/// The id of what is at a point, or the name of an element without one.
+fn at(document: &Document, x: f64, y: f64) -> Option<String> {
+    let name = |element: Element| if element.id().is_empty() { element.local_name() } else { element.id() };
+    document.element_from_point(x, y).unwrap().map(name)
+}
+
+#[test]
+fn the_element_at_a_point_is_the_topmost_one() {
+    let window = window(
+        "<!doctype html><style>body { margin: 0; height: 600px } div { position: absolute; width: 100px; height: 100px }</style>\
+         <div id=under style='left: 0; top: 0'></div><div id=over style='left: 50px; top: 50px'></div>\
+         <div id=glass style='left: 0; top: 0; width: 20px; height: 20px; pointer-events: none'></div>\
+         <div id=moved style='left: 0; top: 0; width: 10px; height: 10px; transform: translate(300px, 200px) scale(2)'></div>\
+         <div id=round style='left: 400px; top: 0; border-radius: 50%'></div>\
+         <div id=clip style='left: 0; top: 300px; overflow: hidden'><div id=wide style='left: 0; top: 0; width: 200px'></div></div>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let ids = |x, y| document.elements_from_point(x, y).unwrap().iter().map(|e| if e.id().is_empty() { e.local_name() } else { e.id() }).collect::<Vec<_>>();
+    assert_eq!(ids(75.0, 75.0), ["over", "under", "body", "html"]);
+    for (x, y, want) in [
+        (10.0, 10.0, "under"),
+        (75.0, 75.0, "over"),
+        (145.0, 145.0, "over"),
+        (160.0, 160.0, "body"),
+        (300.0, 200.0, "moved"),
+        (450.0, 50.0, "round"),
+        (402.0, 2.0, "body"),
+        (50.0, 350.0, "wide"),
+        (150.0, 350.0, "body"),
+    ] {
+        assert_eq!(at(&document, x, y).as_deref(), Some(want), "at {x}, {y}");
+    }
+    // Nothing is outside the viewport.
+    assert_eq!((at(&document, -1.0, 10.0), at(&document, 10.0, 601.0)), (None, None));
+
+    // The answer follows a change.
+    element(&document, "#under").set_attribute("style", "left: 0; top: 0; z-index: 1").unwrap();
+    assert_eq!(at(&document, 75.0, 75.0).as_deref(), Some("under"));
+    element(&document, "#under").remove().unwrap();
+    assert_eq!((at(&document, 10.0, 10.0).as_deref(), at(&document, 75.0, 75.0).as_deref()), (Some("body"), Some("over")));
+}
+
+/// Kinds of boxes that ask a page for something in the engine: scroll bars, form controls, frames, image maps, SVG, tables
+/// and shadow trees. A window has no page, so each is asked for here.
+#[test]
+fn a_point_finds_every_kind_of_box() {
+    let window = window(
+        "<!doctype html><style>body { margin: 0 } .row { height: 50px; position: relative } .row > * { position: absolute; left: 0; top: 0; \
+         width: 80px; height: 40px; box-sizing: border-box }</style>\
+         <div class=row><div id=scroller style='overflow: scroll; resize: both'><p style='height: 300px'>long</p></div></div>\
+         <div class=row><button id=button>go</button></div>\
+         <div class=row><input id=text value=words></div>\
+         <div class=row><select id=select><option>one<option>two</select></div>\
+         <div class=row><textarea id=area>words</textarea></div>\
+         <div class=row><input id=range type=range></div>\
+         <div class=row><iframe id=frame></iframe></div>\
+         <div class=row><img id=image width=80 height=40 usemap='#map'><map name=map><area id=hot shape=rect coords='0,0,80,40'></map></div>\
+         <div class=row><svg id=svg><rect id=rect x=10 y=10 width=20 height=20 /></svg></div>\
+         <div class=row><table id=table><tr><td id=cell>x</table></div>\
+         <div class=row><div id=host></div></div>\
+         <div class=row><video id=video></video></div>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let shadow = element(&document, "#host").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
+    shadow.set_inner_html("<b style='display: block; height: 40px'>in the shadow</b>").unwrap();
+    let rows = ["scroller", "button", "text", "select", "area", "range", "frame", "hot", "rect", "cell", "host", "video"];
+    for (row, want) in rows.iter().enumerate() {
+        let top = 50.0 * row as f64;
+        assert_eq!(at(&document, 20.0, top + 20.0).as_deref(), Some(if *want == "scroller" { "p" } else { want }), "{want}");
+        // The corner, where a scroll bar and the handle that resizes are.
+        assert!(at(&document, 78.0, top + 38.0).is_some(), "the corner of {want}");
+    }
+    assert_eq!(shadow.element_from_point(20.0, 520.0).unwrap().unwrap().local_name(), "b");
+}
+
+#[test]
+fn the_text_position_at_a_point() {
+    let window = window("<!doctype html><style>body { margin: 0; line-height: 20px }</style><p style='margin: 0'>first line<br><b>second</b></p>", LAYOUT);
+    let document = window.document();
+    let place = |x, y| {
+        let range = document.caret_range_from_point(x, y).unwrap().unwrap();
+        assert!(range.collapsed());
+        (range.start_container().node_value().unwrap(), range.start_offset())
+    };
+    assert_eq!(place(0, 10), ("first line".into(), 0));
+    assert_eq!(place(500, 10), ("first line".into(), 10));
+    assert_eq!(place(500, 30), ("second".into(), 6));
+    let (_, middle) = place(20, 10);
+    assert!(middle > 0 && middle < 10, "{middle}");
+    assert!(document.caret_position_from_point(0.0, 10.0, None).unwrap().is_some());
+    assert!(document.caret_range_from_point(-1, 10).unwrap().is_none(), "outside the viewport");
+}
+
+#[test]
 fn what_layout_does_not_answer_is_an_error_that_says_so() {
     let window = window("<!doctype html><p>text</p>", LAYOUT);
     let document = window.document();
     let p = element(&document, "p");
-    let range = document.create_range().unwrap();
-    range.select_node_contents(&p).unwrap();
     let refused = [
         ("Element.scrollTo", p.scroll_to_x_y(0.0, 10.0).err()),
         ("Element.scrollTop", p.set_scroll_top(10).err()),
         ("Element.scrollIntoView", p.scroll_into_view(None).err()),
-        ("Element.checkVisibility", p.check_visibility(None).err()),
-        ("Document.elementFromPoint", document.element_from_point(1.0, 1.0).err()),
-        ("Range.getBoundingClientRect", range.get_bounding_client_rect().err()),
     ];
     for (member, error) in refused {
         let error = error.unwrap_or_else(|| panic!("{member} is not answered yet"));

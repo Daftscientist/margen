@@ -189,7 +189,7 @@ The width of the element's content, including the part hidden by overflow, in CS
 
 Returns: the width; the same as `clientWidth` when nothing overflows.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 ```example
 width = element.scrollWidth
@@ -201,7 +201,7 @@ The height of the element's content, including the part hidden by overflow, in C
 
 Returns: the height; the same as `clientHeight` when nothing overflows.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 ```example
 height = element.scrollHeight
@@ -213,7 +213,7 @@ The width of the element's top border, in CSS pixels (rounded to an integer).
 
 Returns: the border width; 0 for inline elements.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 ```example
 border = element.clientTop
@@ -225,7 +225,7 @@ The width of the element's left border (plus a scroll bar on the left, where the
 
 Returns: the width; 0 for inline elements.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 ```example
 border = element.clientLeft
@@ -238,7 +238,7 @@ integer). For the root element it is the viewport's width.
 
 Returns: the width; 0 for inline elements and elements with no box.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 ```example
 width = element.clientWidth
@@ -251,7 +251,7 @@ an integer). For the root element it is the viewport's height.
 
 Returns: the height; 0 for inline elements and elements with no box.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 ```example
 height = element.clientHeight
@@ -1145,13 +1145,11 @@ element.ariaNotify("Saved")
 ## getClientRects
 
 The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
-for an inline element that wraps.
+for an inline element that wraps. A `transform` counts: a box scaled to double size has a rectangle twice as large.
 
 Returns: a `DOMRectList`; empty for an element with no box.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
-
-Note: transforms are not applied: a rectangle is where the box is before its `transform`.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -1162,13 +1160,11 @@ rects = element.getClientRects()
 ## getBoundingClientRect
 
 The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-viewport.
+viewport. A `transform` counts: a box scaled to double size has a rectangle twice as large.
 
 Returns: a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
-
-Note: transforms are not applied: it is where the box is before its `transform`.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -1184,7 +1180,9 @@ hidden by `visibility`, `opacity: 0` or `content-visibility`.
 
 Returns: true if the element is visible by the checks asked for.
 
-Errors: `NotSupportedError`: the layout engine does not answer it yet.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
+
+Engine: Layout
 
 ```example
 visible = element.checkVisibility()
