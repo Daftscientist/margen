@@ -27,8 +27,14 @@ def snake(name):
     return re.sub(r"[A-Z]", lambda c: "_" + c.group().lower(), name)
 
 
+def keyframe(given):
+    """A keyframe of the shared cases, whose properties have the web's names (`marginLeft`), as Python writes it."""
+    properties = {name if name.startswith("--") else snake(name): value for name, value in given["properties"].items()}
+    return {**{name: value for name, value in given.items() if name != "properties"}, **properties}
+
+
 def animate(element, step):
-    keyframes = [{**{name: value for name, value in k.items() if name != "properties"}, **k["properties"]} for k in step.get("keyframes", [])]
+    keyframes = [keyframe(given) for given in step.get("keyframes", [])]
     if "duration" in step:
         return element.animate(keyframes, step["duration"])
     return element.animate(keyframes, **step.get("options", {}))
