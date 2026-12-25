@@ -32,6 +32,8 @@
 namespace WebCore {
 namespace Layout {
 
+struct RubyBasePlacement;
+
 class InlineContentAligner {
 public:
     static InlineLayoutUnit applyTextAlignJustify(Line::RunList&, InlineLayoutUnit spaceToDistribute, size_t hangingTrailingWhitespaceLength);
@@ -39,7 +41,7 @@ public:
     static InlineLayoutUnit applyRubyAlign(RubyAlign, std::span<Line::Run>, InlineLayoutUnit spaceToDistribute);
 
     enum class AdjustContentOnlyInsideRubyBase : bool { No, Yes };
-    static void adjustRubyBaseContentWithAlignmentOffset(std::span<InlineDisplay::Box>, const HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext&);
+    static void placeRubyBaseContent(std::span<InlineDisplay::Box>, const HashMap<const Box*, RubyBasePlacement>&, InlineFormattingContext&);
     static void adjustAnnotationContentWithAlignmentOffset(std::span<InlineDisplay::Box>, InlineLayoutUnit alignmentOffset, InlineFormattingContext&);
 
 private:

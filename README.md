@@ -22,7 +22,7 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.5%: 32,264 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-91.5%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 92.2%: 32,518 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-92.2%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT script tests 65.8%: 212,968 of 323,438 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-65.8%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 78.6%: 32,597 of 41,488 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
@@ -118,7 +118,7 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 <!-- wpt-results:begin -->
 Two results, which test different things and are not added together:
 
-- **Engine tests: 32,264 of 35,268 pass (91.5%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
+- **Engine tests: 32,518 of 35,268 pass (92.2%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
 - **Script tests: 212,968 of 323,438 pass (65.8%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 110,470 that do not pass, grouped by their messages: animations and transitions do not run in the window (42%); the window has no layout, so no positions and sizes (21%); an interface or member is not in the C interface yet (18%); the engine gave another answer than the test expects (15%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
@@ -130,16 +130,16 @@ Two results, which test different things and are not added together:
 | HTML elements and rendering | 387 of 463 | 83.6% | 73,463 of 85,296 | 86.1% | 1,777 of 2,666 | 66.7% |
 | CSS selectors | 501 of 549 | 91.3% | 5,178 of 5,913 | 87.6% | 682 of 1,127 | 60.5% |
 | CSS cascade, values and syntax | 627 of 675 | 92.9% | 10,830 of 17,597 | 61.5% | 1,536 of 1,860 | 82.6% |
-| CSS block and inline layout | 10,196 of 10,914 | 93.4% | 18,859 of 33,851 | 55.7% | 9,855 of 11,569 | 85.2% |
+| CSS block and inline layout | 10,283 of 10,914 | 94.2% | 18,859 of 33,851 | 55.7% | 9,855 of 11,569 | 85.2% |
 | CSS flexbox, grid, tables and columns | 5,091 of 6,198 | 82.1% | 4,171 of 23,899 | 17.5% | 6,455 of 7,149 | 90.3% |
-| CSS text and fonts | 4,444 of 5,044 | 88.1% | 6,382 of 13,530 | 47.2% | 4,146 of 4,526 | 91.6% |
+| CSS text and fonts | 4,611 of 5,044 | 91.4% | 6,382 of 13,530 | 47.2% | 4,146 of 4,526 | 91.6% |
 | CSS painting and effects | 4,393 of 4,650 | 94.5% | 27,977 of 52,805 | 53.0% | 4,180 of 5,934 | 70.4% |
 | Animations and transitions | 2,717 of 2,741 | 99.1% | 2,438 of 8,652 | 28.2% | 915 of 1,754 | 52.2% |
 | CSSOM and CSSOM View | none | n/a | 2,153 of 4,249 | 50.7% | 477 of 968 | 49.3% |
 | SVG | 949 of 1,075 | 88.3% | 487 of 3,470 | 14.0% | 986 of 1,221 | 80.8% |
 | Events, selection and observers | none | n/a | 531 of 1,664 | 31.9% | 408 of 835 | 48.9% |
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
-| **All** | **32,264 of 35,268** | **91.5%** | **212,968 of 323,438** | **65.8%** | **32,597 of 41,488** | **78.6%** |
+| **All** | **32,518 of 35,268** | **92.2%** | **212,968 of 323,438** | **65.8%** | **32,597 of 41,488** | **78.6%** |
 
 Measured on 2026-12-25 at commit [`bfebbc4f`](https://github.com/Daftscientist/margen/commit/bfebbc4fbde273d63a128b74f53430313fbc8d01), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -175,9 +175,9 @@ Replayed on 2026-12-24 at commit [`27edc868`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,096 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C096-536F0A?labelColor=181B17">
-  <img alt="1,293,243 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C293%2C243-536F0A?labelColor=181B17">
-  <img alt="counted on 2026-12-24" src="https://img.shields.io/badge/counted-2026--12--24-353C2D?labelColor=181B17">
+  <img alt="1,113 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C113-536F0A?labelColor=181B17">
+  <img alt="1,296,257 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C296%2C257-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-25" src="https://img.shields.io/badge/counted-2026--12--25-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
 

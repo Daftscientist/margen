@@ -1174,7 +1174,6 @@ fast/text/hyphenate-limit-before-after.html
 fast/text/hyphens.html
 fast/text/indic.html
 fast/text/international/001.html
-fast/text/international/002.html
 fast/text/international/003.html
 fast/text/international/arabic-justify.html
 fast/text/international/bidi-AN-after-L.html
@@ -1189,9 +1188,6 @@ fast/text/international/bidi-european-terminators.html
 fast/text/international/bidi-explicit-embedding.html
 fast/text/international/bidi-ignored-for-first-child-inline.html
 fast/text/international/bidi-layout-across-linebreak.html
-fast/text/international/bidi-linebreak-001.html
-fast/text/international/bidi-linebreak-002.html
-fast/text/international/bidi-linebreak-003.html
 fast/text/international/bidi-listbox-atsui.html
 fast/text/international/bidi-listbox.html
 fast/text/international/bidi-menulist.html
@@ -1203,7 +1199,6 @@ fast/text/international/bold-bengali.html
 fast/text/international/danda-space.html
 fast/text/international/hebrew-vowels.html
 fast/text/international/hindi-spacing.html
-fast/text/international/hindi-whitespace.html
 fast/text/international/plane2.html
 fast/text/international/rtl-white-space-pre-wrap.html
 fast/text/international/synthesized-italic-vertical-latin.html
@@ -1218,7 +1213,6 @@ fast/text/justify-ideograph-simple.html
 fast/text/justify-ideograph-vertical.html
 fast/text/justify-nbsp.html
 fast/text/justify-padding-distribution.html
-fast/text/khmer-lao-font.html
 fast/text/large-text-composed-char.html
 fast/text/letter-spacing-negative-opacity.html
 fast/text/line-breaks-after-white-space.html

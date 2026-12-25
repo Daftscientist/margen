@@ -354,13 +354,26 @@ std::pair<LayoutUnit, LayoutUnit> LineLayout::computeIntrinsicWidthConstraints()
     return { minimumContentSize, maximumContentSize };
 }
 
+// Whether there is anything in flow between the end of this formatting context and the end of the box that clamps. The last line of the clamped content
+// only gets a block ellipsis when something is left out after it.
+static bool lineClampContainerHasContentAfter(const RenderBlockFlow& rootRenderer)
+{
+    for (const RenderBox* ancestor = &rootRenderer; ancestor && !ancestor->style().maxLines().tryValue() && ancestor->style().overflowContinue() == OverflowContinue::Normal; ancestor = ancestor->parentBox()) {
+        for (auto* sibling = ancestor->nextSibling(); sibling; sibling = sibling->nextSibling()) {
+            if (sibling->isInFlow())
+                return true;
+        }
+    }
+    return false;
+}
+
 static inline std::optional<Layout::BlockLayoutState::LineClamp> lineClamp(const RenderBlockFlow& rootRenderer)
 {
     auto& layoutState = *rootRenderer.view().frameView().layoutContext().layoutState();
     if (auto legacyLineClamp = layoutState.legacyLineClamp())
         return Layout::BlockLayoutState::LineClamp { std::max(legacyLineClamp->maximumLineCount - legacyLineClamp->currentLineCount, static_cast<size_t>(0)), false, true };
     if (auto lineClamp = layoutState.lineClamp())
-        return Layout::BlockLayoutState::LineClamp { lineClamp->maximumLines, lineClamp->shouldDiscardOverflow, false };
+        return Layout::BlockLayoutState::LineClamp { lineClamp->maximumLines, lineClamp->shouldDiscardOverflow, false, lineClampContainerHasContentAfter(rootRenderer) };
     return { };
 }
 
