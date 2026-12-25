@@ -222,7 +222,7 @@ pub mod rule_type {
     pub const CONTAINER: u32 = 18;
     pub const FONT_PALETTE_VALUES: u32 = 19;
     pub const PROPERTY: u32 = 21;
-    /// A style rule with rules nested in it (CSS Nesting).
+    /// A style rule with rules nested in it, or a style rule nested in another (CSS Nesting).
     pub const STYLE_WITH_NESTING: u32 = 22;
     pub const SCOPE: u32 = 23;
     pub const STARTING_STYLE: u32 = 24;
