@@ -94,7 +94,7 @@ Exit codes: `margen-build` gives 0 when every crate built and passed its tests, 
 | Cache | How it is kept |
 |---|---|
 | Crates' compiler cache (sccache, Rust and C++) | GitHub Actions cache (`SCCACHE_GHA_ENABLED`) |
-| The same for the [other systems](#other-systems) | GitHub Actions cache: one archive per system (100 to 250 MB), restored at the start, saved at the end, older entries deleted |
+| The same for the [other systems](#other-systems) | GitHub Actions cache: one archive per system (150 to 500 MB), restored at the start, saved at the end, older entries deleted |
 | Cargo registry | GitHub Actions cache, keyed by `Cargo.lock` |
 | Crates' `target/` | Not kept: a fresh checkout's file times make Cargo rebuild the workspace crates anyway |
 | Engine build tree | Not kept: each run configures afresh |
