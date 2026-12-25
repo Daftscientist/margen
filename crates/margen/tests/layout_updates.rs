@@ -159,6 +159,10 @@ const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
     ("hyphenate-limit-lines",
         "<html lang=en><style>#t { font: 32px/1 monospace; width: 6ch; hyphens: auto; hyphenate-limit-lines: 0 }</style><div id=t>implementation</div>",
         |doc| element(doc, "#t").set_attribute("style", "hyphenate-limit-lines: no-limit").unwrap()),
+    ("the root of an @scope rule that is empty no more",
+        "<style>@scope (.a:empty) { :scope { width: 10px } } @scope (#b) to (.end:empty) { i { color: red } }</style>\
+         <div class=a id=a></div><div id=b><p class=end></p><i>x</i></div>",
+        |doc| element(doc, "#a").set_inner_html("<b></b>").unwrap()),
     ("the colour scheme of the page",
         "<body style='color: CanvasText'>",
         |doc| element(doc, "head").set_inner_html("<meta name=color-scheme content=dark>").unwrap()),
