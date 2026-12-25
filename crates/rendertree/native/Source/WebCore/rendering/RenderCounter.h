@@ -49,6 +49,10 @@ public:
     static void noteScopeChanged();
     static unsigned scopeGeneration();
 
+    // The value of a counter on an element with style containment changed, or the counter went away. The counters used inside
+    // the element can show that value, so they are updated.
+    static void enclosingCounterChanged(RenderElement&);
+
     void updateCounter();
     bool canBeSelectionLeaf() const final { return false; }
 
@@ -60,6 +64,7 @@ private:
     String originalText() const override;
 
     Ref<CSSRegisteredCounterStyle> counterStyle() const;
+    String textForNode(CounterNode&) const;
 
     Style::Content::Counter m_counter;
     SingleThreadWeakPtr<CounterNode> m_counterNode;

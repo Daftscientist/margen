@@ -4,11 +4,11 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 16 (16 WPT reftests); the list is [tests/css-containment.txt](tests/css-containment.txt) |
+| Tests in this group | 16 (16 WPT reftests) when it was opened; 2 left in [tests/css-containment.txt](tests/css-containment.txt) |
 | First goal (stage) | style |
 | Crates | `stylecompose`, `rendertree` |
 | Effort estimate | 2 days |
-| How sure the cause is | probable (tests and rendered pages read; the engine code was not followed to the line) |
+| How sure the cause is | checked (tests, rendered pages and engine code read) |
 
 ### Cause
 
@@ -20,6 +20,25 @@ Examples: `css/css-contain/contain-layout-baseline-006.html`, `css/css-contain/c
 
 1. Keep the scope of a contained counter at the element, not its first child.
 2. Then take the other ten one by one.
+
+### Result (`gap-css-f`, 2026-12-24)
+
+13 of 16 pass.
+
+The cause of the counter tests was not quite right, and the others had causes of their own.
+
+- **Counters** (6 tests): an element with style containment starts a scope of its own for what is counted inside it, but the counter around it can still be seen there. It is the value as long as nothing inside has counted, and the outer level of `counters()`.
+- **`content-visibility: auto`** (3 tests): the engine never looked which of these elements are near the viewport, so their contents stayed hidden for ever. The test programs do now, when a page has settled. A page that is built again after its web fonts have arrived hides the contents first; their style said that they were shown and their boxes that they were not, and they got no layout.
+- **`will-change`** (3 tests): `filter` and `backdrop-filter` make an inline element a containing block; `z-index` makes a stacking context only on a box that it applies to.
+- **`contain-size-scrollbars-003`**: the baseline of a flexbox or grid that scrolls stays inside its border box.
+
+What is left:
+
+| Test | Cause |
+|---|---|
+| `contain-layout-baseline-006` | The boxes are the same; the reference is one text and the test is three. Moved to group 44 ([text that begins on another fraction of a pixel](wpt-ref-subpixel-text-offset.md)) |
+| `contain-size-flexbox-002` | The page is written for scrollbars that take at least 14 pixels of room. The engine's take none |
+| `contain-layout-select-001.tentative` | The page shows a `<button>` and a `<select>`, the reference two buttons. The engine's style sheet gives a `<select>` rounded corners and a white background, also with `appearance: none`, so the pages cannot be the same. The two also stand at different heights, which is a real difference: with layout containment the `<select>` stands on the line with its margin box, and the `<button>` with its content box (KI-90 in [KNOWN-ISSUES.md](../../KNOWN-ISSUES.md)) |
 
 ### Done when
 

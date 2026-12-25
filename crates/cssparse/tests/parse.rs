@@ -635,3 +635,22 @@ fn size_is_a_shorthand_of_width_and_height() {
     assert_rejects("size", &["a4", "portrait", "a4 landscape", "10px 20px 30px"]);
     assert_rejects("page-size", &["10px", "a4"]);
 }
+
+#[test]
+fn a_counter_takes_a_symbols_function_as_its_style() {
+    assert_round_trips("content", &[r#"counter(item, symbols("a" "b"))"#, r#"counters(item, ".", symbols(cyclic "a"))"#]);
+    // `symbolic` is the default type and is left out.
+    assert_serializes("content", &[(r#"counter(item, symbols(symbolic "a"))"#, r#"counter(item, symbols("a"))"#)]);
+    assert_rejects("content", &["counter(item, symbols())", r#"counter(item, symbols(numeric "a"))"#]);
+}
+
+#[test]
+fn offset_path_takes_a_box_beside_a_url() {
+    // css/motion/parsing/offset-path-parsing-valid.html
+    assert_round_trips("offset-path", &[r##"url("#path")"##, r##"url("#path") padding-box"##]);
+    assert_serializes(
+        "offset-path",
+        &[(r##"padding-box url("#path")"##, r##"url("#path") padding-box"##), (r##"url("#path") border-box"##, r##"url("#path")"##)],
+    );
+    assert_rejects("offset-path", &[r##"url("#a") url("#b")"##, r##"url("#a") ray(45deg)"##, r##"url("#a") padding-box content-box"##]);
+}

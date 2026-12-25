@@ -3629,6 +3629,16 @@ static bool isKeywordValidForFontFaceFontFeatureSettings(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForFontFaceFontVariationSettings(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueNormal:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForFontFaceFontWeight(CSSValueID keyword)
 {
     switch (keyword) {
@@ -8634,6 +8644,22 @@ static RefPtr<CSSValue> consumeCounterStyleSymbols(CSSParserTokenRange& range, C
             return consumeCustomIdent(range, state);
         };
         return consumeListSeparatedBy<' ', ListBounds::minimumOf(1), ListOptimization::None, CSSValueList>(range, consumeRepeatedTerm, state);
+    };
+    return consumeUnboundedRepetition(range, state);
+}
+
+static RefPtr<CSSValue> consumeFontFaceFontVariationSettings(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // normal
+    if (auto result = consumeIdent(range, isKeywordValidForFontFaceFontVariationSettings))
+        return result;
+    // <variation-tag-value>#@(no-single-item-opt)
+    auto consumeUnboundedRepetition = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeRepeatedTerm = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+            // <variation-tag-value>
+            return consumeVariationTagValue(range, state);
+        };
+        return consumeListSeparatedBy<',', ListBounds::minimumOf(1), ListOptimization::None, CSSValueList>(range, consumeRepeatedTerm, state);
     };
     return consumeUnboundedRepetition(range, state);
 }
@@ -14329,6 +14355,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseFontFaceDescriptor(CSSParserTokenRange
         return CSSPropertyParsing::consumeFontFaceFontFeatureSettings(range, state);
     case CSSPropertyID::CSSPropertyFontStyle:
         return consumeFontFaceFontStyle(range, state);
+    case CSSPropertyID::CSSPropertyFontVariationSettings:
+        return consumeFontFaceFontVariationSettings(range, state);
     case CSSPropertyID::CSSPropertyFontWeight:
         return CSSPropertyParsing::consumeFontFaceFontWeight(range, state);
     case CSSPropertyID::CSSPropertyFontWidth:
@@ -14357,6 +14385,8 @@ bool CSSPropertyParsing::isKeywordValidForFontFaceDescriptor(CSSPropertyID id, C
         return isKeywordValidForFontFaceFontDisplay(keyword);
     case CSSPropertyID::CSSPropertyFontFeatureSettings:
         return isKeywordValidForFontFaceFontFeatureSettings(keyword);
+    case CSSPropertyID::CSSPropertyFontVariationSettings:
+        return isKeywordValidForFontFaceFontVariationSettings(keyword);
     case CSSPropertyID::CSSPropertyFontWeight:
         return isKeywordValidForFontFaceFontWeight(keyword);
     case CSSPropertyID::CSSPropertyFontWidth:
@@ -14375,6 +14405,7 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleFontFaceDescriptor(CSSProperty
     case CSSPropertyID::CSSPropertyDescentOverride:
     case CSSPropertyID::CSSPropertyFontDisplay:
     case CSSPropertyID::CSSPropertyFontFeatureSettings:
+    case CSSPropertyID::CSSPropertyFontVariationSettings:
     case CSSPropertyID::CSSPropertyFontWeight:
     case CSSPropertyID::CSSPropertyFontWidth:
     case CSSPropertyID::CSSPropertyLineGapOverride:

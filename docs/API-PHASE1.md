@@ -45,6 +45,7 @@ Pickers open from user activation (a click on the control, or the keyboard) and 
 ## Page operations
 
 - `loadHTML(content, baseURL, mime)`: replaces the document. `mime` is `text/html` (default), `application/xhtml+xml` or `image/svg+xml`. Quirks mode is not used. Waits for subresources the document refers to (images, stylesheets, fonts), up to 5 s per round.
+- `loadBytes(bytes, baseURL, mime)`: the same for the bytes of a file, decoded as a browser decodes a page: by the byte order mark, else the encoding that a `<meta>` tag names, else windows-1252. `loadHTML` takes HTML as UTF-8 text, whatever encoding a `<meta>` tag in it names.
 - `setViewport(w, h, dpr)`: CSS pixel size and device pixel ratio. Triggers a relayout on the next `layout()` or `paint()`.
 - `setMediaFeatures({colorScheme, reducedMotion, mediaType})`: `prefers-color-scheme`, `prefers-reduced-motion`, and the media type that `@media screen` or `@media print` matches. Takes effect at once.
 - `layout()`: forces style and layout to be current.

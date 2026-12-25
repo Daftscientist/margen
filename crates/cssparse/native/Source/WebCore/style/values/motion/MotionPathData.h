@@ -27,6 +27,8 @@
 
 #include <WebCore/FloatPoint.h>
 #include <WebCore/FloatRoundedRect.h>
+#include <WebCore/Path.h>
+#include <optional>
 
 namespace WebCore {
 
@@ -36,6 +38,8 @@ struct MotionPathData {
     FloatRoundedRect containingBlockBoundingRect;
     FloatPoint offsetFromContainingBlock;
     FloatPoint usedStartingPosition;
+    // The path of offset-path: url(), relative to the position of the renderer.
+    std::optional<Path> referencePath;
 
     FloatPoint NODELETE currentOffset() const;
     FloatRoundedRect NODELETE offsetRect() const;

@@ -442,6 +442,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ComputedStyleHandle.h
     dom/ContainerNode.h
     dom/ContainerNodeInlines.h
+    dom/ContentVisibilityDocumentState.h
     dom/ContextDestructionObserver.h
     dom/ContextDestructionObserverInlines.h
     dom/CrossOriginAccessControl.h

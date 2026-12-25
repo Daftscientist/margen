@@ -35,6 +35,8 @@
 #if USE(SKIA)
 
 #include "FontBackend.h"
+#include "FontTaggedSettings.h"
+#include <algorithm>
 
 namespace WebCore {
 
@@ -71,10 +73,21 @@ void Font::platformInit()
         return;
 
     auto metrics = face->metrics();
+    auto& metricsOverride = m_platformData.metadata().metricsOverride;
+    if (metricsOverride.ascent)
+        metrics.ascent = *metricsOverride.ascent * m_platformData.size();
+    if (metricsOverride.descent)
+        metrics.descent = *metricsOverride.descent * m_platformData.size();
+    if (metricsOverride.lineGap)
+        metrics.lineGap = *metricsOverride.lineGap * m_platformData.size();
     m_fontMetrics.setAscent(metrics.ascent);
     m_fontMetrics.setDescent(metrics.descent);
     m_fontMetrics.setLineGap(metrics.lineGap);
-    m_fontMetrics.setLineSpacing(lroundf(metrics.ascent) + lroundf(metrics.descent) + lroundf(metrics.lineGap));
+    // The sum of the metrics that a page sets is rounded once: 12.5% twice and 25% make half the font size, not a pixel more.
+    if (metricsOverride.isEmpty())
+        m_fontMetrics.setLineSpacing(lroundf(metrics.ascent) + lroundf(metrics.descent) + lroundf(metrics.lineGap));
+    else
+        m_fontMetrics.setLineSpacing(lroundf(metrics.ascent + metrics.descent + metrics.lineGap));
     m_fontMetrics.setCapHeight(metrics.capHeight);
     if (metrics.underlinePosition)
         m_fontMetrics.setUnderlinePosition(*metrics.underlinePosition);
@@ -121,14 +134,51 @@ void Font::determinePitch()
     m_treatAsFixedPitch = m_platformData.isFixedPitch();
 }
 
+bool Font::supportsSubstitution(SupportsFeature& support, std::initializer_list<FontTag> features) const
+{
+    if (support == SupportsFeature::Unknown) {
+        auto* face = m_platformData.face();
+        bool supportsAll = face && std::ranges::all_of(features, [&](auto& feature) {
+            return face->hasSubstitutionFeature(feature);
+        });
+        support = supportsAll ? SupportsFeature::Yes : SupportsFeature::No;
+    }
+    return support == SupportsFeature::Yes;
+}
+
+bool Font::supportsSmallCaps() const
+{
+    return supportsSubstitution(m_supportsSmallCaps, { fontFeatureTag("smcp") });
+}
+
+bool Font::supportsAllSmallCaps() const
+{
+    return supportsSubstitution(m_supportsAllSmallCaps, { fontFeatureTag("smcp"), fontFeatureTag("c2sc") });
+}
+
+bool Font::supportsPetiteCaps() const
+{
+    return supportsSubstitution(m_supportsPetiteCaps, { fontFeatureTag("pcap") });
+}
+
+bool Font::supportsAllPetiteCaps() const
+{
+    return supportsSubstitution(m_supportsAllPetiteCaps, { fontFeatureTag("pcap"), fontFeatureTag("c2pc") });
+}
+
 bool Font::variantCapsSupportedForSynthesis(FontVariantCaps fontVariantCaps) const
 {
+    // The upstream Skia port answers that no font has capitals of its own, so it scales capital letters even for a font
+    // with real small capitals. This asks the font, as WebKit does with Core Text (FontCoreText.cpp).
     switch (fontVariantCaps) {
     case FontVariantCaps::Small:
+        return supportsSmallCaps();
     case FontVariantCaps::Petite:
+        return supportsPetiteCaps();
     case FontVariantCaps::AllSmall:
+        return supportsAllSmallCaps();
     case FontVariantCaps::AllPetite:
-        return false;
+        return supportsAllPetiteCaps();
     default:
         // Synthesis only supports the variant-caps values listed above.
         return true;

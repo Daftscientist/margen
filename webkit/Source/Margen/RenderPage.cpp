@@ -41,7 +41,7 @@ Engine& toolEngine()
     return *engine;
 }
 
-bool renderDocument(const std::string& utf8Content, const std::string& mimeType, const std::string& url,
+bool renderDocument(const std::string& content, const std::string& mimeType, const std::string& url,
     int width, int height, Bitmap& out, std::string& error)
 {
     static unsigned counter = 0;
@@ -56,7 +56,7 @@ bool renderDocument(const std::string& utf8Content, const std::string& mimeType,
     page->setForceStandardsMode(false);
     // Non-interactive render: transient overlay scrollbars must not depend on how long loading took.
     page->setOverlayScrollbarsHidden(true);
-    if (!page->loadHTML(utf8Content, url, mimeType)) {
+    if (!page->loadBytes(content, url, mimeType)) {
         error = "cannot load document";
         return false;
     }

@@ -32,6 +32,7 @@
 #include "HTMLOListElement.h"
 #include "NodeRendererInlines.h"
 #include "RenderChildIterator.h"
+#include "RenderDescendantIterator.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderListItem.h"
@@ -240,6 +241,7 @@ static std::optional<CounterPlan> planCounter(RenderElement& renderer, const Ato
     auto directives = style.usedCounterDirectives().map.get(identifier);
 
     CounterPlan plan;
+    plan.hasDirective = true;
     bool hasReset = directives.resetValue.has_value();
     int resetValue = directives.resetValue.value_or(0);
     if (hasReset) {
@@ -569,12 +571,49 @@ ASCIILiteral RenderCounter::renderName() const
     return "RenderCounter"_s;
 }
 
-String RenderCounter::originalText() const
+// Whether something counted before this node, or at it, in its counter tree. If not, the counter is only used so far.
+static bool isInstantiated(const CounterNode& counterNode)
 {
-    if (!m_counterNode)
-        return emptyString();
+    for (RefPtr node = &counterNode; node; node = node->parent()) {
+        for (RefPtr current = node; current; current = current->previousSibling()) {
+            if (current->hasDirective())
+                return true;
+        }
+    }
+    return false;
+}
 
-    RefPtr counterNode = m_counterNode.get();
+// The root of a counter tree inside an element with style containment does not have the counter around the element as its
+// parent, because nothing inside the element may change that counter. The counter around it is still in scope there: it is
+// the counter's value where nothing inside the element has counted yet, and the outer level of counters().
+// https://drafts.csswg.org/css-contain-2/#containment-style
+static CounterNode* enclosingCounterNode(CounterNode& root, const AtomString& identifier)
+{
+    ASSERT(!root.parent());
+    for (auto* ancestor = root.owner().parent(); ancestor; ancestor = ancestor->parent()) {
+        if (!ancestor->shouldApplyStyleContainment())
+            continue;
+        auto* counterNode = makeCounterNode(*ancestor, identifier, true);
+        if (isInstantiated(*counterNode)) {
+            calculateStartsOfReversedCounters(*counterNode, identifier);
+            return counterNode;
+        }
+    }
+    return nullptr;
+}
+
+String RenderCounter::textForNode(CounterNode& node) const
+{
+    auto& identifier = m_counter.identifier.value;
+    RefPtr counterNode = &node;
+    if (!isInstantiated(node)) {
+        RefPtr root = &node;
+        while (RefPtr parent = root->parent())
+            root = parent;
+        if (RefPtr enclosingNode = enclosingCounterNode(*root, identifier))
+            return textForNode(*enclosingNode);
+    }
+
     int value = counterNode->actsAsReset() ? counterNode->value() : counterNode->countInParent();
 
     auto counterText = [&](int value) {
@@ -588,9 +627,33 @@ String RenderCounter::originalText() const
             text = makeString(counterText(counterNode->countInParent()), m_counter.separator.value, text);
             counterNode = parent;
         }
+        if (RefPtr enclosingNode = enclosingCounterNode(*counterNode, identifier))
+            text = makeString(textForNode(*enclosingNode), m_counter.separator.value, text);
     }
 
     return text;
+}
+
+String RenderCounter::originalText() const
+{
+    if (RefPtr counterNode = m_counterNode.get())
+        return textForNode(*counterNode);
+    return emptyString();
+}
+
+void RenderCounter::enclosingCounterChanged(RenderElement& owner)
+{
+    if (!owner.shouldApplyStyleContainment() || owner.renderTreeBeingDestroyed())
+        return;
+    for (auto& text : descendantsOfType<RenderText>(owner)) {
+        CheckedPtr counter = dynamicDowncast<RenderCounter>(text);
+        if (!counter)
+            continue;
+        if (RefPtr counterNode = counter->m_counterNode.get()) {
+            counterNode->removeRenderer(*counter);
+            counter->view().addCounterNeedingUpdate(*counter);
+        }
+    }
 }
 
 void RenderCounter::updateCounter()
@@ -632,9 +695,11 @@ static void destroyCounterNodeWithoutMapRemoval(const AtomString& identifier, Co
         auto& ownerCounterMap = *counterMaps().find(child->owner())->value;
         ASSERT(ownerCounterMap.get(identifier) == child);
         ownerCounterMap.remove(identifier);
+        RenderCounter::enclosingCounterChanged(child->owner());
     }
     if (RefPtr parent = node.parent())
         parent->removeChild(node);
+    RenderCounter::enclosingCounterChanged(node.owner());
 }
 
 void RenderCounter::destroyCounterNodes(RenderElement& owner)

@@ -4,11 +4,11 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 13 (13 WPT reftests); the list is [tests/css-font-palette.txt](tests/css-font-palette.txt) |
+| Tests in this group | 13 (13 WPT reftests) when it was opened; none left in [tests/css-font-palette.txt](tests/css-font-palette.txt) |
 | First goal (stage) | style |
 | Crates | `fontcore`, `cssstyle` |
 | Effort estimate | 1 day |
-| How sure the cause is | probable (tests and rendered pages read; the engine code was not followed to the line) |
+| How sure the cause is | checked (tests, rendered pages and engine code read) |
 | Related groups | 8 in the [conformance gap list](../conformance-gaps.md) |
 
 ### Cause
@@ -21,6 +21,18 @@ Examples: `css/css-fonts/font-palette-13.html`, `css/css-fonts/font-palette-3.ht
 
 1. Read the palette flags of the CPAL table for `light` and `dark`.
 2. Check that `@font-palette-values` reaches the font when the palette is not the first.
+
+### Result (`gap-css-f`, 2026-12-24)
+
+All 13 pass.
+
+The palette never reached the font file. Now:
+
+- `font-palette: light` and `dark`, and the same words in `base-palette`, take the first palette that the font marks for a light or a dark background.
+- `base-palette` with a number and `override-colors` are applied, also for a font of the system, and a colour can be made from others (`color-mix()`, `lch(from …)`).
+- `palette-mix()` is painted: each colour of the font file is mixed as `color-mix()` does it ([group 8](css-palette-mix.md)).
+
+The table of palettes comes from the font file, so every read is checked against its size.
 
 ### Done when
 

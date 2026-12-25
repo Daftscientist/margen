@@ -14445,6 +14445,19 @@
                     "url": "https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-feature-settings"
                 }
             },
+            "font-variation-settings": {
+                "values": [
+                    "normal"
+                ],
+                "codegen-properties": {
+                    "enable-if": "ENABLE_VARIATION_FONTS",
+                    "parser-grammar": "normal | <variation-tag-value>#@(no-single-item-opt)"
+                },
+                "specification": {
+                    "category": "css-fonts-4",
+                    "url": "https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-variation-settings"
+                }
+            },
             "font-width": {
                 "values": [
                     {

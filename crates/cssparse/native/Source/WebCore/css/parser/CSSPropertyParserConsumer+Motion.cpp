@@ -142,21 +142,24 @@ RefPtr<CSSValue> consumeOffsetPath(CSSParserTokenRange& range, CSS::PropertyPars
     if (range.peek().id() == CSSValueNone)
         return consumeIdent(range);
 
-    // FIXME: It should be possible to consume both a <url> and <coord-box>.
-    if (auto url = consumeURL(range, state, { }))
-        return url;
-
+    RefPtr<CSSValue> url;
     RefPtr<CSSValue> shapeOrRay;
     RefPtr<CSSValue> box;
 
+    auto consumeReference = [&]() -> bool {
+        if (url || shapeOrRay)
+            return false;
+        url = consumeURL(range, state, { });
+        return !!url;
+    };
     auto consumeRay = [&]() -> bool {
-        if (shapeOrRay)
+        if (url || shapeOrRay)
             return false;
         shapeOrRay = consumeRayFunction(range, state);
         return !!shapeOrRay;
     };
     auto consumeShape = [&]() -> bool {
-        if (shapeOrRay)
+        if (url || shapeOrRay)
             return false;
         shapeOrRay = consumeBasicShape(range, state, BasicShapeParsingOptions::RejectPathFunctionFillRule);
         return !!shapeOrRay;
@@ -171,10 +174,16 @@ RefPtr<CSSValue> consumeOffsetPath(CSSParserTokenRange& range, CSS::PropertyPars
     };
 
     while (!range.atEnd()) {
-        if (consumeRay() || consumeShape() || consumeBox())
+        if (consumeReference() || consumeRay() || consumeShape() || consumeBox())
             continue;
         break;
     }
+
+    // A <url> alone is not a list.
+    if (url && (!box || isValueID(box, CSSValueBorderBox)))
+        return url;
+    if (url)
+        return CSSValueList::createSpaceSeparated(url.releaseNonNull(), box.releaseNonNull());
 
     bool hasShapeOrRay = !!shapeOrRay;
 

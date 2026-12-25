@@ -35,7 +35,7 @@ Examples: `css/filter-effects/backdrop-filter-3d-transform-perspective.html`, `c
 
 ### Result (`gap-paint-2`, 2026-12-24)
 
-38 of 41 pass with the package's changes outside its paths, 37 without them.
+38 of 41 pass.
 
 The cause was right. The painter copies what is behind the element, filters it and draws it below the element; a display list records two drawing calls for that ([DECISIONS.md](../../DECISIONS.md), "`backdrop-filter` without a compositor"). It works in the pixel painter and in the display list.
 

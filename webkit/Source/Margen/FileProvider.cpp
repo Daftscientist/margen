@@ -5,8 +5,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <system_error>
 
 namespace Margen {
 
@@ -120,6 +122,10 @@ ResourceProviderFunction makeFileProvider(const std::string& root, const std::st
             return false;
         path = percentDecode(path);
 
+        // A directory opens like a file, and then throws when it is read.
+        std::error_code error;
+        if (!std::filesystem::is_regular_file(path, error))
+            return false;
         std::ifstream file(path, std::ios::binary);
         if (!file)
             return false;

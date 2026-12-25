@@ -249,7 +249,8 @@ static bool isSystemUIFamilyFont(const String& family)
         || family == "-webkit-system-ui"_s
         || family == "system-font"_s
         || family == "system-ui"_s
-        || family == "ui-sans-serif"_s;
+        || family == "ui-sans-serif"_s
+        || family == "ui-rounded"_s;
 }
 #endif
 
@@ -259,6 +260,13 @@ static String getFamilyNameStringFromFamily(const String& family)
     if (isSystemUIFamilyFont(family))
         return SystemSettings::singleton().defaultSystemFont();
 #endif
+
+    // https://drafts.csswg.org/css-fonts-4/#ui-serif-def and the next two. No desktop has a setting for these user
+    // interface fonts, so they are the plain generic families; ui-rounded, above, is the system font.
+    if (family == "ui-serif"_s)
+        return "serif"_s;
+    if (family == "ui-monospace"_s)
+        return "monospace"_s;
 
     // If we're creating a fallback font (e.g. "-webkit-monospace"), convert the name into
     // the generic name (like "monospace") that fontconfig, and the font set, understand.
@@ -438,6 +446,51 @@ static bool hasFamilyName(const SkTypeface& typeface, ASCIILiteral family)
     return name.equals(family.characters());
 }
 
+// How far a weight is down the order that CSS tries the weights of a family in for a desired weight: 0 is the desired weight.
+// https://drafts.csswg.org/css-fonts-4/#font-style-matching
+static int cssWeightDistance(int weight, int desiredWeight)
+{
+    constexpr int secondChoice = 1000;
+    constexpr int thirdChoice = 2000;
+    if (desiredWeight >= 400 && desiredWeight <= 500) {
+        if (weight >= desiredWeight && weight <= 500)
+            return weight - desiredWeight;
+        return weight < desiredWeight ? secondChoice + desiredWeight - weight : thirdChoice + weight - desiredWeight;
+    }
+    if (desiredWeight < 400)
+        return weight <= desiredWeight ? desiredWeight - weight : secondChoice + weight - desiredWeight;
+    return weight >= desiredWeight ? weight - desiredWeight : secondChoice + desiredWeight - weight;
+}
+
+// The font managers answer with the face of the nearest weight, which is not always the face that CSS chooses: for 300, a
+// family of 100 and 400 has to answer with 100. Returns the face for CSS's choice among the weights that the family has in the
+// width and slant of the given face.
+static sk_sp<SkTypeface> typefaceWithCSSWeight(SkFontMgr& fontManager, sk_sp<SkTypeface>&& typeface, int desiredWeight)
+{
+    auto style = typeface->fontStyle();
+    if (style.weight() == desiredWeight)
+        return WTF::move(typeface);
+
+    SkString familyName;
+    typeface->getFamilyName(&familyName);
+    auto styles = fontManager.matchFamily(familyName.c_str());
+    if (!styles)
+        return WTF::move(typeface);
+
+    int bestWeight = style.weight();
+    for (int i = 0; i < styles->count(); ++i) {
+        SkFontStyle candidate;
+        styles->getStyle(i, &candidate, nullptr);
+        if (candidate.width() == style.width() && candidate.slant() == style.slant() && cssWeightDistance(candidate.weight(), desiredWeight) < cssWeightDistance(bestWeight, desiredWeight))
+            bestWeight = candidate.weight();
+    }
+    if (bestWeight == style.weight())
+        return WTF::move(typeface);
+    if (auto betterTypeface = fontManager.matchFamilyStyle(familyName.c_str(), SkFontStyle(bestWeight, style.width(), style.slant())))
+        return betterTypeface;
+    return WTF::move(typeface);
+}
+
 std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const FontDescription& fontDescription, const AtomString& family, const FontCreationContext& fontCreationContext, OptionSet<FontLookupOptions> options)
 {
     if (isUnsupportedFamilyFont(family))
@@ -458,6 +511,8 @@ std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const Font
     if (!typeface)
         return std::nullopt;
 
+    typeface = typefaceWithCSSWeight(fontManager(), WTF::move(typeface), skFontStyle.weight());
+
     // Only the default serif gets the metrics of Times. A page that names the family, and another face that answers
     // `serif` (a host's own fonts), keep the metrics of the font file.
     auto verticalMetrics = isGenericSerif && hasFamilyName(*typeface, defaultSerifFamily) ? VerticalMetrics::Times : VerticalMetrics::Font;
@@ -466,6 +521,11 @@ std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const Font
     auto features = computeFeatures(fontDescription, fontCreationContext);
     auto [syntheticBold, syntheticOblique] = computeSynthesisProperties(*typeface, fontDescription, options);
     auto metadata = skiaFontMetadata(size, fontDescription, syntheticBold, syntheticOblique);
+    metadata.metricsOverride = fontCreationContext.metricsOverride();
+    if (auto palette = skiaFontPalette(*typeface, fontDescription, fontCreationContext); !palette.isDefault()) {
+        if (auto typefaceWithPalette = typeface->makeClone(SkFontArguments().setPalette(palette.arguments())))
+            typeface = WTF::move(typefaceWithPalette);
+    }
     return FontPlatformData(SkiaFontFace::create(WTF::move(typeface), metadata, WTF::move(features), verticalMetrics), metadata);
 }
 
