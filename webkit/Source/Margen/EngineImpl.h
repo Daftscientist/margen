@@ -55,6 +55,8 @@ struct Page::Impl final : public ClientHost {
 
     // Creates a fresh WebCore page, frame and view; every loadHTML starts from one.
     bool createWebCorePage(std::string& error);
+    // Creates a fresh page with an open, empty document; its content goes to the loader's writer. Null when it cannot.
+    RefPtr<WebCore::DocumentLoader> beginDocument(const std::string& baseURL, const std::string& mimeType);
     // Waits for subresources the document refers to, then brings style and layout up to date.
     void settleAndLayout();
 

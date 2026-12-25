@@ -14,8 +14,8 @@ namespace Margen {
 Engine& toolEngine();
 
 // Renders a document at width x height (device pixel ratio 1). mimeType is "text/html",
-// "application/xhtml+xml" or "image/svg+xml".
-bool renderDocument(const std::string& utf8Content, const std::string& mimeType, const std::string& url,
+// "application/xhtml+xml" or "image/svg+xml". content holds the bytes of the file (Page::loadBytes).
+bool renderDocument(const std::string& content, const std::string& mimeType, const std::string& url,
     int width, int height, Bitmap& out, std::string& error);
 
 } // namespace Margen

@@ -234,12 +234,14 @@ public:
 #if PLATFORM(IOS_FAMILY)
     bool shouldNotBeUsedForArabic() const { return m_shouldNotBeUsedForArabic; };
 #endif
-#if USE(CORE_TEXT)
-    CTFontRef ctFont() const { return m_platformData.ctFont(); }
+#if USE(CORE_TEXT) || USE(SKIA)
     bool supportsSmallCaps() const;
     bool supportsAllSmallCaps() const;
     bool supportsPetiteCaps() const;
     bool supportsAllPetiteCaps() const;
+#endif
+#if USE(CORE_TEXT)
+    CTFontRef ctFont() const { return m_platformData.ctFont(); }
     bool supportsOpenTypeAlternateHalfWidths() const;
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
     MultiRepresentationHEICMetrics metricsForMultiRepresentationHEIC() const;
@@ -385,10 +387,7 @@ private:
 #endif
     EmojiType m_emojiType { NoEmojiGlyphs { } };
 
-#if PLATFORM(COCOA)
-    mutable std::optional<PAL::OTSVGTable> m_otSVGTable;
-    mutable std::optional<ComplexColorFormatGlyphs> m_glyphsWithComplexColorFormat; // SVG and sbix
-
+#if USE(CORE_TEXT) || USE(SKIA)
     enum class SupportsFeature : uint8_t {
         No,
         Yes,
@@ -398,6 +397,14 @@ private:
     mutable SupportsFeature m_supportsAllSmallCaps { SupportsFeature::Unknown };
     mutable SupportsFeature m_supportsPetiteCaps { SupportsFeature::Unknown };
     mutable SupportsFeature m_supportsAllPetiteCaps { SupportsFeature::Unknown };
+#endif
+#if USE(SKIA)
+    bool supportsSubstitution(SupportsFeature&, std::initializer_list<FontTag> features) const;
+#endif
+
+#if PLATFORM(COCOA)
+    mutable std::optional<PAL::OTSVGTable> m_otSVGTable;
+    mutable std::optional<ComplexColorFormatGlyphs> m_glyphsWithComplexColorFormat; // SVG and sbix
     mutable SupportsFeature m_supportsOpenTypeAlternateHalfWidths { SupportsFeature::Unknown };
 #endif
 

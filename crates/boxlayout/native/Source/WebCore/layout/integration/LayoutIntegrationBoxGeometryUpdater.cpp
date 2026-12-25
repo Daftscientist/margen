@@ -467,8 +467,14 @@ static std::optional<LayoutUnit> baselineForBox(const RenderBox& renderBox)
         return lastInflowBoxBaseline(downcast<RenderBlock>(renderBox));
     }
 
-    if (isAnyOf<RenderFlexibleBox, RenderGrid>(renderBox))
-        return renderBox.firstLineBaseline();
+    if (isAnyOf<RenderFlexibleBox, RenderGrid>(renderBox)) {
+        auto baseline = renderBox.firstLineBaseline();
+        // The baseline of content that overflows a scroll container is clamped to the container's border edge.
+        // https://drafts.csswg.org/css-align-3/#baseline-export
+        if (baseline && renderBox.style().overflowX() != Overflow::Visible && renderBox.style().overflowX() != Overflow::Clip)
+            return std::clamp(*baseline, 0_lu, std::max(0_lu, writingMode.isHorizontal() ? borderBoxBottom : renderBox.borderBoxWidth()));
+        return baseline;
+    }
 
     if (renderBox.isFieldset()) {
         // Note that <fieldset> may simply be a flex/grid box (a non-RenderBlockFlow RenderBlock) and already handled above.

@@ -2427,3 +2427,29 @@ Package stylecompose-2; decided by the worker.
 - Extending the layout core's flex and grid formatting contexts so that the document-only layout covers them. Rejected: it would be a second implementation next to the one that passes the tests today.
 - Registering the engine's process-wide installer in the crates. Rejected for the reason above, and because it installs painting and compositing too.
 - Replacing the document-only layout now. Not done: `boxpaint`'s example and the `Window` use it. It can go when both read a `TreeLayout`.
+
+## 2026-12-24: Every generic font family has a font, long counter numbers, and what else the groups on fonts, counters and containment settled (gap-css-f)
+
+**Problem.** Eight groups of web-platform-tests failed for many small causes: fonts, counter styles, `contain: style`, `content-visibility`, `offset-path`, and two faults of the test programs. Most needed a repair, some a choice. These are the choices.
+
+**Decision.**
+
+- **A generic family always gives a font.** `cursive` and `fantasy` gave none when the font that the settings name is not installed, and the next family of the list was used. Now the engine asks for the font of the settings, then for the font the system has for the family, then for the standard font. CSS Fonts 4 asks for this.
+- **`ui-serif` and `ui-monospace` are `serif` and `monospace`; `ui-rounded` is the system font.** No desktop has a setting for any of the three.
+- **`system-ui` follows the language of the page.** The user interface font of a system is one family made of several files, and the file it names has the Latin letters. A page in a language with another script gets the font of that script after it.
+- **Long counter numbers go as far as a counter does.** A counter is a 32-bit integer, so the Chinese, Japanese and Korean styles write up to 2,147,483,647, in groups of four digits. Hebrew ends at 999,999, where its rule for thousands would have to be used twice. Five tests that count to 10<sup>16</sup> stay as they are: a wider counter would touch every counter on every page for numbers nobody writes.
+- **The disclosure triangles stay WebKit's.** A test wants the small ones, which the draft names, and a LayoutTest of WebKit has positions that only the large ones give.
+- **Metrics that a page sets are rounded once, as a sum.** The engine rounds ascent, descent and line gap each, which made half a font size a pixel too tall. Metrics of the font file are rounded as before.
+- **Upright text in vertical lines asks for vertical forms and vertical kerning itself.** HarfBuzz turns them on only for text that it shapes vertically, and the engine shapes it horizontally and turns the glyphs. `font-feature-settings` still wins.
+- **Palettes are mixed where the font file is read.** `palette-mix()` needs the palettes of the file, which the style does not have. The style hands down the rules that the mix names, and the font backend mixes the colours as `color-mix()` does. It reads the palette table itself, with every read checked, because Skia does not give it out.
+- **A box on a path turns with the curve itself.** Path lengths are measured on short straight pieces, and `offset-rotate: auto` used the direction of the piece. SVG's own uses (`getPointAtLength()`, text on a path) keep that direction, so nothing moves there.
+- **`calc()` in a descriptor resolves against initial values.** An `@font-face` or `@counter-style` rule has no element, so `1em` is 16 pixels there. The viewport and container units need a document and are 0.
+- **The test programs do what a browser's rendering update does for `content-visibility: auto`:** when a page has settled, elements near the viewport are shown. Without it they stayed empty for ever.
+- **The test programs take the bytes of a page** (`Page::loadBytes()`) and let the document find the encoding, as a browser does.
+
+**Alternatives.**
+
+- Adding fonts for the pages that no test font covers. Rejected for now: seven tests need one, among them for Tibetan, for emoji without colours and for a second serif, and every checkout would carry the files.
+- Changing `PathTraversalState::normalAngle()` for everybody. Rejected: it moves glyphs in SVG text on a path, and WebKit's expected results hold the old positions.
+
+**Result.** 99 more web-platform-tests pass (32,165 to 32,264 of 35,268). The eight groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
