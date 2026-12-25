@@ -218,3 +218,17 @@ pub fn differs_in_count(shorter: &Function, longest: &Function) -> bool {
 pub fn needs_document_of_event(f: &Function) -> bool {
     f.explicit_document && !f.is_static && f.kind == FnKind::Getter
 }
+
+/// Operations that return an object and never run a callback of the program (a listener, a node filter).
+const SILENT: &[&str] = &[
+    "cloneNode", "closest", "createAttribute", "createComment", "createDocumentFragment", "createElement", "createElementNS", "createTextNode",
+    "getAttributeNode", "getElementById", "getElementsByClassName", "getElementsByName", "getElementsByTagName", "getElementsByTagNameNS", "getNamedItem",
+    "getRootNode", "item", "namedItem", "querySelector", "querySelectorAll",
+];
+
+/// Whether `f` never runs a callback of the program. A callback runs on the thread that made the call, except in a job on the
+/// engine's thread (docs/BINDINGS.md, section 18), so only such a function may be called inside a job that the bindings
+/// make: they do, to learn the class of the object it returns in the same hand-over. Reading an attribute runs none.
+pub fn runs_no_callback(f: &Function) -> bool {
+    f.kind == FnKind::Getter || SILENT.contains(&f.idl_name.as_str())
+}

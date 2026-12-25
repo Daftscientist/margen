@@ -6,7 +6,7 @@ Margen's engine is WebKit's C++. Compiling it takes a long time and a large tool
 
 ## The shape
 
-The engine is built into one shared library, `libmargen`, by the [`margen`](../crates/margen/README.md) crate. Every supported language loads that library: C and C++ include its headers, Python calls it through `ctypes`, Bun through `bun:ffi`, and the Rust crate links it. So a release is **one library per platform, packed once for each language**, and every package carries exactly the library that passed the conformance suite.
+The engine is built into one shared library, `libmargen`, by the [`margen`](../crates/margen/README.md) crate. Every supported language loads that library: C and C++ include its headers, Python calls it through a compiled module and `ctypes`, Bun through `bun:ffi`, and the Rust crate links it. So a release is **one library per platform, packed once for each language**, and every package carries exactly the library that passed the conformance suite.
 
 ```
 cargo build --release -p margen          one commit, built once

@@ -40,6 +40,8 @@ MARGEN_API int32_t margen_testing_live_objects(void);
 MARGEN_API int32_t margen_testing_live_strings(void);
 MARGEN_API int32_t margen_testing_pending_releases(void);
 MARGEN_API int32_t margen_testing_wrong_thread_calls(void);
+MARGEN_API int32_t margen_testing_handed_over_calls(void);
+MARGEN_API int32_t margen_testing_callbacks_on_caller(void);
 
 #ifdef __cplusplus
 }
