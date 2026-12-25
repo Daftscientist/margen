@@ -27,6 +27,7 @@
 
 #include <cmath>
 #include <limits>
+#include <wtf/ASCIICType.h>
 #include <wtf/dtoa.h>
 #include <wtf/text/MakeString.h>
 
@@ -54,8 +55,9 @@ NEVER_INLINE WTF::String formatNonfiniteCSSNumberValue(const SerializableNumber&
 }
 
 // Computed style holds most numbers as floats. 20.7 kept in a float and read back as a double is 20.700000762939453, which six
-// decimals write as 20.700001. A value that is exactly a float is therefore written with the shortest decimal that gives the same
-// float back.
+// decimals write as 20.700001. When the shortest decimal that gives the same float back is a short number, it is the number that
+// was meant and is written instead. A number with more digits than a float is sure of (six) stays as it is: 20cm is 755.905518px,
+// and the shortest form 755.9055px, rounded once more by whoever reads it, would become 755.905px.
 static double withoutFloatRoundingError(double value)
 {
     if (std::abs(value) > std::numeric_limits<float>::max() || std::trunc(value) == value)
@@ -63,8 +65,19 @@ static double withoutFloatRoundingError(double value)
     auto asFloat = static_cast<float>(value);
     if (static_cast<double>(asFloat) != value)
         return value;
+
     NumberToStringBuffer buffer;
     auto digits = numberToStringAndSize(asFloat, buffer);
+    int significantDigits = 0;
+    for (auto character : digits) {
+        if (character == 'e')
+            break;
+        if (isASCIIDigit(character) && (significantDigits || character != '0'))
+            ++significantDigits;
+    }
+    if (significantDigits > std::numeric_limits<float>::digits10)
+        return value;
+
     size_t parsedLength = 0;
     return parseDouble(byteCast<Latin1Character>(digits), parsedLength);
 }

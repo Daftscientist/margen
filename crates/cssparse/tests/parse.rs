@@ -799,10 +799,12 @@ fn rotate_around_a_negative_axis_is_the_opposite_turn() {
     );
 }
 
+/// `clip-path-valid.html` of web-platform-tests wants `ellipse(closest-side)`, and `ellipse-function-invalid.html` forbids it.
+/// WebKit takes the side of the second.
 #[test]
-fn ellipse_takes_one_radius_for_both_directions() {
-    assert_serializes("clip-path", &[("ellipse(closest-side)", "ellipse()"), ("ellipse(10px 20px)", "ellipse(10px 20px)")]);
-    assert_rejects("clip-path", &["ellipse(1px 2px 3px)"]);
+fn ellipse_takes_two_radii_or_none() {
+    assert_serializes("clip-path", &[("ellipse(10px 20px)", "ellipse(10px 20px)"), ("ellipse()", "ellipse()")]);
+    assert_rejects("clip-path", &["ellipse(closest-side)", "ellipse(10px)", "ellipse(1px 2px 3px)"]);
 }
 
 #[test]
@@ -821,6 +823,15 @@ fn a_shorthand_does_not_move_a_longhand_over_a_logical_property() {
             .as_deref(),
         Some("margin: 1px; margin-inline-start: 5px;"),
     );
+}
+
+/// Both axes of a position are written when one of them is not the initial value: `background: 10px` would be the horizontal one.
+#[test]
+fn a_background_position_is_written_with_both_axes() {
+    let background = |position: &str| parse_declarations(&format!("background: none; {position}"));
+    assert_eq!(background("background-position-y: 10px").as_deref(), Some("background: 0% 10px;"));
+    assert_eq!(background("background-position-y: bottom 20px").as_deref(), Some("background: left 0% bottom 20px;"));
+    assert_eq!(background("background-position-x: right 10px").as_deref(), Some("background: right 10px top 0%;"));
 }
 
 #[test]

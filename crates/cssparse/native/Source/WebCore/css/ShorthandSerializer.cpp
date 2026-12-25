@@ -677,8 +677,10 @@ String ShorthandSerializerBase::serializeLayered() const
                 } else {
                     // Always serialize positions to at least 2 values.
                     // https://drafts.csswg.org/css-values-4/#position-serialization
-                    if (!layerValues.skip(j - 1))
+                    if (!layerValues.skip(j - 1) || !layerValues.skip(j)) {
+                        layerValues.skip(j - 1) = false;
                         layerValues.skip(j) = false;
+                    }
                 }
             }
 

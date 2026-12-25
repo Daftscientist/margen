@@ -754,7 +754,9 @@ void HTMLSelectElement::selectDefaultOptionIfNeeded(HTMLOptionElement& candidate
         if (it->selectedWithoutUpdate())
             return;
         if (&*it == &candidate) {
-            candidate.setSelectedState(true);
+            // Its group can be disabled when the option itself is not.
+            if (!candidate.isDisabledFormControl())
+                candidate.setSelectedState(true);
             return;
         }
         // A non-disabled option before the candidate exists — the candidate
@@ -1356,7 +1358,7 @@ void HTMLSelectElement::optionSelectionStateChanged(HTMLOptionElement& option, b
     else if (!usesMenuListDeprecated())
         selectOption(-1);
     else
-        selectOption(nextSelectableListIndex(-1));
+        selectOption(listToOptionIndex(nextSelectableListIndex(-1))); // The list also has the option groups.
 }
 
 void HTMLSelectElement::selectOption(int optionIndex, OptionSet<SelectOptionFlag> flags)

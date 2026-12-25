@@ -65,7 +65,7 @@ The table is made by [script-css-groups.py](script-css-groups.py) from the resul
 
 ### 420
 
-**Shape functions.** `polygon(round 1em, ...)` needs corners in the path builder of `cssstyle`. `path()` and `shape()` in `shape-outside` need `boxlayout` to wrap text around a path. And four tests want `arc ... of 10px 10px` back as it was written, while `of 10px` is the same radius twice and the shortest form, which is what the engine writes.
+**Shape functions.** `polygon(round 1em, ...)` needs corners in the path builder of `cssstyle`. `path()` and `shape()` in `shape-outside` need `boxlayout` to wrap text around a path. One radius in `ellipse()`: `clip-path-valid.html` wants it and `ellipse-function-invalid.html` forbids it, so WebKit's grammar with two or none stays. And four tests want `arc ... of 10px 10px` back as it was written, while `of 10px` is the same radius twice and the shortest form, which is what the engine writes.
 
 ### 421
 
@@ -83,6 +83,10 @@ The table is made by [script-css-groups.py](script-css-groups.py) from the resul
 - `flex: 0` is written `0 1 0%`; one test wants `0px`. The percentage is WebKit's: in a column without a definite height such an item is as tall as its content, and with a length it would have no height.
 - A custom property is written from its tokens, not from its source text (3 tests): the engine does not keep the text of every value.
 - `text-box-edge: alphabetic` as one keyword, and `-webkit-perspective: 1000` as pixels.
+- `inline grid-lanes` is written `inline-grid-lanes`, as `inline-grid` is.
+- `margin-inline` is written as one where `margin-block` stands between its two sides. The CSSOM standard asks for the parts only where the declaration between can override one of them, and these cannot.
+- A generic family keeps the name it has in WebKit: there is no `generic(fangsong)`, and `"system-ui"` in quotes is the same family as without.
+- An angle in radians has six decimals (`90.00021deg`), where one test wants four.
 
 ### 424
 

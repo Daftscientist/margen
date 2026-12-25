@@ -770,10 +770,10 @@ static bool NODELETE canMatchHoverOrActiveInQuirksMode(const SelectorChecker::Lo
     return false;
 }
 
-// ".foo-*": whether one of the element's class names starts with the prefix. In quirks mode both sides are already
-// lowercase (the element's class names are case-folded and so is the selector's matching value).
-// ".foo-*" matches the class name "foo-bar": the separator is the whole run of hyphens, so neither "foo-" nor "foo--bar".
-// https://drafts.csswg.org/selectors-5/#class-prefix
+// ".foo-*": whether one of the element's class names is the prefix with something after it. The hyphens at the end of the
+// prefix are the whole separator, so ".foo-*" matches "foo-bar" and neither "foo-" nor "foo--bar"
+// (https://drafts.csswg.org/selectors-5/#class-prefix). In quirks mode both sides are already lowercase: the element's
+// class names are case-folded and so is the selector's matching value.
 static inline bool hasClassNameWithPrefix(const Element& element, const AtomString& prefix)
 {
     if (!element.hasClass())

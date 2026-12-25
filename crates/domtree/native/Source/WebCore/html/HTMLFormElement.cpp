@@ -586,6 +586,8 @@ void HTMLFormElement::registerImgElement(HTMLImageElement& element)
 {
     ASSERT(m_imageElements.find(&element) == notFound);
     m_imageElements.append(&element);
+    if (auto* nodeLists = this->nodeLists())
+        nodeLists->invalidateCaches(); // The names of images are kept with those of the controls.
 }
 
 void HTMLFormElement::unregisterImgElement(HTMLImageElement& element)
@@ -593,6 +595,8 @@ void HTMLFormElement::unregisterImgElement(HTMLImageElement& element)
     removeFromPastNamesMap(element);
     bool removed = m_imageElements.removeFirst(&element);
     ASSERT_UNUSED(removed, removed);
+    if (auto* nodeLists = this->nodeLists())
+        nodeLists->invalidateCaches();
 }
 
 Ref<HTMLFormControlsCollection> HTMLFormElement::elements()
