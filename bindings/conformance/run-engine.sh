@@ -8,8 +8,12 @@
 # first, then `check.py --engine REPORTS` checks that every supported language ran every case. Rust's program
 # of the second suite is built here, with the engine that cargo left in LIBRARY's target folder.
 #
+# Python's tests run twice: with the package's compiled module (python/native) and through ctypes alone. At the end the cost
+# of calls on the engine is measured and written to REPORTS/bench/engine.md, next to that of the packages in
+# <repository>/.compare/bindings if there are any (the workflow puts an earlier commit's there when asked).
+#
 # Every language runs even when an earlier one fails; the exit status is 1 if any failed. Needs a C and a C++ compiler,
-# Python 3.9 or newer and Bun 1.1 or newer. Node, Go, .NET and Swift run too when their toolchains are installed (the
+# Python 3.10 or newer with its headers, Bun 1.1 or newer, tsc and mypy. Node, Go, .NET and Swift run too when their toolchains are installed (the
 # engine image has them): the shared suite and the package's own tests for Go, C# and Swift, and for Node the shared suite
 # with its thread, promise and cost tests (the rest of Node's tests count objects in a way that only holds for the test
 # double, docs/STUBS.md, "Go, C#, Swift and Node against the engine"). They are not supported languages, so
@@ -32,8 +36,8 @@ run() {
 
 # The struct layouts of Python and Bun against the real headers, before any call can write through them.
 run layout python3 "$here/layout/check.py" --require-bun
-# The TypeScript types and the Python type stubs, where their checkers are installed.
-run types sh "$here/types/check.sh"
+# The TypeScript types and the Python type stubs.
+run types sh "$here/types/check.sh" --require
 run c sh -c "sh '$here/c/test/run.sh' '$library' && cp '$here/c/build/conformance.txt' '$reports/c.txt' \
     && cp '$here/c/build/web-conformance.txt' '$reports/c-web.txt'"
 run cpp sh -c "sh '$here/cpp/test/run.sh' '$library' && cp '$here/cpp/build/conformance.txt' '$reports/cpp.txt' \
@@ -43,21 +47,28 @@ run rust sh -c "sh '$here/rust/test/run.sh' '$target' && cp '$here/rust/build/we
 # tests of the whole API (test_web.py), which only the engine has; not test_dom.py, whose tests look at what the test double counts.
 # PYTHONMALLOC=malloc and the fault handler: a write past the end of a ctypes buffer (a struct declared smaller than the
 # engine's) is invisible under pymalloc, which pads blocks, and aborts with "double free or corruption" under malloc.
-pytest_env="PYTHONMALLOC=malloc PYTHONFAULTHANDLER=1 MARGEN_LIBRARY='$library'"
-run python sh -c "cd '$here/python' && env $pytest_env MARGEN_CONFORMANCE_REPORT='$reports/python.txt' \
-    python3 -X faulthandler -m unittest discover -s tests -p 'test_conformance.py' && env $pytest_env \
-    python3 -X faulthandler -m unittest discover -s tests -p 'test_threads.py' && env $pytest_env \
-    python3 -X faulthandler -m unittest discover -s tests -p 'test_semantics.py' && env $pytest_env MARGEN_WEB_CONFORMANCE_REPORT='$reports/python-web.txt' \
-    python3 -X faulthandler -m unittest discover -s tests -p 'test_web_conformance.py' && env $pytest_env \
-    python3 -X faulthandler -m unittest discover -s tests -p 'test_web.py'"
+run python-native sh "$here/python/native/build.sh"
+python_tests() {
+    cd "$here/python" || return 1
+    export MARGEN_NATIVE="$1" MARGEN_LIBRARY="$library" PYTHONMALLOC=malloc PYTHONFAULTHANDLER=1
+    export MARGEN_CONFORMANCE_REPORT="$reports/python.txt" MARGEN_WEB_CONFORMANCE_REPORT="$reports/python-web.txt"
+    for tests in test_conformance test_threads test_semantics test_web_conformance test_web test_native; do
+        python3 -X faulthandler -m unittest discover -s tests -p "$tests.py" || return 1
+    done
+    # Geometry (geometry.json), which only the engine has.
+    python3 -X faulthandler tests/engine_geometry.py
+}
+in_a_shell() { (python_tests "$1"); }
+run python in_a_shell 1
+run python-ctypes in_a_shell 0
 run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun.txt' bun '$here/js/test/conformance.mjs' \
     && MARGEN_LIBRARY='$library' bun '$here/js/test/bun.test.mjs' \
     && MARGEN_LIBRARY='$library' bun '$here/js/test/semantics.test.mjs' \
     && MARGEN_LIBRARY='$library' bun '$here/js/test/web.test.mjs' \
     && MARGEN_LIBRARY='$library' MARGEN_WEB_CONFORMANCE_REPORT='$reports/bun-web.txt' bun '$here/js/test/web-conformance.mjs'"
 
-# Geometry (geometry.json), which only the engine has: the test double has no layout. Rust runs the same cases in
-# crates/margen/tests/geometry.rs.
+# Geometry (geometry.json), which only the engine has: the test double has no layout. Python ran them above, and Rust
+# runs them in crates/margen/tests/geometry.rs.
 geometry=$here/conformance/geometry.json
 include="-I$here/../crates/margen/include -I$here/../crates/margen/webapi -I$here/../crates/domtree/webapi -I$here/../crates/markdom/webapi"
 include="$include -I$here/../crates/cssstyle/webapi -I$here/../crates/boxlayout/webapi -I$here/../crates/animtimeline/webapi -I$here/../crates/internal/margen-abi/include"
@@ -67,7 +78,6 @@ run "c geometry" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/build
     && '$here/c/build/geometry' '$geometry'"
 run "c++ geometry" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/cpp/build/geometry' '$here/cpp/test/geometry.cpp' $link \
     && '$here/cpp/build/geometry' '$geometry'"
-run "python geometry" sh -c "env $pytest_env python3 -X faulthandler '$here/python/tests/engine_geometry.py'"
 run "bun geometry" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/geometry.mjs'"
 
 # Animations (animations.json), which only the engine has too. Rust runs the same cases in crates/margen/tests/web_animations.rs.
@@ -90,4 +100,10 @@ run_if node node sh -c "MARGEN_LIBRARY='$library' sh '$here/js/test/run.sh' node
 run_if go go sh -c "MARGEN_LIBRARY='$library' sh '$here/go/test/run.sh'"
 run_if csharp dotnet sh -c "MARGEN_LIBRARY='$library' sh '$here/csharp/test/run.sh'"
 run_if swift swift sh -c "MARGEN_LIBRARY='$library' sh '$here/swift/test/run.sh'"
+
+# Last, when nothing else runs: what a call costs, on this machine.
+compare=$here/../.compare/bindings
+mkdir -p "$reports/bench"
+if [ -d "$compare" ]; then set -- --compare "$compare"; else set --; fi
+run bench sh -c 'out=$1; shift; python3 "$@" > "$out"; status=$?; cat "$out"; exit $status' sh "$reports/bench/engine.md" "$here/bench.py" --engine "$library" "$@"
 exit $failed

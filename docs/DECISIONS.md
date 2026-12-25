@@ -2401,6 +2401,34 @@ Package stylecompose-2; decided by the worker.
 
 **Result.** 166 more web-platform-tests pass, and 273 with the changes outside the package's paths. The six groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
 
+## 2026-12-24: Python's fast calls are C on the stable ABI, and Bun makes fewer calls
+
+**Question.** The design asks for 30 to 40 ns for a simple call in Python and 10 to 20 ns in Bun, on top of the engine's work. `ctypes` cost about 240 ns for reading a number and 1,200 ns for a tag name. How does Python get a compiled extension without a build for each of its versions, and what is slow in Bun?
+
+**Decision, Python.** `margen-bindgen` writes a C function for each member whose arguments and results are plain values (strings, numbers, booleans, objects of the engine), and a hand-written file, `bindings/python/native/native.c`, has what they share. The module, `margen._native`, uses only Python's stable ABI, version 3.10.
+
+- **One build for each platform.** The same file loads in CPython 3.10 and everything after it, so the wheel stays one file per platform. It needs a C compiler and Python's headers, and compiles in seconds.
+- **`web.py` stays, with every member.** The module takes the place of the plain members when a class is made, and gives each call that is not plain (keyword arguments, a value that must be converted, a wrong type) to the function it replaced. So conversions and error messages exist once, and the package works without the module: on free-threaded Python, on Python 3.9, and in a checkout where nobody compiled it. A test compares some 64,000 outcomes of the two paths.
+- **The interpreter lock is kept for quick calls on the engine's thread,** where nothing waits, and released for long ones there and for every call from another thread.
+- **A call that returns an object learns its class in the same hand-over,** unless the call can run a listener or a filter: those run on the thread that made the call, and a job on the engine's thread would break that. The generator holds the list of the calls that run none.
+
+Considered:
+
+- **PyO3** (the first design). It would need the Rust toolchain and the engine's Rust declarations to build the module. The functions here are small and all alike, and the C headers are the interface: the compiler checks every call against them.
+- **cffi** in API mode. It also makes one stable-ABI build, but only of the C calls. The wrappers, their identity and the conversion of strings would stay in Python, and that is where most of the time went.
+- **One build per Python version**, with the full API. A little faster, for six or more wheels for each platform, and one more with every Python release.
+- **Compiling every member.** Constructors, dictionaries and unions cost microseconds in the engine as well, and their conversions are long. They stay in Python until a program shows the need.
+
+**Decision, Bun.** The foreign call was never the problem: it takes a few nanoseconds. Three calls for each string and four hand-overs for each new element were. Bun has a C compiler inside, which the package already used for functions that return a struct. A few lines of C now read a string in one call, and ask what a node is in the hand-over that made it. That leaves two for an element: one that makes it and one that releases it after a garbage collection.
+
+Considered for Bun:
+
+- **A Node-API addon**, as for Node. Something to compile and ship for each platform, where the package needs nothing today.
+- **Releasing everything that a garbage collection finds in one hand-over**, through the library's release queue. Built, and taken out again: all JavaScript threads share the queue, so a worker also ran the releases of other workers, and the engine freed their listeners on its thread. `bun:ffi` cannot take that call; a test with six workers failed every time. A job on the engine's thread is no way out, because it frees listeners on that thread. So the last reference to an object is given back by a call of its own from the thread that made the wrapper. Only extra references to an object that stays go together.
+- **Making the JavaScript thread the engine's**, which removes the hand-over. Other threads could then call only while that thread waits in the engine, so a program with workers would hang. Recorded in STUBS.md as an option that needs a design first.
+
+**Keyword arguments.** In Python, the last dictionary of a call is given as keyword arguments only when it is the call's options, not when an earlier argument is the same dictionary: `DOMQuad(p1, p2, p3, p4)` takes four points.
+
 ## 2026-12-24: boxlayout lays out the render tree with the renderers' own layout code (boxlayout-3)
 
 **Problem.** `rendertree` builds a document's renderers on its own, but had nobody to lay them out: the renderers' layout code (`layout/algorithms/g5/` and what only it uses) was in `webkit/` and compiled with the whole engine only. So a program made from the crates had no flex, grid, columns, table captions, inline tables, form controls, list markers or generated content.

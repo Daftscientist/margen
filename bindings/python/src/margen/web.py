@@ -10461,10 +10461,10 @@ class DOMQuad(Handle):
     _library = _c
     _c_name = "margen_dom_quad"
 
-    def __new__(cls, p1=None, p2=None, p3=None, **options):
+    def __new__(cls, p1=None, p2=None, p3=None, p4=None):
         """`constructor(optional DOMPointInit p1 = {}, optional DOMPointInit p2 = {}, optional DOMPointInit p3 = {}, optional DOMPointInit p4 = {})`"""
         result = c_void_p()
-        check(_c.margen_dom_quad_new(DOM_POINT_INIT.optional_arg(p1), DOM_POINT_INIT.optional_arg(p2), DOM_POINT_INIT.optional_arg(p3), DOM_POINT_INIT.optional_arg(options), byref(result)))
+        check(_c.margen_dom_quad_new(DOM_POINT_INIT.optional_arg(p1), DOM_POINT_INIT.optional_arg(p2), DOM_POINT_INIT.optional_arg(p3), DOM_POINT_INIT.optional_arg(p4), byref(result)))
         return wrap_new(result.value, cls)
 
     @staticmethod

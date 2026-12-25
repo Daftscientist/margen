@@ -380,6 +380,8 @@ pub const CPP_DIR: &str = "crates/margen/webapi";
 /// directories hold hand-written files too (the runtime layers).
 pub const PYTHON_DIR: &str = "bindings/python/src/margen";
 pub const JS_DIR: &str = "bindings/js/lib";
+/// Where the generated parts of the Python package's compiled module are written, beside the C file that includes them.
+pub const PYTHON_NATIVE_DIR: &str = "bindings/python/native";
 
 /// The directory, below the repository root, that holds the generated files of `g`: `<crate>/webapi` for a wired crate,
 /// [`UNWIRED_DIR`] otherwise.
@@ -422,6 +424,7 @@ pub fn output_path(name: &str) -> String {
         "api" => return format!("{CPP_DIR}/{rest}"),
         "python" => return format!("{PYTHON_DIR}/{rest}"),
         "js" => return format!("{JS_DIR}/{rest}"),
+        "python-native" => return format!("{PYTHON_NATIVE_DIR}/{rest}"),
         _ => {}
     }
     let file = rest.strip_prefix("glue/").unwrap_or(rest);

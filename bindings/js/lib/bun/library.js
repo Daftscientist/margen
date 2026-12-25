@@ -29,7 +29,7 @@
  */
 
 const { prebuilt } = require('../prebuilt');
-const { STRUCTS } = require('./abi');
+const { NODE_FUNCTIONS, STRUCTS } = require('./abi');
 const { layoutOf } = require('./layout');
 
 const IS_WINDOWS = process.platform === 'win32';
@@ -38,16 +38,16 @@ const IS_ARM64 = process.arch === 'arm64';
 /**
  * The `bun:ffi` type of every address passed to the library: handles, string data and buffers. Not `ptr`: Bun reads a
  * `ptr` argument as a JavaScript number that is stored as a double, and an address below 2^31 (the engine's allocator
- * hands those out) is stored as an integer, which `ptr` misreads. `u64` reads either, and is passed in the same register.
+ * hands those out) is stored as an integer, which `ptr` misreads. `u64_fast` reads either, and is passed in the same
+ * register; as a result it is a number, not a BigInt, below 2^53. (`u64` does the same, and takes twice as long.)
  */
-const ADDRESS = 'u64';
+const ADDRESS = 'u64_fast';
 
 /** The `bun:ffi` type of each plain kind, as a parameter and as a result. */
-const PLAIN = { ptr: ADDRESS, bool: 'bool', i16: 'i16', u16: 'u16', i32: 'i32', u32: 'u32', f64: 'f64', size: 'u64' };
+const PLAIN = { ptr: ADDRESS, bool: 'bool', i16: 'i16', u16: 'u16', i32: 'i32', u32: 'u32', f64: 'f64', size: 'u64_fast' };
 const RETURNED = { ...PLAIN, ptr: 'ptr', void: 'void', status: 'i32', string: 'ptr', optional_u32: 'u64' };
 
 const encoder = new TextEncoder();
-const decoder = new TextDecoder('utf-8', { fatal: false });
 
 let ffi = null;
 let file = null;           // the library's file name, once it is loaded
@@ -71,6 +71,7 @@ class Memory {
     this.address = ffi.ptr(bytes);
     this.length = length;
     this.keep = keep;
+    this.words = null;   // see addressOfPair
   }
 
   /** To read and write members. Only for what `memory` made. */
@@ -104,10 +105,24 @@ function memory(size) {
   return new Memory(new Uint8Array(new ArrayBuffer(size)));
 }
 
+/**
+ * The short strings encoded lately: a program passes the same names again and again (`setAttribute('class', ...)`). Only
+ * read by C, so one `Memory` may serve several calls at once.
+ */
+const encoded = new Map();
+const LONGEST_KEPT = 32;
+const MOST_KEPT = 512;
+
 /** The UTF-8 bytes of a string (a lone surrogate becomes U+FFFD, as in the engine). */
 function encodeText(text) {
-  const bytes = encoder.encode(text);
-  return bytes.length === 0 ? empty : new Memory(bytes);
+  if (text.length > LONGEST_KEPT) return new Memory(encoder.encode(text));
+  const known = encoded.get(text);
+  if (known !== undefined) return known;
+  if (text.length === 0) return empty;
+  const made = new Memory(encoder.encode(text));
+  if (encoded.size >= MOST_KEPT) encoded.clear();
+  encoded.set(text, made);
+  return made;
 }
 
 /**
@@ -115,7 +130,7 @@ function encodeText(text) {
  * JavaScript stores as an integer (see ADDRESS), which one read out of memory can be; `memmove` gets it as an argument.
  */
 function copyOf(address, length) {
-  const bytes = new Uint8Array(length);
+  const bytes = new Uint8Array(new ArrayBuffer(length));
   if (length > 0) core.memmove(ffi.ptr(bytes), address, length);
   return bytes;
 }
@@ -125,15 +140,19 @@ function addressOfView(view) {
   return ffi.ptr(view);
 }
 
+/** Where a short string is copied on its way to JavaScript; no call into the library happens while it is there. */
+let page = null;
+const PAGE_SIZE = 4096;
+
 /** The text of an owned string at `address`, which is given back to the library. */
 function takeText(address, length) {
-  if (length === 0) {
-    core.copyAndFree(address, 0, empty.address);
-    return '';
+  if (length <= PAGE_SIZE) {
+    core.copyAndFree(address, length, page.address);
+    return length === 0 ? '' : page.buffer.utf8Slice(0, length);
   }
-  const bytes = new Uint8Array(length);
+  const bytes = Buffer.from(new ArrayBuffer(length));
   core.copyAndFree(address, length, ffi.ptr(bytes));
-  return decoder.decode(bytes);
+  return bytes.utf8Slice(0, length);
 }
 
 /** The addresses in a native array of pointers. */
@@ -146,7 +165,7 @@ function pointersAt(items, length) {
 function takeTexts([items, length]) {
   const words = new BigUint64Array(copyOf(items, length * 16).buffer);
   const texts = [];
-  for (let i = 0; i < length; i++) texts.push(decoder.decode(copyOf(words[2 * i], Number(words[2 * i + 1]))));
+  for (let i = 0; i < length; i++) texts.push(Buffer.from(copyOf(Number(words[2 * i]), Number(words[2 * i + 1])).buffer).utf8Slice());
   core.freeStrings(items, length);
   return texts;
 }
@@ -169,14 +188,12 @@ class Result {
   u32() { return this.data.getUint32(0, true); }
   f64() { return this.data.getFloat64(0, true); }
   optionalF64() { return this.bool() ? this.data.getFloat64(8, true) : null; }
-  ptr() { return Number(this.data.getBigUint64(0, true)) || null; }
+  // Two halves, because a 64-bit read would make a BigInt first. An address is below 2^53.
+  ptr() { return this.data.getUint32(0, true) + this.data.getUint32(4, true) * 0x100000000 || null; }
   array() { return [Number(this.data.getBigUint64(0, true)), Number(this.data.getBigUint64(8, true))]; }
   view() { return this.data; }
 
-  string() {
-    const [address, length] = this.array();
-    return address ? takeText(address, length) : null;
-  }
+  string() { return takeStringAt(this.address, this.data); }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -229,8 +246,8 @@ function placeArguments(kinds) {
     const name = `a${index}`;
     const words = wordsOf(kind);
     if (kind === 'str' || kind === 'slice') {
-      if (IS_WINDOWS) place([{ type: ADDRESS, value: `copyOfPair(${name})` }]);
-      else place([{ type: ADDRESS, value: `${name}.address` }, { type: 'u64', value: `${name}.length` }]);
+      if (IS_WINDOWS) place([{ type: ADDRESS, value: `addressOfPair(${name})` }]);
+      else place([{ type: ADDRESS, value: `${name}.address` }, { type: ADDRESS, value: `${name}.length` }]);
     } else if (kind === 'optional_f64' && !IS_WINDOWS && !IS_ARM64) {
       if (registers.length >= available || doubles.length >= 8) throw new Error('an optional double on the stack is not supported');
       registers.push({ type: 'u64', value: `${name}.word(0)` });
@@ -254,13 +271,13 @@ function placeArguments(kinds) {
   return [...registers, ...stack, ...doubles];
 }
 
-/** On Windows a string is passed as the address of its two words. */
-function copyOfPair(pair) {
-  const words = new BigUint64Array(2);
-  words[0] = BigInt(pair.address);
-  words[1] = BigInt(pair.length);
-  pair.keep = [pair.keep, words];
-  return ffi.ptr(words);
+/**
+ * On Windows a string is passed as the address of its two words. They are made once and stay with the `Memory`, which never
+ * changes its address or length: one `Memory` serves many calls (see `encodeText`).
+ */
+function addressOfPair(pair) {
+  pair.words ??= BigUint64Array.of(BigInt(pair.address), BigInt(pair.length));
+  return ffi.ptr(pair.words);
 }
 
 function open(name, args, returns) {
@@ -271,11 +288,16 @@ function open(name, args, returns) {
 
 /** Makes the JavaScript function for one line of `SIGNATURES`. */
 function makeFunction(name, [result, ...kinds]) {
+  if (result === 'string' && kinds.length === 1 && kinds[0] === 'ptr' && helpers) {
+    const { read_string } = helpers;
+    const address = addressOf(name);
+    return (object) => stringFrom(read_string(address, object));
+  }
   const isStruct = result === 'array' || result in STRUCTS;
   const placed = placeArguments(kinds);
-  const native = isStruct
+  const native = asNodeFunction(name, result, placed) ?? (isStruct
     ? returnThroughMemory(name, placed.map((argument) => argument.type), result === 'array' ? 16 : layoutOf(result).size)
-    : open(name, placed.map((argument) => argument.type), RETURNED[result]);
+    : open(name, placed.map((argument) => argument.type), RETURNED[result]));
   const parameters = kinds.map((_, index) => `a${index}`).join(', ');
   let call = `native(${placed.map((argument) => argument.value).join(', ')})`;
   // What an argument points to must still be reachable when the call has returned, or the collector may free it: using the
@@ -283,17 +305,34 @@ function makeFunction(name, [result, ...kinds]) {
   const uses = kinds.flatMap((kind, i) => (wordsOf(kind) > 0 || kind === 'ref' ? [`use(a${i});`] : []));
   const finish = {
     ptr: 'r || null',
-    string: 'r ? takeText(r, Number(lastLength())) : null',
+    string: 'r ? takeText(r, lastLength()) : null',
     optional_u32: '(r & 1n) ? Number(r >> 32n) : null',
   }[result] ?? 'r';
   // The function is written out, instead of looping over the arguments on every call, because it is the hot path.
   const body = `return (${parameters}) => { const r = ${call}; ${uses.join(' ')} return ${finish}; };`;
-  return new Function('native', 'use', 'copyOfPair', 'takeText', 'lastLength', body)(native, use, copyOfPair, takeText, core.lastLength);
+  return new Function('native', 'use', 'addressOfPair', 'takeText', 'lastLength', body)(native, use, addressOfPair, takeText, core.lastLength);
 }
 
 let used = null;
 function use(argument) {
   used = argument;
+}
+
+/** The functions of C source, compiled in memory by the C compiler inside Bun. It reads the source from a file, which is deleted. */
+function compile(source, symbols) {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'margen-'));
+  const file = path.join(directory, 'call.c');
+  try {
+    fs.writeFileSync(file, source);
+    const compiled = ffi.cc({ source: file, symbols });
+    opened.push(compiled);
+    return compiled.symbols;
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 /**
@@ -302,35 +341,284 @@ function use(argument) {
  */
 function returnThroughMemory(name, types, size) {
   if (types.some((type) => type !== ADDRESS)) throw new Error(`${name}: only addresses can be passed here`);
-  const fs = require('node:fs');
-  const os = require('node:os');
-  const path = require('node:path');
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'margen-'));
   const parameters = types.map((_, i) => `, unsigned long long a${i}`).join('');
   const passed = types.map((_, i) => `a${i}`).join(', ');
   const declared = types.map(() => 'unsigned long long').join(', ') || 'void';
-  const source = path.join(directory, 'call.c');
+  const { call } = compile(`
+    struct result { unsigned long long words[${size / 8}]; };
+    void call(unsigned long long function, unsigned long long out${parameters}) {
+      *(struct result*)out = ((struct result (*)(${declared}))function)(${passed});
+    }
+  `, { call: { args: [ADDRESS, ADDRESS, ...types], returns: 'void' } });
+  const address = addressOf(name);
+  return (...values) => {
+    const out = new Uint8Array(new ArrayBuffer(size));
+    call(address, ffi.ptr(out), ...values);
+    const view = new DataView(out.buffer);
+    return size === 16 ? [Number(view.getBigUint64(0, true)), Number(view.getBigUint64(8, true))] : view;
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Several calls in one
+// ---------------------------------------------------------------------------------------------------------------------
+
+/**
+ * A few lines of C, compiled in memory by the C compiler inside Bun, that make several calls of the library in one:
+ *
+ * - A string: `read_string` calls the function that returns it, copies the text to `page` and frees it.
+ * - A node: to make the JavaScript object for it, the package must know its type, its name and whether it is an HTML
+ *   element. Each question would be a call that waits for the engine's thread; `call_for_node` asks them all in one go
+ *   there, straight after the call that returned the node. `first_cast` tries several casts in one go.
+ * - References: `release_extra` gives back several of one object.
+ *
+ * Where it cannot be compiled, `helpers` stays null, and `describesNodes` stays false where the library lacks a function the
+ * questions need; then each is a call of its own.
+ */
+const HELPERS = `
+  typedef unsigned long long word;
+  typedef word (*function)(word, word, word, word, word, word);
+  struct string { char *data; word length; };
+  struct answer { int status; unsigned type, html, length; char name[64]; struct string text; };
+  static word string_free, on_document_thread, node_type, local_name, as_html_element, last_error_message, set_last_error;
+  static struct answer *answer;
+  static char *page;
+
+  void use(word to, word page_address, word a, word b, word c, word d, word e, word f, word g)
+  {
+    answer = (struct answer *)to;
+    page = (char *)page_address;
+    string_free = a; on_document_thread = b; node_type = c; local_name = d; as_html_element = e; last_error_message = f; set_last_error = g;
+  }
+
+  /*
+   * Copies the text to the page, and frees it. Returns its length if it is ASCII, -3 - length if it is not, -1 for null,
+   * and -2 if it is too long for the page: then it is in answer->text, for the caller to free.
+   */
+  int take_string(struct string *at)
+  {
+    struct string text = *at;
+    char *to = page, all = 0;
+    int length = (int)text.length;
+    if (!text.data)
+      return -1;
+    if (text.length > ${PAGE_SIZE}) {
+      answer->text = text;
+      return -2;
+    }
+    for (int i = 0; i < length; i++)
+      all |= to[i] = text.data[i];
+    ((void (*)(struct string))string_free)(text);
+    return all & 0x80 ? -3 - length : length;
+  }
+
+  int read_string(word function, word object)
+  {
+    struct string text = ((struct string (*)(word))function)(object);
+    return take_string(&text);
+  }
+
+  static int run(void (*job)(void *), void *context) { return ((_Bool (*)(void (*)(void *), void *))on_document_thread)(job, context); }
+
+  struct call { word function, arguments[6], out, result; struct string message; };
+
+  static void call_and_describe(void *context)
+  {
+    struct call *call = context;
+    word *a = call->arguments;
+    word returned = ((function)call->function)(a[0], a[1], a[2], a[3], a[4], a[5]);
+    answer->status = call->out ? (int)returned : 0;
+    if (answer->status) {
+      call->message = ((struct string (*)(void))last_error_message)();
+      return;
+    }
+    call->result = call->out ? *(word *)call->out : returned;
+    if (!call->result)
+      return;
+    answer->type = ((unsigned short (*)(word))node_type)(call->result);
+    answer->html = answer->type == 1 && ((word (*)(word))as_html_element)(call->result);
+    if (answer->html) {
+      struct string name = ((struct string (*)(word))local_name)(call->result);
+      answer->length = (unsigned)name.length;
+      for (word i = 0; i < name.length && i < sizeof answer->name; i++)
+        answer->name[i] = name.data[i];
+      ((void (*)(struct string))string_free)(name);
+    }
+  }
+
+  /* Calls a function that returns a node, or, when out is not 0, one that writes a node there and returns a status. */
+  word call_for_node(word function, word a, word b, word c, word d, word e, word f, word out)
+  {
+    struct call call = { function, { a, b, c, d, e, f }, out, 0, { 0, 0 } };
+    answer->type = 0;
+    if (!run(call_and_describe, &call)) {
+      answer->status = 11;   /* InvalidStateError: the engine's thread cannot run it */
+      return 0;
+    }
+    if (call.message.data) {
+      /* An error belongs to the thread it happened on, which was the engine's. */
+      ((int (*)(int, struct string))set_last_error)(answer->status, call.message);
+      ((void (*)(struct string))string_free)(call.message);
+    }
+    return call.result;
+  }
+
+  struct casts { word object, *functions; int count, found; };
+
+  static void try_casts(void *context)
+  {
+    struct casts *casts = context;
+    for (int i = 0; i < casts->count && casts->found < 0; i++) {
+      if (((word (*)(word))casts->functions[i])(casts->object))
+        casts->found = i;
+    }
+  }
+
+  /* The position of the first cast that the object passes, or -1. */
+  int first_cast(word object, word functions, int count)
+  {
+    struct casts casts = { object, (word *)functions, count, -1 };
+    run(try_casts, &casts);
+    return casts.found;
+  }
+
+  struct releases { word function, object; int count; };
+
+  static void release_each(void *context)
+  {
+    struct releases *releases = context;
+    for (int i = 0; i < releases->count; i++)
+      ((void (*)(word))releases->function)(releases->object);
+  }
+
+  /*
+   * Gives back several references to an object. The caller must keep one: what a job on the engine's thread frees is freed on
+   * that thread, and the JavaScript functions of the object's listeners can only be freed on their own.
+   */
+  void release_extra(word function, word object, int count)
+  {
+    struct releases releases = { function, object, count };
+    run(release_each, &releases);
+  }
+`;
+
+let helpers = null;
+let describesNodes = false;
+
+/** Compiles `HELPERS`, once the library is open. */
+function compileHelpers() {
+  helpers = null;
+  describesNodes = false;
   try {
-    fs.writeFileSync(source, `
-      struct result { unsigned long long words[${size / 8}]; };
-      void call(unsigned long long function, unsigned long long out${parameters}) {
-        *(struct result*)out = ((struct result (*)(${declared}))function)(${passed});
-      }
-    `);
-    const compiled = ffi.cc({ source, symbols: { call: { args: ['u64', 'u64', ...types], returns: 'void' } } });
-    opened.push(compiled);
-    const address = addressOf(name);
-    const { call } = compiled.symbols;
-    return (...values) => {
-      const out = new Uint8Array(size);
-      call(address, ffi.ptr(out), ...values);
-      const view = new DataView(out.buffer);
-      return size === 16 ? [Number(view.getBigUint64(0, true)), Number(view.getBigUint64(8, true))] : view;
-    };
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+    const words = (count) => Array(count).fill(ADDRESS);
+    const { use: init, ...compiled } = compile(HELPERS, {
+      use: { args: words(9), returns: 'void' },
+      take_string: { args: [ADDRESS], returns: 'i32' },
+      read_string: { args: words(2), returns: 'i32' },
+      call_for_node: { args: words(8), returns: 'ptr' },
+      first_cast: { args: [ADDRESS, ADDRESS, 'i32'], returns: 'i32' },
+      release_extra: { args: [ADDRESS, ADDRESS, 'i32'], returns: 'void' },
+    });
+    const answer = memory(16 + 64 + 16);
+    let questions = [0, 0, 0, 0, 0, 0];
+    try {
+      questions = ['margen_run_on_document_thread', 'margen_node_node_type', 'margen_element_local_name', 'margen_html_element_downcast',
+        'margen_last_error_message', 'margen_set_last_error'].map(addressOf);
+      // On the engine's own thread there is no hand-over to save.
+      describesNodes = !core.isDocumentThread();
+    } catch {
+      // The library has no such functions (the test double's DOM is small).
+    }
+    init(answer.address, page.address, addressOf('margen_string_free'), ...questions);
+    const { buffer } = answer.bytes;
+    helpers = { ...compiled, answer, numbers: new Uint32Array(buffer, 0, 4), name: Buffer.from(buffer, 16, 64), text: new BigUint64Array(buffer, 80, 2) };
+  } catch {
+    describesNodes = false;
   }
 }
+
+/** The string that `take_string` or `read_string` left, by what it returned. */
+function stringFrom(length) {
+  if (length >= 0) return length === 0 ? '' : page.buffer.latin1Slice(0, length);
+  if (length === -1) return null;
+  if (length === -2) return takeText(Number(helpers.text[0]), Number(helpers.text[1]));
+  return page.buffer.utf8Slice(0, -3 - length);
+}
+
+/** The string of the `margen_string` at an address, which is given back to the library. */
+function takeStringAt(address, view) {
+  if (helpers) return stringFrom(helpers.take_string(address));
+  const text = Number(view.getBigUint64(0, true));
+  return text ? takeText(text, Number(view.getBigUint64(8, true))) : null;
+}
+
+/** What `call_for_node` learned last: about the node at `address`, until it is taken. */
+const described = { address: 0, type: 0, html: false, name: '' };
+
+/** The description of the node at `address` if the call that returned it asked for one, else null. For the next `wrap` only. */
+function takeDescription(address) {
+  const known = described.address === address;
+  described.address = 0;
+  return known ? described : null;
+}
+
+/**
+ * How an argument of each type is written as the 64-bit word `call_for_node` takes. `true` itself would arrive as 0. The C
+ * function reads only the low bits of a word that holds a smaller number.
+ */
+const AS_WORD = {
+  [ADDRESS]: (value) => value,
+  bool: (value) => `(${value} ? 1 : 0)`,
+  u32: (value) => `(${value} >>> 0)`,
+  i32: (value) => `(${value} >>> 0)`,
+};
+
+/** A function that returns a node, made so that the call also learns the node's class; null for any other function. */
+function asNodeFunction(name, result, placed) {
+  if (!describesNodes || !NODE_FUNCTIONS.has(name) || placed.length > 6 || placed.some(({ type }) => !(type in AS_WORD))) return null;
+  for (const argument of placed) argument.value = AS_WORD[argument.type](argument.value);
+  const { call_for_node: call, numbers, name: bytes } = helpers;
+  const address = addressOf(name);
+  const writes = result === 'status';   // the last argument is where the node goes
+  const LONGEST_NAME = 64;
+  return (a = 0, b = 0, c = 0, d = 0, e = 0, f = 0) => {
+    const node = call(address, a, b, c, d, e, f, writes ? [a, b, c, d, e, f][placed.length - 1] : 0);
+    const length = numbers[3];
+    described.address = node !== null && (numbers[2] === 0 || length <= LONGEST_NAME) ? node : 0;
+    described.type = numbers[1];
+    described.html = numbers[2] !== 0;
+    if (described.html && length <= LONGEST_NAME) described.name = bytes.latin1Slice(0, length);
+    return writes ? numbers[0] : node;
+  };
+}
+
+/** The position in `names` (of casts) of the first that the object passes, or -1; undefined when they must be tried one by one. */
+function firstCast(address, names) {
+  if (!describesNodes) return undefined;
+  let list = castLists.get(names);
+  if (!list) {
+    try {
+      list = new Memory(BigUint64Array.from(names, (name) => BigInt(addressOf(name))), names.length);
+    } catch {
+      return undefined;   // the library does not have them all
+    }
+    castLists.set(names, list);
+  }
+  return helpers.first_cast(address, list.address, names.length);
+}
+const castLists = new WeakMap();
+
+/**
+ * Calls the release function `name` on an object `count` times in one hand-over, or returns false when the calls must be made
+ * one by one. The caller must own one more reference than it gives back here (see `release_extra`).
+ */
+function releaseExtra(name, address, count) {
+  if (!describesNodes) return false;
+  if (!releaseAddresses.has(name)) releaseAddresses.set(name, addressOf(name));
+  helpers.release_extra(releaseAddresses.get(name), address, count);
+  return true;
+}
+const releaseAddresses = new Map();
 
 const zeroEnded = (text) => encoder.encode(`${text}\0`);
 let findAddress = null;
@@ -342,8 +630,8 @@ function addressOf(name) {
     const NOW = 2;   // RTLD_NOW; LoadLibraryA takes one argument, and ignores a second one in its register
     const own = file;
     if (IS_WINDOWS) file = 'kernel32.dll';
-    const opener = open(load, [ADDRESS, 'i32'], 'u64');
-    const finder = open(find, [ADDRESS, ADDRESS], 'u64');
+    const opener = open(load, [ADDRESS, 'i32'], ADDRESS);
+    const finder = open(find, [ADDRESS, ADDRESS], ADDRESS);
     file = own;
     const handle = opener(ffi.ptr(zeroEnded(file)), NOW);
     findAddress = (wanted) => Number(finder(handle, ffi.ptr(zeroEnded(wanted))));
@@ -389,11 +677,13 @@ function openLibrary(chosen) {
     );
   }
   empty = new Memory(new Uint8Array(8), 0);
+  page = memory(PAGE_SIZE);
+  page.buffer = Buffer.from(page.bytes.buffer);
   const pair = (name, extra) => {
     const placed = placeArguments(['str', ...extra]);
     const native = open(name, placed.map((argument) => argument.type), 'void');
     return IS_WINDOWS
-      ? (address, length, ...rest) => native(copyOfPair({ address, length }), ...rest)
+      ? (address, length, ...rest) => native(addressOfPair({ address, length }), ...rest)
       : (address, length, ...rest) => native(address, length, ...rest);
   };
   // Two functions of the C library, found through ours, which links it. (Windows looks only in the file itself.) Not
@@ -401,21 +691,21 @@ function openLibrary(chosen) {
   const own = file;
   if (IS_WINDOWS) file = 'ntdll.dll';
   const memmove = open('memmove', [ADDRESS, ADDRESS, 'u64'], 'void');
-  const strlen = open('strlen', [ADDRESS], 'u64');
+  const strlen = open('strlen', [ADDRESS], ADDRESS);
   file = own;
   core = {
     memmove,
     strlen,
     abiVersion: version,
     init: open('margen_init', [], 'bool'),
-    lastLength: open('margen_last_string_length', [], 'u64'),
+    isDocumentThread: open('margen_is_document_thread', [], 'bool'),
+    lastLength: open('margen_last_string_length', [], ADDRESS),
     copyAndFree: pair('margen_string_copy_and_free', ['ptr']),
     freeStrings: pair('margen_string_array_free', []),
     lastErrorCode: open('margen_last_error_code', [], 'i32'),
     lastErrorName: open('margen_last_error_name', [], 'ptr'),
     lastErrorMessage: open('margen_last_error_message', [], 'ptr'),
-    releaseLater: open('margen_release_later', [ADDRESS, ADDRESS], 'void'),
-    drainReleaseQueue: open('margen_drain_release_queue', [], 'u64'),
+    drainReleaseQueue: open('margen_drain_release_queue', [], ADDRESS),
   };
   return core;
 }
@@ -426,8 +716,11 @@ module.exports = {
   Result,
   addressOf,
   addressOfView,
+  addressOfPair,
   copyOf,
+  compileHelpers,
   encodeText,
+  firstCast,
   functions,
   get core() { return core; },
   get empty() { return empty; },
@@ -436,6 +729,8 @@ module.exports = {
   openLibrary,
   placeArguments,
   pointersAt,
+  releaseExtra,
+  takeDescription,
   takeText,
   takeTexts,
 };

@@ -56,7 +56,7 @@ card.class_list.add("card", "wide")
 assert card.get_attribute("class") == "card wide", card.get_attribute("class")
 assert window.inner_width == 800
 print("python: a window, a parsed page, an element and a class list work")
-""", cwd=work)
+""", cwd=work, env={**os.environ, "MARGEN_NATIVE": "1"})   # 1: fail if the wheel's compiled module does not load
         # The suite, with its cases laid out as the test expects them (tests/ next to conformance/), importing the installed package.
         (work / "python/tests").mkdir(parents=True)
         for test in ("test_conformance.py", "test_dom.py"):

@@ -368,7 +368,7 @@ def dom_point_read_only_matrix_transform(window):
 
 def dom_quad_constructor(window):
     # [example DOMQuad.constructor]
-    quad = DOMQuad({"x": 50}, {"x": 100, "y": 50}, {"x": 50, "y": 100}, x=0, y=50)
+    quad = DOMQuad({"x": 50}, {"x": 100, "y": 50}, {"x": 50, "y": 100}, {"y": 50})
     width = quad.get_bounds().width
     show_number("width", width)
     # [example end]

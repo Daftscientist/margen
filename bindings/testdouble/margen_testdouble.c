@@ -255,6 +255,11 @@ margen_string margen_last_error_name(void)
 
 margen_string margen_last_error_message(void) { return make_cstring(t_error_message); }
 
+margen_status margen_set_last_error(margen_status status, margen_str message)
+{
+    return fail(status, "%.*s", (int)message.len, message.data ? message.data : "");
+}
+
 /* ------------------------------------------------------------------------------------------------------------------
  * Objects
  * ---------------------------------------------------------------------------------------------------------------- */
