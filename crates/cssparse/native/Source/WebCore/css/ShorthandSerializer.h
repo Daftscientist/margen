@@ -103,11 +103,16 @@ private:
     String serializeLonghands(unsigned lengthLimit, ASCIILiteral separator = " "_s) const;
     String serializeLonghandsOmittingInitialValues() const;
     String serializeListStyle() const;
+    String serializeColumns() const;
     String serializeLonghandsOmittingTrailingInitialValue(ASCIILiteral separator = " "_s) const;
 
     String serializeCommonValue() const;
     String serializeCommonValue(unsigned startIndex, unsigned count) const;
     String serializePair() const;
+    String serializeGapRule() const;
+    String serializeGapRuleInsetPair() const;
+    String serializeGapRuleInset() const;
+    bool longhandsAreEqualInBothAxes(unsigned longhandsPerAxis) const;
     String serializeQuad() const;
 
     String serializeLayered() const;

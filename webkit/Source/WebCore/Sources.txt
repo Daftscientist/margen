@@ -148,6 +148,7 @@ dom/cssom/CSSFunctionDeclarations.cpp
 dom/cssom/CSSFunctionDescriptors.cpp
 dom/cssom/CSSFunctionRule.cpp
 css/CSSFunctionValue.cpp
+css/CSSGapRuleShorthand.cpp
 css/CSSGradientValue.cpp
 css/CSSGridAutoFlowValue.cpp
 css/CSSGridLineValue.cpp
@@ -305,6 +306,7 @@ css/parser/CSSPropertyParserConsumer+Easing.cpp
 css/parser/CSSPropertyParserConsumer+Filter.cpp @cost:3
 css/parser/CSSPropertyParserConsumer+Font.cpp
 css/parser/CSSPropertyParserConsumer+Grid.cpp
+css/parser/CSSPropertyParserConsumer+GapRules.cpp
 css/parser/CSSPropertyParserConsumer+Ident.cpp
 css/parser/CSSPropertyParserConsumer+Image.cpp
 css/parser/CSSPropertyParserConsumer+Inline.cpp
@@ -958,6 +960,7 @@ layout/algorithms/g5/e/RenderWidgetLayout.cpp @no-unify
 layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp @no-unify
+layout/algorithms/g5/g/RenderGridGapRules.cpp @no-unify
 layout/algorithms/g5/g/RenderGridLayout.cpp @no-unify
 layout/algorithms/g5/h/RenderLayerLayout.cpp @no-unify
 layout/algorithms/g5/i1/RenderCombineTextLayout.cpp @no-unify
@@ -969,6 +972,7 @@ layout/algorithms/g5/m/RenderFragmentContainerLayout.cpp @no-unify
 layout/algorithms/g5/m/RenderFragmentContainerSetLayout.cpp @no-unify
 layout/algorithms/g5/m/RenderFragmentedFlowLayout.cpp @no-unify
 layout/algorithms/g5/m/RenderMultiColumnFlowLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderMultiColumnGapRules.cpp @no-unify
 layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp @no-unify
 layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp @no-unify
 layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp @no-unify
@@ -1318,6 +1322,7 @@ paint/g5/a2/RenderElementStyle.cpp @no-unify
 paint/g5/b1/RenderBoxPaint.cpp @no-unify
 paint/g5/b2/BorderShapePaint.cpp @no-unify
 paint/g5/b2/RenderBoxModelPaint.cpp @no-unify
+paint/g5/b3/GapRulePainter.cpp @no-unify
 paint/g5/b3/RenderBlockPaint.cpp @no-unify
 paint/g5/b4/RenderBlockFlowPaint.cpp @no-unify
 paint/g5/c/NativeControlPaintFamily.cpp @no-unify
@@ -1981,6 +1986,8 @@ rendering/editing/TextIterator.cpp @header:RenderStyleGetters
 rendering/editing/VisiblePosition.cpp @header:RenderStyleGetters
 rendering/editing/VisibleSelectionLayout.cpp @header:RenderStyleGetters
 rendering/editing/VisibleUnits.cpp @header:RenderStyleGetters
+rendering/gaps/GapRuleGeometry.cpp @no-unify
+rendering/gaps/RenderGapRules.cpp @no-unify
 rendering/grid/G4GridPositionsResolver.cpp @no-unify
 rendering/line/LegacyTextLayout.cpp @header:RenderStyleGetters
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
@@ -2146,6 +2153,7 @@ style/StyleBuilderState.cpp @header:RenderStyleGetters @cost:8
 style/StyleChange.cpp @header:RenderStyleGetters @cost:4
 style/StyleChangedAnimatableProperties.cpp @header:RenderStyleGetters @cost:4
 style/StyleColorResolver.cpp @header:RenderStyleGetters @cost:4
+style/StyleGapRuleColorResolver.cpp @header:RenderStyleGetters @cost:4
 style/StyleCustomProperty.cpp
 style/StyleCustomPropertyParsing.cpp
 style/StyleCustomPropertyRegistry.cpp @header:RenderStyleGetters @cost:6
@@ -2204,6 +2212,7 @@ style/computed/data/StyleInheritedRareData.cpp @cost:6
 style/computed/data/StyleMarqueeData.cpp @cost:5
 style/computed/data/StyleMaskBorderData.cpp @cost:5
 style/computed/data/StyleMultiColumnData.cpp @cost:5
+style/computed/data/StyleGapRuleData.cpp @cost:5
 style/computed/data/StyleNonInheritedData.cpp @cost:5
 style/computed/data/StyleNonInheritedMiscData.cpp @cost:6
 style/computed/data/StyleNonInheritedRareData.cpp @cost:8
@@ -2268,6 +2277,7 @@ style/values/backgrounds/StyleBorderImage.cpp @cost:5
 style/conversion/StyleBorderImage+Conversion.cpp @cost:5
 style/values/backgrounds/StyleLineWidth.cpp @header:RenderStyleGetters @cost:5
 style/conversion/StyleLineWidth+Conversion.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleGapRules+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/backgrounds/StyleRepeatStyle.cpp
 style/values/borders/StyleBorderRadius.cpp
 style/conversion/StyleBorderRadius+Conversion.cpp

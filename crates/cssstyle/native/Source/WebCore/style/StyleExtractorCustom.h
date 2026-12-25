@@ -34,6 +34,7 @@
 
 #include "ColorSerialization.h"
 #include "CSSFontValue.h"
+#include "CSSGapRuleShorthand.h"
 #include "CSSGridTemplateList.h"
 #include "CSSKeywordValueInlines.h"
 #include "CSSMarkup.h"
@@ -52,6 +53,8 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StyleExtractorState.h"
+#include "StyleGapRuleColorResolver.h"
+#include "StyleGapRuleData.h"
 #include "ComputedStyleSerializer.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Serialization.h"
@@ -122,6 +125,8 @@ public:
     static Ref<CSSValue> extractWebkitMaskSourceType(ExtractorState&);
     static Ref<CSSValue> extractColor(ExtractorState&);
     static Ref<CSSValue> extractCaretColor(ExtractorState&);
+    static Ref<CSSValue> extractColumnRuleColor(ExtractorState&);
+    static Ref<CSSValue> extractRowRuleColor(ExtractorState&);
     static RefPtr<CSSValue> extractOutlineOffset(ExtractorState&);
 
     // MARK: Shorthands
@@ -226,6 +231,8 @@ public:
     static void extractWebkitMaskSourceTypeSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractColorSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractCaretColorSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
+    static void extractColumnRuleColorSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
+    static void extractRowRuleColorSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractOutlineOffsetSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
 
     static void extractAnimationShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
@@ -1401,6 +1408,95 @@ inline void extractCoalescingPairShorthandSerialization(ExtractorState& state, S
         builder.shrink(offsetAfterFirst);
 }
 
+// The shorthands of css-gaps-1 without `column` or `row` in their name stand for the longhands of the columns followed by
+// the same ones of the rows. They have a value only if both have the same values.
+inline std::optional<Vector<Ref<CSSValue>, 4>> extractGapRuleLonghands(ExtractorState& state, const StylePropertyShorthand& shorthand, size_t longhandsPerAxis)
+{
+    auto longhands = shorthand.properties();
+    Vector<Ref<CSSValue>, 4> values;
+    for (size_t i = 0; i < longhands.size(); ++i) {
+        RefPtr value = ComputedStyleSerializer::propertyValue(state, longhands[i]);
+        if (!value)
+            return std::nullopt;
+        if (i < longhandsPerAxis)
+            values.append(value.releaseNonNull());
+        else if (!value->equals(values[i % longhandsPerAxis]))
+            return std::nullopt;
+    }
+    return values;
+}
+
+inline RefPtr<CSSValue> extractSameForAllLonghandsShorthand(ExtractorState& state, const StylePropertyShorthand& shorthand)
+{
+    auto values = extractGapRuleLonghands(state, shorthand, 1);
+    if (!values)
+        return nullptr;
+    return WTF::move(values->first());
+}
+
+inline void extractSameForAllLonghandsShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context, const StylePropertyShorthand& shorthand)
+{
+    // FIXME: Do this more efficiently without creating and destroying a CSSValue object.
+    if (auto value = extractSameForAllLonghandsShorthand(state, shorthand))
+        builder.append(value->cssText(context));
+}
+
+inline RefPtr<CSSValue> extractGapRuleListsShorthand(ExtractorState& state, const StylePropertyShorthand& shorthand)
+{
+    auto values = extractGapRuleLonghands(state, shorthand, 3);
+    if (!values)
+        return nullptr;
+    return createGapRuleShorthandValue(values->at(0), values->at(1), values->at(2), GapRuleShorthandValues::Computed);
+}
+
+inline void extractGapRuleListsShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context, const StylePropertyShorthand& shorthand)
+{
+    // FIXME: Do this more efficiently without creating and destroying a CSSValue object.
+    if (auto value = extractGapRuleListsShorthand(state, shorthand))
+        builder.append(value->cssText(context));
+}
+
+inline Ref<CSSValue> createGapRuleInsetPair(const Ref<CSSValue>& start, const Ref<CSSValue>& end)
+{
+    if (start->equals(end))
+        return start;
+    return CSSValueList::createSpaceSeparated(Ref { start }, Ref { end });
+}
+
+inline RefPtr<CSSValue> extractGapRuleInsetPairShorthand(ExtractorState& state, const StylePropertyShorthand& shorthand)
+{
+    auto values = extractGapRuleLonghands(state, shorthand, 2);
+    if (!values)
+        return nullptr;
+    return createGapRuleInsetPair(values->at(0), values->at(1));
+}
+
+inline void extractGapRuleInsetPairShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context, const StylePropertyShorthand& shorthand)
+{
+    // FIXME: Do this more efficiently without creating and destroying a CSSValue object.
+    if (auto value = extractGapRuleInsetPairShorthand(state, shorthand))
+        builder.append(value->cssText(context));
+}
+
+inline RefPtr<CSSValue> extractGapRuleInsetShorthand(ExtractorState& state, const StylePropertyShorthand& shorthand)
+{
+    auto values = extractGapRuleLonghands(state, shorthand, 4);
+    if (!values)
+        return nullptr;
+    if (std::ranges::all_of(*values, [&](auto& value) { return value->equals(values->first()); }))
+        return WTF::move(values->first());
+    return CSSValueList::createSlashSeparated(
+        CSSValueList::createSpaceSeparated(Ref { values->at(0) }, Ref { values->at(1) }),
+        CSSValueList::createSpaceSeparated(Ref { values->at(2) }, Ref { values->at(3) }));
+}
+
+inline void extractGapRuleInsetShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context, const StylePropertyShorthand& shorthand)
+{
+    // FIXME: Do this more efficiently without creating and destroying a CSSValue object.
+    if (auto value = extractGapRuleInsetShorthand(state, shorthand))
+        builder.append(value->cssText(context));
+}
+
 inline RefPtr<CSSValue> extractCoalescingQuadShorthand(ExtractorState& state, const StylePropertyShorthand& shorthand)
 {
     // Assume the properties are in the usual order top, right, bottom, left.
@@ -2241,6 +2337,33 @@ inline void ExtractorCustom::extractCaretColorSerialization(ExtractorState& stat
     extractSerialization<CSSPropertyCaretColor>(state, builder, context);
 }
 
+static inline GapRuleColors gapRuleColorsForExtraction(const ExtractorState& state, const GapRuleAxisData& rules)
+{
+    if (state.allowVisitedStyle)
+        return GapRuleColorResolver { state.style, rules }.visitedDependentColors();
+    return rules.color;
+}
+
+inline Ref<CSSValue> ExtractorCustom::extractColumnRuleColor(ExtractorState& state)
+{
+    return createCSSValue(state.pool, state.style, gapRuleColorsForExtraction(state, state.style.gapRules().column));
+}
+
+inline void ExtractorCustom::extractColumnRuleColorSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
+{
+    serializationForCSS(builder, context, state.style, gapRuleColorsForExtraction(state, state.style.gapRules().column));
+}
+
+inline Ref<CSSValue> ExtractorCustom::extractRowRuleColor(ExtractorState& state)
+{
+    return createCSSValue(state.pool, state.style, gapRuleColorsForExtraction(state, state.style.gapRules().row));
+}
+
+inline void ExtractorCustom::extractRowRuleColorSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
+{
+    serializationForCSS(builder, context, state.style, gapRuleColorsForExtraction(state, state.style.gapRules().row));
+}
+
 inline RefPtr<CSSValue> ExtractorCustom::extractOutlineOffset(ExtractorState& state)
 {
     return createCSSValue(state.pool, state.style, state.style.outline().outlineOffset);
@@ -2582,24 +2705,30 @@ inline void ExtractorCustom::extractBorderRadiusShorthandSerialization(Extractor
 
 inline RefPtr<CSSValue> ExtractorCustom::extractColumnsShorthand(ExtractorState& state)
 {
-    if (state.style.columnCount() == ComputedStyle::initialColumnCount())
-        return createCSSValue(state.pool, state.style, state.style.columnWidth());
-    if (state.style.columnWidth() == ComputedStyle::initialColumnWidth())
-        return createCSSValue(state.pool, state.style, state.style.columnCount());
-    return extractStandardSpaceSeparatedShorthand(state, columnsShorthand());
+    // The shorthand can only reset column-wrap, so there is no value of it for another column-wrap.
+    if (state.style.columnWrap() != ComputedStyle::initialColumnWrap())
+        return nullptr;
+
+    auto widthAndCount = [&]() -> Ref<CSSValue> {
+        if (state.style.columnCount() == ComputedStyle::initialColumnCount())
+            return createCSSValue(state.pool, state.style, state.style.columnWidth());
+        if (state.style.columnWidth() == ComputedStyle::initialColumnWidth())
+            return createCSSValue(state.pool, state.style, state.style.columnCount());
+        return CSSValueList::createSpaceSeparated(
+            createCSSValue(state.pool, state.style, state.style.columnWidth()),
+            createCSSValue(state.pool, state.style, state.style.columnCount())
+        );
+    }();
+
+    if (state.style.columnHeight() == ComputedStyle::initialColumnHeight())
+        return widthAndCount;
+    return CSSValueList::createSlashSeparated(WTF::move(widthAndCount), createCSSValue(state.pool, state.style, state.style.columnHeight()));
 }
 
 inline void ExtractorCustom::extractColumnsShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
 {
-    if (state.style.columnCount() == ComputedStyle::initialColumnCount()) {
-        serializationForCSS(builder, context, state.style, state.style.columnWidth());
-        return;
-    }
-    if (state.style.columnWidth() == ComputedStyle::initialColumnWidth()) {
-        serializationForCSS(builder, context, state.style, state.style.columnCount());
-        return;
-    }
-    extractStandardSpaceSeparatedShorthandSerialization(state, builder, context, columnsShorthand());
+    if (RefPtr value = extractColumnsShorthand(state))
+        builder.append(value->cssText(context));
 }
 
 inline RefPtr<CSSValue> ExtractorCustom::extractContainerShorthand(ExtractorState& state)

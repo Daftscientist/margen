@@ -115,8 +115,14 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyColumnFill,
         CSSPropertyID::CSSPropertyColumnGap,
         CSSPropertyID::CSSPropertyColumnHeight,
+        CSSPropertyID::CSSPropertyColumnRuleBreak,
         CSSPropertyID::CSSPropertyColumnRuleColor,
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart,
         CSSPropertyID::CSSPropertyColumnRuleStyle,
+        CSSPropertyID::CSSPropertyColumnRuleVisibilityItems,
         CSSPropertyID::CSSPropertyColumnRuleWidth,
         CSSPropertyID::CSSPropertyColumnSpan,
         CSSPropertyID::CSSPropertyColumnWidth,
@@ -245,8 +251,18 @@ StylePropertyShorthand allShorthand()
         CSSPropertyID::CSSPropertyResize,
         CSSPropertyID::CSSPropertyRotate,
         CSSPropertyID::CSSPropertyRowGap,
+        CSSPropertyID::CSSPropertyRowRuleBreak,
+        CSSPropertyID::CSSPropertyRowRuleColor,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyRowRuleStyle,
+        CSSPropertyID::CSSPropertyRowRuleVisibilityItems,
+        CSSPropertyID::CSSPropertyRowRuleWidth,
         CSSPropertyID::CSSPropertyRubyAlign,
         CSSPropertyID::CSSPropertyRubyOverhang,
+        CSSPropertyID::CSSPropertyRuleOverlap,
         CSSPropertyID::CSSPropertyRx,
         CSSPropertyID::CSSPropertyRy,
         CSSPropertyID::CSSPropertyScale,
@@ -825,11 +841,60 @@ StylePropertyShorthand columnRuleShorthand()
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyColumnRule, std::span { columnRuleProperties });
 }
 
+StylePropertyShorthand columnRuleInsetShorthand()
+{
+    static const CSSPropertyID columnRuleInsetProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyColumnRuleInset, std::span { columnRuleInsetProperties });
+}
+
+StylePropertyShorthand columnRuleInsetCapShorthand()
+{
+    static const CSSPropertyID columnRuleInsetCapProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyColumnRuleInsetCap, std::span { columnRuleInsetCapProperties });
+}
+
+StylePropertyShorthand columnRuleInsetEndShorthand()
+{
+    static const CSSPropertyID columnRuleInsetEndProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyColumnRuleInsetEnd, std::span { columnRuleInsetEndProperties });
+}
+
+StylePropertyShorthand columnRuleInsetJunctionShorthand()
+{
+    static const CSSPropertyID columnRuleInsetJunctionProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyColumnRuleInsetJunction, std::span { columnRuleInsetJunctionProperties });
+}
+
+StylePropertyShorthand columnRuleInsetStartShorthand()
+{
+    static const CSSPropertyID columnRuleInsetStartProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyColumnRuleInsetStart, std::span { columnRuleInsetStartProperties });
+}
+
 StylePropertyShorthand columnsShorthand()
 {
     static const CSSPropertyID columnsProperties[] = {
         CSSPropertyID::CSSPropertyColumnWidth,
         CSSPropertyID::CSSPropertyColumnCount,
+        CSSPropertyID::CSSPropertyColumnHeight,
+        CSSPropertyID::CSSPropertyColumnWrap,
     };
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyColumns, std::span { columnsProperties });
 }
@@ -1351,6 +1416,180 @@ StylePropertyShorthand positionTryShorthand()
     return StylePropertyShorthand(CSSPropertyID::CSSPropertyPositionTry, std::span { positionTryProperties });
 }
 
+StylePropertyShorthand rowRuleShorthand()
+{
+    static const CSSPropertyID rowRuleProperties[] = {
+        CSSPropertyID::CSSPropertyRowRuleWidth,
+        CSSPropertyID::CSSPropertyRowRuleStyle,
+        CSSPropertyID::CSSPropertyRowRuleColor,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRowRule, std::span { rowRuleProperties });
+}
+
+StylePropertyShorthand rowRuleInsetShorthand()
+{
+    static const CSSPropertyID rowRuleInsetProperties[] = {
+        CSSPropertyID::CSSPropertyRowRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRowRuleInset, std::span { rowRuleInsetProperties });
+}
+
+StylePropertyShorthand rowRuleInsetCapShorthand()
+{
+    static const CSSPropertyID rowRuleInsetCapProperties[] = {
+        CSSPropertyID::CSSPropertyRowRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRowRuleInsetCap, std::span { rowRuleInsetCapProperties });
+}
+
+StylePropertyShorthand rowRuleInsetEndShorthand()
+{
+    static const CSSPropertyID rowRuleInsetEndProperties[] = {
+        CSSPropertyID::CSSPropertyRowRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRowRuleInsetEnd, std::span { rowRuleInsetEndProperties });
+}
+
+StylePropertyShorthand rowRuleInsetJunctionShorthand()
+{
+    static const CSSPropertyID rowRuleInsetJunctionProperties[] = {
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRowRuleInsetJunction, std::span { rowRuleInsetJunctionProperties });
+}
+
+StylePropertyShorthand rowRuleInsetStartShorthand()
+{
+    static const CSSPropertyID rowRuleInsetStartProperties[] = {
+        CSSPropertyID::CSSPropertyRowRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRowRuleInsetStart, std::span { rowRuleInsetStartProperties });
+}
+
+StylePropertyShorthand gapRuleShorthand()
+{
+    static const CSSPropertyID gapRuleProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleWidth,
+        CSSPropertyID::CSSPropertyColumnRuleStyle,
+        CSSPropertyID::CSSPropertyColumnRuleColor,
+        CSSPropertyID::CSSPropertyRowRuleWidth,
+        CSSPropertyID::CSSPropertyRowRuleStyle,
+        CSSPropertyID::CSSPropertyRowRuleColor,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyGapRule, std::span { gapRuleProperties });
+}
+
+StylePropertyShorthand ruleBreakShorthand()
+{
+    static const CSSPropertyID ruleBreakProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleBreak,
+        CSSPropertyID::CSSPropertyRowRuleBreak,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleBreak, std::span { ruleBreakProperties });
+}
+
+StylePropertyShorthand ruleColorShorthand()
+{
+    static const CSSPropertyID ruleColorProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleColor,
+        CSSPropertyID::CSSPropertyRowRuleColor,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleColor, std::span { ruleColorProperties });
+}
+
+StylePropertyShorthand ruleInsetShorthand()
+{
+    static const CSSPropertyID ruleInsetProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleInset, std::span { ruleInsetProperties });
+}
+
+StylePropertyShorthand ruleInsetCapShorthand()
+{
+    static const CSSPropertyID ruleInsetCapProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleInsetCap, std::span { ruleInsetCapProperties });
+}
+
+StylePropertyShorthand ruleInsetEndShorthand()
+{
+    static const CSSPropertyID ruleInsetEndProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleInsetEnd, std::span { ruleInsetEndProperties });
+}
+
+StylePropertyShorthand ruleInsetJunctionShorthand()
+{
+    static const CSSPropertyID ruleInsetJunctionProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleInsetJunction, std::span { ruleInsetJunctionProperties });
+}
+
+StylePropertyShorthand ruleInsetStartShorthand()
+{
+    static const CSSPropertyID ruleInsetStartProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetCapStart,
+        CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleInsetStart, std::span { ruleInsetStartProperties });
+}
+
+StylePropertyShorthand ruleStyleShorthand()
+{
+    static const CSSPropertyID ruleStyleProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleStyle,
+        CSSPropertyID::CSSPropertyRowRuleStyle,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleStyle, std::span { ruleStyleProperties });
+}
+
+StylePropertyShorthand ruleVisibilityItemsShorthand()
+{
+    static const CSSPropertyID ruleVisibilityItemsProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleVisibilityItems,
+        CSSPropertyID::CSSPropertyRowRuleVisibilityItems,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleVisibilityItems, std::span { ruleVisibilityItemsProperties });
+}
+
+StylePropertyShorthand ruleWidthShorthand()
+{
+    static const CSSPropertyID ruleWidthProperties[] = {
+        CSSPropertyID::CSSPropertyColumnRuleWidth,
+        CSSPropertyID::CSSPropertyRowRuleWidth,
+    };
+    return StylePropertyShorthand(CSSPropertyID::CSSPropertyRuleWidth, std::span { ruleWidthProperties });
+}
+
 StylePropertyShorthand scrollMarginShorthand()
 {
     static const CSSPropertyID scrollMarginProperties[] = {
@@ -1728,6 +1967,16 @@ StylePropertyShorthand shorthandForProperty(CSSPropertyID id)
         return borderWidthShorthand();
     case CSSPropertyID::CSSPropertyColumnRule:
         return columnRuleShorthand();
+    case CSSPropertyID::CSSPropertyColumnRuleInset:
+        return columnRuleInsetShorthand();
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCap:
+        return columnRuleInsetCapShorthand();
+    case CSSPropertyID::CSSPropertyColumnRuleInsetEnd:
+        return columnRuleInsetEndShorthand();
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunction:
+        return columnRuleInsetJunctionShorthand();
+    case CSSPropertyID::CSSPropertyColumnRuleInsetStart:
+        return columnRuleInsetStartShorthand();
     case CSSPropertyID::CSSPropertyColumns:
         return columnsShorthand();
     case CSSPropertyID::CSSPropertyContainIntrinsicSize:
@@ -1832,6 +2081,40 @@ StylePropertyShorthand shorthandForProperty(CSSPropertyID id)
         return placeSelfShorthand();
     case CSSPropertyID::CSSPropertyPositionTry:
         return positionTryShorthand();
+    case CSSPropertyID::CSSPropertyRowRule:
+        return rowRuleShorthand();
+    case CSSPropertyID::CSSPropertyRowRuleInset:
+        return rowRuleInsetShorthand();
+    case CSSPropertyID::CSSPropertyRowRuleInsetCap:
+        return rowRuleInsetCapShorthand();
+    case CSSPropertyID::CSSPropertyRowRuleInsetEnd:
+        return rowRuleInsetEndShorthand();
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunction:
+        return rowRuleInsetJunctionShorthand();
+    case CSSPropertyID::CSSPropertyRowRuleInsetStart:
+        return rowRuleInsetStartShorthand();
+    case CSSPropertyID::CSSPropertyGapRule:
+        return gapRuleShorthand();
+    case CSSPropertyID::CSSPropertyRuleBreak:
+        return ruleBreakShorthand();
+    case CSSPropertyID::CSSPropertyRuleColor:
+        return ruleColorShorthand();
+    case CSSPropertyID::CSSPropertyRuleInset:
+        return ruleInsetShorthand();
+    case CSSPropertyID::CSSPropertyRuleInsetCap:
+        return ruleInsetCapShorthand();
+    case CSSPropertyID::CSSPropertyRuleInsetEnd:
+        return ruleInsetEndShorthand();
+    case CSSPropertyID::CSSPropertyRuleInsetJunction:
+        return ruleInsetJunctionShorthand();
+    case CSSPropertyID::CSSPropertyRuleInsetStart:
+        return ruleInsetStartShorthand();
+    case CSSPropertyID::CSSPropertyRuleStyle:
+        return ruleStyleShorthand();
+    case CSSPropertyID::CSSPropertyRuleVisibilityItems:
+        return ruleVisibilityItemsShorthand();
+    case CSSPropertyID::CSSPropertyRuleWidth:
+        return ruleWidthShorthand();
     case CSSPropertyID::CSSPropertyScrollMargin:
         return scrollMarginShorthand();
     case CSSPropertyID::CSSPropertyScrollMarginBlock:
@@ -1998,12 +2281,10 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyWebkitBorderHorizontalSpacing:
     case CSSPropertyID::CSSPropertyWebkitBorderVerticalSpacing:
         return StylePropertyShorthandVector{allShorthand(), borderSpacingShorthand()};
-    case CSSPropertyID::CSSPropertyColumnRuleColor:
-    case CSSPropertyID::CSSPropertyColumnRuleStyle:
-    case CSSPropertyID::CSSPropertyColumnRuleWidth:
-        return StylePropertyShorthandVector{allShorthand(), columnRuleShorthand()};
     case CSSPropertyID::CSSPropertyColumnCount:
+    case CSSPropertyID::CSSPropertyColumnHeight:
     case CSSPropertyID::CSSPropertyColumnWidth:
+    case CSSPropertyID::CSSPropertyColumnWrap:
         return StylePropertyShorthandVector{allShorthand(), columnsShorthand()};
     case CSSPropertyID::CSSPropertyContainIntrinsicHeight:
     case CSSPropertyID::CSSPropertyContainIntrinsicWidth:
@@ -2059,6 +2340,18 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyFontSynthesisStyle:
     case CSSPropertyID::CSSPropertyFontSynthesisWeight:
         return StylePropertyShorthandVector{allShorthand(), fontSynthesisShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleColor:
+        return StylePropertyShorthandVector{allShorthand(), gapRuleShorthand(), columnRuleShorthand(), ruleColorShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleStyle:
+        return StylePropertyShorthandVector{allShorthand(), gapRuleShorthand(), columnRuleShorthand(), ruleStyleShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleWidth:
+        return StylePropertyShorthandVector{allShorthand(), gapRuleShorthand(), columnRuleShorthand(), ruleWidthShorthand()};
+    case CSSPropertyID::CSSPropertyRowRuleColor:
+        return StylePropertyShorthandVector{allShorthand(), gapRuleShorthand(), rowRuleShorthand(), ruleColorShorthand()};
+    case CSSPropertyID::CSSPropertyRowRuleStyle:
+        return StylePropertyShorthandVector{allShorthand(), gapRuleShorthand(), rowRuleShorthand(), ruleStyleShorthand()};
+    case CSSPropertyID::CSSPropertyRowRuleWidth:
+        return StylePropertyShorthandVector{allShorthand(), gapRuleShorthand(), rowRuleShorthand(), ruleWidthShorthand()};
     case CSSPropertyID::CSSPropertyColumnGap:
     case CSSPropertyID::CSSPropertyRowGap:
         return StylePropertyShorthandVector{allShorthand(), gapShorthand()};
@@ -2182,6 +2475,28 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyPositionTryFallbacks:
     case CSSPropertyID::CSSPropertyPositionTryOrder:
         return StylePropertyShorthandVector{allShorthand(), positionTryShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+        return StylePropertyShorthandVector{allShorthand(), ruleBreakShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), columnRuleInsetShorthand(), ruleInsetCapShorthand(), ruleInsetEndShorthand(), columnRuleInsetCapShorthand(), columnRuleInsetEndShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), columnRuleInsetShorthand(), ruleInsetCapShorthand(), ruleInsetStartShorthand(), columnRuleInsetCapShorthand(), columnRuleInsetStartShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), columnRuleInsetShorthand(), ruleInsetEndShorthand(), ruleInsetJunctionShorthand(), columnRuleInsetEndShorthand(), columnRuleInsetJunctionShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), columnRuleInsetShorthand(), ruleInsetJunctionShorthand(), ruleInsetStartShorthand(), columnRuleInsetJunctionShorthand(), columnRuleInsetStartShorthand()};
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), rowRuleInsetShorthand(), ruleInsetCapShorthand(), ruleInsetEndShorthand(), rowRuleInsetCapShorthand(), rowRuleInsetEndShorthand()};
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), rowRuleInsetShorthand(), ruleInsetCapShorthand(), ruleInsetStartShorthand(), rowRuleInsetCapShorthand(), rowRuleInsetStartShorthand()};
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), rowRuleInsetShorthand(), ruleInsetEndShorthand(), ruleInsetJunctionShorthand(), rowRuleInsetEndShorthand(), rowRuleInsetJunctionShorthand()};
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
+        return StylePropertyShorthandVector{allShorthand(), ruleInsetShorthand(), rowRuleInsetShorthand(), ruleInsetJunctionShorthand(), ruleInsetStartShorthand(), rowRuleInsetJunctionShorthand(), rowRuleInsetStartShorthand()};
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
+        return StylePropertyShorthandVector{allShorthand(), ruleVisibilityItemsShorthand()};
     case CSSPropertyID::CSSPropertyScrollMarginBlockEnd:
     case CSSPropertyID::CSSPropertyScrollMarginBlockStart:
         return StylePropertyShorthandVector{allShorthand(), scrollMarginBlockShorthand()};
@@ -2342,9 +2657,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyColorInterpolationFilters:
     case CSSPropertyID::CSSPropertyColorScheme:
     case CSSPropertyID::CSSPropertyColumnFill:
-    case CSSPropertyID::CSSPropertyColumnHeight:
     case CSSPropertyID::CSSPropertyColumnSpan:
-    case CSSPropertyID::CSSPropertyColumnWrap:
     case CSSPropertyID::CSSPropertyContain:
     case CSSPropertyID::CSSPropertyContainIntrinsicBlockSize:
     case CSSPropertyID::CSSPropertyContainIntrinsicInlineSize:
@@ -2432,6 +2745,7 @@ StylePropertyShorthandVector matchingShorthandsForLonghand(CSSPropertyID id)
     case CSSPropertyID::CSSPropertyRubyAlign:
     case CSSPropertyID::CSSPropertyRubyOverhang:
     case CSSPropertyID::CSSPropertyRubyPosition:
+    case CSSPropertyID::CSSPropertyRuleOverlap:
     case CSSPropertyID::CSSPropertyRx:
     case CSSPropertyID::CSSPropertyRy:
     case CSSPropertyID::CSSPropertyScale:

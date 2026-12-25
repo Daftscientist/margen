@@ -74,13 +74,13 @@ None today: nothing of it is compiled by Cargo. Its C++ includes headers of [`bo
 
 ## Inside: the C++ it owns
 
-88 `.cpp` files and 17 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
+89 `.cpp` files and 18 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
 
 | Files | What |
 |---|---|
 | `paint/compose/PageRecorder` | The entry: paints a window or an element the way WebKit paints a snapshot of a page (layers flattened, images decoded before they are drawn), and installs itself as `paintlist`'s page painter |
 | `paint/g5/h`, `paint/g5/q` | Layer painting: `RenderLayer::paint`, stacking order, clips, transforms, opacity, filters and masks of a layer, layers in space (`DepthSortedPlanes.h` orders them from back to front), and the scrollbars and resizer of a scrollable box |
-| `paint/g5/a1` to `b4`, `f`, `g`, `m`, `t`, `i1`, `modern`, `ud`, `v` | The paint halves of the renderer families: objects and elements, boxes and box decorations, blocks and their floats, flex and grid containers, multi-column sets, tables, inline boxes and lines, and the view |
+| `paint/g5/a1` to `b4`, `f`, `g`, `m`, `t`, `i1`, `modern`, `ud`, `v` | The paint halves of the renderer families: objects and elements, boxes and box decorations, blocks and their floats, flex and grid containers, multi-column sets, tables, inline boxes and lines, and the view. `b3/GapRulePainter` paints the rules in the gaps of grid, flex, grid lanes and multi-column containers, between the background and the items |
 | `paint/g5/c`, `paint/g5/e` | List markers, list boxes, the file upload control, scrollbar parts; images, replaced content and embedded views |
 | `paint/g5/svg-geo`, `paint/g5/svg-res` | SVG: shapes, images, containers, text, and the paint servers, clippers, maskers, markers and filters |
 | `rendering/BackgroundPainter`, `BorderPainter`, `NinePieceImagePainter`, `OutlinePainter` | Backgrounds with their layers, borders with every style and radius, border images, outlines and focus rings |
