@@ -79,7 +79,8 @@ A `Window` runs CSS animations, transitions and `element.animate()`. Your progra
 use margen::{Engine, Window, WindowInit};
 
 let window = Window::new(WindowInit {
-    html: Some("<style>div { opacity: 1; transition: opacity 1s linear } .out { opacity: 0 }</style><div>Hello</div>".into()),
+    html: Some("<style>div { opacity: 1; transition: opacity 1s linear } \
+        .out { opacity: 0 }</style><div>Hello</div>".into()),
     engines: vec![Engine::Style, Engine::Animations],
     ..Default::default()
 })
@@ -87,7 +88,8 @@ let window = Window::new(WindowInit {
 let div = window.document().query_selector("div").unwrap().unwrap();
 div.set_class_name("out").unwrap(); // the transition starts
 window.advance(250.0).unwrap(); // a quarter of a second later
-assert_eq!(window.get_computed_style(&div, None).unwrap().get_property_value("opacity").unwrap(), "0.75");
+let style = window.get_computed_style(&div, None).unwrap();
+assert_eq!(style.get_property_value("opacity").unwrap(), "0.75");
 ```
 
 The same calls work in all five languages: see [`Window` in the reference](https://daftscientist.github.io/margen/python/reference/Window.html).
