@@ -146,6 +146,29 @@ const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
     ("the lines before a line clamp",
         "<div style='line-clamp: 2'><p id=p>one<br>two</p><p>three</p></div>",
         |doc| element(doc, "#p").set_text_content(Some("one")).unwrap()),
+    ("the first of two blocks in a line clamp",
+        "<div style='line-clamp: 2'><p id=p>one<br>two</p><p>three</p></div>",
+        |doc| element(doc, "#p").set_attribute("style", "margin-top: 40px").unwrap()),
+    ("the second of them",
+        "<div style='line-clamp: 3'><p>one<br>two</p><p id=p>three<br>four</p></div>",
+        |doc| element(doc, "#p").set_attribute("style", "margin-top: 40px").unwrap()),
+    ("a block between text that becomes positioned",
+        "<div>one<p id=p>two</p>three<p>four</p></div>",
+        |doc| element(doc, "#p").set_attribute("style", "position: absolute").unwrap()),
+    ("a block between text that becomes positioned, after a positioned box",
+        "<div>one<i style='position: absolute'>x</i><p id=p>two</p><p style='position: absolute'>y</p>three<p>four</p></div>",
+        |doc| element(doc, "#p").set_attribute("style", "position: absolute").unwrap()),
+    ("a block between text that floats",
+        "<div>one<p id=p>two</p>three<p>four</p></div>",
+        |doc| element(doc, "#p").set_attribute("style", "float: left").unwrap()),
+    ("a block between text that floats and goes back",
+        "<div>one<p id=p>two</p>three<p>four</p></div>",
+        |doc| {
+            let p = element(doc, "#p");
+            p.set_attribute("style", "float: left").unwrap();
+            assert!(p.get_bounding_client_rect().unwrap().width() < 100.0);
+            p.set_attribute("style", "color: red; padding: 1px").unwrap();
+        }),
     ("the number of lines of a line clamp",
         "<div id=c style='line-clamp: 2'><p>one<br>two</p><p>three</p></div>",
         |doc| element(doc, "#c").set_attribute("style", "line-clamp: 1").unwrap()),
