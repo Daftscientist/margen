@@ -520,7 +520,7 @@ InlineLayoutUnit LineBuilder::blockEllipsisWidthForLine(const InlineItemRange& l
     if (!lineClamp || isInIntrinsicWidthMode() || layoutState().lineCountWithInlineContentIncludingNestedBlocks() + 1 != lineClamp->maximumLines)
         return { };
 
-    auto width = InlineFormattingUtils::blockEllipsisWidth(InlineFormattingUtils::blockEllipsisText(rootStyle(), rootStyle().writingMode().isHorizontal(), lineClamp->isLegacy), rootStyle());
+    auto width = InlineFormattingUtils::blockEllipsisWidth(InlineFormattingUtils::blockEllipsisText(rootStyle(), rootStyle().writingMode().isHorizontal(), lineClamp->isLegacy), root().style()); // Not in the style of ::first-line.
     if (!width)
         return { };
     if (lineClamp->isLegacy && rootStyle().textWrapStyle() != TextWrapStyle::Balance) {

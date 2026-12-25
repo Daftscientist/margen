@@ -711,6 +711,68 @@ LayoutUnit RenderBlockFlow::shiftForAlignContent(LayoutUnit intrinsicLogicalHeig
     return space;
 }
 
+// Calls the function with every block container whose lines are lines of the clamped box, in order, and the offset of its border box in the clamped
+// box. Lines in a formatting context of their own do not count, nor do those of a box inside that clamps by itself.
+template<typename Function> static void forEachBlockContainerWithLinesOfClampedBox(RenderBlockFlow& blockContainer, LayoutUnit offsetInClampedBox, const Function& function)
+{
+    if (blockContainer.childrenInline()) {
+        function(blockContainer, offsetInClampedBox);
+        return;
+    }
+    for (CheckedPtr child = blockContainer.firstInFlowChildBox(); child; child = child->nextInFlowSiblingBox()) {
+        CheckedPtr childBlock = dynamicDowncast<RenderBlockFlow>(*child);
+        if (!childBlock || childBlock->establishesIndependentFormattingContext() || clampsAtLogicalHeight(*childBlock) || maximumLinesOfBlockContainer(*childBlock))
+            continue;
+        forEachBlockContainerWithLinesOfClampedBox(*childBlock, offsetInClampedBox + childBlock->logicalTop(), function);
+    }
+}
+
+static void setLinesOfClampedBoxNeedLayout(RenderBlockFlow& clampedBox)
+{
+    forEachBlockContainerWithLinesOfClampedBox(clampedBox, { }, [&](RenderBlockFlow& blockContainer, LayoutUnit) {
+        for (CheckedPtr<RenderBox> ancestor = &blockContainer; ancestor && ancestor != &clampedBox; ancestor = ancestor->parentBox())
+            ancestor->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
+    });
+}
+
+// The height that the content of the box can have without overflowing it. Empty when the box grows with its content.
+static std::optional<LayoutUnit> definiteContentBoxLogicalHeight(const RenderBlockFlow& blockContainer)
+{
+    if (auto borderBoxHeight = blockContainer.overridingBorderBoxLogicalHeight())
+        return blockContainer.contentBoxLogicalHeight(*borderBoxHeight);
+    auto height = blockContainer.computeContentLogicalHeight(blockContainer.style().logicalHeight(), std::nullopt).value_or(LayoutUnit::max());
+    height = blockContainer.constrainContentBoxLogicalHeightByMinMax(height, std::nullopt);
+    return height == LayoutUnit::max() ? std::nullopt : std::make_optional(height);
+}
+
+// The number of lines before the last clamp point where the content still fits the height. The box was laid out without a clamp.
+static size_t numberOfLinesFittingLogicalHeight(RenderBlockFlow& clampedBox, LayoutUnit contentBoxLogicalHeight)
+{
+    auto contentBoxLogicalBottom = clampedBox.borderAndPaddingBefore() + contentBoxLogicalHeight;
+    size_t lineCount = 0;
+    size_t numberOfFittingLines = 0;
+    forEachBlockContainerWithLinesOfClampedBox(clampedBox, { }, [&](RenderBlockFlow& blockContainer, LayoutUnit offset) {
+        // The boxes around the last line end below it, with their padding, borders and margins.
+        auto spaceAfterLine = LayoutUnit { };
+        auto positiveMargin = LayoutUnit { };
+        auto negativeMargin = LayoutUnit { };
+        for (const RenderBox* box = &blockContainer; box && box != &clampedBox; box = box->parentBox()) {
+            if (auto borderAndPadding = box->borderAndPaddingAfter())
+                spaceAfterLine += borderAndPadding + std::exchange(positiveMargin, 0_lu) - std::exchange(negativeMargin, 0_lu);
+            positiveMargin = std::max(positiveMargin, box->marginAfter());
+            negativeMargin = std::max(negativeMargin, -box->marginAfter());
+        }
+        spaceAfterLine += positiveMargin - negativeMargin;
+
+        for (auto lineBox = InlineIterator::firstLineBoxFor(blockContainer); lineBox; lineBox.traverseNext()) {
+            ++lineCount;
+            if (offset + LayoutUnit::fromFloatRound(lineBox->logicalBottom()) + spaceAfterLine <= contentBoxLogicalBottom)
+                numberOfFittingLines = lineCount;
+        }
+    });
+    return numberOfFittingLines;
+}
+
 void RenderBlockFlow::layoutInFlowChildren(RelayoutChildren relayoutChildren, LayoutUnit previousHeight, LayoutUnit& repaintLogicalTop, LayoutUnit& repaintLogicalBottom, LayoutUnit& maxFloatLogicalBottom)
 {
     if (!firstChild()) {
@@ -734,11 +796,25 @@ void RenderBlockFlow::layoutInFlowChildren(RelayoutChildren relayoutChildren, La
         return;
     }
 
-    {
+    auto layoutChildren = [&](RelayoutChildren relayoutChildren, std::optional<size_t> maximumLinesForHeight = { }) {
         auto textBoxTrimmer = TextBoxTrimmer { *this };
-        auto lineClampUpdater = LineClampUpdater { *this };
+        auto lineClampUpdater = LineClampUpdater { *this, maximumLinesForHeight };
         childrenInline() ? layoutInlineChildren(relayoutChildren, previousHeight, repaintLogicalTop, repaintLogicalBottom) : layoutBlockChildren(relayoutChildren, maxFloatLogicalBottom);
-    }
+    };
+    if (auto contentBoxLogicalHeight = clampsAtLogicalHeight(*this) ? definiteContentBoxLogicalHeight(*this) : std::nullopt) {
+        // Where the content overflows is only known when all of it is laid out. The lines may still be clamped from the layout before this one.
+        // The second layout only goes into the boxes with the lines, not into boxes inside that clamp by themselves, so nesting them does not multiply the
+        // work.
+        setLinesOfClampedBoxNeedLayout(*this);
+        layoutChildren(relayoutChildren);
+        if (logicalHeight() - borderAndPaddingLogicalHeight() - scrollbarLogicalHeight() > *contentBoxLogicalHeight) {
+            auto maximumLines = numberOfLinesFittingLogicalHeight(*this, *contentBoxLogicalHeight);
+            setLinesOfClampedBoxNeedLayout(*this);
+            rebuildFloatingObjectSetFromIntrudingFloats();
+            layoutChildren(RelayoutChildren::No, maximumLines);
+        }
+    } else
+        layoutChildren(relayoutChildren);
     {
         auto applyTextBoxTrimEndIfNeeded = [&] {
             // With block children and blocks-inside-inline, there's no way to tell what the last formatted line is until after we finished laying out the subtree.

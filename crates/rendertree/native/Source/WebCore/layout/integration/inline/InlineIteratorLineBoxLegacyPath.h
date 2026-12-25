@@ -53,6 +53,7 @@ public:
     float scrollableOverflowBottom() const { return logicalBottom(); }
 
     bool hasEllipsis() const { return false; }
+    bool hasBlockEllipsis() const { return false; }
     FloatRect ellipsisVisualRectIgnoringBlockDirection() const
     {
         ASSERT_NOT_REACHED();

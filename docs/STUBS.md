@@ -1043,10 +1043,7 @@ What the package `gap-text-layout` left out. The tests that wait for each point 
 
 | What | Status |
 |---|---|
-| Content after a clamped box (`line-clamp`) | The last visible line always ends with an ellipsis, also when the text ends exactly there and nothing follows it. The ellipsis then takes room from the line, so the last word can move behind the clamp point and disappear. Inline layout asks whether anything follows (`mayHaveContentAfterFormattingContext` in `BlockLayoutState.h`). Nothing answers yet, so it assumes yes. `-webkit-line-clamp` in a `-webkit-box` is not affected ([group 172](plans/gaps/css-line-clamp-layout.md)). |
-| The block ellipsis on a `::first-line` | It has the style of `::first-line`. The draft gives it the style of the block ([group 172](plans/gaps/css-line-clamp-layout.md)). |
 | An ellipsis in vertical text | Painted without the rotation of its line ([groups 172](plans/gaps/css-line-clamp-layout.md) and [179](plans/gaps/css-text-overflow-layout.md)). |
-| Cut text whose direction is not the one of its block (`unicode-bidi: plaintext`) | The marker of `text-overflow` is at the right end; which letters stay visible follows the direction of the block ([group 179](plans/gaps/css-text-overflow-layout.md)). |
 | `text-wrap: balance` beside floats | The text is not balanced: the code knows one width for all lines ([group 175](plans/gaps/css-text-trailing-spaces.md)). |
 | `white-space-collapse: discard` | Not in the CSS crates yet, so layout has nothing to read ([group 175](plans/gaps/css-text-trailing-spaces.md)). |
 | `word-break: auto-phrase` | The setting for it is off, and the value is dropped ([group 182](plans/gaps/css-text-line-break-opportunities.md)). |

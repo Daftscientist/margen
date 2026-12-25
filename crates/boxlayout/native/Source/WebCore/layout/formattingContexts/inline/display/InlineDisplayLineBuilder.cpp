@@ -205,7 +205,7 @@ static float truncateTextContentWithMismatchingDirection(InlineDisplay::Box& dis
     return TextUtil::width(inlineTextBox, displayBox.style().fontCascade(), visibleStartPosition, textContent.end(), { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No);
 }
 
-static float truncate(InlineDisplay::Box& displayBox, float contentWidth, float availableWidthForContent, bool canFullyTruncate)
+static float truncate(InlineDisplay::Box& displayBox, float contentWidth, float availableWidthForContent, bool canFullyTruncate, bool isLeftToRightDirection)
 {
     if (displayBox.isText()) {
         if (!availableWidthForContent && canFullyTruncate) {
@@ -213,7 +213,7 @@ static float truncate(InlineDisplay::Box& displayBox, float contentWidth, float 
             return { };
         }
         auto contentDirection = displayBox.bidiLevel() % 2 ? TextDirection::RTL : TextDirection::LTR;
-        if (displayBox.layoutBox().parent().style().writingMode().bidiDirection() != contentDirection)
+        if ((isLeftToRightDirection ? TextDirection::LTR : TextDirection::RTL) != contentDirection)
             return truncateTextContentWithMismatchingDirection(displayBox, contentWidth, availableWidthForContent, canFullyTruncate);
 
         CheckedRef inlineTextBox = downcast<InlineTextBox>(displayBox.layoutBox());
@@ -332,7 +332,7 @@ static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes
             if (displayBox.isInlineBox())
                 continue;
             if (right(displayBox) > visualRightForContentEnd) {
-                auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, visualRightForContentEnd - left(displayBox)), !isFirstContentRun);
+                auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, visualRightForContentEnd - left(displayBox)), !isFirstContentRun, isLeftToRightDirection);
                 auto truncatePosition = left(displayBox) + visibleWidth;
                 truncateRight = truncateRight.value_or(truncatePosition);
             }
@@ -353,7 +353,7 @@ static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes
         if (displayBox.isInlineBox())
             continue;
         if (left(displayBox) < visualLeftForContentEnd) {
-            auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, right(displayBox) - visualLeftForContentEnd), !isFirstContentRun);
+            auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, right(displayBox) - visualLeftForContentEnd), !isFirstContentRun, isLeftToRightDirection);
             auto truncatePosition = right(displayBox) - visibleWidth;
             truncateLeft = truncateLeft.value_or(truncatePosition);
         }
@@ -387,7 +387,9 @@ static std::optional<FloatRect> trailingEllipsisVisualRectAfterTruncation(LineEn
 
     ASSERT(displayBoxes.front().isRootInlineBox());
     auto& rootInlineBox = displayBoxes.front();
-    CheckedRef rootStyle = rootInlineBox.style();
+    // The block ellipsis is not a part of ::first-line. EllipsisBoxPainter uses the same style.
+    auto isBlockEllipsis = lineEndingTruncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection;
+    CheckedRef rootStyle = isBlockEllipsis ? rootInlineBox.layoutBox().style() : rootInlineBox.style();
     auto ellipsisWidth = std::max(0.f, rootStyle->fontCascade().width(ellipsisText));
 
     auto contentNeedsTruncation = [&] {

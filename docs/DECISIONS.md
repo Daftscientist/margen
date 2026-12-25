@@ -2452,4 +2452,4 @@ Package stylecompose-2; decided by the worker.
 - Moving the ellipsis after the line is laid out, as WebKit does. Rejected: the text would have to be broken a second time, and aligned and balanced lines would be wrong.
 - Following the draft for `-webkit-line-clamp` too. Rejected for now: it takes four passing LayoutTests away, and changes what pages see in every WebKit browser.
 
-**Result.** 32,362 of 35,268 web-platform-tests pass on the branch, 32,165 before, and 32,419 with the changes outside the package's paths. The groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+**Result.** 32,419 of 35,268 web-platform-tests pass, 32,165 before. The groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).

@@ -184,6 +184,17 @@ fn white_space_at_the_end_of_clamped_content_makes_no_room_for_an_ellipsis() {
 }
 
 #[test]
+fn the_line_after_one_that_holds_only_the_ellipsis_starts_at_its_bottom() {
+    // "aaaa" fills the line, so it gives way to the ellipsis as a whole. 'max-lines' alone does not leave out what follows.
+    let (doc, layout) = laid_out_render_tree(
+        "<div id=d style='max-lines: 1; block-ellipsis: ellipsis; width: 40px'><span id=a>aaaa</span> <span id=b>bbbb</span></div>",
+    );
+    assert_eq!(border_box(&doc, &layout, "#a"), (0.0, 10.0, 40.0, 10.0));
+    assert_eq!(border_box(&doc, &layout, "#b"), (0.0, 20.0, 40.0, 10.0));
+    assert_eq!(border_box(&doc, &layout, "#d").3, 30.0);
+}
+
+#[test]
 fn a_sticky_box_stays_in_the_flow_and_moves_in_from_the_edge_of_the_viewport() {
     let (doc, layout) = laid_out_render_tree(
         "<div style='height: 100px'><div id=s style='position: sticky; top: 15px; height: 10px'></div><div id=after>a</div></div>",

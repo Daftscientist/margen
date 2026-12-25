@@ -73,6 +73,10 @@ InlineLayoutUnit InlineFormattingUtils::logicalTopForNextLine(const LineLayoutRe
         return logicalTopCandidateByContent();
     }
 
+    // The content gave way to the block ellipsis, not to a float.
+    if (lineLayoutResult.isContentDisplacedByBlockEllipsis)
+        return lineLogicalRect.bottom();
+
     auto intrusiveFloatBottom = [&]() -> std::optional<InlineLayoutUnit> {
         // Floats must have prevented us placing any content on the line.
         // Move next line below the intrusive float(s).

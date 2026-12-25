@@ -36,15 +36,13 @@ Examples: `css/css-overflow/text-overflow-ellipsis-first-line.html`, `css/css-ov
 
 ### Result (`gap-text-layout`, 2026-12-24)
 
-27 of 35 pass with the package's changes outside its paths (`gap-text-layout.needs-outside.patch`), 26 without them.
+27 of 35 pass.
 
 Checked causes, and what was done:
 
 - **The direction of the line** decides where the marker goes, not the one of the block (`unicode-bidi: plaintext`).
 - **Text that is as wide as its box is not cut any more** because of rounding to layout units.
 - **Line feeds in the string** disappear between East Asian characters, and other control characters that break lines become spaces.
-
-Pass with the package's patch and wait for it: `text-overflow-string-008.html`.
 
 What is left:
 

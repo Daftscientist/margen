@@ -52,14 +52,14 @@ Three things to know before you start one:
 |---|---|---|---|---|---|---|---|
 | 170 | [Emphasis marks: size, last mark, and the room they take in a line](gaps/css-text-emphasis.md) **(partly done: 117 pass, 1 moved to group 192)** | 119 | 2 | 59.5 | paint | paintlist, fontcore, boxlayout | checked |
 | 171 | [CSS Gap Decorations: rules in the gaps of grid, flex and grid lanes](gaps/css-gap-decorations.md) | 493 | 12 | 41.1 | style | cssparse, cssstyle, boxlayout, paintcompose | checked |
-| 172 | [line-clamp: auto, the ellipsis string, and boxes after the clamp point](gaps/css-line-clamp-layout.md) **(partly done: 39 pass, 95 with the package's patch)** | 209 | 6 | 34.8 | layout | boxlayout, rendertree | checked |
+| 172 | [line-clamp: auto, the ellipsis string, and boxes after the clamp point](gaps/css-line-clamp-layout.md) **(partly done: 95 pass)** | 209 | 6 | 34.8 | layout | boxlayout, rendertree | checked |
 | 173 | [PNG: images that stop in the middle](gaps/png-progressive.md) **(done: 31 pass)** | 31 | 1 | 31.0 | paint | imgcodec | checked |
 | 174 | [Line feeds between Chinese and Japanese characters](gaps/css-text-segment-breaks.md) **(partly done: 21 pass)** | 22 | 1 | 22.0 | layout | boxlayout | checked |
 | 175 | [Ideographic and other wide spaces at the end of a line](gaps/css-text-trailing-spaces.md) **(partly done: 45 pass)** | 62 | 3 | 20.7 | layout | boxlayout | checked |
 | 176 | [The engine test program reads every page as UTF-8](gaps/wpt-runner-page-encoding.md) | 10 | 0.5 | 20.0 | harness issue | - | checked |
 | 177 | [Counter styles: Chinese, Japanese and Korean numbers above 9,999](gaps/css-counter-style-ranges.md) | 29 | 1.5 | 19.3 | style | cssstyle | checked |
 | 178 | [Ruby: what an annotation may hang over](gaps/css-ruby-overhang.md) **(partly done: 29 pass)** | 35 | 2 | 17.5 | layout | boxlayout | checked |
-| 179 | [text-overflow: strings, clip and two values](gaps/css-text-overflow-layout.md) **(partly done: 26 pass, 27 with the package's patch)** | 35 | 2 | 17.5 | layout | boxlayout, cssstyle | checked |
+| 179 | [text-overflow: strings, clip and two values](gaps/css-text-overflow-layout.md) **(partly done: 27 pass)** | 35 | 2 | 17.5 | layout | boxlayout, cssstyle | checked |
 | 180 | [word-space-transform, full-width and full-size-kana in layout](gaps/css-text-transforms.md) **(partly done: 13 pass)** | 35 | 2 | 17.5 | layout | boxlayout, cssstyle, svgdom | checked |
 | 181 | [Generic families the test fonts do not have, and fonts by language](gaps/css-fonts-generic-and-language.md) | 17 | 1 | 17.0 | harness issue | fontcore | probable |
 | 182 | [Line breaks beside inline boxes, keep-all, break-all and auto-phrase](gaps/css-text-line-break-opportunities.md) **(partly done: 36 pass)** | 57 | 4 | 14.2 | layout | boxlayout, cssstyle | checked |
@@ -112,4 +112,4 @@ Three things to know before you start one:
 
 `gap-paint-2` (2026-12-24) worked through groups 170, 173, 193, 197, 202 and 203. With its changes outside its paths 273 more web-platform-tests pass and one no longer does (KI-30 in [KNOWN-ISSUES.md](../KNOWN-ISSUES.md)): 31,719 to 31,991 of 35,268. Without them it is 31,883. What is left of each group has a checked cause in its brief.
 
-`gap-text-layout` (2026-12-24) worked through groups 172, 174, 175, 178, 179, 180, 182 and 188: 220 of their 479 tests pass, and 277 with its changes outside its paths. In the whole subset that is 32,165 to 32,362 of 35,268, and 32,419 with the changes. Three tests no longer pass (KI-80 in [KNOWN-ISSUES.md](../KNOWN-ISSUES.md)). The brief of each group names what is left and its cause. Most of what is left is in group 172: `line-clamp: auto` and the boxes after the clamp point need block layout, in `LineClampUpdater` and the code that calls it. The package's patch has a first version of `auto`.
+`gap-text-layout` (2026-12-24) worked through groups 172, 174, 175, 178, 179, 180, 182 and 188: 277 of their 479 tests pass. In the whole subset that is 32,165 to 32,419 of 35,268. Three tests no longer pass (KI-80 in [KNOWN-ISSUES.md](../KNOWN-ISSUES.md)). The brief of each group names what is left and its cause. Most of what is left is in group 172: `line-clamp: auto` and the boxes after the clamp point need block layout, in `LineClampUpdater` and the code that calls it. The package's patch has a first version of `auto`.
