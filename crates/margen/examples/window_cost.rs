@@ -3,6 +3,9 @@
 //! Each kind of window is measured in a process of its own, so that its memory is its own: the program runs itself once for
 //! each. The page has 2,000 rows of text in boxes. Times are medians, in milliseconds; memory is the resident set in MiB
 //! after everything was read (Linux only, 0 elsewhere).
+//!
+//! Everything is called on the document thread ([`Window::batch`]). A call from another thread also waits a few microseconds
+//! for that thread, and with thousands of calls that would hide what the engines cost.
 
 use std::process::Command;
 use std::time::Instant;
@@ -65,7 +68,7 @@ fn measure(kind: &str) {
         "layout" => &[Engine::Style, Engine::Layout],
         other => panic!("no window is called {other}"),
     };
-    // The first window also starts the engine.
+    // The first window of a kind also starts its engines.
     drop(window(engines));
     println!("{kind}: make a window {:.2}", time(7, |_| drop(window(engines))));
 
@@ -119,7 +122,9 @@ fn measure(kind: &str) {
 
 fn main() {
     if let Some(kind) = std::env::args().nth(1) {
-        return measure(&kind);
+        // An empty window, only to get to the document thread. It also starts the engine.
+        let empty = Window::new(WindowInit::default()).unwrap();
+        return empty.batch(|_| measure(&kind)).unwrap();
     }
     for kind in ["dom", "style", "layout"] {
         assert!(Command::new(std::env::current_exe().unwrap()).arg(kind).status().unwrap().success(), "{kind}");

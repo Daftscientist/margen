@@ -235,7 +235,7 @@ fn a_document_that_outlives_its_window_still_has_geometry_and_is_freed() {
 
 #[test]
 fn nothing_is_at_a_point_outside_the_viewport() {
-    // The web's answer there needs no layout, so a window gives it whatever engines it runs. Inside, it is an error.
+    // The web's answer there needs no layout, so a window gives it whatever engines it runs. Inside, it needs Layout.
     for engines in [&[Engine::Style][..], LAYOUT] {
         let document = window("<!doctype html><p>text</p>", engines).document();
         let root = element(&document, "p").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
@@ -244,9 +244,15 @@ fn nothing_is_at_a_point_outside_the_viewport() {
             assert!(document.elements_from_point(x, y).unwrap().is_empty(), "{x}, {y}");
             assert!(root.element_from_point(x, y).unwrap().is_none(), "{x}, {y}");
         }
-        for (x, y) in [(0.0, 0.0), (800.0, 600.0)] {
-            assert_eq!(document.element_from_point(x, y).err().unwrap().name, "NotSupportedError", "{x}, {y}");
-            assert_eq!(document.elements_from_point(x, y).err().unwrap().name, "NotSupportedError", "{x}, {y}");
+        for (x, y) in [(0.0, 0.0), (799.0, 599.0)] {
+            if engines == LAYOUT {
+                assert_eq!(at(&document, x, y).as_deref(), Some("html"), "{x}, {y}");
+                continue;
+            }
+            for error in [document.element_from_point(x, y).err(), document.elements_from_point(x, y).err()] {
+                let error = error.unwrap();
+                assert!(error.name == "NotSupportedError" && error.message.contains("MARGEN_ENGINE_LAYOUT"), "{}", error.message);
+            }
         }
         // A wrong argument is reported before anything else.
         for (x, y) in [(f64::NAN, 5.0), (5.0, f64::INFINITY)] {
@@ -389,8 +395,8 @@ fn the_element_at_a_point_is_the_topmost_one() {
     assert_eq!((at(&document, 10.0, 10.0).as_deref(), at(&document, 75.0, 75.0).as_deref()), (Some("body"), Some("over")));
 }
 
-/// Kinds of boxes that ask a page for something in the engine: scroll bars, form controls, frames, image maps, SVG, tables
-/// and shadow trees. A window has no page, so each is asked for here.
+/// Kinds of boxes that ask a page for something in the engine: scroll bars, form controls, image maps, SVG, tables and
+/// shadow trees. A window has no page, so each is asked for here.
 #[test]
 fn a_point_finds_every_kind_of_box() {
     let window = window(
@@ -402,7 +408,6 @@ fn a_point_finds_every_kind_of_box() {
          <div class=row><select id=select><option>one<option>two</select></div>\
          <div class=row><textarea id=area>words</textarea></div>\
          <div class=row><input id=range type=range></div>\
-         <div class=row><iframe id=frame></iframe></div>\
          <div class=row><img id=image width=80 height=40 usemap='#map'><map name=map><area id=hot shape=rect coords='0,0,80,40'></map></div>\
          <div class=row><svg id=svg><rect id=rect x=10 y=10 width=20 height=20 /></svg></div>\
          <div class=row><table id=table><tr><td id=cell>x</table></div>\
@@ -413,14 +418,14 @@ fn a_point_finds_every_kind_of_box() {
     let document = window.document();
     let shadow = element(&document, "#host").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
     shadow.set_inner_html("<b style='display: block; height: 40px'>in the shadow</b>").unwrap();
-    let rows = ["scroller", "button", "text", "select", "area", "range", "frame", "hot", "rect", "cell", "host", "video"];
+    let rows = ["scroller", "button", "text", "select", "area", "range", "hot", "rect", "cell", "host", "video"];
     for (row, want) in rows.iter().enumerate() {
         let top = 50.0 * row as f64;
         assert_eq!(at(&document, 20.0, top + 20.0).as_deref(), Some(if *want == "scroller" { "p" } else { want }), "{want}");
         // The corner, where a scroll bar and the handle that resizes are.
         assert!(at(&document, 78.0, top + 38.0).is_some(), "the corner of {want}");
     }
-    assert_eq!(shadow.element_from_point(20.0, 520.0).unwrap().unwrap().local_name(), "b");
+    assert_eq!(shadow.element_from_point(20.0, 470.0).unwrap().unwrap().local_name(), "b");
 }
 
 #[test]

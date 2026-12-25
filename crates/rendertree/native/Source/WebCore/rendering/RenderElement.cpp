@@ -26,6 +26,7 @@
 #include "StyleImageRenderer.h"
 
 #include "RenderElement.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <WebCore/RenderElementStageClients.h>
 #include <wtf/ZippedRange.h>
 
@@ -36,7 +37,6 @@
 #include "LocalFrameViewBase.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
-#include "G4AnchorScrollSnapshots.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
