@@ -3174,7 +3174,7 @@ done
 == ShadowRoot.elementFromPoint
 ! ShadowRoot.elementFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
 == ShadowRoot.elementsFromPoint
-! ShadowRoot.elementsFromPoint is not supported yet: the Layout engine does not find what is at a point
+! ShadowRoot.elementsFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
 == ShadowRoot.getAnimations
 result = 0 items
 done
