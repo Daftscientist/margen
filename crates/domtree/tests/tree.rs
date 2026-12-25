@@ -245,3 +245,36 @@ fn lang_does_not_match_an_overlong_subtag() {
     }
     assert_eq!(root.query_selector_all_count(":lang(en)").unwrap(), 1);
 }
+
+/// A slot has the direction of what it is in, and `dir=auto` on a slot looks at the nodes assigned to it, through every shadow
+/// tree on the way.
+#[test]
+fn direction_goes_through_slots() {
+    let (doc, host) = page();
+    host.set_attribute("dir", "rtl").unwrap();
+    let shadow = host.attach_shadow(ShadowRootMode::Open).unwrap();
+    let element = |name: &str| doc.create_element(name).unwrap();
+    let (outer, middle, wrapper, slot) = (element("div"), element("div"), element("div"), element("slot"));
+    shadow.append_child(&outer).unwrap();
+    outer.append_child(&middle).unwrap();
+    middle.append_child(&wrapper).unwrap();
+    wrapper.append_child(&slot).unwrap();
+    assert!(slot.matches(":dir(rtl)").unwrap());
+
+    // `outer` and `middle` show their children through slots of their own, which find `slot` inside what is assigned to them,
+    // and take the direction of its host.
+    let auto_slot = |of: &domtree::Node| {
+        let auto_slot = element("slot");
+        auto_slot.set_attribute("dir", "auto").unwrap();
+        of.attach_shadow(ShadowRootMode::Open).unwrap().append_child(&auto_slot).unwrap();
+        auto_slot
+    };
+    let (slot_of_outer, slot_of_middle) = (auto_slot(&outer), auto_slot(&middle));
+    assert!(slot_of_outer.matches(":dir(rtl)").unwrap());
+    assert!(slot_of_middle.matches(":dir(rtl)").unwrap());
+
+    // Without it nothing says rtl any more, in either of them.
+    wrapper.remove_child(&slot).unwrap();
+    assert!(slot_of_middle.matches(":dir(ltr)").unwrap());
+    assert!(slot_of_outer.matches(":dir(ltr)").unwrap());
+}

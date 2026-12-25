@@ -2316,7 +2316,8 @@ Node::NeedsPostConnectionSteps Element::insertionSteps(InsertionType insertionTy
     } else if (!hasLanguageAttribute())
         updateEffectiveLangStateFromParent();
 
-    if (!is<HTMLSlotElement>(*this))
+    // A slot that takes its direction from the nodes assigned to it waits until they are assigned.
+    if (!is<HTMLSlotElement>(*this) || !selfOrPrecedingNodesAffectDirAuto())
         updateEffectiveTextDirectionIfNeeded();
 
     return NeedsPostConnectionSteps::No;
@@ -2480,7 +2481,8 @@ void Element::movingSteps(bool isSubtreeRoot, ContainerNode& oldParent)
             updateNameForDocument(*newHTMLDocument, nullAtom(), nameValue);
     }
 
-    if (!is<HTMLSlotElement>(*this))
+    // A slot that takes its direction from the nodes assigned to it waits until they are assigned.
+    if (!is<HTMLSlotElement>(*this) || !selfOrPrecedingNodesAffectDirAuto())
         updateEffectiveTextDirectionIfNeeded();
 
     updateEffectiveLangState();
@@ -2848,14 +2850,11 @@ void Element::childrenChanged(const ChildChange& change)
             if (!allInsertedElementsAreTreatedAsNeutralCharacter)
                 updateEffectiveTextDirection();
         } else {
-            // No light DOM dir=auto ancestor, but this element may be slotted
-            // into a dir=auto slot whose direction depends on slotted content.
+            // No light DOM dir=auto ancestor, but this element may be slotted into a dir=auto slot whose direction depends on
+            // slotted content. What it is slotted into may be slotted again.
             for (Ref ancestor : composedTreeAncestors(*this)) {
-                if (auto* slot = dynamicDowncast<HTMLSlotElement>(ancestor.get())) {
-                    if (slot->selfOrPrecedingNodesAffectDirAuto())
-                        slot->updateEffectiveTextDirection();
-                    break;
-                }
+                if (auto* slot = dynamicDowncast<HTMLSlotElement>(ancestor.get()); slot && slot->selfOrPrecedingNodesAffectDirAuto())
+                    slot->updateEffectiveTextDirection();
             }
         }
     }

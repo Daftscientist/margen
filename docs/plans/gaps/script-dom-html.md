@@ -85,7 +85,7 @@ What is left, 16 tests:
 
 ### 305
 
-**Single defects**, each with its own cause. Fixed: white space in `<meta http-equiv=content-language>`, `[id=""]` in selectors, `dir=auto` through slots, `dataset` beside attributes with a namespace, `importNode()` of a doctype, and comments and processing instructions inside a doctype's brackets. One test is left: `dir=auto` on several elements when a slot is removed.
+**Single defects**, each with its own cause. Fixed: white space in `<meta http-equiv=content-language>`, `[id=""]` in selectors, `dir=auto` through slots, `dataset` beside attributes with a namespace, `importNode()` of a doctype, and comments and processing instructions inside a doctype's brackets. The last one, `dir=auto` through several shadow trees when a slot is removed, was fixed on 2026-12-25.
 
 ### 306
 

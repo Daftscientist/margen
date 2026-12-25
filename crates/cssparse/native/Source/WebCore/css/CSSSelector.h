@@ -157,7 +157,7 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
     const QualifiedName& attribute() const LIFETIME_BOUND;
     // Whether the name in `::view-transition-group(\*)` and its relatives was written with the backslash: the element whose
     // name is "*". Without the backslash it is the universal selector. stringList() has "*" for both.
-    bool nameIsEscapedStar() const { return argument() == starAtom(); }
+    bool nameIsEscapedStar() const { return argument() == "*"_s; }
 
     const AtomString& argument() const LIFETIME_BOUND { return m_hasRareData ? m_data.rareData->argument : nullAtom(); }
     AttributeMatchType attributeMatchType() const;

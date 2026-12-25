@@ -6,8 +6,8 @@ What works today, part by part. The [README](../README.md) has the short version
 
 | Crates | State |
 |---|---|
-| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes; the whole engine draws them (`paintcompose` below) |
-| **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
+| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-25). Parse HTML and XML, from text or from bytes in any encoding, and query, change and serialize the document, with shadow trees, with no style or layout code linked. The tokenizer gives the place of every token in the source. SVG elements and their attributes; the whole engine draws them (`paintcompose` below) |
+| **2. Style**<br>`cssparse` | **Done** (2026-12-25). Style sheets with all their nested rules, selectors, and values as text or as a tree to walk. What was open in these crates, and what became of it, is in [one list](plans/document-crates.md) |
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
 | `stylecompose` | **Works on its own, without layout** (2026-12-22). WebKit's own restyling: after a change to the document or a style sheet, only what changed is restyled and its boxes rebuilt. The crate builds with only the crates below it, and its Rust `Composer` runs it on a document; tests count the work of each change and compare the updated tree with the tree of a new document. With layout it runs in the whole engine only. The `Window` does not use it yet, so a program that uses the `Window` stays correct after a change but redoes the work. Some trees differ from a new document's after a change, mostly with `::first-letter` ([STUBS.md](STUBS.md), "stylecompose part 2") |
