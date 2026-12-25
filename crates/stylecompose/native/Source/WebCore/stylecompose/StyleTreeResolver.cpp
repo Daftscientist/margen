@@ -356,7 +356,9 @@ auto TreeResolver::resolveElement(Element& element, const Style::ComputedStyle* 
 
     if (!affectsRenderedSubtree(element, *update.style)) {
         styleable.setLastStyleChangeEventStyle(nullptr);
-        if (update.style->display() == DisplayType::None && element.hasDisplayNone())
+        // Without its own style here, an element that is not displayed gets one from its rules when a program asks for it. That
+        // one leaves animations out, so it can't stand in for a style an animation has taken the box away with.
+        if (update.style->display() == DisplayType::None && (element.hasDisplayNone() || update.style->hasDisplayAffectedByAnimations()))
             return { WTF::move(update), DescendantsToResolve::None };
         return { };
     }
