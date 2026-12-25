@@ -111,6 +111,19 @@ RefPtr<const Font> FontCascade::fontForCombiningCharacterSequence(StringView str
     if (isOnlySingleCodePoint && !shouldForceEmojiFont && fontMatchesEmojiPolicy(baseCharacterGlyphData.font.get(), emojiPolicy))
         return baseCharacterGlyphData.font.get();
 
+    // https://drafts.csswg.org/css-fonts-4/#cluster-matching: a font that lacks the combining marks matches when it has the
+    // canonically equivalent precomposed character. The shaper then uses that character's glyph.
+    String composedCluster;
+    auto canRenderCluster = [&](const Font& font) {
+        if (font.canRenderCombiningCharacterSequence(stringView))
+            return true;
+        if (isOnlySingleCodePoint)
+            return false;
+        if (composedCluster.isNull())
+            composedCluster = normalizedNFC(stringView).view.toString();
+        return composedCluster.length() < stringView.length() && font.canRenderCombiningCharacterSequence(composedCluster);
+    };
+
     bool triedBaseCharacterFont = false;
     for (unsigned fallbackIndex = 0; ; ++fallbackIndex) {
         auto& fontRanges = fallbackRangesAt(fonts, fallbackIndex);
@@ -129,11 +142,11 @@ RefPtr<const Font> FontCascade::fontForCombiningCharacterSequence(StringView str
         if (font == baseCharacterGlyphData.font)
             triedBaseCharacterFont = true;
 
-        if (font->canRenderCombiningCharacterSequence(stringView))
+        if (canRenderCluster(*font))
             return font;
     }
 
-    if (!triedBaseCharacterFont && baseCharacterGlyphData.font && baseCharacterGlyphData.font->canRenderCombiningCharacterSequence(stringView))
+    if (!triedBaseCharacterFont && baseCharacterGlyphData.font && canRenderCluster(*baseCharacterGlyphData.font))
         return baseCharacterGlyphData.font.get();
 
     bool clusterContainsOtherNonDefaultIgnorableCodePoints = [&] -> bool {

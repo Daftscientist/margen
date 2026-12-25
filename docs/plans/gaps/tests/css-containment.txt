@@ -1,16 +1,2 @@
-wpt-reftest	css/css-contain/contain-layout-baseline-006.html
 wpt-reftest	css/css-contain/contain-layout-select-001.tentative.html
 wpt-reftest	css/css-contain/contain-size-flexbox-002.html
-wpt-reftest	css/css-contain/contain-size-scrollbars-003.html
-wpt-reftest	css/css-contain/contain-style-counters-004.html
-wpt-reftest	css/css-contain/contain-style-counters-005.html
-wpt-reftest	css/css-contain/content-visibility/content-visibility-079.html
-wpt-reftest	css/css-contain/content-visibility/content-visibility-auto-intrinsic-width.html
-wpt-reftest	css/css-contain/content-visibility/content-visibility-auto-svg-text.html
-wpt-reftest	css/css-contain/counter-scoping-001.html
-wpt-reftest	css/css-contain/counter-scoping-002.html
-wpt-reftest	css/css-contain/counter-scoping-004.html
-wpt-reftest	css/css-contain/counter-scoping-005.html
-wpt-reftest	css/css-will-change/will-change-fixedpos-cb-002.html
-wpt-reftest	css/css-will-change/will-change-fixedpos-cb-005.html
-wpt-reftest	css/css-will-change/will-change-stacking-context-z-index-4.html

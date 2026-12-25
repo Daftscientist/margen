@@ -40,4 +40,4 @@ list-style-type and the list-style shorthand reject symbols(&lt;symbols-type>? &
 
 ### Result
 
-All 18 tests pass. `symbols()` with the five types is parsed (a type is dropped when it is `symbolic`), serialized, computed and inherited, and a list marker renders it through an anonymous counter style. Not done, in `docs/STUBS.md`: `<image>` symbols, and `symbols()` inside `counter()` and `counters()`.
+All 18 tests pass. `symbols()` with the five types is parsed (a type is dropped when it is `symbolic`), serialized, computed and inherited, and a list marker renders it through an anonymous counter style. Not done, in `docs/STUBS.md`: `<image>` symbols. `symbols()` inside `counter()` and `counters()` works since 2026-12-24 (`gap-css-f`).

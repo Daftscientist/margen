@@ -9,6 +9,11 @@ wpt-reftest	css/CSS2/visudet/inline-block-baseline-003.xht
 wpt-reftest	css/CSS2/visudet/inline-block-baseline-004.xht
 wpt-reftest	css/CSS2/visudet/inline-block-baseline-005.xht
 wpt-reftest	css/CSS2/visudet/inline-block-baseline-006.xht
+wpt-reftest	css/css-contain/contain-layout-baseline-006.html
+wpt-reftest	css/css-counter-styles/counter-suffix.html
+wpt-reftest	css/css-counter-styles/lower-greek/css3-counter-styles-028.html
+wpt-reftest	css/css-counter-styles/lower-roman/css3-counter-styles-020.html
+wpt-reftest	css/css-counter-styles/upper-roman/css3-counter-styles-024.html
 wpt-reftest	css/css-flexbox/css-box-justify-content.html
 wpt-reftest	css/css-flexbox/fieldset-baseline-alignment.html
 wpt-reftest	css/css-flexbox/flexbox-baseline-align-self-baseline-horiz-001.html

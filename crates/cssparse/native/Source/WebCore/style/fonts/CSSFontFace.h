@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "FontMetrics.h"
 #include "FontSelectionAlgorithm.h"
 #include "FontTaggedSettings.h"
 #include "RenderStyleConstants.h"
@@ -74,6 +75,7 @@ public:
     void setSizeAdjust(CSSValue&);
     void setUnicodeRange(CSSValueList&);
     void setFeatureSettings(CSSValue&);
+    void setVariationSettings(CSSValue&);
     void setDisplay(CSSValue&);
     void setAscentOverride(CSSValue&);
     void setDescentOverride(CSSValue&);
@@ -187,6 +189,8 @@ private:
     FontLoadingBehavior m_loadingBehavior { FontLoadingBehavior::Auto };
 
     float m_sizeAdjust { 1.0 };
+    FontMetricsOverride m_metricsOverride;
+    FontVariationSettings m_variationSettings;
 
     Vector<std::unique_ptr<CSSFontFaceSource>, 0, CrashOnOverflow, 0> m_sources;
     WeakHashSet<CSSFontFaceClient> m_clients;

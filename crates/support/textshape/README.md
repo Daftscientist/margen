@@ -69,8 +69,13 @@ assert_eq!(select_face(bold, &faces), Some(1));
 ## Slant and weight that a font does not have
 
 - **Oblique.** A font with no slope of its own is slanted by the angle of `font-style: oblique <angle>`, 14 degrees for `italic`. Vertical text is slanted along its line.
-- **Bold.** Skia thickens the outline of a font that has no bold face.
+- **Bold.** Skia thickens the outline of a font that has no bold face. A web font whose file is bold already stays as it is.
 - **SVG glyphs.** Glyphs that a font draws with SVG are drawn by Skia's SVG module, which `install` switches on.
+- **Small capitals.** Text in small capitals uses the font's own (`smcp`, `c2sc`, `pcap`, `c2pc`). `fontcore` makes them from smaller capital letters when the font has none.
+
+## Colour fonts
+
+`font-palette` chooses among the palettes of a colour font: `light` and `dark` by the marks in the font file, a palette of the page by its `@font-palette-values` rule, and `palette-mix()` mixes the colours of several. The palette table is read from the font file, and every read is checked against its size.
 
 Upright glyphs in vertical text are still placed with the metrics of horizontal text ([STUBS.md](../../../docs/STUBS.md)).
 

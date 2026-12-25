@@ -326,3 +326,17 @@ fn size_in_a_page_rule_is_the_page_box() {
     let sheet = constructed(&doc, "@page { page-size: a4 }");
     assert_eq!(sheet.rules()[0].style().unwrap().css_text(), "");
 }
+
+#[test]
+fn a_font_face_rule_keeps_its_font_variation_settings() {
+    let doc = document(
+        "<!DOCTYPE html><style>\
+           @font-face { font-family: Test; src: url(test.woff2); font-variation-settings: 'wght' 700, 'wdth' 80 }\
+           @font-face { font-family: Test; src: url(test.woff2); font-variation-settings: bold }\
+         </style>",
+    );
+    let rules = StyleSheet::of(&element(&doc, "style")).unwrap().rules();
+    let settings = |index: usize| rules[index].style().unwrap().property("font-variation-settings").unwrap();
+    assert_eq!(settings(0), "\"wght\" 700, \"wdth\" 80");
+    assert_eq!(settings(1), "", "a value that is not a list of axes is dropped");
+}

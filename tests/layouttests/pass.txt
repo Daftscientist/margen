@@ -1154,6 +1154,7 @@ fast/table/td-width-fifty-percent-regression.html
 fast/table/zero-length-non-empty-columns-with-auto-width.html
 fast/text/adlam-dir-auto.html
 fast/text/ahom.html
+fast/text/all-small-caps-whitespace.html
 fast/text/arabic-blocked-fonts.html
 fast/text/arabic-zwj-and-zwnj.html
 fast/text/ascent-adjustment-webfont.html
@@ -1195,6 +1196,10 @@ fast/text/cursive-zh.html
 fast/text/decorations-vertical-underline.html
 fast/text/default-ignorable.html
 fast/text/design-system-ui-10.html
+fast/text/design-system-ui-12.html
+fast/text/design-system-ui-13.html
+fast/text/design-system-ui-15.html
+fast/text/design-system-ui-16.html
 fast/text/design-system-ui-2.html
 fast/text/design-system-ui-3.html
 fast/text/design-system-ui-4.html
