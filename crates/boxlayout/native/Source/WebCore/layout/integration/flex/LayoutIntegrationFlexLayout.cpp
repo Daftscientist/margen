@@ -95,12 +95,12 @@ FlexLayoutItems FlexLayout::collectFlexItems(RelayoutChildren relayoutChildren)
     return flexItems;
 }
 
-void FlexLayout::layout(RelayoutChildren relayoutChildren)
+Vector<WebCore::FlexFormattingContext::UsedFlexLine> FlexLayout::layout(RelayoutChildren relayoutChildren)
 {
     auto flexItems = collectFlexItems(relayoutChildren);
     if (flexItems.isEmpty()) {
         flexBox().updateFlexContainerLogicalHeight(0_lu);
-        return;
+        return { };
     }
 
     auto flexLayoutResult = WebCore::FlexFormattingContext(flexBox()).layout(flexItems);
@@ -109,6 +109,7 @@ void FlexLayout::layout(RelayoutChildren relayoutChildren)
     flexBox().m_justifyContentStartOverflow = flexLayoutResult.justifyContentStartOverflow;
     flexBox().m_numberOfFlexItemsOnFirstLine = flexLayoutResult.numberOfFlexItemsOnFirstLine;
     flexBox().m_numberOfFlexItemsOnLastLine = flexLayoutResult.numberOfFlexItemsOnLastLine;
+    return WTF::move(flexLayoutResult.usedFlexLines);
 }
 
 std::optional<LayoutUnit> FlexLayout::firstLineBaseline() const

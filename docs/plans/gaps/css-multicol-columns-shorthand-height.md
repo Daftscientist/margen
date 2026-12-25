@@ -28,3 +28,7 @@ CSS Multicol 2 lets the shorthand set the height of the columns (`columns: 2 / 0
 - `webkit/Source/WebCore/css/CSSProperties.json`
 - `crates/cssparse/`
 - `crates/cssstyle/`
+
+### Result (`gap-decorations`, 2026-12-24)
+
+Both tests pass. The cause and the brief were right.

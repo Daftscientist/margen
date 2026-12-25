@@ -406,13 +406,14 @@ std::optional<GridMasonryLayout::ItemPlacement> GridMasonryLayout::findOpeningFo
     if (!m_flow.isDense)
         return { };
 
-    auto isHigher = [&](std::optional<LayoutUnit> position) {
-        return position && *position < placementAfterOtherItems.start;
+    // Of two positions that are equally high the one in the earlier tracks wins.
+    auto isPreferred = [&](std::optional<LayoutUnit> position, FlowSpan span) {
+        return position && (*position < placementAfterOtherItems.start || (*position == placementAfterOtherItems.start && span.start < placementAfterOtherItems.span.start));
     };
 
     if (hasDefinitePosition) {
         auto position = firstOpeningPosition(placementAfterOtherItems.span, itemSize);
-        return isHigher(position) ? std::make_optional(ItemPlacement { placementAfterOtherItems.span, *position }) : std::nullopt;
+        return isPreferred(position, placementAfterOtherItems.span) ? std::make_optional(ItemPlacement { placementAfterOtherItems.span, *position }) : std::nullopt;
     }
 
     // The item keeps the size it was laid out with, so it only moves to tracks that are as wide.
@@ -424,7 +425,7 @@ std::optional<GridMasonryLayout::ItemPlacement> GridMasonryLayout::findOpeningFo
         if (!canAutoPlaceInTracks(span) || usedSizeOfTracks(algorithm, span) != usedSize)
             continue;
         auto position = firstOpeningPosition(span, itemSize);
-        if (!isHigher(position))
+        if (!isPreferred(position, span))
             continue;
         candidates.append({ span, *position });
         highestPosition = std::min(highestPosition, *position);

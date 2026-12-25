@@ -952,7 +952,7 @@ What the engine does in another way than the specification. Every failing web-pl
 | `column-fill: auto` with a `max-height` when a table, a flex container or a grid is split between columns | The column that it is split in counts as full, so the container can be taller than its tallest column. Removed when the search for the tallest column looks into these boxes. |
 | `column-fill: auto` with a `max-height`, when the last column holds a box moved by `position: relative`, or ends in a margin after content that cannot be split | The offset or the margin counts as content, so the container can be taller than its tallest column. Removed when only in-flow content counts there. |
 | `flex-wrap: balance`, `flex-line-count` | Do not parse. Removed by [group 120](plans/gaps/css-flex-wrap-balance.md). |
-| `columns` with a column height (`columns: 2 / 10em`) | Does not parse; `column-height` alone does. Removed by [group 106](plans/gaps/css-multicol-columns-shorthand-height.md). |
+| ~~`columns` with a column height (`columns: 2 / 10em`)~~ | ~~Does not parse; `column-height` alone does.~~ Done 2026-12-24 ([group 106](plans/gaps/css-multicol-columns-shorthand-height.md)). |
 | ~~Static position of an absolutely positioned box in text of the other direction~~ | ~~At the edge that belongs to the direction of the container.~~ Done 2026-12-23 ([group 121](plans/gaps/css-position-static-position-rtl.md)). |
 | `width: max-content` or `min-content` on a flex container with an item that has a small `width` and wider content | The item counts with its `width`, as in WebKit and Chrome. The specification counts the content when the item can grow. Kept on purpose ([group 150](plans/gaps/css-flexbox-content-contributions.md)). |
 | `-webkit-box` in a vertical writing mode | Laid out with horizontal text. Removed by [group 152](plans/gaps/css-webkit-box-vertical.md). |
@@ -1091,3 +1091,19 @@ The members that programs call most are compiled for Python, and Bun makes fewer
 | Bun's JavaScript thread is never the engine's | Every call is handed over, which costs far more than the binding does, and there is no `batch`: a JavaScript function cannot run on another thread. The library could let a program make its JavaScript thread the engine's (`margen_init_document_thread`); then other threads of the program, workers among them, could call the engine only while that thread waits in it. Not offered, because a program would hang without a sign of why | margen-abi, with a design for workers |
 | Bun releases each collected object in a hand-over of its own | The library's release queue is shared by all threads, and a job on the engine's thread frees listeners there, where `bun:ffi` cannot be called. A function of the library that releases a list of objects for the calling thread would make it one hand-over for each collection | margen-abi |
 | A listener in Bun takes two hand-overs | The second reads `event.currentTarget`, which the function gets as `this`. JavaScript cannot tell whether a function uses `this` | by design |
+
+## Gap decorations (2026-12-24)
+
+What the package `gap-decorations` leaves out of [CSS Gap Decorations](https://drafts.csswg.org/css-gaps-1/). The rules themselves work in grid, flex, grid lanes and multi-column containers.
+
+| What | Status |
+|---|---|
+| Very large grids and grid lanes | Above 1,048,576 cells (columns times rows) the items are not looked at: the rules run on under items that span gaps, and `rule-visibility-items` has no effect. A page cannot make painting take minutes that way. |
+| Multi-column containers with more than 65,536 columns in a row | Only the first 65,536 columns get rules. |
+| Containers cut by more than 65,536 pages or columns | The rules are cut at the first 65,536 breaks. |
+| Flex containers with very many rules in very many columns | Where the rules would be cut into more than about 1,048,576 pieces (gaps times breaks), they run on over the breaks. |
+| Rules of `-webkit-box` containers | None: WebKit lays them out with code of their own, which has no `gap` ([group 171](plans/gaps/css-gap-decorations.md)). |
+| Dotted, dashed, groove and ridge rules | Painted with the line painter that WebKit has always used for `column-rule`. It places the dots and splits the thickness a little differently from a border of the same style. |
+| Flex containers inside columns | A gap ends at the break. Forced breaks between flex items (`break-before: column`) have no effect, and an item whose first line does not fit is cut instead of moved ([group 171](plans/gaps/css-gap-decorations.md)). |
+| Grid lanes inside columns | The columns clip the rules, which get no insets there; the gaps between the items of a lane keep their size there. |
+| Columns that stack in the block direction (`-webkit-column-axis`) | WebKit's own property, which the specification does not know. The rules between such columns are drawn as before: one for each gap from edge to edge, with the width, style and colour lists, without insets and breaks. |

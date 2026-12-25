@@ -794,31 +794,65 @@ static bool isKeywordValidForColumnHeight(CSSValueID keyword)
     }
 }
 
-static bool isKeywordValidForColumnRuleStyle(CSSValueID keyword)
+static bool isKeywordValidForColumnRuleBreak(CSSValueID keyword)
 {
     switch (keyword) {
-    case CSSValueID::CSSValueDashed:
-    case CSSValueID::CSSValueDotted:
-    case CSSValueID::CSSValueDouble:
-    case CSSValueID::CSSValueGroove:
-    case CSSValueID::CSSValueHidden:
-    case CSSValueID::CSSValueInset:
+    case CSSValueID::CSSValueIntersection:
     case CSSValueID::CSSValueNone:
-    case CSSValueID::CSSValueOutset:
-    case CSSValueID::CSSValueRidge:
-    case CSSValueID::CSSValueSolid:
+    case CSSValueID::CSSValueNormal:
         return true;
     default:
         return false;
     }
 }
 
-static bool isKeywordValidForColumnRuleWidth(CSSValueID keyword)
+static bool isKeywordValidForColumnRuleInsetCapEnd(CSSValueID keyword)
 {
     switch (keyword) {
-    case CSSValueID::CSSValueMedium:
-    case CSSValueID::CSSValueThick:
-    case CSSValueID::CSSValueThin:
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForColumnRuleInsetCapStart(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForColumnRuleInsetJunctionEnd(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForColumnRuleInsetJunctionStart(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForColumnRuleVisibilityItems(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAll:
+    case CSSValueID::CSSValueAround:
+    case CSSValueID::CSSValueBetween:
+    case CSSValueID::CSSValueNormal:
         return true;
     default:
         return false;
@@ -1613,6 +1647,71 @@ static bool isKeywordValidForRowGap(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForRowRuleBreak(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueIntersection:
+    case CSSValueID::CSSValueNone:
+    case CSSValueID::CSSValueNormal:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForRowRuleInsetCapEnd(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForRowRuleInsetCapStart(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForRowRuleInsetJunctionEnd(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForRowRuleInsetJunctionStart(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueOverlapJoin:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForRowRuleVisibilityItems(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAll:
+    case CSSValueID::CSSValueAround:
+    case CSSValueID::CSSValueBetween:
+    case CSSValueID::CSSValueNormal:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForRubyAlign(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1631,6 +1730,17 @@ static bool isKeywordValidForRubyOverhang(CSSValueID keyword)
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
     case CSSValueID::CSSValueSpaces:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForRuleOverlap(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueColumnOverRow:
+    case CSSValueID::CSSValueRowOverColumn:
         return true;
     default:
         return false;
@@ -4838,13 +4948,40 @@ static RefPtr<CSSValue> consumeColumnHeight(CSSParserTokenRange& range, CSS::Pro
     return CSSPrimitiveValueResolver<CSS::Length<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .unitlessZeroLength = UnitlessZeroQuirk::Allow });
 }
 
-static RefPtr<CSSValue> consumeColumnRuleWidth(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+static RefPtr<CSSValue> consumeColumnRuleInsetCapEnd(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
-    // medium | thick | thin
-    if (auto result = consumeIdent(range, isKeywordValidForColumnRuleWidth))
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForColumnRuleInsetCapEnd))
         return result;
-    // <length [0,inf]>
-    return CSSPrimitiveValueResolver<CSS::Length<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
+static RefPtr<CSSValue> consumeColumnRuleInsetCapStart(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForColumnRuleInsetCapStart))
+        return result;
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
+static RefPtr<CSSValue> consumeColumnRuleInsetJunctionEnd(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForColumnRuleInsetJunctionEnd))
+        return result;
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
+static RefPtr<CSSValue> consumeColumnRuleInsetJunctionStart(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForColumnRuleInsetJunctionStart))
+        return result;
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
 }
 
 static RefPtr<CSSValue> consumeContain(CSSParserTokenRange& range)
@@ -5582,6 +5719,42 @@ static RefPtr<CSSValue> consumePositionVisibility(CSSParserTokenRange& range)
         return CSSValueList::createSpaceSeparated(WTF::move(list));
     };
     return consumeMatchOneOrMoreAnyOrder(range);
+}
+
+static RefPtr<CSSValue> consumeRowRuleInsetCapEnd(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForRowRuleInsetCapEnd))
+        return result;
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
+static RefPtr<CSSValue> consumeRowRuleInsetCapStart(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForRowRuleInsetCapStart))
+        return result;
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
+static RefPtr<CSSValue> consumeRowRuleInsetJunctionEnd(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForRowRuleInsetJunctionEnd))
+        return result;
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
+static RefPtr<CSSValue> consumeRowRuleInsetJunctionStart(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // overlap-join
+    if (auto result = consumeIdent(range, isKeywordValidForRowRuleInsetJunctionStart))
+        return result;
+    // <length-percentage>
+    return CSSPrimitiveValueResolver<CSS::LengthPercentage<>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
 }
 
 static RefPtr<CSSValue> consumeRubyOverhang(CSSParserTokenRange& range)
@@ -12333,7 +12506,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeBackgroundClip(range);
     case CSSPropertyID::CSSPropertyBackgroundColor:
     case CSSPropertyID::CSSPropertyColor:
-    case CSSPropertyID::CSSPropertyColumnRuleColor:
     case CSSPropertyID::CSSPropertyFloodColor:
     case CSSPropertyID::CSSPropertyLightingColor:
     case CSSPropertyID::CSSPropertyStopColor:
@@ -12426,10 +12598,27 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return CSSPropertyParsing::consumeColumnGap(range, state);
     case CSSPropertyID::CSSPropertyColumnHeight:
         return consumeColumnHeight(range, state);
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+        return consumeIdent(range, isKeywordValidForColumnRuleBreak);
+    case CSSPropertyID::CSSPropertyColumnRuleColor:
+    case CSSPropertyID::CSSPropertyRowRuleColor:
+        return consumeGapRuleColors(range, state);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+        return consumeColumnRuleInsetCapEnd(range, state);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+        return consumeColumnRuleInsetCapStart(range, state);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+        return consumeColumnRuleInsetJunctionEnd(range, state);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
+        return consumeColumnRuleInsetJunctionStart(range, state);
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
-        return consumeIdent(range, isKeywordValidForColumnRuleStyle);
+    case CSSPropertyID::CSSPropertyRowRuleStyle:
+        return consumeGapRuleStyles(range, state);
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
+        return consumeIdent(range, isKeywordValidForColumnRuleVisibilityItems);
     case CSSPropertyID::CSSPropertyColumnRuleWidth:
-        return consumeColumnRuleWidth(range, state);
+    case CSSPropertyID::CSSPropertyRowRuleWidth:
+        return consumeGapRuleWidths(range, state);
     case CSSPropertyID::CSSPropertyColumnSpan:
         return consumeIdent(range, isKeywordValidForColumnSpan);
     case CSSPropertyID::CSSPropertyColumnWidth:
@@ -12687,10 +12876,24 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeRotate(range, state);
     case CSSPropertyID::CSSPropertyRowGap:
         return CSSPropertyParsing::consumeRowGap(range, state);
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+        return consumeIdent(range, isKeywordValidForRowRuleBreak);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+        return consumeRowRuleInsetCapEnd(range, state);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+        return consumeRowRuleInsetCapStart(range, state);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+        return consumeRowRuleInsetJunctionEnd(range, state);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
+        return consumeRowRuleInsetJunctionStart(range, state);
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
+        return consumeIdent(range, isKeywordValidForRowRuleVisibilityItems);
     case CSSPropertyID::CSSPropertyRubyAlign:
         return consumeIdent(range, isKeywordValidForRubyAlign);
     case CSSPropertyID::CSSPropertyRubyOverhang:
         return consumeRubyOverhang(range);
+    case CSSPropertyID::CSSPropertyRuleOverlap:
+        return consumeIdent(range, isKeywordValidForRuleOverlap);
     case CSSPropertyID::CSSPropertyRx:
         return consumeRx(range, state);
     case CSSPropertyID::CSSPropertyRy:
@@ -13184,7 +13387,17 @@ bool CSSPropertyParsing::parseStylePropertyShorthand(CSSParserTokenRange& range,
     case CSSPropertyID::CSSPropertyBorderWidth:
         return CSS::PropertyParserCustom::consumeCoalescingQuadShorthand(range, state, borderWidthShorthand(), result);
     case CSSPropertyID::CSSPropertyColumnRule:
-        return CSS::PropertyParserCustom::consumeStandardSpaceSeparatedShorthand(range, state, columnRuleShorthand(), result);
+        return CSS::PropertyParserCustom::consumeGapRuleListsShorthand(range, state, columnRuleShorthand(), result);
+    case CSSPropertyID::CSSPropertyColumnRuleInset:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetShorthand(range, state, columnRuleInsetShorthand(), result);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCap:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetPairShorthand(range, state, columnRuleInsetCapShorthand(), result);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetEnd:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, columnRuleInsetEndShorthand(), result);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunction:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetPairShorthand(range, state, columnRuleInsetJunctionShorthand(), result);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetStart:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, columnRuleInsetStartShorthand(), result);
     case CSSPropertyID::CSSPropertyColumns:
         return CSS::PropertyParserCustom::consumeColumnsShorthand(range, state, columnsShorthand(), result);
     case CSSPropertyID::CSSPropertyContainIntrinsicSize:
@@ -13337,6 +13550,40 @@ bool CSSPropertyParsing::parseStylePropertyShorthand(CSSParserTokenRange& range,
             return false;
         }
         return CSS::PropertyParserCustom::consumePositionTryShorthand(range, state, positionTryShorthand(), result);
+    case CSSPropertyID::CSSPropertyRowRule:
+        return CSS::PropertyParserCustom::consumeGapRuleListsShorthand(range, state, rowRuleShorthand(), result);
+    case CSSPropertyID::CSSPropertyRowRuleInset:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetShorthand(range, state, rowRuleInsetShorthand(), result);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCap:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetPairShorthand(range, state, rowRuleInsetCapShorthand(), result);
+    case CSSPropertyID::CSSPropertyRowRuleInsetEnd:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, rowRuleInsetEndShorthand(), result);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunction:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetPairShorthand(range, state, rowRuleInsetJunctionShorthand(), result);
+    case CSSPropertyID::CSSPropertyRowRuleInsetStart:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, rowRuleInsetStartShorthand(), result);
+    case CSSPropertyID::CSSPropertyGapRule:
+        return CSS::PropertyParserCustom::consumeGapRuleListsShorthand(range, state, gapRuleShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleBreak:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, ruleBreakShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleColor:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, ruleColorShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleInset:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetShorthand(range, state, ruleInsetShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleInsetCap:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetPairShorthand(range, state, ruleInsetCapShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleInsetEnd:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, ruleInsetEndShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleInsetJunction:
+        return CSS::PropertyParserCustom::consumeGapRuleInsetPairShorthand(range, state, ruleInsetJunctionShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleInsetStart:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, ruleInsetStartShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleStyle:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, ruleStyleShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleVisibilityItems:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, ruleVisibilityItemsShorthand(), result);
+    case CSSPropertyID::CSSPropertyRuleWidth:
+        return CSS::PropertyParserCustom::consumeSameForAllLonghandsShorthand(range, state, ruleWidthShorthand(), result);
     case CSSPropertyID::CSSPropertyScrollMargin:
         return CSS::PropertyParserCustom::consumeCoalescingQuadShorthand(range, state, scrollMarginShorthand(), result);
     case CSSPropertyID::CSSPropertyScrollMarginBlock:
@@ -13547,10 +13794,18 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForColumnGap(keyword);
     case CSSPropertyID::CSSPropertyColumnHeight:
         return isKeywordValidForColumnHeight(keyword);
-    case CSSPropertyID::CSSPropertyColumnRuleStyle:
-        return isKeywordValidForColumnRuleStyle(keyword);
-    case CSSPropertyID::CSSPropertyColumnRuleWidth:
-        return isKeywordValidForColumnRuleWidth(keyword);
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+        return isKeywordValidForColumnRuleBreak(keyword);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+        return isKeywordValidForColumnRuleInsetCapEnd(keyword);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+        return isKeywordValidForColumnRuleInsetCapStart(keyword);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+        return isKeywordValidForColumnRuleInsetJunctionEnd(keyword);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
+        return isKeywordValidForColumnRuleInsetJunctionStart(keyword);
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
+        return isKeywordValidForColumnRuleVisibilityItems(keyword);
     case CSSPropertyID::CSSPropertyColumnSpan:
         return isKeywordValidForColumnSpan(keyword);
     case CSSPropertyID::CSSPropertyColumnWidth:
@@ -13681,10 +13936,24 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForResize(keyword, state);
     case CSSPropertyID::CSSPropertyRowGap:
         return isKeywordValidForRowGap(keyword);
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+        return isKeywordValidForRowRuleBreak(keyword);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+        return isKeywordValidForRowRuleInsetCapEnd(keyword);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+        return isKeywordValidForRowRuleInsetCapStart(keyword);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+        return isKeywordValidForRowRuleInsetJunctionEnd(keyword);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
+        return isKeywordValidForRowRuleInsetJunctionStart(keyword);
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
+        return isKeywordValidForRowRuleVisibilityItems(keyword);
     case CSSPropertyID::CSSPropertyRubyAlign:
         return isKeywordValidForRubyAlign(keyword);
     case CSSPropertyID::CSSPropertyRubyOverhang:
         return isKeywordValidForRubyOverhang(keyword);
+    case CSSPropertyID::CSSPropertyRuleOverlap:
+        return isKeywordValidForRuleOverlap(keyword);
     case CSSPropertyID::CSSPropertyRx:
         return isKeywordValidForRx(keyword);
     case CSSPropertyID::CSSPropertyRy:
@@ -14055,8 +14324,12 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyColumnFill:
     case CSSPropertyID::CSSPropertyColumnGap:
     case CSSPropertyID::CSSPropertyColumnHeight:
-    case CSSPropertyID::CSSPropertyColumnRuleStyle:
-    case CSSPropertyID::CSSPropertyColumnRuleWidth:
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
     case CSSPropertyID::CSSPropertyColumnSpan:
     case CSSPropertyID::CSSPropertyColumnWidth:
     case CSSPropertyID::CSSPropertyColumnWrap:
@@ -14122,8 +14395,15 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyPrintColorAdjust:
     case CSSPropertyID::CSSPropertyResize:
     case CSSPropertyID::CSSPropertyRowGap:
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
     case CSSPropertyID::CSSPropertyRubyAlign:
     case CSSPropertyID::CSSPropertyRubyOverhang:
+    case CSSPropertyID::CSSPropertyRuleOverlap:
     case CSSPropertyID::CSSPropertyRx:
     case CSSPropertyID::CSSPropertyRy:
     case CSSPropertyID::CSSPropertyScrollAxisLock:

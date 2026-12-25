@@ -37,6 +37,7 @@ MultiColumnData::MultiColumnData()
     : columnWidth(ComputedStyle::initialColumnWidth())
     , columnCount(ComputedStyle::initialColumnCount())
     , columnHeight(ComputedStyle::initialColumnHeight())
+    , gapRules(GapRuleData::create())
     , columnFill(static_cast<unsigned>(ComputedStyle::initialColumnFill()))
     , columnSpan(static_cast<unsigned>(ComputedStyle::initialColumnSpan()))
     , columnWrap(static_cast<unsigned>(ComputedStyle::initialColumnWrap()))
@@ -50,8 +51,7 @@ inline MultiColumnData::MultiColumnData(const MultiColumnData& other)
     , columnWidth(other.columnWidth)
     , columnCount(other.columnCount)
     , columnHeight(other.columnHeight)
-    , columnRule(other.columnRule)
-    , visitedLinkColumnRuleColor(other.visitedLinkColumnRuleColor)
+    , gapRules(other.gapRules)
     , columnFill(other.columnFill)
     , columnSpan(other.columnSpan)
     , columnWrap(other.columnWrap)
@@ -70,8 +70,7 @@ bool MultiColumnData::operator==(const MultiColumnData& other) const
     return columnWidth == other.columnWidth
         && columnCount == other.columnCount
         && columnHeight == other.columnHeight
-        && columnRule == other.columnRule
-        && visitedLinkColumnRuleColor == other.visitedLinkColumnRuleColor
+        && gapRules == other.gapRules
         && columnFill == other.columnFill
         && columnSpan == other.columnSpan
         && columnWrap == other.columnWrap
@@ -85,8 +84,7 @@ void MultiColumnData::dumpDifferences(TextStream& ts, const MultiColumnData& oth
     LOG_IF_DIFFERENT(columnWidth);
     LOG_IF_DIFFERENT(columnCount);
     LOG_IF_DIFFERENT(columnHeight);
-    LOG_IF_DIFFERENT(columnRule);
-    LOG_IF_DIFFERENT(visitedLinkColumnRuleColor);
+    gapRules->dumpDifferences(ts, other.gapRules);
 
     LOG_IF_DIFFERENT_WITH_CAST(ColumnFill, columnFill);
     LOG_IF_DIFFERENT_WITH_CAST(ColumnSpan, columnSpan);

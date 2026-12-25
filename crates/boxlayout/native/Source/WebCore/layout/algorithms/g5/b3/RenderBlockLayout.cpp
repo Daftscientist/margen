@@ -65,6 +65,7 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderFragmentedFlow.h"
+#include <WebCore/RenderGapRules.h>
 #include "RenderGrid.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
@@ -532,6 +533,10 @@ void RenderBlock::computeInFlowOverflowImplementation(LayoutRect contentArea, Op
 
     // Add visual overflow from theme.
     addVisualOverflowFromTheme();
+
+    // Rules in the gaps can stick out of the box, but they are clipped together with its contents.
+    if (auto* rules = GapRules::of(*this); rules && !hasNonVisibleOverflow())
+        addVisualOverflow(rules->boundingBox());
 }
 
 void RenderBlock::addOverflowFromOutOfFlowBoxesImplementation()

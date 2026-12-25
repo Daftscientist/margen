@@ -32,5 +32,4 @@ wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-lanes-subgridded-to-grid/track-
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/column-subgrid-orthogonal-writing-mode-001.html
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/column-subgrid-orthogonal-writing-mode-002.html
 wpt-reftest	css/css-grid/grid-lanes/subgrid/grid-subgridded-to-grid-lanes/line-names/row-line-names-008.html
-wpt-reftest	css/css-grid/grid-lanes/tentative/item-placement/row-reverse-dense-packing-multi-span-001.html
 wpt-reftest	css/css-grid/subgrid/subgrid-item-with-margin-left-auto.html

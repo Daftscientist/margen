@@ -2537,6 +2537,27 @@ Considered for Bun:
 
 **Limits** are in [STUBS.md](STUBS.md#the-animations-engine-on-the-window-2026-12-24).
 
+## 2026-12-24: CSS Gap Decorations: one description of the gaps for every kind of container (gap-decorations)
+
+**Decided.** The rules in the gaps of grid, flex, grid lanes and multi-column containers are worked out by one piece of plain geometry, `crates/rendertree/native/Source/WebCore/rendering/gaps/GapRuleGeometry`. A container describes itself as tracks and the areas of its items, as flex lines, or as lanes; the geometry gives back the pieces of the rules to paint.
+
+- **It is C++, not Rust.** The brief of the package asked for Rust if the engine build could link it without a new build step. It cannot: the integrated engine is built with CMake and Ninja alone, no Cargo step produces a library that WebCore links, and the crates above need the same code when Cargo builds them. So it is C++ on the standard library, with no WebKit type in it, under MIT OR Apache-2.0. It can be moved to Rust without a change to its callers.
+- **The pieces are worked out in layout and kept outside the renderers.** Layout knows the tracks, and painting must not repeat it. They are in a map from the container to its rules, as other rare data of renderers is, so a container without rules takes no more memory than before. In the computed style the new values share one object behind a reference in `StyleMultiColumnData`.
+- **Where the specification is silent or the browsers differ, the web-platform-tests decide.** Chrome 159, which has the feature behind a flag, renders 42 of the 493 reference tests differently from their references. Margen follows the references.
+- **A gap that a page or column break falls in has no rule, and still takes its place in the lists of values.** Rules along the block axis end at each break, with the insets of a cap. Grid lanes are the exception: their rules are only clipped by the column.
+- **A gap ends where a column does.** In a grid or flex container inside columns only the part of a gap before the break stays, as CSS Box Alignment says, and the next row, line or item starts at the top of its column. A forced break before or after a grid item moves the rows as well. WebKit kept the whole gap, which put the rest of it at the top of the next column. The rows are moved after the tracks have their sizes; how much each gap shrank is in a map beside the few grids it happens to. Such grids go through the older of WebKit's two grid layouts, with or without rules, so that adding a rule never changes their layout. A grid outside columns goes through the older one only when it has rules.
+- **A rule does not paint over itself between flex lines and between rows of columns.** With negative insets the pieces of one rule can overlap, which shows when the color is translucent. There they are joined. In a grid each piece is painted for itself. Both are what the web-platform-tests expect.
+- **The colors of a visited link.** Each color of the visited list takes its alpha from the unvisited color at the same place, as all of WebKit's colors for visited links do. If the two lists have different forms there is no such pair, and the rules get the initial color, `currentcolor`.
+- **Dense packing in grid lanes prefers the earlier lane** when an opening there is as high as the place after the other items. The specification does not say; the web-platform-tests do.
+- **`columns` sets the height of the columns and resets `column-wrap`,** as CSS Multicol 2 says. While `column-wrap` has another value the shorthand has no text form.
+- **`rule` has the property ID `CSSPropertyGapRule`.** `CSSPropertyRule` is the class of the `@property` rule.
+- **Very large containers are bounded.** Above 1,048,576 cells the items of a grid or of grid lanes are not looked at, and the rules run on under them. The lists of values are not expanded to the number of gaps, so a `repeat()` with a large count costs what its list costs.
+
+**Alternatives.**
+
+- Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
+- Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
 ## 2026-12-25: What the four document crates do not do, and why (document-crates)
 
 **Problem.** `htmlparse`, `markdom`, `domtree` and `cssparse` were called done, and their READMEs and the list of stubs still named limits. Every one was looked at ([plans/document-crates.md](plans/document-crates.md)). Most were repaired. These are the choices behind the others.

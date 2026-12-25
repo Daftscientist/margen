@@ -132,7 +132,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 103 | [Columns: a box that cannot be split goes past the end of the column](gaps/css-multicol-unsplittable-boxes.md) (opened 2026-12-22) | 20 |  | 20 |  | 8 | 2.5 | layout | rendertree, boxlayout | checked |
 | 104 | [Columns: which break to take when every break is one to avoid](gaps/css-multicol-break-priorities.md) (opened 2026-12-22) | 6 |  | 6 |  | 5 | 1.2 | layout | rendertree, boxlayout | checked |
 | 105 | [Columns: spanners that move, overlap or leave a box with a height](gaps/css-multicol-nested-spanners.md) (opened 2026-12-22) | 15 |  | 15 |  | 7 | 2.1 | layout | rendertree, boxlayout | checked |
-| 106 | [columns: the column height in the shorthand](gaps/css-multicol-columns-shorthand-height.md) (opened 2026-12-22) | 2 |  | 2 |  | 1 | 2.0 | style | cssparse, cssstyle | checked |
+| 106 | [columns: the column height in the shorthand](gaps/css-multicol-columns-shorthand-height.md) **(done: 2 pass)** (opened 2026-12-22) | 2 |  | 2 |  | 1 | 2.0 | style | cssparse, cssstyle | checked |
 | 107 | [box-decoration-break: clone on a box that is split between columns](gaps/css-multicol-decoration-clone.md) (opened 2026-12-22) | 3 |  | 3 |  | 3 | 1.0 | layout | rendertree, boxpaint | checked |
 | 108 | [Multi-column: seven separate causes](gaps/css-multicol-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 6 | 1.2 | layout | rendertree, boxlayout, cssparse | checked |
 | 109 | [Sticky positioning tests that scroll from a script](gaps/css-position-sticky-scripted-scroll.md) (opened 2026-12-22) | 9 |  | 9 |  | 0.5 | 18.0 | harness issue | - | checked |
@@ -140,7 +140,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 111 | [The baselines and heights of multi-column containers](gaps/multicol-container-baselines.md) (opened 2026-12-22) **(done: 9 of 9 pass)** | 9 |  | 9 |  | 2 | 4.5 | layout | boxlayout | checked |
 | 112 | [Form controls as grid and flex items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | style | cssstyle | checked |
 | 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) **(3 of 9 pass)** | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
-| 114 | [Grid and flexbox tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 36 | 2 | 34 |  | 1 | 36.0 | harness issue | - | checked |
+| 114 | [Grid and flexbox tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 35 | 2 | 33 |  | 1 | 35.0 | harness issue | - | checked |
 | 115 | [Tables: collapsed borders of spanning cells and groups](gaps/css-tables-collapsed-borders.md) (opened 2026-12-22) | 4 |  | 4 |  | 3 | 1.3 | layout | rendertree, boxpaint | checked |
 | 116 | [Tables: white space, collapsed tracks and overflow](gaps/css-tables-other.md) (opened 2026-12-22) | 7 |  | 7 |  | 4 | 1.8 | layout | rendertree | checked |
 | 117 | [Flexbox: aspect ratios, form controls and intrinsic sizes of items](gaps/css-flexbox-form-controls-and-intrinsic-sizes.md) **(done: 6 of 12 pass, 6 moved)** (opened 2026-12-22) | 12 |  | 12 |  | 6 | 2.0 | layout | boxlayout, rendertree | checked |
@@ -276,6 +276,7 @@ Together `gap-text-fonts-g` made 8 more web-platform-tests and 4 more LayoutTest
 | 110. Baseline content alignment in grid items: align-content: baseline | `gap-layout-f` (2026-12-23) | Done. Baseline content alignment works. 3 of 12 pass; the references of 7 do not follow the specification (group 114), one differs in the edge pixels of its text (group 44), and one needs grids that break between columns (group 217). ([brief](gaps/grid-baseline-content-alignment.md)) |
 | 113. Grid: sizes that depend on each other across the two axes | `gap-layout-f` (2026-12-23) | Partly done. 3 of 9 pass, and 3 moved to group 114. The 3 that are left need another order of sizing for subgrids that a grid lanes container places itself. ([brief](gaps/grid-track-sizing-cycles.md)) |
 | 111. The baselines and heights of multi-column containers | `gap-flex-table-columns` (2026-12-22), `gap-layout-f` (2026-12-23) | Done. 9 of 9 pass. ([brief](gaps/multicol-container-baselines.md)) |
+| 106. columns: the column height in the shorthand | `gap-decorations` (2026-12-24) | Done. 2 of 2 pass. ([brief](gaps/css-multicol-columns-shorthand-height.md)) |
 
 | 22. Unprefixed box-decoration-break | `gap-css-e` (2026-12-22) | Done. 7 of 7 pass. |
 | 24. Unprefixed initial-letter | `gap-css-e` (2026-12-22) | Done. 7 of 7 pass. |
@@ -1869,6 +1870,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Crates:** `cssparse`, `cssstyle`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/`; `crates/cssstyle/`
 - **Stage:** style. **Effort:** 1 days; 2.0 tests per day. **Cause is:** checked.
+- **Status:** done, 2 of 2 pass since `gap-decorations` (2026-12-24).
 - **Brief:** [gaps/css-multicol-columns-shorthand-height.md](gaps/css-multicol-columns-shorthand-height.md)
 
 ### 107. box-decoration-break: clone on a box that is split between columns
@@ -1960,7 +1962,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 114. Grid and flexbox tests whose reference does not follow the specification or needs another font
 
-- **Tests:** 36 (2 WPT cases and 34 WPT reftests). List: [gaps/tests/grid-tests-against-reference.txt](gaps/tests/grid-tests-against-reference.txt). Opened 2026-12-22 by `gap-grid-lanes`; 12 joined from groups 110, 113 and 118 (`gap-layout-f`, 2026-12-23).
+- **Tests:** 35 (2 WPT cases and 33 WPT reftests). List: [gaps/tests/grid-tests-against-reference.txt](gaps/tests/grid-tests-against-reference.txt). Opened 2026-12-22 by `gap-grid-lanes`; 12 joined from groups 110, 113 and 118 (`gap-layout-f`, 2026-12-23); one passes since `gap-decorations` (2026-12-24).
 - **Examples:**
   - WPT reftest: `css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-outer-cb-001.tentative.html`
   - WPT reftest: `css/css-grid/grid-lanes/alignment/column-grid-lanes-justify-self-003.html`

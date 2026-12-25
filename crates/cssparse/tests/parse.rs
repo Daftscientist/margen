@@ -438,6 +438,20 @@ fn multicol_height_and_wrap() {
     assert_round_trips("column-height", &["auto", "10px", "calc(1em + 10px)"]);
     assert_serializes("column-height", &[("0", "0px")]);
     assert_rejects("column-height", &["none", "-1px", "10%", "1px 2px"]);
+    // https://drafts.csswg.org/css-multicol-2/#columns
+    assert_round_trips(
+        "columns",
+        &["auto", "7", "10px 2", "10px 2 / 100px", "auto / 100px"],
+    );
+    assert_serializes(
+        "columns",
+        &[
+            ("2 10px / 100px", "10px 2 / 100px"),
+            ("10px / auto", "10px"),
+            ("auto auto", "auto"),
+        ],
+    );
+    assert_rejects("columns", &["/ 100px", "auto /", "2 100px /", "10px 20px"]);
     assert_round_trips("column-wrap", &["auto", "nowrap", "wrap"]);
     assert_rejects("column-wrap", &["none", "wrap nowrap"]);
 }
@@ -856,4 +870,102 @@ fn grid_template_needs_a_size_for_every_row_of_areas() {
         parse_declarations("grid-template-rows: auto 1fr; grid-template-columns: auto; grid-template-areas: \"a\" \"b\"").as_deref(),
         Some("grid-template: \"a\" \"b\" 1fr / auto;"),
     );
+}
+
+fn gap_rule_longhands_take_lists_with_repeat() {
+    for axis in ["column", "row"] {
+        let width = format!("{axis}-rule-width");
+        assert_round_trips(&width, &["medium", "10px", "1px, thick", "repeat(3, 1px)", "repeat(auto, 1px, 2px)", "1px, repeat(auto, 2px), 3px, repeat(2, 4px, 5px)"]);
+        assert_serializes(&width, &[("0", "0px"), ("REPEAT( 2,1px,2px ),thin", "repeat(2, 1px, 2px), thin")]);
+        assert_rejects(
+            &width,
+            &["-20px", "30%", "auto", "1px 2px", "1px,", ", 1px", "repeat(0, 1px)", "repeat(-1, 1px)", "repeat(1.5, 1px)", "repeat(2)", "repeat(2,)", "repeat(auto,)", "repeat(auto)", "repeat(2, repeat(2, 1px))", "repeat(auto, 1px), repeat(auto, 2px)"],
+        );
+
+        let style = format!("{axis}-rule-style");
+        assert_round_trips(&style, &["none", "dotted", "solid, double", "repeat(auto, solid, hidden), ridge"]);
+        assert_rejects(&style, &["auto", "solid dashed", "repeat(auto, solid), repeat(auto, solid)"]);
+
+        let color = format!("{axis}-rule-color");
+        assert_round_trips(&color, &["currentcolor", "red, blue", "repeat(4, red, rgb(1, 2, 3)), transparent"]);
+        assert_rejects(&color, &["auto", "red blue", "repeat(auto, red), repeat(auto, blue)"]);
+    }
+}
+
+fn gap_rule_lists_are_kept_as_written() {
+    // A repeat count is a number to keep and not an amount of values to make, however large it is.
+    assert_round_trips("column-rule-width", &["repeat(2147483647, 1px, 2px)"]);
+    let long_list = vec!["1px"; 50_000].join(", ");
+    assert_eq!(parse_value("row-rule-width", &long_list).as_deref(), Some(long_list.as_str()));
+}
+
+fn gap_rule_shorthands_leave_out_initial_parts() {
+    for shorthand in ["column-rule", "row-rule", "rule"] {
+        assert_serializes(
+            shorthand,
+            &[
+                ("dotted", "dotted"),
+                ("medium hidden currentcolor", "hidden"),
+                ("currentcolor none medium", "medium"),
+                ("red 10px solid", "10px solid red"),
+                ("5px dashed red, solid", "5px dashed red, solid"),
+                ("repeat(2, red solid 1px, blue), 3px", "repeat(2, 1px solid red, blue), 3px"),
+                ("1px, repeat(auto, blue 6px, 5px solid red)", "1px, repeat(auto, 6px blue, 5px solid red)"),
+            ],
+        );
+        assert_rejects(shorthand, &["auto", "red red", "1px solid blue 2px", "1px solid, ", "repeat(auto, red), repeat(auto, blue)", "repeat(0, red)", "1px / 2px"]);
+    }
+}
+
+fn gap_rule_shorthands_fill_in_the_lists_of_their_longhands() {
+    let longhands = "column-rule-width: medium, 5px; column-rule-style: solid, none; column-rule-color: red, blue";
+    let text = parse_declarations(&format!("row-rule: solid red, 5px blue; {longhands}")).unwrap();
+    // The two axes now have the same values, which `rule` writes for both.
+    assert!(text.contains("rule: solid red, 5px blue"), "{text}");
+    // Lists of different shapes have no shorthand.
+    let mismatched = "column-rule-width: 1px, 2px; column-rule-style: solid; column-rule-color: red; ";
+    let text = parse_declarations(mismatched).unwrap();
+    assert!(!text.contains("column-rule:"), "{text}");
+}
+
+fn gap_rule_shorthands_for_both_axes() {
+    assert_round_trips("rule-width", &["1px", "1px, repeat(auto, 2px)"]);
+    assert_round_trips("rule-style", &["solid", "repeat(2, solid, none)"]);
+    assert_round_trips("rule-color", &["red", "red, blue"]);
+    assert_round_trips("rule-break", &["none", "normal", "intersection"]);
+    assert_round_trips("rule-visibility-items", &["all", "around", "between", "normal"]);
+    assert_round_trips("rule-overlap", &["row-over-column", "column-over-row"]);
+    assert_rejects("rule-break", &["auto", "none normal", "none, none"]);
+    assert_rejects("rule-overlap", &["row", "row-over-column column-over-row"]);
+}
+
+fn gap_rule_insets() {
+    for axis in ["column-", "row-", ""] {
+        for longhand in ["inset-start", "inset-end"] {
+            let property = format!("{axis}rule-{longhand}");
+            assert_round_trips(&property, &["0px", "-5px", "50%", "calc(50% + 3px)", "overlap-join"]);
+            assert_rejects(&property, &["auto", "5px 5px", "none"]);
+        }
+        for pair in ["inset-cap", "inset-junction"] {
+            assert_serializes(&format!("{axis}rule-{pair}"), &[("5px 5px", "5px"), ("5px overlap-join", "5px overlap-join"), ("0 10%", "0px 10%")]);
+            assert_rejects(&format!("{axis}rule-{pair}"), &["1px 2px 3px", "1px / 2px"]);
+        }
+        let property = format!("{axis}rule-inset");
+        assert_serializes(
+            &property,
+            &[
+                ("10px", "10px"),
+                ("10px 10px / 10px", "10px"),
+                ("10px 20px", "10px 20px / 10px 20px"),
+                ("10px / 20px", "10px 10px / 20px 20px"),
+                ("1px overlap-join / 3% 4px", "1px overlap-join / 3% 4px"),
+            ],
+        );
+        assert_rejects(&property, &["1px 2px 3px", "1px /", "/ 1px", "1px / 2px / 3px", "1px / 2px 3px 4px"]);
+    }
+    for axis in ["column", "row"] {
+        for corner in ["cap-start", "cap-end", "junction-start", "junction-end"] {
+            assert_round_trips(&format!("{axis}-rule-inset-{corner}"), &["0px", "-5px", "50%", "overlap-join"]);
+        }
+    }
 }

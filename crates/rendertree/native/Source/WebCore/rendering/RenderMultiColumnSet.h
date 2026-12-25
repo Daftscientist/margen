@@ -157,6 +157,16 @@ public:
 
     LayoutUnit columnGap() const;
 
+    // The gap between two rows that column-height and column-wrap ask for, with offsets from the top of this set. There is none
+    // where rows follow each other because of the enclosing columns.
+    struct RowGap {
+        LayoutUnit logicalTop;
+        LayoutUnit logicalBottom;
+        bool coincidesWithBreak { false }; // An enclosing column ends in it.
+    };
+    // Looks between the end of a row (or spanner) and the start of the next one.
+    std::optional<RowGap> rowGapBetween(LayoutUnit logicalBottomOfRow, LayoutUnit logicalTopOfNextRow) const;
+
     // Whether the space in the enclosing columns is different from what the rows of columns were made for. Only
     // meaningful while the multi-column container is being laid out.
     bool enclosingColumnsChanged() const { return m_enclosingColumns != currentEnclosingColumns(); }
@@ -276,6 +286,8 @@ private:
     WrappingRow wrappingRowAt(const WrappingRows&, const std::optional<EnclosingColumns>&, LayoutUnit offset) const;
     // The value of column-height, unless it is auto.
     std::optional<LayoutUnit> specifiedColumnHeight() const;
+    // The top of this set as the boxes before it are now. They can still have changed since its rows were worked out.
+    LayoutUnit logicalTopAfterPreviousBox() const;
     bool hasRowLimits() const { return m_enclosingColumns || m_wrappingRows; }
     void updateRowLimits(bool initial);
     // How tall a row can be that starts at an offset from the top of this set.
@@ -322,6 +334,8 @@ private:
     bool m_repeatsLastRow { false };
     // Set when the content of the last row still has to be laid out in one piece, to find out how tall its columns have to be.
     bool m_isMeasuringLastRow { false };
+    // How often another layout pass was needed only because the set had moved.
+    unsigned m_passesForMovedRows { 0 };
     // The distance between the tops of the repeated rows.
     LayoutUnit m_repeatedRowDistance;
     std::optional<EnclosingColumns> m_enclosingColumns;
