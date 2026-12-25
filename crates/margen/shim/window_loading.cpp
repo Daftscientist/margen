@@ -96,7 +96,9 @@ margen_window_load_progress step(margen_window& window, margen::WindowLoading& l
         document->incDOMTreeVersion();
     }
 
-    if (window.style && loading.styledVersion != document->domTreeVersion()) {
+    // A change to a style sheet's rules leaves the tree as it is. So the styles are also looked at whenever nothing is on its way,
+    // which is before every answer that the page is loaded; while the page waits, only a change to the tree is worth the walk.
+    if (window.style && (!requester->pendingCount() || loading.styledVersion != document->domTreeVersion())) {
         loadWhatStylesUse(document);
         loading.styledVersion = document->domTreeVersion();
     }
