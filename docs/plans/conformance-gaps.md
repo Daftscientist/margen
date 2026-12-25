@@ -321,6 +321,10 @@ The groups above are failures of the engine tests. Groups 300 to 346 are failure
 | **All** | | **8,077** | **4,268** |
 <!-- script-groups:end -->
 
+## Script tests of CSS syntax, the CSSOM and CSS parsing
+
+Groups 410 to 424 are the failing script tests of `css/css-syntax/`, `css/cssom/` and of every `parsing/` directory under `css/`: pages that ask the engine to read a value, a selector or a rule and to write it again. [gaps/script-css-parsing.md](gaps/script-css-parsing.md) has the counts, the cause of each group, whose it is, and how to count again. More than half of these tests are for properties that WebKit 2.54.3 does not have.
+
 ## By stage
 
 | Stage | Groups | Tests | Effort (days) |

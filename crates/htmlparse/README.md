@@ -31,13 +31,17 @@ cargo test -p htmlparse
 
 | Takes | Gives |
 |---|---|
-| HTML text (a document or a fragment) | A `Vec<Token>`, ending with `Token::Eof` |
+| HTML text (a document or a fragment) | A `Vec<Token>`, ending with `Token::Eof`, with the place of each token in the text if you ask for it |
 
 ## What works today, and what is planned
 
 **Works today:** the whole HTML tokenizer, tested on doctypes and tags, attributes, character references, comments, processing instructions (`<?target data>`), the raw text of `<script>` and `<style>`, `<title>`, and empty input. One job normally done by the tree builder is done here too: after `<script>`, `<style>`, `<title>`, `<textarea>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>` and `<plaintext>`, the tokenizer switches mode so their contents come back as text rather than as tags.
 
-**Planned:** nothing further for the tokenizer itself. The Rust API gives tokens only: it does not report source positions or parse errors.
+`tokenize_spanned` also says which bytes of the input each token came from, so a tool can point at the source or change one token and keep the rest of the file as it was.
+
+**Not here, by decision:** a list of parse errors. The tokenizer repairs broken markup as the HTML Standard says, but WebKit's does not note that it did, and a browser has no use for it ([decision](../../docs/DECISIONS.md)).
+
+**Planned:** nothing further.
 
 ## Rust API
 
@@ -46,6 +50,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | Item | What it does |
 |---|---|
 | `tokenize(html) -> Vec<Token>` | Tokenize the input. |
+| `tokenize_spanned(html) -> Vec<SpannedToken>` | The same tokens, each with the `span` of bytes it was read from. The spans follow each other from 0 to the end of the input. |
 | `Token::Doctype { name, public_id, system_id, force_quirks }` | A `<!DOCTYPE>`. |
 | `Token::StartTag { name, attributes, self_closing }` | A start tag. `attributes` is a list of `(name, value)` pairs. |
 | `Token::EndTag { name }` | An end tag. |

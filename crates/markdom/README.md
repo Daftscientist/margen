@@ -33,6 +33,7 @@ cargo test -p markdom
 | Takes | Gives |
 |---|---|
 | An HTML document as text, and a `domtree::Document` | That document, filled in |
+| An HTML document as bytes in any encoding, and a `domtree::Document` | That document, filled in, and the name of the encoding |
 | An HTML fragment and an element | The element's children replaced by the parsed fragment (`innerHTML`) |
 | An XML or XHTML document as text | An `XmlDocument` holding the tree |
 
@@ -43,28 +44,32 @@ You read and change the result with the [`domtree`](../domtree/README.md) API.
 **Works today:**
 
 - Whole HTML documents, with the implied structure and the error recovery of the HTML Standard.
+- Bytes whose encoding you do not know. It is found as a browser finds it: from a byte order mark, from what the server said, from the `<meta charset>` or XML declaration in the document, and else it is windows-1252.
 - `innerHTML` in different contexts (a `<td>` inside a table context is a table cell).
 - Character references, and raw text in elements such as `<script>` and `<style>`.
 - Processing instructions: `<?target data>` makes a processing instruction node, inserted wherever a comment would go. Markup that does not fit the rule (see [htmlparse](../htmlparse/README.md#rust-api)) stays a comment.
 - XML and XHTML documents, with the case and namespaces of names kept. Comments and processing instructions between the brackets of a `<!DOCTYPE html [ ... ]>` are not nodes of the document.
 - It runs on its own with no style or layout code linked.
 
+**Not here, by decision:** the markup is parsed as in a browser where scripts do not run, so what is inside `<noscript>` becomes elements ([decision](../../docs/DECISIONS.md)).
+
 **Planned:** nothing further for parsing. Loading is outside this crate: when markup refers to a style sheet or an image, your program supplies the bytes when the crate that needs them asks.
 
 ## Rust API
 
-Everything is in [src/lib.rs](src/lib.rs). Like `domtree`'s, the Rust API is a thin test surface; you read and change the result with the `domtree` API.
+Everything is in [src/lib.rs](src/lib.rs). You read and change the result with the `domtree` API.
 
 | Item | What it does |
 |---|---|
 | `parse_html_document(&Document, markup) -> Result<(), DomError>` | Parse a whole HTML document into `document`, replacing what was there. |
+| `parse_html_bytes(&Document, bytes, transport_encoding) -> Result<String, DomError>` | The same for bytes: finds the encoding, decodes, parses, and returns the name of the encoding. |
+| `declared_encoding(bytes) -> Option<String>` | The encoding the document names in its first 1024 bytes, without parsing it. |
 | `set_inner_html(&Node, markup) -> Result<(), DomError>` | `element.innerHTML = markup`, using the element as the parsing context (so `<td>` inside a table context is handled as a table cell). |
 | `XmlDocument::new(url, xhtml)` | A new XML document. With `xhtml` true, elements in the XHTML namespace are HTML elements. |
 | `XmlDocument::node()` | The document as a `domtree::Node`. |
 | `XmlDocument::parse(markup) -> Result<(), DomError>` | Parse an XML document into it. |
 | `MARKUP_LAYER` | The engine-thread initializer (`margen_wtf::engine::Initializer`) that registers the crate's markup layer with the DOM; every call above runs after it. |
 
-Like `domtree`'s, the Rust API is a thin test surface.
 
 ## Crates it pulls in
 
@@ -100,7 +105,7 @@ cargo test -p markdom    # links and passes
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/parse.rs](tests/parse.rs) covers implied document structure, error recovery, `innerHTML` in different contexts, character references and raw text, XML case and namespaces, and XHTML. The example above runs as a documentation test.
+Tests: [tests/parse.rs](tests/parse.rs) covers implied document structure, error recovery, `innerHTML` in different contexts, character references and raw text, bytes in several encodings, that a parsed document is freed with its last handle, XML case and namespaces, and XHTML. The example above runs as a documentation test.
 
 The crate registers its markup layer with `domtree`'s layer registry once, before its first call (its `MARKUP_LAYER` initializer), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)).
 

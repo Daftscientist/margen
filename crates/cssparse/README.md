@@ -38,10 +38,10 @@ cargo test -p cssparse
 | Takes | Gives |
 |---|---|
 | CSS text | A list of tokens |
-| A property name and a value | The value's canonical serialization, or `None` if it is invalid |
+| A property name and a value | The value's canonical serialization, as text or as a tree to walk, or `None` if it is invalid |
 | A declaration list (like a `style` attribute) | The list serialized, invalid declarations dropped |
 | A selector list | The selector list serialized, or `None` if it is invalid |
-| A whole style sheet | Its top-level rules, in order |
+| A whole style sheet | Its rules in order, each with the rules inside it |
 
 Results are plain Rust values (`String`, `Vec`, small structs). No engine objects escape the crate.
 
@@ -50,13 +50,11 @@ Results are plain Rust values (`String`, `Vec`, small structs). No engine object
 **Works today:**
 
 - Tokenizing, and parsing and serializing values, declaration lists and selector lists.
-- Reading a style sheet's top-level rules, with `@import`, `@namespace`, `@layer` statements and `@charset` handled.
+- Walking a value: a tree of tokens, functions and blocks (the "component values" of CSS Syntax), of any CSS text or of a value that was checked against its property.
+- Reading a style sheet with all its rules: those in `@media`, `@supports`, `@layer`, `@container`, `@scope` and `@starting-style`, nested style rules, the frames of `@keyframes`, and `@font-face`, `@page`, `@property`, `@counter-style`, `@function` and the others with their name and descriptors.
 - Everything runs on its own: no document is needed. [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) and [`svgdom`](../svgdom/README.md) build on this crate, and so does [`cssstyle`](../cssstyle/README.md).
 
-**Planned:**
-
-- A way to walk a parsed value or rule tree. You get serialized text today.
-- Rules nested inside `@media`, `@supports` or `@layer` blocks: only the top level is returned.
+**Planned:** nothing further. Newer drafts of CSS that WebKit 2.54.3 does not have are listed, with what each needs, in [the groups of CSS parsing](../../docs/plans/gaps/script-css-parsing.md).
 
 ## Rust API
 
@@ -68,13 +66,16 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Token` | One token: `kind`, `text`, `number`, `is_integer`, `unit`, `delimiter`, `hash_is_id`. |
 | `TokenKind` | The token types of the CSS Syntax specification (`Ident`, `Function`, `Dimension`, `Whitespace`, ...). |
 | `parse_value(property, value) -> Option<String>` | Parse a value for one property and return it serialized. |
+| `parse_value_components(property, value) -> Option<Vec<ComponentValue>>` | The same, as a tree to walk. |
+| `parse_component_values(css) -> Vec<ComponentValue>` | Split any CSS text into such a tree, with no property to check it against. |
+| `ComponentValue` | `Token(Token)`, `Function { name, arguments }` or `Block { open, contents }`. |
 | `parse_declarations(css) -> Option<String>` | Parse a declaration list and return it serialized. |
 | `parse_selector_list(css) -> Option<String>` | Parse a selector list and return it serialized. |
-| `parse_stylesheet(css) -> Vec<Rule>` | Parse a style sheet and return its top-level rules. |
-| `Rule` | One top-level rule: `rule_type`, `selector`, `declarations`, `href`, `namespace_prefix`, `namespace_uri`, `layers`, `import_layer`. |
-| `rule_type::*` | Constants for the rule types reported (`STYLE`, `IMPORT`, `MEDIA`, `NAMESPACE`, `SUPPORTS`, `LAYER_BLOCK`, `LAYER_STATEMENT`). These are WebCore's own numbers. |
+| `parse_stylesheet(css) -> Vec<Rule>` | Parse a style sheet and return its rules. |
+| `Rule` | One rule: `rule_type`, `selector`, `prelude` (what stands before the block of an at-rule), `declarations`, `rules` (the rules inside it), `href`, `namespace_prefix`, `namespace_uri`, `layers`, `import_layer`. |
+| `rule_type::*` | Constants for the rule types reported (`STYLE`, `IMPORT`, `MEDIA`, `KEYFRAMES`, `CONTAINER` and so on). These are WebCore's own numbers. |
 
-**Threading.** WebKit's name tables belong to the thread that created them, so the four `parse_*` functions all run on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, after `webnames`' `NAME_TABLES` initializer has built the tables there. You can call them from any thread; calls are serialized. `tokenize` runs on the calling thread.
+**Threading.** WebKit's name tables belong to the thread that created them, so the functions that parse with the engine (`parse_value`, `parse_value_components`, `parse_declarations`, `parse_selector_list`, `parse_stylesheet`) all run on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, after `webnames`' `NAME_TABLES` initializer has built the tables there. You can call them from any thread; calls are serialized. `tokenize` and `parse_component_values` run on the calling thread.
 
 ## Crates it pulls in
 
@@ -114,7 +115,7 @@ cargo test -p cssparse
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build). The first build compiles several hundred WebKit files and takes a while.
 
-Tests: [tests/tokenize.rs](tests/tokenize.rs) covers the tokenizer, and [tests/parse.rs](tests/parse.rs) covers value and declaration serialization, selectors, rule order, and `@import`, `@namespace` and `@layer` handling. The example above runs as a documentation test.
+Tests: [tests/tokenize.rs](tests/tokenize.rs) covers the tokenizer, and [tests/parse.rs](tests/parse.rs) covers value and declaration serialization, values as trees, selectors, rule order, nested rules, and the at-rules with their preludes and descriptors. The example above runs as a documentation test.
 
 ## License
 

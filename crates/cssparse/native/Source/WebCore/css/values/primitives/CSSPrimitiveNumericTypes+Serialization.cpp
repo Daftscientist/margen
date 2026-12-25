@@ -25,7 +25,9 @@
 #include "config.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 
+#include <cmath>
 #include <limits>
+#include <wtf/dtoa.h>
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {
@@ -51,18 +53,34 @@ NEVER_INLINE WTF::String formatNonfiniteCSSNumberValue(const SerializableNumber&
     return makeString(formatNonfiniteCSSNumberValuePrefix(number.value), number.suffix.isEmpty() ? ""_s : " * 1"_s, number.suffix);
 }
 
+// Computed style holds most numbers as floats. 20.7 kept in a float and read back as a double is 20.700000762939453, which six
+// decimals write as 20.700001. A value that is exactly a float is therefore written with the shortest decimal that gives the same
+// float back.
+static double withoutFloatRoundingError(double value)
+{
+    if (std::abs(value) > std::numeric_limits<float>::max() || std::trunc(value) == value)
+        return value;
+    auto asFloat = static_cast<float>(value);
+    if (static_cast<double>(asFloat) != value)
+        return value;
+    NumberToStringBuffer buffer;
+    auto digits = numberToStringAndSize(asFloat, buffer);
+    size_t parsedLength = 0;
+    return parseDouble(byteCast<Latin1Character>(digits), parsedLength);
+}
+
 NEVER_INLINE void formatCSSNumberValue(StringBuilder& builder, const SerializableNumber& number)
 {
     if (!std::isfinite(number.value))
         return formatNonfiniteCSSNumberValue(builder, number);
-    return builder.append(FormattedCSSNumber::create(number.value), number.suffix);
+    return builder.append(FormattedCSSNumber::create(withoutFloatRoundingError(number.value)), number.suffix);
 }
 
 NEVER_INLINE WTF::String formatCSSNumberValue(const SerializableNumber& number)
 {
     if (!std::isfinite(number.value))
         return formatNonfiniteCSSNumberValue(number);
-    return makeString(FormattedCSSNumber::create(number.value), number.suffix);
+    return makeString(FormattedCSSNumber::create(withoutFloatRoundingError(number.value)), number.suffix);
 }
 
 void Serialize<SerializableNumber>::operator()(StringBuilder& builder, const SerializationContext&, const SerializableNumber& number)

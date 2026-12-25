@@ -2453,3 +2453,26 @@ Package stylecompose-2; decided by the worker.
 - Changing `PathTraversalState::normalAngle()` for everybody. Rejected: it moves glyphs in SVG text on a path, and WebKit's expected results hold the old positions.
 
 **Result.** 99 more web-platform-tests pass (32,165 to 32,264 of 35,268). The eight groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+
+## 2026-12-25: What the four document crates do not do, and why (document-crates)
+
+**Problem.** `htmlparse`, `markdom`, `domtree` and `cssparse` were called done, and their READMEs and the list of stubs still named limits. Every one was looked at ([plans/document-crates.md](plans/document-crates.md)). Most were repaired. These are the choices behind the others.
+
+**Decision.**
+
+- **`htmlparse` reports no parse errors.** The HTML Standard names the errors, but a parser may ignore them, and WebKit's tokenizer repairs markup without noting it. Reporting them would add a call at some eighty places of a file that every page goes through, for checkers only. `tokenize_spanned` gives the places in the source that a tool needs to find such markup itself.
+- **`<noscript>` is parsed as where scripts do not run.** Margen's crates never run a page's scripts; the program does, on a document that is already parsed. So the contents of `<noscript>` are elements, as the standard asks when scripting is off.
+- **The encoding of an HTML document is found in Rust, in `markdom`.** The standard's prescan is a small algorithm over bytes, and it is new code with its own tests. WebKit's `HTMLMetaCharsetParser` runs the whole tokenizer for the same answer and is tied to its loader, so it stays in `webkit/`, where the whole engine uses it. Decoding is WebKit's.
+- **A program holds a document by counting handles; `WeakDocument` asks without holding.** The tests of the two leaks needed to know whether a document is gone, and so does a program that keeps many.
+- **A rule is one struct with its text, not an enum with a type for each kind.** There are more than twenty kinds, and WebKit adds some each year. A `prelude`, `declarations` and `rules` inside describe them all, and a value can be taken apart with `parse_component_values`.
+- **The table of CSS property names stays in `cssparse`.** WebKit generates it in one file with what the parser does for each property. Nobody has needed the names without the parser.
+- **Style sheets inserted before the style layer is registered are still not seen.** `domtree` works without style, so it cannot keep candidates for a layer that may never come. The whole engine registers all its layers before the first document, and the documentation of `cssstyle` gives the order for a program that puts the crates together.
+- **Numbers are written as short as the engine stores them.** Computed style holds most numbers as floats. 20.7 in a float, read back as a double, was written `20.700001`; now the shortest number that gives the same float is written, `20.7`.
+- **A powerless colour component is missing, and a missing hue counts as 0.** The hue of a grey is `none` after a conversion, as CSS Color 4 asks and the tests check. `hsl()` and `hwb()` with `none` keep their percent signs.
+- **Four ways of writing a value stay as they are, though a few tests want others:** `scaleX(7)` with its capital (the page that wants `scalex(7)` wants `translateX(-4px)`), `flex: 0` as `0 1 0%` (with a length, such an item has no height in a column without a definite height), an arc `of 10px 10px` in its shorter form `of 10px`, and a custom property from its tokens and not from its source text, which the engine does not keep.
+
+**Alternatives.**
+
+- Claiming `HTMLMetaCharsetParser` for `markdom` and registering it with the decoder. Rejected: the crate would need the text decoder of the loader, for an answer that 300 lines of tested Rust give without it.
+- Returning the engine's rule objects to Rust. Rejected: they belong to the engine thread, and every field would need a call.
+- Adding properties of newer drafts to the parser alone, so that their parsing tests pass. Rejected: a property that parses and does nothing makes `@supports` lie to the page. Each needs its place in the style and a use; [the groups of CSS parsing](plans/gaps/script-css-parsing.md) say which.
