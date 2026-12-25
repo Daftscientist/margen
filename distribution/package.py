@@ -410,6 +410,8 @@ def wheel(args):
         tree = work / "tree"
         package = tree / module
         copy_tree(ROOT / "bindings/python/src" / module, package)
+        # The compiled members. One build serves CPython 3.10 and later; elsewhere the package goes through ctypes, so the wheel stays py3-none.
+        run("sh", ROOT / "bindings/python/native/build.sh", package)
         shutil.copy2(sdk_dir / "lib" / config["library"], package / config["library"])
         os.chmod(package / config["library"], 0o755)
         bundled = bundle_system_libraries(package / config["library"], tree / f"{module}.libs")
@@ -454,6 +456,8 @@ def wheel(args):
             names = archive.namelist()
         if f"{module}/{config['library']}" not in names:
             die(f"{result.name} has no {module}/{config['library']}")
+        if f"{module}/_native.abi3.so" not in names:
+            die(f"{result.name} has no {module}/_native.abi3.so")
         # Nothing may have been added or bundled a second time by the repair: the libraries are the ones put there above.
         extra = [n for n in names if n.startswith(f"{module}.libs/") and Path(n).name not in bundled and not n.endswith("/")]
         if extra:
