@@ -16,12 +16,17 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      compare:
+        description: A commit (all 40 digits) whose Python and Bun packages the engine job measures too, for before and after on one machine
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: bindings-${{ github.workflow }}-${{ github.ref }}
+  # A push must not cancel a run that was started by hand on the same branch.
+  group: bindings-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -81,6 +86,13 @@ jobs:
             for (const v of ['ACTIONS_RESULTS_URL', 'ACTIONS_RUNTIME_TOKEN', 'ACTIONS_CACHE_URL'])
               if (process.env[v]) core.exportVariable(v, process.env[v]);
             core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
+      - name: Get the packages to compare with
+        if: inputs.compare
+        env:
+          COMPARE: ${{ inputs.compare }}
+        run: |
+          git fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$COMPARE"
+          mkdir .compare && git archive FETCH_HEAD bindings/python bindings/js | tar x -C .compare
       - name: Build libmargen and run the suite in every supported language
         run: scripts/gha-build/runner.sh bindings
       - name: Summarize the results
@@ -89,7 +101,8 @@ jobs:
           { echo "## Supported languages against the real engine"; echo; echo '```'
             cat "$WORK/out/summary.txt" 2>/dev/null
             for r in "$WORK"/out/reports/*.txt; do python3 bindings/conformance/check.py "$(basename "$r" .txt)" "$r" | tail -1; done
-            echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo '```'; echo; echo "### Cost of a call on the engine"; echo
+            cat "$WORK/out/reports/bench/engine.md" 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

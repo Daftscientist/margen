@@ -5497,7 +5497,7 @@ class DOMPoint(DOMPointReadOnly):
 
 class DOMQuad:
     """`DOMQuad`"""
-    def __init__(self, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
+    def __init__(self, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, p4: DOMPointInit | None = None) -> None:
         """`constructor(optional DOMPointInit p1 = {}, optional DOMPointInit p2 = {}, optional DOMPointInit p3 = {}, optional DOMPointInit p4 = {})`"""
     @staticmethod
     def from_rect(*, x: float = 0, y: float = 0, width: float = 0, height: float = 0) -> DOMQuad:

@@ -5,11 +5,11 @@
 # The results and logs are the output; the build itself never fails, the script's caller reads summary.txt.
 FROM ubuntu:24.04 AS toolchain
 # The cargo runner's packages (.depot/cargo.Dockerfile: the engine's C++ and the libraries it links), Python for the
-# Python package and the suite's checker, unzip for Bun's release archive.
+# Python package and the suite's checker (with its headers, for the package's compiled module), unzip for Bun's release archive.
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
       build-essential clang-20 lld-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev \
       libpng-dev libjpeg-turbo8-dev libwebp-dev liblcms2-dev curl ca-certificates git \
-      libfontconfig-dev libfreetype-dev libexpat1-dev zlib1g-dev python3 unzip \
+      libfontconfig-dev libfreetype-dev libexpat1-dev zlib1g-dev python3 python3-dev python3-pip unzip \
       libclang-rt-20-dev llvm-20 \
       golang-go dotnet-sdk-8.0 nodejs \
       binutils libcurl4-openssl-dev libedit2 libsqlite3-0 libncurses-dev tzdata \
@@ -27,6 +27,11 @@ RUN curl -fsSL https://github.com/mozilla/sccache/releases/download/${SCCACHE_VE
 ARG BUN_VERSION=1.1.38
 RUN curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip \
  && unzip -q /tmp/bun.zip -d /tmp && mkdir -p /root/.bun/bin && mv /tmp/bun-linux-x64/bun /root/.bun/bin/ && rm -rf /tmp/bun*
+# The checkers of the TypeScript types and the Python type stubs (bindings/types/check.sh).
+ARG TYPESCRIPT_VERSION=5.9.3
+ARG MYPY_VERSION=1.18.2
+RUN bun add -g typescript@${TYPESCRIPT_VERSION} && tsc --version \
+ && pip install --break-system-packages --no-cache-dir mypy==${MYPY_VERSION} && mypy --version
 
 FROM toolchain AS check
 WORKDIR /src

@@ -546,3 +546,15 @@ fn narrowed_unions_are_widened_for_webcore() {
     // The engine may return a value the C type cannot hold, so the getter is not generated.
     assert_eq!(skip_of(&b, "Widget", "attribute startTime"), "uses a type outside the bound API set: CSSNumericValue (css/typedom/CSSNumericValue.idl)");
 }
+
+/// `DOMQuad(p1, p2, p3, p4)`: four points of one kind. Only an options dictionary is keyword arguments in Python.
+#[test]
+fn the_last_of_several_like_dictionaries_is_no_options_dictionary() {
+    let b = bind(
+        "dictionary Point { double x = 0; };\ndictionary Options { boolean on = false; };\n\
+         interface Widget { undefined corners(optional Point p1 = {}, optional Point p2 = {}); undefined move(optional Point to = {}, optional Options how = {}); };",
+    );
+    let keywords = |c_name: &str| crate::emit_python::keyword_dictionary(function(&b, c_name)).map(|p| p.idl_name.clone());
+    assert_eq!(keywords("margen_widget_corners"), None);
+    assert_eq!(keywords("margen_widget_move").as_deref(), Some("how"));
+}

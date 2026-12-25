@@ -5,6 +5,8 @@
     bench.py LANGUAGE...      only these languages
     bench.py --table FILE...  print the table for results already written (lines `bench LANGUAGE CASE NANOSECONDS`)
     bench.py --list           the languages and cases
+    bench.py --engine LIBRARY [--compare BINDINGS]
+                              what calls cost on the real engine, in C, Python and Bun (see below)
 
 Each language has a bench/bench.sh (python/bench/bench.sh, go/bench/bench.sh, ...) that builds the C test double
 (bindings/testdouble) and prints one line per case:
@@ -24,12 +26,26 @@ In the languages whose objects are freed by a garbage collector (JavaScript, Go,
 after a collection and is queued for the document thread, so that case includes the amortized cost of that. In Python and
 Swift the release is immediate.
 
-Needs Python 3.9 or newer, no packages.
+--engine measures eight calls that programs make all the time, on libmargen: reading a number (`nodeType`), a tag name, an
+attribute and a child, setting an attribute, a query, making an element and calling a listener. The C program
+(c/bench/engine.c) has no binding, so its numbers are the engine's own work, and what another language has more is its
+binding. Each case is measured twice:
+
+    direct        on the engine's thread, where a call is a function call: what `batch` gives in Python (Bun has no such
+                  mode for programs; its benchmark takes the engine's thread for itself, to show the cost of the binding)
+    handed over   from the program's own thread, where each call waits for the engine's
+
+Each number is the best and the median of nine rounds. With --compare the Python and Bun packages of another bindings folder
+(an earlier commit's) are measured too, on the same library and machine: "python before", "bun before".
+
+Needs Python 3.9 or newer, no packages; --engine needs a C compiler too, and Bun for its column.
 """
 
+import os
 import platform
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -91,7 +107,72 @@ def run_all(wanted):
     return results, skipped
 
 
+def machine():
+    """The processor, as far as the system says."""
+    name = platform.processor() or platform.machine()
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name"):
+                name = line.partition(":")[2].strip()
+                break
+    except OSError:
+        pass
+    return f"{name}, {os.cpu_count()} cores, {platform.system()}"
+
+
+def engine(library, compare):
+    """Measures the calls on the real engine and prints one table for each way of calling."""
+    library = Path(library).resolve()
+    crates = HERE.parent / "crates"
+    env = {**os.environ, "MARGEN_LIBRARY": str(library)}
+    python, bun = str(HERE / "python" / "bench" / "engine.py"), str(HERE / "js" / "bench" / "engine.mjs")
+    runs = {}     # column -> [(command, environment)]
+
+    with tempfile.TemporaryDirectory(prefix="margen-bench-") as work:
+        program = str(Path(work) / "engine")
+        includes = [f"-I{path}" for path in [crates / "margen" / "include", *sorted(crates.glob("*/webapi")), crates / "internal" / "margen-abi" / "include"]]
+        subprocess.run([os.environ.get("CC", "cc"), "-std=gnu11", "-O2", *includes, "-o", program, str(HERE / "c" / "bench" / "engine.c"),
+                        str(library), f"-Wl,-rpath,{library.parent}"], check=True)
+        runs["c"] = [([program], env)]
+        if (HERE / "python" / "src" / "margen" / "_native.abi3.so").exists():
+            runs["python"] = [([sys.executable, python], {**env, "MARGEN_NATIVE": "1"})]
+        runs["python, ctypes"] = [([sys.executable, python], {**env, "MARGEN_NATIVE": "0"})]
+        if installed("bun"):
+            runs["bun"] = [(["bun", bun, "direct"], env), (["bun", bun], env)]
+        if compare:
+            before = {**env, "MARGEN_BINDINGS": str(Path(compare).resolve())}
+            runs["python before"] = [([sys.executable, python], before)]
+            if installed("bun"):
+                runs["bun before"] = [(["bun", bun, "direct"], before), (["bun", bun], before)]
+        results, cases = {}, []
+        for column, commands in runs.items():
+            for command, environment in commands:
+                print(f"== {column}", file=sys.stderr)
+                output = subprocess.run(command, env=environment, check=True, stdout=subprocess.PIPE, text=True).stdout
+                for line in output.splitlines():
+                    where = "direct" if " direct " in line else "handed over"
+                    case, best, median = line.split(f" {where} ", 1)[1].rsplit(" ", 2)
+                    results[(where, case, column)] = f"{int(best):,} / {int(median):,}"
+                    if case not in cases:
+                        cases.append(case)
+    for where in ("direct", "handed over"):
+        print(f"| {where}: ns per call, best / median | " + " | ".join(runs) + " |")
+        print("|---|" + "---:|" * len(runs))
+        for case in cases:
+            print(f"| {case} | " + " | ".join(results.get((where, case, column), "-") for column in runs) + " |")
+        print()
+    versions = [f"Python {platform.python_version()}"]
+    if installed("bun"):
+        versions.append("Bun " + subprocess.run(["bun", "--version"], capture_output=True, text=True).stdout.strip())
+    print(f"Machine: {machine()}. {', '.join(versions)}.")
+
+
 def main(argv):
+    if argv and argv[0] == "--engine":
+        if len(argv) not in (2, 4) or (len(argv) == 4 and argv[2] != "--compare"):
+            sys.exit("usage: bench.py --engine LIBRARY [--compare BINDINGS]")
+        engine(argv[1], argv[3] if len(argv) == 4 else None)
+        return
     if argv and argv[0] == "--list":
         print("languages:", " ".join(LANGUAGES))
         print("cases:", "; ".join(CASES))

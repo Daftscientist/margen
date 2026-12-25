@@ -8,7 +8,7 @@ Margen's web APIs (DOM, CSSOM, events and the rest) for the languages that use t
 |---|---|---|
 | JavaScript on **Bun** (first) | [js](js/README.md) | `bun:ffi`: no addon to compile, works in a `bun build --compile` executable |
 | JavaScript on Node.js | [js](js/README.md) | a Node-API addon written in C |
-| Python | [python](python/README.md) | `ctypes` |
+| Python | [python](python/README.md) | a compiled module for the most used members, `ctypes` for the rest (and for all of them without the module) |
 | Go | [go](go/README.md) | cgo |
 | C# | [csharp](csharp/README.md) | P/Invoke |
 | Swift | [swift](swift/README.md) | a C module in SwiftPM |
@@ -27,20 +27,21 @@ On the engine (2026-12-23), the first suite (`cases.json`, how a binding behaves
 
 | Language | Toolchain in CI | Shared conformance suite | The package's own tests | Also |
 |---|---|---|---|---|
-| Bun | Bun 1.x (`oven-sh/setup-bun`) | 31 cases run, 3 not applicable | 10 checks: backend choice, errors, `bun build --compile`, a wrong `MARGEN_BACKEND`, tasks taking turns, the event loop between calls, the promise variants, what a call costs; 9 of the semantics suite; and those of the whole API that need no engine | per-call benchmark |
+| Bun | Bun 1.x (`oven-sh/setup-bun`) | 31 cases run, 3 not applicable | 11 checks: backend choice, errors, `bun build --compile`, a wrong `MARGEN_BACKEND`, tasks taking turns, the event loop between calls, the promise variants, what a call costs; 9 of the semantics suite; and those of the whole API that need no engine | per-call benchmark |
 | Node | Node 20 (`actions/setup-node`) | 33 run, 1 not applicable | 39 tests of the addon backend, among them worker threads that each load the addon, a listener on the dispatching thread, the promise variants and what a call costs | per-call benchmark |
-| Python | CPython 3.12 and 3.13t, the free-threaded build (`actions/setup-python`) | 32 run, 2 not applicable | 88 tests (18 of them run only on the engine), among them the conformance runner, the struct layouts, the threads and asyncio tests and the semantics suite (also run with the test double under AddressSanitizer) | per-call benchmark; the template tests |
+| Python | CPython 3.12 and 3.13t, the free-threaded build (`actions/setup-python`) | 32 run, 2 not applicable | 107 tests (27 of them run only on the engine), among them the conformance runner, the struct layouts, the threads and asyncio tests and the semantics suite (also run with the test double under AddressSanitizer). On 3.12 they run twice, with the compiled module and through `ctypes`; 3.13t has `ctypes` alone | per-call benchmark; the template tests |
 | Go | Go 1.22 (`actions/setup-go`) | 31 run, 3 not applicable | the package's tests, among them 16 goroutines on one document, a failure reading its own error, a listener on the calling goroutine, finalisers releasing without a queue, and what a call costs | per-call benchmark |
 | C# | .NET 8 (`actions/setup-dotnet`) | 32 run, 2 not applicable | 41 xunit tests, among them 16 threads on one document, the `Task` variants (results, faults, order, many at once) and what a call costs | per-call benchmark |
 | Swift | Swift 5.10 on Linux (the `swift:5.10` image: `setup-swift` does not support the runner's Ubuntu) | 30 run, 4 not applicable | 28 XCTest cases, among them many threads on one document, the `async` overloads and what a call costs | per-call benchmark |
 | C, C++ | the runner's `cc` and `c++` | C 32 run, 2 not applicable; C++ 33 run, 1 not applicable | the semantics suites (`test/semantics.c`, `test/semantics.cpp`), built with AddressSanitizer and UndefinedBehaviorSanitizer | |
 
 - **Every language has every member.** [`parity/check.py`](parity/check.py) reads what a user of each of the five languages gets (the C and C++ headers, the Rust modules, Python's and TypeScript's types and the code behind them) and compares it with the description of the API, `crates/margen/webapi/api.json`: 1,856 interfaces, members, constants, dictionaries and their members, enumeration values and callbacks. One that is missing fails the build unless [`parity/reasons.json`](parity/reasons.json) gives a reason; there are none today.
-- The **types** of Python (`web.pyi`) and TypeScript (`web.d.ts`) are generated too. [`types/check.sh`](types/check.sh) checks them with `mypy` and `tsc` on a program that uses each kind of member, where those two are installed.
+- The **types** of Python (`web.pyi`) and TypeScript (`web.d.ts`) are generated too. [`types/check.sh`](types/check.sh) checks them with `mypy` and `tsc` on a program that uses each kind of member; the engine job fails without them.
 - The first **conformance suite** ([conformance](conformance/README.md)) is one language-neutral list of 34 behaviours that every language runs in full: handles and reference counts, object identity, strings (UTF-8, embedded NUL, non-ASCII, empty, very long), nullable and optional values, exceptions and the last error, callbacks in both directions, inheritance and downcasting, releasing from another thread, and calls from any thread. A case that a language cannot run (Go has no unpaired surrogate to build; Swift closures cannot throw) says so in the case file, with the reason; that is the only way to skip. A script, `conformance/check.py`, fails the build when any language did not report a case. The last job of the workflow runs it over the test double's reports, and the engine job over the five engine reports, which cover the second suite too (`check.py --engine`).
 - The **struct layouts** are checked: [`layout/check.py`](layout/check.py) compiles a C program against the real headers (and the test double's) that prints `sizeof` and `offsetof` of every dictionary and union struct and of `margen_window_init` (49 structs), and compares them with the `ctypes` classes of the Python package, with the layouts Bun uses and with the addon of Node. A struct that is smaller than the engine's is memory corruption (the engine's `margen_*_default` writes the whole struct), which a suite run under the usual allocator does not notice, so the engine job also runs Python under `PYTHONMALLOC=malloc`.
 - The **generated files** are checked too: `render.py --check` (what the templates write) and `margen-bindgen --check` (the C headers, the glue, and the Rust, C++, Python and Bun wrappers).
 - **Rust** uses the same C ABI, but its generated wrappers link the whole ABI and the test double implements a few dozen functions, so it runs against the engine only ([`crates/margen/tests/conformance.rs`](../crates/margen/tests/conformance.rs), [`rust/test/run.sh`](rust/test/run.sh)). Python and Bun look a function up when it is first called, so they run on both.
+- **Python's compiled module** does what `ctypes` does: [`test_native.py`](python/tests/test_native.py) reads every attribute and calls every method of each class of object that a page gives, with good and bad arguments, both ways, and compares some 64,000 outcomes.
 - Not tested here, because no CI job runs them: Windows and macOS (the code is written for them; the Bun backend's Windows argument passing in particular has never run).
 
 Run them yourself: `sh test.sh` runs the template tests and the tests of every language whose toolchain is installed, and lists the rest as skipped. Each language has its own `test/run.sh` (JavaScript: `js/test/run.sh node` or `bun`).
@@ -73,30 +74,77 @@ It is for tests only; it is never shipped.
 - **handle retain and release**: read `firstChild`: the library retains the child, and the wrapper releases it when it is dropped (in the languages with a garbage collector the release happens after a collection, and the cost of it is in the number);
 - **callback**: dispatch an event to one listener whose function does nothing: the library calls the binding.
 
-Nanoseconds per operation (the best of four timed runs), each language built the way its tests are (optimised where the language has the choice: Go and C# by default, Swift in release mode). Python, Node and Bun were measured on a remote builder on 2026-12-22, with the whole API in Python and Bun; Go, C# and Swift earlier, on a GitHub-hosted Linux x86-64 runner with 4 virtual cores:
+Nanoseconds per operation (the best of four timed runs), each language built the way its tests are (optimised where the language has the choice: Go and C# by default, Swift in release mode). Python, Bun and Node were measured on 2026-12-24 on an Intel Xeon E-2276G; Go, C# and Swift on 2026-12-22 on a GitHub-hosted Linux x86-64 runner, so compare within those two groups only:
 
-| Case (ns per operation) | python | bun | node | go | csharp | swift |
-|---|---:|---:|---:|---:|---:|---:|
-| no-op call                | 94 | 4 | 11 | 35 | 1 | 1 |
-| string round trip         | 2004 | 363 | 240 | 278 | 154 | 112 |
-| handle retain and release | 886 | 148 | 290 | 498 | 97 | 41 |
-| callback                  | 2382 | 688 | 579 | 992 | 140 | 81 |
+| Case (ns per operation) | python | python, `ctypes` alone | bun | node | go | csharp | swift |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| no-op call                | 131 | 149 | 6 | 17 | 35 | 1 | 1 |
+| string round trip         | 163 | 2,385 | 245 | 404 | 278 | 154 | 112 |
+| handle retain and release | 100 | 1,047 | 125 | 464 | 498 | 97 | 41 |
+| callback                  | 161 | 3,426 | 488 | 696 | 992 | 140 | 81 |
 
-**Against the targets** of [BINDINGS.md](../docs/BINDINGS.md#the-public-api-decided-2026-12-21), for one call that reads a value, where the engine's thread is not in the way:
+(Python's no-op call is not a member of the web API, so it always goes through `ctypes`.)
+
+### Calls that programs make, on the real engine
+
+`python3 bench.py --engine LIBRARY` times eight calls in C, Python and Bun against `libmargen` ([`c/bench/engine.c`](c/bench/engine.c), [`python/bench/engine.py`](python/bench/engine.py), [`js/bench/engine.mjs`](js/bench/engine.mjs)). C has no binding to speak of, so its column is the engine's own work, and **what a language adds is its column minus C's**. `--compare FOLDER` adds the columns of another `bindings` folder, such as one of an older commit. The engine job of the Bindings workflow runs it and puts the table in the run's summary; started by hand, it takes a commit to compare with.
+
+Best and median of the timed runs, in nanoseconds per call, on 2026-12-24. A GitHub-hosted runner (AMD EPYC 9V74, 4 virtual cores, Linux x86-64), Python 3.12.3, Bun 1.1.38. "Now" is commit `fbeb137e4`, "before" is `6e9ad648e`, on the same library in the same run. **On the engine's thread, with no hand-over:**
+
+| Call | C | Python now | Python before | Bun now | Bun before |
+|---|---:|---:|---:|---:|---:|
+| read a number (`node.nodeType`) | 9 / 9 | 30 / 30 | 219 / 219 | 29 / 29 | 43 / 44 |
+| read a tag name | 45 / 45 | 66 / 68 | 1,135 / 1,140 | 110 / 111 | 301 / 307 |
+| read an attribute | 129 / 130 | 173 / 174 | 2,163 / 2,168 | 336 / 340 | 705 / 713 |
+| set an attribute | 133 / 133 | 178 / 179 | 1,608 / 1,610 | 269 / 273 | 489 / 490 |
+| read a child | 18 / 19 | 59 / 60 | 971 / 973 | 101 / 103 | 157 / 159 |
+| `querySelector` | 103 / 103 | 173 / 174 | 2,130 / 2,144 | 308 / 312 | 526 / 530 |
+| make an element | 97 / 97 | 399 / 401 | 6,850 / 6,887 | 927 / 1,009 | 1,507 / 1,870 |
+| call a listener | 111 / 112 | 224 / 225 | 2,940 / 2,948 | 618 / 755 | 1,059 / 1,084 |
+
+Python gets there in `window.batch`. A Bun program cannot (see below): the benchmark makes Bun's own thread the engine's, which the package does not offer, to show what the binding costs by itself.
+
+**Against the targets** of [BINDINGS.md](../docs/BINDINGS.md#the-public-api-decided-2026-12-21), which are for a simple getter:
 
 | Language | Target | Measured | |
 |---|---|---:|---|
 | Rust | a direct call | 42 ns (`element.id()` in a batch, the engine's work included) | met |
-| C | a direct call | 28 ns (`classList.length` in a batch) | met |
-| C++ | a direct call | 27 to 31 ns (the same) | met |
-| Python | 30 to 40 ns | 943 to 1,126 ns (`element.tag_name` in a batch); 94 ns for a call that does nothing | **missed**: `ctypes`. The next step is a CPython extension |
-| Bun | 10 to 20 ns | 750 to 930 ns (`element.tagName` on the test double); 4 ns for a call that does nothing | **missed** for strings. On the engine, the hand-over comes on top (next table) |
+| C, C++ | a direct call | 9 ns for a number, the engine's work included | met |
+| Python | 30 to 40 ns | 21 ns added to a number and to a tag name; 29 and 33 ns on a slower runner | **met** |
+| Bun | 10 to 20 ns | 20 ns added to a number; 24 ns on a slower runner | **met** for numbers and booleans on the machine above, just missed on the slower one |
+| Bun, a string | 10 to 20 ns | 65 ns added to a tag name | **missed** |
 
-The misses are in [STUBS.md](../docs/STUBS.md#threads-and-concurrency-2026-12-22) with what removes them.
+The slower runner is an AMD EPYC 7763, on which commit `abc6ce1fa` was measured later the same day: C 11 ns for a number and 57 for a tag name, Python 40 and 90, Bun 35 and 133. GitHub gives a job whichever machine is free, so compare columns of one run, not runs.
+
+Where the rest of the time goes, measured one step at a time in Bun 1.3.8 on the Xeon above, where the whole tag name takes 132 ns and C 53:
+
+- **A string in Bun**: 36 ns to make a JavaScript string from the bytes (`latin1Slice`; 72 ns where the text is not ASCII). The rest is the call and the length. `bun:ffi` has no way to hand over a string without this copy.
+- **An object in Bun** (a child, a query): 82 ns to find the wrapper that exists already, through a `Map` and a `WeakRef`, so that `===` works. An object seen for the first time costs 64 ns for the property that holds its address and 24 ns to register it with the garbage collector, besides the wrapper itself.
+- **An object in Python**: about 40 ns for finding the wrapper and counting the reference. An object seen for the first time (302 ns added to "make an element") is a Python object that is made, entered in a table and freed again.
+- **A listener**: the library calls back into the language, which finds the function, the event's wrapper and, in Bun, `this`.
+
+**From any other thread, which includes your program's main thread,** the hand-over is nearly all there is. The same run, the same calls:
+
+| Call | C | Python now | Python before | Bun now | Bun before |
+|---|---:|---:|---:|---:|---:|
+| read a number | 7,989 / 8,376 | 8,742 / 8,907 | 9,042 / 9,098 | 3,681 / 7,013 | 4,178 / 6,109 |
+| read a tag name | 8,185 / 8,438 | 8,859 / 8,893 | 10,156 / 10,292 | 7,085 / 7,288 | 7,247 / 7,510 |
+| read an attribute | 8,492 / 8,569 | 8,480 / 9,178 | 11,009 / 11,137 | 6,712 / 8,375 | 8,510 / 8,873 |
+| set an attribute | 8,545 / 8,630 | 9,138 / 9,214 | 10,374 / 10,480 | 6,343 / 6,991 | 7,312 / 7,587 |
+| read a child | 15,716 / 16,827 | 6,299 / 9,236 | 10,221 / 10,419 | 6,941 / 6,964 | 5,992 / 6,464 |
+| `querySelector` | 16,569 / 16,896 | 9,486 / 9,529 | 10,068 / 11,291 | 7,265 / 7,415 | 7,088 / 7,432 |
+| make an element | 11,576 / 11,762 | 12,458 / 18,118 | 39,424 / 42,093 | 8,165 / 8,376 | 22,110 / 26,061 |
+| call a listener | 44,670 / 45,269 | 47,707 / 49,283 | 65,952 / 66,177 | 60,158 / 61,120 | 68,166 / 69,113 |
+
+One hand-over takes 4 to 9 microseconds on this machine, and how long depends on when the system wakes the waiting thread, so the binding's nanoseconds disappear in it: that is why a column can be below C's, and why Bun's "read a child" came out higher than before with less work in it. What does show is the number of hand-overs. Making an element took four in Bun, the one that releases it after a garbage collection included, and takes two; a listener took three and takes two. (`margen_testing_handed_over_calls` counts them.) The one that releases is short, because many follow each other and both threads are still awake.
+
+**What `batch` gives.** `window.batch(function)` hands the whole function over once, and each call in it has the cost of the first table: a tag name in Python takes 66 ns in a batch and 8,900 ns outside, some 130 times less. With 9 microseconds for the hand-over, a batch is worth it from the second call. Rust, C and C++ have it too. JavaScript does not, because a JavaScript function cannot run on another thread: in Bun, prefer one call that does much (`innerHTML`, `querySelectorAll`) to many small ones.
+
+What is left is in [STUBS.md](../docs/STUBS.md#calls-from-python-and-bun-2026-12-24).
 
 ### On and off the document thread
 
-The table above is against the test double, which has no engine thread. Against the real engine a call has two costs: on the document thread it is direct, and from any other thread it is handed over and the caller waits ([BINDINGS.md, section 18](../docs/BINDINGS.md#18-threading)). The engine's thread is one the library starts, so your program's own threads, the main one included, are all "other threads". Every language measures it in its own tests (`margen-abi`'s `tests/hand_over.rs`, `crates/margen/tests/threads.rs`, `bindings/c/test/semantics.c`, `bindings/cpp/test/semantics.cpp`, `bindings/python/tests/test_threads.py`, `bindings/js/test/bun.test.mjs` and `dom.test.js`, `bindings/go/margen/threads_test.go`, `bindings/csharp/tests/Margen.Tests/ThreadTests.cs`, `bindings/swift/Tests/MargenTests/ThreadTests.swift`) and the engine run prints them. Nanoseconds per call on a build machine at Depot, which Margen's builds no longer use (2026-12-22), a read of one value from a class list or an element, best of one run; the engine thread was idle:
+The table of the test double has no hand-over, because the test double has no engine thread. Against the real engine a call has two costs: on the document thread it is direct, and from any other thread it is handed over and the caller waits ([BINDINGS.md, section 18](../docs/BINDINGS.md#18-threading)). The engine's thread is one the library starts, so your program's own threads, the main one included, are all "other threads". Every language measures it in its own tests (`margen-abi`'s `tests/hand_over.rs`, `crates/margen/tests/threads.rs`, `bindings/c/test/semantics.c`, `bindings/cpp/test/semantics.cpp`, `bindings/python/tests/test_threads.py`, `bindings/js/test/bun.test.mjs` and `dom.test.js`, `bindings/go/margen/threads_test.go`, `bindings/csharp/tests/Margen.Tests/ThreadTests.cs`, `bindings/swift/Tests/MargenTests/ThreadTests.swift`) and the engine run prints them. Nanoseconds per call on a build machine at Depot, which Margen's builds no longer use (2026-12-22), a read of one value from a class list or an element, best of one run; the engine thread was idle:
 
 | Language | On the document thread | From another thread | What "on" means |
 |---|---:|---:|---|
@@ -104,7 +152,7 @@ The table above is against the test double, which has no engine thread. Against 
 | Rust, `element.id()` | 42 | 3,200 | inside `window.batch`; `setAttribute` 127 and 2,400 |
 | C, `classList.length` | 26 | 4,200 | inside `margen_run_on_document_thread` (built with AddressSanitizer, so every number is higher than an optimised build's) |
 | C++, `classList.length` | 27 | 4,200 | inside `Window::batch` (AddressSanitizer too) |
-| Python, `element.tag_name` | 940 to 1,130 | 5,300 to 5,900 | inside `window.batch`; nearly all of it is `ctypes` and the conversion of the string |
+| Python, `element.tag_name` | 65 | 5,300 to 5,900 | inside `window.batch`, with the compiled module (2026-12-24); 1,150 through `ctypes` |
 | Bun, `element.tagName` | | 3,100 to 12,000 | the JavaScript thread is never the engine's, so there is no "on"; `setAttribute` 2,100 to 6,200 |
 | Node, `element.tagName` | | 2,100 | same as Bun; awaiting `getAttributeAsync` costs 27,000 (a turn of the event loop for each call) |
 | Go, `element.TagName` | | 2,300 to 4,900 | a goroutine is never on the engine's thread; the same on a locked and on a free goroutine, since nothing in the package needs the lock |
@@ -113,4 +161,4 @@ The table above is against the test double, which has no engine thread. Against 
 
 Runs on the shared builder vary by a factor of two or more (Bun's runs on the same day gave 3,100 and 12,000, C's 4,200 and 14,600 while another build was running), so read these as "a few microseconds off the thread, tens of nanoseconds on it, and the batch is worth it above a handful of calls". The hand-over is a short spin and then a wait on a condition variable; without the spin it was 8,600 (DECISIONS.md, "any thread can call anything"). The test double's costs are not these numbers: it has no thread to hand over to.
 
-How to read these tables: the numbers are from shared machines and vary by a few tens of percent from run to run, so compare orders of magnitude, not neighbours. The no-op calls of C# and Swift against the test double are at the floor of what the timer can resolve (the foreign call is a direct call there). Python's `ctypes` pays about a hundred nanoseconds for every call, and more for each argument that is not a number; JavaScript and the compiled languages pay tens or less. What the table says for design is in [Cost of a call](../docs/BINDINGS.md#cost-of-a-call): one crossing per call, one hand-over when the caller is not on the document thread, strings converted once, so batch coarse-grained calls.
+How to read these tables: the numbers are from shared machines and vary by a few tens of percent from run to run, so compare orders of magnitude, not neighbours. The no-op calls of C# and Swift against the test double are at the floor of what the timer can resolve (the foreign call is a direct call there). Python's `ctypes` pays about a hundred nanoseconds for every call, and more for each argument that is not a number; the compiled module, JavaScript and the compiled languages pay tens or less. What the table says for design is in [Cost of a call](../docs/BINDINGS.md#cost-of-a-call): one crossing per call, one hand-over when the caller is not on the document thread, strings converted once, so batch coarse-grained calls.

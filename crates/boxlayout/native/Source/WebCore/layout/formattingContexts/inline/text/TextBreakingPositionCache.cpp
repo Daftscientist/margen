@@ -26,6 +26,7 @@
 #include "config.h"
 #include "TextBreakingPositionCache.h"
 
+#include "OtherSpaceSeparators.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -94,9 +95,20 @@ void TextBreakingPositionCache::clear()
     m_cachedContentSize = 0;
 }
 
+TextBreakingPositionContext::TextBreakingPositionContext(const Style::ComputedStyle& style)
+    : whitespaceCollapseBehavior(BehaviorForWhiteSpaceCollapse(style.whiteSpaceCollapse()))
+    , overflowWrap(style.overflowWrap())
+    , lineBreak(style.lineBreak())
+    , wordBreak(style.wordBreak())
+    , nbspMode(style.nbspMode())
+    , otherSpaceSeparatorSplitting(OtherSpaceSeparators::itemSplitting(style))
+    , locale(Style::toPlatform(style.computedLocale()))
+{
+}
+
 void NODELETE add(Hasher& hasher, const TextBreakingPositionContext& context)
 {
-    add(hasher, context.whitespaceCollapseBehavior, context.overflowWrap, context.lineBreak, context.wordBreak, context.nbspMode, context.locale);
+    add(hasher, context.whitespaceCollapseBehavior, context.overflowWrap, context.lineBreak, context.wordBreak, context.nbspMode, context.otherSpaceSeparatorSplitting, context.locale);
 }
 
 }

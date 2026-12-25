@@ -112,6 +112,8 @@ MARGEN_API size_t margen_last_string_length(void);
 MARGEN_API margen_status margen_last_error_code(void);
 MARGEN_API margen_string margen_last_error_name(void);
 MARGEN_API margen_string margen_last_error_message(void);
+/* Makes `message` the last error on this thread, and returns `status`. */
+MARGEN_API margen_status margen_set_last_error(margen_status status, margen_str message);
 
 /* Releases user data given with a callback. */
 typedef void (*margen_free_fn)(void* user_data);
