@@ -2429,6 +2429,33 @@ Considered for Bun:
 
 **Keyword arguments.** In Python, the last dictionary of a call is given as keyword arguments only when it is the call's options, not when an earlier argument is the same dictionary: `DOMQuad(p1, p2, p3, p4)` takes four points.
 
+## 2026-12-23: OS-agnostic core, part 3: a C++ toolchain with no operating system, and macOS and Windows in CI
+
+**Problem.** Parts 1 and 2 put threads, clocks, memory and the crates' own Rust on `margen-platform`, but every crate's C++ was still built and tested on Linux only. Nothing proved that the core needs no operating system, and WTF still called GLib and POSIX for files, the time zone and memory.
+
+**Decision.**
+
+- **No `OS(...)` condition is true in the crates.** WTF's detection is off under `USE_MARGEN_PLATFORM`, so Linux, macOS, Windows and a target with no system compile the same code, and a mistake shows on the system at hand. The whole-engine CMake build runs on Linux directly and keeps WebKit's detection.
+- **Files, the time zone, memory, the number of processors and the process number join `margen-platform`.** Each is optional and has a default (no files, UTC, unknown, one). The file service does only what the crates do: describe, read, list, remove. WTF's other file functions have no definition in the crates, so a new caller fails to link instead of failing in silence. The crates no longer use GLib.
+- **The C++ toolchain for a target with no operating system is made of existing parts**: clang 20, libc++'s own headers with Margen's configuration of them, picolibc's C headers, and the libraries' headers from Ubuntu. libc++'s threads and locks are the platform host's, through the interface libc++ has for that.
+- **Those targets are checked by building libraries**, with every object's format checked, and not by linking a program.
+- **macOS uses Homebrew's LLVM 20**, not Xcode's clang, so all systems have the same compiler version.
+- **Windows uses MSYS2's clang and Rust's `x86_64-pc-windows-gnullvm` target**, with structures laid out as on Linux (`-mno-ms-bitfields`).
+- **On Windows the include directories are named relative to the crate's directory.** A command there may have 32,767 characters, and `boxlayout` names over 430 directories: with whole paths its compiler could not be started. `margen-build` does this for every crate. A response file was rejected: the compiler cache does not cache a command that has one, or starts the compiler with the long command after all.
+- **On Windows, everything that links the crates is linked with `/force:unresolved`**: the test programs, `libmargen` and a user's program, who has to set the option ([how](PLATFORMS.md#the-linker-option-on-windows)). Its linker asks for the functions that dead code calls before it drops the dead code; the linkers of the other systems do it the other way round. So `margen.dll` is built with 24 functions missing, whose calls point at nothing. They are expected to be unreachable, because the Linux and macOS builds of the same code fail when a function that is reached is missing. A crate's build script cannot set the option for the program that uses the crate.
+- **`platforms.yml` builds the core crates on all five** through `remote-build.yml`, so a developer's `margen-build` and CI run the same steps. A pull request builds the crates its changes can affect, by the dependency graph; main builds all. No job may fail.
+- **The compiler cache of these builds is one archive per system**, saved by runs on main. Fetching objects one by one from GitHub's cache service took longer than compiling many of them. Windows is the slow one: with almost nothing in the cache all 32 crates take 5 hours 20 minutes there, and GitHub stops a job after six. The cache is saved even when a run fails, so the next one goes on from there.
+- **The Size workflow always builds on GitHub's runners.** One place to measure keeps the numbers comparable. The engine is measured on main only, because an uncached build takes an hour and a half.
+
+**Alternatives.**
+
+- Microsoft's C++ compiler or the MSVC target. Rejected: its C++ ABI and structure layout differ from every other system's, and WebKit's branches for it are gone from the crates.
+- Definitions that do nothing for the functions Windows's linker asks for. Rejected: a placeholder hides a missing function on every system, the linker option on one.
+- The Arm GNU toolchain with newlib, or the WASI SDK. Rejected: each brings a second compiler, or a small operating system, which is what the check is meant to exclude.
+- Letting the macOS and Windows jobs fail at first. Rejected: nobody reads a job that may fail.
+
+**Result.** All 32 core crates build for the two targets and pass their tests on Linux, macOS and Windows. The recorded operating-system use fell from 1,175 to 1,112 occurrences. What is left is in [STUBS.md](STUBS.md), "platforms, part 3"; what works is in [PLATFORMS.md](PLATFORMS.md).
+
 ## 2026-12-24: boxlayout lays out the render tree with the renderers' own layout code (boxlayout-3)
 
 **Problem.** `rendertree` builds a document's renderers on its own, but had nobody to lay them out: the renderers' layout code (`layout/algorithms/g5/` and what only it uses) was in `webkit/` and compiled with the whole engine only. So a program made from the crates had no flex, grid, columns, table captions, inline tables, form controls, list markers or generated content.

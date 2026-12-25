@@ -95,6 +95,10 @@
 #define HAVE_BROKEN_STATIC_ANALYZER_INT128_OVERFLOW 1
 #endif
 
+/* Margen: the features of the Linux C library and kernel, which margen-platform (USE_MARGEN_PLATFORM, see
+   PlatformUse.h; USE() is not defined yet here) does not assume. */
+#if !((defined USE_MARGEN_PLATFORM) && USE_MARGEN_PLATFORM)
+
 #define HAVE_RESOURCE_H 1
 
 #define HAVE_PTHREAD_SETSCHEDPARAM 1
@@ -111,6 +115,13 @@
 #define HAVE_DLADDR 1
 
 #define HAVE_FALLOCATE 1
+
+#define HAVE_MEMMEM 1
+
+/* On margen-platform a thread's stack is known only inside the thread. */
+#define HAVE_STACK_BOUNDS_FOR_NEW_THREAD 1
+
+#endif /* !USE_MARGEN_PLATFORM */
 
 #if __has_include(<pthread/tsd_private.h>)
 #define HAVE_FAST_TLS 1
@@ -144,14 +155,6 @@
 #endif
 
 #define HAVE_DISPLAY_LINK 1
-
-/* Margen: on margen-platform a thread's stack is known only inside the thread (USE_MARGEN_PLATFORM, see PlatformUse.h;
-   USE() is not defined yet here). */
-#if !((defined USE_MARGEN_PLATFORM) && USE_MARGEN_PLATFORM)
-#define HAVE_STACK_BOUNDS_FOR_NEW_THREAD 1
-#endif
-
-#define HAVE_MEMMEM 1
 
 #define HAVE_AVCONTENTKEYREPORTGROUP 1
 

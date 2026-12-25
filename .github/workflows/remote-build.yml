@@ -3,13 +3,16 @@
 # scripts/margen-build and scripts/margen-engine start this workflow when they build on GitHub Actions
 # (MARGEN_BUILDER=gha, or Depot not available): they push the working tree as a throwaway commit, dispatch this workflow
 # on main with that commit and the request, wait for it, download its artifact and delete the commit's ref
-# (scripts/gha-build/client.sh). The engine workflow (engine.yml) also calls it, when it has no Depot credentials or
-# Depot gave no result.
+# (scripts/gha-build/client.sh). Other workflows call it too: platforms.yml for the core crates on every system,
+# size.yml for the release sizes, and engine.yml when it has no Depot credentials or Depot gave no result.
 #
-# Two modes, one job each:
+# Two modes:
 #   crates   build and test each crate of `crates` on its own: scripts/gha-build/crates.sh, the loop the Depot backend
 #            runs, in the toolchain image of .depot/cargo.Dockerfile, with sccache on the GitHub Actions cache.
-#            Artifact margen-build: <crate>.build.log, <crate>.test.log, results.txt, sccache.txt.
+#            Artifact margen-build: <crate>.build.log, <crate>.test.log, results.txt, sizes.tsv, sccache.txt.
+#            `system` chooses what to build for: linux (the default); macos or windows, where the same loop runs on the
+#            runner itself with the toolchain that scripts/gha-build/system.sh installs; or thumbv7em-none-eabihf or
+#            wasm32-unknown-unknown, targets with no operating system, which the crates are built for and not tested on.
 #   engine   the engine stage of scripts/margen-engine (build, plumbing, features, wpt, layouttests, as `steps` says) in
 #            the toolchain image of .depot/engine.Dockerfile, with its compiler cache (ccache) and the test-suite
 #            checkouts kept in the GitHub Actions cache. Artifact margen-engine (or `artifact`): build/.margen-engine/result.
@@ -36,6 +39,9 @@ on:
       crates:
         description: "crates mode: the Cargo packages to build and test, separated by spaces"
         default: ""
+      system:
+        description: "crates mode: linux, macos, windows, thumbv7em-none-eabihf or wasm32-unknown-unknown"
+        default: linux
       steps:
         description: "engine mode: the steps of scripts/margen-engine, separated by commas"
         default: build,plumbing,features,wpt,layouttests
@@ -72,6 +78,9 @@ on:
       crates:
         type: string
         default: ""
+      system:
+        type: string
+        default: linux
       steps:
         type: string
         default: build,plumbing,features,wpt,layouttests
@@ -82,9 +91,9 @@ on:
         type: string
         default: shared
       artifact:
-        description: "Name of the engine results artifact"
+        description: "Name of the results artifact (default: margen-engine, or margen-build in crates mode)"
         type: string
-        default: margen-engine
+        default: ""
 
 permissions:
   contents: read
@@ -96,7 +105,7 @@ permissions:
 jobs:
   crates:
     name: Build and test crates
-    if: inputs.mode == 'crates'
+    if: inputs.mode == 'crates' && inputs.system == 'linux'
     runs-on: ubuntu-24.04
     # From an empty compiler cache a crate with much C++ below it (domtree) takes half an hour on four cores.
     timeout-minutes: 345
@@ -137,13 +146,16 @@ jobs:
         env:
           CRATES: ${{ inputs.crates }}
           CACHE_NAME: ${{ inputs.cache }}
+          # A pull request reads main's compiler cache and adds nothing to it: only its own runs could use what it adds,
+          # and it would push main's out of the space GitHub gives a repository.
+          SCCACHE_GHA_RW_MODE: ${{ github.event_name == 'pull_request' && 'READ_ONLY' || 'READ_WRITE' }}
         run: scripts/gha-build/runner.sh crates
 
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: margen-build
+          name: ${{ inputs.artifact || 'margen-build' }}
           path: ${{ env.WORK }}/out
           if-no-files-found: warn
           retention-days: 7
@@ -153,6 +165,83 @@ jobs:
         run: |
           [ -s "$WORK/out/results.txt" ] || { echo "::error::no results"; exit 1; }
           if grep -vE ' build=OK [0-9]+s test=OK ' "$WORK/out/results.txt"; then echo "::error::a crate failed"; exit 1; fi
+
+  system:
+    name: ${{ contains(inputs.system, '-') && 'Build crates' || 'Build and test crates' }} (${{ inputs.system }})
+    if: inputs.mode == 'crates' && inputs.system != 'linux'
+    # The targets with no operating system are built on Linux. An unknown system gets Linux too, where system.sh refuses it.
+    runs-on: ${{ inputs.system == 'macos' && 'macos-15' || inputs.system == 'windows' && 'windows-2022' || 'ubuntu-24.04' }}
+    # From an empty compiler cache all core crates take 5 hours 20 minutes on Windows; GitHub's limit for a job is six.
+    timeout-minutes: 355
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep line endings as they are in the repository
+        # Git on the Windows runner would write CR LF, and tests compare files byte for byte.
+        run: git config --global core.autocrlf false
+
+      - name: Check out the requested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+
+      - name: Install the toolchain
+        run: scripts/gha-build/system.sh setup ${{ inputs.system }}
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/sccache
+          key: crates-${{ inputs.system }}-${{ inputs.cache }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: crates-${{ inputs.system }}-${{ inputs.cache }}-
+
+      - name: Build, and test where the crates can run
+        env:
+          CRATES: ${{ inputs.crates }}
+          OUT: ${{ env.WORK }}/out
+        run: scripts/gha-build/crates.sh
+
+      - name: Stop the compiler cache's server
+        if: always()
+        run: sccache --stop-server || true
+
+      - name: Save the compiler cache
+        # Not for a pull request, for the same reason as in the crates job.
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WORK }}/sccache
+          key: crates-${{ inputs.system }}-${{ inputs.cache }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Delete older compiler caches
+        # Each run saves a new one (a cache entry cannot be replaced); the newest of this ref is enough.
+        if: always() && github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: crates-${{ inputs.system }}-${{ inputs.cache }}-
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=$PREFIX&ref=$GITHUB_REF&sort=created_at&direction=desc&per_page=100" \
+            -q '.actions_caches[1:][] | .id' | while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" && echo "deleted cache $id"
+          done
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact || 'margen-build' }}
+          path: ${{ env.WORK }}/out
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail when a crate failed
+        run: |
+          [ -s "$WORK/out/results.txt" ] || { echo "::error::no results"; exit 1; }
+          # With no operating system there is nothing to run the tests on (crates.sh writes test=NONE).
+          if grep -vE " build=OK [0-9]+s test=$([ -n "${TARGET:-}" ] && echo NONE || echo OK) " "$WORK/out/results.txt"; then echo "::error::a crate failed"; exit 1; fi
 
   engine:
     name: Build and test the integrated engine

@@ -21,12 +21,28 @@
 use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 mod ffi;
 pub mod lto;
 
 pub use ffi::Ffi;
+
+/// Whether the crate is being built for a target with no operating system (`thumbv7em-none-eabihf`,
+/// `wasm32-unknown-unknown`), which Cargo tells build scripts in `CARGO_CFG_TARGET_OS`.
+pub fn no_os() -> bool {
+    std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "none" || os == "unknown")
+}
+
+/// Lays out structures the way clang does everywhere else, also on Windows, where it follows Microsoft's compiler: there
+/// neighbouring bit-fields of different types do not share storage, which makes some of WebKit's structures larger than
+/// WebKit checks they are. All C++ that shares structures must agree on this, so [`Native::configure`] applies it, and a
+/// crate whose C++ is not configured there (margen-skia) calls this itself.
+pub fn one_struct_layout(build: &mut cc::Build) {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        build.flag("-mno-ms-bitfields");
+    }
+}
 
 /// A set of vendored native roots (each a crate's `native/` directory).
 #[derive(Default)]
@@ -144,6 +160,12 @@ impl Native {
             .define("BUILDING_WITH_CMAKE", "1")
             .define("HAVE_CONFIG_H", "1")
             .define("_GLIBCXX_ASSERTIONS", "1");
+        // Every crate must agree on this: it decides which functions of the C library the inline allocation functions of
+        // WTF's headers call, and memory from one crate is freed in another (bmalloc/bmalloc.h).
+        if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+            build.define("HAVE_ALIGNED_ALLOC", "0");
+        }
+        one_struct_layout(build);
         if std::env::var("PROFILE").map(|p| p == "release").unwrap_or(false) {
             build.define("NDEBUG", None);
         }
@@ -192,16 +214,22 @@ impl Native {
         dirs.push(forward);
         // Last, so that nothing a crate vendors is shadowed by a published directory.
         dirs.extend(self.published.include.iter().cloned());
+        // Windows allows a command 32,767 characters, and the crates high in the graph name over 400 directories. From
+        // the crate's own directory, where Cargo runs build scripts and so the compiler, their names are a third shorter,
+        // and as long in every checkout. (A response file would not do: sccache does not cache a command that has one, or
+        // reads it and starts the compiler with the long command after all.)
+        let here = if cfg!(windows) { std::env::current_dir().ok() } else { None };
         for d in dirs {
             if d.is_dir() {
-                build.include(d);
+                build.include(here.as_deref().and_then(|here| relative_to(here, &d)).unwrap_or(d));
             }
         }
         for (name, value) in &self.published.defines {
             build.define(name, value.as_deref());
         }
-        // GLib is part of WTF's platform layer on this port; HarfBuzz and libxml2 are headers the font and XML parser declarations name.
-        for library in ["glib-2.0", "harfbuzz", "libxml-2.0"] {
+        // Libraries whose headers WTF's text code (ICU), the font code (HarfBuzz) and the XML parser (libxml2) name in
+        // headers that the crates above include.
+        for library in ["icu-uc", "harfbuzz", "libxml-2.0"] {
             if let Ok(found) = pkg_config::Config::new().cargo_metadata(false).probe(library) {
                 for p in found.include_paths {
                     build.include(p);
@@ -364,6 +392,22 @@ pub fn merge_roots(entries: &[PathBuf]) -> Vec<PathBuf> {
         out.push((*root).clone());
     }
     out
+}
+
+/// The path that leads from the directory `from` to `to`, both absolute; `None` when there is none, because they are on
+/// different drives of a Windows machine, or when one of them holds a `..`, which a link could make mean something else.
+fn relative_to(from: &Path, to: &Path) -> Option<PathBuf> {
+    if !from.is_absolute() || !to.is_absolute() || from.components().chain(to.components()).any(|c| c == Component::ParentDir) {
+        return None;
+    }
+    let shared = from.components().zip(to.components()).take_while(|(a, b)| a == b).count();
+    // The drive is the first component on Windows; on other systems `/` is, which all absolute paths share.
+    if shared == 0 {
+        return None;
+    }
+    let up = from.components().skip(shared).map(|_| Component::ParentDir);
+    let path: PathBuf = up.chain(to.components().skip(shared)).collect();
+    Some(if path.as_os_str().is_empty() { PathBuf::from(".") } else { path })
 }
 
 fn collect_dirs(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -577,6 +621,20 @@ mod tests {
     #[should_panic(expected = "cannot be published")]
     fn defines_with_whitespace_are_refused() {
         defines_value(&[("A", Some("two words"))]);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn relative_paths_lead_from_one_directory_to_another() {
+        let relative = |from: &str, to: &str| relative_to(Path::new(from), Path::new(to));
+        assert_eq!(relative("/m/crates/boxlayout", "/m/crates/svgdom/native/Source"), Some(PathBuf::from("../svgdom/native/Source")));
+        assert_eq!(relative("/m/crates/boxlayout", "/m/crates/boxlayout/native"), Some(PathBuf::from("native")));
+        // A name that only starts the same is another directory.
+        assert_eq!(relative("/m/crates/svg", "/m/crates/svgdom"), Some(PathBuf::from("../svgdom")));
+        assert_eq!(relative("/m/crates", "/usr/include"), Some(PathBuf::from("../../usr/include")));
+        assert_eq!(relative("/m", "/m"), Some(PathBuf::from(".")));
+        assert_eq!(relative("/m/link/../crates", "/m/native"), None);
+        assert_eq!(relative("crates", "/m/native"), None);
     }
 
     #[test]

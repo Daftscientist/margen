@@ -12,7 +12,7 @@ You need Linux on a 64-bit Intel or AMD computer, a C++20 compiler and [Rust](ht
 ## 1. Get the tools
 
 ```sh
-sudo apt install clang-20 lld-20 pkg-config libglib2.0-dev \
+sudo apt install clang-20 lld-20 pkg-config \
   libicu-dev libharfbuzz-dev libxml2-dev
 ```
 

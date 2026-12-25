@@ -2,8 +2,8 @@
 //!
 //! The engine's crates are independent of the operating system and the processor: none of them includes an OS
 //! header or uses Rust's `std`. What only the system around the engine can give (threads, locks, clocks, memory
-//! pages, the bounds of the current stack, the installed fonts and random bytes) the engine asks for here, and the
-//! program supplies it by installing a [`Platform`]: a *host*.
+//! pages, the bounds of the current stack, installed fonts, files, the time zone and random bytes) the engine asks for
+//! here, and the program supplies it by installing a [`Platform`]: a *host*.
 //!
 //! - **Ready-made hosts** live outside the engine. `margen-host-std` implements this interface with Rust's `std` for
 //!   Linux, macOS and Windows; `margen-host-test` is a host with no `std` at all, single-threaded, with a clock the
@@ -12,8 +12,8 @@
 //!   engine: locks become checks that nothing waits on itself, thread-local storage becomes one table, and the
 //!   engine never asks for a second thread.
 //! - **Two ways in.** Rust code uses the functions and types of this crate ([`time`], [`random`], [`pages`],
-//!   [`stack`], [`thread`], [`sync`], [`tls`], [`fonts`]). C and C++ code (WebKit's WTF) calls the same functions
-//!   through the C header `include/margen/platform.h`, whose functions are defined in Rust in this crate.
+//!   [`stack`], [`thread`], [`sync`], [`tls`], [`fonts`], [`files`], [`system`]). C and C++ code (WebKit's WTF) calls
+//!   the same functions through the C header `include/margen/platform.h`, whose functions are defined in Rust in this crate.
 //!
 //! # Installing a host
 //!
@@ -45,6 +45,7 @@
 extern crate alloc;
 
 mod ffi;
+pub mod files;
 pub mod fonts;
 mod host;
 pub mod pages;
@@ -52,15 +53,18 @@ pub mod random;
 mod single;
 pub mod stack;
 pub mod sync;
+pub mod system;
 pub mod thread;
 pub mod time;
 pub mod tls;
 
+pub use files::{DirectoryEntry, FileInfo, FileKind, Files};
 pub use fonts::{FontData, FontFace, FontStyle, Fonts};
 pub use host::{host, install, install_default, installed, AlreadyInstalled};
 pub use stack::StackRange;
 pub use time::Instant;
 pub use thread::{JoinError, PanicPayload, SpawnError, ThreadHandle, Threads};
+pub use system::{LocalTimeOffset, MemoryStatus};
 pub use sync::{Condvar, Mutex, Once, OnceLock, RawCondvar, RawMutex};
 pub use tls::{TlsDestructor, TlsKey};
 
@@ -158,5 +162,33 @@ pub trait Platform: Sync {
     /// they load themselves).
     fn fonts(&self) -> Option<&dyn Fonts> {
         None
+    }
+
+    /// The files a document may name, or `None` when documents have no files: every path then names nothing.
+    fn files(&self) -> Option<&dyn Files> {
+        None
+    }
+
+    /// The local time zone's offset from UTC at `unix_seconds` (seconds since 1970-01-01 00:00:00 UTC). A host
+    /// that does not know the time zone keeps this answer: local time is UTC.
+    fn local_time_offset(&self, unix_seconds: i64) -> LocalTimeOffset {
+        let _ = unix_seconds;
+        LocalTimeOffset::default()
+    }
+
+    /// The machine's memory and this process's share of it. `None` when the host cannot tell; the engine then
+    /// never thinks it is short of memory by itself, and the program says so when it is.
+    fn memory_status(&self) -> Option<MemoryStatus> {
+        None
+    }
+
+    /// How many threads can usefully run at once.
+    fn processor_count(&self) -> usize {
+        1
+    }
+
+    /// The number of this process, which the engine puts in messages.
+    fn process_id(&self) -> u32 {
+        1
     }
 }

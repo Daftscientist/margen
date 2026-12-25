@@ -30,7 +30,9 @@
 #include <wtf/Forward.h>
 #include <wtf/Platform.h>
 
-#if HAVE(MMAP)
+#if USE(MARGEN_PLATFORM)
+#include <wtf/Vector.h>
+#elif HAVE(MMAP)
 #include <wtf/MallocSpan.h>
 #include <wtf/MmapSpan.h>
 #endif
@@ -48,7 +50,11 @@ class MappedFileData {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(MappedFileData);
 public:
     MappedFileData() = default;
+#if USE(MARGEN_PLATFORM)
+    ~MappedFileData() = default;
+#else
     WTF_EXPORT_PRIVATE ~MappedFileData();
+#endif
 
     MappedFileData(MappedFileData&&) = default;
     MappedFileData& operator=(MappedFileData&&) = default;
@@ -62,7 +68,18 @@ public:
 
     explicit operator bool() const { return m_isValid; }
 
-#if HAVE(MMAP)
+#if USE(MARGEN_PLATFORM)
+    // Margen: margen-platform has no memory-mapped files, so this owns a copy of the file's contents.
+    explicit MappedFileData(Vector<uint8_t>&& contents)
+        : m_fileData(WTF::move(contents))
+        , m_isValid(true)
+    {
+    }
+
+    size_t size() const { return m_fileData.size(); }
+    std::span<const uint8_t> span() const LIFETIME_BOUND { return m_fileData.span(); }
+    std::span<uint8_t> mutableSpan() LIFETIME_BOUND { return m_fileData.mutableSpan(); }
+#elif HAVE(MMAP)
     explicit MappedFileData(MmapSpan<uint8_t>&&);
 
     [[nodiscard]] std::span<uint8_t> leakHandle() { return m_fileData.leakSpan(); }
@@ -72,7 +89,9 @@ public:
 #endif
 
 private:
-#if HAVE(MMAP)
+#if USE(MARGEN_PLATFORM)
+    Vector<uint8_t> m_fileData;
+#elif HAVE(MMAP)
     MmapSpan<uint8_t> m_fileData;
 #endif
     bool m_isValid { false };

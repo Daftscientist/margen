@@ -230,7 +230,7 @@ Video, audio, WebGL, WebRTC, service workers and storage are not part of it.
 
 ## Build it
 
-You need Linux, clang 20 and a few system libraries. Each crate builds and tests on its own:
+You need clang 20 and a few system libraries. The core crates build and pass their tests on [Linux, macOS and Windows](docs/PLATFORMS.md), each on its own:
 
 ```bash
 cargo test -p cssparse     # a small one to start with
