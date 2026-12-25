@@ -8,7 +8,7 @@ search: JavaScript, WebKit, Safari, browser
 
 {{diagram what}}
 
-You give Margen HTML. You get back a page you can read, change, style and draw.
+You give Margen HTML. You get back a page you can read, change, style, animate and draw.
 
 ## What you can make
 
