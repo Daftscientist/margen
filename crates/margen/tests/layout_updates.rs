@@ -1,0 +1,261 @@
+//! The Layout engine over the life of a window: after a change a window answers what a new window of the changed document
+//! would, and windows, documents without one and `boxlayout::TreeLayout` do not disturb each other in one program.
+
+use boxlayout::TreeLayout;
+use margen::cssom::HtmlElementCssom;
+use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
+use margen::dom::{Document, Element};
+use margen::html::{ElementHtml, HtmlElement, HtmlImageElement, HtmlInputElement};
+use margen::{Engine, Window, WindowInit};
+
+const LAYOUT: &[Engine] = &[Engine::Style, Engine::Layout];
+
+fn window(html: &str, engines: &[Engine]) -> Window {
+    Window::new(WindowInit { html: Some(html.into()), width: 800, height: 600, engines: engines.to_vec(), ..Default::default() }).unwrap()
+}
+
+fn element(document: &Document, selector: &str) -> Element {
+    document.query_selector(selector).unwrap().unwrap_or_else(|| panic!("no element matches {selector}"))
+}
+
+fn html_element(document: &Document, selector: &str) -> HtmlElement {
+    HtmlElement::downcast(&element(document, selector)).unwrap()
+}
+
+/// Every element and what it reports about its geometry, one on each line.
+fn geometry(document: &Document) -> String {
+    let all = document.query_selector_all("*").unwrap();
+    let mut text = String::new();
+    for index in 0..all.length() {
+        let element = Element::downcast(&all.item(index).unwrap().unwrap()).unwrap();
+        let rect = element.get_bounding_client_rect().unwrap();
+        text += &format!(
+            "{index} <{}> at {},{} size {}x{}, {} pieces, client {:?}, scroll {:?}",
+            element.local_name(),
+            rect.x(),
+            rect.y(),
+            rect.width(),
+            rect.height(),
+            element.get_client_rects().unwrap().length(),
+            (element.client_left().unwrap(), element.client_top().unwrap(), element.client_width().unwrap(), element.client_height().unwrap()),
+            (element.scroll_width().unwrap(), element.scroll_height().unwrap()),
+        );
+        if let Some(element) = HtmlElement::downcast(&element) {
+            text += &format!(
+                ", offset {:?} in {:?}",
+                (element.offset_left().unwrap(), element.offset_top().unwrap(), element.offset_width().unwrap(), element.offset_height().unwrap()),
+                element.offset_parent().unwrap().map(|parent| parent.local_name()),
+            );
+        }
+        text += "\n";
+    }
+    text
+}
+
+/// A page with one of everything.
+const PAGE: &str = "<!doctype html><style id=sheet>\
+    nav { display: flex; gap: 10px } nav a { flex: 1 1 auto } nav a.on { flex-grow: 3 }\
+    main { display: grid; grid-template-columns: 100px 1fr 2fr; container-type: inline-size } main .tall { height: 44px }\
+    @container (min-width: 700px) { main p { padding: 3px } }\
+    article { columns: 3; column-gap: 20px } input:checked + label { padding-left: 30px }\
+    #menu { position: absolute; top: anchor(--first bottom); left: anchor(--first left) } #first { anchor-name: --first }\
+    </style><nav><a>one</a><a id=first>two</a><a>three</a></nav>\
+    <main><p id=p1>aa bb</p><p id=p2>cc</p><p>dd ee ff</p><p>gg</p></main>\
+    <article id=text>some words that fill three columns of text with enough to break many times over and over</article>\
+    <table><caption>title</caption><tr><td id=cell>x</td><td>yy</td></tr></table>\
+    <form><input type=checkbox id=check><label>check</label><input id=field value=text>\
+    <select><option>first<option>second</select><textarea rows=2 cols=5></textarea><button>push</button></form>\
+    <details><summary>more</summary><p>hidden until it is open</p></details>\
+    <div id=host><p>in the light</p></div><div id=menu>menu</div>";
+
+/// Changes of every kind a program can make, each with the name a failure shows.
+const CHANGES: [(&str, fn(&Document)); 16] = [
+    ("a class", |doc| element(doc, "#first").set_attribute("class", "on").unwrap()),
+    ("a class in a grid", |doc| element(doc, "#p2").set_attribute("class", "tall").unwrap()),
+    ("a style through the CSSOM", |doc| html_element(doc, "#text").style().set_property("columns", "2", None).unwrap()),
+    ("a check box, with no attribute", |doc| HtmlInputElement::downcast(&element(doc, "#check")).unwrap().set_checked(true).unwrap()),
+    ("the text of a text box, which has a tree of its own", |doc| {
+        HtmlInputElement::downcast(&element(doc, "#field")).unwrap().set_value("a much longer text than the box is wide").unwrap()
+    }),
+    ("text", |doc| element(doc, "#p1").set_text_content(Some("aa bb cc dd ee ff gg hh")).unwrap()),
+    ("markup", |doc| element(doc, "#cell").set_inner_html("<b>a longer</b><br>cell").unwrap()),
+    ("an element that is added", |doc| {
+        let added = doc.create_element("p", None).unwrap();
+        added.set_text_content(Some("new")).unwrap();
+        let next = element(doc, "#p2");
+        next.parent_node().unwrap().insert_before(&added, Some(&next)).unwrap();
+    }),
+    ("an element that is removed", |doc| element(doc, "#p1").remove().unwrap()),
+    ("a flexbox that becomes a grid", |doc| {
+        element(doc, "nav").set_attribute("style", "display: grid; grid-template-columns: 1fr 1fr").unwrap()
+    }),
+    ("an element that is hidden", |doc| element(doc, "table").set_attribute("hidden", "").unwrap()),
+    ("and shown", |doc| element(doc, "table").remove_attribute("hidden").unwrap()),
+    ("a style sheet", |doc| {
+        let sheet = element(doc, "#sheet");
+        let text = sheet.text_content().unwrap() + " main { grid-template-columns: 1fr } #first { height: 60px }";
+        sheet.set_text_content(Some(&text)).unwrap();
+    }),
+    ("details that open", |doc| element(doc, "details").set_attribute("open", "").unwrap()),
+    ("an anchor that goes", |doc| element(doc, "#first").remove().unwrap()),
+    ("the whole body", |doc| {
+        element(doc, "body").set_inner_html("<div style='display: flex'><p>one</p><p style='flex: 1'>two</p></div>").unwrap()
+    }),
+];
+
+#[test]
+fn after_any_change_a_window_answers_what_a_new_window_would() {
+    let kept = window(PAGE, LAYOUT);
+    let new = window(PAGE, LAYOUT);
+    assert_eq!(geometry(&kept.document()), geometry(&new.document()));
+    for (index, (name, change)) in CHANGES.iter().enumerate() {
+        change(&kept.document());
+        let changed = window(PAGE, LAYOUT);
+        CHANGES[..=index].iter().for_each(|(_, change)| change(&changed.document()));
+        assert_eq!(geometry(&kept.document()), geometry(&changed.document()), "after the change of {name}");
+    }
+}
+
+#[test]
+fn a_window_goes_on_when_what_it_cannot_lay_out_is_gone() {
+    let window = window("<!doctype html><style>p { margin: 0; height: 10px } .auto { content-visibility: auto }</style><section><p></p></section>", LAYOUT);
+    let document = window.document();
+    let (section, p) = (element(&document, "section"), html_element(&document, "p"));
+    assert_eq!(p.offset_height().unwrap(), 10);
+    for _ in 0..2 {
+        section.set_attribute("class", "auto").unwrap();
+        for _ in 0..2 {
+            let error = p.offset_height().unwrap_err();
+            assert_eq!(error.name, "NotSupportedError");
+            assert!(error.message.contains("HTMLElement.offsetHeight") && error.message.contains("<section>: content-visibility: auto"), "{}", error.message);
+        }
+        section.remove_attribute("class").unwrap();
+        assert_eq!(p.offset_height().unwrap(), 10);
+    }
+    // The error of one window says nothing about another.
+    section.set_attribute("class", "auto").unwrap();
+    let other = self::window("<!doctype html><p style='height: 7px'></p>", LAYOUT);
+    assert_eq!(html_element(&other.document(), "p").offset_height().unwrap(), 7);
+}
+
+#[test]
+fn windows_and_tree_layouts_live_side_by_side() {
+    let page = "<!doctype html><style>body { margin: 0; display: flex } div { flex: 1; height: 20px }</style><div id=a></div><div id=b></div>";
+    let laid_out = |width: u32| {
+        let document = domtree::Document::new("http://example.test/");
+        cssstyle::set_viewport(&document, width, 300);
+        markdom::parse_html_document(&document, page).unwrap();
+        document
+    };
+    let width_in_tree = |layout: &TreeLayout, document: &domtree::Document, selector: &str| {
+        layout.box_geometry(&document.node().query_selector(selector).unwrap().unwrap()).unwrap().border_box.width
+    };
+    let styled = |window: &Window| {
+        let div = element(&window.document(), "#a");
+        let style = window.get_computed_style(&div, None).unwrap();
+        (style.get_property_value("width").unwrap(), div.get_bounding_client_rect().map(|rect| rect.width()).map_err(|error| error.name))
+    };
+
+    // A window without layout, before and after the program lays anything out.
+    let plain = window(page, &[Engine::Style]);
+    let before = styled(&plain);
+    assert_eq!(before, ("auto".into(), Err("NotSupportedError".into())));
+
+    let tree_document = laid_out(500);
+    let mut tree = TreeLayout::build(&tree_document).unwrap();
+    let first = window(page, LAYOUT);
+    let second = window(page, LAYOUT);
+    assert_eq!(width_in_tree(&tree, &tree_document, "#a"), 250.0);
+    assert_eq!(styled(&first), ("400px".into(), Ok(400.0)));
+    assert_eq!(styled(&plain), before);
+
+    // Each changes on its own.
+    element(&second.document(), "#a").set_attribute("style", "flex: 3").unwrap();
+    assert_eq!(styled(&second), ("600px".into(), Ok(600.0)));
+    assert_eq!(styled(&first), ("400px".into(), Ok(400.0)));
+    tree_document.node().query_selector("#b").unwrap().unwrap().set_attribute("style", "flex: 4").unwrap();
+    tree.update().unwrap();
+    assert_eq!(width_in_tree(&tree, &tree_document, "#a"), 100.0);
+    // A color needs no box, and a change shows at once.
+    element(&plain.document(), "#a").set_attribute("style", "color: rgb(1, 2, 3)").unwrap();
+    let color = |window: &Window| window.get_computed_style(&element(&window.document(), "#a"), None).unwrap().get_property_value("color").unwrap();
+    assert_eq!((color(&plain), color(&first)), ("rgb(1, 2, 3)".into(), "rgb(0, 0, 0)".into()));
+
+    // And each goes on its own, in any order.
+    drop(tree);
+    assert_eq!(styled(&second), ("600px".into(), Ok(600.0)));
+    let kept = second.document();
+    drop(second);
+    assert_eq!(styled(&first), ("400px".into(), Ok(400.0)));
+    assert_eq!(element(&kept, "#a").get_bounding_client_rect().unwrap().width(), 600.0, "a document that outlived its window");
+    assert_eq!(styled(&plain), before);
+    let mut again = TreeLayout::build(&tree_document).unwrap();
+    drop(first);
+    again.update().unwrap();
+    assert_eq!(width_in_tree(&again, &tree_document, "#a"), 100.0);
+}
+
+#[test]
+fn an_element_can_move_between_a_window_with_layout_and_one_without() {
+    let with = window("<!doctype html><style>div { height: 10px }</style><div id=m><p>text</p></div>", LAYOUT);
+    let without = window("<!doctype html><style>div { height: 20px }</style>", &[Engine::Style]);
+    let moved = html_element(&with.document(), "#m");
+    assert_eq!(moved.offset_height().unwrap(), 10);
+    element(&without.document(), "body").append_child(&moved).unwrap();
+    assert_eq!(moved.offset_height().unwrap_err().name, "NotSupportedError");
+    assert_eq!(without.get_computed_style(&moved, None).unwrap().get_property_value("height").unwrap(), "20px");
+    element(&with.document(), "body").append_child(&moved).unwrap();
+    assert_eq!(moved.offset_height().unwrap(), 10);
+}
+
+#[test]
+fn computed_styles_have_the_sizes_of_the_layout() {
+    let page = "<!doctype html><style>body { margin: 10px } div { width: 50%; padding: 1em; box-sizing: border-box; transition: color 1s } .c { color: rgb(1, 2, 3) }\
+        div::before { content: ''; display: block; width: 50%; height: 3px }</style><div></div><b hidden>x</b>";
+    let window = window(page, LAYOUT);
+    let document = window.document();
+    let (div, b) = (element(&document, "div"), element(&document, "b"));
+    let style = window.get_computed_style(&div, None).unwrap();
+    let value = |name: &str| style.get_property_value(name).unwrap();
+    assert_eq!((value("width"), value("height"), value("padding-left")), ("390px".into(), "35px".into(), "16px".into()));
+    let before = window.get_computed_style(&div, Some("::before")).unwrap();
+    assert_eq!(before.get_property_value("width").unwrap(), "179px");
+    // The declaration is live.
+    div.set_attribute("style", "width: 200px").unwrap();
+    assert_eq!((value("width"), before.get_property_value("width").unwrap()), ("200px".into(), "84px".into()));
+    // Nothing moves the time of a transition here, so a style changes at once.
+    div.set_attribute("class", "c").unwrap();
+    assert_eq!(value("color"), "rgb(1, 2, 3)");
+    // Without a box, the value is the computed one.
+    assert_eq!(window.get_computed_style(&b, None).unwrap().get_property_value("width").unwrap(), "auto");
+
+    // The layout goes with the window; the styles do not.
+    drop(window);
+    div.set_attribute("style", "width: 25%").unwrap();
+    assert_eq!((value("width"), value("color")), ("25%".into(), "rgb(1, 2, 3)".into()));
+    assert_eq!(html_element(&document, "div").offset_width().unwrap(), 195);
+}
+
+#[test]
+fn what_is_displayed_does_not_depend_on_what_was_asked_before() {
+    let page = "<!doctype html><style>img { width: 60px; height: 25% } div { height: 80px }</style>\
+        <div><img width=10 height=10></div><p>seen<span hidden>, not seen</span></p>";
+    let image = |window: &Window| HtmlImageElement::downcast(&element(&window.document(), "img")).unwrap();
+    let text = |document: &Document| html_element(document, "p").inner_text();
+
+    let window = self::window(page, LAYOUT);
+    // Nothing has asked for geometry yet.
+    assert_eq!(text(&window.document()), "seen");
+    assert_eq!((image(&window).width(), image(&window).height()), (60, 20));
+    element(&window.document(), "div").set_attribute("style", "height: 40px").unwrap();
+    assert_eq!(image(&window).height(), 10);
+
+    // Without layout nothing is displayed: the web then gives the whole text and the attributes.
+    let styled = self::window(page, &[Engine::Style]);
+    assert_eq!(text(&styled.document()), "seen, not seen");
+    assert_eq!((image(&styled).width(), image(&styled).height()), (10, 10));
+
+    let document = window.document();
+    drop(window);
+    assert_eq!(text(&document), "seen, not seen");
+}

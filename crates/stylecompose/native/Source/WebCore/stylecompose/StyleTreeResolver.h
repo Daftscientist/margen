@@ -263,6 +263,10 @@ private:
     bool m_allAnchorNamesInvalid { false };
 
     std::unique_ptr<Update> m_update;
+
+    // Whether the document has CSS transitions and animations. It has none in a program without the animation layer: a style
+    // then changes at once, and the animation properties do nothing.
+    const bool m_runsAnimations;
 };
 
 // Integrate with the HTML5 event loop instead, see EventLoop.cpp and consumers.
