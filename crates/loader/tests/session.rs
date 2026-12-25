@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::ThreadId;
 use std::time::Duration;
 
-use loader::{hook, ErrorKind, Hook, Kind, Limits, Load, LoadResult, Loader, Reentered, Reply, Request, Response, Session};
+use loader::{hook, Asked, ErrorKind, Hook, Kind, Limits, Load, LoadResult, Loader, Reentered, Reply, Request, Response, Session};
 
 fn css(url: &str) -> Request {
     Request::get(url, Kind::Style)
@@ -61,7 +61,7 @@ fn the_hook_runs_on_the_thread_that_asks_not_on_the_engine_s() {
     });
     requests.recv().unwrap();
     assert!(session.has_requests());
-    assert_eq!(session.ask(), Ok(true));
+    assert_eq!(session.ask(), Ok(Asked::Moved));
     assert!(engine.join().unwrap());
     assert_eq!(ran_on.get(), Some(&std::thread::current().id()));
 }
@@ -126,7 +126,7 @@ fn a_closed_session_refuses_what_its_document_still_asks_for() {
     loader.poll();
     assert_eq!(waiting.borrow()[0].as_ref().unwrap_err().kind, ErrorKind::Cancelled);
     assert_eq!(late.borrow()[0].as_ref().unwrap_err().kind, ErrorKind::Refused);
-    assert_eq!(session.ask(), Ok(false));
+    assert_eq!(session.ask(), Ok(Asked::Idle));
     assert_eq!(count.load(SeqCst), 0);
 }
 
@@ -191,5 +191,34 @@ fn two_threads_may_wait_for_one_page() {
     }
     finish(&session, &loader);
     assert!(answers.borrow()[0].is_ok());
-    assert_eq!(first.join().unwrap(), Ok(true));
+    assert_eq!(first.join().unwrap(), Ok(Asked::Moved));
+}
+
+#[test]
+fn a_thread_that_asks_during_a_hook_call_is_told_so() {
+    // The hook is inside its first request, and a second one waits: asking again gives it to nobody, so the thread must wait
+    // for the signal instead of asking until the queue is empty.
+    let (entered, inside) = std::sync::mpsc::channel();
+    let (go_on, wait) = std::sync::mpsc::channel::<()>();
+    let (entered, wait) = (Mutex::new(entered), Mutex::new(wait));
+    let session = Arc::new(Session::new(&Load::new(hook::from_fn(move |request: &Request| {
+        if request.url.ends_with("first.css") {
+            entered.lock().unwrap().send(()).unwrap();
+            wait.lock().unwrap().recv().unwrap();
+        }
+        Ok(Response::ok("text/css", ""))
+    }))));
+    let loader = session.loader();
+    let answers = [start(&loader, "https://a.example/first.css"), start(&loader, "https://a.example/second.css")];
+    let first = session.clone();
+    let first = std::thread::spawn(move || first.ask());
+    inside.recv().unwrap();
+    let seen = session.signal().generation();
+    assert_eq!(session.ask(), Ok(Asked::ByAnotherThread));
+    assert!(session.has_requests());
+    go_on.send(()).unwrap();
+    session.signal().wait(seen, Duration::from_secs(60).as_nanos() as u64);
+    assert_eq!(first.join().unwrap(), Ok(Asked::Moved));
+    finish(&session, &loader);
+    assert!(answers.iter().all(|answer| answer.borrow()[0].is_ok()));
 }

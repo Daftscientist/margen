@@ -64,6 +64,17 @@ struct Asking {
     others_wait: bool,
 }
 
+/// What [`Session::ask`] did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Asked {
+    /// The hook was given requests, or went on with those it has.
+    Moved,
+    /// The hook had nothing to do.
+    Idle,
+    /// Another thread is giving requests to the hook now. [`Session::signal`] is notified when it is done, so wait for that.
+    ByAnotherThread,
+}
+
 /// [`Session::ask`] was called by the hook itself: it would wait for its own answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Reentered;
@@ -96,12 +107,12 @@ impl Session {
         !self.outbox.requests.lock().queue.is_empty()
     }
 
-    /// Gives the hook the requests that wait, and lets it work on those it has ([`Hook::poll`]). Returns whether
-    /// anything moved on. It calls the hook on this thread, so never call it while the engine waits for this thread.
+    /// Gives the hook the requests that wait, and lets it work on those it has ([`Hook::poll`]). It calls the hook on this
+    /// thread, so never call it while the engine waits for this thread.
     ///
-    /// When another thread is doing the same for this window, it returns `false` at once: that thread's hook calls will
-    /// answer, and [`Session::signal`] is notified when it is done. Fails when the hook itself calls it.
-    pub fn ask(&self) -> Result<bool, Reentered> {
+    /// When another thread is doing the same for this window, it returns [`Asked::ByAnotherThread`] at once: that thread
+    /// gives the hook every request that waits. Fails when the hook itself calls it.
+    pub fn ask(&self) -> Result<Asked, Reentered> {
         let me = thread::current_id();
         {
             let mut asking = self.asking.lock();
@@ -109,7 +120,7 @@ impl Session {
                 Some(thread) if thread == me => return Err(Reentered),
                 Some(_) => {
                     asking.others_wait = true;
-                    return Ok(false);
+                    return Ok(Asked::ByAnotherThread);
                 }
                 None => asking.thread = Some(me),
             }
@@ -136,7 +147,7 @@ impl Session {
                 moved = true;
             }
         }
-        Ok(self.hook.poll() || moved)
+        Ok(if self.hook.poll() || moved { Asked::Moved } else { Asked::Idle })
     }
 
     /// Whether the calling thread is inside [`Session::ask`]: it is the hook.

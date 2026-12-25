@@ -11,7 +11,7 @@ use alloc::{boxed::Box, sync::Arc};
 use core::time::Duration;
 
 use loader::ffi::{HookHandle, LoaderHandle};
-use loader::{Limits, Load, Session};
+use loader::{Asked, Limits, Load, Session};
 use margen_abi::ErrorCode;
 use margen_platform::time::Instant;
 use margen_platform::Mutex;
@@ -71,9 +71,9 @@ impl Loading {
     /// Gives the hook what the page asked for and lets the engine go on, until the page is loaded or waits for the hook.
     fn advance(&self, window: *mut sys::margen_window) -> Result<Progress, Status> {
         loop {
-            if self.session.ask().is_err() {
+            let Ok(asked) = self.session.ask() else {
                 return Err(fail(ErrorCode::InvalidState, "a load hook waited for the page it is loading: answer the request first"));
-            }
+            };
             let progress = step(window)?;
             if progress == Progress::Loaded {
                 *self.started.lock() = None;
@@ -87,7 +87,8 @@ impl Loading {
                 self.session.page_loaded();
                 return Err(fail(ErrorCode::Timeout, "the page did not finish loading within its time limit"));
             }
-            if progress == Progress::Waiting && !self.session.has_requests() {
+            // The requests that are left are this thread's to give to the hook, unless another thread is doing so.
+            if progress == Progress::Waiting && (asked == Asked::ByAnotherThread || !self.session.has_requests()) {
                 return Ok(progress);
             }
         }

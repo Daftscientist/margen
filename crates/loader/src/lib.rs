@@ -74,7 +74,7 @@ pub use log::{LogEntry, Outcome};
 pub use record::{Recording, Replay};
 pub use request::{reason_phrase, ErrorKind, Kind, LoadError, LoadResult, Mode, Request, Response};
 pub use rules::Rule;
-pub use session::{Reentered, Session};
+pub use session::{Asked, Reentered, Session};
 
 /// The most redirects the engine follows for one load, as browsers do (Fetch, "HTTP-redirect fetch").
 pub const MAX_REDIRECTS: u32 = 20;
