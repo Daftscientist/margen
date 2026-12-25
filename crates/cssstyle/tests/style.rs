@@ -325,11 +325,12 @@ fn a_class_prefix_rule_follows_changes_to_the_class_attribute() {
     assert_eq!(value(&doc, "#a", "color"), "rgb(0, 128, 0)");
     element(&doc, "#a").set_attribute("class", "other").unwrap();
     assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
-    // The prefix as the whole class name does not match: `foo-` is the prefix, `foo` and `afoo-x` do not start with it.
+    // `foo` and `afoo-x` do not start with the prefix `foo-`, and in `foo-` nothing is left after it
+    // (https://drafts.csswg.org/selectors-5/#class-prefix).
     element(&doc, "#a").set_attribute("class", "foo afoo-x").unwrap();
     assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
     element(&doc, "#a").set_attribute("class", "foo-").unwrap();
-    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 128, 0)");
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
     // The prefix rule is an ancestor of the subject: the child's style follows the parent's class.
     assert_eq!(value(&doc, "#s", "margin-left"), "0px");
     element(&doc, "#a").set_attribute("class", "bar-1").unwrap();

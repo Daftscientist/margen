@@ -33,9 +33,3 @@ float-cast-overflow:*/wtf/DateMath.cpp
 # offset to a null module-table pointer when it prints the module list at start-up. The code is not Margen's and not ours to fix;
 # the entry is only for the fuzz build and names the runtime's directory, so no engine file can be hidden by it.
 pointer-overflow:*/libfuzzer-sys-*/libfuzzer/*
-
-# CSS number pool (crates/cssparse): valueFromPool casts the number of a style sheet to int to see whether it is a small whole
-# number. A number too large for int (width: 1e999px reaches 1.79769e+308) makes the cast undefined; x86-64 gives INT_MIN and
-# AArch64 saturates, and either way the next line finds the number is not in the pool and the value is made normally.
-# Found by the css_stylesheet fuzz target. Removed by: testing `value >= 0 && value < pool.size()` before the cast.
-float-cast-overflow:*/css/CSSPrimitiveValue.cpp

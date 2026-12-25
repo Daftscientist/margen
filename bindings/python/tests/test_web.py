@@ -388,8 +388,8 @@ holder.itself, holder.document = holder, document
         with self.assertRaises(TypeError):
             web.DOMQuad(corners[0], x=1)
 
-    # What the engine does not free yet, in any language. Each runs in a process of its own, because what it leaves behind
-    # would fail the tests after it. When the engine is fixed the test succeeds unexpectedly: then remove its mark.
+    # A page goes with its last reference. Each test runs in a process of its own, because what a fault leaves behind would
+    # fail the tests after it.
 
     def left_behind(self, html, statement):
         program = (f"import sys; sys.path[:0] = [{str(Path(__file__).parent)!r}]\n"
@@ -402,14 +402,10 @@ holder.itself, holder.document = holder, document
     def test_a_page_is_freed(self):
         self.assertEqual(self.left_behind("<p class=a>", "document.query_selector_all('p.a')[0]"), 0)
 
-    @unittest.expectedFailure
     def test_a_page_with_a_title_is_freed(self):
-        """docs/STUBS.md, "A page with a title is never freed"."""
         self.assertEqual(self.left_behind("<title>Users</title><p>", "document.body"), 0)
 
-    @unittest.expectedFailure
     def test_a_page_is_freed_after_query_selector_all(self):
-        """docs/STUBS.md, "querySelectorAll keeps the page alive"."""
         self.assertEqual(self.left_behind("<p class=a>", "document.query_selector_all('p')[0]"), 0)
 
 
