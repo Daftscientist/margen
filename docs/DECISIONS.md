@@ -2445,6 +2445,27 @@ Package stylecompose-2; decided by the worker.
 - **What cannot be laid out is found after layout, not before,** because styles are resolved while layout runs. The tree is kept, so the window answers again when the content is gone.
 - **The tests compare with a new document and with a browser.** Updates are compared with a new window of the changed page, element by element. The conformance cases for flexbox, grid, columns, controls and updates hold the values Chrome gives for the same pages, with sizes set where browsers' own defaults differ.
 
+**What it costs.** Measured on GitHub's runners with [window_cost](../crates/margen/examples/window_cost.rs)'s page, main before this change and the branch, calls made inside `Window::batch`, medians of three runs. The branch ran on two machines, one slower than the one main ran on (opening a window takes 5.7 to 6.2 ms on main's), so the first number is the one to compare.
+
+| | main | the branch |
+| --- | --- | --- |
+| `Style` and `Layout`: change a class, read a position | 39 ms | 2.0 to 2.5 ms |
+| `Style` and `Layout`: change a class, read a color | 0.50 ms | 0.002 ms |
+| `Style` and `Layout`: every row's rectangle, nothing changed | 2.0 ms | 1.2 to 1.8 ms |
+| `Style` and `Layout`: open a window, read one position | 43 ms | 111 to 148 ms |
+| `Style` and `Layout`: open a window, read one color | 6 ms | 48 to 62 ms |
+| `Style` and `Layout`: memory | 63 MiB | 66 MiB |
+| `Style` only: open a window, read one color | 6.0 ms | 6.6 to 8.9 ms |
+| `Style` only: open a window, read every paragraph's color | 16 ms | 19 to 23 ms |
+| `Style` only: change a class, read a color | 0.50 ms | 0.23 to 0.27 ms |
+| `Style` only: memory | 36 MiB | 38 MiB |
+| `libmargen.so` | 31.5 MB | 38.8 MB |
+
+- The first answer of a window with `Layout` is slower, because it styles every element, makes a renderer for each and then lays them out; the old layout made only layout boxes. Every answer after it is cheaper, by about twenty times after a change.
+- A window with `Style` runs the code it ran before. Reading every color takes 2.7 to 3.1 times what opening the window takes, as on main (2.8), so the higher times come from the machines.
+- All windows use about 2 MiB more, and the library is 7.4 MB larger, because the renderers and the composer are now in it. A program that never asks for `Layout` carries them too: every language loads one library.
+- The limits of `boxlayout` and `rendertree` in [size-budget.tsv](../scripts/size-budget.tsv) were set before the renderers and their layout moved into those crates, so main was already over them (8.10 and 15.99 MB against 2.96 and 1.38). They are now 5% above the archives measured on the branch, 8,098,268 and 16,007,308 bytes.
+
 **Alternatives.**
 
 - Keeping `RenderTree::update` under `TreeLayout`. Rejected: it resolves every style to find what changed, and cannot resolve styles in the middle of a layout.
