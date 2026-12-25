@@ -30,7 +30,7 @@
 
 Margen is the part of WebKit that understands HTML and CSS, made into a library. Your program opens a page, changes it, reacts to it and draws it, using the same DOM you know from the web. There is no JavaScript engine inside and no browser to ship.
 
-> **Early days.** Margen isn't released yet and its API can still change. The DOM and computed styles work today from Rust, C, C++, Python and Bun, and simple pages already become PNGs. [See what works](#status).
+> **Early days.** Margen isn't released yet and its API can still change. The DOM, computed styles and animations work today from Rust, C, C++, Python and Bun, and simple pages already become PNGs. [See what works](#status).
 
 ## What will you make?
 
@@ -69,7 +69,30 @@ assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 
 If you know the web, you already know the API: it is generated from the same definitions browsers use, and each language spells it its own way (`query_selector` in Python and Rust, `querySelector` in Bun).
 
-**Try it in your language:** [the examples](examples/README.md) show the same small jobs in Rust, C, C++, Python and Bun. All five have the same API, and a check compares them member by member.
+**Try it in your language:** [the examples](examples/README.md) show the same small jobs in Rust, C, C++, Python and Bun. All five have the same API, and a check compares them member by member (Python and Bun write the parts of a keyframe their own way).
+
+## It moves
+
+A `Window` runs CSS animations, transitions and `element.animate()`. Your program owns the clock: nothing moves until you call `advance`. This Rust example changes a class and looks a quarter of a second later:
+
+```rust
+use margen::{Engine, Window, WindowInit};
+
+let window = Window::new(WindowInit {
+    html: Some("<style>div { opacity: 1; transition: opacity 1s linear } \
+        .out { opacity: 0 }</style><div>Hello</div>".into()),
+    engines: vec![Engine::Style, Engine::Animations],
+    ..Default::default()
+})
+.unwrap();
+let div = window.document().query_selector("div").unwrap().unwrap();
+div.set_class_name("out").unwrap(); // the transition starts
+window.advance(250.0).unwrap(); // a quarter of a second later
+let style = window.get_computed_style(&div, None).unwrap();
+assert_eq!(style.get_property_value("opacity").unwrap(), "0.75");
+```
+
+The same calls work in all five languages: see [`Window` in the reference](https://daftscientist.github.io/margen/python/reference/Window.html).
 
 ## Use all of it, or one part
 
@@ -99,10 +122,10 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Part | Today |
 |---|---|
 | Document | Works on its own: parse, search, change and write HTML |
-| Style | Works: selectors, the cascade and computed styles. Animations run on a clock your program holds |
-| Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet |
+| Style | Works: selectors, the cascade, computed styles, and animations on a clock your program holds |
+| Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet, and [some pages stop the program](docs/KNOWN-ISSUES.md) (KI-72) |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The DOM and styles from Rust, C, C++, Python and Bun: the same API in all five, callable from any thread. With the `Layout` engine a `Window` also gives positions and sizes, so far for pages of blocks, text, floats and tables, and with `Animations` it runs animations and transitions on a clock you move. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
+| Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
 | Extras | The tree a screen reader reads, and restyling only what changed, both on their own from Rust. Fonts come bundled, so text measures the same on every machine |
 
@@ -141,14 +164,14 @@ Two results, which test different things and are not added together:
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | **All** | **32,518 of 35,268** | **92.2%** | **255,246 of 322,346** | **79.2%** | **32,610 of 41,488** | **78.6%** |
 
-Measured on 2026-12-25 at commit [`24e0b167`](https://github.com/Daftscientist/margen/commit/24e0b167ef826cfe74b055698aafd318e0aaccf5), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-25 at commit [`6363b1d2`](https://github.com/Daftscientist/margen/commit/6363b1d2584a6e76dfd643f36f58eab585050f3c), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
 
 ### One test suite, five languages
 
-Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C, C++ and Python through the API you would use. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
+[Bun](https://bun.sh) runs the script tests once, and every call they make is written down with its answer. Then Rust, C, C++ and Python make the same calls, and each must get the same answers. (Bun reaches the engine here through a layer made for the tests, so the `margen` package for Bun is not what is tested.)
 
 <p align="center">
   <picture>
@@ -175,8 +198,8 @@ Replayed on 2026-12-25 at commit [`4e30989f`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,155 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C155-536F0A?labelColor=181B17">
-  <img alt="1,301,649 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C301%2C649-536F0A?labelColor=181B17">
+  <img alt="1,151 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C151-536F0A?labelColor=181B17">
+  <img alt="1,299,923 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C299%2C923-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-25" src="https://img.shields.io/badge/counted-2026--12--25-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

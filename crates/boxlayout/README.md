@@ -95,7 +95,7 @@ It loads no images, so an `<img>` has the size its style and attributes give it.
 
 **`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`. Every call lays out the whole document.
 
-**Planned.** The `Window` lays out with `layout()`, so flex, grid and columns are still an error there. Next are the `Window` on `TreeLayout`, and a tree that [`stylecompose`](../stylecompose/README.md) keeps up to date. Until then, do not use a `TreeLayout` in a program that also asks a `Window` for geometry: from the first `TreeLayout` on, the DOM's geometry members answer from render trees only, and a window's document has none.
+**Planned.** The `Window` lays out with `layout()`, so flex, grid and columns are still an error there, and a few pages stop the program ([KI-72](../../docs/KNOWN-ISSUES.md)). Next are the `Window` on `TreeLayout`, and a tree that [`stylecompose`](../stylecompose/README.md) keeps up to date. Until then, do not use a `TreeLayout` in a program that also asks a `Window` for geometry: from the first `TreeLayout` on, the DOM's geometry members answer from render trees only, and a window's document has none.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("boxlayout", parts 1 to 3); what follows is in [docs/plans/boxlayout.md](../../docs/plans/boxlayout.md).
 
