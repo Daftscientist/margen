@@ -70,7 +70,11 @@ public:
     const std::string& name() const;
 
     // Replaces the document. mimeType: "text/html", "application/xhtml+xml" or "image/svg+xml".
+    // The content of an HTML document is UTF-8 text, whatever encoding a <meta> tag in it names.
     bool loadHTML(const std::string& content, const std::string& baseURL, const std::string& mimeType = "text/html");
+    // The same for the bytes of a file, decoded as a browser decodes a page: by the byte order mark, else the encoding
+    // that a <meta> tag names, else windows-1252.
+    bool loadBytes(const std::string& bytes, const std::string& baseURL, const std::string& mimeType = "text/html");
     void setViewport(int width, int height, float devicePixelRatio);
     void setMediaFeatures(const MediaFeatures&);
     void layout();

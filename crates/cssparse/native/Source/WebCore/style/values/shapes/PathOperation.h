@@ -86,7 +86,7 @@ protected:
 
 class ReferencePathOperation final : public PathOperation {
 public:
-    static Ref<ReferencePathOperation> create(const Style::URL&, const AtomString& fragment, std::optional<Path>&&);
+    static Ref<ReferencePathOperation> create(const Style::URL&, const AtomString& fragment, std::optional<Path>&&, CSSBoxType = CSSBoxType::BoxMissing);
     WEBCORE_EXPORT static Ref<ReferencePathOperation> create(std::optional<Path>&&);
 
     Ref<PathOperation> clone() const final;
@@ -95,11 +95,11 @@ public:
     const AtomString& fragment() const LIFETIME_BOUND { return m_fragment; }
     const std::optional<Path>& path() const LIFETIME_BOUND { return m_path; }
 
-    std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final { return m_path; }
+    std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final;
 
     bool operator==(const ReferencePathOperation& other) const
     {
-        return m_url == other.m_url;
+        return m_url == other.m_url && m_referenceBox == other.m_referenceBox;
     }
 
 private:
@@ -110,7 +110,7 @@ private:
         return *this == uncheckedDowncast<ReferencePathOperation>(other);
     }
 
-    ReferencePathOperation(const Style::URL&, const AtomString& fragment, std::optional<Path>&&);
+    ReferencePathOperation(const Style::URL&, const AtomString& fragment, std::optional<Path>&&, CSSBoxType);
     ReferencePathOperation(std::optional<Path>&&);
 
     Style::URL m_url;

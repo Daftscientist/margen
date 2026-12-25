@@ -40,6 +40,7 @@ CounterNode::CounterNode(RenderElement& owner, const CounterPlan& plan)
     , m_incrementIsAutomatic(plan.incrementIsAutomatic)
     , m_isReversed(plan.isReversed)
     , m_startIsCalculated(plan.startIsCalculated)
+    , m_hasDirective(plan.hasDirective)
     , m_owner(owner)
 {
 }
@@ -114,6 +115,7 @@ void CounterNode::setCalculatedStart(int start, unsigned generation)
     m_value = newValue;
 
     resetRenderers();
+    RenderCounter::enclosingCounterChanged(owner());
     if (RefPtr firstChild = m_firstChild.get())
         firstChild->recount();
 }
@@ -235,6 +237,7 @@ void CounterNode::resetThisAndDescendantsRenderers()
     RefPtr node = this;
     do {
         node->resetRenderers();
+        RenderCounter::enclosingCounterChanged(node->owner());
         node = node->nextInPreOrder(this);
     } while (node);
 }
@@ -334,6 +337,7 @@ void CounterNode::insertAfter(CounterNode& newChild, CounterNode* beforeChild, c
     newChild.m_lastChild = nullptr;
     newChild.m_countInParent = newChild.computeCountInParent();
     newChild.resetRenderers();
+    RenderCounter::enclosingCounterChanged(newChild.owner());
     first->recount();
 }
 

@@ -175,6 +175,9 @@ fn a_time_that_makes_no_sense_is_refused_and_moves_nothing() {
         assert_eq!(w.advance(time).unwrap_err().name, "TypeError");
     }
     assert_eq!(value(&w, "#a", "opacity"), "0.5");
+    // The clock itself stays a number.
+    w.advance(1e308).unwrap();
+    assert_eq!(w.advance(1e308).unwrap_err().name, "RangeError");
 }
 
 #[test]

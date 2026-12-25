@@ -244,7 +244,7 @@ void TransformResolver::applyMotionPathTransform(TransformationMatrix& matrix, c
 
     // Apply rotation.
     if (offsetRotateHasAuto)
-        matrix.rotate(traversalState.normalAngle() + offsetRotate);
+        matrix.rotate(traversalState.tangentAngle() + offsetRotate);
     else
         matrix.rotate(offsetRotate);
 

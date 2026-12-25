@@ -46,6 +46,32 @@ namespace Style {
 
 // MARK: - Conversion
 
+static Ref<PathOperation> referencePathOperation(BuilderState& state, const CSSURLValue& url)
+{
+    auto styleURL = toStyle(url.url(), state);
+
+    // FIXME: ReferencePathOperation are not hooked up to support remote URLs yet, so only works with document local references. To see an example of how this should work, see Style::FilterReference which supports both document local and remote URLs.
+
+    Ref treeScope = [&] -> Ref<const TreeScope> {
+        if (auto* element = state.element())
+            return element->treeScopeForSVGReferences();
+        return state.document();
+    }();
+    auto& iri = styleURL.resolved.string();
+    auto fragment = referencePathFragment(iri, state.document().encodingParseURL(iri), state.document().url());
+    std::optional<WebCore::Path> referencePath;
+    // Create the SVG document extension only when the fragment names an SVG element in this tree scope: other code reads
+    // the existence of the extension as "this document has SVG" (ContainerNode::rebuildSVGExtensionsElementsIfNecessary),
+    // so creating it for a url() that references nothing would add SVG rebuild work to every child change on the page.
+    // Without such an element there is no geometry to reference, so the result is the same (no path).
+    RefPtr<Element> fragmentTarget = fragment.isEmpty() ? nullptr : treeScope->getElementById(fragment);
+    if (!fragmentTarget || !fragmentTarget->isSVGElement())
+        return ReferencePathOperation::create(styleURL, fragment, WTF::move(referencePath));
+    if (auto* extension = const_cast<Document&>(state.document()).ensureExtension(DocumentExtensionSlot::SVG))
+        referencePath = static_cast<SVGReferencePathProvider&>(*extension).resolveReferencePath(styleURL.resolved.string(), treeScope);
+    return ReferencePathOperation::create(styleURL, fragment, WTF::move(referencePath));
+}
+
 RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(BuilderState& state, const CSSValue& value, SupportRayPathOperation supportRayPathOperation)
 {
     if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
@@ -58,30 +84,8 @@ RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(Buil
         }
     }
 
-    if (RefPtr url = dynamicDowncast<CSSURLValue>(value)) {
-        auto styleURL = toStyle(url->url(), state);
-
-        // FIXME: ReferencePathOperation are not hooked up to support remote URLs yet, so only works with document local references. To see an example of how this should work, see Style::FilterReference which supports both document local and remote URLs.
-
-        Ref treeScope = [&] -> Ref<const TreeScope> {
-            if (auto* element = state.element())
-                return element->treeScopeForSVGReferences();
-            return state.document();
-        }();
-        auto& iri = styleURL.resolved.string();
-        auto fragment = referencePathFragment(iri, state.document().encodingParseURL(iri), state.document().url());
-        std::optional<WebCore::Path> referencePath;
-        // Create the SVG document extension only when the fragment names an SVG element in this tree scope: other code reads
-        // the existence of the extension as "this document has SVG" (ContainerNode::rebuildSVGExtensionsElementsIfNecessary),
-        // so creating it for a url() that references nothing would add SVG rebuild work to every child change on the page.
-        // Without such an element there is no geometry to reference, so the result is the same (no path).
-        RefPtr<Element> fragmentTarget = fragment.isEmpty() ? nullptr : treeScope->getElementById(fragment);
-        if (!fragmentTarget || !fragmentTarget->isSVGElement())
-            return ReferencePathOperation::create(styleURL, fragment, WTF::move(referencePath));
-        if (auto* extension = const_cast<Document&>(state.document()).ensureExtension(DocumentExtensionSlot::SVG))
-            referencePath = static_cast<SVGReferencePathProvider&>(*extension).resolveReferencePath(styleURL.resolved.string(), treeScope);
-        return ReferencePathOperation::create(styleURL, fragment, WTF::move(referencePath));
-    }
+    if (RefPtr url = dynamicDowncast<CSSURLValue>(value))
+        return referencePathOperation(state, *url);
 
     if (RefPtr ray = dynamicDowncast<CSSRayValue>(value)) {
         if (supportRayPathOperation == SupportRayPathOperation::No) {
@@ -101,7 +105,9 @@ RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(Buil
                 return false;
             }
             operation = RayPathOperation::create(toStyle(ray->ray(), state));
-        } else if (RefPtr shape = dynamicDowncast<CSSBasicShapeValue>(singleValue))
+        } else if (RefPtr url = dynamicDowncast<CSSURLValue>(singleValue))
+            operation = referencePathOperation(state, *url);
+        else if (RefPtr shape = dynamicDowncast<CSSBasicShapeValue>(singleValue))
             operation = ShapePathOperation::create(toStyle(shape->shape(), state, std::nullopt));
         else
             referenceBox = toStyleFromCSSValue<CSSBoxType>(state, singleValue);
