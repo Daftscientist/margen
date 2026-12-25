@@ -169,7 +169,7 @@ fn dictionary(s: &Scope, name: &str, input: bool, output: bool) -> String {
         .0
         .iter()
         .map(|f| {
-            let flag = !f.required && f.default.is_none() && f.ty.is_plain();
+            let flag = f.has_flag();
             format!(
                 "{{\"name\": {}, \"c\": {}, \"type\": {}, \"required\": {}, \"default\": {}, \"flag\": {}}}",
                 quote(&f.idl_name),

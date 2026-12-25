@@ -99,7 +99,7 @@ document-metadata/the-meta-element/pragma-directives/http-equiv-lang-removal.htm
 document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-after-comma.html	1/1	QzSq
 document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-end.html	1/1	Bw4Z
 document-metadata/the-meta-element/pragma-directives/http-equiv-lang-whitespace-start.html	1/1	c8dW
-document-metadata/the-meta-element/the-lang-attribute-012.html	0/1	tHgd
+document-metadata/the-meta-element/the-lang-attribute-012.html	1/1	tHgd
 document-metadata/the-style-element/historical.html	1/1	lynh
 document-metadata/the-style-element/mutations.window.js	5/5	753xAtbsdXnrrnZrxIu0
 document-metadata/the-style-element/no-browsing-context.html	1/2	5eHR
@@ -156,14 +156,20 @@ embedded-content/image-maps/image-map-processing-model/hash-name-reference-dynam
 embedded-content/image-maps/image-map-processing-model/hash-name-reference-id-update.html	1/1	0l36
 embedded-content/the-area-element/area-coords.html	0/32	-anm4K2h9LneAM9zAMOTCnMADlOSE2lyHGKhJd7yL62SL87HTBfxUV4FV5w1Vft5WrEZ_Ccc_tKbcEZVcZiOfH_7gd63izHWjZmAmb9wng4SohZYpun7qk0ptkPBu7iy
 embedded-content/the-area-element/area-image-cursor.html	0/1	JjkY
-embedded-content/the-area-element/area-offsets.html	1/3	beLV
-	F	area has an empty bounding client rect
-	F	area has no offsets because it has no box
+embedded-content/the-area-element/area-offsets.html	3/3	U1uRYkz6beLV
 embedded-content/the-area-element/area-processing.html	0/14	COsBQa3gQkUYSfMVWtpKXMgxXlEhY53EYoCklFFYo-V4v8rTvIDSwNVs
 embedded-content/the-area-element/area-shape.html	0/17	2zDz3nYd4Aj98b6SAHaZDWtsPFzVTuNo_Vm5aU6zjsuNpHHxrl25sxhiue5jxoyOzjwD
 embedded-content/the-area-element/area-stringifier.html	11/11	-gAO3HYLIs4EMnZLPgYUV-kEaskyj3OWtJynvVLtvi8P
 embedded-content/the-canvas-element/2d-getcontext-options.html	0/1	XYBZ
 embedded-content/the-canvas-element/canvas-descendants-focusability-001.html	9/9	9A_N9DxWLTPvSGQ9cj2Wf4Eans14u9OtvSqW
+embedded-content/the-canvas-element/canvas-descendants-focusability-002.html	5/5	6P3dEY_kGnkgR8s4wYCl
+embedded-content/the-canvas-element/canvas-descendants-focusability-003.tentative.html	5/10	6P3dGnkgdkqNp93TwYCl
+	F	<a style="display: conte…able="true">~xkpj
+	F	<button style="display: …able="true">~Jy_3
+	F	<div style="display: con…able="true">~-_ex
+	F	<section style="display:…able="true">~xDpp
+	F	<span style="display: co…able="true">~sCn1
+embedded-content/the-canvas-element/canvas-descendants-focusability-004.tentative.html	0/5	6P3dEY_kGnkgR8s4wYCl
 embedded-content/the-canvas-element/toBlob.jpeg.html	0/1	xBr1
 embedded-content/the-canvas-element/toBlob.null.html	0/1	1d6Y
 embedded-content/the-canvas-element/toBlob.png.html	0/1	vMrg
@@ -1292,10 +1298,11 @@ forms/textfieldselection/selection-start-end.html	27/46	8k-79-_09ey09xbQCVnTCs6M
 	N	onselect should fire whe…s changed on~BVbN
 	N	onselect should fire whe…s changed on~rzoE
 forms/textfieldselection/selection-value-interactions.html	14/14	2gkc4nXv702t93JvI27NKgNrbkxmcYFwchB4dS02lPgTqiIhwMk0xNLW
-forms/textfieldselection/selection.html	15/18	3aOx6ZjC6rd0AM3zCRI3M2p7X9Upb6oMe9hIi7NYjKB1kS82o3nBq4txve8l
+forms/textfieldselection/selection.html	14/18	3aOx6ZjC6rd0AM3zCRI3M2p7X9Upb6oMe9hIi7NYjKB1o3nBq4txve8l
 	F	test container.scrollTop for input
 	F	test container.scrollTop for textarea
 	F	test scrollLeft for input
+	F	test scrollLeft preservation for input
 forms/textfieldselection/setSelectionRange.html	1/1	J52Q
 forms/textfieldselection/textarea-selection-while-parsing.xhtml	1/1	1ysI
 forms/textfieldselection/textfieldselection-setRangeText.html	65/89	
@@ -1790,7 +1797,7 @@ forms/the-input-element/time-2.html	17/17	9-I49fXUBQfiB_XWGs9ONH_LPlSVQD9fT90uTH
 forms/the-input-element/time-datalist-crash.html	1/1	4914
 forms/the-input-element/time-focus-dynamic-value-change.html	1/1	ymtc
 forms/the-input-element/time.html	32/32	1BUT1bV-AKBKAUQBE0AOFdmHK7ECKZbCKavqM_r6OTJYQLR5RfSbTZbHYsEI_cKzbSJod-MLfG-XiMCqjgVvjgXoo8x5ob2toziKpn4iqdDAsENYuB_twgGHxd4nxua1
-forms/the-input-element/type-change-file-to-text-crash.html	1/1	w9nx
+forms/the-input-element/type-change-file-to-text-crash.html	0/1	w9nx
 forms/the-input-element/type-change-in-keypress-listener.html	0/1	Xv1p
 forms/the-input-element/type-change-state-weekmonth.html	82/82	
 	+	1Y6Q
@@ -1997,7 +2004,7 @@ forms/the-select-element/customizable-select/option-selectedness-wrapper.html	11
 	F	list box: moving an ance…option later~47HD
 	F	list box: setting innerH…ected option~EmwT
 	F	list box: setting innerH…ected option~I1cj
-forms/the-select-element/customizable-select/picker-icon-animation.html	0/1	lOQe
+forms/the-select-element/customizable-select/picker-icon-animation.html	1/1	lOQe
 forms/the-select-element/customizable-select/placeholder-label-option-wrapper.html	5/5	E_m9IFhDINHxbevMz3VD
 forms/the-select-element/customizable-select/select-accessibility-minimum-target-size.html	0/6	47JuG_JuIC2NKRODOBTFWVg5
 forms/the-select-element/customizable-select/select-anchor-regression.html	0/1	njyd
@@ -2126,7 +2133,7 @@ forms/the-select-element/select-attribute-change-reset.html	7/8	9pFVT6os_B7jbPhj
 	F	Removing an optgroup's d…n inside it.~elTl
 forms/the-select-element/select-clear-reappend.tentative.html	1/1	z3Bx
 forms/the-select-element/select-click-does-not-open-picker.html	0/1	MUXO
-forms/the-select-element/select-csp-style-src-attr.html	1/1	OgpF
+forms/the-select-element/select-csp-style-src-attr.html	0/1	OgpF
 forms/the-select-element/select-defineProperty.html	1/1	1Sg5
 forms/the-select-element/select-insertion-inherited-style.html	3/3	S1FQT2EElSWR
 forms/the-select-element/select-label-click.tentative.html	0/10	47DEOh1NWw-UXdnWfhcSfiNysxTrvGluwIMWy5w-
@@ -2157,7 +2164,8 @@ forms/the-select-element/select-validity.tentative.html	2/2	V9rQqT6b
 forms/the-select-element/select-value-option.tentative.html	1/1	B8su
 forms/the-select-element/select-value.html	4/4	6VqjHJ8qp5Orr8gX
 forms/the-select-element/select-willvalidate-readonly-attribute.html	1/1	YVK0
-forms/the-select-element/selected-index.html	14/14	25Wz4vi77fnBFyhBL5_WNRiVOSx8PQCQV3X0Z5Oab9QQh3tysCqlvaoP
+forms/the-select-element/selected-index.html	13/14	25Wz4vi77fnBFyhBL5_WOSx8PQCQV3X0Z5Oab9QQh3tysCqlvaoP
+	F	reset to display:none
 forms/the-select-element/show-picker-being-cv-hidden.html	0/1	JqDV
 forms/the-select-element/show-picker-being-rendered.html	0/1	5JQj
 forms/the-select-element/show-picker-disabled.html	0/1	Y1_L
@@ -2722,79 +2730,14 @@ popovers/light-dismiss-event-ordering.html	0/11	-GYf-VGW3mGo8ToCbhzChIpKj36sleyF
 popovers/light-dismiss-event-ordering.tentative.html	0/11	-GYf-VGW3mGo8ToCbhzChIpKj36sleyFt0GruunFzV85
 popovers/light-dismiss-remove-target.html	0/1	fL0a
 popovers/popover-active-document.html	1/1	8OT7
-popovers/popover-anchor-display-none.tentative.html	0/1	kHqx
+popovers/popover-anchor-display-none.tentative.html	1/1	kHqx
 popovers/popover-anchor-multicol-display.html	0/2	-FuYjw5c
 popovers/popover-anchor-transition.tentative.tentative.html	1/1	GK4V
-popovers/popover-attribute-all-elements.html	0/1101	
-	+	-89mBStGsNIpoK9kP1aPJSRMBV8cV8gWa9WguYyra5jcg4euuiNwlXStoqzRj
-	+	00p23RD5OvBtVLooS4JSgg_TYfxShywqYPrN5zVN
-	+	1-2D-a40LT0RC1b63fH9wOKZzLsjPdsPxTRrLTKUTXPU8eYxUZS9anzbAHbQvdIUxhEzLO
-	+	20Kx2Uw5Ef6u-8dMKv5KzyNQWTbCTsJUi5YnElbkuVIzfF
-	+	360G7SN7fbAqRBHqBbBEPDFIsVm3XLH_jMdHahwzltU
-	+	4-wW92KJkLNBSXv8kfBrNbvO_vY_
-	+	5-431oU4Xt6WW7fACHCETdL-xLv8PdvQbIXLofPzg7iitmjQljoxjq1lUmlWlr6DsafxED
-	+	66JzAEvC06QNYVWAelEfJbiujo8ysHh
-	+	70hK3GB4oLCyaDoGL5XRizRzzSMrU2rdBloRorl2t7S
-	+	83eM8qq9iKBn1CSPE4wEDxFCPIpKPB8PTGStjTPJWSaXYncIwmQ0r7KuT0xi2
-	+	93qU5xU8bHC6UEZVEuaFR1OXPPUuQVVYXgajZgaVghdn-xowOpA-vhzvxOx25xt9yTUz9w
-	+	AANFEZRTTQTv-V4mVxAncpsnetGnvob
-	+	B4GNBuQHb8MeDPhISJQToxecnopOwTTxpH
-	+	C49059C7WkAmxDG7EK6GLAHbcQ9kRCyU1nYHohPwkXjxBoyTx
-	+	D77CG3gJqBKuPLaPNHoZ-2_5ZgRNi2ekY5neYnkFsI4u7FwSty-F
-	+	E6cZAncD8FKpMOJkQyfS_EWq6YbnZLTd4WeJJkWqo4hrg0sC8sY1wjGx8R
-	+	FC4qCFmH3BJyELGcMXDR_XSgtVHTYGY_U7dUNfDhj6Dp7sqsSr26tdnttj
-	+	G2g66ai8EgAEPBF5ELfHelJ0MP0bTMVU6oUp7YSaqbdrsX
-	+	H4SI6wf9WHBpVClRDPlFlxFmPOG0U13bFzjKWpw2t6q
-	+	I-Rt0Nu6A_9P6DCUV9tkDgwiBzF2
-	+	J19c4Jw6BB80J9rzAE0Bi-H6-PqLQ6SQ7MQtyRGXX41aXkbq1dKgge7kEsl8elQeos0p1mqtxwH_ynvzFL
-	+	K5x86tQ72MIuEOBLSDqWlncYGeEUmAvpU9rMQt5kw4DwFv
-	+	L1yo3AI3cD6TOLspM9jOBmUULWORYU2_pLdE4fLFlEPlpDmlbqoGrnbwdN
-	+	MGCPJfKL3AMysXr0fVKgWUhHzkeAmesna2u9XuE5wfe
-	+	N0oN5TT8g-GatGj_JdOP6APMeV5Sl1g
-	+	O3s3CLVGQlIEyIXMQppY0rZH0b1whS4iHekR9xBlxL2
-	+	P1Au24m5Ms5zABYNBkRC9dDZbNTMOZ3ZIjeQsi4KkpeoequyYziZ
-	+	Q0dg1N_28C3n76WKE6DOdEPdIVMaZz9fVUgnLiS3kcplISmvusQcuFzzGA
-	+	R-yN-zR72wCEzDDNQ9FQnKRT7V7Wf9cfhJ
-	+	S-fR6RzEKgI2lJFkPh0QqURUMR_RStEd39eVAfwZpy2
-	+	T1rx3OU4Mf6krAFKAz-CmYKjHL73NrzNvUUgagj0huwiy2jUSlrVm4ZojwqjCtiOuMe
-	+	U6mRBCkEoEFDmHWpO87PhgPrqRm1W7MZIK_Qud9Gdwdez5fnKnsorbTwMAwZ_zGMzYjzvP
-	+	VAt8K38N36TxEX0mYdTd68fZwg56jGFmIhndWqiSwBnwj8yoi
-	+	WA1WFy5JdrNtlT6FT7GTGNUAxUWpX-V_zmvsRwRFxGs
-	+	X-SG6I0BN4Fu4Hl-IElIJRJgfO7wVClWBSWsxXOxa4vettiVPj_Qjt9uytvlXvwm
-	+	Y2bm3HB4xx54Y72a9z7BMLD4NF6BHI9HQeIQZN-LNrqSzKUAlXRoXksYFT_9lePPte9thf
-	+	Z0Mb4if6KZA2OC0pNMIR4rW5HWhDXFlYgRbP4ihYpwJrIss6ysiVw1k
-	+	_2RN9qRBMBBSMGi1H4JK8lOuOOz-RfPRouTgUVChXQ0XiW_mIcoAd0vdiNeLKkx5m5fpasqnHwTixSI
-	+	a0pg1I_45PBeYCk1LeiNp8Pc-SGNZ-SeF-fIrhFHjEylJym8wo3kw43yLB
-	+	b-o86I37TGDjYE5BMHMMV-NIoQpwRtyWn1XkybCxfh4fkRrfruWVvBTx-Dydm
-	+	c2CQ2eE5glABMBf7G6sIJSMdUO-_PEwPcbRRRc4scqkhuQiBzlg0mdVqUXvm8yTU
-	+	d3p54ot5859irD41GRoMu4OKLOdHVLVcnzdw7oHbq1nrZDyu5zkx
-	+	e705BqtJzrMzxNoASTSVvGbV9cmPdTBdVzmoEnrQsP0wtI
-	+	f3rK9meB-LFWSGseHlGMAkN6CN7EQv7R7sRXSSVKX60XNHYPDg-4ixtm_bpBJwP0z_0
-	+	g-uI3k73zs4pT5dxBkKCb8CjfCwsETRKgULjKOC1_y5aBCasYckLgRdoxpq-gtsLwJK
-	+	h-vw23O38r5C29lECC4EWZJC_MksTOdTfeXB2YzVdLEeD7fuDga_hsLoJ8p6SsDrvZdxz8
-	+	i-eQ8c9CsvEFIHf5IPoJOwNJaO-ESGZUciUgsVI1Wn7Xv2Y33Zf4czItLT
-	+	j2xB44W8LtAoeB6MGgqLKeaqcdyWeXBhRWrrFtalwHv
-	+	k0kK9aNFlRGnJOpDSCsZk-_O9agJcDZk0MljKmKtmlZnoHteAu0p
-	+	l-YtBhUFh1N80NYRTAZTqyWaCXjn_wjawbic6j4CjlcljSmSOpi5tfOyLLzwJ
-	+	m4SA4vZ6l09lRC7uE7ZGGUGbdNZjRWHRmWTqXUdRWtK_FWbbDf5zjAukcWqvZsAMxBp
-	+	n3hyDADL3cNaXO7LPtDXV3Y9ijGPkLfko4lYJlpLmyksJwvY3wx_
-	+	o4yf6vUGWhJVfJeuLIBTdFUlc_JqbtobxjjQUjesk_wnCUu-z
-	+	p0jp1TH1W73_14iX61h6mv9JwDZ6IHOLoNPTqPeeRFFWqSZb2bWsevsii8izal11movrCAw3G
-	+	q2oA6wgAtHG-zV5AVG_Y_1bEPjRkol0rh_
-	+	rC_fGb5GtCIoGJ5CKu-UEj_SYpA0
-	+	s2Z94Qa5b0A5bGQBJIPOGMT1HXkYbYvbZbinxlKDlajtHStgOuZWy5AyqV
-	+	t-EaD4pEBgIKmJ4-SIb_-jdvvexKhnfnAtsAKuLwvED
-	+	u9rJC2oIfnREnVpcXpbY4zb2eclFd5SeOyiN-ja8qkruEGxVfzFO
-	+	vAWPDkWGdbM0oP2wPaHWRUWuS_fwbjMbregoLkYMpbH
-	+	w36g4P84mn5AP7c6AyOFqSHqFM05MW7NYETycX0xZ_OaZOeyAjZOjcenvGsa7unxvJuziIznt
-	+	xAA_ISmKC0NuUTv-YFMZ27b2of2ZfvxhPFkRyspuuY8yAu
-	+	y3BFBFOF15G8WQC1S8m_LGeyRiE6lbCn4vrVGwUo
-	+	z4_g5VS79EBL_C9TKCPKLRLwLN47RhrWopc3ycqFdBUeqxmlIoPsqvmvTxxwU
-popovers/popover-attribute-basic.html	110/249	
-	+	-RrU__i
+popovers/popover-attribute-basic.html	118/249	
+	+	-RrU__isk-
 	+	04ML
 	+	1sB3
-	+	2XKm
+	+	2TcbXKm
 	+	4y_y
 	+	5ch-yJp
 	+	6On5e8UuIk
@@ -2802,7 +2745,7 @@ popovers/popover-attribute-basic.html	110/249
 	+	91vVJ9T
 	+	Cfet
 	+	D7HJcG7
-	+	E3VZkJxl6n
+	+	E3VZ_QufqJkJxl6n
 	+	F0kA11T22v
 	+	G9koDwrVlAvo0
 	+	HKpa
@@ -2815,11 +2758,11 @@ popovers/popover-attribute-basic.html	110/249
 	+	R4uVCyMGC5
 	+	Tdd7rTw
 	+	UCLUG_jKP4N7Scr8lw8plL
-	+	VtZb
+	+	VHXbtZb
 	+	WF2D
 	+	X6FUp39
-	+	YdCm
-	+	_suK
+	+	YdCmpc-
+	+	_aG_suK
 	+	a814Mj5OA5Xdt
 	+	bAuuPaK
 	+	cMrh
@@ -2840,7 +2783,7 @@ popovers/popover-attribute-basic.html	110/249
 	+	sL-dtYP
 	+	tL6KcYK
 	+	uCEYgj0
-	+	v1JCCRBUz_gRU
+	+	v1JCCRBUz_ZqRgRU
 	+	w7ksKQfmFewRR
 	+	yFat
 	F	Changing a popover from …oggle' works~-fQx
@@ -2966,22 +2909,14 @@ popovers/popover-attribute-basic.html	110/249
 	F	Changing a popover from …oggle' works~yyUp
 	F	Changing attribute value… should work~ZPNH
 	F	Popover attribute value … insensitive~v_q6
-	F	The element <article pop…s a popover.~2Tcb
 	F	The element <dialog open…s a popover.~3JUb
 	F	The element <dialog popo…s a popover.~EPTb
 	F	The element <dialog popo…s a popover.~mzQh
 	F	The element <div popover…s a popover.~2AOq
 	F	The element <div popover…s a popover.~8HdW
-	F	The element <div popover…s a popover.~E_Qu
-	F	The element <div popover…s a popover.~EfqJ
 	F	The element <div popover…s a popover.~SWOt
-	F	The element <div popover…s a popover.~VHXb
-	F	The element <div popover…s a popover.~Ypc-
-	F	The element <div popover…s a popover.~vZqR
 	F	The element <div>Not a p…s a popover.~Exg_
-	F	The element <header popo…s a popover.~_aG_
 	F	The element <input type=…s a popover.~olct
-	F	The element <nav popover…s a popover.~-sk-
 popovers/popover-beforetoggle-opening-event.html	1/1	GYiB
 popovers/popover-change-type.html	0/1	qs46
 popovers/popover-close-request.html	0/1	wDDc
@@ -3389,15 +3324,9 @@ tabular-data/historical.html	5/5	16-tMs2PNA0BV3oXzez6
 tabular-data/processing-model-1/col-span-limits.html	3/5	ed80hzbLsoyD
 	F	col span of 1000 must work
 	F	col span of 1001 must be treated as 1000
-tabular-data/processing-model-1/rowspan-0-quirks.html	1/2	GdYg
-	F	clientHeight
-tabular-data/processing-model-1/rowspan-0.html	1/2	GdYg
-	F	clientHeight
-tabular-data/processing-model-1/span-limits.html	2/6	C9j8ZqF2
-	F	colspan of 1000 must work
-	F	colspan of 1001 must be treated as 1000
-	F	rowspan of 65534 must work
-	F	rowspan of 65535 must be treated as 65534
+tabular-data/processing-model-1/rowspan-0-quirks.html	2/2	GdYgejct
+tabular-data/processing-model-1/rowspan-0.html	2/2	GdYgejct
+tabular-data/processing-model-1/span-limits.html	6/6	C9j8MzWeS4giZqF2hXoxrinM
 tabular-data/the-caption-element/caption_001.html	5/5	ChJUUGGzUvlWZeaLysua
 tabular-data/the-table-element/caption-methods.html	17/19	82Wy8NpgAIM3BmInCxC-ISmvJfq-LAk2POD-PdIEUqi3fnbhod-qvC1lwbeuy5Jmy99b
 	T	
@@ -3546,27 +3475,7 @@ the-button-element/command-and-commandfor/on-popover-behavior.html	27/28	19051lm
 	F	invoking (as show-popove…positioning.~aiiK
 the-button-element/command-and-commandfor/on-popover-disconnect.html	1/1	sFiw
 the-button-element/command-and-commandfor/on-popover-invalid-behavior.html	16/16	6O6x6YFP75HH7PZA88_s9od3C2Y7Di72EBrOJxB5OrY-Ryj2W5ZJYotclpsAnkPq
-the-button-element/command-and-commandfor/on-scroll-behavior.tentative.html	15/35	-SSj1DyT2rbF4v4f7R8pGw08HMJePRpzSw97TCN8UAIj_fL2gZK_hwbFn4Vf
-	F	multiple buttons can tar…ll container~1qrB
-	F	page-block-end scrolls d…writing mode~MqnQ
-	F	page-block-start scrolls…writing mode~ZE4r
-	F	page-down command scrolls down
-	F	page-down works on vertical-only container
-	F	page-inline-end scrolls right in LTR
-	F	page-inline-end works in RTL container
-	F	page-inline-start scrolls left in LTR
-	F	page-left command scrolls left
-	F	page-right command scrolls right
-	F	page-right works on hori…ly container~3-yA
-	F	page-up command scrolls up
-	F	scroll amount is approximately one page
-	F	scroll command is case-i…ive: PAGE-UP~ZiA4
-	F	scroll command is case-i…ive: PaGe-Up~d25s
-	F	scroll command is case-i…ive: page-up~sLFd
-	F	scroll command on displa…does nothing~mbNk
-	F	scroll command on non-sc…does nothing~YEaa
-	F	scroll command on overfl…does nothing~4a95
-	F	scroll command on overfl…does nothing~aAfj
+the-button-element/command-and-commandfor/on-scroll-behavior.tentative.html	0/36	-SSj-gRL1DyT1qrB2rbF3-yA47DE4a954v4f7R8pBPL1Dm4JGw08HMJeJXglMqnQPRpzQGbgSw97TCN8UAIjYEaaZE4rZiA4_Ci1_fL2aAfjd25seMC0gZK_hwbFkZ4Zlss-mbNkn4VfsLFd
 the-button-element/command-and-commandfor/on-video-behavior.tentative.html	0/13	47DE72PZ9IdqDFDvDGVLNBs0UUENY26tekndj-qstaLYtpUpwTDa
 the-button-element/command-and-commandfor/source-attribute-retargeting.html	0/3	8cmNDnG5VcKR
 the-button-element/command-and-commandfor/toggleevent-source-attribute-retargeting.html	1/3	IWs1

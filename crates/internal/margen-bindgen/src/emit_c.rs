@@ -132,7 +132,11 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
         let item = array_item(e);
         let a = abi::array(e);
         let _ = writeln!(o, "typedef struct {a} {{ {item} items; size_t len; }} {a};");
-        let what = if matches!(e.inner(), Ty::Interface(_)) { "Releases every handle, then frees the array." } else { "Frees the array." };
+        let what = match e.inner() {
+            Ty::Interface(_) => "Releases every handle, then frees the array.",
+            Ty::Dictionary(_) => "Releases what every item owns, then frees the array.",
+            _ => "Frees the array.",
+        };
         let _ = writeln!(o, "/* {what} */\nMARGEN_API void {a}_free({a} array);");
     }
     if !d.slices.is_empty() || !d.arrays.is_empty() {
@@ -339,15 +343,16 @@ fn order_dicts(_m: &Model, names: &[String]) -> Vec<String> {
 pub fn dict_fields(m: &Model, name: &str) -> Vec<(String, String, String, types::Field)> {
     let mut out = Vec::new();
     for f in types::dictionary_fields(m, name).0 {
-        let note = if f.required {
+        let note = if f.null_is_not_absent() {
+            format!("absent unless set; null needs has_{}", f.c_name)
+        } else if f.required {
             "required".to_string()
         } else if let Some(v) = &f.default {
             format!("default: {v}")
         } else {
             "absent unless set".to_string()
         };
-        let flagged = !f.required && f.default.is_none() && f.ty.is_plain();
-        if flagged {
+        if f.has_flag() {
             out.push(("bool".to_string(), format!("has_{}", f.c_name), String::new(), f.clone()));
         }
         let t = match &f.ty {

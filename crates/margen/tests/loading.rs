@@ -801,6 +801,45 @@ fn a_rule_added_later_loads_its_image() {
     assert_eq!(asked.lock().unwrap().len(), 1, "it is asked for once");
 }
 
+/// In a window that animates too, the first frame waits for the page's style sheets, as in a browser. Before they arrive the page
+/// has no styles, and going from none to those of a sheet is no transition.
+#[test]
+fn animations_start_with_the_styles_that_were_loaded() {
+    let sheet = "p { opacity: 0.5; width: 100px; background: url(a.png); transition: opacity 1s linear }
+        .out { opacity: 0 }
+        div { width: 0; animation: grow 1s linear forwards }
+        @keyframes grow { to { width: 200px } }";
+    let window = Window::new(WindowInit {
+        html: Some("<!doctype html><link rel=stylesheet href=late.css><p></p><div></div>".into()),
+        base_url: Some(URL.into()),
+        engines: vec![
+            Engine::Style,
+            Engine::Layout,
+            Engine::Animations,
+            Engine::Load(from_fn(move |request| match request.kind {
+                Kind::Style if request.url.ends_with("late.css") => css(&format!("@import 'second.css'; {sheet}")),
+                Kind::Style => css("p { height: 10px }"),
+                _ => Ok(Response::ok("image/png", png(8, 8))),
+            })),
+        ],
+        ..Default::default()
+    })
+    .unwrap();
+    let document = window.document();
+    let p = element(&document, "p");
+    let opacity = || window.get_computed_style(&p, None).unwrap().get_property_value("opacity").unwrap();
+    window.loaded().unwrap();
+    assert_eq!(opacity(), "0.5", "the sheet's value at once");
+    window.advance(250.0).unwrap();
+    assert_eq!(opacity(), "0.5", "no transition runs");
+    assert_eq!(width(&window, "div"), 50.0, "the sheet's animation started with the first frame");
+    p.set_class_name("out").unwrap();
+    window.loaded().unwrap();
+    window.advance(500.0).unwrap();
+    assert_eq!(opacity(), "0.25", "a change after that is a transition");
+    assert_eq!(width(&window, "div"), 150.0);
+}
+
 #[test]
 fn without_the_engine_nothing_is_asked_for_and_loaded_returns_at_once() {
     let window = Window::new(WindowInit { html: Some("<link rel=stylesheet href=a.css><p>x</p>".into()), engines: vec![Engine::Style], ..Default::default() }).unwrap();

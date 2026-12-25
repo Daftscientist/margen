@@ -32,6 +32,18 @@ Styles	StyleSheet	What every style sheet has.
 Styles	StyleSheetList	The style sheets of a page.
 Styles	MediaList	The media queries of a style sheet or a rule.
 Styles	CSS	Small helpers: escape a name, ask what is supported.
+Animations	Animation	One animation of an element, which you can play, pause and move.
+Animations	KeyframeEffect	What an animation changes: an element, its keyframes and its timing.
+Animations	AnimationEffect	The timing of what an animation does.
+Animations	CSSAnimation	An animation that CSS started with `animation-name`.
+Animations	CSSTransition	An animation that CSS started with `transition`.
+Animations	DocumentTimeline	The clock of a page.
+Animations	AnimationTimeline	What every clock of an animation has.
+Animations	ScrollTimeline	A clock that follows the scrolling of an element.
+Animations	ViewTimeline	A clock that follows an element through the visible part.
+Animations	AnimationEvent	A CSS animation started, repeated or ended.
+Animations	TransitionEvent	A CSS transition started or ended.
+Animations	AnimationPlaybackEvent	An animation finished or was cancelled.
 Style rules	CSSRule	What every rule has.
 Style rules	CSSStyleRule	A selector and its declarations.
 Style rules	CSSRuleList	The rules of a style sheet or of a group.

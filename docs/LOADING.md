@@ -251,6 +251,9 @@ Styles and layout follow what arrives: the size of an `<img>` without `width` an
 rules of a sheet. An image keeps its ratio when a style gives one size, a `max-width: 100%` or another limit. `load` and `error` events fire on `<link>`, `<style>` and `<img>` elements as in a browser. After you
 change the page, call `window.loaded()` again to get what it needs now; the window's `load` event does not fire twice.
 
+A page is not styled before its style sheets have arrived. With the `Animations` engine the first frame waits for them too,
+so animations start with the styles that were loaded, at the window's time 0 if you have not moved the clock.
+
 A page asks once for a style sheet, picture or font that it uses in several places at the same time.
 
 ### Limits of a window

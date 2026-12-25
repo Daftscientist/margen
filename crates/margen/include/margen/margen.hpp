@@ -123,11 +123,14 @@ private:
     std::array<uint64_t, MARGEN_WINDOW_LOAD_LIMIT_COUNT> m_limits {};
 };
 
-/* An engine a window runs: Engine::Style, Engine::Layout or a Load. Without engines a window has the DOM only. */
+/* An engine a window runs: Engine::Style, Engine::Layout, Engine::Animations or a Load. Without engines a window has the DOM only. */
 class Engine {
 public:
     static const Engine Style; /* computed styles (get_computed_style), from the cssstyle crate */
     static const Engine Layout; /* geometry (get_bounding_client_rect, offset_top, ...), from the boxlayout crate; needs Style */
+    /* CSS animations, CSS transitions and the Web Animations API (animate, get_animations, ...) on the window's clock
+       (Window::advance), from the animtimeline crate; needs Style */
+    static const Engine Animations;
     /* what the page refers to by URL, from the loader crate */
     Engine(Load load) /* implicit, so that a Load can stand in a list of engines */
         : m_value(MARGEN_ENGINE_LOAD)
@@ -148,6 +151,7 @@ private:
 
 inline constinit const Engine Engine::Style { MARGEN_ENGINE_STYLE };
 inline constinit const Engine Engine::Layout { MARGEN_ENGINE_LAYOUT };
+inline constinit const Engine Engine::Animations { MARGEN_ENGINE_ANIMATIONS };
 
 /* What a Window is made from. An empty std::optional means the default. */
 struct WindowInit {
@@ -247,6 +251,10 @@ public:
         detail::check(margen_window_get_computed_style(m_raw, element.as_raw(), detail::str(pseudo_element), &result));
         return CSSStyleDeclaration::from_owned(result);
     }
+
+    /* Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
+       nothing else moves it; one call is one frame, however long (margen_window_advance). Needs Engine::Animations. */
+    void advance(double milliseconds) const { detail::check(margen_window_advance(m_raw, milliseconds)); }
 
     /* Runs f on the engine thread and returns its result (run_on_document_thread): the calls inside f are direct, so a
        loop of hundreds of them pays for one hand-over instead of one each. */

@@ -321,6 +321,14 @@ class Session:
                 if d:
                     return d
             return None
+        if k == "record":
+            for f in self.api["records"][a]:
+                if f["name"] not in got:
+                    return "%s: no member %s" % (path, f["name"])
+                d = self.same(f["kind"], traced[f["js"]], got[f["name"]], "%s.%s" % (path, f["name"]))
+                if d:
+                    return d
+            return None
         if k == "union-result":
             members = self.api["unions"][a]
             tag = got.get("u") if isinstance(got, dict) else None
@@ -353,7 +361,9 @@ class Session:
         a = step.get("args") or []
         if fn == "margen_window_new":
             return {"op": "window", "html": a[0], "url": a[1], "type": a[2], "width": a[3], "height": a[4],
-                    "style": a[5]}, "out-handle:margen_document"
+                    "style": a[5], "layout": a[6], "animations": a[7]}, "out-handle:margen_document"
+        if fn == "margen_window_advance":
+            return {"op": "advance", "ms": a[0]}, None
         if fn == "margen_window_get_computed_style":
             return {"op": "computed_style", "args": [self.obj(a[0]), a[1]]}, "out-handle:margen_css_style_declaration"
         if fn in ("margen_event_listener_new", "margen_node_filter_new"):
@@ -614,6 +624,10 @@ def serve():
         if op == "return": return
         if op == "window": answer({"r": {"o": 0}})
         elif fn == "margen_document_create_element": answer({"r": {"o": 1}})
+        elif op == "advance": answer({"cb": 1, "args": [{"o": 2}]}); serve(); answer({"r": None})
+        elif fn == "margen_animation_effect_get_timing":
+            answer({"r": {"delay": 0, "end_delay": 0, "fill": 1, "iteration_start": 0, "iterations": "Infinity",
+                          "duration": {"u": 0, "v": 100}, "direction": 0, "easing": "linear"}})
         elif fn == "margen_element_id": answer({"r": "wrong"})
         elif fn == "margen_element_class_name": answer({"r": "right"})
         elif fn == "margen_element_slot": time.sleep(60)
@@ -641,7 +655,7 @@ def selftest():
     def engine(id_, fn, result, in_=None, self_=element, args=(), **more):
         return dict({"t": "engine", "id": id_, "in": in_, "fn": fn, "self": self_, "args": list(args), "result": result,
                      "status": 0}, **more)
-    window = engine(1, "margen_window_new", document, self_=None, args=["", "", "text/html", 800, 600, True])
+    window = engine(1, "margen_window_new", document, self_=None, args=["", "", "text/html", 800, 600, True, True, True])
     create = engine(2, "margen_document_create_element", element, self_=document, args=["p", None])
     dispatch = engine(6, "margen_event_target_dispatch_event", True, args=[element])
     callback = {"t": "callback", "id": 7, "in": None, "during": 6, "kind": "event-listener", "callback": 1, "args": [{"h": 3}]}
@@ -661,6 +675,14 @@ def selftest():
     counts, _ = replayed([window, create, engine(3, "margen_element_class_name", "right"), {"t": "js-only", "id": 4, "in": None, "op": "instanceof"},
                           engine(5, "margen_node_remove_child", None, args=[element], status=8, error="NotFoundError"), dispatch, callback])
     assert (counts["translated"], counts["callbacks"], counts["js_only"], counts["mismatches"]) == (5, 1, 1, 0), counts
+    # The clock, with an event that the engine dispatched when it moved, and a returned dictionary, right and wrong.
+    advance = engine(6, "margen_window_advance", None, self_=None, args=[16.5])
+    timing = {"delay": 0, "endDelay": 0, "fill": "forwards", "iterationStart": 0, "iterations": "Infinity",
+              "duration": {"member": "f64_value", "value": 100}, "direction": "normal", "easing": "linear"}
+    for iterations, mismatches in (("Infinity", 0), (1, 1)):
+        read = engine(8, "margen_animation_effect_get_timing", dict(timing, iterations=iterations))
+        counts, _ = replayed([window, create, advance, callback, read])
+        assert (counts["translated"], counts["callbacks"], counts["mismatches"]) == (4, 1, mismatches), counts
     # A wrong string, and the same difference when it is listed as known.
     wrong = [window, create, engine(3, "margen_element_id", "right")]
     assert replayed(wrong)[0]["mismatches"] == 1

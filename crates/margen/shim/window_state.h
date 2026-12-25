@@ -4,7 +4,7 @@
 // What a margen_window (margen/window.h) is on the engine side, for the files that define its functions.
 #pragma once
 
-// cssstyle's C functions take the engine's Node as their handle (margen/cssstyle.h, margen/domtree.h).
+// The C functions of cssstyle and animtimeline take the engine's Node as their handle (margen/domtree.h).
 namespace WebCore {
 class Node;
 }
@@ -63,6 +63,12 @@ struct margen_window {
     Ref<WebCore::Document> document;
     bool style { false };
     bool layout { false };
+    bool animations { false };
+    // The window's clock, in milliseconds. Only margen_window_advance moves it.
+    double time { 0 };
+    // Whether the animations have had their first frame, which waits for the style sheets the page loads.
+    bool hasFirstFrame { false };
+    bool isAdvancing { false };
     margen_cssstyle_environment_values environment { };
     // Set when the window is made and until it goes, so that any thread may look whether there is one.
     std::unique_ptr<margen::WindowLoading> loading { };

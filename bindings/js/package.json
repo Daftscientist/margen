@@ -17,6 +17,10 @@
       "types": "./lib/boxlayout.d.ts",
       "default": "./lib/boxlayout.js"
     },
+    "./animtimeline": {
+      "types": "./lib/animtimeline.d.ts",
+      "default": "./lib/animtimeline.js"
+    },
     "./loader": {
       "types": "./lib/loader.d.ts",
       "default": "./lib/loader.js"

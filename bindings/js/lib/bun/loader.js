@@ -400,7 +400,7 @@ class Controls extends Owned {
 
 /** What the page refers to by URL: its style sheets, `@import`, fonts and images, from the loader crate. */
 class Load extends Engine {
-  static _value = 3;
+  static _value = 4;
   #hook;
   #settings;
 

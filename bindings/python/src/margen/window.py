@@ -19,11 +19,11 @@ import ctypes
 from ctypes import POINTER, byref, c_bool, c_double, c_int32, c_size_t, c_uint32, c_uint64, c_void_p
 from typing import Any, Callable, Iterable, Optional
 
-from . import _runtime
+from . import _animations, _runtime
 from ._runtime import Library, Str, check, handle_arg, integer, number, optional_str_arg, run_async, run_on_document_thread, wrap
 from .web import CSSStyleDeclaration, CSSStyleProperties, Document, Element, Event, EventTarget
 
-__all__ = ["Window", "Engine", "Style", "Layout"]
+__all__ = ["Window", "Engine", "Style", "Layout", "Animations"]
 
 
 class Engine:
@@ -53,6 +53,13 @@ class Layout(Engine):
     __slots__ = ()
     _value = 2
 
+
+class Animations(Engine):
+    """CSS animations, CSS transitions and the Web Animations API (`animate`, `get_animations`, ...), from the animtimeline
+    crate; needs `Style`. They run on the window's clock, which `window.advance(milliseconds)` moves."""
+
+    __slots__ = ()
+    _value = 3
 
 def _loader():
     from . import loader   # not at the top: loader.py needs `Engine` from here
@@ -92,6 +99,7 @@ _c = Library({
     "margen_window_device_pixel_ratio": (c_double, [c_void_p]),
     "margen_window_has_engine": (c_bool, [c_void_p, c_int32]),
     "margen_window_get_computed_style": (c_int32, [c_void_p, c_void_p, Str, c_void_p]),
+    "margen_window_advance": (c_int32, [c_void_p, c_double]),
     "margen_window_poll_loaded": (c_int32, [c_void_p, c_void_p]),
     "margen_window_event_target": (c_void_p, [c_void_p]),
 })
@@ -124,7 +132,7 @@ class Window:
         engines = list(engines)
         for engine in engines:
             if not isinstance(engine, Engine):
-                raise TypeError(f"engines takes margen.Style(), margen.Layout() and margen.Load(hook), not {type(engine).__name__}")
+                raise TypeError(f"engines takes margen.Style(), margen.Layout(), margen.Animations() and margen.Load(hook), not {type(engine).__name__}")
         init = _WindowInitC()
         _c.margen_window_init_default(byref(init))
         strings = [optional_str_arg(value) for value in (html, content_type, base_url, media_type, color_scheme)]
@@ -142,6 +150,7 @@ class Window:
         self._ptr = result.value
         self._reference = _runtime._Reference(result.value, _c.margen_window_release)
         _runtime.note_window(self)
+        _animations.attach(self)
 
     def _live(self):
         if not self._ptr:
@@ -173,6 +182,7 @@ class Window:
         valid. Closing twice does nothing; using a closed window raises `ValueError`. `with Window(...) as window:`
         closes it at the end of the block."""
         self._ptr = self._reference = None
+        _animations.detach(self)
 
     @property
     def closed(self) -> bool:
@@ -192,6 +202,19 @@ class Window:
         check(_c.margen_window_get_computed_style(
             self._live(), handle_arg(element, Element), optional_str_arg(pseudo_element), byref(result)))
         return wrap(result.value, CSSStyleDeclaration)
+
+    def advance(self, milliseconds: float) -> None:
+        """Moves the window's clock forward and runs the animations to that time: `document.timeline.current_time` is the new
+        time, computed styles are those of that time, and the events of the animations that started or ended are
+        dispatched. Needs the `Animations` engine.
+
+        The clock starts at 0 and only this moves it, so the same calls give the same values. One call is one frame,
+        however long: use `advance(1000 / 60)` in a loop to see each frame of a 60 Hz screen. `advance(0)` applies what the
+        program did since the last call without moving the time."""
+        try:
+            check(_c.margen_window_advance(self._live(), number(milliseconds)))
+        finally:
+            _animations.advanced(self)
 
     def loaded(self) -> None:
         """Loads the page: returns when every style sheet, font and image it asked for has arrived or failed.

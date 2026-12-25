@@ -655,7 +655,7 @@ class Load(Engine):
     redirects in a row, 30 seconds for one request and 120 for the page."""
 
     __slots__ = ("_hook", "_cors", "_csp", "_limits")
-    _value = 3
+    _value = 4
 
     def __init__(self, hook: Union[HookFunction, Hook, Controls], cors: bool = True, csp: bool = True, limits: Optional[Limits] = None) -> None:
         self._hook = _as_hook(hook)

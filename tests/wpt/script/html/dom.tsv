@@ -1434,16 +1434,16 @@ elements/global-attributes/lang-attribute-document-element-replacement.html	0/1	
 elements/global-attributes/lang-attribute-shadow.window.js	6/6	IhfBLZiQZw6UjAuQp2W5uTx6
 elements/global-attributes/lang-attribute.window.js	1/1	zqpD
 elements/global-attributes/mapped-attribute-adopt-001.html	1/1	zrIK
-elements/global-attributes/the-lang-attribute-001.html	0/1	MoIE
-elements/global-attributes/the-lang-attribute-002.html	0/1	DXuz
+elements/global-attributes/the-lang-attribute-001.html	1/1	MoIE
+elements/global-attributes/the-lang-attribute-002.html	1/1	DXuz
 elements/global-attributes/the-lang-attribute-003.html	0/1	p0SN
-elements/global-attributes/the-lang-attribute-004.html	0/1	Up90
-elements/global-attributes/the-lang-attribute-005.html	0/1	I__q
-elements/global-attributes/the-lang-attribute-006.html	0/1	LE5m
-elements/global-attributes/the-lang-attribute-007.html	0/1	7QG1
-elements/global-attributes/the-lang-attribute-008.html	0/1	tEYb
-elements/global-attributes/the-lang-attribute-009.html	0/1	mP7T
-elements/global-attributes/the-lang-attribute-010.html	0/1	wtt6
+elements/global-attributes/the-lang-attribute-004.html	1/1	Up90
+elements/global-attributes/the-lang-attribute-005.html	1/1	I__q
+elements/global-attributes/the-lang-attribute-006.html	1/1	LE5m
+elements/global-attributes/the-lang-attribute-007.html	1/1	7QG1
+elements/global-attributes/the-lang-attribute-008.html	1/1	tEYb
+elements/global-attributes/the-lang-attribute-009.html	1/1	mP7T
+elements/global-attributes/the-lang-attribute-010.html	1/1	wtt6
 elements/global-attributes/the-lang-attribute-011.html	0/1	Nqzb
 elements/global-attributes/the-translate-attribute-007.html	1/1	A9WO
 elements/global-attributes/the-translate-attribute-008.html	1/1	1Ev1
@@ -1730,7 +1730,7 @@ elements/the-innertext-and-outertext-properties/getter.html	128/276
 	F	visibility:hidden child …idden'>abc")~lUWn
 	F	visibility:hidden contai…idden'>abc")~IAlI
 	F	visibility:visible child…sible'>abc")~Lkr9
-elements/the-innertext-and-outertext-properties/innertext-setter.html	126/126	
+elements/the-innertext-and-outertext-properties/innertext-setter.html	122/126	
 	+	0wKCzVt
 	+	11SEET3XzVtPs
 	+	3n9-
@@ -1750,16 +1750,16 @@ elements/the-innertext-and-outertext-properties/innertext-setter.html	126/126
 	+	I8zf
 	+	J36KKdHLGHtJa
 	+	K8GbJ8ratKoGu
-	+	LHkIV_Rcbx
+	+	LV_Rcbx
 	+	M7kD8ybVwtyPq
 	+	N96Up5Jq_6
 	+	OWmq
 	+	P-Zp9AeX_7
-	+	R3rkHXm
+	+	RHXm
 	+	S7Bamuj
 	+	Tapb
 	+	UVzt
-	+	Vn9bwU7
+	+	VwU7
 	+	XCiqWY1oW2
 	+	Y7hiEbi_vUaDal8s
 	+	aiEFun9
@@ -1779,10 +1779,14 @@ elements/the-innertext-and-outertext-properties/innertext-setter.html	126/126
 	+	ppvT
 	+	roLM
 	+	tWzrsxn
-	+	u05JC3ZaQCpTl
+	+	u05JaQCpTl
 	+	v3rr
 	+	x9C3BcIe_I
 	+	zCycPqsyDQ
+	F	Newlines convert to <br>…rea> element~LHkI
+	F	innerText on <img> element
+	F	innerText on <input> element
+	F	innerText on <tr> element
 elements/the-innertext-and-outertext-properties/innertext-whitespace-pre-line.html	1/2	Vr2B
 	F	innerText has collapsed …ith pre-line~-epg
 elements/the-innertext-and-outertext-properties/innertext-with-white-spaces.html	49/79	009i0l6V8ZHj8y4I9-gZDMppDnqIE1fLEunCFz31ICMNINo3IbzuJ3nuJ6ztMDaMO6-dP2PIS5KWSMBJTSYpTt6mUwmtV0BLVQSgWaP8bAyrcqaxdci8dp-4eFCEf8TifxKLiSkmieXol1-ZlFuulWIfliGjnEO6otN7qN1au2cBualCvN21wQz2x8t3zYFpzZlU

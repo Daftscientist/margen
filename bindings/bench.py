@@ -130,7 +130,7 @@ def engine(library, compare):
 
     with tempfile.TemporaryDirectory(prefix="margen-bench-") as work:
         program = str(Path(work) / "engine")
-        includes = [f"-I{path}" for path in [crates / "margen" / "include", *sorted(crates.glob("*/webapi")), crates / "internal" / "margen-abi" / "include"]]
+        includes = [f"-I{path}" for path in [crates / "margen" / "include", crates / "loader" / "include", *sorted(crates.glob("*/webapi")), crates / "internal" / "margen-abi" / "include"]]
         subprocess.run([os.environ.get("CC", "cc"), "-std=gnu11", "-O2", *includes, "-o", program, str(HERE / "c" / "bench" / "engine.c"),
                         str(library), f"-Wl,-rpath,{library.parent}"], check=True)
         runs["c"] = [([program], env)]

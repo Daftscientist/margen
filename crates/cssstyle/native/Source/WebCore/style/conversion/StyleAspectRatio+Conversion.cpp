@@ -37,7 +37,7 @@
 namespace WebCore {
 namespace Style {
 
-auto Blending<AspectRatio>::blend(const AspectRatio& a, const AspectRatio& b, const Style::ComputedStyle& aStyle, const Style::ComputedStyle& bStyle, const BlendingContext& context) -> AspectRatio
+auto Blending<AspectRatio>::blend(const AspectRatio& a, const AspectRatio& b, const Style::ComputedStyle&, const Style::ComputedStyle&, const BlendingContext& context) -> AspectRatio
 {
     if (context.isDiscrete) {
         ASSERT(!context.progress || context.progress == 1);
@@ -45,7 +45,9 @@ auto Blending<AspectRatio>::blend(const AspectRatio& a, const AspectRatio& b, co
     }
 
     ASSERT(a.m_type == b.m_type);
-    auto blendedRatio = WebCore::blend(std::log(aStyle.logicalAspectRatio()), std::log(bStyle.logicalAspectRatio()), context);
+    // The value is width / height whatever the writing mode is, so the ratios blended are not the logical ones.
+    auto ratio = [](const AspectRatio& value) { return value.width().value / value.height().value; };
+    auto blendedRatio = WebCore::blend(std::log(ratio(a)), std::log(ratio(b)), context);
     return AspectRatio { a.m_type, Ratio { .numerator = { std::exp(blendedRatio) }, .denominator = { 1 } } };
 }
 

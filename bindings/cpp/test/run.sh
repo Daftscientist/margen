@@ -14,7 +14,7 @@ mkdir -p "$build"
 ${CXX:-c++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic \
     -I"$root/crates/margen/include" -I"$root/crates/margen/webapi" -I"$root/crates/domtree/webapi" \
     -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" \
-    -I"$root/crates/loader/include" -I"$root/crates/internal/margen-abi/include" \
+    -I"$root/crates/animtimeline/webapi" -I"$root/crates/loader/include" -I"$root/crates/internal/margen-abi/include" \
     -o "$build/conformance" "$here/test/conformance.cpp" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"
 MARGEN_CONFORMANCE_REPORT=$build/conformance.txt "$build/conformance" "$here/../conformance/cases.json"
 python3 "$here/../conformance/check.py" cpp "$build/conformance.txt"
@@ -25,7 +25,7 @@ if [ $# -gt 0 ]; then
     ${CXX:-c++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic \
         -I"$root/crates/margen/include" -I"$root/crates/margen/webapi" -I"$root/crates/domtree/webapi" \
         -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" \
-        -I"$root/crates/loader/include" -I"$root/crates/internal/margen-abi/include" \
+        -I"$root/crates/animtimeline/webapi" -I"$root/crates/loader/include" -I"$root/crates/internal/margen-abi/include" \
         -o "$build/web" "$build/web.cpp" "$library" -Wl,-rpath,"$(dirname "$library")"
     MARGEN_WEB_CONFORMANCE_REPORT=$build/web-conformance.txt "$build/web"
     python3 "$here/../conformance/check.py" --web cpp "$build/web-conformance.txt"
@@ -43,6 +43,6 @@ flags=
 ${CXX:-c++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic $flags \
     -I"$root/crates/margen/include" -I"$root/crates/margen/webapi" -I"$root/crates/domtree/webapi" \
     -I"$root/crates/markdom/webapi" -I"$root/crates/cssstyle/webapi" -I"$root/crates/boxlayout/webapi" \
-    -I"$root/crates/loader/include" -I"$root/crates/internal/margen-abi/include" \
+    -I"$root/crates/animtimeline/webapi" -I"$root/crates/loader/include" -I"$root/crates/internal/margen-abi/include" \
     -o "$build/semantics" "$here/test/semantics.cpp" "$library" -lpthread -Wl,-rpath,"$(dirname "$library")"
 "$build/semantics"

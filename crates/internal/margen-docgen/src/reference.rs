@@ -43,6 +43,7 @@ pub enum Engine {
     None,
     Style,
     Layout,
+    Animations,
     /// What it answers depends on layout, and no engine of a window gives it that yet: it answers without.
     LayoutLater,
 }
@@ -53,8 +54,9 @@ impl Engine {
             "none" | "" => Ok(Engine::None),
             "style" => Ok(Engine::Style),
             "layout" => Ok(Engine::Layout),
+            "animations" => Ok(Engine::Animations),
             "layout, later" => Ok(Engine::LayoutLater),
-            other => Err(format!("unknown engine {other:?} (none, Style, Layout or `Layout, later`)")),
+            other => Err(format!("unknown engine {other:?} (none, Style, Layout, Animations or `Layout, later`)")),
         }
     }
     pub fn label(self) -> &'static str {
@@ -62,6 +64,7 @@ impl Engine {
             Engine::None => "none",
             Engine::Style => "Style",
             Engine::Layout | Engine::LayoutLater => "Layout",
+            Engine::Animations => "Animations",
         }
     }
 }

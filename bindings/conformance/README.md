@@ -107,6 +107,32 @@ Every case starts from the page and the window at the top of the file. A step ha
 | Python | [`../python/tests/engine_geometry.py`](../python/tests/engine_geometry.py) | `run-engine.sh` |
 | Bun | [`../js/test/geometry.mjs`](../js/test/geometry.mjs) | `run-engine.sh` |
 
+## Animations
+
+[animations.json](animations.json) is a fourth list, also for the engine alone: pages in a window with the `Style` and `Animations` engines, whose clock the case moves. The five supported languages run every case, and none can skip one. A case has the `html`, the `engines` when they are others, and `steps`, each with one key:
+
+| Step | Meaning |
+|---|---|
+| `advance` | move the window's clock by this many milliseconds |
+| `attribute` | set an attribute of an element |
+| `animate` | call `element.animate()` with these keyframes and a `duration` or `options`; the steps below that name no element are about this animation |
+| `call`, `currentTime` | call this method of the animation, or set its time |
+| `style`, `width` | a computed value of an element, or its width in a window with `Layout` too |
+| `animation`, `timing`, `keyframes` | the state of the animation, members of `effect.getComputedTiming()`, and `effect.getKeyframes()` as `[offset, computedOffset, easing, number of properties]` |
+| `events` | every animation and transition event since the last such step, as `type id` |
+| `count` | the length of `document.getAnimations()` |
+| `fails` | this member must fail with this error, whose message says these things |
+
+| Language | Runner | Run by |
+|---|---|---|
+| Rust | [`crates/margen/tests/web_animations.rs`](../../crates/margen/tests/web_animations.rs) | `cargo test -p margen` |
+| C | [`../c/test/animations.c`](../c/test/animations.c) | `run-engine.sh` |
+| C++ | [`../cpp/test/animations.cpp`](../cpp/test/animations.cpp) | `run-engine.sh` |
+| Python | [`../python/tests/engine_animations.py`](../python/tests/engine_animations.py) | `run-engine.sh` |
+| Bun | [`../js/test/animations.mjs`](../js/test/animations.mjs) | `run-engine.sh` |
+
+The Python and Bun runners also test what only they have: the web's shapes of keyframes, and `ready` and `finished`.
+
 ## Loading
 
 [loading/](loading/) is a page with a style sheet, an `@import`, a font and images, for the `Load` engine; the test double loads nothing. Each language's test makes a window from `index.html`, answers its requests with the files of the directory (404 for one that is not there), waits for the page, and compares with [expected.json](loading/expected.json): what was asked for, each once; the `load` and `error` events of the elements; the geometry, which only comes out right when the font, the images and the imported sheet are all applied; and the images' natural sizes. It then loads the page again from a recording and compares the same numbers. The files are Margen's own but for the font, which is the web-platform-tests' Ahem, in the public domain.

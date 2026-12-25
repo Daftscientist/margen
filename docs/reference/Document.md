@@ -1053,8 +1053,6 @@ Every animation running on elements of the document: CSS animations, CSS transit
 
 Returns: a list of `Animation` objects.
 
-Engine: Style
-
 ```example
 animations = document.getAnimations()
 ```

@@ -917,6 +917,8 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
             style = true;
         else if (values.engines[i] == MARGEN_ENGINE_LAYOUT)
             return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no layout engine: leave Layout out.");
+        else if (values.engines[i] == MARGEN_ENGINE_ANIMATIONS)
+            return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no animations: leave Animations out.");
         else if (values.engines[i] == MARGEN_ENGINE_LOAD)
             return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no loader: leave Load out.");
         else

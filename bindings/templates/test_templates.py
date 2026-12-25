@@ -20,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BINDINGS = HERE.parent
 sys.path.insert(0, str(HERE))
+import css_properties  # noqa: E402
 import render  # noqa: E402
 import subset  # noqa: E402
 
@@ -74,6 +75,12 @@ class RenderedFiles(unittest.TestCase):
     def test_the_css_properties_match_the_engines_list(self):
         result = subprocess.run([sys.executable, str(HERE / "css_properties.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_older_names_of_a_property_are_offered_too(self):
+        names, fixed = css_properties.properties(), css_properties.not_animatable()
+        for older, name in (("font-stretch", "font-width"), ("word-wrap", "overflow-wrap"), ("-webkit-transform", "transform")):
+            self.assertIn(older, names)
+            self.assertEqual(older in fixed, name in fixed, older)
 
 
 class CNames(unittest.TestCase):

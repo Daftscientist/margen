@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fruit on the move</title>
+<style>
+@keyframes roll { from { margin-left: 0px } to { margin-left: 100px } }
+.card { width: 200px; animation: roll 1s linear }
+.price { opacity: 1; transition: opacity 1s linear }
+.sold { opacity: 0 }
+#box { width: 100px }
+</style>
+</head>
+<body>
+<div class="card">Lemon</div>
+<p class="price">3</p>
+<div id="box">Plum</div>
+<div id="host"></div>
+</body>
+</html>

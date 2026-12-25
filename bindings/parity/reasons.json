@@ -1,1 +1,20 @@
-{}
+{
+  "python": {
+    "Keyframe.composite": "A keyframe has the shape that the web gives it, a dict with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/python/src/margen/_keyframes.py) and has its type (docs/BINDINGS.md, section 5).",
+    "Keyframe.easing": "A keyframe has the shape that the web gives it, a dict with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/python/src/margen/_keyframes.py) and has its type (docs/BINDINGS.md, section 5).",
+    "Keyframe.offset": "A keyframe has the shape that the web gives it, a dict with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/python/src/margen/_keyframes.py) and has its type (docs/BINDINGS.md, section 5).",
+    "Keyframe.properties": "A keyframe has the shape that the web gives it, a dict with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/python/src/margen/_keyframes.py) and has its type (docs/BINDINGS.md, section 5).",
+    "KeyframeProperty": "A keyframe has the shape that the web gives it, a dict with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/python/src/margen/_keyframes.py) and has its type (docs/BINDINGS.md, section 5).",
+    "KeyframeProperty.name": "A keyframe has the shape that the web gives it, a dict with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/python/src/margen/_keyframes.py) and has its type (docs/BINDINGS.md, section 5).",
+    "KeyframeProperty.value": "A keyframe has the shape that the web gives it, a dict with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/python/src/margen/_keyframes.py) and has its type (docs/BINDINGS.md, section 5)."
+  },
+  "bun": {
+    "Keyframe.composite": "A keyframe has the shape that the web gives it, a object with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/js/lib/bun/keyframes.js) and has its type (docs/BINDINGS.md, section 5).",
+    "Keyframe.easing": "A keyframe has the shape that the web gives it, a object with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/js/lib/bun/keyframes.js) and has its type (docs/BINDINGS.md, section 5).",
+    "Keyframe.offset": "A keyframe has the shape that the web gives it, a object with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/js/lib/bun/keyframes.js) and has its type (docs/BINDINGS.md, section 5).",
+    "Keyframe.properties": "A keyframe has the shape that the web gives it, a object with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/js/lib/bun/keyframes.js) and has its type (docs/BINDINGS.md, section 5).",
+    "KeyframeProperty": "A keyframe has the shape that the web gives it, a object with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/js/lib/bun/keyframes.js) and has its type (docs/BINDINGS.md, section 5).",
+    "KeyframeProperty.name": "A keyframe has the shape that the web gives it, a object with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/js/lib/bun/keyframes.js) and has its type (docs/BINDINGS.md, section 5).",
+    "KeyframeProperty.value": "A keyframe has the shape that the web gives it, a object with the CSS properties as keys, which a generated type cannot say: hand-written code converts it (bindings/js/lib/bun/keyframes.js) and has its type (docs/BINDINGS.md, section 5)."
+  }
+}

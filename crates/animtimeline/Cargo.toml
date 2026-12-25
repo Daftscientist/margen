@@ -13,7 +13,7 @@ default = ["std-host"]
 # Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
 # Turn default features off to build with no operating-system host and install one of your own
 # (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
-std-host = ["margen-wtf/std-host", "domtree/std-host", "cssstyle/std-host", "cssparse/std-host", "resload/std-host", "svgdom/std-host", "fontcore/std-host"]
+std-host = ["margen-wtf/std-host", "domtree/std-host", "cssstyle/std-host", "cssparse/std-host", "resload/std-host", "svgdom/std-host", "fontcore/std-host", "margen-abi/std-host"]
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf", default-features = false }
@@ -31,6 +31,8 @@ svgdom = { path = "../svgdom", default-features = false }
 # Fonts that computed styles hold (font-size and other font properties animate): the font classes, with no font
 # backend.
 fontcore = { path = "../support/fontcore", default-features = false }
+# The C ABI conventions the generated web API (webapi/, margen/web_animations.h) follows: strings, handles, errors.
+margen-abi = { path = "../internal/margen-abi", default-features = false }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.

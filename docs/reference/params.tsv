@@ -56,6 +56,87 @@ AddEventListenerOptions.capture	run on the way down, before the element's own li
 AddEventListenerOptions.passive	the listener will not cancel the event
 AddEventListenerOptions.once	run once, then remove it
 AddEventListenerOptions.signal	remove it when this signal aborts
+Element.animate.keyframes	what to show and when, each with its CSS properties
+KeyframeEffect.constructor.keyframes	what to show and when, each with its CSS properties
+KeyframeEffect.setKeyframes.keyframes	what to show and when, each with its CSS properties
+Animation.constructor.effect	what it changes
+Animation.constructor.timeline	the clock it follows; the page's own when left out, none for null
+Animation.updatePlaybackRate.playback_rate	the new speed; 1 is normal
+AnimationEffect.updateTiming.timing	the parts to change
+GetAnimationsOptions.subtree	also those of the elements inside
+EffectTiming.delay	milliseconds to wait before it starts
+EffectTiming.end_delay	milliseconds to wait after its end
+EffectTiming.fill	whether it shows before it starts and after its end: `"none"`, `"forwards"`, `"backwards"` or `"both"`
+EffectTiming.iteration_start	how far into a repeat it starts; 0.5 is halfway
+EffectTiming.iterations	how many times it runs
+EffectTiming.duration	how long one repeat takes, in milliseconds
+EffectTiming.direction	which way the repeats go: `"normal"`, `"reverse"` or `"alternate"`
+EffectTiming.easing	how its speed changes on the way, as in CSS
+OptionalEffectTiming.delay	milliseconds to wait before it starts
+OptionalEffectTiming.end_delay	milliseconds to wait after its end
+OptionalEffectTiming.fill	whether it shows before it starts and after its end: `"none"`, `"forwards"`, `"backwards"` or `"both"`
+OptionalEffectTiming.iteration_start	how far into a repeat it starts; 0.5 is halfway
+OptionalEffectTiming.iterations	how many times it runs
+OptionalEffectTiming.duration	how long one repeat takes, in milliseconds
+OptionalEffectTiming.direction	which way the repeats go: `"normal"`, `"reverse"` or `"alternate"`
+OptionalEffectTiming.easing	how its speed changes on the way, as in CSS
+KeyframeEffectOptions.delay	milliseconds to wait before it starts
+KeyframeEffectOptions.end_delay	milliseconds to wait after its end
+KeyframeEffectOptions.fill	whether it shows before it starts and after its end: `"none"`, `"forwards"`, `"backwards"` or `"both"`
+KeyframeEffectOptions.iteration_start	how far into a repeat it starts; 0.5 is halfway
+KeyframeEffectOptions.iterations	how many times it runs
+KeyframeEffectOptions.duration	how long one repeat takes, in milliseconds
+KeyframeEffectOptions.direction	which way the repeats go: `"normal"`, `"reverse"` or `"alternate"`
+KeyframeEffectOptions.easing	how its speed changes on the way, as in CSS
+KeyframeAnimationOptions.delay	milliseconds to wait before it starts
+KeyframeAnimationOptions.end_delay	milliseconds to wait after its end
+KeyframeAnimationOptions.fill	whether it shows before it starts and after its end: `"none"`, `"forwards"`, `"backwards"` or `"both"`
+KeyframeAnimationOptions.iteration_start	how far into a repeat it starts; 0.5 is halfway
+KeyframeAnimationOptions.iterations	how many times it runs
+KeyframeAnimationOptions.duration	how long one repeat takes, in milliseconds
+KeyframeAnimationOptions.direction	which way the repeats go: `"normal"`, `"reverse"` or `"alternate"`
+KeyframeAnimationOptions.easing	how its speed changes on the way, as in CSS
+KeyframeEffectOptions.composite	`"add"` to add to the values below, `"replace"` to replace them
+KeyframeEffectOptions.iteration_composite	`"accumulate"` to build each repeat on the one before
+KeyframeEffectOptions.pseudo_element	the part of the element to change, such as `"::before"`
+KeyframeAnimationOptions.composite	`"add"` to add to the values below, `"replace"` to replace them
+KeyframeAnimationOptions.iteration_composite	`"accumulate"` to build each repeat on the one before
+KeyframeAnimationOptions.pseudo_element	the part of the element to change, such as `"::before"`
+KeyframeAnimationOptions.id	a name of your own for the animation
+KeyframeAnimationOptions.timeline	the clock it follows; the page's own when left out, none for null
+KeyframeAnimationOptions.range_start	where on a scroll clock it starts
+KeyframeAnimationOptions.range_end	where on a scroll clock it ends
+DocumentTimelineOptions.origin_time	the time of the page's clock at which this one is at 0
+ScrollTimelineOptions.source	the element that scrolls
+ScrollTimelineOptions.axis	`"block"`, `"inline"`, `"x"` or `"y"`
+ViewTimelineOptions.subject	the element to follow
+ViewTimelineOptions.axis	`"block"`, `"inline"`, `"x"` or `"y"`
+ViewTimelineOptions.inset	how much to take off the two ends of the visible part
+AnimationEventInit.bubbles	also tell the elements around it
+AnimationEventInit.cancelable	a listener may stop what would follow
+AnimationEventInit.composed	may leave a shadow tree
+AnimationEventInit.trusted	count as an event of the browser itself
+TransitionEventInit.bubbles	also tell the elements around it
+TransitionEventInit.cancelable	a listener may stop what would follow
+TransitionEventInit.composed	may leave a shadow tree
+TransitionEventInit.trusted	count as an event of the browser itself
+AnimationPlaybackEventInit.bubbles	also tell the elements around it
+AnimationPlaybackEventInit.cancelable	a listener may stop what would follow
+AnimationPlaybackEventInit.composed	may leave a shadow tree
+AnimationPlaybackEventInit.trusted	count as an event of the browser itself
+AnimationEventInit.animation	the animation that it is about
+AnimationEventInit.animation_name	the name of the `@keyframes` rule
+AnimationEventInit.elapsed_time	how long it had run, in seconds
+AnimationEventInit.pseudo_element	the part of the element, such as `"::before"`
+TransitionEventInit.animation	the transition that it is about
+TransitionEventInit.property_name	the CSS property that changed
+TransitionEventInit.elapsed_time	how long it had run, in seconds
+TransitionEventInit.pseudo_element	the part of the element, such as `"::before"`
+AnimationPlaybackEventInit.current_time	how far the animation was, in milliseconds
+AnimationPlaybackEventInit.timeline_time	the time of its clock, in milliseconds
+AnimationEvent.constructor.animation_event_init_dict	what the event says
+TransitionEvent.constructor.transition_event_init_dict	what the event says
+Window.advance.milliseconds	how far to move the time; 0 only applies what you did
 Window.batch.context	passed to your function as it is
 Window.batch.f	what to run
 Window.batch.function	what to run; it gets the window's document

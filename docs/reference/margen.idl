@@ -104,6 +104,10 @@ dictionary KeyInput {
     constructor();
 };
 
+[Package=margen-animtimeline] interface Animations : Engine {
+    constructor();
+};
+
 // Loading: the engine decides what a page needs (style sheets, @import, fonts, images, SVG references), builds each
 // request, applies CORS and the page's Content-Security-Policy, and applies each response. Getting the bytes is the
 // host's job, through the hook (docs/DECISIONS.md, "no browser layer; the engine's loader asks the host"). Without a

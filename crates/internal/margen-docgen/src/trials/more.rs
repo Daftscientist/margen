@@ -459,3 +459,94 @@ fn dom_rect_read_only_from_rect(_: &Window) -> Result<(), DomException> {
     show_finished();
     Ok(())
 }
+
+fn make_css_animation(window: &Window) -> Result<CssAnimation, DomException> {
+    let card = window.document().query_selector(".card")?.expect("an object");
+    Ok(CssAnimation::downcast(&card.get_animations(None)?[0]).expect("this kind of object"))
+}
+
+fn make_css_transition(window: &Window) -> Result<CssTransition, DomException> {
+    let price = window.document().query_selector(".price")?.expect("an object");
+    window.advance(0.0)?;
+    price.set_attribute("class", "price sold")?;
+    window.advance(0.0)?;
+    Ok(CssTransition::downcast(&price.get_animations(None)?[0]).expect("this kind of object"))
+}
+
+fn element_animate(window: &Window) -> Result<(), DomException> {
+    let element = window.document().query_selector("#box")?.expect("an object");
+    // [example Element.animate]
+    let width = |value: &str| Keyframe { properties: Some(vec![KeyframeProperty { name: "width".into(), value: value.into() }]), ..Default::default() };
+    let animation = element.animate(&[width("100px"), width("200px")], Some(&F64orKeyframeAnimationOptions::F64(1000.0)))?;
+    window.advance(500.0)?;
+    let width = window.get_computed_style(&element, None)?.get_property_value("width")?;
+    show_text("width", &width);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn keyframe_effect_constructor(window: &Window) -> Result<(), DomException> {
+    let document = window.document();
+    let element = document.query_selector("#box")?.expect("an object");
+    // [example KeyframeEffect.constructor]
+    let width = |value: &str| Keyframe { properties: Some(vec![KeyframeProperty { name: "width".into(), value: value.into() }]), ..Default::default() };
+    let options = KeyframeEffectOptions { duration: Some(F64orString::F64(1000.0)), iterations: 2.0, ..Default::default() };
+    let options = F64orKeyframeEffectOptions::KeyframeEffectOptions(options);
+    let effect = KeyframeEffect::new(&document, Some(&element), &[width("100px"), width("200px")], Some(&options))?;
+    let animation = Animation::new(&document, Some(&effect))?;
+    animation.play()?;
+    window.advance(1500.0)?;
+    let width = window.get_computed_style(&element, None)?.get_property_value("width")?;
+    show_text("width", &width);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn keyframe_effect_set_keyframes(window: &Window) -> Result<(), DomException> {
+    let element = window.document().query_selector("#box")?.expect("an object");
+    let effect = KeyframeEffect::downcast(&make_animation(window)?.get_effect().expect("an object")).expect("this kind of object");
+    // [example KeyframeEffect.setKeyframes]
+    let width = |value: &str| Keyframe { properties: Some(vec![KeyframeProperty { name: "width".into(), value: value.into() }]), ..Default::default() };
+    effect.set_keyframes(&[width("0px"), width("40px")])?;
+    let width = window.get_computed_style(&element, None)?.get_property_value("width")?;
+    show_text("width", &width);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn animation_effect_get_timing(window: &Window) -> Result<(), DomException> {
+    let effect = make_animation(window)?.get_effect().expect("an object");
+    // [example AnimationEffect.getTiming]
+    let timing = effect.get_timing()?;
+    let iterations = timing.iterations;
+    show_number("iterations", iterations);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn animation_effect_get_computed_timing(window: &Window) -> Result<(), DomException> {
+    let effect = make_animation(window)?.get_effect().expect("an object");
+    // [example AnimationEffect.getComputedTiming]
+    let timing = effect.get_computed_timing()?;
+    let progress = timing.progress;
+    show_maybe_number("progress", progress);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn animation_effect_update_timing(window: &Window) -> Result<(), DomException> {
+    let effect = make_animation(window)?.get_effect().expect("an object");
+    // [example AnimationEffect.updateTiming]
+    let timing = OptionalEffectTiming { duration: Some(F64orString::F64(500.0)), ..Default::default() };
+    effect.update_timing(Some(&timing))?;
+    let progress = effect.get_computed_timing()?.progress;
+    show_maybe_number("progress", progress);
+    // [example end]
+    show_finished();
+    Ok(())
+}

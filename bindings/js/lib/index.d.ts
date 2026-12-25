@@ -11,7 +11,7 @@ import type { Controls } from './loader';
 
 export * from './web';
 
-/** What a window runs besides the DOM. Construct `Style`, `Layout` or `Load`. */
+/** What a window runs besides the DOM. Construct `Style`, `Layout`, `Animations` or `Load`. */
 export abstract class Engine {
   private readonly _engine: never;
 }
@@ -24,6 +24,12 @@ export class Style extends Engine {}
  * content the engine cannot lay out yet, those members throw a `NotSupportedError` that names it.
  */
 export class Layout extends Engine {}
+
+/**
+ * CSS animations, CSS transitions and the Web Animations API (`element.animate()`, `getAnimations()` and the rest); needs
+ * `Style`. They run on the window's clock, which `window.advance()` moves.
+ */
+export class Animations extends Engine {}
 
 /** What a request is for. */
 export type LoadKind = 'style' | 'font' | 'image' | 'object' | 'svg' | 'other';
@@ -125,6 +131,11 @@ export class Window {
   hasEngine(engine: new (...args: never[]) => Engine): boolean;
   /** The live computed style of an element of this window. Needs the `Style` engine. */
   getComputedStyle(element: Element, pseudoElement?: string | null): CSSStyleProperties;
+  /**
+   * Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
+   * nothing else moves it. One call is one frame, however long. Needs the `Animations` engine.
+   */
+  advance(milliseconds: number): void;
   /**
    * Loads the page: fulfilled when every style sheet, font and image it asked for has arrived or failed. The document is
    * then complete and the window's `load` event has fired. Without a `Load` engine there is nothing to wait for.

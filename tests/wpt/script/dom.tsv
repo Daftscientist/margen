@@ -1931,10 +1931,13 @@ nodes/moveBefore/Node-moveBefore.html	3/32	1KLXK_92c3fc
 	F	moveBefore() with discon…RequestError~bOT4
 	F	moveBefore() with node b…RequestError~Tvgp
 nodes/moveBefore/child-style-preserve.html	0/1	2SyH
+nodes/moveBefore/continue-css-animation-left.html	0/1	LNAC
+nodes/moveBefore/continue-css-animation-transform.html	0/1	BLOE
 nodes/moveBefore/continue-css-transition-left-pseudo.html	0/1	fybm
 nodes/moveBefore/continue-css-transition-left.html	0/1	ib88
 nodes/moveBefore/continue-css-transition-transform-pseudo.html	0/1	4kM-
 nodes/moveBefore/continue-css-transition-transform.html	0/1	2SUd
+nodes/moveBefore/css-animation-commit-styles.html	0/1	Io-n
 nodes/moveBefore/css-transition-cross-shadow.html	0/1	al5z
 nodes/moveBefore/css-transition-to-disconnected-document.html	0/1	n3lC
 nodes/moveBefore/css-transition-trigger.html	0/1	Eg5K

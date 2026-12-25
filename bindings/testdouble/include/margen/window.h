@@ -23,7 +23,8 @@ struct margen_load_hook;
 typedef int32_t margen_engine;
 #define MARGEN_ENGINE_STYLE 1
 #define MARGEN_ENGINE_LAYOUT 2
-#define MARGEN_ENGINE_LOAD 3
+#define MARGEN_ENGINE_ANIMATIONS 3
+#define MARGEN_ENGINE_LOAD 4
 #define MARGEN_WINDOW_LOAD_LIMIT_COUNT 7
 #define MARGEN_WINDOW_LOAD_NO_LIMIT UINT64_MAX
 
@@ -46,7 +47,7 @@ typedef struct margen_window_init {
 } margen_window_init;
 
 MARGEN_API void margen_window_init_default(margen_window_init* out);
-/* Refuses content and the Layout and Load engines: the test double has no parser, no layout engine and no loader. */
+/* Refuses content and the engines but Style: the test double has no parser, layout engine, animations or loader. */
 MARGEN_API margen_status margen_window_new(const margen_window_init* init, margen_window** result);
 MARGEN_API margen_window* margen_window_retain(margen_window* self);
 MARGEN_API void margen_window_release(margen_window* self);

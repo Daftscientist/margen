@@ -11,6 +11,8 @@
 #include <margen/window_loading.h>
 #include "window_state.h"
 
+#include <margen/animtimeline.h>
+
 #include "CachedResourceRequest.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
@@ -98,11 +100,18 @@ margen_window_load_progress step(margen_window& window, margen::WindowLoading& l
 
     // A change to a style sheet's rules leaves the tree as it is. So the styles are also looked at whenever nothing is on its way,
     // which is before every answer that the page is loaded; while the page waits, only a change to the tree is worth the walk.
-    if (window.style && (!requester->pendingCount() || loading.styledVersion != document->domTreeVersion())) {
+    // As in a browser, a page is not styled before its style sheets have arrived: its images may be others with them, and the
+    // change would start transitions.
+    bool canStyle = window.style && (document->haveStylesheetsLoaded() || !requester->pendingCount());
+    if (canStyle && window.animations && !window.hasFirstFrame) {
+        window.hasFirstFrame = true;
+        margen_animtimeline_update(document.ptr(), window.time);
+    }
+    if (canStyle && (!requester->pendingCount() || loading.styledVersion != document->domTreeVersion())) {
         loadWhatStylesUse(document);
         loading.styledVersion = document->domTreeVersion();
     }
-    if (window.layout)
+    if (canStyle && window.layout)
         loadWhatLayoutUses(document);
     bool firedEvents = document->dispatchPendingLoadEventsWithoutHost();
     if (firedEvents || loading.endedCount != requester->endedCount())
