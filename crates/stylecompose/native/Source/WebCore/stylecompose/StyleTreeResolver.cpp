@@ -387,6 +387,13 @@ auto TreeResolver::resolveElement(Element& element, const Style::ComputedStyle* 
         }
     }
 
+    // Counters and quotes belong to the boxes, and count from another place when their scope changes.
+    if (existingStyle && existingStyle->usedContain().contains(ContainValue::Style) != update.style->usedContain().contains(ContainValue::Style)) {
+        update.changes.add(Change::Renderer);
+        descendantsToResolve = DescendantsToResolve::All;
+    }
+
+    Update::PseudoElementScope pseudoElementScope { *m_update, element, *update.style };
     auto resolveAndAddPseudoElementStyle = [&](const PseudoElementIdentifier& pseudoElementIdentifier) {
         const Style::ComputedStyle* existingPseudoStyle = existingStyle ? existingStyle->pseudoElementStyle(pseudoElementIdentifier) : nullptr;
         auto pseudoElementUpdate = resolvePseudoElement(element, pseudoElementIdentifier, update, parent().isInDisplayNoneTree, existingPseudoStyle);
