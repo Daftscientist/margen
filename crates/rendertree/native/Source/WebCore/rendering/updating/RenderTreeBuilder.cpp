@@ -166,11 +166,7 @@ bool RenderTreeBuilder::isRebuildRootForChildren(const RenderElement& renderer)
     // subtree instead of trying to maintain the correct anonymous box structure on per-child basis.
     // This can greatly simplify the code needed to maintain the correct structure.
 
-    auto display = renderer.style().display();
-    if (display == Style::DisplayType::InlineRuby || display == Style::DisplayType::BlockRuby)
-        return true;
-
-    return false;
+    return Ruby::isContainer(renderer);
 }
 
 void RenderTreeBuilder::destroy(RenderObject& renderer, CanCollapseAnonymousBlock canCollapseAnonymousBlock)
@@ -271,7 +267,7 @@ void RenderTreeBuilder::attachInternal(RenderElement& parent, RenderPtr<RenderOb
         return;
     }
 
-    if (parent.style().display() == Style::DisplayType::InlineRuby || parent.style().display() == Style::DisplayType::BlockRuby) {
+    if (Ruby::isContainer(parent)) {
         CheckedRef parentCandidate = rubyBuilder().findOrCreateParentForStyleBasedRubyChild(parent, *child, beforeChild);
         if (parentCandidate.ptr() == &parent) {
             rubyBuilder().attachForStyleBasedRuby(parentCandidate, WTF::move(child), beforeChild);

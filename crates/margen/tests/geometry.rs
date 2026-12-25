@@ -515,3 +515,62 @@ fn a_rectangle_has_the_transforms_in_three_dimensions() {
     // Turned there and back in the same space it is as wide as it was; flat, each turn halves it.
     assert_eq!((width("#space").round(), width("#flat").round()), (200.0, 50.0));
 }
+
+/// `display: ruby` arranges the content of an inline box or a block container. A form control, a fieldset and an `<svg>`
+/// arrange their own content whatever `display` says, so the ruby types are to them what `inline` is.
+#[test]
+fn a_control_with_a_ruby_display_type_is_still_a_control() {
+    let elements = [
+        "<button id=t style='display: DISPLAY'>two<b>words</b></button>",
+        "<input id=t type=reset style='display: DISPLAY'>",
+        "<input id=t value=text style='display: DISPLAY'>",
+        "<input id=t type=range style='display: DISPLAY'>",
+        "<input id=t type=file style='display: DISPLAY'>",
+        "<select id=t style='display: DISPLAY'><option>one</select>",
+        "<textarea id=t style='display: DISPLAY'>text</textarea>",
+        "<fieldset id=t style='display: DISPLAY'><legend>name</legend>text</fieldset>",
+        "<svg id=t style='display: DISPLAY'><text>text</text></svg>",
+    ];
+    let places = ["PAGE", "<ruby>PAGE</ruby>", "<ruby>PAGE<rt>note</rt></ruby>", "<ruby>base<rt>PAGE</rt></ruby>", "<ruby style='display: block ruby'>PAGE base</ruby>"];
+    let size = |page: &str| {
+        let window = window(page, LAYOUT);
+        let rect = element(&window.document(), "#t").get_bounding_client_rect().unwrap();
+        (rect.width(), rect.height())
+    };
+    let mut wrong = String::new();
+    for element in elements {
+        for place in places {
+            let page = |display: &str| format!("<!DOCTYPE html>{}", place.replace("PAGE", &element.replace("DISPLAY", display)));
+            let expected = size(&page("inline"));
+            assert!(expected.0 > 0.0 && expected.1 > 0.0, "{}", page("inline"));
+            for display in ["ruby", "ruby-base"] {
+                let found = size(&page(display));
+                if found != expected {
+                    wrong += &format!("{}\n  {found:?}, with display: inline {expected:?}\n", page(display));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong}");
+}
+
+/// Layout scrolls a container to a snap position by itself: "content must come to rest on a snap position" (CSS Scroll
+/// Snap 1, `mandatory`). A window has no mouse and no painter to tell about it.
+#[test]
+fn a_scroll_container_comes_to_rest_on_its_snap_position() {
+    let window = window(
+        "<!DOCTYPE html><style>body { margin: 0 } #box { display: flex; width: 100px; height: 50px; overflow: hidden; scroll-snap-type: x mandatory }
+         #box > * { flex: none; width: 300px; height: 10px } .snap { scroll-snap-align: center }</style>
+         <div id=box><div></div><div class=snap></div></div>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let (container, item) = (element(&document, "#box"), element(&document, ".snap"));
+    // The middle of the item, at 450px, is in the middle of the container, which is 100px wide.
+    assert_eq!(container.scroll_left().unwrap(), 400);
+    assert_eq!(item.get_bounding_client_rect().unwrap().x(), -100.0);
+    // The item keeps its place in the container when the content before it grows.
+    element(&document, "#box > div").set_attribute("style", "width: 400px").unwrap();
+    assert_eq!(item.get_bounding_client_rect().unwrap().x(), -100.0);
+    assert_eq!(container.scroll_left().unwrap(), 500);
+}
