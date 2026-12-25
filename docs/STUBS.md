@@ -665,16 +665,16 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 
 | What | Status |
 |---|---|
-| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | On, with the grammar of the current draft (2026-12-22, `gap-css-c`). Layout clamps after the number of lines in `max-lines`. `auto` (clamping where the content overflows the height of the box) does not clamp, and `continue: collapse` and `-webkit-legacy` are laid out like `discard`. Removed when `LineClampUpdater` handles them. |
+| `line-clamp`, `max-lines`, `block-ellipsis`, `continue` | On, with the grammar of the current draft (2026-12-22, `gap-css-c`). Layout clamps after the number of lines in `max-lines`, and makes room for the string of `block-ellipsis` at the end of the last line (2026-12-24, `gap-text-layout`). `auto` (clamping where the content overflows the height of the box) does not clamp, `continue: collapse` and `-webkit-legacy` are laid out like `discard`, a clamped box is not a formatting context of its own, and boxes after the clamp point are still laid out and painted. Removed when `LineClampUpdater` handles them ([group 172](plans/gaps/css-line-clamp-layout.md)). |
 | `block-step-size`, `block-step-insert`, `block-step-align`, `block-step-round` | Parsed, computed and animated. Block layout applies `block-step-size` only with the initial insert, align and round values (`BlockStepSizing::childHasSupportedStyle`); other combinations are laid out as if `block-step-size` were `none`, as in WebKit. Removed when block layout handles the other values. |
 | `overflow-clip-margin` | Parsed and computed, negative lengths included; no renderer reads it, so `overflow: clip` clips at the padding box whatever the margin. Removed when the clip rectangle uses it. |
 | `text-spacing-trim` | All its values are parsed, computed and animated. Text shaping acts on `trim-all` only: `normal`, `space-first`, `trim-start`, `trim-both` and `auto` are laid out like `space-all`, because collapsing the space between punctuation marks needs the neighbouring characters and trimming it at a line's edge needs inline layout. The initial value is `space-all`, not the draft's `normal`. Removed with [gap group css-text-spacing-initial-values](plans/gaps/css-text-spacing-initial-values.md). |
 | `text-autospace`: `punctuation`, `replace` and `auto` | Kept for the computed value. `punctuation` adds no space, `replace` adds space like `insert` without replacing the spaces that are there, and `auto` adds none. The initial value is `no-autospace`, not the draft's `normal` ([DECISIONS.md](DECISIONS.md), 2026-12-22, "text-autospace and text-spacing-trim keep WebKit's initial values"). |
 | `text-autospace` where text runs into an inline box | Space is added after the end of an inline box (`<span>国</span><span>A</span>`), but not between text and the start of the next one (`国<span>A</span>`): `InlineItemsBuilder::computeInlineBoxBoundaryTextSpacings` looks for boundaries only after a box ended, as in WebKit. The reftests of `css/css-text/text-autospace/` are not in the enrolled subset. |
 | `text-group-align` | Parsed and computed; no layout reads it. Removed when inline layout aligns line groups. |
-| `text-justify` | Parsed and computed; justification does not read it and always behaves as `auto`. Removed when inline layout reads it. |
+| `text-justify` | `none` turns justification off (2026-12-24, `gap-text-layout`). `inter-word`, `inter-character` and `distribute` behave like `auto`: space between all characters needs `FontCascade`, which has the switch for it off. Removed with [group 188](plans/gaps/css-text-justify-and-align.md). |
 | `scrollbar-color` | Parsed, computed and animated; WebKit's Adwaita scrollbar painter reads it, and no test here checks the painted colours. |
-| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. No stub. |
+| `display: ruby`, `ruby-base`, `ruby-text` and the two-keyword forms in author style sheets | On, with WebKit's ruby layout. `ruby-overhang: spaces` works in left-to-right lines (2026-12-24, `gap-text-layout`); in right-to-left lines the annotation goes over spaces by at most half of its letter size, and the line does not get shorter ([group 178](plans/gaps/css-ruby-overhang.md)). |
 
 ## Selectors (2026-12-22)
 | Stub | Reason | Removed by / Phase 2 restores |
@@ -1048,3 +1048,14 @@ What the package `gap-css-f` left out.
 | Counters above 2,147,483,647 | Cut to that number, as in WebKit. The Japanese and Korean tests that count to 10<sup>16</sup> fail for it ([group 177](plans/gaps/css-counter-style-ranges.md)). |
 | `offset-path: url()` to a shape in another file | No path, as before. Filters can load another file; paths cannot yet. |
 | `content-visibility: auto` | The engine's programs show the elements near the viewport when a page has settled. The crates cannot tell what is on the screen ([layout](#boxlayout-part-3-2026-12-24) reports it as unsupported). |
+
+## Text layout gaps (2026-12-24)
+
+What the package `gap-text-layout` left out. The tests that wait for each point are in the groups named here, in the [web-platform-tests plan](plans/wpt-coverage.md).
+
+| What | Status |
+|---|---|
+| An ellipsis in vertical text | Painted without the rotation of its line ([groups 172](plans/gaps/css-line-clamp-layout.md) and [179](plans/gaps/css-text-overflow-layout.md)). |
+| `text-wrap: balance` beside floats | The text is not balanced: the code knows one width for all lines ([group 175](plans/gaps/css-text-trailing-spaces.md)). |
+| `white-space-collapse: discard` | Not in the CSS crates yet, so layout has nothing to read ([group 175](plans/gaps/css-text-trailing-spaces.md)). |
+| `word-break: auto-phrase` | The setting for it is off, and the value is dropped ([group 182](plans/gaps/css-text-line-break-opportunities.md)). |

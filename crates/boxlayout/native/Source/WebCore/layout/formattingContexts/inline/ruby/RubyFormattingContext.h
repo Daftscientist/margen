@@ -34,16 +34,32 @@ namespace WebCore {
 namespace Layout {
 
 class InlineFormattingContext;
+class InlineTextItem;
 class Line;
 class LineBox;
 class Rect;
+struct RubyBasePlacement;
 
 class RubyFormattingContext {
 public:
+    // How far an annotation goes over the content before and after its base.
+    struct Overhang {
+        InlineLayoutUnit before { 0.f };
+        InlineLayoutUnit after { 0.f };
+    };
+    enum class AdjacentEdge : bool { Leading, Trailing };
+
     // Line building
-    static InlineLayoutUnit annotationBoxLogicalWidth(const Box& rubyBaseLayoutBox, InlineFormattingContext&);
-    static InlineLayoutUnit baseEndAdditionalLogicalWidth(const Box& rubyBaseLayoutBox, const Line::RunList&, const InlineContentBreaker::ContinuousContent::RunList&, InlineFormattingContext&);
-    static HashMap<const Box*, InlineLayoutUnit> applyRubyAlign(Line&, InlineFormattingContext&);
+    static InlineLayoutUnit annotationBoxLogicalWidth(const Box& rubyBaseLayoutBox, InlineFormattingContext&, std::optional<IntrinsicWidthMode> = { });
+    static InlineLayoutUnit baseEndAdditionalLogicalWidth(const Box& rubyBaseLayoutBox, const Line::RunList&, const InlineContentBreaker::ContinuousContent::RunList&, InlineFormattingContext&, std::optional<IntrinsicWidthMode> = { });
+    static bool canOverhangSpacesOnly(const Box& rubyBaseLayoutBox);
+    // The part of an annotation that is wider than its base, on the two sides of the base's content.
+    static Overhang annotationExcess(const Box& rubyBaseLayoutBox, std::span<const InlineItem> baseContent, InlineLayoutUnit excessWidth);
+    // How much of a text an annotation with "ruby-overhang: spaces" may cover, from one of its ends.
+    static InlineLayoutUnit overhangableWidth(const InlineTextItem&, AdjacentEdge, bool useFirstLineStyle);
+    static HashMap<const Box*, RubyBasePlacement> applyRubyAlign(Line&, const HashMap<const Box*, Overhang>&, InlineFormattingContext&);
+    // Gives the space that was saved after a base back to the line. The first run is the end of the base.
+    static void resetOverhangAfter(std::span<Line::Run> rubyBaseEndAndFollowingRuns, InlineLayoutUnit overhangAfter);
     static InlineLayoutUnit applyRubyAlignOnAnnotationBox(Line&, InlineLayoutUnit spaceToDistribute, InlineFormattingContext&);
 
     // Line box building
@@ -56,7 +72,7 @@ public:
 
     static void applyRubyOverhang(InlineFormattingContext& parentFormattingContext, InlineLayoutUnit lineLogicalHeight, std::span<InlineDisplay::Box>, const Vector<WTF::Range<size_t>>& interlinearRubyColumnRangeList);
 
-    static void adjustRubyBaseContentWithAlignmentOffset(std::span<InlineDisplay::Box>, const HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext&);
+    static void placeRubyBaseContent(std::span<InlineDisplay::Box>, const HashMap<const Box*, RubyBasePlacement>&, InlineFormattingContext&);
     static void adjustAnnotationContentWithAlignmentOffset(std::span<InlineDisplay::Box>, InlineLayoutUnit alignmentOffset, InlineFormattingContext&);
 
     // Miscellaneous helpers
@@ -67,7 +83,7 @@ private:
     using MaximumLayoutBoundsStretchMap = HashMap<const InlineLevelBox*, InlineLevelBox::AscentAndDescent>;
     static void adjustLayoutBoundsAndStretchAncestorRubyBase(LineBox&, InlineLevelBox& rubyBaseInlineBox, MaximumLayoutBoundsStretchMap&, const InlineFormattingContext&);
 
-    static size_t applyRubyAlignOnBaseContent(size_t rubyBaseStart, Line&, HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext&);
+    static size_t applyRubyAlignOnBaseContent(size_t rubyBaseStart, Line&, Overhang, HashMap<const Box*, RubyBasePlacement>&, InlineFormattingContext&);
     static InlineLayoutUnit overhangForAnnotationBefore(const Box& rubyBaseLayoutBox, size_t rubyBaseStart, std::span<InlineDisplay::Box>, InlineLayoutUnit lineLogicalHeight, InlineFormattingContext&);
     static InlineLayoutUnit overhangForAnnotationAfter(const Box& rubyBaseLayoutBox, WTF::Range<size_t> rubyBaseRange, std::span<InlineDisplay::Box>, InlineLayoutUnit lineLogicalHeight, InlineFormattingContext&);
 };

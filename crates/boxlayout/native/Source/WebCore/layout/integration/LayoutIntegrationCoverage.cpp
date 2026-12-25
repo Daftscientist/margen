@@ -91,6 +91,11 @@ bool canUseForIntrinsicWidthComputation(const RenderBlockFlow& blockContainer)
             continue;
         }
 
+        if (renderer->style().display() == Style::DisplayType::RubyText && renderer->style().rubyOverhang() == RubyOverhang::Spaces) {
+            // Only the line builder knows how far the annotation overhangs. Its text does not wrap, so it has one width.
+            continue;
+        }
+
         CheckedRef unsupportedRenderElement = downcast<RenderElement>(renderer.get());
         if (!unsupportedRenderElement->writingMode().isHorizontal() || !unsupportedRenderElement->style().logicalWidth().isFixed())
             return false;

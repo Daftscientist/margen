@@ -30,6 +30,12 @@
 #include "LayoutBoxGeometry.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TextUtil.h"
+#include <ranges>
+#include <unicode/ubidi.h>
+#include <wtf/text/StringBuilder.h>
+#include <wtf/text/TextBreakIterator.h>
+#include <wtf/unicode/CharacterNames.h>
+#include <wtf/unicode/icu/ICUHelpers.h>
 
 namespace WebCore {
 namespace Layout {
@@ -199,7 +205,7 @@ static float truncateTextContentWithMismatchingDirection(InlineDisplay::Box& dis
     return TextUtil::width(inlineTextBox, displayBox.style().fontCascade(), visibleStartPosition, textContent.end(), { }, TextUtil::UseTrailingWhitespaceMeasuringOptimization::No);
 }
 
-static float truncate(InlineDisplay::Box& displayBox, float contentWidth, float availableWidthForContent, bool canFullyTruncate)
+static float truncate(InlineDisplay::Box& displayBox, float contentWidth, float availableWidthForContent, bool canFullyTruncate, bool isLeftToRightDirection)
 {
     if (displayBox.isText()) {
         if (!availableWidthForContent && canFullyTruncate) {
@@ -207,7 +213,7 @@ static float truncate(InlineDisplay::Box& displayBox, float contentWidth, float 
             return { };
         }
         auto contentDirection = displayBox.bidiLevel() % 2 ? TextDirection::RTL : TextDirection::LTR;
-        if (displayBox.layoutBox().parent().style().writingMode().bidiDirection() != contentDirection)
+        if ((isLeftToRightDirection ? TextDirection::LTR : TextDirection::RTL) != contentDirection)
             return truncateTextContentWithMismatchingDirection(displayBox, contentWidth, availableWidthForContent, canFullyTruncate);
 
         CheckedRef inlineTextBox = downcast<InlineTextBox>(displayBox.layoutBox());
@@ -235,11 +241,73 @@ static float truncate(InlineDisplay::Box& displayBox, float contentWidth, float 
     return contentWidth;
 }
 
-static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes, size_t startIndex, size_t endIndex, float lineBoxVisualLeft, float lineBoxVisualRight, float ellipsisWidth, const Style::ComputedStyle& rootStyle, LineEndingTruncationPolicy lineEndingTruncationPolicy)
+// https://drafts.csswg.org/css-overflow-4/#block-ellipsis
+// A block ellipsis is a string of the author, it may be longer than the line. "text-overflow applies to the line including the block ellipsis" then:
+// what is visible at the start of the line stays, followed by the 'text-overflow' marker. The start is a visual one here, just like it is for the content
+// of a line, so with mixed directions the visible text may come from several places of the string.
+static AtomString truncateBlockEllipsis(const AtomString& blockEllipsis, const AtomString& textOverflowMarker, const FontCascade& fontCascade, float availableWidth, bool isLeftToRightDirection)
+{
+    auto text = blockEllipsis.string();
+    text.convertTo16Bit();
+    auto characters = text.span16();
+
+    auto status = UErrorCode { U_ZERO_ERROR };
+    auto bidi = std::unique_ptr<UBiDi, ICUDeleter<ubidi_close>>(ubidi_open());
+    ubidi_setPara(bidi.get(), characters.data(), characters.size(), isLeftToRightDirection ? UBIDI_LTR : UBIDI_RTL, nullptr, &status);
+    auto runCount = ubidi_countRuns(bidi.get(), &status);
+    if (U_FAILURE(status))
+        return blockEllipsis;
+
+    auto remainingWidth = availableWidth - fontCascade.width(textOverflowMarker.string());
+    auto hasVisibleText = false;
+    auto isFull = false;
+    // The visible part of each directional run, from the start of the line.
+    StringBuilder result;
+    for (int32_t index = 0; index < runCount && !isFull; ++index) {
+        int32_t runStart = 0;
+        int32_t runLength = 0;
+        auto runIsLeftToRight = ubidi_getVisualRun(bidi.get(), isLeftToRightDirection ? index : runCount - 1 - index, &runStart, &runLength) == UBIDI_LTR;
+        auto run = StringView { text }.substring(runStart, runLength);
+        auto startsWithLogicalStart = runIsLeftToRight == isLeftToRightDirection;
+
+        auto iterator = NonSharedCharacterBreakIterator { run };
+        unsigned visibleLength = 0;
+        for (auto position = startsWithLogicalStart ? ubrk_first(iterator) : ubrk_last(iterator);;) {
+            auto nextPosition = startsWithLogicalStart ? ubrk_next(iterator) : ubrk_previous(iterator);
+            if (nextPosition == UBRK_DONE)
+                break;
+            auto characterStart = std::min(position, nextPosition);
+            auto characterLength = std::max(position, nextPosition) - characterStart;
+            auto characterWidth = std::max(0.f, fontCascade.width(run.substring(characterStart, characterLength)));
+            // "The first character or atomic inline-level element on a line must be clipped rather than ellipsed."
+            if (hasVisibleText && characterWidth > remainingWidth + LayoutUnit::epsilon()) {
+                isFull = true;
+                break;
+            }
+            remainingWidth -= characterWidth;
+            visibleLength += characterLength;
+            hasVisibleText = true;
+            position = nextPosition;
+        }
+        if (!visibleLength)
+            continue;
+
+        // The painter orders the string once more, in the direction of the line. The direction of what is left must not depend on what is gone.
+        result.append(runIsLeftToRight ? leftToRightOverride : rightToLeftOverride);
+        for (auto character : run.substring(startsWithLogicalStart ? 0 : run.length() - visibleLength, visibleLength).codeUnits()) {
+            if (!u_hasBinaryProperty(character, UCHAR_BIDI_CONTROL))
+                result.append(character);
+        }
+        result.append(popDirectionalFormatting, isLeftToRightDirection ? leftToRightMark : rightToLeftMark);
+    }
+    result.append(textOverflowMarker);
+    return result.toAtomString();
+}
+
+static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes, size_t startIndex, size_t endIndex, float lineBoxVisualLeft, float lineBoxVisualRight, float ellipsisWidth, bool isHorizontal, bool isLeftToRightDirection, LineEndingTruncationPolicy lineEndingTruncationPolicy, bool isLegacyLineClamp)
 {
     ASSERT(endIndex && startIndex <= endIndex);
     // We gotta truncate some runs.
-    auto isHorizontal = rootStyle.writingMode().isHorizontal();
     auto left = [&] (auto& displayBox) {
         return isHorizontal ? displayBox.left() : displayBox.top();
     };
@@ -250,8 +318,9 @@ static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes
         return isHorizontal ? displayBox.width() : displayBox.height();
     };
     // The logically first character or atomic inline-level element on a line must be clipped rather than ellipsed.
-    auto isFirstContentRun = true;
-    if (rootStyle.writingMode().isBidiLTR()) {
+    // The block ellipsis however may take the place of all the content, but not the one of '-webkit-line-clamp' in a '-webkit-box'.
+    auto isFirstContentRun = isLegacyLineClamp || lineEndingTruncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection || ellipsisWidth + LayoutUnit::epsilon() < lineBoxVisualRight - lineBoxVisualLeft;
+    if (isLeftToRightDirection) {
         auto visualRightForContentEnd = std::max(0.f, lineBoxVisualRight - ellipsisWidth);
 #if USE_FLOAT_AS_INLINE_LAYOUT_UNIT
         if (visualRightForContentEnd)
@@ -263,7 +332,7 @@ static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes
             if (displayBox.isInlineBox())
                 continue;
             if (right(displayBox) > visualRightForContentEnd) {
-                auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, visualRightForContentEnd - left(displayBox)), !isFirstContentRun);
+                auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, visualRightForContentEnd - left(displayBox)), !isFirstContentRun, isLeftToRightDirection);
                 auto truncatePosition = left(displayBox) + visibleWidth;
                 truncateRight = truncateRight.value_or(truncatePosition);
             }
@@ -284,7 +353,7 @@ static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes
         if (displayBox.isInlineBox())
             continue;
         if (left(displayBox) < visualLeftForContentEnd) {
-            auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, right(displayBox) - visualLeftForContentEnd), !isFirstContentRun);
+            auto visibleWidth = truncate(displayBox, width(displayBox), std::max(0.f, right(displayBox) - visualLeftForContentEnd), !isFirstContentRun, isLeftToRightDirection);
             auto truncatePosition = right(displayBox) - visibleWidth;
             truncateLeft = truncateLeft.value_or(truncatePosition);
         }
@@ -295,15 +364,19 @@ static float truncateOverflowingDisplayBoxes(std::span<InlineDisplay::Box> boxes
     return truncateLeft.value_or(left(boxes.front())) - ellipsisWidth;
 }
 
-static std::optional<FloatRect> trailingEllipsisVisualRectAfterTruncation(LineEndingTruncationPolicy lineEndingTruncationPolicy, String ellipsisText, const InlineDisplay::Line& displayLine, std::span<InlineDisplay::Box> displayBoxes)
+static std::optional<FloatRect> trailingEllipsisVisualRectAfterTruncation(LineEndingTruncationPolicy lineEndingTruncationPolicy, String ellipsisText, const InlineDisplay::Line& displayLine, std::span<InlineDisplay::Box> displayBoxes, bool isLegacyLineClamp)
 {
     ASSERT(lineEndingTruncationPolicy != LineEndingTruncationPolicy::NoTruncation);
     if (displayBoxes.empty())
         return { };
 
+    // Content that is wider only because its width was rounded to layout units does not overflow (e.g. "width: 6ch" with 6 digits).
+    auto inlineContentOverflows = [&] {
+        return displayLine.contentLogicalWidth() && displayLine.contentLogicalWidth() - displayLine.lineBoxLogicalRect().width() > LayoutUnit::epsilon();
+    };
     auto needsEllipsis = [&] {
         if (lineEndingTruncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection)
-            return displayLine.contentLogicalWidth() && displayLine.contentLogicalWidth() > displayLine.lineBoxLogicalRect().width();
+            return inlineContentOverflows();
         ASSERT(lineEndingTruncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection);
         // We consider even the last line as overflow in block direction due to the propagated nature of line-clamp where clamping is shared
         // across sibling IFCs. If this IFC has the last formatted line (in which case the last line needs no ellipsis) the parent BFC reissues a layout with no clamping.
@@ -314,35 +387,40 @@ static std::optional<FloatRect> trailingEllipsisVisualRectAfterTruncation(LineEn
 
     ASSERT(displayBoxes.front().isRootInlineBox());
     auto& rootInlineBox = displayBoxes.front();
-    CheckedRef rootStyle = rootInlineBox.style();
+    // The block ellipsis is not a part of ::first-line. EllipsisBoxPainter uses the same style.
+    auto isBlockEllipsis = lineEndingTruncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection;
+    CheckedRef rootStyle = isBlockEllipsis ? rootInlineBox.layoutBox().style() : rootInlineBox.style();
     auto ellipsisWidth = std::max(0.f, rootStyle->fontCascade().width(ellipsisText));
 
     auto contentNeedsTruncation = [&] {
         switch (lineEndingTruncationPolicy) {
         case LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection:
-            ASSERT(displayLine.contentLogicalWidth() > displayLine.lineBoxLogicalRect().width());
+            ASSERT(inlineContentOverflows());
             return true;
         case LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection:
-            return displayLine.contentLogicalLeft() + displayLine.contentLogicalWidth() + ellipsisWidth > displayLine.lineBoxLogicalRect().maxX();
+            return displayLine.contentLogicalLeft() + displayLine.contentLogicalWidth() + InlineFormattingUtils::blockEllipsisWidth(AtomString { ellipsisText }, rootStyle.get()) - displayLine.lineBoxLogicalRect().maxX() > LayoutUnit::epsilon();
         default:
             ASSERT_NOT_REACHED();
             return false;
         }
     };
 
+    // With "unicode-bidi: plaintext" the content of the line decides on its direction.
+    auto isLeftToRightDirection = displayLine.isLeftToRightInlineDirection();
+    auto isHorizontal = rootStyle->writingMode().isHorizontal();
     auto ellipsisStart = 0.f;
     if (!contentNeedsTruncation()) {
         // The content does not overflow the line box. The ellipsis is supposed to be either visually trailing or leading depending on the inline direction.
         if (displayBoxes.size() > 1)
-            ellipsisStart = rootStyle->writingMode().isBidiLTR() ? displayBoxes.back().right() : displayBoxes[1].left() - ellipsisWidth;
+            ellipsisStart = isLeftToRightDirection ? displayBoxes.back().right() : displayBoxes[1].left() - ellipsisWidth;
         else {
             // All we have is the root inline box.
-            ellipsisStart = rootInlineBox.left();
+            ellipsisStart = isLeftToRightDirection ? rootInlineBox.left() : rootInlineBox.right() - ellipsisWidth;
         }
     } else {
         auto lineBoxVisualLeft = rootStyle->writingMode().isHorizontal() ? displayLine.left() : displayLine.top();
         auto lineBoxVisualRight = std::max(rootStyle->writingMode().isHorizontal() ? displayLine.right() : displayLine.bottom(), lineBoxVisualLeft);
-        ellipsisStart = truncateOverflowingDisplayBoxes(displayBoxes, 0, displayBoxes.size() - 1, lineBoxVisualLeft, lineBoxVisualRight, ellipsisWidth, rootStyle, lineEndingTruncationPolicy);
+        ellipsisStart = truncateOverflowingDisplayBoxes(displayBoxes, 0, displayBoxes.size() - 1, lineBoxVisualLeft, lineBoxVisualRight, ellipsisWidth, isHorizontal, isLeftToRightDirection, lineEndingTruncationPolicy, isLegacyLineClamp);
     }
 
     if (rootStyle->writingMode().isHorizontal())
@@ -375,7 +453,6 @@ static inline void makeRoomForLinkBoxOnClampedLineIfNeeded(auto& content, auto c
     auto ellipsisBoxRect = content.lineEllipsis(clampedLineIndex)->visualRect;
     if (ellipsisBoxRect.maxX() + linkContentWidth <= clampedLine.right())
         return;
-    CheckedRef rootStyle = displayBoxes[0].layoutBox().style();
     auto startIndex = [&]() -> size_t {
         ASSERT(insertionPosition);
         for (size_t index = insertionPosition - 1; index--;) {
@@ -388,7 +465,7 @@ static inline void makeRoomForLinkBoxOnClampedLineIfNeeded(auto& content, auto c
     };
     auto endIndex = insertionPosition - 1;
     auto ellispsisPosition = clampedLine.right() - linkContentWidth - legacyMatchingLinkBoxOffset;
-    auto ellipsisStart = truncateOverflowingDisplayBoxes(displayBoxes, startIndex(), endIndex, clampedLine.left(), ellispsisPosition, ellipsisBoxRect.width(), rootStyle, LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection);
+    auto ellipsisStart = truncateOverflowingDisplayBoxes(displayBoxes, startIndex(), endIndex, clampedLine.left(), ellispsisPosition, ellipsisBoxRect.width(), clampedLine.isHorizontal(), clampedLine.isLeftToRightInlineDirection(), LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection, true);
     ellipsisBoxRect.setX(ellipsisStart);
 
     content.setLineEllipsis(clampedLineIndex, { InlineDisplay::Line::Ellipsis::Type::Block,
@@ -492,43 +569,39 @@ std::optional<InlineDisplay::Line::Ellipsis> InlineDisplayLineBuilder::applyElli
     if (truncationPolicy == LineEndingTruncationPolicy::NoTruncation || !displayBoxes.size())
         return { };
 
-    auto ellipsisText = [&] -> AtomString {
-        if (truncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection) {
-            return WTF::switchOn(displayBoxes[0].layoutBox().style().textOverflow(),
-                [&](const CSS::Keyword::Clip&) -> AtomString {
-                    return nullAtom();
-                },
-                [&](const CSS::Keyword::Ellipsis&) -> AtomString {
-                    return TextUtil::ellipsisTextInInlineDirection(displayLine.isHorizontal());
-                },
-                [&](const Style::String& string) -> AtomString {
-                    // https://drafts.csswg.org/css-overflow-4/#overflow-string
-                    return TextUtil::ellipsisStringWithCollapsedForcedLineBreaks(string.value);
-                }
-            );
-        }
-        if (isLegacyLineClamp) {
-            // Legacy line clamp always uses ...
-            return TextUtil::ellipsisTextInInlineDirection(displayLine.isHorizontal());
-        }
-        return WTF::switchOn(displayBoxes[0].layoutBox().style().blockEllipsis(),
-            [&](const CSS::Keyword::NoEllipsis&) -> AtomString {
+    CheckedRef rootStyle = displayBoxes[0].layoutBox().style();
+    auto textOverflowMarker = [&] {
+        return WTF::switchOn(rootStyle->textOverflow(),
+            [&](const CSS::Keyword::Clip&) -> AtomString {
                 return nullAtom();
             },
             [&](const CSS::Keyword::Ellipsis&) -> AtomString {
                 return TextUtil::ellipsisTextInInlineDirection(displayLine.isHorizontal());
             },
             [&](const Style::String& string) -> AtomString {
-                // https://drafts.csswg.org/css-overflow-4/#valdef-block-ellipsis-string
+                // https://drafts.csswg.org/css-overflow-4/#overflow-string
                 return TextUtil::ellipsisStringWithCollapsedForcedLineBreaks(string.value);
             }
         );
+    };
+
+    auto ellipsisText = [&] -> AtomString {
+        if (truncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInInlineDirection)
+            return textOverflowMarker();
+        return InlineFormattingUtils::blockEllipsisText(rootStyle.get(), displayLine.isHorizontal(), isLegacyLineClamp);
     }();
 
     if (ellipsisText.isEmpty())
         return { };
 
-    auto ellipsisRect = trailingEllipsisVisualRectAfterTruncation(truncationPolicy, ellipsisText, displayLine, displayBoxes);
+    auto textOverflowApplies = rootStyle->overflowX() != Overflow::Visible && !rootStyle->textOverflow().isClip();
+    if (truncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection && !isLegacyLineClamp && textOverflowApplies) {
+        auto lineBoxWidth = displayLine.lineBoxLogicalRect().width();
+        if (InlineFormattingUtils::blockEllipsisWidth(ellipsisText, rootStyle.get()) - lineBoxWidth > LayoutUnit::epsilon())
+            ellipsisText = truncateBlockEllipsis(ellipsisText, textOverflowMarker(), rootStyle->fontCascade(), lineBoxWidth, displayLine.isLeftToRightInlineDirection());
+    }
+
+    auto ellipsisRect = trailingEllipsisVisualRectAfterTruncation(truncationPolicy, ellipsisText, displayLine, displayBoxes, isLegacyLineClamp);
     if (!ellipsisRect)
         return { };
 
