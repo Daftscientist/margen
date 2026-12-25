@@ -1,7 +1,6 @@
 wpt-reftest	css/css-counter-styles/cjk-ideographic/counter-cjk-ideographic-extended-range.optional.html
 wpt-reftest	css/css-counter-styles/counter-style-at-rule/descriptor-calc.html
 wpt-reftest	css/css-counter-styles/counter-style-at-rule/disclosure-styles.html
-wpt-reftest	css/css-counter-styles/counter-suffix.html
 wpt-reftest	css/css-counter-styles/hebrew/counter-hebrew-nested.html
 wpt-reftest	css/css-counter-styles/japanese-formal/counter-japanese-formal-extended-range.optional.html
 wpt-reftest	css/css-counter-styles/japanese-formal/counter-japanese-formal-extended.html
@@ -13,8 +12,6 @@ wpt-reftest	css/css-counter-styles/korean-hanja-formal/counter-korean-hanja-form
 wpt-reftest	css/css-counter-styles/korean-hanja-formal/counter-korean-hanja-formal-extended.html
 wpt-reftest	css/css-counter-styles/korean-hanja-informal/counter-korean-hanja-informal-extended-range.optional.html
 wpt-reftest	css/css-counter-styles/korean-hanja-informal/counter-korean-hanja-informal-extended.html
-wpt-reftest	css/css-counter-styles/lower-greek/css3-counter-styles-028.html
-wpt-reftest	css/css-counter-styles/lower-roman/css3-counter-styles-020.html
 wpt-reftest	css/css-counter-styles/simp-chinese-formal/counter-simp-chinese-formal-extended-range.optional.html
 wpt-reftest	css/css-counter-styles/simp-chinese-formal/counter-simp-chinese-formal.html
 wpt-reftest	css/css-counter-styles/simp-chinese-informal/counter-simp-chinese-informal-extended-range.optional.html
@@ -25,4 +22,3 @@ wpt-reftest	css/css-counter-styles/trad-chinese-formal/counter-trad-chinese-form
 wpt-reftest	css/css-counter-styles/trad-chinese-formal/counter-trad-chinese-formal.html
 wpt-reftest	css/css-counter-styles/trad-chinese-informal/counter-trad-chinese-informal-extended-range.optional.html
 wpt-reftest	css/css-counter-styles/trad-chinese-informal/counter-trad-chinese-informal.html
-wpt-reftest	css/css-counter-styles/upper-roman/css3-counter-styles-024.html

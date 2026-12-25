@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 16 (16 WPT reftests); the list is [tests/wpt-ref-subpixel-text-offset.txt](tests/wpt-ref-subpixel-text-offset.txt) |
+| Tests in this group | 21 (21 WPT reftests); the list is [tests/wpt-ref-subpixel-text-offset.txt](tests/wpt-ref-subpixel-text-offset.txt) |
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `textshape` |
 | Effort estimate | 2.5 days |
@@ -35,6 +35,8 @@ Done on 2026-12-22 (package `gap-inline-floats`): 0 of 14 pass. The first guess 
 | `inline-block-baseline-003` to `-006` | The tests ask for a baseline at the higher of the bottom margin edge and the last line when `overflow` is not `visible`. WebKit follows the text of CSS 2.2, which gives the bottom margin edge (`shouldUseMarginBoxAsBaseline` in `webkit/Source/WebCore/layout/integration/LayoutIntegrationBoxGeometryUpdater.cpp`), so "words" sits higher. | Fails, also in WebKit trunk. Kept as WebKit has it. |
 
 Five tests of other groups have the same cause and are in the list since 2026-12-23 (`gap-layout-f`): `position-sticky-table-pixel-rounding`, `css-box-justify-content`, `fieldset-baseline-alignment`, `flexbox-baseline-align-self-baseline-horiz-001` and `grid-baseline-align-cycles-001`. Their boxes are in the same places as in the reference.
+
+Five more are in the list since 2026-12-24 (`gap-css-f`): `counter-suffix`, `css3-counter-styles-020`, `-024` and `-028`, and `contain-layout-baseline-006`. Their render trees have every box and every text run in the same place as the reference. What is one text in the reference is two or three in the test: a list marker and its item, or the parts around a contained box.
 
 ### Done when
 

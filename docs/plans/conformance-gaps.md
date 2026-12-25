@@ -148,12 +148,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 119 | [Two tests that a render tree dump of WebKit contradicts](gaps/wpt-against-render-tree-dumps.md) (opened 2026-12-22) | 2 |  | 2 |  | 0.5 | 4.0 | layout | - | checked |
 | 120 | [flex-wrap: balance and flex-line-count](gaps/css-flex-wrap-balance.md) (opened 2026-12-22) | 29 |  | 29 |  | 4 | 7.2 | style | cssparse, svgdom, boxlayout | checked |
 | 121 | [Static position in text that runs in the other direction](gaps/css-position-static-position-rtl.md) **(done: 19 of 19 pass)** (opened 2026-12-22) | 19 |  | 19 |  | 3 | 6.3 | layout | boxlayout, rendertree | checked |
-| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) **(done: 10 of 10 pass)** (opened 2026-12-22) | 10 |  | 10 |  | 3 | 3.3 | layout | rendertree | checked |
+| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) **(10 of 11 pass)** (opened 2026-12-22) | 11 |  | 11 |  | 3 | 3.7 | layout | rendertree | checked |
 | 123 | [Relative positioning of table rows with a percentage](gaps/css-position-relative-table-parts.md) **(done: 3 of 3 pass)** (opened 2026-12-22) | 3 |  | 3 |  | 1 | 3.0 | layout | rendertree | checked |
 | 124 | [Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers](gaps/css-position-other.md) **(done: 4 of 5 pass, 1 moved)** (opened 2026-12-22) | 5 |  | 5 |  | 3 | 1.7 | layout | rendertree, boxpaint | checked |
 
 | 121 | [Static position in text that runs in the other direction](gaps/css-position-static-position-rtl.md) (opened 2026-12-22) | 19 |  | 19 |  | 3 | 6.3 | layout | boxlayout, rendertree | checked |
-| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) (opened 2026-12-22) | 11 |  | 11 |  | 3 | 3.7 | layout | rendertree | checked |
 | 123 | [Relative positioning of table rows with a percentage](gaps/css-position-relative-table-parts.md) (opened 2026-12-22) | 3 |  | 3 |  | 1 | 3.0 | layout | rendertree | checked |
 | 124 | [Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers](gaps/css-position-other.md) (opened 2026-12-22) | 5 |  | 5 |  | 3 | 1.7 | layout | rendertree, boxpaint | checked |
 | 125 | [Tables: background images of rows and columns behind cells that span](gaps/css-tables-track-backgrounds.md) (opened 2026-12-22) | 4 |  | 4 |  | 2 | 2.0 | paint | boxpaint | checked |
@@ -1000,7 +999,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 44. Text after an inline-block or float is offset by a fraction of a pixel
 
-- **Tests:** 14 (14 WPT reftests) at the start. The list holds 16: the 11 that still fail, and 5 with the same cause from groups 110, 118 and 124 (`gap-layout-f`, 2026-12-23). List: [gaps/tests/wpt-ref-subpixel-text-offset.txt](gaps/tests/wpt-ref-subpixel-text-offset.txt).
+- **Tests:** 14 (14 WPT reftests) at the start. The list holds 21: the 11 that still fail, 5 with the same cause from groups 110, 118 and 124 (`gap-layout-f`, 2026-12-23), and 5 from groups 177 and 204 of the [web-platform-tests plan](wpt-coverage.md) (`gap-css-f`, 2026-12-24). List: [gaps/tests/wpt-ref-subpixel-text-offset.txt](gaps/tests/wpt-ref-subpixel-text-offset.txt).
 - **Examples:**
   - WPT reftest: `css/CSS2/box-display/display-008.xht`
   - WPT reftest: `css/CSS2/linebox/vertical-align-super-001.xht`
@@ -2040,10 +2039,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 
 ### 122. Absolute positioning in an inline box that is split over lines
 
-- **Tests:** 10 (10 WPT reftests). List: [gaps/tests/css-position-inline-containing-block.txt](gaps/tests/css-position-inline-containing-block.txt). Opened 2026-12-22 by `gap-flex-table-columns`.
-- **Status:** 10 of 10 pass (`gap-layout-f`, 2026-12-23).
-
 - **Tests:** 11 (11 WPT reftests). List: [gaps/tests/css-position-inline-containing-block.txt](gaps/tests/css-position-inline-containing-block.txt). Opened 2026-12-22 by `gap-flex-table-columns`; one test added by `gap-paint-2`.
+- **Status:** 10 of 11 pass (`gap-layout-f`, 2026-12-23).
 - **Examples:**
   - WPT reftest: `css/css-position/position-absolute-in-inline-005.html`
   - WPT reftest: `css/css-position/position-absolute-in-inline-006.html`

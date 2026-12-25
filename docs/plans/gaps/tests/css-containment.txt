@@ -1,4 +1,3 @@
-wpt-reftest	css/css-contain/contain-layout-baseline-006.html
 wpt-reftest	css/css-contain/contain-layout-select-001.tentative.html
 wpt-reftest	css/css-contain/contain-size-flexbox-002.html
 wpt-reftest	css/css-contain/contain-size-scrollbars-003.html

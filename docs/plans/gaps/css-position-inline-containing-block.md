@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 11 (11 WPT reftests); the list is [tests/css-position-inline-containing-block.txt](tests/css-position-inline-containing-block.txt) |
+| Tests in this group | 11 (11 WPT reftests); 1 left in [tests/css-position-inline-containing-block.txt](tests/css-position-inline-containing-block.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree` |
 | Effort estimate | 3 days |

@@ -1,11 +1,1 @@
-wpt-reftest	css/css-position/position-absolute-in-inline-005.html
-wpt-reftest	css/css-position/position-absolute-in-inline-006.html
-wpt-reftest	css/css-position/position-absolute-in-inline-007a.html
-wpt-reftest	css/css-position/position-absolute-in-inline-007b.html
-wpt-reftest	css/css-position/position-absolute-in-inline-008a.html
-wpt-reftest	css/css-position/position-absolute-in-inline-008b.html
-wpt-reftest	css/css-position/position-absolute-in-inline-009.html
-wpt-reftest	css/css-position/position-absolute-in-inline-010.html
-wpt-reftest	css/css-position/position-absolute-in-inline-011.html
-wpt-reftest	css/css-position/position-absolute-in-inline-012.html
 wpt-reftest	css/filter-effects/filtered-inline-is-container-with-block-content.html
