@@ -962,7 +962,10 @@ forms/customizable-combobox/customizable-combobox-pointer-behavior.tentative.htm
 forms/customizable-combobox/customizable-combobox-popover-exception.tentative.html	0/1	gsHg
 forms/customizable-combobox/datalist-popover.tentative.html	0/1	EGF9
 forms/form-control-infrastructure/association.window.js	1/1	NelB
-forms/form-control-infrastructure/form-named-items-non-descendant.html	0/4	5NZHNFlQnUlVyLzJ
+forms/form-control-infrastructure/form-named-items-non-descendant.html	1/4	nUlV
+	F	Elements the parser asso…ter a lookup~5NZH
+	F	Inserting an input assoc… named items~yLzJ
+	F	Renaming an img associat… named items~NFlQ
 forms/form-control-infrastructure/form.html	16/17	1-WC1v5v7CP_8ZeaA3ZDAWNVQNE-ShQpX08sZqcw_eWPiEV9jrd7lkucmGUvu-q1
 	F	object.form
 forms/form-control-infrastructure/form_attribute.html	86/100	
@@ -1338,21 +1341,9 @@ forms/the-input-element/checkbox-defaultIndeterminate.tentative.html	3/21	L41JZV
 forms/the-input-element/checkbox.html	6/6	6zQLKKIfK_JkRIsRrL-DzNT-
 forms/the-input-element/checked.xhtml	1/1	5Fhi
 forms/the-input-element/clone.html	19/19	-8Y52GBy45JD4CYJ6ktr8_IqGQ6DHXyzLmeMNxIFS881XMEG_waueoxxgUMglJMWsrrltUqZzkd2
-forms/the-input-element/color-attributes.window.js	0/2	ZYHo_bNH
-forms/the-input-element/color.html	15/27	0REm29pu5IEb9we2EFENH56_HOXkLKOtVsgJaj25dq-iiFh4kJwskbsXzXCK
-	F	System colors are parsed
-	F	Valid color: color(display-p3 .5 0 0)
-	F	Valid color: color(display-p3 1 0 0)
-	F	Valid color: hsl(150deg 100 53.5)
-	F	Valid color: keyword bisque
-	F	Valid color: keyword crimson
-	F	Valid color: leading space
-	F	Valid color: leading+trailing spaces
-	F	Valid color: rgb(1,1,1)
-	F	Valid color: rgb(1,1,1,1)
-	F	Valid color: trailing space
-	F	Valid simple color: 4 characters long
-forms/the-input-element/color.window.js	0/196	
+forms/the-input-element/color-attributes.window.js	2/2	ZYHo_bNH
+forms/the-input-element/color.html	27/27	0REm29pu2aGl4-a75IEb9we2CB3-EFENEXOGH56_HOXkKCu2KKEbLKOtPMazVsgJaj25dq-ih7ePiFh4iQKPkJwskbsXl9Y7ufm4yVDNzXCK
+forms/the-input-element/color.window.js	196/196	
 	+	-5uuSatTeKk7q
 	+	0CmSlXu
 	+	14uVpGT
@@ -1561,9 +1552,9 @@ forms/the-input-element/input-valueasdate.html	4/30	7f2aDoyfFLx2k4gl
 	F	valueAsDate setter on ty…0:00.000Z"))~ugX1
 	F	valueAsDate setter on ty…0:00.000Z"))~vnZw
 forms/the-input-element/input-valueasnumber-invalidstateerr.html	1/1	hYRR
-forms/the-input-element/input-valueasnumber-nan.html	0/1	wuq9
+forms/the-input-element/input-valueasnumber-nan.html	1/1	wuq9
 forms/the-input-element/input-valueasnumber-stepping.html	7/7	Jsg1YNBrasznkruFs7vBwUgSwdFJ
-forms/the-input-element/input-valueasnumber-typeerror.html	0/4	0TZH0Z1lhGZZxAV1
+forms/the-input-element/input-valueasnumber-typeerror.html	4/4	0TZH0Z1lhGZZxAV1
 forms/the-input-element/input-valueasnumber.html	64/64	-44W-4jk0A-H15AO1fEs1qg62mIa37JM3Pfs5DdM6aOD7EuD7eMf9Wx09kLqAE3lB8MyBTHwBqJdJ4vFJGt1KT3uL-pALhE_MM7XO2EhOz9fQs8JTJ3bUYFAV8qWVeg1WekiWug3Wx7E_Nmp_VRu_r_K_ykcb-1PbBvrblsbboMvdfrgdnVZdsfxeHcredR5g7-bh-fhi4bEimKKmM0AoGPXpJ8frAPStawiuHQavTX_w0DiwlCHxIt7xdaeyaLU
 forms/the-input-element/input-whitespace.html	0/1	H_wL
 forms/the-input-element/input-width.html	1/1	hYRR
@@ -1739,7 +1730,7 @@ forms/the-input-element/type-change-state.html	380/380
 	+	xNy1Oi_StYaoyefTxAnyec
 	+	yE9hXaDa6Oeg1nh6sq-wns
 	+	z-cLEN6EyubDki6iizhsn-
-forms/the-input-element/type-change-text-to-file-to-text.html	0/3	DP2Je8KBosfT
+forms/the-input-element/type-change-text-to-file-to-text.html	3/3	DP2Je8KBosfT
 forms/the-input-element/url.html	4/4	3FwHPcELTr84aIG3
 forms/the-input-element/valueMode-weekmonth.html	4/4	34J17vj59wOsMpFk
 forms/the-input-element/valueMode.html	40/40	14_05oIa6U9i6aKs7OsSAgeKFGN8FZamGR-lHVJeHi6UKmlwMg_mNIcrRXWgRi3mSEvoSr6yU1cGVEZseNEEgBY9ggPHh2kRhLCwiNUAjIcNjPoAk4vqlF_qmb96mn4Nnkw1oh3zq-a1t-uZtlpByNe9ywuCzL-p
@@ -1955,10 +1946,8 @@ forms/the-select-element/select-add-optgroup.html	1/1	J4P3
 forms/the-select-element/select-add.html	1/2	GTeS
 	F	test that HTMLSelectElem…tion element~uHxC
 forms/the-select-element/select-ancestor-subtree-removal.html	3/3	0hBn8QOXGPHd
-forms/the-select-element/select-ask-for-reset.html	3/4	Mxate8S5wZ8v
-	F	change selectedness of o…on multiple.~QAPM
-forms/the-select-element/select-attribute-change-reset.html	7/8	9pFVT6os_B7jbPhjk1Z4lH1-rlia
-	F	Removing an optgroup's d…n inside it.~elTl
+forms/the-select-element/select-ask-for-reset.html	4/4	MxatQAPMe8S5wZ8v
+forms/the-select-element/select-attribute-change-reset.html	8/8	9pFVT6os_B7jbPhjelTlk1Z4lH1-rlia
 forms/the-select-element/select-clear-reappend.tentative.html	1/1	z3Bx
 forms/the-select-element/select-click-does-not-open-picker.html	0/1	MUXO
 forms/the-select-element/select-csp-style-src-attr.html	0/1	OgpF

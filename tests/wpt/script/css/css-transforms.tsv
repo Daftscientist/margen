@@ -212,7 +212,7 @@ animation/perspective-origin-interpolation.html	72/120
 	F	Web Animations: property….5px 23.5px]~h_qV
 	F	Web Animations: property….5px 26.5px]~DpbV
 	F	Web Animations: property….5px 26.5px]~ONce
-animation/rotate-composition.html	120/132	
+animation/rotate-composition.html	124/132	
 	+	-QBH
 	+	0HQR
 	+	1I4XVxe
@@ -236,6 +236,7 @@ animation/rotate-composition.html	120/132
 	+	M6tvai-
 	+	NJoklYlpily9u
 	+	O3s8pcjsgN
+	+	P7az
 	+	QFbn
 	+	S24QZbxsER
 	+	Tuo3
@@ -250,8 +251,8 @@ animation/rotate-composition.html	120/132
 	+	bEQBFAFXA4ZHqdj5s9r
 	+	dQSgfUe
 	+	eFyaGmo
-	+	fUfFwSV
-	+	gRwZkagm2M
+	+	fTUVUfFwSV
+	+	g4LrRwZkagm2M
 	+	hINZ
 	+	iyV5
 	+	j987jmk
@@ -267,18 +268,14 @@ animation/rotate-composition.html	120/132
 	+	tbcF
 	+	umOPrV8wwlzGa
 	+	v7GF7K4VolubU
-	+	wbEofid
+	+	wYHPbEofid
 	+	xYvR
 	+	yp9O
 	+	z88sn5WovhxcT
-	F	Compositing CSS Animatio…-1 0 100deg]~P7az
-	F	Compositing CSS Animatio…-1 0 100deg]~g4Lr
 	F	Compositing CSS Animatio…1 208.96deg]~PsgK
 	F	Compositing CSS Animatio…4 124.97deg]~EK8f
 	F	Compositing CSS Animatio…e [y 200deg]~1pdR
 	F	Compositing CSS Animatio…e [y 200deg]~k1yy
-	F	Compositing Web Animatio…-1 0 100deg]~fTUV
-	F	Compositing Web Animatio…-1 0 100deg]~wYHP
 	F	Compositing Web Animatio…1 208.96deg]~aQC6
 	F	Compositing Web Animatio…4 124.97deg]~Uuz6
 	F	Compositing Web Animatio…e [y 200deg]~APIK
@@ -1982,21 +1979,9 @@ parsing/perspective-origin-computed.html	0/21	-nHg2Yvi7Ih0A0JgA6hIDl5cEwkvHJoUK0
 parsing/perspective-origin-invalid.html	12/12	5Fd2NJKtRC6LSXnn_Kt0_dT4d7MTs3MnupBBuy7ovJXgwysh
 parsing/perspective-origin-valid.html	18/18	1aME27i664o47tYN9jxmBK-1GGhvGLGkIIFNIL7VIfW9Lj3JLsXXMRYgTRWaYb8gkRjFpjen
 parsing/perspective-valid.html	9/9	1gFv5wwbTuFZW66ScO4Gcd-4endQuEvcvTce
-parsing/rotate-parsing-computed.html	17/23	14s618UM4Haj9Zrs9bUTAz8jEsghKk-hS4OWZu0ac3GUfI02gUyhjowpqJMcrClau4c0
-	F	Property rotate value '-0.5 0 0 400grad'
-	F	Property rotate value '-1 0 0 400grad'
-	F	Property rotate value '0 -0.5 0 400grad'
-	F	Property rotate value '0 -1 0 400grad'
-	F	Property rotate value '0 0 -0.5 400grad'
-	F	Property rotate value '0 0 -1 400grad'
+parsing/rotate-parsing-computed.html	23/23	-RBS14s618UM4Haj8xTF9Zrs9bUT9jHIAz8jEsghK0xhKk-hS4OWZu0a_m3Ec3GUfI02gUyhjowpjqfgqJMcrClau4c0
 parsing/rotate-parsing-invalid.html	9/9	0GurEJTDMho4SkGJU67NUkcuaLJkkKjayzI6
-parsing/rotate-parsing-valid.html	17/23	-yR23acX6y739PQSDgqpMN33OgQTSsuaUZ9vWXAL_TF4_cA0aDm_d190dY8mpqJXsDgA
-	F	e.style['rotate'] = "-0.…operty value~UB7N
-	F	e.style['rotate'] = "-1 …operty value~aVTw
-	F	e.style['rotate'] = "0 -…operty value~NfLx
-	F	e.style['rotate'] = "0 -…operty value~o5_1
-	F	e.style['rotate'] = "0 0…operty value~9gak
-	F	e.style['rotate'] = "0 0…operty value~I0ZG
+parsing/rotate-parsing-valid.html	23/23	-yR23acX6y739PQS9gakDgqpI0ZGMN33NfLxOgQTSsuaUB7NUZ9vWXAL_TF4_cA0aDm_aVTwd190dY8mo5_1pqJXsDgA
 parsing/scale-parsing-computed.html	38/38	-VT82kNg2kra3K2J3oNr8d-x8lI3CuM9DgjjFhwgJ-guKTM-KgALKvAqMeYSNdDmW8__YzX0ayPDb_JDc2dDe9oGgtn0h5xbhi85htgqigmEkJNskrpunY1Zq2nDsXXotHxltUFktoQ5uv1LvJYEzulX
 parsing/scale-parsing-invalid.html	8/8	4lbn5cQHWD33Z_kKcqD0dJ6Zlw_Ct5VG
 parsing/scale-parsing-valid.html	32/32	-n5n03cV1cQZ5CK65cVD8IZ7GdoeNleNRI2PSx4mWkd7Wr2eXi3gYkrZc_EvceFddPrMe-LWfBomfJzNfOEth0hbiHYYkhBZmHTQnemwo-rOoENmpOH2qCdsrQVfzbxY

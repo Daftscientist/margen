@@ -18,15 +18,8 @@ CSSGroupingRule-insertRule-computed.html	1/1	1XQm
 CSSGroupingRule-insertRule.html	7/7	6ZDe6_VgSb9xWS54_c6_a2ZRqHh4
 CSSImportRule-insertRule-styleSheet-parentStyleSheet.html	0/1	FK5o
 CSSImportRule-media-identity.html	0/1	8G2c
-CSSKeyframeRule-keyText-edge-cases.html	12/14	75qLJ0bOLnTiRxtyYKw1ZIiFaQCDh-a1ngwfwhAyy-j5zQ-z
-	F	setter accepts and norma…ase From, TO~AzOy
-	F	setter trims whitespace …ed selectors~GmMH
-CSSKeyframeRule-keyText.html	6/11	0BK-AFq6hs3Ttrc1w5_CyIf3
-	F	getter normalizes comma-…ed selectors~gUXF
-	F	setter accepts comma-separated percentages
-	F	setter normalizes comma-separated from/to
-	F	setter throws SyntaxError for empty string
-	F	setter throws SyntaxErro…lid selector~P2Cw
+CSSKeyframeRule-keyText-edge-cases.html	14/14	75qLAzOyGmMHJ0bOLnTiRxtyYKw1ZIiFaQCDh-a1ngwfwhAyy-j5zQ-z
+CSSKeyframeRule-keyText.html	11/11	0BK-2EuaAFq6CPJ3P2CwgUXFhs3Tq6HVtrc1w5_CyIf3
 CSSKeyframeRule.html	2/2	9ytrwHeA
 CSSKeyframesRule-appendRule-invalid.html	4/4	KynmNZi_j6SzzGlY
 CSSKeyframesRule-appendRule-multiple.html	2/2	7f4Fa7vu
@@ -34,7 +27,8 @@ CSSKeyframesRule-deleteRule-detach.html	2/2	7opzeY8r
 CSSKeyframesRule-indexed-getter.html	4/6	9fcpTT7PuC7fxZtl
 	F	indexed getter returns the last rule
 	F	indexed getter returns t… given index~uOJi
-CSSKeyframesRule.html	0/3	AUPeifgCs7Aq
+CSSKeyframesRule.html	2/3	AUPes7Aq
+	F	indexed getter, length
 CSSNamespaceRule.html	1/1	YFp9
 CSSRule-type.html	14/14	2kE44-e86tk0Kn_vW87xYkDMZrymgDyJlgJAmLISncJVtPINvKkSxxyy
 CSSRuleList.html	1/1	G5zh
@@ -230,23 +224,7 @@ cssom-cssstyledeclaration-set.html	1/1	MNS4
 cssom-fontfacerule-constructors.html	2/2	EYMiOXTx
 cssom-fontfacerule.html	0/1	0jhg
 cssom-getPropertyValue-common-checks.html	11/11	7_w4CcjrDB2XPGVgUwX4ZS_FbtNgca6BfDNAgaXNyFmN
-cssom-pagerule.html	6/22	Gu3yO9BtUOg8XqHJdUtHmSne
-	F	Cannot set cssText to in…lt @page { }~QSJm
-	F	Cannot set cssText to na…lt @page { }~AhX9
-	F	Cannot set cssText to tw…lt @page { }~3rfW
-	F	Cannot set selectorText … pseudo page~cyjI
-	F	Cannot set selectorText …pace between~Uu8D
-	F	Cannot set selectorText …pace between~lyrz
-	F	Set cssText to :left pseudo page
-	F	Set cssText to named pag… pseudo page~GuPI
-	F	Set cssText to named pag… pseudo page~Ykvk
-	F	Set cssText to named pag… pseudo page~_5hF
-	F	Set cssText to named pag…st in order.~9Lvt
-	F	Set selectorText to :left pseudo page
-	F	Set selectorText to name… pseudo page~TyIN
-	F	Set selectorText to name… pseudo page~VGCI
-	F	Set selectorText to name… pseudo page~_7Sz
-	F	Set selectorText to name…st in order.~6b80
+cssom-pagerule.html	22/22	3rfW6b809LvtAhX9Gu3yGuPIIU-LO9BtQSJmR_bBTyINUOg8Uu8DVGCIXqHJYkvk_5hF_7SzcyjIdUtHlyrzmSne
 cssom-ruleTypeAndOrder.html	7/7	HtZaZZ2GljNzmfYKnQVpob59uh_t
 cssom-setProperty-shorthand.html	76/76	
 	+	-Jc0TY1vrb
@@ -324,7 +302,7 @@ font-family-serialization-001.html	24/27	0H_c19xI1T938kjh9_MH9bVeCG0-ChBdD4i5Dqe
 	F	Serialization of <generic-family>
 	F	Serialization of NonGene…acSystemFont~etuK
 	F	Serialization of quoted "<generic-family>"
-font-shorthand-serialization.html	0/1	_tQY
+font-shorthand-serialization.html	1/1	_tQY
 font-variant-shorthand-serialization.html	7/7	-zuCCe7lHId7IARLeb7lgVS_qGcX
 functional-values-comma.html	7/7	70bu8qtQEvT0Ix81TDQAUY-_loNT
 getComputedStyle-animations-replaced-into-ib-split.html	0/1	EDC_
@@ -341,7 +319,7 @@ getComputedStyle-dynamic-subdoc.html	0/1	NCyb
 getComputedStyle-getter-v-properties.tentative.html	10/10	-oi23cYc3sDw7Ukr9chWTJafTxpVb7s3eV6jmjIy
 getComputedStyle-important.html	2/2	W1dyvC48
 getComputedStyle-inset-inline-containing-block-vertical.html	0/2	D48GjYD8
-getComputedStyle-insets-absolute-roundtrip.html	0/4	CtyWWIgHrMERzVXN
+getComputedStyle-insets-absolute-roundtrip.html	4/4	CtyWWIgHrMERzVXN
 getComputedStyle-insets-grid.html	0/5	g-nJn-iRpkhPsmR1wbQz
 getComputedStyle-insets-relpos-block-in-inline.html	0/4	JwQvKHIDNg-Evpt2
 getComputedStyle-insets-relpos-inline-002.html	0/4	JwQvKHIDNg-Evpt2
@@ -352,7 +330,7 @@ getComputedStyle-line-height.html	3/4	7d-BGNRog35H
 	F	line-height: 1
 getComputedStyle-live.html	1/1	LopO
 getComputedStyle-logical-enumeration.html	1/1	NLpb
-getComputedStyle-margins-roundtrip.html	0/4	9tx8RU6Du59Ou5nq
+getComputedStyle-margins-roundtrip.html	4/4	9tx8RU6Du59Ou5nq
 getComputedStyle-math-function-percentage.html	12/12	7qrjKG6WMbXtNv39OmjrPTDTcJZ1fJnSfZaFgXw9sZoLzjpa
 getComputedStyle-mutations.html	9/9	8I0OBuu3PYoJPyaXVJmy_yixqcFVwvoGxVFM
 getComputedStyle-page-rule.xhtml	1/1	wtz_
@@ -439,8 +417,7 @@ preferred-stylesheet-order.html	1/1	sjBj
 preferred-stylesheet-reversed-order.html	1/1	g_MS
 property-accessors.html	9/9	G0aOGPYlJaZjMTD5OJ1WVNXbms9fmuoMobv7
 resolved-border-width.html	0/2	b-nrqjoF
-rule-restrictions.html	1/2	2PdB
-	F	@page
+rule-restrictions.html	2/2	1zrr2PdB
 selectorSerialize.html	23/23	1Ewc1ob-3Abg6--C7e-sEGWDGDijHkddJc7TLyf9Q3WJRt3QT54VX3xhXLfNfVSUffEhn5JmnE1JoXj5tG_bycBpzy5E
 selectorText-modification-restyle-002.html	2/2	1IXh1k3C
 serialization-CSSDeclaration-with-important.html	4/4	0i4QZjTDuFfcvepi
@@ -523,20 +500,11 @@ serialize-values.html	687/697
 	F	baseline-source: inherit
 	F	baseline-source: last
 	F	outline-color: invert
-serialize-variable-reference-whitespace.html	2/8	CkWnixL_
-	F	Longhand set to a variab…) is trimmed~MAed
-	F	Longhand set to a variab…e is trimmed~2emC
-	F	Shorthand set to a varia…) is trimmed~4Sc-
-	F	Shorthand set to a varia…e is trimmed~D8TE
-	F	Whitespace inside a vari…is preserved~-8Ma
-	F	Whitespace other than sp… trimmed too~gdgU
+serialize-variable-reference-whitespace.html	8/8	-8Ma2emC4Sc-CkWnD8TEMAedgdgUixL_
 serialize-variable-reference.html	4/4	8SbvWtOLfGKak3NP
 serialize-whitespace.html	1/1	9DB0
 set-selector-text-attachment.html	1/1	Mlos
-setproperty-custom-property-override-important.html	2/5	kXLNsjBR
-	F	Inline style: setPropert…tom property~CyWT
-	F	Style rule: setProperty(…tom property~b3XV
-	F	setProperty() without pr… via cssText~KqZe
+setproperty-custom-property-override-important.html	5/5	CyWTKqZeb3XVkXLNsjBR
 setproperty-null-undefined.html	3/4	231O7mXoAajp
 	F	Verify that setting a CS…mpty string.~2YYu
 shadow-dom-style-sheet.html	3/3	4rZiE4VoGo7G
@@ -553,9 +521,7 @@ style-backgroundimage-lineargradient.html	1/1	fdBc
 style-border-shorthand-var.html	1/1	K43s
 style-color-values.html	6/6	N6WTaxsbdzQWhDvEpRcasrP4
 style-color.html	4/4	UTJJUylbVmEHZKgX
-style-cssText-mutations.html	2/4	KyLUnf8D
-	F	inline cssText reflects …replacements~P4MB
-	F	rule cssText reflects pr…replacements~5Rmv
+style-cssText-mutations.html	4/4	5RmvKyLUP4MBnf8D
 style-element-inline-important.html	1/1	z7bk
 style-element-insertion-removal-computed.html	2/2	gBk6x6mq
 style-font-shorthand.html	1/1	Qk8y

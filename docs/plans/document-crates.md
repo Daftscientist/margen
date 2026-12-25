@@ -47,10 +47,15 @@ The failing script tests of `dom/`, `domparsing/`, `html/syntax/`, `html/dom/`, 
 |---|---|---|---|
 | Colours: a missing component (`none`) is lost in relative colours, a powerless component is not made missing, `hsl()` and `hwb()` with `none` are written without `%` | about 640 | `cssparse`, `gfxtypes` | Fixed, with a change in `gfxtypes`. What is left is [group 417](gaps/script-css-parsing.md#417) |
 | `border-*-radius` shorthands for a side, `border-clip`, `box-shadow-*` longhands | about 200 | `cssparse`, `cssstyle` | Other owner: `cssstyle` and a painter; not in WebKit 2.54.3 ([group 415](gaps/script-css-parsing.md#415)) |
-| CSS Gaps (`column-rule`, `row-rule`) | about 900 | - | Other owner: the package `gap-decorations` |
+| CSS Gaps (`column-rule`, `row-rule`) | 1,392 | - | Other owner: the package `gap-decorations` ([group 414](gaps/script-css-parsing.md#414)) |
 | `color-layers()` | 170 | - | Other owner: the package `crate-settings` ([group 416](gaps/script-css-parsing.md#416)) |
 | Members that the C interface does not have | about 9,600 | - | Other owner: `margen-bindgen` (groups 304 and 321 to 324) |
 | Pages that need another file (character sets, links, frames) | about 60 | - | Other owner: the package `loader-2` ([group 410](gaps/script-css-parsing.md#410)) |
 | Values that need a laid out element | about 700 | - | Other owner: the package `window-treelayout` |
+
+| How values, rules, selectors and shorthands are written; `@page` descriptors; `.foo-*`; both axes of a position; numbers kept as floats | about 200 | `cssparse`, `domtree` | Fixed. What is left on purpose is [group 423](gaps/script-css-parsing.md#423) |
+| Form controls: a changed input type, `valueAsNumber`, options in groups, images of a form; `dir=auto` through slots | 14 | `domtree` | Fixed ([groups 300 and 305](gaps/script-dom-html.md#300)) |
+
+**Result.** 1,151 more script tests pass and none that passed fails (255,246 to 256,397 of 322,346). In the CSS directories above, the failures went from 3,787 to 2,970; in the DOM and HTML, those with a cause in the engine went from 108 to 9. Of the 1,151, about 620 are colours, most of which need the change in `gfxtypes`, and 208 are `<input type=color>`, which need a setting of the window.
 
 Every test of these directories that still fails is in a group with its cause: groups 300 to 346 for the [DOM and HTML](gaps/script-dom-html.md), groups 410 to 424 for [CSS syntax, the CSSOM and CSS parsing](gaps/script-css-parsing.md).

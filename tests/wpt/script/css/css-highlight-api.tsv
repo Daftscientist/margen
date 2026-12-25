@@ -25,10 +25,7 @@ highlight-opacity-computed.tentative.html	3/5	AshxTUGqqFkl
 	F	Omitted author opacity o…utes to auto~-bbZ
 highlight-priority.html	0/1	inok
 highlight-pseudo-computed.html	12/12	02nJ2GUCDKdYLUi7Uyz6c5pgefKkiOlvlRBRp9f1xQ7fzByc
-highlight-pseudo-parsing.html	13/16	0fDpAlhZB3H-EfKkFwGzGVHkTg-xUQ3JbCsgbOj7fk0qtJM0tr1j
-	F	"::highlight(\\*)" shoul…lid selector~PVMI
-	F	":root::highlight(\\*)" …lid selector~t_5L
-	F	"div::highlight(\\*)" sh…lid selector~GYur
+highlight-pseudo-parsing.html	16/16	0fDpAlhZB3H-EfKkFwGzGVHkGYurPVMITg-xUQ3JbCsgbOj7fk0qtJM0t_5Ltr1j
 range-index-parsing.tentative.html	7/10	ANUPFSUvFnTAM3J1Yni1fMvRzSCL
 	F	e.style['animation-delay…operty value~5cAD
 	F	e.style['animation-delay…operty value~My6L

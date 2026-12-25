@@ -189,26 +189,16 @@ child-indexed-pseudo-class.html	57/57	-HQU0dvA1Uv12dUL34PQ8C2n9aoOCOBBCwWVDVZxDe
 class-prefix-selector-has-invalidation.tentative.html	8/8	1TiZ1qxBQ6L5RuF7X5svfESBgKqfirG-
 class-prefix-selector-has-matching.tentative.html	8/8	4MNi7kNWB0KIEcGgLzKeiArRlGmznl-a
 class-prefix-selector-invalidation.tentative.html	3/3	YPl4wlL0yb5T
-class-prefix-selector-matching-quirks.tentative.html	4/5	10Jo7LkR8v5qEDYt
-	F	class="FOO-bar" does not…ever matches~Bp1a
-class-prefix-selector-matching.tentative.html	13/18	B6CwCjcAFy2ELqelNP-rPkazQwDRVsQY_WcChHpFhivclhc0nx-M
-	F	class="foo-" does not ma… the prefix)~4gMX
-	F	class="foo----qux" does …refix match)~yoiW
-	F	class="foo---baz" does n…", not "--")~KPQM
-	F	class="foo--bar" does no…-", not "-")~d8GR
-	F	class="foo-bar-" does no… the prefix)~Tl4Y
-class-prefix-selector-queryselector.tentative.html	4/6	CvEe_djhlHKCn-A6
-	F	querySelectorAll with a …n one branch~6Kgo
-	F	querySelectorAll(".foo-*…oobar, foo-)~Hqyb
+class-prefix-selector-matching-quirks.tentative.html	5/5	10Jo7LkR8v5qBp1aEDYt
+class-prefix-selector-matching.tentative.html	18/18	4gMXB6CwCjcAFy2EKPQMLqelNP-rPkazQwDRTl4YVsQY_WcCd8GRhHpFhivclhc0nx-MyoiW
+class-prefix-selector-queryselector.tentative.html	6/6	6KgoCvEeHqyb_djhlHKCn-A6
 class-selector-change.html	1/1	Xs_1
 class-selector-escape-exclamation.html	1/1	BM1k
 dir-pseudo-on-bdi-element.html	5/5	5t9pCJKzRAEfqHwTroS5
 dir-pseudo-on-input-element.html	20/20	6_SY93H_EwDrH7EgJJKiJOO3LQxCSah7Tm9xZBgFd6Eyj0iSk5gZlDS6nR84oZYWsKeUtNdfvIfFz0pL
 dir-selector-auto.html	22/22	1C1e3rOaB27dBWbGGEVgHzLKK7gDKORaUEC0Xv09bMIhdxmsen3WjhpYl5oApEN6peqRqfF3rQOGw1YVwfuvzK5V
 dir-selector-querySelector.html	4/4	Rc-3SmjNUqq5yqJu
-featureless-006.html	44/46	01dC0cvR6XBg7Wz98wu9DOQ2Fv2bFz7IG1vtHlXzIIJWJBBdK558L-xsL5exLvPvMv1dN9VpPrHsRY1RTjxgUKp4V-iWV7WmWJRO_8B8_Tyg_zYqaby8b4DybgSMcbeCcfP7jsHOlAx_mpzAo6lVr8oOtXWIuRC8vCihytD3z1uUzVod
-	F	:host:nth-child(1 of :ho… shadow host~v2M3
-	F	:not(:has(.nope):host) m… shadow host~z2j_
+featureless-006.html	46/46	01dC0cvR6XBg7Wz98wu9DOQ2Fv2bFz7IG1vtHlXzIIJWJBBdK558L-xsL5exLvPvMv1dN9VpPrHsRY1RTjxgUKp4V-iWV7WmWJRO_8B8_Tyg_zYqaby8b4DybgSMcbeCcfP7jsHOlAx_mpzAo6lVr8oOtXWIuRC8v2M3vCihytD3z1uUz2j_zVod
 featureless-007.html	24/24	3-un60Io7CfXBXEeEbiHHovDNO1cRBT-WMv1WtBpX89hbg0OdCpldGOsfVyglNZFlVkunxU8pta5sC1XvF8DvVlDvZ5VzeW9
 first-child.html	5/5	3O3Qkzg6mJf7pkf6yLfp
 first-of-type.html	9/9	6GEJAH2IQnbiRhKCTUFwaFQldtNKgVk5yLfp
@@ -353,15 +343,7 @@ focus-within-toplayer-001.html	1/3	YdgE
 	F	Focusing inside a modal … the dialog.~GLdH
 	F	With nested top layer el…er boundary.~-TD5
 focus-within.html	2/2	RIur_enp
-forgiving-selector-list-comma-in-block.html	11/19	1DjlBkkJI9miL356M7YvcZxofduRgtVQlKtGoEfDwM57
-	F	:is(:unknown-pseudo(.b, …ia matches()~0Bkj
-	F	:is(:unknown-pseudo(.b, …rySelector()~qFSm
-	F	:is(:unknown-pseudo(1, .…ia matches()~xVKr
-	F	:is(:unknown-pseudo(1, .…rySelector()~s5gA
-	F	:where(:unknown-pseudo(.…ia matches()~BagS
-	F	:where(:unknown-pseudo(.…rySelector()~Kr-T
-	F	:where(:unknown-pseudo(1…ia matches()~fijU
-	F	:where(:unknown-pseudo(1…rySelector()~owbz
+forgiving-selector-list-comma-in-block.html	19/19	0Bkj1DjlBagSBkkJI9miKr-TL356M7YvcZxofduRfijUgtVQlKtGoEfDowbzqFSms5gAwM57xVKr
 has-argument-with-explicit-scope.html	13/13	6-9BUoHUVoO8Ww_OZeHn_0pxgaO9jlXBloiEpbU0rsBXtfw7vFh0
 has-basic.html	18/18	0lW02xEs7Y108HmrC8swFsg7G_NiK-F3bE-rePImexOYgJQeh8gumxN_ovfHsXgjvEdZxYMM
 has-focus-display-change.html	0/1	0guO
@@ -1206,8 +1188,7 @@ scope-selector.html	3/3	4x8la9vnlHjD
 selector-after-font-family.html	1/1	Xuvc
 selector-placeholder-shown-emptify-placeholder.html	2/2	-JDs559G
 selector-specificity.html	4/4	0946B20MDjX2kYb5
-selectors-4/lang-singleton-subtag-matching.html	9/10	46-X6m_GBZ2gEeJYL_7RPyF1g_yZkIlEkcuC
-	F	:lang(fr) does not match…-char limit)~puam
+selectors-4/lang-singleton-subtag-matching.html	10/10	46-X6m_GBZ2gEeJYL_7RPyF1g_yZkIlEkcuCpuam
 selectors-attr-many-2.html	1/1	hpwe
 selectors-case-sensitive-001.html	1/3	m1FQ
 	F	CSS selector should matc…case element~94Z2

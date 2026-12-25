@@ -310,15 +310,15 @@ Together `gap-css-e` made 44 more web-platform-tests pass in the committed state
 The groups above are failures of the engine tests. Groups 300 to 346 are failures of the [script tests](../TESTING.md#running-a-page-under-bun): pages of JavaScript that Bun runs on Margen's window. They sort the largest cause, "The engine gave another answer than the test expects", for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/` into what has to change. [gaps/script-dom-html.md](gaps/script-dom-html.md) has the counts, the cause of each group and how to count again.
 
 <!-- script-groups:begin -->
-| Whose | Groups | Failed before | Tests failing |
-|---|---|---|---|
-| Engine | 300, 301, 302, 303, 305, 306 | 3,281 | 108 |
-| C interface | 304, 321, 322, 323, 324 | 178 | 170 |
-| Test layer | 310, 311, 312, 333 | 444 | 30 |
-| Left out on purpose | 330, 331, 334, 335, 336 | 2,234 | 2,202 |
-| Layout | 332 | 202 | 203 |
-| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,738 | 1,555 |
-| **All** | | **8,077** | **4,268** |
+| Whose | Groups | Tests failing |
+|---|---|---|
+| Engine | 300, 301, 302, 303, 305, 306 | 9 |
+| C interface | 304, 321, 322, 323, 324 | 192 |
+| Test layer | 310, 311, 312, 333 | 40 |
+| Left out on purpose | 330, 331, 334, 335, 336 | 2,224 |
+| Layout | 332 | 198 |
+| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,537 |
+| **All** | | **4,200** |
 <!-- script-groups:end -->
 
 ## Script tests of animations
@@ -328,18 +328,18 @@ Groups 380 to 395 do the same for the script tests of animations, transitions an
 <!-- script-groups-animations:begin -->
 | Whose | Groups | Tests failing |
 |---|---|---|
-| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 8,793 |
+| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 8,789 |
 | Switched off in WebKit | 395 | 154 |
 | Layout | 385, 386, 387 | 908 |
 | C interface | 388, 389 | 238 |
 | Engine | 390, 391, 392, 394 | 80 |
 | Left out on purpose | 393 | 9 |
-| **All** | | **10,182** |
+| **All** | | **10,178** |
 <!-- script-groups-animations:end -->
 
 ## Script tests of CSS syntax, the CSSOM and CSS parsing
 
-Groups 410 to 424 are the failing script tests of `css/css-syntax/`, `css/cssom/` and of every `parsing/` directory under `css/`: pages that ask the engine to read a value, a selector or a rule and to write it again. [gaps/script-css-parsing.md](gaps/script-css-parsing.md) has the counts, the cause of each group, whose it is, and how to count again. More than half of these tests are for properties that WebKit 2.54.3 does not have.
+Groups 410 to 424 are the failing script tests of `css/css-syntax/`, `css/cssom/` and of every `parsing/` directory under `css/`: pages that ask the engine to read a value, a selector or a rule and to write it again. [gaps/script-css-parsing.md](gaps/script-css-parsing.md) has the counts, the cause of each group, whose it is, and how to count again. About two thirds of these tests are for properties and values that WebKit 2.54.3 does not have.
 
 ## By stage
 

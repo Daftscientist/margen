@@ -2537,11 +2537,7 @@ parsing/grid-template-repeat-auto-computed-withcontent-002.html	0/17	2QCu41u3EHw
 parsing/grid-template-rows-computed-implicit-track.html	0/24	1XJL1xje2j0R5P6N7LcNAkC2CINXCgCBFA6MJ4FnJ5rLLRHkLl8CM9dbSTNbVj0vfwVYgzGanqc1nt7IrNZVriegv87HwfX5
 parsing/grid-template-rows-intrinsic-auto-repeat-computed-implicit-track.tentative.html	0/12	0TKm1mOkAWRVGxEOKjTUPIR0QDk7Uk3tWgwFf8YWjUJykK7N
 parsing/grid-template-shorthand-areas-valid.html	6/6	czDPkCa1pCouv6aOv890wgiq
-parsing/grid-template-shorthand-composition.html	7/11	60GB7jdsE1klboWHscwtvgvrvquK
-	F	grid-template-rows: auto…ld be valid.~FCG7
-	F	grid-template-rows: auto…ld be valid.~nKHo
-	F	grid-template-rows: min-…ld be valid.~F0ir
-	F	grid-template-rows: min-…ld be valid.~pq2I
+parsing/grid-template-shorthand-composition.html	11/11	60GB7jdsE1klF0irFCG7boWHnKHopq2IscwtvgvrvquK
 parsing/grid-template-shorthand.html	28/28	10gd29ZU5ROT6SEV8d_AC0R_CaAaGoFbHLLVIMjnLcwBLmdFOrAQPEekPegoQoxTR5cbVW4CZK67ipX0oEXuorvKpcYWrMT4rew5szD_vCauyoe_
 placement/grid-auto-flow-dynamic-change-001.html	0/6	G_2rJ304NDC5WmCUmYqdpScv
 placement/grid-auto-flow-resolution-001.html	0/13	4qfL9RiXB5YAG_2rJ304NDC5NHpWRrGCWmCUmYqdpScvxYpUz-gh

@@ -82,217 +82,129 @@ parsing/pseudo-elements-invalid.html	675/675
 	+	x6GwCwbGKNMciQjKRBTW_GZ2DbSAcv6ervfGG
 	+	y55v9q3PdvR_gRtaVvjYIebHsbh0lMnnNcqKKsn_tpL
 	+	z1_b1p5D9BRDCWllaLkbpDgA_rFTsay
-parsing/pseudo-elements-valid-with-classes.html	164/228	
-	+	-RgkTScagd
+parsing/pseudo-elements-valid-with-classes.html	228/228	
+	+	-RgkTScagdjg6
 	+	08m8Iz7jHn
-	+	16p2cGRvd7
+	+	16p2BDJC1rKX0Z2GcGRvd7
 	+	29mhXwo
-	+	3222Fs2V95ilZuHv
+	+	3222Fs2T-2V95ilZuHv
 	+	4NctZmx
-	+	5VY6vIbvZx
-	+	65jIFwOZFLs9N
-	+	8OcsbY6mkt
-	+	9Nfq
-	+	Ah27uXuvrp
+	+	53NbLUWVY6vIbvZxxbg
+	+	65jIFwOZFLs9NskG
+	+	7IgVT5ah4j
+	+	8OcsPx9X71bY6mkt
+	+	9-zQNfqUka
+	+	AJg6h27uXuvrp
 	+	BN6jrkZ
-	+	C-ARPohuOt
+	+	C-ARPoh_tHuOt
 	+	DMcnh5WjSP
-	+	E0RF
-	+	Ffb3kaG
+	+	E0RFcse
+	+	Ffb3kaGzzD
 	+	GaHi
 	+	HSMeufl
-	+	IVMDe15uRfy9t
-	+	J5gQwjgyhm
-	+	K0C01SlD8h
-	+	LMCJ
+	+	IVMDe15kAzuRfy9t
+	+	J5gQDIpwjgyhm
+	+	K0C01SlD8hKjhkZI
+	+	LJDrMCJZ_8
 	+	MEkJ
-	+	NAGH
-	+	O7jwVHLxRy
-	+	P5Z7PpIYe2
+	+	NAGHUdu_c0
+	+	O0NB7jwHO_VHLxRy
+	+	P5Z7BO_PpIYe2
 	+	QWFk
 	+	R5ZI
 	+	SUA1W3knvn
-	+	T1ZqkBy
-	+	U3p_
-	+	VhCY
-	+	WAZcGIzeymya7
-	+	XFG1KgEclsqv2
+	+	T1ZqBjdkBy
+	+	U3p_8dN
+	+	VWwuhCY
+	+	W1MWAZcGIzeymya7
+	+	XFG1KgEWEO_7Eclsqv2
 	+	YPm_fM3
 	+	ZVWCY9Rt5t
 	+	_O-ewie
-	+	a07a887Mw3h6Kmm0
+	+	a07a3hT887Mw3h6Kmm0o1x
 	+	bBYlHkwNFzxIx
-	+	c8vJ9kvCsGSUHfit
+	+	c1pZ8vJ9kvCsGSUHfit
 	+	d-gBnsTqPt
 	+	eEISznH
 	+	fRB4TXlps1wA2
-	+	gzsT
-	+	h2xKHBY
-	+	iTFDYIOoPhyB-
+	+	gpVhzsT
+	+	h2xKHBYf12
+	+	i2OmTFDYIOfkIoPhyB-
 	+	jA0bTIMY5TyI9ywJ
-	+	kWDP
-	+	lCArJWG
-	+	m2nd79UQjOe6f
-	+	nrab
-	+	o-P96NhvKrwce
-	+	pR4qV7yrRy
+	+	kBdaWDPb4_
+	+	lCArJWGb_zrud
+	+	m2nd6eH79UQjOe6f
+	+	nlHLrab
+	+	o-P96NhvKrwcezGJ
+	+	pR4qV7yfdBrRyth5uU4
 	+	qgKm
 	+	rVW6pfC
 	+	s2OJjg-
-	+	tKo-qjR
-	+	uM1am1_
-	+	vAyFoaI
-	+	wGwajHZ
-	+	x5h6I8Y_Nkif1
-	+	y0sx3M8
+	+	tKo-NIuqjR
+	+	uM1agMsm1_
+	+	vAyFet9oaIwk2
+	+	w1fFGwajHZopf
+	+	x5h6I8YXuE_NkdARif1
+	+	y0sx3M8ko_
 	+	z53SA0dAMWjIms3ktR9
-	F	".a::view-transition-gro…lid selector~53Nb
-	F	".a::view-transition-gro…lid selector~ao1x
-	F	".a::view-transition-gro…lid selector~ifkI
-	F	".a::view-transition-gro…lid selector~xdAR
-	F	".a::view-transition-ima…lid selector~PBO_
-	F	".a::view-transition-ima…lid selector~TBjd
-	F	".a::view-transition-ima…lid selector~W1MW
-	F	".a::view-transition-ima…lid selector~nlHL
-	F	".a::view-transition-new…lid selector~7IgV
-	F	".a::view-transition-new…lid selector~AJg6
-	F	".a::view-transition-new…lid selector~hf12
-	F	".a::view-transition-new…lid selector~pfdB
-	F	".a::view-transition-old…lid selector~6skG
-	F	".a::view-transition-old…lid selector~C_tH
-	F	".a::view-transition-old…lid selector~O0NB
-	F	".a::view-transition-old…lid selector~a3hT
-	F	"::view-transition-group…lid selector~8Px9
-	F	"::view-transition-group…lid selector~NUdu
-	F	"::view-transition-group…lid selector~c1pZ
-	F	"::view-transition-group…lid selector~lrud
-	F	"::view-transition-image…lid selector~1Z2G
-	F	"::view-transition-image…lid selector~9Uka
-	F	"::view-transition-image…lid selector~FzzD
-	F	"::view-transition-image…lid selector~gpVh
-	F	"::view-transition-new(\…lid selector~5xbg
-	F	"::view-transition-new(\…lid selector~8X71
-	F	"::view-transition-new(\…lid selector~VWwu
-	F	"::view-transition-new(\…lid selector~w1fF
-	F	"::view-transition-old(\…lid selector~-jg6
-	F	"::view-transition-old(\…lid selector~5LUW
-	F	"::view-transition-old(\…lid selector~kb4_
-	F	"::view-transition-old(\…lid selector~ozGJ
-	F	":root::view-transition-…lid selector~1C1r
-	F	":root::view-transition-…lid selector~7T5a
-	F	":root::view-transition-…lid selector~9-zQ
-	F	":root::view-transition-…lid selector~KkZI
-	F	":root::view-transition-…lid selector~LJDr
-	F	":root::view-transition-…lid selector~LZ_8
-	F	":root::view-transition-…lid selector~N_c0
-	F	":root::view-transition-…lid selector~U8dN
-	F	":root::view-transition-…lid selector~X_7E
-	F	":root::view-transition-…lid selector~i2Om
-	F	":root::view-transition-…lid selector~lb_z
-	F	":root::view-transition-…lid selector~pth5
-	F	":root::view-transition-…lid selector~puU4
-	F	":root::view-transition-…lid selector~tNIu
-	F	":root::view-transition-…lid selector~wopf
-	F	":root::view-transition-…lid selector~xXuE
-	F	"div ::view-transition-g…lid selector~7h4j
-	F	"div ::view-transition-g…lid selector~Ecse
-	F	"div ::view-transition-g…lid selector~IkAz
-	F	"div ::view-transition-g…lid selector~XWEO
-	F	"div ::view-transition-i…lid selector~kBda
-	F	"div ::view-transition-i…lid selector~m6eH
-	F	"div ::view-transition-i…lid selector~vet9
-	F	"div ::view-transition-i…lid selector~yko_
-	F	"div ::view-transition-n…lid selector~1BDJ
-	F	"div ::view-transition-n…lid selector~OHO_
-	F	"div ::view-transition-n…lid selector~ugMs
-	F	"div ::view-transition-n…lid selector~vwk2
-	F	"div ::view-transition-o…lid selector~1KX0
-	F	"div ::view-transition-o…lid selector~3T-2
-	F	"div ::view-transition-o…lid selector~JDIp
-	F	"div ::view-transition-o…lid selector~KKjh
-parsing/pseudo-elements-valid.html	100/132	
+parsing/pseudo-elements-valid.html	132/132	
 	+	-_0X
-	+	0RyB
-	+	17DRCgi
-	+	2ngR
-	+	3Tab
+	+	0RyBWoN
+	+	17DRCgiQvZ
+	+	2ayFngR
+	+	3BXETab
 	+	4dRQ
-	+	5XYs
+	+	57WNXYs
 	+	6L1V_SjfFL
-	+	7DDyW_EpYSxxw
+	+	7-ooDDyW_EpYSxxw
 	+	8A-4
-	+	9If_
-	+	AMZtoqq
+	+	9If_nzf
+	+	AMZtWdzoqq
 	+	CvOY
-	+	DNhMU0ecDX
+	+	DNhMU0e_aycDX
 	+	E33t
 	+	FBNfSAfccEcnd
-	+	I5DnSmV
-	+	JGr1
+	+	I5DnJopSmV
+	+	J79LGr1
 	+	KzOj
 	+	LKXsSKp_e8
 	+	MAH5LZz_Rq
+	+	N1XZ
 	+	ODe2
 	+	PoUxq07tZl
 	+	Q5Xh
-	+	R-gCAtQRl3
+	+	R-gCAtQD3IRl3
 	+	S0fZ6SuVCwtAF
-	+	T6TR
-	+	U3p_8WO8bV
+	+	T6TRfZd
+	+	U3p_8WO8bVQbG
 	+	VBaHfQ9x9s
 	+	WThyhgf
-	+	X1PQvum
+	+	X1PQ6Rjvum
 	+	YRaNU_Y
-	+	ZNFTWDpkmK
+	+	ZNFTWDp_ENkmK
 	+	_JmRXON
 	+	aqwq
 	+	bMCKwDMwW0
 	+	cRqj
-	+	dZVV
-	+	emxH
-	+	hCXLGhx
+	+	dNO9ZVV
+	+	eAF9mxH
+	+	fdqFhOv
+	+	gmXJ
+	+	hCXLGhxI0O
 	+	i4EOoPh
-	+	lqI1
+	+	jLbN
+	+	kLLH
+	+	lkMKqI1
+	+	m_bo
 	+	n1KIR5CTEB
 	+	oE7LVGIvKr
-	+	q87OxeF
+	+	q87OlY5xeF
 	+	rF5R_7c
 	+	sIBeR_p
-	+	tBgIershP8
-	+	v3gU
-	+	zA0dhdSmr_rgO
-	F	".a::view-transition-gro…lid selector~9nzf
-	F	".a::view-transition-gro…lid selector~wOmH
-	F	".a::view-transition-ima…lid selector~D_ay
-	F	".a::view-transition-ima…lid selector~TfZd
-	F	".a::view-transition-new…lid selector~Z_EN
-	F	".a::view-transition-new…lid selector~dNO9
-	F	".a::view-transition-old…lid selector~jLbN
-	F	".a::view-transition-old…lid selector~m_bo
-	F	"::view-transition-group…lid selector~qlY5
-	F	"::view-transition-group…lid selector~v-jP
-	F	"::view-transition-image…lid selector~fdqF
-	F	"::view-transition-image…lid selector~kLLH
-	F	"::view-transition-new(\…lid selector~3BXE
-	F	"::view-transition-new(\…lid selector~UQbG
-	F	"::view-transition-old(\…lid selector~57WN
-	F	"::view-transition-old(\…lid selector~hI0O
-	F	":root::view-transition-…lid selector~0WoN
-	F	":root::view-transition-…lid selector~IJop
-	F	":root::view-transition-…lid selector~J79L
-	F	":root::view-transition-…lid selector~fhOv
-	F	":root::view-transition-…lid selector~gmXJ
-	F	":root::view-transition-…lid selector~lkMK
-	F	":root::view-transition-…lid selector~tb1u
-	F	":root::view-transition-…lid selector~zBwM
-	F	"div ::view-transition-g…lid selector~RD3I
-	F	"div ::view-transition-g…lid selector~eAF9
-	F	"div ::view-transition-i…lid selector~N1XZ
-	F	"div ::view-transition-i…lid selector~X6Rj
-	F	"div ::view-transition-n…lid selector~2ayF
-	F	"div ::view-transition-n…lid selector~7-oo
-	F	"div ::view-transition-o…lid selector~1QvZ
-	F	"div ::view-transition-o…lid selector~AWdz
+	+	tBgIb1uershP8
+	+	v-jP3gU
+	+	wOmH
+	+	zA0dBwMhdSmr_rgO
 parsing/view-transition-class-computed.html	11/11	3kx56QsnHeufOvzyRJn9RLGVS0cOTwM4au_ee-SCl-8I
 parsing/view-transition-class-invalid.html	7/7	9jmWAQi3IzCsNaJJQ5iPSOZyXS9E
 parsing/view-transition-class-valid.html	6/6	78KtDyTTLMX-Pri5RqGPmXPF

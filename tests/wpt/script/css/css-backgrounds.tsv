@@ -782,12 +782,5 @@ background-shorthand-clip.html	4/4	Jn3fLfqjM3_QdknQ
 background-shorthand-keyword.html	2/2	sWd_vmS5
 background-size-001.html	20/20	0Xpr31UN47zB9PrdAiFYBEWhEILMEkntH1rTJrEzPgUPSX7j_wdmaWBjboUMgBHyyybKz4JKz6TMzBHV
 multiple-background-images.html	2/2	waT0yaiq
-parsing/background-shorthand-serialization.html	17/24	05G51Bug6fop7xvGFgmjMqbzZvTtZyq9cJ0Edx3uju7VlofMm9TlopyFpJcsrjrPtB0-
-	F	horizontal offset from a…tical offset~YKrn
-	F	initial background-position
-	F	initial background-repeat
-	F	initial background-size
-	F	initial component beside a non-initial one
-	F	the serialized shorthand…ck to itself~A5Th
-	F	vertical offset from an …ontal offset~c3k-
+parsing/background-shorthand-serialization.html	24/24	05G51Bug6fop76HK7xvG9nwaA5ThFgmjMqbzP2WzYKrnZvTtZyq9c3k-cJ0Edx3uju7VlofMm9TloAPRopyFpJcsrjrPtB0-
 parsing/background-shorthand.html	54/54	08Ro2nuO5e1B5tWf6ZeR6uBA8ALn9MbNAY0uAdFyBB9DCXOJCls8CqwyCsBHFL9ZFbvKGTlvHSNbHf6AIj2YJVBPK_QwLfL1RhxYRysETuGqUrr4V9XrWOTGZwiI_XXG_u4mbYfoc8ModuRNdv95hYBQiupRjGbNjPJTndDwnkqPnzeZo-_noSc3otnBrm-Fs9kntOUvvJIuwsBcy7FAzekV

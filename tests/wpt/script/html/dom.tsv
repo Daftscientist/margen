@@ -1419,9 +1419,8 @@ elements/global-attributes/dataset.html	6/8	7yQSGnMqj0rpplZqu8sMwkzB
 	F	SVG elements should have a .dataset
 elements/global-attributes/dir-assorted.window.js	41/41	-Nmc0DGj1BBA1iCK2j3M8c8X8pj3AfAKAhClEnawGW3FJwvbL0jqLHmxMRQeMyhcPs0MTTdeWlf6XRy5XnZEYjVIZSq-ZVq2bS38cWc9dpSAfdy5hp2TidokjMNbkJT1kK5lnR7yo4vjozzWqAS4tGxWtbzQuBeBzJoT
 elements/global-attributes/dir-auto-div-append-child.html	1/1	UGVl
-elements/global-attributes/dir-auto-dynamic-changes.window.js	19/21	0V0Q1pb-5qGt6d0X8AKaMclANRDONpDGSXFeX-6e_5OiewRvmw1UoMAAygTMz3S-zXoVzbJNzz7k
+elements/global-attributes/dir-auto-dynamic-changes.window.js	20/21	0V0Q1pb-5qGt6d0X8AKaLw_gMclANRDONpDGSXFeX-6e_5OiewRvmw1UoMAAygTMz3S-zXoVzbJNzz7k
 	F	dynamic insertion of RTL…hild element~R2A3
-	F	slot removal can impact …r=auto nodes~Lw_g
 elements/global-attributes/dir-auto-form-associated.window.js	22/22	-gBG37PZ7Ycm7iKg8lyK8qoV8vlzByqWEcALH_QAKOcQVt0Mexj7iNxZjUUWl-KboOKbpY--sjJGsolDvbZMwspS
 elements/global-attributes/dir-bdi-script.html	1/1	QVDn
 elements/global-attributes/dir-not-changed-text-input-typing.html	0/1	WT3T

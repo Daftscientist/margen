@@ -37,8 +37,7 @@ appearance-base-cursor.html	1/25	DpE6
 	F	cursor for base appearan…ut type=url>~vhkX
 checkbox-checkmark-animation.html	1/1	Asf7
 input-file-base-appearance-computed.html	0/1	Ocnu
-parsing/checkmark-pseudo-element.html	15/16	0liT1X9HBnUtI6RxO06XRdH6Zk3tb85_ed2qhlMUjvzRtoc1tuJxx5nnycqq
-	F	"::slotted(*)::checkmark…lid selector~BxSh
+parsing/checkmark-pseudo-element.html	16/16	0liT1X9HBnUtBxShI6RxO06XRdH6Zk3tb85_ed2qhlMUjvzRtoc1tuJxx5nnycqq
 parsing/picker-icon-pseudo-element.html	16/16	42Yg4usWHUiQPGoVQ80dSKDKSye6UV4_cfIWd-DweNKfhDdGm2j3nLtjvoNczu6m
 parsing/picker-select-pseudo-element.html	20/20	-APn1jV77iNSAKoaAY0LD-h1IzZmKL4LLZy_MwvhTbk0VZciWaW2bEq1clPfeYIEfZvfmkfhoe7FzAF9
 radio-checkmark-animation.html	1/1	Asf7

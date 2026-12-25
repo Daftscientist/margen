@@ -181,7 +181,7 @@ all-prop-revert-noop.html	114/114
 	+	zKqsTWif_V
 at-scope-parsing.html	43/43	17-h3CaJ4eP_70jpA8n1AG2JAgOACxxWDwCGE0YeHuPAI06aInNdKRaYLj9-NCkbR3OFUEP0WkPWYZz_Zuc2_GRw_e1db-8feLasercGhN5viHemkiOWkuV6m2vsmQbtnyeUp5C1qk4Yr4-5rsUfslbgtluqxfkjxmmrz0NzzdAR
 at-scope-relative-syntax.html	8/8	1zpj4DLiAkASCL1oEPAyXMbpmPAKpC0a
-declaration-context.html	10/28	18YWCn0JHONvMNKgMfse_zhBp2z6qZVBuFHUxP5s
+declaration-context.html	11/28	18YWCn0JHONvMNKgMfse_zhBlbS9p2z6qZVBuFHUxP5s
 	F	@position-try cssText set in stylesheet
 	F	@position-try cssText se…@layer inner~MeIb
 	F	@position-try cssText se…cope (:root)~LzgN
@@ -199,7 +199,6 @@ declaration-context.html	10/28	18YWCn0JHONvMNKgMfse_zhBp2z6qZVBuFHUxP5s
 	F	@position-try properties set in stylesheet
 	F	@position-try properties…@layer inner~W_ot
 	F	@position-try properties…cope (:root)~teH5
-	F	@scope cannot relax page…restrictions~lbS9
 duplicate-stylesheets.html	17/17	-y0_7v5TD7O9F8qiMb5JOIQYWl0WZMT4c010c29phtDCkZIZpl1xvFsfvJMyxjKKyZqW
 important-vs-inline-001.html	4/4	QOVFUMvwY6bmoMh2
 important-vs-inline-002.html	4/4	QOVFUMvwY6bmoMh2
