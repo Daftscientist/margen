@@ -473,7 +473,8 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
         match lang {
             Lang::C => writeln!(calls, "    begin{page}(\"{name}\", &window);\n    end({function}(window));").unwrap(),
             Lang::Python => writeln!(calls, "run{page}(\"{name}\", {function})").unwrap(),
-            Lang::Bun => writeln!(calls, "{}(\"{name}\", {});", local(lang, &format!("run{page}")), local(lang, &function)).unwrap(),
+            // Some of these are asynchronous, and the next example waits for them.
+            Lang::Bun => writeln!(calls, "await {}(\"{name}\", {});", local(lang, &format!("run{page}")), local(lang, &function)).unwrap(),
             _ => writeln!(calls, "    run{page}(\"{name}\", {function});").unwrap(),
         }
     }
@@ -491,7 +492,8 @@ pub fn program(docs: &Docs, lang: Lang) -> Result<String, String> {
         // `Event` and its like are names of JavaScript's own too, so the program says which ones it means.
         Lang::Bun => {
             let named = |i: &str| body.contains(&format!("new {i}(")) || body.contains(&format!(" {i}."));
-            let names: Vec<&str> = docs.surface.interfaces(lang).into_iter().filter(|i| matches!(*i, "Element" | "Window") || named(i)).collect();
+            // What loads a page has a module of its own, `margen/loader`, which the start of the program imports from.
+            let names: Vec<&str> = docs.surface.interfaces(lang).into_iter().filter(|i| !crate::loading::declares(i)).filter(|i| matches!(*i, "Element" | "Window") || named(i)).collect();
             start(lang).replace("NAMES", &names.join(", "))
         }
         _ => start(lang).to_string(),

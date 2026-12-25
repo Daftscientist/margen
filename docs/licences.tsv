@@ -3,10 +3,12 @@ bindings/c/test/animations.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/c/test/conformance.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/c/test/geometry.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/c/test/json.h	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/c/test/loading.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/c/test/semantics.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/cpp/test/animations.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/cpp/test/conformance.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/cpp/test/geometry.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/cpp/test/loading.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/cpp/test/semantics.cpp	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/js/addon/window_addon.c	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/js/lib/bun/abi.js	LGPL-2.1-or-later	copyleft	tag	own	-
@@ -18,6 +20,7 @@ bindings/python/native/classes.h	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/native/members.h	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/src/margen/_web_abi.py	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/src/margen/cssstyle.py	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/python/src/margen/loader.py	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/src/margen/web.py	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/src/margen/web.pyi	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/testdouble/include/margen/window.h	LGPL-2.1-or-later	copyleft	tag	own	-
@@ -7801,7 +7804,11 @@ crates/loader/shim/HostResourceRequester.h	LGPL-2.0-or-later AND BSD-2-Clause	co
 crates/margen/include/margen/margen.h	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/include/margen/margen.hpp	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/include/margen/window.h	LGPL-2.1-or-later	copyleft	tag	own	margen
+crates/margen/include/margen/window_loading.h	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/shim/window.cpp	LGPL-2.1-or-later	copyleft	tag	own	margen
+crates/margen/shim/window_images.cpp	LGPL-2.1-or-later	copyleft	tag	own	margen
+crates/margen/shim/window_loading.cpp	LGPL-2.1-or-later	copyleft	tag	own	margen
+crates/margen/shim/window_state.h	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/webapi/margen/web.hpp	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/margen/webapi/margen/web_runtime.hpp	LGPL-2.1-or-later	copyleft	tag	own	margen
 crates/markdom/native/Source/WebCore/html/parser/AtomHTMLToken.h	BSD-2-Clause	permissive	header	webkit	markdom

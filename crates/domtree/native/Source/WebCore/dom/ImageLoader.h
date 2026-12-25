@@ -87,6 +87,7 @@ public:
     void dispatchPendingEvent(ImageEventSender*, const AtomString& eventType);
 
     static void dispatchPendingLoadEvents(Page*);
+    static bool dispatchPendingLoadEvents(Document&); // Only that document's; returns whether any was due.
 
     void loadDeferredImage();
 

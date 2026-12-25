@@ -947,3 +947,300 @@ static margen_status animation_effect_update_timing(margen_window* window)
     show_finished();
     return status;
 }
+
+static const char page[] = "<link rel=stylesheet href='https://example.com/a.css'><h1>Hello</h1>";
+
+/* [example Load.constructor] */
+static void answer(void* user_data, const margen_load_request* request, margen_load_reply* reply)
+{
+    (void)user_data;
+    char url[256] = "";
+    margen_load_request_url(request, url, sizeof url);
+    if (strcmp(url, "https://example.com/a.css") != 0) {
+        margen_load_reply_send(reply, margen_load_response_new(404));
+        return;
+    }
+    static const char css[] = "h1 { color: green }";
+    margen_load_response* response = margen_load_response_new(200);
+    margen_load_response_set_header(response, margen_str_from_cstr("Content-Type"), margen_str_from_cstr("text/css"));
+    margen_load_response_set_body(response, (const uint8_t*)css, sizeof css - 1);
+    margen_load_reply_send(reply, response);
+}
+
+static margen_status open_window(const char* html, margen_window** window)
+{
+    margen_load_hook* hook = margen_load_hook_new(answer, NULL, NULL);
+    const margen_engine engines[] = { MARGEN_ENGINE_STYLE, MARGEN_ENGINE_LOAD };
+    margen_window_init init;
+    margen_window_init_default(&init);
+    init.html = margen_str_from_cstr(html);
+    init.engines = engines;
+    init.engine_count = 2;
+    init.load_hook = hook;
+    margen_status status = margen_window_new(&init, window);
+    margen_load_hook_release(hook); /* the window has its own reference */
+    if (status == MARGEN_OK)
+        status = margen_window_loaded(*window);
+    return status;
+}
+/* [example end] */
+
+static margen_string color_of_the_heading(margen_window* window)
+{
+    margen_element* heading = find(window, "h1");
+    margen_css_style_declaration* style = NULL;
+    margen_string color;
+    check(margen_window_get_computed_style(window, heading, margen_str_from_cstr(NULL), &style));
+    check(margen_css_style_declaration_get_property_value(style, margen_str_from_cstr("color"), &color));
+    margen_css_style_declaration_release(style);
+    margen_element_release(heading);
+    return color;
+}
+
+static margen_status load_constructor(margen_window* unused)
+{
+    (void)unused;
+    margen_window* window = NULL;
+    check(open_window(page, &window));
+    show_text("color", color_of_the_heading(window));
+    margen_window_release(window);
+    show_finished();
+    return MARGEN_OK;
+}
+
+/* Opens the page with a hook, which it releases, and does not load it yet. */
+static margen_window* open_with(margen_load_hook* hook)
+{
+    const margen_engine engines[] = { MARGEN_ENGINE_STYLE, MARGEN_ENGINE_LOAD };
+    margen_window_init init;
+    margen_window_init_default(&init);
+    init.html = margen_str_from_cstr(page);
+    init.engines = engines;
+    init.engine_count = 2;
+    init.load_hook = hook;
+    margen_window* window = NULL;
+    check(margen_window_new(&init, &window));
+    margen_load_hook_release(hook);
+    return window;
+}
+
+static bool is_complete(margen_window* window)
+{
+    margen_document* document = margen_window_document(window);
+    bool complete = margen_document_get_ready_state(document) == MARGEN_DOCUMENT_READY_STATE_COMPLETE;
+    margen_document_release(document);
+    return complete;
+}
+
+static margen_status window_loaded(margen_window* unused)
+{
+    (void)unused;
+    margen_window* window = open_with(margen_load_hook_new(answer, NULL, NULL));
+    /* [example Window.loaded] */
+    margen_status status = margen_window_loaded(window);
+    /* [example end] */
+    show_flag("complete", is_complete(window));
+    margen_window_release(window);
+    show_finished();
+    return status;
+}
+
+static margen_status window_poll_loaded(margen_window* unused)
+{
+    (void)unused;
+    margen_window* window = open_with(margen_load_hook_new(answer, NULL, NULL));
+    /* [example Window.pollLoaded] */
+    bool loaded = false;
+    margen_status status = MARGEN_OK;
+    while (status == MARGEN_OK && !loaded) {
+        status = margen_window_poll_loaded(window, &loaded);
+        /* your event loop's turn */
+    }
+    show_flag("loaded", loaded);
+    /* [example end] */
+    margen_window_release(window);
+    show_finished();
+    return status;
+}
+
+/* [example Window.eventTarget] */
+static void on_load(void* user_data, margen_event* event)
+{
+    (void)event;
+    *(bool*)user_data = true;
+}
+
+static margen_status watch_load(margen_window* window, bool* fired)
+{
+    margen_event_target* target = margen_window_event_target(window);
+    margen_event_listener* listener = margen_event_listener_new(on_load, fired, NULL);
+    margen_status status = margen_event_target_add_event_listener(target, margen_str_from_cstr("load"), listener, NULL);
+    margen_event_listener_release(listener);
+    margen_event_target_release(target);
+    return status;
+}
+/* [example end] */
+
+static margen_status window_event_target(margen_window* unused)
+{
+    (void)unused;
+    margen_window* window = open_with(margen_load_hook_new(answer, NULL, NULL));
+    bool fired = false;
+    check(watch_load(window, &fired));
+    check(margen_window_loaded(window));
+    show_flag("fired", fired);
+    margen_window_release(window);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status controls_constructor(margen_window* unused)
+{
+    (void)unused;
+    margen_status status;
+    margen_load_hook* hook = margen_load_hook_new(answer, NULL, NULL);
+    /* [example Controls.constructor] */
+    margen_load_controls* controls = margen_load_controls_new(hook);
+    const margen_str any = margen_str_from_cstr(NULL);
+    status = margen_load_controls_allow(controls, any, margen_str_from_cstr("*.my-site.example"), any, -1);
+    status = margen_load_controls_limit(controls, MARGEN_LOAD_LIMIT_REQUESTS, 100);
+    margen_load_hook* controlled = margen_load_controls_hook(controls); /* for init.load_hook */
+    /* [example end] */
+    margen_window* window = open_with(controlled);
+    check(margen_window_loaded(window));
+    show_flag("loaded", margen_load_controls_log_loaded(controls, 0));
+    margen_window_release(window);
+    margen_load_controls_release(controls);
+    margen_load_hook_release(hook);
+    show_finished();
+    return status;
+}
+
+static margen_status controls_log(margen_window* unused)
+{
+    (void)unused;
+    margen_load_hook* hook = margen_load_hook_new(answer, NULL, NULL);
+    margen_load_controls* controls = margen_load_controls_new(hook);
+    margen_window* window = open_with(margen_load_controls_hook(controls));
+    check(margen_window_loaded(window));
+    /* [example Controls.log] */
+    size_t count = margen_load_controls_log_count(controls);
+    for (size_t i = 0; i < count; i++) {
+        char url[256] = "";
+        margen_load_controls_log_url(controls, i, url, sizeof url);
+        printf("%s: %d\n", url, margen_load_controls_log_status(controls, i));
+    }
+    /* [example end] */
+    margen_window_release(window);
+    margen_load_controls_release(controls);
+    margen_load_hook_release(hook);
+    show_finished();
+    return MARGEN_OK;
+}
+
+/* Loads the page and keeps every answer. */
+static void record_page(margen_load_recording* recording)
+{
+    margen_load_hook* hook = margen_load_hook_new(answer, NULL, NULL);
+    margen_load_controls* controls = margen_load_controls_new(hook);
+    check(margen_load_controls_record(controls, recording));
+    margen_window* window = open_with(margen_load_controls_hook(controls));
+    check(margen_window_loaded(window));
+    margen_window_release(window);
+    margen_load_controls_release(controls);
+    margen_load_hook_release(hook);
+}
+
+static margen_status recording_constructor(margen_window* unused)
+{
+    (void)unused;
+    margen_status status;
+    margen_load_hook* hook = margen_load_hook_new(answer, NULL, NULL);
+    margen_load_controls* controls = margen_load_controls_new(hook);
+    /* [example Recording.constructor] */
+    margen_load_recording* recording = margen_load_recording_new();
+    status = margen_load_controls_record(controls, recording);
+    /* [example end] */
+    margen_load_recording_release(recording);
+    margen_load_controls_release(controls);
+    margen_load_hook_release(hook);
+    show_finished();
+    return status;
+}
+
+static margen_status recording_save(margen_window* unused)
+{
+    (void)unused;
+    margen_load_recording* recording = margen_load_recording_new();
+    record_page(recording);
+    /* [example Recording.save] */
+    size_t size = margen_load_recording_save(recording, NULL, 0);
+    uint8_t* bytes = malloc(size);
+    margen_load_recording_save(recording, bytes, size);
+    /* [example end] */
+    show_flag("saved", size > 0);
+    free(bytes);
+    margen_load_recording_release(recording);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status recording_load(margen_window* unused)
+{
+    (void)unused;
+    margen_status status;
+    margen_load_recording* recorded = margen_load_recording_new();
+    record_page(recorded);
+    size_t size = margen_load_recording_save(recorded, NULL, 0);
+    uint8_t* bytes = malloc(size);
+    margen_load_recording_save(recorded, bytes, size);
+    /* [example Recording.load] */
+    margen_load_recording* recording = NULL;
+    status = margen_load_recording_load(bytes, size, &recording);
+    size_t answers = margen_load_recording_count(recording);
+    show_whole("answers", answers);
+    margen_load_recording_release(recording);
+    /* [example end] */
+    free(bytes);
+    margen_load_recording_release(recorded);
+    show_finished();
+    return status;
+}
+
+static margen_status recording_replay(margen_window* unused)
+{
+    (void)unused;
+    margen_load_recording* recording = margen_load_recording_new();
+    record_page(recording);
+    /* [example Recording.replay] */
+    margen_load_hook* replay = margen_load_recording_replay(recording); /* for init.load_hook */
+    /* [example end] */
+    margen_window* window = open_with(replay);
+    check(margen_window_loaded(window));
+    show_text("color", color_of_the_heading(window));
+    margen_window_release(window);
+    margen_load_recording_release(recording);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status cache_constructor(margen_window* unused)
+{
+    (void)unused;
+    margen_status status;
+    margen_load_hook* hook = margen_load_hook_new(answer, NULL, NULL);
+    margen_load_controls* controls = margen_load_controls_new(hook);
+    /* [example Cache.constructor] */
+    margen_load_cache* cache = margen_load_cache_new(10000000);
+    status = margen_load_controls_cache(controls, cache);
+    /* [example end] */
+    margen_window* window = open_with(margen_load_controls_hook(controls));
+    check(margen_window_loaded(window));
+    show_whole("responses", margen_load_cache_count(cache));
+    margen_window_release(window);
+    margen_load_cache_release(cache);
+    margen_load_controls_release(controls);
+    margen_load_hook_release(hook);
+    show_finished();
+    return status;
+}
