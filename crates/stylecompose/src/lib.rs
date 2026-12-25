@@ -37,8 +37,9 @@
 //! # What it does not do
 //!
 //! There is no layout: renderers have styles, not sizes or positions, and a size container query (`@container (width > 1px)`)
-//! is never true, as in a [`rendertree::RenderTree`]. CSS transitions and animations are created while style is resolved;
-//! the time they run by is the host's to give ([`animtimeline`]).
+//! is never true, as in a [`rendertree::RenderTree`]. With a layout engine under it (`boxlayout::TreeLayout`) the composer lays
+//! out while it resolves style, where a style depends on a size or a position. CSS transitions and animations are created
+//! while style is resolved; the time they run by is the host's to give ([`animtimeline`]).
 //!
 //! Every native call runs on the process's [engine thread](margen_wtf::engine), which every Margen crate shares, so a
 //! composer can be used from any thread.
@@ -72,11 +73,17 @@ pub mod sys {
 /// [`Composer`] is attached, after the [style](cssstyle::STYLE_LAYER), [animation](animtimeline::ANIMATION_LAYER) and
 /// [render](rendertree::RENDER_LAYER) layers. From then on the composer drives the updates of the documents it is attached
 /// to; every other document resolves its styles on demand, as before.
-pub static COMPOSER: Initializer = Initializer::new("stylecompose: the style composer", register_composer);
-
-fn register_composer() {
+pub static COMPOSER: Initializer = Initializer::new("stylecompose: the style composer", || {
     cssstyle::STYLE_LAYER.ensure();
     animtimeline::ANIMATION_LAYER.ensure();
+    UPDATE_DRIVER.ensure();
+});
+
+/// [`COMPOSER`] without the animation layer: what [`Composer::attach_for_layout`] needs.
+static UPDATE_DRIVER: Initializer = Initializer::new("stylecompose: the update driver", register_update_driver);
+
+fn register_update_driver() {
+    cssstyle::STYLE_LAYER.ensure();
     rendertree::RENDER_LAYER.ensure();
     // SAFETY: runs once, on the engine thread, with the layers it builds on ready.
     unsafe { sys::margen_style_composer_register() }
@@ -120,13 +127,29 @@ impl Composer {
     ///
     /// The document needs a viewport ([`cssstyle::set_viewport`]) and must not have a render tree.
     pub fn attach(document: &Document) -> Result<Composer, BuildError> {
+        Composer::attach_after(&COMPOSER, true, document)
+    }
+
+    /// Attaches a composer for a layout engine, which differs from [`attach`](Composer::attach) in two ways.
+    ///
+    /// Nothing is resolved yet: the first [`update`](Composer::update), or the first question about a style or the layout,
+    /// builds the tree. A document that is changed before anything is asked is not styled twice.
+    ///
+    /// The [animation layer](animtimeline::ANIMATION_LAYER) does not become part of the program. Unless the program registers
+    /// it itself, CSS transitions and animations do nothing: a property changes at once, and `animation` has no effect. A
+    /// layout engine has no clock to move them with, and a transition nobody advances would keep every style at its old value.
+    pub fn attach_for_layout(document: &Document) -> Result<Composer, BuildError> {
+        Composer::attach_after(&UPDATE_DRIVER, false, document)
+    }
+
+    fn attach_after(registration: &'static Initializer, update_now: bool, document: &Document) -> Result<Composer, BuildError> {
         let document = document.node();
         let node = NativePtr::new(document.as_ptr());
-        let (raw, work, status) = COMPOSER.run(move || {
+        let (raw, work, status) = registration.run(move || {
             let mut work = sys::margen_style_composer_work::default();
             let mut status: c_int = 0;
             // SAFETY: on the engine thread; the node is alive for the call, and the composer keeps its document alive.
-            let raw = unsafe { sys::margen_style_composer_attach(node.get(), &mut work, &mut status) };
+            let raw = unsafe { sys::margen_style_composer_attach(node.get(), update_now, &mut work, &mut status) };
             (NativePtr::new(raw), Work::from(work), status)
         });
         match status {
@@ -141,7 +164,7 @@ impl Composer {
     /// that took. Work that was done before the call, because reading a style needed it, is not in the answer.
     pub fn update(&self) -> Work {
         let raw = self.raw;
-        COMPOSER.run(move || {
+        UPDATE_DRIVER.run(move || {
             let mut work = sys::margen_style_composer_work::default();
             // SAFETY: on the engine thread; the composer is alive until it is dropped.
             unsafe { sys::margen_style_composer_update(raw.get(), &mut work) };
@@ -149,7 +172,8 @@ impl Composer {
         })
     }
 
-    /// What building the tree took when the composer was attached: the work an update saves.
+    /// What building the tree took when the composer was attached: the work an update saves. All zero after
+    /// [`attach_for_layout`](Composer::attach_for_layout), which leaves it to the first update.
     pub fn initial_work(&self) -> Work {
         self.initial
     }
@@ -164,7 +188,7 @@ impl Composer {
     pub fn renderer(&self, node: &Node) -> Option<Renderer> {
         let (raw, pointer) = (self.raw, NativePtr::new(node.as_ptr()));
         // SAFETY: on the engine thread; the composer and the node are alive for the call.
-        let ours = COMPOSER.run(move || unsafe { sys::margen_style_composer_has_node(raw.get(), pointer.get()) });
+        let ours = UPDATE_DRIVER.run(move || unsafe { sys::margen_style_composer_has_node(raw.get(), pointer.get()) });
         if ours { Renderer::of(node) } else { None }
     }
 
@@ -178,7 +202,7 @@ impl Drop for Composer {
     fn drop(&mut self) {
         let raw = self.raw;
         // SAFETY: on the engine thread; the composer is freed once, here.
-        COMPOSER.run(move || unsafe { sys::margen_style_composer_detach(raw.get()) })
+        UPDATE_DRIVER.run(move || unsafe { sys::margen_style_composer_detach(raw.get()) })
     }
 }
 

@@ -43,9 +43,10 @@ typedef struct margen_window margen_window;
  *   MARGEN_ENGINE_STYLE    computed styles (getComputedStyle), from the cssstyle crate
  *   MARGEN_ENGINE_LAYOUT   geometry (getBoundingClientRect, offsetTop, clientWidth, ...: margen/cssom_view.h), from the
  *                          boxlayout crate; it needs MARGEN_ENGINE_STYLE. The document is laid out when geometry is
- *                          asked for, and again after it changed. A document with content the engine cannot lay out yet
- *                          (a flex container, for example) makes those members fail with MARGEN_NOT_SUPPORTED_ERR and a
- *                          message that names it.
+ *                          asked for; after a change, only what changed is laid out again. getComputedStyle then gives
+ *                          the size a box has (width in pixels). A document with content the engine cannot lay out
+ *                          (content-visibility: auto, for example) makes the geometry members fail with
+ *                          MARGEN_NOT_SUPPORTED_ERR and a message that names the element.
  *   MARGEN_ENGINE_ANIMATIONS
  *                          CSS animations, CSS transitions and the Web Animations API (element.animate, getAnimations, new
  *                          Animation, ...: margen/web_animations.h), from the animtimeline crate; it needs

@@ -5,13 +5,14 @@ use core::ops::Deref;
 
 use domtree::Document;
 use margen_wtf::engine::NativePtr;
-use rendertree::{BuildError, RenderTree};
+use rendertree::BuildError;
+use stylecompose::Composer;
 
 use crate::{sys, take_string, Layout, LayoutError};
 
-/// A document laid out the way the engine lays out a page: its [render tree](RenderTree), with every renderer placed by the
-/// engine's own layout code. This covers flexbox, grid, tables with captions, columns, form controls, lists, generated content
-/// and inline SVG, which [`layout`](crate::layout) does not.
+/// A document laid out the way the engine lays out a page: its render tree, which a [style composer](Composer) keeps up to date,
+/// with every renderer placed by the engine's own layout code. This covers flexbox, grid, tables with captions, columns, form
+/// controls, lists, generated content, shadow trees and inline SVG, which [`layout`](crate::layout) does not.
 ///
 /// The geometry is that of [`Layout`], which this type gives access to:
 ///
@@ -37,6 +38,11 @@ use crate::{sys, take_string, Layout, LayoutError};
 /// other functions give the boxes as they were laid out, before transforms. What is inside an element with
 /// `content-visibility: hidden` is not laid out and has no geometry.
 ///
+/// A style can depend on the layout: the rules of a size container query (`@container (width > 400px)`) apply when a box is wide
+/// enough, and with anchor positioning a box is placed at another one (`top: anchor(--menu bottom)`). Style and layout are then
+/// repeated until both agree, as in a browser. CSS transitions and animations have no clock here: a property changes at once,
+/// unless the program uses the `animtimeline` crate and moves the time itself.
+///
 /// After a change to the document, call [`update`](TreeLayout::update) before reading geometry again. Until then the geometry is
 /// that of the last layout, or none at all: as soon as the change takes a box out of the tree or marks one for layout, every
 /// function returns what it returns for a node without a box, and [`Layout::element_metrics`] returns `None`.
@@ -44,13 +50,25 @@ use crate::{sys, take_string, Layout, LayoutError};
 /// Dropping this destroys the render tree and leaves the document as it was.
 pub struct TreeLayout {
     // Dropped in this order: the renderers use the layout until they are gone.
-    tree: RenderTree,
+    composer: Composer,
     layout: Layout,
 }
 
 impl TreeLayout {
     /// Builds the render tree of `document` as it is now and lays it out in the viewport (see [`cssstyle::set_viewport`]).
     pub fn build(document: &Document) -> Result<TreeLayout, LayoutError> {
+        let mut layout = TreeLayout::attach(document)?;
+        layout.update()?;
+        Ok(layout)
+    }
+
+    /// Prepares a document for layout without doing any of it: the first [`update`](TreeLayout::update) builds the render tree
+    /// and lays it out, and there is no geometry before.
+    ///
+    /// For a document that may still change before its layout is needed, and for a program that keeps the tree while a document
+    /// has content that cannot be laid out ([`LayoutError::Unsupported`]): the update fails, and succeeds again once the content
+    /// is gone.
+    pub fn attach(document: &Document) -> Result<TreeLayout, LayoutError> {
         let node = document.node();
         let target = NativePtr::new(node.as_ptr());
         let layout = rendertree::RENDER_LAYER.run(move || {
@@ -62,26 +80,25 @@ impl TreeLayout {
                 _ => unreachable!("the node of a document is a document"),
             }
         })?;
-        let tree = RenderTree::build(document).map_err(|error| match error {
+        let composer = Composer::attach_for_layout(document).map_err(|error| match error {
             BuildError::NoViewport => LayoutError::NoViewport,
             BuildError::HasRenderTree => LayoutError::HasRenderTree,
         })?;
-        let layout = TreeLayout { tree, layout };
-        layout.run()?;
-        Ok(layout)
+        Ok(TreeLayout { composer, layout })
     }
 
-    /// Brings the render tree up to date with the document, its style and the viewport, and lays out what changed.
+    /// Brings the styles, the render tree and the layout up to date with the document and the viewport. Only what the changes
+    /// since the last update touched is done again; when nothing changed, nothing is.
     ///
     /// After an error there is no geometry until an update succeeds.
     pub fn update(&mut self) -> Result<(), LayoutError> {
-        self.tree.update();
+        self.composer.update();
         self.run()
     }
 
-    /// The render tree that is laid out.
-    pub fn render_tree(&self) -> &RenderTree {
-        &self.tree
+    /// The composer that keeps the render tree: it gives the renderers.
+    pub fn composer(&self) -> &Composer {
+        &self.composer
     }
 
     /// The render tree and the geometry of its boxes, lines of text and layers as text, in the format of WebKit's own render tree
@@ -96,7 +113,7 @@ impl TreeLayout {
         })
     }
 
-    fn run(&self) -> Result<(), LayoutError> {
+    fn run(&mut self) -> Result<(), LayoutError> {
         let layout = self.layout.raw;
         crate::run(move || {
             let (mut detail, mut length) = (core::ptr::null_mut(), 0);
