@@ -38,8 +38,8 @@
 //!
 //! There is no layout: renderers have styles, not sizes or positions, and a size container query (`@container (width > 1px)`)
 //! is never true, as in a [`rendertree::RenderTree`]. With a layout engine under it (`boxlayout::TreeLayout`) the composer lays
-//! out while it resolves style, where a style depends on a size or a position. CSS transitions and animations are created while style is resolved;
-//! the time they run by is the host's to give ([`animtimeline`]).
+//! out while it resolves style, where a style depends on a size or a position. CSS transitions and animations are created
+//! while style is resolved; the time they run by is the host's to give ([`animtimeline`]).
 //!
 //! Every native call runs on the process's [engine thread](margen_wtf::engine), which every Margen crate shares, so a
 //! composer can be used from any thread.

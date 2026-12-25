@@ -53,8 +53,9 @@ void margen_style_composer_register(void);
 
 /*
  * Attaches a composer to a document. With `update_now` this builds the document's render tree, and `work` receives what that
- * took; without it the first update does, or the first question about a style or the layout. Returns the composer, which the caller frees with margen_style_composer_detach(), or null with `status` set: 1 when the node is not a
- * document, 2 when the document has no viewport (margen_cssstyle_set_environment), 3 when it has a render tree already.
+ * took; without it the first update does, or the first question about a style or the layout. Returns the composer, which the
+ * caller frees with margen_style_composer_detach(), or null with `status` set: 1 when the node is not a document, 2 when the
+ * document has no viewport (margen_cssstyle_set_environment), 3 when it has a render tree already.
  */
 margen_style_composer* margen_style_composer_attach(margen_dom_node* document, bool update_now, margen_style_composer_work* work, int* status);
 

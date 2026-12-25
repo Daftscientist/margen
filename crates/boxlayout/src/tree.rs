@@ -65,8 +65,9 @@ impl TreeLayout {
     /// Prepares a document for layout without doing any of it: the first [`update`](TreeLayout::update) builds the render tree
     /// and lays it out, and there is no geometry before.
     ///
-    /// For a document that may still change before its layout is needed, and for a program that keeps the tree while a document has content that cannot be laid out ([`LayoutError::Unsupported`]):
-    /// the update fails, and succeeds again once the content is gone.
+    /// For a document that may still change before its layout is needed, and for a program that keeps the tree while a document
+    /// has content that cannot be laid out ([`LayoutError::Unsupported`]): the update fails, and succeeds again once the content
+    /// is gone.
     pub fn attach(document: &Document) -> Result<TreeLayout, LayoutError> {
         let node = document.node();
         let target = NativePtr::new(node.as_ptr());
