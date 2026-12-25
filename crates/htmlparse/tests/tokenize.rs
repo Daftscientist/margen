@@ -1,4 +1,4 @@
-use htmlparse::{tokenize, Token};
+use htmlparse::{tokenize, tokenize_spanned, Token};
 
 fn start(name: &str) -> impl Fn(&Token) -> bool + '_ {
     move |t| matches!(t, Token::StartTag { name: n, .. } if n == name)
@@ -132,4 +132,48 @@ fn title_is_rcdata() {
 #[test]
 fn empty_input() {
     assert_eq!(tokenize(""), vec![Token::Eof]);
+}
+
+/// The source text of every token.
+fn sources(html: &str) -> Vec<&str> {
+    let tokens = tokenize_spanned(html);
+    // The spans cover the whole input in order.
+    let mut end = 0;
+    for token in &tokens {
+        assert_eq!(token.span.start, end, "{html}");
+        end = token.span.end;
+    }
+    assert_eq!(end, html.len(), "{html}");
+    tokens.iter().map(|token| &html[token.span.clone()]).collect()
+}
+
+#[test]
+fn every_token_has_its_place_in_the_input() {
+    assert_eq!(sources("<!doctype html><p class='a>b'>Hi</p><!-- c -->"), ["<!doctype html>", "<p class='a>b'>", "Hi", "</p>", "<!-- c -->", ""]);
+    // Character references count as written, also when the decoded text is shorter or longer.
+    assert_eq!(sources("a &amp; b&lt;<br>&notin;"), ["a &amp; b&lt;", "<br>", "&notin;", ""]);
+    // Line ends count as written; the tokenizer turns both into one line feed.
+    assert_eq!(sources("a\r\nb\r<i>\r\n</i>"), ["a\r\nb\r", "<i>", "\r\n", "</i>", ""]);
+    // Offsets are bytes of UTF-8, whatever the characters are.
+    assert_eq!(sources("é€😀<b>😀</b>é"), ["é€😀", "<b>", "😀", "</b>", "é", ""]);
+    assert_eq!(sources("<?go now?>x"), ["<?go now?>", "x", ""]);
+    assert_eq!(sources(""), [""]);
+}
+
+#[test]
+fn raw_text_ends_where_its_end_tag_starts() {
+    assert_eq!(sources("<script>a</b></script >x"), ["<script>", "a</b>", "</script >", "x", ""]);
+    assert_eq!(sources("<title>a &amp; </titles></TITLE>"), ["<title>", "a &amp; </titles>", "</TITLE>", ""]);
+    assert_eq!(sources("<style></style>"), ["<style>", "</style>", ""]);
+    assert_eq!(sources("<textarea>é</textarea/><p>"), ["<textarea>", "é", "</textarea/>", "<p>", ""]);
+    // No end tag: everything is text.
+    assert_eq!(sources("<script>a</scrip>"), ["<script>", "a</scrip>", ""]);
+}
+
+#[test]
+fn markup_without_a_token_belongs_to_the_next_one() {
+    assert_eq!(sources("a</>b"), ["a</>b", ""]);
+    assert_eq!(sources("<i></><b>"), ["<i>", "</><b>", ""]);
+    // A tag that the input cuts off gives no token.
+    assert_eq!(sources("<i><b class="), ["<i>", "<b class="]);
 }

@@ -1,4 +1,4 @@
-use cssparse::{parse_declarations, parse_selector_list, parse_stylesheet, parse_value};
+use cssparse::{parse_component_values, parse_declarations, parse_selector_list, parse_stylesheet, parse_value, parse_value_components, ComponentValue, TokenKind};
 
 #[test]
 fn value_is_serialized_canonically() {
@@ -653,4 +653,103 @@ fn offset_path_takes_a_box_beside_a_url() {
         &[(r##"padding-box url("#path")"##, r##"url("#path") padding-box"##), (r##"url("#path") border-box"##, r##"url("#path")"##)],
     );
     assert_rejects("offset-path", &[r##"url("#a") url("#b")"##, r##"url("#a") ray(45deg)"##, r##"url("#a") padding-box content-box"##]);
+}
+
+#[test]
+fn rules_inside_rules() {
+    use cssparse::rule_type::*;
+    let rules = parse_stylesheet(
+        "@media print and (width>100px) { a { color: RED } @supports (display:grid) { b { margin:0 } } c {} } \
+         @layer x.y { d { top: 0 } @layer z; } \
+         e { color: red; &:hover { color: blue } @media screen { left: 0 } right: 0 } f {}",
+    );
+    assert_eq!(rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [MEDIA, LAYER_BLOCK, STYLE_WITH_NESTING, STYLE]);
+    let media = &rules[0];
+    assert_eq!(media.prelude, "print and (width > 100px)");
+    assert_eq!(media.rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [STYLE, SUPPORTS, STYLE]);
+    assert_eq!((media.rules[0].selector.as_str(), media.rules[0].declarations.as_str()), ("a", "color: red;"));
+    assert_eq!(media.rules[1].prelude, "(display:grid)");
+    assert_eq!(media.rules[1].rules[0].declarations, "margin: 0px;");
+    assert_eq!(rules[1].layers, layer(&[&["x", "y"]]));
+    assert_eq!(rules[1].rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [STYLE, LAYER_STATEMENT]);
+    let nested = &rules[2];
+    assert_eq!((nested.selector.as_str(), nested.declarations.as_str()), ("e", "color: red;"));
+    assert_eq!(nested.rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [STYLE, MEDIA, NESTED_DECLARATIONS]);
+    assert_eq!(nested.rules[0].selector, "&:hover");
+    assert_eq!(nested.rules[1].rules[0].rule_type, NESTED_DECLARATIONS);
+    assert_eq!(nested.rules[1].rules[0].declarations, "left: 0px;");
+    assert_eq!((nested.rules[2].selector.as_str(), nested.rules[2].declarations.as_str()), ("", "right: 0px;"));
+    assert!(rules[3].rules.is_empty());
+}
+
+#[test]
+fn every_at_rule_has_its_prelude_and_its_declarations() {
+    use cssparse::rule_type::*;
+    let one = |css: &str| {
+        let mut rules = parse_stylesheet(css);
+        assert_eq!(rules.len(), 1, "{css}");
+        let rule = rules.remove(0);
+        (rule.rule_type, rule.prelude, rule.declarations, rule.rules)
+    };
+    let (kind, prelude, _, frames) = one("@keyframes slide { from { left: 0 } 50%, to { left: 10px } }");
+    assert_eq!((kind, prelude.as_str()), (KEYFRAMES, "slide"));
+    assert_eq!(frames.iter().map(|f| (f.rule_type, f.prelude.as_str(), f.declarations.as_str())).collect::<Vec<_>>(), [
+        (KEYFRAME, "0%", "left: 0px;"),
+        (KEYFRAME, "50%, 100%", "left: 10px;"),
+    ]);
+    for (css, kind, prelude, declarations) in [
+        ("@font-face { font-family: X; src: url(x.woff) }", FONT_FACE, "", "font-family: X; src: url(\"x.woff\");"),
+        ("@page :first { margin: 1cm }", PAGE, ":first", "margin: 1cm;"),
+        ("@counter-style box { system: cyclic; symbols: a b; suffix: ' ' }", COUNTER_STYLE, "box", "system: cyclic; symbols: a b; suffix: \" \";"),
+        ("@property --x { syntax: '<length>'; inherits: false; initial-value: 1px }", PROPERTY, "--x", "syntax: \"<length>\"; inherits: false; initial-value: 1px;"),
+        ("@font-palette-values --p { font-family: Y; base-palette: 2; override-colors: 0 red }", FONT_PALETTE_VALUES, "--p", "font-family: Y; base-palette: 2; override-colors: 0 red;"),
+        ("@font-feature-values Font One { @styleset { nice: 12 } }", FONT_FEATURE_VALUES, "\"Font One\"", "@styleset { nice: 12; }"),
+        ("@container box (width > 1px) {}", CONTAINER, "box (width > 1px)", ""),
+        ("@scope (.a) to (.b) {}", SCOPE, "(.a) to (.b)", ""),
+        ("@import 'x.css' supports(display:grid) print;", IMPORT, "supports(display:grid) print", ""),
+    ] {
+        let rule = one(css);
+        assert_eq!((rule.0, rule.1.as_str(), rule.2.as_str()), (kind, prelude, declarations), "{css}");
+    }
+}
+
+#[test]
+fn component_values() {
+    // A short way to write a tree: tokens as their text, functions and blocks with their contents.
+    fn show(values: &[ComponentValue]) -> String {
+        values
+            .iter()
+            .map(|value| match value {
+                ComponentValue::Token(token) if token.kind == TokenKind::Whitespace => "_".to_string(),
+                ComponentValue::Token(token) if token.kind == TokenKind::Comma => ",".to_string(),
+                ComponentValue::Token(token) => match (token.number, &token.unit) {
+                    (Some(number), Some(unit)) => format!("{number}{unit}"),
+                    (Some(number), None) => format!("{number}"),
+                    _ if token.text.is_empty() => format!("{:?}", token.kind),
+                    _ => token.text.clone(),
+                },
+                ComponentValue::Function { name, arguments } => format!("{name}<{}>", show(arguments)),
+                ComponentValue::Block { open, contents } => format!("{open}<{}>", show(contents)),
+            })
+            .collect()
+    }
+    assert_eq!(show(&parse_component_values("a f(1px, g(2)) [b {c}] (d)")), "a_f<1px,_g<2>>_[<b_{<c>>_(<d>");
+    // What is not closed ends with the text; what closes nothing is a token.
+    assert_eq!(show(&parse_component_values("f(a [b")), "f<a_[<b>>");
+    assert_eq!(show(&parse_component_values("a) f(b])")), "aRightParenthesis_f<bRightBracket>");
+    assert_eq!(parse_component_values(""), []);
+    // The tree has a greatest depth; what is deeper stays a list of tokens, and what follows it is right again.
+    let deep = parse_component_values(&format!("{}x{} y", "(".repeat(100_000), ")".repeat(100_000)));
+    assert_eq!(deep.len(), 3);
+    let (mut level, mut inside) = (1, &deep[0]);
+    while let ComponentValue::Block { contents, .. } = inside {
+        if contents.len() > 1 {
+            assert_eq!(contents.len(), 2 * (100_000 - level) + 1);
+        }
+        (level, inside) = (level + 1, &contents[0]);
+    }
+    assert_eq!(level - 1, cssparse::MAX_DEPTH);
+    let colour = parse_value_components("color", "RGB(1 2 3 / 50%)").unwrap();
+    assert_eq!(show(&colour), "rgba<1,_2,_3,_0.5>");
+    assert_eq!(parse_value_components("color", "12px"), None);
 }

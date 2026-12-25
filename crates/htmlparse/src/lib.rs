@@ -16,7 +16,7 @@
 extern crate alloc;
 
 use alloc::{string::String, vec::Vec};
-use core::ffi::c_char;
+use core::{ffi::c_char, ops::Range};
 
 // The tokenizer's native code needs WTF; make sure its static library is part of the link.
 extern crate margen_wtf;
@@ -53,60 +53,137 @@ unsafe fn text(ptr: *const c_char, len: usize) -> String {
     String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned()
 }
 
+/// A token and the part of the input it came from.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SpannedToken {
+    pub token: Token,
+    /// The bytes of the input the token was read from: `&html[span]` is its source text, with character references as
+    /// written.
+    ///
+    /// The spans follow each other without a gap, from 0 to the length of the input. Markup that gives no token (`</>`, or
+    /// a tag that the input cuts off) belongs to the span of the token after it, which can be [`Token::Eof`].
+    pub span: Range<usize>,
+}
+
 /// Tokenize an HTML document or fragment. The last token is always [`Token::Eof`].
 ///
 /// Raw-text elements (`script`, `style`, `title`, `textarea`, `xmp`, `iframe`, `noembed`, `noframes`,
 /// `plaintext`) switch the tokenizer state as the tree builder would, so their contents are not tokenized
 /// as markup.
 pub fn tokenize(html: &str) -> Vec<Token> {
+    tokenize_spanned(html).into_iter().map(|spanned| spanned.token).collect()
+}
+
+/// [`tokenize`], with the place of every token in the input.
+///
+/// ```
+/// use htmlparse::{tokenize_spanned, Token};
+/// let html = "<p>Hi &amp; bye</p>";
+/// let tokens = tokenize_spanned(html);
+/// assert_eq!(tokens[1].token, Token::Characters("Hi & bye".into()));
+/// assert_eq!(&html[tokens[1].span.clone()], "Hi &amp; bye");
+/// ```
+pub fn tokenize_spanned(html: &str) -> Vec<SpannedToken> {
     // SAFETY: the engine copies the input; the list and every pointer into it are used only inside this
     // function while the list is alive.
     unsafe {
         let list = margen_html_tokenize(html.as_ptr() as *const c_char, html.len());
         assert!(!list.is_null());
         let n = margen_html_tokens_len(list);
-        let mut out: Vec<Token> = Vec::with_capacity(n);
+        let mut out: Vec<SpannedToken> = Vec::with_capacity(n);
+        let mut position = Position::new(html);
+        // The raw text element that is open: its text ends at its own end tag and nowhere else.
+        let mut raw_text_element: Option<String> = None;
         for i in 0..n {
             let raw = &*margen_html_tokens_at(list, i);
-            match raw.kind {
-                1 => out.push(Token::Doctype {
+            let mut start = out.last().map_or(0, |previous| previous.span.end);
+            let end = position.advance_to(raw.end);
+            let token = match raw.kind {
+                1 => Token::Doctype {
                     name: text(raw.name, raw.name_len),
                     public_id: (raw.has_public_id != 0).then(|| text(raw.data, raw.data_len)),
                     system_id: (raw.has_system_id != 0).then(|| text(raw.system_id, raw.system_id_len)),
                     force_quirks: raw.force_quirks != 0,
-                }),
+                },
                 2 => {
                     // An empty std::vector has a null data pointer, which from_raw_parts rejects.
                     let attrs: &[margen_html_attr] =
                         if raw.attr_count == 0 { &[] } else { core::slice::from_raw_parts(raw.attrs, raw.attr_count) };
-                    out.push(Token::StartTag {
-                        name: text(raw.name, raw.name_len),
+                    let name = text(raw.name, raw.name_len);
+                    raw_text_element = is_raw_text_element(&name).then(|| name.clone());
+                    Token::StartTag {
+                        name,
                         attributes: attrs.iter().map(|a| (text(a.name, a.name_len), text(a.value, a.value_len))).collect(),
                         self_closing: raw.self_closing != 0,
-                    })
-                }
-                3 => out.push(Token::EndTag { name: text(raw.name, raw.name_len) }),
-                4 => out.push(Token::Comment(text(raw.data, raw.data_len))),
-                5 => {
-                    let s = text(raw.data, raw.data_len);
-                    if let Some(Token::Characters(prev)) = out.last_mut() {
-                        prev.push_str(&s);
-                    } else {
-                        out.push(Token::Characters(s));
                     }
                 }
-                6 => out.push(Token::Eof),
-                7 => out.push(Token::ProcessingInstruction {
-                    target: text(raw.name, raw.name_len),
-                    data: text(raw.data, raw.data_len),
-                }),
-                _ => {}
-            }
+                3 => {
+                    let name = text(raw.name, raw.name_len);
+                    if raw_text_element.take().as_deref() == Some(name.as_str()) {
+                        // The text before this end tag was given out after the tokenizer had read the tag's name.
+                        if let Some(SpannedToken { token: Token::Characters(_), span }) = out.last_mut() {
+                            if let Some(tag) = html[span.clone()].rfind("</") {
+                                span.end = span.start + tag;
+                                start = span.end;
+                            }
+                        }
+                    }
+                    Token::EndTag { name }
+                }
+                4 => Token::Comment(text(raw.data, raw.data_len)),
+                5 => {
+                    let characters = text(raw.data, raw.data_len);
+                    if let Some(SpannedToken { token: Token::Characters(previous), span }) = out.last_mut() {
+                        previous.push_str(&characters);
+                        span.end = end;
+                        continue;
+                    }
+                    Token::Characters(characters)
+                }
+                6 => Token::Eof,
+                7 => Token::ProcessingInstruction { target: text(raw.name, raw.name_len), data: text(raw.data, raw.data_len) },
+                _ => continue,
+            };
+            out.push(SpannedToken { token, span: start..end });
         }
         margen_html_tokens_free(list);
-        if out.last() != Some(&Token::Eof) {
-            out.push(Token::Eof);
+        match out.last_mut() {
+            // The end-of-file marker is one more character than the input has; the position stops at the input's end.
+            Some(last) if last.token == Token::Eof => last.span.end = html.len(),
+            last => {
+                let start = last.map_or(0, |last| last.span.end);
+                out.push(SpannedToken { token: Token::Eof, span: start..html.len() });
+            }
         }
         out
+    }
+}
+
+/// Whether the content of the element is text up to its own end tag (the shim switches the tokenizer for these names).
+fn is_raw_text_element(name: &str) -> bool {
+    matches!(name, "script" | "style" | "xmp" | "iframe" | "noembed" | "noframes" | "title" | "textarea")
+}
+
+/// Follows the engine's position in the input. The engine counts UTF-16 code units, Rust strings are UTF-8.
+struct Position<'a> {
+    rest: core::str::Chars<'a>,
+    length: usize,
+    units: usize,
+}
+
+impl<'a> Position<'a> {
+    fn new(html: &'a str) -> Position<'a> {
+        Position { rest: html.chars(), length: html.len(), units: 0 }
+    }
+
+    /// The byte offset of the character `units` UTF-16 code units from the start. Offsets only grow from call to call.
+    fn advance_to(&mut self, units: usize) -> usize {
+        while self.units < units {
+            match self.rest.next() {
+                Some(character) => self.units += character.len_utf16(),
+                None => break,
+            }
+        }
+        self.length - self.rest.as_str().len()
     }
 }

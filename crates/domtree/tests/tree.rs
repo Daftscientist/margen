@@ -1,5 +1,5 @@
 //! The DOM tree on its own: build, mutate, query and serialise a document with nothing above it, and the text-control path.
-use domtree::{Document, NodeKind};
+use domtree::{Document, NodeKind, ShadowRootMode};
 
 fn page() -> (Document, domtree::Node) {
     let doc = Document::new("http://example.test/");
@@ -153,4 +153,83 @@ fn text_control_inner_text() {
     doc.node().append_child(&host).unwrap();
     area.set_control_value("in the tree");
     assert_eq!(area.control_value().as_deref(), Some("in the tree"));
+}
+
+#[test]
+fn query_selector_all_returns_the_elements_in_document_order() {
+    let (doc, root) = page();
+    for (name, class) in [("p", "x"), ("i", "y"), ("b", "x")] {
+        let e = doc.create_element(name).unwrap();
+        e.set_attribute("class", class).unwrap();
+        root.append_child(&e).unwrap();
+    }
+    let names = |selectors: &str| root.query_selector_all(selectors).unwrap().iter().map(|e| e.node_name()).collect::<Vec<_>>();
+    assert_eq!(names(".x"), ["P", "B"]);
+    assert_eq!(names("b, p, i"), ["P", "I", "B"]);
+    assert!(names(".z").is_empty());
+    assert_eq!(root.query_selector_all("p[").unwrap_err().0, 12);
+    // A text node has no elements under it.
+    assert_eq!(doc.create_text("x").query_selector_all("p").unwrap_err().0, -1);
+    // The list is a snapshot: removing an element leaves the handles as they are.
+    let all = root.query_selector_all("*").unwrap();
+    root.remove_child(&all[0]).unwrap();
+    assert_eq!(all.len(), 3);
+    assert_eq!(names("*"), ["I", "B"]);
+}
+
+/// The document keeps the result of a simple selector to answer the same question again. The result must not keep the
+/// document.
+#[test]
+fn a_searched_document_is_freed() {
+    let (doc, root) = page();
+    root.append_child(&doc.create_element("p").unwrap()).unwrap();
+    let weak = doc.downgrade();
+    assert_eq!(doc.node().query_selector_all_count("p").unwrap(), 1);
+    let found = root.query_selector_all("p").unwrap();
+    assert_eq!(doc.node().query_selector_all("#root").unwrap().len(), 1);
+    drop((doc, root));
+    // A node keeps its document.
+    assert!(weak.is_alive());
+    drop(found);
+    assert!(!weak.is_alive());
+}
+
+#[test]
+fn shadow_roots() {
+    let (doc, root) = page();
+    assert!(root.shadow_root().is_none());
+    let shadow = root.attach_shadow(ShadowRootMode::Open).unwrap();
+    let inner = doc.create_element("p").unwrap();
+    shadow.append_child(&inner).unwrap();
+    assert_eq!(shadow.kind(), NodeKind::Other(11));
+    assert_eq!(root.shadow_root().unwrap().serialize_children(), "<p></p>");
+    // The document's selectors do not see into the shadow tree; the tree's own do.
+    assert_eq!(doc.node().query_selector_all_count("p").unwrap(), 0);
+    assert_eq!(shadow.query_selector_all_count("p").unwrap(), 1);
+    assert!(inner.matches(":host > p").unwrap());
+    // One element, one shadow root; and not every element can have one: NotSupportedError.
+    assert_eq!(root.attach_shadow(ShadowRootMode::Open).unwrap_err().0, 9);
+    let link = doc.create_element("a").unwrap();
+    assert_eq!(link.attach_shadow(ShadowRootMode::Open).unwrap_err().0, 9);
+    let closed = doc.create_element("div").unwrap();
+    closed.attach_shadow(ShadowRootMode::Closed).unwrap();
+    assert!(closed.shadow_root().is_some());
+    // The engine's own shadow tree is not the page's.
+    let area = doc.create_textarea();
+    area.set_inner_text_value("text");
+    assert!(area.shadow_root().is_none());
+}
+
+/// `:has-slotted` matches a slot that nodes are assigned to.
+#[test]
+fn has_slotted_matches_a_slot_with_assigned_nodes() {
+    let (doc, host) = page();
+    let shadow = host.attach_shadow(ShadowRootMode::Open).unwrap();
+    let slot = doc.create_element("slot").unwrap();
+    shadow.append_child(&slot).unwrap();
+    assert!(!slot.matches(":has-slotted").unwrap());
+    host.append_child(&doc.create_element("i").unwrap()).unwrap();
+    assert!(slot.matches(":has-slotted").unwrap());
+    assert!(slot.matches(":has-slotted(i)").unwrap());
+    assert!(!slot.matches(":has-slotted(b)").unwrap());
 }

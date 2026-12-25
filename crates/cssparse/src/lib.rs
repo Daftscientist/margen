@@ -19,6 +19,9 @@ extern crate alloc;
 use alloc::{borrow::ToOwned, string::String, vec::Vec};
 use core::ffi::c_char;
 
+mod component_value;
+pub use component_value::{parse_component_values, parse_value_components, ComponentValue, MAX_DEPTH};
+
 // The tokenizer's native code needs WTF; make sure its static library is part of the link.
 extern crate margen_wtf;
 // The CSS font properties and font face rules compute with the font values (font descriptions, feature settings, text
@@ -200,24 +203,56 @@ fn parse_selector_list_here(css: &str) -> Option<String> {
 
 /// WebCore's `StyleRuleType` numbers for the rules `parse_stylesheet` reports.
 pub mod rule_type {
+    /// A style rule with nothing nested in it.
     pub const STYLE: u32 = 1;
     pub const IMPORT: u32 = 3;
     pub const MEDIA: u32 = 4;
+    pub const FONT_FACE: u32 = 5;
+    pub const PAGE: u32 = 6;
+    pub const KEYFRAMES: u32 = 7;
+    /// One keyframe inside `@keyframes`.
+    pub const KEYFRAME: u32 = 8;
     pub const NAMESPACE: u32 = 10;
+    pub const COUNTER_STYLE: u32 = 11;
     pub const SUPPORTS: u32 = 12;
+    pub const FONT_FEATURE_VALUES: u32 = 14;
+    pub const VIEW_TRANSITION: u32 = 15;
     pub const LAYER_BLOCK: u32 = 16;
     pub const LAYER_STATEMENT: u32 = 17;
+    pub const CONTAINER: u32 = 18;
+    pub const FONT_PALETTE_VALUES: u32 = 19;
+    pub const PROPERTY: u32 = 21;
+    /// A style rule with rules nested in it (CSS Nesting).
+    pub const STYLE_WITH_NESTING: u32 = 22;
+    pub const SCOPE: u32 = 23;
+    pub const STARTING_STYLE: u32 = 24;
+    /// Declarations that stand after a nested rule, or directly in a conditional rule nested in a style rule.
+    pub const NESTED_DECLARATIONS: u32 = 25;
+    pub const POSITION_TRY: u32 = 26;
+    pub const FUNCTION: u32 = 27;
+    /// The declarations in the body of `@function`.
+    pub const FUNCTION_DECLARATIONS: u32 = 28;
 }
 
-/// A top-level rule of a parsed style sheet.
+/// A rule of a parsed style sheet, with the rules inside it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Rule {
-    /// WebCore's `StyleRuleType` (1 style, 3 import, 4 media, 10 namespace, 12 supports, 16 layer block, 17 layer statement, ...; see [`rule_type`]).
+    /// What kind of rule it is: one of the constants of [`rule_type`], WebCore's own numbers.
     pub rule_type: u32,
     /// For style rules: the serialized selector list, else empty.
     pub selector: String,
-    /// For style rules: the serialized declaration block, else empty.
+    /// What stands between the name of an at-rule and its block, serialized: the condition of `@media`, `@supports`,
+    /// `@container` and `@scope`, the name of `@keyframes`, `@property`, `@counter-style` and the like, the name and the
+    /// parameters of `@function`, the selector of `@page`, the font families of `@font-feature-values`. For a keyframe its
+    /// offsets, and for `@import` the `supports()` condition and the media queries. Empty for style rules, and for `@layer`
+    /// and `@namespace`, which have fields of their own.
+    pub prelude: String,
+    /// The declarations or descriptors directly in the rule, serialized, else empty.
     pub declarations: String,
+    /// The rules inside this one, in source order: those of `@media` and the other rules with rules in their block, the
+    /// keyframes of `@keyframes`, and the rules nested in a style rule, whose selectors are written as in the source, with
+    /// their `&`.
+    pub rules: Vec<Rule>,
     /// For `@import`: the specifier as written. Imports are reported, never fetched: the standalone parser has no loader.
     pub href: String,
     /// For `@namespace`: the prefix (empty for the default namespace).
@@ -231,10 +266,17 @@ pub struct Rule {
     pub import_layer: bool,
 }
 
-/// Parse a style sheet and return its top-level rules in source order, exactly as the engine's parser retains them for a standalone sheet:
+/// Parse a style sheet and return its rules in source order, each with the rules inside it, exactly as the engine's parser retains them for a standalone sheet:
 /// leading `@layer` statements, then `@import`, then `@namespace`, then the other rules. `@charset` is not a rule (it only selects the encoding).
 /// As in the engine, an `@import` after any other rule (leading `@layer` statements and `@charset` excepted) and an `@namespace` after any rule other
 /// than `@import`/leading `@layer` are invalid and dropped by the parser. An `@import` is returned as a rule and never fetched.
+///
+/// ```
+/// let rules = cssparse::parse_stylesheet("@media (width > 600px) { .a { color: RED } }");
+/// assert_eq!(rules[0].prelude, "(width > 600px)");
+/// assert_eq!(rules[0].rules[0].selector, ".a");
+/// assert_eq!(rules[0].rules[0].declarations, "color: red;");
+/// ```
 pub fn parse_stylesheet(css: &str) -> Vec<Rule> {
     let css = css.to_owned();
     on_engine_thread(move || parse_stylesheet_here(&css))
@@ -246,7 +288,10 @@ fn parse_stylesheet_here(css: &str) -> Vec<Rule> {
         let rules = margen_css_parse_stylesheet(css.as_ptr() as *const c_char, css.len());
         assert!(!rules.is_null());
         let n = margen_css_rules_len(rules);
-        let mut out = Vec::with_capacity(n);
+        // The native list has a rule, then the rules inside it, then the next rule. `open` holds the rules whose inside is
+        // being read, the innermost last: its length is the depth of the next rule.
+        let mut out = Vec::new();
+        let mut open: Vec<Rule> = Vec::new();
         let field = |i: usize, which: u32| {
             let mut len = 0usize;
             let ptr = margen_css_rules_field(rules, i, which, &mut len);
@@ -267,10 +312,13 @@ fn parse_stylesheet_here(css: &str) -> Vec<Rule> {
                         .collect()
                 })
                 .collect();
-            out.push(Rule {
+            close_rules(&mut out, &mut open, margen_css_rules_depth(rules, i) as usize);
+            open.push(Rule {
                 rule_type: margen_css_rules_type(rules, i),
                 selector: to_string(sp, sl),
+                prelude: field(i, 3),
                 declarations: to_string(dp, dl),
+                rules: Vec::new(),
                 href: field(i, 0),
                 namespace_prefix: field(i, 1),
                 namespace_uri: field(i, 2),
@@ -278,7 +326,17 @@ fn parse_stylesheet_here(css: &str) -> Vec<Rule> {
                 import_layer: margen_css_rules_has_import_layer(rules, i) != 0,
             });
         }
+        close_rules(&mut out, &mut open, 0);
         margen_css_rules_free(rules);
         out
+    }
+}
+
+/// Moves the open rules at `depth` and deeper to where they belong: into the rule they are in, or to the sheet's own rules.
+fn close_rules(sheet: &mut Vec<Rule>, open: &mut Vec<Rule>, depth: usize) {
+    while open.len() > depth {
+        if let Some(rule) = open.pop() {
+            open.last_mut().map_or(&mut *sheet, |parent| &mut parent.rules).push(rule);
+        }
     }
 }

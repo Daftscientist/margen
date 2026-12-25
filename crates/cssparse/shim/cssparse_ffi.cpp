@@ -4,6 +4,9 @@
 // C ABI over WebKit's CSS tokenizer, parser and serializer. Tokens, rules and text are copied out into plain data,
 // so nothing WebKit-typed crosses the boundary and the Rust side never sees engine object lifetimes.
 #include "config.h"
+#include "CSSCounterStyleDescriptors.h"
+#include "CSSCustomPropertySyntax.h"
+#include "CSSMarkup.h"
 #include "CSSParser.h"
 #include "CSSParserContext.h"
 #include "CSSParserToken.h"
@@ -14,9 +17,14 @@
 #include "CSSSelectorParser.h"
 #include "CSSSerializationContext.h"
 #include "CSSTokenizer.h"
+#include "CSSVariableData.h"
+#include "ColorSerialization.h"
 #include "CommonAtomStrings.h"
+#include "ContainerQuery.h"
+#include "FontFeatureValues.h"
 #include "HTMLNames.h"
 #include "MathMLNames.h"
+#include "MediaQueryParser.h"
 #include "QualifiedName.h"
 #include "SVGNames.h"
 #include "TagName.h"
@@ -29,12 +37,19 @@
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"
+#include "StyleRuleCounterStyle.h"
+#include "StyleRuleFunction.h"
 #include "StyleRuleImport.h"
+#include "StyleRuleKeyframe.h"
+#include "StyleRuleKeyframes.h"
+#include "StyleRulePositionTry.h"
+#include "StyleRuleViewTransition.h"
 #include "StyleSheetContents.h"
 #include <cstdint>
 #include <string>
 #include <vector>
 #include <wtf/text/CString.h>
+#include <wtf/text/StringBuilder.h>
 #include <wtf/text/WTFString.h>
 #include <margen/cssparse.h>
 
@@ -159,6 +174,8 @@ struct MargenCssRule {
     std::string uri;        // @namespace: the namespace URI
     std::vector<std::vector<std::string>> layers; // @layer statement: each name's segments; @layer block, and @import layer(): the one name
     bool hasImportLayer = false; // @import with a layer() or layer clause (the anonymous layer has zero segments)
+    std::string prelude;    // What stands between the name of an at-rule and its block or end, serialized
+    uint32_t depth { 0 };   // How many rules this one is inside of
 };
 
 struct margen_css_rules {
@@ -208,7 +225,282 @@ char* margen_css_parse_selector_list(const char* css, size_t len, size_t* out_le
     return copyOut(list->selectorsText(), out_len);
 }
 
-// Parse a style sheet and describe its top-level rules.
+namespace {
+
+using namespace WebCore;
+
+std::string toStd(const String& string)
+{
+    return string.utf8().toStdString();
+}
+
+std::vector<std::string> nameSegments(const CascadeLayerName& name)
+{
+    std::vector<std::string> segments;
+    for (auto& segment : name)
+        segments.push_back(toStd(segment));
+    return segments;
+}
+
+String identifierText(const AtomString& name)
+{
+    StringBuilder builder;
+    serializeIdentifier(builder, name);
+    return builder.toString();
+}
+
+String fontFamiliesText(const Vector<AtomString>& families)
+{
+    StringBuilder builder;
+    for (auto& family : families) {
+        if (!builder.isEmpty())
+            builder.append(", "_s);
+        serializeFontFamily(builder, family);
+    }
+    return builder.toString();
+}
+
+// Writes `name: value;` after a space when it is not the first; nothing when there is no value.
+void appendDescriptor(StringBuilder& builder, ASCIILiteral name, const String& value)
+{
+    if (value.isEmpty())
+        return;
+    if (!builder.isEmpty())
+        builder.append(' ');
+    builder.append(name, ": "_s, value, ';');
+}
+
+String counterStyleText(const StyleRuleCounterStyle& rule)
+{
+    StringBuilder builder;
+    appendDescriptor(builder, "system"_s, rule.system());
+    appendDescriptor(builder, "symbols"_s, rule.symbols());
+    appendDescriptor(builder, "additive-symbols"_s, rule.additiveSymbols());
+    appendDescriptor(builder, "negative"_s, rule.negative());
+    appendDescriptor(builder, "prefix"_s, rule.prefix());
+    appendDescriptor(builder, "suffix"_s, rule.suffix());
+    appendDescriptor(builder, "pad"_s, rule.pad());
+    appendDescriptor(builder, "range"_s, rule.range());
+    appendDescriptor(builder, "fallback"_s, rule.fallback());
+    return builder.toString();
+}
+
+String propertyDescriptorsText(const StyleRuleProperty::Descriptor& descriptor)
+{
+    StringBuilder builder;
+    if (!descriptor.syntax.isNull()) {
+        StringBuilder syntax;
+        serializeString(syntax, descriptor.syntax);
+        appendDescriptor(builder, "syntax"_s, syntax.toString());
+    }
+    if (descriptor.inherits)
+        appendDescriptor(builder, "inherits"_s, *descriptor.inherits ? "true"_s : "false"_s);
+    if (RefPtr initialValue = descriptor.initialValue)
+        appendDescriptor(builder, "initial-value"_s, initialValue->serialize());
+    return builder.toString();
+}
+
+String fontPaletteText(const StyleRuleFontPaletteValues& rule)
+{
+    StringBuilder builder;
+    appendDescriptor(builder, "font-family"_s, fontFamiliesText(rule.fontFamilies()));
+    if (auto palette = rule.basePalette()) {
+        auto text = palette->type == FontPaletteIndex::Type::Light ? "light"_str : palette->type == FontPaletteIndex::Type::Dark ? "dark"_str : String::number(palette->integer);
+        appendDescriptor(builder, "base-palette"_s, text);
+    }
+    StringBuilder colors;
+    for (auto& [index, color] : rule.overrideColors()) {
+        if (!colors.isEmpty())
+            colors.append(", "_s);
+        colors.append(index, ' ', serializationForCSS(color));
+    }
+    appendDescriptor(builder, "override-colors"_s, colors.toString());
+    return builder.toString();
+}
+
+// The blocks of @font-feature-values (@styleset { double-W: 14; }), which the engine keeps as one value and not as rules.
+String fontFeatureBlocksText(const FontFeatureValues& values)
+{
+    StringBuilder builder;
+    auto append = [&](ASCIILiteral block, const auto& tags) {
+        if (tags.isEmpty())
+            return;
+        if (!builder.isEmpty())
+            builder.append(' ');
+        builder.append('@', block, " { "_s);
+        for (auto& tag : tags) {
+            serializeIdentifier(builder, tag.key);
+            builder.append(':');
+            for (auto number : tag.value)
+                builder.append(' ', number);
+            builder.append("; "_s);
+        }
+        builder.append('}');
+    };
+    append("swash"_s, values.swash());
+    append("stylistic"_s, values.stylistic());
+    append("ornaments"_s, values.ornaments());
+    append("annotation"_s, values.annotation());
+    append("character-variant"_s, values.characterVariant());
+    append("styleset"_s, values.styleset());
+    return builder.toString();
+}
+
+String viewTransitionText(const StyleRuleViewTransition& rule)
+{
+    StringBuilder builder;
+    if (auto navigation = rule.navigation())
+        appendDescriptor(builder, "navigation"_s, *navigation == ViewTransitionNavigation::Auto ? "auto"_s : "none"_s);
+    if (rule.explicitlySetTypes()) {
+        StringBuilder types;
+        for (auto& type : rule.types()) {
+            if (!types.isEmpty())
+                types.append(' ');
+            serializeIdentifier(types, type);
+        }
+        appendDescriptor(builder, "types"_s, types.isEmpty() ? "none"_str : types.toString());
+    }
+    return builder.toString();
+}
+
+String scopePrelude(const StyleRuleScope& rule)
+{
+    StringBuilder builder;
+    if (!rule.originalScopeStart().isEmpty())
+        builder.append('(', rule.originalScopeStart().selectorsText(), ')');
+    if (!rule.originalScopeEnd().isEmpty())
+        builder.append(builder.isEmpty() ? ""_s : " "_s, "to ("_s, rule.originalScopeEnd().selectorsText(), ')');
+    return builder.toString();
+}
+
+String functionPrelude(const StyleRuleFunction& rule)
+{
+    StringBuilder builder;
+    serializeIdentifier(builder, rule.name());
+    builder.append('(');
+    auto separator = ""_s;
+    for (auto& parameter : rule.parameters()) {
+        builder.append(separator);
+        serializeIdentifier(builder, parameter.name);
+        if (!parameter.type.isUniversal()) {
+            builder.append(' ');
+            serializeCustomPropertySyntaxAsCSSType(builder, parameter.type);
+        }
+        if (RefPtr defaultValue = parameter.defaultValue)
+            builder.append(": "_s, defaultValue->serialize());
+        separator = ", "_s;
+    }
+    builder.append(')');
+    if (!rule.returnType().isUniversal()) {
+        builder.append(" returns "_s);
+        serializeCustomPropertySyntaxAsCSSType(builder, rule.returnType());
+    }
+    return builder.toString();
+}
+
+template<typename Query> String queryText(const Query& query)
+{
+    StringBuilder builder;
+    serialize(builder, query);
+    return builder.toString();
+}
+
+void appendRule(std::vector<MargenCssRule>&, const StyleRuleBase&, uint32_t depth);
+
+template<typename Rules> void appendRules(std::vector<MargenCssRule>& out, const Rules& rules, uint32_t depth)
+{
+    for (auto& rule : rules)
+        appendRule(out, rule.get(), depth);
+}
+
+// Appends the description of a rule, then those of the rules inside it, one level deeper.
+void appendRule(std::vector<MargenCssRule>& out, const StyleRuleBase& rule, uint32_t depth)
+{
+    auto declarationsText = [](const StyleProperties& properties) { return toStd(properties.asText(CSS::defaultSerializationContext())); };
+    auto index = out.size();
+    out.push_back({ });
+    // The entry moves when the rules inside are appended, so it is filled first.
+    auto& entry = out[index];
+    entry.type = static_cast<uint32_t>(rule.type());
+    entry.depth = depth;
+    if (RefPtr styleRule = dynamicDowncast<StyleRule>(rule)) {
+        // Declarations between nested rules (NestedDeclarations) have the selector of the rule they are in, and none of
+        // their own.
+        if (!is<StyleRuleNestedDeclarations>(rule))
+            entry.selector = toStd(styleRule->selectorList().selectorsText());
+        entry.declarations = declarationsText(styleRule->properties());
+        if (RefPtr nesting = dynamicDowncast<StyleRuleWithNesting>(rule))
+            appendRules(out, nesting->nestedRules(), depth + 1);
+    } else if (RefPtr importRule = dynamicDowncast<StyleRuleImport>(rule)) {
+        entry.href = toStd(importRule->href());
+        StringBuilder conditions;
+        if (!importRule->supportsText().isNull())
+            conditions.append("supports("_s, importRule->supportsText(), ')');
+        if (!importRule->mediaQueries().isEmpty())
+            conditions.append(conditions.isEmpty() ? ""_s : " "_s, queryText(importRule->mediaQueries()));
+        entry.prelude = toStd(conditions.toString());
+        if (auto& layer = importRule->cascadeLayerName()) {
+            entry.hasImportLayer = true;
+            entry.layers.push_back(nameSegments(*layer));
+        }
+    } else if (RefPtr namespaceRule = dynamicDowncast<StyleRuleNamespace>(rule)) {
+        entry.prefix = toStd(namespaceRule->prefix());
+        entry.uri = toStd(namespaceRule->uri());
+    } else if (RefPtr layerRule = dynamicDowncast<StyleRuleLayer>(rule)) {
+        if (layerRule->isStatement()) {
+            for (auto& name : layerRule->nameList())
+                entry.layers.push_back(nameSegments(name));
+        } else {
+            entry.layers.push_back(nameSegments(layerRule->name()));
+            appendRules(out, layerRule->childRules(), depth + 1);
+        }
+    } else if (RefPtr group = dynamicDowncast<StyleRuleGroup>(rule)) {
+        if (RefPtr media = dynamicDowncast<StyleRuleMedia>(rule))
+            entry.prelude = toStd(queryText(media->mediaQueries()));
+        else if (RefPtr supports = dynamicDowncast<StyleRuleSupports>(rule))
+            entry.prelude = toStd(supports->conditionText());
+        else if (RefPtr container = dynamicDowncast<StyleRuleContainer>(rule))
+            entry.prelude = toStd(queryText(container->containerQuery()));
+        else if (RefPtr scope = dynamicDowncast<StyleRuleScope>(rule))
+            entry.prelude = toStd(scopePrelude(*scope));
+        else if (RefPtr function = dynamicDowncast<StyleRuleFunction>(rule))
+            entry.prelude = toStd(functionPrelude(*function));
+        appendRules(out, group->childRules(), depth + 1);
+    } else if (RefPtr functionDeclarations = dynamicDowncast<StyleRuleFunctionDeclarations>(rule))
+        entry.declarations = declarationsText(functionDeclarations->properties());
+    else if (RefPtr keyframes = dynamicDowncast<StyleRuleKeyframes>(rule)) {
+        entry.prelude = toStd(identifierText(keyframes->name()));
+        appendRules(out, keyframes->keyframes(), depth + 1);
+    } else if (RefPtr keyframe = dynamicDowncast<StyleRuleKeyframe>(rule)) {
+        entry.prelude = toStd(keyframe->keyText());
+        entry.declarations = declarationsText(keyframe->properties());
+    } else if (RefPtr fontFace = dynamicDowncast<StyleRuleFontFace>(rule))
+        entry.declarations = declarationsText(fontFace->properties());
+    else if (RefPtr page = dynamicDowncast<StyleRulePage>(rule)) {
+        entry.prelude = toStd(page->selector().selectorText());
+        entry.declarations = declarationsText(page->properties());
+    } else if (RefPtr positionTry = dynamicDowncast<StyleRulePositionTry>(rule)) {
+        entry.prelude = toStd(identifierText(positionTry->name()));
+        entry.declarations = declarationsText(positionTry->properties());
+    } else if (RefPtr counterStyle = dynamicDowncast<StyleRuleCounterStyle>(rule)) {
+        entry.prelude = toStd(identifierText(counterStyle->name()));
+        entry.declarations = toStd(counterStyleText(*counterStyle));
+    } else if (RefPtr property = dynamicDowncast<StyleRuleProperty>(rule)) {
+        entry.prelude = toStd(identifierText(property->descriptor().name));
+        entry.declarations = toStd(propertyDescriptorsText(property->descriptor()));
+    } else if (RefPtr palette = dynamicDowncast<StyleRuleFontPaletteValues>(rule)) {
+        entry.prelude = toStd(identifierText(palette->name()));
+        entry.declarations = toStd(fontPaletteText(*palette));
+    } else if (RefPtr features = dynamicDowncast<StyleRuleFontFeatureValues>(rule)) {
+        entry.prelude = toStd(fontFamiliesText(features->fontFamilies()));
+        entry.declarations = toStd(fontFeatureBlocksText(features->value()));
+    } else if (RefPtr viewTransition = dynamicDowncast<StyleRuleViewTransition>(rule))
+        entry.declarations = toStd(viewTransitionText(*viewTransition));
+}
+
+} // namespace
+
+// Parse a style sheet and describe its rules.
 //
 // WebKit's StyleSheetContents keeps four groups: leading @layer statements, @import rules, @namespace rules, then every other rule. Their
 // concatenation (ruleCount()/ruleAt()) is the sheet's rule list in source order, which the parser's placement rules guarantee: a valid @import comes only
@@ -221,38 +513,8 @@ margen_css_rules* margen_css_parse_stylesheet(const char* css, size_t len)
     auto* out = new margen_css_rules;
     auto sheet = StyleSheetContents::create(CSSParserContext { HTMLStandardMode });
     sheet->parseString(fromUTF8(css, len));
-    auto toStd = [](const String& string) { return string.utf8().toStdString(); };
-    auto nameSegments = [&](const CascadeLayerName& name) {
-        std::vector<std::string> segments;
-        for (auto& segment : name)
-            segments.push_back(toStd(segment));
-        return segments;
-    };
-    for (unsigned i = 0; i < sheet->ruleCount(); ++i) {
-        Ref rule = *sheet->ruleAt(i);
-        MargenCssRule entry;
-        entry.type = static_cast<uint32_t>(rule->type());
-        if (RefPtr styleRule = dynamicDowncast<StyleRule>(rule.ptr())) {
-            entry.selector = toStd(styleRule->selectorList().selectorsText());
-            entry.declarations = toStd(styleRule->properties().asText(CSS::defaultSerializationContext()));
-        } else if (RefPtr importRule = dynamicDowncast<StyleRuleImport>(rule.ptr())) {
-            entry.href = toStd(importRule->href());
-            if (auto& layer = importRule->cascadeLayerName()) {
-                entry.hasImportLayer = true;
-                entry.layers.push_back(nameSegments(*layer));
-            }
-        } else if (RefPtr namespaceRule = dynamicDowncast<StyleRuleNamespace>(rule.ptr())) {
-            entry.prefix = toStd(namespaceRule->prefix());
-            entry.uri = toStd(namespaceRule->uri());
-        } else if (RefPtr layerRule = dynamicDowncast<StyleRuleLayer>(rule.ptr())) {
-            if (layerRule->isStatement()) {
-                for (auto& name : layerRule->nameList())
-                    entry.layers.push_back(nameSegments(name));
-            } else
-                entry.layers.push_back(nameSegments(layerRule->name()));
-        }
-        out->rules.push_back(std::move(entry));
-    }
+    for (unsigned i = 0; i < sheet->ruleCount(); ++i)
+        appendRule(out->rules, *protect(sheet->ruleAt(i)), 0);
     return out;
 }
 
@@ -264,6 +526,11 @@ size_t margen_css_rules_len(const margen_css_rules* rules)
 uint32_t margen_css_rules_type(const margen_css_rules* rules, size_t index)
 {
     return rules && index < rules->rules.size() ? rules->rules[index].type : 0;
+}
+
+uint32_t margen_css_rules_depth(const margen_css_rules* rules, size_t index)
+{
+    return rules && index < rules->rules.size() ? rules->rules[index].depth : 0;
 }
 
 const char* margen_css_rules_selector(const margen_css_rules* rules, size_t index, size_t* len)
@@ -298,6 +565,7 @@ const char* margen_css_rules_field(const margen_css_rules* rules, size_t index, 
     case 0: text = &rule.href; break;
     case 1: text = &rule.prefix; break;
     case 2: text = &rule.uri; break;
+    case 3: text = &rule.prelude; break;
     default:
         *len = 0;
         return nullptr;

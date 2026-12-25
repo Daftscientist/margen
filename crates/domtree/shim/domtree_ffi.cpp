@@ -24,6 +24,8 @@
 #include "ContainerNodeInlines.h"
 #include "DOMException.h"
 #include "Settings.h"
+#include "ShadowRoot.h"
+#include "ShadowRootInit.h"
 #include "Text.h"
 #include "markup.h"
 #include <cstdint>
@@ -125,6 +127,25 @@ margen_dom_document* margen_dom_document_of(Node* node)
 }
 
 void margen_dom_release_document(margen_dom_document* document)
+{
+    delete document;
+}
+
+struct margen_dom_weak_document {
+    WeakPtr<Document, WeakPtrImplWithEventTargetData> document;
+};
+
+margen_dom_weak_document* margen_dom_document_downgrade(margen_dom_document* document)
+{
+    return new margen_dom_weak_document { WeakPtr<Document, WeakPtrImplWithEventTargetData> { document->document.get() } };
+}
+
+bool margen_dom_weak_document_is_alive(const margen_dom_weak_document* document)
+{
+    return !!document->document;
+}
+
+void margen_dom_release_weak_document(margen_dom_weak_document* document)
 {
     delete document;
 }
@@ -294,6 +315,42 @@ unsigned margen_dom_query_selector_all_count(Node* node, const char* selectors, 
     return result.returnValue()->length();
 }
 
+struct margen_dom_node_list {
+    Ref<NodeList> nodes;
+};
+
+margen_dom_node_list* margen_dom_query_selector_all(Node* node, const char* selectors, size_t length, int* error)
+{
+    *error = 0;
+    auto* container = dynamicDowncast<ContainerNode>(*node);
+    if (!container) {
+        *error = -1;
+        return nullptr;
+    }
+    auto result = container->querySelectorAll(fromUTF8(selectors, length));
+    if (result.hasException()) {
+        *error = errorCode(result.exception().code());
+        return nullptr;
+    }
+    return new margen_dom_node_list { result.releaseReturnValue() };
+}
+
+size_t margen_dom_node_list_length(const margen_dom_node_list* list)
+{
+    return list->nodes->length();
+}
+
+Node* margen_dom_node_list_item(const margen_dom_node_list* list, size_t index)
+{
+    RefPtr node = index < list->nodes->length() ? list->nodes->item(static_cast<unsigned>(index)) : nullptr;
+    return node ? leak(node.releaseNonNull()) : nullptr;
+}
+
+void margen_dom_node_list_free(margen_dom_node_list* list)
+{
+    delete list;
+}
+
 int margen_dom_matches(Node* node, const char* selectors, size_t length, int* error)
 {
     *error = 0;
@@ -308,6 +365,30 @@ int margen_dom_matches(Node* node, const char* selectors, size_t length, int* er
         return 0;
     }
     return result.returnValue() ? 1 : 0;
+}
+
+int margen_dom_attach_shadow(Node* node, bool open, Node** shadowRoot)
+{
+    *shadowRoot = nullptr;
+    auto* element = dynamicDowncast<Element>(*node);
+    if (!element)
+        return -1;
+    ShadowRootInit init;
+    init.mode = open ? ShadowRootMode::Open : ShadowRootMode::Closed;
+    auto result = element->attachShadow(init);
+    if (result.hasException())
+        return errorCode(result.exception().code());
+    *shadowRoot = leak(Ref<Node> { result.releaseReturnValue() });
+    return 0;
+}
+
+Node* margen_dom_shadow_root(Node* node)
+{
+    auto* element = dynamicDowncast<Element>(*node);
+    RefPtr shadowRoot = element ? element->shadowRoot() : nullptr;
+    if (!shadowRoot || shadowRoot->mode() == ShadowRootMode::UserAgent)
+        return nullptr;
+    return leak(Ref<Node> { shadowRoot.releaseNonNull() });
 }
 
 // Serialisation: the markup of the node's descendants (the node itself for a text node), as the HTML fragment serialisation algorithm.

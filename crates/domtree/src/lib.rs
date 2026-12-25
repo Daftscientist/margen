@@ -23,7 +23,7 @@
 
 extern crate alloc;
 
-use alloc::string::String;
+use alloc::{string::String, vec::Vec};
 use core::ffi::{c_char, c_int};
 
 pub mod geometry;
@@ -114,6 +114,15 @@ pub enum NodeKind {
     Other(u32),
 }
 
+/// Whether scripts can reach a shadow root through its element (`ShadowRoot.mode`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShadowRootMode {
+    /// `element.shadowRoot` gives it.
+    Open,
+    /// `element.shadowRoot` is null.
+    Closed,
+}
+
 /// A document with its own (default) settings.
 ///
 /// Documents and nodes can be used from any thread: every operation runs on the [engine thread](margen_wtf::engine).
@@ -168,6 +177,38 @@ impl Document {
     pub fn create_textarea(&self) -> Node {
         let document = self.ptr();
         Node::adopt(run(move || NativePtr::new(unsafe { margen_dom_create_textarea(document.get()) })))
+    }
+}
+
+impl Document {
+    /// A handle that does not keep the document alive.
+    pub fn downgrade(&self) -> WeakDocument {
+        let document = self.ptr();
+        WeakDocument { raw: run(move || NativePtr::new(unsafe { margen_dom_document_downgrade(document.get()) })) }
+    }
+}
+
+/// A handle that does not keep its [`Document`] alive ([`Document::downgrade`]). It tells a program that holds many
+/// documents, or a test, whether one of them is really gone.
+pub struct WeakDocument {
+    raw: NativePtr,
+}
+
+// SAFETY: the native handle is only touched on the engine thread; this one is a plain pointer.
+unsafe impl Sync for WeakDocument {}
+
+impl WeakDocument {
+    /// Whether the document still exists: a [`Document`] of it is held, or a [`Node`] in it.
+    pub fn is_alive(&self) -> bool {
+        let document = self.raw;
+        run(move || unsafe { margen_dom_weak_document_is_alive(document.get()) })
+    }
+}
+
+impl Drop for WeakDocument {
+    fn drop(&mut self) {
+        let document = self.raw;
+        run(move || unsafe { margen_dom_release_weak_document(document.get()) });
     }
 }
 
@@ -322,6 +363,28 @@ impl Node {
         check(error).map(|_| opt(raw))
     }
 
+    /// Every element under this node that matches the selector list, in document order.
+    pub fn query_selector_all(&self, selectors: &str) -> Result<Vec<Node>, DomError> {
+        let node = self.ptr();
+        let (nodes, error) = run(move || {
+            let mut error = 0;
+            // SAFETY: the list is used and freed inside this job; its items are owning handles.
+            let nodes: Vec<NativePtr> = unsafe {
+                let list = margen_dom_query_selector_all(node.get(), selectors.as_ptr() as *const c_char, selectors.len(), &mut error);
+                if list.is_null() {
+                    Vec::new()
+                } else {
+                    let nodes = (0..margen_dom_node_list_length(list)).map(|index| NativePtr::new(margen_dom_node_list_item(list, index))).collect();
+                    margen_dom_node_list_free(list);
+                    nodes
+                }
+            };
+            (nodes, error)
+        });
+        check(error).map(|_| nodes.into_iter().map(Node::adopt).collect())
+    }
+
+    /// The number of elements [`query_selector_all`](Node::query_selector_all) returns, without a handle for each.
     pub fn query_selector_all_count(&self, selectors: &str) -> Result<u32, DomError> {
         let node = self.ptr();
         let (count, error) = run(move || {
@@ -340,6 +403,28 @@ impl Node {
             (result, error)
         });
         check(error).map(|_| result != 0)
+    }
+
+    /// Attaches a shadow root to this element (`attachShadow`) and returns it. The root is a node like others: it takes
+    /// children, and selectors match inside it, while selectors on the document do not see into it.
+    ///
+    /// Fails with `DomError(9)` (NotSupportedError) when the element cannot have a shadow root (an `<input>`, for
+    /// example) or has one already.
+    pub fn attach_shadow(&self, mode: ShadowRootMode) -> Result<Node, DomError> {
+        let element = self.ptr();
+        let (root, error) = run(move || {
+            let mut root = core::ptr::null_mut();
+            let error = unsafe { margen_dom_attach_shadow(element.get(), mode == ShadowRootMode::Open, &mut root) };
+            (NativePtr::new(root), error)
+        });
+        check(error).map(|_| Node::adopt(root))
+    }
+
+    /// The shadow root that was attached to this element, open or closed (a closed one is hidden from the page's scripts,
+    /// not from the program that holds the document). `None` for the engine's own shadow roots, such as a text control's.
+    pub fn shadow_root(&self) -> Option<Node> {
+        let element = self.ptr();
+        opt(run(move || NativePtr::new(unsafe { margen_dom_shadow_root(element.get()) })))
     }
 
     /// The markup of the node's children (the HTML fragment serialisation algorithm).

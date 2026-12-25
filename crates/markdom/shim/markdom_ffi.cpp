@@ -13,9 +13,11 @@
 #include "HTMLDocumentParser.h"
 #include "ParserContentPolicy.h"
 #include "Settings.h"
+#include "TextResourceDecoder.h"
 #include "XMLDocument.h"
 #include "XMLDocumentParser.h"
 #include <cstdint>
+#include <pal/text/TextEncoding.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/WTFString.h>
 
@@ -69,6 +71,27 @@ int margen_mark_parse_html_document(Node* node, const char* markup, size_t lengt
     if (!document)
         return -1;
     document->setMarkupUnsafe(fromUTF8(markup, length), { ParserContentPolicy::AllowScriptingContent });
+    return 0;
+}
+
+// The names of encodings are string literals of the engine's table.
+const char* margen_mark_encoding_name(const char* label, size_t length)
+{
+    return PAL::TextEncoding { fromUTF8(label, length).trim(isASCIIWhitespace<char16_t>) }.name().characters();
+}
+
+int margen_mark_parse_html_bytes(Node* node, const uint8_t* bytes, size_t length, const char* label, size_t labelLength, const char** encoding)
+{
+    auto* document = dynamicDowncast<Document>(*node);
+    if (!document)
+        return -1;
+    // A decoder for plain text looks for a byte order mark and nothing else: the caller has looked for a <meta charset>.
+    Ref decoder = TextResourceDecoder::create(TextResourceDecoder::PlainText, PAL::TextEncoding { fromUTF8(label, labelLength).trim(isASCIIWhitespace<char16_t>) }, false);
+    auto markup = decoder->decodeAndFlush(std::span { bytes, length });
+    if (encoding)
+        *encoding = decoder->encoding().name().characters();
+    document->setDecoder(WTF::move(decoder));
+    document->setMarkupUnsafe(markup, { ParserContentPolicy::AllowScriptingContent });
     return 0;
 }
 

@@ -653,6 +653,8 @@ void Document::removedLastRef()
         m_documentElement = nullptr;
         m_focusNavigationStartingNode = nullptr;
         m_userActionElements.clear();
+        // The cached result lists of querySelectorAll() hold their elements, and those keep the document's memory alive.
+        clearQuerySelectorAllResults();
         m_asyncNodeDeletionQueue.deleteNodesNow();
 #if ENABLE(FULLSCREEN_API)
         fullscreen().clear();
@@ -1913,10 +1915,15 @@ void Document::updateTitle(const StringWithDirection& title)
     m_title.direction = title.direction;
 
     if (!m_updateTitleTaskScheduled) {
-        eventLoop().queueTask(TaskSource::DOMManipulation, [protectedThis = Ref { *this }, this]() mutable {
-            m_updateTitleTaskScheduled = false;
-            if (RefPtr host = boundHostIfCurrentDocument())
-                host->setTitle(m_title);
+        // The task must not keep the document alive: a document without a page may have no run loop to run it, and a
+        // document that is gone has no title to report.
+        eventLoop().queueTask(TaskSource::DOMManipulation, [weakThis = WeakPtr { *this }] {
+            RefPtr protectedThis = weakThis.get();
+            if (!protectedThis)
+                return;
+            protectedThis->m_updateTitleTaskScheduled = false;
+            if (RefPtr host = protectedThis->boundHostIfCurrentDocument())
+                host->setTitle(protectedThis->m_title);
         });
         m_updateTitleTaskScheduled = true;
     }
