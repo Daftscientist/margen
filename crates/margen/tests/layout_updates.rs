@@ -134,6 +134,14 @@ const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
         "<style>#outer { position: relative } #clip { overflow: hidden; width: 200px; height: 200px } #above { height: 200px } \
          #t { position: absolute; width: 200px; height: 100px }</style><div id=outer><div id=clip><div id=above></div><div id=t></div></div></div>",
         |doc| element(doc, "#above").set_attribute("style", "height: 100px").unwrap()),
+    ("where counters start",
+        "<style>#c { counter-reset: n 9 } #t { counter-increment: n 991 } u::after { content: counters(n, '.') }</style>\
+         <div id=c><div id=d><i id=t></i></div><u></u></div>",
+        |doc| element(doc, "#d").set_attribute("style", "contain: style").unwrap()),
+    ("what a style() query of ::before asks its own element",
+        "<style>.on { --v: 1 } #t::before { content: 'x' } @container style(--v: 1) { #t::before { content: 'xxxxx' } }</style>\
+         <div id=c><span id=t></span></div>",
+        |doc| element(doc, "#c").set_attribute("class", "on").unwrap()),
     ("a <select> that comes with a change around it",
         "<style>:root { color: red } :root[data-theme=dark] { color: green }</style><div id=t></div>",
         |doc| {
