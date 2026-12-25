@@ -12,6 +12,8 @@ bindings/js/lib/bun/web.js	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/js/lib/cssstyle.d.ts	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/js/lib/cssstyle.js	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/js/lib/web.d.ts	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/python/native/classes.h	LGPL-2.1-or-later	copyleft	tag	own	-
+bindings/python/native/members.h	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/src/margen/_web_abi.py	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/src/margen/cssstyle.py	LGPL-2.1-or-later	copyleft	tag	own	-
 bindings/python/src/margen/web.py	LGPL-2.1-or-later	copyleft	tag	own	-

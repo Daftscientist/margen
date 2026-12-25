@@ -21,6 +21,7 @@ pub mod emit_cpp;
 pub mod emit_hpp;
 pub mod emit_js;
 pub mod emit_python;
+pub mod emit_python_native;
 pub mod emit_rust;
 pub mod groups;
 pub mod idl;
@@ -104,6 +105,7 @@ pub fn generate_from(files: Vec<model::SourceFile>, features: idl::Features, eng
     files.extend(emit_hpp::all(m, plan, decls));
     files.extend(emit_api::all(m, plan, decls));
     files.extend(with_licence("#", emit_python::all(m, plan, decls)));
+    files.extend(with_licence("//", emit_python_native::all(&scope::Scope::new(m, plan, decls))));
     files.extend(with_licence("//", emit_js::all(&scope::Scope::new(m, plan, decls), decls)));
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let coverage = coverage::report(m, plan);

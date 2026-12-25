@@ -180,13 +180,19 @@ await checkAsync('workers use documents of their own at the same time, and their
         postMessage({ wrong, heard, id: root.id, classes: root.classList.length });
       };
     `);
-    const results = await Promise.all(Array.from({ length: 6 }, (_, index) => new Promise((resolve, reject) => {
-      const worker = new Worker(script);
-      workers.push(worker);
+    const ask = (worker, index) => new Promise((resolve, reject) => {
       worker.onmessage = (message) => resolve(message.data);
       worker.onerror = (error) => reject(new Error(error.message));
       worker.postMessage(index);
-    })));
+    });
+    // One after the other first, so that each has made the functions it calls: Bun may crash when several threads make
+    // functions of bun:ffi at the same time (docs/KNOWN-ISSUES.md, KI-50).
+    const results = [];
+    for (let index = 0; index < 6; index += 1) {
+      workers.push(new Worker(script));
+      results.push(await ask(workers[index], index));
+    }
+    results.push(...await Promise.all(workers.map(ask)));
     for (const result of results) assert.deepEqual(result, { wrong: 0, heard: 200, id: 'heard', classes: 200 });
   } finally {
     for (const worker of workers) worker.terminate();

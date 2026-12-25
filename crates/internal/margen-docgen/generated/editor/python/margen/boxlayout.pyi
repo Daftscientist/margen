@@ -528,7 +528,7 @@ class DOMQuad:
     See: https://drafts.fxtf.org/geometry/#interface-domquad
     See: https://developer.mozilla.org/en-US/docs/Web/API/DOMQuad
     """
-    def __init__(self, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> None:
+    def __init__(self, p1: DOMPointInit | None = None, p2: DOMPointInit | None = None, p3: DOMPointInit | None = None, p4: DOMPointInit | None = None) -> None:
         """The `constructor` constructor of `DOMQuad`, as the specification defines it.
 
         See: https://daftscientist.github.io/margen/python/reference/DOMQuad.html#constructor
