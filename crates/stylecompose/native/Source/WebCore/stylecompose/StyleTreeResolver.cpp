@@ -1272,11 +1272,11 @@ void TreeResolver::resetDescendantStyleRelations(Element& element, DescendantsTo
         element.resetChildStyleRelations();
         break;
     case DescendantsToResolve::All:
+        // Margen: WebKit also clears the flags of :has() with a sibling relationship here when it styles the whole document. The
+        // rules of this element and of its ancestors have just set them, so a change to the children was missed afterwards. A
+        // browser styles most of a page in later passes; a program often styles all of it in the first. A flag that is left
+        // from an old rule only costs a look at the siblings.
         element.resetAllDescendantStyleRelations();
-        if (&element == m_document->documentElement())
-            m_isFullDocumentStyleRebuild = true;
-        if (m_isFullDocumentStyleRebuild)
-            element.resetHasSiblingFlags();
         break;
     };
 }

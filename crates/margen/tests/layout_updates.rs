@@ -116,6 +116,63 @@ fn after_any_change_a_window_answers_what_a_new_window_would() {
     }
 }
 
+/// Pages with one change that is easy to miss: what the change moves or colours is far from it.
+#[rustfmt::skip]
+const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
+    ("an item before the ones :has(:nth-child()) counts",
+        "<style>#t:has(.item:nth-child(3)) { width: 50px }</style><div id=t><i class=item id=i></i><i class=item></i><i class=item></i></div>",
+        |doc| element(doc, "#i").remove().unwrap()),
+    ("an item before the ones :has(+) looks at",
+        "<style>#t:has(b + i) { width: 50px }</style><div id=t><i id=i></i></div>",
+        |doc| element(doc, "#t").insert_before(&doc.create_element("b", None).unwrap(), Some(&element(doc, "#i"))).map(|_| ()).unwrap()),
+    ("the containing block of a fixed box",
+        "<style>.new { transform: translateX(0); width: 400px } .clip { overflow: hidden; width: 300px; height: 50px } #old { width: 50px } \
+         .fixed { position: fixed; width: 100%; height: 10px }</style>\
+         <div class=new><div class=clip><div id=old style='transform: translateX(0)'><div class=fixed></div></div></div></div>",
+        |doc| element(doc, "#old").set_attribute("style", "").unwrap()),
+    ("what is above a box with a static position, in a box that is laid out alone",
+        "<style>#outer { position: relative } #clip { overflow: hidden; width: 200px; height: 200px } #above { height: 200px } \
+         #t { position: absolute; width: 200px; height: 100px }</style><div id=outer><div id=clip><div id=above></div><div id=t></div></div></div>",
+        |doc| element(doc, "#above").set_attribute("style", "height: 100px").unwrap()),
+    ("a <select> that comes with a change around it",
+        "<style>:root { color: red } :root[data-theme=dark] { color: green }</style><div id=t></div>",
+        |doc| {
+            doc.document_element().unwrap().set_attribute("data-theme", "dark").unwrap();
+            element(doc, "#t").set_inner_html("<section><p><select><option>a</option></select></p></section>").unwrap();
+        }),
+];
+
+/// The geometry of every element, and the computed properties that the pages above change.
+fn answers(window: &Window) -> String {
+    let document = window.document();
+    let mut text = geometry(&document);
+    let all = document.query_selector_all("body, body *").unwrap();
+    for index in 0..all.length() {
+        let style = window.get_computed_style(&Element::downcast(&all.item(index).unwrap().unwrap()).unwrap(), None).unwrap();
+        let value = |name| style.get_property_value(name).unwrap();
+        text += &format!("{index}: color {}, width {}\n", value("color"), value("width"));
+    }
+    text
+}
+
+#[test]
+fn a_change_reaches_what_is_far_from_it() {
+    let mut wrong = Vec::new();
+    for (name, page, change) in FAR_CHANGES {
+        let page = format!("<!doctype html>{page}");
+        let (asked, new) = (window(&page, LAYOUT), window(&page, LAYOUT));
+        let before = answers(&asked);
+        change(&asked.document());
+        change(&new.document());
+        let (after, expected) = (answers(&asked), answers(&new));
+        if after != expected {
+            wrong.push(format!("{name}: after the change\n{after}a new window\n{expected}"));
+        }
+        assert_ne!(before, expected, "{name}: the change does nothing");
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 #[test]
 fn a_window_goes_on_when_what_it_cannot_lay_out_is_gone() {
     let window = window("<!doctype html><style>p { margin: 0; height: 10px } .auto { content-visibility: auto }</style><section><p></p></section>", LAYOUT);
