@@ -248,7 +248,7 @@ What happens, in order:
 3. When nothing is left, `readyState` becomes `complete` and the `load` event fires on the window.
 
 Styles and layout follow what arrives: the size of an `<img>` without `width` and `height`, the metrics of a web font, the
-rules of a sheet. An image keeps its ratio when a style gives one size, a `max-width: 100%` or another limit. `load` and `error` events fire on `<link>`, `<style>` and `<img>` elements as in a browser. After you
+rules of a sheet. An image keeps its ratio, or the `aspect-ratio` of its style, when a style gives one size, a `max-width: 100%` or another limit. `load` and `error` events fire on `<link>`, `<style>` and `<img>` elements as in a browser. After you
 change the page, call `window.loaded()` again to get what it needs now; the window's `load` event does not fire twice.
 
 A page is not styled before its style sheets have arrived. With the `Animations` engine the first frame waits for them too,
@@ -296,9 +296,9 @@ Not yet:
   them.
 - **What a browser shows for a broken image.** An `<img>` that failed and has no size is empty (0 by 0). With an `alt` text,
   which a browser would show, the `Layout` engine says that it cannot lay the page out.
-- **Some sizes of images.** An `<img>` with only one size, or none, is a `NotSupportedError` in geometry when its style has an
-  `aspect-ratio` without `auto`, size containment, vertical text, a keyword such as `stretch`, or a percentage height in a
-  block whose own height is neither `auto` nor a plain length. Give the image both sizes to lay such a page out.
+- **Some sizes of images.** An `<img>` with only one size, or none, is a `NotSupportedError` in geometry when its style has size
+  containment, vertical text, a keyword such as `stretch`, or a percentage height in a block whose own height is neither
+  `auto` nor a plain length. Give the image both sizes to lay such a page out.
 - **Cookies and credentials.** Requests carry no cookies; a hook that needs them adds its own headers.
 - **Node.** `Load` is for Bun; under Node it throws a `NotSupportedError`.
 

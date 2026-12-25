@@ -692,6 +692,26 @@ fn an_image_follows_its_minimum_and_maximum_sizes() {
 }
 
 #[test]
+fn an_image_takes_the_aspect_ratio_of_its_style() {
+    assert_sizes(&[
+        ("<img id=i src=16x9.png style='width: 100px; aspect-ratio: 1'>", [100.0, 100.0]),
+        ("<img id=i src=16x9.png style='height: 100px; aspect-ratio: 2'>", [200.0, 100.0]),
+        // The natural width stays, and the height follows from it.
+        ("<img id=i src=1600x900.png style='aspect-ratio: 4'>", [1600.0, 400.0]),
+        ("<img id=i src=1600x900.png style='aspect-ratio: 4; max-width: 100%'>", [800.0, 200.0]),
+        ("<img id=i src=1600x900.png style='aspect-ratio: 4; max-height: 100px'>", [400.0, 100.0]),
+        // With auto, the image's own ratio wins once it has one.
+        ("<img id=i src=1600x900.png style='width: 160px; aspect-ratio: auto 1'>", [160.0, 90.0]),
+        ("<img id=i src=missing style='width: 160px; aspect-ratio: auto 1'>", [160.0, 160.0]),
+        // The ratio is one of the box that box-sizing names, except with auto.
+        ("<img id=i src=16x9.png style='padding: 10px; width: 100px; aspect-ratio: 2'>", [120.0, 70.0]),
+        ("<img id=i src=16x9.png style='box-sizing: border-box; padding: 10px; width: 120px; aspect-ratio: 2'>", [120.0, 60.0]),
+        ("<img id=i src=16x9.png style='box-sizing: border-box; padding: 10px; height: 60px; aspect-ratio: 2'>", [120.0, 60.0]),
+        ("<img id=i src=missing style='box-sizing: border-box; padding: 10px; width: 120px; aspect-ratio: auto 2'>", [120.0, 70.0]),
+    ]);
+}
+
+#[test]
 fn an_image_is_sized_the_same_wherever_it_stands() {
     assert_sizes(&[
         ("<p style='width: 400px'>x <span><img id=i src=1600x900.png style='max-width: 100%'></span></p>", [400.0, 225.0]),
@@ -728,7 +748,6 @@ fn an_svg_image_without_a_ratio_is_not_given_one() {
 #[test]
 fn an_image_that_cannot_be_sized_is_an_error_not_a_wrong_size() {
     for html in [
-        "<img src=16x9.png style='width: 100px; aspect-ratio: 1'>",
         "<img src=16x9.png style='max-width: min-content'>",
         "<img src=16x9.png style='width: 100px; height: stretch'>",
         "<img src=16x9.png style='contain: size'>",
