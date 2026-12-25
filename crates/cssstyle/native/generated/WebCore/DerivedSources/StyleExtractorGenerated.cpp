@@ -923,20 +923,45 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.columnHeight());
     }
-    static RefPtr<CSSValue> extractColumnRuleColor(ExtractorState& extractorState)
+    static RefPtr<CSSValue> extractColumnRuleBreak(ExtractorState& extractorState)
     {
-        if (extractorState.allowVisitedStyle) {
-            return extractorState.pool.createColorValue(extractorState.style.visitedDependentColumnRuleColor());
-        }
-        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnRuleColor());
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnRuleBreak());
     }
-    static void extractColumnRuleColorSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    static void extractColumnRuleBreakSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
-        if (extractorState.allowVisitedStyle) {
-            builder.append(WebCore::serializationForCSS(extractorState.style.visitedDependentColumnRuleColor()));
-            return;
-        }
-        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleColor());
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleBreak());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetCapEnd(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnRuleInsetCapEnd());
+    }
+    static void extractColumnRuleInsetCapEndSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleInsetCapEnd());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetCapStart(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnRuleInsetCapStart());
+    }
+    static void extractColumnRuleInsetCapStartSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleInsetCapStart());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetJunctionEnd(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnRuleInsetJunctionEnd());
+    }
+    static void extractColumnRuleInsetJunctionEndSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleInsetJunctionEnd());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetJunctionStart(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnRuleInsetJunctionStart());
+    }
+    static void extractColumnRuleInsetJunctionStartSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleInsetJunctionStart());
     }
     static RefPtr<CSSValue> extractColumnRuleStyle(ExtractorState& extractorState)
     {
@@ -945,6 +970,14 @@ public:
     static void extractColumnRuleStyleSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleStyle());
+    }
+    static RefPtr<CSSValue> extractColumnRuleVisibilityItems(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.columnRuleVisibilityItems());
+    }
+    static void extractColumnRuleVisibilityItemsSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.columnRuleVisibilityItems());
     }
     static RefPtr<CSSValue> extractColumnRuleWidth(ExtractorState& extractorState)
     {
@@ -1924,6 +1957,70 @@ public:
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.rowGap());
     }
+    static RefPtr<CSSValue> extractRowRuleBreak(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleBreak());
+    }
+    static void extractRowRuleBreakSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleBreak());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetCapEnd(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleInsetCapEnd());
+    }
+    static void extractRowRuleInsetCapEndSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleInsetCapEnd());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetCapStart(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleInsetCapStart());
+    }
+    static void extractRowRuleInsetCapStartSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleInsetCapStart());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetJunctionEnd(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleInsetJunctionEnd());
+    }
+    static void extractRowRuleInsetJunctionEndSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleInsetJunctionEnd());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetJunctionStart(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleInsetJunctionStart());
+    }
+    static void extractRowRuleInsetJunctionStartSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleInsetJunctionStart());
+    }
+    static RefPtr<CSSValue> extractRowRuleStyle(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleStyle());
+    }
+    static void extractRowRuleStyleSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleStyle());
+    }
+    static RefPtr<CSSValue> extractRowRuleVisibilityItems(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleVisibilityItems());
+    }
+    static void extractRowRuleVisibilityItemsSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleVisibilityItems());
+    }
+    static RefPtr<CSSValue> extractRowRuleWidth(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rowRuleWidth());
+    }
+    static void extractRowRuleWidthSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.rowRuleWidth());
+    }
     static RefPtr<CSSValue> extractRubyAlign(ExtractorState& extractorState)
     {
         return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.rubyAlign());
@@ -1939,6 +2036,14 @@ public:
     static void extractRubyOverhangSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         serializationForCSS(builder, context, extractorState.style, extractorState.style.rubyOverhang());
+    }
+    static RefPtr<CSSValue> extractRuleOverlap(ExtractorState& extractorState)
+    {
+        return createCSSValue(extractorState.pool, extractorState.style, extractorState.style.ruleOverlap());
+    }
+    static void extractRuleOverlapSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        serializationForCSS(builder, context, extractorState.style, extractorState.style.ruleOverlap());
     }
     static RefPtr<CSSValue> extractRx(ExtractorState& extractorState)
     {
@@ -3562,11 +3667,51 @@ public:
     }
     static RefPtr<CSSValue> extractColumnRuleShorthand(ExtractorState& extractorState)
     {
-        return extractStandardSpaceSeparatedShorthand(extractorState, columnRuleShorthand());
+        return extractGapRuleListsShorthand(extractorState, columnRuleShorthand());
     }
     static void extractColumnRuleShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
-        extractStandardSpaceSeparatedShorthandSerialization(extractorState, builder, context, columnRuleShorthand());
+        extractGapRuleListsShorthandSerialization(extractorState, builder, context, columnRuleShorthand());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetShorthand(extractorState, columnRuleInsetShorthand());
+    }
+    static void extractColumnRuleInsetShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetShorthandSerialization(extractorState, builder, context, columnRuleInsetShorthand());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetCapShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetPairShorthand(extractorState, columnRuleInsetCapShorthand());
+    }
+    static void extractColumnRuleInsetCapShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetPairShorthandSerialization(extractorState, builder, context, columnRuleInsetCapShorthand());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetEndShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, columnRuleInsetEndShorthand());
+    }
+    static void extractColumnRuleInsetEndShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, columnRuleInsetEndShorthand());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetJunctionShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetPairShorthand(extractorState, columnRuleInsetJunctionShorthand());
+    }
+    static void extractColumnRuleInsetJunctionShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetPairShorthandSerialization(extractorState, builder, context, columnRuleInsetJunctionShorthand());
+    }
+    static RefPtr<CSSValue> extractColumnRuleInsetStartShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, columnRuleInsetStartShorthand());
+    }
+    static void extractColumnRuleInsetStartShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, columnRuleInsetStartShorthand());
     }
     static RefPtr<CSSValue> extractContainIntrinsicSizeShorthand(ExtractorState& extractorState)
     {
@@ -3839,6 +3984,142 @@ public:
     static void extractPlaceSelfShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
     {
         extractCoalescingPairShorthandSerialization(extractorState, builder, context, placeSelfShorthand());
+    }
+    static RefPtr<CSSValue> extractRowRuleShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleListsShorthand(extractorState, rowRuleShorthand());
+    }
+    static void extractRowRuleShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleListsShorthandSerialization(extractorState, builder, context, rowRuleShorthand());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetShorthand(extractorState, rowRuleInsetShorthand());
+    }
+    static void extractRowRuleInsetShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetShorthandSerialization(extractorState, builder, context, rowRuleInsetShorthand());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetCapShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetPairShorthand(extractorState, rowRuleInsetCapShorthand());
+    }
+    static void extractRowRuleInsetCapShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetPairShorthandSerialization(extractorState, builder, context, rowRuleInsetCapShorthand());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetEndShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, rowRuleInsetEndShorthand());
+    }
+    static void extractRowRuleInsetEndShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, rowRuleInsetEndShorthand());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetJunctionShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetPairShorthand(extractorState, rowRuleInsetJunctionShorthand());
+    }
+    static void extractRowRuleInsetJunctionShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetPairShorthandSerialization(extractorState, builder, context, rowRuleInsetJunctionShorthand());
+    }
+    static RefPtr<CSSValue> extractRowRuleInsetStartShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, rowRuleInsetStartShorthand());
+    }
+    static void extractRowRuleInsetStartShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, rowRuleInsetStartShorthand());
+    }
+    static RefPtr<CSSValue> extractGapRuleShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleListsShorthand(extractorState, gapRuleShorthand());
+    }
+    static void extractGapRuleShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleListsShorthandSerialization(extractorState, builder, context, gapRuleShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleBreakShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, ruleBreakShorthand());
+    }
+    static void extractRuleBreakShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, ruleBreakShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleColorShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, ruleColorShorthand());
+    }
+    static void extractRuleColorShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, ruleColorShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleInsetShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetShorthand(extractorState, ruleInsetShorthand());
+    }
+    static void extractRuleInsetShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetShorthandSerialization(extractorState, builder, context, ruleInsetShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleInsetCapShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetPairShorthand(extractorState, ruleInsetCapShorthand());
+    }
+    static void extractRuleInsetCapShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetPairShorthandSerialization(extractorState, builder, context, ruleInsetCapShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleInsetEndShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, ruleInsetEndShorthand());
+    }
+    static void extractRuleInsetEndShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, ruleInsetEndShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleInsetJunctionShorthand(ExtractorState& extractorState)
+    {
+        return extractGapRuleInsetPairShorthand(extractorState, ruleInsetJunctionShorthand());
+    }
+    static void extractRuleInsetJunctionShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractGapRuleInsetPairShorthandSerialization(extractorState, builder, context, ruleInsetJunctionShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleInsetStartShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, ruleInsetStartShorthand());
+    }
+    static void extractRuleInsetStartShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, ruleInsetStartShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleStyleShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, ruleStyleShorthand());
+    }
+    static void extractRuleStyleShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, ruleStyleShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleVisibilityItemsShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, ruleVisibilityItemsShorthand());
+    }
+    static void extractRuleVisibilityItemsShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, ruleVisibilityItemsShorthand());
+    }
+    static RefPtr<CSSValue> extractRuleWidthShorthand(ExtractorState& extractorState)
+    {
+        return extractSameForAllLonghandsShorthand(extractorState, ruleWidthShorthand());
+    }
+    static void extractRuleWidthShorthandSerialization(ExtractorState& extractorState, StringBuilder& builder, const CSS::SerializationContext& context)
+    {
+        extractSameForAllLonghandsShorthandSerialization(extractorState, builder, context, ruleWidthShorthand());
     }
     static RefPtr<CSSValue> extractScrollMarginShorthand(ExtractorState& extractorState)
     {
@@ -4175,10 +4456,22 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorFunctions::extractColumnGap(extractorState);
     case CSSPropertyID::CSSPropertyColumnHeight:
         return ExtractorFunctions::extractColumnHeight(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+        return ExtractorFunctions::extractColumnRuleBreak(extractorState);
     case CSSPropertyID::CSSPropertyColumnRuleColor:
-        return ExtractorFunctions::extractColumnRuleColor(extractorState);
+        return ExtractorCustom::extractColumnRuleColor(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+        return ExtractorFunctions::extractColumnRuleInsetCapEnd(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+        return ExtractorFunctions::extractColumnRuleInsetCapStart(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+        return ExtractorFunctions::extractColumnRuleInsetJunctionEnd(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
+        return ExtractorFunctions::extractColumnRuleInsetJunctionStart(extractorState);
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
         return ExtractorFunctions::extractColumnRuleStyle(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
+        return ExtractorFunctions::extractColumnRuleVisibilityItems(extractorState);
     case CSSPropertyID::CSSPropertyColumnRuleWidth:
         return ExtractorFunctions::extractColumnRuleWidth(extractorState);
     case CSSPropertyID::CSSPropertyColumnSpan:
@@ -4480,10 +4773,30 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
         return ExtractorCustom::extractRotate(extractorState);
     case CSSPropertyID::CSSPropertyRowGap:
         return ExtractorFunctions::extractRowGap(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+        return ExtractorFunctions::extractRowRuleBreak(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleColor:
+        return ExtractorCustom::extractRowRuleColor(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+        return ExtractorFunctions::extractRowRuleInsetCapEnd(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+        return ExtractorFunctions::extractRowRuleInsetCapStart(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+        return ExtractorFunctions::extractRowRuleInsetJunctionEnd(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
+        return ExtractorFunctions::extractRowRuleInsetJunctionStart(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleStyle:
+        return ExtractorFunctions::extractRowRuleStyle(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
+        return ExtractorFunctions::extractRowRuleVisibilityItems(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleWidth:
+        return ExtractorFunctions::extractRowRuleWidth(extractorState);
     case CSSPropertyID::CSSPropertyRubyAlign:
         return ExtractorFunctions::extractRubyAlign(extractorState);
     case CSSPropertyID::CSSPropertyRubyOverhang:
         return ExtractorFunctions::extractRubyOverhang(extractorState);
+    case CSSPropertyID::CSSPropertyRuleOverlap:
+        return ExtractorFunctions::extractRuleOverlap(extractorState);
     case CSSPropertyID::CSSPropertyRx:
         return ExtractorFunctions::extractRx(extractorState);
     case CSSPropertyID::CSSPropertyRy:
@@ -5165,6 +5478,21 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyColumnRule:
         ASSERT(isShorthand(id));
         return ExtractorFunctions::extractColumnRuleShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInset:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractColumnRuleInsetShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCap:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractColumnRuleInsetCapShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractColumnRuleInsetEndShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractColumnRuleInsetJunctionShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyColumnRuleInsetStart:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractColumnRuleInsetStartShorthand(extractorState);
     case CSSPropertyID::CSSPropertyColumns:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractColumnsShorthand(extractorState);
@@ -5321,6 +5649,57 @@ RefPtr<CSSValue> ExtractorGenerated::extractValue(ExtractorState& extractorState
     case CSSPropertyID::CSSPropertyPositionTry:
         ASSERT(isShorthand(id));
         return ExtractorCustom::extractPositionTryShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRowRule:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRowRuleShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInset:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRowRuleInsetShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetCap:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRowRuleInsetCapShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRowRuleInsetEndShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRowRuleInsetJunctionShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRowRuleInsetStart:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRowRuleInsetStartShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyGapRule:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractGapRuleShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleBreak:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleBreakShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleColor:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleColorShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleInset:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleInsetShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleInsetCap:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleInsetCapShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleInsetEndShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleInsetJunctionShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleInsetStart:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleInsetStartShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleStyle:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleStyleShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleVisibilityItems:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleVisibilityItemsShorthand(extractorState);
+    case CSSPropertyID::CSSPropertyRuleWidth:
+        ASSERT(isShorthand(id));
+        return ExtractorFunctions::extractRuleWidthShorthand(extractorState);
     case CSSPropertyID::CSSPropertyScrollMargin:
         ASSERT(isShorthand(id));
         return ExtractorFunctions::extractScrollMarginShorthand(extractorState);
@@ -5761,11 +6140,29 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyColumnHeight:
         ExtractorFunctions::extractColumnHeightSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyColumnRuleBreak:
+        ExtractorFunctions::extractColumnRuleBreakSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyColumnRuleColor:
-        ExtractorFunctions::extractColumnRuleColorSerialization(extractorState, builder, context);
+        ExtractorCustom::extractColumnRuleColorSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd:
+        ExtractorFunctions::extractColumnRuleInsetCapEndSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCapStart:
+        ExtractorFunctions::extractColumnRuleInsetCapStartSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd:
+        ExtractorFunctions::extractColumnRuleInsetJunctionEndSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart:
+        ExtractorFunctions::extractColumnRuleInsetJunctionStartSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
         ExtractorFunctions::extractColumnRuleStyleSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleVisibilityItems:
+        ExtractorFunctions::extractColumnRuleVisibilityItemsSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyColumnRuleWidth:
         ExtractorFunctions::extractColumnRuleWidthSerialization(extractorState, builder, context);
@@ -6193,11 +6590,41 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyRowGap:
         ExtractorFunctions::extractRowGapSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyRowRuleBreak:
+        ExtractorFunctions::extractRowRuleBreakSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleColor:
+        ExtractorCustom::extractRowRuleColorSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapEnd:
+        ExtractorFunctions::extractRowRuleInsetCapEndSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetCapStart:
+        ExtractorFunctions::extractRowRuleInsetCapStartSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd:
+        ExtractorFunctions::extractRowRuleInsetJunctionEndSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart:
+        ExtractorFunctions::extractRowRuleInsetJunctionStartSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleStyle:
+        ExtractorFunctions::extractRowRuleStyleSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleVisibilityItems:
+        ExtractorFunctions::extractRowRuleVisibilityItemsSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleWidth:
+        ExtractorFunctions::extractRowRuleWidthSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyRubyAlign:
         ExtractorFunctions::extractRubyAlignSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyRubyOverhang:
         ExtractorFunctions::extractRubyOverhangSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleOverlap:
+        ExtractorFunctions::extractRuleOverlapSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyRx:
         ExtractorFunctions::extractRxSerialization(extractorState, builder, context);
@@ -7153,6 +7580,26 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
         ASSERT(isShorthand(id));
         ExtractorFunctions::extractColumnRuleShorthandSerialization(extractorState, builder, context);
         return;
+    case CSSPropertyID::CSSPropertyColumnRuleInset:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractColumnRuleInsetShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetCap:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractColumnRuleInsetCapShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractColumnRuleInsetEndShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractColumnRuleInsetJunctionShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyColumnRuleInsetStart:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractColumnRuleInsetStartShorthandSerialization(extractorState, builder, context);
+        return;
     case CSSPropertyID::CSSPropertyColumns:
         ASSERT(isShorthand(id));
         ExtractorCustom::extractColumnsShorthandSerialization(extractorState, builder, context);
@@ -7360,6 +7807,74 @@ void ExtractorGenerated::extractValueSerialization(ExtractorState& extractorStat
     case CSSPropertyID::CSSPropertyPositionTry:
         ASSERT(isShorthand(id));
         ExtractorCustom::extractPositionTryShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRule:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRowRuleShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInset:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRowRuleInsetShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetCap:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRowRuleInsetCapShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRowRuleInsetEndShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRowRuleInsetJunctionShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRowRuleInsetStart:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRowRuleInsetStartShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyGapRule:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractGapRuleShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleBreak:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleBreakShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleColor:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleColorShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleInset:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleInsetShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleInsetCap:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleInsetCapShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleInsetEnd:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleInsetEndShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleInsetJunction:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleInsetJunctionShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleInsetStart:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleInsetStartShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleStyle:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleStyleShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleVisibilityItems:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleVisibilityItemsShorthandSerialization(extractorState, builder, context);
+        return;
+    case CSSPropertyID::CSSPropertyRuleWidth:
+        ASSERT(isShorthand(id));
+        ExtractorFunctions::extractRuleWidthShorthandSerialization(extractorState, builder, context);
         return;
     case CSSPropertyID::CSSPropertyScrollMargin:
         ASSERT(isShorthand(id));

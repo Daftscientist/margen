@@ -28,6 +28,7 @@
 
 #include "CSSBorderImageWidthValue.h"
 #include "CSSCustomIdentValue.h"
+#include "CSSGapRuleShorthand.h"
 #include "CSSGridAutoFlowValue.h"
 #include "CSSGridLineValue.h"
 #include "CSSGridTemplateAreasValue.h"
@@ -240,11 +241,11 @@ String ShorthandSerializerBase::serialize()
     case CSSPropertyBorderLeft:
     case CSSPropertyBorderRight:
     case CSSPropertyBorderTop:
-    case CSSPropertyColumnRule:
-    case CSSPropertyColumns:
     case CSSPropertyFlexFlow:
     case CSSPropertyListStyle:
         return serializeListStyle();
+    case CSSPropertyColumns:
+        return serializeColumns();
     case CSSPropertyOutline:
     case CSSPropertyTextEmphasis:
     case CSSPropertyTextDecoration:
@@ -293,7 +294,33 @@ String ShorthandSerializerBase::serialize()
     case CSSPropertyLineClamp:
         return serializeLineClamp();
     case CSSPropertyMarker:
+    case CSSPropertyColumnRuleInsetEnd:
+    case CSSPropertyColumnRuleInsetStart:
+    case CSSPropertyRowRuleInsetEnd:
+    case CSSPropertyRowRuleInsetStart:
+    case CSSPropertyRuleBreak:
+    case CSSPropertyRuleColor:
+    case CSSPropertyRuleInsetEnd:
+    case CSSPropertyRuleInsetStart:
+    case CSSPropertyRuleStyle:
+    case CSSPropertyRuleVisibilityItems:
+    case CSSPropertyRuleWidth:
         return serializeCommonValue();
+    case CSSPropertyColumnRule:
+    case CSSPropertyRowRule:
+    case CSSPropertyGapRule:
+        return serializeGapRule();
+    case CSSPropertyColumnRuleInset:
+    case CSSPropertyRowRuleInset:
+    case CSSPropertyRuleInset:
+        return serializeGapRuleInset();
+    case CSSPropertyColumnRuleInsetCap:
+    case CSSPropertyColumnRuleInsetJunction:
+    case CSSPropertyRowRuleInsetCap:
+    case CSSPropertyRowRuleInsetJunction:
+    case CSSPropertyRuleInsetCap:
+    case CSSPropertyRuleInsetJunction:
+        return serializeGapRuleInsetPair();
     case CSSPropertyOffset:
         return serializeOffset();
     case CSSPropertyPageBreakAfter:
@@ -393,6 +420,67 @@ String ShorthandSerializerBase::serializeListStyle() const
         result.append(std::exchange(prefix, " "_s), serializeValue(longhand));
     }
     return result.isEmpty() ? serializeLonghandValue(0) : result.toString();
+}
+
+// The shorthand can only reset column-wrap, so there is no value of it for another column-wrap.
+String ShorthandSerializerBase::serializeColumns() const
+{
+    ASSERT(length() == 4);
+    constexpr unsigned columnHeight = 2;
+    constexpr unsigned columnWrap = 3;
+    if (!isLonghandInitialValue(columnWrap))
+        return String();
+
+    StringBuilder result;
+    auto prefix = ""_s;
+    for (unsigned i = 0; i < columnHeight; ++i) {
+        if (!isLonghandInitialValue(i))
+            result.append(std::exchange(prefix, " "_s), serializeLonghandValue(i));
+    }
+    if (result.isEmpty())
+        result.append(nameLiteral(CSSValueAuto));
+    if (!isLonghandInitialValue(columnHeight))
+        result.append(" / "_s, serializeLonghandValue(columnHeight));
+    return result.toString();
+}
+
+// The shorthands of css-gaps-1 without `column` or `row` in their name set the longhands of both axes to the same values:
+// first the ones of the column rules, then the ones of the row rules in the same order. For the shorthands of one axis
+// there is nothing to compare.
+bool ShorthandSerializerBase::longhandsAreEqualInBothAxes(unsigned longhandsPerAxis) const
+{
+    ASSERT(length() == longhandsPerAxis || length() == 2 * longhandsPerAxis);
+    for (unsigned i = longhandsPerAxis; i < length(); ++i) {
+        if (serializeLonghandValue(i) != serializeLonghandValue(i - longhandsPerAxis))
+            return false;
+    }
+    return true;
+}
+
+String ShorthandSerializerBase::serializeGapRule() const
+{
+    if (!longhandsAreEqualInBothAxes(3))
+        return String();
+    RefPtr value = createGapRuleShorthandValue(protect(longhandValue(0)), protect(longhandValue(1)), protect(longhandValue(2)), GapRuleShorthandValues::Specified);
+    return value ? value->cssText(m_serializationContext) : String();
+}
+
+String ShorthandSerializerBase::serializeGapRuleInsetPair() const
+{
+    if (!longhandsAreEqualInBothAxes(2))
+        return String();
+    auto start = serializeLonghandValue(0);
+    auto end = serializeLonghandValue(1);
+    return start == end ? start : makeString(start, ' ', end);
+}
+
+String ShorthandSerializerBase::serializeGapRuleInset() const
+{
+    if (!longhandsAreEqualInBothAxes(4))
+        return String();
+    if (auto commonValue = serializeCommonValue(); !commonValue.isNull())
+        return commonValue;
+    return makeString(serializeLonghandValue(0), ' ', serializeLonghandValue(1), " / "_s, serializeLonghandValue(2), ' ', serializeLonghandValue(3));
 }
 
 String ShorthandSerializerBase::serializeLonghandsOmittingTrailingInitialValue(ASCIILiteral separator) const

@@ -127,11 +127,11 @@ The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS
 
 ## Inside: the C++ it compiles
 
-191 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+193 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
-| `layout/algorithms/g5/` | 78 | The layout half of every renderer: blocks, inline boxes, flexbox, grid, tables, columns, replaced elements, form controls, layers and scroll containers, SVG. Each directory is a family of renderers and installs itself into the render tree's stage contract |
+| `layout/algorithms/g5/` | 80 | The layout half of every renderer: blocks, inline boxes, flexbox, grid, tables, columns, replaced elements, form controls, layers and scroll containers, SVG. Each directory is a family of renderers and installs itself into the render tree's stage contract |
 | `rendering/` | 32 | What only layout uses of WebKit's rendering code: table column widths, grid track sizing and masonry, line clamping, text box trimming, `shape-outside`, the older line layout that SVG text uses |
 | `layout/formattingContexts/inline/` | 26 | Inline layout: inline items, line building and breaking, line box geometry, the display content, text measuring and ruby; and `InlineFormattingContextAdapter`, which runs an inline formatting context where the block formatting context asks for one |
 | `layout/formattingContexts/block/` | 8 | Block layout: the block formatting context, its geometry, quirks and margin collapsing, and the table wrapper |
@@ -170,7 +170,7 @@ Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the b
 [tests/replaced.rs](tests/replaced.rs) (canvas sizes and ratio, iframes, images with both sizes),
 [tests/metrics.rs](tests/metrics.rs) (client rects of blocks and inline boxes, offset parents and offsets, `<body>` and table rules, fixed boxes, the root element's client and scroll sizes, scroll sizes with overflowing, clipped and positioned descendants, elements without a box),
 [tests/render_trees.rs](tests/render_trees.rs) (`TreeLayout` compared with the whole engine, first layouts and updates) and
-[tests/tree_layout.rs](tests/tree_layout.rs) (`TreeLayout`: the errors, generated content, ruby, shapes, sticky boxes, right-to-left and vertical text, transforms).
+[tests/tree_layout.rs](tests/tree_layout.rs) (`TreeLayout`: the errors, generated content, ruby, shapes, sticky boxes, right-to-left and vertical text, transforms, very long lists of values for gap rules).
 
 The tests of `layout()` lay out each document with `TreeLayout` too, and check that both give the same boxes, lines and metrics.
 

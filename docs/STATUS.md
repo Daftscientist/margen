@@ -42,8 +42,8 @@ Two results, measured on 2026-12-25. They test different things on different bui
 
 | Tests | Passing | What they say |
 |---|---:|---|
-| Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 32,518 of 35,268 (92.2%) | How well Margen renders and computes styles |
-| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 255,246 of 322,346 (79.2%) | How much of the web API works for a program today. Of those that do not pass, 28% need layout that a `Window` does not have yet (flexbox, grid, columns, form controls, scrolling); 27% need an interface that is not in the C interface yet; in 25% the engine gave another answer; and 14% are animations with another value than the test wants, most of them values that WebKit does not have ([all groups](TESTING.md#running-a-page-under-bun)) |
+| Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 33,032 of 35,268 (93.7%) | How well Margen renders and computes styles |
+| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 259,379 of 322,346 (80.5%) | How much of the web API works for a program today. Of those that do not pass, 29% need layout that a `Window` does not have yet (flexbox, grid, columns, form controls, scrolling); 28% need an interface that is not in the C interface yet; in 25% the engine gave another answer; and 11% are animations with another value than the test wants, most of them values that WebKit does not have ([all groups](TESTING.md#running-a-page-under-bun)) |
 
 Together they enroll 32,610 of 41,488 applicable test files (78.6% coverage).
 

@@ -410,31 +410,73 @@ inline void ComputedStyleProperties::setColumnHeight(Style::ColumnHeight value)
     }
 }
 
-inline void ComputedStyleProperties::setColumnRuleColor(Style::Color&& value)
+inline void ComputedStyleProperties::setColumnRuleBreak(RuleBreak value)
 {
-    if (value != m_nonInheritedData->miscData->multiCol->columnRule.color) {
-        m_nonInheritedData.access().miscData.access().multiCol.access().columnRule.color = WTF::move(value);
+    if (value != static_cast<RuleBreak>(m_nonInheritedData->miscData->multiCol->gapRules->column.breakBehavior)) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.breakBehavior = static_cast<unsigned>(value);
     }
 }
 
-inline void ComputedStyleProperties::setVisitedLinkColumnRuleColor(Style::Color&& value)
+inline void ComputedStyleProperties::setColumnRuleColor(Style::GapRuleColors&& value)
 {
-    if (value != m_nonInheritedData->miscData->multiCol->visitedLinkColumnRuleColor) {
-        m_nonInheritedData.access().miscData.access().multiCol.access().visitedLinkColumnRuleColor = WTF::move(value);
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.color) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.color = WTF::move(value);
     }
 }
 
-inline void ComputedStyleProperties::setColumnRuleStyle(BorderStyle value)
+inline void ComputedStyleProperties::setVisitedLinkColumnRuleColor(Style::GapRuleColors&& value)
 {
-    if (value != static_cast<BorderStyle>(m_nonInheritedData->miscData->multiCol->columnRule.style)) {
-        m_nonInheritedData.access().miscData.access().multiCol.access().columnRule.style = static_cast<unsigned>(value);
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.visitedLinkColor) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.visitedLinkColor = WTF::move(value);
     }
 }
 
-inline void ComputedStyleProperties::setColumnRuleWidth(Style::LineWidth&& value)
+inline void ComputedStyleProperties::setColumnRuleInsetCapEnd(Style::GapRuleInset&& value)
 {
-    if (value != m_nonInheritedData->miscData->multiCol->columnRule.width) {
-        m_nonInheritedData.access().miscData.access().multiCol.access().columnRule.width = WTF::move(value);
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.insetCapEnd) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.insetCapEnd = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setColumnRuleInsetCapStart(Style::GapRuleInset&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.insetCapStart) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.insetCapStart = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setColumnRuleInsetJunctionEnd(Style::GapRuleInset&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.insetJunctionEnd) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.insetJunctionEnd = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setColumnRuleInsetJunctionStart(Style::GapRuleInset&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.insetJunctionStart) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.insetJunctionStart = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setColumnRuleStyle(Style::GapRuleStyles&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.style) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.style = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setColumnRuleVisibilityItems(RuleVisibilityItems value)
+{
+    if (value != static_cast<RuleVisibilityItems>(m_nonInheritedData->miscData->multiCol->gapRules->column.visibilityItems)) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.visibilityItems = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setColumnRuleWidth(Style::GapRuleWidths&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->column.width) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().column.width = WTF::move(value);
     }
 }
 
@@ -1281,6 +1323,76 @@ inline void ComputedStyleProperties::setRowGap(Style::GapGutter&& value)
     }
 }
 
+inline void ComputedStyleProperties::setRowRuleBreak(RuleBreak value)
+{
+    if (value != static_cast<RuleBreak>(m_nonInheritedData->miscData->multiCol->gapRules->row.breakBehavior)) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.breakBehavior = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleColor(Style::GapRuleColors&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.color) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.color = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setVisitedLinkRowRuleColor(Style::GapRuleColors&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.visitedLinkColor) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.visitedLinkColor = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleInsetCapEnd(Style::GapRuleInset&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.insetCapEnd) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.insetCapEnd = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleInsetCapStart(Style::GapRuleInset&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.insetCapStart) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.insetCapStart = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleInsetJunctionEnd(Style::GapRuleInset&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.insetJunctionEnd) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.insetJunctionEnd = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleInsetJunctionStart(Style::GapRuleInset&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.insetJunctionStart) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.insetJunctionStart = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleStyle(Style::GapRuleStyles&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.style) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.style = WTF::move(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleVisibilityItems(RuleVisibilityItems value)
+{
+    if (value != static_cast<RuleVisibilityItems>(m_nonInheritedData->miscData->multiCol->gapRules->row.visibilityItems)) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.visibilityItems = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRowRuleWidth(Style::GapRuleWidths&& value)
+{
+    if (value != m_nonInheritedData->miscData->multiCol->gapRules->row.width) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().row.width = WTF::move(value);
+    }
+}
+
 inline void ComputedStyleProperties::setRubyAlign(RubyAlign value)
 {
     if (value != static_cast<RubyAlign>(m_inheritedRareData->rubyAlign)) {
@@ -1292,6 +1404,13 @@ inline void ComputedStyleProperties::setRubyOverhang(RubyOverhang value)
 {
     if (value != static_cast<RubyOverhang>(m_inheritedRareData->rubyOverhang)) {
         m_inheritedRareData.access().rubyOverhang = static_cast<unsigned>(value);
+    }
+}
+
+inline void ComputedStyleProperties::setRuleOverlap(RuleOverlap value)
+{
+    if (value != static_cast<RuleOverlap>(m_nonInheritedData->miscData->multiCol->gapRules->overlap)) {
+        m_nonInheritedData.access().miscData.access().multiCol.access().gapRules.access().overlap = static_cast<unsigned>(value);
     }
 }
 

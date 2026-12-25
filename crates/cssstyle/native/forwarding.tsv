@@ -74,6 +74,7 @@ WebCore/StyleExtractorGenerated.h	Source/WebCore/style/StyleExtractorGenerated.h
 WebCore/StyleFilterImage.h	Source/WebCore/style/values/images/kinds/StyleFilterImage.h
 WebCore/StyleFontSizeFunctions.h	Source/WebCore/style/StyleFontSizeFunctions.h
 WebCore/StyleForVisitedLink.h	Source/WebCore/style/StyleForVisitedLink.h
+WebCore/StyleGapRuleColorResolver.h	Source/WebCore/style/StyleGapRuleColorResolver.h
 WebCore/StyleGridPositionsResolver.h	Source/WebCore/style/values/grid/StyleGridPositionsResolver.h
 WebCore/StyleImageCreation.h	Source/WebCore/style/StyleImageCreation.h
 WebCore/StyleImageInputs.h	Source/WebCore/style/StyleImageInputs.h

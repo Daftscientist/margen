@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 140 (140 WPT reftests); the list is [tests/css-break-flex.txt](tests/css-break-flex.txt) |
+| Tests in this group | 140 (140 WPT reftests) when it was opened, and 6 from group 171; 131 left in [tests/css-break-flex.txt](tests/css-break-flex.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 10 days |
@@ -33,3 +33,9 @@ Examples: `css/css-break/flexbox/flex-container-fragmentation-003.html`, `css/cs
 
 - `webkit/Source/WebCore/layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp`
 - tests next to the code you change, and this brief if the cause turns out to be different
+
+### Result so far (`gap-decorations`, 2026-12-24)
+
+15 of 140 pass. A gap between lines, or between the items of a column container, now ends where the column does, and the next line or item starts at the top of the next column ([DECISIONS.md](../../DECISIONS.md)). Steps 1 to 3 of the brief are still open: nothing is moved because it may not break, and nothing grows.
+
+6 tests of group 171, [gap decorations](css-gap-decorations.md), joined, because their cause is the same.

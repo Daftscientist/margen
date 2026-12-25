@@ -86,14 +86,14 @@ Everything is in [src/lib.rs](src/lib.rs).
 
 ## Inside: the C++ it compiles
 
-436 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+439 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
 | `style/values/` | 166 | Typed CSS values (lengths, colours, images, ...) |
-| `css/` | 97 | The CSS object model: rules, style sheets, property sets |
+| `css/` | 98 | The CSS object model: rules, style sheets, property sets |
 | `css/values/` | 78 | Parsed value representations |
-| `css/parser/` | 60 | The tokenizer and parsers |
+| `css/parser/` | 61 | The tokenizer and parsers |
 | `css/calc/`, `style/calc/` | 17 | `calc()` |
 | `css/query/` | 7 | Media and container query parsing |
 | `platform/animation/` | 1 | `TimingFunction.cpp`. The colour, geometry, path, filter operation and name-table code that used to be here is now in [`gfxtypes`](../internal/gfxtypes/README.md) and [`webnames`](../internal/webnames/README.md), the font values in [`fontvalues`](../internal/fontvalues/README.md); per-thread state, timers and text codecs are in `margen-wtf` |

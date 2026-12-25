@@ -348,6 +348,36 @@ TextStream& operator<<(TextStream& ts, ColumnWrap wrap)
     return ts;
 }
 
+TextStream& operator<<(TextStream& ts, RuleBreak value)
+{
+    switch (value) {
+    case RuleBreak::None: ts << "none"_s; break;
+    case RuleBreak::Normal: ts << "normal"_s; break;
+    case RuleBreak::Intersection: ts << "intersection"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, RuleVisibilityItems value)
+{
+    switch (value) {
+    case RuleVisibilityItems::All: ts << "all"_s; break;
+    case RuleVisibilityItems::Around: ts << "around"_s; break;
+    case RuleVisibilityItems::Between: ts << "between"_s; break;
+    case RuleVisibilityItems::Normal: ts << "normal"_s; break;
+    }
+    return ts;
+}
+
+TextStream& operator<<(TextStream& ts, RuleOverlap value)
+{
+    switch (value) {
+    case RuleOverlap::RowOverColumn: ts << "row-over-column"_s; break;
+    case RuleOverlap::ColumnOverRow: ts << "column-over-row"_s; break;
+    }
+    return ts;
+}
+
 TextStream& operator<<(TextStream& ts, ColumnFill fill)
 {
     switch (fill) {

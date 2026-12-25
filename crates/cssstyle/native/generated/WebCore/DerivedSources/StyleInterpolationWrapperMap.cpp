@@ -140,8 +140,14 @@ WrapperMap::WrapperMap()
         new DiscreteWrapper(CSSPropertyID::CSSPropertyColumnFill, &ComputedStyle::columnFill, &ComputedStyle::setColumnFill), // CSSPropertyID::CSSPropertyColumnFill
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnGap, &ComputedStyle::columnGap, &ComputedStyle::setColumnGap), // CSSPropertyID::CSSPropertyColumnGap
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnHeight, &ComputedStyle::columnHeight, &ComputedStyle::setColumnHeight), // CSSPropertyID::CSSPropertyColumnHeight
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyColumnRuleBreak, &ComputedStyle::columnRuleBreak, &ComputedStyle::setColumnRuleBreak), // CSSPropertyID::CSSPropertyColumnRuleBreak
         new VisitedAffectedStyleTypeWrapper(CSSPropertyID::CSSPropertyColumnRuleColor, &ComputedStyle::columnRuleColor, &ComputedStyle::setColumnRuleColor, &ComputedStyle::visitedLinkColumnRuleColor, &ComputedStyle::setVisitedLinkColumnRuleColor), // CSSPropertyID::CSSPropertyColumnRuleColor
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd, &ComputedStyle::columnRuleInsetCapEnd, &ComputedStyle::setColumnRuleInsetCapEnd), // CSSPropertyID::CSSPropertyColumnRuleInsetCapEnd
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetCapStart, &ComputedStyle::columnRuleInsetCapStart, &ComputedStyle::setColumnRuleInsetCapStart), // CSSPropertyID::CSSPropertyColumnRuleInsetCapStart
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd, &ComputedStyle::columnRuleInsetJunctionEnd, &ComputedStyle::setColumnRuleInsetJunctionEnd), // CSSPropertyID::CSSPropertyColumnRuleInsetJunctionEnd
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart, &ComputedStyle::columnRuleInsetJunctionStart, &ComputedStyle::setColumnRuleInsetJunctionStart), // CSSPropertyID::CSSPropertyColumnRuleInsetJunctionStart
         new DiscreteWrapper(CSSPropertyID::CSSPropertyColumnRuleStyle, &ComputedStyle::columnRuleStyle, &ComputedStyle::setColumnRuleStyle), // CSSPropertyID::CSSPropertyColumnRuleStyle
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyColumnRuleVisibilityItems, &ComputedStyle::columnRuleVisibilityItems, &ComputedStyle::setColumnRuleVisibilityItems), // CSSPropertyID::CSSPropertyColumnRuleVisibilityItems
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnRuleWidth, &ComputedStyle::columnRuleWidth, &ComputedStyle::setColumnRuleWidth), // CSSPropertyID::CSSPropertyColumnRuleWidth
         new DiscreteWrapper(CSSPropertyID::CSSPropertyColumnSpan, &ComputedStyle::columnSpan, &ComputedStyle::setColumnSpan), // CSSPropertyID::CSSPropertyColumnSpan
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyColumnWidth, &ComputedStyle::columnWidth, &ComputedStyle::setColumnWidth), // CSSPropertyID::CSSPropertyColumnWidth
@@ -284,8 +290,18 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyResult - not animatable (descriptor only)
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyRotate, &ComputedStyle::rotate, &ComputedStyle::setRotate), // CSSPropertyID::CSSPropertyRotate
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyRowGap, &ComputedStyle::rowGap, &ComputedStyle::setRowGap), // CSSPropertyID::CSSPropertyRowGap
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyRowRuleBreak, &ComputedStyle::rowRuleBreak, &ComputedStyle::setRowRuleBreak), // CSSPropertyID::CSSPropertyRowRuleBreak
+        new VisitedAffectedStyleTypeWrapper(CSSPropertyID::CSSPropertyRowRuleColor, &ComputedStyle::rowRuleColor, &ComputedStyle::setRowRuleColor, &ComputedStyle::visitedLinkRowRuleColor, &ComputedStyle::setVisitedLinkRowRuleColor), // CSSPropertyID::CSSPropertyRowRuleColor
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyRowRuleInsetCapEnd, &ComputedStyle::rowRuleInsetCapEnd, &ComputedStyle::setRowRuleInsetCapEnd), // CSSPropertyID::CSSPropertyRowRuleInsetCapEnd
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyRowRuleInsetCapStart, &ComputedStyle::rowRuleInsetCapStart, &ComputedStyle::setRowRuleInsetCapStart), // CSSPropertyID::CSSPropertyRowRuleInsetCapStart
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd, &ComputedStyle::rowRuleInsetJunctionEnd, &ComputedStyle::setRowRuleInsetJunctionEnd), // CSSPropertyID::CSSPropertyRowRuleInsetJunctionEnd
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart, &ComputedStyle::rowRuleInsetJunctionStart, &ComputedStyle::setRowRuleInsetJunctionStart), // CSSPropertyID::CSSPropertyRowRuleInsetJunctionStart
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyRowRuleStyle, &ComputedStyle::rowRuleStyle, &ComputedStyle::setRowRuleStyle), // CSSPropertyID::CSSPropertyRowRuleStyle
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyRowRuleVisibilityItems, &ComputedStyle::rowRuleVisibilityItems, &ComputedStyle::setRowRuleVisibilityItems), // CSSPropertyID::CSSPropertyRowRuleVisibilityItems
+        new StyleTypeWrapper(CSSPropertyID::CSSPropertyRowRuleWidth, &ComputedStyle::rowRuleWidth, &ComputedStyle::setRowRuleWidth), // CSSPropertyID::CSSPropertyRowRuleWidth
         new DiscreteWrapper(CSSPropertyID::CSSPropertyRubyAlign, &ComputedStyle::rubyAlign, &ComputedStyle::setRubyAlign), // CSSPropertyID::CSSPropertyRubyAlign
         new DiscreteWrapper(CSSPropertyID::CSSPropertyRubyOverhang, &ComputedStyle::rubyOverhang, &ComputedStyle::setRubyOverhang), // CSSPropertyID::CSSPropertyRubyOverhang
+        new DiscreteWrapper(CSSPropertyID::CSSPropertyRuleOverlap, &ComputedStyle::ruleOverlap, &ComputedStyle::setRuleOverlap), // CSSPropertyID::CSSPropertyRuleOverlap
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyRx, &ComputedStyle::rx, &ComputedStyle::setRx), // CSSPropertyID::CSSPropertyRx
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyRy, &ComputedStyle::ry, &ComputedStyle::setRy), // CSSPropertyID::CSSPropertyRy
         new StyleTypeWrapper(CSSPropertyID::CSSPropertyScale, &ComputedStyle::scale, &ComputedStyle::setScale), // CSSPropertyID::CSSPropertyScale
@@ -577,6 +593,11 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyBorderTop - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyBorderWidth - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyColumnRule - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyColumnRuleInset - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyColumnRuleInsetCap - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyColumnRuleInsetEnd - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyColumnRuleInsetJunction - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyColumnRuleInsetStart - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyColumns - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyContainIntrinsicSize - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyContainer - not animatable (shorthand, has no animatable longhands)
@@ -629,6 +650,23 @@ WrapperMap::WrapperMap()
         nullptr, // CSSPropertyID::CSSPropertyPlaceItems - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyPlaceSelf - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyPositionTry - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRowRule - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRowRuleInset - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRowRuleInsetCap - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRowRuleInsetEnd - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRowRuleInsetJunction - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRowRuleInsetStart - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyGapRule - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleBreak - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleColor - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleInset - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleInsetCap - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleInsetEnd - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleInsetJunction - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleInsetStart - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleStyle - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleVisibilityItems - shorthand, will perform fix-up below
+        nullptr, // CSSPropertyID::CSSPropertyRuleWidth - shorthand, will perform fix-up below
         nullptr, // CSSPropertyID::CSSPropertyScrollMargin - not animatable (shorthand, has no animatable longhands)
         nullptr, // CSSPropertyID::CSSPropertyScrollMarginBlock - not animatable (shorthand, has no animatable longhands)
         nullptr, // CSSPropertyID::CSSPropertyScrollMarginInline - not animatable (shorthand, has no animatable longhands)
@@ -694,6 +732,11 @@ WrapperMap::WrapperMap()
     m_wrappers[CSSPropertyID::CSSPropertyBorderTop] = makeShorthandWrapper(CSSPropertyID::CSSPropertyBorderTop, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyBorderWidth] = makeShorthandWrapper(CSSPropertyID::CSSPropertyBorderWidth, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyColumnRule] = makeShorthandWrapper(CSSPropertyID::CSSPropertyColumnRule, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyColumnRuleInset] = makeShorthandWrapper(CSSPropertyID::CSSPropertyColumnRuleInset, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyColumnRuleInsetCap] = makeShorthandWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetCap, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyColumnRuleInsetEnd] = makeShorthandWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetEnd, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyColumnRuleInsetJunction] = makeShorthandWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetJunction, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyColumnRuleInsetStart] = makeShorthandWrapper(CSSPropertyID::CSSPropertyColumnRuleInsetStart, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyColumns] = makeShorthandWrapper(CSSPropertyID::CSSPropertyColumns, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyContainIntrinsicSize] = makeShorthandWrapper(CSSPropertyID::CSSPropertyContainIntrinsicSize, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyCornerBlockEndShape] = makeShorthandWrapper(CSSPropertyID::CSSPropertyCornerBlockEndShape, m_wrappers);
@@ -744,6 +787,23 @@ WrapperMap::WrapperMap()
     m_wrappers[CSSPropertyID::CSSPropertyPlaceItems] = makeShorthandWrapper(CSSPropertyID::CSSPropertyPlaceItems, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyPlaceSelf] = makeShorthandWrapper(CSSPropertyID::CSSPropertyPlaceSelf, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyPositionTry] = makeShorthandWrapper(CSSPropertyID::CSSPropertyPositionTry, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRowRule] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRowRule, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRowRuleInset] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRowRuleInset, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRowRuleInsetCap] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRowRuleInsetCap, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRowRuleInsetEnd] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRowRuleInsetEnd, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRowRuleInsetJunction] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRowRuleInsetJunction, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRowRuleInsetStart] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRowRuleInsetStart, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyGapRule] = makeShorthandWrapper(CSSPropertyID::CSSPropertyGapRule, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleBreak] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleBreak, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleColor] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleColor, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleInset] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleInset, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleInsetCap] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleInsetCap, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleInsetEnd] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleInsetEnd, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleInsetJunction] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleInsetJunction, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleInsetStart] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleInsetStart, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleStyle] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleStyle, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleVisibilityItems] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleVisibilityItems, m_wrappers);
+    m_wrappers[CSSPropertyID::CSSPropertyRuleWidth] = makeShorthandWrapper(CSSPropertyID::CSSPropertyRuleWidth, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertySize] = makeShorthandWrapper(CSSPropertyID::CSSPropertySize, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextAlignAll] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextAlignAll, m_wrappers);
     m_wrappers[CSSPropertyID::CSSPropertyTextBox] = makeShorthandWrapper(CSSPropertyID::CSSPropertyTextBox, m_wrappers);

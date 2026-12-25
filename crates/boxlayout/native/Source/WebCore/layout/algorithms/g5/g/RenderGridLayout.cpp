@@ -50,6 +50,7 @@
 #include "RenderChildIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
+#include <WebCore/RenderGapRules.h>
 #include "RenderLayer.h"
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
@@ -59,12 +60,22 @@
 #include <WebCore/RenderGridStageClients.h>
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <ranges>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/Range.h>
 #include <wtf/Scope.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/WeakHashMap.h>
 
 namespace WebCore {
+
+// For the few grids whose rows were moved because a column that encloses them ends in a gap, or because an item asked for a
+// break: how much smaller the gap before each line is than the other gaps. It is negative for a larger one.
+static SingleThreadWeakHashMap<const RenderGrid, Vector<LayoutUnit>>& closedRowGaps()
+{
+    static MainThreadNeverDestroyed<SingleThreadWeakHashMap<const RenderGrid, Vector<LayoutUnit>>> map;
+    return map;
+}
 
 static GridLayoutWork& ensureLayoutWork(const RenderGrid& grid, StageOwnedPtr<GridLayoutWork>& work, Grid& layoutGrid)
 {
@@ -405,6 +416,8 @@ void RenderGrid::layoutGrid(RelayoutChildren relayoutChildren)
 
         endAndCommitUpdateScrollInfoAfterLayoutTransaction();
 
+        updateGapRules();
+
         updateInFlowDescendantTransformsAfterLayout();
         computeInFlowOverflow(contentOverflowRect(), ComputeOverflowOptions::MarginsExtendLayoutOverflow);
 
@@ -433,7 +446,8 @@ bool RenderGrid::layoutUsingGridFormattingContext()
         return false;
     }
 
-    m_hasGridFormattingContextLayout = LayoutIntegration::canUseForGridLayout(*this);
+    // The grid formatting context does not work out the rules in the gaps, or where columns break the grid.
+    m_hasGridFormattingContextLayout = !GapRules::areNeeded(*this) && !enclosingFragmentedFlow() && LayoutIntegration::canUseForGridLayout(*this);
     if (!*m_hasGridFormattingContextLayout) {
         LayoutIntegration::GridLayout::invalidateFormattingContextRootRenderer(*this);
         return false;
@@ -581,6 +595,8 @@ void RenderGrid::layoutMasonry(RelayoutChildren relayoutChildren)
         updateResolvedTrackListsAfterLayout();
 
         endAndCommitUpdateScrollInfoAfterLayoutTransaction();
+
+        updateGapRules();
 
         updateInFlowDescendantTransformsAfterLayout();
         computeInFlowOverflow(contentOverflowRect());
@@ -1521,7 +1537,7 @@ Vector<LayoutUnit> RenderGrid::computeResolvedTrackList(Style::GridTrackSizingDi
     auto gap = !hasCollapsedTracks ? gridGap(direction) : 0_lu;
     tracks.reserveInitialCapacity(numPositions - 1);
     tracks.appendUsingFunctor(numPositions - 2, [&](size_t i) {
-        return positions[i + 1] - positions[i] - offsetBetweenTracks - gap;
+        return positions[i + 1] - positions[i] - offsetBetweenTracks - gap + closedGapBeforeLine(direction, i + 1);
     });
     tracks.append(positions[numPositions - 1] - positions[numPositions - 2]);
 
@@ -1628,6 +1644,8 @@ void RenderGrid::layoutGridItems(RenderGridLayoutState& gridLayoutState)
 {
     populateGridPositionsForDirection(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Columns);
     populateGridPositionsForDirection(trackSizingAlgorithm(), Style::GridTrackSizingDirection::Rows);
+    EnclosingBreaks breaks { *this };
+    adjustRowsToBreaks(breaks);
 
     for (auto& gridItem : childrenOfType<RenderBox>(*this)) {
         if (currentGrid().orderIterator().shouldSkipChild(gridItem)) {
@@ -1661,6 +1679,10 @@ void RenderGrid::layoutGridItems(RenderGridLayoutState& gridLayoutState)
         GridLayoutFunctions::updateAutoMarginsInColumnAxisIfNeeded(gridItem, writingMode(), alignmentContainerSizeForGridItem(gridItem, Style::GridTrackSizingDirection::Rows));
 
         setLogicalPositionForGridItem(gridItem);
+        if (breaks) {
+            gridItem.markForPaginationRelayoutIfNeeded();
+            gridItem.layoutIfNeeded();
+        }
 
         // If the grid item moved, we have to repaint it as well as any floating/positioned
         // descendants. An exception is if we need a layout. In this case, we know we're going to
@@ -1737,6 +1759,11 @@ LayoutUnit RenderGrid::gridAreaBreadthForGridItemIncludingAlignmentOffsets(const
     const auto& span = gridSpanForGridItem(gridItem, direction);
     const auto& positions = this->positions(direction);
 
+    if (direction == Style::GridTrackSizingDirection::Rows && closedRowGaps().contains(*this)) {
+        auto [start, end] = gridAreaPositionForInFlowGridItem(gridItem, direction);
+        return end - start;
+    }
+
     auto initialTrackPosition = positions[span.startLine()];
     auto finalTrackPosition = positions[span.endLine() - 1];
 
@@ -1763,6 +1790,8 @@ void RenderGrid::populateGridPositionsForDirection(const GridTrackSizingAlgorith
     const auto& offsetBetweenTracks = this->offsetBetweenTracks(direction);
     auto& positions = this->positions(direction);
     positions.resize(numberOfLines);
+    if (!isRowAxis)
+        closedRowGaps().remove(*this);
 
     auto borderAndPadding = isRowAxis ? borderAndPaddingStart() : borderAndPaddingBefore();
 
@@ -1803,6 +1832,87 @@ void RenderGrid::populateGridPositionsForDirection(const GridTrackSizingAlgorith
             positions[lastLine] += gapAccumulator - offsetAccumulator;
         }
     }
+}
+
+LayoutUnit RenderGrid::closedGapBeforeLine(Style::GridTrackSizingDirection direction, unsigned line) const
+{
+    if (direction == Style::GridTrackSizingDirection::Columns)
+        return 0_lu;
+    auto closedGaps = closedRowGaps().find(*this);
+    return closedGaps == closedRowGaps().end() ? 0_lu : closedGaps->value[line];
+}
+
+// Moves the rows of a grid inside columns: a gap ends where a column does, and items can ask for a break before or after them.
+// https://drafts.csswg.org/css-grid-2/#pagination
+void RenderGrid::adjustRowsToBreaks(const EnclosingBreaks& breaks)
+{
+    auto& positions = m_rowPositions;
+    if (!breaks || positions.size() < 2)
+        return;
+
+    auto rowSizes = computeResolvedTrackList(Style::GridTrackSizingDirection::Rows);
+    unsigned numberOfRows = rowSizes.size();
+
+    // For every line the number of items that reach across it, first as the difference to the line before.
+    Vector<int> spanningItems(FillWith { }, numberOfRows + 1, 0);
+    // The item that asks for a break at the line.
+    Vector<RenderBox*> forcingItems(FillWith { }, numberOfRows + 1, nullptr);
+    for (auto& gridItem : childrenOfType<RenderBox>(*this)) {
+        if (currentGrid().orderIterator().shouldSkipChild(gridItem))
+            continue;
+        auto span = currentGrid().gridItemSpan(gridItem, Style::GridTrackSizingDirection::Rows);
+        if (span.integerSpan() > 1) {
+            ++spanningItems[span.startLine() + 1];
+            --spanningItems[span.endLine()];
+        }
+        if (breaks.isForcedBefore(gridItem))
+            forcingItems[span.startLine()] = &gridItem;
+        if (breaks.isForcedAfter(gridItem))
+            forcingItems[span.endLine()] = &gridItem;
+    }
+
+    auto gap = gridGap(Style::GridTrackSizingDirection::Rows);
+    Vector<LayoutUnit> closedGaps(FillWith { }, numberOfRows + 1, 0_lu);
+    LayoutUnit distance;
+    int numberOfSpanningItems = 0;
+    bool hasChanges = false;
+    auto endOfPreviousRow = positions[0] + rowSizes[0];
+    for (unsigned line = 1; line < numberOfRows; ++line) {
+        numberOfSpanningItems += spanningItems[line];
+        auto start = positions[line] + distance;
+        auto newStart = forcingItems[line] ? std::max(endOfPreviousRow, breaks.forceBreakBefore(*forcingItems[line], endOfPreviousRow))
+            : breaks.startAfterGap(endOfPreviousRow, start, gap);
+        auto rowSize = rowSizes[line];
+        if (newStart != start) {
+            hasChanges = true;
+            closedGaps[line] = start - newStart;
+            // Items that go on after the break keep their size, so the row there takes the space of the gap as well.
+            if (numberOfSpanningItems && newStart < start)
+                rowSize += start - newStart;
+            else
+                distance += newStart - start;
+        }
+        positions[line] = newStart;
+        endOfPreviousRow = newStart + rowSize;
+    }
+    if (!hasChanges)
+        return;
+
+    positions[numberOfRows] = endOfPreviousRow;
+    closedRowGaps().set(*this, WTF::move(closedGaps));
+    if (!distance)
+        return;
+
+    if (isSubgridRows()) {
+        // A subgrid ends with its last row.
+        setLogicalHeight(logicalHeight() + distance);
+        return;
+    }
+    if (explicitIntrinsicInnerLogicalSize(Style::GridTrackSizingDirection::Rows))
+        return;
+    // The style can also ask for a height that does not depend on the rows, or limit it.
+    setLogicalHeight(borderAndPaddingLogicalHeight() + scrollbarLogicalHeight() + trackSizingAlgorithm().computeTrackBasedSize() + distance);
+    updateLogicalHeight();
 }
 
 static LayoutUnit computeOverflowAlignmentOffset(OverflowAlignment overflow, LayoutUnit trackSize, LayoutUnit gridItemSize)
@@ -2469,6 +2579,7 @@ LayoutRange RenderGrid::gridAreaRangeForOutOfFlowImplementation(const RenderBox&
         if (endLine > 0 && endLine < lastLine) {
             end -= guttersSize(direction, endLine - 1, 2, availableSizeForGutters);
             end -= isRowAxis ? m_offsetBetweenColumns.distributionOffset : m_offsetBetweenRows.distributionOffset;
+            end += closedGapBeforeLine(direction, endLine);
         }
     }
     return LayoutRange(start, std::max(end - start, 0_lu));
@@ -2495,6 +2606,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderGrid::gridAreaPositionForInFlowGridItem(
         && !(currentGrid().hasAutoRepeatEmptyTracks(direction)
         && currentGrid().isEmptyAutoRepeatTrack(direction, span.endLine()))) {
         end -= gridGap(direction) + gridItemOffset(direction);
+        end += closedGapBeforeLine(direction, span.endLine());
     }
     return { start, end };
 }
