@@ -1033,7 +1033,7 @@ What a program meets when it uses the document of a `Window`, found with the scr
 
 | What | Status |
 |---|---|
-| Tasks and microtasks that the engine queues | They wait for WebKit's run loop, and `libmargen` has no call that runs it. So `toggle` events, `slotchange` events and the delivery of mutation records do not come. Records can be taken with `takeRecords()`. Removed by a C function that runs the waiting work ([group 304](plans/gaps/script-dom-html.md#304)). |
+| Tasks and microtasks that the engine queues | They wait for WebKit's run loop, and `libmargen` has no call that runs it. So `toggle` events, `slotchange` events and the delivery of mutation records do not come. Records can be taken with `takeRecords()`. What waits is dropped when the window closes, so that it does not keep the document alive. Removed by a C function that runs the waiting work ([group 304](plans/gaps/script-dom-html.md#304)). |
 | Submitting a form | Fires its events and builds the entry list; nothing is sent. By design ([DECISIONS.md](DECISIONS.md)). |
 | Moving the focus with the Tab key | There is no keyboard. `focus()`, `blur()`, `autofocus` in popovers, and `document.activeElement` work. By design until the event engine's input functions are on the `Window`. |
 | `<dialog>` | An unknown element (`HTMLUnknownElement`). The style sheet of the engine hides it, and shows it in place when it has the `open` attribute. It has no `open` property, no `show()`, `showModal()` or `close()`, and no `close` event; a form with `method=dialog` fires its events and does nothing else. Removed on purpose in M7 ([DECISIONS.md](DECISIONS.md)); the tests are in [group 336](plans/gaps/script-dom-html.md#336). A popover works. |

@@ -229,6 +229,19 @@ fn a_document_that_outlives_its_window_still_has_geometry_and_is_freed() {
     drop(p);
     drop(window);
     assert!(watch.upgrade().is_none(), "the window's layout kept the document alive");
+
+    // What waits for the event loop (the toggle event of an element that opened) goes with the window too.
+    let alive = Arc::new(());
+    let watch = Arc::downgrade(&alive);
+    let window = self::window("<!doctype html><details><summary></summary><p>text</p></details>", LAYOUT);
+    let (details, p) = (html_element(&window.document(), "details"), html_element(&window.document(), "p"));
+    details.add_event_listener("x", Some(&EventListener::new(move |_| drop(alive.clone()))), None).unwrap();
+    assert_eq!(p.offset_height().unwrap(), 0);
+    details.set_attribute("open", "").unwrap();
+    assert!(p.offset_height().unwrap() > 0);
+    drop((details, p));
+    drop(window);
+    assert!(watch.upgrade().is_none(), "a waiting event kept the document alive");
 }
 
 #[test]
