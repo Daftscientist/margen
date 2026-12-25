@@ -35,6 +35,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TransformOperationData.h"
 #include "TransformationMatrix.h"
+#include <WebCore/SVGReferencePathProvider.h>
 
 namespace WebCore {
 
@@ -67,8 +68,31 @@ static FloatRoundedRect containingBlockRectForRenderer(const RenderObject& rende
 static FloatPoint NODELETE normalPositionForOffsetPath(const Style::OffsetPath& offsetPath, const FloatRect& referenceRect)
 {
     if (WTF::holdsAlternative<Style::RayPath>(offsetPath) || WTF::holdsAlternative<Style::BasicShapePath>(offsetPath))
-        return referenceRect.center();
+        return FloatPoint(referenceRect.size() / 2);
     return { };
+}
+
+// The path of the SVG shape that offset-path: url() names, in the coordinates of the element's own box. The path is
+// resolved here and not with the style, because the geometry of a shape such as <rect> is in its computed style, which
+// may not exist yet when the style of the moving element is resolved. For anything but an SVG shape
+// https://drafts.fxtf.org/motion/#valdef-offset-path-url asks for the path "m 0 0".
+static std::optional<Path> referencePath(const RenderElement& renderer, const Style::ReferencePath& offsetPath, const MotionPathData& data)
+{
+    RefPtr element = renderer.element();
+    if (!element || offsetPath.url().resolved.isEmpty())
+        return offsetPath.path();
+
+    std::optional<Path> path;
+    if (offsetPath.path()) {
+        if (auto* extension = protect(renderer.document())->ensureExtension(DocumentExtensionSlot::SVG))
+            path = static_cast<SVGReferencePathProvider&>(*extension).resolveReferencePath(offsetPath.url().resolved.string(), protect(element->treeScopeForSVGReferences()));
+    }
+    if (!path || path->isEmpty()) {
+        path = Path { };
+        path->moveTo(FloatPoint { });
+    }
+    path->translate(toFloatSize(data.offsetRect().rect().location()));
+    return path;
 }
 
 std::optional<MotionPathData> MotionPath::motionPathDataForRenderer(const RenderElement& renderer)
@@ -128,6 +152,9 @@ std::optional<MotionPathData> MotionPath::motionPathDataForRenderer(const Render
                 ? Style::evaluate<FloatPoint>(*startingPosition, data.containingBlockBoundingRect.rect().size(), zoom)
                 : startingPositionForOffsetPosition(offsetPosition, data.containingBlockBoundingRect.rect(), *container, zoom);
         },
+        [&](const Style::ReferencePath& offsetPath) {
+            data.referencePath = referencePath(renderer, offsetPath, data);
+        },
         [&](const auto&) { }
     );
 
@@ -143,7 +170,8 @@ bool MotionPath::needsUpdateAfterContainingBlockLayout(const Style::OffsetPath& 
 {
     return WTF::holdsAlternative<Style::RayPath>(offsetPath)
         || WTF::holdsAlternative<Style::BoxPath>(offsetPath)
-        || WTF::holdsAlternative<Style::BasicShapePath>(offsetPath);
+        || WTF::holdsAlternative<Style::BasicShapePath>(offsetPath)
+        || WTF::holdsAlternative<Style::ReferencePath>(offsetPath);
 }
 
 } // namespace WebCore

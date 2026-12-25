@@ -34,13 +34,13 @@ namespace WebCore {
 
 PathOperation::~PathOperation() = default;
 
-Ref<ReferencePathOperation> ReferencePathOperation::create(const Style::URL& url, const AtomString& fragment, std::optional<Path>&& path)
+Ref<ReferencePathOperation> ReferencePathOperation::create(const Style::URL& url, const AtomString& fragment, std::optional<Path>&& path, CSSBoxType referenceBox)
 {
-    return adoptRef(*new ReferencePathOperation(url, fragment, WTF::move(path)));
+    return adoptRef(*new ReferencePathOperation(url, fragment, WTF::move(path), referenceBox));
 }
 
-ReferencePathOperation::ReferencePathOperation(const Style::URL& url, const AtomString& fragment, std::optional<Path>&& path)
-    : PathOperation(Type::Reference)
+ReferencePathOperation::ReferencePathOperation(const Style::URL& url, const AtomString& fragment, std::optional<Path>&& path, CSSBoxType referenceBox)
+    : PathOperation(Type::Reference, referenceBox)
     , m_url(url)
     , m_fragment(fragment)
     , m_path(WTF::move(path))
@@ -56,15 +56,22 @@ Ref<PathOperation> ReferencePathOperation::clone() const
 {
     if (auto path = this->path()) {
         auto pathCopy = *path;
-        return adoptRef(*new ReferencePathOperation(WTF::move(pathCopy)));
+        return adoptRef(*new ReferencePathOperation(m_url, m_fragment, WTF::move(pathCopy), m_referenceBox));
     }
-    return adoptRef(*new ReferencePathOperation(std::nullopt));
+    return adoptRef(*new ReferencePathOperation(m_url, m_fragment, std::nullopt, m_referenceBox));
 }
 
 ReferencePathOperation::ReferencePathOperation(std::optional<Path>&& path)
     : PathOperation(Type::Reference)
     , m_path(WTF::move(path))
 {
+}
+
+std::optional<Path> ReferencePathOperation::getPath(const TransformOperationData& data, Style::ZoomFactor) const
+{
+    if (data.motionPathData && data.motionPathData->referencePath)
+        return data.motionPathData->referencePath;
+    return m_path;
 }
 
 // MARK: - ShapePathOperation
@@ -175,7 +182,8 @@ std::optional<Path> RayPathOperation::getPath(const TransformOperationData& data
 
 bool RayPathOperation::operator==(const RayPathOperation& other) const
 {
-    return m_ray == other.m_ray;
+    return m_ray == other.m_ray
+        && m_referenceBox == other.m_referenceBox;
 }
 
 bool RayPathOperation::operator==(const PathOperation& other) const

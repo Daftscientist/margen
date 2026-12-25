@@ -184,6 +184,7 @@ void CSSFontSelector::addFontFaceRule(StyleRuleFontFace& fontFaceRule, bool isIn
     RefPtr unicodeRange = style->getPropertyCSSValue(CSSPropertyUnicodeRange);
     RefPtr rangeList = downcast<CSSValueList>(unicodeRange.get());
     RefPtr featureSettings = style->getPropertyCSSValue(CSSPropertyFontFeatureSettings);
+    RefPtr variationSettings = style->getPropertyCSSValue(CSSPropertyFontVariationSettings);
     RefPtr display = style->getPropertyCSSValue(CSSPropertyFontDisplay);
     RefPtr ascentOverride = style->getPropertyCSSValue(CSSPropertyAscentOverride);
     RefPtr descentOverride = style->getPropertyCSSValue(CSSPropertyDescentOverride);
@@ -209,6 +210,8 @@ void CSSFontSelector::addFontFaceRule(StyleRuleFontFace& fontFaceRule, bool isIn
         fontFace->setUnicodeRange(*rangeList);
     if (featureSettings)
         fontFace->setFeatureSettings(*featureSettings);
+    if (variationSettings)
+        fontFace->setVariationSettings(*variationSettings);
     if (display)
         fontFace->setDisplay(*display);
     if (ascentOverride)

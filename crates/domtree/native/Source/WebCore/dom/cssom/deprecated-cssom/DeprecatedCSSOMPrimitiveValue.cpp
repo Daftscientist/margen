@@ -376,6 +376,9 @@ ExceptionOr<Ref<DeprecatedCSSOMCounter>> DeprecatedCSSOMPrimitiveValue::getCount
             },
             [&](const CSS::CustomIdent& customIdent) -> String {
                 return customIdentString(customIdent);
+            },
+            [](const CSS::SymbolsFunction& symbols) -> String {
+                return CSS::serializationForCSS(CSS::defaultSerializationContext(), symbols);
             }
         );
     };

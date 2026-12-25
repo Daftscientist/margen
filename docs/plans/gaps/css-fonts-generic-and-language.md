@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 17 (17 WPT reftests) when it was opened; 9 left in [tests/css-fonts-generic-and-language.txt](tests/css-fonts-generic-and-language.txt) |
+| Tests in this group | 17 (17 WPT reftests) when it was opened; 4 left in [tests/css-fonts-generic-and-language.txt](tests/css-fonts-generic-and-language.txt) |
 | First goal (stage) | harness issue |
 | Crates | `fontcore` |
 | Effort estimate | 1 day |
@@ -24,7 +24,7 @@ Examples: `css/css-fonts/font-default-04.html`, `css/css-fonts/standard-font-fam
 
 ### Result (`gap-css-f`, 2026-12-24)
 
-11 of 17 pass with the package's changes outside its paths, 6 without them.
+11 of 17 pass.
 
 The cause was half right: the test fonts do have a face for most of these pages, but the engine did not ask for it.
 

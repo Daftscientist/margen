@@ -91,7 +91,7 @@ void RenderLayoutState::computeOffsets(const RenderLayoutState& ancestor, Render
 
     if (renderer.isOutOfFlowPositioned() && !fixed) {
         if (CheckedPtr container = dynamicDowncast<RenderInline>(renderer.container())) {
-            if (container && container->isInFlowPositioned())
+            if (container)
                 m_paintOffset += container->offsetForInFlowPositionedInline(&renderer);
         }
     }

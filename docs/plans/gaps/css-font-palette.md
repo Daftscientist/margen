@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 13 (13 WPT reftests) when it was opened; 13 left in [tests/css-font-palette.txt](tests/css-font-palette.txt) |
+| Tests in this group | 13 (13 WPT reftests) when it was opened; none left in [tests/css-font-palette.txt](tests/css-font-palette.txt) |
 | First goal (stage) | style |
 | Crates | `fontcore`, `cssstyle` |
 | Effort estimate | 1 day |
@@ -24,7 +24,7 @@ Examples: `css/css-fonts/font-palette-13.html`, `css/css-fonts/font-palette-3.ht
 
 ### Result (`gap-css-f`, 2026-12-24)
 
-All 13 pass with the package's changes outside its paths, 0 without them.
+All 13 pass.
 
 The palette never reached the font file. Now:
 

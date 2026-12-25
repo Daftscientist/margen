@@ -1,1 +1,0 @@
-wpt-reftest	css/filter-effects/filtered-inline-is-container-with-block-content.html

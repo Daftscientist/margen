@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 29 (29 WPT reftests) when it was opened; 24 left in [tests/css-counter-style-ranges.txt](tests/css-counter-style-ranges.txt) |
+| Tests in this group | 29 (29 WPT reftests) when it was opened; 6 left in [tests/css-counter-style-ranges.txt](tests/css-counter-style-ranges.txt) |
 | First goal (stage) | style |
 | Crates | `cssstyle` |
 | Effort estimate | 1.5 days |
@@ -23,7 +23,7 @@ Examples: `css/css-counter-styles/cjk-ideographic/counter-cjk-ideographic-extend
 
 ### Result (`gap-css-f`, 2026-12-24)
 
-18 of 28 pass with the package's changes outside its paths, 0 without them.
+18 of 28 pass. One more of the group of 29 passed before.
 
 The cause was right for the long numbers.
 

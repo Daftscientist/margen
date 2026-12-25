@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 16 (16 WPT reftests) when it was opened; 15 left in [tests/css-containment.txt](tests/css-containment.txt) |
+| Tests in this group | 16 (16 WPT reftests) when it was opened; 2 left in [tests/css-containment.txt](tests/css-containment.txt) |
 | First goal (stage) | style |
 | Crates | `stylecompose`, `rendertree` |
 | Effort estimate | 2 days |
@@ -23,7 +23,7 @@ Examples: `css/css-contain/contain-layout-baseline-006.html`, `css/css-contain/c
 
 ### Result (`gap-css-f`, 2026-12-24)
 
-13 of 16 pass with the package's changes outside its paths, 0 without them.
+13 of 16 pass.
 
 The cause of the counter tests was not quite right, and the others had causes of their own.
 

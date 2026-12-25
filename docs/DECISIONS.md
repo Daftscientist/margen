@@ -2452,4 +2452,4 @@ Package stylecompose-2; decided by the worker.
 - Adding fonts for the pages that no test font covers. Rejected for now: seven tests need one, among them for Tibetan, for emoji without colours and for a second serif, and every checkout would carry the files.
 - Changing `PathTraversalState::normalAngle()` for everybody. Rejected: it moves glyphs in SVG text on a path, and WebKit's expected results hold the old positions.
 
-**Result.** With the package's changes outside its paths 99 more web-platform-tests pass (32,165 to 32,264 of 35,268), and 10 without them. The eight groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+**Result.** 99 more web-platform-tests pass (32,165 to 32,264 of 35,268). The eight groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).

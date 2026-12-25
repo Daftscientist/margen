@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 12 (12 WPT reftests) when it was opened; 12 left in [tests/css-motion-path.txt](tests/css-motion-path.txt) |
+| Tests in this group | 12 (12 WPT reftests) when it was opened; 2 left in [tests/css-motion-path.txt](tests/css-motion-path.txt) |
 | First goal (stage) | style |
 | Crates | `cssstyle`, `svgdom` |
 | Effort estimate | 2 days |
@@ -23,7 +23,7 @@ Examples: `css/motion/offset-path-ray-coord-box-offset-position-normal-001.html`
 
 ### Result (`gap-css-f`, 2026-12-24)
 
-10 of 12 pass with the package's changes outside its paths, 0 without them.
+10 of 12 pass.
 
 - **`url()`** follows the shape in the element's own coordinate box, and can stand next to a box (`url(#shape) padding-box`). The path is read when the element is placed: the shape's size can come from its style, which may not be there earlier. A `url()` that names no shape is a path of one point.
 - **`ray()`** with `offset-position: normal` starts at the centre of its box, and the angle to a corner is right for angles above 270 degrees.

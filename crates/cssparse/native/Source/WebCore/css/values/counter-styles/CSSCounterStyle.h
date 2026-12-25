@@ -27,16 +27,25 @@
 
 #include <WebCore/CSSCustomIdent.h>
 #include <WebCore/CSSKeyword.h>
+#include <WebCore/CSSString.h>
+#include <WebCore/CSSValueAggregates.h>
 #include <WebCore/CSSValueTypes.h>
 
 namespace WebCore {
 namespace CSS {
 
-// <counter-style> = <custom-ident excluding=none>
+// symbols() = symbols( <symbols-type>? [ <string> | <image> ]+ )
+// <symbols-type> = cyclic | numeric | alphabetic | symbolic | fixed
+// https://drafts.csswg.org/css-counter-styles-3/#symbols-function
+//
+// The type is absent when it is symbolic, the default. <image> symbols are not supported (docs/STUBS.md).
+using SymbolsFunction = FunctionNotation<CSSValueSymbols, SpaceSeparatedTuple<std::optional<Keyword>, SpaceSeparatedVector<String>>>;
+
+// <counter-style> = <counter-style-name excluding=none> | <symbols()>
 // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
 struct CounterStyle {
     // Stores predefined style types using their Keyword representation.
-    Variant<Keyword, CustomIdent> identifier;
+    Variant<Keyword, CustomIdent, SymbolsFunction> identifier;
 
     bool operator==(const CounterStyle&) const = default;
 };

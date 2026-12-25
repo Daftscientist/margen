@@ -45,10 +45,14 @@
 #include "CSSPrimitiveNumericCategory.h"
 #include "CSSPropertyParserOptions.h"
 #include "CSSSerializationContext.h"
+#include "CSSToLengthConversionData.h"
+#include "FloatSize.h"
 #include "Logging.h"
 #include "StyleCalculationValue.h"
 #include "StylePrimitiveNumericTypes.h"
+#include <wtf/CheckedPtr.h>
 #include <wtf/MathExtras.h>
+#include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/TextStream.h>
 
@@ -255,12 +259,88 @@ double Value::doubleValue(NoConversionDataRequiredToken, const CSSCalcSymbolTabl
     return clampToPermittedRange(evaluateDouble(m_tree, options).value_or(0));
 }
 
+// Resolves relative lengths where there is no element, as in the descriptors of an at-rule: against the initial values of the
+// font properties. https://drafts.csswg.org/css-values-4/#relative-lengths
+// Such a value has no document either, so the viewport and container units, which need one, are 0.
+class InitialValuesResolutionContext final : public CSSResolutionContext, public CanMakeCheckedPtr<InitialValuesResolutionContext> {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(InitialValuesResolutionContext);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(InitialValuesResolutionContext);
+public:
+    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<InitialValuesResolutionContext>);
+
+    double resolveCanonicalNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData&) const final
+    {
+        // `medium`. ex, ch and ic have the sizes that CSS Values 4 gives for a font whose measures are not known.
+        constexpr double fontSize = 16;
+        constexpr double normalLineHeight = 1.2;
+
+        using enum CSS::LengthUnit;
+        switch (unit) {
+        case Px:
+            return value;
+        case Cm:
+            return value * CSS::pixelsPerCm;
+        case Mm:
+            return value * CSS::pixelsPerMm;
+        case Q:
+            return value * CSS::pixelsPerQ;
+        case In:
+            return value * CSS::pixelsPerInch;
+        case Pt:
+            return value * CSS::pixelsPerPt;
+        case Pc:
+            return value * CSS::pixelsPerPc;
+        case Em:
+        case QuirkyEm:
+        case Rem:
+        case Cap:
+        case Rcap:
+        case Ic:
+        case Ric:
+            return value * fontSize;
+        case Ex:
+        case Rex:
+        case Ch:
+        case Rch:
+            return value * fontSize / 2;
+        case Lh:
+        case Rlh:
+            return value * fontSize * normalLineHeight;
+        default:
+            return 0;
+        }
+    }
+
+    double resolveNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const final
+    {
+        return resolveCanonicalNonCalcLength(value, unit, conversionData);
+    }
+
+    bool hasStyle() const final { return false; }
+    bool hasRootStyle() const final { return false; }
+    bool hasRenderView() const final { return false; }
+    bool hasContainerUnitElement() const final { return false; }
+    float usedZoom() const final { return 1; }
+    bool evaluationTimeZoomEnabled() const final { return false; }
+    FloatSize viewportFactor(CSSViewportUnitKind) const final { return { }; }
+    void setUsesContainerUnits() const final { }
+    bool hasBuilderState() const final { return false; }
+    std::optional<unsigned> siblingCount() const final { return std::nullopt; }
+    std::optional<unsigned> siblingIndex() const final { return std::nullopt; }
+    double resolveCalcMixWeight(const CalcMix::Item::Weight&) const final { return 0; } // Not asked without a builder state.
+    std::optional<double> randomBaseValue(const Random::Sharing&) const final { return std::nullopt; }
+    std::optional<double> evaluateAnchor(const Anchor&, const EvaluationOptions&) const final { return std::nullopt; }
+    std::optional<double> evaluateAnchorSize(const AnchorSize&, const EvaluationOptions&) const final { return std::nullopt; }
+    void setCurrentPropertyInvalidAtComputedValueTime() const final { }
+};
+
 double Value::doubleValueDeprecated() const
 {
-    if (m_tree.requiresConversionData)
-        ALWAYS_LOG_WITH_STREAM(stream << "ERROR: The value returned from Value::doubleValueDeprecated is likely incorrect as the calculation tree has unresolved units that require CSSToLengthConversionData to interpret. Update caller to use non-deprecated variant of this function.");
+    if (!m_tree.requiresConversionData)
+        return doubleValue(NoConversionDataRequiredToken { });
 
-    return doubleValue(NoConversionDataRequiredToken { });
+    auto context = makeUnique<InitialValuesResolutionContext>();
+    return doubleValue(CSSToLengthConversionData { *context, 1.f });
 }
 
 double Value::computeLengthPx(const CSSToLengthConversionData& conversionData) const

@@ -21,9 +21,9 @@
 #define FontMetrics_h
 
 #include <WebCore/FontBaseline.h>
-#include <wtf/Markable.h>
 #include <optional>
 #include <wtf/Hasher.h>
+#include <wtf/Markable.h>
 #include <wtf/MathExtras.h>
 
 namespace WebCore {

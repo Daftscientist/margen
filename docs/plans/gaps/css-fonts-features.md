@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 32 (32 WPT reftests) when it was opened; 23 left in [tests/css-fonts-features.txt](tests/css-fonts-features.txt) |
+| Tests in this group | 32 (32 WPT reftests) when it was opened; 6 left in [tests/css-fonts-features.txt](tests/css-fonts-features.txt) |
 | First goal (stage) | paint |
 | Crates | `fontcore` |
 | Effort estimate | 4 days |
@@ -25,7 +25,7 @@ Updated 2026-12-23 by the package `gap-text-fonts-g`: `font-feature-resolution-0
 
 ### Result (`gap-css-f`, 2026-12-24)
 
-21 of 29 pass with the package's changes outside its paths, 4 without them.
+21 of 29 pass. Three more of the group of 32 passed before.
 
 The causes, each with its tests:
 

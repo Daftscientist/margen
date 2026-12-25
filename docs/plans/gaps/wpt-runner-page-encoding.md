@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 10 (10 WPT reftests) when it was opened; 10 left in [tests/wpt-runner-page-encoding.txt](tests/wpt-runner-page-encoding.txt) |
+| Tests in this group | 10 (10 WPT reftests) when it was opened; none left in [tests/wpt-runner-page-encoding.txt](tests/wpt-runner-page-encoding.txt) |
 | First goal (stage) | harness issue |
 | Crates | - (a test program) |
 | Effort estimate | 0.5 days |
@@ -22,7 +22,7 @@ Examples: `html/syntax/charset/after-1kb.html`, `html/syntax/charset/in-svg.html
 
 ### Result (`gap-css-f`, 2026-12-24)
 
-All 10 pass with the package's changes outside its paths, 0 without them.
+All 10 pass.
 
 The cause was right. `Page::loadBytes()` is new: it takes the bytes of a file and decodes them with the document's own decoder, by the byte order mark, else the encoding that a `<meta>` tag names, else windows-1252. The test program and the tree dump program use it for every file. `Page::loadHTML()` still takes UTF-8 text, for programs that have a string.
 

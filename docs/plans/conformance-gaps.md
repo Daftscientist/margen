@@ -148,7 +148,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 119 | [Two tests that a render tree dump of WebKit contradicts](gaps/wpt-against-render-tree-dumps.md) (opened 2026-12-22) | 2 |  | 2 |  | 0.5 | 4.0 | layout | - | checked |
 | 120 | [flex-wrap: balance and flex-line-count](gaps/css-flex-wrap-balance.md) (opened 2026-12-22) | 29 |  | 29 |  | 4 | 7.2 | style | cssparse, svgdom, boxlayout | checked |
 | 121 | [Static position in text that runs in the other direction](gaps/css-position-static-position-rtl.md) **(done: 19 of 19 pass)** (opened 2026-12-22) | 19 |  | 19 |  | 3 | 6.3 | layout | boxlayout, rendertree | checked |
-| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) **(10 of 11 pass)** (opened 2026-12-22) | 11 |  | 11 |  | 3 | 3.7 | layout | rendertree | checked |
+| 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) **(done: 11 pass)** (opened 2026-12-22) | 11 |  | 11 |  | 3 | 3.7 | layout | rendertree | checked |
 | 123 | [Relative positioning of table rows with a percentage](gaps/css-position-relative-table-parts.md) **(done: 3 of 3 pass)** (opened 2026-12-22) | 3 |  | 3 |  | 1 | 3.0 | layout | rendertree | checked |
 | 124 | [Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers](gaps/css-position-other.md) **(done: 4 of 5 pass, 1 moved)** (opened 2026-12-22) | 5 |  | 5 |  | 3 | 1.7 | layout | rendertree, boxpaint | checked |
 
@@ -243,7 +243,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 26. Relative colour syntax: the alpha() function | `gap-css-values` (2026-12-22) | Done. 25 of 25 pass. |
 | 29. symbols() as list-style-type | `gap-css-lists` (2026-12-22) | Done. 18 of 18 pass. |
 | 51. cross-fade() images | `gap-css-values` (2026-12-22) | Done. 8 of 8 pass. |
-| 8. font-palette: palette-mix() | `gap-css-d` (2026-12-22) | Done. 78 of 78 pass (parsing and computed values). The mixed colours are not painted. |
+| 8. font-palette: palette-mix() | `gap-css-d` (2026-12-22), `gap-css-f` (2026-12-24) | Done. 78 of 78 pass (parsing and computed values). The mixed colours are painted since 2026-12-24. |
 | 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Done. 8 of 8 pass. |
 | 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
 | 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
@@ -483,7 +483,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** font-palette does not accept palette-mix(in &lt;color-space>, &lt;palette> &lt;percentage>?, &lt;palette> &lt;percentage>?), so every value with it is rejected, both when set and when asked for as a computed value.
 - **Crates:** `cssparse`, `cssstyle`, `textshape`
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontPalette.h`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 78 of 78 pass in the engine job. The mixed colours are not painted. The choices are in [DECISIONS.md](../DECISIONS.md#2026-12-22-palette-mix-is-a-function-value-a-computed-match-parent-carries-its-used-value-gap-css-d).
+- **Stage:** style. **Effort:** 2 days; 39.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22): 78 of 78 pass in the engine job. The mixed colours are painted since 2026-12-24 (`gap-css-f`). The choices are in [DECISIONS.md](../DECISIONS.md#2026-12-22-palette-mix-is-a-function-value-a-computed-match-parent-carries-its-used-value-gap-css-d).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-palette-mix.md](gaps/css-palette-mix.md)
 
@@ -790,7 +790,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** list-style-type and the list-style shorthand reject symbols(&lt;symbols-type>? &lt;string>+), the anonymous counter style.
 - **Crates:** `cssparse`, `cssstyle`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Lists.cpp`; `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+CounterStyles.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 9.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 18 tests pass in the engine job: web-platform-tests 14,433 to 14,456 of 16,114 together with group 63 (see there), LayoutTests unchanged at 926 of 1,108, no regression. `symbols()` is read, serialized, computed and rendered as a marker (an anonymous counter style); `<image>` symbols and `symbols()` in `counter()` stay unsupported, see [STUBS.md](../STUBS.md#symbols-and-reversed-counters-2026-12-22). The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-symbols-and-reversed-are-css-functions-with-their-own-keywords-a-computed-counter-style-may-carry-its-symbols).
+- **Stage:** style. **Effort:** 2 days; 9.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 18 tests pass in the engine job: web-platform-tests 14,433 to 14,456 of 16,114 together with group 63 (see there), LayoutTests unchanged at 926 of 1,108, no regression. `symbols()` is read, serialized, computed and rendered as a marker (an anonymous counter style); `symbols()` in `counter()` works since 2026-12-24 (`gap-css-f`), `<image>` symbols stay unsupported, see [STUBS.md](../STUBS.md#symbols-and-reversed-counters-2026-12-22). The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-symbols-and-reversed-are-css-functions-with-their-own-keywords-a-computed-counter-style-may-carry-its-symbols).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-symbols-function.md](gaps/css-symbols-function.md)
 
@@ -2040,7 +2040,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 ### 122. Absolute positioning in an inline box that is split over lines
 
 - **Tests:** 11 (11 WPT reftests). List: [gaps/tests/css-position-inline-containing-block.txt](gaps/tests/css-position-inline-containing-block.txt). Opened 2026-12-22 by `gap-flex-table-columns`; one test added by `gap-paint-2`.
-- **Status:** 10 of 11 pass (`gap-layout-f`, 2026-12-23).
+- **Status:** done: 11 of 11 pass (`gap-layout-f`, 2026-12-23; the last one `gap-css-f`, 2026-12-24).
 - **Examples:**
   - WPT reftest: `css/css-position/position-absolute-in-inline-005.html`
   - WPT reftest: `css/css-position/position-absolute-in-inline-006.html`

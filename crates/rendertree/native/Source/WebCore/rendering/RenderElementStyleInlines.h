@@ -83,6 +83,7 @@ inline bool RenderElement::canContainAbsolutelyPositionedObjects(const Style::Co
     auto& style = styleToUse ? *styleToUse : this->style();
     return mayContainOutOfFlowPositionedObjects(styleToUse)
         || style.position() != PositionType::Static
+        || (isRenderInline() && style.willChange().createsContainingBlockForOutOfFlowPositionedOnInline(isDocumentElementRenderer()))
         || (isRenderBlock() && style.willChange().createsContainingBlockForAbsolutelyPositioned(isDocumentElementRenderer()));
 }
 
@@ -90,6 +91,7 @@ inline bool RenderElement::canContainFixedPositionObjects(const Style::ComputedS
 {
     auto& style = styleToUse ? *styleToUse : this->style();
     return mayContainOutOfFlowPositionedObjects(styleToUse)
+        || (isRenderInline() && style.willChange().createsContainingBlockForOutOfFlowPositionedOnInline(isDocumentElementRenderer()))
         || (isRenderBlock() && style.willChange().createsContainingBlockForOutOfFlowPositioned(isDocumentElementRenderer()));
 }
 

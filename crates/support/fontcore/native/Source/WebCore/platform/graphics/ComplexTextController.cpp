@@ -367,7 +367,9 @@ void ComplexTextController::collectComplexTextRuns()
     bool isSmallCaps = false;
     bool nextIsSmallCaps = false;
 
-    auto capitalizedBase = capitalizedBaseOfCluster(baseOfString.first(currentIndex), baseCharacter, nextFont.get());
+    // Only small capitals need the capital, and looking for it takes time.
+    bool needsCapitalizedBase = engageSmallCapsProcessing && !dontSynthesizeSmallCaps;
+    auto capitalizedBase = needsCapitalizedBase ? capitalizedBaseOfCluster(baseOfString.first(currentIndex), baseCharacter, nextFont.get()) : std::nullopt;
     if (shouldSynthesizeSmallCaps(dontSynthesizeSmallCaps, nextFont.get(), baseCharacter, capitalizedBase, fontVariantCaps, engageAllSmallCapsProcessing)) {
         synthesizedFont = nextFont->noSynthesizableFeaturesFont();
         smallSynthesizedFont = synthesizedFont->smallCapsFont(m_fontCascade->fontDescription());
@@ -411,7 +413,7 @@ void ComplexTextController::collectComplexTextRuns()
             nextFont = halfWidthFont ? halfWidthFont : nextFont;
         }
 
-        capitalizedBase = capitalizedBaseOfCluster(baseOfString.subspan(previousIndex, currentIndex - previousIndex), baseCharacter, nextFont.get());
+        capitalizedBase = needsCapitalizedBase ? capitalizedBaseOfCluster(baseOfString.subspan(previousIndex, currentIndex - previousIndex), baseCharacter, nextFont.get()) : std::nullopt;
         if (!synthesizedFont && shouldSynthesizeSmallCaps(dontSynthesizeSmallCaps, nextFont.get(), baseCharacter, capitalizedBase, fontVariantCaps, engageAllSmallCapsProcessing)) {
             // Rather than synthesize each character individually, we should synthesize the entire "run" if any character requires synthesis.
             synthesizedFont = nextFont->noSynthesizableFeaturesFont();

@@ -304,7 +304,7 @@ static String counterForSystemCJK(int signedNumber, const std::array<char16_t, 1
             group[4] = NoChar;
         }
 
-        // Drop the zeros at the end of a group that has a marker: nothing stands between its last digit and the marker.
+        // Drop the zeros at the end of a group that is not zero.
         if (groupValue) {
             for (unsigned position = 7; position-- && (group[position] == NoChar || group[position] == Digit0);)
                 group[position] = NoChar;
