@@ -1,7 +1,7 @@
 # Why script tests do not pass, by their messages (scripts/verify/wpt-bun/run.py): cause, tests, pages
-The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points	18573	2224
+The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points	18574	2224
 An interface or member is not in the C interface yet	17711	1340
-The engine gave another answer than the test expects	15907	1699
+The engine gave another answer than the test expects	15906	1708
 An animation or a transition gives another answer than the test expects	6714	300
 Timed out, or never started because an earlier test did not end	2003	196
 Switched off by a setting of the engine	1073	82
