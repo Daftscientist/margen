@@ -132,6 +132,19 @@ def _followed(function, after):
     return following
 
 
+def _followed_attribute(member, after) -> property:
+    """An attribute of the generated class that brings the promises up to date after it was set. `member` is a property, or
+    the compiled member that took its place (`_native`), which has no `fset`."""
+
+    def set_(self, value):
+        try:
+            member.__set__(self, value)
+        finally:
+            after(self)
+
+    return property(member.__get__, set_, doc=member.__doc__)
+
+
 def _timing_changed(_effect) -> None:
     # A change of an effect's timing can finish its animation.
     for animation in _waiting(_windows):
@@ -149,8 +162,7 @@ def _install() -> None:
         setattr(cls, name, function)
         setattr(cls, f"{name}_async", _async_variant(function))
     for name in ("effect", "timeline", "start_time", "current_time", "playback_rate"):
-        member = Animation.__dict__[name]
-        setattr(Animation, name, member.setter(_followed(member.fset, _update)))
+        setattr(Animation, name, _followed_attribute(Animation.__dict__[name], _update))
 
 
 _install()
