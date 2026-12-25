@@ -43,11 +43,11 @@ Measured by the engine job on 2026-12-24 (commit `edc1eecd`), except the script 
 | Build | The whole engine and its 24 programs build and link |
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 32,264 of 35,268 pass (91.5%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
+| Web-platform-tests, engine tests | 32,518 of 35,268 pass (92.2%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 255,246 of 322,346 pass (79.2%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,610 of 41,488 applicable test files are enrolled (78.6%): 22,934 by the engine tests, and 9,676 more by the script tests |
 | LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
-| LayoutTests render tree dumps | 1,987 of 2,070 tests are exact (96.0%). 67 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
+| LayoutTests render tree dumps | 1,981 of 2,070 tests are exact (95.7%). 73 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
 ### Web-platform-tests subset, by area
 
@@ -131,7 +131,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the engines `Style`, `Layout` and `Animations` |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 32,264 of 35,268 (91.5%) | 255,246 of 322,346 (79.2%) |
+| Result | 32,518 of 35,268 (92.2%) | 255,246 of 322,346 (79.2%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 

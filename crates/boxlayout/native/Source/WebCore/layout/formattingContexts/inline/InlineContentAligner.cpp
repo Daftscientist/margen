@@ -28,7 +28,10 @@
 
 #include "InlineFormattingContext.h"
 #include "LayoutBoxInlines.h"
+#include "LineLayoutResult.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "TextUtil.h"
+#include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
 namespace Layout {
@@ -46,17 +49,17 @@ static inline void shiftDisplayBox(InlineDisplay::Box& displayBox, InlineLayoutU
         inlineFormattingContext.geometryForBox(displayBox.layoutBox()).moveHorizontally(LayoutUnit { offset });
 }
 
-static inline InlineLayoutUnit alignmentOffset(auto& layoutBox, auto& alignmentOffsetList)
+static inline RubyBasePlacement rubyBasePlacement(auto& layoutBox, auto& placementList)
 {
-    auto alignmentOffsetEntry = alignmentOffsetList.find(layoutBox.ptr());
-    return alignmentOffsetEntry != alignmentOffsetList.end() ? alignmentOffsetEntry->value : 0.f;
+    auto placementEntry = placementList.find(layoutBox.ptr());
+    return placementEntry != placementList.end() ? placementEntry->value : RubyBasePlacement { };
 }
 
 struct InlineBoxIndexAndExpansion {
     size_t index { 0 };
     InlineLayoutUnit expansion { 0.f };
 };
-static InlineBoxIndexAndExpansion expandInlineBoxToEncloseContent(size_t inlineBoxIndex, std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext& inlineFormattingContext)
+static InlineBoxIndexAndExpansion expandInlineBoxToEncloseContent(size_t inlineBoxIndex, std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, RubyBasePlacement>& placementList, InlineFormattingContext& inlineFormattingContext)
 {
     if (inlineBoxIndex >= displayBoxes.size() || !displayBoxes[inlineBoxIndex].isInlineBox()) {
         ASSERT_NOT_REACHED();
@@ -69,20 +72,19 @@ static InlineBoxIndexAndExpansion expandInlineBoxToEncloseContent(size_t inlineB
     size_t index = inlineBoxIndex + 1;
     while (index < displayBoxes.size() && &displayBoxes[index].layoutBox().parent() == inlineBox.ptr()) {
         if (displayBoxes[index].isInlineBox()) {
-            auto indexAndExpansion = expandInlineBoxToEncloseContent(index, displayBoxes, alignmentOffsetList, inlineFormattingContext);
+            auto indexAndExpansion = expandInlineBoxToEncloseContent(index, displayBoxes, placementList, inlineFormattingContext);
             index = indexAndExpansion.index;
             descendantExpansion += indexAndExpansion.expansion;
             continue;
         }
         ++index;
     }
-    auto totalExpansion = 2 * alignmentOffset(inlineBox, alignmentOffsetList) + descendantExpansion;
+    auto totalExpansion = rubyBasePlacement(inlineBox, placementList).trailingSpace + descendantExpansion;
     // Root inline box always has the correct size.
     if (!inlineBoxIndex || !totalExpansion)
         return { index, totalExpansion };
 
     // This could either be an ruby inline box (<ruby> or base) or an inline box enclosing <ruby> e.g. <span><ruby>.
-    ASSERT(!inlineBoxDisplayBox.isRubyBase() || (inlineBoxDisplayBox.style().rubyAlign() == RubyAlign::Center || inlineBoxDisplayBox.style().rubyAlign() == RubyAlign::SpaceAround));
     auto expand = [&] {
         auto writingMode = inlineFormattingContext.root().writingMode();
         writingMode.isHorizontal() ? inlineBoxDisplayBox.expandHorizontally(totalExpansion) : inlineBoxDisplayBox.expandVertically(totalExpansion);
@@ -101,7 +103,7 @@ struct BaseIndexAndOffset {
     size_t index { 0 };
     InlineLayoutUnit offset { 0.f };
 };
-static BaseIndexAndOffset shiftRubyBaseContentByAlignmentOffset(BaseIndexAndOffset baseIndexAndContentOffset, std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext& inlineFormattingContext)
+static BaseIndexAndOffset shiftRubyBaseContentByAlignmentOffset(BaseIndexAndOffset baseIndexAndContentOffset, std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, RubyBasePlacement>& placementList, InlineFormattingContext& inlineFormattingContext)
 {
     auto baseIndex = baseIndexAndContentOffset.index;
     if (baseIndex >= displayBoxes.size() || !displayBoxes[baseIndex].isRubyBase()) {
@@ -113,7 +115,8 @@ static BaseIndexAndOffset shiftRubyBaseContentByAlignmentOffset(BaseIndexAndOffs
     CheckedRef rootBox = inlineFormattingContext.root();
     CheckedRef rubyBaseBox = displayBoxes[baseIndex].layoutBox();
     auto baseOffset = baseIndexAndContentOffset.offset;
-    auto baseContentOffset = alignmentOffset(rubyBaseBox, alignmentOffsetList);
+    auto placement = rubyBasePlacement(rubyBaseBox, placementList);
+    auto baseContentOffset = placement.contentOffset;
     size_t baseContentIndex = baseIndex + 1;
 
     while (baseContentIndex < displayBoxes.size()) {
@@ -134,14 +137,14 @@ static BaseIndexAndOffset shiftRubyBaseContentByAlignmentOffset(BaseIndexAndOffs
         if (!layoutBox->isRubyAnnotationBox())
             shiftDisplayBox(displayBox, baseOffset + baseContentOffset, inlineFormattingContext);
         if (layoutBox->isRubyBase()) {
-            auto baseContentEndIndexAndOffset = shiftRubyBaseContentByAlignmentOffset({ baseContentIndex, baseOffset + baseContentOffset }, displayBoxes, alignmentOffsetList, inlineFormattingContext);
+            auto baseContentEndIndexAndOffset = shiftRubyBaseContentByAlignmentOffset({ baseContentIndex, baseOffset + baseContentOffset }, displayBoxes, placementList, inlineFormattingContext);
             baseContentIndex = baseContentEndIndexAndOffset.index;
             baseOffset += baseContentEndIndexAndOffset.offset;
             continue;
         }
         ++baseContentIndex;
     }
-    auto accumulatedOffset = 2 * baseContentOffset;
+    auto accumulatedOffset = placement.trailingSpace;
     accumulatedOffset += baseOffset;
     return { baseContentIndex, accumulatedOffset };
 }
@@ -157,15 +160,18 @@ static void computedExpansions(std::span<Line::Run> runs, size_t hangingTrailing
 
     // Line start behaves as if we had an expansion here (i.e. first runs should not start with allowing left expansion).
     auto runIsAfterExpansion = true;
-    auto lastTextRunIndexForTrimming = [&]() -> std::optional<size_t> {
-        if (!hangingTrailingWhitespaceLength)
-            return { };
-        for (auto index = runs.size(); index--;) {
-            if (runs[index].isText())
-                return index;
+    // Trailing hanging whitespace sequence is ignored when computing the expansion opportunities. It is in runs of its own, see Line::detachHangingTrailingWhitespaceIfApplicable.
+    auto hangingContentStartIndex = runs.size();
+    for (auto index = runs.size(); index-- && hangingTrailingWhitespaceLength;) {
+        if (!runs[index].isText())
+            continue;
+        if (runs[index].textContent().length > hangingTrailingWhitespaceLength) {
+            ASSERT_NOT_REACHED();
+            break;
         }
-        return { };
-    }();
+        hangingTrailingWhitespaceLength -= runs[index].textContent().length;
+        hangingContentStartIndex = index;
+    }
     for (size_t index = 0; index < runs.size(); ++index) {
         auto skipRubyContentIfApplicable = [&] {
             auto& rubyBox = runs[index].layoutBox();
@@ -190,19 +196,15 @@ static void computedExpansions(std::span<Line::Run> runs, size_t hangingTrailing
         auto expansionBehavior = ExpansionBehavior::defaultBehavior();
         size_t expansionOpportunitiesInRun = 0;
 
-        if (run.isText()) {
-            if (run.hasTextCombine())
+        auto isHangingContent = index >= hangingContentStartIndex;
+        if (run.isText() && !isHangingContent) {
+            if (run.hasTextCombine() || run.layoutBox().style().textJustify() == TextJustify::None)
                 expansionBehavior = ExpansionBehavior::forbidAll();
             else {
                 expansionBehavior.left = runIsAfterExpansion ? ExpansionBehavior::Behavior::Forbid : ExpansionBehavior::Behavior::Allow;
                 expansionBehavior.right = ExpansionBehavior::Behavior::Allow;
                 auto& textContent = run.textContent();
-                auto length = textContent.length;
-                if (lastTextRunIndexForTrimming && index == *lastTextRunIndexForTrimming) {
-                    // Trailing hanging whitespace sequence is ignored when computing the expansion opportunities.
-                    length -= hangingTrailingWhitespaceLength;
-                }
-                std::tie(expansionOpportunitiesInRun, runIsAfterExpansion) = FontCascade::expansionOpportunityCount(StringView(downcast<InlineTextBox>(run.layoutBox()).content()).substring(textContent.start, length), run.inlineDirection(), expansionBehavior);
+                std::tie(expansionOpportunitiesInRun, runIsAfterExpansion) = FontCascade::expansionOpportunityCount(StringView(downcast<InlineTextBox>(run.layoutBox()).content()).substring(textContent.start, textContent.length), run.inlineDirection(), expansionBehavior);
             }
         } else if (run.isAtomicInlineBox())
             runIsAfterExpansion = false;
@@ -211,7 +213,7 @@ static void computedExpansions(std::span<Line::Run> runs, size_t hangingTrailing
         expansionInfo.opportunityList[index] = expansionOpportunitiesInRun;
         expansionInfo.opportunityCount += expansionOpportunitiesInRun;
 
-        if (run.isText() || run.isAtomicInlineBox())
+        if ((run.isText() && !isHangingContent) || run.isAtomicInlineBox())
             lastExpansionIndexWithContent = index;
     }
     // Forbid right expansion in the last run to prevent trailing expansion at the end of the line.
@@ -248,6 +250,20 @@ InlineLayoutUnit InlineContentAligner::applyExpansionOnRange(std::span<Line::Run
     return accumulatedExpansion;
 }
 
+static std::optional<size_t> lastRunIndexWithTab(const Line::RunList& runs)
+{
+    for (auto index = runs.size(); index--;) {
+        auto& run = runs[index];
+        if (!run.isText())
+            continue;
+        auto& textContent = run.textContent();
+        CheckedRef inlineTextBox = downcast<InlineTextBox>(run.layoutBox());
+        if (TextUtil::shouldPreserveSpacesAndTabs(inlineTextBox) && StringView { inlineTextBox->content() }.substring(textContent.start, textContent.length).contains(tabCharacter))
+            return index;
+    }
+    return { };
+}
+
 InlineLayoutUnit InlineContentAligner::applyTextAlignJustify(Line::RunList& runs, InlineLayoutUnit spaceToDistribute, size_t hangingTrailingWhitespaceLength)
 {
     if (runs.isEmpty()) {
@@ -258,12 +274,43 @@ InlineLayoutUnit InlineContentAligner::applyTextAlignJustify(Line::RunList& runs
     if (spaceToDistribute <= 0)
         return { };
 
+    // "If an element's white space is not collapsible, then the UA is not required to adjust its text for the purpose of justification and may
+    // instead treat the text as having no justification opportunities. If the UA chooses to adjust the text, then it must ensure that tab stops
+    // continue to line up as required by the white space processing rules." Text up to the last tab stays where it is, what follows is justified.
+    // https://drafts.csswg.org/css-text-3/#text-align-property
+    size_t firstRunToJustify = 0;
+    if (auto tabRunIndex = lastRunIndexWithTab(runs)) {
+        firstRunToJustify = *tabRunIndex + 1;
+
+        auto& run = runs[*tabRunIndex];
+        CheckedRef inlineTextBox = downcast<InlineTextBox>(run.layoutBox());
+        auto runStart = run.textContent().start;
+        auto runEnd = runStart + run.textContent().length;
+        auto endOfTab = StringView { inlineTextBox->content() }.left(runEnd).reverseFind(tabCharacter) + 1;
+        if (endOfTab < runEnd) {
+            auto widthWithTab = std::min(run.logicalWidth(), TextUtil::width(inlineTextBox, run.style().fontCascade(), runStart, endOfTab, run.logicalLeft(), TextUtil::UseTrailingWhitespaceMeasuringOptimization::No));
+            auto runAfterTab = run;
+            runAfterTab.m_textContent.start = endOfTab;
+            runAfterTab.m_textContent.length = runEnd - endOfTab;
+            runAfterTab.m_lastNonWhitespaceContentStart = { };
+            runAfterTab.moveHorizontally(widthWithTab);
+            runAfterTab.shrinkHorizontally(widthWithTab);
+
+            run.m_textContent.length = endOfTab - runStart;
+            run.m_textContent.needsHyphen = false;
+            run.m_trailingWhitespace = { };
+            run.m_logicalWidth = widthWithTab;
+            runs.insert(firstRunToJustify, runAfterTab);
+        }
+    }
+    auto runsToJustify = runs.mutableSpan().subspan(firstRunToJustify);
+
     auto expansion = ExpansionInfo { };
-    computedExpansions(runs.mutableSpan(), hangingTrailingWhitespaceLength, expansion, IgnoreRubyRange::Yes);
+    computedExpansions(runsToJustify, hangingTrailingWhitespaceLength, expansion, IgnoreRubyRange::Yes);
     // Anything to distribute?
     if (!expansion.opportunityCount)
         return { };
-    return applyExpansionOnRange(runs.mutableSpan(), expansion, spaceToDistribute);
+    return applyExpansionOnRange(runsToJustify, expansion, spaceToDistribute);
 }
 
 InlineLayoutUnit InlineContentAligner::applyRubyAlign(RubyAlign rubyAlign, std::span<Line::Run> runs, InlineLayoutUnit spaceToDistribute)
@@ -318,9 +365,9 @@ InlineLayoutUnit InlineContentAligner::applyRubyAlign(RubyAlign rubyAlign, std::
     }
 }
 
-void InlineContentAligner::adjustRubyBaseContentWithAlignmentOffset(std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, InlineLayoutUnit>& alignmentOffsetList, InlineFormattingContext& inlineFormattingContext)
+void InlineContentAligner::placeRubyBaseContent(std::span<InlineDisplay::Box> displayBoxes, const HashMap<const Box*, RubyBasePlacement>& placementList, InlineFormattingContext& inlineFormattingContext)
 {
-    ASSERT(!alignmentOffsetList.isEmpty());
+    ASSERT(!placementList.isEmpty());
 
     auto baseIndexAndOffset = BaseIndexAndOffset { };
     while (baseIndexAndOffset.index < displayBoxes.size()) {
@@ -331,10 +378,10 @@ void InlineContentAligner::adjustRubyBaseContentWithAlignmentOffset(std::span<In
             ++baseIndexAndOffset.index;
             continue;
         }
-        baseIndexAndOffset = shiftRubyBaseContentByAlignmentOffset(baseIndexAndOffset, displayBoxes, alignmentOffsetList, inlineFormattingContext);
+        baseIndexAndOffset = shiftRubyBaseContentByAlignmentOffset(baseIndexAndOffset, displayBoxes, placementList, inlineFormattingContext);
     }
 
-    expandInlineBoxToEncloseContent(0, displayBoxes, alignmentOffsetList, inlineFormattingContext);
+    expandInlineBoxToEncloseContent(0, displayBoxes, placementList, inlineFormattingContext);
 }
 
 void InlineContentAligner::adjustAnnotationContentWithAlignmentOffset(std::span<InlineDisplay::Box> displayBoxes, InlineLayoutUnit alignmentOffset, InlineFormattingContext& inlineFormattingContext)

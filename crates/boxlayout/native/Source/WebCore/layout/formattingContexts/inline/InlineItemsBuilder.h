@@ -56,6 +56,7 @@ private:
     void breakAndComputeBidiLevels(InlineItemList&);
     void computeInlineTextItemWidthsAndTextSpacing(InlineItemList&);
     void adjustInlineItemsForWhiteSpaceTrim(InlineItemList&);
+    void removeSegmentBreaks(InlineItemList&);
 
     void handleTextContent(const InlineTextBox&, InlineItemList&, std::optional<size_t> partialContentOffset);
     bool buildInlineItemListForTextFromBreakingPositionsCache(const InlineTextBox&, InlineItemList&);
@@ -82,6 +83,8 @@ private:
     bool m_contentRequiresVisualReordering { false };
     bool m_hasTextAutospace { !root().style().textAutospace().isNoAutospace() };
     bool m_hasWhiteSpaceTrim { !root().style().whiteSpaceTrim().isNone() };
+    bool m_hasTextWithWideCharacters { false }; // Any text that is not Latin-1 only.
+    bool m_hasUnbreakableTextItemBoundaries { false };
     std::optional<bool> m_textContentPopulatedFromCache { };
 };
 

@@ -516,6 +516,10 @@ void InlineDisplayContentBuilder::processNonBidiContent(const LineLayoutResult& 
     auto lineHasBlockContent = lineLayoutResult.isBlockContent();
 
     auto rootLogicalRect = lineBox.logicalRectForRootInlineBox();
+    if (lineLayoutResult.isContentDisplacedByBlockEllipsis) {
+        // There are no runs that would tell the direction of this line, but its ellipsis starts at the edge where the content would.
+        rootLogicalRect.setLeft(m_displayLine.contentLogicalLeftIgnoringInlineDirection());
+    }
     auto rootVisualRect = mapInlineRectLogicalToVisual(rootLogicalRect, lineBoxLogicalRect, writingMode);
     rootVisualRect.moveBy(lineBoxVisualOffset);
     appendRootInlineBoxDisplayBox(rootVisualRect, lineBox.rootInlineBox().hasContent(), boxes);
@@ -1280,7 +1284,7 @@ void InlineDisplayContentBuilder::collectInkOverflowForTextDecorations(std::span
     }
 }
 
-size_t InlineDisplayContentBuilder::processRubyBase(size_t rubyBaseStart, std::span<InlineDisplay::Box> displayBoxes, Vector<WTF::Range<size_t>>& interlinearRubyColumnRangeList, Vector<size_t>& rubyBaseStartIndexListWithAnnotation)
+size_t InlineDisplayContentBuilder::processRubyBase(size_t rubyBaseStart, std::span<InlineDisplay::Box> displayBoxes, Vector<WTF::Range<size_t>>& interlinearRubyColumnRangeList, Vector<size_t>& rubyBaseStartIndexListWithAnnotation, const HashMap<const Box*, RubyBasePlacement>& rubyBasePlacementList)
 {
     auto& formattingContext = this->formattingContext();
     auto& rubyBaseDisplayBox = displayBoxes[rubyBaseStart];
@@ -1298,7 +1302,7 @@ size_t InlineDisplayContentBuilder::processRubyBase(size_t rubyBaseStart, std::s
     for (auto index = rubyBaseStart + 1; index < displayBoxes.size(); ++index) {
         CheckedRef baseContentLayoutBox = displayBoxes[index].layoutBox();
         if (baseContentLayoutBox->isRubyBase()) {
-            index = processRubyBase(index, displayBoxes, interlinearRubyColumnRangeList, rubyBaseStartIndexListWithAnnotation);
+            index = processRubyBase(index, displayBoxes, interlinearRubyColumnRangeList, rubyBaseStartIndexListWithAnnotation, rubyBasePlacementList);
             if (RubyFormattingContext::hasInterlinearAnnotation(baseContentLayoutBox)) {
                 CheckedRef interlinearAnnotationBox = *baseContentLayoutBox->associatedRubyAnnotationBox();
                 auto isNestedRubyBase = [&] {
@@ -1340,6 +1344,7 @@ size_t InlineDisplayContentBuilder::processRubyBase(size_t rubyBaseStart, std::s
 
             // FIXME: There is a confusion here. The functions expect margin box.
             auto borderBoxLogicalTopLeft = RubyFormattingContext::placeAnnotationBox(rubyBaseLayoutBox, baseBorderBoxLogicalRect, formattingContext);
+            borderBoxLogicalTopLeft.move(-rubyBasePlacementList.get(rubyBaseLayoutBox.ptr()).annotationOverhangBefore, 0.f);
             auto contentBoxLogicalSize = RubyFormattingContext::sizeAnnotationBox(rubyBaseLayoutBox, baseBorderBoxLogicalRect, formattingContext);
             auto& annotationBoxGeometry = formattingContext.geometryForBox(*annotationBox);
             annotationBoxGeometry.setTopLeft(toLayoutPoint(borderBoxLogicalTopLeft));
@@ -1364,7 +1369,7 @@ Vector<size_t> InlineDisplayContentBuilder::processRubyContent(std::span<InlineD
             lineSpanningRubyBaseList.add(&lineRun.layoutBox());
     }
 
-    RubyFormattingContext::adjustRubyBaseContentWithAlignmentOffset(displayBoxes, lineLayoutResult.ruby.baseAlignmentOffsetList, formattingContext());
+    RubyFormattingContext::placeRubyBaseContent(displayBoxes, lineLayoutResult.ruby.basePlacementList, formattingContext());
 
     Vector<WTF::Range<size_t>> interlinearRubyColumnRangeList;
     Vector<size_t> rubyBaseStartIndexListWithAnnotation;
@@ -1377,7 +1382,7 @@ Vector<size_t> InlineDisplayContentBuilder::processRubyContent(std::span<InlineD
             continue;
         }
 
-        index = processRubyBase(index, displayBoxes, interlinearRubyColumnRangeList, rubyBaseStartIndexListWithAnnotation);
+        index = processRubyBase(index, displayBoxes, interlinearRubyColumnRangeList, rubyBaseStartIndexListWithAnnotation, lineLayoutResult.ruby.basePlacementList);
     }
     RubyFormattingContext::applyRubyOverhang(formattingContext(), lineBox().logicalRect().height(), displayBoxes, interlinearRubyColumnRangeList);
     return rubyBaseStartIndexListWithAnnotation;

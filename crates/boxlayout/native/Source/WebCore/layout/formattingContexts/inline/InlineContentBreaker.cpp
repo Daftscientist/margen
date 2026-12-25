@@ -32,7 +32,9 @@
 #include "InlineTextItem.h"
 #include "LayoutElementBox.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "OtherSpaceSeparators.h"
 #include "TextUtil.h"
+#include <unicode/uchar.h>
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
@@ -70,7 +72,11 @@ static inline bool isWhitespaceOnlyContent(const InlineContentBreaker::Continuou
             continue;
         auto isWhitespace = [&] {
             auto* textItem = dynamicDowncast<InlineTextItem>(inlineItem);
-            return textItem && textItem->isWhitespace();
+            if (!textItem || !textItem->isWhitespace())
+                return false;
+            // Preserved white space that neither hangs nor wraps ("white-space: pre") takes room like any other content.
+            CheckedRef style = textItem->style();
+            return TextUtil::isWrappingAllowed(style.get()) || !TextUtil::shouldPreserveSpacesAndTabs(textItem->layoutBox());
         }();
         if (!isWhitespace)
             return false;
@@ -130,10 +136,20 @@ static inline bool canBreakBefore(char32_t character, LineBreak lineBreak)
         if (character == hyphen || character == enDash)
             return false;
     }
-    if (character == noBreakSpace)
+    if (character == noBreakSpace || (lineBreak != LineBreak::Anywhere && character <= 0xFFFF && OtherSpaceSeparators::isOtherSpaceSeparator(static_cast<char16_t>(character))))
         return false;
     auto isPunctuation = U_GET_GC_MASK(character) & (U_GC_PS_MASK | U_GC_PE_MASK | U_GC_PI_MASK | U_GC_PF_MASK | U_GC_PO_MASK);
     return character == reverseSolidus || !isPunctuation;
+}
+
+static bool canBreakAfter(char32_t character)
+{
+    // Rules of UAX#14 that hold whatever character comes next: LB14 for opening brackets, LB15a for initial quotation marks. 'break-all' adds
+    // breaks between letters, "it does not affect rules governing the soft wrap opportunities created by white space or around punctuation."
+    // Prefix characters such as a currency sign or a backslash stay with what follows them (LB24, LB25).
+    if (U_GET_GC_MASK(character) & (U_GC_PS_MASK | U_GC_PI_MASK))
+        return false;
+    return u_getIntPropertyValue(character, UCHAR_LINE_BREAK) != U_LB_PREFIX_NUMERIC;
 }
 
 static inline InlineContentBreaker::PartialRun firstCharacterBreakRespectingLineStartProhibitions(const InlineTextItem& inlineTextItem, const InlineContentBreaker::ContinuousContent::Run& textRun, InlineLayoutUnit contentLogicalRight)
@@ -144,17 +160,19 @@ static inline InlineContentBreaker::PartialRun firstCharacterBreakRespectingLine
         return { firstCharacterLength, firstCharacterWidth };
 
     auto breakPosition = firstCharacterLength;
-    auto breakWidth = firstCharacterWidth;
+    auto mayBreakAfterAnyCharacter = textRun.style.wordBreak() != WordBreak::BreakAll || textRun.style.lineBreak() == LineBreak::Anywhere;
     auto text = inlineTextItem.inlineTextBox().content();
     while (inlineTextItem.start() + breakPosition < inlineTextItem.end()) {
-        if (canBreakBefore(text[inlineTextItem.start() + breakPosition], textRun.style.lineBreak()))
+        auto position = inlineTextItem.start() + breakPosition;
+        if (canBreakBefore(text[position], textRun.style.lineBreak()) && (mayBreakAfterAnyCharacter || canBreakAfter(text[position - 1])))
             break;
         auto nextPosition = breakPosition;
         U16_FWD_1(text, nextPosition, inlineTextItem.end() - inlineTextItem.start());
-        breakWidth = TextUtil::width(inlineTextItem, textRun.style.fontCascade(), inlineTextItem.start(), inlineTextItem.start() + nextPosition, contentLogicalRight);
         breakPosition = nextPosition;
     }
-    return { breakPosition, breakWidth };
+    if (breakPosition == firstCharacterLength)
+        return { firstCharacterLength, firstCharacterWidth };
+    return { breakPosition, TextUtil::width(inlineTextItem, textRun.style.fontCascade(), inlineTextItem.start(), inlineTextItem.start() + breakPosition, contentLogicalRight) };
 }
 
 static bool shouldRevertToEarlierWrapOpportunity(const InlineContentBreaker::LineStatus& lineStatus, const InlineContentBreaker::ContinuousContent::RunList& runs, size_t overflowingRunIndex)
@@ -191,8 +209,12 @@ InlineContentBreaker::Result InlineContentBreaker::processOverflowingContent(con
                 return InlineContentBreaker::Result { Result::Action::Keep };
         }
 
-        if (continuousContent.isHangingContent())
-            return InlineContentBreaker::Result { Result::Action::Keep };
+        if (continuousContent.isHangingContent()) {
+            // Spaces that hang need no room, unless they come after a collapsible space that is the first to go past the end of the line: that one
+            // is where the line ends (hyphens-auto-004.html). A collapsible space within a sequence that hangs already is a part of it.
+            auto lineEndsWithOverflowingCollapsibleSpace = lineStatus.hasFullyTrimmableTrailingContent && lineStatus.availableWidth < 0 && !lineStatus.hasHangingTrailingWhitespace;
+            return InlineContentBreaker::Result { lineEndsWithOverflowingCollapsibleSpace ? Result::Action::Wrap : Result::Action::Keep };
+        }
         if (continuousContent.hasHangingSpace()) {
             auto spaceRequired = continuousContent.logicalWidth() - continuousContent.hangingContentWidth();
             if (spaceRequired <= lineStatus.availableWidth)
@@ -433,14 +455,17 @@ static std::optional<TextUtil::WordBreakLeft> midWordBreak(const InlineContentBr
     // Find out if the candidate position for arbitrary breaking is valid. We can't always break between any characters.
     auto lineBreak = textRun.style.lineBreak();
     auto text = inlineTextItem.inlineTextBox().content();
-    if (canBreakBefore(text[inlineTextItem.start() + wordBreak.length], lineBreak))
+    const auto left = inlineTextItem.start();
+    auto canBreakAt = [&](size_t position) {
+        return position > left && canBreakBefore(text[position], lineBreak) && canBreakAfter(text[position - 1]);
+    };
+    if (canBreakAt(left + wordBreak.length))
         return wordBreak;
 
-    const auto left = inlineTextItem.start();
     auto right = left + wordBreak.length;
     for (; right > left; --right) {
         U16_SET_CP_START(text, left, right);
-        if (canBreakBefore(text[right], lineBreak))
+        if (canBreakAt(right))
             break;
     }
     if (left == right)
@@ -965,8 +990,11 @@ void InlineContentBreaker::ContinuousContent::appendToRunList(const InlineItem& 
 
 void InlineContentBreaker::ContinuousContent::resetTrailingTrimmableContent()
 {
-    if (!m_leadingTrimmableWidth)
+    // Only white space in front of all the content is leading white space, not the one between the words of unbreakable content
+    // (e.g. <span style="white-space: nowrap">some content</span>).
+    if (!m_leadingTrimmableWidth && !m_hasNonTrimmableContent)
         m_leadingTrimmableWidth = m_trailingTrimmableWidth;
+    m_hasNonTrimmableContent = true;
     m_trailingTrimmableWidth = { };
     m_isFullyTrimmable = false;
 }
@@ -990,9 +1018,12 @@ void InlineContentBreaker::ContinuousContent::appendTextContent(const InlineText
     auto isAfterWordSeparator = m_hasTrailingWordSeparator;
     m_hasTrailingWordSeparator = inlineTextItem.isWordSeparator();
     // https://www.w3.org/TR/css-text-4/#white-space-phase-2
-    auto isTrailingHangingContent = inlineTextItem.isWhitespace() && TextUtil::shouldTrailingWhitespaceHang(style);
+    auto isOtherSpaceSeparator = !inlineTextItem.isWhitespace() && OtherSpaceSeparators::isOtherSpaceSeparator(inlineTextItem) && OtherSpaceSeparators::hang(style);
+    auto isTrailingHangingContent = isOtherSpaceSeparator || (inlineTextItem.isWhitespace() && TextUtil::shouldTrailingWhitespaceHang(style));
     if (isTrailingHangingContent)
-        setHangingContentWidth(logicalWidth);
+        setHangingContentWidth(hangingContentWidth() + logicalWidth);
+    else if (inlineTextItem.length())
+        m_hangingContentWidth = { };
 
     auto trimmableWidth = [&]() -> std::optional<InlineLayoutUnit> {
         if (isTrailingHangingContent)
@@ -1035,6 +1066,7 @@ void InlineContentBreaker::ContinuousContent::reset()
     m_hasTextContent = false;
     m_isTextOnlyContent = true;
     m_isFullyTrimmable = false;
+    m_hasNonTrimmableContent = false;
     m_hasTrailingWordSeparator = false;
     m_hasTrailingSoftHyphen = false;
     m_hasShapedContent = false;

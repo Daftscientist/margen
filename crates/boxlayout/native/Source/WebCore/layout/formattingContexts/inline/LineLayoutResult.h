@@ -33,6 +33,13 @@
 namespace WebCore {
 namespace Layout {
 
+// Where the content and the annotation of a ruby base go when the annotation is wider than the content.
+struct RubyBasePlacement {
+    InlineLayoutUnit contentOffset { 0.f }; // From the start of the base to its content (see ruby-align).
+    InlineLayoutUnit trailingSpace { 0.f }; // What the base takes on the line beyond its content. Negative when content that was expanded overhangs.
+    InlineLayoutUnit annotationOverhangBefore { 0.f }; // How far the annotation starts before the base ("ruby-overhang: spaces").
+};
+
 struct LineLayoutResult {
     using PlacedFloatList = PlacedFloats::List;
     using SuspendedFloatList = Vector<const Box*>;
@@ -84,7 +91,7 @@ struct LineLayoutResult {
     IsFirstLast isFirstLast { };
 
     struct Ruby {
-        HashMap<const Box*, InlineLayoutUnit> baseAlignmentOffsetList { };
+        HashMap<const Box*, RubyBasePlacement> basePlacementList { };
         InlineLayoutUnit annotationAlignmentOffset { 0.f };
     };
     Ruby ruby { };
@@ -113,6 +120,8 @@ struct LineLayoutResult {
     InlineLayoutUnit trimmedTrailingWhitespaceWidth { 0.f }; // only used for line-break: after-white-space currently
     InlineLayoutUnit firstLineStartTrim { 0.f }; // This is how much text-box-trim: start adjusts the first line box. We only need it to adjust the initial letter float position (which will not be needed once we drop the float behavior)
     std::optional<InlineLayoutUnit> hintForNextLineTopToAvoidIntrusiveFloat { }; // This is only used for cases when intrusive floats prevent any content placement at current vertical position.
+    InlineLayoutUnit blockEllipsisWidth { 0.f }; // The room that is left for the block ellipsis at the end of this line.
+    bool isContentDisplacedByBlockEllipsis { false }; // Nothing but the block ellipsis is on this line. It still is a line, as high as the root inline box makes it.
 };
 
 }

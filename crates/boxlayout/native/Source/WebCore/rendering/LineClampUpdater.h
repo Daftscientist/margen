@@ -52,16 +52,39 @@ inline bool discardsLinesAfterClamp(OverflowContinue overflowContinue)
 
 class LineClampUpdater {
 public:
-    LineClampUpdater(const RenderBlock& blockContainer);
+    // The number of lines is given for a box that clamps at its own height, where 'max-lines' does not have it.
+    LineClampUpdater(const RenderBlock& blockContainer, std::optional<size_t> maximumLinesForHeight = { });
     ~LineClampUpdater();
 
 private:
     CheckedPtr<const RenderBlock> m_blockContainer;
     std::optional<RenderLayoutState::LineClamp> m_previousLineClamp { };
     std::optional<RenderLayoutState::LegacyLineClamp> m_skippedLegacyLineClampToRestore { };
+    // Whether the lines in this block container are lines of the clamped box around it.
+    bool m_countsLinesForPreviousLineClamp { false };
+    bool m_hasOwnLineClamp { false };
 };
 
-inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
+// The number of lines after which the block container itself clamps.
+inline std::optional<size_t> maximumLinesOfBlockContainer(const RenderBlock& blockContainer)
+{
+    // '-webkit-line-clamp' sets 'continue: -webkit-legacy', which has an effect on a '-webkit-box' only. RenderDeprecatedFlexibleBox looks after that.
+    if (blockContainer.style().overflowContinue() == OverflowContinue::WebkitLegacy)
+        return { };
+    if (auto maximumLines = blockContainer.style().maxLines().tryValue())
+        return static_cast<size_t>(maximumLines->value);
+    return { };
+}
+
+// 'line-clamp: auto', which is 'continue: collapse' without 'max-lines': the clamp point is where the content would overflow the height of the box.
+// https://drafts.csswg.org/css-overflow-4/#auto-clamp-point
+inline bool clampsAtLogicalHeight(const RenderBlock& blockContainer)
+{
+    auto overflowContinue = blockContainer.style().overflowContinue();
+    return (overflowContinue == OverflowContinue::Collapse || overflowContinue == OverflowContinue::Discard) && !blockContainer.style().maxLines().tryValue();
+}
+
+inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer, std::optional<size_t> maximumLinesForHeight)
     : m_blockContainer(blockContainer)
 {
     auto* layoutState = m_blockContainer->view().frameView().layoutContext().layoutState();
@@ -69,18 +92,23 @@ inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
         return;
 
     m_previousLineClamp = layoutState->lineClamp();
+    auto maximumLines = maximumLinesForHeight ? maximumLinesForHeight : maximumLinesOfBlockContainer(blockContainer);
+    auto topLevelLineClamp = maximumLines ? std::make_optional(RenderLayoutState::LineClamp { *maximumLines, discardsLinesAfterClamp(blockContainer.style().overflowContinue()) }) : std::nullopt;
+
     if (blockContainer.isFieldset() || blockContainer.isNonReplacedAtomicInlineLevelBox()) {
-        // Line clamp does not cross into the interior of an atomic inline-level box.
-        layoutState->setLineClamp({ });
+        // Line clamp does not cross into the interior of an atomic inline-level box. The box can have a clamp of its own, but the rows of a
+        // text control stay as they are.
+        layoutState->setLineClamp(blockContainer.isFieldset() || blockContainer.isRenderTextControl() ? std::nullopt : topLevelLineClamp);
 
         m_skippedLegacyLineClampToRestore = layoutState->legacyLineClamp();
         layoutState->setLegacyLineClamp({ });
         return;
     }
 
-    if (auto maximumLinesForBlockContainer = m_blockContainer->style().maxLines().tryValue()) {
-        // New, top level line clamp.
-        layoutState->setLineClamp(RenderLayoutState::LineClamp { static_cast<size_t>(maximumLinesForBlockContainer->value), discardsLinesAfterClamp(m_blockContainer->style().overflowContinue()) });
+    if (topLevelLineClamp) {
+        m_hasOwnLineClamp = true;
+        m_countsLinesForPreviousLineClamp = m_previousLineClamp && !blockContainer.establishesIndependentFormattingContext();
+        layoutState->setLineClamp(topLevelLineClamp);
         return;
     }
 
@@ -91,6 +119,7 @@ inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
             layoutState->setLineClamp({ });
             return;
         }
+        m_countsLinesForPreviousLineClamp = true;
         auto effectiveShouldDiscard = m_previousLineClamp->shouldDiscardOverflow  || discardsLinesAfterClamp(m_blockContainer->style().overflowContinue());
         layoutState->setLineClamp(RenderLayoutState::LineClamp { m_previousLineClamp->maximumLines, effectiveShouldDiscard });
         return;
@@ -111,10 +140,19 @@ inline LineClampUpdater::~LineClampUpdater()
         return;
     }
 
-    size_t lineCount = 0;
+    if (!m_countsLinesForPreviousLineClamp) {
+        layoutState->setLineClamp(m_previousLineClamp);
+        return;
+    }
+
+    auto remainingLines = m_previousLineClamp->maximumLines;
     if (CheckedPtr blockFlow = dynamicDowncast<RenderBlockFlow>(m_blockContainer.get()); blockFlow && blockFlow->childrenInline())
-        lineCount = blockFlow->lineCount();
-    layoutState->setLineClamp(RenderLayoutState::LineClamp { m_previousLineClamp->maximumLines - std::min(m_previousLineClamp->maximumLines, lineCount), m_previousLineClamp->shouldDiscardOverflow });
+        remainingLines -= std::min(remainingLines, static_cast<size_t>(blockFlow->lineCount()));
+    else if (auto lineClamp = layoutState->lineClamp(); lineClamp && !m_hasOwnLineClamp) {
+        // The block children took their lines off already.
+        remainingLines = std::min(remainingLines, lineClamp->maximumLines);
+    }
+    layoutState->setLineClamp(RenderLayoutState::LineClamp { remainingLines, m_previousLineClamp->shouldDiscardOverflow });
 }
 
 }

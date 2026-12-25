@@ -1152,6 +1152,11 @@ Two of WebKit's render tree dumps stopped matching when the inline layout work (
 - `fast/text/whitespace/018.html`: a line does not break in front of a preserved space that may not wrap, not even at collapsible spaces before it (Unicode line breaking rule LB7). The page is an early copy of `css/CSS2/text/white-space-mixed-001.xht` by the same author. The web-platform-tests keep the reviewed version, with a reference page, and it passes only with this rule.
 - `fast/css/text-overflow-ellipsis-bidi.html`: a collapsible space after a bidi formatting character collapses into the space before that character, because CSS Text ignores those characters when it collapses white space. `css/CSS2/text/white-space-collapsing-bidi-001.xht` tests this.
 
+Six more stopped matching with `gap-text-layout` (2026-12-24), and are kept too ([KI-81](KNOWN-ISSUES.md)):
+
+- `bidi-linebreak-001.html`, `-002`, `-003` and `hindi-whitespace.html` in `fast/text/international/`: a carriage return that the page writes as `&#x0D;` is treated like a space. CSS Text says so, and the `control-chars` tests of `css/css-text/` check it.
+- `fast/text/international/002.html` and `fast/text/khmer-lao-font.html`: a line feed between two East Asian characters, or beside a zero-width space, disappears. The `segment-break-transformation` tests of `css/css-text/` check it.
+
 ## 2026-12-22: scrollable-area updates that need layout do nothing without it; configured-out renderers are not split (G5 E, M and Q)
 
 **Context.** Splitting RenderLayerScrollableArea left four operations that the style change path and scrolling queries reach on any tree: working out the scroll dimensions, whether the overflow is composited, the scrollbars after a style change, and the scrollbar steps. The families of B1 to B4 stop with a capability assertion when their service is missing, which is right for operations only layout calls, but a tree built with no layout engine must still take a style change without stopping (docs/cut/G5-design.md). RenderVTTCue, a replaced renderer, is compiled only with video, which is off here, so a split of it cannot be compiled or checked.
@@ -2453,6 +2458,27 @@ Package stylecompose-2; decided by the worker.
 - Changing `PathTraversalState::normalAngle()` for everybody. Rejected: it moves glyphs in SVG text on a path, and WebKit's expected results hold the old positions.
 
 **Result.** 99 more web-platform-tests pass (32,165 to 32,264 of 35,268). The eight groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
+
+## 2026-12-24: where the text layout gaps follow the draft, and where they stay WebKit's way (gap-text-layout)
+
+**Problem.** Eight groups of failing web-platform-tests are about lines of text: the ellipsis of `line-clamp`, spaces and line feeds, line breaks, justification, ruby and text transforms. In several places the tests contradict WebKit's own tests, or each other.
+
+**Decision.**
+
+- **The block ellipsis gets its room while the line is built**, not after it. A line ends at the last wrap opportunity after which the ellipsis fits. When there is none, all of the line gives way and the ellipsis stands alone. Alignment, balancing and `text-overflow` then need no rule of their own.
+- **`-webkit-line-clamp` in a `-webkit-box` keeps the ellipsis over the last letters.** The draft wants the same rule for both. Four of WebKit's tests, and pages written for the prefixed property, expect a word to be cut. This costs seven web-platform-tests, which are named in [group 172](plans/gaps/css-line-clamp-layout.md). The exception is one condition in `LineBuilder::blockEllipsisWidthForLine`.
+- **Three tentative tests lose against five that are not** ([KI-80](KNOWN-ISSUES.md)).
+- **White space is worked out from the text, once.** Which line feeds disappear (`SegmentBreakTransformation.h`), which spaces hang (`OtherSpaceSeparators.h`) and which characters end a line (`ForcedLineBreak.h`) are small headers that every part of inline layout asks.
+- **`word-break: keep-all` keeps the breaks a dictionary finds.** CSS Text exempts them, and `manual` is the value that takes them away. One test wants it otherwise.
+- **The overhang of a ruby annotation belongs to the line**, because only the line knows what is next to the ruby. It counts in the line's width and breaks, and is given back at the end of a line.
+- **The cost of an ellipsis string grows with its length and no faster**, because a style sheet can hold any string. Only the last visible line looks at it, it is cut in one pass, and the check whether more content follows stops when the line is full.
+
+**Alternatives.**
+
+- Moving the ellipsis after the line is laid out, as WebKit does. Rejected: the text would have to be broken a second time, and aligned and balanced lines would be wrong.
+- Following the draft for `-webkit-line-clamp` too. Rejected for now: it takes four passing LayoutTests away, and changes what pages see in every WebKit browser.
+
+**Result.** 32,419 of 35,268 web-platform-tests pass, 32,165 before. The groups and what is left of them are in [plans/wpt-coverage.md](plans/wpt-coverage.md).
 
 ## 2026-12-24, the Window runs Animations: a clock the program moves (window-animations)
 

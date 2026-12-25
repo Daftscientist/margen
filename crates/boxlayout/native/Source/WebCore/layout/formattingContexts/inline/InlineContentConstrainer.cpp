@@ -32,6 +32,7 @@
 #include <ranges>
 #include <wtf/MathExtras.h>
 #include <wtf/PriorityQueue.h>
+#include <wtf/Scope.h>
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
@@ -240,7 +241,13 @@ InlineContentConstrainer::EntryPretty InlineContentConstrainer::layoutSingleLine
 void InlineContentConstrainer::initialize()
 {
     auto lineClamp = m_inlineFormattingContext.layoutState().parentBlockLayoutState().lineClamp();
-    auto numberOfVisibleLinesAllowed = lineClamp ? std::make_optional(lineClamp->maximumLines) : std::nullopt;
+    auto& layoutState = m_inlineFormattingContext.layoutState();
+    auto numberOfPreviousLines = layoutState.lineCountWithInlineContentIncludingNestedBlocks();
+    auto numberOfVisibleLinesAllowed = lineClamp ? std::make_optional(lineClamp->maximumLines - std::min(lineClamp->maximumLines, numberOfPreviousLines)) : std::nullopt;
+    // The line builder has to know which one is the last visible line, that's where the ellipsis goes.
+    auto restoreLineCount = makeScopeExit([&] {
+        layoutState.setLineCountWithInlineContentIncludingNestedBlocks(numberOfPreviousLines);
+    });
 
     if (!m_inlineFormattingContext.layoutState().placedFloats().isEmpty()) {
         m_cannotConstrainContent = true;
@@ -248,7 +255,7 @@ void InlineContentConstrainer::initialize()
     }
 
     // Do not adjust single line content.
-    if (numberOfVisibleLinesAllowed == 1) {
+    if (numberOfVisibleLinesAllowed && *numberOfVisibleLinesAllowed <= 1) {
         m_hasSingleLineVisibleContent = true;
         return;
     }
@@ -272,7 +279,14 @@ void InlineContentConstrainer::initialize()
     auto lineIndex = 0lu;
     while (!layoutRange.isEmpty()) {
         auto lineInitialRect = InlineRect { 0.f, m_horizontalConstraints.logicalLeft, m_horizontalConstraints.logicalWidth, 0.f };
+        layoutState.setLineCountWithInlineContentIncludingNestedBlocks(numberOfPreviousLines + lineIndex);
         auto lineLayoutResult = lineBuilder.layoutInlineContent({ layoutRange, lineInitialRect }, previousLine, isFirstFormattedLineCandidate);
+        if (lineLayoutResult.isContentDisplacedByBlockEllipsis) {
+            // The ellipsis has this line for itself. Balancing may move content of the lines before down to it.
+            m_blockEllipsisHasLineOfItsOwn = lineIndex && !m_originalLineEndsWithForcedBreak.last();
+            m_blockEllipsisWidth = m_blockEllipsisHasLineOfItsOwn ? lineLayoutResult.blockEllipsisWidth : 0.f;
+            break;
+        }
 
         // Record relevant geometry measurements from one line layout
         m_originalLineInlineItemRanges.append(lineLayoutResult.inlineItemRange);
@@ -282,7 +296,8 @@ void InlineContentConstrainer::initialize()
         SlidingWidth lineSlidingWidth { *this, m_inlineItemList, lineLayoutResult.inlineItemRange.startIndex(), lineLayoutResult.inlineItemRange.endIndex(), useFirstLineStyle, isFirstLineInChunk };
         auto previousLineEndsWithLineBreak = lineIndex ? std::make_optional(m_originalLineEndsWithForcedBreak[lineIndex - 1] ? InlineFormattingUtils::LineEndsWithLineBreak::Yes : InlineFormattingUtils::LineEndsWithLineBreak::No) : std::nullopt;
         auto textIndent = m_inlineFormattingContext.formattingUtils().computedTextIndent(InlineFormattingUtils::IsIntrinsicWidthMode::No, isFirstFormattedLineCandidate ? IsFirstFormattedLine::Yes : IsFirstFormattedLine::No, previousLineEndsWithLineBreak, m_maximumLineWidthConstraint);
-        m_originalLineConstraints.append(computeLineWidthFromSlidingWidth(textIndent, lineSlidingWidth));
+        m_blockEllipsisWidth = lineLayoutResult.blockEllipsisWidth;
+        m_originalLineConstraints.append(computeLineWidthFromSlidingWidth(textIndent + m_blockEllipsisWidth, lineSlidingWidth));
 
         // If next line count would match (or exceed) the number of visible lines due to line-clamp, we can bail out early.
         if (numberOfVisibleLinesAllowed && (lineIndex + 1 >= numberOfVisibleLinesAllowed))
@@ -302,7 +317,7 @@ void InlineContentConstrainer::initialize()
     m_numberOfLinesInOriginalLayout = m_originalLineConstraints.size();
 
     // Do not adjust single line content.
-    if (m_numberOfLinesInOriginalLayout == 1)
+    if (m_numberOfLinesInOriginalLayout + m_blockEllipsisHasLineOfItsOwn <= 1)
         m_hasSingleLineVisibleContent = true;
 }
 
@@ -330,6 +345,7 @@ std::optional<Vector<LayoutUnit>> InlineContentConstrainer::computeParagraphLeve
     // Constrain each chunk
     auto constrainChunk = [&](auto chunkStart, auto chunkSize) -> std::optional<Vector<LayoutUnit>> {
         const bool isFirstChunk = !chunkStart;
+        const bool isLastChunk = chunkStart + chunkSize == m_numberOfLinesInOriginalLayout;
         auto rangeToConstrain = InlineItemRange { m_originalLineInlineItemRanges[chunkStart].startIndex(), m_originalLineInlineItemRanges[chunkStart + chunkSize - 1].endIndex() };
         if (rangeToConstrain.startIndex() >= rangeToConstrain.endIndex())
             return { };
@@ -338,9 +354,15 @@ std::optional<Vector<LayoutUnit>> InlineContentConstrainer::computeParagraphLeve
             for (size_t line = 0; line < chunkSize; line++)
                 totalWidth += m_originalLineConstraints[chunkStart + line];
 
-            const InlineLayoutUnit idealLineWidth = totalWidth / chunkSize;
+            auto numberOfLines = chunkSize;
+            if (isLastChunk && m_blockEllipsisHasLineOfItsOwn) {
+                totalWidth += m_blockEllipsisWidth;
+                ++numberOfLines;
+            }
+
+            const InlineLayoutUnit idealLineWidth = totalWidth / numberOfLines;
             if (m_numberOfLinesInOriginalLayout <= maximumLinesToBalanceWithLineRequirement)
-                return balanceRangeWithLineRequirement(rangeToConstrain, idealLineWidth, chunkSize, isFirstChunk);
+                return balanceRangeWithLineRequirement(rangeToConstrain, idealLineWidth, numberOfLines, isLastChunk ? m_blockEllipsisWidth : 0.f, isFirstChunk);
             return balanceRangeWithNoLineRequirement(rangeToConstrain, idealLineWidth, isFirstChunk);
         }
 
@@ -370,7 +392,7 @@ std::optional<Vector<LayoutUnit>> InlineContentConstrainer::computeParagraphLeve
     return constrainedLineWidths;
 }
 
-std::optional<Vector<LayoutUnit>> InlineContentConstrainer::balanceRangeWithLineRequirement(InlineItemRange range, InlineLayoutUnit idealLineWidth, size_t numberOfLines, bool isFirstChunk)
+std::optional<Vector<LayoutUnit>> InlineContentConstrainer::balanceRangeWithLineRequirement(InlineItemRange range, InlineLayoutUnit idealLineWidth, size_t numberOfLines, InlineLayoutUnit blockEllipsisWidth, bool isFirstChunk)
 {
     ASSERT(range.startIndex() < range.endIndex());
 
@@ -401,6 +423,11 @@ std::optional<Vector<LayoutUnit>> InlineContentConstrainer::balanceRangeWithLine
         if (firstLineCandidateWidth > m_maximumLineWidthConstraint)
             break;
 
+        if (numberOfLines == 1) {
+            firstLineCandidateWidth += LayoutUnit { blockEllipsisWidth };
+            if (firstLineCandidateWidth > m_maximumLineWidthConstraint)
+                break;
+        }
         auto cost = computeCostBalance(firstLineCandidateWidth, idealLineWidth);
         state[breakIndex][1].accumulatedCost = cost;
     }
@@ -430,9 +457,13 @@ std::optional<Vector<LayoutUnit>> InlineContentConstrainer::balanceRangeWithLine
             auto candidateLineCost = computeCostBalance(candidateLineWidth, idealLineWidth);
             ASSERT(candidateLineWidth <= m_maximumLineWidthConstraint);
 
+            // The ellipsis takes a part of the last line.
+            auto lastLineWidth = candidateLineWidth + LayoutUnit { blockEllipsisWidth };
+            auto lastLineCost = lastLineWidth > m_maximumLineWidthConstraint ? std::numeric_limits<float>::infinity() : computeCostBalance(lastLineWidth, idealLineWidth);
+
             // Compute the cost of this line based on the line index
             for (size_t lineIndex = 1; lineIndex <= numberOfLines; lineIndex++) {
-                auto accumulatedCost = candidateLineCost + state[startIndex][lineIndex - 1].accumulatedCost;
+                auto accumulatedCost = (lineIndex == numberOfLines ? lastLineCost : candidateLineCost) + state[startIndex][lineIndex - 1].accumulatedCost;
                 auto currentAccumulatedCost = state[breakIndex][lineIndex].accumulatedCost;
                 if (accumulatedCost < currentAccumulatedCost || WTF::areEssentiallyEqual(accumulatedCost, currentAccumulatedCost)) {
                     state[breakIndex][lineIndex].accumulatedCost = accumulatedCost;
@@ -454,7 +485,10 @@ std::optional<Vector<LayoutUnit>> InlineContentConstrainer::balanceRangeWithLine
         breakIndex = state[breakIndex][line].previousBreakIndex;
     }
 
-    return computeLineWidthsFromBreaks(range, breaks, isFirstChunk);
+    auto lineWidths = computeLineWidthsFromBreaks(range, breaks, isFirstChunk);
+    if (!lineWidths.isEmpty())
+        lineWidths.last() += LayoutUnit::fromFloatCeil(blockEllipsisWidth);
+    return lineWidths;
 }
 
 std::optional<Vector<LayoutUnit>> InlineContentConstrainer::balanceRangeWithNoLineRequirement(InlineItemRange range, InlineLayoutUnit idealLineWidth, bool isFirstChunk)

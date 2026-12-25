@@ -33,6 +33,7 @@
 #include "LayoutIntegrationFormattingContextLayout.h"
 #include "LayoutPhase.h"
 #include "LayoutState.h"
+#include "OtherSpaceSeparators.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -1108,6 +1109,17 @@ static void extendArea(LayoutRect& area, const LayoutRect& rect)
     area.shiftMaxYEdgeTo(std::max(area.maxY(), rect.maxY()));
 }
 
+static bool endsWithHangingSpace(const InlineDisplay::Box& textBox)
+{
+    auto content = textBox.text().originalContent();
+    if (content.isEmpty())
+        return false;
+    auto lastCharacter = content[content.length() - 1];
+    if (lastCharacter == space || lastCharacter == tabCharacter)
+        return TextUtil::shouldTrailingWhitespaceHang(textBox.style());
+    return OtherSpaceSeparators::isOtherSpaceSeparator(lastCharacter) && OtherSpaceSeparators::hang(textBox.style());
+}
+
 // The scrollable overflow of `container`'s descendants that `scrollContainer` contains: their border boxes and the text
 // on their lines. A descendant that clips its own overflow contributes its border box only. An out-of-flow box whose
 // containing block is outside the scroll container does not count, and neither does a float that is placed in a formatting
@@ -1130,6 +1142,11 @@ void RendererFreeDocumentLayout::addScrollableOverflow(const ElementBox& contain
                 if (displayBox.isRootInlineBox())
                     continue;
                 auto rect = displayBox.visualRectIgnoringBlockDirection();
+                if (displayBox.isText() && endsWithHangingSpace(displayBox)) {
+                    // Spaces that hang at the end of a line are in the text's box, but one cannot scroll to them. The line knows where they begin.
+                    auto& line = contentLayout->result->displayContent.lines[displayBox.lineIndex()];
+                    rect.shiftMaxXEdgeTo(std::max(rect.x(), std::min(rect.maxX(), line.scrollableOverflow().maxX())));
+                }
                 rect.moveBy(topLeft);
                 extendArea(area, LayoutRect { rect });
             }
