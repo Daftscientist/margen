@@ -118,36 +118,6 @@ WebCore::Color ComputedStyleProperties::visitedDependentColorApplyingColorFilter
     return colorResolver().visitedDependentColorApplyingColorFilter(paintBehavior);
 }
 
-WebCore::Color ComputedStyleProperties::columnRuleColorResolvingCurrentColor() const
-{
-    return columnRuleColorResolver().colorResolvingCurrentColor();
-}
-
-WebCore::Color ComputedStyleProperties::columnRuleColorResolvingCurrentColorApplyingColorFilter() const
-{
-    return columnRuleColorResolver().colorResolvingCurrentColorApplyingColorFilter();
-}
-
-WebCore::Color ComputedStyleProperties::visitedLinkColumnRuleColorResolvingCurrentColor() const
-{
-    return columnRuleColorResolver().visitedLinkColorResolvingCurrentColor();
-}
-
-WebCore::Color ComputedStyleProperties::visitedLinkColumnRuleColorResolvingCurrentColorApplyingColorFilter() const
-{
-    return columnRuleColorResolver().visitedLinkColorResolvingCurrentColorApplyingColorFilter();
-}
-
-WebCore::Color ComputedStyleProperties::visitedDependentColumnRuleColor(OptionSet<PaintBehavior> paintBehavior) const
-{
-    return columnRuleColorResolver().visitedDependentColor(paintBehavior);
-}
-
-WebCore::Color ComputedStyleProperties::visitedDependentColumnRuleColorApplyingColorFilter(OptionSet<PaintBehavior> paintBehavior) const
-{
-    return columnRuleColorResolver().visitedDependentColorApplyingColorFilter(paintBehavior);
-}
-
 WebCore::Color ComputedStyleProperties::fillResolvingCurrentColor() const
 {
     return fillResolver().colorResolvingCurrentColor();

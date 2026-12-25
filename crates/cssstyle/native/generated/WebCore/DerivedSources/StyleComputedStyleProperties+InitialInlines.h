@@ -417,14 +417,48 @@ constexpr Style::ColumnHeight ComputedStyleProperties::initialColumnHeight()
     return CSS::Keyword::Auto { };
 }
 
-inline Style::Color ComputedStyleProperties::initialColumnRuleColor()
+constexpr RuleBreak ComputedStyleProperties::initialColumnRuleBreak()
+{
+    return RuleBreak::Normal;
+}
+
+inline Style::GapRuleColors ComputedStyleProperties::initialColumnRuleColor()
 {
     return CSS::Keyword::Currentcolor { };
 }
 
-constexpr BorderStyle ComputedStyleProperties::initialColumnRuleStyle()
+inline Style::GapRuleInset ComputedStyleProperties::initialColumnRuleInsetCapEnd()
 {
-    return BorderStyle::None;
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleInset ComputedStyleProperties::initialColumnRuleInsetCapStart()
+{
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleInset ComputedStyleProperties::initialColumnRuleInsetJunctionEnd()
+{
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleInset ComputedStyleProperties::initialColumnRuleInsetJunctionStart()
+{
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleStyles ComputedStyleProperties::initialColumnRuleStyle()
+{
+    return CSS::Keyword::None { };
+}
+
+constexpr RuleVisibilityItems ComputedStyleProperties::initialColumnRuleVisibilityItems()
+{
+    return RuleVisibilityItems::Normal;
 }
 
 constexpr ColumnSpan ComputedStyleProperties::initialColumnSpan()
@@ -1034,6 +1068,50 @@ inline Style::GapGutter ComputedStyleProperties::initialRowGap()
     return CSS::Keyword::Normal { };
 }
 
+constexpr RuleBreak ComputedStyleProperties::initialRowRuleBreak()
+{
+    return RuleBreak::Normal;
+}
+
+inline Style::GapRuleColors ComputedStyleProperties::initialRowRuleColor()
+{
+    return CSS::Keyword::Currentcolor { };
+}
+
+inline Style::GapRuleInset ComputedStyleProperties::initialRowRuleInsetCapEnd()
+{
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleInset ComputedStyleProperties::initialRowRuleInsetCapStart()
+{
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleInset ComputedStyleProperties::initialRowRuleInsetJunctionEnd()
+{
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleInset ComputedStyleProperties::initialRowRuleInsetJunctionStart()
+{
+    using namespace CSS::Literals;
+    return 0_css_px;
+}
+
+inline Style::GapRuleStyles ComputedStyleProperties::initialRowRuleStyle()
+{
+    return CSS::Keyword::None { };
+}
+
+constexpr RuleVisibilityItems ComputedStyleProperties::initialRowRuleVisibilityItems()
+{
+    return RuleVisibilityItems::Normal;
+}
+
 constexpr RubyAlign ComputedStyleProperties::initialRubyAlign()
 {
     return RubyAlign::SpaceAround;
@@ -1042,6 +1120,11 @@ constexpr RubyAlign ComputedStyleProperties::initialRubyAlign()
 constexpr RubyOverhang ComputedStyleProperties::initialRubyOverhang()
 {
     return RubyOverhang::Auto;
+}
+
+constexpr RuleOverlap ComputedStyleProperties::initialRuleOverlap()
+{
+    return RuleOverlap::RowOverColumn;
 }
 
 inline Style::SVGRadiusComponent ComputedStyleProperties::initialRx()
