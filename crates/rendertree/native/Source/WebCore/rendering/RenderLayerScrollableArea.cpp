@@ -497,7 +497,9 @@ void RenderLayerScrollableArea::scrollTo(const ScrollPosition& position)
     FloatQuad quadForFakeMouseMoveEvent = FloatQuad(rectForRepaint);
     if (repaintContainer)
         quadForFakeMouseMoveEvent = repaintContainer->localToAbsoluteQuad(quadForFakeMouseMoveEvent);
-    renderer.interaction().dispatchFakeMouseMoveEventSoonInQuad(quadForFakeMouseMoveEvent);
+    // A document without a mouse has no interaction. Layout scrolls there too, to a scroll snap position.
+    if (auto* interaction = renderer.document().interaction())
+        interaction->dispatchFakeMouseMoveEventSoonInQuad(quadForFakeMouseMoveEvent);
 
     bool requiresRepaint = true;
     if (usesCompositedScrolling()) {
@@ -1235,7 +1237,8 @@ IntPoint RenderLayerScrollableArea::lastKnownMousePositionInView() const
 
 bool RenderLayerScrollableArea::isHandlingWheelEvent() const
 {
-    return m_layer.renderer().interaction().isHandlingWheelEvent();
+    auto* interaction = m_layer.renderer().document().interaction();
+    return interaction && interaction->isHandlingWheelEvent();
 }
 
 bool RenderLayerScrollableArea::useDarkAppearance() const
@@ -1541,7 +1544,9 @@ LayoutRect RenderLayerScrollableArea::scrollRectToVisible(const LayoutRect& abso
     revealRect.move(-scrollingViewportWithPadding.x(), -scrollingViewportWithPadding.y());
 
     auto scrollPositionOptions = ScrollPositionChangeOptions::createProgrammatic();
-    if (!box->interaction().autoscrollInProgress() && box->element() && useSmoothScrolling(options.behavior, protect(box->element()).get()))
+    auto* interaction = box->document().interaction();
+    auto autoscrollInProgress = interaction && interaction->autoscrollInProgress();
+    if (!autoscrollInProgress && box->element() && useSmoothScrolling(options.behavior, protect(box->element()).get()))
         scrollPositionOptions.animated = ScrollIsAnimated::Yes;
 
     if (auto result = updateScrollPositionForScrollIntoView(scrollPositionOptions, toLayoutSize(revealRect.location()), localExposeRect))
@@ -1593,7 +1598,8 @@ void RenderLayerScrollableArea::scrollByRecursively(const IntSize& delta, Scroll
                     scrollableArea->scrollByRecursively(remainingScrollOffset, scrolledArea);
             }
 
-            renderer.interaction().updateAutoscrollRenderer();
+            if (auto* interaction = renderer.document().interaction())
+                interaction->updateAutoscrollRenderer();
         }
     } else {
         // If we are here, we were called on a renderer that can be programmatically scrolled, but doesn't

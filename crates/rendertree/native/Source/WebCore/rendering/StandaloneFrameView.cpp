@@ -5,6 +5,7 @@
 
 #include "DocumentInlines.h"
 #include "LocalFrameViewLayoutContext.h"
+#include "RenderObjectInlines.h"
 #include "RenderTreeAsText.h"
 #include "RenderView.h"
 #include "RenderViewOf.h"
@@ -75,8 +76,14 @@ StandaloneFrameView::StandaloneFrameView(Document& document)
 
 void StandaloneFrameView::updateViewportSize()
 {
-    if (auto* environment = m_document->styleEnvironment())
-        setFrameRect({ { }, environment->layoutSizeForMediaQueries() });
+    auto* environment = m_document->styleEnvironment();
+    if (!environment)
+        return;
+    auto sizeBefore = frameRect().size();
+    setFrameRect({ { }, environment->layoutSizeForMediaQueries() });
+
+    if (CheckedPtr view = m_host.renderView(); view && frameRect().size() != sizeBefore)
+        view->setNeedsLayout();
 }
 
 void StandaloneFrameView::setDocumentRect(const IntRect& rect)

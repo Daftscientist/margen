@@ -123,7 +123,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 |---|---|
 | Document | Works on its own: parse, search, change and write HTML |
 | Style | Works: selectors, the cascade, computed styles, and animations on a clock your program holds |
-| Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet, and [some pages stop the program](docs/KNOWN-ISSUES.md) (KI-72) |
+| Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid, columns and form controls. After a change, only what changed is laid out again |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
 | Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed, not published |
@@ -164,7 +164,7 @@ Two results, which test different things and are not added together:
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | **All** | **33,032 of 35,268** | **93.7%** | **259,379 of 322,346** | **80.5%** | **32,610 of 41,488** | **78.6%** |
 
-Measured on 2026-12-25 at commit [`5f33d845`](https://github.com/Daftscientist/margen/commit/5f33d845d7212ea82abbc502e05fb448b2af64d3), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-25 at commit [`6363b1d2`](https://github.com/Daftscientist/margen/commit/6363b1d2584a6e76dfd643f36f58eab585050f3c), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>

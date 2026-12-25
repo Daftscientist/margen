@@ -29,6 +29,7 @@ Each crate's `native/` folder holds the C++ it compiles, most of it WebKit's Web
 | `markdom` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 79; LGPL-2.0-or-later: 22; BSD-3-Clause: 2; LGPL-2.1-or-later: 2 |
 | `rendertree` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | LGPL-2.1-or-later: 301; BSD-2-Clause: 238; LGPL-2.0-or-later: 188; BSD-3-Clause: 24; LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only: 4 |
 | `resload` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 93; LGPL-2.0-or-later: 18; LGPL-2.1-or-later: 14; BSD-3-Clause: 9 |
+| `stylecompose` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 15; LGPL-2.1-or-later: 15; LGPL-2.0-or-later: 3 |
 | `svgdom` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | LGPL-2.0-or-later: 308; BSD-2-Clause: 223; LGPL-2.1-or-later: 21; BSD-3-Clause: 6 |
 | `textshape` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0) | BSD-2-Clause: 21; LGPL-2.1-or-later: 3; CC0-1.0: 1; LGPL-2.0-or-later: 1; OFL-1.1: 1 |
 | `webdata` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 39; BSD-3-Clause: 21; LGPL-2.1-or-later: 3; LGPL-2.0-or-later: 2 |

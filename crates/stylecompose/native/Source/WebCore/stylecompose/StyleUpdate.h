@@ -30,6 +30,7 @@
 #include "StyleResolutionResult.h"
 #include <wtf/HashMap.h>
 #include <wtf/OrderedHashSet.h>
+#include <wtf/SetForScope.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
@@ -59,7 +60,26 @@ public:
     ~Update();
 
     // StylePendingElementStyles: the style the pass has produced for the element, else the one it renders with.
-    const Style::ComputedStyle* pendingElementStyle(const Element& element) const final { return elementStyle(element); }
+    const Style::ComputedStyle* pendingElementStyle(const Element& element) const final
+    {
+        return &element == m_elementWithPseudoElements ? m_styleWithPseudoElements : elementStyle(element);
+    }
+
+    // The new style of an element while the styles of its pseudo-elements are resolved. It is not in the update yet, and a
+    // style() query of a pseudo-element looks at it first.
+    class PseudoElementScope {
+        WTF_MAKE_NONCOPYABLE(PseudoElementScope);
+    public:
+        PseudoElementScope(Update& update, const Element& element, const Style::ComputedStyle& style)
+            : m_element(update.m_elementWithPseudoElements, &element)
+            , m_style(update.m_styleWithPseudoElements, &style)
+        {
+        }
+
+    private:
+        SetForScope<const Element*> m_element;
+        SetForScope<const Style::ComputedStyle*> m_style;
+    };
 
     const OrderedHashSet<Ref<ContainerNode>>& roots() const LIFETIME_BOUND { return m_roots; }
     OrderedHashSet<Ref<Element>> takeRebuildRoots() { return WTF::move(m_rebuildRoots); }
@@ -97,6 +117,8 @@ private:
     OrderedHashSet<Ref<ContainerNode>> m_roots;
     OrderedHashSet<Ref<Element>> m_rebuildRoots;
     HashMap<Ref<const Element>, ElementUpdate> m_elements;
+    SUPPRESS_UNCOUNTED_MEMBER const Element* m_elementWithPseudoElements { nullptr }; // Set by PseudoElementScope only.
+    SUPPRESS_UNCHECKED_MEMBER const Style::ComputedStyle* m_styleWithPseudoElements { nullptr };
     HashMap<Ref<const Text>, TextUpdate> m_texts;
     std::unique_ptr<Style::ComputedStyle> m_initialContainingBlockUpdate;
 };

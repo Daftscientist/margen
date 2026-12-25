@@ -62,7 +62,8 @@ void SelectorFilter::collectElementIdentifierHashes(const Element& element, Vect
     
     if (element.hasAttributesWithoutUpdate()) {
         for (auto& attribute : element.attributes()) {
-            auto& attributeName = element.isHTMLElement() ? attribute.localName() : attribute.localNameLowercase();
+            // As in the hashes of selectors. The names on HTML elements are lowercase in HTML documents, but not in XHTML.
+            auto& attributeName = attribute.localNameLowercase();
             if (isExcludedAttribute(attributeName))
                 continue;
             identifierHashes.append(attributeName.impl()->existingHash() * AttributeSalt);
