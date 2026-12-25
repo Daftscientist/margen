@@ -117,7 +117,7 @@ Outside the layers:
 
 Two areas cross layers and are split along them:
 
-- **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) is its own optional crate, `animtimeline`. Time moves only when the host drives it. It asks the box tree for what it needs (whether an element has a box, compositing, scroll containers) through an interface, `AnimationRenderServices`, whose defaults answer as for an element with no box, so it also runs on documents without a render tree. A program that renders still pages can leave it out.
+- **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) is its own optional crate, `animtimeline`. Time moves only when the host drives it. It asks the box tree for what it needs (whether an element has a box, compositing, scroll containers) through an interface, `AnimationRenderServices`, whose defaults answer as for an element with no box, so it also runs on documents without a render tree. A `Window` runs it when its engines list `Animations`, with the clock moved by `advance(ms)`. A program that renders still pages can leave it out.
 - **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`). Today the code that turns wheel and keyboard input into a scroll (`KeyboardScroll*`, `ScrollAnimator`, `ScrollingEffectsController`) is in `rendertree` too, because WebKit's `ScrollableArea` owns its animator; `pagerun` takes it when the two are split.
 
 ## Crate dependencies
@@ -165,11 +165,11 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `markdom` | `margen-wtf`, `margen-abi`, `htmlparse`, `cssparse`, `domtree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `svgdom` | `margen-wtf`, `cssparse`, `domtree`, `markdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `cssstyle` | `margen-wtf`, `margen-abi`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `animtimeline` | `margen-wtf`, `margen-abi`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `rendertree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `axtree` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `fontcore`, `rendertree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `boxlayout` | `margen-wtf`, `margen-abi`, `markdom`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `rendertree`, `stylecompose`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `boxlayout`, `textshape` | — | — |
+| `margen` | `margen-platform`, `margen-wtf`, `margen-abi`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `boxlayout`, `textshape` | — | — |
 | `loader` | `margen-platform`, `margen-abi`, `domtree`, `cssparse`, `cssstyle`, `margen-wtf` | — | — |
 | `load-files` | `loader` | — | — |
 | `stylecompose` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `rendertree`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
@@ -258,7 +258,7 @@ Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CS
 - **Per crate.** Each crate exports the interfaces it implements, so a program gets exactly the APIs of the crates it links.
 - **Languages.** Rust, C, C++, Python and Bun are the supported languages. Rust wrappers are generated on top of the C ABI, C++ is a header-only layer over it, and the other languages bind the same C ABI with their own foreign function interface. Packages for Node, Go, C# and Swift are kept building but are not promised.
 
-The design is written in [BINDINGS.md](BINDINGS.md). The generator is [`margen-bindgen`](../crates/internal/margen-bindgen/README.md). Since 2026-12-22 the groups whose crates are built run on the engine: `domtree` compiles the DOM, `markdom` the HTML elements and `cssstyle` the CSS object model, and the [`margen`](../crates/margen/README.md) crate puts them behind a `Window` in Rust and in `libmargen`, which C, C++ and the supported packages in [`bindings/`](../bindings/README.md) (Python, Bun) load. The other groups are generated and wait for their crates (see the [roadmap](ROADMAP.md)).
+The design is written in [BINDINGS.md](BINDINGS.md). The generator is [`margen-bindgen`](../crates/internal/margen-bindgen/README.md). Since 2026-12-22 the groups whose crates are built run on the engine: `domtree` compiles the DOM, `markdom` the HTML elements, `cssstyle` the CSS object model, `boxlayout` element geometry and `animtimeline` Web Animations, and the [`margen`](../crates/margen/README.md) crate puts them behind a `Window` in Rust and in `libmargen`, which C, C++ and the supported packages in [`bindings/`](../bindings/README.md) (Python, Bun) load. The other groups are generated and wait for their crates (see the [roadmap](ROADMAP.md)).
 
 ## Building
 

@@ -324,6 +324,10 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
 
     Ref document = target.document();
     Style::documentScope(document.get()).flushPendingUpdate();
+    // A style sheet that left a shadow tree while the tree was out of the document is still waiting: the document's scope
+    // flushes only the trees that are in it. In a browser a timer does it later, and a document of the crates has none.
+    for (RefPtr root = target.containingShadowRoot(); root; root = root->host() ? root->host()->containingShadowRoot() : nullptr)
+        root->styleScope().flushPendingUpdate();
     // A renderer-free document gets no style invalidation (DocumentScope::discardStaleRendererFreeComputedStyles()). With a
     // style composer registered, documents it does not compose are renderer-free still.
     bool rendererFree = isRendererFree(document.get());

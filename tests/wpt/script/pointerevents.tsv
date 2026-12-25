@@ -8,6 +8,7 @@ coalesced_events_attributes.https.html	1/4	4FZ5
 coalesced_events_attributes_on_redispatch.https.html	0/1	WM4N
 coalesced_events_attributes_under_load.https.optional.html	0/1	muJO
 compat/pointerevent_compat-mouse-events-when-removing-nodes.html	0/4	HuMmKShrPtATriw7
+compat/pointerevent_mouse-pointer-on-scrollbar.html	0/2	YXsBlQXx
 compat/pointerevent_mouse-pointer-preventdefault-passive.html	0/1	uyds
 compat/pointerevent_mouse-pointer-preventdefault.html	0/7	1vcs4KkzDFOwUQ_Pg2Z0k3onuo3F
 compat/pointerevent_mouse_target_after_pointer_target_host_of_shadow_removed.html	0/3	P8S5dQyXmv2V
@@ -69,7 +70,6 @@ pointerevent_pointerrawupdate_changes_pointer_capture.https.html	1/6	72_P
 pointerevent_pointerrawupdate_coalesced_events_attributes.https.html	0/1	WNLI
 pointerevent_pointerrawupdate_flush_pointercapture.https.html	0/1	2NOD
 pointerevent_pointerrawupdate_remove_target.https.html	0/3	Uv6mh6rruKtg
-pointerevent_range_input.html	0/5	Ga7rIyHHkNfPpqUtz0_Q
 pointerevent_root_computed_style.html	1/1	6-MB
 pointerevent_root_hit_test.html	0/1	GwSu
 pointerevent_setpointercapture_inactive_button_mouse.html	0/1	iMHg

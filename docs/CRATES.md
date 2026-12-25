@@ -19,7 +19,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 |---|---|---|
 | [`cssparse`](../crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
 | [`cssstyle`](../crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
-| [`animtimeline`](../crates/animtimeline/README.md) | Computed styles and a time | Animated values |
+| [`animtimeline`](../crates/animtimeline/README.md) | Computed styles and a time | Animated values. A `Window` with the `Animations` engine runs it |
 | [`stylecompose`](../crates/stylecompose/README.md) | A document in which something changed | Style and the box tree brought up to date together, for what changed only. Works on its own, from Rust, and under `boxlayout`, which lays out while it resolves style |
 
 ## 3. Styles into boxes
@@ -52,7 +52,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles, the geometry of elements) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. The `Style` and `Layout` engines work; the output functions are planned |
+| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles, the geometry of elements, animations) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. The `Style`, `Layout` and `Animations` engines work; the output functions are planned |
 
 Several of these do only the first part of their job so far; the [Status](STATUS.md) table says which.
 
@@ -67,7 +67,7 @@ The crates the steps share live in [`crates/support/`](../crates/support/README.
 | Computed styles, no layout | `markdom` + `cssstyle` |
 | Box geometry for your own renderer | `markdom` + `cssstyle` + `boxlayout` (which builds the render tree with `rendertree` and keeps it up to date with `stylecompose`) |
 | HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `rendertree`, `stylecompose` and `paintcompose`, once `paintcompose` builds on its own; `boxlayout` lays out the render tree already |
-| The web API from your language | `margen`: the `Window`, the DOM, the HTML elements and computed styles, in Rust or through `libmargen` from C, C++, Python and Bun |
+| The web API from your language | `margen`: the `Window`, the DOM, the HTML elements, computed styles and animations, in Rust or through `libmargen` from C, C++, Python and Bun |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |
 | 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) |
 
@@ -75,7 +75,7 @@ The crates the steps share live in [`crates/support/`](../crates/support/README.
 
 ## Web APIs in any language
 
-On top of the crates, Margen exposes the standard web APIs through a C ABI, so you can call them from Rust, C, C++, Python and JavaScript on Bun (the supported languages), or from anything else that can call C. The DOM, the HTML elements and the CSS object model run on the engine today, through the [`margen`](../crates/margen/README.md) crate's `Window` and its shared library, `libmargen`; the other groups below wait for the crates that own their code.
+On top of the crates, Margen exposes the standard web APIs through a C ABI, so you can call them from Rust, C, C++, Python and JavaScript on Bun (the supported languages), or from anything else that can call C. The DOM, the HTML elements, the CSS object model, element geometry and Web Animations run on the engine today, through the [`margen`](../crates/margen/README.md) crate's `Window` and its shared library, `libmargen`; the other groups below wait for the crates that own their code.
 
 The API surface is generated from WebKit's own WebIDL files, the same files that define these APIs for JavaScript in Safari. So `getBoundingClientRect`, `classList.add` or `new MutationObserver(callback)` have the same meaning, arguments and behaviour; only the spelling follows each language's conventions.
 
@@ -86,7 +86,7 @@ WebIDL (webkit/Source/WebCore/**/*.idl)
 C ABI (stable, handle-based)  ──►  Rust · C++ · Python · Bun · …
 ```
 
-Every interface has a page on [the docs site](https://daftscientist.github.io/margen/), for each supported language. It says on every member whether it works today: the `Window` with its `Style` and `Layout` engines does, the output functions do not yet.
+Every interface has a page on [the docs site](https://daftscientist.github.io/margen/), for each supported language. It says on every member whether it works today: the `Window` with its `Style`, `Layout` and `Animations` engines does, the output functions do not yet. A `Window` does not lay out flexbox, grid or columns yet.
 
 The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API. The table is in order of priority: the first seven are essential, the next five recommended, and Canvas optional.
 

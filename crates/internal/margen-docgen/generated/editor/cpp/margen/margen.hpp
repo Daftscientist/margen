@@ -50,6 +50,7 @@ class AnimationEffect;
 class AnimationEvent;
 class AnimationPlaybackEvent;
 class AnimationTimeline;
+class Animations;
 class Attr;
 class BoxTree;
 class CDATASection;
@@ -243,6 +244,7 @@ struct CheckVisibilityOptions;
 struct ClipboardEventInit;
 struct CompositionEventInit;
 struct ComputedEffectTiming;
+struct ComputedKeyframe;
 struct DOMCSSCustomPropertyDescriptor;
 struct DOMMatrix2DInit;
 struct DOMMatrixInit;
@@ -269,6 +271,10 @@ struct IntersectionObserverEntryInit;
 struct IntersectionObserverInit;
 struct KeyInput;
 struct KeyboardEventInit;
+struct Keyframe;
+struct KeyframeAnimationOptions;
+struct KeyframeEffectOptions;
+struct KeyframeProperty;
 struct LoadHeader;
 struct LoadOptions;
 struct LoadRequest;
@@ -314,6 +320,8 @@ enum class AutofillVisibility { Normal, Visible, Hidden };
 enum class ColorScheme { Light, Dark };
 /** `enum CompositeOperation`: "replace", "add", "accumulate". */
 enum class CompositeOperation { Replace, Add, Accumulate };
+/** `enum CompositeOperationOrAuto`: "replace", "add", "accumulate", "auto". */
+enum class CompositeOperationOrAuto { Replace, Add, Accumulate, Auto };
 /** `enum DocumentReadyState`: "loading", "interactive", "complete". */
 enum class DocumentReadyState { Loading, Interactive, Complete };
 /** `enum FillMode`: "none", "forwards", "backwards", "both", "auto". */
@@ -539,6 +547,18 @@ struct KeyInput {
     bool meta_key = false;
     bool repeat = false;
 };
+/** `dictionary Keyframe`. */
+struct Keyframe {
+    std::optional<double> offset{};
+    std::string easing = "linear";
+    CompositeOperationOrAuto composite = CompositeOperationOrAuto::Auto;
+    std::vector<KeyframeProperty> properties{};
+};
+/** `dictionary KeyframeProperty`. */
+struct KeyframeProperty {
+    std::string name{};
+    std::string value{};
+};
 /** `dictionary LoadHeader`. */
 struct LoadHeader {
     std::string name{};
@@ -690,6 +710,10 @@ struct ComputedEffectTiming : EffectTiming {
     std::optional<double> progress{};
     std::optional<double> current_iteration{};
 };
+/** `dictionary ComputedKeyframe`. */
+struct ComputedKeyframe : Keyframe {
+    double computed_offset{};
+};
 /** `dictionary DOMMatrixInit`. */
 struct DOMMatrixInit : DOMMatrix2DInit {
     double m13 = 0.0;
@@ -707,6 +731,12 @@ struct DOMMatrixInit : DOMMatrix2DInit {
 /** `dictionary FormDataEventInit`. */
 struct FormDataEventInit : EventInit {
     const FormData* form_data = nullptr;
+};
+/** `dictionary KeyframeEffectOptions`. */
+struct KeyframeEffectOptions : EffectTiming {
+    IterationCompositeOperation iteration_composite = IterationCompositeOperation::Replace;
+    CompositeOperation composite = CompositeOperation::Replace;
+    std::optional<std::string> pseudo_element{};
 };
 /** `dictionary ScrollIntoViewOptions`. */
 struct ScrollIntoViewOptions : ScrollOptions {
@@ -765,6 +795,13 @@ struct InputEventInit : UIEventInit {
     std::optional<std::string> data{};
     bool is_composing = false;
     std::string input_type = "";
+};
+/** `dictionary KeyframeAnimationOptions`. */
+struct KeyframeAnimationOptions : KeyframeEffectOptions {
+    std::string id = "";
+    const AnimationTimeline* timeline = nullptr;
+    std::variant<const TimelineRangeOffset*, std::string> range_start = "normal";
+    std::variant<const TimelineRangeOffset*, std::string> range_end = "normal";
 };
 /** `dictionary KeyboardEventInit`. */
 struct KeyboardEventInit : EventModifierInit {
@@ -895,7 +932,7 @@ public:
 /**
  * The `AnimationEffect` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationeffect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEffect
  */
@@ -904,35 +941,59 @@ public:
     /**
      * The `getTiming` method of `AnimationEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html#getTiming
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-gettiming
      */
     EffectTiming get_timing();
     /**
      * The `getComputedTiming` method of `AnimationEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html#getComputedTiming
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-getcomputedtiming
      */
     ComputedEffectTiming get_computed_timing();
     /**
      * The `updateTiming` method of `AnimationEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-updatetiming
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEffect.html#updateTiming
+     * @see https://dom.spec.whatwg.org/#dom-animationeffect-updatetiming
      */
-    void update_timing(const Document& document, const OptionalEffectTiming& timing = {});
+    void update_timing(const OptionalEffectTiming& timing = {});
 };
 
 /**
  * The `AnimationTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/AnimationTimeline.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationtimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationTimeline
  */
 class AnimationTimeline {
 public:
+    /**
+     * The `currentTime` property of `AnimationTimeline`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationTimeline.html#currentTime
+     * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-currenttime
+     */
+    std::optional<double> current_time() const;
+    /**
+     * The `duration` property of `AnimationTimeline`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationTimeline.html#duration
+     * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-duration
+     */
+    std::optional<double> duration() const;
 };
 
 /**
@@ -2389,8 +2450,8 @@ public:
 };
 
 /**
- * One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package) or `Layout`
- * (geometry, from `margen-boxlayout`). More arrive as their crates do. You make each engine on its own and list them in
+ * One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package), `Layout`
+ * (geometry, from `margen-boxlayout`) or `Animations` (time, from `margen-animtimeline`). More arrive as their crates do. You make each engine on its own and list them in
  * the window's `engines`; the window checks the list and reports any engine that is missing one it builds on.
  *
  * An engine object is only a choice: it holds no state of its own, and the same object can be listed in many windows.
@@ -2410,7 +2471,7 @@ public:
 class Engine {
 public:
     /**
-     * The engine's name, as error messages and `engines` report it: `"Style"` or `"Layout"`.
+     * The engine's name, as error messages and `engines` report it: `"Style"`, `"Layout"` or `"Animations"`.
      *
      * Designed, not implemented yet.
      *
@@ -4205,7 +4266,7 @@ public:
 /**
  * The `Animation` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animation
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Animation
  */
@@ -4214,177 +4275,279 @@ public:
     /**
      * The `id` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#id
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-id
      */
     std::string id() const;
     /**
      * The `id` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#id
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-id
      */
     void set_id(std::string_view value);
     /**
      * The `effect` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#effect
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
      */
     std::optional<AnimationEffect> effect() const;
     /**
      * The `effect` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#effect
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
      */
     void set_effect(const AnimationEffect* value);
     /**
      * The `timeline` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#timeline
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
      */
     std::optional<AnimationTimeline> timeline() const;
     /**
      * The `timeline` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#timeline
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
      */
     void set_timeline(const AnimationTimeline* value);
     /**
      * The `startTime` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#startTime
+     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
+     */
+    std::optional<double> start_time() const;
+    /**
+     * The `startTime` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#startTime
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
      */
     void set_start_time(std::optional<double> value);
     /**
      * The `currentTime` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#currentTime
+     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
+     */
+    std::optional<double> current_time() const;
+    /**
+     * The `currentTime` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#currentTime
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
      */
     void set_current_time(std::optional<double> value);
     /**
-     * The `rangeStart` property of `Animation`, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-rangestart
-     */
-    void set_range_start(const std::variant<TimelineRangeOffset, std::string_view>& value);
-    /**
-     * The `rangeEnd` property of `Animation`, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-rangeend
-     */
-    void set_range_end(const std::variant<TimelineRangeOffset, std::string_view>& value);
-    /**
      * The `playbackRate` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#playbackRate
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
      */
     double playback_rate() const;
     /**
      * The `playbackRate` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#playbackRate
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
      */
     void set_playback_rate(double value);
     /**
      * The `overallProgress` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#overallProgress
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-overallprogress
      */
     std::optional<double> overall_progress() const;
     /**
      * The `playState` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#playState
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playstate
      */
     AnimationPlayState play_state() const;
     /**
      * The `replaceState` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#replaceState
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-replacestate
      */
     AnimationReplaceState replace_state() const;
     /**
      * The `pending` property of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#pending
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pending
      */
     bool pending() const;
     /**
      * The `cancel` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#cancel
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-cancel
      */
     void cancel();
     /**
      * The `finish` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#finish
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-finish
      */
     void finish();
     /**
      * The `play` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#play
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-play
      */
     void play();
     /**
      * The `pause` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#pause
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pause
      */
     void pause();
     /**
      * The `updatePlaybackRate` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#updatePlaybackRate
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-updateplaybackrate
      */
     void update_playback_rate(double playback_rate);
     /**
      * The `reverse` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#reverse
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-reverse
      */
     void reverse();
     /**
      * The `persist` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#persist
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-persist
      */
     void persist();
     /**
      * The `commitStyles` method of `Animation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#commitStyles
      * @see https://drafts.csswg.org/web-animations-1/#dom-animation-commitstyles
      */
     void commit_styles();
+    /**
+     * The `constructor` constructor of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#constructor
+     * @see https://dom.spec.whatwg.org/#dom-animation-animation
+     */
+    Animation(const Document& document, const AnimationEffect* effect = nullptr);
+    /**
+     * The `constructor` constructor of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#constructor
+     * @see https://dom.spec.whatwg.org/#dom-animation-animation
+     */
+    Animation(const Document& document, const AnimationEffect* effect, const AnimationTimeline* timeline);
+    /**
+     * The `rangeStart` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#rangeStart
+     * @see https://dom.spec.whatwg.org/#dom-animation-rangestart
+     */
+    std::string range_start() const;
+    /**
+     * The `rangeStart` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#rangeStart
+     * @see https://dom.spec.whatwg.org/#dom-animation-rangestart
+     */
+    void set_range_start(std::string_view value);
+    /**
+     * The `rangeEnd` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#rangeEnd
+     * @see https://dom.spec.whatwg.org/#dom-animation-rangeend
+     */
+    std::string range_end() const;
+    /**
+     * The `rangeEnd` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#rangeEnd
+     * @see https://dom.spec.whatwg.org/#dom-animation-rangeend
+     */
+    void set_range_end(std::string_view value);
 };
 
 /**
  * The `AnimationEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEvent
  */
@@ -4393,35 +4556,35 @@ public:
     /**
      * The `constructor` constructor of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#constructor
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationevent
      */
     AnimationEvent(std::string_view type, const AnimationEventInit& animation_event_init_dict = {});
     /**
      * The `animation` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#animation
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animation
      */
     std::optional<CSSAnimation> animation() const;
     /**
      * The `animationName` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#animationName
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationname
      */
     std::string animation_name() const;
     /**
      * The `elapsedTime` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#elapsedTime
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-elapsedtime
      */
     double elapsed_time() const;
     /**
      * The `pseudoElement` property of `AnimationEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationEvent.html#pseudoElement
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-pseudoelement
      */
     std::string pseudo_element() const;
@@ -4430,7 +4593,7 @@ public:
 /**
  * The `AnimationPlaybackEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationplaybackevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationPlaybackEvent
  */
@@ -4439,10 +4602,69 @@ public:
     /**
      * The `constructor` constructor of `AnimationPlaybackEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html#constructor
      * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-animationplaybackevent
      */
     AnimationPlaybackEvent(std::string_view type, const AnimationPlaybackEventInit& event_init_dict = {});
+    /**
+     * The `currentTime` property of `AnimationPlaybackEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html#currentTime
+     * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-currenttime
+     */
+    std::optional<double> current_time() const;
+    /**
+     * The `timelineTime` property of `AnimationPlaybackEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html#timelineTime
+     * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-timelinetime
+     */
+    std::optional<double> timeline_time() const;
+};
+
+/**
+ * The animation engine, from the `margen-animtimeline` package. With it (and `Style`, which it builds on) in a window's
+ * engines, the window runs CSS animations, CSS transitions and the Web Animations API: `element.animate`,
+ * `getAnimations`, `Animation`, `KeyframeEffect` and the timelines. The events of animations and transitions are sent as
+ * in a browser.
+ *
+ * The time stands still until you move it with `window.advance`. Nothing runs in the background and nothing reads the
+ * clock of the computer, so the same steps always give the same result. With `Layout` in the window too, an animated size
+ * changes the place of everything around it.
+ *
+ * Without this engine a style shows its end at once, as if nothing were animated, and the calls above fail with
+ * `NotSupportedError`, which says what to add.
+ *
+ * In Python and Bun an `Animation` also has `ready` and `finished`, as in a browser. In Bun they are promises, in Python
+ * they can be awaited or asked with `done()`. They are settled by `advance` and by the calls that end an animation.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+class Animations : public Engine {
+public:
+    /**
+     * Makes the animation engine, to put in a window's `engines` together with `Style`. It takes no settings.
+     *
+     * Designed, not implemented yet.
+     *
+     * @return an `Animations` engine.
+     *
+     * @throws margen::DomException none here; a window whose engines include `Animations` but not `Style` fails to construct with `margen::DomException` named `NotSupportedError`.
+     *
+     * @par Example
+     * ```cpp
+     * auto animations = margen::Animations();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    Animations();
 };
 
 /**
@@ -5957,7 +6179,7 @@ public:
 /**
  * The `DocumentTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/DocumentTimeline.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-documenttimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DocumentTimeline
  */
@@ -5966,7 +6188,9 @@ public:
     /**
      * The `constructor` constructor of `DocumentTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/DocumentTimeline.html#constructor
      * @see https://drafts.csswg.org/web-animations-1/#dom-documenttimeline-documenttimeline
      */
     DocumentTimeline(const Document& document, const DocumentTimelineOptions& options = {});
@@ -6099,75 +6323,120 @@ public:
 /**
  * The `KeyframeEffect` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-keyframeeffect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect
  */
 class KeyframeEffect : public AnimationEffect {
 public:
     /**
-     * The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-keyframeeffect
-     */
-    explicit KeyframeEffect(const KeyframeEffect& source);
-    /**
      * The `target` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#target
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
      */
     std::optional<Element> target() const;
     /**
      * The `target` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#target
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
      */
     void set_target(const Element* value);
     /**
      * The `pseudoElement` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#pseudoElement
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
      */
     std::optional<std::string> pseudo_element() const;
     /**
      * The `pseudoElement` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#pseudoElement
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
      */
     void set_pseudo_element(std::optional<std::string_view> value);
     /**
      * The `iterationComposite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#iterationComposite
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
      */
     IterationCompositeOperation iteration_composite() const;
     /**
      * The `iterationComposite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#iterationComposite
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
      */
     void set_iteration_composite(IterationCompositeOperation value);
     /**
      * The `composite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#composite
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
      */
     CompositeOperation composite() const;
     /**
      * The `composite` property of `KeyframeEffect`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#composite
      * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
      */
     void set_composite(CompositeOperation value);
+    /**
+     * The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#constructor
+     * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-keyframeeffect
+     */
+    KeyframeEffect(const Document& document, const Element* target, std::span<const Keyframe> keyframes, std::optional<std::variant<double, KeyframeEffectOptions>> options = std::nullopt);
+    /**
+     * The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#constructor
+     * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-keyframeeffect
+     */
+    explicit KeyframeEffect(const KeyframeEffect& source);
+    /**
+     * The `getKeyframes` method of `KeyframeEffect`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#getKeyframes
+     * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-getkeyframes
+     */
+    std::vector<ComputedKeyframe> get_keyframes();
+    /**
+     * The `setKeyframes` method of `KeyframeEffect`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyframeEffect.html#setKeyframes
+     * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-setkeyframes
+     */
+    void set_keyframes(std::span<const Keyframe> keyframes);
 };
 
 /**
@@ -7255,7 +7524,7 @@ public:
 /**
  * The `ScrollTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-scrolltimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ScrollTimeline
  */
@@ -7264,21 +7533,27 @@ public:
     /**
      * The `constructor` constructor of `ScrollTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html#constructor
      * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-scrolltimeline
      */
     ScrollTimeline(const Document& document, const ScrollTimelineOptions& options = {});
     /**
      * The `source` property of `ScrollTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html#source
      * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-source
      */
     std::optional<Element> source() const;
     /**
      * The `axis` property of `ScrollTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ScrollTimeline.html#axis
      * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-axis
      */
     ScrollAxis axis() const;
@@ -7402,7 +7677,7 @@ public:
 /**
  * The `TransitionEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-transitionevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/TransitionEvent
  */
@@ -7411,35 +7686,35 @@ public:
     /**
      * The `constructor` constructor of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#constructor
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-transitionevent
      */
     TransitionEvent(std::string_view type, const TransitionEventInit& transition_event_init_dict = {});
     /**
      * The `animation` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#animation
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-animation
      */
     std::optional<CSSTransition> animation() const;
     /**
      * The `propertyName` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#propertyName
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-propertyname
      */
     std::string property_name() const;
     /**
      * The `elapsedTime` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#elapsedTime
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-elapsedtime
      */
     double elapsed_time() const;
     /**
      * The `pseudoElement` property of `TransitionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/TransitionEvent.html#pseudoElement
      * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-pseudoelement
      */
     std::string pseudo_element() const;
@@ -7511,11 +7786,12 @@ public:
  * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
  *
  * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
- * or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
+ * or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
+ * for what moves.
  *
  * Designed, not implemented yet.
  *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+ * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
  *
  * @par Example
  * ```cpp
@@ -7716,20 +7992,28 @@ public:
      */
     void cancel_animation_frame(std::uint32_t handle);
     /**
-     * Moves the window's clock forward by `ms` milliseconds and runs everything that became due: animation frame callbacks,
-     * CSS transitions and animations, and timers. Time in a window only moves when you call this, so rendering the same
-     * content at the same time always gives the same result.
+     * Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+     * they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
+     * always give the same result.
+     *
+     * A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
+     * time.
      *
      * Designed, not implemented yet.
+     *
+     * Needs the Animations engine (and Style) in the window.
      *
      * @throws margen::DomException `margen::DomException` named `RangeError` if `ms` is negative or not a finite number.
      *
      * @par Example
      * ```cpp
-     * window.advance(16.0);
+     * auto card = document.query_selector(".card").value();
+     * auto style = window.get_computed_style(card);
+     * window.advance(500.0);
+     * auto margin = style.get_property_value("margin-left");
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#advance
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void advance(double ms);
@@ -7884,7 +8168,7 @@ public:
 /**
  * The `CSSAnimation` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/CSSAnimation.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-cssanimation
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSAnimation
  */
@@ -7893,7 +8177,9 @@ public:
     /**
      * The `animationName` property of `CSSAnimation`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/CSSAnimation.html#animationName
      * @see https://drafts.csswg.org/web-animations-1/#dom-cssanimation-animationname
      */
     std::string animation_name() const;
@@ -7985,7 +8271,7 @@ public:
 /**
  * The `CSSTransition` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/CSSTransition.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-csstransition
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSTransition
  */
@@ -7994,7 +8280,9 @@ public:
     /**
      * The `transitionProperty` property of `CSSTransition`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/CSSTransition.html#transitionProperty
      * @see https://drafts.csswg.org/web-animations-1/#dom-csstransition-transitionproperty
      */
     std::string transition_property() const;
@@ -8768,14 +9056,16 @@ public:
      * The document's default animation timeline. Its current time is the window's clock, which nothing
      * moves yet.
      *
+     * Needs the Animations engine (and Style) in the window.
+     *
      * @return the `DocumentTimeline`.
      *
      * @par Example
      * ```cpp
-     * auto timeline = document.timeline();
+     * auto timeline = document.get_timeline();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#timeline
      * @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
      */
@@ -9648,7 +9938,7 @@ public:
      * Every animation running on elements of the document: CSS animations, CSS transitions and those started with
      * `element.animate`, in the order they were made.
      *
-     * Needs the Style engine in the window.
+     * Needs the Animations engine (and Style) in the window.
      *
      * @return a list of `Animation` objects.
      *
@@ -9657,7 +9947,7 @@ public:
      * auto animations = document.get_animations();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#getAnimations
      * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
      */
@@ -12404,7 +12694,7 @@ public:
      * The element's running CSS animations, CSS transitions and script animations; with `subtree` in the options, those of
      * its descendants too.
      *
-     * Needs the Style engine in the window.
+     * Needs the Animations engine (and Style) in the window.
      *
      * @return a list of `Animation` objects.
      *
@@ -12413,11 +12703,32 @@ public:
      * auto animations = element.get_animations();
      * ```
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#getAnimations
      * @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
      */
     std::vector<Animation> get_animations(const GetAnimationsOptions& options = {});
+    /**
+     * Starts an animation of the element from keyframes and gives it back. A keyframe says which CSS properties have which
+     * value at a point of the animation; the first one is the start and the last one the end, unless they say so themselves.
+     * The second argument is how long it takes in milliseconds, or a set of settings such as the delay and the repeats.
+     *
+     * It starts at the next `advance` of the window. When it has ended, the element looks as before, unless `fill` says that it
+     * keeps the end.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @note a name in a keyframe that is no CSS property is ignored, as in a browser.
+     *
+     * @return the `Animation`.
+     *
+     * @throws margen::DomException `margen::DomException` named `TypeError` for keyframes in the wrong order, an easing that is no easing, or a time below zero.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#animate
+     * @see https://dom.spec.whatwg.org/#dom-animatable-animate
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/animate
+     */
+    Animation animate(std::span<const Keyframe> keyframes, std::optional<std::variant<double, KeyframeAnimationOptions>> options = std::nullopt);
     /**
      * Inserts nodes, or strings as text, just before this element, as siblings.
      *
@@ -13170,7 +13481,7 @@ public:
 /**
  * The `ViewTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-viewtimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ViewTimeline
  */
@@ -13179,14 +13490,18 @@ public:
     /**
      * The `constructor` constructor of `ViewTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html#constructor
      * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-viewtimeline
      */
     ViewTimeline(const Document& document, const ViewTimelineOptions& options = {});
     /**
      * The `subject` property of `ViewTimeline`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html#subject
      * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
      */
     std::optional<Element> subject() const;
@@ -14609,7 +14924,9 @@ public:
     /**
      * The `getAnimations` method of `ShadowRoot`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/cpp/reference/ShadowRoot.html
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ShadowRoot.html#getAnimations
      * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
      */
     std::vector<Animation> get_animations();

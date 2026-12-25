@@ -1,6 +1,6 @@
 ==== Element: coverage ====
 
-- **`Element`** (`dom/Element.idl`): 182 generated (148 here, 8 in `html` (`markdom`), 1 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 33 skipped:
+- **`Element`** (`dom/Element.idl`): 183 generated (148 here, 8 in `html` (`markdom`), 2 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 32 skipped:
   - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
   - `attribute onfocusin`: event handler attribute (use addEventListener) (EventHandler)
   - `attribute onfocusin`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
@@ -33,7 +33,6 @@
   - `attribute ariaFlowToElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
   - `attribute ariaLabelledByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
   - `attribute ariaOwnsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `animate(keyframes, options)`: JavaScript-only type (argument keyframes: object?)
 
 ==== Element: C ====
 
@@ -854,6 +853,11 @@ MARGEN_API margen_status margen_element_set_aria_value_text(margen_element* self
 /* Element.sequence<WebAnimation> getAnimations(optional GetAnimationsOptions options = {});
  */
 MARGEN_API margen_status margen_element_get_animations(margen_element* self, const margen_get_animations_options* options /* optional */, margen_animation_array* result);
+
+/* in margen/web_animations.h */
+/* Element.WebAnimation animate(sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {});
+ */
+MARGEN_API margen_status margen_element_animate(margen_element* self, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_animation_options* options /* optional */, margen_animation** result);
 
 /* in margen/dom.h */
 /* Element.undefined before((Node or DOMString)... nodes);
@@ -2437,9 +2441,35 @@ MARGEN_API margen_status margen_element_get_animations(margen_element* self, con
     auto& impl = fromHandle<margen_element>(self);
     WebCore::GetAnimationsOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
+    if (auto s = needsAnimations(impl.document(), "Element.getAnimations"_s))
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_animation_array>([&]() -> decltype(auto) { return impl.getAnimations(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_animate(margen_element* self, margen_keyframe_slice keyframes, const margen_f64_or_keyframe_animation_options* options, margen_animation** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_animate, self, keyframes, options, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WTF::Vector<WebCore::KeyframeEffect::HostKeyframe> v_1;
+    if (!keyframes.items && keyframes.len) return nullArgument("keyframes");
+    v_1.reserveInitialCapacity(keyframes.len);
+    for (size_t i = 0; i < keyframes.len; ++i) {
+        WebCore::KeyframeEffect::HostKeyframe v_2;
+        if (auto s = dictFromC(&keyframes.items[i], v_2)) return s;
+        v_1.append(WTF::move(v_2));
+    }
+    std::optional<WTF::Variant<double, WebCore::KeyframeAnimationOptions>> v_3;
+    if (options) { if (auto s = unionFromC(*options, v_3)) return s; }
+    if (!v_3)
+        v_3.emplace(WTF::InPlaceIndex<1>);
+    if (auto s = needsAnimations(impl.document(), "Element.animate"_s))
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_animation*>([&]() -> decltype(auto) { return WebCore::AnimationsForHosts::animate(impl, WTF::move(v_1), WTF::move(*v_3)); }, result);
 }
 
 MARGEN_API margen_status margen_element_before(margen_element* self, margen_node_or_string_slice nodes)
@@ -4503,6 +4533,21 @@ impl ElementWebAnimations for Element {
             check(ffi::margen_element_get_animations(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Animation::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_animation_array_free(result); v })
+        }
+    }
+
+}
+
+impl ElementWebAnimations for Element {
+    fn animate(&self, keyframes: &[Keyframe], options: Option<&F64orKeyframeAnimationOptions>) -> Result<Animation, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = keyframes.iter().map(|x| x.to_c(&mut arena)).collect();
+            let u2 = options.map(|u| u.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_animation>::uninit();
+            check(ffi::margen_element_animate(self.as_raw(), ffi::margen_keyframe_slice { items: s1.as_ptr(), len: s1.len() }, u2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Animation::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
     }
 

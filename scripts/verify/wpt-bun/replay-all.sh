@@ -37,7 +37,7 @@ build_replayers() {
 python3 "$here/replaygen.py" "$build"
 
 includes="-I$root/crates/margen/include -I$root/crates/margen/webapi -I$root/crates/domtree/webapi \
-  -I$root/crates/markdom/webapi -I$root/crates/cssstyle/webapi -I$root/crates/boxlayout/webapi -I$root/crates/internal/margen-abi/include \
+  -I$root/crates/markdom/webapi -I$root/crates/cssstyle/webapi -I$root/crates/boxlayout/webapi -I$root/crates/animtimeline/webapi -I$root/crates/internal/margen-abi/include \
   -I$root/bindings/c/test -I$build"
 cc=${CC:-cc}
 cxx=${CXX:-c++}
@@ -65,7 +65,8 @@ path = "$root/bindings/rust/tests/replay/main.rs"
 
 [dependencies]
 margen = { path = "$root/crates/margen" }
-serde_json = "1"
+# The exact number, not one next to it: the clock adds up the steps it was moved by.
+serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [workspace]
 END

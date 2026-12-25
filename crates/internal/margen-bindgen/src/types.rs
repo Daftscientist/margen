@@ -1,7 +1,7 @@
 //! Resolved IDL types and the reasons a type cannot be bound.
 
 use crate::groups::{Group, RUNTIME};
-use crate::idl::{ExtAttrs, Type};
+use crate::idl::{ExtAttrs, Type, Value};
 use crate::model::{Model, NameKind};
 use crate::naming;
 use std::fmt;
@@ -442,6 +442,20 @@ pub struct Field {
     pub default: Option<crate::idl::Value>,
 }
 
+impl Field {
+    /// Is leaving the member out different from giving null? The web's `timeline` of `element.animate()` is one: left out it
+    /// is the document's timeline, and null is none.
+    pub fn null_is_not_absent(&self) -> bool {
+        !self.required && self.default.is_none() && matches!(&self.ty, Ty::Nullable(x) if matches!(**x, Ty::Interface(_)))
+    }
+
+    /// Does the C struct have a `has_` member for it? A number has no value that says "left out", and a null pointer says
+    /// nothing else unless the flag is set.
+    pub fn has_flag(&self) -> bool {
+        self.null_is_not_absent() || (!self.required && self.default.is_none() && self.ty.is_plain())
+    }
+}
+
 /// The members of a dictionary that can be bound, and those that cannot (with the reason).
 pub fn dictionary_fields(m: &Model, name: &str) -> (Vec<Field>, Vec<(String, Skip)>) {
     let mut ok = Vec::new();
@@ -454,6 +468,11 @@ pub fn dictionary_fields(m: &Model, name: &str) -> (Vec<Field>, Vec<(String, Ski
             }
         }
         match resolve(m, &dm.ty, &dm.ext, true).and_then(|ty| crate::abi::supported(&ty, false).map(|_| ty)) {
+            // `(FramesPerSecond or AnimationFrameRatePreset) frameRate = "auto"`: only the number is left of the union, and
+            // the default is one of the names.
+            Ok(ty @ (Ty::Int(_) | Ty::Float { .. })) if matches!(dm.default, Some(Value::Str(_))) => {
+                skipped.push((dm.name.clone(), Skip::new(SkipKind::NotExposed, format!("the default is a string, and the C type is {ty}"))));
+            }
             Ok(ty) => ok.push(Field {
                 idl_name: dm.name.clone(),
                 c_name: naming::c_ident(&dm.name),

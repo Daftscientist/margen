@@ -19,6 +19,96 @@ done
 == AbstractRange.startOffset
 startOffset = 0
 done
+== Animation.cancel
+time = null
+done
+== Animation.commitStyles
+style = "width: 125px;"
+done
+== Animation.constructor
+time = 250
+done
+== Animation.currentTime
+currentTime = 500
+done
+== Animation.effect
+effect = AnimationEffect
+done
+== Animation.finish
+time = 1000
+done
+== Animation.id
+id = "grow"
+done
+== Animation.overallProgress
+overallProgress = 0.25
+done
+== Animation.pause
+time = 250
+done
+== Animation.pending
+pending = false
+done
+== Animation.persist
+done
+== Animation.play
+time = 350
+done
+== Animation.playState
+done
+== Animation.playbackRate
+playbackRate = 2
+done
+== Animation.rangeEnd
+rangeEnd = "normal"
+done
+== Animation.rangeStart
+rangeStart = "normal"
+done
+== Animation.replaceState
+done
+== Animation.reverse
+time = 150
+done
+== Animation.startTime
+startTime = 100
+done
+== Animation.timeline
+timeline = AnimationTimeline
+done
+== Animation.updatePlaybackRate
+time = 450
+done
+== AnimationEvent.animation
+value = null
+done
+== AnimationEvent.animationName
+animationName = ""
+done
+== AnimationEvent.constructor
+event = AnimationEvent
+done
+== AnimationEvent.elapsedTime
+elapsedTime = 0
+done
+== AnimationEvent.pseudoElement
+pseudoElement = ""
+done
+== AnimationPlaybackEvent.constructor
+event = AnimationPlaybackEvent
+done
+== AnimationPlaybackEvent.currentTime
+currentTime = null
+done
+== AnimationPlaybackEvent.timelineTime
+timelineTime = null
+done
+== AnimationTimeline.currentTime
+currentTime = 0
+done
+== AnimationTimeline.duration
+duration = null
+done
 == Attr.localName
 localName = "title"
 done
@@ -39,6 +129,9 @@ specified = true
 done
 == Attr.value
 value = "A card"
+done
+== CSSAnimation.animationName
+animationName = "roll"
 done
 == CSSConditionRule.conditionText
 conditionText = "(min-width: 600px)"
@@ -272,6 +365,9 @@ count = 1
 done
 == CSSStyleSheet.rules
 rules = CSSRuleList
+done
+== CSSTransition.transitionProperty
+transitionProperty = "opacity"
 done
 == CSSViewTransitionRule.navigation
 navigation = "auto"
@@ -801,6 +897,9 @@ done
 == Document.forms
 forms = HTMLCollection
 done
+== Document.getAnimations
+animations = 1 item
+done
 == Document.getElementById
 name = "UL"
 done
@@ -868,6 +967,9 @@ done
 == Document.styleSheets
 sheets = StyleSheetList
 done
+== Document.timeline
+timeline = DocumentTimeline
+done
 == Document.title
 title = "Fruit stand"
 done
@@ -921,6 +1023,9 @@ count = 1
 done
 == DocumentFragment.replaceChildren
 text = "Fresh"
+done
+== DocumentTimeline.constructor
+time = 0
 done
 == DocumentType.after
 done
@@ -1076,6 +1181,9 @@ done
 ! Element.currentCSSZoom is disabled by a runtime setting
 == Element.firstElementChild
 first = <p>
+done
+== Element.getAnimations
+animations = 1 item
 done
 == Element.getAttribute
 href = "/lemons?ripe=yes#top"
@@ -2765,6 +2873,19 @@ done
 == HTMLUListElement.type
 type = ""
 done
+== KeyframeEffect.composite
+done
+== KeyframeEffect.getKeyframes
+result = 2 items
+done
+== KeyframeEffect.iterationComposite
+done
+== KeyframeEffect.pseudoElement
+pseudoElement = null
+done
+== KeyframeEffect.target
+target = <div>
+done
 == MediaList.appendMedium
 text = "(min-width: 600px), print"
 done
@@ -3033,6 +3154,14 @@ done
 == Range.toString
 result = "LemonOrangePlum"
 done
+== ScrollTimeline.axis
+done
+== ScrollTimeline.constructor
+clock = ScrollTimeline
+done
+== ScrollTimeline.source
+source = <html>
+done
 == ShadowRoot.activeElement
 activeElement = null
 done
@@ -3045,7 +3174,10 @@ done
 == ShadowRoot.elementFromPoint
 ! ShadowRoot.elementFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
 == ShadowRoot.elementsFromPoint
-! ShadowRoot.elementsFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+! ShadowRoot.elementsFromPoint is not supported yet: the Layout engine does not find what is at a point
+== ShadowRoot.getAnimations
+result = 0 items
+done
 == ShadowRoot.getHTML
 result = "<slot name=\"label\"></slot>"
 done
@@ -3130,6 +3262,21 @@ done
 == ToggleEvent.source
 source = null
 done
+== TransitionEvent.animation
+value = null
+done
+== TransitionEvent.constructor
+event = TransitionEvent
+done
+== TransitionEvent.elapsedTime
+elapsedTime = 0
+done
+== TransitionEvent.propertyName
+propertyName = ""
+done
+== TransitionEvent.pseudoElement
+pseudoElement = ""
+done
 == TreeWalker.currentNode
 currentNode = <ul>
 done
@@ -3192,6 +3339,15 @@ valid = true
 done
 == ValidityState.valueMissing
 valueMissing = false
+done
+== ViewTimeline.constructor
+clock = ViewTimeline
+done
+== ViewTimeline.subject
+subject = null
+done
+== Window.advance
+margin = "50px"
 done
 == Window.devicePixelRatio
 ratio = 1
@@ -3316,4 +3472,22 @@ right = 110
 done
 == DOMRectReadOnly.fromRect
 right = 110
+done
+== Element.animate
+width = "150px"
+done
+== KeyframeEffect.constructor
+width = "150px"
+done
+== KeyframeEffect.setKeyframes
+width = "10px"
+done
+== AnimationEffect.getTiming
+duration = 1000
+done
+== AnimationEffect.getComputedTiming
+progress = 0.25
+done
+== AnimationEffect.updateTiming
+progress = 0.5
 done

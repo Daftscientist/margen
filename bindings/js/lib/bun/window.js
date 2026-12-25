@@ -24,6 +24,7 @@ const { WINDOW_INIT } = require('./layout');
 const { Document, Element, CSSStyleDeclaration } = require('./web');
 const { Engine, engineValues } = require('../engines');
 const { errorFor } = require('../errors');
+const animations = require('./animations');
 
 /** The functions of margen/window.h, which is written by hand rather than generated. */
 const _c = rt.library({
@@ -36,6 +37,7 @@ const _c = rt.library({
   margen_window_device_pixel_ratio: ['f64', 'ptr'],
   margen_window_has_engine: ['bool', 'ptr', 'i32'],
   margen_window_get_computed_style: ['status', 'ptr', 'ptr', 'str', 'ptr'],
+  margen_window_advance: ['status', 'ptr', 'f64'],
 });
 
 /** Releases the window of a wrapper that was collected without being closed. */
@@ -83,6 +85,7 @@ class Window {
     this.#address = rt.out.ptr();
     collected.register(this, this.#address, this);
     rt.noteWindow(this);
+    animations.attach(this);
   }
 
   get #live() {
@@ -143,6 +146,24 @@ class Window {
     rt.need(arguments, 1);
     rt.check(_c.margen_window_get_computed_style(this.#live, rt.handle(element, Element), rt.nullableStr(pseudoElement), rt.out.address));
     return rt.wrap(rt.out.ptr(), CSSStyleDeclaration);
+  }
+
+  /**
+   * Moves the window's clock forward and runs the animations to that time: `document.timeline.currentTime` is the new time,
+   * computed styles are those of that time, and the events of the animations that started or ended are dispatched. Needs the
+   * `Animations` engine.
+   *
+   * The clock starts at 0 and only this moves it, so the same calls give the same values. One call is one frame, however
+   * long: use `advance(1000 / 60)` in a loop to see each frame of a 60 Hz screen. `advance(0)` applies what the program did
+   * since the last call without moving the time.
+   */
+  advance(milliseconds) {
+    rt.need(arguments, 1);
+    try {
+      rt.check(_c.margen_window_advance(this.#live, Number(milliseconds)));
+    } finally {
+      animations.advanced(this);
+    }
   }
 }
 

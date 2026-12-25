@@ -44,7 +44,10 @@ Extensions-to-Event-Interface.html	2/17	1U-94y_2
 	F	composedPath() must retu…n dispatched~e5lB
 	F	composedPath() must retu…r dispatched~Uvq2
 HTMLSlotElement-interface.html	18/18	01Pi0QaQ0fra1q4M358642qD4oGQ5d1QB7P4C-WUJbL2POSaUATzX0B3ZbBD_geRoGVmz4MD
-HighlightRegistry-highlightsFromPoint.html	0/4	Io6bTWY3mAMlsjgN
+HighlightRegistry-highlightsFromPoint.html	1/4	mAMl
+	F	CSS.highlights.highlight…ghts' ranges~TWY3
+	F	CSS.highlights.highlight…right order.~Io6b
+	F	CSS.highlights.highlight…t correctly.~sjgN
 MouseEvent-prototype-offsetX-offsetY.html	0/3	VmTbb_XGmIXh
 Node-prototype-cloneNode.html	4/4	CGVuFN3ugXkCtEoX
 Range-prototype-insertNode.html	1/1	PNAj
@@ -434,7 +437,6 @@ focus-navigation/reading-flow/grid-order-with-slots.html	0/7	5L8wF60JLKqrh15iow_
 focus-navigation/reading-flow/grid-order.html	0/4	96DhAFNeK9Tgljp7
 focus-navigation/reading-flow/grid-rows.html	0/1	cpoj
 focus-navigation/reading-flow/normal.html	0/2	6MF_ZeES
-focus-navigation/reading-flow/simplified-layout.html	0/1	ASNh
 focus-navigation/reading-flow/source-order-invalid.html	0/1	aLhF
 focus-navigation/reading-flow/source-order-valid.html	0/5	7OwkGMm-X8gLdGGetVgE
 focus-navigation/tentative/focus-navigation-scroller-delegatesFocus.html	1/1	hD7j
@@ -484,8 +486,7 @@ form-control-form-attribute.html	3/3	92SaITlfj_Ex
 getElementById-dynamic-001.html	1/1	ZVBr
 getElementById-dynamic-002.html	1/1	aT9o
 host-with-namespace.xhtml	2/2	FGoiHrPw
-imperative-slot-api-cross-shadow-root.html	1/2	PwYc
-	F	HTMLSlotElement.assign d… shadow root~lOaR
+imperative-slot-api-cross-shadow-root.html	0/2	PwYclOaR
 imperative-slot-api-disconnected.html	0/1	vund
 imperative-slot-api-slotchange.html	3/14	DiHaOAG3ZZaY
 	T	
@@ -509,7 +510,7 @@ leaktests/get-elements.html	5/5	32ro7qJlIcrmXiUDmbfS
 leaktests/html-collection.html	8/9	31xP7ak9EATsGxStH_yiaSDOkmOZxfM0
 	F	document.all should not …shadow nodes~-MMl
 leaktests/window-frames.html	0/1	HLdA
-manual-slot-assignment-with-details.html	1/1	apux
+manual-slot-assignment-with-details.html	0/1	apux
 offsetParent-across-shadow-boundaries.html	0/22	2v2_6UY48rKGBoYbDsTMEP04EeMzF0Y3Iy6CKg5aL_mMMzZaRrDMSzHdWOBN_pQ9af98fSWjl2C4urNLvbltxFiY
 offsetTop-offsetLeft-across-shadow-boundaries.html	0/3	93Y5Rnv-s0dw
 pointer-event-retargeting-leak.https.html	0/8	4hlQ521mI4RHKR7TgcWdsYG-uFbyywEC
@@ -765,7 +766,7 @@ reference-target/tentative/shadowrootreferencetarget-idl-reflection.html	1/5	Vm-
 	F	Setting shadowRootRefere…nt attribute~_zsU
 	F	shadowRootReferenceTarge…nt attribute~sqoH
 	F	shadowRootReferenceTarge…te is absent~M-SV
-scroll-restore-shadow.html	1/1	ybOf
+scroll-restore-shadow.html	0/1	ybOf
 scroll-to-the-fragment-in-shadow-tree.html	0/10	4OjXQHhdRXldV2hiaAxaaoXdhsCNn1igqqzKxIrC
 shadow-root-clonable.html	6/6	9cF5LW9pN4xRQXC9SbQ0en-z
 slot-reconciliation-at-node-removal.html	1/1	hxGu

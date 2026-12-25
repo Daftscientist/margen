@@ -19,6 +19,96 @@ done
 == AbstractRange.startOffset
 start_offset = 0
 done
+== Animation.cancel
+time = std::nullopt
+done
+== Animation.commitStyles
+style = "width: 125px;"
+done
+== Animation.constructor
+time = 250
+done
+== Animation.currentTime
+current_time = 500
+done
+== Animation.effect
+effect = AnimationEffect
+done
+== Animation.finish
+time = 1000
+done
+== Animation.id
+id = "grow"
+done
+== Animation.overallProgress
+overall_progress = 0.25
+done
+== Animation.pause
+time = 250
+done
+== Animation.pending
+pending = false
+done
+== Animation.persist
+done
+== Animation.play
+time = 350
+done
+== Animation.playState
+done
+== Animation.playbackRate
+playback_rate = 2
+done
+== Animation.rangeEnd
+range_end = "normal"
+done
+== Animation.rangeStart
+range_start = "normal"
+done
+== Animation.replaceState
+done
+== Animation.reverse
+time = 150
+done
+== Animation.startTime
+start_time = 100
+done
+== Animation.timeline
+timeline = AnimationTimeline
+done
+== Animation.updatePlaybackRate
+time = 450
+done
+== AnimationEvent.animation
+value = std::nullopt
+done
+== AnimationEvent.animationName
+animation_name = ""
+done
+== AnimationEvent.constructor
+event = AnimationEvent
+done
+== AnimationEvent.elapsedTime
+elapsed_time = 0
+done
+== AnimationEvent.pseudoElement
+pseudo_element = ""
+done
+== AnimationPlaybackEvent.constructor
+event = AnimationPlaybackEvent
+done
+== AnimationPlaybackEvent.currentTime
+current_time = std::nullopt
+done
+== AnimationPlaybackEvent.timelineTime
+timeline_time = std::nullopt
+done
+== AnimationTimeline.currentTime
+current_time = 0
+done
+== AnimationTimeline.duration
+duration = std::nullopt
+done
 == Attr.localName
 local_name = "title"
 done
@@ -39,6 +129,9 @@ specified = true
 done
 == Attr.value
 value = "A card"
+done
+== CSSAnimation.animationName
+animation_name = "roll"
 done
 == CSSConditionRule.conditionText
 condition_text = "(min-width: 600px)"
@@ -272,6 +365,9 @@ count = 1
 done
 == CSSStyleSheet.rules
 rules = CSSRuleList
+done
+== CSSTransition.transitionProperty
+transition_property = "opacity"
 done
 == CSSViewTransitionRule.navigation
 navigation = "auto"
@@ -801,6 +897,9 @@ done
 == Document.forms
 forms = HTMLCollection
 done
+== Document.getAnimations
+animations = 1 item
+done
 == Document.getElementById
 name = "UL"
 done
@@ -868,6 +967,9 @@ done
 == Document.styleSheets
 sheets = StyleSheetList
 done
+== Document.timeline
+timeline = DocumentTimeline
+done
 == Document.title
 title = "Fruit stand"
 done
@@ -921,6 +1023,9 @@ count = 1
 done
 == DocumentFragment.replaceChildren
 text = "Fresh"
+done
+== DocumentTimeline.constructor
+time = 0
 done
 == DocumentType.after
 done
@@ -1076,6 +1181,9 @@ done
 ! NotSupportedError: Element.currentCSSZoom is disabled by a runtime setting
 == Element.firstElementChild
 first = <p>
+done
+== Element.getAnimations
+animations = 1 item
 done
 == Element.getAttribute
 href = "/lemons?ripe=yes#top"
@@ -2765,6 +2873,19 @@ done
 == HTMLUListElement.type
 type = ""
 done
+== KeyframeEffect.composite
+done
+== KeyframeEffect.getKeyframes
+result = 2 items
+done
+== KeyframeEffect.iterationComposite
+done
+== KeyframeEffect.pseudoElement
+pseudo_element = std::nullopt
+done
+== KeyframeEffect.target
+target = <div>
+done
 == MediaList.appendMedium
 text = "(min-width: 600px), print"
 done
@@ -3033,6 +3154,14 @@ done
 == Range.toString
 result = "LemonOrangePlum"
 done
+== ScrollTimeline.axis
+done
+== ScrollTimeline.constructor
+clock = ScrollTimeline
+done
+== ScrollTimeline.source
+source = <html>
+done
 == ShadowRoot.activeElement
 active_element = std::nullopt
 done
@@ -3045,7 +3174,10 @@ done
 == ShadowRoot.elementFromPoint
 ! NotSupportedError: ShadowRoot.elementFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
 == ShadowRoot.elementsFromPoint
-! NotSupportedError: ShadowRoot.elementsFromPoint needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+! NotSupportedError: ShadowRoot.elementsFromPoint is not supported yet: the Layout engine does not find what is at a point
+== ShadowRoot.getAnimations
+result = 0 items
+done
 == ShadowRoot.getHTML
 result = "<slot name=\"label\"></slot>"
 done
@@ -3130,6 +3262,21 @@ done
 == ToggleEvent.source
 source = std::nullopt
 done
+== TransitionEvent.animation
+value = std::nullopt
+done
+== TransitionEvent.constructor
+event = TransitionEvent
+done
+== TransitionEvent.elapsedTime
+elapsed_time = 0
+done
+== TransitionEvent.propertyName
+property_name = ""
+done
+== TransitionEvent.pseudoElement
+pseudo_element = ""
+done
 == TreeWalker.currentNode
 current_node = <ul>
 done
@@ -3192,6 +3339,15 @@ valid = true
 done
 == ValidityState.valueMissing
 value_missing = false
+done
+== ViewTimeline.constructor
+clock = ViewTimeline
+done
+== ViewTimeline.subject
+subject = std::nullopt
+done
+== Window.advance
+margin = "50px"
 done
 == Window.devicePixelRatio
 ratio = 1
@@ -3315,4 +3471,22 @@ right = 110
 done
 == DOMRectReadOnly.fromRect
 right = 110
+done
+== Element.animate
+width = "150px"
+done
+== KeyframeEffect.constructor
+width = "150px"
+done
+== KeyframeEffect.setKeyframes
+width = "10px"
+done
+== AnimationEffect.getTiming
+iterations = 1
+done
+== AnimationEffect.getComputedTiming
+progress = 0.25
+done
+== AnimationEffect.updateTiming
+progress = 0.5
 done

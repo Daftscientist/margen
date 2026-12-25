@@ -12,15 +12,16 @@ chrome-486467574.html	1/1	jjyI
 events-on-after-before-marker.tentative.html	0/4	B_H_DNGzDRTZRyC5
 events-on-pseudo-element-shadow-dom.html	0/6	7reP8fVEIGcEL19BkTMupyJ5
 file-selector-button-inherit.html	1/1	SIYW
-first-letter-allowed-properties.html	40/45	1Bx_1YbU2RGx2z3B32X44ne-5U1b9vBIC--tCJoRGT01Gh0GH81vHycRM40aMIesMOurP2coQ_aYRjebUDbmWm9FXiEWaiTUdykEhdWvjMmijphcmd1wnpXOnpwkovRupb7ypdMqqZvcuuIIxa82xo6Iz73Kze7r
+first-letter-allowed-properties.html	41/45	1Bx_1YbU2RGx2z3B32X44ne-5U1b9vBIC--tCJoRGT01Gh0GH81vHycRLbfOM40aMIesMOurP2coQ_aYRjebUDbmWm9FXiEWaiTUdykEhdWvjMmijphcmd1wnpXOnpwkovRupb7ypdMqqZvcuuIIxa82xo6Iz73Kze7r
 	F	position should not be a…do elements.~NpGk
-	F	textJustify should be ap…do elements.~LbfO
 	F	transform should not be …do elements.~XDe2
 	F	transition should not be…do elements.~-Pyi
 	F	wordBreak should not be …do elements.~Aqrd
-first-letter-animate.html	0/3	2IL-enECjs3s
+first-letter-animate.html	1/3	enEC
+	F	'color' + 'transform' animation
+	F	'transform' animation
 first-letter-punctuation-and-space.html	0/43	-mMW-qtp0CAT1MM85SEH6MV88R758gQ68sLH9GrmAxmYBSj_DKCaDd7BEMpwFkMkHWxdMKxCRKI_SS8MVXhvVr0saO90alv7bZytc-mCdJVAgcCKhAMphU3ikedpkgdmlfNHltRMmIAYnZpiovxHsLTytaO7w4THxfoRzGhdzrt0
-first-line-allowed-properties.html	55/139	1GYe2elo6ZRf70WR8p6bBBjtDBLZDdbmJr9IJtmLJubdKPfhKTJRO-adOehmOnPjP47lSX1KSyw6VCoAXavSXmwHYb_oZ2tp_grNaS8janwlbKHfc0kIciDxdxXye8cFjJx7lgK4lj-0lm1Ym4bRm5mwmXthmaKBnHTvncRTno7ApavZqOCuqg56qnBrtew5tg7SuVKVvzW3xl3SyIxLyTIqyo4H
+first-line-allowed-properties.html	56/139	1GYe2elo6ZRf70WR8p6bBBjtCRqXDBLZDdbmJr9IJtmLJubdKPfhKTJRO-adOehmOnPjP47lSX1KSyw6VCoAXavSXmwHYb_oZ2tp_grNaS8janwlbKHfc0kIciDxdxXye8cFjJx7lgK4lj-0lm1Ym4bRm5mwmXthmaKBnHTvncRTno7ApavZqOCuqg56qnBrtew5tg7SuVKVvzW3xl3SyIxLyTIqyo4H
 	F	animationComposition sho…isplay:flex)~v0pe
 	F	animationComposition sho…play:inline)~2ZqD
 	F	animationDelay should be…isplay:flex)~f3ev
@@ -91,7 +92,6 @@ first-line-allowed-properties.html	55/139	1GYe2elo6ZRf70WR8p6bBBjtDBLZDdbmJr9IJt
 	F	textDecoration should be…play:inline)~KuZR
 	F	textJustify should be ap…isplay:flex)~4nPk
 	F	textJustify should be ap…play:inline)~Wz0Z
-	F	textJustify should be ap…splay:block)~CRqX
 	F	textShadow should be app…isplay:flex)~-BMf
 	F	textShadow should be app…play:inline)~eLGV
 	F	textTransform should be …isplay:flex)~KDnG
@@ -105,7 +105,9 @@ first-line-allowed-properties.html	55/139	1GYe2elo6ZRf70WR8p6bBBjtDBLZDdbmJr9IJt
 	F	wordBreak should not be …splay:block)~oiDW
 	F	wordSpacing should be ap…isplay:flex)~6rYJ
 	F	wordSpacing should be ap…play:inline)~H9V2
-first-line-animate.html	0/3	2IL-enECjs3s
+first-line-animate.html	1/3	enEC
+	F	'color' + 'transform' animation
+	F	'transform' animation
 first-line-first-letter-insert-crash.html	1/1	aRcR
 highlight-cascade/highlight-cascade-010.html	1/1	DRjK
 highlight-cascade/highlight-cascade-currentcolor-color-mix.html	1/2	eeBQ
@@ -130,7 +132,7 @@ hit-testing-active-pseudo-layout-on-mouseup.html	0/1	N2er
 hover-on-pseudo-elements.tentative.html	0/1	u4ym
 input-element-pseudo-open-click.optional.html	0/7	-g500RSBMKr7RpDAU2Arn5B5uAND
 input-element-pseudo-open.optional.html	0/7	-g500RSBMKr7RpDAU2Arn5B5uAND
-marker-animate.html	0/3	enECmGlrnMOZ
+marker-animate.html	3/3	enECmGlrnMOZ
 marker-computed-content.html	10/10	1B0i5JR4771MEbC9LmMqYvukZo4gi0WMlyXbwBx1
 marker-computed-size.html	2/8	-ugrbpeT
 	F	::marker with custom image contents
@@ -145,7 +147,11 @@ marker-display-computed.html	4/8	0bYg2jDDIFlKPppP
 	F	Computed 'display' for o…iant content~nz2n
 	F	Computed 'display' for o…iant default~RQcM
 	F	Computed 'display' for o…riant string~5c59
-marker-intrinsic-contribution-001.html	0/8	LJ5bYmeQ_bFmhklXs3hGsSvxwvIJyYGm
+marker-intrinsic-contribution-001.html	4/8	YmeQhklXsSvxyYGm
+	F	Intrinsic contribution o…cimal marker~s3hG
+	F	Intrinsic contribution o…ntent marker~_bFm
+	F	Intrinsic contribution o…tring marker~LJ5b
+	F	Intrinsic contribution o…ymbol marker~wvIJ
 marker-reverted-styles.html	8/8	E5msG3IhO0kcZj7Lc3MdnQn3qOIHzBBY
 marker-variable-computed-style.html	2/2	6mHVdzlX
 parsing/highlight-pseudos-search-text.tentative.html	27/39	1Lqc24kf2kGX5nCA7OBuAHOJAwQ-Fr7VGYVZK2SWLwgTMaOMNKV-NikKPag4T4GUZZZ8aj7xcyxhdiu5iQ6Njjx1mUU1oXQzsd4cuxYMy9mM
@@ -162,59 +168,59 @@ parsing/highlight-pseudos-search-text.tentative.html	27/39	1Lqc24kf2kGX5nCA7OBuA
 	F	"div ::search-text:curre…lid selector~WYsq
 	F	"div ::search-text:not(:…lid selector~vuSR
 parsing/highlight-pseudos.html	40/40	-2yj-DPD01Ik0gug4ZNL5POr5TMa7cU-8-qp89TPA7M5AJ4WAaEnBKdiBpXQCsCbEnl2Kc1XN4K3N68bNACjNvzHP725QgdDQz-5ReIC_VtZao-9bFFOcIj3c_FZdbwbinA-jqE3k3VfoYwsr9E_xgS0xxv-xzlV
-parsing/marker-supported-properties-in-animation.html	46/98	-Qje0G6E0OdW1ee71pyR24MF5fbB7_ET83_f9PIe9s-EA9f9KYkBLEhMNJWnRyYZSyU6UGc9XgDiZItbZaOiZugN_euOaMHeacZwbakIbjiObx3rcwVveRYHeSM3ekPif5rKfGQvhnSsiLqsijC_m0gbmH-enCVzorSypzDRqL9Du1WQwnoSzCmZ
-	F	Animation of color in ::marker
-	F	Animation of content in ::marker
-	F	Animation of cursor in ::marker
-	F	Animation of font in ::marker
-	F	Animation of font-family in ::marker
-	F	Animation of font-featur… in ::marker~u6z1
-	F	Animation of font-kerning in ::marker
-	F	Animation of font-size in ::marker
-	F	Animation of font-size-adjust in ::marker
-	F	Animation of font-stretch in ::marker
-	F	Animation of font-style in ::marker
-	F	Animation of font-synthesis in ::marker
-	F	Animation of font-synthe… in ::marker~T1Fm
-	F	Animation of font-synthe… in ::marker~l47f
-	F	Animation of font-synthe… in ::marker~ptGx
-	F	Animation of font-variant in ::marker
-	F	Animation of font-variant-caps in ::marker
-	F	Animation of font-varian… in ::marker~5_kf
-	F	Animation of font-varian… in ::marker~75jX
-	F	Animation of font-varian… in ::marker~C1EQ
-	F	Animation of font-varian… in ::marker~pPBH
-	F	Animation of font-weight in ::marker
-	F	Animation of hyphens in ::marker
-	F	Animation of letter-spacing in ::marker
-	F	Animation of line-break in ::marker
-	F	Animation of line-height in ::marker
-	F	Animation of overflow-wrap in ::marker
-	F	Animation of quotes in ::marker
-	F	Animation of tab-size in ::marker
-	F	Animation of text-decora… in ::marker~hQRr
-	F	Animation of text-emphasis in ::marker
-	F	Animation of text-emphas… in ::marker~A22h
-	F	Animation of text-emphas… in ::marker~nCQC
-	F	Animation of text-emphas… in ::marker~snXQ
-	F	Animation of text-shadow in ::marker
-	F	Animation of text-transform in ::marker
-	F	Animation of white-space in ::marker
-	F	Animation of word-break in ::marker
-	F	Animation of word-spacing in ::marker
-	F	Transition of color in ::marker
-	F	Transition of font in ::marker
-	F	Transition of font-size in ::marker
-	F	Transition of font-size-adjust in ::marker
-	F	Transition of font-stretch in ::marker
-	F	Transition of font-weight in ::marker
-	F	Transition of letter-spacing in ::marker
-	F	Transition of line-height in ::marker
-	F	Transition of tab-size in ::marker
-	F	Transition of text-emphasis in ::marker
-	F	Transition of text-empha… in ::marker~E6O-
-	F	Transition of text-shadow in ::marker
-	F	Transition of word-spacing in ::marker
+parsing/marker-supported-properties-in-animation.html	98/98	
+	+	-Qje
+	+	0G6EOdWitX
+	+	12ICee7pyR
+	+	24MFM6k
+	+	31_-
+	+	4QDa
+	+	5_kfcCJfbB
+	+	75jXT2l_ET
+	+	83_f
+	+	9MqOPIes-E
+	+	A22h9f9
+	+	C1EQ
+	+	DiTZ
+	+	E6O-
+	+	II0cUJ-
+	+	J5Z7
+	+	KYkB
+	+	LEhMu80
+	+	MZzt
+	+	NJWn
+	+	OAlT
+	+	Q7nd
+	+	RwPcyYZ
+	+	SEPMyU6
+	+	T1FmCvk
+	+	UGc9MlC
+	+	XI-NgDi
+	+	YDkb
+	+	ZItbaOiezdugN
+	+	_31CeuO
+	+	aMHecZw
+	+	bakIjiOx3r
+	+	cwVvyB1
+	+	dOlD
+	+	eRYHSM3kPi
+	+	f5rKGQv
+	+	hQRrnSszNX
+	+	iLqsjC_
+	+	jPqL
+	+	l47f
+	+	m0gbGvUH-emDV
+	+	nCQCCVz
+	+	oP5XrSyyqB
+	+	pPBHkxWtGxzDR
+	+	qL9DjEp
+	+	r61iRQE
+	+	snXQ
+	+	u1WQ6z1
+	+	vCCP
+	+	wnoS
+	+	x0uU
+	+	zCmZqFZ
 parsing/marker-supported-properties.html	68/68	
 	+	-QXA
 	+	0gme

@@ -43,7 +43,7 @@ under_asan() {
 rust_tests() {
   MARGEN_CONFORMANCE_REPORT="$OUT/reports/rust.txt" cargo test --release -j "$jobs" -p margen \
     && echo "== again, the C++ under AddressSanitizer" \
-    && under_asan -p margen --test semantics --test threads --test conformance --test window --test geometry --test layout_updates \
+    && under_asan -p margen --test semantics --test threads --test conformance --test window --test geometry --test layout_updates --test animations --test web_animations \
     && under_asan -p margen-abi --test hand_over
 }
 

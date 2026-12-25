@@ -32,7 +32,9 @@ fetch() {
 build() {
   sccache --start-server >/dev/null 2>&1
   cargo build --release -j "$(nproc)" -p margen && ls -la target/release/libmargen.so
+  local rc=$?
   sccache --show-stats | head -12
+  return $rc
 }
 
 replayers() { CC=clang-20 CXX=clang++-20 sh scripts/verify/wpt-bun/replay-all.sh --build "$library"; }

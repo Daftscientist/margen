@@ -117,7 +117,7 @@ card.class_list.add("card", "wide")
 print(window.inner_width, card.get_attribute("class"))     # 800 card wide
 ```
 
-The wheel carries the engine and the system libraries it needs, so nothing else has to be installed. It is built for Linux x86-64 (`manylinux_2_38`), for Python 3.9 and newer; `pip` on another platform finds no wheel and fails rather than compiling. Set `MARGEN_LIBRARY` to use a library you built yourself. The package has the whole web API, as the other four languages do ([Python README](../bindings/python/README.md)).
+The wheel carries the engine and the system libraries it needs, so nothing else has to be installed. It is built for Linux x86-64 (`manylinux_2_38`), for Python 3.9 and newer; `pip` on another platform finds no wheel and fails rather than compiling. Set `MARGEN_LIBRARY` to use a library you built yourself. On Python 3.10 and newer it also carries a compiled module that makes the most used calls fast. The package has the whole web API, as the other four languages do ([Python README](../bindings/python/README.md)).
 
 ## Bun
 

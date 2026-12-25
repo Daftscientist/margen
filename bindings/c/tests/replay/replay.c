@@ -6,9 +6,11 @@
  * web API calls a WPT page made when it ran under Bun. scripts/verify/wpt-bun/replay.py sends one step per line on
  * standard input, as JSON, and reads one answer per line from standard output:
  *
- *   {"op":"window","html":..,"url":..,"type":..,"width":..,"height":..,"style":true}   a window; answers its document
+ *   {"op":"window","html":..,"url":..,"type":..,"width":..,"height":..,"style":true,"layout":true,"animations":true}
+ *                                                       a window with these engines; answers its document
  *   {"op":"call","fn":"margen_element_set_attribute","args":[{"o":3},"id","x"]}          a call, arguments in C order
  *   {"op":"computed_style","args":[{"o":4},null]}       margen_window_get_computed_style on the window
+ *   {"op":"advance","ms":16.5}                          margen_window_advance: moves the window's clock
  *   {"op":"listener","cb":7} / {"op":"filter","cb":8}    an EventListener or NodeFilter that reports its calls
  *   {"op":"deliver","cb":9,"records":[{"o":5}],"observer":{"o":4}}
  *                                                       a MutationObserver's records: calls its callback (see deliver)
@@ -332,14 +334,20 @@ static void run(const json* step)
         init.content_type = rp_str(json_get(step, "type"));
         init.width = (uint32_t)rp_int(json_get(step, "width"));
         init.height = (uint32_t)rp_int(json_get(step, "height"));
-        margen_engine style = MARGEN_ENGINE_STYLE;
-        if (rp_bool(json_get(step, "style"))) { init.engines = &style; init.engine_count = 1; }
+        margen_engine engines[3];
+        if (rp_bool(json_get(step, "style"))) engines[init.engine_count++] = MARGEN_ENGINE_STYLE;
+        if (rp_bool(json_get(step, "layout"))) engines[init.engine_count++] = MARGEN_ENGINE_LAYOUT;
+        if (rp_bool(json_get(step, "animations"))) engines[init.engine_count++] = MARGEN_ENGINE_ANIMATIONS;
+        init.engines = engines;
         if (margen_window_new(&init, &window) != 0) { rp_error(); return; }
         rp_put_obj(margen_window_document(window));
     } else if (!strcmp(op, "computed_style")) {
         margen_css_style_declaration* style = NULL;
         if (margen_window_get_computed_style(window, (margen_element*)rp_obj(&args->items[0]), rp_str(&args->items[1]), &style) != 0) { rp_error(); return; }
         rp_put_obj(style);
+    } else if (!strcmp(op, "advance")) {
+        if (margen_window_advance(window, rp_num(json_get(step, "ms"))) != 0) { rp_error(); return; }
+        rp_put_raw("null");
     } else if (!strcmp(op, "listener")) {
         rp_put_obj(margen_event_listener_new(on_event, (void*)(intptr_t)rp_int(json_get(step, "cb")), NULL));
     } else if (!strcmp(op, "filter")) {

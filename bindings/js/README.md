@@ -5,7 +5,7 @@ The web platform's own APIs (`Document`, `Element`, `CSSStyleSheet`, `Event` and
 | | Bun | Node |
 |---|---|---|
 | How it reaches the library | `bun:ffi` calls the C functions directly | a Node-API addon (written in C) calls them |
-| What it has | **the whole web API**, some 1,630 functions of 149 interfaces, with `getComputedStyle` and the geometry of elements | the `Window` and about 20 members of the DOM |
+| What it has | **the whole web API**, some 1,700 functions of 161 interfaces, with `getComputedStyle`, the geometry of elements and animations | the `Window` and about 20 members of the DOM |
 | Anything to compile | **no** | the addon, once (`build.sh` or `node-gyp`) |
 | Works in a `bun build --compile` executable | **yes** | not applicable |
 | Chosen | when running under Bun | otherwise |
@@ -120,6 +120,7 @@ There is almost nothing to learn: names are the web platform's.
 - **Handles are references.** Each wrapper owns one reference to an engine object and releases it when JavaScript collects the wrapper. That happens some time after you drop the last name for it, not at once; call `global.gc()` (`node --expose-gc`) or `Bun.gc(true)` in tests that count objects.
 - **Listeners and loops.** The engine keeps a listener's function alive until the listener dies, and a listener lives while its target does. A function that reaches its own target makes a loop that neither the JavaScript collector nor the engine can see, so neither is ever freed. JavaScript gives all closures made in one function the same scope object: a listener created in a function also keeps alive every variable that *any other* closure of that function mentions. Create listeners in a small function of their own, and hold the target through a `WeakRef` inside the listener, as the tests do.
 - **Geometry (Bun).** In a window with `engines: [new Style(), new Layout()]`, elements have `getBoundingClientRect()`, `getClientRects()`, and an `HTMLElement` also `offsetTop`, `offsetWidth` and the rest. Without `Layout` they throw `NotSupportedError`, which says what to add ([docs/STUBS.md](../../docs/STUBS.md) lists what the engine cannot lay out yet).
+- **Animations (Bun).** In a window with `engines: [new Style(), new Animations()]`, CSS animations, transitions, `element.animate()` and `getAnimations()` run on a clock that `window.advance(ms)` moves; it stands still otherwise. Keyframes have the web's shapes: a list of objects, or one object of lists. `animation.ready` and `animation.finished` are promises, settled by `advance()` and by the calls that end an animation, so do not wait for `finished` before you have advanced to the end. Without `Animations` the calls throw `NotSupportedError`, which says what to add ([docs/STUBS.md](../../docs/STUBS.md#the-animations-engine-on-the-window-2026-12-24) lists what is not there yet).
 - **Exceptions in callbacks** are reported through `setCallbackErrorHandler(fn)` (default: `console.error`) and do not reach the engine; the next listener still runs, as in a browser.
 - **Callback arguments** are wrapped with a reference of their own, so you may keep an `event` after the callback returns.
 

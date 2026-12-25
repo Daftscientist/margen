@@ -41,6 +41,23 @@
 //! assert_eq!(HtmlElement::downcast(&div).unwrap().offset_top().unwrap(), 25);
 //! ```
 //!
+//! With [`Engine::Animations`] CSS animations, CSS transitions and the Web Animations API run, on a clock the program holds:
+//!
+//! ```
+//! use margen::{Engine, Window, WindowInit};
+//!
+//! let window = Window::new(WindowInit {
+//!     html: Some("<style>div { opacity: 1; transition: opacity 1s linear } .out { opacity: 0 }</style><div>Hello</div>".into()),
+//!     engines: vec![Engine::Style, Engine::Animations],
+//!     ..Default::default()
+//! })
+//! .unwrap();
+//! let div = window.document().query_selector("div").unwrap().unwrap();
+//! div.set_class_name("out").unwrap(); // the transition starts
+//! window.advance(250.0).unwrap(); // a quarter of a second later
+//! assert_eq!(window.get_computed_style(&div, None).unwrap().get_property_value("opacity").unwrap(), "0.75");
+//! ```
+//!
 //! # Threads
 //!
 //! Any thread can use anything. The engine runs on one thread of its own, the document thread, which starts with the
@@ -85,8 +102,9 @@
 //!
 //! Nothing is fetched and no script runs: style sheets, fonts and images named by URL are not loaded (inline `<style>`,
 //! `style` attributes and `data:` URLs apply), and `<script>` elements stay in the document as inert elements. The
-//! engines a window runs are the ones you list: [`Engine::Style`] for computed styles and [`Engine::Layout`] for
-//! geometry. A member that needs an engine the window does not run fails with an error that says what to add.
+//! engines a window runs are the ones you list: [`Engine::Style`] for computed styles, [`Engine::Layout`] for
+//! geometry and [`Engine::Animations`] for animations and transitions, whose time stands still until [`Window::advance`]
+//! moves it. A member that needs an engine the window does not run fails with an error that says what to add.
 
 #![no_std]
 
@@ -100,6 +118,7 @@ use margen_abi::Str;
 
 mod layout;
 
+pub use animtimeline::web::web_animations;
 pub use boxlayout::web::cssom_view;
 pub use cssstyle::web::{cssom, dom, html, runtime};
 pub use runtime::DomException;
@@ -111,7 +130,7 @@ pub mod sys {
 }
 
 /// Starts the engine thread, if it is not running yet, and sets the engine up on it: the name tables, the DOM, the HTML
-/// and XML parsers, the style engine, fonts and the layout engine. Any thread may call it, and any number of times.
+/// and XML parsers, the style engine, fonts, the layout engine and the animations engine. Any thread may call it, and any number of times.
 /// Returns false only if the engine cannot run, because a thread of the program's own took the document thread
 /// (`margen_wtf::engine::adopt`). [`Window::new`] calls it for you.
 pub fn init() -> bool {
@@ -124,6 +143,7 @@ pub fn init() -> bool {
             textshape::install();
             markdom::MARKUP_LAYER.ensure();
             cssstyle::STYLE_LAYER.ensure();
+            animtimeline::ANIMATION_LAYER.ensure();
             layout::register();
         })
     })
@@ -147,6 +167,9 @@ pub enum Engine {
     /// document holds something the engine cannot lay out (`content-visibility: auto`, for example), the geometry members
     /// fail with a `NotSupportedError` that names the element.
     Layout,
+    /// CSS animations, CSS transitions and the Web Animations API, from the `animtimeline` crate; needs [`Engine::Style`].
+    /// They run on the window's clock, which stands still until [`Window::advance`] moves it.
+    Animations,
 }
 
 impl Engine {
@@ -154,6 +177,7 @@ impl Engine {
         match self {
             Engine::Style => sys::MARGEN_ENGINE_STYLE as sys::margen_engine,
             Engine::Layout => sys::MARGEN_ENGINE_LAYOUT as sys::margen_engine,
+            Engine::Animations => sys::MARGEN_ENGINE_ANIMATIONS as sys::margen_engine,
         }
     }
 }
@@ -271,6 +295,21 @@ impl Window {
         runtime::check(unsafe { sys::margen_window_get_computed_style(self.0.as_ptr(), element.as_raw().cast(), pseudo, &mut result) })?;
         // SAFETY: a new reference on success.
         Ok(unsafe { cssom::CssStyleDeclaration::from_owned(result.cast()) }.expect("a style declaration on success"))
+    }
+
+    /// Moves the window's clock `milliseconds` forward and runs the animations to that time: the document's timeline gets the new
+    /// time, every animation and transition is updated, and their events are dispatched. A new window's clock is at 0. What
+    /// the program did since the last call (a class that starts a transition, `element.animate()`) happened at the time before
+    /// this call, so it has run for `milliseconds` when the call returns.
+    ///
+    /// One call is one frame, however long: call it with `1000.0 / 60.0` again and again to see every frame of a 60 Hz
+    /// screen. Nothing else moves the clock: no timer, no thread and no wall clock, so the same calls give the same values.
+    ///
+    /// Needs [`Engine::Animations`]. Fails for a time that is negative or not a finite number, and in a listener of an event
+    /// that `advance` dispatches.
+    pub fn advance(&self, milliseconds: f64) -> Result<(), DomException> {
+        // SAFETY: the window is live; the call is handed to the document thread when made elsewhere.
+        runtime::check(unsafe { sys::margen_window_advance(self.0.as_ptr(), milliseconds) })
     }
 
     /// Runs `f` on the document thread, with the window's document, and returns its result; waits for it when called from

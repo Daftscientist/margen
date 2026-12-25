@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any, Final, Literal, Required, TypedDict, overload
 
-from margen.animtimeline import Animation, DocumentTimeline, GetAnimationsOptions
+from margen.animtimeline import Animation, DocumentTimeline, GetAnimationsOptions, Keyframe, KeyframeAnimationOptions
 from margen.boxlayout import CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions
 from margen.cssstyle import CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, StyleSheet, StyleSheetList
 from margen.pagerun import Selection
@@ -505,8 +505,8 @@ class DOMTokenList:
         ...
 
 class Engine:
-    """One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package) or `Layout`
-    (geometry, from `margen-boxlayout`). More arrive as their crates do. You make each engine on its own and list them in
+    """One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package), `Layout`
+    (geometry, from `margen-boxlayout`) or `Animations` (time, from `margen-animtimeline`). More arrive as their crates do. You make each engine on its own and list them in
     the window's `engines`; the window checks the list and reports any engine that is missing one it builds on.
 
     An engine object is only a choice: it holds no state of its own, and the same object can be listed in many windows.
@@ -525,7 +525,7 @@ class Engine:
     """
     @property
     def name(self) -> str:
-        """The engine's name, as error messages and `engines` report it: `"Style"` or `"Layout"`.
+        """The engine's name, as error messages and `engines` report it: `"Style"`, `"Layout"` or `"Animations"`.
 
         Designed, not implemented yet.
 
@@ -2732,11 +2732,12 @@ class Window(EventTarget):
     use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
 
     A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-    or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
+    or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
+    for what moves.
 
     Designed, not implemented yet.
 
-    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
 
     Example:
     ```python
@@ -2934,20 +2935,28 @@ class Window(EventTarget):
         """
         ...
     def advance(self, ms: float) -> None:
-        """Moves the window's clock forward by `ms` milliseconds and runs everything that became due: animation frame callbacks,
-        CSS transitions and animations, and timers. Time in a window only moves when you call this, so rendering the same
-        content at the same time always gives the same result.
+        """Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+        they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
+        always give the same result.
+
+        A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
+        time.
 
         Designed, not implemented yet.
+
+        Needs the Animations engine (and Style) in the window.
 
         Raises: `ValueError` if `ms` is negative or not a finite number.
 
         Example:
         ```python
-        window.advance(16)
+        card = document.query_selector(".card")
+        style = window.get_computed_style(card)
+        window.advance(500)
+        margin = style.get_property_value("margin-left")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Window.html
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#advance
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -3832,6 +3841,8 @@ class Document(Node):
         """The document's default animation timeline. Its current time is the window's clock, which nothing
         moves yet.
 
+        Needs the Animations engine (and Style) in the window.
+
         Returns: the `DocumentTimeline`.
 
         Example:
@@ -3839,7 +3850,7 @@ class Document(Node):
         timeline = document.timeline
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#timeline
         See: https://drafts.csswg.org/web-animations-1/#dom-document-timeline
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
         """
@@ -4620,7 +4631,7 @@ class Document(Node):
         """Every animation running on elements of the document: CSS animations, CSS transitions and those started with
         `element.animate`, in the order they were made.
 
-        Needs the Style engine in the window.
+        Needs the Animations engine (and Style) in the window.
 
         Returns: a list of `Animation` objects.
 
@@ -4629,7 +4640,7 @@ class Document(Node):
         animations = document.get_animations()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Document.html
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#getAnimations
         See: https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
         """
@@ -6820,7 +6831,7 @@ class Element(Node):
         """The element's running CSS animations, CSS transitions and script animations; with `subtree` in the options, those of
         its descendants too.
 
-        Needs the Style engine in the window.
+        Needs the Animations engine (and Style) in the window.
 
         Returns: a list of `Animation` objects.
 
@@ -6829,9 +6840,30 @@ class Element(Node):
         animations = element.get_animations()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Element.html
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#getAnimations
         See: https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
         See: https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
+        """
+        ...
+    def animate(self, keyframes: Sequence[Keyframe], options: float | KeyframeAnimationOptions | None = None) -> Animation:
+        """Starts an animation of the element from keyframes and gives it back. A keyframe says which CSS properties have which
+        value at a point of the animation; the first one is the start and the last one the end, unless they say so themselves.
+        The second argument is how long it takes in milliseconds, or a set of settings such as the delay and the repeats.
+
+        It starts at the next `advance` of the window. When it has ended, the element looks as before, unless `fill` says that it
+        keeps the end.
+
+        Needs the Animations engine (and Style) in the window.
+
+        Note: a name in a keyframe that is no CSS property is ignored, as in a browser.
+
+        Returns: the `Animation`.
+
+        Raises: `TypeError` for keyframes in the wrong order, an easing that is no easing, or a time below zero.
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#animate
+        See: https://dom.spec.whatwg.org/#dom-animatable-animate
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/animate
         """
         ...
     def before(self, *nodes: Node | str) -> None:
@@ -8092,7 +8124,9 @@ class ShadowRoot(DocumentFragment):
     def get_animations(self) -> list[Animation]:
         """The `getAnimations` method of `ShadowRoot`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html
+        Needs the Animations engine (and Style) in the window.
+
+        See: https://daftscientist.github.io/margen/python/reference/ShadowRoot.html#getAnimations
         See: https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
         """
         ...

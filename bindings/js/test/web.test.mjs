@@ -65,7 +65,9 @@ const webError = (name) => (error) => error instanceof margen.DOMException && er
 await check('every C function has a member that calls it', () => {
   const source = fs.readFileSync(fileURLToPath(new URL('../lib/bun/web.js', import.meta.url)), 'utf8');
   for (const name of Object.keys(SIGNATURES)) {
-    if (!/_(retain|release|release_later|downcast|default|new)$/.test(name)) assert.ok(source.includes(`_c.${name}`), name);
+    // The function that gives back a returned dictionary is called by the class for it, which knows the dictionary's name.
+    if (name.endsWith('_result_clear')) assert.match(source, new RegExp(`new ResultDictionary\\(.*"${name.slice(0, -'_clear'.length)}"`), name);
+    else if (!/_(retain|release|release_later|downcast|default|new)$/.test(name)) assert.ok(source.includes(`_c.${name}`), name);
   }
 });
 

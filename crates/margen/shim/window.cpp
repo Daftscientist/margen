@@ -3,16 +3,18 @@
 //
 // The Window of margen/window.h: a document made from the content and settings a program gives, with the engines it
 // asked for. The document is an ordinary WebCore document with no host (no page or frame): it is parsed by the markup
-// layer markdom registers, styled by the style layer cssstyle registers, for the environment this file gives it, and laid
-// out by the layout engine the crate's Rust side registers (src/layout.rs).
+// layer markdom registers, styled by the style layer cssstyle registers, for the environment this file gives it, laid
+// out by the layout engine the crate's Rust side registers (src/layout.rs), and animated by the animation layer animtimeline
+// registers, on the clock this file keeps.
 #include "config.h"
 
-// cssstyle's C functions take the engine's Node as their handle (margen/cssstyle.h, margen/domtree.h).
+// The C functions of cssstyle and animtimeline take the engine's Node as their handle (margen/domtree.h).
 namespace WebCore {
 class Node;
 }
 #define MARGEN_DOMTREE_HANDLE_TYPES
 typedef WebCore::Node margen_dom_node;
+#include <margen/animtimeline.h>
 #include <margen/cssstyle.h>
 
 #include <margen/margen.h>
@@ -47,6 +49,10 @@ struct margen_window {
     Ref<Document> document;
     bool style { false };
     bool layout { false };
+    bool animations { false };
+    // The window's clock, in milliseconds. Only margen_window_advance moves it.
+    double time { 0 };
+    bool isAdvancing { false };
     margen_cssstyle_environment_values environment { };
 };
 
@@ -105,6 +111,21 @@ Ref<Settings> createWindowSettings()
     settings->setInteractiveFormValidationEnabled(true);
     // In the HTML standard and in WebKit, but not on in WebKit's ports yet. Without it, popover="hint" is a manual popover.
     settings->setPopoverHintEnabled(true);
+    // The CSS features WebKit ships switched off whose parser and computed style are done, as in the whole engine
+    // (enableCompleteCSSFeatures() in webkit/Source/Margen/Engine.cpp; docs/DECISIONS.md, "CSS feature flags"). Keep the two
+    // lists the same: a style sheet has to mean the same in a window and in an engine page. One is missing here,
+    // CSSWordBreakAutoPhraseEnabled: its setter also restyles the pages that are open, so it is defined with the page's
+    // half of the settings, which is in no crate.
+    settings->setCSSRhythmicSizingEnabled(true);
+    settings->setCSSOverflowClipMarginEnabled(true);
+    settings->setCSSLineClampEnabled(true);
+    settings->setCSSFontSynthesisStyleObliqueOnlyEnabled(true);
+    settings->setCSSTextSpacingTrimEnabled(true);
+    settings->setCSSTextGroupAlignEnabled(true);
+    settings->setCSSScrollbarColorEnabled(true);
+    settings->setCSSTextJustifyEnabled(true);
+    settings->setCSSRubyDisplayTypesInAuthorStylesEnabled(true);
+    settings->setCSSCornerShapeEnabled(true);
     return settings;
 }
 
@@ -149,6 +170,7 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
 
     bool style = false;
     bool layout = false;
+    bool animations = false;
     if (values.engine_count && !values.engines)
         return margen::glue::nullArgument("engines");
     for (size_t i = 0; i < values.engine_count; ++i) {
@@ -159,12 +181,18 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
         case MARGEN_ENGINE_LAYOUT:
             layout = true;
             break;
+        case MARGEN_ENGINE_ANIMATIONS:
+            animations = true;
+            break;
         default:
             return margen::glue::typeError("engines holds a value that is not a margen_engine");
         }
     }
     if (layout && !style)
         return notSupported("Layout needs Style: add MARGEN_ENGINE_STYLE to engines"_s);
+
+    if (animations && !style)
+        return notSupported("Animations needs Style: add MARGEN_ENGINE_STYLE to engines"_s);
 
     if (!values.width || !values.height)
         return setLastError(MARGEN_RANGE_ERROR, "width and height must be at least one CSS pixel"_s);
@@ -196,6 +224,10 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     margen_cssstyle_environment_values environment { values.width, values.height, 1, static_cast<float>(values.device_pixel_ratio), colorScheme, mediaType };
     margen_cssstyle_set_environment(document.get(), &environment);
 
+    // The animation layer is part of the library, so a window without the engine turns it off before a style is computed: its
+    // CSS animations and transitions are values to read, and the members of the Web Animations API fail and say what to add.
+    margen_animtimeline_set_runs_animations(document.get(), animations);
+
     // Parsed as a browser parses a page, with no script engine: <script> elements and event handler attributes stay in
     // the tree, inert, for the program to read, and <template shadowrootmode> makes a shadow tree. Without content the
     // document stays empty, to be built with the DOM.
@@ -210,7 +242,11 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     if (layout)
         layoutEngine.opened(document.get());
 
-    *result = new margen_window { 1, document.releaseNonNull(), style, layout, environment };
+    // The first frame, at time 0: the animations the style sheets ask for start here.
+    if (animations)
+        margen_animtimeline_update(document.get(), 0);
+
+    *result = new margen_window { .references = 1, .document = document.releaseNonNull(), .style = style, .layout = layout, .animations = animations, .environment = environment };
     return MARGEN_OK;
 }
 
@@ -278,7 +314,7 @@ bool margen_window_has_engine(margen_window* self, margen_engine engine)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_window_has_engine, self, engine);
     MARGEN_ASSERT_DOCUMENT_THREAD();
-    return (engine == MARGEN_ENGINE_STYLE && self->style) || (engine == MARGEN_ENGINE_LAYOUT && self->layout);
+    return (engine == MARGEN_ENGINE_STYLE && self->style) || (engine == MARGEN_ENGINE_LAYOUT && self->layout) || (engine == MARGEN_ENGINE_ANIMATIONS && self->animations);
 }
 
 margen_status margen_window_get_computed_style(margen_window* self, margen_element* element, margen_str pseudoElement, margen_css_style_declaration** result)
@@ -305,6 +341,35 @@ margen_status margen_window_get_computed_style(margen_window* self, margen_eleme
         return MARGEN_OK;
     }
     *result = margen::glue::toHandle<margen_css_style_declaration>(CSSComputedStyleDeclaration::create(resolved.element.releaseNonNull(), resolved.identifier));
+    return MARGEN_OK;
+}
+
+margen_status margen_window_advance(margen_window* self, double milliseconds)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_advance, self, milliseconds);
+    if (!self->animations)
+        return notSupported("advance needs the Animations engine (the animtimeline crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_ANIMATIONS to the window's engines"_s);
+    if (!std::isfinite(milliseconds))
+        return margen::glue::typeError("advance: milliseconds is not a finite number");
+    if (milliseconds < 0)
+        return setLastError(MARGEN_RANGE_ERROR, "advance: the window's clock does not go back"_s);
+    if (!std::isfinite(self->time + milliseconds))
+        return setLastError(MARGEN_RANGE_ERROR, "advance: the window's clock cannot count that far"_s);
+    if (self->isAdvancing)
+        return setLastError(MARGEN_INVALID_STATE_ERR, "advance was called by a listener of an event that advance dispatches"_s);
+
+    // The listeners the step runs may release the window.
+    margen_window_retain(self);
+    self->isAdvancing = true;
+    // First a frame at the current time: what the program did since the last one happened then, so the transitions and
+    // animations it asked for start there and not at the end of this step.
+    margen_animtimeline_update(self->document.ptr(), self->time);
+    if (milliseconds) {
+        self->time += milliseconds;
+        margen_animtimeline_update(self->document.ptr(), self->time);
+    }
+    self->isAdvancing = false;
+    margen_window_release(self);
     return MARGEN_OK;
 }
 

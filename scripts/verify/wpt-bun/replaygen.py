@@ -118,9 +118,38 @@ def c_out_type(model, kind):
         if arg in NUM_C:
             return "margen_%s_array" % arg
         return [n for n, t in model.arrays.items() if capi.element_kind(model, t) == arg][0]
-    if k == "union-result":
+    if k in ("union-result", "record"):
         return arg
     raise ValueError(kind)
+
+
+def c_put_part(model, kind, var, depth=0):
+    """C statements writing C value `var` of `kind` to the answer, when it is part of a larger one: nothing is freed."""
+    k, _, arg = kind.partition(":")
+    if k == "handle":
+        return ["rp_put_obj(%s_retain(%s));" % (arg, var)]
+    if k == "string":
+        return ["rp_put_string(%s, false);" % var]
+    if k == "array":
+        i = "ijk"[depth]
+        return (["rp_put_raw(\"[\");", "for (size_t %s = 0; %s < %s.len; %s++) {" % (i, i, var, i),
+                 "    if (%s) rp_put_raw(\",\");" % i]
+                + ["    " + line for line in c_put_part(model, arg, "%s.items[%s]" % (var, i), depth + 1)]
+                + ["}", "rp_put_raw(\"]\");"])
+    if k == "record":
+        lines = []
+        for n, f in enumerate(model.records[arg]):
+            lines.append("rp_put_raw(\"%s\\\"%s\\\":\");" % ("," if n else "{", f.name))
+            lines += c_put_part(model, f.kind, "%s.%s" % (var, f.name), depth)
+        return lines + ["rp_put_raw(\"}\");"]
+    if k == "union-result":
+        lines = ["if ((int64_t)%s.tag < 0) rp_put_raw(\"null\"); else {" % var,
+                 "rp_put_raw(\"{\\\"u\\\":\"); rp_put_int((int64_t)%s.tag); rp_put_raw(\",\\\"v\\\":\");" % var,
+                 "switch ((int64_t)%s.tag) {" % var]
+        for i, f in enumerate(model.unions[arg]):
+            lines.append("case %d: %s break;" % (i, " ".join(c_put_part(model, f.kind, "%s.value.%s" % (var, f.name), depth))))
+        return lines + ["}", "rp_put_raw(\"}\");", "}"]
+    return c_put(model, kind, var)
 
 
 def c_put(model, kind, var):
@@ -145,35 +174,9 @@ def c_put(model, kind, var):
             put = "rp_put_int((int64_t)%s.value)" % var
         return ["if (%s.has_value) %s; else rp_put_raw(\"null\");" % (var, put)]
     if k == "array":
-        lines = ["rp_put_raw(\"[\");", "for (size_t i = 0; i < %s.len; i++) {" % var, "    if (i) rp_put_raw(\",\");"]
-        if arg == "string":
-            lines += ["    rp_put_string(%s.items[i], false);" % var, "}", "margen_string_array_free(%s);" % var]
-        elif arg.startswith("handle:"):
-            free = [n for n, t in model.arrays.items() if capi.element_kind(model, t) == arg][0]
-            iface = arg.split(":", 1)[1]
-            lines += ["    rp_put_obj(%s_retain(%s.items[i]));" % (iface, var), "}", "%s_free(%s);" % (free, var)]
-        else:
-            put = "rp_put_num((double)%s.items[i])" if arg in ("f32", "f64") else "rp_put_int((int64_t)%s.items[i])"
-            lines += ["    " + (put % var) + ";", "}", "margen_%s_array_free(%s);" % (arg, var)]
-        return lines + ["rp_put_raw(\"]\");"]
-    if k == "union-result":
-        lines = ["if ((int64_t)%s.tag < 0) rp_put_raw(\"null\"); else {" % var,
-                 "rp_put_raw(\"{\\\"u\\\":\"); rp_put_int((int64_t)%s.tag); rp_put_raw(\",\\\"v\\\":\");" % var,
-                 "switch ((int64_t)%s.tag) {" % var]
-        for i, f in enumerate(model.unions[arg]):
-            fk = f.kind
-            if fk.startswith("handle:"):
-                put = "rp_put_obj(%s_retain(%s.value.%s));" % (fk.split(":", 1)[1], var, f.name)
-            elif fk == "string":
-                put = "rp_put_string(%s.value.%s, false);" % (var, f.name)
-            elif fk in ("f32", "f64"):
-                put = "rp_put_num(%s.value.%s);" % (var, f.name)
-            elif fk == "bool":
-                put = "rp_put_bool(%s.value.%s);" % (var, f.name)
-            else:
-                put = "rp_put_int((int64_t)%s.value.%s);" % (var, f.name)
-            lines.append("case %d: %s break;" % (i, put))
-        return lines + ["}", "rp_put_raw(\"}\");", "}", "%s_clear(&%s);" % (arg, var)]
+        return c_put_part(model, kind, var) + ["%s_free(%s);" % (c_out_type(model, kind), var)]
+    if k in ("union-result", "record"):
+        return c_put_part(model, kind, var) + ["%s_clear(&%s);" % (arg, var)]
     raise ValueError(kind)
 
 
@@ -209,7 +212,7 @@ def c_union_and_dict_builders(model):
             ct = NUM_C[elem]
         elif elem.startswith("handle:"):
             ct = elem.split(":", 1)[1] + "*"
-        elif elem.startswith("union:"):
+        elif elem.startswith(("union:", "dict:")):
             ct = elem.split(":", 1)[1]
         else:
             raise ValueError(elem)
@@ -217,7 +220,8 @@ def c_union_and_dict_builders(model):
         out.append("    %s s; memset(&s, 0, sizeof s);" % st)
         out.append("    if (rp_null(v)) return s;")
         out.append("    %s* items = (%s*)rp_scratch((v->length + 1) * sizeof(%s));" % (ct, ct, ct))
-        out.append("    for (size_t i = 0; i < v->length; i++) items[i] = %s;" % c_in(model, elem, "&v->items[i]"))
+        out.append("    for (size_t i = 0; i < v->length; i++) items[i] = %s%s;" % (
+            "*" if elem.startswith("dict:") else "", c_in(model, elem, "&v->items[i]")))
         out.append("    memcpy(&s, &(struct { const void* p; size_t n; }){ items, v->length }, sizeof s);")
         out.append("    return s;")
         out.append("}")
@@ -380,14 +384,19 @@ def read_cpp(model):
     return methods, structs, variants, enums, classes
 
 
+# The generated Rust layer: each file and its module in the margen crate.
+RUST_MODULES = [("crates/domtree/webapi/rust/dom.rs", "dom"), ("crates/markdom/webapi/rust/html.rs", "html"),
+                ("crates/cssstyle/webapi/rust/cssom.rs", "cssom"),
+                ("crates/boxlayout/webapi/rust/cssom_view.rs", "cssom_view"),
+                ("crates/animtimeline/webapi/rust/web_animations.rs", "web_animations")]
+
+
 def read_rust(model):
     methods = {}
     traits = set()
     structs, variants, enums = {}, {}, set()
-    for rel in ("crates/domtree/webapi/rust/dom.rs", "crates/markdom/webapi/rust/html.rs",
-                "crates/cssstyle/webapi/rust/cssom.rs"):
+    for rel, module in RUST_MODULES:
         text = open(os.path.join(ROOT, rel)).read()
-        module = os.path.splitext(os.path.basename(rel))[0]
         owner = None
         lines = text.split("\n")
         i = 0
@@ -437,14 +446,12 @@ def read_rust(model):
                 enums.add(m.group(1))
                 structs.pop(m.group(1), None)
     classes = {}   # Rust type name -> C interface name
-    for rel in ("crates/domtree/webapi/rust/dom.rs", "crates/markdom/webapi/rust/html.rs",
-                "crates/cssstyle/webapi/rust/cssom.rs"):
+    for rel, module in RUST_MODULES:
         text = open(os.path.join(ROOT, rel)).read()
         for name, c in re.findall(r"^pub struct (\w+)\(core::ptr::NonNull<ffi::(margen_\w+)>\)", text, re.M):
             classes[name] = c
     qualified = {}
-    for rel, module in (("crates/domtree/webapi/rust/dom.rs", "dom"), ("crates/markdom/webapi/rust/html.rs", "html"),
-                        ("crates/cssstyle/webapi/rust/cssom.rs", "cssom")):
+    for rel, module in RUST_MODULES:
         text = open(os.path.join(ROOT, rel)).read()
         for name in re.findall(r"^pub (?:struct|enum) (\w+)", text, re.M):
             qualified.setdefault(name, "%s::%s" % (module, name))
@@ -462,16 +469,20 @@ class Untranslatable(Exception):
 
 def check_dictionary(model, layer, name, fields):
     """Stops when the layer's struct `name`, as read here, lacks a member of the C dictionary it mirrors: the replayer
-    would drop that member without a word, and the language would seem to behave differently."""
+    would drop that member without a word, and the language would seem to behave differently. Returns the C name of each
+    field: C has an underscore after a name that is a word of its own (`inline_`), a layer only when it is one there too."""
     key = "margen" + name.lower()
     for c_name, c_fields in model.dicts.items():
         if c_name.replace("_", "") != key:
             continue
-        have = set(fields)
         names = [f.name for f in c_fields]
+        c_names = {n: n if n in names else n + "_" for n in fields}
+        have = set(c_names.values())
         lacking = [n for n in names if n not in have and not (n.startswith("has_") and n[4:] in names)]
         if lacking:
             sys.exit("replaygen.py: %s: %s has no member read for %s" % (layer, name, ", ".join(lacking)))
+        return c_names
+    return {n: n for n in fields}
 
 
 def cpp_root(t, ctx):
@@ -504,7 +515,7 @@ def cpp_value(t, v, ctx):
         if root == t:
             return t, "rp_obj<%s>(%s)" % (t, v)
         if not ctx[5].interfaces[classes[t]].downcast:
-            raise Untranslatable("%s has no downcast" % t)
+            return t, "rp_derived<%s>(%s)" % (t, v)
         return t, "rp_cast(%s::downcast(rp_obj<%s>(%s)))" % (t, root, v)
     if t in enums:
         return t, "static_cast<%s>(rp_int(%s))" % (t, v)
@@ -520,9 +531,18 @@ def cpp_value(t, v, ctx):
         check_dictionary(ctx[5], "C++", t, [fname for _, fname in structs[t]])
         sets = []
         for ft, fname in structs[t]:
-            st, expr = cpp_value(ft, "x", ctx)
+            # A member whose null is not the same as leaving it out is an option of an option.
+            if ft.startswith("std::optional<std::optional<"):
+                st, expr = cpp_value(ft[len("std::optional<"):-1], "x", ctx)
+                expr = "std::make_optional(%s)" % expr
+            else:
+                st, expr = cpp_value(ft, "x", ctx)
             sets.append("if (const json* x = rp_key(d, \"%s\")) r.%s = %s;" % (fname, fname, expr))
         return t, "[&](const json* d) { (void)d; %s r{}; %s return r; }(%s)" % (t, " ".join(sets), v)
+    m = re.match(r"std::shared_ptr<const (\w+)>$", t)   # a dictionary in a dictionary
+    if m:
+        inner_t, inner = cpp_value(m.group(1), v, ctx)
+        return t, "std::make_shared<const %s>(%s)" % (inner_t, inner)
     m = re.match(r"std::vector<(.+)>$", t)
     if m:
         inner_t, inner = cpp_value(m.group(1), "x", ctx)
@@ -558,7 +578,9 @@ def cpp_param(t, v, ctx):
     return st, expr, "{}"
 
 
-def cpp_put(t, var, ctx):
+def cpp_put(t, var, ctx, depth=0):
+    """C++ statements writing the value `var` of type `t` to the answer. `depth` numbers the names in nested values."""
+    w, i, deeper = "w%d" % depth, "i%d" % depth, depth + 1
     _, structs, variants, enums, classes = ctx[:5]
     t = t.strip()
     if t == "void":
@@ -572,22 +594,28 @@ def cpp_put(t, var, ctx):
     if t == "std::string":
         return "rp_put_str(%s);" % var
     if t in classes:
-        return "rp_put_obj<%s>(%s);" % (cpp_root(t, ctx), var)
+        root = cpp_root(t, ctx)
+        # A DOMRect is a DOMRectReadOnly, but no cast leads back: programs never need one. It is kept as both.
+        both = root != t and not ctx[5].interfaces[classes[t]].downcast
+        return "rp_put_obj<%s>(%s);" % (root, var) + (" rp_keep_derived<%s>(%s);" % (t, var) if both else "")
     if t in enums:
         return "rp_put_int((int64_t)%s);" % var
+    if t in structs:   # a returned dictionary
+        return "".join("rp_put_raw(\"%s\\\"%s\\\":\"); { %s } " % (
+            "," if n else "{", fname, cpp_put(ft, "%s.%s" % (var, fname), ctx, deeper))
+            for n, (ft, fname) in enumerate(structs[t])) + "rp_put_raw(\"}\");"
     m = re.match(r"std::optional<(.+)>$", t)
     if m:
         inner = m.group(1)
         if inner in variants:
-            alts = variants[inner]
-            cases = " ".join("if (%s->index() == %d) { rp_put_raw(\"{\\\"u\\\":%d,\\\"v\\\":\"); auto&& w = std::get<%d>(*%s); %s rp_put_raw(\"}\"); }" % (
-                var, i, i, i, var, cpp_put(alt, "w", ctx)) for i, alt in enumerate(alts))
+            cases = " ".join("if (%s->index() == %d) { rp_put_raw(\"{\\\"u\\\":%d,\\\"v\\\":\"); auto&& %s = std::get<%d>(*%s); %s rp_put_raw(\"}\"); }" % (
+                var, n, n, w, n, var, cpp_put(alt, w, ctx, deeper)) for n, alt in enumerate(variants[inner]))
             return "if (!%s) rp_put_raw(\"null\"); else { %s }" % (var, cases)
-        return "if (!%s) rp_put_raw(\"null\"); else { auto&& w = *%s; %s }" % (var, var, cpp_put(inner, "w", ctx))
+        return "if (!%s) rp_put_raw(\"null\"); else { auto&& %s = *%s; %s }" % (var, w, var, cpp_put(inner, w, ctx, deeper))
     m = re.match(r"std::vector<(.+)>$", t)
     if m:
-        return "rp_put_raw(\"[\"); for (size_t i = 0; i < %s.size(); i++) { if (i) rp_put_raw(\",\"); auto&& w = %s[i]; %s } rp_put_raw(\"]\");" % (
-            var, var, cpp_put(m.group(1), "w", ctx))
+        return "rp_put_raw(\"[\"); for (size_t %s = 0; %s < %s.size(); %s++) { if (%s) rp_put_raw(\",\"); auto&& %s = %s[%s]; %s } rp_put_raw(\"]\");" % (
+            i, i, var, i, i, w, var, i, cpp_put(m.group(1), w, ctx, deeper))
     raise Untranslatable("result " + t)
 
 
@@ -671,6 +699,9 @@ def rust_value(t, v, ctx):
     m = re.match(r"Option<(.+)>$", t)
     if m:
         return "(if rp_null(%s) { None } else { Some(%s) })" % (v, rust_value(m.group(1), v, ctx))
+    m = re.match(r"Box<(\w+)>$", t)   # a dictionary in a dictionary
+    if m:
+        return "Box::new(%s)" % rust_value(m.group(1), v, ctx)
     m = re.match(r"Vec<(.+)>$", t)
     if m:
         return "rp_items(%s).iter().map(|x| %s).collect::<Vec<_>>()" % (v, rust_value(m.group(1), "x", ctx))
@@ -681,7 +712,7 @@ def rust_value(t, v, ctx):
         if root == t:
             return "rp_obj::<%s>(%s)" % (qualified[t], v)
         if not ctx[-1].interfaces[classes[t]].downcast:
-            raise Untranslatable("%s has no downcast" % t)
+            return "rp_derived::<%s>(%s)" % (qualified[t], v)
         return "%s::downcast(&rp_obj::<%s>(%s)).expect(\"an object of the type the call takes\")" % (
             qualified[t], qualified[root], v)
     if t in enums:
@@ -695,8 +726,11 @@ def rust_value(t, v, ctx):
             v, " ".join(arms))
     if t in structs:
         q, fields = structs[t]
-        check_dictionary(ctx[-1], "Rust", t, [fname for _, fname in fields])
-        sets = " ".join("if let Some(x) = rp_key(d, \"%s\") { r.%s = %s; }" % (fname, fname, rust_value(ft, "x", ctx))
+        c_names = check_dictionary(ctx[-1], "Rust", t, [fname for _, fname in fields])
+        # A member whose null is not the same as leaving it out is an option of an option.
+        given = lambda ft: "Some(%s)" % rust_value(ft[len("Option<"):-1], "x", ctx) if ft.startswith("Option<Option<") \
+            else rust_value(ft, "x", ctx)   # noqa: E731
+        sets = " ".join("if let Some(x) = rp_key(d, \"%s\") { r.%s = %s; }" % (c_names[fname], fname, given(ft))
                         for ft, fname in fields)
         return "{ let d = %s; let mut r = %s::default(); %s r }" % (v, q, sets)
     raise Untranslatable(t)
@@ -741,9 +775,16 @@ def rust_put(t, var, ctx):
         return "rp_put_str(out, &%s);" % var
     if t in classes:
         root = qualified[rust_root(t, ctx)]
-        return "{ let root: &%s = &%s; rp_put_obj(out, root.as_raw() as usize, root); }" % (root, var)
+        # A DomRect is a DomRectReadOnly, but no cast leads back: programs never need one. It is kept as both.
+        both = root != qualified[t] and not ctx[-1].interfaces[classes[t]].downcast
+        return "{ let root: &%s = &%s; rp_put_obj(out, root.as_raw() as usize, root); %s}" % (
+            root, var, "rp_keep_derived(root.as_raw() as usize, &%s); " % var if both else "")
     if t in enums:
         return "rp_put_int(out, %s.to_c() as i64);" % var
+    if t in structs:   # a returned dictionary
+        parts = "".join("rp_put_raw(out, \"%s\\\"%s\\\":\"); %s " % (
+            "," if i else "{", fname, rust_put(ft, "r.%s" % fname, ctx)) for i, (ft, fname) in enumerate(structs[t][1]))
+        return "{ let r = %s; %s rp_put_raw(out, \"}\"); }" % (var, parts)
     m = re.match(r"Option<(.+)>$", t)
     if m:
         inner = m.group(1)
@@ -765,7 +806,7 @@ def write_rust(model, path):
     ctx = (methods, structs, variants, enums, classes, qualified, model)
     out = ["// Generated by scripts/verify/wpt-bun/replaygen.py from the margen crate's web API. Do not edit.",
            "#[allow(unused_imports)]",
-           "use margen::{cssom, dom, html};",
+           "use margen::{%s};" % ", ".join(sorted(module for _, module in RUST_MODULES)),
            "#[allow(unused_imports)]",
            "use margen::{%s};" % ", ".join(t for t in model.rust_traits),
            "#[allow(unused_variables, unused_mut, unused_parens, clippy::all)]",

@@ -6,7 +6,7 @@
 // animation objects of a document (Web Animations API state and controls), and a recorder of the CSS animation and
 // transition events dispatched to a document.
 // Nodes and documents are the raw `WebCore::Node*` handles of domtree's C ABI; animations cross as owning
-// `WebCore::WebAnimation*` handles (one reference each, released with margen_animation_release). Every function runs on
+// `WebCore::WebAnimation*` handles (one reference each, released with margen_animtimeline_release). Every function runs on
 // the process's engine thread (margen_wtf::engine). Times are in milliseconds, as the Web Animations API reports them.
 #include "config.h"
 #include "AnimationTimelinesController.h"
@@ -14,7 +14,6 @@
 #include "CSSAnimationEvent.h"
 #include "CSSTransition.h"
 #include "CSSTransitionEvent.h"
-#include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
@@ -51,8 +50,8 @@ class AnimationEventRecorder;
 #define MARGEN_DOMTREE_HANDLE_TYPES
 typedef WebCore::Node margen_dom_node;
 #define MARGEN_ANIMTIMELINE_HANDLE_TYPES
-typedef WebCore::WebAnimation margen_animation;
-typedef AnimationEventRecorder margen_animation_recorder;
+typedef WebCore::WebAnimation margen_animtimeline_animation;
+typedef AnimationEventRecorder margen_animtimeline_recorder;
 #include <margen/animtimeline.h>
 
 // Every C function defined here is declared in margen/animtimeline.h, which the compiler checks it against.
@@ -78,28 +77,6 @@ Document* documentOf(Node* documentNode)
     return dynamicDowncast<Document>(documentNode);
 }
 
-// A style change event for the whole document: the computed style of every element that is not in a display: none
-// subtree, resolved where it is missing or out of date. Without a render tree, style is otherwise resolved only when it
-// is read; resolving it is what starts and stops CSS animations and transitions (the style tree resolver does it for a
-// rendered document in each rendering update).
-void resolveDocumentStyle(Document& document)
-{
-    auto& style = DOMLayerRegistry::style();
-    auto descendants = composedTreeDescendants(document);
-    for (auto it = descendants.begin(), end = descendants.end(); it != end;) {
-        RefPtr element = dynamicDowncast<Element>(*it);
-        if (!element) {
-            it.traverseNext();
-            continue;
-        }
-        CheckedPtr computedStyle = element->isConnected() ? style.resolveComputedStyle(*element, ResolveComputedStyleMode::Normal) : nullptr;
-        if (!computedStyle || computedStyle->display() == Style::DisplayType::None)
-            it.traverseNextSkippingChildren();
-        else
-            it.traverseNext();
-    }
-}
-
 String fromUTF8(const char* characters, size_t length)
 {
     return length ? String::fromUTF8(std::span { reinterpret_cast<const char8_t*>(characters), length }) : emptyString();
@@ -110,7 +87,7 @@ int exceptionCode(const ExceptionOr<void>& result)
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
-// The ABI's enumerations (documented on margen_timing) against WebKit's.
+// The ABI's enumerations (documented on margen_animtimeline_timing) against WebKit's.
 FillMode fillMode(int value)
 {
     switch (value) {
@@ -294,7 +271,7 @@ extern "C" {
 // animations, and style resolved without a render tree runs the animation steps of a style change event. Called once,
 // by the Rust side's ANIMATION_LAYER initializer on the engine thread, after the style layer. The integrated engine
 // registers the same layer (registerEngineDOMLayers()).
-void margen_animation_register_layer()
+void margen_animtimeline_register_layer()
 {
     registerAnimationLayer();
 }
@@ -304,20 +281,36 @@ void margen_animation_register_layer()
 // updated and the pending animation events are dispatched; then the document's style is resolved, which starts and
 // stops CSS animations and transitions for the style changes made since. Returns 0, or 1 when `documentNode` is not a
 // document or the document has a window (its clock drives it).
-int margen_animation_update(Node* documentNode, double time)
+int margen_animtimeline_update(Node* documentNode, double time)
 {
     RefPtr document = documentOf(documentNode);
     if (!document || document->windowServices())
         return 1;
     auto& controller = DocumentAnimationExtension::ensureTimelinesController(*document);
     controller.updateAnimationsAndSendEventsFromHost(ReducedResolutionSeconds::fromSeconds(Seconds::fromMilliseconds(time)));
-    resolveDocumentStyle(*document);
+    DocumentAnimationExtension::resolveStyle(*document);
     controller.runPendingAnimationsTaskFromHost();
     return 0;
 }
 
+// Whether style computed for the document runs its CSS animations and transitions (1, the default) or leaves them as
+// computed values (0). For a window that does not run animations; set it before the first style is computed.
+void margen_animtimeline_set_runs_animations(Node* documentNode, int runs)
+{
+    if (RefPtr document = documentOf(documentNode))
+        DocumentAnimationExtension::setRunsAnimations(*document, runs);
+}
+
+// Whether a layout of the document is kept between its uses (1) or not (0, the default). It says that an animated value
+// has to be seen as a change of the document's styles, so that the layout is made again.
+void margen_animtimeline_set_keeps_layout(Node* documentNode, int keeps)
+{
+    if (RefPtr document = documentOf(documentNode))
+        DocumentAnimationExtension::setKeepsLayout(*document, keeps);
+}
+
 // Whether the document's animations need another update step: some are running or have events to send. 0 or 1.
-int margen_animation_needs_update(Node* documentNode)
+int margen_animtimeline_needs_update(Node* documentNode)
 {
     RefPtr document = documentOf(documentNode);
     if (!document)
@@ -327,7 +320,7 @@ int margen_animation_needs_update(Node* documentNode)
 }
 
 // document.timeline.currentTime: sets *resolved to 1 and returns it, or sets *resolved to 0 before the first update.
-double margen_animation_timeline_current_time(Node* documentNode, int* resolved)
+double margen_animtimeline_timeline_current_time(Node* documentNode, int* resolved)
 {
     RefPtr document = documentOf(documentNode);
     if (!document) {
@@ -338,17 +331,17 @@ double margen_animation_timeline_current_time(Node* documentNode, int* resolved)
 }
 
 // The animations of a document (document.getAnimations()) or an element (element.getAnimations()), in composite order,
-// after the document's style is resolved. Stores an array of owning handles in *out (free it with margen_animation_list_free()) and
+// after the document's style is resolved. Stores an array of owning handles in *out (free it with margen_animtimeline_list_free()) and
 // returns its length.
-size_t margen_animation_list(Node* node, WebAnimation*** out)
+size_t margen_animtimeline_list(Node* node, WebAnimation*** out)
 {
     *out = nullptr;
     Vector<Ref<WebAnimation>> animations;
     if (RefPtr document = documentOf(node)) {
-        resolveDocumentStyle(*document);
+        DocumentAnimationExtension::resolveStyle(*document);
         animations = document->getAnimations();
     } else if (RefPtr element = dynamicDowncast<Element>(node)) {
-        resolveDocumentStyle(protect(element->document()));
+        DocumentAnimationExtension::resolveStyle(protect(element->document()));
         animations = element->getAnimations({ });
     }
     if (animations.isEmpty())
@@ -360,15 +353,15 @@ size_t margen_animation_list(Node* node, WebAnimation*** out)
     return animations.size();
 }
 
-void margen_animation_release(WebAnimation* animation)
+void margen_animtimeline_release(WebAnimation* animation)
 {
     if (animation)
         animation->deref();
 }
 
 // 0: an animation made by script (Web Animations API), 1: a CSS animation, 2: a CSS transition. *name is the
-// animation's name, the transitioned property, or the animation's id (UTF-8; free it with margen_animation_string_free()).
-int margen_animation_kind(WebAnimation* handle, char** name, size_t* nameLength)
+// animation's name, the transitioned property, or the animation's id (UTF-8; free it with margen_animtimeline_string_free()).
+int margen_animtimeline_kind(WebAnimation* handle, char** name, size_t* nameLength)
 {
     auto& animation = *handle;
     if (auto* cssAnimation = dynamicDowncast<CSSAnimation>(animation)) {
@@ -384,7 +377,7 @@ int margen_animation_kind(WebAnimation* handle, char** name, size_t* nameLength)
 }
 
 // The target element of the animation's keyframe effect, as an owning node handle, or null.
-Node* margen_animation_target(WebAnimation* handle)
+Node* margen_animtimeline_target(WebAnimation* handle)
 {
     auto& animation = *handle;
     RefPtr effect = animation.keyframeEffect();
@@ -393,7 +386,7 @@ Node* margen_animation_target(WebAnimation* handle)
 }
 
 // animation.playState: 0 idle, 1 running, 2 paused, 3 finished.
-int margen_animation_play_state(WebAnimation* handle)
+int margen_animtimeline_play_state(WebAnimation* handle)
 {
     switch (handle->bindingsPlayState()) {
     case WebAnimation::PlayState::Idle:
@@ -409,62 +402,62 @@ int margen_animation_play_state(WebAnimation* handle)
 }
 
 // animation.pending: 0 or 1.
-int margen_animation_pending(WebAnimation* handle)
+int margen_animtimeline_pending(WebAnimation* handle)
 {
     return handle->bindingsPending();
 }
 
 // animation.currentTime and animation.startTime: *resolved is 0 when the time is unresolved (null).
-double margen_animation_current_time(WebAnimation* handle, int* resolved)
+double margen_animtimeline_current_time(WebAnimation* handle, int* resolved)
 {
     return milliseconds(handle->bindingsCurrentTime(), resolved);
 }
 
-double margen_animation_start_time(WebAnimation* handle, int* resolved)
+double margen_animtimeline_start_time(WebAnimation* handle, int* resolved)
 {
     return milliseconds(handle->bindingsStartTime(), resolved);
 }
 
-double margen_animation_playback_rate(WebAnimation* handle)
+double margen_animtimeline_playback_rate(WebAnimation* handle)
 {
     return handle->playbackRate();
 }
 
 // animation.play(), animation.pause(), animation.cancel(), animation.finish() and setting animation.currentTime. Return 0, or
 // the WebKit ExceptionCode + 1 of the exception the call throws.
-int margen_animation_play(WebAnimation* handle)
+int margen_animtimeline_play(WebAnimation* handle)
 {
     auto result = handle->bindingsPlay();
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
-int margen_animation_pause(WebAnimation* handle)
+int margen_animtimeline_pause(WebAnimation* handle)
 {
     auto result = handle->bindingsPause();
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
-int margen_animation_cancel(WebAnimation* handle)
+int margen_animtimeline_cancel(WebAnimation* handle)
 {
     handle->cancel();
     return 0;
 }
 
-int margen_animation_finish(WebAnimation* handle)
+int margen_animtimeline_finish(WebAnimation* handle)
 {
     auto result = handle->finish();
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
-int margen_animation_set_current_time(WebAnimation* handle, double time)
+int margen_animtimeline_set_current_time(WebAnimation* handle, double time)
 {
     auto result = handle->setBindingsCurrentTime(WebAnimationTime::fromMilliseconds(time));
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
 // Starts recording the CSS animation and transition events dispatched to a document. Returns the recorder (free it with
-// margen_animation_recorder_free, which stops recording), or null when `documentNode` is not a document.
-AnimationEventRecorder* margen_animation_recorder_new(Node* documentNode)
+// margen_animtimeline_recorder_free, which stops recording), or null when `documentNode` is not a document.
+AnimationEventRecorder* margen_animtimeline_recorder_new(Node* documentNode)
 {
     RefPtr document = documentOf(documentNode);
     if (!document)
@@ -474,21 +467,21 @@ AnimationEventRecorder* margen_animation_recorder_new(Node* documentNode)
     return &recorder.leakRef();
 }
 
-void margen_animation_recorder_free(AnimationEventRecorder* handle)
+void margen_animtimeline_recorder_free(AnimationEventRecorder* handle)
 {
     Ref recorder = adoptRef(*handle);
     recorder->detach();
 }
 
 // The events recorded since the last call: stores an array in *out and returns its length. Free the array with
-// margen_animation_events_free() and each of its strings with margen_animation_string_free().
-size_t margen_animation_recorder_take(AnimationEventRecorder* handle, margen_animation_event** out)
+// margen_animtimeline_events_free() and each of its strings with margen_animtimeline_string_free().
+size_t margen_animtimeline_recorder_take(AnimationEventRecorder* handle, margen_animtimeline_event** out)
 {
     auto records = handle->take();
     *out = nullptr;
     if (records.isEmpty())
         return 0;
-    auto* array = static_cast<margen_animation_event*>(std::malloc(records.size() * sizeof(margen_animation_event)));
+    auto* array = static_cast<margen_animtimeline_event*>(std::malloc(records.size() * sizeof(margen_animtimeline_event)));
     for (size_t i = 0; i < records.size(); ++i) {
         auto& record = records[i];
         auto& event = array[i];
@@ -506,7 +499,7 @@ size_t margen_animation_recorder_take(AnimationEventRecorder* handle, margen_ani
 // Animations made by the host: Element.animate(), new KeyframeEffect() and new Animation() with the arguments the host
 // gives instead of a script's objects.
 
-static Vector<KeyframeEffect::HostKeyframe> hostKeyframes(const margen_keyframe* keyframes, size_t count)
+static Vector<KeyframeEffect::HostKeyframe> hostKeyframes(const margen_animtimeline_keyframe* keyframes, size_t count)
 {
     Vector<KeyframeEffect::HostKeyframe> result;
     result.reserveInitialCapacity(count);
@@ -529,7 +522,7 @@ static Vector<KeyframeEffect::HostKeyframe> hostKeyframes(const margen_keyframe*
     return result;
 }
 
-static OptionalEffectTiming optionalEffectTiming(const margen_timing& timing)
+static OptionalEffectTiming optionalEffectTiming(const margen_animtimeline_timing& timing)
 {
     OptionalEffectTiming result;
     if (timing.present & 1)
@@ -561,7 +554,7 @@ static OptionalEffectTiming optionalEffectTiming(const margen_timing& timing)
 //    NaN given there reads as "not given" and the engine could not tell. (When those members hold a std::optional, as
 //    `iterations` does for this reason, this case moves into the engine too.)
 //  - an enumeration value that is not a member (fill, direction): the ABI's integers have no such value in the engine's enums.
-static bool timingConvertsToEngineTypes(const margen_timing& timing)
+static bool timingConvertsToEngineTypes(const margen_animtimeline_timing& timing)
 {
     if ((timing.present & 1) && std::isnan(timing.delay))
         return false;
@@ -576,7 +569,7 @@ static bool timingConvertsToEngineTypes(const margen_timing& timing)
     return true;
 }
 
-static bool keyframesConvertToBindingTypes(const margen_keyframe* keyframes, size_t count)
+static bool keyframesConvertToBindingTypes(const margen_animtimeline_keyframe* keyframes, size_t count)
 {
     for (size_t i = 0; i < count; ++i) {
         if (keyframes[i].composite < 0 || keyframes[i].composite > 3)
@@ -589,7 +582,7 @@ static bool keyframesConvertToBindingTypes(const margen_keyframe* keyframes, siz
 // document's timeline. Stores the animation as an owning handle in *out. Returns 0, or the WebKit ExceptionCode + 1 of the
 // exception the web call would throw (a TypeError for bad keyframes or timing, a SyntaxError for a pseudo-element
 // selector that does not parse).
-int margen_animation_animate(Node* elementNode, const margen_animate_request* request, WebAnimation** out)
+int margen_animtimeline_animate(Node* elementNode, const margen_animtimeline_animate_request* request, WebAnimation** out)
 {
     *out = nullptr;
     RefPtr element = dynamicDowncast<Element>(elementNode);
@@ -636,7 +629,7 @@ int margen_animation_animate(Node* elementNode, const margen_animate_request* re
 // The web's name of an exception code (`code` is the WebKit ExceptionCode, as the Rust side holds it): "TypeError",
 // "InvalidStateError"... A static string. The DOM's table has the DOMExceptions only; the simple exceptions of Web IDL
 // (TypeError, RangeError), which script engines make their own errors of, are named here.
-const char* margen_animation_exception_name(int code)
+const char* margen_animtimeline_exception_name(int code)
 {
     auto exceptionCode = static_cast<ExceptionCode>(code);
     if (exceptionCode == ExceptionCode::TypeError)
@@ -648,17 +641,17 @@ const char* margen_animation_exception_name(int code)
 }
 
 // animation.id and its setter. The id is malloc'd UTF-8.
-void margen_animation_id(WebAnimation* handle, char** id, size_t* length)
+void margen_animtimeline_id(WebAnimation* handle, char** id, size_t* length)
 {
     *id = copyOut(handle->id(), length);
 }
 
-void margen_animation_set_id(WebAnimation* handle, const char* id, size_t length)
+void margen_animtimeline_set_id(WebAnimation* handle, const char* id, size_t length)
 {
     handle->setId(fromUTF8(id, length));
 }
 
-static void copyEffectTiming(const EffectTiming& timing, margen_effect_timing& out)
+static void copyEffectTiming(const EffectTiming& timing, margen_animtimeline_timing_values& out)
 {
     out.delay = timing.delay;
     out.end_delay = timing.endDelay;
@@ -678,7 +671,7 @@ static void copyEffectTiming(const EffectTiming& timing, margen_effect_timing& o
 }
 
 // effect.getTiming() (specified) or effect.getComputedTiming() (computed). Returns 1 for an animation without an effect.
-int margen_animation_effect_timing(WebAnimation* handle, int computed, margen_effect_timing* out)
+int margen_animtimeline_effect_timing(WebAnimation* handle, int computed, margen_animtimeline_timing_values* out)
 {
     RefPtr effect = handle->effect();
     if (!effect)
@@ -706,7 +699,7 @@ int margen_animation_effect_timing(WebAnimation* handle, int computed, margen_ef
 }
 
 // effect.updateTiming(timing). Returns 0 or the exception code + 1 (an InvalidStateError for an animation without an effect).
-int margen_animation_update_timing(WebAnimation* handle, const margen_timing* timing)
+int margen_animtimeline_update_timing(WebAnimation* handle, const margen_animtimeline_timing* timing)
 {
     RefPtr effect = handle->keyframeEffect();
     RefPtr document = effect ? effect->document() : nullptr;
@@ -719,7 +712,7 @@ int margen_animation_update_timing(WebAnimation* handle, const margen_timing* ti
 
 // effect.getKeyframes(): stores a malloc'd array in *out and returns its length. The properties of a keyframe are in no
 // particular order.
-size_t margen_animation_keyframes(WebAnimation* handle, margen_computed_keyframe** out)
+size_t margen_animtimeline_keyframes(WebAnimation* handle, margen_animtimeline_computed_keyframe** out)
 {
     *out = nullptr;
     RefPtr effect = handle->keyframeEffect();
@@ -728,7 +721,7 @@ size_t margen_animation_keyframes(WebAnimation* handle, margen_computed_keyframe
     auto keyframes = effect->getKeyframes();
     if (keyframes.isEmpty())
         return 0;
-    auto* array = static_cast<margen_computed_keyframe*>(std::malloc(keyframes.size() * sizeof(margen_computed_keyframe)));
+    auto* array = static_cast<margen_animtimeline_computed_keyframe*>(std::malloc(keyframes.size() * sizeof(margen_animtimeline_computed_keyframe)));
     for (size_t i = 0; i < keyframes.size(); ++i) {
         auto& keyframe = keyframes[i];
         auto& result = array[i];
@@ -739,7 +732,7 @@ size_t margen_animation_keyframes(WebAnimation* handle, margen_computed_keyframe
         result.easing = copyOut(keyframe.easing, &result.easing_len);
         result.composite = compositeOperationOrAutoValue(keyframe.composite);
         result.property_count = keyframe.styleStrings.size() + keyframe.customStyleStrings.size();
-        result.properties = static_cast<margen_keyframe_property*>(std::malloc((result.property_count + 1) * sizeof(margen_keyframe_property)));
+        result.properties = static_cast<margen_animtimeline_keyframe_property*>(std::malloc((result.property_count + 1) * sizeof(margen_animtimeline_keyframe_property)));
         size_t next = 0;
         auto put = [&](const String& name, const String& value) {
             auto& property = result.properties[next++];
@@ -756,7 +749,7 @@ size_t margen_animation_keyframes(WebAnimation* handle, margen_computed_keyframe
 }
 
 // effect.setKeyframes(keyframes). Returns 0 or the exception code + 1.
-int margen_animation_set_keyframes(WebAnimation* handle, const margen_keyframe* keyframes, size_t count)
+int margen_animtimeline_set_keyframes(WebAnimation* handle, const margen_animtimeline_keyframe* keyframes, size_t count)
 {
     RefPtr effect = handle->keyframeEffect();
     if (!effect)
@@ -770,23 +763,23 @@ int margen_animation_set_keyframes(WebAnimation* handle, const margen_keyframe* 
 }
 
 // animation.playbackRate = rate, animation.updatePlaybackRate(rate), animation.reverse().
-void margen_animation_set_playback_rate(WebAnimation* handle, double rate)
+void margen_animtimeline_set_playback_rate(WebAnimation* handle, double rate)
 {
     handle->setPlaybackRate(rate);
 }
 
-void margen_animation_update_playback_rate(WebAnimation* handle, double rate)
+void margen_animtimeline_update_playback_rate(WebAnimation* handle, double rate)
 {
     handle->updatePlaybackRate(rate);
 }
 
-int margen_animation_reverse(WebAnimation* handle)
+int margen_animtimeline_reverse(WebAnimation* handle)
 {
     return exceptionCode(handle->bindingsReverse());
 }
 
 // animation.startTime = time; `resolved` 0 sets it to null.
-int margen_animation_set_start_time(WebAnimation* handle, double time, int resolved)
+int margen_animtimeline_set_start_time(WebAnimation* handle, double time, int resolved)
 {
     std::optional<WebAnimationTime> startTime;
     if (resolved)
@@ -795,7 +788,7 @@ int margen_animation_set_start_time(WebAnimation* handle, double time, int resol
 }
 
 // animation.replaceState: 0 active, 1 removed, 2 persisted. animation.persist(). animation.commitStyles().
-int margen_animation_replace_state(WebAnimation* handle)
+int margen_animtimeline_replace_state(WebAnimation* handle)
 {
     switch (handle->replaceState()) {
     case WebAnimation::ReplaceState::Active:
@@ -808,33 +801,33 @@ int margen_animation_replace_state(WebAnimation* handle)
     return 0;
 }
 
-void margen_animation_persist(WebAnimation* handle)
+void margen_animtimeline_persist(WebAnimation* handle)
 {
     handle->persist();
 }
 
-int margen_animation_commit_styles(WebAnimation* handle)
+int margen_animtimeline_commit_styles(WebAnimation* handle)
 {
     return exceptionCode(handle->commitStyles());
 }
 
 // The strings and arrays returned here are allocated here, so they are freed here.
-void margen_animation_string_free(char* string)
+void margen_animtimeline_string_free(char* string)
 {
     std::free(string);
 }
 
-void margen_animation_list_free(WebAnimation** list)
+void margen_animtimeline_list_free(WebAnimation** list)
 {
     std::free(list);
 }
 
-void margen_animation_events_free(margen_animation_event* events)
+void margen_animtimeline_events_free(margen_animtimeline_event* events)
 {
     std::free(events);
 }
 
-void margen_animation_keyframes_free(margen_computed_keyframe* keyframes, size_t count)
+void margen_animtimeline_keyframes_free(margen_animtimeline_computed_keyframe* keyframes, size_t count)
 {
     for (size_t i = 0; i < count; ++i)
         std::free(keyframes[i].properties);

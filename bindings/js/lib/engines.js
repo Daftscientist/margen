@@ -22,12 +22,20 @@ class Layout extends Engine {
   static _value = 2;
 }
 
+/**
+ * CSS animations, CSS transitions and the Web Animations API (`element.animate()`, `getAnimations()`, ...), from the
+ * animtimeline crate; needs `Style`. They run on the window's clock, which `window.advance(milliseconds)` moves.
+ */
+class Animations extends Engine {
+  static _value = 3;
+}
+
 /** The numbers the C ABI has for a list of engines (margen/window.h). */
 function engineValues(engines) {
   return [...(engines ?? [])].map((engine) => {
-    if (!(engine instanceof Engine)) throw new TypeError('engines takes new margen.Style() and new margen.Layout()');
+    if (!(engine instanceof Engine)) throw new TypeError('engines takes new margen.Style(), new margen.Layout() and new margen.Animations()');
     return engine.constructor._value;
   });
 }
 
-module.exports = { Engine, Style, Layout, engineValues };
+module.exports = { Engine, Style, Layout, Animations, engineValues };

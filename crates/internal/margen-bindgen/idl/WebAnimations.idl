@@ -1,0 +1,47 @@
+// The parts of the Web Animations API whose WebIDL says "a JavaScript object" (`object? keyframes`) or that WebKit's
+// JavaScript bindings write by hand, in terms the C interface has. A member declared here replaces the member of the same
+// name in WebKit's files (see `model::OVERLAYS`).
+
+// One property of a keyframe: `opacity`, `margin-left`, `--x`, and its value as CSS text.
+[ImplementedAs=KeyframeEffect::HostKeyframeProperty] dictionary KeyframeProperty {
+    required DOMString name;
+    required DOMString value;
+};
+
+// A keyframe of the web's list form, `{ offset: 0.5, easing: "ease-in", opacity: 0 }`, with the properties in a list.
+[ImplementedAs=KeyframeEffect::HostKeyframe] dictionary Keyframe {
+    double? offset = null;
+    DOMString easing = "linear";
+    CompositeOperationOrAuto composite = "auto";
+    sequence<KeyframeProperty> properties = [];
+};
+
+// What getKeyframes() returns: a keyframe, and the offset that one without an offset of its own gets.
+[ImplementedAs=KeyframeEffect::HostComputedKeyframe] dictionary ComputedKeyframe : Keyframe {
+    required unrestricted double computedOffset;
+};
+
+partial interface mixin Animatable {
+    [ImplementedBy=AnimationsForHosts] WebAnimation animate(sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {});
+};
+
+partial interface AnimationEffect {
+    [ImplementedBy=AnimationsForHosts] undefined updateTiming(optional OptionalEffectTiming timing = {});
+};
+
+partial interface KeyframeEffect {
+    [CallWith=CurrentDocument] constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {});
+    constructor(KeyframeEffect source);
+    [ImplementedAs=keyframesForHost] sequence<ComputedKeyframe> getKeyframes();
+    [ImplementedBy=AnimationsForHosts] undefined setKeyframes(sequence<Keyframe> keyframes);
+};
+
+// The timeline is the document's unless one is given; null is none, which is not the same.
+partial interface WebAnimation {
+    [CallWith=CurrentDocument] constructor(optional AnimationEffect? effect = null);
+    [CallWith=CurrentDocument] constructor(AnimationEffect? effect, AnimationTimeline? timeline);
+
+    // The part of a scroll-driven timeline the animation runs in, as CSS text: "normal", "entry 25%".
+    [ImplementedBy=AnimationsForHosts] attribute DOMString rangeStart;
+    [ImplementedBy=AnimationsForHosts] attribute DOMString rangeEnd;
+};

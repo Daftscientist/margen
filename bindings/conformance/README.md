@@ -107,6 +107,32 @@ Every case starts from the page and the window at the top of the file. A step ha
 | Python | [`../python/tests/engine_geometry.py`](../python/tests/engine_geometry.py) | `run-engine.sh` |
 | Bun | [`../js/test/geometry.mjs`](../js/test/geometry.mjs) | `run-engine.sh` |
 
+## Animations
+
+[animations.json](animations.json) is a fourth list, also for the engine alone: pages in a window with the `Style` and `Animations` engines, whose clock the case moves. The five supported languages run every case, and none can skip one. A case has the `html`, the `engines` when they are others, and `steps`, each with one key:
+
+| Step | Meaning |
+|---|---|
+| `advance` | move the window's clock by this many milliseconds |
+| `attribute` | set an attribute of an element |
+| `animate` | call `element.animate()` with these keyframes and a `duration` or `options`; the steps below that name no element are about this animation |
+| `call`, `currentTime` | call this method of the animation, or set its time |
+| `style`, `width` | a computed value of an element, or its width in a window with `Layout` too |
+| `animation`, `timing`, `keyframes` | the state of the animation, members of `effect.getComputedTiming()`, and `effect.getKeyframes()` as `[offset, computedOffset, easing, number of properties]` |
+| `events` | every animation and transition event since the last such step, as `type id` |
+| `count` | the length of `document.getAnimations()` |
+| `fails` | this member must fail with this error, whose message says these things |
+
+| Language | Runner | Run by |
+|---|---|---|
+| Rust | [`crates/margen/tests/web_animations.rs`](../../crates/margen/tests/web_animations.rs) | `cargo test -p margen` |
+| C | [`../c/test/animations.c`](../c/test/animations.c) | `run-engine.sh` |
+| C++ | [`../cpp/test/animations.cpp`](../cpp/test/animations.cpp) | `run-engine.sh` |
+| Python | [`../python/tests/engine_animations.py`](../python/tests/engine_animations.py) | `run-engine.sh` |
+| Bun | [`../js/test/animations.mjs`](../js/test/animations.mjs) | `run-engine.sh` |
+
+The Python and Bun runners also test what only they have: the web's shapes of keyframes, and `ready` and `finished`.
+
 ## The checker
 
 ```sh

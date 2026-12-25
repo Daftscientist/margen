@@ -304,8 +304,8 @@ fn the_c_abi_refuses_enumeration_values_that_are_not_members() {
     // Everything runs on the engine thread. A result is the web's name of the exception of a call (None: it succeeded).
     let results: Vec<(&str, Option<String>)> = animtimeline::ANIMATION_LAYER.run(move || {
         let element = target.get();
-        let name = |code: i32| (code != 0).then(|| unsafe { CStr::from_ptr(margen_animation_exception_name(code - 1)) }.to_str().unwrap().to_string());
-        let timing = |present: u32, fill: i32, direction: i32| margen_timing {
+        let name = |code: i32| (code != 0).then(|| unsafe { CStr::from_ptr(margen_animtimeline_exception_name(code - 1)) }.to_str().unwrap().to_string());
+        let timing = |present: u32, fill: i32, direction: i32| margen_animtimeline_timing {
             present,
             delay: 0.0,
             end_delay: 0.0,
@@ -317,12 +317,12 @@ fn the_c_abi_refuses_enumeration_values_that_are_not_members() {
             easing: core::ptr::null(),
             easing_len: 0,
         };
-        let keyframe = |composite: i32| margen_keyframe { has_offset: 0, offset: 0.0, easing: core::ptr::null(), easing_len: 0, composite, properties: core::ptr::null(), property_count: 0 };
+        let keyframe = |composite: i32| margen_animtimeline_keyframe { has_offset: 0, offset: 0.0, easing: core::ptr::null(), easing_len: 0, composite, properties: core::ptr::null(), property_count: 0 };
         // element.animate() with one keyframe; the animation it makes is kept in `made` while there is one.
-        let mut made: *mut margen_animation = core::ptr::null_mut();
-        let mut animate = |timing: margen_timing, keyframe_composite: i32, effect_composite: i32| {
+        let mut made: *mut margen_animtimeline_animation = core::ptr::null_mut();
+        let mut animate = |timing: margen_animtimeline_timing, keyframe_composite: i32, effect_composite: i32| {
             let keyframes = [keyframe(keyframe_composite)];
-            let request = margen_animate_request {
+            let request = margen_animtimeline_animate_request {
                 keyframes: keyframes.as_ptr(),
                 keyframe_count: 1,
                 timing,
@@ -333,10 +333,10 @@ fn the_c_abi_refuses_enumeration_values_that_are_not_members() {
                 pseudo_element_len: 0,
                 play: 0,
             };
-            let mut out: *mut margen_animation = core::ptr::null_mut();
-            let code = unsafe { margen_animation_animate(element, &request, &mut out) };
+            let mut out: *mut margen_animtimeline_animation = core::ptr::null_mut();
+            let code = unsafe { margen_animtimeline_animate(element, &request, &mut out) };
             if !made.is_null() {
-                unsafe { margen_animation_release(made) };
+                unsafe { margen_animtimeline_release(made) };
             }
             made = out;
             name(code)
@@ -356,14 +356,14 @@ fn the_c_abi_refuses_enumeration_values_that_are_not_members() {
         ];
         // updateTiming() and setKeyframes() on that animation.
         assert!(!made.is_null());
-        results.push(("updateTiming() with fill 5", name(unsafe { margen_animation_update_timing(made, &timing(4, 5, 0)) })));
-        results.push(("updateTiming() with direction 4", name(unsafe { margen_animation_update_timing(made, &timing(128, 0, 4)) })));
-        results.push(("updateTiming() with members in range", name(unsafe { margen_animation_update_timing(made, &timing(4 | 128, 2, 1)) })));
+        results.push(("updateTiming() with fill 5", name(unsafe { margen_animtimeline_update_timing(made, &timing(4, 5, 0)) })));
+        results.push(("updateTiming() with direction 4", name(unsafe { margen_animtimeline_update_timing(made, &timing(128, 0, 4)) })));
+        results.push(("updateTiming() with members in range", name(unsafe { margen_animtimeline_update_timing(made, &timing(4 | 128, 2, 1)) })));
         let bad = [keyframe(9)];
-        results.push(("setKeyframes() with composite 9", name(unsafe { margen_animation_set_keyframes(made, bad.as_ptr(), 1) })));
+        results.push(("setKeyframes() with composite 9", name(unsafe { margen_animtimeline_set_keyframes(made, bad.as_ptr(), 1) })));
         let good = [keyframe(2)];
-        results.push(("setKeyframes() with composite 2", name(unsafe { margen_animation_set_keyframes(made, good.as_ptr(), 1) })));
-        unsafe { margen_animation_release(made) };
+        results.push(("setKeyframes() with composite 2", name(unsafe { margen_animtimeline_set_keyframes(made, good.as_ptr(), 1) })));
+        unsafe { margen_animtimeline_release(made) };
         results
     });
     let results: Vec<(&str, Option<&str>)> = results.iter().map(|(label, outcome)| (*label, outcome.as_deref())).collect();

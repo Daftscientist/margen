@@ -70,6 +70,9 @@ inline bool init() { return margen_init(); }
 enum class Engine : margen_engine {
     Style = MARGEN_ENGINE_STYLE, /* computed styles (get_computed_style), from the cssstyle crate */
     Layout = MARGEN_ENGINE_LAYOUT, /* geometry (get_bounding_client_rect, offset_top, ...), from the boxlayout crate; needs Style */
+    /* CSS animations, CSS transitions and the Web Animations API (animate, get_animations, ...) on the window's clock
+       (Window::advance), from the animtimeline crate; needs Style */
+    Animations = MARGEN_ENGINE_ANIMATIONS,
 };
 
 /* What a Window is made from. An empty std::optional means the default. */
@@ -140,6 +143,10 @@ public:
         detail::check(margen_window_get_computed_style(m_raw, element.as_raw(), detail::str(pseudo_element), &result));
         return CSSStyleDeclaration::from_owned(result);
     }
+
+    /* Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
+       nothing else moves it; one call is one frame, however long (margen_window_advance). Needs Engine::Animations. */
+    void advance(double milliseconds) const { detail::check(margen_window_advance(m_raw, milliseconds)); }
 
     /* Runs f on the engine thread and returns its result (run_on_document_thread): the calls inside f are direct, so a
        loop of hundreds of them pays for one hand-over instead of one each. */

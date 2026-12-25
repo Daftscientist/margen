@@ -74,6 +74,38 @@ pub enum Geometry {
     HitTest,
 }
 
+/// Members that only mean something where the document's animations run, by interface: they fail for a document whose window
+/// does not have the Animations engine. An object that can only come from one of them (an `Animation`, a timeline) needs no
+/// check of its own, and the events can be made anywhere, as on the web.
+const ANIMATIONS: &[(&str, &[&str])] = &[
+    ("Element", &["animate", "getAnimations"]),
+    ("Document", &["timeline", "getAnimations"]),
+    ("ShadowRoot", &["getAnimations"]),
+    ("Animation", &["constructor"]),
+    ("KeyframeEffect", &["constructor"]),
+    ("DocumentTimeline", &["constructor"]),
+    ("ScrollTimeline", &["constructor"]),
+    ("ViewTimeline", &["constructor"]),
+];
+
+/// Attributes of type `CSSNumberish?`, a number of milliseconds or a CSS Typed OM object. The C API gives the number. The
+/// object, a percentage of a scroll-driven timeline, has no form in C: the getter fails with `NotSupportedError` for it.
+const NUMBERS: &[(&str, &[&str])] = &[
+    ("Animation", &["startTime", "currentTime"]),
+    ("AnimationTimeline", &["currentTime", "duration"]),
+    ("AnimationPlaybackEvent", &["currentTime", "timelineTime"]),
+];
+
+/// The calling convention of x86-64 returns `margen_optional_f64` in two kinds of register, of which foreign function
+/// interfaces like `bun:ffi` read one. Written through a pointer it can be read by all.
+fn is_optional_double(t: &Ty) -> bool {
+    matches!(t, Ty::Nullable(x) if matches!(**x, Ty::Float { .. }))
+}
+
+fn listed(table: &[(&str, &[&str])], iface: &str, member: &str) -> bool {
+    table.iter().any(|(i, members)| *i == iface && members.contains(&member))
+}
+
 #[derive(Clone, Debug)]
 pub struct Function {
     pub c_name: String,
@@ -103,6 +135,20 @@ pub struct Function {
     pub conditional: Vec<String>,
     /// The C function was renamed to avoid a collision; the header says so.
     pub renamed_from: Option<String>,
+}
+
+impl Function {
+    /// The member needs the document's animations to run (see `ANIMATIONS`).
+    pub fn needs_animations(&self) -> bool {
+        // A copy of an effect is made without a document: whatever the effect came from had the engine.
+        let is_copy = self.kind == FnKind::Constructor && !self.explicit_document;
+        listed(ANIMATIONS, &self.iface, &self.idl_name) && !is_copy
+    }
+
+    /// The result is a `CSSNumberish` of which the C API gives the number (see `NUMBERS`).
+    pub fn is_number(&self) -> bool {
+        self.kind == FnKind::Getter && listed(NUMBERS, &self.iface, &self.idl_name)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -607,9 +653,11 @@ fn make_function(
     let node = is_node(m, iface);
 
     // Return type.
+    let number = kind == FnKind::Getter && listed(NUMBERS, iface, idl_name);
     let ret_ty = match kind {
         FnKind::Setter => Ty::Undefined,
-        _ => resolve(m, ret, ext, false)?,
+        // As for an argument, the union is narrowed to what C can express.
+        _ => resolve(m, ret, ext, number)?,
     };
     if let Ty::Callback(_) | Ty::CallbackInterface(_) = ret_ty.inner() {
         return Err(Skip::new(SkipKind::NotExposed, "returns a callback (only meaningful as a JavaScript function object)"));
@@ -779,8 +827,9 @@ fn make_function(
     };
 
     let geometry = geometry(iface, idl_name, kind);
+    let animations = listed(ANIMATIONS, iface, idl_name);
     let status = match kind {
-        FnKind::Getter => ext.has("GetterMayThrowException") || setting.is_some() || explicit_document || geometry.is_some(),
+        FnKind::Getter => ext.has("GetterMayThrowException") || setting.is_some() || explicit_document || geometry.is_some() || animations || number || is_optional_double(&ret_ty),
         _ => true,
     };
     let p = prefix(iface);

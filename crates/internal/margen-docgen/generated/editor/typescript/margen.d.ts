@@ -4,7 +4,7 @@
 // Names and shapes are the web's, as in lib.dom.d.ts. Members that are not available are left out.
 
 declare module "margen" {
-    import type { Animation, DocumentTimeline, GetAnimationsOptions } from "@margen/animtimeline";
+    import type { Animation, DocumentTimeline, GetAnimationsOptions, Keyframe, KeyframeAnimationOptions } from "@margen/animtimeline";
     import type { CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions } from "@margen/boxlayout";
     import type { CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, StyleSheet, StyleSheetList } from "@margen/cssstyle";
     import type { Selection } from "@margen/pagerun";
@@ -549,8 +549,8 @@ declare module "margen" {
     }
 
     /**
-     * One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package) or `Layout`
-     * (geometry, from `margen-boxlayout`). More arrive as their crates do. You make each engine on its own and list them in
+     * One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package), `Layout`
+     * (geometry, from `margen-boxlayout`) or `Animations` (time, from `margen-animtimeline`). More arrive as their crates do. You make each engine on its own and list them in
      * the window's `engines`; the window checks the list and reports any engine that is missing one it builds on.
      *
      * An engine object is only a choice: it holds no state of its own, and the same object can be listed in many windows.
@@ -569,7 +569,7 @@ declare module "margen" {
      */
     export class Engine {
         /**
-         * The engine's name, as error messages and `engines` report it: `"Style"` or `"Layout"`.
+         * The engine's name, as error messages and `engines` report it: `"Style"`, `"Layout"` or `"Animations"`.
          *
          * Designed, not implemented yet.
          *
@@ -2948,11 +2948,12 @@ declare module "margen" {
      * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
      *
      * A window with no engines is a DOM-only window: parsing, querying and editing the tree all work, and nothing is styled
-     * or laid out. Add `Style` for computed styles, and `Layout` with it for the place and size of boxes.
+     * or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
+     * for what moves.
      *
      * Designed, not implemented yet.
      *
-     * Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `advance`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+     * Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
      *
      * @example
      * ```ts
@@ -3143,20 +3144,28 @@ declare module "margen" {
          */
         cancelAnimationFrame(handle: number): void;
         /**
-         * Moves the window's clock forward by `ms` milliseconds and runs everything that became due: animation frame callbacks,
-         * CSS transitions and animations, and timers. Time in a window only moves when you call this, so rendering the same
-         * content at the same time always gives the same result.
+         * Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+         * they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
+         * always give the same result.
+         *
+         * A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
+         * time.
          *
          * Designed, not implemented yet.
+         *
+         * Needs the Animations engine (and Style) in the window.
          *
          * @throws `RangeError` if `ms` is negative or not a finite number.
          *
          * @example
          * ```ts
-         * window.advance(16);
+         * const card = document.querySelector(".card")!;
+         * const style = window.getComputedStyle(card);
+         * window.advance(500);
+         * const margin = style.getPropertyValue("margin-left");
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Window.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Window.html#advance
          * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
          */
         advance(ms: number): void;
@@ -4007,6 +4016,8 @@ declare module "margen" {
          * The document's default animation timeline. Its current time is the window's clock, which nothing
          * moves yet.
          *
+         * Needs the Animations engine (and Style) in the window.
+         *
          * @returns the `DocumentTimeline`.
          *
          * @example
@@ -4014,7 +4025,7 @@ declare module "margen" {
          * const timeline = document.timeline;
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#timeline
          * @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
          */
@@ -4741,7 +4752,7 @@ declare module "margen" {
          * Every animation running on elements of the document: CSS animations, CSS transitions and those started with
          * `element.animate`, in the order they were made.
          *
-         * Needs the Style engine in the window.
+         * Needs the Animations engine (and Style) in the window.
          *
          * @returns a list of `Animation` objects.
          *
@@ -4750,7 +4761,7 @@ declare module "margen" {
          * const animations = document.getAnimations();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#getAnimations
          * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
          */
@@ -6711,7 +6722,7 @@ declare module "margen" {
          * The element's running CSS animations, CSS transitions and script animations; with `subtree` in the options, those of
          * its descendants too.
          *
-         * Needs the Style engine in the window.
+         * Needs the Animations engine (and Style) in the window.
          *
          * @returns a list of `Animation` objects.
          *
@@ -6720,11 +6731,32 @@ declare module "margen" {
          * const animations = element.getAnimations();
          * ```
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/Element.html
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#getAnimations
          * @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
          */
         getAnimations(options?: GetAnimationsOptions): Animation[];
+        /**
+         * Starts an animation of the element from keyframes and gives it back. A keyframe says which CSS properties have which
+         * value at a point of the animation; the first one is the start and the last one the end, unless they say so themselves.
+         * The second argument is how long it takes in milliseconds, or a set of settings such as the delay and the repeats.
+         *
+         * It starts at the next `advance` of the window. When it has ended, the element looks as before, unless `fill` says that it
+         * keeps the end.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * Note: a name in a keyframe that is no CSS property is ignored, as in a browser.
+         *
+         * @returns the `Animation`.
+         *
+         * @throws `TypeError` for keyframes in the wrong order, an easing that is no easing, or a time below zero.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#animate
+         * @see https://dom.spec.whatwg.org/#dom-animatable-animate
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/animate
+         */
+        animate(keyframes: Keyframe[], options?: number | KeyframeAnimationOptions): Animation;
         /**
          * Inserts nodes, or strings as text, just before this element, as siblings.
          *
@@ -7864,7 +7896,9 @@ declare module "margen" {
         /**
          * The `getAnimations` method of `ShadowRoot`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ShadowRoot.html#getAnimations
          * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
          */
         getAnimations(): Animation[];
@@ -11741,7 +11775,7 @@ declare module "margen" {
 }
 
 declare module "@margen/animtimeline" {
-    import type { Element, Event, EventInit, EventTarget } from "margen";
+    import type { Element, Engine, Event, EventInit, EventTarget } from "margen";
     /** The `AnimationEventInit` dictionary: members left out take their defaults. */
     export interface AnimationEventInit extends EventInit {
         /** Default: null. */ animation?: CSSAnimation | null;
@@ -11765,6 +11799,11 @@ declare module "@margen/animtimeline" {
         /** Default: null. */ currentIteration?: number | null;
     }
 
+    /** The `ComputedKeyframe` dictionary: members left out take their defaults. */
+    export interface ComputedKeyframe extends Keyframe {
+        computedOffset: number;
+    }
+
     /** The `DocumentTimelineOptions` dictionary: members left out take their defaults. */
     export interface DocumentTimelineOptions {
         /** Default: 0. */ originTime?: number;
@@ -11785,6 +11824,35 @@ declare module "@margen/animtimeline" {
     /** The `GetAnimationsOptions` dictionary: members left out take their defaults. */
     export interface GetAnimationsOptions {
         /** Default: false. */ subtree?: boolean;
+    }
+
+    /** The `Keyframe` dictionary: members left out take their defaults. */
+    export interface Keyframe {
+        /** Default: null. */ offset?: number | null;
+        /** Default: "linear". */ easing?: string;
+        /** Default: "auto". */ composite?: CompositeOperationOrAuto;
+        /** Default: []. */ properties?: KeyframeProperty[];
+    }
+
+    /** The `KeyframeAnimationOptions` dictionary: members left out take their defaults. */
+    export interface KeyframeAnimationOptions extends KeyframeEffectOptions {
+        /** Default: "". */ id?: string;
+        timeline?: AnimationTimeline | null;
+        /** Default: "normal". */ rangeStart?: TimelineRangeOffset | string;
+        /** Default: "normal". */ rangeEnd?: TimelineRangeOffset | string;
+    }
+
+    /** The `KeyframeEffectOptions` dictionary: members left out take their defaults. */
+    export interface KeyframeEffectOptions extends EffectTiming {
+        /** Default: "replace". */ iterationComposite?: IterationCompositeOperation;
+        /** Default: "replace". */ composite?: CompositeOperation;
+        /** Default: null. */ pseudoElement?: string | null;
+    }
+
+    /** The `KeyframeProperty` dictionary: members left out take their defaults. */
+    export interface KeyframeProperty {
+        name: string;
+        value: string;
     }
 
     /** The `OptionalEffectTiming` dictionary: members left out take their defaults. */
@@ -11834,6 +11902,9 @@ declare module "@margen/animtimeline" {
     /** The `CompositeOperation` enumeration. */
     export type CompositeOperation = "replace" | "add" | "accumulate";
 
+    /** The `CompositeOperationOrAuto` enumeration. */
+    export type CompositeOperationOrAuto = "replace" | "add" | "accumulate" | "auto";
+
     /** The `FillMode` enumeration. */
     export type FillMode = "none" | "forwards" | "backwards" | "both" | "auto";
 
@@ -11849,7 +11920,7 @@ declare module "@margen/animtimeline" {
     /**
      * The `AnimationEffect` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/AnimationEffect.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-animationeffect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEffect
      */
@@ -11857,40 +11928,64 @@ declare module "@margen/animtimeline" {
         /**
          * The `getTiming` method of `AnimationEffect`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEffect.html#getTiming
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-gettiming
          */
         getTiming(): EffectTiming;
         /**
          * The `getComputedTiming` method of `AnimationEffect`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEffect.html#getComputedTiming
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-getcomputedtiming
          */
         getComputedTiming(): ComputedEffectTiming;
         /**
          * The `updateTiming` method of `AnimationEffect`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-updatetiming
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEffect.html#updateTiming
+         * @see https://dom.spec.whatwg.org/#dom-animationeffect-updatetiming
          */
-        updateTiming(document: Document, timing?: OptionalEffectTiming): void;
+        updateTiming(timing?: OptionalEffectTiming): void;
     }
 
     /**
      * The `AnimationTimeline` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/AnimationTimeline.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-animationtimeline
      * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationTimeline
      */
     export class AnimationTimeline {
+        /**
+         * The `currentTime` property of `AnimationTimeline`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationTimeline.html#currentTime
+         * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-currenttime
+         */
+        readonly currentTime: number | null;
+        /**
+         * The `duration` property of `AnimationTimeline`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationTimeline.html#duration
+         * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-duration
+         */
+        readonly duration: number | null;
     }
 
     /**
      * The `Animation` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/Animation.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-animation
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Animation
      */
@@ -11898,121 +11993,207 @@ declare module "@margen/animtimeline" {
         /**
          * The `id` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#id
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-id
          */
         id: string;
         /**
          * The `effect` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#effect
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
          */
         effect: AnimationEffect | null;
         /**
          * The `timeline` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#timeline
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
          */
         timeline: AnimationTimeline | null;
         /**
+         * The `startTime` property of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#startTime
+         * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
+         */
+        startTime: number | null;
+        /**
+         * The `currentTime` property of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#currentTime
+         * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
+         */
+        currentTime: number | null;
+        /**
          * The `playbackRate` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#playbackRate
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
          */
         playbackRate: number;
         /**
          * The `overallProgress` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#overallProgress
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-overallprogress
          */
         readonly overallProgress: number | null;
         /**
          * The `playState` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#playState
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playstate
          */
         readonly playState: AnimationPlayState;
         /**
          * The `replaceState` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#replaceState
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-replacestate
          */
         readonly replaceState: AnimationReplaceState;
         /**
          * The `pending` property of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#pending
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pending
          */
         readonly pending: boolean;
         /**
          * The `cancel` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#cancel
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-cancel
          */
         cancel(): void;
         /**
          * The `finish` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#finish
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-finish
          */
         finish(): void;
         /**
          * The `play` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#play
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-play
          */
         play(): void;
         /**
          * The `pause` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#pause
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pause
          */
         pause(): void;
         /**
          * The `updatePlaybackRate` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#updatePlaybackRate
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-updateplaybackrate
          */
         updatePlaybackRate(playbackRate: number): void;
         /**
          * The `reverse` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#reverse
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-reverse
          */
         reverse(): void;
         /**
          * The `persist` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#persist
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-persist
          */
         persist(): void;
         /**
          * The `commitStyles` method of `Animation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#commitStyles
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-commitstyles
          */
         commitStyles(): void;
+        /**
+         * The `constructor` constructor of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#constructor
+         * @see https://dom.spec.whatwg.org/#dom-animation-animation
+         */
+        constructor(document: Document, effect?: AnimationEffect | null);
+        /**
+         * The `constructor` constructor of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#constructor
+         * @see https://dom.spec.whatwg.org/#dom-animation-animation
+         */
+        constructor(document: Document, effect: AnimationEffect | null, timeline: AnimationTimeline | null);
+        /**
+         * The `rangeStart` property of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#rangeStart
+         * @see https://dom.spec.whatwg.org/#dom-animation-rangestart
+         */
+        rangeStart: string;
+        /**
+         * The `rangeEnd` property of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#rangeEnd
+         * @see https://dom.spec.whatwg.org/#dom-animation-rangeend
+         */
+        rangeEnd: string;
     }
 
     /**
      * The `AnimationEvent` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/AnimationEvent.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-animationevent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEvent
      */
@@ -12020,35 +12201,35 @@ declare module "@margen/animtimeline" {
         /**
          * The `constructor` constructor of `AnimationEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEvent.html#constructor
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationevent
          */
         constructor(type: string, animationEventInitDict?: AnimationEventInit);
         /**
          * The `animation` property of `AnimationEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEvent.html#animation
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animation
          */
         readonly animation: CSSAnimation | null;
         /**
          * The `animationName` property of `AnimationEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEvent.html#animationName
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationname
          */
         readonly animationName: string;
         /**
          * The `elapsedTime` property of `AnimationEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEvent.html#elapsedTime
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-elapsedtime
          */
         readonly elapsedTime: number;
         /**
          * The `pseudoElement` property of `AnimationEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationEvent.html#pseudoElement
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-pseudoelement
          */
         readonly pseudoElement: string;
@@ -12057,7 +12238,7 @@ declare module "@margen/animtimeline" {
     /**
      * The `AnimationPlaybackEvent` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/AnimationPlaybackEvent.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-animationplaybackevent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationPlaybackEvent
      */
@@ -12065,16 +12246,74 @@ declare module "@margen/animtimeline" {
         /**
          * The `constructor` constructor of `AnimationPlaybackEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationPlaybackEvent.html#constructor
          * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-animationplaybackevent
          */
         constructor(type: string, eventInitDict?: AnimationPlaybackEventInit);
+        /**
+         * The `currentTime` property of `AnimationPlaybackEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationPlaybackEvent.html#currentTime
+         * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-currenttime
+         */
+        readonly currentTime: number | null;
+        /**
+         * The `timelineTime` property of `AnimationPlaybackEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/AnimationPlaybackEvent.html#timelineTime
+         * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-timelinetime
+         */
+        readonly timelineTime: number | null;
+    }
+
+    /**
+     * The animation engine, from the `margen-animtimeline` package. With it (and `Style`, which it builds on) in a window's
+     * engines, the window runs CSS animations, CSS transitions and the Web Animations API: `element.animate`,
+     * `getAnimations`, `Animation`, `KeyframeEffect` and the timelines. The events of animations and transitions are sent as
+     * in a browser.
+     *
+     * The time stands still until you move it with `window.advance`. Nothing runs in the background and nothing reads the
+     * clock of the computer, so the same steps always give the same result. With `Layout` in the window too, an animated size
+     * changes the place of everything around it.
+     *
+     * Without this engine a style shows its end at once, as if nothing were animated, and the calls above fail with
+     * `NotSupportedError`, which says what to add.
+     *
+     * In Python and Bun an `Animation` also has `ready` and `finished`, as in a browser. In Bun they are promises, in Python
+     * they can be awaited or asked with `done()`. They are settled by `advance` and by the calls that end an animation.
+     *
+     * Designed, not implemented yet.
+     *
+     * Note: "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    export class Animations extends Engine {
+        /**
+         * Makes the animation engine, to put in a window's `engines` together with `Style`. It takes no settings.
+         *
+         * Designed, not implemented yet.
+         *
+         * @returns an `Animations` engine.
+         *
+         * @throws none here; a window whose engines include `Animations` but not `Style` fails to construct with `DOMException` named `NotSupportedError`.
+         *
+         * @example
+         * ```ts
+         * const animations = new Animations();
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+         */
+        constructor();
     }
 
     /**
      * The `DocumentTimeline` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/DocumentTimeline.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-documenttimeline
      * @see https://developer.mozilla.org/en-US/docs/Web/API/DocumentTimeline
      */
@@ -12082,7 +12321,9 @@ declare module "@margen/animtimeline" {
         /**
          * The `constructor` constructor of `DocumentTimeline`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/DocumentTimeline.html#constructor
          * @see https://drafts.csswg.org/web-animations-1/#dom-documenttimeline-documenttimeline
          */
         constructor(document: Document, options?: DocumentTimelineOptions);
@@ -12091,52 +12332,89 @@ declare module "@margen/animtimeline" {
     /**
      * The `KeyframeEffect` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-keyframeeffect
      * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect
      */
     export class KeyframeEffect extends AnimationEffect {
         /**
-         * The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-keyframeeffect
-         */
-        constructor(source: KeyframeEffect);
-        /**
          * The `target` property of `KeyframeEffect`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#target
          * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
          */
         target: Element | null;
         /**
          * The `pseudoElement` property of `KeyframeEffect`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#pseudoElement
          * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
          */
         pseudoElement: string | null;
         /**
          * The `iterationComposite` property of `KeyframeEffect`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#iterationComposite
          * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
          */
         iterationComposite: IterationCompositeOperation;
         /**
          * The `composite` property of `KeyframeEffect`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#composite
          * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
          */
         composite: CompositeOperation;
+        /**
+         * The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#constructor
+         * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-keyframeeffect
+         */
+        constructor(document: Document, target: Element | null, keyframes: Keyframe[], options?: number | KeyframeEffectOptions);
+        /**
+         * The `constructor` constructor of `KeyframeEffect`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#constructor
+         * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-keyframeeffect
+         */
+        constructor(source: KeyframeEffect);
+        /**
+         * The `getKeyframes` method of `KeyframeEffect`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#getKeyframes
+         * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-getkeyframes
+         */
+        getKeyframes(): ComputedKeyframe[];
+        /**
+         * The `setKeyframes` method of `KeyframeEffect`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyframeEffect.html#setKeyframes
+         * @see https://dom.spec.whatwg.org/#dom-keyframeeffect-setkeyframes
+         */
+        setKeyframes(keyframes: Keyframe[]): void;
     }
 
     /**
      * The `ScrollTimeline` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/ScrollTimeline.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-scrolltimeline
      * @see https://developer.mozilla.org/en-US/docs/Web/API/ScrollTimeline
      */
@@ -12144,21 +12422,27 @@ declare module "@margen/animtimeline" {
         /**
          * The `constructor` constructor of `ScrollTimeline`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ScrollTimeline.html#constructor
          * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-scrolltimeline
          */
         constructor(document: Document, options?: ScrollTimelineOptions);
         /**
          * The `source` property of `ScrollTimeline`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ScrollTimeline.html#source
          * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-source
          */
         readonly source: Element | null;
         /**
          * The `axis` property of `ScrollTimeline`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ScrollTimeline.html#axis
          * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-axis
          */
         readonly axis: ScrollAxis;
@@ -12167,7 +12451,7 @@ declare module "@margen/animtimeline" {
     /**
      * The `TransitionEvent` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/TransitionEvent.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-transitionevent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/TransitionEvent
      */
@@ -12175,35 +12459,35 @@ declare module "@margen/animtimeline" {
         /**
          * The `constructor` constructor of `TransitionEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TransitionEvent.html#constructor
          * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-transitionevent
          */
         constructor(type: string, transitionEventInitDict?: TransitionEventInit);
         /**
          * The `animation` property of `TransitionEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TransitionEvent.html#animation
          * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-animation
          */
         readonly animation: CSSTransition | null;
         /**
          * The `propertyName` property of `TransitionEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TransitionEvent.html#propertyName
          * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-propertyname
          */
         readonly propertyName: string;
         /**
          * The `elapsedTime` property of `TransitionEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TransitionEvent.html#elapsedTime
          * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-elapsedtime
          */
         readonly elapsedTime: number;
         /**
          * The `pseudoElement` property of `TransitionEvent`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * @see https://daftscientist.github.io/margen/bun/reference/TransitionEvent.html#pseudoElement
          * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-pseudoelement
          */
         readonly pseudoElement: string;
@@ -12212,7 +12496,7 @@ declare module "@margen/animtimeline" {
     /**
      * The `CSSAnimation` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSAnimation.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-cssanimation
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSAnimation
      */
@@ -12220,7 +12504,9 @@ declare module "@margen/animtimeline" {
         /**
          * The `animationName` property of `CSSAnimation`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSAnimation.html#animationName
          * @see https://drafts.csswg.org/web-animations-1/#dom-cssanimation-animationname
          */
         readonly animationName: string;
@@ -12229,7 +12515,7 @@ declare module "@margen/animtimeline" {
     /**
      * The `CSSTransition` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CSSTransition.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-csstransition
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSTransition
      */
@@ -12237,7 +12523,9 @@ declare module "@margen/animtimeline" {
         /**
          * The `transitionProperty` property of `CSSTransition`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/CSSTransition.html#transitionProperty
          * @see https://drafts.csswg.org/web-animations-1/#dom-csstransition-transitionproperty
          */
         readonly transitionProperty: string;
@@ -12246,7 +12534,7 @@ declare module "@margen/animtimeline" {
     /**
      * The `ViewTimeline` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/ViewTimeline.html
      * @see https://drafts.csswg.org/web-animations-1/#interface-viewtimeline
      * @see https://developer.mozilla.org/en-US/docs/Web/API/ViewTimeline
      */
@@ -12254,14 +12542,18 @@ declare module "@margen/animtimeline" {
         /**
          * The `constructor` constructor of `ViewTimeline`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ViewTimeline.html#constructor
          * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-viewtimeline
          */
         constructor(document: Document, options?: ViewTimelineOptions);
         /**
          * The `subject` property of `ViewTimeline`, as the specification defines it.
          *
-         * @see https://daftscientist.github.io/margen/status.html
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ViewTimeline.html#subject
          * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
          */
         readonly subject: Element | null;

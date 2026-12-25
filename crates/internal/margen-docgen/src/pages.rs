@@ -142,7 +142,7 @@ pub fn interface_mdn(iface: &Interface, page: Option<&Page>) -> Option<String> {
 // ---------------------------------------------------------------------------------------------------------------------
 // Engines, errors and availability
 
-/// The engine a member needs: the writer's, else geometry needs Layout, else the page's.
+/// The engine a member needs: the writer's, else geometry needs Layout and animations need Animations, else the page's.
 pub fn member_engine(iface: &Interface, m: &Member, page: Option<&Page>, d: Option<&Description>) -> Engine {
     if let Some(e) = d.and_then(|d| d.engine) {
         return e;
@@ -151,6 +151,11 @@ pub fn member_engine(iface: &Interface, m: &Member, page: Option<&Page>, d: Opti
     let geometry = |m: &Member| m.functions.first().is_some_and(|f| groups::info(f.group).name == "cssom_view");
     if !iface.margen_only && geometry(m) && !iface.members.iter().any(|m| m.name == "constructor" && geometry(m)) {
         return Engine::Layout;
+    }
+    // An event about an animation can be made and read in any window.
+    let animated = m.functions.first().is_some_and(|f| groups::info(f.group).name == "web_animations");
+    if !iface.margen_only && animated && !iface.name.ends_with("Event") {
+        return Engine::Animations;
     }
     page.map(|p| p.engine).unwrap_or(Engine::None)
 }

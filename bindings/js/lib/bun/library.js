@@ -135,6 +135,11 @@ function copyOf(address, length) {
   return bytes;
 }
 
+/** The address of the memory that a view shows. */
+function addressOfView(view) {
+  return ffi.ptr(view);
+}
+
 /** Where a short string is copied on its way to JavaScript; no call into the library happens while it is there. */
 let page = null;
 const PAGE_SIZE = 4096;
@@ -171,7 +176,7 @@ function takeTexts([items, length]) {
  */
 class Result {
   constructor() {
-    this.memory = memory(32);
+    this.memory = memory(256);   // the largest dictionary that a member returns fits
     this.address = this.memory.address;
     this.data = this.memory.view;
   }
@@ -182,6 +187,7 @@ class Result {
   i32() { return this.data.getInt32(0, true); }
   u32() { return this.data.getUint32(0, true); }
   f64() { return this.data.getFloat64(0, true); }
+  optionalF64() { return this.bool() ? this.data.getFloat64(8, true) : null; }
   // Two halves, because a 64-bit read would make a BigInt first. An address is below 2^53.
   ptr() { return this.data.getUint32(0, true) + this.data.getUint32(4, true) * 0x100000000 || null; }
   array() { return [Number(this.data.getBigUint64(0, true)), Number(this.data.getBigUint64(8, true))]; }
@@ -709,6 +715,7 @@ module.exports = {
   NULL,
   Result,
   addressOf,
+  addressOfView,
   addressOfPair,
   copyOf,
   compileHelpers,
