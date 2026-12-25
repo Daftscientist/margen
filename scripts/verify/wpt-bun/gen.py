@@ -338,8 +338,37 @@ MWT_EXPORT void mwt_last_error(uint64_t* r) {
 /* Makes the calling thread the document thread, so its calls are direct. Every call of this layer comes from Bun's one
    JavaScript thread; without this each would be handed to the engine's thread, which made the longest pages time out. */
 MWT_EXPORT uint64_t mwt_start(void) { return margen_init_document_thread(); }
+/* The files a page asks for (page.js, --load): the JavaScript function gets the URL, the request's mode and the reply. */
+typedef void (*mwt_load_js)(const char* url, uint64_t length, uint32_t mode, uint64_t reply);
+static void mwt_load(void* js, const margen_load_request* request, margen_load_reply* reply) {
+    size_t length = margen_load_request_url(request, NULL, 0);
+    char* url = (char*)malloc(length + 1);
+    margen_load_request_url(request, url, length);
+    ((mwt_load_js)js)(url, length, (uint32_t)margen_load_request_mode(request), (uint64_t)(uintptr_t)reply);
+    free(url);
+}
+/* Answers a request: in = reply, status (0: the load failed), body (2 words), headers (address and number of pairs of strings). */
+MWT_EXPORT void mwt_load_answer(const uint64_t* a) {
+    margen_load_reply* reply = (margen_load_reply*)(uintptr_t)a[0];
+    if (!a[1]) { margen_load_reply_fail(reply, MARGEN_LOAD_ERROR_NETWORK, margen_str_from_cstr("web-platform-tests' server would answer this")); return; }
+    margen_load_response* response = margen_load_response_new((uint16_t)a[1]);
+    margen_load_response_set_body(response, (const uint8_t*)(uintptr_t)a[2], (size_t)a[3]);
+    const uint64_t* headers = (const uint64_t*)(uintptr_t)a[4];
+    for (uint64_t i = 0; i < a[5]; i++) margen_load_response_set_header(response, mwt_str(headers + i * 4), mwt_str(headers + i * 4 + 2));
+    margen_load_reply_send(reply, response);
+}
+/* Asks for what the page needs now and applies the answers: r[0] is 1 when nothing is left. */
+MWT_EXPORT int32_t mwt_window_poll_loaded(uint64_t w, uint64_t* r) {
+    mwt_reset(r);
+    bool done = false;
+    margen_status s = margen_window_poll_loaded((margen_window*)(uintptr_t)w, &done);
+    r[0] = done;
+    mwt_finish(r);
+    return s;
+}
 /* A window made from HTML: in = html (2 words), url (2), width, height, whether to run the style engine, content type (2),
-   whether to run the animations engine, the layout engine. */
+   whether to run the animations engine, the layout engine, and the JavaScript function that answers the page's requests (0: it
+   has no load engine). */
 MWT_EXPORT int32_t mwt_window_new(const uint64_t* a, uint64_t* r) {
     mwt_reset(r);
     margen_window_init init; margen_window_init_default(&init);
@@ -347,13 +376,18 @@ MWT_EXPORT int32_t mwt_window_new(const uint64_t* a, uint64_t* r) {
     if (a[7]) init.content_type = mwt_str(a + 7);
     if (a[4]) init.width = (uint32_t)a[4];
     if (a[5]) init.height = (uint32_t)a[5];
-    margen_engine engines[3];
+    margen_engine engines[4];
     if (a[6]) engines[init.engine_count++] = MARGEN_ENGINE_STYLE;
     if (a[10]) engines[init.engine_count++] = MARGEN_ENGINE_LAYOUT;
     if (a[9]) engines[init.engine_count++] = MARGEN_ENGINE_ANIMATIONS;
+    if (a[11]) {
+        engines[init.engine_count++] = MARGEN_ENGINE_LOAD;
+        init.load_hook = margen_load_hook_new(mwt_load, (void*)(uintptr_t)a[11], NULL);
+    }
     init.engines = engines;
     margen_window* w = NULL;
     margen_status s = margen_window_new(&init, &w);
+    if (a[11]) margen_load_hook_release(init.load_hook);
     r[0] = (uint64_t)(uintptr_t)w;
     if (w) r[1] = (uint64_t)(uintptr_t)margen_window_document(w);
     mwt_finish(r);

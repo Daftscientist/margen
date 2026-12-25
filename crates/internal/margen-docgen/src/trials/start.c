@@ -9,6 +9,7 @@
 #include <margen/margen.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static void stop(const char* message)
 {

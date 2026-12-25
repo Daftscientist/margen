@@ -19,6 +19,8 @@ Each crate's `native/` folder holds the C++ it compiles, most of it WebKit's Web
 | `fontvalues` | 0.0.1 | LGPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 21; BSD-3-Clause: 4; LGPL-2.0-or-later: 3 |
 | `gfxtypes` | 0.0.1 | LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 167; LGPL-2.0-or-later: 23; BSD-3-Clause: 17; LGPL-2.1-or-later: 6 |
 | `htmlparse` | 0.0.1 | LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 12; LGPL-2.0-or-later: 3 |
+| `imgcodec` | 0.0.1 | (LGPL-2.1-only OR MPL-1.1 OR GPL-2.0-only) AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0) | BSD-2-Clause: 20; BSD-3-Clause: 8; LGPL-2.1-only OR MPL-1.1 OR GPL-2.0-only: 2; LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only: 2; LGPL-2.0-or-later: 1; LGPL-2.1-or-later: 1 |
+| `loader` | 0.0.1 | LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0) | none |
 | `margen` | 0.0.1 | LGPL-2.1-or-later AND (MIT OR Apache-2.0) | none |
 | `margen-abi` | 0.0.1 | LGPL-2.1-or-later AND (MIT OR Apache-2.0) | none |
 | `margen-fonts` | 0.0.1 | CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0) | OFL-1.1: 10; CC0-1.0: 1 |

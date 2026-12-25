@@ -314,6 +314,12 @@ fn stopped() -> ! {
     panic!("the margen engine thread has stopped: {}", STOPPED.get().copied().unwrap_or("unknown reason"));
 }
 
+/// Whether the engine has the thread that [`run`] starts, so that every other thread hands its jobs over to it. False before
+/// the first job, for a thread the program gave ([`adopt`]), and on a platform without threads.
+pub fn has_its_own_thread() -> bool {
+    *OWNER.lock() == Owner::Started
+}
+
 /// Whether the calling thread is the engine thread (inside a [`run`] job).
 pub fn is_engine_thread() -> bool {
     // Before the engine thread exists no thread is it, and the platform host need not be asked (asking would fix

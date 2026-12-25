@@ -49,6 +49,7 @@ LICENCE_FILES = ["LICENSE.md", "LICENSE-MIT", "LICENSE-APACHE", "COPYING.LGPL-2.
 HEADER_ROOTS = [
     "crates/margen/include",
     "crates/margen/webapi",
+    "crates/loader/include",
     "crates/internal/margen-abi/include",
     "crates/domtree/webapi",
     "crates/markdom/webapi",
@@ -654,6 +655,30 @@ keywords = ["margen", "dom", "css", "html", "webkit"]
     copy_licence_texts(destination / "licenses")
 
 
+# The parts of the loader crate a program uses: its hooks, controls and recordings. The engine's side is in libmargen.
+LOADER_MODULES = ["address", "cache", "controls", "hook", "loader", "log", "record", "request", "rules", "url"]
+# The crate's name in the examples of its documentation.
+LOADER_EXAMPLE = re.compile(r"^(\s*//[/!] )use loader::", re.MULTILINE)
+
+
+def stage_loader(source):
+    """The loader crate's Rust as the module `loader` of the published crate, with std for the platform layer."""
+    folder = ROOT / "crates/loader/src"
+    (source / "loader").mkdir()
+    for name in LOADER_MODULES:
+        text = (folder / f"{name}.rs").read_text().replace("crate::", "crate::loader::").replace("margen_platform::", "crate::platform::")
+        (source / "loader" / f"{name}.rs").write_text(LOADER_EXAMPLE.sub(r"\1use margen::loader::", text))
+    text = (folder / "lib.rs").read_text()
+    text = replace_once(text, "#![no_std]\n#![deny(unsafe_op_in_unsafe_fn)]\n\nextern crate alloc;\n", "", "loader lib.rs")
+    start = text.index("// The engine side's C++ (shim/)")
+    text = text[:start] + text[text.index("pub mod address;", start):]
+    for line in ("#[doc(hidden)]\npub mod ffi;\n", "mod session;\n", "pub use session::{Asked, Reentered, Session};\n"):
+        text = replace_once(text, line, "", "loader lib.rs")
+    (source / "loader/mod.rs").write_text(LOADER_EXAMPLE.sub(r"\1use margen::loader::", text))
+    for name in ("loading", "platform"):
+        shutil.copy2(HERE / f"rust/{name}.rs", source / f"{name}.rs")
+
+
 def stage_margen(destination, version, ffi):
     source = ROOT / "crates/margen"
     (destination / "src/web").mkdir(parents=True)
@@ -663,8 +688,14 @@ def stage_margen(destination, version, ffi):
     text = (source / "src/lib.rs").read_text()
     text = replace_once(text, "This crate is also `libmargen`, the shared library that C, C++, Python and Bun\n//! load: the same functions, as plain C (`include/margen/margen.h`).",
                         "It links `libmargen`, the shared library that C, C++, Python and\n//! Bun load too; the build script of `margen-abi` downloads it.", "margen lib.rs docs")
-    text = replace_once(text, "mod layout;\n\npub use animtimeline::web::web_animations;\npub use boxlayout::web::cssom_view;\npub use cssstyle::web::{cssom, dom, html, runtime};",
-                        '#[path = "web"]\nmod web {\n    pub mod cssom;\n    pub mod cssom_view;\n    pub mod dom;\n    pub mod html;\n    pub mod runtime;\n    pub mod web_animations;\n}\npub use web::{cssom, cssom_view, dom, html, runtime, web_animations};', "margen lib.rs web")
+    text = replace_once(text, "mod layout;\nmod loading;\n\npub use animtimeline::web::web_animations;\npub use boxlayout::web::cssom_view;\npub use cssstyle::web::{cssom, dom, html, runtime};",
+                        'extern crate std;\n\nmod loading;\nmod platform;\n\n#[path = "web"]\nmod web {\n    pub mod cssom;\n    pub mod cssom_view;\n    pub mod dom;\n    pub mod html;\n    pub mod runtime;\n    pub mod web_animations;\n}\npub use web::{cssom, cssom_view, dom, html, runtime, web_animations};', "margen lib.rs web")
+    # The loader's Rust is a module here, and asks libmargen through its C interface.
+    text = replace_once(text, "pub use loader;\n", "pub mod loader;\n", "margen lib.rs loader")
+    text = replace_once(text, "OwnedHook(loader::ffi::hook_handle(load.hook().clone()))", "loading::OwnedHook::new(load.hook().clone())", "margen lib.rs hook")
+    text = replace_once(text, "hook.0.cast()", "hook.0", "margen lib.rs hook pointer")
+    start = text.index("/// A hook handle for one call of `margen_window_new`.")
+    text = text[:start] + text[text.index("// SAFETY: every function of margen/window.h", start):]
     text = replace_once(text, 'include!(concat!(env!("OUT_DIR"), "/ffi.rs"));', 'include!("window_sys.rs");', "margen lib.rs sys")
     start = text.index("/// Starts the engine thread, if it is not running yet")
     end = text.index("/// An engine a [`Window`] runs")
@@ -685,8 +716,9 @@ mod native {
 }
 
 ''' + text[end:]
-    text = replace_once(text, "\n// The Window's C++ calls the SVG classes through the style engine; naming the crate keeps its library in the link.\nextern crate svgdom;\n", "\n", "margen lib.rs svgdom")
+    text = replace_once(text, "\n// The Window's C++ calls the SVG classes through the style engine, and the image decoders; naming the crates keeps their\n// libraries in the link.\nextern crate imgcodec;\nextern crate svgdom;\n", "\n", "margen lib.rs engine crates")
     (destination / "src/lib.rs").write_text(text)
+    stage_loader(destination / "src")
     # The generated declarations import the crate that owns the CSS types; none of the window's functions uses them.
     sys_text = replace_once(ffi.read_text(), "#[allow(unused_imports)]\nuse cssstyle::sys::*;\n", "", "margen window_sys.rs")
     (destination / "src/window_sys.rs").write_text(sys_text)
@@ -725,6 +757,9 @@ serde_json = "1"
     shutil.copy2(ROOT / "bindings/conformance/animations.json", destination / "tests/data/animations.json")
     animations = replace_once((source / "tests/web_animations.rs").read_text(), "/../../bindings/conformance/animations.json", "/tests/data/animations.json", "margen tests/web_animations.rs")
     (destination / "tests/web_animations.rs").write_text(animations)
+    copy_tree(ROOT / "bindings/conformance/loading", destination / "tests/data/loading")
+    loading = replace_once((source / "tests/loading.rs").read_text(), '"../../bindings/conformance/loading"', '"tests/data/loading"', "margen tests/loading.rs")
+    (destination / "tests/loading.rs").write_text(loading)
 
 
 def rust(args):

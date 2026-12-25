@@ -14,7 +14,7 @@ Every example checks what it prints and stops with an error if the engine disagr
 
 All five languages do all five tasks and print the same text. The labels are the same everywhere so that the outputs can be compared: Bun's `querySelector` prints as `query_selector` too.
 
-Only the public API of [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) is used: a `Window`, then the web's DOM and CSS object model. Nothing is fetched and no script runs (a style sheet must be inside the page), which is how a `Window` works today.
+Only the public API of [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) is used: a `Window`, then the web's DOM and CSS object model. No script runs, and nothing is loaded, because the examples do not use the [`Load`](LOADING.md) engine: a style sheet must be inside the page.
 
 ## Run them
 
@@ -39,7 +39,7 @@ The scripts show how each language finds the library, which is the one thing a p
 
 ## The page
 
-Every example reads the same page, in a window 800 by 600 pixels, with the base URL `https://example.com/users/`. The style sheet is inside the page because nothing is fetched.
+Every example reads the same page, in a window 800 by 600 pixels, with the base URL `https://example.com/users/`. The style sheet is inside the page, so the examples need no [`Load`](LOADING.md) engine.
 
 ```html
 <!doctype html>
@@ -180,7 +180,7 @@ The examples use only the public API. Where a package does not have a member of 
 | Gap | What the examples do about it |
 |---|---|
 | **No boxes, display list or pictures from a `Window`**. The geometry of elements works: with the `Style` and `Layout` engines, `getBoundingClientRect()`, `offsetTop` and the other members answer ([what they do not answer yet](STUBS.md#the-layout-engine-on-the-window-2026-12-22)) | None of the examples here uses geometry; the site's guide [Measure boxes](site/guides/python/measure.md) does. There is none of pictures from a window. [`html-to-png`](../examples/html-to-png/README.md) goes from HTML to a PNG through the crates directly |
-| **Nothing is loaded** (the loader is not attached to a `Window` yet) and a window has only Margen's bundled **fonts**: there is no setting to choose others | The page carries its style sheet, and no example reads a value that needs font metrics (`ex`, `ch`) |
+| The examples **load nothing** (they do not use the [`Load`](LOADING.md) engine) and a window has only Margen's bundled **fonts** besides those a page loads: there is no setting to choose others | The page carries its style sheet, and no example reads a value that needs font metrics (`ex`, `ch`) |
 
 ## How the examples are checked
 
