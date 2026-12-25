@@ -475,9 +475,9 @@ inline const BorderValue& ComputedStyleBase::borderTop() const
     return border().top();
 }
 
-inline const BorderValue& ComputedStyleBase::columnRule() const
+inline const GapRuleData& ComputedStyleBase::gapRules() const
 {
-    return m_nonInheritedData->miscData->multiCol->columnRule;
+    return m_nonInheritedData->miscData->multiCol->gapRules;
 }
 
 // MARK: - Properties/descriptors that are not yet generated

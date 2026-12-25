@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 36 (2 WPT cases and 34 WPT reftests); the list is [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
+| Tests in this group | 36 (2 WPT cases and 34 WPT reftests) when it was last counted; `row-reverse-dense-packing-multi-span-001` passes since dense packing prefers the earlier of two equally high places (2026-12-24), and 35 are left in [tests/grid-tests-against-reference.txt](tests/grid-tests-against-reference.txt) |
 | First goal (stage) | harness issue |
 | Crates | none (the test lists) |
 | Effort estimate | 1 days |
@@ -27,7 +27,6 @@ Each of these was compared with its reference and with the specification. None i
 | `grid-lanes-subgridded-to-grid/{row,column}/grid-lanes-subgrid-002a`; `grid-lanes-justify-content-003` passes since 2026-12-22 with the bundled fonts, in which `1ch` is 6px | Writes widths such as 18px for `3ch`, or adds up rounded columns of `1ch`. In the font of the test machine `1ch` is 6.02px, so an edge moves by a pixel. |
 | `column-justify-items-center-001`, `column-dense-packing-001` | The boxes are the same; 49 and 6 pixels of text differ in their anti-aliasing (text at a fraction of a pixel). |
 | `column-grid-lanes-justify-self-003` | Is a normal grid in which each item sizes only its own `1fr` column. In grid lanes, an item that is placed automatically contributes to every track. |
-| `row-reverse-dense-packing-multi-span-001` | Puts item 8 into the second opening of a track where the first one is large enough. |
 | `row-line-names-008` | Three of its sixteen boxes have `direction: rtl` and another row than the same box with `ltr`. The direction does not change the order of rows. |
 | `grid-abspos-staticpos-align-self-safe-outer-cb-001` | Has the item at `top: 6px`, which neither `center` nor its safe fallback gives. |
 | `row-item-minmax-img-002` | Is a normal grid that is 4px wide around an image that is 104px wide: the image counts with the width that its zero height gives, and is then laid out with its natural width. The grid lanes container is as wide as the image. |

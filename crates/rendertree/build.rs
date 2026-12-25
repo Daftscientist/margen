@@ -44,10 +44,21 @@ fn main() {
     build.compile("margen_rendertree");
     ffi.generate();
 
+    // Test support, linked only by tests/gap_rules.rs (cargo_metadata(false) keeps it off the crate's own link line).
+    // The code it drives needs nothing but the C++ standard library.
+    cc::Build::new()
+        .cpp(true)
+        .std("c++20")
+        .include(native.join("Source/WebCore/rendering/gaps"))
+        .file(manifest.join("tests/fixture/gap_rules_fixture.cpp"))
+        .cargo_metadata(false)
+        .compile("margen_rendertree_gap_rules_fixture");
+
     // Dependents (links = "margen_rendertree") read DEP_MARGEN_RENDERTREE_ROOT(S) for these headers, and
     // DEP_MARGEN_RENDERTREE_LIB_DIR for the directory of the static library when their own C++ calls this crate's code.
     println!("cargo:root={}", native.display());
     println!("cargo:lib_dir={}", out.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
+    println!("cargo:rerun-if-changed=tests/fixture");
 }

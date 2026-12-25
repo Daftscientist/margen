@@ -131,14 +131,14 @@ Everything is in [src/lib.rs](src/lib.rs).
 
 ## Inside: the C++ it compiles
 
-325 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+330 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
-| `style/` | 68 | The resolver, rule sets and selector matching, the cascade, the style builder and adjuster, scopes and invalidation, media query evaluation, the DOM style layer (`StyleDOMServices`), the renderer-free update driver and the standalone viewport |
-| `style/conversion/` | 113 | CSS values to style values |
+| `style/` | 69 | The resolver, rule sets and selector matching, the cascade, the style builder and adjuster, scopes and invalidation, media query evaluation, the DOM style layer (`StyleDOMServices`), the renderer-free update driver and the standalone viewport |
+| `style/conversion/` | 114 | CSS values to style values |
 | `style/values/`, `style/calc/` | 81 | The style values that `cssparse` does not already hold |
-| `style/computed/` | 35 | Computed style storage and comparison |
+| `style/computed/` | 36 | Computed style storage and comparison |
 | `style/fonts/`, `style/query/`, `style/theme/` | 16 | `@font-face` and the font selector, media and container query evaluation, the Adwaita style theme |
 | `platform/`, `loader/cache/` | 7 | The Adwaita theme, composite operations and keyframe interpolation, cached fonts, the CSS resource slots and SVG document references |
 | generated | 5 | The style builder, computed style properties, the property extractor, the changed animatable properties and the interpolation wrappers, generated from the CSS property definitions |

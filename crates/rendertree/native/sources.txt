@@ -160,6 +160,8 @@ native/Source/WebCore/rendering/editing/TextIterator.cpp
 native/Source/WebCore/rendering/editing/VisiblePosition.cpp
 native/Source/WebCore/rendering/editing/VisibleSelectionLayout.cpp
 native/Source/WebCore/rendering/editing/VisibleUnits.cpp
+native/Source/WebCore/rendering/gaps/GapRuleGeometry.cpp
+native/Source/WebCore/rendering/gaps/RenderGapRules.cpp
 native/Source/WebCore/rendering/grid/G4GridPositionsResolver.cpp
 native/Source/WebCore/rendering/shapes/BoxLayoutShape.cpp
 native/Source/WebCore/rendering/stage/RenderStageServices.cpp

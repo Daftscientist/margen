@@ -25,11 +25,11 @@
 
 #pragma once
 
-#include <WebCore/BorderValue.h>
+#include <wtf/DataRef.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/StyleColumnCount.h>
 #include <WebCore/StyleColumnWidth.h>
-#include <WebCore/StyleLineWidth.h>
+#include <WebCore/StyleGapRuleData.h>
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 
@@ -52,8 +52,7 @@ public:
     ColumnWidth columnWidth { CSS::Keyword::Auto { } };
     ColumnCount columnCount { CSS::Keyword::Auto { } };
     ColumnHeight columnHeight { CSS::Keyword::Auto { } };
-    BorderValue columnRule;
-    Color visitedLinkColumnRuleColor;
+    DataRef<GapRuleData> gapRules;
 
     PREFERRED_TYPE(ColumnFill) unsigned columnFill : 1;
     PREFERRED_TYPE(ColumnSpan) unsigned columnSpan : 1;

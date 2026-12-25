@@ -47,19 +47,69 @@ public:
             changingProperties.m_properties.set(CSSPropertyTextDecorationColor);
     }
 
-    static void collect_m_nonInheritedData_miscData_multiCol_columnRule(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)
+    static void collect_m_nonInheritedData_miscData_multiCol_gapRules_column(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)
     {
+        if (a.breakBehavior != b.breakBehavior)
+            changingProperties.m_properties.set(CSSPropertyColumnRuleBreak);
         if (a.color != b.color)
             changingProperties.m_properties.set(CSSPropertyColumnRuleColor);
+        if (a.insetCapEnd != b.insetCapEnd)
+            changingProperties.m_properties.set(CSSPropertyColumnRuleInsetCapEnd);
+        if (a.insetCapStart != b.insetCapStart)
+            changingProperties.m_properties.set(CSSPropertyColumnRuleInsetCapStart);
+        if (a.insetJunctionEnd != b.insetJunctionEnd)
+            changingProperties.m_properties.set(CSSPropertyColumnRuleInsetJunctionEnd);
+        if (a.insetJunctionStart != b.insetJunctionStart)
+            changingProperties.m_properties.set(CSSPropertyColumnRuleInsetJunctionStart);
         if (a.style != b.style)
             changingProperties.m_properties.set(CSSPropertyColumnRuleStyle);
+        if (a.visibilityItems != b.visibilityItems)
+            changingProperties.m_properties.set(CSSPropertyColumnRuleVisibilityItems);
         if (a.width != b.width)
             changingProperties.m_properties.set(CSSPropertyColumnRuleWidth);
+
+        if (a.visitedLinkColor != b.visitedLinkColor)
+            changingProperties.m_properties.set(CSSPropertyColumnRuleColor);
+    }
+
+    static void collect_m_nonInheritedData_miscData_multiCol_gapRules_row(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)
+    {
+        if (a.breakBehavior != b.breakBehavior)
+            changingProperties.m_properties.set(CSSPropertyRowRuleBreak);
+        if (a.color != b.color)
+            changingProperties.m_properties.set(CSSPropertyRowRuleColor);
+        if (a.insetCapEnd != b.insetCapEnd)
+            changingProperties.m_properties.set(CSSPropertyRowRuleInsetCapEnd);
+        if (a.insetCapStart != b.insetCapStart)
+            changingProperties.m_properties.set(CSSPropertyRowRuleInsetCapStart);
+        if (a.insetJunctionEnd != b.insetJunctionEnd)
+            changingProperties.m_properties.set(CSSPropertyRowRuleInsetJunctionEnd);
+        if (a.insetJunctionStart != b.insetJunctionStart)
+            changingProperties.m_properties.set(CSSPropertyRowRuleInsetJunctionStart);
+        if (a.style != b.style)
+            changingProperties.m_properties.set(CSSPropertyRowRuleStyle);
+        if (a.visibilityItems != b.visibilityItems)
+            changingProperties.m_properties.set(CSSPropertyRowRuleVisibilityItems);
+        if (a.width != b.width)
+            changingProperties.m_properties.set(CSSPropertyRowRuleWidth);
+
+        if (a.visitedLinkColor != b.visitedLinkColor)
+            changingProperties.m_properties.set(CSSPropertyRowRuleColor);
+    }
+
+    static void collect_m_nonInheritedData_miscData_multiCol_gapRules(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)
+    {
+        collect_m_nonInheritedData_miscData_multiCol_gapRules_column(a.column, b.column, changingProperties);
+        collect_m_nonInheritedData_miscData_multiCol_gapRules_row(a.row, b.row, changingProperties);
+
+        if (a.overlap != b.overlap)
+            changingProperties.m_properties.set(CSSPropertyRuleOverlap);
     }
 
     static void collect_m_nonInheritedData_miscData_multiCol(const auto& a, const auto& b, CSSPropertiesBitSet& changingProperties)
     {
-        collect_m_nonInheritedData_miscData_multiCol_columnRule(a.columnRule, b.columnRule, changingProperties);
+        if (a.gapRules.ptr() != b.gapRules.ptr())
+            collect_m_nonInheritedData_miscData_multiCol_gapRules(*a.gapRules, *b.gapRules, changingProperties);
 
         if (a.columnCount != b.columnCount)
             changingProperties.m_properties.set(CSSPropertyColumnCount);
@@ -73,9 +123,6 @@ public:
             changingProperties.m_properties.set(CSSPropertyColumnWidth);
         if (a.columnWrap != b.columnWrap)
             changingProperties.m_properties.set(CSSPropertyColumnWrap);
-
-        if (a.visitedLinkColumnRuleColor != b.visitedLinkColumnRuleColor)
-            changingProperties.m_properties.set(CSSPropertyColumnRuleColor);
 
         // Non-animatable properties:
         // SKIPPED '-webkit-column-axis' - not animatable (legacy)

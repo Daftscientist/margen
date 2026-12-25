@@ -191,8 +191,14 @@ class Name(object):
 
 
 class PropertyName(Name):
+    # CSSPropertyRule is the class of the @property rule.
+    special_case_name_to_id_without_prefix = {
+        "rule": "GapRule",
+    }
+
     def __init__(self, name):
         super().__init__(name)
+        self.id_without_prefix = PropertyName.special_case_name_to_id_without_prefix.get(name, self.id_without_prefix)
 
     def __str__(self):
         return self.name
@@ -6019,7 +6025,10 @@ class ComputedStylePropertyStorage:
                     FILENAME_KEY: "StyleNonInheritedMiscData.h",
                     "deprecatedFlexibleBox": {FILENAME_KEY: "StyleDeprecatedFlexibleBoxData.h"},
                     "flexibleBox": {FILENAME_KEY: "StyleFlexibleBoxData.h"},
-                    "multiCol": {FILENAME_KEY: "StyleMultiColumnData.h"},
+                    "multiCol": {
+                        FILENAME_KEY: "StyleMultiColumnData.h",
+                        "gapRules": {FILENAME_KEY: "StyleGapRuleData.h"},
+                    },
                     "filter": {FILENAME_KEY: "StyleFilterData.h"},
                     "transform": {FILENAME_KEY: "StyleTransformData.h"},
                     "visitedLinkColor": {FILENAME_KEY: "StyleVisitedLinkColorData.h"},

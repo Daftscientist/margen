@@ -2041,3 +2041,11 @@ inert
 
 // CSS Fonts Level 4: font-palette, the palette-mix() function
 palette-mix
+
+// CSS Gap Decorations Level 1: rule-break, rule-visibility-items, the rule-inset-* properties and rule-overlap
+intersection
+around
+between
+overlap-join
+row-over-column
+column-over-row

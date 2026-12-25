@@ -63,6 +63,8 @@ native/Source/WebCore/css/CSSFontVariationValue.cpp	webkit/Source/WebCore/css/CS
 native/Source/WebCore/css/CSSFontVariationValue.h	webkit/Source/WebCore/css/CSSFontVariationValue.h	identical	-	-
 native/Source/WebCore/css/CSSFunctionValue.cpp	webkit/Source/WebCore/css/CSSFunctionValue.cpp	identical	-	-
 native/Source/WebCore/css/CSSFunctionValue.h	webkit/Source/WebCore/css/CSSFunctionValue.h	identical	-	-
+native/Source/WebCore/css/CSSGapRuleShorthand.cpp	-	added	-	-
+native/Source/WebCore/css/CSSGapRuleShorthand.h	-	added	-	-
 native/Source/WebCore/css/CSSGradientValue.cpp	webkit/Source/WebCore/css/CSSGradientValue.cpp	modified	webkit/Source/WebCore/css/CSSGradientValue.cpp	a04cb6b4 G2 P3: image values hold resource slots; style images are created by the style layer
 native/Source/WebCore/css/CSSGradientValue.h	webkit/Source/WebCore/css/CSSGradientValue.h	modified	webkit/Source/WebCore/css/CSSGradientValue.h	a04cb6b4 G2 P3: image values hold resource slots; style images are created by the style layer
 native/Source/WebCore/css/CSSGridAutoFlowValue.cpp	webkit/Source/WebCore/css/CSSGridAutoFlowValue.cpp	identical	-	-
@@ -295,6 +297,8 @@ native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Filter.h	webkit/Sourc
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+FlexDefinitions.h	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+FlexDefinitions.h	identical	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp	modified	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.cpp	ddc2c673 G2 P5: parser entry points, conversions, colours and serialization off Document (#19); 7ecd83e2 G2 Z: crates/cssparse parses and serializes stylesheets, values, declarations and selector lists standalone
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.h	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.h	modified	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Font.h	ddc2c673 G2 P5: parser entry points, conversions, colours and serialization off Document (#19)
+native/Source/WebCore/css/parser/CSSPropertyParserConsumer+GapRules.cpp	-	added	-	-
+native/Source/WebCore/css/parser/CSSPropertyParserConsumer+GapRules.h	-	added	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Grid.cpp	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Grid.cpp	identical	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Grid.h	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Grid.h	identical	-	-
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Ident.cpp	webkit/Source/WebCore/css/parser/CSSPropertyParserConsumer+Ident.cpp	identical	-	-
@@ -682,6 +686,7 @@ native/Source/WebCore/style/calc/StyleCalculationValue.cpp	webkit/Source/WebCore
 native/Source/WebCore/style/calc/StyleCalculationValue.h	webkit/Source/WebCore/style/calc/StyleCalculationValue.h	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationValueMap.cpp	webkit/Source/WebCore/style/calc/StyleCalculationValueMap.cpp	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationValueMap.h	webkit/Source/WebCore/style/calc/StyleCalculationValueMap.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleGapRuleData.h	-	added	-	-
 native/Source/WebCore/style/fonts/CSSFontFace.h	webkit/Source/WebCore/style/fonts/CSSFontFace.h	moved	webkit/Source/WebCore/css/CSSFontFace.h	b1a15436 R4a-manifest: font runtime to style/fonts/ (G2 R step 4, D1)
 native/Source/WebCore/style/fonts/FontFace.h	webkit/Source/WebCore/style/fonts/FontFace.h	moved-modified	webkit/Source/WebCore/css/FontFace.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; b1a15436 R4a-manifest: font runtime to style/fonts/ (G2 R step 4, D1)
 native/Source/WebCore/style/values/PseudoElementIdentifier.h	webkit/Source/WebCore/style/values/PseudoElementIdentifier.h	moved	webkit/Source/WebCore/style/PseudoElementIdentifier.h	0ac5554a P0b: D1 relocate DOM-facing environment and pseudo-element contracts; 2806e394 WIP: g2 z split BuilderState conversions out of the model, relocate data headers
@@ -870,6 +875,7 @@ native/Source/WebCore/style/values/fonts/StyleFontVariantAlternates.cpp	webkit/S
 native/Source/WebCore/style/values/fonts/StyleFontVariantAlternates.h	webkit/Source/WebCore/style/values/fonts/StyleFontVariantAlternates.h	identical	-	-
 native/Source/WebCore/style/values/fonts/StyleFontVariationSettings.cpp	webkit/Source/WebCore/style/values/fonts/StyleFontVariationSettings.cpp	modified	webkit/Source/WebCore/style/values/fonts/StyleFontVariationSettings.cpp	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size); c502cd09 G2 Z: drop 80 unused upward includes from model sources (each removal verified by a syntax check of its TU)
 native/Source/WebCore/style/values/fonts/StyleFontVariationSettings.h	webkit/Source/WebCore/style/values/fonts/StyleFontVariationSettings.h	identical	-	-
+native/Source/WebCore/style/values/gaps/StyleGapRules.h	-	added	-	-
 native/Source/WebCore/style/values/grid/GridArea.cpp	webkit/Source/WebCore/style/values/grid/GridArea.cpp	moved	webkit/Source/WebCore/rendering/style/GridArea.cpp	16c123d8 R1a-manifest: rendering/style value headers to style/values/ (G2 R step 1)
 native/Source/WebCore/style/values/grid/GridArea.h	webkit/Source/WebCore/style/values/grid/GridArea.h	moved	webkit/Source/WebCore/rendering/style/GridArea.h	16c123d8 R1a-manifest: rendering/style value headers to style/values/ (G2 R step 1)
 native/Source/WebCore/style/values/grid/GridSpan.cpp	webkit/Source/WebCore/style/values/grid/GridSpan.cpp	moved	webkit/Source/WebCore/rendering/style/GridSpan.cpp	16c123d8 R1a-manifest: rendering/style value headers to style/values/ (G2 R step 1)

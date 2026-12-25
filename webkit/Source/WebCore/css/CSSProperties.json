@@ -10307,35 +10307,116 @@
                     "column-rule-style",
                     "column-rule-color"
                 ],
-                "shorthand-pattern": "StandardSpaceSeparated",
-                "parser-grammar-unused": "<'column-rule-width'> || <'column-rule-style'> || <'column-rule-color'>",
+                "shorthand-pattern": "GapRuleLists",
+                "parser-grammar-unused": "<gap-rule-list> | <gap-auto-rule-list>",
                 "parser-grammar-unused-reason": "Needs support for shorthand grammars."
             },
-            "specification":  {
-                "category": "css-multicol",
-                "url": "https://www.w3.org/TR/css-multicol-1/#cr"
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#gap-decoration-shorthands"
+            }
+        },
+        "column-rule-inset": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-start",
+                    "column-rule-inset-cap-end",
+                    "column-rule-inset-junction-start",
+                    "column-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "GapRuleInset",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>? [ / <'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>? ]?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-inset-cap": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-start",
+                    "column-rule-inset-cap-end"
+                ],
+                "shorthand-pattern": "GapRuleInsetPair",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-inset-junction": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-junction-start",
+                    "column-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "GapRuleInsetPair",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-inset-start": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-start",
+                    "column-rule-inset-junction-start"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-inset-end": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-end",
+                    "column-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
             }
         },
         "column-rule-color": {
-            "animation-type": "by computed value",
+            "animation-type": "repeatable list",
             "initial": "currentcolor",
             "codegen-properties": {
                 "aliases": [
                     "-webkit-column-rule-color"
                 ],
                 "visited-link-color-support": true,
-                "color-property": true,
+                "style-extractor-custom": true,
                 "computed-style-storage-name": "color",
-                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "columnRule"],
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
                 "computed-style-storage-container": "struct",
                 "computed-style-storage-kind": "reference",
-                "computed-style-type": "Style::Color",
-                "computed-style-visited-link-storage-path": ["m_nonInheritedData", "miscData", "multiCol"],
-                "parser-grammar": "<color>"
+                "computed-style-type": "Style::GapRuleColors",
+                "computed-style-visited-link-storage-name": "visitedLinkColor",
+                "computed-style-visited-link-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
+                "computed-style-visited-link-storage-container": "struct",
+                "parser-function": "consumeGapRuleColors",
+                "parser-grammar-unused": "<line-color-list> | <auto-line-color-list>",
+                "parser-grammar-unused-reason": "Needs support for lists with repeat() notations."
             },
-            "specification":  {
-                "category": "css-multicol",
-                "url": "https://www.w3.org/TR/css3-multicol/#column-rule-color"
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-color"
             }
         },
         "column-rule-style": {
@@ -10358,19 +10439,21 @@
                     "-webkit-column-rule-style"
                 ],
                 "computed-style-storage-name": "style",
-                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "columnRule"],
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
                 "computed-style-storage-container": "struct",
-                "computed-style-storage-kind": "enum",
-                "computed-style-type": "BorderStyle",
-                "parser-grammar": "<line-style>"
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleStyles",
+                "parser-function": "consumeGapRuleStyles",
+                "parser-grammar-unused": "<line-style-list> | <auto-line-style-list>",
+                "parser-grammar-unused-reason": "Needs support for lists with repeat() notations."
             },
-            "specification":  {
-                "category": "css-multicol",
-                "url": "https://www.w3.org/TR/css3-multicol/#column-rule-style"
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-style"
             }
         },
         "column-rule-width": {
-            "animation-type": "by computed value",
+            "animation-type": "repeatable list",
             "initial": "medium",
             "values": [
                 "thin",
@@ -10382,19 +10465,630 @@
                     "-webkit-column-rule-width"
                 ],
                 "style-builder-custom": "Initial",
-                "computed-style-initial-constexpr": true,
                 "computed-style-initial-custom": true,
                 "computed-style-storage-name": "width",
-                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "columnRule"],
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
                 "computed-style-storage-container": "struct",
                 "computed-style-storage-kind": "reference",
-                "computed-style-type": "Style::LineWidth",
-                "skip-render-style-getter": true,
-                "parser-grammar": "<line-width>"
+                "computed-style-type": "Style::GapRuleWidths",
+                "parser-function": "consumeGapRuleWidths",
+                "parser-grammar-unused": "<line-width-list> | <auto-line-width-list>",
+                "parser-grammar-unused-reason": "Needs support for lists with repeat() notations."
             },
-            "specification":  {
-                "category": "css-multicol",
-                "url": "https://www.w3.org/TR/css3-multicol/#column-rule-width"
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-width"
+            }
+        },
+        "column-rule-break": {
+            "animation-type": "discrete",
+            "initial": "normal",
+            "values": [
+                "none",
+                "normal",
+                "intersection"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "breakBehavior",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "RuleBreak",
+                "parser-grammar": "<<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#break"
+            }
+        },
+        "column-rule-inset-cap-start": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetCapStart",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-inset-cap-end": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetCapEnd",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-inset-junction-start": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetJunctionStart",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-inset-junction-end": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetJunctionEnd",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "column-rule-visibility-items": {
+            "animation-type": "discrete",
+            "initial": "normal",
+            "values": [
+                "all",
+                "around",
+                "between",
+                "normal"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "visibilityItems",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "column"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "RuleVisibilityItems",
+                "parser-grammar": "<<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#visibility"
+            }
+        },
+        "row-rule": {
+            "codegen-properties": {
+                "longhands": [
+                    "row-rule-width",
+                    "row-rule-style",
+                    "row-rule-color"
+                ],
+                "shorthand-pattern": "GapRuleLists",
+                "parser-grammar-unused": "<gap-rule-list> | <gap-auto-rule-list>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#gap-decoration-shorthands"
+            }
+        },
+        "row-rule-inset": {
+            "codegen-properties": {
+                "longhands": [
+                    "row-rule-inset-cap-start",
+                    "row-rule-inset-cap-end",
+                    "row-rule-inset-junction-start",
+                    "row-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "GapRuleInset",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>? [ / <'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>? ]?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-inset-cap": {
+            "codegen-properties": {
+                "longhands": [
+                    "row-rule-inset-cap-start",
+                    "row-rule-inset-cap-end"
+                ],
+                "shorthand-pattern": "GapRuleInsetPair",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-inset-junction": {
+            "codegen-properties": {
+                "longhands": [
+                    "row-rule-inset-junction-start",
+                    "row-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "GapRuleInsetPair",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-inset-start": {
+            "codegen-properties": {
+                "longhands": [
+                    "row-rule-inset-cap-start",
+                    "row-rule-inset-junction-start"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-inset-end": {
+            "codegen-properties": {
+                "longhands": [
+                    "row-rule-inset-cap-end",
+                    "row-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-color": {
+            "animation-type": "repeatable list",
+            "initial": "currentcolor",
+            "codegen-properties": {
+                "visited-link-color-support": true,
+                "style-extractor-custom": true,
+                "computed-style-storage-name": "color",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleColors",
+                "computed-style-visited-link-storage-name": "visitedLinkColor",
+                "computed-style-visited-link-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-visited-link-storage-container": "struct",
+                "parser-function": "consumeGapRuleColors",
+                "parser-grammar-unused": "<line-color-list> | <auto-line-color-list>",
+                "parser-grammar-unused-reason": "Needs support for lists with repeat() notations."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-color"
+            }
+        },
+        "row-rule-style": {
+            "animation-type": "discrete",
+            "initial": "none",
+            "values": [
+                "none",
+                "hidden",
+                "inset",
+                "groove",
+                "outset",
+                "ridge",
+                "dotted",
+                "dashed",
+                "solid",
+                "double"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "style",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleStyles",
+                "parser-function": "consumeGapRuleStyles",
+                "parser-grammar-unused": "<line-style-list> | <auto-line-style-list>",
+                "parser-grammar-unused-reason": "Needs support for lists with repeat() notations."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-style"
+            }
+        },
+        "row-rule-width": {
+            "animation-type": "repeatable list",
+            "initial": "medium",
+            "values": [
+                "thin",
+                "medium",
+                "thick"
+            ],
+            "codegen-properties": {
+                "style-builder-custom": "Initial",
+                "computed-style-initial-custom": true,
+                "computed-style-storage-name": "width",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleWidths",
+                "parser-function": "consumeGapRuleWidths",
+                "parser-grammar-unused": "<line-width-list> | <auto-line-width-list>",
+                "parser-grammar-unused-reason": "Needs support for lists with repeat() notations."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-width"
+            }
+        },
+        "row-rule-break": {
+            "animation-type": "discrete",
+            "initial": "normal",
+            "values": [
+                "none",
+                "normal",
+                "intersection"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "breakBehavior",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "RuleBreak",
+                "parser-grammar": "<<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#break"
+            }
+        },
+        "row-rule-inset-cap-start": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetCapStart",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-inset-cap-end": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetCapEnd",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-inset-junction-start": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetJunctionStart",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-inset-junction-end": {
+            "animation-type": "by computed value",
+            "initial": "0px",
+            "values": [
+                "overlap-join"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "insetJunctionEnd",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "reference",
+                "computed-style-type": "Style::GapRuleInset",
+                "parser-grammar": "<length-percentage> | <<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "row-rule-visibility-items": {
+            "animation-type": "discrete",
+            "initial": "normal",
+            "values": [
+                "all",
+                "around",
+                "between",
+                "normal"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-name": "visibilityItems",
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules", "row"],
+                "computed-style-storage-container": "struct",
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "RuleVisibilityItems",
+                "parser-grammar": "<<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#visibility"
+            }
+        },
+        "rule": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-width",
+                    "column-rule-style",
+                    "column-rule-color",
+                    "row-rule-width",
+                    "row-rule-style",
+                    "row-rule-color"
+                ],
+                "shorthand-pattern": "GapRuleLists",
+                "parser-grammar-unused": "<'column-rule'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#gap-decoration-shorthands"
+            }
+        },
+        "rule-color": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-color",
+                    "row-rule-color"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-color'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-color"
+            }
+        },
+        "rule-style": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-style",
+                    "row-rule-style"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-style'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-style"
+            }
+        },
+        "rule-width": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-width",
+                    "row-rule-width"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-width'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#column-row-rule-width"
+            }
+        },
+        "rule-break": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-break",
+                    "row-rule-break"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-break'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#break"
+            }
+        },
+        "rule-visibility-items": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-visibility-items",
+                    "row-rule-visibility-items"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-visibility-items'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#visibility"
+            }
+        },
+        "rule-inset": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-start",
+                    "column-rule-inset-cap-end",
+                    "column-rule-inset-junction-start",
+                    "column-rule-inset-junction-end",
+                    "row-rule-inset-cap-start",
+                    "row-rule-inset-cap-end",
+                    "row-rule-inset-junction-start",
+                    "row-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "GapRuleInset",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>? [ / <'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>? ]?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "rule-inset-cap": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-start",
+                    "column-rule-inset-cap-end",
+                    "row-rule-inset-cap-start",
+                    "row-rule-inset-cap-end"
+                ],
+                "shorthand-pattern": "GapRuleInsetPair",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "rule-inset-junction": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-junction-start",
+                    "column-rule-inset-junction-end",
+                    "row-rule-inset-junction-start",
+                    "row-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "GapRuleInsetPair",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'> <'column-rule-inset-cap-start'>?",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "rule-inset-start": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-start",
+                    "column-rule-inset-junction-start",
+                    "row-rule-inset-cap-start",
+                    "row-rule-inset-junction-start"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "rule-inset-end": {
+            "codegen-properties": {
+                "longhands": [
+                    "column-rule-inset-cap-end",
+                    "column-rule-inset-junction-end",
+                    "row-rule-inset-cap-end",
+                    "row-rule-inset-junction-end"
+                ],
+                "shorthand-pattern": "SameForAllLonghands",
+                "parser-grammar-unused": "<'column-rule-inset-cap-start'>",
+                "parser-grammar-unused-reason": "Needs support for shorthand grammars."
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#inset"
+            }
+        },
+        "rule-overlap": {
+            "animation-type": "discrete",
+            "initial": "row-over-column",
+            "values": [
+                "row-over-column",
+                "column-over-row"
+            ],
+            "codegen-properties": {
+                "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol", "gapRules"],
+                "computed-style-storage-name": "overlap",
+                "computed-style-storage-kind": "enum",
+                "computed-style-type": "RuleOverlap",
+                "parser-grammar": "<<values>>"
+            },
+            "specification": {
+                "category": "css-gaps",
+                "url": "https://drafts.csswg.org/css-gaps-1/#overlap"
             }
         },
         "column-span": {
@@ -10429,8 +11123,7 @@
                 "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol"],
                 "computed-style-storage-kind": "value",
                 "computed-style-type": "Style::ColumnHeight",
-                "parser-grammar": "auto | <length [0,inf]>",
-                "comment": "Kept for the computed style and animation; multicolumn layout does not read it yet (docs/STUBS.md)."
+                "parser-grammar": "auto | <length [0,inf]>"
             },
             "specification":  {
                 "category": "css-multicol",
@@ -10449,8 +11142,7 @@
                 "computed-style-storage-path": ["m_nonInheritedData", "miscData", "multiCol"],
                 "computed-style-storage-kind": "enum",
                 "computed-style-type": "ColumnWrap",
-                "parser-grammar": "<<values>>",
-                "comment": "Kept for the computed style and animation; multicolumn layout does not read it yet (docs/STUBS.md)."
+                "parser-grammar": "<<values>>"
             },
             "specification":  {
                 "category": "css-multicol",
@@ -10486,15 +11178,17 @@
                 ],
                 "longhands": [
                     "column-width",
-                    "column-count"
+                    "column-count",
+                    "column-height",
+                    "column-wrap"
                 ],
                 "parser-function": "consumeColumnsShorthand",
-                "parser-grammar-unused": "<'column-width'> || <'column-count'>",
+                "parser-grammar-unused": "[ <'column-width'> || <'column-count'> ] [ / <'column-height'> ]?",
                 "parser-grammar-unused-reason": "Needs support for shorthand grammars."
             },
             "specification":  {
                 "category": "css-multicol",
-                "url": "https://www.w3.org/TR/css3-multicol/#columns"
+                "url": "https://drafts.csswg.org/css-multicol-2/#columns"
             }
         },
         "box-decoration-break": {

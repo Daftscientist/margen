@@ -2360,6 +2360,24 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH
 
+#define TYPE RuleBreak
+#define FOR_EACH(CASE) CASE(None) CASE(Normal) CASE(Intersection)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
+#define TYPE RuleVisibilityItems
+#define FOR_EACH(CASE) CASE(All) CASE(Around) CASE(Between) CASE(Normal)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
+#define TYPE RuleOverlap
+#define FOR_EACH(CASE) CASE(RowOverColumn) CASE(ColumnOverRow)
+DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+#undef TYPE
+#undef FOR_EACH
+
 #define TYPE ScrollAxisLock
 #define FOR_EACH(CASE) CASE(Auto) CASE(None)
 DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS

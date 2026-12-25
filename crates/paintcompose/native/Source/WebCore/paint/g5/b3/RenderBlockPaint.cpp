@@ -43,6 +43,7 @@
 #include "EventRegion.h"
 #include "FloatQuad.h"
 #include "FontCascadeInlines.h"
+#include "GapRulePainter.h"
 #include "GraphicsContext.h"
 #include "HTMLNames.h"
 #include "HTMLTextFormControlElement.h"
@@ -406,11 +407,11 @@ void RenderBlock::paintObjectImplementation(PaintInfo& paintInfo, const LayoutPo
     LayoutPoint scrolledOffset = paintOffset;
     scrolledOffset.moveBy(-scrollPosition());
 
-    // Column rules need to account for scrolling and clipping.
-    // FIXME: Clipping of column rules does not work. We will need a separate paint phase for column rules I suspect in order to get
-    // clipping correct (since it has to paint as background but is still considered "contents").
-    if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground) && style().usedVisibility() == Visibility::Visible)
+    // The rules in the gaps are painted right after the background, but they scroll and are clipped with the contents.
+    if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground) && style().usedVisibility() == Visibility::Visible) {
+        GapRulePainter::paintRules(paintInfo, *this, paintOffset, scrolledOffset);
         paintColumnRules(paintInfo, scrolledOffset);
+    }
 
     // Done with backgrounds, borders and column rules.
     if (paintPhase == PaintPhase::BlockBackground)
