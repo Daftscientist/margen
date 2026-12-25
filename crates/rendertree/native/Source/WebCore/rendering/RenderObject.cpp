@@ -545,6 +545,28 @@ RenderBox* RenderObject::enclosingScrollableContainer() const
     return document().documentElement() ? document().documentElement()->renderBox() : nullptr;
 }
 
+// Whether a box inside this one is out of flow, has the static position ("auto" insets, so it is where it would be in flow) and
+// belongs to a containing block outside. It moves with the content of this one, but only a layout of its containing block moves it.
+static bool hasStaticallyPositionedBoxOfOuterContainingBlock(const RenderElement& renderer)
+{
+    auto hasOne = [&](PositionType position) {
+        CheckedPtr containingBlock = RenderObject::containingBlockForPositionType(position, renderer);
+        auto* outOfFlowBoxes = containingBlock ? containingBlock->outOfFlowBoxes() : nullptr;
+        if (!outOfFlowBoxes)
+            return false;
+        bool isHorizontal = containingBlock->isHorizontalWritingMode();
+        for (auto& box : *outOfFlowBoxes) {
+            if (!box.style().hasStaticBlockPosition(isHorizontal) && !box.style().hasStaticInlinePosition(isHorizontal))
+                continue;
+            if (&box != &renderer && box.isDescendantOf(&renderer))
+                return true;
+        }
+        return false;
+    };
+    return (!renderer.canContainAbsolutelyPositionedObjects() && hasOne(PositionType::Absolute))
+        || (!renderer.canContainFixedPositionObjects() && hasOne(PositionType::Fixed));
+}
+
 static inline bool isLayoutBoundary(const RenderElement& renderer)
 {
     // FIXME: In future it may be possible to broaden these conditions in order to improve performance.
@@ -585,7 +607,7 @@ static inline bool isLayoutBoundary(const RenderElement& renderer)
     if (CheckedPtr renderBlock = dynamicDowncast<RenderBlock>(renderer); !renderBlock->createsNewFormattingContext())
         return false;
 
-    return true;
+    return !hasStaticallyPositionedBoxOfOuterContainingBlock(renderer);
 }
 
 void RenderObject::clearNeedsLayout(HadSkippedLayout hadSkippedLayout)

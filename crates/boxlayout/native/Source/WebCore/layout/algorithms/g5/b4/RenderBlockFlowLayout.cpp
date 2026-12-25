@@ -820,8 +820,12 @@ void RenderBlockFlow::layoutInFlowChildren(RelayoutChildren relayoutChildren, La
             rebuildFloatingObjectSetFromIntrudingFloats();
             layoutChildren(RelayoutChildren::No, maximumLines);
         }
-    } else
+    } else {
+        // Where the clamp is depends on every line before it, so a change to one box inside can move it into another one.
+        if (maximumLinesOfBlockContainer(*this))
+            setLinesOfClampedBoxNeedLayout(*this);
         layoutChildren(relayoutChildren);
+    }
     {
         auto applyTextBoxTrimEndIfNeeded = [&] {
             // With block children and blocks-inside-inline, there's no way to tell what the last formatted line is until after we finished laying out the subtree.
@@ -3156,6 +3160,8 @@ bool RenderBlockFlow::layoutSimpleBlockContentInInline(MarginInfo& marginInfo)
         return false;
     }
 
+    // Only the blocks are laid out again, but the margins of a block do not collapse through the lines beside it.
+    size_t firstLineAfterPreviousBlock = 0;
     for (auto walker = InlineWalker(*this); !walker.atEnd(); walker.advance()) {
         ASSERT(!walker.current()->selfNeedsLayout());
 
@@ -3184,6 +3190,10 @@ bool RenderBlockFlow::layoutSimpleBlockContentInInline(MarginInfo& marginInfo)
             return false;
         }
 
+        inlineLayout()->moveMarginInfoPastLines(marginInfo, firstLineAfterPreviousBlock, displayBox->lineIndex());
+        firstLineAfterPreviousBlock = displayBox->lineIndex() + 1;
+
+        auto marginsBeforeLayout = marginValuesForChild(*blockRenderer);
         auto borderBoxLogicalTop = blockRenderer->logicalTop();
         auto marginBoxLogicalTop = borderBoxLogicalTop;
 
@@ -3191,13 +3201,17 @@ bool RenderBlockFlow::layoutSimpleBlockContentInInline(MarginInfo& marginInfo)
             // Although this box is not expected to change position or size (since no self-layout is set),
             // we treat layout as starting at the box's top margin to avoid confusion when the container performs layout on it.
             // This logic is copied from estimateLogicalTopPosition.
-            auto marginValues = marginValuesForChild(*blockRenderer);
-            marginBoxLogicalTop -= std::max(marginInfo.positiveMargin(), marginValues.positiveMarginBefore()) - std::max(marginInfo.negativeMargin(), marginValues.negativeMarginBefore());
+            marginBoxLogicalTop -= std::max(marginInfo.positiveMargin(), marginsBeforeLayout.positiveMarginBefore()) - std::max(marginInfo.negativeMargin(), marginsBeforeLayout.negativeMarginBefore());
         }
 
         marginInfo = layoutBlockChildFromInlineLayout(*blockRenderer, marginBoxLogicalTop, marginInfo).marginInfo;
         auto shouldFallbackToNormalInlineLayout = [&] {
             if (logicalHeight != blockRenderer->logicalHeight())
+                return true;
+            // The margins of its children can collapse with its own, and they decide where the box and the lines after it are.
+            auto margins = marginValuesForChild(*blockRenderer);
+            if (margins.positiveMarginBefore() != marginsBeforeLayout.positiveMarginBefore() || margins.negativeMarginBefore() != marginsBeforeLayout.negativeMarginBefore()
+                || margins.positiveMarginAfter() != marginsBeforeLayout.positiveMarginAfter() || margins.negativeMarginAfter() != marginsBeforeLayout.negativeMarginAfter())
                 return true;
             if (CheckedPtr renderBlock = dynamicDowncast<RenderBlock>(*blockRenderer))
                 return renderBlock->containsFloats();
@@ -3207,6 +3221,7 @@ bool RenderBlockFlow::layoutSimpleBlockContentInInline(MarginInfo& marginInfo)
             return false;
         blockRenderer->setLogicalTop(borderBoxLogicalTop);
     }
+    inlineLayout()->moveMarginInfoPastLines(marginInfo, firstLineAfterPreviousBlock);
     inlineLayout()->updateOverflow();
     return true;
 }

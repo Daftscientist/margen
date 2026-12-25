@@ -81,6 +81,7 @@
 #include "ViewTransition.h"
 #include "WebAnimationTypes.h"
 #include "WebAnimationUtilities.h"
+#include <WebCore/DOMLayerRegistry.h>
 #include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/StyleAnchorSessionAdapter.h>
 #include <ranges>
@@ -96,6 +97,7 @@ TreeResolver::TreeResolver(Document& document, std::unique_ptr<Update> update)
     : m_document(document)
     , m_session(document, m_treeResolutionState.anchorPositionedStates)
     , m_update(WTF::move(update))
+    , m_runsAnimations(&DOMLayerRegistry::animation() == &DocumentAnimationLayer::singleton() && DocumentAnimationExtension::runsAnimations(document))
 {
 }
 
@@ -354,7 +356,9 @@ auto TreeResolver::resolveElement(Element& element, const Style::ComputedStyle* 
 
     if (!affectsRenderedSubtree(element, *update.style)) {
         styleable.setLastStyleChangeEventStyle(nullptr);
-        if (update.style->display() == DisplayType::None && element.hasDisplayNone())
+        // Without its own style here, an element that is not displayed gets one from its rules when a program asks for it. That
+        // one leaves animations out, so it can't stand in for a style an animation has taken the box away with.
+        if (update.style->display() == DisplayType::None && (element.hasDisplayNone() || update.style->hasDisplayAffectedByAnimations()))
             return { WTF::move(update), DescendantsToResolve::None };
         return { };
     }
@@ -383,6 +387,13 @@ auto TreeResolver::resolveElement(Element& element, const Style::ComputedStyle* 
         }
     }
 
+    // Counters and quotes belong to the boxes, and count from another place when their scope changes.
+    if (existingStyle && existingStyle->usedContain().contains(ContainValue::Style) != update.style->usedContain().contains(ContainValue::Style)) {
+        update.changes.add(Change::Renderer);
+        descendantsToResolve = DescendantsToResolve::All;
+    }
+
+    Update::PseudoElementScope pseudoElementScope { *m_update, element, *update.style };
     auto resolveAndAddPseudoElementStyle = [&](const PseudoElementIdentifier& pseudoElementIdentifier) {
         const Style::ComputedStyle* existingPseudoStyle = existingStyle ? existingStyle->pseudoElementStyle(pseudoElementIdentifier) : nullptr;
         auto pseudoElementUpdate = resolvePseudoElement(element, pseudoElementIdentifier, update, parent().isInDisplayNoneTree, existingPseudoStyle);
@@ -832,7 +843,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         if (auto* styleBefore = beforeResolutionStyle(element.get(), styleable.pseudoElementIdentifier))
             return styleBefore;
 
-        if (!resolvedStyle.style->transitions().isInitial()) {
+        if (m_runsAnimations && !resolvedStyle.style->transitions().isInitial()) {
             // https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
             // "If an element does not have a before-change style for a given style change event, the starting style is used instead."
             startingStyle = resolveStartingStyle(resolvedStyle, styleable, resolutionContext);
@@ -841,7 +852,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         return nullptr;
     }();
 
-    if (skipAnimationForAnchorPosition) {
+    if (skipAnimationForAnchorPosition && m_runsAnimations) {
         // A styleable gets its style resolved multiple times for anchor positioning.
         // Therefore when updating animation is deferred, save the old style so it's restored
         // (using beforeResolutionStyle) and can be used when animation is finally updated/applied.
@@ -853,7 +864,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     WeakStyleOriginatedAnimations newStyleOriginatedAnimations;
 
     auto updateTransitionsAndTimelines = [&] {
-        if (document->backForwardCacheState() != Document::NotInBackForwardCache || document->printing())
+        if (!m_runsAnimations || document->backForwardCacheState() != Document::NotInBackForwardCache || document->printing())
             return;
 
         if (skipAnimationForAnchorPosition)
@@ -875,6 +886,9 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     };
 
     auto applyAnimations = [&]() -> std::pair<std::unique_ptr<Style::ComputedStyle>, OptionSet<AnimationImpact>> {
+        if (!m_runsAnimations)
+            return { WTF::move(resolvedStyle.style), OptionSet<AnimationImpact> { } };
+
         if (skipAnimationForAnchorPosition) {
             auto newStyle = WTF::move(resolvedStyle.style);
             ASSERT(newStyle);
@@ -937,7 +951,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     // The order in which CSS Transitions and CSS Animations are updated matters since CSS Transitions define the after-change style
     // to use CSS Animations as defined in the previous style change event. As such, we update CSS Animations after CSS Transitions
     // such that when CSS Transitions are updated the CSS Animations data is the same as during the previous style change event.
-    if (document->backForwardCacheState() == Document::NotInBackForwardCache && !skipAnimationForAnchorPosition) {
+    if (m_runsAnimations && document->backForwardCacheState() == Document::NotInBackForwardCache && !skipAnimationForAnchorPosition) {
         if ((oldStyle && !oldStyle->animations().isInitial()) || !resolvedStyle.style->animations().isInitial())
             StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
     }
@@ -1267,11 +1281,11 @@ void TreeResolver::resetDescendantStyleRelations(Element& element, DescendantsTo
         element.resetChildStyleRelations();
         break;
     case DescendantsToResolve::All:
+        // Margen: WebKit also clears the flags of :has() with a sibling relationship here when it styles the whole document. The
+        // rules of this element and of its ancestors have just set them, so a change to the children was missed afterwards. A
+        // browser styles most of a page in later passes; a program often styles all of it in the first. A flag that is left
+        // from an old rule only costs a look at the siblings.
         element.resetAllDescendantStyleRelations();
-        if (&element == m_document->documentElement())
-            m_isFullDocumentStyleRebuild = true;
-        if (m_isFullDocumentStyleRebuild)
-            element.resetHasSiblingFlags();
         break;
     };
 }

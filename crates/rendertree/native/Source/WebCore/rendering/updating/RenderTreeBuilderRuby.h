@@ -39,6 +39,10 @@ class RenderTreeBuilder::Ruby {
 public:
     Ruby(RenderTreeBuilder&);
 
+    // Whether the box arranges its children as ruby bases and annotations. The display type alone does not say so: a form
+    // control, an <svg> or a <fieldset> with "display: ruby" keeps a box of its own type, and lays out its children itself.
+    static bool isContainer(const RenderElement&);
+
     CheckedRef<RenderElement> findOrCreateParentForStyleBasedRubyChild(RenderElement& parent, const RenderObject& child, RenderObject*& beforeChild);
     void attachForStyleBasedRuby(RenderElement& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild);
 

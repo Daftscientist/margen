@@ -47,6 +47,7 @@
 #include "InlineContentCache.h"
 #include "InlineDisplayBoxInlines.h"
 #include "InlineDamage.h"
+#include "InlineDisplayLineBuilder.h"
 #include "InlineFormattingContext.h"
 #include "InlineInvalidation.h"
 #include "InlineItemsBuilder.h"
@@ -339,6 +340,21 @@ void LineLayout::updateOverflow()
     if (!m_inlineContent)
         return;
     InlineContentBuilder { flow() }.updateLineOverflow(*m_inlineContent);
+}
+
+void LineLayout::moveMarginInfoPastLines(RenderBlockFlow::MarginInfo& marginInfo, size_t begin, std::optional<size_t> end) const
+{
+    // See LineBuilder::layoutInlineContent() and handleAfterSideMargin() in InlineFormattingContext.cpp.
+    auto& lines = m_inlineContent->displayContent().lines;
+    for (auto index = begin; index < end.value_or(lines.size()); ++index) {
+        auto& line = lines[index];
+        if (!line.hasContentfulInFlowBox() || line.hasBlockLevelBox())
+            continue;
+        marginInfo.clearMargin();
+        marginInfo.setAtBeforeSideOfBlock(false);
+    }
+    if (!end && !Layout::InlineDisplayLineBuilder::hasTrailingLineWithBlockContent(lines))
+        marginInfo.setCanCollapseMarginAfterWithChildren(false);
 }
 
 std::pair<LayoutUnit, LayoutUnit> LineLayout::computeIntrinsicWidthConstraints()

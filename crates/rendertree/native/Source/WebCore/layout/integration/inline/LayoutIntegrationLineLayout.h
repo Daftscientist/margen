@@ -99,6 +99,9 @@ public:
     std::optional<LayoutRect> layout(RenderBlockFlow::MarginInfo&, ForceFullLayout = ForceFullLayout::No);
     void paint(PaintInfo&, const LayoutPoint& paintOffset, const RenderInline* layerRenderer = nullptr);
     bool hitTest(const HitTestRequest&, HitTestResult&, const HitTestLocation&, const LayoutPoint& accumulatedOffset, HitTestAction, const RenderInline* layerRenderer = nullptr);
+    // Moves the margin state of the container past the lines from |begin| to |end| (all that follow, without one), like their layout does.
+    // Lines of a block-level box are left out: the box changes the state itself when it is laid out.
+    void moveMarginInfoPastLines(RenderBlockFlow::MarginInfo&, size_t begin, std::optional<size_t> end = { }) const;
     void adjustForPagination();
     void shiftLinesByInBlockDirection(LayoutUnit blockShift);
 

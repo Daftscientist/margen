@@ -64,10 +64,12 @@ pub enum Call {
 pub enum Geometry {
     /// The document's layout, which the Layout engine keeps up to date.
     Layout,
+    /// The render tree under the document's layout, which answers more than a layout engine has to.
+    RenderTree,
     /// Something the Layout engine does not do yet; the text says what. The function fails instead of giving the answer of a
     /// document that is not displayed.
-    RenderTree(&'static str),
-    /// What is at a point (the parameters `x` and `y`), which the Layout engine does not find yet either. Outside the
+    NotYet(&'static str),
+    /// The render tree under the document's layout, to find what is at a point (the parameters `x` and `y`). Outside the
     /// viewport the answer is known without looking: nothing.
     HitTest,
 }
@@ -193,7 +195,7 @@ const GLUE_OVERRIDES: &[(&str, &str, &str)] = &[
     ("Element", "shadowRoot", "openShadowRoot"),
 ];
 
-const NO_SCROLLING: Geometry = Geometry::RenderTree("the Layout engine does not scroll");
+const NO_SCROLLING: Geometry = Geometry::NotYet("the Layout engine does not scroll");
 
 /// The members that need the document laid out (CSSOM View), by interface.
 const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
@@ -213,11 +215,15 @@ const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
     ),
     ("HTMLElement", &["offsetParent", "offsetTop", "offsetLeft", "offsetWidth", "offsetHeight"], Geometry::Layout),
     ("Element", &["scroll", "scrollTo", "scrollBy", "scrollIntoView", "scrollIntoViewIfNeeded"], NO_SCROLLING),
-    ("Element", &["checkVisibility"], Geometry::RenderTree("the Layout engine does not answer visibility checks")),
-    ("Element", &["currentCSSZoom"], Geometry::RenderTree("the Layout engine does not answer the zoom of an element")),
-    ("HTMLImageElement", &["x", "y"], Geometry::RenderTree("the Layout engine does not answer the position of an image; use getBoundingClientRect()")),
-    ("Range", &["getClientRects", "getBoundingClientRect"], Geometry::RenderTree("the Layout engine does not answer the rectangles of a range")),
-    ("Document", &["elementFromPoint", "elementsFromPoint", "caretPositionFromPoint"], Geometry::HitTest),
+    ("Element", &["checkVisibility"], Geometry::RenderTree),
+    ("Element", &["currentCSSZoom"], Geometry::NotYet("the Layout engine does not answer the zoom of an element")),
+    ("HTMLImageElement", &["x", "y"], Geometry::RenderTree),
+    ("Range", &["getClientRects", "getBoundingClientRect"], Geometry::RenderTree),
+    (
+        "Document",
+        &["elementFromPoint", "elementsFromPoint", "caretPositionFromPoint", "caretRangeFromPoint"],
+        Geometry::HitTest,
+    ),
     ("ShadowRoot", &["elementFromPoint", "elementsFromPoint"], Geometry::HitTest),
 ];
 
