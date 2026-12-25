@@ -212,8 +212,8 @@ auto RenderTreeDocumentLayout::layout(String& detail) -> Status
     m_document->updateLayoutIgnorePendingStylesheets();
     RELEASE_ASSERT(!view->needsLayout());
 
-    // A box gets such a style, or loses it, when style is resolved.
-    if (auto styleUpdates = m_document->styleRecalcCount(); m_checkedStyleUpdates != styleUpdates) {
+    // A box gets such a style when style is resolved. It can lose it without that: the element is removed.
+    if (auto styleUpdates = m_document->styleRecalcCount(); m_checkedStyleUpdates != styleUpdates || !m_unsupported.isNull()) {
         m_checkedStyleUpdates = styleUpdates;
         m_unsupported = unsupportedContent(*view);
     }
