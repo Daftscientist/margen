@@ -12,7 +12,7 @@ Layout turns computed style into geometry: how wide each box is, where it goes, 
 
 There are two ways to use it, with the same geometry API:
 
-- **`TreeLayout`** lays out the way a browser does. It builds the document's render tree (with [`rendertree`](../rendertree/README.md)) and lays it out with the layout code of WebKit's renderers. After the document changes, `update()` lays out again only what the change touches.
+- **`TreeLayout`** lays out the way a browser does. It builds the document's render tree, keeps it and its styles up to date with [`stylecompose`](../stylecompose/README.md), and lays it out with the layout code of WebKit's renderers. After the document changes, `update()` styles and lays out again only what the change touches.
 - **`layout()`** lays out a document without a render tree, straight from the DOM and computed style. It covers simpler documents: blocks, inline content, floats, positioned boxes and tables.
 
 ## Example
@@ -78,16 +78,18 @@ Text is measured with the fonts of [`fontcore`](../support/fontcore/README.md), 
 - Flexbox (also the older `-webkit-box`), grid with subgrid, tables with captions and collapsed borders, inline tables, and columns with spanning elements.
 - Relative, absolute, fixed and sticky positioning; scroll containers, whose scrollbars take space where the style gives them a size.
 - Replaced elements, form controls with the sizes of WebKit's Adwaita theme, shadow trees, and inline SVG.
-- Updates: a changed attribute, style, text or viewport, and nodes that come and go.
+- Size container queries (`@container (width > 400px)`, `cqw`) and anchor positioning (`anchor()`, `position-area`, `position-try-fallbacks`): style and layout are repeated until both agree.
+- Updates: a changed attribute, style, text or viewport, and nodes that come and go. Only what changed is styled again.
 - The geometry elements report to script, with transforms applied.
+
+CSS transitions and animations have no clock here, so a style changes at once.
 
 The tests compare it with the whole engine, line by line, on 443 pages of WebKit's own flexbox, grid, table, multi-column and replaced-element tests ([tests/data/render-trees](tests/data/render-trees/README.md)).
 
-In a [`margen::Window`](../margen/README.md) with the `Style` and `Layout` engines, `element.getBoundingClientRect()` and the rest are answered from this crate's `layout()`, in every language Margen supports. The C functions and the Rust wrappers of those members are in this crate too (`boxlayout::web::cssom_view`, `margen/cssom_view.h`).
+In a [`margen::Window`](../margen/README.md) with the `Style` and `Layout` engines, `element.getBoundingClientRect()` and the rest are answered from a `TreeLayout` that the window keeps, in every language Margen supports. The C functions and the Rust wrappers of those members are in this crate too (`boxlayout::web::cssom_view`, `margen/cssom_view.h`).
 
 It reports `LayoutError::Unsupported`, naming the element, for what needs another part of the engine while it runs:
 
-- Anchor positioning (`position-anchor`, `anchor()`), and `container-type: size` or `inline-size`: the style composer resolves style again once sizes are known.
 - A floating box whose `shape-outside` is an image: the shape comes from the painter. Other shapes work.
 - `content-visibility: auto`: only a page knows what is on the screen, and so whose content is left out. (`content-visibility: hidden` works: the element is laid out as if it were empty, and its content has no geometry.)
 
@@ -95,7 +97,7 @@ It loads no images, so an `<img>` has the size its style and attributes give it.
 
 **`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`. Every call lays out the whole document.
 
-**Planned.** The `Window` lays out with `layout()`, so flex, grid and columns are still an error there, and a few pages stop the program ([KI-72](../../docs/KNOWN-ISSUES.md)). Next are the `Window` on `TreeLayout`, and a tree that [`stylecompose`](../stylecompose/README.md) keeps up to date. Until then, do not use a `TreeLayout` in a program that also asks a `Window` for geometry: from the first `TreeLayout` on, the DOM's geometry members answer from render trees only, and a window's document has none.
+**Planned.** A viewport that scrolls, with scrollbars and scroll positions; and [`boxpaint`](../boxpaint/README.md) and the examples on `TreeLayout`, after which `layout()` can go.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("boxlayout", parts 1 to 3); what follows is in [docs/plans/boxlayout.md](../../docs/plans/boxlayout.md).
 
@@ -106,8 +108,9 @@ The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS
 | Item | What it does |
 |---|---|
 | `TreeLayout::build(&Document) -> Result<TreeLayout, LayoutError>` | Builds the document's render tree and lays it out in its viewport. It has all the functions of `Layout`. |
-| `TreeLayout::update(&mut self) -> Result<(), LayoutError>` | Brings the tree up to date with the document, its style and the viewport, and lays out what changed. |
-| `TreeLayout::render_tree(&self) -> &RenderTree` | The render tree, to walk its renderers. |
+| `TreeLayout::attach(&Document) -> Result<TreeLayout, LayoutError>` | Builds the tree without laying it out, for a program that keeps the tree also while the document has content that cannot be laid out. |
+| `TreeLayout::update(&mut self) -> Result<(), LayoutError>` | Brings the styles, the tree and the layout up to date with the document and the viewport: what changed, and nothing else. |
+| `TreeLayout::composer(&self) -> &Composer` | The style composer, to walk the renderers and to count the work of an update. |
 | `TreeLayout::dump(&self) -> String` | The tree with all positions, lines and layers as text, in the format of WebKit's render tree dumps. |
 | `layout(&Document) -> Result<Layout, LayoutError>` | Lays the document out without a render tree. |
 | `Layout::box_geometry(&Node) -> Option<BoxGeometry>` | The border box (`Rect`), margins, borders and padding (`Edges`) of the box an element generates; `content_box()` and `margin_box()` derive the other boxes. |
@@ -121,7 +124,7 @@ The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`rendertree`](../rendertree/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`fontcore`](../support/fontcore/README.md), [`markdom`](../markdom/README.md) and [`margen-abi`](../internal/margen-abi/README.md) (the HTML elements and the C conventions under the web API of element geometry), and [`textshape`](../support/textshape/README.md) (test builds only) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`rendertree`](../rendertree/README.md), [`stylecompose`](../stylecompose/README.md) (Rust only, and with it [`animtimeline`](../animtimeline/README.md)), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`fontcore`](../support/fontcore/README.md), [`markdom`](../markdom/README.md) and [`margen-abi`](../internal/margen-abi/README.md) (the HTML elements and the C conventions under the web API of element geometry), and [`textshape`](../support/textshape/README.md) (test builds only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 
@@ -169,7 +172,8 @@ Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the b
 [tests/table.rs](tests/table.rs) (the cell grid, column widths from content, spacing and padding, centered tables, spans, header and footer groups, anonymous tables, missing cells, vertical alignment, `<col>` widths, and the errors),
 [tests/replaced.rs](tests/replaced.rs) (canvas sizes and ratio, iframes, images with both sizes),
 [tests/metrics.rs](tests/metrics.rs) (client rects of blocks and inline boxes, offset parents and offsets, `<body>` and table rules, fixed boxes, the root element's client and scroll sizes, scroll sizes with overflowing, clipped and positioned descendants, elements without a box),
-[tests/render_trees.rs](tests/render_trees.rs) (`TreeLayout` compared with the whole engine, first layouts and updates) and
+[tests/render_trees.rs](tests/render_trees.rs) (`TreeLayout` compared with the whole engine, first layouts and updates),
+[tests/composed_layout.rs](tests/composed_layout.rs) (size container queries, anchor positioning, updates of every kind compared with a new layout, and how much an update styles again) and
 [tests/tree_layout.rs](tests/tree_layout.rs) (`TreeLayout`: the errors, generated content, ruby, shapes, sticky boxes, right-to-left and vertical text, transforms).
 
 The tests of `layout()` lay out each document with `TreeLayout` too, and check that both give the same boxes, lines and metrics.

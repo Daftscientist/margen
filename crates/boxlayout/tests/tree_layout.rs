@@ -23,13 +23,6 @@ fn unsupported(markup: &str) -> String {
 #[test]
 fn what_needs_another_part_of_the_engine_is_an_error_that_names_the_element() {
     for (markup, element, what) in [
-        ("<section style='container-type: size'></section>", "<section>", "container-type"),
-        ("<section style='container-type: inline-size'></section>", "<section>", "container-type"),
-        (
-            "<p style='anchor-name: --a'></p><nav style='position: absolute; top: anchor(--a bottom)'></nav>",
-            "<nav>",
-            "anchor positioning",
-        ),
         ("<main style='content-visibility: auto'><p>a</p></main>", "<main>", "content-visibility: auto"),
         ("<aside style='float: left; shape-outside: url(x.png)'></aside>", "<aside>", "shape-outside"),
         ("<aside style='float: left; shape-outside: linear-gradient(red, blue)'></aside>", "<aside>", "shape-outside"),
@@ -43,7 +36,7 @@ fn what_needs_another_part_of_the_engine_is_an_error_that_names_the_element() {
 fn an_update_can_make_a_document_unsupported_and_supported_again() {
     let (doc, mut layout) = laid_out_render_tree("<div id=a style='height: 10px'></div>");
     let a = element(&doc, "#a");
-    a.set_attribute("style", "height: 10px; container-type: size").unwrap();
+    a.set_attribute("style", "height: 10px; float: left; shape-outside: linear-gradient(red, blue)").unwrap();
     assert!(matches!(layout.update(), Err(LayoutError::Unsupported(_))));
     assert!(layout.box_geometry(&a).is_none());
     a.set_attribute("style", "height: 20px").unwrap();
