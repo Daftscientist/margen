@@ -559,7 +559,7 @@ let png = margen_pixpaint::rasterize(&margen_paintlist::record(&card)?, 2.0)?.to
 | Language | Target per call | How |
 |---|---|---|
 | Rust, C, C++ | a direct call | Same process, no conversion. C++ wrappers are inline over the C ABI. |
-| Python | 30 to 40 ns | A compiled module that `margen-bindgen` writes in C from the WebIDL: the fast calling convention, attributes as type slots. The interpreter lock is released for heavy calls (parsing, serializing, styles, layout) and for every call that waits for the engine's thread, never for a getter on that thread. Free-threaded Python 3.13t is supported, through `ctypes`. One wheel per platform for every CPython version ([why C and not PyO3](DECISIONS.md#2026-12-24-pythons-fast-calls-are-c-on-the-stable-abi-and-bun-makes-fewer-calls)). |
+| Python | 30 to 40 ns | A compiled module that `margen-bindgen` writes in C from the WebIDL: the fast calling convention, attributes as type slots. The interpreter lock is released for heavy calls (parsing, serializing, styles, layout) and for every call that waits for the engine's thread, never for a cheap getter on that thread (reading `innerHTML`, `textContent` or a size does release it). Free-threaded Python 3.13t is supported, through `ctypes`. One wheel per platform for every CPython version ([why C and not PyO3](DECISIONS.md#2026-12-24-pythons-fast-calls-are-c-on-the-stable-abi-and-bun-makes-fewer-calls)). |
 | Bun | 10 to 20 ns | `bun:ffi` compiles each binding to a direct call; numbers and handles pass as plain values, strings as pointer and length. A few lines of C that Bun compiles when the package loads make several calls of the library in one. |
 | Node | 20 to 40 ns | A Node-API addon; hot getters use V8 Fast API calls where Node exposes them. |
 

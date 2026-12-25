@@ -15,11 +15,11 @@
 # Build arguments: TAG (v0.0.1, or test-v0.0.1 for a rehearsal) and COMMIT (the 40-digit commit the release is made from).
 FROM ubuntu:24.04 AS toolchain
 # The packages of the cargo runner (.depot/cargo.Dockerfile: the engine's C++ and the libraries it links), and what the packing
-# needs: Python with auditwheel (the wheel's manylinux tag, and the libraries the wheel must carry), patchelf, cmake.
+# needs: Python with its headers (the package's compiled module) and auditwheel (the wheel's manylinux tag, and the libraries the wheel must carry), patchelf, cmake.
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
       build-essential clang-20 lld-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev \
       libpng-dev libjpeg-turbo8-dev libwebp-dev liblcms2-dev curl ca-certificates git \
-      libfontconfig-dev libfreetype-dev libexpat1-dev zlib1g-dev python3 python3-venv python3-pip unzip \
+      libfontconfig-dev libfreetype-dev libexpat1-dev zlib1g-dev python3 python3-dev python3-venv python3-pip unzip \
       patchelf cmake \
  && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv /opt/tools && /opt/tools/bin/pip install --no-cache-dir auditwheel==6.8.2
