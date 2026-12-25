@@ -1031,6 +1031,11 @@ void RenderElement::propagateStyleToAnonymousChildren(StylePropagationType propa
         if (!elementChild->isAnonymous() || elementChild->style().pseudoElementType() || elementChild->isViewTransitionContainingBlock())
             continue;
 
+        // The box around text in an element with "display: contents" has the style of that element, which RenderTreeUpdater gives it.
+        // (A ::first-letter goes before the text.)
+        if (CheckedPtr text = dynamicDowncast<RenderText>(elementChild->lastChild()); text && text->inlineWrapperForDisplayContents() == elementChild.ptr())
+            continue;
+
         bool isBlockOrRuby = is<RenderBlock>(elementChild.get()) || elementChild->style().display() == Style::DisplayType::InlineRuby;
         if (propagationType == StylePropagationType::BlockAndRubyChildren && !isBlockOrRuby)
             continue;

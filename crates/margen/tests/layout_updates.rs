@@ -134,6 +134,21 @@ const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
         "<style>#outer { position: relative } #clip { overflow: hidden; width: 200px; height: 200px } #above { height: 200px } \
          #t { position: absolute; width: 200px; height: 100px }</style><div id=outer><div id=clip><div id=above></div><div id=t></div></div></div>",
         |doc| element(doc, "#above").set_attribute("style", "height: 100px").unwrap()),
+    ("the margins of a block in an inline box, with text around it",
+        "<div><span>text<p>words <i id=i style='display: inline-block; width: 10px'></i></p>text</span></div>",
+        |doc| element(doc, "#i").set_attribute("style", "display: inline-block; width: 20px").unwrap()),
+    ("the margin of a child of that block",
+        "<div><span>text<div><p id=p>words</p></div>text</span></div>",
+        |doc| element(doc, "#p").set_attribute("style", "margin: 40px").unwrap()),
+    ("the box of an element whose text is in one with display: contents",
+        "<b id=b><i style='display: contents; white-space: pre'>  a  </i></b>",
+        |doc| element(doc, "#b").set_attribute("style", "padding-left: 5px").unwrap()),
+    ("the lines before a line clamp",
+        "<div style='line-clamp: 2'><p id=p>one<br>two</p><p>three</p></div>",
+        |doc| element(doc, "#p").set_text_content(Some("one")).unwrap()),
+    ("the number of lines of a line clamp",
+        "<div id=c style='line-clamp: 2'><p>one<br>two</p><p>three</p></div>",
+        |doc| element(doc, "#c").set_attribute("style", "line-clamp: 1").unwrap()),
     ("where counters start",
         "<style>#c { counter-reset: n 9 } #t { counter-increment: n 991 } u::after { content: counters(n, '.') }</style>\
          <div id=c><div id=d><i id=t></i></div><u></u></div>",
@@ -236,6 +251,12 @@ fn a_window_goes_on_when_what_it_cannot_lay_out_is_gone() {
         section.remove_attribute("class").unwrap();
         assert_eq!(p.offset_height().unwrap(), 10);
     }
+    let article = document.create_element("article", None).unwrap();
+    article.set_attribute("class", "auto").unwrap();
+    element(&document, "body").append_child(&article).unwrap();
+    assert!(p.offset_height().is_err());
+    article.remove().unwrap();
+    assert_eq!(p.offset_height().unwrap(), 10);
     // The error of one window says nothing about another.
     section.set_attribute("class", "auto").unwrap();
     let other = self::window("<!doctype html><p style='height: 7px'></p>", LAYOUT);
