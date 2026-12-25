@@ -9,6 +9,25 @@ Before that package a `Window` ran no animations, and 46,241 [script tests](../.
 "Days left" is a guess at the work to finish the group; "-" means that there is nothing to do here.
 
 <!-- script-groups:begin -->
+| Group | What | Whose | Tests failing | Days left |
+|---|---|---|---|---|
+| [380](#380) | `calc-size()` and `interpolate-size` | not in WebKit 2.54.3 | 2,841 | - |
+| [381](#381) | Rules in the gaps of a grid or a flex container | not in WebKit 2.54.3 | 2,394 | - |
+| [382](#382) | Other properties and values that WebKit does not read | not in WebKit 2.54.3 | 1,979 | - |
+| [383](#383) | Animation triggers and newer parts of scroll-driven animations | not in WebKit 2.54.3 | 590 | - |
+| [395](#395) | Properties that WebKit reads only with a setting on | switched off in WebKit | 154 | - |
+| [384](#384) | WebKit animates the value in another way than the test asks | not in WebKit 2.54.3 | 989 | - |
+| [385](#385) | Scroll and view timelines: nothing scrolls in a window | layout | 54 | - |
+| [386](#386) | Values that `getComputedStyle()` takes from the layout | layout | 793 | - |
+| [387](#387) | The `Layout` engine cannot lay the page out | layout | 61 | - |
+| [388](#388) | SVG's own animations (`<animate>`, `<set>`) | C interface | 219 | 3 |
+| [389](#389) | CSS Typed OM: times, offsets and values as objects | C interface | 19 | - |
+| [390](#390) | When a style change starts, cancels or keeps a transition | engine | 15 | 4 |
+| [391](#391) | Animations of pseudo-elements | engine | 19 | 3 |
+| [392](#392) | Keyframes: offsets that are calculated, and clamping | engine | 14 | 1 |
+| [393](#393) | `<dialog>`, frames, the load event, simulated clicks | left out on purpose | 9 | - |
+| [394](#394) | Single defects | engine | 32 | 2 |
+| | **All** | | **10,182** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
