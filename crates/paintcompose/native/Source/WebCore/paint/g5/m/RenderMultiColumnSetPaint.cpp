@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// RenderMultiColumnSet's paint half (G5 M): the column rules.
+// RenderMultiColumnSet's paint half (G5 M): the rules between columns that stack in the block direction.
 // These are RenderMultiColumnSet member definitions moved here unchanged from rendering/RenderMultiColumnSet.cpp. The members it forwards are defined
 // here as RenderMultiColumnSet::<name>Implementation and reached through IntegratedRenderFragmentPaint; the ones only paint code calls keep
 // their names.
@@ -34,13 +34,14 @@
 #include "config.h"
 #include "RenderMultiColumnSet.h"
 
-#include "BorderPainter.h"
+#include "paint/g5/b3/GapRulePainter.h"
 #include "HitTestResult.h"
 #include "LocalFrameViewBase.h"
 #include "PaintInfo.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"
 #include "RenderBoxInlines.h"
+#include <WebCore/RenderGapRules.h>
 #include "RenderLayer.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
@@ -52,67 +53,37 @@
 
 namespace WebCore {
 
+// The rules between columns that stack in the block direction (-webkit-column-axis), as for pages. GapRulePainter paints all
+// others for the whole multi-column container.
 void RenderMultiColumnSet::paintColumnRulesImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (paintInfo.context().paintingDisabled())
-        return;
-
     auto* fragmentedFlow = multiColumnFlow();
-    auto& blockStyle = parent()->style();
-
-    auto ruleStyle = collapsedBorderStyle(blockStyle.columnRuleStyle());
-    if (!isVisibleBorderStyle(ruleStyle) || blockStyle.columnRuleColor().isKnownTransparent())
+    if (paintInfo.context().paintingDisabled() || fragmentedFlow->progressionIsInline())
         return;
 
+    CheckedRef container = *multiColumnBlockFlow();
+    auto& rules = container->style().gapRules().column;
     auto colCount = columnCount();
-    if (colCount <= 1)
+    if (colCount <= 1 || !rules.hasVisibleRules())
         return;
 
-    auto ruleColor = blockStyle.visitedDependentColumnRuleColorApplyingColorFilter();
-    auto ruleThickness = Style::evaluate<LayoutUnit>(blockStyle.usedColumnRuleWidth(), blockStyle.usedZoomForLength(), blockStyle.deviceScaleFactor());
     auto colGap = columnGap();
+    size_t gapCount = colCount - 1;
+    Style::GapRuleAssignment<Style::LineWidth> widths { rules.width };
+    GapRulePainter painter { paintInfo, container, Margen::GapRules::GapAxis::Column };
 
-    bool antialias = BorderPainter::shouldAntialiasLines(paintInfo.context());
+    bool topToBottom = !writingMode().isBlockFlipped() ^ fragmentedFlow->progressionIsReversed();
+    BoxSide boxSide = isHorizontalWritingMode() ? topToBottom ? BoxSide::Top : BoxSide::Bottom : topToBottom ? BoxSide::Left : BoxSide::Right;
 
-    if (fragmentedFlow->progressionIsInline()) {
-        bool isLogicalLeftInlineStart = writingMode().isLogicalLeftInlineStart() ^ fragmentedFlow->progressionIsReversed();
-        LayoutUnit ruleAdd = logicalLeftOffsetForContent();
-        LayoutUnit inlineDirectionSize = computedColumnWidth();
-        BoxSide boxSide = isHorizontalWritingMode()
-            ? isLogicalLeftInlineStart ? BoxSide::Left : BoxSide::Right
-            : isLogicalLeftInlineStart ? BoxSide::Top : BoxSide::Bottom;
+    LayoutSize step(0_lu, topToBottom ? computedColumnHeight() + colGap : -(computedColumnHeight() + colGap));
+    if (!isHorizontalWritingMode())
+        step = step.transposedSize();
 
-        for (auto rowRange : columnRangesOfRows()) {
-            LayoutUnit currLogicalLeftOffset = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
-            LayoutUnit ruleLogicalLeft = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
-            auto row = columnGeometry(rowRange.first);
-            auto rowLogicalHeight = rowRange.second < colCount ? row.logicalHeight : logicalHeightOfLastColumnRules();
-            auto rowLogicalTop = writingMode().isBlockFlipped() ? contentBoxLogicalHeight() - row.rowLogicalTop - rowLogicalHeight : row.rowLogicalTop;
-            for (unsigned i = rowRange.first; i < rowRange.second; i++) {
-                // Move to the next position.
-                if (isLogicalLeftInlineStart) {
-                    ruleLogicalLeft += inlineDirectionSize + colGap / 2;
-                    currLogicalLeftOffset += inlineDirectionSize + colGap;
-                } else {
-                    ruleLogicalLeft -= (inlineDirectionSize + colGap / 2);
-                    currLogicalLeftOffset -= (inlineDirectionSize + colGap);
-                }
+    LayoutSize distance;
+    for (size_t gap = 0; gap < gapCount; ++gap) {
+        distance += step;
 
-                // Now paint the column rule.
-                if (i < rowRange.second - 1) {
-                    LayoutUnit ruleLeft = isHorizontalWritingMode() ? paintOffset.x() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd : paintOffset.x() + borderLeft() + paddingLeft() + rowLogicalTop;
-                    LayoutUnit ruleRight = isHorizontalWritingMode() ? ruleLeft + ruleThickness : ruleLeft + rowLogicalHeight;
-                    LayoutUnit ruleTop = isHorizontalWritingMode() ? paintOffset.y() + borderTop() + paddingTop() + rowLogicalTop : paintOffset.y() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd;
-                    LayoutUnit ruleBottom = isHorizontalWritingMode() ? ruleTop + rowLogicalHeight : ruleTop + ruleThickness;
-                    IntRect pixelSnappedRuleRect = snappedIntRect(ruleLeft, ruleTop, ruleRight - ruleLeft, ruleBottom - ruleTop);
-                    BorderPainter::drawLineForBoxSide(paintInfo.context(), protect(document()), pixelSnappedRuleRect, boxSide, ruleColor, ruleStyle, 0, 0, antialias);
-                }
-            
-                ruleLogicalLeft = currLogicalLeftOffset;
-            }
-        }
-    } else {
-        bool topToBottom = !writingMode().isBlockFlipped() ^ fragmentedFlow->progressionIsReversed();
+        auto ruleThickness = GapRuleStyle::usedWidth(container->style(), widths.valueFor(gap, gapCount));
         LayoutUnit ruleLeft = isHorizontalWritingMode() ? 0_lu : colGap / 2 - colGap - ruleThickness / 2;
         LayoutUnit ruleWidth = isHorizontalWritingMode() ? contentBoxWidth() : ruleThickness;
         LayoutUnit ruleTop = isHorizontalWritingMode() ? colGap / 2 - colGap - ruleThickness / 2 : 0_lu;
@@ -127,18 +98,8 @@ void RenderMultiColumnSet::paintColumnRulesImplementation(PaintInfo& paintInfo, 
         }
 
         ruleRect.moveBy(paintOffset);
-
-        BoxSide boxSide = isHorizontalWritingMode() ? topToBottom ? BoxSide::Top : BoxSide::Bottom : topToBottom ? BoxSide::Left : BoxSide::Right;
-
-        LayoutSize step(0_lu, topToBottom ? computedColumnHeight() + colGap : -(computedColumnHeight() + colGap));
-        if (!isHorizontalWritingMode())
-            step = step.transposedSize();
-
-        for (unsigned i = 1; i < colCount; i++) {
-            ruleRect.move(step);
-            IntRect pixelSnappedRuleRect = snappedIntRect(ruleRect);
-            BorderPainter::drawLineForBoxSide(paintInfo.context(), protect(document()), pixelSnappedRuleRect, boxSide, ruleColor, ruleStyle, 0, 0, antialias);
-        }
+        ruleRect.move(distance);
+        painter.paint(ruleRect, { gap, gapCount }, boxSide);
     }
 }
 

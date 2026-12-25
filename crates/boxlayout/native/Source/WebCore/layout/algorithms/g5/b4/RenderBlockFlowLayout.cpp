@@ -68,6 +68,7 @@
 #include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
+#include <WebCore/RenderGapRules.h>
 #include "RenderGrid.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
@@ -600,6 +601,12 @@ void RenderBlockFlow::layoutBlockImplementation(RelayoutChildren relayoutChildre
         else
             contentArea.shiftMaxXEdgeTo(afterPaddingEdge - paddingAfter());
         updateInFlowDescendantTransformsAfterLayout();
+        if (CheckedPtr columnFlow = multiColumnFlow())
+            columnFlow->updateGapRules();
+        else if (GapRules::areNeeded(*this)) {
+            // This used to be a multi-column container, or never was one.
+            GapRules::clear(*this);
+        }
         computeInFlowOverflow(contentArea, isHorizontalWritingMode() ? ComputeOverflowOptions::MarginsExtendContentAreaX : ComputeOverflowOptions::MarginsExtendContentAreaY);
 
         if (isDocumentElementRenderer() || previousHeight != newHeight || alignContentShift)

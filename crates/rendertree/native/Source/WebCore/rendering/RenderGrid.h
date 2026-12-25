@@ -50,6 +50,7 @@ class GridLayout;
 class GridMasonryLayout;
 class GridTrackSizingAlgorithm;
 struct GridLayoutWork;
+class EnclosingBreaks;
 class RenderGridLayoutState;
 class GridSpan;
 class LayoutRange;
@@ -269,6 +270,9 @@ private:
     void alignMasonryItemsInStackingAxis();
 
     void populateGridPositionsForDirection(const GridTrackSizingAlgorithm&, Style::GridTrackSizingDirection);
+    void adjustRowsToBreaks(const EnclosingBreaks&);
+    // How much smaller the gap before a line is than the other gaps of the axis, because the grid is broken there.
+    LayoutUnit closedGapBeforeLine(Style::GridTrackSizingDirection, unsigned line) const;
 
     LayoutRange gridAreaRangeForOutOfFlow(const RenderBox&, Style::GridTrackSizingDirection) const;
     std::pair<LayoutUnit, LayoutUnit> gridAreaPositionForInFlowGridItem(const RenderBox&, Style::GridTrackSizingDirection) const;
@@ -335,6 +339,10 @@ private:
     // We compute this once at the end of layout instead of on demand for each getComputedStyle query.
     Vector<LayoutUnit> computeResolvedTrackList(Style::GridTrackSizingDirection) const;
     void updateResolvedTrackListsAfterLayout();
+
+    // Works out the rules in the gaps between the tracks and items (RenderGridGapRules.cpp).
+    void updateGapRules();
+
     void setResolvedTrackSizes(Vector<LayoutUnit>&& columnSizes, Vector<LayoutUnit>&& rowSizes);
 
     ContentAlignmentData& offsetBetweenTracks(Style::GridTrackSizingDirection direction) LIFETIME_BOUND { return direction == Style::GridTrackSizingDirection::Columns ? m_offsetBetweenColumns : m_offsetBetweenRows; }

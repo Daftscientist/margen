@@ -62,6 +62,7 @@
 #include "CSSPropertyParserConsumer+Easing.h"
 #include "CSSPropertyParserConsumer+Filter.h"
 #include "CSSPropertyParserConsumer+Font.h"
+#include "CSSPropertyParserConsumer+GapRules.h"
 #include "CSSPropertyParserConsumer+Grid.h"
 #include "CSSPropertyParserConsumer+Ident.h"
 #include "CSSPropertyParserConsumer+Image.h"
@@ -145,6 +146,10 @@ public:
     static bool consumeGridAreaShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeAlignShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeBlockStepShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
+    static bool consumeSameForAllLonghandsShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
+    static bool consumeGapRuleListsShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
+    static bool consumeGapRuleInsetShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
+    static bool consumeGapRuleInsetPairShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeFontShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeFontVariantShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
     static bool consumeFontSynthesisShorthand(CSSParserTokenRange&, PropertyParserState&, const StylePropertyShorthand&, PropertyParserResult&);
@@ -294,6 +299,95 @@ inline bool PropertyParserCustom::consumeCoalescingPairShorthand(CSSParserTokenR
     result.addPropertyForCurrentShorthand(state, longhands[0], start.releaseNonNull());
     result.addPropertyForCurrentShorthand(state, longhands[1], end.releaseNonNull(), endImplicit);
     return range.atEnd();
+}
+
+// One value, which every longhand gets.
+inline bool PropertyParserCustom::consumeSameForAllLonghandsShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand& shorthand, PropertyParserResult& result)
+{
+    ASSERT(state.currentProperty == shorthand.id());
+    RefPtr value = CSSPropertyParsing::parseStylePropertyLonghand(range, shorthand.properties()[0], state);
+    if (!value || !range.atEnd())
+        return false;
+    result.addPropertyForAllLonghandsOfCurrentShorthand(state, value.releaseNonNull());
+    return true;
+}
+
+// `column-rule` and `row-rule` have the longhands width, style and color; `rule` has them for the columns and the rows.
+inline bool PropertyParserCustom::consumeGapRuleListsShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand& shorthand, PropertyParserResult& result)
+{
+    ASSERT(state.currentProperty == shorthand.id());
+    ASSERT(!(shorthand.length() % 3));
+
+    auto lists = CSSPropertyParserHelpers::consumeGapRules(range, state);
+    if (!lists || !range.atEnd())
+        return false;
+
+    auto longhands = shorthand.properties();
+    for (size_t i = 0; i < longhands.size(); i += 3) {
+        result.addPropertyForCurrentShorthand(state, longhands[i], Ref { lists->widths });
+        result.addPropertyForCurrentShorthand(state, longhands[i + 1], Ref { lists->styles });
+        result.addPropertyForCurrentShorthand(state, longhands[i + 2], Ref { lists->colors });
+    }
+    return true;
+}
+
+// <inset> <inset>?, for the start and the end of a rule, in one axis or both.
+inline bool PropertyParserCustom::consumeGapRuleInsetPairShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand& shorthand, PropertyParserResult& result)
+{
+    ASSERT(state.currentProperty == shorthand.id());
+    ASSERT(!(shorthand.length() % 2));
+
+    auto longhands = shorthand.properties();
+    RefPtr start = CSSPropertyParsing::parseStylePropertyLonghand(range, longhands[0], state);
+    if (!start)
+        return false;
+    RefPtr end = CSSPropertyParsing::parseStylePropertyLonghand(range, longhands[1], state);
+    if (!end)
+        end = start;
+    if (!range.atEnd())
+        return false;
+
+    for (size_t i = 0; i < longhands.size(); i += 2) {
+        result.addPropertyForCurrentShorthand(state, longhands[i], RefPtr { start });
+        result.addPropertyForCurrentShorthand(state, longhands[i + 1], RefPtr { end });
+    }
+    return true;
+}
+
+// <inset> <inset>? [ / <inset> <inset>? ]?, for the caps and the junctions of a rule, in one axis or both. The insets
+// at the caps are used for the junctions too if there is no slash.
+inline bool PropertyParserCustom::consumeGapRuleInsetShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand& shorthand, PropertyParserResult& result)
+{
+    ASSERT(state.currentProperty == shorthand.id());
+    ASSERT(!(shorthand.length() % 4));
+
+    auto longhands = shorthand.properties();
+    auto consumePair = [&](std::array<RefPtr<CSSValue>, 4>& insets, size_t index) {
+        insets[index] = CSSPropertyParsing::parseStylePropertyLonghand(range, longhands[index], state);
+        if (!insets[index])
+            return false;
+        insets[index + 1] = CSSPropertyParsing::parseStylePropertyLonghand(range, longhands[index + 1], state);
+        if (!insets[index + 1])
+            insets[index + 1] = insets[index];
+        return true;
+    };
+
+    std::array<RefPtr<CSSValue>, 4> insets;
+    if (!consumePair(insets, 0))
+        return false;
+    if (CSSPropertyParserHelpers::consumeSlashIncludingWhitespace(range)) {
+        if (!consumePair(insets, 2))
+            return false;
+    } else {
+        insets[2] = insets[0];
+        insets[3] = insets[1];
+    }
+    if (!range.atEnd())
+        return false;
+
+    for (size_t i = 0; i < longhands.size(); ++i)
+        result.addPropertyForCurrentShorthand(state, longhands[i], RefPtr { insets[i % 4] });
+    return true;
 }
 
 inline bool PropertyParserCustom::consumeCoalescingQuadShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand& shorthand, PropertyParserResult& result)
@@ -575,10 +669,17 @@ inline bool PropertyParserCustom::consumeBorderSpacingShorthand(CSSParserTokenRa
 
 inline bool PropertyParserCustom::consumeColumnsShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)
 {
+    // <'columns'> = [ <'column-width'> || <'column-count'> ] [ / <'column-height'> ]?
+    // Also resets column-wrap.
+    // https://drafts.csswg.org/css-multicol-2/#columns
     RefPtr<CSSValue> columnWidth;
     RefPtr<CSSValue> columnCount;
+    RefPtr<CSSValue> columnHeight;
 
-    for (unsigned propertiesParsed = 0; propertiesParsed < 2 && !range.atEnd(); ++propertiesParsed) {
+    auto isAtSlash = [&] { return range.peek().type() == DelimiterToken && range.peek().delimiter() == '/'; };
+    if (isAtSlash())
+        return false;
+    for (unsigned propertiesParsed = 0; propertiesParsed < 2 && !range.atEnd() && !isAtSlash(); ++propertiesParsed) {
         if (range.peek().id() == CSSValueAuto) {
             // 'auto' is a valid value for any of the two longhands, and at this point
             // we don't know which one(s) it is meant for. We need to see if there are other values first.
@@ -593,11 +694,19 @@ inline bool PropertyParserCustom::consumeColumnsShorthand(CSSParserTokenRange& r
         }
     }
 
+    if (consumeSlashIncludingWhitespace(range)) {
+        columnHeight = CSSPropertyParsing::parseStylePropertyLonghand(range, CSSPropertyColumnHeight, state);
+        if (!columnHeight)
+            return false;
+    }
+
     if (!range.atEnd())
         return false;
 
     result.addPropertyForCurrentShorthand(state, CSSPropertyColumnWidth, WTF::move(columnWidth));
     result.addPropertyForCurrentShorthand(state, CSSPropertyColumnCount, WTF::move(columnCount));
+    result.addPropertyForCurrentShorthand(state, CSSPropertyColumnHeight, WTF::move(columnHeight));
+    result.addPropertyForCurrentShorthand(state, CSSPropertyColumnWrap, nullptr);
     return true;
 }
 

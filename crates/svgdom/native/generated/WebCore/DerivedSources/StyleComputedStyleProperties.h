@@ -461,29 +461,52 @@ public:
     inline void setColumnHeight(Style::ColumnHeight);
     static constexpr Style::ColumnHeight initialColumnHeight();
 
+    // 'column-rule-break'
+    inline RuleBreak columnRuleBreak() const;
+    inline void setColumnRuleBreak(RuleBreak);
+    static constexpr RuleBreak initialColumnRuleBreak();
+
     // 'column-rule-color'
-    inline const Style::Color& columnRuleColor() const;
-    inline void setColumnRuleColor(Style::Color&&);
-    static inline Style::Color initialColumnRuleColor();
-    inline const Style::Color& visitedLinkColumnRuleColor() const;
-    inline void setVisitedLinkColumnRuleColor(Style::Color&&);
-    inline decltype(auto) columnRuleColorResolver() const;
-    WebCore::Color columnRuleColorResolvingCurrentColor() const;
-    WebCore::Color columnRuleColorResolvingCurrentColorApplyingColorFilter() const;
-    WebCore::Color visitedLinkColumnRuleColorResolvingCurrentColor() const;
-    WebCore::Color visitedLinkColumnRuleColorResolvingCurrentColorApplyingColorFilter() const;
-    WebCore::Color visitedDependentColumnRuleColor(OptionSet<PaintBehavior> = { }) const;
-    WebCore::Color visitedDependentColumnRuleColorApplyingColorFilter(OptionSet<PaintBehavior> = { }) const;
+    inline const Style::GapRuleColors& columnRuleColor() const;
+    inline void setColumnRuleColor(Style::GapRuleColors&&);
+    static inline Style::GapRuleColors initialColumnRuleColor();
+    inline const Style::GapRuleColors& visitedLinkColumnRuleColor() const;
+    inline void setVisitedLinkColumnRuleColor(Style::GapRuleColors&&);
+
+    // 'column-rule-inset-cap-end'
+    inline const Style::GapRuleInset& columnRuleInsetCapEnd() const;
+    inline void setColumnRuleInsetCapEnd(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialColumnRuleInsetCapEnd();
+
+    // 'column-rule-inset-cap-start'
+    inline const Style::GapRuleInset& columnRuleInsetCapStart() const;
+    inline void setColumnRuleInsetCapStart(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialColumnRuleInsetCapStart();
+
+    // 'column-rule-inset-junction-end'
+    inline const Style::GapRuleInset& columnRuleInsetJunctionEnd() const;
+    inline void setColumnRuleInsetJunctionEnd(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialColumnRuleInsetJunctionEnd();
+
+    // 'column-rule-inset-junction-start'
+    inline const Style::GapRuleInset& columnRuleInsetJunctionStart() const;
+    inline void setColumnRuleInsetJunctionStart(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialColumnRuleInsetJunctionStart();
 
     // 'column-rule-style'
-    inline BorderStyle columnRuleStyle() const;
-    inline void setColumnRuleStyle(BorderStyle);
-    static constexpr BorderStyle initialColumnRuleStyle();
+    inline const Style::GapRuleStyles& columnRuleStyle() const;
+    inline void setColumnRuleStyle(Style::GapRuleStyles&&);
+    static inline Style::GapRuleStyles initialColumnRuleStyle();
+
+    // 'column-rule-visibility-items'
+    inline RuleVisibilityItems columnRuleVisibilityItems() const;
+    inline void setColumnRuleVisibilityItems(RuleVisibilityItems);
+    static constexpr RuleVisibilityItems initialColumnRuleVisibilityItems();
 
     // 'column-rule-width'
-    inline const Style::LineWidth& columnRuleWidth() const;
-    inline void setColumnRuleWidth(Style::LineWidth&&);
-    static constexpr Style::LineWidth initialColumnRuleWidth();
+    inline const Style::GapRuleWidths& columnRuleWidth() const;
+    inline void setColumnRuleWidth(Style::GapRuleWidths&&);
+    static inline Style::GapRuleWidths initialColumnRuleWidth();
 
     // 'column-span'
     inline ColumnSpan columnSpan() const;
@@ -1116,6 +1139,53 @@ public:
     inline void setRowGap(Style::GapGutter&&);
     static inline Style::GapGutter initialRowGap();
 
+    // 'row-rule-break'
+    inline RuleBreak rowRuleBreak() const;
+    inline void setRowRuleBreak(RuleBreak);
+    static constexpr RuleBreak initialRowRuleBreak();
+
+    // 'row-rule-color'
+    inline const Style::GapRuleColors& rowRuleColor() const;
+    inline void setRowRuleColor(Style::GapRuleColors&&);
+    static inline Style::GapRuleColors initialRowRuleColor();
+    inline const Style::GapRuleColors& visitedLinkRowRuleColor() const;
+    inline void setVisitedLinkRowRuleColor(Style::GapRuleColors&&);
+
+    // 'row-rule-inset-cap-end'
+    inline const Style::GapRuleInset& rowRuleInsetCapEnd() const;
+    inline void setRowRuleInsetCapEnd(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialRowRuleInsetCapEnd();
+
+    // 'row-rule-inset-cap-start'
+    inline const Style::GapRuleInset& rowRuleInsetCapStart() const;
+    inline void setRowRuleInsetCapStart(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialRowRuleInsetCapStart();
+
+    // 'row-rule-inset-junction-end'
+    inline const Style::GapRuleInset& rowRuleInsetJunctionEnd() const;
+    inline void setRowRuleInsetJunctionEnd(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialRowRuleInsetJunctionEnd();
+
+    // 'row-rule-inset-junction-start'
+    inline const Style::GapRuleInset& rowRuleInsetJunctionStart() const;
+    inline void setRowRuleInsetJunctionStart(Style::GapRuleInset&&);
+    static inline Style::GapRuleInset initialRowRuleInsetJunctionStart();
+
+    // 'row-rule-style'
+    inline const Style::GapRuleStyles& rowRuleStyle() const;
+    inline void setRowRuleStyle(Style::GapRuleStyles&&);
+    static inline Style::GapRuleStyles initialRowRuleStyle();
+
+    // 'row-rule-visibility-items'
+    inline RuleVisibilityItems rowRuleVisibilityItems() const;
+    inline void setRowRuleVisibilityItems(RuleVisibilityItems);
+    static constexpr RuleVisibilityItems initialRowRuleVisibilityItems();
+
+    // 'row-rule-width'
+    inline const Style::GapRuleWidths& rowRuleWidth() const;
+    inline void setRowRuleWidth(Style::GapRuleWidths&&);
+    static inline Style::GapRuleWidths initialRowRuleWidth();
+
     // 'ruby-align'
     inline RubyAlign rubyAlign() const;
     inline void setRubyAlign(RubyAlign);
@@ -1125,6 +1195,11 @@ public:
     inline RubyOverhang rubyOverhang() const;
     inline void setRubyOverhang(RubyOverhang);
     static constexpr RubyOverhang initialRubyOverhang();
+
+    // 'rule-overlap'
+    inline RuleOverlap ruleOverlap() const;
+    inline void setRuleOverlap(RuleOverlap);
+    static constexpr RuleOverlap initialRuleOverlap();
 
     // 'rx'
     inline const Style::SVGRadiusComponent& rx() const;
@@ -2345,11 +2420,6 @@ template<> struct ColorPropertyTraits<PropertyNameConstant<CSSPropertyCaretColor
 };
 
 template<> struct ColorPropertyTraits<PropertyNameConstant<CSSPropertyColor>> {
-    static inline const Color& color(const ComputedStyleProperties&);
-    static inline const Color& visitedLinkColor(const ComputedStyleProperties&);
-};
-
-template<> struct ColorPropertyTraits<PropertyNameConstant<CSSPropertyColumnRuleColor>> {
     static inline const Color& color(const ComputedStyleProperties&);
     static inline const Color& visitedLinkColor(const ComputedStyleProperties&);
 };

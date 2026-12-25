@@ -165,7 +165,6 @@ public:
     static UsedFloat usedFloat(Float, WritingMode containingBlockWritingMode); // Returns logical left/right (block-relative).
     static UsedClear usedClear(Clear, WritingMode containingBlockWritingMode); // Returns logical left/right (block-relative).
 
-    Style::LineWidth NODELETE usedColumnRuleWidth() const;
 
     WEBCORE_EXPORT Style::Length<CSS::AllUnzoomed> usedOutlineOffset() const;
     Style::LineWidth usedOutlineWidth() const;

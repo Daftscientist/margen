@@ -324,8 +324,19 @@ class CSSPropertyAttributes:
     column_gap: str
     column_height: str
     column_rule: str
+    column_rule_break: str
     column_rule_color: str
+    column_rule_inset: str
+    column_rule_inset_cap: str
+    column_rule_inset_cap_end: str
+    column_rule_inset_cap_start: str
+    column_rule_inset_end: str
+    column_rule_inset_junction: str
+    column_rule_inset_junction_end: str
+    column_rule_inset_junction_start: str
+    column_rule_inset_start: str
     column_rule_style: str
+    column_rule_visibility_items: str
     column_rule_width: str
     column_span: str
     column_width: str
@@ -588,9 +599,36 @@ class CSSPropertyAttributes:
     right: str
     rotate: str
     row_gap: str
+    row_rule: str
+    row_rule_break: str
+    row_rule_color: str
+    row_rule_inset: str
+    row_rule_inset_cap: str
+    row_rule_inset_cap_end: str
+    row_rule_inset_cap_start: str
+    row_rule_inset_end: str
+    row_rule_inset_junction: str
+    row_rule_inset_junction_end: str
+    row_rule_inset_junction_start: str
+    row_rule_inset_start: str
+    row_rule_style: str
+    row_rule_visibility_items: str
+    row_rule_width: str
     ruby_align: str
     ruby_overhang: str
     ruby_position: str
+    rule: str
+    rule_break: str
+    rule_color: str
+    rule_inset: str
+    rule_inset_cap: str
+    rule_inset_end: str
+    rule_inset_junction: str
+    rule_inset_start: str
+    rule_overlap: str
+    rule_style: str
+    rule_visibility_items: str
+    rule_width: str
     rx: str
     ry: str
     scale: str

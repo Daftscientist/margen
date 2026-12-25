@@ -7,6 +7,7 @@ mod common;
 use boxlayout::{LayoutError, TreeLayout};
 use common::{element, laid_out_render_tree, rect};
 use domtree::Document;
+use std::time::{Duration, Instant};
 
 fn border_box(doc: &Document, layout: &TreeLayout, selector: &str) -> (f32, f32, f32, f32) {
     rect(layout.box_geometry(&element(doc, selector)).unwrap().border_box)
@@ -219,4 +220,20 @@ fn an_annotation_goes_over_spaces_in_right_to_left_lines_too() {
     };
     assert_eq!(gaps_beside_base(" "), (12.5, 12.5));
     assert_eq!(gaps_beside_base(""), (5.0, 5.0));
+}
+
+#[test]
+fn long_lists_and_large_repeat_counts_for_gap_rules_take_bounded_time() {
+    let start = Instant::now();
+    let long_list = vec!["1px"; 50_000].join(", ");
+    for widths in [long_list.as_str(), "repeat(2147483647, 1px, 2px)", "1px, repeat(auto, 2px), repeat(2147483647, 3px)"] {
+        // One item far down makes 50,000 rows with a rule after each. Rules take no space.
+        let (doc, layout) = laid_out_render_tree(&format!(
+            "<div style='display: grid; grid-auto-rows: 1px; row-gap: 1px; row-rule-style: solid, solid; row-rule-width: {widths}'>\
+             <div id=last style='grid-row: 50000'></div></div>",
+        ));
+        assert_eq!(border_box(&doc, &layout, "#last"), (0.0, 99_998.0, 800.0, 1.0));
+    }
+    // The time grows with the list and with the number of gaps, not with their product.
+    assert!(start.elapsed() < Duration::from_secs(60), "took {:?}", start.elapsed());
 }

@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 53 (53 WPT reftests); the list is [tests/css-break-grid-lanes.txt](tests/css-break-grid-lanes.txt) |
+| Tests in this group | 53 (53 WPT reftests) when it was opened; 40 left in [tests/css-break-grid-lanes.txt](tests/css-break-grid-lanes.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout` |
 | Effort estimate | 6 days |
@@ -34,3 +34,7 @@ Examples: `css/css-break/grid/grid-lanes/column-early-breaks-001.html`, `css/css
 
 - `webkit/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp`
 - tests next to the code you change, and this brief if the cause turns out to be different
+
+### Result so far (`gap-decorations`, 2026-12-24)
+
+13 of 53 pass. They pass because of the changes to grid and flex containers inside columns; the lanes themselves are cut as before.
