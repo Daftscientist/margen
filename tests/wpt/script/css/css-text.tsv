@@ -661,11 +661,10 @@ line-breaking/line-breaking-028.html	4/4	S1AjakIhjKD6wLjw
 line-breaking/line-breaking-029.html	4/4	1KukY_2C_1PbdUPt
 line-breaking/line-breaking-atomic-nowrap-001.html	4/4	G9tSNqAWZSJ4rM6J
 line-breaking/line-breaking-atomic-nowrap-002.html	1/1	oAqc
-overflow-wrap/overflow-wrap-anywhere-nowrap-span-001.html	2/11	1krKQop6
+overflow-wrap/overflow-wrap-anywhere-nowrap-span-001.html	3/11	1krKDj1uQop6
 	F	.test 10: does not break…p inline box~3i0W
 	F	.test 1: breaks between the inline boxes
 	F	.test 2: breaks between …inline boxes~RLV0
-	F	.test 3: breaks between …n inline box~Dj1u
 	F	.test 4: breaks between …the boundary~I37B
 	F	.test 5: breaks at the l…eakable text~2BX0
 	F	.test 6: breaks after ea…g inline box~E8Zj
@@ -897,39 +896,29 @@ white-space/append-whitespace-only-node-crash-001.html	30/30	-2jy1lm_3RXg8eBL976
 white-space/nowrap-wbr-and-space-crash.html	1/1	JJck
 white-space/pre-line-br-with-whitespace-child-crash.html	1/1	mEXe
 white-space/seg-break-transformation-000.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
-white-space/seg-break-transformation-001.tentative.html	0/6	JOWgNoX_QxVVYrdpa_gliXhY
-white-space/seg-break-transformation-002.tentative.html	0/6	JOWgNoX_QxVVYrdpa_gliXhY
-white-space/seg-break-transformation-003.tentative.html	0/6	JOWgNoX_QxVVYrdpa_gliXhY
-white-space/seg-break-transformation-004.tentative.html	0/12	EFCkI89DTyZAXfYwaKbdfSR2kl3Mmx9vnfQrrUcdrhMgzGrT
+white-space/seg-break-transformation-001.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
+white-space/seg-break-transformation-002.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
+white-space/seg-break-transformation-003.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
+white-space/seg-break-transformation-004.tentative.html	12/12	EFCkI89DTyZAXfYwaKbdfSR2kl3Mmx9vnfQrrUcdrhMgzGrT
 white-space/seg-break-transformation-005.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
 white-space/seg-break-transformation-006.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
 white-space/seg-break-transformation-007.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
-white-space/seg-break-transformation-008.tentative.html	0/6	JOWgNoX_QxVVYrdpa_gliXhY
-white-space/seg-break-transformation-009.tentative.html	0/6	JOWgNoX_QxVVYrdpa_gliXhY
+white-space/seg-break-transformation-008.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
+white-space/seg-break-transformation-009.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
 white-space/seg-break-transformation-010.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
 white-space/seg-break-transformation-011.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
 white-space/seg-break-transformation-012.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
 white-space/seg-break-transformation-014.tentative.html	6/6	JOWgNoX_QxVVYrdpa_gliXhY
 white-space/seg-break-transformation-015.tentative.html	12/12	-XId0E2yHQm9HpPwJpuf_045d02lfZIekDAOv9DvxUGdy3x3
-white-space/seg-break-transformation-016.tentative.html	6/12	0U1G0c7X3bfkRRgTbduGcbKN
-	F	linebreak only
-	F	linebreak spaces
-	F	multiple linebreaks
-	F	multiple linebreaks + spaces
-	F	spaces linebreak
-	F	spaces linebreak spaces
-white-space/seg-break-transformation-017.tentative.html	6/12	0U1G0c7X3bfkRRgTbduGcbKN
-	F	linebreak only
-	F	linebreak spaces
-	F	multiple linebreaks
-	F	multiple linebreaks + spaces
-	F	spaces linebreak
-	F	spaces linebreak spaces
+white-space/seg-break-transformation-016.tentative.html	12/12	0U1G0c7X3bfkJOWgNoX_QxVVRRgTYrdpa_glbduGcbKNiXhY
+white-space/seg-break-transformation-017.tentative.html	12/12	0U1G0c7X3bfkJOWgNoX_QxVVRRgTYrdpa_glbduGcbKNiXhY
 white-space/text-wrap-balance-001.html	3/3	XVKJYZbZZ51E
 white-space/text-wrap-balance-right-to-left.html	3/3	SrUKY3Lal4JV
 white-space/text-wrap-balance-top-to-bottom.html	3/3	HPlXO3AkfERL
 white-space/trailing-space-before-br-001.html	8/8	2wYpCt18D_4aEq_XQZ3MTsLQaOyOpUh_
-white-space/trailing-space-in-inline-box.html	0/3	h5nxiO-0tfq4
+white-space/trailing-space-in-inline-box.html	1/3	tfq4
+	F	Preserved trailing space…hould hang 1~iO-0
+	F	Preserved trailing space…hould hang 2~h5nx
 white-space/trailing-space-position-001.html	5/5	SKuDXF_wea_6fRPrkMnf
 white-space/white-space-collapse-000.html	4/4	61pu62NIKLmPvut9
 white-space/white-space-collapse-001.html	8/8	-8h18TvWFvc_MIBnQOc9UuKSlWBRqNRF

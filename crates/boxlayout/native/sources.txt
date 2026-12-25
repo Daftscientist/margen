@@ -33,6 +33,7 @@ native/Source/WebCore/layout/algorithms/g5/e/RenderWidgetLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp
+native/Source/WebCore/layout/algorithms/g5/g/RenderGridGapRules.cpp
 native/Source/WebCore/layout/algorithms/g5/g/RenderGridLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/h/RenderLayerLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/i1/RenderCombineTextLayout.cpp
@@ -44,6 +45,7 @@ native/Source/WebCore/layout/algorithms/g5/m/RenderFragmentContainerLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/m/RenderFragmentContainerSetLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/m/RenderFragmentedFlowLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/m/RenderMultiColumnFlowLayout.cpp
+native/Source/WebCore/layout/algorithms/g5/m/RenderMultiColumnGapRules.cpp
 native/Source/WebCore/layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp
 native/Source/WebCore/layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp

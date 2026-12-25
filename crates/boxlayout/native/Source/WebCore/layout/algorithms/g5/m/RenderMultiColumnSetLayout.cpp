@@ -151,6 +151,31 @@ LayoutUnit RenderMultiColumnSet::logicalTopForSpannerInRows(LayoutUnit spannerLo
     return logicalTop() + row.logicalTopOfNextRow;
 }
 
+std::optional<RenderMultiColumnSet::RowGap> RenderMultiColumnSet::rowGapBetween(LayoutUnit logicalBottomOfRow, LayoutUnit logicalTopOfNextRow) const
+{
+    if (!m_wrappingRows)
+        return { };
+
+    auto gapLogicalTop = logicalTopOfNextRow - m_wrappingRows->gap;
+    if (m_wrappingRows->columnHeight) {
+        // A row that ends with the enclosing column is followed by the next one right away, but the gap still counts.
+        auto offsetInRow = logicalTopOfNextRow == logicalBottomOfRow ? logicalBottomOfRow - LayoutUnit::fromRawValue(1) : logicalBottomOfRow;
+        auto row = wrappingRowAt(*m_wrappingRows, m_enclosingColumns, offsetInRow);
+        if (logicalTopOfNextRow < row.logicalTopOfNextRow)
+            return { };
+        gapLogicalTop = row.logicalTop + std::max(1_lu, *m_wrappingRows->columnHeight);
+    }
+    if (gapLogicalTop < logicalBottomOfRow)
+        return { };
+
+    RowGap gap { gapLogicalTop, logicalTopOfNextRow };
+    if (CheckedPtr enclosingFlow = m_enclosingColumns ? multiColumnBlockFlow()->enclosingFragmentedFlow() : nullptr) {
+        auto remainingHeight = enclosingFlow->pageRemainingLogicalHeightForOffset(m_enclosingColumns->logicalTopInFlow + gapLogicalTop, IncludePageBoundary);
+        gap.coincidesWithBreak = remainingHeight <= gap.logicalBottom - gap.logicalTop;
+    }
+    return gap;
+}
+
 void RenderMultiColumnSet::updateRowLimits(bool initial)
 {
     auto enclosingColumns = currentEnclosingColumns();
@@ -524,8 +549,16 @@ bool RenderMultiColumnSet::recalculateColumnHeight(bool initial)
         if (m_computedColumnHeight == oldColumnHeight)
             shortenColumnsToTallestColumn();
     }
-    if (m_computedColumnHeight == oldColumnHeight)
-        return false; // No change. We're done.
+    if (m_computedColumnHeight == oldColumnHeight) {
+        // No change. We're done, unless the columns before a spanner got another height in the last pass: the rows after the
+        // spanner have to be where they would be without it. Boxes that move back and forth do not get any number of passes.
+        constexpr unsigned maximumNumberOfPassesForMovedRows = 16;
+        if (!m_wrappingRows || !m_wrappingRows->columnHeight || m_passesForMovedRows >= maximumNumberOfPassesForMovedRows)
+            return false;
+        if (m_wrappingRows->logicalTop == logicalTopAfterPreviousBox() - multiColumnBlockFlow()->borderAndPaddingBefore())
+            return false;
+        ++m_passesForMovedRows;
+    }
 
     m_minSpaceShortage = RenderFragmentedFlow::maxLogicalHeight();
     return true; // Need another pass.
@@ -622,18 +655,23 @@ LayoutUnit RenderMultiColumnSet::columnHeightToFill() const
     return definiteMaxHeightOfContainer().value_or(0_lu);
 }
 
+LayoutUnit RenderMultiColumnSet::logicalTopAfterPreviousBox() const
+{
+    if (auto* previous = RenderMultiColumnFlow::previousColumnSetOrSpannerSiblingOf(this))
+        return previous->logicalBottom() + previous->marginAfter();
+    return multiColumnBlockFlow()->borderAndPaddingBefore();
+}
+
 void RenderMultiColumnSet::prepareForLayout(bool initial)
 {
     // Guess box logical top. This might eliminate the need for another layout pass.
-    if (RenderBox* previous = RenderMultiColumnFlow::previousColumnSetOrSpannerSiblingOf(this))
-        setLogicalTop(previous->logicalBottom() + previous->marginAfter());
-    else
-        setLogicalTop(multiColumnBlockFlow()->borderAndPaddingBefore());
+    setLogicalTop(logicalTopAfterPreviousBox());
 
     // Set box width. This also sets the number of columns in a row.
     updateLogicalWidth();
 
     if (initial) {
+        m_passesForMovedRows = 0;
         m_maxColumnHeight = calculateMaxColumnHeight();
         m_shortenedColumns = { };
     }

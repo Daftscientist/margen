@@ -30,6 +30,7 @@
 #include "FlexFormattingUtils.h"
 #include "RenderBoxInlines.h"
 #include "RenderFlexibleBox.h"
+#include <WebCore/RenderGapRules.h>
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
 #include "RenderTable.h"
@@ -822,6 +823,21 @@ void FlexFormattingContext::computeFlexItemRects(const FlexLines& flexLines, Fle
             }
             setFlexItemGeometry(flexItems[flexItemIndex], location);
         }
+    }
+
+    if (!GapRules::areNeeded(m_flexBox) && !m_flexBox.enclosingFragmentedFlow())
+        return;
+    m_result.usedFlexLines.reserveInitialCapacity(flexLines.ranges.size());
+    for (size_t lineIndex = 0; lineIndex < flexLines.ranges.size(); ++lineIndex) {
+        auto crossStart = flexLinesCrossPositionList[lineIndex];
+        if (m_constraints.isWrapReverse)
+            crossStart = crossAxisStartEdge + crossContentExtent - (crossStart - crossAxisStartEdge) - flexLinesCrossSizeList[lineIndex];
+        UsedFlexLine line { crossStart, flexLinesCrossSizeList[lineIndex], { } };
+        auto lineRange = flexLines.ranges[lineIndex];
+        line.items.reserveInitialCapacity(lineRange.distance());
+        for (auto flexItemIndex = lineRange.begin(); flexItemIndex < lineRange.end(); ++flexItemIndex)
+            line.items.append(flexItems[flexItemIndex].renderer);
+        m_result.usedFlexLines.append(WTF::move(line));
     }
 }
 

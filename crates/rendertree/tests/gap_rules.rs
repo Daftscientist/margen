@@ -141,6 +141,7 @@ fn containers_with_very_many_cells_take_bounded_time() {
     assert_rules("limit: grid", &unbroken);
     assert_rules("limit: grid with breaks", &unbroken);
     assert_rules("limit: spanning items", &[]);
+    assert_rules("limit: flex with breaks", &["column 0/1000 at 7.5: 0 to 100000"]);
     assert_rules("limit: lanes", &["column 0/999 at 1.5: 0 to 5000"]);
     // It takes a fraction of a second; without the limits it would take minutes.
     assert!(start.elapsed() < Duration::from_secs(30), "took {:?}", start.elapsed());

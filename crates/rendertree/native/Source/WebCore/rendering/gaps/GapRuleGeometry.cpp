@@ -438,6 +438,11 @@ void appendPieces(const FlexLines& container, const RuleStyle& style, std::vecto
     for (auto& line : lines)
         itemGapCount += line.gaps.size();
 
+    // Every rule can be cut at every break. Where that would be too many pieces the rules run on over the breaks.
+    const std::vector<double> noBreaks;
+    bool hasTooManyPieces = container.breaks.size() >= maximumCellCount / (itemGapCount + lineGapCount + 1);
+    auto& breaks = hasTooManyPieces ? noBreaks : container.breaks;
+
     // With wrap-reverse the first line is the last one in the cross axis.
     bool isReversed = lines.size() > 1 && lines[1].cross.start < lines[0].cross.start;
     auto lineAt = [&](size_t position) -> const FlexLine& { return lines[isReversed ? lineGapCount - position : position]; };
@@ -456,9 +461,9 @@ void appendPieces(const FlexLines& container, const RuleStyle& style, std::vecto
     }
 
     // The rules that run along the block axis are split at the breaks, and the gaps between rows vanish there.
-    auto isBroken = [&](GapAxis axis, const Range& gap) { return axis == GapAxis::Row && coincidesWithBreak(gap, container.breaks); };
+    auto isBroken = [&](GapAxis axis, const Range& gap) { return axis == GapAxis::Row && coincidesWithBreak(gap, breaks); };
     auto splitAtBreaks = [&](GapAxis axis, std::vector<Part>& parts, std::vector<Junction>& junctions) {
-        if (axis == GapAxis::Row || container.breaks.empty())
+        if (axis == GapAxis::Row || breaks.empty())
             return;
         std::vector<Part> splitParts;
         std::vector<Junction> allJunctions;
@@ -466,7 +471,7 @@ void appendPieces(const FlexLines& container, const RuleStyle& style, std::vecto
             if (i)
                 allJunctions.push_back(junctions[i - 1]);
             auto along = parts[i].along;
-            for (auto position = std::ranges::upper_bound(container.breaks, along.start); position != container.breaks.end() && *position < along.end; ++position) {
+            for (auto position = std::ranges::upper_bound(breaks, along.start); position != breaks.end() && *position < along.end; ++position) {
                 Range part { along.start, *position };
                 splitParts.push_back({ part, false, { part } });
                 allJunctions.push_back({ .along = { *position, *position }, .isBreak = true });

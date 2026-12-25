@@ -162,6 +162,17 @@ std::vector<RulePiece> piecesOf(std::string_view name)
         Grid grid { tracks(1000, 1, 1), tracks(1000, 1, 1), { }, { } };
         grid.items.assign(100000, { 0, 1000, 0, 1000 });
         appendPieces(grid, style, pieces);
+    } else if (name == "limit: flex with breaks") {
+        // A tall line of many items in columns that are one pixel high.
+        FlexLine line { { 0, 100000 }, { } };
+        for (size_t i = 0; i < 1000; ++i)
+            line.gaps.push_back({ i * 10. + 5, i * 10. + 10 });
+        std::vector<double> breaks;
+        for (size_t i = 1; i < 65536; ++i)
+            breaks.push_back(i);
+        appendPieces(FlexLines { GapAxis::Column, { 0, 10005 }, { line }, breaks }, style, pieces);
+        if (pieces.size() == 1000)
+            pieces.resize(1);
     } else if (name == "limit: lanes") {
         Lanes lanes { GapAxis::Column, tracks(1000, 1, 1), { 0, 5000 }, 1, false, false, { } };
         for (size_t i = 0; i < maximumCellCount / 1000 + 1; ++i)

@@ -1100,8 +1100,9 @@ What the package `gap-decorations` leaves out of [CSS Gap Decorations](https://d
 | Very large grids and grid lanes | Above 1,048,576 cells (columns times rows) the items are not looked at: the rules run on under items that span gaps, and `rule-visibility-items` has no effect. A page cannot make painting take minutes that way. |
 | Multi-column containers with more than 65,536 columns in a row | Only the first 65,536 columns get rules. |
 | Containers cut by more than 65,536 pages or columns | The rules are cut at the first 65,536 breaks. |
+| Flex containers with very many rules in very many columns | Where the rules would be cut into more than about 1,048,576 pieces (gaps times breaks), they run on over the breaks. |
 | Rules of `-webkit-box` containers | None: WebKit lays them out with code of their own, which has no `gap` ([group 171](plans/gaps/css-gap-decorations.md)). |
 | Dotted, dashed, groove and ridge rules | Painted with the line painter that WebKit has always used for `column-rule`. It places the dots and splits the thickness a little differently from a border of the same style. |
 | Flex containers inside columns | A gap ends at the break. Forced breaks between flex items (`break-before: column`) have no effect, and an item whose first line does not fit is cut instead of moved ([group 171](plans/gaps/css-gap-decorations.md)). |
-| Grid lanes inside columns | The rules are cut at the breaks; the gaps between the items of a lane keep their size there. |
+| Grid lanes inside columns | The columns clip the rules, which get no insets there; the gaps between the items of a lane keep their size there. |
 | Columns that stack in the block direction (`-webkit-column-axis`) | WebKit's own property, which the specification does not know. The rules between such columns are drawn as before: one for each gap from edge to edge, with the width, style and colour lists, without insets and breaks. |

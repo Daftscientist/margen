@@ -75,7 +75,8 @@ struct RulePiece {
 };
 
 // Containers that would need more cells, or items in more tracks, than this get their rules drawn from edge to edge
-// without looking at the items.
+// without looking at the items. Flex containers whose rules would be cut into more pieces than this by the columns that
+// enclose them get rules that run on over the breaks.
 constexpr size_t maximumCellCount = 1 << 20;
 
 // Grid containers. A multi-column container is one as well: its spanners are items that lie in all of its columns, and every
