@@ -421,11 +421,12 @@ fn a_point_finds_every_kind_of_box() {
          <div class=row><select id=select><option>one<option>two</select></div>\
          <div class=row><textarea id=area>words</textarea></div>\
          <div class=row><input id=range type=range></div>\
-         <div class=row><img id=image width=80 height=40 usemap='#map'><map name=map><area id=hot shape=rect coords='0,0,80,40'></map></div>\
+         <div class=row><img id=image width=80 height=40 usemap='#map'></div>\
          <div class=row><svg id=svg><rect id=rect x=10 y=10 width=20 height=20 /></svg></div>\
          <div class=row><table id=table><tr><td id=cell>x</table></div>\
          <div class=row><div id=host></div></div>\
-         <div class=row><video id=video></video></div>",
+         <div class=row><video id=video></video></div>\
+         <map name=map><area id=hot shape=rect coords='0,0,80,40'></map>",
         LAYOUT,
     );
     let document = window.document();
