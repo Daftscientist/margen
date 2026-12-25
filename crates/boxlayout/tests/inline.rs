@@ -194,3 +194,145 @@ fn text_combined_upright_gets_no_text_autospace() {
     };
     assert_eq!(height("text-autospace: normal"), height("text-autospace: no-autospace"));
 }
+
+/// How much wider `content` is on one line than `without_break`; a space of the 10px Ahem font is 10px wide.
+fn difference(content: &str, without_break: &str) -> f32 {
+    px(text_width("", content) - text_width("", without_break))
+}
+
+#[test]
+fn a_line_feed_between_east_asian_characters_is_removed() {
+    // https://drafts.csswg.org/css-text-4/#line-break-transform
+    assert_eq!(difference("水\n火", "水火"), 0.0);
+    assert_eq!(difference("水 \n\t 火", "水火"), 0.0);
+    assert_eq!(difference("<span>水</span>\n<span>火</span>", "水火"), 0.0);
+    // A zero width space on either side does the same for any script.
+    assert_eq!(difference("a\u{200b}\nb", "a\u{200b}b"), 0.0);
+    assert_eq!(difference("a\n\u{200b}b", "a\u{200b}b"), 0.0);
+}
+
+#[test]
+fn a_line_feed_next_to_letters_or_hangul_becomes_a_space() {
+    assert_eq!(difference("a\nb", "ab"), 10.0);
+    assert_eq!(difference("水\nb", "水b"), 10.0);
+    assert_eq!(difference("언\n문", "언문"), 10.0);
+    // Spaces alone are never removed.
+    assert_eq!(difference("水 火", "水火"), 10.0);
+}
+
+#[test]
+fn an_ideographic_space_hangs_at_the_end_of_a_line() {
+    // https://drafts.csswg.org/css-text-4/#white-space-phase-2
+    let (doc, layout) = laid_out("<div id=d style='width: 20px'>aa\u{3000}\u{3000}bb</div>");
+    assert_eq!(lines(&doc, &layout, "#d").len(), 2);
+    assert_eq!(border_box(&doc, &layout, "#d").3, 20.0);
+    // It is not measured for the width of the content or the alignment of the line.
+    assert_eq!(text_width("", "aa\u{3000}"), 20.0);
+    assert_eq!(text_width("width: min-content", "\u{3000}"), 0.0);
+    let (doc, layout) = laid_out("<div id=d style='width: 40px; text-align: right'>aa\u{3000}</div>");
+    assert_eq!(text_fragments(&doc, &layout, "#d")[0].0 .0, 20.0);
+    // In the middle of a line it is a character like any other.
+    assert_eq!(text_width("", "a\u{3000}b"), 30.0);
+}
+
+#[test]
+fn an_ideographic_space_wraps_with_break_spaces() {
+    let (doc, layout) = laid_out("<div id=d style='width: 20px; white-space: break-spaces'>aa\u{3000}\u{3000}bb</div>");
+    // There is a soft wrap opportunity after each of them, not before the first: "aa" with a space that overflows, the other one, "bb".
+    assert_eq!(border_box(&doc, &layout, "#d").3, 30.0);
+}
+
+#[test]
+fn preserved_spaces_at_the_end_of_the_last_line_hang_as_far_as_they_do_not_fit() {
+    let left = |width: u32| {
+        let (doc, layout) =
+            laid_out(&format!("<div id=d style='width: {width}px; text-align: right; white-space: pre-wrap'>aa   </div>"));
+        text_fragments(&doc, &layout, "#d")[0].0 .0
+    };
+    assert_eq!(left(80), 30.0);
+    assert_eq!(left(50), 0.0);
+    assert_eq!(left(30), 0.0);
+}
+
+/// The character ranges of the lines `content` wraps into.
+fn wrapped(style: &str, content: &str) -> Vec<(u32, u32)> {
+    let (doc, layout) = laid_out(&format!("<div id=d style='{style}'>{content}</div>"));
+    text_fragments(&doc, &layout, "#d").into_iter().map(|(_, range)| range).collect()
+}
+
+#[test]
+fn keep_all_takes_away_the_breaks_between_letters_only() {
+    // https://drafts.csswg.org/css-text-4/#valdef-word-break-keep-all
+    let keep_all = |content| wrapped("width: 1px; word-break: keep-all", content);
+    assert_eq!(keep_all("水火水火"), vec![(0, 4)]);
+    assert_eq!(keep_all("水火、水火"), vec![(0, 3), (3, 5)]);
+    assert_eq!(keep_all("水（火）水"), vec![(0, 5)]);
+    assert_eq!(keep_all("ab-cd"), vec![(0, 3), (3, 5)]);
+}
+
+#[test]
+fn break_all_leaves_the_rules_for_punctuation_alone() {
+    let break_all = |content| wrapped("width: 30px; word-break: break-all", content);
+    assert_eq!(break_all("aabb"), vec![(0, 3), (3, 4)]);
+    // No break after an opening bracket, although "aa(" fits the line, nor after a prefix like the backslash.
+    assert!(break_all("aa(bb").iter().all(|&(_, end)| end != 3));
+    assert_eq!(break_all("aa\\bb"), vec![(0, 2), (2, 5)]);
+}
+
+#[test]
+fn a_line_separator_ends_the_line_whatever_white_space_says() {
+    let (doc, layout) = laid_out("<div id=d>a\u{2028}b</div>");
+    assert_eq!(border_box(&doc, &layout, "#d").3, 20.0);
+}
+
+#[test]
+fn justified_text_keeps_its_tab_stops() {
+    // https://drafts.csswg.org/css-text-4/#text-align-property
+    let (doc, layout) = laid_out(
+        "<div id=d style='width: 100px; white-space: pre-wrap; tab-size: 4; text-align: justify; text-align-last: justify'>a b\tc d</div>",
+    );
+    let fragments = text_fragments(&doc, &layout, "#d");
+    assert!(fragments.iter().any(|(r, _)| px(r.0) == 40.0), "{fragments:?}");
+    let right = fragments.iter().map(|(r, _)| px(r.0 + r.2)).fold(0.0, f32::max);
+    assert_eq!(right, 100.0);
+}
+
+#[test]
+fn a_space_inside_unbreakable_content_does_not_make_it_fit() {
+    // "aa " and "b c" are 60px together. Only the space between them can go away at the end of the line, the one in "b c" stays.
+    let height = |width: u32| {
+        let (doc, layout) =
+            laid_out(&format!("<div id=d style='width: {width}px'>aa <span style='white-space: nowrap'>b c</span></div>"));
+        border_box(&doc, &layout, "#d").3
+    };
+    assert_eq!(height(60), 10.0);
+    assert_eq!(height(55), 20.0);
+}
+
+#[test]
+fn the_same_text_hangs_its_spaces_whatever_style_it_had_before() {
+    // Where a text can break is remembered for other boxes with the same text. In the "pre" box no space hangs, in the second one they do.
+    let text = "aa\u{3000}\u{3000}bb\u{3000}cc dd";
+    let first_line_left = |before: &str| {
+        let (doc, layout) =
+            laid_out(&format!("{before}<div id=d style='width: 40px; text-align: right; white-space: pre-wrap'>{text}</div>"));
+        text_fragments(&doc, &layout, "#d")[0].0 .0
+    };
+    assert_eq!(first_line_left(&format!("<div style='white-space: pre'>{text}</div>")), 20.0);
+    assert_eq!(first_line_left(""), 20.0);
+}
+
+#[test]
+fn a_long_text_with_space_separators_and_no_break_is_laid_out_in_linear_time() {
+    // U+202F is a space that does not break. The text may not be searched to its end for every one of them, which takes many minutes here.
+    let height = |style: &str| {
+        let start = std::time::Instant::now();
+        let text = "a\u{202f}".repeat(100_000);
+        let (doc, layout) = laid_out_render_tree(&format!("<div id=d style='width: 100px; {style}'>{text}</div>"));
+        assert!(start.elapsed().as_secs() < 60, "{style}: {:?}", start.elapsed());
+        border_box(&doc, &layout, "#d").3
+    };
+    assert_eq!(height(""), 10.0);
+    // Not even one line for every ten letters: the spaces take room too.
+    assert!(height("overflow-wrap: anywhere") > 100_000.0);
+}

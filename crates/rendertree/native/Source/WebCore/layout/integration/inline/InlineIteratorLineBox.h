@@ -74,6 +74,7 @@ public:
     const Style::ComputedStyle& style() const LIFETIME_BOUND { return isFirst() ? formattingContextRoot().firstLineStyle() : formattingContextRoot().style(); }
 
     bool hasEllipsis() const;
+    bool hasBlockEllipsis() const; // The ellipsis of 'line-clamp', not the one of 'text-overflow'.
     enum AdjustedForSelection : bool { No, Yes };
     FloatRect ellipsisVisualRect(AdjustedForSelection = AdjustedForSelection::No) const;
     TextRun ellipsisText() const;
@@ -231,6 +232,13 @@ inline bool LineBox::hasEllipsis() const
 {
     return WTF::switchOn(m_pathVariant, [](const auto& path) {
         return path.hasEllipsis();
+    });
+}
+
+inline bool LineBox::hasBlockEllipsis() const
+{
+    return WTF::switchOn(m_pathVariant, [](const auto& path) {
+        return path.hasBlockEllipsis();
     });
 }
 

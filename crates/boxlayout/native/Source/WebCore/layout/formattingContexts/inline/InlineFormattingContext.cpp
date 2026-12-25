@@ -167,10 +167,12 @@ std::unique_ptr<InlineLayoutResult> InlineFormattingContext::layout(const Constr
             inlineLayoutState.setAvailableLineWidthOverride({ *constrainedLineWidths });
     }
 
-    if (TextOnlySimpleLineBuilder::isEligibleForSimplifiedTextOnlyInlineLayoutByContent(inlineItems, inlineLayoutState.placedFloats()) && TextOnlySimpleLineBuilder::isEligibleForSimplifiedInlineLayoutByStyle(root())) {
+    // Only LineBuilder makes room for the block ellipsis.
+    auto hasLineClamp = inlineLayoutState.parentBlockLayoutState().lineClamp().has_value();
+    if (!hasLineClamp && TextOnlySimpleLineBuilder::isEligibleForSimplifiedTextOnlyInlineLayoutByContent(inlineItems, inlineLayoutState.placedFloats()) && TextOnlySimpleLineBuilder::isEligibleForSimplifiedInlineLayoutByStyle(root())) {
         auto simplifiedLineBuilder = makeUniqueRef<TextOnlySimpleLineBuilder>(*this, root(), constraints.horizontal(), inlineItemList);
         auto shouldUseSimplifiedDisplayContentBuild = [&] {
-            if (lineDamage || !m_globalLayoutState.inStandardsMode() || inlineLayoutState.parentBlockLayoutState().lineClamp())
+            if (lineDamage || !m_globalLayoutState.inStandardsMode())
                 return false;
             return TextOnlySimpleLineBuilder::isEligibleForSimplifiedDisplayBuild(root());
         };
@@ -334,7 +336,7 @@ UniqueRef<InlineLayoutResult> InlineFormattingContext::lineLayout(AbstractLineBu
         }
 
         auto lineContentEnd = lineLayoutResult.inlineItemRange.end;
-        leadingInlineItemPosition = InlineFormattingUtils::leadingInlineItemPositionForNextLine(lineContentEnd, previousLineEnd, !lineLayoutResult.floatContent.hasIntrusiveFloat.isEmpty() || !lineLayoutResult.floatContent.placedFloats.isEmpty(), needsLayoutRange.end);
+        leadingInlineItemPosition = InlineFormattingUtils::leadingInlineItemPositionForNextLine(lineContentEnd, previousLineEnd, !lineLayoutResult.floatContent.hasIntrusiveFloat.isEmpty() || !lineLayoutResult.floatContent.placedFloats.isEmpty() || lineLayoutResult.isContentDisplacedByBlockEllipsis, needsLayoutRange.end);
 
         auto isEndOfContent = leadingInlineItemPosition == needsLayoutRange.end && lineLayoutResult.floatContent.suspendedFloats.isEmpty();
         if (isEndOfContent) {
@@ -354,7 +356,9 @@ UniqueRef<InlineLayoutResult> InlineFormattingContext::lineLayout(AbstractLineBu
             break;
         }
 
-        previousLine = PreviousLine { lineIndex, lineLayoutResult.contentGeometry.trailingOverflowingContentWidth, lineLayoutResult.endsWithLineBreak(), lineLayoutResult.hasContentfulInFlowContent(), lineLayoutResult.directionality.inlineBaseDirection, WTF::move(lineLayoutResult.floatContent.suspendedFloats) };
+        // Text after a block-level box in an inline box starts anew, like after a forced line break ('text-indent: each-line', 'unicode-bidi: plaintext').
+        auto endsWithForcedBreak = lineLayoutResult.endsWithLineBreak() || lineLayoutResult.isBlockContent();
+        previousLine = PreviousLine { lineIndex, lineLayoutResult.contentGeometry.trailingOverflowingContentWidth, endsWithForcedBreak, lineLayoutResult.hasContentfulInFlowContent(), lineLayoutResult.directionality.inlineBaseDirection, WTF::move(lineLayoutResult.floatContent.suspendedFloats) };
         previousLineEnd = lineContentEnd;
         lineLogicalTop = formattingUtils().logicalTopForNextLine(lineLayoutResult, lineLogicalRect, floatingContext);
     }
@@ -458,6 +462,10 @@ InlineRect InlineFormattingContext::createDisplayContentForInlineContent(const L
     if (!lineLayoutResult.isBlockContent()) {
         auto isLegacyLineClamp = lineClamp && lineClamp->isLegacy;
         auto truncationPolicy = InlineFormattingUtils::lineEndingTruncationPolicy(root().style(), numberOfLinesWithInlineContent, numberOfVisibleLinesAllowed, lineLayoutResult.hasContentfulInFlowContent());
+        if (truncationPolicy == LineEndingTruncationPolicy::WhenContentOverflowsInBlockDirection && !lineClamp->mayHaveContentAfterFormattingContext && lineLayoutResult.isFirstLast.isLastLineWithInlineContent) {
+            // Nothing is clamped after the last line of the line-clamp container, it is a line like any other.
+            truncationPolicy = InlineFormattingUtils::lineEndingTruncationPolicy(root().style(), numberOfLinesWithInlineContent, { }, true);
+        }
         ellipsis = InlineDisplayLineBuilder::applyEllipsisIfNeeded(truncationPolicy, displayLine, boxes.mutableSpan(), isLegacyLineClamp);
         if (ellipsis) {
             displayLine.setHasEllipsis();
@@ -622,6 +630,10 @@ void InlineFormattingContext::rebuildInlineItemListIfNeeded(InlineDamage* lineDa
             if (inlineContentCache.inlineItems().hasWhiteSpaceTrim()) {
                 // white-space-trim discards collapsible white space based on cross-box adjacency that a
                 // partial rebuild starting mid-content cannot resolve. Re-collect all inline items.
+                return { };
+            }
+            if (inlineContentCache.inlineItems().hasTextWithWideCharacters()) {
+                // Whether a segment break is removed depends on the content on both sides of it.
                 return { };
             }
             return startPosition->inlineItemPosition;

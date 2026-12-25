@@ -55,9 +55,10 @@
 #include "SurrogatePairAwareTextIterator.h"
 #include "Text.h"
 #include "TextResourceDecoder.h"
-#include "TextTransform.h"
 #include <WebCore/InlineRendererStageClients.h>
 #include <WebCore/InlineRendererStageState.h>
+#include <unicode/uchar.h>
+#include <unicode/unorm2.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SortedArrayMap.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -491,7 +492,7 @@ void RenderText::styleDidChange(Style::Difference diff, const Style::ComputedSty
 
     auto needsRenderedTextUpdateOnly = [&] {
         if (!oldStyle)
-            return m_useBackslashAsYenSymbol || !newStyle.textTransform().isNone() || newStyle.textSecurity() != TextSecurity::None;
+            return m_useBackslashAsYenSymbol || !newStyle.textTransform().isNone() || newStyle.textSecurity() != TextSecurity::None || m_text.contains(carriageReturn);
         if (oldStyle->fontCascade().useBackslashAsYenSymbol() != newStyle.fontCascade().useBackslashAsYenSymbol())
             return true;
         if (oldStyle->textTransform() != newStyle.textTransform())
@@ -1112,6 +1113,17 @@ char32_t RenderText::previousCharacter() const
     return StringView(previousString).codePointBefore(length);
 }
 
+static bool isFollowedByInlineContent(const RenderText& renderText)
+{
+    CheckedPtr containingBlock = renderText.containingBlock();
+    for (const RenderObject* next = &renderText; (next = next->nextInPreOrder(containingBlock.get()));) {
+        if (!next->isInFlow() || isInlineFlowOrEmptyText(*next))
+            continue;
+        return next->isInline() && !next->isBR();
+    }
+    return false;
+}
+
 static String convertToFullSizeKana(const String& string)
 {
     // https://www.w3.org/TR/css-text-3/#small-kana
@@ -1198,19 +1210,138 @@ static String convertToFullSizeKana(const String& string)
     return result.toString();
 }
 
+// https://drafts.csswg.org/css-text-4/#fullwidth-mapping
+static char32_t fullWidthCharacter(char32_t character)
+{
+    if (character < 0x80)
+        return character > space && character < deleteCharacter ? character - '!' + 0xFF01 : character;
+    switch (character) {
+    case 0x00A2: return 0xFFE0;
+    case 0x00A3: return 0xFFE1;
+    case 0x00AC: return 0xFFE2;
+    case 0x00AF: return 0xFFE3;
+    case 0x00A6: return 0xFFE4;
+    case 0x00A5: return 0xFFE5;
+    case 0x20A9: return 0xFFE6;
+    case 0x2985: return 0xFF5F;
+    case 0x2986: return 0xFF60;
+    default: break;
+    }
+    if (character < 0xFF61 || character > 0xFFEE)
+        return character;
+    // What is left are the halfwidth forms, Unicode says which characters they stand for.
+    UErrorCode status = U_ZERO_ERROR;
+    auto* normalizer = unorm2_getNFKCInstance(&status);
+    if (U_FAILURE(status) || u_getIntPropertyValue(character, UCHAR_DECOMPOSITION_TYPE) != U_DT_NARROW)
+        return character;
+    std::array<char16_t, 2> decomposition;
+    auto length = unorm2_getRawDecomposition(normalizer, character, decomposition.data(), decomposition.size(), &status);
+    return U_SUCCESS(status) && length == 1 ? decomposition[0] : character;
+}
+
+enum class IsFollowedByContent : bool { No, Yes };
+static String convertToFullWidth(const String& string, WhiteSpaceCollapse whiteSpaceCollapse, char32_t previousCharacter, IsFollowedByContent isFollowedByContent)
+{
+    // "The transformation of spaces (U+0020) to U+3000 IDEOGRAPHIC SPACE happens after white space processing phase I and before phase II."
+    // A sequence of collapsible white space is one space then. Spaces that phase II removes at the ends of a block stay what they are.
+    auto isCollapsible = [&](char32_t character) {
+        switch (whiteSpaceCollapse) {
+        case WhiteSpaceCollapse::Collapse:
+            return character == space || character == tabCharacter || character == newlineCharacter;
+        case WhiteSpaceCollapse::PreserveBreaks:
+            return character == space || character == tabCharacter;
+        case WhiteSpaceCollapse::Preserve:
+        case WhiteSpaceCollapse::BreakSpaces:
+            return false;
+        }
+        ASSERT_NOT_REACHED();
+        return false;
+    };
+
+    StringBuilder result;
+    auto view = StringView { string };
+    auto length = view.length();
+    for (unsigned position = 0; position < length;) {
+        char32_t character = view.codePointAt(position);
+        if (isCollapsible(character)) {
+            auto start = position;
+            auto hasSpace = false;
+            while (position < length && isCollapsible(view[position]))
+                hasSpace |= view[position++] == space;
+            auto isAtEdge = (!start && (isCollapsible(previousCharacter) || previousCharacter == ideographicSpace))
+                // While the tree is built, the content after this text may not be there yet. A text of nothing but spaces is taken as one between other
+                // content then ("[<span> </span>]"). At the end of a block it hangs, so it makes no difference there.
+                || (start && position == length && isFollowedByContent == IsFollowedByContent::No)
+                || (start && view[start - 1] == newlineCharacter) || (position < length && view[position] == newlineCharacter);
+            // Line feeds on their own may also disappear, see SegmentBreakTransformation.
+            if (hasSpace && !isAtEdge)
+                result.append(ideographicSpace);
+            else
+                result.append(view.substring(start, position - start));
+            continue;
+        }
+        result.append(character == space ? static_cast<char32_t>(ideographicSpace) : fullWidthCharacter(character));
+        position += U16_LENGTH(character);
+    }
+    return result.toString();
+}
+
+// https://w3c.github.io/mathml-core/#italic-mappings
+static char32_t italicMathCharacter(char32_t character)
+{
+    if (character >= 'A' && character <= 'Z')
+        return character - 'A' + 0x1D434;
+    if (character == 'h')
+        return 0x210E;
+    if (character >= 'a' && character <= 'z')
+        return character - 'a' + 0x1D44E;
+    if (character >= 0x0391 && character <= 0x03A9 && character != 0x03A2)
+        return character - 0x0391 + 0x1D6E2;
+    if (character >= 0x03B1 && character <= 0x03C9)
+        return character - 0x03B1 + 0x1D6FC;
+    switch (character) {
+    case 0x0131: return 0x1D6A4;
+    case 0x0237: return 0x1D6A5;
+    case 0x03F4: return 0x1D6F3;
+    case 0x2207: return 0x1D6FB;
+    case 0x2202: return 0x1D715;
+    case 0x03F5: return 0x1D716;
+    case 0x03D1: return 0x1D717;
+    case 0x03F0: return 0x1D718;
+    case 0x03D5: return 0x1D719;
+    case 0x03F1: return 0x1D71A;
+    case 0x03D6: return 0x1D71B;
+    default: return character;
+    }
+}
+
 // https://w3c.github.io/mathml-core/#math-auto-transform
 static String convertToMathAuto(const String& string)
 {
-#if ENABLE(MATHML)
-    StringView view = string;
-    if (auto codePoint = view.convertToSingleCodePoint()) {
-        char32_t transformedCodePoint = mathVariantMapCodePoint(codePoint.value(), MathVariant::Italic);
-        if (transformedCodePoint != codePoint.value())
+    // Only a text of a single character is changed.
+    if (auto codePoint = StringView { string }.convertToSingleCodePoint()) {
+        if (auto transformedCodePoint = italicMathCharacter(*codePoint); transformedCodePoint != *codePoint)
             return String::fromCodePoint(transformedCodePoint);
     }
-#endif
     return string;
 }
+
+// Turkish, Azerbaijani and Lithuanian have case mappings of their own, for the Latin script. A language tag like "tr-Cyrl" asks for another script.
+// https://drafts.csswg.org/css-text-4/#text-transform-mapping
+static AtomString localeForCaseMapping(const AtomString& locale)
+{
+    auto isLanguageWithOwnMappings = startsWithLettersIgnoringASCIICase(locale, "tr"_s) || startsWithLettersIgnoringASCIICase(locale, "az"_s) || startsWithLettersIgnoringASCIICase(locale, "lt"_s);
+    auto isSeparator = [&](unsigned position) {
+        return locale[position] == '-' || locale[position] == '_';
+    };
+    if (!isLanguageWithOwnMappings || locale.length() < 7 || !isSeparator(2))
+        return locale;
+    auto script = StringView { locale }.substring(3, 4);
+    auto hasScript = script.containsOnly<isASCIIAlpha>() && (locale.length() == 7 || isSeparator(7));
+    return hasScript && !equalLettersIgnoringASCIICase(script, "latn"_s) ? nullAtom() : locale;
+}
+
+static String applyTextTransform(const Style::ComputedStyle&, const String&, char32_t previousCharacter, IsFollowedByContent);
 
 String applyTextTransform(const Style::ComputedStyle& style, const String& text)
 {
@@ -1218,6 +1349,11 @@ String applyTextTransform(const Style::ComputedStyle& style, const String& text)
 }
 
 String applyTextTransform(const Style::ComputedStyle& style, const String& text, char32_t previousCharacter)
+{
+    return applyTextTransform(style, text, previousCharacter, IsFollowedByContent::No);
+}
+
+static String applyTextTransform(const Style::ComputedStyle& style, const String& text, char32_t previousCharacter, IsFollowedByContent isFollowedByContent)
 {
     auto transform = style.textTransform();
 
@@ -1227,14 +1363,14 @@ String applyTextTransform(const Style::ComputedStyle& style, const String& text,
     // https://w3c.github.io/csswg-drafts/css-text/#text-transform-order
     auto modified = text;
     if (transform.contains(Style::TextTransformValue::Capitalize))
-        modified = capitalize(modified, previousCharacter, Style::toPlatform(style.computedLocale()));
+        modified = capitalize(modified, previousCharacter, localeForCaseMapping(Style::toPlatform(style.computedLocale())));
     else if (transform.contains(Style::TextTransformValue::Uppercase))
-        modified = modified.convertToUppercaseWithLocale(Style::toPlatform(style.computedLocale()));
+        modified = modified.convertToUppercaseWithLocale(localeForCaseMapping(Style::toPlatform(style.computedLocale())));
     else if (transform.contains(Style::TextTransformValue::Lowercase))
-        modified = modified.convertToLowercaseWithLocale(Style::toPlatform(style.computedLocale()));
+        modified = modified.convertToLowercaseWithLocale(localeForCaseMapping(Style::toPlatform(style.computedLocale())));
 
     if (transform.contains(Style::TextTransformValue::FullWidth))
-        modified = transformToFullWidth(modified);
+        modified = convertToFullWidth(modified, style.whiteSpaceCollapse(), previousCharacter, isFollowedByContent);
 
     if (transform.contains(Style::TextTransformValue::FullSizeKana))
         modified = convertToFullSizeKana(modified);
@@ -1255,10 +1391,14 @@ void RenderText::setRenderedText(const String& newText)
 
     if (m_useBackslashAsYenSymbol)
         m_text = makeStringByReplacingAll(m_text, '\\', yenSign);
+
+    // https://drafts.csswg.org/css-text-4/#white-space-processing
+    // "Carriage returns (U+000D) are treated identically to spaces (U+0020) in all respects."
+    m_text = makeStringByReplacingAll(m_text, carriageReturn, space);
     
     const auto& style = this->style();
     if (!style.textTransform().isNone())
-        m_text = applyTextTransform(style, m_text, previousCharacter());
+        m_text = applyTextTransform(style, m_text, previousCharacter(), isFollowedByInlineContent(*this) ? IsFollowedByContent::Yes : IsFollowedByContent::No);
 
     // At rendering time, if certain fonts are used, these characters get swapped out with higher-quality PUA characters.
     // See RenderBlock::updateSecurityDiscCharacters().
@@ -1397,7 +1537,7 @@ String RenderText::textWithoutConvertingBackslashToYenSymbol() const
     if (style().textTransform().isNone())
         return originalText();
 
-    return applyTextTransform(style(), originalText(), previousCharacter());
+    return applyTextTransform(style(), originalText(), previousCharacter(), isFollowedByInlineContent(*this) ? IsFollowedByContent::Yes : IsFollowedByContent::No);
 }
 
 float RenderText::width(unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) const
