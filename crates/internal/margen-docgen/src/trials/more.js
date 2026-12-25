@@ -392,3 +392,79 @@ function domRectReadOnlyFromRect(window) {
   // [example end]
   show_finished();
 }
+
+function makeCssAnimation(window) {
+  return window.document.querySelector(".card").getAnimations()[0];
+}
+
+function makeCssTransition(window) {
+  const price = window.document.querySelector(".price");
+  window.advance(0);
+  price.classList.add("sold");
+  window.advance(0);
+  return price.getAnimations()[0];
+}
+
+function elementAnimate(window) {
+  const box = window.document.querySelector("#box");
+  // [example Element.animate]
+  const animation = box.animate([{ width: "100px" }, { width: "200px" }], 1000);
+  window.advance(500);
+  const width = window.getComputedStyle(box).getPropertyValue("width");
+  show_text("width", width);
+  // [example end]
+  show_finished();
+}
+
+function keyframeEffectConstructor(window) {
+  const document = window.document;
+  const box = document.querySelector("#box");
+  // [example KeyframeEffect.constructor]
+  const effect = new KeyframeEffect(document, box, [{ width: "100px" }, { width: "200px" }], { duration: 1000, iterations: 2 });
+  const animation = new Animation(document, effect);
+  animation.play();
+  window.advance(1500);
+  const width = window.getComputedStyle(box).getPropertyValue("width");
+  show_text("width", width);
+  // [example end]
+  show_finished();
+}
+
+function keyframeEffectSetKeyframes(window) {
+  const box = window.document.querySelector("#box");
+  const effect = makeAnimation(window).effect;
+  // [example KeyframeEffect.setKeyframes]
+  effect.setKeyframes([{ width: "0px" }, { width: "40px" }]);
+  const width = window.getComputedStyle(box).getPropertyValue("width");
+  show_text("width", width);
+  // [example end]
+  show_finished();
+}
+
+function animationEffectGetTiming(window) {
+  const effect = makeAnimation(window).effect;
+  // [example AnimationEffect.getTiming]
+  const duration = effect.getTiming().duration;
+  show_number("duration", duration);
+  // [example end]
+  show_finished();
+}
+
+function animationEffectGetComputedTiming(window) {
+  const effect = makeAnimation(window).effect;
+  // [example AnimationEffect.getComputedTiming]
+  const progress = effect.getComputedTiming().progress;
+  show_number("progress", progress);
+  // [example end]
+  show_finished();
+}
+
+function animationEffectUpdateTiming(window) {
+  const effect = makeAnimation(window).effect;
+  // [example AnimationEffect.updateTiming]
+  effect.updateTiming({ duration: 500 });
+  const progress = effect.getComputedTiming().progress;
+  show_number("progress", progress);
+  // [example end]
+  show_finished();
+}
