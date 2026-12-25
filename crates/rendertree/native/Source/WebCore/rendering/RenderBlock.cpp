@@ -1006,6 +1006,10 @@ bool RenderBlock::isContainingBlockAncestorFor(RenderObject& renderer) const
 
 LayoutUnit RenderBlock::textIndentOffset() const
 {
+    // The offset of the first line. 'hanging' indents all the other lines instead.
+    if (style().textIndent().hanging)
+        return { };
+
     LayoutUnit cw;
     if (style().textIndent().amount.isPercentOrCalculated())
         cw = contentBoxLogicalWidth();

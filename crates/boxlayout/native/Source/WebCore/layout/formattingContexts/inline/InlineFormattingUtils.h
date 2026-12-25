@@ -68,6 +68,10 @@ public:
 
     static LineEndingTruncationPolicy NODELETE lineEndingTruncationPolicy(const Style::ComputedStyle& rootStyle, size_t numberOfContentfulLines, std::optional<size_t> numberOfVisibleLinesAllowed, bool currentLineIsContentful);
 
+    // The string is empty when there is no ellipsis. The width is what the ellipsis takes on the line, punctuation that hangs does not count.
+    static AtomString blockEllipsisText(const Style::ComputedStyle& rootStyle, bool isHorizontal, bool isLegacyLineClamp);
+    static InlineLayoutUnit blockEllipsisWidth(const AtomString& blockEllipsis, const Style::ComputedStyle& rootStyle);
+
     static std::optional<LineLayoutResult::InlineContentEnding> inlineContentEnding(const Line::Result&);
 
     bool NODELETE shouldDiscardRemainingContentInBlockDirection() const;

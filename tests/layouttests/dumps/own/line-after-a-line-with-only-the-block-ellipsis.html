@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<!-- CSS Overflow 4, "Indicating Block-Axis Overflow: the block-ellipsis property": when no soft wrap opportunity leaves room for the
+     ellipsis, all the content of the line gives way to it. "max-lines" without "continue" does not leave out what follows, so the
+     content goes on in the next line, which starts at the bottom of the line with the ellipsis. -->
+<style>
+body { margin: 0 }
+div { width: 40px; font-size: 10px; line-height: 20px }
+i { display: inline-block; width: 40px; height: 20px; vertical-align: top; background: silver }
+</style>
+
+<!-- The first line holds only the ellipsis: the boxes are in the second and the third line. -->
+<div style="max-lines: 1; block-ellipsis: ellipsis"><i></i><i></i></div>
+
+<!-- The same without an ellipsis. -->
+<div style="max-lines: 1"><i></i><i></i></div>

@@ -46,11 +46,17 @@ EllipsisBoxPainter::EllipsisBoxPainter(const InlineIterator::LineBox& lineBox, P
 {
 }
 
+static const Style::ComputedStyle& ellipsisStyle(const InlineIterator::LineBox& lineBox)
+{
+    // The block ellipsis is in an anonymous inline box of the block, and not a part of its ::first-line (https://drafts.csswg.org/css-overflow-4/#block-ellipsis).
+    return lineBox.hasBlockEllipsis() ? lineBox.formattingContextRoot().style() : lineBox.style();
+}
+
 void EllipsisBoxPainter::paint()
 {
     // FIXME: Transition it to TextPainter.
     auto& context = m_paintInfo.context();
-    CheckedRef style = m_lineBox.style();
+    CheckedRef style = ellipsisStyle(m_lineBox);
     auto textColor = style->visitedDependentTextFillColorApplyingColorFilter();
 
     if (m_paintInfo.forceTextColor())
@@ -92,7 +98,8 @@ void EllipsisBoxPainter::paint()
 
     auto visualRect = m_lineBox.ellipsisVisualRect();
     auto textOrigin = visualRect.location();
-    auto ascent = LayoutUnit(style->metricsOfPrimaryFont().ascent());
+    // The ellipsis is on the baseline of the line, whose root inline box may have a larger font (::first-line).
+    auto ascent = LayoutUnit(protect(m_lineBox.style())->metricsOfPrimaryFont().ascent());
     textOrigin.move(m_paintOffset.x(), m_paintOffset.y() + ascent);
 
     if (style->writingMode().isHorizontal())
@@ -112,7 +119,7 @@ void EllipsisBoxPainter::paint()
 void EllipsisBoxPainter::paintSelection()
 {
     auto& context = m_paintInfo.context();
-    CheckedRef style = m_lineBox.style();
+    CheckedRef style = ellipsisStyle(m_lineBox);
 
     auto textColor = style->visitedDependentColorApplyingColorFilter();
     auto backgroundColor = m_selectionBackgroundColor;

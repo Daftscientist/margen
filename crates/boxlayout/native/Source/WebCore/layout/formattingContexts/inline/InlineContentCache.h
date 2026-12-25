@@ -48,6 +48,8 @@ public:
             bool hasTextAndLineBreakOnlyContent { false };
             bool hasTextAutospace { false };
             bool hasWhiteSpaceTrim { false };
+            bool hasTextWithWideCharacters { false };
+            bool hasUnbreakableTextItemBoundaries { false };
             size_t inlineBoxCount { 0 };
         };
         enum class IsPopulatedFromCache : bool { No, Yes };
@@ -64,6 +66,11 @@ public:
         bool hasInlineBoxes() const { return !!inlineBoxCount(); }
         size_t inlineBoxCount() const { return m_contentAttributes.inlineBoxCount; }
         bool hasWhiteSpaceTrim() const { return m_contentAttributes.hasWhiteSpaceTrim; }
+        // Text with characters outside Latin-1, next to which a segment break may have to be removed.
+        bool hasTextWithWideCharacters() const { return m_contentAttributes.hasTextWithWideCharacters; }
+        // Two text items next to each other in the list are not always at a soft wrap opportunity: there was a segment break between them that is
+        // removed (see InlineItemsBuilder::removeSegmentBreaks), or one of them holds other space separators (see OtherSpaceSeparators.h).
+        bool hasUnbreakableTextItemBoundaries() const { return m_contentAttributes.hasUnbreakableTextItemBoundaries; }
         bool isPopulatedFromCache() const { return m_isPopulatedFromCache; }
 
     private:
