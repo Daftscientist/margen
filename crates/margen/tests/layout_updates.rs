@@ -182,6 +182,19 @@ fn answers(window: &Window) -> String {
 }
 
 #[test]
+fn siblings_in_a_shadow_tree_do_not_share_their_index() {
+    let page = "<!doctype html><div id=h><template shadowrootmode=open><style>* { order: sibling-index() }</style>\
+        <section><div>a</div><div>b</div><div>c</div></section></template></div>";
+    let window = window(page, LAYOUT);
+    let divs = element(&window.document(), "#h").shadow_root().unwrap().query_selector_all("div").unwrap();
+    let order = |index| {
+        let div = Element::downcast(&divs.item(index).unwrap().unwrap()).unwrap();
+        window.get_computed_style(&div, None).unwrap().get_property_value("order").unwrap()
+    };
+    assert_eq!([order(0), order(1), order(2)], ["1", "2", "3"]);
+}
+
+#[test]
 fn a_change_reaches_what_is_far_from_it() {
     let mut wrong = Vec::new();
     for (name, page, change) in FAR_CHANGES {
