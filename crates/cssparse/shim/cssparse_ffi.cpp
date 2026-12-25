@@ -225,6 +225,8 @@ char* margen_css_parse_selector_list(const char* css, size_t len, size_t* out_le
     return copyOut(list->selectorsText(), out_len);
 }
 
+} // extern "C"
+
 namespace {
 
 using namespace WebCore;
@@ -499,6 +501,8 @@ void appendRule(std::vector<MargenCssRule>& out, const StyleRuleBase& rule, uint
 }
 
 } // namespace
+
+extern "C" {
 
 // Parse a style sheet and describe its rules.
 //
