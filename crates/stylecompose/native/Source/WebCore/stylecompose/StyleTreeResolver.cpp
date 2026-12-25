@@ -36,7 +36,6 @@
 #include "CSSSerializationContext.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
-#include <WebCore/DOMLayerRegistry.h>
 #include "Document.h"
 #include "DocumentQuirks.h"
 #include "DocumentTimeline.h"
@@ -82,6 +81,7 @@
 #include "ViewTransition.h"
 #include "WebAnimationTypes.h"
 #include "WebAnimationUtilities.h"
+#include <WebCore/DOMLayerRegistry.h>
 #include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/StyleAnchorSessionAdapter.h>
 #include <ranges>
