@@ -10,6 +10,7 @@ use std::sync::{mpsc, Arc, Mutex, OnceLock, Weak};
 use std::thread::{self, ThreadId};
 use std::time::{Duration, Instant};
 
+use margen::cssom::{CssStyleSheet, DocumentCssom};
 use margen::cssom_view::ElementCssomView;
 use margen::dom::{Document, Element, EventListener, EventTarget};
 use margen::html::{DocumentHtml, HtmlImageElement};
@@ -252,6 +253,56 @@ fn several_threads_may_wait_for_one_page() {
         }
     });
     assert_eq!(calls.load(SeqCst), 1);
+}
+
+/// The first thread is inside a slow hook call while a second request waits for it. The other threads have nothing to give the
+/// hook, so one that waits sleeps, and one that polls returns at once.
+#[test]
+fn a_thread_that_comes_during_a_slow_hook_call_neither_spins_nor_blocks() {
+    let (entered, inside) = mpsc::channel();
+    let (go_on, wait) = mpsc::channel::<()>();
+    let (entered, wait) = (Mutex::new(entered), Mutex::new(wait));
+    let window = window(
+        "<!doctype html><link rel=stylesheet href=a.css><link rel=stylesheet href=b.css><p>x</p>",
+        from_fn(move |request| {
+            if request.url.ends_with("a.css") {
+                entered.lock().unwrap().send(()).unwrap();
+                wait.lock().unwrap().recv().unwrap();
+                return css("p { width: 50px }");
+            }
+            css("p { height: 30px }")
+        }),
+    );
+    thread::scope(|scope| {
+        // Dropped when this closure ends, also by a failed assertion: the hook then stops waiting.
+        let go_on = go_on;
+        scope.spawn(|| window.loaded().unwrap());
+        inside.recv().unwrap();
+        // Returns although the hook call does not end before the line after it.
+        assert!(!window.poll_loaded().unwrap());
+
+        let (loaded, waited) = mpsc::channel();
+        let page = &window;
+        scope.spawn(move || {
+            let before = thread_time();
+            page.loaded().unwrap();
+            loaded.send(thread_time() - before).unwrap();
+        });
+        assert!(waited.recv_timeout(Duration::from_millis(500)).is_err(), "the page is not loaded before the hook answers");
+        go_on.send(()).unwrap();
+        let busy = waited.recv_timeout(Duration::from_secs(20)).unwrap();
+        assert!(busy < Duration::from_millis(100), "the thread that waited was busy for {busy:?}");
+    });
+    assert_eq!(rect(&window, "p")[2..], [50.0, 30.0]);
+}
+
+/// The processor time this thread has used.
+fn thread_time() -> Duration {
+    // Fields 14 and 15 of proc_pid_stat(5), in hundredths of a second; the name before them, in brackets, may contain spaces.
+    // Elsewhere than on Linux the time is not known, and the test above only shows that nothing blocks.
+    let Ok(stat) = std::fs::read_to_string("/proc/thread-self/stat") else { return Duration::ZERO };
+    let ticks: u64 = stat.rsplit_once(')').unwrap().1.split_whitespace().skip(11).take(2).map(|field| field.parse::<u64>().unwrap()).sum();
+    Duration::from_millis(ticks * 10)
 }
 
 #[test]
@@ -528,6 +579,170 @@ fn a_lazy_image_is_loaded_with_the_page() {
     assert_eq!(image.natural_width(), 8);
 }
 
+// ---- The size of an image in the layout --------------------------------------------------------------------------
+
+/// A black PNG of any size.
+fn png(width: u32, height: u32) -> Vec<u8> {
+    fn chunk(file: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+        file.extend((data.len() as u32).to_be_bytes());
+        let start = file.len();
+        file.extend(kind);
+        file.extend(data);
+        let mut crc = !0u32;
+        for byte in &file[start..] {
+            crc ^= u32::from(*byte);
+            for _ in 0..8 {
+                crc = if crc & 1 == 1 { crc >> 1 ^ 0xedb8_8320 } else { crc >> 1 };
+            }
+        }
+        file.extend((!crc).to_be_bytes());
+    }
+    let mut header = Vec::new();
+    header.extend(width.to_be_bytes());
+    header.extend(height.to_be_bytes());
+    header.extend([1, 0, 0, 0, 0]); // one bit of grey for each pixel
+    // Every row has a filter byte and its pixels, all zero, in a zlib stream of blocks that are not compressed.
+    let rows = vec![0u8; (1 + width.div_ceil(8) as usize) * height as usize];
+    let mut data = vec![0x78, 0x01];
+    let mut blocks = rows.chunks(0xffff).peekable();
+    while let Some(block) = blocks.next() {
+        data.push(u8::from(blocks.peek().is_none()));
+        data.extend((block.len() as u16).to_le_bytes());
+        data.extend((!(block.len() as u16)).to_le_bytes());
+        data.extend(block);
+    }
+    // Its checksum (Adler-32) of bytes that are all zero.
+    data.extend(((rows.len() as u32 % 65521) << 16 | 1).to_be_bytes());
+    let mut file = b"\x89PNG\r\n\x1a\n".to_vec();
+    chunk(&mut file, b"IHDR", &header);
+    chunk(&mut file, b"IDAT", &data);
+    chunk(&mut file, b"IEND", &[]);
+    file
+}
+
+/// Answers `<width>x<height>.png` with an image of that size, and nothing else.
+fn images_of_any_size() -> Load {
+    from_fn(|request| {
+        let name = request.url.strip_prefix(URL).unwrap();
+        let size = name.strip_suffix(".png").and_then(|name| name.split_once('x'));
+        match size.and_then(|(width, height)| Some((width.parse().ok()?, height.parse().ok()?))) {
+            Some((width, height)) => Ok(Response::ok("image/png", png(width, height))),
+            None => Err(LoadError::new(ErrorKind::NotFound, "no such image")),
+        }
+    })
+}
+
+/// Loads a page with the elements of `cases` in a body 800 pixels wide, and compares the size of the `[id]` in each.
+fn assert_sizes(cases: &[(&str, [f64; 2])]) {
+    for (html, size) in cases {
+        let window = window(&format!("<!doctype html><body style='margin: 0'>{html}"), images_of_any_size());
+        window.loaded().unwrap();
+        let [_, _, width, height] = rect(&window, "[id]");
+        assert_eq!([width, height], *size, "{html}");
+    }
+}
+
+#[test]
+fn an_image_keeps_its_ratio_however_tall_or_wide_it_is() {
+    assert_sizes(&[
+        ("<img id=i src=1x100.png style='width: 10px'>", [10.0, 1000.0]),
+        ("<img id=i src=1x100.png style='height: 10px'>", [6.0 / 64.0, 10.0]),
+        ("<img id=i src=100x1.png style='width: 10px'>", [10.0, 6.0 / 64.0]),
+        ("<img id=i src=100x1.png style='height: 10px'>", [1000.0, 10.0]),
+        ("<img id=i src=1x100.png width=10>", [10.0, 1000.0]),
+        ("<img id=i src=1x5000.png style='max-width: 100%'>", [1.0, 5000.0]),
+        ("<img id=i src=1x5000.png style='max-height: 50px; min-width: 2px'>", [2.0, 50.0]),
+        ("<img id=i src=100x7000.png style='height: 700px'>", [10.0, 700.0]),
+        ("<img id=i src=1600x900.png style='width: 900px'>", [900.0, 506.25]),
+        ("<img id=i src=1600x900.png style='height: 450px'>", [800.0, 450.0]),
+        ("<img id=i src=1600x900.png height=450>", [800.0, 450.0]),
+        ("<img id=i src=400x300.png style='width: 800px'>", [800.0, 600.0]),
+    ]);
+}
+
+#[test]
+fn an_image_follows_its_minimum_and_maximum_sizes() {
+    assert_sizes(&[
+        // Both sizes are auto: the table of CSS 2, 10.4.
+        ("<img id=i src=1600x900.png style='max-width: 100%'>", [800.0, 450.0]),
+        ("<img id=i src=1600x900.png style='display: block; max-width: 100%'>", [800.0, 450.0]),
+        ("<img id=i src=1600x900.png style='max-height: 90px'>", [160.0, 90.0]),
+        ("<img id=i src=1600x900.png style='max-width: 400px; max-height: 300px'>", [400.0, 225.0]),
+        ("<img id=i src=1600x900.png style='max-width: 400px; max-height: 90px'>", [160.0, 90.0]),
+        ("<img id=i src=1600x900.png style='max-width: 400px; min-height: 300px'>", [400.0, 300.0]),
+        ("<img id=i src=1600x900.png style='max-width: 100px; min-height: 1000px'>", [100.0, 1000.0]),
+        ("<img id=i src=16x9.png style='min-width: 160px'>", [160.0, 90.0]),
+        ("<img id=i src=16x9.png style='min-height: 90px'>", [160.0, 90.0]),
+        ("<img id=i src=16x9.png style='min-width: 160px; min-height: 180px'>", [320.0, 180.0]),
+        ("<img id=i src=16x9.png style='min-width: 160px; min-height: 45px'>", [160.0, 90.0]),
+        ("<img id=i src=16x9.png style='min-width: 160px; max-height: 5px'>", [160.0, 5.0]),
+        // With width and height attributes, which `height: auto` gives up for the ratio.
+        ("<img id=i src=1600x900.png width=1600 height=900 style='max-width: 100%; height: auto'>", [800.0, 450.0]),
+        ("<img id=i src=1600x900.png width=1600 height=900 style='max-width: 100%'>", [800.0, 900.0]),
+        // One size is given.
+        ("<img id=i src=1600x900.png style='width: 100%; max-width: 400px'>", [400.0, 225.0]),
+        ("<img id=i src=1600x900.png style='width: 50%; max-height: 100px'>", [400.0, 100.0]),
+        ("<img id=i src=1600x900.png style='height: 450px; max-height: 90px'>", [160.0, 90.0]),
+        ("<img id=i src=1600x900.png style='height: 450px; max-width: 100px'>", [100.0, 450.0]),
+        // The border box counts when box-sizing says so.
+        ("<img id=i src=1600x900.png style='box-sizing: border-box; padding: 10px; max-width: 100%'>", [800.0, 458.75]),
+        ("<img id=i src=16x9.png style='box-sizing: border-box; border: 10px solid; min-width: 180px'>", [180.0, 110.0]),
+        ("<img id=i src=1600x900.png style='box-sizing: border-box; padding: 10px; height: 110px'>", [180.0, 110.0]),
+    ]);
+}
+
+#[test]
+fn an_image_is_sized_the_same_wherever_it_stands() {
+    assert_sizes(&[
+        ("<p style='width: 400px'>x <span><img id=i src=1600x900.png style='max-width: 100%'></span></p>", [400.0, 225.0]),
+        ("<img id=i src=1600x900.png style='float: right; max-width: 100%'>", [800.0, 450.0]),
+        ("<img id=i src=1600x900.png style='position: absolute; max-width: 50%'>", [400.0, 225.0]),
+        ("<img id=i src=1600x900.png style='position: absolute; height: 75%'>", [800.0, 450.0]),
+        // Percentages of a height that is given, and of one that follows from the content.
+        ("<div style='height: 90px'><img id=i src=1600x900.png style='max-height: 100%'></div>", [160.0, 90.0]),
+        ("<div style='height: 90px'><img id=i src=1600x900.png style='height: 50%'></div>", [80.0, 45.0]),
+        ("<div><img id=i src=16x9.png style='height: 50%; max-height: 50%'></div>", [16.0, 9.0]),
+        // Containers that are as wide as the image in them.
+        ("<div id=d style='float: left'><img src=1600x900.png style='height: 90px; display: block'></div>", [160.0, 90.0]),
+        ("<div id=d style='float: left; font-size: 0; line-height: 0'><img src=1600x900.png style='height: 90px'></div>", [160.0, 90.0]),
+        ("<div id=d style='float: left'><img src=1600x900.png style='max-width: 100%; display: block'></div>", [800.0, 450.0]),
+        ("<div id=d style='float: left'><img src=16x9.png style='max-width: 100%; display: block'></div>", [16.0, 9.0]),
+        // An image that did not load has the ratio of its attributes.
+        ("<img id=i src=missing width=1600 height=900 style='max-width: 100%; height: auto'>", [800.0, 450.0]),
+        ("<img id=i src=missing style='width: 100px'>", [100.0, 0.0]),
+    ]);
+}
+
+#[test]
+fn an_svg_image_without_a_ratio_is_not_given_one() {
+    for (svg, size) in [("width='100' height='50'", [200.0, 100.0]), ("width='100'", [200.0, 150.0]), ("width='100' viewBox='0 0 16 9'", [200.0, 112.5])] {
+        let window = window(
+            "<!doctype html><body style='margin: 0'><img src=a.svg style='width: 200px'>",
+            from_fn(move |_| Ok(Response::ok("image/svg+xml", format!("<svg xmlns='http://www.w3.org/2000/svg' {svg}/>")))),
+        );
+        window.loaded().unwrap();
+        assert_eq!(rect(&window, "img")[2..], size, "{svg}");
+    }
+}
+
+#[test]
+fn an_image_that_cannot_be_sized_is_an_error_not_a_wrong_size() {
+    for html in [
+        "<img src=16x9.png style='width: 100px; aspect-ratio: 1'>",
+        "<img src=16x9.png style='max-width: min-content'>",
+        "<img src=16x9.png style='width: 100px; height: stretch'>",
+        "<img src=16x9.png style='contain: size'>",
+        "<img src=16x9.png style='writing-mode: vertical-rl'>",
+        "<div style='height: 100px'><div style='height: 50%'><img src=16x9.png style='height: 100%'></div></div>",
+        "<div style='height: 100px; box-sizing: border-box; padding: 10px'><img src=16x9.png style='height: 100%'></div>",
+    ] {
+        let window = window(&format!("<!doctype html>{html}"), images_of_any_size());
+        window.loaded().unwrap();
+        let error = element(&window.document(), "img").get_bounding_client_rect().err().unwrap_or_else(|| panic!("{html} was laid out"));
+        assert_eq!(error.name, "NotSupportedError", "{html}");
+    }
+}
+
 // ---- After the page has loaded, and windows that do not load ----------------------------------------------------
 
 #[test]
@@ -562,6 +777,28 @@ fn what_is_added_later_loads_when_the_window_is_waited_for_again() {
     window.loaded().unwrap();
     assert_eq!(rect(&window, "#after")[1], 13.0, "and the sheet");
     assert_eq!(heard.lock().unwrap().iter().filter(|h| *h == "load the document").count(), 1, "a page loads once");
+}
+
+/// A rule added through a style sheet object leaves the elements as they are, but may name a new image.
+#[test]
+fn a_rule_added_later_loads_its_image() {
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let sink = asked.clone();
+    let window = window(
+        "<!doctype html><style>p { color: green }</style><p>x</p>",
+        from_fn(move |request| {
+            sink.lock().unwrap().push(request.url.strip_prefix(URL).unwrap().to_owned());
+            Ok(Response::ok("image/png", png(8, 8)))
+        }),
+    );
+    window.loaded().unwrap();
+    assert!(asked.lock().unwrap().is_empty());
+    let sheet = window.document().style_sheets().item(0).unwrap().unwrap();
+    CssStyleSheet::downcast(&sheet).unwrap().insert_rule("p { background-image: url(a.png) }", 1).unwrap();
+    window.loaded().unwrap();
+    assert_eq!(*asked.lock().unwrap(), ["a.png"]);
+    window.loaded().unwrap();
+    assert_eq!(asked.lock().unwrap().len(), 1, "it is asked for once");
 }
 
 #[test]

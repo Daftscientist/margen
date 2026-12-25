@@ -2442,6 +2442,8 @@ Package stylecompose-2; decided by the worker.
 - **A document has its own requester** (`Document::setResourceRequester`), owned by the document and closed with the window. The global provider stays for programs that use the crates without a window.
 - **Safe limits without a setting:** 32 MiB for a response, 256 MiB for a page, 2,000 requests, 20 redirects, 30 seconds for a request and 120 for a page. A page that asks again each time a request fails would go on for ever, so one second after its time limit `loaded()` gives up with a `TimeoutError`.
 - **`Load` alone does not refuse private addresses.** `Controls` do, and they are a wrapper around the hook. A window whose own files come from `http://localhost/` is common, and the program that wrote the hook knows what it fetches.
+- **The size of an image is worked out from its natural width and height, not from a stored ratio.** Layout keeps numbers in steps of 1/64 of a pixel. A ratio kept so is off by up to 1/64, and is zero for an image more than 64 times as tall as it is wide, which a division then turned into a crash. `FormattingGeometry::usedReplacedContentSize` multiplies before it divides, and applies the minimum and maximum sizes together with the ratio (CSS 2, 10.4). What it cannot size is a `NotSupportedError`, not a wrong number.
+- **`loaded()` looks at the styles again even when the tree has not changed.** A rule added through a style sheet object may name an image and changes no element.
 - **A page asks once** for a style sheet, image or font that several places use while one of them still holds it, as a browser's memory cache does.
 
 **Alternatives.**
