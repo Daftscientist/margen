@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebKit's style resolution on a DOM tree created by the domtree crate: the style layer registration, the
-// environment (viewport, page zoom, device pixel ratio, colour scheme and media type) a document without a host is styled
+// environment (viewport, page zoom, device pixel ratio, colour scheme, media type and user preferences) a document without a host is styled
 // for, computed values by property name, and the CSS object model (style sheets, rules, declarations, getComputedStyle(),
 // matchMedia() and the CSS namespace), which are WebKit's own CSSOM classes handed across as owning handles.
 // Nodes and documents are the raw `WebCore::Node*` handles of domtree's C ABI, and every function runs on the process's
@@ -24,24 +24,43 @@
 #include "CSSGroupingRule.h"
 #include "CSSKeyframeRule.h"
 #include "CSSKeyframesRule.h"
+#include "CSSMathClamp.h"
+#include "CSSMathInvert.h"
+#include "CSSMathMax.h"
+#include "CSSMathMin.h"
+#include "CSSMathNegate.h"
+#include "CSSMathProduct.h"
+#include "CSSMathSum.h"
+#include "CSSMatrixComponent.h"
 #include "CSSLayerBlockRule.h"
 #include "CSSLayerStatementRule.h"
 #include "CSSNestedDeclarations.h"
+#include "CSSNumericArray.h"
 #include "CSSOMKeywordValue.h"
 #include "CSSPageDescriptors.h"
 #include "CSSPageRule.h"
+#include "CSSPerspective.h"
 #include "CSSPropertyRule.h"
+#include "CSSRotate.h"
 #include "CSSRule.h"
 #include "CSSRuleList.h"
+#include "CSSScale.h"
+#include "CSSSkew.h"
+#include "CSSSkewX.h"
+#include "CSSSkewY.h"
 #include "CSSStyleDeclaration.h"
 #include "CSSStyleProperties.h"
 #include "CSSStyleRule.h"
 #include "CSSStyleSheet.h"
 #include "CSSStyleValue.h"
+#include "CSSTransformComponent.h"
+#include "CSSTransformValue.h"
+#include "CSSTranslate.h"
 #include "CSSUnitValue.h"
 #include "DOMCSSCustomPropertyDescriptor.h"
 #include "DOMCSSNamespace.h"
 #include "DOMCSSRegisterCustomProperty.h"
+#include "DOMMatrix.h"
 #include "Event.h"
 #include "EventListener.h"
 #include "EventNames.h"
@@ -227,6 +246,203 @@ private:
     void* m_context;
 };
 
+// The environment's numbers for a pointing device (MARGEN_CSSSTYLE_POINTER_*).
+std::optional<Style::StandalonePointingDevice> pointingDevice(int number)
+{
+    bool canHover = number & MARGEN_CSSSTYLE_POINTER_HOVERS;
+    switch (number & ~MARGEN_CSSSTYLE_POINTER_HOVERS) {
+    case MARGEN_CSSSTYLE_POINTER_COARSE:
+        return Style::StandalonePointingDevice { PointerCharacteristics::Coarse, canHover };
+    case MARGEN_CSSSTYLE_POINTER_FINE:
+        return Style::StandalonePointingDevice { PointerCharacteristics::Fine, canHover };
+    default:
+        return std::nullopt;
+    }
+}
+
+int pointingDeviceNumber(const std::optional<Style::StandalonePointingDevice>& device)
+{
+    if (!device)
+        return MARGEN_CSSSTYLE_POINTER_NONE;
+    int accuracy = device->accuracy == PointerCharacteristics::Coarse ? MARGEN_CSSSTYLE_POINTER_COARSE : MARGEN_CSSSTYLE_POINTER_FINE;
+    return accuracy | (device->canHover ? MARGEN_CSSSTYLE_POINTER_HOVERS : 0);
+}
+
+// Writes a CSS Typed OM value and its parts as the flat list that margen_cssstyle_computed_typed_value() returns.
+class TypedValueWriter {
+public:
+    void write(CSSStyleValue& value)
+    {
+        if (RefPtr keyword = dynamicDowncast<CSSOMKeywordValue>(value)) {
+            append(MARGEN_CSSSTYLE_TYPED_KEYWORD, keyword->value());
+            return;
+        }
+        if (RefPtr transform = dynamicDowncast<CSSTransformValue>(value)) {
+            auto index = append(MARGEN_CSSSTYLE_TYPED_TRANSFORM, transform->toString());
+            m_values[index].is_2d = transform->is2D();
+            for (size_t i = 0; i < transform->length(); ++i) {
+                RefPtr component = transform->item(i);
+                writeComponent(*component);
+                ++m_values[index].part_count;
+            }
+            return;
+        }
+        if (RefPtr numeric = dynamicDowncast<CSSNumericValue>(value)) {
+            writeNumeric(*numeric);
+            return;
+        }
+        int kind = MARGEN_CSSSTYLE_TYPED_OTHER;
+        if (value.styleValueType() == CSSStyleValueType::CSSUnparsedValue)
+            kind = MARGEN_CSSSTYLE_TYPED_UNPARSED;
+        else if (value.styleValueType() == CSSStyleValueType::CSSStyleImageValue)
+            kind = MARGEN_CSSSTYLE_TYPED_IMAGE;
+        append(kind, value.toString());
+    }
+
+    // The list, which margen_cssstyle_typed_values_free() frees.
+    margen_cssstyle_typed_value* release(size_t* count)
+    {
+        *count = m_values.size();
+        auto size = m_values.size() * sizeof(margen_cssstyle_typed_value);
+        auto* values = static_cast<margen_cssstyle_typed_value*>(std::malloc(size));
+        std::memcpy(values, m_values.span().data(), size);
+        return values;
+    }
+
+private:
+    size_t append(int kind, const String& text)
+    {
+        margen_cssstyle_typed_value value { };
+        value.kind = kind;
+        value.text = copyOut(text, &value.text_length);
+        m_values.append(value);
+        return m_values.size() - 1;
+    }
+
+    void writeUnit(double number, ASCIILiteral unit, const String& text)
+    {
+        auto& value = m_values[append(MARGEN_CSSSTYLE_TYPED_UNIT, text)];
+        value.number = number;
+        value.unit = copyOut(String { unit }, &value.unit_length);
+    }
+
+    void writeMath(int kind, const CSSNumericValue& value, std::initializer_list<const CSSNumericValue*> parts)
+    {
+        auto index = append(kind, value.toString());
+        m_values[index].part_count = parts.size();
+        for (auto* part : parts)
+            writeNumeric(*part);
+    }
+
+    void writeMath(int kind, const CSSNumericValue& value, const CSSNumericArray& parts)
+    {
+        auto index = append(kind, value.toString());
+        m_values[index].part_count = parts.length();
+        for (auto& part : parts.array())
+            writeNumeric(part.get());
+    }
+
+    void writeNumeric(const CSSNumericValue& value)
+    {
+        if (auto* unit = dynamicDowncast<CSSUnitValue>(value))
+            writeUnit(unit->value(), unit->unit(), unit->toString());
+        else if (auto* sum = dynamicDowncast<CSSMathSum>(value))
+            writeMath(MARGEN_CSSSTYLE_TYPED_SUM, value, sum->values());
+        else if (auto* product = dynamicDowncast<CSSMathProduct>(value))
+            writeMath(MARGEN_CSSSTYLE_TYPED_PRODUCT, value, product->values());
+        else if (auto* minimum = dynamicDowncast<CSSMathMin>(value))
+            writeMath(MARGEN_CSSSTYLE_TYPED_MIN, value, minimum->values());
+        else if (auto* maximum = dynamicDowncast<CSSMathMax>(value))
+            writeMath(MARGEN_CSSSTYLE_TYPED_MAX, value, maximum->values());
+        else if (auto* negate = dynamicDowncast<CSSMathNegate>(value))
+            writeMath(MARGEN_CSSSTYLE_TYPED_NEGATE, value, { &negate->value() });
+        else if (auto* invert = dynamicDowncast<CSSMathInvert>(value))
+            writeMath(MARGEN_CSSSTYLE_TYPED_INVERT, value, { &invert->value() });
+        else if (auto* clamp = dynamicDowncast<CSSMathClamp>(value))
+            writeMath(MARGEN_CSSSTYLE_TYPED_CLAMP, value, { &clamp->lower(), &clamp->value(), &clamp->upper() });
+        else
+            append(MARGEN_CSSSTYLE_TYPED_OTHER, value.toString());
+    }
+
+    void writeNumberish(const CSSNumberish& number)
+    {
+        WTF::switchOn(number,
+            [&](double value) { writeUnit(value, "number"_s, String::number(value)); },
+            [&](const Ref<CSSNumericValue>& value) { writeNumeric(value.get()); }
+        );
+    }
+
+    void writeComponent(CSSTransformComponent& component)
+    {
+        auto begin = [&](int kind, size_t partCount) {
+            auto& value = m_values[append(kind, component.toString())];
+            value.is_2d = component.is2D();
+            value.part_count = partCount;
+        };
+        switch (component.transformType()) {
+        case CSSTransformType::Translate: {
+            auto& translate = downcast<CSSTranslate>(component);
+            begin(MARGEN_CSSSTYLE_TYPED_TRANSLATE, 3);
+            writeNumeric(translate.x());
+            writeNumeric(translate.y());
+            writeNumeric(translate.z());
+            return;
+        }
+        case CSSTransformType::Rotate: {
+            auto& rotate = downcast<CSSRotate>(component);
+            begin(MARGEN_CSSSTYLE_TYPED_ROTATE, 4);
+            writeNumberish(rotate.x());
+            writeNumberish(rotate.y());
+            writeNumberish(rotate.z());
+            writeNumeric(rotate.angle());
+            return;
+        }
+        case CSSTransformType::Scale: {
+            auto& scale = downcast<CSSScale>(component);
+            begin(MARGEN_CSSSTYLE_TYPED_SCALE, 3);
+            writeNumberish(scale.x());
+            writeNumberish(scale.y());
+            writeNumberish(scale.z());
+            return;
+        }
+        case CSSTransformType::Skew: {
+            auto& skew = downcast<CSSSkew>(component);
+            begin(MARGEN_CSSSTYLE_TYPED_SKEW, 2);
+            writeNumeric(skew.ax());
+            writeNumeric(skew.ay());
+            return;
+        }
+        case CSSTransformType::SkewX:
+            begin(MARGEN_CSSSTYLE_TYPED_SKEW_X, 1);
+            writeNumeric(downcast<CSSSkewX>(component).ax());
+            return;
+        case CSSTransformType::SkewY:
+            begin(MARGEN_CSSSTYLE_TYPED_SKEW_Y, 1);
+            writeNumeric(downcast<CSSSkewY>(component).ay());
+            return;
+        case CSSTransformType::Perspective:
+            begin(MARGEN_CSSSTYLE_TYPED_PERSPECTIVE, 1);
+            WTF::switchOn(downcast<CSSPerspective>(component).length(),
+                [&](const Ref<CSSNumericValue>& length) { writeNumeric(length.get()); },
+                [&](const String& keyword) { append(MARGEN_CSSSTYLE_TYPED_KEYWORD, keyword); },
+                [&](const Ref<CSSOMKeywordValue>& keyword) { append(MARGEN_CSSSTYLE_TYPED_KEYWORD, keyword->value()); }
+            );
+            return;
+        case CSSTransformType::MatrixComponent: {
+            auto& matrix = downcast<CSSMatrixComponent>(component).matrix();
+            begin(MARGEN_CSSSTYLE_TYPED_MATRIX, 16);
+            for (double number : { matrix.m11(), matrix.m12(), matrix.m13(), matrix.m14(), matrix.m21(), matrix.m22(), matrix.m23(), matrix.m24(),
+                matrix.m31(), matrix.m32(), matrix.m33(), matrix.m34(), matrix.m41(), matrix.m42(), matrix.m43(), matrix.m44() })
+                writeUnit(number, "number"_s, String::number(number));
+            return;
+        }
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+
+    Vector<margen_cssstyle_typed_value> m_values;
+};
+
 } // namespace
 
 extern "C" {
@@ -256,6 +472,11 @@ int margen_cssstyle_set_environment(Node* documentNode, const margen_cssstyle_en
     viewport.deviceScaleFactor = environment->device_scale_factor;
     viewport.colorScheme = environment->color_scheme ? Style::StandaloneColorScheme::Dark : Style::StandaloneColorScheme::Light;
     viewport.mediaType = environment->media_type ? Style::StandaloneMediaType::Print : Style::StandaloneMediaType::Screen;
+    viewport.contrast = environment->contrast == 1 ? Style::StandaloneContrast::More : environment->contrast == 2 ? Style::StandaloneContrast::Less : Style::StandaloneContrast::NoPreference;
+    viewport.prefersReducedMotion = environment->reduced_motion;
+    viewport.forcedColors = environment->forced_colors;
+    viewport.primaryPointer = pointingDevice(environment->primary_pointer);
+    viewport.secondPointer = pointingDevice(environment->second_pointer);
     return Style::setStandaloneViewport(*document, viewport);
 }
 
@@ -276,6 +497,11 @@ int margen_cssstyle_environment(Node* documentNode, margen_cssstyle_environment_
     environment->device_scale_factor = viewport.deviceScaleFactor;
     environment->color_scheme = viewport.colorScheme == Style::StandaloneColorScheme::Dark;
     environment->media_type = viewport.mediaType == Style::StandaloneMediaType::Print;
+    environment->contrast = static_cast<int>(viewport.contrast);
+    environment->reduced_motion = viewport.prefersReducedMotion;
+    environment->forced_colors = viewport.forcedColors;
+    environment->primary_pointer = pointingDeviceNumber(viewport.primaryPointer);
+    environment->second_pointer = pointingDeviceNumber(viewport.secondPointer);
     return 1;
 }
 
@@ -719,9 +945,10 @@ int margen_cssstyle_declaration_remove_property(CSSStyleDeclaration* declaration
 
 // MARK: Typed computed values
 
-int margen_cssstyle_computed_typed_value(Node* node, const char* name, size_t nameLength, margen_cssstyle_typed_value* value)
+int margen_cssstyle_computed_typed_value(Node* node, const char* name, size_t nameLength, margen_cssstyle_typed_value** values, size_t* count)
 {
-    *value = { MARGEN_CSSSTYLE_TYPED_NONE, 0, nullptr, 0, nullptr, 0 };
+    *values = nullptr;
+    *count = 0;
     RefPtr element = dynamicDowncast<Element>(node);
     if (!element)
         return notApplicable;
@@ -733,22 +960,19 @@ int margen_cssstyle_computed_typed_value(Node* node, const char* name, size_t na
     auto* reified = std::get_if<Ref<CSSStyleValue>>(&styleValue);
     if (!reified)
         return 0;
-    Ref typed = *reified;
-    if (auto* keyword = dynamicDowncast<CSSOMKeywordValue>(typed.get())) {
-        value->kind = MARGEN_CSSSTYLE_TYPED_KEYWORD;
-        value->text = copyOut(keyword->value(), &value->text_length);
-        return 0;
-    }
-    if (auto* unit = dynamicDowncast<CSSUnitValue>(typed.get())) {
-        value->kind = MARGEN_CSSSTYLE_TYPED_UNIT;
-        value->number = unit->value();
-        value->unit = copyOut(String { unit->unit() }, &value->unit_length);
-        value->text = copyOut(unit->toString(), &value->text_length);
-        return 0;
-    }
-    value->kind = MARGEN_CSSSTYLE_TYPED_OTHER;
-    value->text = copyOut(typed->toString(), &value->text_length);
+    TypedValueWriter writer;
+    writer.write(protect(reified->get()));
+    *values = writer.release(count);
     return 0;
+}
+
+void margen_cssstyle_typed_values_free(margen_cssstyle_typed_value* values, size_t count)
+{
+    for (size_t i = 0; i < count; ++i) {
+        std::free(values[i].text);
+        std::free(values[i].unit);
+    }
+    std::free(values);
 }
 
 // MARK: matchMedia

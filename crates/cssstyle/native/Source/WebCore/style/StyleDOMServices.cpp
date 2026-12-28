@@ -46,6 +46,7 @@
 #include "Element.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"
+#include "PseudoElementUtilities.h"
 #include "ShadowRoot.h"
 #include "StyleChange.h"
 #include "StyleTransformResolver.h"
@@ -447,11 +448,20 @@ const Style::ComputedStyle& StyleDOMServices::resolvePseudoElementStyle(Element&
         callbackDriver.resumePostResolutionCallbacks(callbackToken);
     });
 
-    auto style = styleForElementIgnoringPendingStylesheets(document, target, parentStyle.get(), pseudoElementIdentifier);
+    std::unique_ptr<Style::ComputedStyle> highlightParentStyle;
+    if (Style::isHighlightPseudoElement(pseudoElementIdentifier.type)) {
+        RefPtr parent = target.parentElementInComposedTree();
+        highlightParentStyle = parentStyleForHighlight(*parentStyle, parent ? parent->computedStyle(pseudoElementIdentifier) : nullptr, pseudoElementIdentifier);
+    }
+    CheckedPtr<const Style::ComputedStyle> inheritedStyle = highlightParentStyle ? highlightParentStyle.get() : parentStyle.get();
+
+    auto style = styleForElementIgnoringPendingStylesheets(document, target, inheritedStyle.get(), pseudoElementIdentifier);
     if (!style) {
         style = Style::ComputedStyle::createPtr();
-        style->inheritFrom(*parentStyle);
+        style->inheritFrom(*inheritedStyle);
         style->setPseudoElementIdentifier(pseudoElementIdentifier);
+        if (highlightParentStyle)
+            inheritNonInheritedHighlightProperties(*style, *highlightParentStyle);
     }
 
     CheckedPtr computedStyle = style.get();
@@ -831,7 +841,12 @@ StyleDocumentExtension::StyleDocumentExtension(Document& document)
     : scope(makeUniqueRef<Style::DocumentScope>(document))
 {
 }
-StyleDocumentExtension::~StyleDocumentExtension() = default;
+StyleDocumentExtension::~StyleDocumentExtension()
+{
+    // The matcher keeps the lists that have a listener, and a list keeps its matcher.
+    if (RefPtr matcher = mediaQueryMatcher)
+        matcher->documentDestroyed();
+}
 StyleDocumentExtension& StyleDocumentExtension::ensure(Document& document)
 {
     auto* value = document.ensureExtension(DocumentExtensionSlot::Style);

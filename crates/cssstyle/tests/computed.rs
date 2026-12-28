@@ -1,7 +1,7 @@
 //! `getComputedStyle()` and `computedStyleMap()` through the DOM: WebKit's own `CSSComputedStyleDeclaration` and
 //! `ComputedStylePropertyMapReadOnly`, answered by the style layer from the computed style when no render tree is behind it.
 
-use cssstyle::cssom::{get_computed_style, computed_typed_value, inline_style, TypedValue};
+use cssstyle::cssom::{get_computed_style, computed_typed_value, inline_style, MathValue, TransformComponent, TypedValue};
 use cssstyle::StyleError;
 use domtree::{Document, DomError, Node};
 
@@ -134,7 +134,7 @@ fn typed_values_carry_numbers_with_their_unit_and_keywords() {
     assert_eq!(computed_typed_value(&p, "line-height").unwrap(), Some(TypedValue::Keyword("normal".into())));
     assert_eq!(computed_typed_value(&p, "color").unwrap(), Some(TypedValue::Other("rgb(1, 2, 3)".into())));
     // An unregistered custom property is unparsed tokens; one that is not set has no value.
-    assert!(matches!(computed_typed_value(&p, "--x").unwrap(), Some(TypedValue::Other(text)) if text.trim() == "5"));
+    assert!(matches!(computed_typed_value(&p, "--x").unwrap(), Some(TypedValue::Unparsed(text)) if text.trim() == "5"));
     assert_eq!(computed_typed_value(&p, "--unset").unwrap(), None);
     // A name that is not a property is a TypeError, which has no legacy code.
     assert!(computed_typed_value(&p, "no-such-property").unwrap_err().0 >= DomError::NO_LEGACY_CODE);
@@ -169,4 +169,52 @@ fn counter_reset_computes_reversed_counters() {
     let counter_reset = |id: &str| get_computed_style(&element(&doc, id), "").unwrap().property("counter-reset").unwrap();
     assert_eq!(counter_reset("#a"), "reversed(c)");
     assert_eq!(counter_reset("#b"), "d 0 reversed(e) 5 reversed(f) g -2");
+}
+
+fn unit(value: f64, unit: &str) -> MathValue {
+    MathValue::Unit { value, unit: unit.into() }
+}
+
+#[test]
+fn a_calculation_that_needs_the_layout_keeps_its_parts() {
+    let doc = document(
+        "<!DOCTYPE html><style>p { width: calc(50% + 2em); height: min(10px, 20%); margin-left: clamp(10px, 5%, 30px); \
+         padding-left: calc(1px + 2px) }</style><p id=p>text</p>",
+    );
+    let p = element(&doc, "#p");
+    let typed = |property: &str| computed_typed_value(&p, property).unwrap().unwrap();
+    assert_eq!(typed("width"), TypedValue::Math(MathValue::Sum(vec![unit(50.0, "percent"), unit(32.0, "px")])));
+    assert_eq!(typed("height"), TypedValue::Math(MathValue::Min(vec![unit(10.0, "px"), unit(20.0, "percent")])));
+    assert_eq!(
+        typed("margin-left"),
+        TypedValue::Math(MathValue::Clamp { lower: Box::new(unit(10.0, "px")), value: Box::new(unit(5.0, "percent")), upper: Box::new(unit(30.0, "px")) })
+    );
+    // One that does not is a number.
+    assert_eq!(typed("padding-left"), TypedValue::Unit { value: 3.0, unit: "px".into() });
+}
+
+#[test]
+fn a_transform_is_a_list_of_functions() {
+    let doc = document(
+        "<!DOCTYPE html><style>p { transform: translate(10px, 50%) rotate(45deg) scale(2) skewX(10deg) perspective(100px) \
+         matrix(1, 2, 3, 4, 5, 6) translate3d(1px, 2px, 3px) }</style><p id=p>text</p><b>none</b>",
+    );
+    let Some(TypedValue::Transform(functions)) = computed_typed_value(&element(&doc, "#p"), "transform").unwrap() else { panic!("a transform") };
+    let [translate, rotate, scale, skew, perspective, matrix, translate_3d] = functions.as_slice() else { panic!("{functions:?}") };
+    assert_eq!(*translate, TransformComponent::Translate { x: unit(10.0, "px"), y: unit(50.0, "percent"), z: unit(0.0, "px"), is_2d: true });
+    assert!(matches!(rotate, TransformComponent::Rotate { angle, is_2d: true, .. } if *angle == unit(45.0, "deg")));
+    assert!(matches!(scale, TransformComponent::Scale { x, y, is_2d: true, .. } if *x == unit(2.0, "number") && *y == unit(2.0, "number")));
+    assert_eq!(*skew, TransformComponent::SkewX { ax: unit(10.0, "deg") });
+    assert_eq!(*perspective, TransformComponent::Perspective { length: Some(unit(100.0, "px")) });
+    assert!(matches!(matrix, TransformComponent::Matrix { values, is_2d: true } if values[..2] == [1.0, 2.0] && values[12..14] == [5.0, 6.0]));
+    assert_eq!(*translate_3d, TransformComponent::Translate { x: unit(1.0, "px"), y: unit(2.0, "px"), z: unit(3.0, "px"), is_2d: false });
+    assert_eq!(computed_typed_value(&element(&doc, "b"), "transform").unwrap(), Some(TypedValue::Keyword("none".into())));
+}
+
+#[test]
+fn images_and_colours_are_named_and_serialized() {
+    let doc = document("<!DOCTYPE html><style>p { list-style-image: url(http://example.test/a.png); color: red }</style><p id=p>text</p>");
+    let p = element(&doc, "#p");
+    assert_eq!(computed_typed_value(&p, "list-style-image").unwrap(), Some(TypedValue::Image("url(\"http://example.test/a.png\")".into())));
+    assert_eq!(computed_typed_value(&p, "color").unwrap(), Some(TypedValue::Other("rgb(255, 0, 0)".into())));
 }

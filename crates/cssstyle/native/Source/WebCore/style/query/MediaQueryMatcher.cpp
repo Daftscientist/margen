@@ -45,6 +45,7 @@ MediaQueryMatcher::~MediaQueryMatcher() = default;
 void MediaQueryMatcher::documentDestroyed()
 {
     m_document = nullptr;
+    auto listsWithListeners = std::exchange(m_listsWithListeners, { });
     auto mediaQueryLists = std::exchange(m_mediaQueryLists, { });
     for (auto& mediaQueryList : mediaQueryLists) {
         if (mediaQueryList)
@@ -76,6 +77,17 @@ void MediaQueryMatcher::addMediaQueryList(MediaQueryList& list)
 void MediaQueryMatcher::removeMediaQueryList(MediaQueryList& list)
 {
     m_mediaQueryLists.removeFirst(&list);
+}
+
+void MediaQueryMatcher::setListHasListeners(MediaQueryList& list, bool hasListeners)
+{
+    auto index = m_listsWithListeners.findIf([&](auto& kept) { return kept.ptr() == &list; });
+    if (hasListeners == (index != notFound))
+        return;
+    if (hasListeners)
+        m_listsWithListeners.append(list);
+    else
+        m_listsWithListeners.removeAt(index);
 }
 
 RefPtr<MediaQueryList> MediaQueryMatcher::matchMedia(const String& query)

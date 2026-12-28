@@ -1,6 +1,7 @@
 //! WebKit's style resolution on a [`domtree`] document: selector matching, the cascade, the style builder and computed
 //! style, with media queries and viewport units measured against an [`Environment`] the caller gives ([`set_environment`]):
-//! the viewport, page zoom, device pixel ratio, colour scheme and media type of the screen the page is shown on.
+//! the viewport, page zoom, device pixel ratio, colour scheme and media type of the screen the page is shown on, and the
+//! contrast, motion and pointing devices of the person in front of it.
 //!
 //! No render tree, layout, page or animation runtime is linked. Values are computed values (what the cascade and the
 //! style builder produce, as `getComputedStyle` reports them for an element without a box), never used values that
@@ -115,12 +116,68 @@ pub enum MediaType {
     Print,
 }
 
+/// How much contrast the user asks for: what the `prefers-contrast` media feature reports.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Contrast {
+    #[default]
+    NoPreference,
+    More,
+    Less,
+}
+
+/// How exactly a pointing device points: the `pointer` and `any-pointer` media features.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PointerAccuracy {
+    /// A finger on a touch screen.
+    Coarse,
+    /// A mouse, a touchpad or a pen.
+    Fine,
+}
+
+/// A device the user points with. The `pointer` and `any-pointer` media features ask how exact it is, `hover` and
+/// `any-hover` whether it can rest over an element without pressing it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PointingDevice {
+    pub accuracy: PointerAccuracy,
+    pub can_hover: bool,
+}
+
+impl PointingDevice {
+    /// A mouse or a touchpad: exact, and it can hover.
+    pub const MOUSE: PointingDevice = PointingDevice { accuracy: PointerAccuracy::Fine, can_hover: true };
+    /// A touch screen: a finger is not exact, and it cannot hover.
+    pub const TOUCH: PointingDevice = PointingDevice { accuracy: PointerAccuracy::Coarse, can_hover: false };
+
+    fn to_raw(device: Option<PointingDevice>) -> c_int {
+        let Some(device) = device else { return MARGEN_CSSSTYLE_POINTER_NONE as c_int };
+        let accuracy = match device.accuracy {
+            PointerAccuracy::Coarse => MARGEN_CSSSTYLE_POINTER_COARSE,
+            PointerAccuracy::Fine => MARGEN_CSSSTYLE_POINTER_FINE,
+        };
+        (accuracy | if device.can_hover { MARGEN_CSSSTYLE_POINTER_HOVERS } else { 0 }) as c_int
+    }
+
+    fn from_raw(raw: c_int) -> Option<PointingDevice> {
+        let accuracy = match raw as u32 & !MARGEN_CSSSTYLE_POINTER_HOVERS {
+            MARGEN_CSSSTYLE_POINTER_COARSE => PointerAccuracy::Coarse,
+            MARGEN_CSSSTYLE_POINTER_FINE => PointerAccuracy::Fine,
+            _ => return None,
+        };
+        Some(PointingDevice { accuracy, can_hover: raw as u32 & MARGEN_CSSSTYLE_POINTER_HOVERS != 0 })
+    }
+}
+
 /// The screen and window a document without a host is styled for. Everything the cascade can ask of the outside world is
 /// here; none of it comes from the document itself.
 ///
 /// ```
-/// use cssstyle::{ColorScheme, Environment};
-/// let environment = Environment { color_scheme: ColorScheme::Dark, device_pixel_ratio: 2.0, ..Environment::new(1280, 720) };
+/// use cssstyle::{ColorScheme, Environment, PointingDevice};
+/// let environment = Environment {
+///     color_scheme: ColorScheme::Dark,
+///     device_pixel_ratio: 2.0,
+///     pointer: Some(PointingDevice::MOUSE),
+///     ..Environment::new(1280, 720)
+/// };
 /// assert_eq!(environment.page_zoom, 1.0);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -140,13 +197,37 @@ pub struct Environment {
     pub color_scheme: ColorScheme,
     /// The media type.
     pub media_type: MediaType,
+    /// The contrast the user asks for (`prefers-contrast`).
+    pub contrast: Contrast,
+    /// Whether the user asks for less motion (`prefers-reduced-motion`).
+    pub reduced_motion: bool,
+    /// Whether the system replaces the page's colours by a small palette (`forced-colors: active`). Only media queries
+    /// see it: replacing the colours is up to the program that paints. With no preference in `contrast`,
+    /// `prefers-contrast` then reports `custom`.
+    pub forced_colors: bool,
+    /// The device the user points with first (`pointer`, `hover`).
+    pub pointer: Option<PointingDevice>,
+    /// Another one that is there too, such as the touch screen of a laptop. `any-pointer` and `any-hover` ask both.
+    pub second_pointer: Option<PointingDevice>,
 }
 
 impl Environment {
-    /// A screen of `width` x `height` at 100% zoom, a device pixel ratio of 1, a light colour scheme and the `screen`
-    /// media type.
+    /// A screen of `width` x `height` at 100% zoom, a device pixel ratio of 1, a light colour scheme, the `screen` media
+    /// type, no wishes about contrast, motion or colours, and no pointing device.
     pub fn new(width: u32, height: u32) -> Environment {
-        Environment { width, height, page_zoom: 1.0, device_pixel_ratio: 1.0, color_scheme: ColorScheme::Light, media_type: MediaType::Screen }
+        Environment {
+            width,
+            height,
+            page_zoom: 1.0,
+            device_pixel_ratio: 1.0,
+            color_scheme: ColorScheme::Light,
+            media_type: MediaType::Screen,
+            contrast: Contrast::NoPreference,
+            reduced_motion: false,
+            forced_colors: false,
+            pointer: None,
+            second_pointer: None,
+        }
     }
 
     fn to_raw(self) -> RawEnvironment {
@@ -157,6 +238,15 @@ impl Environment {
             device_scale_factor: self.device_pixel_ratio,
             color_scheme: (self.color_scheme == ColorScheme::Dark) as c_int,
             media_type: (self.media_type == MediaType::Print) as c_int,
+            contrast: match self.contrast {
+                Contrast::NoPreference => 0,
+                Contrast::More => 1,
+                Contrast::Less => 2,
+            },
+            reduced_motion: self.reduced_motion as c_int,
+            forced_colors: self.forced_colors as c_int,
+            primary_pointer: PointingDevice::to_raw(self.pointer),
+            second_pointer: PointingDevice::to_raw(self.second_pointer),
         }
     }
 
@@ -168,6 +258,15 @@ impl Environment {
             device_pixel_ratio: raw.device_scale_factor,
             color_scheme: if raw.color_scheme != 0 { ColorScheme::Dark } else { ColorScheme::Light },
             media_type: if raw.media_type != 0 { MediaType::Print } else { MediaType::Screen },
+            contrast: match raw.contrast {
+                1 => Contrast::More,
+                2 => Contrast::Less,
+                _ => Contrast::NoPreference,
+            },
+            reduced_motion: raw.reduced_motion != 0,
+            forced_colors: raw.forced_colors != 0,
+            pointer: PointingDevice::from_raw(raw.primary_pointer),
+            second_pointer: PointingDevice::from_raw(raw.second_pointer),
         }
     }
 }
@@ -196,7 +295,7 @@ pub fn environment(document: &Document) -> Option<Environment> {
     let node = document.node();
     let target = NativePtr::new(node.as_ptr());
     run(move || {
-        let mut raw = RawEnvironment { width: 0, height: 0, page_zoom_factor: 1.0, device_scale_factor: 1.0, color_scheme: 0, media_type: 0 };
+        let mut raw = Environment::new(0, 0).to_raw();
         let found = unsafe { margen_cssstyle_environment(target.get(), &mut raw) };
         (found == 1).then(|| Environment::from_raw(&raw))
     })
@@ -829,8 +928,7 @@ pub mod cssom {
         }
     }
 
-    /// A typed computed value (`element.computedStyleMap().get(name)`, CSS Typed OM): numbers with their unit and
-    /// keywords as themselves, the rest serialized.
+    /// A typed computed value (`element.computedStyleMap().get(name)`, CSS Typed OM).
     #[derive(Clone, Debug, PartialEq)]
     pub enum TypedValue {
         /// A `CSSKeywordValue`: `block`, `auto`, `none`...
@@ -842,8 +940,145 @@ pub mod cssom {
             /// The unit, as `CSSUnitValue.unit` names it.
             unit: String,
         },
-        /// Another `CSSStyleValue` (a colour, a transform, a sum, a list, an unparsed custom property), serialized.
+        /// A `CSSMathValue`: a calculation that needs the layout, such as `calc(100% - 20px)`. Never a [`MathValue::Unit`].
+        Math(MathValue),
+        /// A `CSSTransformValue`: the functions of `transform`, in order.
+        Transform(Vec<TransformComponent>),
+        /// A `CSSImageValue`: a `url()`, a gradient or another image, serialized (the web gives no more of it either).
+        Image(String),
+        /// A `CSSUnparsedValue`: the text of a custom property that has no syntax. Its `var()`s are already replaced.
+        Unparsed(String),
+        /// A plain `CSSStyleValue`, serialized: a value that CSS Typed OM level 1 gives no type, such as a colour, a list
+        /// or a shadow.
         Other(String),
+    }
+
+    /// A number with a unit, or a calculation with them (`CSSNumericValue`).
+    #[derive(Clone, Debug, PartialEq)]
+    pub enum MathValue {
+        /// `CSSUnitValue`.
+        Unit {
+            /// The number.
+            value: f64,
+            /// The unit, as `CSSUnitValue.unit` names it.
+            unit: String,
+        },
+        /// `CSSMathSum`. A difference is a sum with a [`Negate`](MathValue::Negate) or a negative number.
+        Sum(Vec<MathValue>),
+        /// `CSSMathProduct`.
+        Product(Vec<MathValue>),
+        /// `CSSMathNegate`.
+        Negate(Box<MathValue>),
+        /// `CSSMathInvert`: 1 divided by the value.
+        Invert(Box<MathValue>),
+        /// `CSSMathMin`.
+        Min(Vec<MathValue>),
+        /// `CSSMathMax`.
+        Max(Vec<MathValue>),
+        /// `CSSMathClamp`.
+        Clamp { lower: Box<MathValue>, value: Box<MathValue>, upper: Box<MathValue> },
+    }
+
+    /// One function of a `transform` (`CSSTransformComponent`). `is_2d` is `is2D`: `translate()` is a [`Translate`]
+    /// that stays in the plane and `translate3d()` one that does not.
+    ///
+    /// [`Translate`]: TransformComponent::Translate
+    #[derive(Clone, Debug, PartialEq)]
+    pub enum TransformComponent {
+        Translate { x: MathValue, y: MathValue, z: MathValue, is_2d: bool },
+        Rotate { x: MathValue, y: MathValue, z: MathValue, angle: MathValue, is_2d: bool },
+        Scale { x: MathValue, y: MathValue, z: MathValue, is_2d: bool },
+        Skew { ax: MathValue, ay: MathValue },
+        SkewX { ax: MathValue },
+        SkewY { ay: MathValue },
+        /// `length` is `None` for `perspective(none)`.
+        Perspective { length: Option<MathValue> },
+        /// The matrix as `m11`, `m12`, ... `m44`.
+        Matrix { values: [f64; 16], is_2d: bool },
+    }
+
+    /// Reads the flat list of `margen_cssstyle_computed_typed_value()`: each value is followed by its parts.
+    struct TypedReader<'a> {
+        values: core::slice::Iter<'a, margen_cssstyle_typed_value>,
+    }
+
+    impl TypedReader<'_> {
+        fn string(text: *const c_char, length: usize) -> String {
+            if text.is_null() {
+                return String::new();
+            }
+            // SAFETY: the C side wrote `length` bytes at `text` and frees them after the list is read.
+            unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(text as *const u8, length)).into_owned() }
+        }
+
+        fn typed(&mut self) -> Option<TypedValue> {
+            let raw = self.values.clone().next()?;
+            let text = || Self::string(raw.text, raw.text_length);
+            let value = match raw.kind as u32 {
+                MARGEN_CSSSTYLE_TYPED_KEYWORD => TypedValue::Keyword(text()),
+                MARGEN_CSSSTYLE_TYPED_UNPARSED => TypedValue::Unparsed(text()),
+                MARGEN_CSSSTYLE_TYPED_IMAGE => TypedValue::Image(text()),
+                MARGEN_CSSSTYLE_TYPED_TRANSFORM => {
+                    self.values.next();
+                    return (0..raw.part_count).map(|_| self.component()).collect::<Option<Vec<_>>>().map(TypedValue::Transform);
+                }
+                MARGEN_CSSSTYLE_TYPED_OTHER => TypedValue::Other(text()),
+                _ => {
+                    return Some(match self.math()? {
+                        MathValue::Unit { value, unit } => TypedValue::Unit { value, unit },
+                        math => TypedValue::Math(math),
+                    });
+                }
+            };
+            Some(value)
+        }
+
+        fn math(&mut self) -> Option<MathValue> {
+            let raw = self.values.next()?;
+            let mut all = || (0..raw.part_count).map(|_| self.math()).collect::<Option<Vec<_>>>();
+            Some(match raw.kind as u32 {
+                MARGEN_CSSSTYLE_TYPED_UNIT => MathValue::Unit { value: raw.number, unit: Self::string(raw.unit, raw.unit_length) },
+                MARGEN_CSSSTYLE_TYPED_SUM => MathValue::Sum(all()?),
+                MARGEN_CSSSTYLE_TYPED_PRODUCT => MathValue::Product(all()?),
+                MARGEN_CSSSTYLE_TYPED_MIN => MathValue::Min(all()?),
+                MARGEN_CSSSTYLE_TYPED_MAX => MathValue::Max(all()?),
+                MARGEN_CSSSTYLE_TYPED_NEGATE => MathValue::Negate(Box::new(self.math()?)),
+                MARGEN_CSSSTYLE_TYPED_INVERT => MathValue::Invert(Box::new(self.math()?)),
+                MARGEN_CSSSTYLE_TYPED_CLAMP => {
+                    let (lower, value, upper) = (self.math()?, self.math()?, self.math()?);
+                    MathValue::Clamp { lower: Box::new(lower), value: Box::new(value), upper: Box::new(upper) }
+                }
+                _ => return None,
+            })
+        }
+
+        fn component(&mut self) -> Option<TransformComponent> {
+            let raw = self.values.next()?;
+            let is_2d = raw.is_2d != 0;
+            Some(match raw.kind as u32 {
+                MARGEN_CSSSTYLE_TYPED_TRANSLATE => TransformComponent::Translate { x: self.math()?, y: self.math()?, z: self.math()?, is_2d },
+                MARGEN_CSSSTYLE_TYPED_ROTATE => {
+                    TransformComponent::Rotate { x: self.math()?, y: self.math()?, z: self.math()?, angle: self.math()?, is_2d }
+                }
+                MARGEN_CSSSTYLE_TYPED_SCALE => TransformComponent::Scale { x: self.math()?, y: self.math()?, z: self.math()?, is_2d },
+                MARGEN_CSSSTYLE_TYPED_SKEW => TransformComponent::Skew { ax: self.math()?, ay: self.math()? },
+                MARGEN_CSSSTYLE_TYPED_SKEW_X => TransformComponent::SkewX { ax: self.math()? },
+                MARGEN_CSSSTYLE_TYPED_SKEW_Y => TransformComponent::SkewY { ay: self.math()? },
+                MARGEN_CSSSTYLE_TYPED_PERSPECTIVE => {
+                    let none = self.values.clone().next()?.kind as u32 == MARGEN_CSSSTYLE_TYPED_KEYWORD;
+                    let length = if none { self.values.next().and(None) } else { Some(self.math()?) };
+                    TransformComponent::Perspective { length }
+                }
+                MARGEN_CSSSTYLE_TYPED_MATRIX => {
+                    let mut values = [0.0; 16];
+                    for value in &mut values {
+                        *value = self.values.next()?.number;
+                    }
+                    TransformComponent::Matrix { values, is_2d }
+                }
+                _ => return None,
+            })
+        }
     }
 
     /// The typed computed value of `property` for `element` (`element.computedStyleMap().get(property)`), or `None`
@@ -851,17 +1086,15 @@ pub mod cssom {
     pub fn computed_typed_value(element: &Node, property: &str) -> Result<Option<TypedValue>> {
         let target = node_ptr(element);
         run(move || {
-            let mut raw = margen_cssstyle_typed_value { kind: 0, number: 0.0, text: core::ptr::null_mut(), text_length: 0, unit: core::ptr::null_mut(), unit_length: 0 };
-            let code = unsafe { margen_cssstyle_computed_typed_value(target.get(), property.as_ptr() as *const c_char, property.len(), &mut raw) };
-            let text = (!raw.text.is_null()).then(|| take(raw.text, raw.text_length)).unwrap_or_default();
-            let unit = (!raw.unit.is_null()).then(|| take(raw.unit, raw.unit_length)).unwrap_or_default();
-            check(code)?;
-            Ok(match raw.kind as u32 {
-                MARGEN_CSSSTYLE_TYPED_KEYWORD => Some(TypedValue::Keyword(text)),
-                MARGEN_CSSSTYLE_TYPED_UNIT => Some(TypedValue::Unit { value: raw.number, unit }),
-                MARGEN_CSSSTYLE_TYPED_OTHER => Some(TypedValue::Other(text)),
-                _ => None,
-            })
+            let (mut values, mut count) = (core::ptr::null_mut(), 0usize);
+            check(unsafe { margen_cssstyle_computed_typed_value(target.get(), property.as_ptr() as *const c_char, property.len(), &mut values, &mut count) })?;
+            if values.is_null() {
+                return Ok(None);
+            }
+            // SAFETY: the C side returned `count` values at `values`; they are read here and then freed once.
+            let typed = TypedReader { values: unsafe { core::slice::from_raw_parts(values, count) }.iter() }.typed();
+            unsafe { margen_cssstyle_typed_values_free(values, count) };
+            Ok(typed)
         })
     }
 
@@ -928,8 +1161,9 @@ pub mod cssom {
 
         /// `addEventListener("change", listener)`: `listener` runs, on the engine thread, each time the answer changes,
         /// which happens when the environment changes ([`set_environment`](crate::set_environment),
-        /// [`set_viewport`](crate::set_viewport)). It stays added until it is removed or the last handle to the list
-        /// is dropped: no script engine keeps the list alive.
+        /// [`set_viewport`](crate::set_viewport)). It stays added until it is removed or the document is gone, also when
+        /// every handle to the list is dropped, as on the web. A listener that holds a node keeps the node's document,
+        /// which keeps the listener: remove such a listener when it is done.
         pub fn add_change_listener(&self, listener: impl FnMut(&MediaQueryListChange) + Send + 'static) -> ChangeListener {
             let raw = self.raw;
             let context = NativePtr::new(Box::into_raw(Box::new(Box::new(listener) as ChangeCallback)));

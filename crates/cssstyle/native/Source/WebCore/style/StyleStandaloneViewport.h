@@ -4,7 +4,9 @@
 #pragma once
 
 #include "IntSize.h"
+#include "PointerCharacteristics.h"
 #include "StyleEnvironment.h"
+#include <optional>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
@@ -20,6 +22,18 @@ enum class StandaloneColorScheme : bool { Light, Dark };
 // The media type a host measures style for: what `@media screen` and `@media print` match.
 enum class StandaloneMediaType : bool { Screen, Print };
 
+// The contrast a user asks for (`prefers-contrast`).
+enum class StandaloneContrast : uint8_t { NoPreference, More, Less };
+
+// A mouse, a touch screen or another device that points (`pointer`, `hover`, `any-pointer`, `any-hover`).
+struct StandalonePointingDevice {
+    PointerCharacteristics accuracy { PointerCharacteristics::Fine };
+    // Whether it can rest over an element without pressing it, as a mouse can and a finger cannot.
+    bool canHover { true };
+
+    bool operator==(const StandalonePointingDevice&) const = default;
+};
+
 // The viewport and display of a document that no frame shows (one without a host, such as a document a program builds to
 // resolve style without a renderer). A document with a host takes all of this from the host and never has one of these.
 struct StandaloneViewport {
@@ -34,6 +48,13 @@ struct StandaloneViewport {
     float deviceScaleFactor { 1 };
     StandaloneColorScheme colorScheme { StandaloneColorScheme::Light };
     StandaloneMediaType mediaType { StandaloneMediaType::Screen };
+    // What the user asked of the system. Media queries report it; it changes no style by itself.
+    StandaloneContrast contrast { StandaloneContrast::NoPreference };
+    bool prefersReducedMotion { false };
+    bool forcedColors { false };
+    // The device the user points with first, and one more that is there too (a laptop with a touch screen has both).
+    std::optional<StandalonePointingDevice> primaryPointer { };
+    std::optional<StandalonePointingDevice> secondPointer { };
 
     bool operator==(const StandaloneViewport&) const = default;
 };
@@ -53,9 +74,12 @@ bool hasViewport(const Document&);
 // zoom of its standalone viewport, 1 while printing. 1 for a document with a host, whose render view's style says it.
 float standaloneMediaQueryZoom(const Document&);
 
+// The viewport a document without a host was given, or null.
+const StandaloneViewport* standaloneViewportOf(const Document&);
+
 // What a document without a host answers once it has a standalone viewport: its settings, the viewport's size as the
 // layout size of media queries, the screen and every kind of viewport-percentage unit; otherwise an ordinary screen
-// device with no pointer, as the environment of a document without a host (DocumentServicesProvider) answers.
+// device, as the environment of a document without a host (DocumentServicesProvider) answers.
 class StandaloneStyleEnvironment final : public StyleEnvironment {
     WTF_MAKE_TZONE_ALLOCATED(StandaloneStyleEnvironment);
 public:
@@ -89,10 +113,10 @@ public:
     FloatRect visualViewportRect() const final { return { { }, size() }; }
     FloatRect layoutViewportRect() const final { return { { }, size() }; }
     double visualViewportScale() const final { return 1; }
-    std::optional<PointerCharacteristics> primaryPointingDevice() const final { return std::nullopt; }
-    OptionSet<PointerCharacteristics> allPointingDevices() const final { return { }; }
-    bool hoverSupportedByPrimaryPointingDevice() const final { return false; }
-    bool hoverSupportedByAnyAvailablePointingDevice() const final { return false; }
+    std::optional<PointerCharacteristics> primaryPointingDevice() const final;
+    OptionSet<PointerCharacteristics> allPointingDevices() const final;
+    bool hoverSupportedByPrimaryPointingDevice() const final { return m_viewport.primaryPointer && m_viewport.primaryPointer->canHover; }
+    bool hoverSupportedByAnyAvailablePointingDevice() const final;
     Headroom displayEDRHeadroom() const final { return Headroom::None; }
     bool isPrinting() const final { return m_viewport.mediaType == StandaloneMediaType::Print; }
     FloatSize sizeForCSSSmallViewportUnits() const final { return size(); }

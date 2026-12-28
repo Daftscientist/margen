@@ -241,7 +241,7 @@ fn colour_scheme_listeners_can_read_the_new_style() {
     let seen: Arc<Mutex<Vec<(bool, String)>>> = Arc::default();
     let record = seen.clone();
     // A listener runs on the engine thread and may read style there: it sees the new environment.
-    let _listener = dark.add_change_listener(move |change| {
+    let listener = dark.add_change_listener(move |change| {
         record.lock().unwrap().push((change.matches, computed_value(&p, "color").unwrap()));
     });
     assert_eq!(value(&doc, "#p", "color"), RED);
@@ -255,4 +255,35 @@ fn colour_scheme_listeners_can_read_the_new_style() {
     set_environment(&doc, &Environment::new(800, 600)).unwrap();
     assert_eq!(*count.lock().unwrap(), 1);
     assert_eq!(seen.lock().unwrap()[1], (false, RED.to_string()));
+    // The first listener holds an element, and so the document that holds the listener.
+    dark.remove_change_listener(&listener);
+}
+
+#[test]
+fn a_listener_hears_changes_after_the_list_was_dropped() {
+    let doc = document("<!DOCTYPE html><p>text</p>");
+    let count = Arc::new(Mutex::new(0));
+    let counter = count.clone();
+    // As `matchMedia(query).addEventListener("change", ...)` on the web, where nobody keeps the list.
+    drop(match_media(&doc, "(min-width: 700px)").unwrap().add_change_listener(move |_| *counter.lock().unwrap() += 1));
+    cssstyle::set_viewport(&doc, 600, 600);
+    assert_eq!(*count.lock().unwrap(), 1);
+    cssstyle::set_viewport(&doc, 800, 600);
+    assert_eq!(*count.lock().unwrap(), 2);
+    // The document frees its listeners, so the closure's counter has one owner again.
+    drop(doc);
+    assert_eq!(Arc::strong_count(&count), 1);
+}
+
+#[test]
+fn a_removed_listener_is_freed() {
+    let doc = document("<!DOCTYPE html><p>text</p>");
+    let held = Arc::new(());
+    let kept = held.clone();
+    let list = match_media(&doc, "(min-width: 700px)").unwrap();
+    let listener = list.add_change_listener(move |_| drop(kept.clone()));
+    assert_eq!(Arc::strong_count(&held), 2);
+    list.remove_change_listener(&listener);
+    drop(listener);
+    assert_eq!(Arc::strong_count(&held), 1);
 }
