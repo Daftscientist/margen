@@ -77,7 +77,6 @@ use alloc::collections::VecDeque;
 use alloc::sync::Arc;
 use core::ffi::c_void;
 use core::fmt;
-use core::sync::atomic::{AtomicU64, Ordering};
 
 use margen_platform::sync::{Condvar, Mutex, Once, OnceLock};
 use margen_platform::thread::{self as platform_thread, PanicPayload, SpawnError};
@@ -96,8 +95,8 @@ extern crate margen_host_std;
 /// The stack of the engine thread. The HTML parser and the tree algorithms recurse with the depth of the document.
 const STACK_SIZE: usize = 64 << 20;
 
-/// The platform's number for the engine thread ([`margen_platform::thread::current_id`]), or 0 before it starts.
-static ENGINE_THREAD: AtomicU64 = AtomicU64::new(0);
+/// The platform's number for the engine thread ([`margen_platform::thread::current_id`]), set when it starts.
+static ENGINE_THREAD: OnceLock<u64> = OnceLock::new();
 
 /// Why the engine thread stopped, when it could not become WebKit's main thread.
 const NOT_MAIN_THREAD: &str = "another thread is already WebKit's main thread, so the margen engine thread cannot be: \
@@ -226,7 +225,7 @@ pub fn adopt() -> Result<(), AdoptError> {
         return Err(AdoptError::NotMainThread);
     }
     *owner = Owner::Adopted;
-    ENGINE_THREAD.store(platform_thread::current_id(), Ordering::Release);
+    let _ = ENGINE_THREAD.set(platform_thread::current_id());
     Ok(())
 }
 
@@ -252,7 +251,7 @@ fn start_engine_thread() {
                     QUEUE.close(NOT_MAIN_THREAD);
                     return;
                 }
-                ENGINE_THREAD.store(platform_thread::current_id(), Ordering::Release);
+                let _ = ENGINE_THREAD.set(platform_thread::current_id());
                 // If a job's panic gets past it (a host that does not catch panics), the thread ends: say why.
                 struct Stopping;
                 impl Drop for Stopping {
@@ -281,7 +280,7 @@ fn run_without_threads<T>(job: impl FnOnce() -> T) -> T {
     STARTED.call_once(|| {
         // SAFETY: no preconditions; it runs once, on the only thread, before any job.
         if unsafe { margen_engine_thread_start() } {
-            ENGINE_THREAD.store(platform_thread::SINGLE_THREAD_ID, Ordering::Release);
+            let _ = ENGINE_THREAD.set(platform_thread::SINGLE_THREAD_ID);
         } else {
             let _ = STOPPED.set(NOT_MAIN_THREAD);
         }
@@ -318,10 +317,7 @@ fn stopped() -> ! {
 pub fn is_engine_thread() -> bool {
     // Before the engine thread exists no thread is it, and the platform host need not be asked (asking would fix
     // the default host before the program had a chance to install its own).
-    match ENGINE_THREAD.load(Ordering::Acquire) {
-        0 => false,
-        engine => engine == platform_thread::current_id(),
-    }
+    ENGINE_THREAD.get().is_some_and(|engine| *engine == platform_thread::current_id())
 }
 
 /// Starts the engine thread if it is not running yet, and waits until it is WebKit's main thread. Every [`run`] does
@@ -451,7 +447,7 @@ pub fn post(job: impl FnOnce() + Send + 'static) {
     // An engine thread that cannot become WebKit's main thread drops the jobs waiting for it. A caller of [`run`] is
     // told; a posted job would just vanish, with whoever waits for what it does. So nothing is posted before the thread
     // is known to run jobs.
-    if ENGINE_THREAD.load(Ordering::Acquire) == 0 {
+    if ENGINE_THREAD.get().is_none() {
         start();
     }
     let task: EngineJob = Box::new(move || {

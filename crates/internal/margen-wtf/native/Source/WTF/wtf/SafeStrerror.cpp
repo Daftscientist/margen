@@ -41,6 +41,12 @@ CString safeStrerror(int errnum)
 
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
 
+#if USE(MARGEN_PLATFORM)
+    // Margen: the C standard's strerror() is the only one every C library has. Its text may be overwritten by a
+    // call on another thread, which can only garble a message.
+    const char* message = strerror(errnum);
+    snprintf(cstringBuffer.data(), cstringBuffer.size(), "%s", message ? message : "Unknown error");
+#else
     auto ret = strerror_r(errnum, cstringBuffer.data(), cstringBuffer.size());
 
     if constexpr (std::is_same<decltype(ret), char*>::value) {
@@ -55,6 +61,7 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
         if (ret)
             snprintf(cstringBuffer.data(), cstringBuffer.size(), "%s %d", "Unknown error", errnum);
     }
+#endif // USE(MARGEN_PLATFORM)
 
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
 

@@ -86,7 +86,7 @@ run "c animations" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/bui
     && '$here/c/build/animations' '$animations'"
 run "c++ animations" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/cpp/build/animations' '$here/cpp/test/animations.cpp' $link \
     && '$here/cpp/build/animations' '$animations'"
-run "python animations" sh -c "env $pytest_env python3 -X faulthandler '$here/python/tests/engine_animations.py'"
+run "python animations" env MARGEN_LIBRARY="$library" PYTHONMALLOC=malloc PYTHONFAULTHANDLER=1 python3 -X faulthandler "$here/python/tests/engine_animations.py"
 run "bun animations" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/animations.mjs'"
 
 # The languages that are not supported yet (docs/STUBS.md).

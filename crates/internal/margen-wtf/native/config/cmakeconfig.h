@@ -234,4 +234,30 @@
 #define WEBKITGTK_API_INFIX ""
 #define WEBKITGTK_API_VERSION "6.0"
 
+/* Margen: the values above describe the Linux system the integrated CMake build runs on. The crates run on
+   margen-platform (USE_MARGEN_PLATFORM, see wtf/PlatformUse.h), where nothing but the standard C and C++ libraries
+   may be assumed, so what is Linux's or POSIX's is taken back here. */
+#if defined(USE_MARGEN_PLATFORM) && USE_MARGEN_PLATFORM
+#undef HAVE_FEATURES_H
+#undef HAVE_INT128_T
+#undef HAVE_LANGINFO_H
+#undef HAVE_LINUX_MEMFD_H
+#undef HAVE_LOCALTIME_R
+#undef HAVE_MALLOC_TRIM
+#undef HAVE_MMAP
+#undef HAVE_REGEX_H
+#undef HAVE_SIGNAL_H
+#undef HAVE_STATX
+#undef HAVE_STD_FILESYSTEM
+#define HAVE_STD_FILESYSTEM 0
+#undef HAVE_SYS_PARAM_H
+#undef HAVE_SYS_TIMEB_H
+#undef HAVE_SYS_TIME_H
+#undef HAVE_TIMEGM
+#undef HAVE_TIMERFD
+#undef HAVE_TM_GMTOFF
+#undef HAVE_TM_ZONE
+#undef HAVE_VASPRINTF
+#endif
+
 #endif /* CMAKECONFIG_H */

@@ -32,7 +32,9 @@
 #include <wtf/text/StringToIntegerConversion.h>
 #include <wtf/Threading.h>
 
-#if OS(UNIX)
+#if USE(MARGEN_PLATFORM)
+#include <margen/platform.h>
+#elif OS(UNIX)
 #if OS(LINUX)
 #include <sys/sysinfo.h>
 #endif
@@ -87,7 +89,13 @@ struct LinuxMemory {
 
 static size_t computeAvailableMemory()
 {
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+    uint64_t total = 0;
+    uint64_t usedByProcess = 0;
+    if (!margen_platform_memory_status(&total, &usedByProcess))
+        return availableMemoryGuess;
+    return static_cast<size_t>(std::min<uint64_t>(total, std::numeric_limits<size_t>::max()));
+#elif OS(LINUX)
     struct sysinfo info;
     if (!sysinfo(&info))
         return info.totalram * info.mem_unit;
@@ -113,10 +121,16 @@ size_t availableMemory()
     return availableMemory;
 }
 
-#if OS(LINUX)
+#if OS(LINUX) || USE(MARGEN_PLATFORM)
 MemoryStatus memoryStatus()
 {
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+    // A host that cannot tell reports nothing used, so the engine never thinks by itself that memory is short.
+    uint64_t total = 0;
+    uint64_t usedByProcess = 0;
+    margen_platform_memory_status(&total, &usedByProcess);
+    size_t memoryFootprint = static_cast<size_t>(usedByProcess);
+#elif OS(LINUX)
     auto& memory = LinuxMemory::singleton();
     size_t memoryFootprint = memory.footprint();
 #endif

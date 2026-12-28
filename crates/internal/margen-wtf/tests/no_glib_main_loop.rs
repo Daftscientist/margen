@@ -25,7 +25,10 @@ fn the_run_loop_links_no_glib_main_loop() {
         .expect("running nm (from binutils, which the build environment installs)");
     assert!(output.status.success(), "nm failed: {}", String::from_utf8_lossy(&output.stderr));
     let symbols = String::from_utf8_lossy(&output.stdout);
-    let names: Vec<&str> = symbols.lines().filter_map(|line| line.split_whitespace().last()).collect();
+    // Mach-O puts an underscore before every C symbol.
+    let prefix = if cfg!(target_os = "macos") { "_" } else { "" };
+    let names: Vec<&str> =
+        symbols.lines().filter_map(|line| line.split_whitespace().last()).map(|name| name.strip_prefix(prefix).unwrap_or(name)).collect();
 
     // The binary really contains the run loop (so the check below means something).
     assert!(names.contains(&"margen_run_pending_work"), "the run loop is linked into {}", binary.display());

@@ -329,18 +329,18 @@ Groups 380 to 395 do the same for the script tests of animations, transitions an
 <!-- script-groups-animations:begin -->
 | Whose | Groups | Tests failing |
 |---|---|---|
-| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 8,789 |
+| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 6,172 |
 | Switched off in WebKit | 395 | 154 |
 | Layout | 385, 386, 387 | 908 |
 | C interface | 388, 389 | 238 |
 | Engine | 390, 391, 392, 394 | 80 |
 | Left out on purpose | 393 | 9 |
-| **All** | | **10,178** |
+| **All** | | **7,561** |
 <!-- script-groups-animations:end -->
 
 ## Script tests of CSS syntax, the CSSOM and CSS parsing
 
-Groups 410 to 424 are the failing script tests of `css/css-syntax/`, `css/cssom/` and of every `parsing/` directory under `css/`: pages that ask the engine to read a value, a selector or a rule and to write it again. [gaps/script-css-parsing.md](gaps/script-css-parsing.md) has the counts, the cause of each group, whose it is, and how to count again. About two thirds of these tests are for properties and values that WebKit 2.54.3 does not have.
+Groups 410 to 424 are the failing script tests of `css/css-syntax/`, `css/cssom/` and of every `parsing/` directory under `css/`: pages that ask the engine to read a value, a selector or a rule and to write it again. [gaps/script-css-parsing.md](gaps/script-css-parsing.md) has the counts, the cause of each group, whose it is, and how to count again. About two in five of these tests are for properties and values that WebKit 2.54.3 does not have.
 
 ## By stage
 

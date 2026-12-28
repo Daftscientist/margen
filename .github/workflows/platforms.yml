@@ -1,78 +1,106 @@
-# The engine's interface to the outside (margen-platform) and its hosts.
+# The core crates on every platform (docs/PLATFORMS.md).
 #
-# - The core crates use nothing of an operating system beyond what is recorded
-#   in scripts/core-portable-baseline.tsv, and margen-platform uses nothing.
-# - margen-platform, and the test host built on it, compile for targets with no
-#   operating system: a Cortex-M microcontroller and WebAssembly.
-# - margen-platform and both hosts pass their tests on Linux, macOS and Windows.
+# - The core crates use nothing of an operating system beyond what is recorded in scripts/core-portable-baseline.tsv, and
+#   margen-platform uses nothing.
+# - Every core crate builds, C++ included, for targets with no operating system: a Cortex-M microcontroller and WebAssembly.
+# - Every core crate passes its tests on Linux, macOS and Windows, with margen-host-std, the platform host those tests run on.
 #
-# The C++ crates are built and tested with scripts/margen-build (CONTRIBUTING.md).
+# The builds are the `crates` mode of remote-build.yml, on GitHub-hosted runners with no secret, so they also run for pull
+# requests from forks. A pull request builds the crates its changes can affect; main and a manual run build all of them.
+# Compiled C++ is kept in the GitHub Actions cache, so a run compiles what changed.
 name: Platforms
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      sha:
+        description: "The commit to check (default: the branch the run is started on)"
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: platforms-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: platforms-${{ github.ref }}
+  # On main a run finishes, and leaves its compiler caches; of the pushes that wait meanwhile, the newest runs next.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   portable:
     name: Core crates take the OS from margen-platform
-    # A pull request from a branch of this repository is already checked by
-    # the push to that branch; only pull requests from forks need their own run.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      crates: ${{ steps.crates.outputs.crates }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          # The merge commit of a pull request and its parent on the target branch, to see what changed.
+          fetch-depth: 2
 
-      - name: The check catches what it is meant to catch
-        run: python3 scripts/check-core-portable.py --selftest
+      - name: The checks catch what they are meant to catch
+        run: |
+          python3 scripts/check-core-portable.py --selftest
+          python3 scripts/gha-build/core-crates.py --selftest
 
       - name: No new operating-system use in a core crate
         run: python3 scripts/check-core-portable.py
 
-  no-os:
-    name: Builds with no operating system (${{ matrix.target }})
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+      - name: Choose the crates to build
+        id: crates
+        run: |
+          crates=$(python3 scripts/gha-build/core-crates.py ${{ github.event_name == 'pull_request' && '--changed HEAD^1' || '' }})
+          echo "crates=$crates" >> "$GITHUB_OUTPUT"
+          echo "Core crates to build: ${crates:-none, the changes cannot affect one}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  core:
+    name: Core crates
+    needs: portable
+    if: needs.portable.outputs.crates != ''
     strategy:
       fail-fast: false
       matrix:
-        target: [thumbv7em-none-eabihf, wasm32-unknown-unknown]
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v4
+        system: [linux, macos, windows, thumbv7em-none-eabihf, wasm32-unknown-unknown]
+    permissions:
+      contents: read
+      # The Linux toolchain image is kept on ghcr.io, and older compiler caches are deleted.
+      packages: write
+      actions: write
+    uses: ./.github/workflows/remote-build.yml
+    with:
+      mode: crates
+      sha: ${{ inputs.sha }}
+      system: ${{ matrix.system }}
+      crates: ${{ needs.portable.outputs.crates }}
+      artifact: core-crates-${{ matrix.system }}
 
-      - name: Add the target
-        run: rustup target add ${{ matrix.target }}
-
-      - name: Build margen-platform and the test host
-        run: cargo build --locked --target ${{ matrix.target }} -p margen-platform -p margen-host-test
-
-  tests:
-    name: Tests on ${{ matrix.os }}
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+  hosts:
+    name: Platform hosts on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-2022]
+        os: [ubuntu-24.04, macos-15, windows-2022]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
 
       - name: Test margen-platform, margen-host-std and margen-host-test
         run: cargo test --locked -p margen-platform -p margen-host-std -p margen-host-test
 
       - name: The same in release mode (the threads tests race harder)
         run: cargo test --locked --release -p margen-platform -p margen-host-std -p margen-host-test
+
+      - name: Build the test host with no operating system
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
+          cargo build --locked --target thumbv7em-none-eabihf --target wasm32-unknown-unknown -p margen-platform -p margen-host-test

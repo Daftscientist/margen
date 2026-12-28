@@ -31,7 +31,7 @@ GROUPS = {
     411: ("`adoptedStyleSheets` and `CSSStyleSheet.replace()`", "C interface"),
     412: ("Interfaces and members of the CSSOM that are not in the C interface", "C interface"),
     413: ("Values that `getComputedStyle()` takes from the layout", "layout"),
-    414: ("Gap decorations: lists, insets, breaks and visibility of rules", "not in WebKit 2.54.3"),
+    414: ("Gap decorations: lists, insets, breaks and visibility of rules", "done: `gap-decorations`"),
     415: ("Border radius of a side, `border-clip`, `border-shape`, longhands of `box-shadow`", "not in WebKit 2.54.3"),
     416: ("`color-layers()`", "`crate-settings`"),
     417: ("Colours: the last digits of a conversion", "`gfxtypes`"),

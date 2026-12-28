@@ -62,7 +62,11 @@ class MappedFileData;
 
 enum class MappedFileMode : bool;
 
+#if USE(MARGEN_PLATFORM)
+typedef uint64_t PlatformFileID;
+#else
 typedef ino_t PlatformFileID;
+#endif
 
 enum class FileOpenMode : uint8_t {
     Read,
@@ -86,6 +90,10 @@ WTF_EXPORT_PRIVATE std::optional<uint64_t> fileSize(const String&); // Follows s
 WTF_EXPORT_PRIVATE std::optional<uint64_t> directorySize(const String&);
 WTF_EXPORT_PRIVATE std::optional<WallTime> fileModificationTime(const String&);
 WTF_EXPORT_PRIVATE bool NODELETE fileIDsAreEqual(std::optional<PlatformFileID>, std::optional<PlatformFileID>);
+#if USE(MARGEN_PLATFORM)
+// Margen: the host's number for the file, without a FileHandle (the platform has no open files).
+WTF_EXPORT_PRIVATE std::optional<PlatformFileID> fileID(const String& path);
+#endif
 WTF_EXPORT_PRIVATE bool updateFileModificationTime(const String& path); // Sets modification time to now.
 WTF_EXPORT_PRIVATE std::optional<WallTime> fileCreationTime(const String&); // Not all platforms store file creation time.
 WTF_EXPORT_PRIVATE bool isHiddenFile(const String&);
