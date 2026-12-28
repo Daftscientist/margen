@@ -152,6 +152,7 @@ fn result(t: &Ty, x: &str) -> String {
             Ty::Dictionary(n) => format!("{}.takeList({x}, _c.{}_free)", result_table(n), abi::array(e)),
             _ => unreachable!("no function returns this sequence"),
         },
+        Ty::Dictionary(n) if nullable => format!("{}.takeNullable({x}, {})", result_table(n), quote(abi::null_mark(n))),
         Ty::Dictionary(n) => format!("{}.take({x})", result_table(n)),
         _ => x.to_string(),
     }
@@ -168,6 +169,7 @@ fn copied(t: &Ty, x: &str) -> String {
         Ty::Sequence(e) => match &**e {
             Ty::Interface(n) => format!("rt.borrowAll({x}, {n})"),
             Ty::Dictionary(n) => format!("{}.copyList({x})", result_table(n)),
+            Ty::Float { double: true, .. } => format!("copyNumbers({x})"),
             e => unreachable!("no returned dictionary has a list of {e}"),
         },
         _ => x.to_string(),
@@ -461,7 +463,7 @@ fn module(s: &Scope) -> String {
 const rt = require('./runtime');
 const {{ SIGNATURES }} = require('./abi');
 const {{ keyframeOf, keyframesOf }} = require('./keyframes');
-const {{ ResultDictionary, copyUnion }} = require('./results');
+const {{ ResultDictionary, copyNumbers, copyUnion }} = require('./results');
 
 const _c = rt.library(SIGNATURES);
 "#,
@@ -734,6 +736,9 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
                 t => t,
             };
             let _ = writeln!(o, "  /** {} */", doc(f));
+            if s.retypes_parent(name, &web, f) {
+                o.push_str("  // @ts-ignore: another type than the parent interface's\n");
+            }
             match m.setter.or_else(|| s.forwarded(f)).map(|s| ts(&s.params[0].ty, false)) {
                 None => {
                     let _ = writeln!(o, "  readonly {web}: {t};");

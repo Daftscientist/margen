@@ -162,6 +162,7 @@ fn result(t: &Ty, x: &str) -> String {
             Ty::Dictionary(n) => format!("{}.take_list({x}, _c.{}_free)", result_table(n), abi::array(e)),
             _ => unreachable!("no function returns this sequence"),
         },
+        Ty::Dictionary(n) if nullable => format!("{}.take({x}) if {x}.{}.data else None", result_table(n), abi::null_mark(n)),
         Ty::Dictionary(n) => format!("{}.take({x})", result_table(n)),
         _ if nullable => format!("take_optional({x})"),
         _ => x.to_string(),
@@ -180,6 +181,7 @@ fn copied(t: &Ty) -> String {
         Ty::Sequence(e) => match &**e {
             Ty::Interface(n) => format!("lambda x: {n}._borrow_all(x)"),
             Ty::Dictionary(n) => format!("lambda x: {}.copy_list(x)", result_table(n)),
+            Ty::Float { double: true, .. } => "copy_numbers".into(),
             e => unreachable!("no returned dictionary has a list of {e}"),
         },
         _ if nullable => "take_optional".into(),
@@ -655,7 +657,7 @@ from ._runtime import (
     optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
 from ._keyframes import ComputedKeyframe, Keyframe, PropertyIndexedKeyframes, keyframes_arg, keyframes_from
-from ._results import ResultDictionary, copy_nullable_string, copy_string, copy_union, dictionary_slice_arg, value_or_members
+from ._results import ResultDictionary, copy_nullable_string, copy_numbers, copy_string, copy_union, dictionary_slice_arg, value_or_members
 
 _c = Library(abi.SIGNATURES)
 "#,
@@ -920,7 +922,8 @@ fn stubs(s: &Scope) -> String {
         for (web, g) in s.members(&name) {
             let n = ident(&web);
             if let Some(f) = g.getter {
-                let _ = writeln!(o, "    @property\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
+                let ignore = if s.retypes_parent(&name, &web, f) { "  # type: ignore[override]" } else { "" };
+                let _ = writeln!(o, "    @property{ignore}\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
             }
             if let Some(f) = g.setter.or_else(|| g.getter.and_then(|f| s.forwarded(f))) {
                 let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", hint(&f.params[0].ty, false));

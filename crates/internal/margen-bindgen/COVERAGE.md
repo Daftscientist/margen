@@ -10,9 +10,10 @@ For every interface of the bound API set: the C functions generated (getters, se
 |---|---|---|---|---|
 | `dom` | `margen/dom.h` | `domtree` | 32 | 403 |
 | `html` | `margen/html.h` | `markdom` | 70 | 920 |
-| `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 127 |
+| `svg` | `margen/svg.h` | `svgdom` | 100 | 532 |
+| `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 129 |
 | `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 73 |
-| `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 179 |
+| `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 185 |
 | `ui_events` | `margen/ui_events.h` | `pagerun` | 9 | 62 |
 | `pointer_events` | `margen/pointer_events.h` | `pagerun` | 1 | 16 |
 | `drag_drop` | `margen/drag_drop.h` | `pagerun` | 4 | 17 |
@@ -20,25 +21,25 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 1854 functions for 181 interfaces; 840 members skipped; 0 interfaces not generated.
+In total 2394 functions for 281 interfaces; 1092 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
 | Reason | Members |
 |---|---|
-| event handler attribute (use addEventListener) | 454 |
+| event handler attribute (use addEventListener) | 666 |
 | JavaScript-only type | 19 |
-| returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) | 4 |
-| feature compiled out of the engine | 24 |
+| returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) | 5 |
+| feature compiled out of the engine | 29 |
 | needs the JavaScript global object or window | 3 |
 | custom JavaScript binding with no C ABI override yet | 12 |
-| uses a type outside the bound API set | 28 |
+| uses a type outside the bound API set | 49 |
 | uses a type no IDL file defines (removed from the engine) | 5 |
 | runtime setting gate without a document | 23 |
 | not exposed in the C ABI by design | 8 |
 | declared in a file outside the bound API set | 131 |
 | CSS property shortcut (use getPropertyValue / setProperty) | 107 |
-| declared in the IDL but not implemented by Margen's engine | 22 |
+| declared in the IDL but not implemented by Margen's engine | 35 |
 
 ## Overloads and renamed functions
 
@@ -105,7 +106,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`DOMImplementation`** (`dom/DOMImplementation.idl`): 4 generated (3 here, 1 in `html` (`markdom`)); nothing skipped.
 - **`DOMTokenList`** (`html/DOMTokenList.idl`): 10 generated; 1 skipped:
   - `iterable`: not exposed in the C ABI by design (iterable<DOMString>: JavaScript iteration protocol; use the interface's own accessors)
-- **`Document`** (`dom/Document.idl`): 94 generated (51 here, 37 in `html` (`markdom`), 1 in `cssom` (`cssstyle`), 2 in `web_animations` (`animtimeline`), 2 in `cssom_view` (`boxlayout`), 1 in `selection` (`pagerun`)); 271 skipped:
+- **`Document`** (`dom/Document.idl`): 95 generated (51 here, 37 in `html` (`markdom`), 1 in `svg` (`svgdom`), 1 in `cssom` (`cssstyle`), 2 in `web_animations` (`animtimeline`), 2 in `cssom_view` (`boxlayout`), 1 in `selection` (`pagerun`)); 270 skipped:
   - `static parseHTMLUnsafe(html)`: declared in the IDL but not implemented by Margen's engine (Document::parseHTMLUnsafe is gone)
   - `readonly attribute fragmentDirective`: uses a type outside the bound API set (FragmentDirective (page/FragmentDirective.idl))
   - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
@@ -160,7 +161,6 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `readonly attribute undoManager`: declared in a file outside the bound API set (dom/Document+UndoMananger.idl)
   - `startViewTransition(callbackOptions)`: declared in a file outside the bound API set (dom/Document+ViewTransition.idl)
   - `readonly attribute activeViewTransition`: declared in a file outside the bound API set (dom/Document+ViewTransition.idl)
-  - `readonly attribute rootElement`: declared in a file outside the bound API set (svg/Document+SVG.idl)
   - `attribute adoptedStyleSheets`: JavaScript-only type (any)
   - `attribute adoptedStyleSheets`: custom JavaScript binding with no C ABI override yet (setter of adoptedStyleSheets: [CustomSetter])
   - `readonly attribute fullscreenElement`: declared in a file outside the bound API set (dom/DocumentOrShadowRoot+Fullscreen.idl)
@@ -801,6 +801,362 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SubmitEvent`** (`html/SubmitEvent.idl`): 2 generated; nothing skipped.
 - **`ToggleEvent`** (`dom/ToggleEvent.idl`): 4 generated; nothing skipped.
 - **`ValidityState`** (`html/ValidityState.idl`): 11 generated; nothing skipped.
+
+### Group `svg` (`svgdom`)
+
+- **`SVGAElement`** (`svg/SVGAElement.idl`): 9 generated; nothing skipped.
+- **`SVGAngle`** (`svg/SVGAngle.idl`): 9 generated, 5 constants; nothing skipped.
+- **`SVGAnimateElement`** (`svg/SVGAnimateElement.idl`): 0 generated; nothing skipped.
+- **`SVGAnimateMotionElement`** (`svg/SVGAnimateMotionElement.idl`): 0 generated; nothing skipped.
+- **`SVGAnimateTransformElement`** (`svg/SVGAnimateTransformElement.idl`): 0 generated; nothing skipped.
+- **`SVGAnimatedAngle`** (`svg/SVGAnimatedAngle.idl`): 2 generated; nothing skipped.
+- **`SVGAnimatedBoolean`** (`svg/SVGAnimatedBoolean.idl`): 3 generated; nothing skipped.
+- **`SVGAnimatedEnumeration`** (`svg/SVGAnimatedEnumeration.idl`): 3 generated; nothing skipped.
+- **`SVGAnimatedInteger`** (`svg/SVGAnimatedInteger.idl`): 3 generated; nothing skipped.
+- **`SVGAnimatedLength`** (`svg/SVGAnimatedLength.idl`): 2 generated; nothing skipped.
+- **`SVGAnimatedLengthList`** (`svg/SVGAnimatedLengthList.idl`): 2 generated; nothing skipped.
+- **`SVGAnimatedNumber`** (`svg/SVGAnimatedNumber.idl`): 3 generated; nothing skipped.
+- **`SVGAnimatedNumberList`** (`svg/SVGAnimatedNumberList.idl`): 2 generated; nothing skipped.
+- **`SVGAnimatedPreserveAspectRatio`** (`svg/SVGAnimatedPreserveAspectRatio.idl`): 2 generated; nothing skipped.
+- **`SVGAnimatedRect`** (`svg/SVGAnimatedRect.idl`): 2 generated; nothing skipped.
+- **`SVGAnimatedString`** (`svg/SVGAnimatedString.idl`): 3 generated; nothing skipped.
+- **`SVGAnimatedTransformList`** (`svg/SVGAnimatedTransformList.idl`): 2 generated; nothing skipped.
+- **`SVGAnimationElement`** (`svg/SVGAnimationElement.idl`): 3 generated; 13 skipped:
+  - `getStartTime()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `getCurrentTime()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `getSimpleDuration()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `beginElement()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `beginElementAt(offset)`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `endElement()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `endElementAt(offset)`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `attribute onbegin`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbegin`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onrepeat`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onrepeat`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+- **`SVGCircleElement`** (`svg/SVGCircleElement.idl`): 3 generated; nothing skipped.
+- **`SVGClipPathElement`** (`svg/SVGClipPathElement.idl`): 2 generated; nothing skipped.
+- **`SVGComponentTransferFunctionElement`** (`svg/SVGComponentTransferFunctionElement.idl`): 7 generated, 6 constants; nothing skipped.
+- **`SVGDefsElement`** (`svg/SVGDefsElement.idl`): 0 generated; nothing skipped.
+- **`SVGDescElement`** (`svg/SVGDescElement.idl`): 0 generated; nothing skipped.
+- **`SVGElement`** (`svg/SVGElement.idl`): 13 generated (12 here, 1 in `cssom` (`cssstyle`)); 212 skipped:
+  - `attribute onabort`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onabort`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onauxclick`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onauxclick`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onbeforeinput`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbeforeinput`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onbeforematch`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbeforematch`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onbeforetoggle`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbeforetoggle`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onblur`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onblur`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncancel`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncancel`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncanplay`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncanplay`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncanplaythrough`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncanplaythrough`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onchange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onchange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onclick`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onclick`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onclose`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onclose`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncommand`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncommand`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncontentvisibilityautostatechange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncontentvisibilityautostatechange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncontextmenu`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncontextmenu`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncopy`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncopy`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncuechange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncuechange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oncut`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oncut`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondblclick`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondblclick`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondrag`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondrag`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondragend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondragend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondragenter`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondragenter`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondragleave`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondragleave`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondragover`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondragover`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondragstart`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondragstart`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondrop`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondrop`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ondurationchange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ondurationchange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onemptied`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onemptied`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onended`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onended`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onerror`: event handler attribute (use addEventListener) (OnErrorEventHandler)
+  - `attribute onerror`: event handler attribute (use addEventListener) (setter: argument value: OnErrorEventHandler)
+  - `attribute onfocus`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onfocus`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onformdata`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onformdata`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oninput`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oninput`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute oninvalid`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute oninvalid`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onkeydown`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onkeydown`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onkeypress`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onkeypress`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onkeyup`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onkeyup`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onload`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onload`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onloadeddata`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onloadeddata`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onloadedmetadata`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onloadedmetadata`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onloadstart`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onloadstart`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmousedown`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmousedown`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmouseenter`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmouseenter`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmouseleave`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmouseleave`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmousemove`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmousemove`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmouseout`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmouseout`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmouseover`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmouseover`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmouseup`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmouseup`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpaste`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpaste`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpause`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpause`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onplay`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onplay`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onplaying`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onplaying`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onprogress`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onprogress`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onratechange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onratechange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onreset`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onreset`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onresize`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onresize`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onscroll`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onscroll`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onscrollend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onscrollend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onsecuritypolicyviolation`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onsecuritypolicyviolation`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onseeked`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onseeked`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onseeking`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onseeking`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onselect`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onselect`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onslotchange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onslotchange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onstalled`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onstalled`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onsubmit`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onsubmit`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onsuspend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onsuspend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ontimeupdate`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ontimeupdate`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ontoggle`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ontoggle`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onvolumechange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onvolumechange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwaiting`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwaiting`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkitanimationend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkitanimationend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkitanimationiteration`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkitanimationiteration`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkitanimationstart`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkitanimationstart`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkittransitionend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkittransitionend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwheel`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwheel`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onmousewheel`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onmousewheel`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ontouchcancel`: feature compiled out of the engine (needs ENABLE(TOUCH_EVENTS))
+  - `attribute ontouchend`: feature compiled out of the engine (needs ENABLE(TOUCH_EVENTS))
+  - `attribute ontouchmove`: feature compiled out of the engine (needs ENABLE(TOUCH_EVENTS))
+  - `attribute ontouchstart`: feature compiled out of the engine (needs ENABLE(TOUCH_EVENTS))
+  - `attribute ontouchforcechange`: feature compiled out of the engine (needs ENABLE(TOUCH_EVENTS))
+  - `attribute onwebkitmouseforcechanged`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkitmouseforcechanged`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkitmouseforcedown`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkitmouseforcedown`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkitmouseforcewillbegin`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkitmouseforcewillbegin`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkitmouseforceup`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onwebkitmouseforceup`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onanimationstart`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onanimationstart`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onanimationiteration`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onanimationiteration`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onanimationend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onanimationend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onanimationcancel`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onanimationcancel`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ontransitionrun`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ontransitionrun`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ontransitionstart`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ontransitionstart`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ontransitionend`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ontransitionend`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ontransitioncancel`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ontransitioncancel`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ongotpointercapture`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute ongotpointercapture`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onlostpointercapture`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onlostpointercapture`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointerdown`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointerdown`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointermove`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointermove`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointerup`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointerup`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointercancel`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointercancel`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointerover`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointerover`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointerout`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointerout`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointerenter`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointerenter`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onpointerleave`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onpointerleave`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onselectstart`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onselectstart`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onselectionchange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onselectionchange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onbeforecopy`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbeforecopy`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onbeforecut`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbeforecut`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onbeforepaste`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbeforepaste`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `readonly attribute attributeStyleMap`: declared in a file outside the bound API set (dom/cssom/ElementCSSInlineStyle+Typedom.idl)
+- **`SVGEllipseElement`** (`svg/SVGEllipseElement.idl`): 4 generated; nothing skipped.
+- **`SVGFEBlendElement`** (`svg/SVGFEBlendElement.idl`): 8 generated, 17 constants; nothing skipped.
+- **`SVGFEColorMatrixElement`** (`svg/SVGFEColorMatrixElement.idl`): 8 generated, 5 constants; nothing skipped.
+- **`SVGFEComponentTransferElement`** (`svg/SVGFEComponentTransferElement.idl`): 6 generated; nothing skipped.
+- **`SVGFECompositeElement`** (`svg/SVGFECompositeElement.idl`): 12 generated, 8 constants; nothing skipped.
+- **`SVGFEConvolveMatrixElement`** (`svg/SVGFEConvolveMatrixElement.idl`): 17 generated, 4 constants; nothing skipped.
+- **`SVGFEDiffuseLightingElement`** (`svg/SVGFEDiffuseLightingElement.idl`): 10 generated; nothing skipped.
+- **`SVGFEDisplacementMapElement`** (`svg/SVGFEDisplacementMapElement.idl`): 10 generated, 5 constants; nothing skipped.
+- **`SVGFEDistantLightElement`** (`svg/SVGFEDistantLightElement.idl`): 2 generated; nothing skipped.
+- **`SVGFEDropShadowElement`** (`svg/SVGFEDropShadowElement.idl`): 11 generated; nothing skipped.
+- **`SVGFEFloodElement`** (`svg/SVGFEFloodElement.idl`): 5 generated; nothing skipped.
+- **`SVGFEFuncAElement`** (`svg/SVGFEFuncAElement.idl`): 0 generated; nothing skipped.
+- **`SVGFEFuncBElement`** (`svg/SVGFEFuncBElement.idl`): 0 generated; nothing skipped.
+- **`SVGFEFuncGElement`** (`svg/SVGFEFuncGElement.idl`): 0 generated; nothing skipped.
+- **`SVGFEFuncRElement`** (`svg/SVGFEFuncRElement.idl`): 0 generated; nothing skipped.
+- **`SVGFEGaussianBlurElement`** (`svg/SVGFEGaussianBlurElement.idl`): 10 generated, 4 constants; nothing skipped.
+- **`SVGFEImageElement`** (`svg/SVGFEImageElement.idl`): 7 generated; nothing skipped.
+- **`SVGFEMergeElement`** (`svg/SVGFEMergeElement.idl`): 5 generated; nothing skipped.
+- **`SVGFEMergeNodeElement`** (`svg/SVGFEMergeNodeElement.idl`): 1 generated; nothing skipped.
+- **`SVGFEMorphologyElement`** (`svg/SVGFEMorphologyElement.idl`): 9 generated, 3 constants; nothing skipped.
+- **`SVGFEOffsetElement`** (`svg/SVGFEOffsetElement.idl`): 8 generated; nothing skipped.
+- **`SVGFEPointLightElement`** (`svg/SVGFEPointLightElement.idl`): 3 generated; nothing skipped.
+- **`SVGFESpecularLightingElement`** (`svg/SVGFESpecularLightingElement.idl`): 11 generated; nothing skipped.
+- **`SVGFESpotLightElement`** (`svg/SVGFESpotLightElement.idl`): 8 generated; nothing skipped.
+- **`SVGFETileElement`** (`svg/SVGFETileElement.idl`): 6 generated; nothing skipped.
+- **`SVGFETurbulenceElement`** (`svg/SVGFETurbulenceElement.idl`): 11 generated, 6 constants; nothing skipped.
+- **`SVGFilterElement`** (`svg/SVGFilterElement.idl`): 7 generated; nothing skipped.
+- **`SVGFontElement`** (`svg/SVGFontElement.idl`): 0 generated; nothing skipped.
+- **`SVGForeignObjectElement`** (`svg/SVGForeignObjectElement.idl`): 4 generated; nothing skipped.
+- **`SVGGElement`** (`svg/SVGGElement.idl`): 0 generated; nothing skipped.
+- **`SVGGeometryElement`** (`svg/SVGGeometryElement.idl`): 5 generated (3 here, 2 in `cssom_view` (`boxlayout`)); nothing skipped.
+- **`SVGGradientElement`** (`svg/SVGGradientElement.idl`): 4 generated, 4 constants; nothing skipped.
+- **`SVGGraphicsElement`** (`svg/SVGGraphicsElement.idl`): 6 generated; nothing skipped.
+- **`SVGImageElement`** (`svg/SVGImageElement.idl`): 8 generated; 1 skipped:
+  - `decode()`: returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) (Promise<undefined>)
+- **`SVGLength`** (`svg/SVGLength.idl`): 9 generated, 11 constants; nothing skipped.
+- **`SVGLengthList`** (`svg/SVGLengthList.idl`): 10 generated; nothing skipped.
+- **`SVGLineElement`** (`svg/SVGLineElement.idl`): 4 generated; nothing skipped.
+- **`SVGLinearGradientElement`** (`svg/SVGLinearGradientElement.idl`): 4 generated; nothing skipped.
+- **`SVGMPathElement`** (`svg/SVGMPathElement.idl`): 1 generated; nothing skipped.
+- **`SVGMarkerElement`** (`svg/SVGMarkerElement.idl`): 13 generated, 7 constants; nothing skipped.
+- **`SVGMaskElement`** (`svg/SVGMaskElement.idl`): 8 generated; nothing skipped.
+- **`SVGMatrix`** (`svg/SVGMatrix.idl`): 23 generated; nothing skipped.
+- **`SVGMetadataElement`** (`svg/SVGMetadataElement.idl`): 0 generated; nothing skipped.
+- **`SVGNumber`** (`svg/SVGNumber.idl`): 2 generated; nothing skipped.
+- **`SVGNumberList`** (`svg/SVGNumberList.idl`): 10 generated; nothing skipped.
+- **`SVGPathElement`** (`svg/SVGPathElement.idl`): 4 generated; 21 skipped:
+  - `createSVGPathSegClosePath()`: uses a type outside the bound API set (SVGPathSegClosePath (svg/SVGPathSegClosePath.idl))
+  - `createSVGPathSegMovetoAbs(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoAbs (svg/SVGPathSegMovetoAbs.idl))
+  - `createSVGPathSegMovetoRel(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoRel (svg/SVGPathSegMovetoRel.idl))
+  - `createSVGPathSegLinetoAbs(x, y)`: uses a type outside the bound API set (SVGPathSegLinetoAbs (svg/SVGPathSegLinetoAbs.idl))
+  - `createSVGPathSegLinetoRel(x, y)`: uses a type outside the bound API set (SVGPathSegLinetoRel (svg/SVGPathSegLinetoRel.idl))
+  - `createSVGPathSegCurvetoCubicAbs(x, y, x1, y1, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicAbs (svg/SVGPathSegCurvetoCubicAbs.idl))
+  - `createSVGPathSegCurvetoCubicRel(x, y, x1, y1, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicRel (svg/SVGPathSegCurvetoCubicRel.idl))
+  - `createSVGPathSegCurvetoQuadraticAbs(x, y, x1, y1)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticAbs (svg/SVGPathSegCurvetoQuadraticAbs.idl))
+  - `createSVGPathSegCurvetoQuadraticRel(x, y, x1, y1)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticRel (svg/SVGPathSegCurvetoQuadraticRel.idl))
+  - `createSVGPathSegArcAbs(x, y, r1, r2, angle, largeArcFlag, sweepFlag)`: uses a type outside the bound API set (SVGPathSegArcAbs (svg/SVGPathSegArcAbs.idl))
+  - `createSVGPathSegArcRel(x, y, r1, r2, angle, largeArcFlag, sweepFlag)`: uses a type outside the bound API set (SVGPathSegArcRel (svg/SVGPathSegArcRel.idl))
+  - `createSVGPathSegLinetoHorizontalAbs(x)`: uses a type outside the bound API set (SVGPathSegLinetoHorizontalAbs (svg/SVGPathSegLinetoHorizontalAbs.idl))
+  - `createSVGPathSegLinetoHorizontalRel(x)`: uses a type outside the bound API set (SVGPathSegLinetoHorizontalRel (svg/SVGPathSegLinetoHorizontalRel.idl))
+  - `createSVGPathSegLinetoVerticalAbs(y)`: uses a type outside the bound API set (SVGPathSegLinetoVerticalAbs (svg/SVGPathSegLinetoVerticalAbs.idl))
+  - `createSVGPathSegLinetoVerticalRel(y)`: uses a type outside the bound API set (SVGPathSegLinetoVerticalRel (svg/SVGPathSegLinetoVerticalRel.idl))
+  - `createSVGPathSegCurvetoCubicSmoothAbs(x, y, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicSmoothAbs (svg/SVGPathSegCurvetoCubicSmoothAbs.idl))
+  - `createSVGPathSegCurvetoCubicSmoothRel(x, y, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicSmoothRel (svg/SVGPathSegCurvetoCubicSmoothRel.idl))
+  - `createSVGPathSegCurvetoQuadraticSmoothAbs(x, y)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticSmoothAbs (svg/SVGPathSegCurvetoQuadraticSmoothAbs.idl))
+  - `createSVGPathSegCurvetoQuadraticSmoothRel(x, y)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticSmoothRel (svg/SVGPathSegCurvetoQuadraticSmoothRel.idl))
+  - `readonly attribute pathSegList`: uses a type outside the bound API set (SVGPathSegList (svg/SVGPathSegList.idl))
+  - `readonly attribute animatedPathSegList`: uses a type outside the bound API set (SVGPathSegList (svg/SVGPathSegList.idl))
+- **`SVGPatternElement`** (`svg/SVGPatternElement.idl`): 12 generated; nothing skipped.
+- **`SVGPoint`** (`svg/SVGPoint.idl`): 5 generated; nothing skipped.
+- **`SVGPointList`** (`svg/SVGPointList.idl`): 10 generated; nothing skipped.
+- **`SVGPolygonElement`** (`svg/SVGPolygonElement.idl`): 2 generated; nothing skipped.
+- **`SVGPolylineElement`** (`svg/SVGPolylineElement.idl`): 2 generated; nothing skipped.
+- **`SVGPreserveAspectRatio`** (`svg/SVGPreserveAspectRatio.idl`): 4 generated, 14 constants; nothing skipped.
+- **`SVGRadialGradientElement`** (`svg/SVGRadialGradientElement.idl`): 6 generated; nothing skipped.
+- **`SVGRect`** (`svg/SVGRect.idl`): 8 generated; nothing skipped.
+- **`SVGRectElement`** (`svg/SVGRectElement.idl`): 6 generated; nothing skipped.
+- **`SVGSVGElement`** (`svg/SVGSVGElement.idl`): 31 generated (30 here, 1 in `cssom_view` (`boxlayout`)), 3 constants; 5 skipped:
+  - `pauseAnimations()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `unpauseAnimations()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `animationsPaused()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `getCurrentTime()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+  - `setCurrentTime(seconds)`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
+- **`SVGScriptElement`** (`svg/SVGScriptElement.idl`): 3 generated; 1 skipped:
+  - `attribute async`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so nothing says when one would; the content attribute can be read)
+- **`SVGSetElement`** (`svg/SVGSetElement.idl`): 0 generated; nothing skipped.
+- **`SVGStopElement`** (`svg/SVGStopElement.idl`): 1 generated; nothing skipped.
+- **`SVGStringList`** (`svg/SVGStringList.idl`): 10 generated; nothing skipped.
+- **`SVGStyleElement`** (`svg/SVGStyleElement.idl`): 9 generated (8 here, 1 in `cssom` (`cssstyle`)); nothing skipped.
+- **`SVGSwitchElement`** (`svg/SVGSwitchElement.idl`): 0 generated; nothing skipped.
+- **`SVGSymbolElement`** (`svg/SVGSymbolElement.idl`): 2 generated; nothing skipped.
+- **`SVGTRefElement`** (`svg/SVGTRefElement.idl`): 1 generated; nothing skipped.
+- **`SVGTSpanElement`** (`svg/SVGTSpanElement.idl`): 0 generated; nothing skipped.
+- **`SVGTextContentElement`** (`svg/SVGTextContentElement.idl`): 11 generated (10 here, 1 in `cssom_view` (`boxlayout`)), 3 constants; nothing skipped.
+- **`SVGTextElement`** (`svg/SVGTextElement.idl`): 0 generated; nothing skipped.
+- **`SVGTextPathElement`** (`svg/SVGTextPathElement.idl`): 4 generated, 6 constants; nothing skipped.
+- **`SVGTextPositioningElement`** (`svg/SVGTextPositioningElement.idl`): 5 generated; nothing skipped.
+- **`SVGTitleElement`** (`svg/SVGTitleElement.idl`): 0 generated; nothing skipped.
+- **`SVGTransform`** (`svg/SVGTransform.idl`): 9 generated (8 here, 1 in `cssom_view` (`boxlayout`)), 7 constants; nothing skipped.
+- **`SVGTransformList`** (`svg/SVGTransformList.idl`): 12 generated (11 here, 1 in `cssom_view` (`boxlayout`)); nothing skipped.
+- **`SVGUnitTypes`** (`svg/SVGUnitTypes.idl`): 0 generated, 3 constants; nothing skipped.
+- **`SVGUseElement`** (`svg/SVGUseElement.idl`): 5 generated; nothing skipped.
+- **`SVGViewElement`** (`svg/SVGViewElement.idl`): 4 generated, 3 constants; nothing skipped.
+- **`SVGViewSpec`** (`svg/SVGViewSpec.idl`): 8 generated, 3 constants; nothing skipped.
 
 ### Group `cssom` (`cssstyle`)
 

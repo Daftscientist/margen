@@ -143,6 +143,13 @@ impl<'a> Scope<'a> {
                 .any(|p| self.members(&p).iter().any(|(n, m)| n == name && m.operations.iter().any(|above| above.ret != f.ret)))
     }
 
+    /// Whether an attribute has another type than the attribute of the same name of a parent interface: `className` of an SVG
+    /// element is an SVGAnimatedString, and a string of every other element. The IDL allows that too; the type checkers do not.
+    pub fn retypes_parent(&self, interface: &str, name: &str, getter: &Function) -> bool {
+        std::iter::successors(self.parent(interface), |p| self.parent(p))
+            .any(|p| self.members(&p).iter().any(|(n, m)| n == name && m.getter.is_some_and(|above| above.ret != getter.ret)))
+    }
+
     /// The interfaces and dictionaries of the CSS object model, which the packages also offer beside the `Style` engine:
     /// what the `cssom` headers declare, and the `CSS` namespace.
     pub fn style_names(&self, decls: &Decls) -> Vec<String> {
@@ -181,13 +188,13 @@ impl<'a> Scope<'a> {
         out
     }
 
-    /// Is the interface a list: `length` and `item(index)`? Then the languages index it and loop over it (`list[0]`).
+    /// Is the interface a list: `length` and `item(index)`, or `getItem(index)` as the lists of SVG have it? Then the languages index it and loop over it (`list[0]`).
     pub fn list_item(&self, class: &str) -> Option<&'a Function> {
         let of = |name: &str, kind: FnKind| {
             self.functions.iter().map(|i| &self.plan.functions[*i]).find(|f| f.iface == class && f.idl_name == name && f.kind == kind)
         };
         of("length", FnKind::Getter)?;
-        of("item", FnKind::Operation).filter(|f| f.params.len() == 1)
+        of("item", FnKind::Operation).or_else(|| of("getItem", FnKind::Operation)).filter(|f| f.params.len() == 1)
     }
 
     /// Where an assignment to a read-only attribute with `[PutForwards]` goes: `element.style = "color: red"` sets
