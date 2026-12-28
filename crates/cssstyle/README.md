@@ -72,6 +72,7 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 - Inheritance and the computed value of colours, lengths (`em`, `rem`, `%`, viewport units), font sizes and families.
 - Custom properties and `var()`.
 - Media queries against the environment you give: viewport size, `prefers-color-scheme`, `print`, resolution, page zoom.
+- The properties of animations and transitions. [`animtimeline`](../animtimeline/README.md) runs them.
 - The environment itself, set by the host and changeable at any time: a dark colour scheme (`color-scheme: light dark`, `light-dark()` and the system colours follow it), the print media type, page zoom and the device pixel ratio.
 - Edits made only through the CSSOM (`insertRule`, `deleteRule`, a rule's `style` setters, an element's `style`, disabling a sheet): styles already computed are resolved again on their next read.
 - Changes to the tree and to `<style>` text: styles already computed are resolved again on their next read.
@@ -95,7 +96,6 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 - Interaction pseudo-classes such as `:hover` and `:active`, which need the events of the planned `pagerun`.
 - More environment settings: forced colours, contrast and motion preferences, a pointer and hover. Today the screen is an 8-bit sRGB display with no pointer.
 - Loads that style starts (`@font-face` sources, `background-image` URLs, `@import`). Nothing is fetched yet, so a web font never arrives and the family list falls back.
-- Animations and transitions: their properties are computed, and [`animtimeline`](../animtimeline/README.md) runs them.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("cssstyle"); the plan for the rest is in [docs/plans/cssstyle.md](../../docs/plans/cssstyle.md).
 
